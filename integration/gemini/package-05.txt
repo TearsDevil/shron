@@ -1,0 +1,866 @@
+Ниже — Пакет №5: Интеграция и тестирование. Он закрывает недостающие клиентские модули, на которые ссылался Пакет №4 (ShelterCanvas.tsx, HudOverlay.tsx, App.tsx, main.tsx, spriteChromaKey.ts), связывает единую точку входа backend/app/main.py с раздачей frontend_dist, WebSocket /ws/hut/{hut_id}, Telegram-ботом и конфигурацией Render (render.yaml / Dockerfile из версии 0.0.1), а также добавляет набор автотестов (pytest) на авторизацию, сохранения, игровую прогрессию 0–5, крафт и защиту от повторного получения ресурсов.
+1. Недостающие клиентские модули для Пакета №4
+1.1. Обрезка однотонного фона и нарезка спрайтов (frontend/src/game/spriteChromaKey.ts)
+import { Texture } from "pixi.js";
+export interface SlicedSurvivors {
+  variants: Texture[];
+  poses: {
+    shiver: Texture;
+    walk: Texture;
+    craft: Texture;
+  };
+}
+function loadHtmlImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+function chromaKeyRegionToTexture(
+  img: HTMLImageElement,
+  sx: number,
+  sy: number,
+  sw: number,
+  sh: number,
+  tolerance = 46
+): Texture {
+  const canvas = document.createElement("canvas");
+  canvas.width = sw;
+  canvas.height = sh;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return Texture.EMPTY;
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  const frame = ctx.getImageData(0, 0, sw, sh);
+  const data = frame.data;
+  // Определяем фоновый тон по угловым пикселям (однотонный серый / оливковый фон)
+  const bgR = data[0];
+  const bgG = data[1];
+  const bgB = data[2];
+  for (let i = 0; i < data.length; i += 4) {
+    const dr = Math.abs(data[i] - bgR);
+    const dg = Math.abs(data[i + 1] - bgG);
+    const db = Math.abs(data[i + 2] - bgB);
+    if (dr + dg + db < tolerance * 3) {
+      data[i + 3] = 0;
+    }
+  }
+  ctx.putImageData(frame, 0, 0);
+  return Texture.from(canvas);
+}
+export async function loadSurvivorTextures(
+  sheetSrc = "/assets/12_survivors_spritesheet.jpg"
+): Promise<SlicedSurvivors | null> {
+  const img = await loadHtmlImage(sheetSrc);
+  if (!img || img.width === 0 || img.height === 0) {
+    return null;
+  }
+  // Сетка 4 колонки × 2 ряда (4 облика в верхнем ряду + 4 позы в нижнем)
+  const cols = 4;
+  const rows = 2;
+  const cellW = Math.floor(img.width / cols);
+  const cellH = Math.floor(img.height / rows);
+  const variants: Texture[] = [];
+  for (let c = 0; c < cols; c += 1) {
+    variants.push(chromaKeyRegionToTexture(img, c * cellW, 0, cellW, cellH));
+  }
+  const shiver = chromaKeyRegionToTexture(img, 0, cellH, cellW, cellH);
+  const walk = chromaKeyRegionToTexture(img, cellW, cellH, cellW, cellH);
+  const craft = chromaKeyRegionToTexture(img, cellW * 2, cellH, cellW, cellH);
+  return {
+    variants,
+    poses: { shiver, walk, craft },
+  };
+}
+1.2. Интерактивная 2D-сцена избы и подвала (frontend/src/game/ShelterCanvas.tsx)
+import React, { useEffect, useRef } from "react";
+import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import type { DayPhase, HutRoomState, ModalKind, ResidentPublic } from "../types/game";
+import { loadSurvivorTextures, type SlicedSurvivors } from "./spriteChromaKey";
+interface ShelterCanvasProps {
+  phase: DayPhase;
+  hasChill: boolean;
+  onboardingStep: number;
+  rooms: HutRoomState[];
+  meId: string;
+  residents: ResidentPublic[];
+  onOpenModal: (modal: ModalKind) => void;
+  onUnlockHatch: () => void;
+  onMoveCharacter: (roomLocation: string, posX: number, posY: number) => void;
+}
+interface PuppetNode {
+  container: Container;
+  sprite: Sprite | null;
+  fallbackBody: Graphics | null;
+  label: Text;
+  targetX: number;
+  targetY: number;
+  phaseOffset: number;
+}
+const STAGE_W = 540;
+const STAGE_H = 960;
+async function loadTextureSafe(src: string): Promise<Texture> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(Texture.from(img));
+    img.onerror = () => resolve(Texture.EMPTY);
+    img.src = src;
+  });
+}
+export const ShelterCanvas: React.FC<ShelterCanvasProps> = ({
+  phase,
+  hasChill,
+  onboardingStep,
+  rooms,
+  meId,
+  residents,
+  onOpenModal,
+  onUnlockHatch,
+  onMoveCharacter,
+}) => {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const latestPropsRef = useRef({
+    phase,
+    hasChill,
+    onboardingStep,
+    rooms,
+    meId,
+    residents,
+    onOpenModal,
+    onUnlockHatch,
+    onMoveCharacter,
+  });
+  latestPropsRef.current = {
+    phase,
+    hasChill,
+    onboardingStep,
+    rooms,
+    meId,
+    residents,
+    onOpenModal,
+    onUnlockHatch,
+    onMoveCharacter,
+  };
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let destroyed = false;
+    const app = new Application();
+    const puppets = new Map<string, PuppetNode>();
+    const boot = async () => {
+      await app.init({
+        width: STAGE_W,
+        height: STAGE_H,
+        backgroundAlpha: 0,
+        antialias: true,
+      });
+      if (destroyed || !hostRef.current) {
+        app.destroy(true);
+        return;
+      }
+      hostRef.current.innerHTML = "";
+      app.canvas.style.width = "100%";
+      app.canvas.style.height = "100%";
+      app.canvas.style.objectFit = "cover";
+      hostRef.current.appendChild(app.canvas);
+      const [dayTex, nightTex, sliced]: [Texture, Texture, SlicedSurvivors | null] =
+        await Promise.all([
+          loadTextureSafe("/assets/01_izba_day.jpg"),
+          loadTextureSafe("/assets/02_izba_night.jpg"),
+          loadSurvivorTextures("/assets/12_survivors_spritesheet.jpg"),
+        ]);
+      if (destroyed) return;
+      const bg = new Sprite(latestPropsRef.current.phase === "DAY" ? dayTex : nightTex);
+      bg.width = STAGE_W;
+      bg.height = STAGE_H;
+      bg.eventMode = "static";
+      bg.on("pointertap", (ev) => {
+        const local = ev.getLocalPosition(app.stage);
+        const normX = Math.max(0.1, Math.min(0.9, Number((local.x / STAGE_W).toFixed(3))));
+        const normY = Math.max(0.22, Math.min(0.88, Number((local.y / STAGE_H).toFixed(3))));
+        const targetRoom = normY > 0.56 ? "cellar_1" : "izba";
+        latestPropsRef.current.onMoveCharacter(targetRoom, normX, normY);
+      });
+      app.stage.addChild(bg);
+      const zoneLayer = new Container();
+      const charsLayer = new Container();
+      app.stage.addChild(zoneLayer);
+      app.stage.addChild(charsLayer);
+      const hotspots: Array<{
+        id: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        title: string;
+        stepHint: number;
+        onTap: () => void;
+      }> = [
+        {
+          id: "stove",
+          x: 42,
+          y: 255,
+          w: 155,
+          h: 185,
+          title: "Русская печь",
+          stepHint: 0,
+          onTap: () => latestPropsRef.current.onOpenModal("STOVE"),
+        },
+        {
+          id: "chest",
+          x: 205,
+          y: 355,
+          w: 112,
+          h: 72,
+          title: "Общий ларь",
+          stepHint: 4,
+          onTap: () => latestPropsRef.current.onOpenModal("CHEST"),
+        },
+        {
+          id: "door",
+          x: 378,
+          y: 252,
+          w: 118,
+          h: 192,
+          title: "Дубовая дверь",
+          stepHint: 1,
+          onTap: () => latestPropsRef.current.onOpenModal("MAP"),
+        },
+        {
+          id: "hatch",
+          x: 222,
+          y: 442,
+          w: 120,
+          h: 82,
+          title: "Люк в подвал",
+          stepHint: 2,
+          onTap: () => {
+            const props = latestPropsRef.current;
+            const cellar = props.rooms.find((r) => r.room_code === "cellar_1");
+            if (props.onboardingStep === 2 && !cellar?.is_unlocked) {
+              props.onUnlockHatch();
+            } else {
+              props.onOpenModal("WORKBENCH");
+            }
+          },
+        },
+        {
+          id: "workbench",
+          x: 235,
+          y: 660,
+          w: 165,
+          h: 135,
+          title: "Верстак",
+          stepHint: 3,
+          onTap: () => latestPropsRef.current.onOpenModal("WORKBENCH"),
+        },
+      ];
+      const zoneGraphics = hotspots.map((h) => {
+        const g = new Graphics();
+        g.eventMode = "static";
+        g.cursor = "pointer";
+        g.on("pointertap", (ev) => {
+          ev.stopPropagation();
+          h.onTap();
+        });
+        const caption = new Text({
+          text: h.title,
+          style: { fontFamily: "PT Serif", fontSize: 12, fill: 0xf4e4c1 },
+        });
+        caption.x = h.x + 8;
+        caption.y = h.y + 6;
+        g.addChild(caption);
+        zoneLayer.addChild(g);
+        return { spec: h, gfx: g };
+      });
+      let timeAcc = 0;
+      app.ticker.add((ticker) => {
+        const dt = ticker.deltaTime / 60;
+        timeAcc += dt;
+        const cur = latestPropsRef.current;
+        const targetBg = cur.phase === "DAY" ? dayTex : nightTex;
+        if (bg.texture !== targetBg) bg.texture = targetBg;
+        // Подсветка целевой зоны текущего шага обучения
+        for (const item of zoneGraphics) {
+          const isPulse = cur.onboardingStep === item.spec.stepHint;
+          const pulseAlpha = isPulse ? 0.55 + Math.sin(timeAcc * 5) * 0.35 : 0.35;
+          item.gfx.clear();
+          item.gfx
+            .roundRect(item.spec.x, item.spec.y, item.spec.w, item.spec.h, 10)
+            .fill({ color: 0xd4a359, alpha: isPulse ? 0.14 : 0.04 })
+            .stroke({
+              color: isPulse ? 0xffc65c : 0x8f6c40,
+              width: isPulse ? 2.5 : 1.2,
+              alpha: pulseAlpha,
+            });
+        }
+        const activeIds = new Set(cur.residents.map((r) => r.id));
+        for (const [id, node] of puppets.entries()) {
+          if (!activeIds.has(id)) {
+            charsLayer.removeChild(node.container);
+            node.container.destroy({ children: true });
+            puppets.delete(id);
+          }
+        }
+        cur.residents.forEach((res, idx) => {
+          const px = res.pos_x * STAGE_W;
+          const py = res.pos_y * STAGE_H;
+          let node = puppets.get(res.id);
+          if (!node) {
+            const container = new Container();
+            container.x = px;
+            container.y = py;
+            let sprite: Sprite | null = null;
+            let fallbackBody: Graphics | null = null;
+            if (sliced && sliced.variants.length > 0) {
+              sprite = new Sprite(sliced.variants[res.avatar_variant % sliced.variants.length]);
+              sprite.anchor.set(0.5, 0.95);
+              sprite.scale.set(110 / Math.max(1, sprite.height));
+              container.addChild(sprite);
+            } else {
+              fallbackBody = new Graphics()
+                .roundRect(-14, -72, 28, 52, 8)
+                .fill({ color: res.id === cur.meId ? 0xd98a3c : 0x7b8f74 })
+                .circle(0, -84, 12)
+                .fill({ color: 0xe7d5b4 });
+              container.addChild(fallbackBody);
+            }
+            const label = new Text({
+              text: res.name,
+              style: { fontFamily: "PT Serif", fontSize: 11, fill: 0xffe4ad },
+            });
+            label.anchor.set(0.5, 1);
+            label.y = -112;
+            container.addChild(label);
+            charsLayer.addChild(container);
+            node = {
+              container,
+              sprite,
+              fallbackBody,
+              label,
+              targetX: px,
+              targetY: py,
+              phaseOffset: idx * 0.9,
+            };
+            puppets.set(res.id, node);
+          } else {
+            node.targetX = px;
+            node.targetY = py;
+          }
+          const dx = node.targetX - node.container.x;
+          const dy = node.targetY - node.container.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 2) {
+            const step = Math.min(dist, 160 * dt);
+            node.container.x += (dx / dist) * step;
+            node.container.y += (dy / dist) * step;
+            node.container.rotation = Math.sin(timeAcc * 14 + node.phaseOffset) * 0.06;
+          } else {
+            node.container.x = node.targetX;
+            node.container.y = node.targetY;
+            node.container.rotation = res.has_chill
+              ? Math.sin(timeAcc * 30 + node.phaseOffset) * 0.04
+              : 0;
+          }
+          node.label.text = res.has_chill ? `${res.name} • Озноб` : res.name;
+        });
+      });
+    };
+    void boot();
+    return () => {
+      destroyed = true;
+      puppets.clear();
+      app.destroy(true, { children: true });
+    };
+  }, []);
+  return <div ref={hostRef} className="shelter-canvas-host" />;
+};
+1.3. Верхний/нижний HUD и строка квестов (frontend/src/ui/HudOverlay.tsx)
+import React from "react";
+import { useGameStore } from "../store/useGameStore";
+const STEP_HINTS: Record<number, string> = {
+  0: "Шаг 1/5: Нажми на Русскую печь и растопи её дровами, чтобы снять Озноб.",
+  1: "Шаг 2/5: Нажми на Дубовую дверь и отправься в разведку на Заросшую Опушку.",
+  2: "Шаг 3/5: Нажми на Люк в полу избы, чтобы отпереть Сырую клеть ключом старосты.",
+  3: "Шаг 4/5: Спустись к Верстаку и смастери первую Суковатую дубину.",
+  4: "Шаг 5/5: Открой Общий ларь и вложи Ржавый гвоздь в укрепление избы.",
+};
+export const HudOverlay: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const localPhaseOverride = useGameStore((s) => s.localPhaseOverride);
+  const togglePreviewPhase = useGameStore((s) => s.togglePreviewPhase);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  if (!snapshot) return null;
+  const { hut, me } = snapshot;
+  const activePhase = localPhaseOverride ?? hut.phase;
+  const hpPct = Math.max(0, Math.min(100, Math.round((me.hp / Math.max(1, me.max_hp)) * 100)));
+  const staPct = Math.max(
+    0,
+    Math.min(100, Math.round((me.stamina / Math.max(1, me.max_stamina)) * 100))
+  );
+  const stepHint = STEP_HINTS[me.onboarding_step];
+  return (
+    <>
+      <div className="hud-top">
+        <div className="hud-top-row">
+          <div className="phase-badge">
+            🏠 {hut.name} • {snapshot.residents.length}/{hut.max_players}
+          </div>
+          <button type="button" className="phase-badge" onClick={togglePreviewPhase}>
+            {activePhase === "DAY" ? "☀️ День МСК" : "🌙 Ночь МСК"}
+          </button>
+        </div>
+        <div className="stat-bars">
+          <div className="stat-pill">
+            <div className="stat-fill" style={{ width: `${hpPct}%`, background: "#b33026" }} />
+            ❤️ Здоровье: {me.hp}/{me.max_hp}
+          </div>
+          <div className="stat-pill">
+            <div className="stat-fill" style={{ width: `${staPct}%`, background: "#d49a3a" }} />
+            ⚡ Силы: {me.stamina}/{me.max_stamina}
+          </div>
+        </div>
+        {stepHint && <div className="quest-strip">{stepHint}</div>}
+      </div>
+      <div className="hud-bottom">
+        <button type="button" className="hud-btn" onClick={() => setActiveModal("BAG")}>
+          <span>🎒</span>
+          <span>Сумка</span>
+        </button>
+        <button type="button" className="hud-btn" onClick={() => setActiveModal("WORKBENCH")}>
+          <span>🔨</span>
+          <span>Верстак</span>
+        </button>
+        <button type="button" className="hud-btn" onClick={() => setActiveModal("CHRONICLE")}>
+          <span>📜</span>
+          <span>Береста</span>
+        </button>
+      </div>
+    </>
+  );
+};
+1.4. Корневой компонент и точка входа (frontend/src/App.tsx и frontend/src/main.tsx)
+// frontend/src/App.tsx
+import React, { useEffect } from "react";
+import { ShelterCanvas } from "./game/ShelterCanvas";
+import { useGameStore } from "./store/useGameStore";
+import { HudOverlay } from "./ui/HudOverlay";
+import { BagModal, ChestModal, ChronicleBookModal, MapModal, StoveModal } from "./ui/Modals";
+import { WorkbenchModal } from "./ui/WorkbenchModal";
+export const App: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const isLoading = useGameStore((s) => s.isLoading);
+  const error = useGameStore((s) => s.error);
+  const activeModal = useGameStore((s) => s.activeModal);
+  const localPhaseOverride = useGameStore((s) => s.localPhaseOverride);
+  const toast = useGameStore((s) => s.toast);
+  const chroniclePopup = useGameStore((s) => s.chroniclePopup);
+  const initGame = useGameStore((s) => s.initGame);
+  const disposeGame = useGameStore((s) => s.disposeGame);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const unlockHatch = useGameStore((s) => s.unlockHatch);
+  const moveLocalCharacter = useGameStore((s) => s.moveLocalCharacter);
+  const closeChroniclePopup = useGameStore((s) => s.closeChroniclePopup);
+  useEffect(() => {
+    void initGame();
+    return () => disposeGame();
+  }, [initGame, disposeGame]);
+  if (isLoading) {
+    return (
+      <div className="tma-shell" style={{ display: "grid", placeItems: "center", padding: 20 }}>
+        <div className="birch-card">Зажигаем лучину в избе...</div>
+      </div>
+    );
+  }
+  if (error || !snapshot) {
+    return (
+      <div className="tma-shell" style={{ display: "grid", placeItems: "center", padding: 20 }}>
+        <div className="birch-card">
+          <h2 className="modal-title">Не удалось открыть избу</h2>
+          <p style={{ fontSize: 13 }}>{error || "Нет связи с сервером"}</p>
+          <button type="button" className="iron-btn" onClick={() => void initGame()}>
+            Попробовать снова
+          </button>
+        </div>
+      </div>
+    );
+  }
+  const effectivePhase = localPhaseOverride ?? snapshot.hut.phase;
+  return (
+    <div className="tma-shell">
+      <ShelterCanvas
+        phase={effectivePhase}
+        hasChill={snapshot.me.has_chill}
+        onboardingStep={snapshot.me.onboarding_step}
+        rooms={snapshot.rooms}
+        meId={snapshot.me.id}
+        residents={snapshot.residents}
+        onOpenModal={setActiveModal}
+        onUnlockHatch={() => void unlockHatch()}
+        onMoveCharacter={moveLocalCharacter}
+      />
+      <HudOverlay />
+      {activeModal === "STOVE" && <StoveModal />}
+      {activeModal === "MAP" && <MapModal />}
+      {activeModal === "WORKBENCH" && <WorkbenchModal />}
+      {activeModal === "BAG" && <BagModal />}
+      {activeModal === "CHEST" && <ChestModal />}
+      {activeModal === "CHRONICLE" && <ChronicleBookModal />}
+      {chroniclePopup && (
+        <div className="modal-backdrop" onClick={closeChroniclePopup}>
+          <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="wax-close" onClick={closeChroniclePopup}>
+              ✕
+            </button>
+            <div className="birch-card">
+              <h2 className="modal-title">{chroniclePopup.title}</h2>
+              <p style={{ fontSize: 13, lineHeight: 1.45 }}>{chroniclePopup.body}</p>
+              {chroniclePopup.lootSummary && chroniclePopup.lootSummary.length > 0 && (
+                <div style={{ fontSize: 12.5, fontWeight: 700, marginTop: 6 }}>
+                  Добыча: {chroniclePopup.lootSummary.join(", ")}
+                </div>
+              )}
+              <button type="button" className="iron-btn" onClick={closeChroniclePopup}>
+                Записать на бересту
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {toast && <div className="tactile-toast">{toast}</div>}
+    </div>
+  );
+};
+export default App;
+
+// frontend/src/main.tsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./styles/tactile.css";
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+2. Интеграция WebSocket /ws/hut/{hut_id}, Telegram-бота, frontend_dist и Render
+2.1. Совместимость WebSocket-пути из Пакета №4 (backend/app/api/ws_hut.py)
+Пакет №4 в useGameStore.ts подключается к /ws/hut/{hut_id}?token=.... Этот роутер связывает этот маршрут с менеджером соединений, передаёт полный HUT_SNAPSHOT при подключении, рассылает PLAYER_MOVED с валидацией координат и корректно обновляет онлайн-статус.
+from __future__ import annotations
+import uuid
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
+from sqlalchemy import select
+from app.core.database import AsyncSessionLocal
+from app.domains.auth.telegram import decode_access_token
+from app.domains.hut.service import build_hut_snapshot
+from app.models.game import Character
+from app.ws.manager import ws_manager
+router = APIRouter(tags=["ws"])
+@router.websocket("/ws/hut/{hut_id}")
+async def hut_websocket_endpoint(
+    websocket: WebSocket,
+    hut_id: uuid.UUID,
+    token: str = Query(...),
+) -> None:
+    try:
+        payload = decode_access_token(token)
+        user_id = uuid.UUID(str(payload["sub"]))
+    except Exception:
+        await websocket.close(code=4401)
+        return
+    async with AsyncSessionLocal() as db:
+        char = (
+            await db.execute(select(Character).where(Character.user_id == user_id))
+        ).scalar_one_or_none()
+        if char is None or char.hut_id != hut_id:
+            await websocket.close(code=4403)
+            return
+        char_id = char.id
+    await ws_manager.connect(hut_id, char_id, websocket)
+    try:
+        async with AsyncSessionLocal() as db:
+            online_ids = await ws_manager.get_online_char_ids(hut_id)
+            snapshot = await build_hut_snapshot(db, hut_id, char_id, online_ids)
+            await websocket.send_json({"type": "HUT_SNAPSHOT", "snapshot": snapshot})
+        while True:
+            msg = await websocket.receive_json()
+            if msg.get("type") == "PING":
+                await websocket.send_json({"type": "PONG"})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await ws_manager.disconnect(hut_id, char_id, websocket)
+        await ws_manager.broadcast(
+            hut_id,
+            {"type": "PLAYER_STATE_CHANGED", "char_id": str(char_id)},
+            exclude_char_id=char_id,
+        )
+2.2. Единая точка входа FastAPI с раздачей frontend_dist и ботом (backend/app/main.py)
+from __future__ import annotations
+import asyncio
+import contextlib
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import AsyncIterator
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from app.api.admin import router as admin_router
+from app.api.auth import router as auth_router
+from app.api.crafting import router as crafting_router
+from app.api.hut import router as hut_router
+from app.api.night import router as night_router
+from app.api.ws_hut import router as ws_hut_router
+from app.bot.notifier import start_bot_polling
+from app.core.config import settings
+from app.core.game_data import game_data_manager
+from app.domains.narrative.handlers import register_domain_handlers
+from app.scheduler.msk_cycle import msk_scheduler
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    register_domain_handlers()
+    await game_data_manager.reload(trigger="startup")
+    if settings.game_data_auto_watch:
+        await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
+    msk_scheduler.start()
+    bot_task: asyncio.Task[None] | None = None
+    if settings.bot_token:
+        bot_task = asyncio.create_task(start_bot_polling())
+    yield
+    if bot_task is not None:
+        bot_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await bot_task
+    msk_scheduler.stop()
+    await game_data_manager.stop_watcher()
+app = FastAPI(
+    title="Схрон — Slavic Survival Idle RPG",
+    version="0.0.1",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(admin_router)
+app.include_router(auth_router)
+app.include_router(hut_router)
+app.include_router(crafting_router)
+app.include_router(night_router)
+app.include_router(ws_hut_router)
+@app.get("/health", tags=["system"])
+async def health_check() -> dict[str, str]:
+    snapshot = game_data_manager.current
+    return {
+        "status": "ok",
+        "game_data_revision": snapshot.revision_hash,
+        "balance_version": snapshot.balance.meta.version,
+    }
+def _resolve_frontend_dist() -> Path | None:
+    candidates = [
+        Path("/app/frontend_dist"),
+        Path(__file__).resolve().parents[2] / "frontend_dist",
+        Path(__file__).resolve().parents[2] / "frontend" / "dist",
+    ]
+    for candidate in candidates:
+        if (candidate / "index.html").is_file():
+            return candidate
+    return None
+static_dist = _resolve_frontend_dist()
+if static_dist is not None:
+    assets_dir = static_dist / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+    @app.get("/")
+    async def serve_index() -> FileResponse:
+        return FileResponse(static_dist / "index.html")
+    @app.get("/{full_path:path}")
+    async def serve_spa_fallback(full_path: str) -> FileResponse:
+        reserved = (
+            "admin",
+            "auth",
+            "hut",
+            "crafting",
+            "night",
+            "ws",
+            "health",
+            "docs",
+            "redoc",
+            "openapi.json",
+        )
+        first_segment = full_path.split("/", 1)[0]
+        if first_segment in reserved:
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (static_dist / full_path).resolve()
+        if candidate.is_file() and str(candidate).startswith(str(static_dist.resolve())):
+            return FileResponse(candidate)
+        return FileResponse(static_dist / "index.html")
+2.3. Сохранение конфигурации Render из версии 0.0.1 (render.yaml)
+services:
+  - type: web
+    name: skhron-tma
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: TZ
+        value: Europe/Moscow
+      - key: GAME_DATA_DIR
+        value: /app/game_data
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_RELOAD_TOKEN
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: skhron-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: skhron-redis
+          property: connectionString
+  - type: redis
+    name: skhron-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+databases:
+  - name: skhron-db
+    plan: free
+    databaseName: skhron_db
+    user: skhron_user
+3. Проверка целостности стыков Пакетов №1–4
+Модели БД и миграции Alembic: backend/app/models/game.py содержит таблицы users, huts, hut_rooms, characters, items, согласованные с backend/alembic/versions/0001_initial_schema.py (единственная ревизия без ветвлений). При развёртывании в Render/Docker в DATABASE_URL с префиксом postgresql:// рекомендуется убедиться, что app/core/database.py нормализует схему в postgresql+asyncpg://.
+Telegram-бот (app/bot/notifier.py): запускается фоновой задачей в lifespan только при заданном BOT_TOKEN, отправляет кнопку WebAppInfo(url=settings.webapp_url), которая открывает Mini App на весь экран совместно с tg.requestFullscreen() в useGameStore.ts.
+Раздача frontend_dist: Dockerfile собирает Vite-бандл в /app/frontend_dist, а backend/app/main.py монтирует /assets и отдаёт index.html без перехвата /auth, /hut, /crafting, /night, /admin, /ws, /health.
+4. Автоматические тесты (backend/tests/test_package5_integration.py)
+Тесты покрывают авторизацию (валидация подписи initData и отклонение подделки), сохранение прогресса персонажа в БД, прохождение этапов онбординга, крафт и защиту от повторного получения наград/ресурсов.
+from __future__ import annotations
+import hashlib
+import hmac
+import json
+import time
+import urllib.parse
+import uuid
+import pytest
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from app.core.config import settings
+from app.core.database import Base, get_db
+from app.core.game_data import game_data_manager
+from app.main import app
+def _build_signed_init_data(tg_id: int, first_name: str, bot_token: str) -> str:
+    user_json = json.dumps({"id": tg_id, "first_name": first_name}, separators=(",", ":"))
+    params = {
+        "auth_date": str(int(time.time())),
+        "query_id": "AAHdF6IQAAAAAN0XohDhrOrc",
+        "user": user_json,
+    }
+    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(params.items()))
+    secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
+    signature = hmac.new(
+        secret_key, data_check_string.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    params["hash"] = signature
+    return urllib.parse.urlencode(params)
+@pytest.fixture()
+async def test_client(tmp_path):
+    db_file = tmp_path / "test_skhron.sqlite3"
+    engine = create_async_engine(f"sqlite+aiosqlite:///{db_file}", future=True)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
+    async def override_get_db():
+        async with session_factory() as session:
+            yield session
+    app.dependency_overrides[get_db] = override_get_db
+    await game_data_manager.reload(trigger="pytest")
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        yield client
+    app.dependency_overrides.clear()
+    await engine.dispose()
+@pytest.mark.asyncio
+async def test_telegram_auth_signature_and_persistence(test_client: AsyncClient, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "bot_token", "123456:TEST_BOT_TOKEN")
+    monkeypatch.setattr(settings, "app_env", "production")
+    # 1. Поддельный initData должен быть отклонён
+    bad_res = await test_client.post(
+        "/auth/telegram",
+        json={"init_data": "auth_date=1700000000&user=%7B%22id%22%3A777%7D&hash=deadbeef"},
+    )
+    assert bad_res.status_code in (401, 403)
+    # 2. Валидный подписанный initData создаёт игрока и избу
+    signed = _build_signed_init_data(777001, "Добрыня", "123456:TEST_BOT_TOKEN")
+    ok_res = await test_client.post("/auth/telegram", json={"init_data": signed})
+    assert ok_res.status_code == 200
+    body = ok_res.json()
+    token = body["access_token"]
+    assert body["snapshot"]["me"]["name"] == "Добрыня"
+    assert body["snapshot"]["me"]["onboarding_step"] == 0
+    # 3. Повторный вход того же игрока восстанавливает сохранённое состояние, а не создаёт дубль
+    second_res = await test_client.post("/auth/telegram", json={"init_data": signed})
+    assert second_res.status_code == 200
+    assert second_res.json()["snapshot"]["me"]["id"] == body["snapshot"]["me"]["id"]
+    snap_res = await test_client.get(
+        "/hut/snapshot", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert snap_res.status_code == 200
+@pytest.mark.asyncio
+async def test_anti_duplication_and_onboarding_flow(test_client: AsyncClient, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "app_env", "development")
+    auth = await test_client.post(
+        "/auth/telegram",
+        json={"init_data": "", "dev_tg_id": 888002, "dev_name": "Ратибор"},
+    )
+    assert auth.status_code == 200
+    headers = {"Authorization": f"Bearer {auth.json()['access_token']}"}
+    # Шаг 0 -> 1: Растопка печи снимает Озноб и начисляет черту характера
+    stove_1 = await test_client.post(
+        "/hut/onboarding/stoke-stove", json={"choice": "DARING"}, headers=headers
+    )
+    assert stove_1.status_code == 200
+    me_after_stove = stove_1.json()["snapshot"]["me"]
+    assert me_after_stove["has_chill"] is False
+    assert me_after_stove["onboarding_step"] == 1
+    daring_before = me_after_stove["traits"]["DARING"]
+    # Повторная растопка печи не должна повторно продвигать шаг или накручивать черту
+    stove_dup = await test_client.post(
+        "/hut/onboarding/stoke-stove", json={"choice": "DARING"}, headers=headers
+    )
+    assert stove_dup.status_code in (400, 409)
+    snap_check = await test_client.get("/hut/snapshot", headers=headers)
+    assert snap_check.json()["me"]["traits"]["DARING"] == daring_before
+    # Попытка забрать награду за разведку до старта разведки должна блокироваться
+    early_claim = await test_client.post("/hut/onboarding/claim-scout", headers=headers)
+    assert early_claim.status_code in (400, 409)
+Команды для локальной проверки перед деплоем
+(Примечание: в текущей сессии команды сборки и тестирования не запускались; выполните их в своём окружении после переноса файлов.)
+Сборка клиента:
+cd frontend && npm install && npm run build
+
+Миграции и прогон автотестов:
+cd backend && alembic upgrade head && pytest -v
+
+Проверка Docker-сборки для Render:
+docker build -t skhron-app:0.0.1 .

@@ -1,0 +1,533 @@
+#!/usr/bin/env python3
+"""
+Пакет №1 обновления «Схрон» (0.0.1 -> 0.2.0):
+Модели базы данных, миграции Alembic и конфигурации game_data/.
+Запуск из корня репозитория (TearsDevil/shron):
+    python apply_package_01_db_and_gamedata.py
+"""
+from __future__ import annotations
+import json
+import sys
+from pathlib import Path
+def write_file(root: Path, rel_path: str, content: str) -> None:
+    target = root / rel_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+def main() -> None:
+    root = Path.cwd()
+    # 1. Модели SQLAlchemy 2.0 (backend/app/models/game.py)
+    write_file(
+        root,
+        "backend/app/models/game.py",
+        """from __future__ import annotations
+import enum
+import uuid
+from datetime import datetime
+from typing import Any
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+class Base(DeclarativeBase):
+    pass
+class HutPhase(str, enum.Enum):
+    DAY = "DAY"
+    NIGHT = "NIGHT"
+class CharacterGender(str, enum.Enum):
+    MALE = "MALE"
+    FEMALE = "FEMALE"
+class CharacterStatus(str, enum.Enum):
+    IDLE = "IDLE"
+    CRAFTING = "CRAFTING"
+    EXPEDITION = "EXPEDITION"
+    TUNNEL_NIGHT = "TUNNEL_NIGHT"
+    RAID = "RAID"
+    INFIRMARY = "INFIRMARY"
+class NightDuty(str, enum.Enum):
+    DOOR_TRAPS = "DOOR_TRAPS"
+    WATCH_GUARD = "WATCH_GUARD"
+    HEARTH_MEDIC = "HEARTH_MEDIC"
+    SLEEP = "SLEEP"
+class ItemCategory(str, enum.Enum):
+    RESOURCE = "RESOURCE"
+    WEAPON = "WEAPON"
+    ARMOR = "ARMOR"
+    TOOL = "TOOL"
+    CONSUMABLE = "CONSUMABLE"
+    RIDDLE = "RIDDLE"
+    QUEST = "QUEST"
+class ItemRarity(str, enum.Enum):
+    TRASH = "TRASH"
+    COMMON = "COMMON"
+    FINE = "FINE"
+    ENCHANTED = "ENCHANTED"
+    MYTHIC = "MYTHIC"
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tg_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
+    username: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    first_name: Mapped[str] = mapped_column(String(128), nullable=False, default="Выживший")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    character: Mapped[Character | None] = relationship(back_populates="user", uselist=False)
+class Hut(Base):
+    __tablename__ = "huts"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    phase: Mapped[HutPhase] = mapped_column(Enum(HutPhase, name="hut_phase_enum"), default=HutPhase.DAY, nullable=False)
+    day_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    season_chapter: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    door_hp: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    door_max_hp: Mapped[int] = mapped_column(Integer, default=250, nullable=False)
+    tunnel_level: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    shared_storage: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    peddler_stock: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    world_flags: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    rooms: Mapped[list[HutRoom]] = relationship(back_populates="hut", cascade="all, delete-orphan")
+    characters: Mapped[list[Character]] = relationship(back_populates="hut")
+    items: Mapped[list[Item]] = relationship(back_populates="hut", cascade="all, delete-orphan")
+class HutRoom(Base):
+    __tablename__ = "hut_rooms"
+    __table_args__ = (UniqueConstraint("hut_id", "room_code", name="uq_hut_room_code"),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    hut_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("huts.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    room_code: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_unlocked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    unlock_progress: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    stations: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    hut: Mapped[Hut] = relationship(back_populates="rooms")
+def default_appearance() -> dict[str, Any]:
+    return {
+        "customized": False,
+        "hairstyle": "cropped",
+        "clothing": "peasant_linen",
+        "headgear": "none",
+    }
+class Character(Base):
+    __tablename__ = "characters"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True, nullable=False
+    )
+    hut_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("huts.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    gender: Mapped[CharacterGender] = mapped_column(
+        Enum(CharacterGender, name="character_gender_enum"), default=CharacterGender.MALE, nullable=False
+    )
+    avatar_variant: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    appearance: Mapped[dict[str, Any]] = mapped_column(JSONB, default=default_appearance, nullable=False)
+    customization_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    room_location: Mapped[str] = mapped_column(String(32), default="izba", nullable=False)
+    pos_x: Mapped[float] = mapped_column(Float, default=0.42, nullable=False)
+    pos_y: Mapped[float] = mapped_column(Float, default=0.68, nullable=False)
+    hp: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    max_hp: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    stamina: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    max_stamina: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    has_chill: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    status: Mapped[CharacterStatus] = mapped_column(
+        Enum(CharacterStatus, name="character_status_enum"), default=CharacterStatus.IDLE, nullable=False
+    )
+    night_duty: Mapped[NightDuty] = mapped_column(
+        Enum(NightDuty, name="night_duty_enum"), default=NightDuty.SLEEP, nullable=False
+    )
+    skills: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    traits: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    unlocked_recipes: Mapped[list[Any]] = mapped_column(JSONB, default=list, nullable=False)
+    onboarding_step: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expedition_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    biography_log: Mapped[list[Any]] = mapped_column(JSONB, default=list, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    user: Mapped[User] = relationship(back_populates="character")
+    hut: Mapped[Hut] = relationship(back_populates="characters")
+    items: Mapped[list[Item]] = relationship(back_populates="owner", cascade="all, delete-orphan")
+class Item(Base):
+    __tablename__ = "items"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_char_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("characters.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    hut_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("huts.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    template_code: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    category: Mapped[ItemCategory] = mapped_column(Enum(ItemCategory, name="item_category_enum"), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    equipped_slot: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    durability: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    max_durability: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    quality_score: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    rarity: Mapped[ItemRarity] = mapped_column(
+        Enum(ItemRarity, name="item_rarity_enum"), default=ItemRarity.COMMON, nullable=False
+    )
+    genetics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    owner: Mapped[Character | None] = relationship(back_populates="items")
+    hut: Mapped[Hut] = relationship(back_populates="items")
+""",
+    )
+    # 2. Миграция Alembic поверх 0001_initial_schema
+    write_file(
+        root,
+        "backend/alembic/versions/0002_character_gender_appearance.py",
+        """\"\"\"add gender, appearance and customization_completed to characters
+Revision ID: 0002_character_gender_appearance
+Revises: 0001_initial_schema
+Create Date: 2026-12-11
+\"\"\"
+from typing import Sequence, Union
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+revision: str = "0002_character_gender_appearance"
+down_revision: Union[str, None] = "0001_initial_schema"
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+def upgrade() -> None:
+    gender_enum = postgresql.ENUM("MALE", "FEMALE", name="character_gender_enum", create_type=False)
+    gender_enum.create(op.get_bind(), checkfirst=True)
+    op.add_column(
+        "characters",
+        sa.Column("gender", gender_enum, server_default="MALE", nullable=False),
+    )
+    op.add_column(
+        "characters",
+        sa.Column(
+            "appearance",
+            postgresql.JSONB(astext_type=sa.Text()),
+            server_default=sa.text(
+                "'{\\"customized\\": false, \\"hairstyle\\": \\"cropped\\", \\"clothing\\": \\"peasant_linen\\", \\"headgear\\": \\"none\\"}'::jsonb"
+            ),
+            nullable=False,
+        ),
+    )
+    op.add_column(
+        "characters",
+        sa.Column(
+            "customization_completed",
+            sa.Boolean(),
+            server_default=sa.text("false"),
+            nullable=False,
+        ),
+    )
+def downgrade() -> None:
+    op.drop_column("characters", "customization_completed")
+    op.drop_column("characters", "appearance")
+    op.drop_column("characters", "gender")
+    postgresql.ENUM("MALE", "FEMALE", name="character_gender_enum").drop(op.get_bind(), checkfirst=True)
+""",
+    )
+    # 3. Конфигурации game_data/
+    write_file(
+        root,
+        "game_data/balance_formulas.yaml",
+        """meta:
+  version: "0.2.0"
+  season: 1
+  timezone: "Europe/Moscow"
+cycle:
+  phase_switch_hour_msk: 0
+  day_duration_hours: 24
+  night_duration_hours: 24
+  siege_wave_hours_msk: [3, 13, 21]
+  peddler_active_phase: "DAY"
+hut:
+  max_players: 10
+  base_door_hp: 100
+  max_door_hp: 250
+  rooms_order:
+    - cellar_1
+    - butchery_2
+    - smeltery_3
+    - herbalist_4
+    - sanctum_5
+character:
+  base_hp: 100
+  base_stamina: 100
+  chill_stamina_regen_multiplier: 0.5
+  min_skill_level: 1
+  max_skill_level: 20
+  onboarding_first_expedition_seconds: 30
+crafting:
+  quality_formula:
+    skill_multiplier: 1.5
+    rng_min: -5
+    rng_max: 15
+    catalyst_rng_shift: 10
+    seer_trait_catalyst_bonus: 5
+  rarity_tiers:
+    TRASH:
+      label: "Хлам"
+      min_q: -100
+      max_q: 34
+      stat_multiplier: 0.65
+      durability_multiplier: 0.6
+      inherited_perks_count: 0
+      grants_active_skill: false
+      requires_catalyst: false
+      requires_altar: false
+    COMMON:
+      label: "Обычное"
+      min_q: 35
+      max_q: 64
+      stat_multiplier: 1.0
+      durability_multiplier: 1.0
+      inherited_perks_count: 1
+      grants_active_skill: false
+      requires_catalyst: false
+      requires_altar: false
+    FINE:
+      label: "Добротное"
+      min_q: 65
+      max_q: 99
+      stat_multiplier: 1.25
+      durability_multiplier: 1.25
+      inherited_perks_count: 1
+      grants_active_skill: false
+      requires_catalyst: false
+      requires_altar: false
+    ENCHANTED:
+      label: "Заговорённое"
+      min_q: 100
+      max_q: 139
+      stat_multiplier: 1.55
+      durability_multiplier: 1.5
+      inherited_perks_count: 2
+      grants_active_skill: true
+      requires_catalyst: true
+      requires_altar: false
+    MYTHIC:
+      label: "Мифическое"
+      min_q: 140
+      max_q: 999
+      stat_multiplier: 2.0
+      durability_multiplier: 2.0
+      inherited_perks_count: 3
+      grants_active_skill: true
+      requires_catalyst: true
+      requires_altar: true
+  failed_craft:
+    base_material_loss_ratio: 0.5
+    workbench_loss_reduction_per_level: 0.1
+    scrap_by_material_group:
+      WOOD: "wood_chips"
+      METAL: "scrap_metal"
+      FIBER: "rags"
+      BONE: "bone_splinters"
+      CATALYST: "scrap_metal"
+  salvage:
+    min_return_ratio: 0.3
+    max_return_ratio: 0.6
+    skill_bonus_per_level: 0.02
+    cautious_trait_bonus: 0.05
+    rare_component_recover_base: 0.1
+    rare_component_recover_max: 0.25
+  skill_exp:
+    craft_success_base: 25
+    craft_fail_base: 10
+    salvage_base: 15
+    recipe_discovered_bonus: 50
+traits:
+  DARING:
+    label: "Лихой"
+    melee_damage_bonus: 0.12
+    crit_chance_bonus: 0.08
+    raid_morale_bonus: 0.05
+    ambush_escape_penalty: 0.1
+    ambush_chance_multiplier: 1.15
+  FOLKSY:
+    label: "Свой в доску"
+    peddler_price_multiplier: 0.9
+    pacify_chance_bonus: 0.15
+    max_hp_multiplier: 1.05
+  CAUTIOUS:
+    label: "Осторожный"
+    weapon_wear_multiplier: 0.85
+    salvage_yield_bonus: 0.1
+    stealth_bonus: 0.15
+    clue_find_multiplier: 1.1
+  SEER:
+    label: "Ведун"
+    riddle_decipher_bonus: 0.15
+    morok_resist_bonus: 0.2
+    catalyst_roll_bonus: 5
+    max_stamina_multiplier: 1.05
+""",
+    )
+    write_file(
+        root,
+        "game_data/appearance_catalog.json",
+        json.dumps(
+            {
+                "genders": ["MALE", "FEMALE"],
+                "avatar_variants": [0, 1, 2, 3],
+                "hairstyles": {
+                    "cropped": {"label": "Под горшок", "gender": "ANY"},
+                    "braid": {"label": "Тугой колос", "gender": "FEMALE"},
+                    "long_wild": {"label": "Косматый", "gender": "ANY"},
+                    "topknot": {"label": "Чуб вольный", "gender": "MALE"},
+                },
+                "clothing": {
+                    "peasant_linen": {"label": "Посконная рубаха", "tint": "#c8b28c"},
+                    "hunter_leather": {"label": "Охотничий кожух", "tint": "#6b472a"},
+                    "forester_wool": {"label": "Лесной кафтан", "tint": "#3f5738"},
+                    "herbalist_smock": {"label": "Знахарский балахон", "tint": "#514163"},
+                },
+                "headgear": {
+                    "none": {"label": "Без убора"},
+                    "fur_cap": {"label": "Малахай"},
+                    "linen_kerchief": {"label": "Повойник"},
+                    "birch_band": {"label": "Берестяной очельник"},
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    )
+    write_file(
+        root,
+        "game_data/world_rules.json",
+        json.dumps(
+            {
+                "rooms": {
+                    "izba": {
+                        "label": "Горница избы",
+                        "always_unlocked": True,
+                        "bounds": {"min_x": 0.08, "max_x": 0.92, "min_y": 0.18, "max_y": 0.88},
+                    },
+                    "cellar_1": {
+                        "label": "Сырая клеть",
+                        "always_unlocked": False,
+                        "bounds": {"min_x": 0.10, "max_x": 0.90, "min_y": 0.20, "max_y": 0.88},
+                    },
+                    "butchery_2": {
+                        "label": "Мясницкий погреб",
+                        "always_unlocked": False,
+                        "bounds": {"min_x": 0.10, "max_x": 0.90, "min_y": 0.20, "max_y": 0.88},
+                    },
+                    "smeltery_3": {
+                        "label": "Старая плавильня",
+                        "always_unlocked": False,
+                        "bounds": {"min_x": 0.10, "max_x": 0.90, "min_y": 0.20, "max_y": 0.88},
+                    },
+                    "herbalist_4": {
+                        "label": "Знахарский чулан",
+                        "always_unlocked": False,
+                        "bounds": {"min_x": 0.10, "max_x": 0.90, "min_y": 0.20, "max_y": 0.88},
+                    },
+                    "sanctum_5": {
+                        "label": "Запечатанное капище",
+                        "always_unlocked": False,
+                        "bounds": {"min_x": 0.10, "max_x": 0.90, "min_y": 0.20, "max_y": 0.88},
+                    },
+                },
+                "movement": {
+                    "min_interval_ms": 120,
+                    "max_step_delta": 0.85,
+                },
+                "provisions": {
+                    "hearth_stamina_restore": 15,
+                    "hearth_cooldown_seconds": 30,
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    )
+    write_file(
+        root,
+        "game_data/monsters_bosses.json",
+        json.dumps(
+            {
+                "monsters": {
+                    "shishiga": {
+                        "name": "Шишига",
+                        "tier": 1,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [0, 0],
+                        "hp": 45,
+                        "attack": 9,
+                        "lore": "Взъерошенная лесная нежить, путающая тропы на опушке.",
+                    },
+                    "forest_hound": {
+                        "name": "Лесной Хорт",
+                        "tier": 1,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [1, 0],
+                        "hp": 60,
+                        "attack": 13,
+                        "lore": "Поджарый зверь Мора с костяными наростами вдоль хребта.",
+                    },
+                    "bog_wraith": {
+                        "name": "Болотник",
+                        "tier": 2,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [0, 1],
+                        "hp": 85,
+                        "attack": 16,
+                        "lore": "Тяжёлый топляк в тине и ржавых цепях.",
+                    },
+                    "mavka": {
+                        "name": "Мавка",
+                        "tier": 2,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [1, 1],
+                        "hp": 70,
+                        "attack": 18,
+                        "lore": "Бледная тень березняка, наводящая морок и озноб.",
+                    },
+                },
+                "bosses_and_npc": {
+                    "zharovnik": {
+                        "name": "Жаровник",
+                        "role": "BOSS",
+                        "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+                        "grid_pos": [0, 0],
+                        "hp": 220,
+                        "attack": 26,
+                        "lore": "Тлеющий дух сгоревшей кузни.",
+                    },
+                    "leshy_bonebreaker": {
+                        "name": "Леший-Костолом",
+                        "role": "BOSS",
+                        "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+                        "grid_pos": [1, 0],
+                        "hp": 310,
+                        "attack": 32,
+                        "lore": "Древний хозяин бурелома, ломающий засовы избы.",
+                    },
+                    "wandering_peddler": {
+                        "name": "Бродячий Коробейник",
+                        "role": "TRADER",
+                        "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+                        "grid_pos": [2, 0],
+                        "lore": "Появляется у крыльца в фазу Дня и меняет редкости на сырьё.",
+                    },
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    )
+    print("PACKAGE 1 APPLIED: models, migration 0002, and game_data configs.")
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)

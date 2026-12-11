@@ -1,0 +1,1558 @@
+#!/usr/bin/env python3
+"""
+Пакет №2 обновления «Схрон» (0.0.1 -> 0.2.0):
+Серверная логика, авторизация Telegram initData, онбординг (Шаги 0–5),
+характеры/навыки через Event Bus и 4-слотовый ремесленный верстак.
+Совместим с пакетом №1 (backend/app/models/game.py и game_data/).
+Запуск из корня репозитория (TearsDevil/shron):
+    python apply_package_02_server_auth_onboarding_crafting.py
+"""
+from __future__ import annotations
+import sys
+from pathlib import Path
+def write_file(root: Path, rel_path: str, content: str) -> None:
+    target = root / rel_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+def main() -> None:
+    root = Path.cwd()
+    # 1. Шина доменных событий (backend/app/core/event_bus.py)
+    write_file(
+        root,
+        "backend/app/core/event_bus.py",
+        """from __future__ import annotations
+import logging
+import uuid
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Awaitable, Callable, TypeVar
+logger = logging.getLogger("skhron.event_bus")
+@dataclass(frozen=True)
+class DomainEvent:
+    event_id: uuid.UUID = field(default_factory=uuid.uuid4, kw_only=True)
+    occurred_at: datetime = field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        kw_only=True,
+    )
+@dataclass(frozen=True)
+class OnboardingStepCompleted(DomainEvent):
+    hut_id: uuid.UUID
+    char_id: uuid.UUID
+    step: int
+    metadata: dict[str, Any] = field(default_factory=dict)
+@dataclass(frozen=True)
+class TraitShifted(DomainEvent):
+    char_id: uuid.UUID
+    trait_code: str
+    delta: int
+    new_value: int
+@dataclass(frozen=True)
+class SkillExpGained(DomainEvent):
+    char_id: uuid.UUID
+    skill_code: str
+    exp_gained: int
+    new_level: int
+@dataclass(frozen=True)
+class ItemCrafted(DomainEvent):
+    hut_id: uuid.UUID
+    char_id: uuid.UUID
+    recipe_code: str
+    quality_score: int
+    rarity: str
+    is_new_discovery: bool = False
+@dataclass(frozen=True)
+class CraftFailed(DomainEvent):
+    hut_id: uuid.UUID
+    char_id: uuid.UUID
+    workbench_level: int
+    scrap_gained: dict[str, int] = field(default_factory=dict)
+@dataclass(frozen=True)
+class ItemSalvaged(DomainEvent):
+    hut_id: uuid.UUID
+    char_id: uuid.UUID
+    template_code: str
+    rarity: str
+    scrap_gained: dict[str, int] = field(default_factory=dict)
+    discovered_recipe: str | None = None
+E = TypeVar("E", bound=DomainEvent)
+EventHandler = Callable[[Any], Awaitable[None]]
+class EventBus:
+    def __init__(self) -> None:
+        self._subscribers: dict[type[DomainEvent], list[EventHandler]] = defaultdict(list)
+    def subscribe(self, event_type: type[E], handler: Callable[[E], Awaitable[None]]) -> None:
+        if handler not in self._subscribers[event_type]:
+            self._subscribers[event_type].append(handler)
+            logger.debug("Подписчик %s привязан к %s", handler.__name__, event_type.__name__)
+    async def publish(self, event: DomainEvent) -> None:
+        handlers = self._subscribers.get(type(event), [])
+        for handler in handlers:
+            try:
+                await handler(event)
+            except Exception:
+                logger.exception(
+                    "Ошибка при обработке события %s в %s",
+                    type(event).__name__,
+                    handler.__name__,
+                )
+event_bus = EventBus()
+""",
+    )
+    # 2. Авторизация Telegram initData и сессионные токены (backend/app/domains/auth/telegram.py)
+    write_file(
+        root,
+        "backend/app/domains/auth/telegram.py",
+        """from __future__ import annotations
+import base64
+import hashlib
+import hmac
+import json
+import time
+import uuid
+from typing import Any
+from urllib.parse import parse_qsl
+from fastapi import Depends, Header, HTTPException, status
+from app.core.config import settings
+TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7
+def _sign_payload(payload_bytes: bytes) -> str:
+    secret = getattr(settings, "secret_key", None) or settings.admin_reload_token
+    sig = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
+def issue_session_token(user_id: uuid.UUID, tg_id: int) -> str:
+    body = {
+        "sub": str(user_id),
+        "tg": tg_id,
+        "exp": int(time.time()) + TOKEN_TTL_SECONDS,
+    }
+    raw = json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    encoded_body = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    return f"{encoded_body}.{_sign_payload(raw)}"
+def decode_session_token(token: str) -> dict[str, Any]:
+    if not token or "." not in token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный токен сессии")
+    encoded_body, provided_sig = token.split(".", 1)
+    padded = encoded_body + "=" * (-len(encoded_body) % 4)
+    try:
+        raw = base64.urlsafe_b64decode(padded.encode("ascii"))
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Повреждённый токен сессии") from exc
+    expected_sig = _sign_payload(raw)
+    if not hmac.compare_digest(expected_sig, provided_sig):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Неверная подпись токена сессии")
+    data = json.loads(raw.decode("utf-8"))
+    if int(data.get("exp", 0)) < int(time.time()):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Срок действия сессии истёк")
+    return data
+def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
+    """
+    Проверяет подпись Telegram Mini App initData согласно спецификации Telegram WebApp
+    (HMAC-SHA256 от data_check_string по ключу HMAC-SHA256('WebAppData', bot_token)).
+    """
+    if not init_data or not bot_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Отсутствуют initData или токен бота",
+        )
+    pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+    received_hash = pairs.pop("hash", None)
+    if not received_hash:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует hash")
+    auth_date_raw = pairs.get("auth_date")
+    if auth_date_raw:
+        try:
+            auth_date = int(auth_date_raw)
+            if int(time.time()) - auth_date > 86400 * 7:
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Данные авторизации устарели")
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный auth_date") from exc
+    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
+    secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
+    computed_hash = hmac.new(secret_key, data_check_string.encode("utf-8"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(computed_hash, received_hash):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Недействительная подпись Telegram initData")
+    raw_user = pairs.get("user")
+    if not raw_user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует блок user")
+    try:
+        user_obj = json.loads(raw_user)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный JSON пользователя Telegram") from exc
+    tg_id = user_obj.get("id")
+    if not isinstance(tg_id, int):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный tg_id пользователя")
+    return {
+        "tg_id": tg_id,
+        "username": user_obj.get("username"),
+        "first_name": user_obj.get("first_name") or "Выживший",
+    }
+async def get_current_user_id(
+    authorization: str | None = Header(default=None),
+) -> uuid.UUID:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется Bearer-токен")
+    token = authorization.removeprefix("Bearer ").strip()
+    claims = decode_session_token(token)
+    try:
+        return uuid.UUID(str(claims["sub"]))
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный идентификатор пользователя") from exc
+""",
+    )
+    # 3. Обработчики нарратива, характеров и навыков (backend/app/domains/narrative/handlers.py)
+    write_file(
+        root,
+        "backend/app/domains/narrative/handlers.py",
+        """from __future__ import annotations
+import logging
+import uuid
+from typing import Any
+from sqlalchemy import select
+from app.core.database import AsyncSessionLocal
+from app.core.event_bus import (
+    CraftFailed,
+    ItemCrafted,
+    ItemSalvaged,
+    OnboardingStepCompleted,
+    SkillExpGained,
+    TraitShifted,
+    event_bus,
+)
+from app.core.game_data import game_data_manager
+from app.models.game import Character
+logger = logging.getLogger("skhron.narrative")
+TRAIT_KEYS = ("DARING", "FOLKSY", "CAUTIOUS", "SEER")
+def get_dominant_trait(traits: dict[str, Any] | None) -> str | None:
+    if not traits:
+        return None
+    best_code: str | None = None
+    best_val = 0
+    for code in TRAIT_KEYS:
+        val = int(traits.get(code, 0))
+        if val > best_val:
+            best_val = val
+            best_code = code
+    return best_code
+def _compute_level_from_exp(exp: int, min_lvl: int, max_lvl: int) -> int:
+    lvl = min_lvl
+    threshold = 50
+    acc = 0
+    while lvl < max_lvl and exp >= acc + threshold:
+        acc += threshold
+        lvl += 1
+        threshold = int(threshold * 1.25)
+    return lvl
+async def _grant_skill_exp(char_id: uuid.UUID, skill_code: str, exp_delta: int) -> None:
+    if exp_delta <= 0:
+        return
+    snapshot = game_data_manager.current
+    min_lvl = snapshot.balance.character.min_skill_level
+    max_lvl = snapshot.balance.character.max_skill_level
+    async with AsyncSessionLocal() as db:
+        char = (await db.execute(select(Character).where(Character.id == char_id))).scalar_one_or_none()
+        if char is None:
+            return
+        skills = dict(char.skills or {})
+        entry = dict(skills.get(skill_code, {"level": min_lvl, "exp": 0}))
+        new_exp = int(entry.get("exp", 0)) + exp_delta
+        new_level = _compute_level_from_exp(new_exp, min_lvl, max_lvl)
+        entry["exp"] = new_exp
+        entry["level"] = new_level
+        skills[skill_code] = entry
+        char.skills = skills
+        await db.commit()
+    await event_bus.publish(
+        SkillExpGained(
+            char_id=char_id,
+            skill_code=skill_code,
+            exp_gained=exp_delta,
+            new_level=new_level,
+        )
+    )
+async def _on_item_crafted(event: ItemCrafted) -> None:
+    exp_cfg = game_data_manager.current.balance.crafting.skill_exp
+    gain = exp_cfg.craft_success_base + (exp_cfg.recipe_discovered_bonus if event.is_new_discovery else 0)
+    await _grant_skill_exp(event.char_id, "crafting", gain)
+async def _on_craft_failed(event: CraftFailed) -> None:
+    exp_cfg = game_data_manager.current.balance.crafting.skill_exp
+    await _grant_skill_exp(event.char_id, "crafting", exp_cfg.craft_fail_base)
+async def _on_item_salvaged(event: ItemSalvaged) -> None:
+    exp_cfg = game_data_manager.current.balance.crafting.skill_exp
+    gain = exp_cfg.salvage_base + (exp_cfg.recipe_discovered_bonus if event.discovered_recipe else 0)
+    await _grant_skill_exp(event.char_id, "crafting", gain)
+async def _on_onboarding_completed(event: OnboardingStepCompleted) -> None:
+    trait_choice = event.metadata.get("trait_choice")
+    trait_delta = int(event.metadata.get("trait_delta", 0))
+    if isinstance(trait_choice, str) and trait_choice in TRAIT_KEYS and trait_delta != 0:
+        async with AsyncSessionLocal() as db:
+            char = (await db.execute(select(Character).where(Character.id == event.char_id))).scalar_one_or_none()
+            if char is not None:
+                traits = dict(char.traits or {})
+                new_val = int(traits.get(trait_choice, 0)) + trait_delta
+                traits[trait_choice] = new_val
+                char.traits = traits
+                await db.commit()
+                await event_bus.publish(
+                    TraitShifted(
+                        char_id=event.char_id,
+                        trait_code=trait_choice,
+                        delta=trait_delta,
+                        new_value=new_val,
+                    )
+                )
+def register_domain_handlers() -> None:
+    event_bus.subscribe(ItemCrafted, _on_item_crafted)
+    event_bus.subscribe(CraftFailed, _on_craft_failed)
+    event_bus.subscribe(ItemSalvaged, _on_item_salvaged)
+    event_bus.subscribe(OnboardingStepCompleted, _on_onboarding_completed)
+""",
+    )
+    # 4. Сервис избы, шардирования до 10 игроков и онбординга Шагов 0–5 (backend/app/domains/hut/service.py)
+    write_file(
+        root,
+        "backend/app/domains/hut/service.py",
+        """from __future__ import annotations
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from zoneinfo import ZoneInfo
+from fastapi import HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from app.core.config import settings
+from app.core.event_bus import OnboardingStepCompleted, event_bus
+from app.core.game_data import GameDataSnapshot, game_data_manager
+from app.models.game import (
+    Character,
+    CharacterGender,
+    CharacterStatus,
+    Hut,
+    HutPhase,
+    HutRoom,
+    Item,
+    ItemCategory,
+    ItemRarity,
+    NightDuty,
+    User,
+)
+DEFAULT_ROOMS_ORDER = ("cellar_1", "butchery_2", "smeltery_3", "herbalist_4", "sanctum_5")
+def compute_msk_cycle(now_utc: datetime | None = None) -> tuple[HutPhase, int, str]:
+    now = now_utc or datetime.now(timezone.utc)
+    msk_tz = ZoneInfo(settings.tz)
+    now_msk = now.astimezone(msk_tz)
+    epoch_date = datetime(2026, 12, 8, 0, 0, 0, tzinfo=msk_tz).date()
+    days_since = (now_msk.date() - epoch_date).days
+    phase = HutPhase.DAY if days_since % 2 == 0 else HutPhase.NIGHT
+    day_number = max(1, (days_since // 2) + 1)
+    next_midnight = now_msk.replace(hour=0, minute=0, second=0, microsecond=0)
+    if next_midnight <= now_msk:
+        next_midnight = next_midnight + timedelta(days=1)
+    rem_sec = max(0, int((next_midnight - now_msk).total_seconds()))
+    hh = rem_sec // 3600
+    mm = (rem_sec % 3600) // 60
+    return phase, day_number, f"{hh:02d}:{mm:02d} до 00:00 МСК"
+def serialize_item(item: Item) -> dict[str, Any]:
+    genetics = dict(item.genetics or {})
+    return {
+        "id": str(item.id),
+        "template_code": item.template_code,
+        "name": genetics.get("custom_name") or genetics.get("name") or item.template_code,
+        "category": item.category.value,
+        "quantity": item.quantity,
+        "equipped_slot": item.equipped_slot,
+        "durability": item.durability,
+        "max_durability": item.max_durability,
+        "quality_score": item.quality_score,
+        "rarity": item.rarity.value,
+        "genetics": genetics,
+    }
+def serialize_character_public(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    online_set = set(str(x) for x in online_ids)
+    gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
+    return {
+        "id": str(char.id),
+        "name": char.name,
+        "gender": gender_val,
+        "avatar_variant": char.avatar_variant,
+        "appearance": char.appearance or {
+            "customized": False,
+            "hairstyle": "cropped",
+            "clothing": "peasant_linen",
+            "headgear": "none",
+        },
+        "customization_completed": bool(char.customization_completed),
+        "is_online": str(char.id) in online_set,
+        "room_location": char.room_location,
+        "pos_x": char.pos_x,
+        "pos_y": char.pos_y,
+        "hp": char.hp,
+        "max_hp": char.max_hp,
+        "stamina": char.stamina,
+        "max_stamina": char.max_stamina,
+        "has_chill": char.has_chill,
+        "status": char.status.value,
+        "night_duty": char.night_duty.value,
+        "onboarding_step": char.onboarding_step,
+    }
+def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    base = serialize_character_public(char, online_ids)
+    items = list(char.items or [])
+    base.update(
+        {
+            "skills": dict(char.skills or {}),
+            "traits": dict(char.traits or {}),
+            "unlocked_recipes": list(char.unlocked_recipes or []),
+            "expedition_ends_at": char.expedition_ends_at.isoformat() if char.expedition_ends_at else None,
+            "biography_log": list(char.biography_log or []),
+            "inventory": [serialize_item(it) for it in items],
+        }
+    )
+    return base
+async def _add_item_stack(
+    db: AsyncSession,
+    char: Character,
+    snapshot: GameDataSnapshot,
+    template_code: str,
+    category: ItemCategory,
+    quantity: int,
+    fallback_name: str | None = None,
+) -> None:
+    if quantity <= 0:
+        return
+    mat_def = snapshot.get_material(template_code) if hasattr(snapshot, "get_material") else None
+    riddle_def = snapshot.get_riddle(template_code) if hasattr(snapshot, "get_riddle") else None
+    display_name = (
+        fallback_name
+        or (mat_def.name if mat_def else None)
+        or (riddle_def.title if riddle_def else None)
+        or template_code
+    )
+    if category == ItemCategory.RESOURCE:
+        existing = (
+            await db.execute(
+                select(Item)
+                .where(
+                    Item.owner_char_id == char.id,
+                    Item.template_code == template_code,
+                    Item.category == ItemCategory.RESOURCE,
+                )
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if existing is not None:
+            existing.quantity += quantity
+            return
+    db.add(
+        Item(
+            owner_char_id=char.id,
+            hut_id=char.hut_id,
+            template_code=template_code,
+            category=category,
+            quantity=quantity,
+            durability=25,
+            max_durability=25,
+            quality_score=50,
+            rarity=ItemRarity.COMMON,
+            genetics={"custom_name": display_name},
+        )
+    )
+async def _allocate_hut_with_lock(db: AsyncSession, max_players: int) -> Hut:
+    """Находит избу с местом (< max_players) или создаёт новую избу на 10 игроков."""
+    huts = (await db.execute(select(Hut).order_by(Hut.created_at.asc()).with_for_update())).scalars().all()
+    for hut in huts:
+        count = (
+            await db.execute(select(func.count(Character.id)).where(Character.hut_id == hut.id))
+        ).scalar_one()
+        if int(count) < max_players:
+            return hut
+    phase, day_number, _ = compute_msk_cycle()
+    hut_idx = len(huts) + 1
+    new_hut = Hut(
+        name=f"Изба старосты #{hut_idx}",
+        phase=phase,
+        day_number=day_number,
+        season_chapter=1,
+        door_hp=100,
+        door_max_hp=250,
+        tunnel_level=1,
+        shared_storage={"scrap_metal": 0, "wood_chips": 0, "rags": 0},
+        peddler_stock={},
+        world_flags={},
+    )
+    db.add(new_hut)
+    await db.flush()
+    for code in DEFAULT_ROOMS_ORDER:
+        stations = {"workbench": 1} if code == "cellar_1" else {}
+        db.add(
+            HutRoom(
+                hut_id=new_hut.id,
+                room_code=code,
+                is_unlocked=False,
+                unlock_progress={},
+                stations=stations,
+            )
+        )
+    await db.flush()
+    return new_hut
+class HutService:
+    @staticmethod
+    async def get_or_create_player_session(
+        db: AsyncSession,
+        tg_id: int,
+        username: str | None,
+        first_name: str,
+    ) -> tuple[uuid.UUID, Character]:
+        snapshot = game_data_manager.current
+        max_players = snapshot.balance.hut.max_players
+        user = (await db.execute(select(User).where(User.tg_id == tg_id))).scalar_one_or_none()
+        if user is None:
+            user = User(tg_id=tg_id, username=username, first_name=first_name or "Выживший")
+            db.add(user)
+            await db.flush()
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user.id)
+                .options(selectinload(Character.items))
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            hut = await _allocate_hut_with_lock(db, max_players=max_players)
+            char = Character(
+                user_id=user.id,
+                hut_id=hut.id,
+                name=(first_name or "Выживший")[:64],
+                gender=CharacterGender.MALE,
+                avatar_variant=0,
+                appearance={
+                    "customized": False,
+                    "hairstyle": "cropped",
+                    "clothing": "peasant_linen",
+                    "headgear": "none",
+                },
+                customization_completed=False,
+                room_location="izba",
+                pos_x=0.42,
+                pos_y=0.68,
+                hp=snapshot.balance.character.base_hp,
+                max_hp=snapshot.balance.character.base_hp,
+                stamina=snapshot.balance.character.base_stamina,
+                max_stamina=snapshot.balance.character.base_stamina,
+                has_chill=True,
+                status=CharacterStatus.IDLE,
+                night_duty=NightDuty.SLEEP,
+                skills={"crafting": {"level": 1, "exp": 0}},
+                traits={"DARING": 0, "FOLKSY": 0, "CAUTIOUS": 0, "SEER": 0},
+                unlocked_recipes=[],
+                onboarding_step=0,
+                biography_log=[{"ts": datetime.now(timezone.utc).isoformat(), "text": "Вошёл в остывшую избу старосты."}],
+            )
+            db.add(char)
+            await db.commit()
+            char = (
+                await db.execute(
+                    select(Character)
+                    .where(Character.id == char.id)
+                    .options(selectinload(Character.items))
+                )
+            ).scalar_one()
+        else:
+            await db.commit()
+        return user.id, char
+    @staticmethod
+    async def build_snapshot(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        online_ids: set[str] | list[str],
+    ) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
+        server_phase, server_day, countdown = compute_msk_cycle()
+        if hut.phase != server_phase or hut.day_number != server_day:
+            hut.phase = server_phase
+            hut.day_number = server_day
+            await db.commit()
+        rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
+        residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
+        snapshot = game_data_manager.current
+        narrative = ""
+        try:
+            narrative = snapshot.onboarding.steps.step_0_intro.narrative
+        except Exception:
+            narrative = "За порогом сгущается Мор. Растопите русскую печь и снимите «Озноб»."
+        return {
+            "hut": {
+                "id": str(hut.id),
+                "name": hut.name,
+                "phase": hut.phase.value,
+                "day_number": hut.day_number,
+                "msk_countdown": countdown,
+                "season_chapter": hut.season_chapter,
+                "door_hp": hut.door_hp,
+                "door_max_hp": hut.door_max_hp,
+                "tunnel_level": hut.tunnel_level,
+                "shared_storage": dict(hut.shared_storage or {}),
+                "peddler_stock": dict(hut.peddler_stock or {}),
+                "world_flags": dict(hut.world_flags or {}),
+                "max_players": snapshot.balance.hut.max_players,
+            },
+            "rooms": [
+                {
+                    "room_code": r.room_code,
+                    "is_unlocked": r.is_unlocked,
+                    "unlock_progress": dict(r.unlock_progress or {}),
+                    "stations": dict(r.stations or {}),
+                }
+                for r in rooms
+            ],
+            "residents": [serialize_character_public(c, online_ids) for c in residents],
+            "me": serialize_character_private(char, online_ids),
+            "onboarding_narrative": narrative,
+        }
+    @staticmethod
+    async def stoke_stove(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        choice: str,
+    ) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character).where(Character.user_id == user_id).options(selectinload(Character.items)).with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        valid_choices = {"DARING", "FOLKSY", "CAUTIOUS", "SEER"}
+        if choice not in valid_choices:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Некорректный вариант выбора")
+        if not char.has_chill and char.onboarding_step >= 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="«Озноб» уже снят. Отправляйтесь к дубовой двери на разведку Опушки.",
+            )
+        char.has_chill = False
+        char.stamina = min(char.max_stamina, char.stamina + 20)
+        if char.onboarding_step == 0:
+            char.onboarding_step = 1
+        char.biography_log = [
+            *(char.biography_log or []),
+            {"ts": datetime.now(timezone.utc).isoformat(), "text": f"Растопил печь и принял решение ({choice})."},
+        ]
+        await db.commit()
+        await event_bus.publish(
+            OnboardingStepCompleted(
+                hut_id=char.hut_id,
+                char_id=char.id,
+                step=1,
+                metadata={"trait_choice": choice, "trait_delta": 1},
+            )
+        )
+        return {"message": "Огонь в печи разгорелся, «Озноб» отступил."}
+    @staticmethod
+    async def start_scout(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character).where(Character.user_id == user_id).with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        if char.onboarding_step < 1 or char.has_chill:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Сначала снимите «Озноб» у печи")
+        if char.status == CharacterStatus.EXPEDITION:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Вылазка уже идёт")
+        sec = game_data_manager.current.balance.character.onboarding_first_expedition_seconds
+        char.status = CharacterStatus.EXPEDITION
+        char.expedition_ends_at = datetime.now(timezone.utc) + timedelta(seconds=sec)
+        await db.commit()
+        return {"status": "EXPEDITION", "duration_seconds": sec}
+    @staticmethod
+    async def claim_scout(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        if char.status != CharacterStatus.EXPEDITION:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Активная вылазка не найдена")
+        now = datetime.now(timezone.utc)
+        if char.expedition_ends_at and now < char.expedition_ends_at:
+            rem = int((char.expedition_ends_at - now).total_seconds()) + 1
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Разведка ещё не завершена ({rem} сек.)")
+        snapshot = game_data_manager.current
+        char.status = CharacterStatus.IDLE
+        char.expedition_ends_at = None
+        char.stamina = max(10, char.stamina - 15)
+        if char.onboarding_step < 2:
+            char.onboarding_step = 2
+        await _add_item_stack(db, char, snapshot, "starosta_key", ItemCategory.QUEST, 1, "Ржавый ключ старосты")
+        await _add_item_stack(db, char, snapshot, "dry_branch", ItemCategory.RESOURCE, 2, "Сухой сук")
+        await _add_item_stack(db, char, snapshot, "bast", ItemCategory.RESOURCE, 2, "Лыко")
+        await _add_item_stack(db, char, snapshot, "rusty_nails", ItemCategory.RESOURCE, 1, "Ржавые гвозди")
+        await _add_item_stack(
+            db,
+            char,
+            snapshot,
+            "riddle_knotted_cudgel",
+            ItemCategory.RIDDLE,
+            1,
+            "Обрывок бересты с опушки",
+        )
+        incident_text = "У перевёрнутой телеги мелькнула Шишига — вы успели подобрать ключ старосты и связку хвороста."
+        char.biography_log = [
+            *(char.biography_log or []),
+            {"ts": now.isoformat(), "text": "Вернулся с Заросшей Опушки с ключом старосты и берестой."},
+        ]
+        await db.commit()
+        await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=2))
+        return {
+            "incident_text": incident_text,
+            "loot": [
+                {"name": "Ржавый ключ старосты", "quantity": 1},
+                {"name": "Сухой сук", "quantity": 2},
+                {"name": "Лыко", "quantity": 2},
+                {"name": "Ржавые гвозди", "quantity": 1},
+                {"name": "Обрывок бересты с опушки", "quantity": 1},
+            ],
+        }
+    @staticmethod
+    async def unlock_hatch(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        cellar = (
+            await db.execute(
+                select(HutRoom).where(HutRoom.hut_id == char.hut_id, HutRoom.room_code == "cellar_1").with_for_update()
+            )
+        ).scalar_one_or_none()
+        if cellar is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Помещение cellar_1 не найдено")
+        if not cellar.is_unlocked:
+            key = next((it for it in char.items if it.template_code == "starosta_key"), None)
+            if key is None:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нужен Ржавый ключ старосты")
+            cellar.is_unlocked = True
+        if char.onboarding_step < 3:
+            char.onboarding_step = 3
+        char.room_location = "cellar_1"
+        char.pos_x = 0.45
+        char.pos_y = 0.65
+        await db.commit()
+        await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=3))
+        return {"unlock_text": "Ржавый засов поддался — впереди Сырая клеть и старый верстак."}
+    @staticmethod
+    async def contribute_community(db: AsyncSession, user_id: uuid.UUID, target: str) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id).with_for_update())).scalar_one()
+        nails = next(
+            (it for it in char.items if it.template_code == "rusty_nails" and it.category == ItemCategory.RESOURCE),
+            None,
+        )
+        if nails is None or nails.quantity < 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нужен хотя бы 1 предмет «Ржавые гвозди»")
+        nails.quantity -= 1
+        if nails.quantity <= 0:
+            await db.delete(nails)
+        storage = dict(hut.shared_storage or {})
+        storage["rusty_nails"] = int(storage.get("rusty_nails", 0)) + 1
+        hut.shared_storage = storage
+        if target == "BUTCHERY":
+            butchery = (
+                await db.execute(
+                    select(HutRoom).where(HutRoom.hut_id == hut.id, HutRoom.room_code == "butchery_2").with_for_update()
+                )
+            ).scalar_one_or_none()
+            if butchery:
+                prog = dict(butchery.unlock_progress or {})
+                prog["rusty_nails"] = int(prog.get("rusty_nails", 0)) + 1
+                butchery.unlock_progress = prog
+                if prog["rusty_nails"] >= 2:
+                    butchery.is_unlocked = True
+            msg = "Гвозди вложены в расчистку Мясницкого погреба."
+        else:
+            hut.door_hp = min(hut.door_max_hp, hut.door_hp + 15)
+            msg = "Дубовая дверь избы укреплена (+15 прочности)."
+        if char.onboarding_step < 5:
+            char.onboarding_step = 5
+        char.biography_log = [
+            *(char.biography_log or []),
+            {"ts": datetime.now(timezone.utc).isoformat(), "text": msg},
+        ]
+        await db.commit()
+        await event_bus.publish(OnboardingStepCompleted(hut_id=hut.id, char_id=char.id, step=5))
+        return {"completion_text": msg}
+""",
+    )
+    # 5. Домен 4-слотового ремесла и разбора на утиль (backend/app/domains/crafting/service.py)
+    write_file(
+        root,
+        "backend/app/domains/crafting/service.py",
+        """from __future__ import annotations
+import random
+import uuid
+from collections import Counter
+from typing import Any
+from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from app.core.event_bus import CraftFailed, ItemCrafted, ItemSalvaged, event_bus
+from app.core.game_data import GameDataSnapshot, MaterialDefinition, game_data_manager
+from app.domains.hut.service import serialize_item
+from app.domains.narrative.handlers import get_dominant_trait
+from app.models.game import (
+    Character,
+    CharacterStatus,
+    HutRoom,
+    Item,
+    ItemCategory,
+    ItemRarity,
+)
+ACTIVE_SKILL_LABELS: dict[str, str] = {
+    "heavy_slam": "Тяжёлый обвал",
+    "nimble_step": "Лёгкий шаг",
+    "deep_cast": "Дальний заброс",
+    "armor_crack": "Пролом панциря",
+    "spine_crunch": "Хруст хребта",
+    "cleaving_arc": "Рассекающая дуга",
+}
+async def _add_resource_stack(
+    db: AsyncSession,
+    char: Character,
+    snapshot: GameDataSnapshot,
+    template_code: str,
+    quantity: int,
+) -> None:
+    if quantity <= 0:
+        return
+    mat_def = snapshot.get_material(template_code)
+    display_name = mat_def.name if mat_def else template_code
+    existing = (
+        await db.execute(
+            select(Item)
+            .where(
+                Item.owner_char_id == char.id,
+                Item.template_code == template_code,
+                Item.category == ItemCategory.RESOURCE,
+            )
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        existing.quantity += quantity
+    else:
+        db.add(
+            Item(
+                owner_char_id=char.id,
+                hut_id=char.hut_id,
+                template_code=template_code,
+                category=ItemCategory.RESOURCE,
+                quantity=quantity,
+                durability=10,
+                max_durability=10,
+                quality_score=40,
+                rarity=ItemRarity.COMMON,
+                genetics={"custom_name": display_name},
+            )
+        )
+class CraftingService:
+    @staticmethod
+    async def _load_char_with_rooms(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+    ) -> tuple[Character, dict[str, HutRoom]]:
+        char = (
+            await db.execute(
+                select(Character).where(Character.user_id == user_id).options(selectinload(Character.items))
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == char.hut_id))).scalars().all()
+        return char, {r.room_code: r for r in rooms}
+    @staticmethod
+    async def get_crafting_book(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id)
+        snapshot = game_data_manager.current
+        cellar = rooms_map.get("cellar_1")
+        sanctum = rooms_map.get("sanctum_5")
+        workbench_level = int((cellar.stations or {}).get("workbench", 1)) if (cellar and cellar.is_unlocked) else 0
+        altar_unlocked = bool(sanctum and sanctum.is_unlocked and int((sanctum.stations or {}).get("altar", 0)) >= 1)
+        unlocked_details: list[dict[str, Any]] = []
+        for recipe_code in char.unlocked_recipes or []:
+            recipe = snapshot.recipes_riddles.recipes.get(recipe_code)
+            if recipe is None:
+                continue
+            base_mat = snapshot.get_material(recipe.slots.base)
+            bind_mat = snapshot.get_material(recipe.slots.binding) if recipe.slots.binding else None
+            work_mat = snapshot.get_material(recipe.slots.working_part) if recipe.slots.working_part else None
+            unlocked_details.append(
+                {
+                    "recipe_code": recipe_code,
+                    "name": recipe.name,
+                    "category": recipe.category,
+                    "equipped_slot": recipe.equipped_slot,
+                    "required_workbench_level": recipe.required_workbench_level,
+                    "requires_altar": recipe.requires_altar,
+                    "base_durability": recipe.base_durability,
+                    "base_stats": dict(recipe.base_stats),
+                    "slots": {
+                        "base": {"code": recipe.slots.base, "name": base_mat.name if base_mat else recipe.slots.base},
+                        "binding": (
+                            {"code": recipe.slots.binding, "name": bind_mat.name if bind_mat else recipe.slots.binding}
+                            if recipe.slots.binding
+                            else None
+                        ),
+                        "working_part": (
+                            {
+                                "code": recipe.slots.working_part,
+                                "name": work_mat.name if work_mat else recipe.slots.working_part,
+                            }
+                            if recipe.slots.working_part
+                            else None
+                        ),
+                        "catalyst_optional": recipe.slots.catalyst_optional,
+                    },
+                }
+            )
+        riddles_list: list[dict[str, Any]] = []
+        unlocked_set = set(char.unlocked_recipes or [])
+        for item in char.items or []:
+            if item.category != ItemCategory.RIDDLE:
+                continue
+            riddle_def = snapshot.get_riddle(item.template_code)
+            if riddle_def is None:
+                continue
+            riddles_list.append(
+                {
+                    "item_id": str(item.id),
+                    "riddle_code": item.template_code,
+                    "title": riddle_def.title,
+                    "tier": riddle_def.tier,
+                    "folklore_text": riddle_def.folklore_text,
+                    "is_solved": riddle_def.unlocks_recipe_code in unlocked_set,
+                }
+            )
+        return {
+            "workbench_level": workbench_level,
+            "catalyst_slot_unlocked": workbench_level >= 2,
+            "altar_unlocked": altar_unlocked,
+            "crafting_skill": (char.skills or {}).get("crafting", {"level": 1, "exp": 0}),
+            "unlocked_recipes": unlocked_details,
+            "riddles": riddles_list,
+        }
+    @staticmethod
+    async def craft_item(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        base_item_id: uuid.UUID,
+        binding_item_id: uuid.UUID | None = None,
+        working_part_item_id: uuid.UUID | None = None,
+        catalyst_item_id: uuid.UUID | None = None,
+    ) -> dict[str, Any]:
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id)
+        if char.status not in {CharacterStatus.IDLE, CharacterStatus.CRAFTING}:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Персонаж сейчас занят и не может стоять у верстака",
+            )
+        cellar = rooms_map.get("cellar_1")
+        if cellar is None or not cellar.is_unlocked:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Сначала откройте кованый люк в Сырую клеть",
+            )
+        workbench_lvl = int((cellar.stations or {}).get("workbench", 1))
+        sanctum = rooms_map.get("sanctum_5")
+        at_altar = bool(sanctum and sanctum.is_unlocked and int((sanctum.stations or {}).get("altar", 0)) >= 1)
+        if catalyst_item_id is not None and workbench_lvl < 2:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Слот Катализатора заперт — улучшите Верстак до Ур. 2",
+            )
+        slot_ids: dict[str, uuid.UUID | None] = {
+            "BASE": base_item_id,
+            "BINDING": binding_item_id,
+            "WORKING_PART": working_part_item_id,
+            "CATALYST": catalyst_item_id,
+        }
+        items_by_id = {it.id: it for it in (char.items or [])}
+        usage_counts = Counter(uid for uid in slot_ids.values() if uid is not None)
+        for uid, needed in usage_counts.items():
+            inv_item = items_by_id.get(uid)
+            if inv_item is None or inv_item.category != ItemCategory.RESOURCE:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="В слоты верстака можно класть только ресурсы из вашей сумки",
+                )
+            if inv_item.quantity < needed:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Недостаточно выбранного материала в сумке",
+                )
+        snapshot = game_data_manager.current
+        slot_materials: dict[str, MaterialDefinition] = {}
+        for slot_name, uid in slot_ids.items():
+            if uid is None:
+                continue
+            inv_item = items_by_id[uid]
+            mat_def = snapshot.get_material(inv_item.template_code)
+            if mat_def is None or mat_def.is_scrap:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Утиль нельзя пустить в основу сборки",
+                )
+            if slot_name not in mat_def.allowed_slots:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Материал «{mat_def.name}» не подходит для выбранного гнезда верстака",
+                )
+            if slot_name == "CATALYST" and not mat_def.is_catalyst:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"«{mat_def.name}» не является катализатором",
+                )
+            slot_materials[slot_name] = mat_def
+        matched = snapshot.find_recipe_by_slots(
+            base=items_by_id[base_item_id].template_code,
+            binding=items_by_id[binding_item_id].template_code if binding_item_id else None,
+            working_part=items_by_id[working_part_item_id].template_code if working_part_item_id else None,
+        )
+        recipe_valid = False
+        if matched is not None:
+            _, recipe = matched
+            if workbench_lvl >= recipe.required_workbench_level and (not recipe.requires_altar or at_altar):
+                recipe_valid = True
+        if not recipe_valid:
+            fail_cfg = snapshot.balance.crafting.failed_craft
+            loss_ratio = max(
+                0.10,
+                fail_cfg.base_material_loss_ratio - (workbench_lvl - 1) * fail_cfg.workbench_loss_reduction_per_level,
+            )
+            scrap_gained: Counter[str] = Counter()
+            lost_names: list[str] = []
+            saved_names: list[str] = []
+            for slot_name, uid in slot_ids.items():
+                if uid is None:
+                    continue
+                inv_item = items_by_id[uid]
+                mat_def = slot_materials[slot_name]
+                if random.random() < loss_ratio:
+                    inv_item.quantity -= 1
+                    lost_names.append(mat_def.name)
+                    scrap_code = fail_cfg.scrap_by_material_group.get(mat_def.group)
+                    if scrap_code:
+                        scrap_gained[scrap_code] += 1
+                else:
+                    saved_names.append(mat_def.name)
+            for inv_item in list(items_by_id.values()):
+                if inv_item.quantity <= 0:
+                    await db.delete(inv_item)
+            for scrap_code, qty in scrap_gained.items():
+                await _add_resource_stack(db, char, snapshot, scrap_code, qty)
+            char.room_location = "cellar_1"
+            char.pos_x = 0.34
+            char.pos_y = 0.72
+            await db.commit()
+            await event_bus.publish(
+                CraftFailed(
+                    hut_id=char.hut_id,
+                    char_id=char.id,
+                    workbench_level=workbench_lvl,
+                    scrap_gained=dict(scrap_gained),
+                )
+            )
+            return {
+                "outcome": "FAILED",
+                "message": "Заготовка треснула: детали не сошлись в единую снасть.",
+                "lost_materials": lost_names,
+                "saved_materials": saved_names,
+                "scrap_gained": [
+                    {
+                        "template_code": code,
+                        "name": snapshot.get_material(code).name if snapshot.get_material(code) else code,
+                        "quantity": qty,
+                    }
+                    for code, qty in scrap_gained.items()
+                ],
+            }
+        assert matched is not None
+        recipe_code, recipe = matched
+        for uid in slot_ids.values():
+            if uid is None:
+                continue
+            items_by_id[uid].quantity -= 1
+        for inv_item in list(items_by_id.values()):
+            if inv_item.quantity <= 0:
+                await db.delete(inv_item)
+        cat_mat = slot_materials.get("CATALYST")
+        b_mat = sum(m.tier_value for m in slot_materials.values())
+        s_craft = int((char.skills or {}).get("crafting", {}).get("level", 1))
+        qf = snapshot.balance.crafting.quality_formula
+        dominant_trait = get_dominant_trait(char.traits)
+        r_rng = random.randint(qf.rng_min, qf.rng_max)
+        catalyst_bonus = 0
+        if cat_mat is not None:
+            catalyst_bonus += qf.catalyst_rng_shift
+            if dominant_trait == "SEER":
+                catalyst_bonus += qf.seer_trait_catalyst_bonus
+        quality_score = round(b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus)
+        rarity_code, tier_cfg = snapshot.resolve_rarity_tier(
+            quality_score=quality_score,
+            has_catalyst=cat_mat is not None,
+            at_altar=at_altar,
+        )
+        priority_slots = ["BASE", "WORKING_PART", "CATALYST", "BINDING"]
+        candidate_perk_codes: list[str] = []
+        for s_name in priority_slots:
+            m = slot_materials.get(s_name)
+            if m and m.gene_perk and m.gene_perk not in candidate_perk_codes:
+                candidate_perk_codes.append(m.gene_perk)
+        inherited_perks: list[dict[str, Any]] = []
+        total_durability_bonus = 0.0
+        flat_dmg_bonus = 0.0
+        for perk_code in candidate_perk_codes[: tier_cfg.inherited_perks_count]:
+            perk_def = snapshot.get_perk(perk_code)
+            if perk_def is None:
+                continue
+            inherited_perks.append(
+                {
+                    "code": perk_code,
+                    "name": perk_def.name,
+                    "description": perk_def.description,
+                    "modifiers": dict(perk_def.modifiers),
+                }
+            )
+            total_durability_bonus += float(perk_def.modifiers.get("durability_mult", 0.0))
+            flat_dmg_bonus += float(perk_def.modifiers.get("dmg_flat", 0.0))
+        scaled_stats: dict[str, float] = {}
+        for stat_key, base_val in recipe.base_stats.items():
+            jitter = random.uniform(0.95, 1.05)
+            val = base_val * tier_cfg.stat_multiplier * jitter
+            if stat_key in {"dmg_min", "dmg_max"} and flat_dmg_bonus != 0.0:
+                val += flat_dmg_bonus
+            scaled_stats[stat_key] = round(val, 2) if isinstance(base_val, float) or val < 10 else round(val)
+        max_dur = max(
+            8,
+            round(recipe.base_durability * tier_cfg.durability_multiplier * (1.0 + total_durability_bonus)),
+        )
+        active_skill_obj: dict[str, Any] | None = None
+        if tier_cfg.grants_active_skill and recipe.active_skills_pool:
+            chosen_skill_code = random.choice(recipe.active_skills_pool)
+            active_skill_obj = {
+                "code": chosen_skill_code,
+                "name": ACTIVE_SKILL_LABELS.get(chosen_skill_code, chosen_skill_code),
+                "cooldown": 3 if rarity_code == "MYTHIC" else 4,
+            }
+        used_material_codes = [items_by_id[uid].template_code for uid in slot_ids.values() if uid is not None]
+        crafted_item = Item(
+            owner_char_id=char.id,
+            hut_id=char.hut_id,
+            template_code=recipe_code,
+            category=ItemCategory(recipe.category),
+            quantity=1,
+            equipped_slot=None,
+            durability=max_dur,
+            max_durability=max_dur,
+            quality_score=quality_score,
+            rarity=ItemRarity(rarity_code),
+            genetics={
+                "custom_name": f"{tier_cfg.label}: {recipe.name}",
+                "materials": used_material_codes,
+                "stats": scaled_stats,
+                "perks": inherited_perks,
+                "active_skill": active_skill_obj,
+            },
+        )
+        db.add(crafted_item)
+        unlocked_list = list(char.unlocked_recipes or [])
+        is_new_discovery = recipe_code not in unlocked_list
+        if is_new_discovery:
+            unlocked_list.append(recipe_code)
+            char.unlocked_recipes = unlocked_list
+        if char.onboarding_step == 3 and recipe_code == "knotted_cudgel":
+            char.onboarding_step = 4
+        char.room_location = "cellar_1"
+        char.pos_x = 0.34
+        char.pos_y = 0.72
+        await db.commit()
+        await db.refresh(crafted_item)
+        await event_bus.publish(
+            ItemCrafted(
+                hut_id=char.hut_id,
+                char_id=char.id,
+                recipe_code=recipe_code,
+                quality_score=quality_score,
+                rarity=rarity_code,
+                is_new_discovery=is_new_discovery,
+            )
+        )
+        return {
+            "outcome": "SUCCESS",
+            "is_new_discovery": is_new_discovery,
+            "quality_breakdown": {
+                "b_mat": b_mat,
+                "s_craft_bonus": round(s_craft * qf.skill_multiplier, 1),
+                "r_rng": r_rng,
+                "catalyst_bonus": catalyst_bonus,
+                "total_q": quality_score,
+            },
+            "item": serialize_item(crafted_item),
+        }
+    @staticmethod
+    async def salvage_item(db: AsyncSession, user_id: uuid.UUID, item_id: uuid.UUID) -> dict[str, Any]:
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id)
+        cellar = rooms_map.get("cellar_1")
+        if cellar is None or not cellar.is_unlocked:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Для разбора вещей нужен доступ к верстаку в Сырой клети",
+            )
+        target = next((it for it in (char.items or []) if it.id == item_id), None)
+        if target is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
+        if target.category not in {ItemCategory.WEAPON, ItemCategory.ARMOR, ItemCategory.TOOL}:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Разобрать на утиль можно только оружие, броню или инструмент",
+            )
+        if target.equipped_slot is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Сначала снимите вещь с персонажа перед разбором",
+            )
+        snapshot = game_data_manager.current
+        salvage_cfg = snapshot.balance.crafting.salvage
+        fail_cfg = snapshot.balance.crafting.failed_craft
+        s_craft = int((char.skills or {}).get("crafting", {}).get("level", 1))
+        dominant_trait = get_dominant_trait(char.traits)
+        return_ratio = salvage_cfg.min_return_ratio + (s_craft * salvage_cfg.skill_bonus_per_level)
+        if dominant_trait == "CAUTIOUS":
+            return_ratio += salvage_cfg.cautious_trait_bonus
+        return_ratio = min(salvage_cfg.max_return_ratio, return_ratio)
+        mat_codes: list[str] = list((target.genetics or {}).get("materials", []))
+        if not mat_codes and target.template_code in snapshot.recipes_riddles.recipes:
+            rec = snapshot.recipes_riddles.recipes[target.template_code]
+            mat_codes = [c for c in (rec.slots.base, rec.slots.binding, rec.slots.working_part) if c]
+        if not mat_codes:
+            mat_codes = ["dry_branch", "rusty_nails"]
+        scrap_gained: Counter[str] = Counter()
+        recovered_rare: list[dict[str, Any]] = []
+        rare_chance = min(
+            salvage_cfg.rare_component_recover_max,
+            salvage_cfg.rare_component_recover_base + s_craft * 0.003,
+        )
+        for code in mat_codes:
+            mat_def = snapshot.get_material(code)
+            if mat_def is None:
+                continue
+            if mat_def.tier_value >= 20 and random.random() < rare_chance:
+                await _add_resource_stack(db, char, snapshot, code, 1)
+                recovered_rare.append({"template_code": code, "name": mat_def.name, "quantity": 1})
+                continue
+            scrap_code = fail_cfg.scrap_by_material_group.get(mat_def.group, "scrap_metal")
+            base_units = max(1, round((mat_def.tier_value / 10.0) * return_ratio * 2))
+            scrap_gained[scrap_code] += base_units
+        for scrap_code, qty in scrap_gained.items():
+            await _add_resource_stack(db, char, snapshot, scrap_code, qty)
+        discovered_recipe: str | None = None
+        if (
+            target.template_code in snapshot.recipes_riddles.recipes
+            and target.template_code not in (char.unlocked_recipes or [])
+        ):
+            discover_chance = min(0.45, 0.12 + s_craft * 0.01)
+            if random.random() < discover_chance:
+                unlocked = list(char.unlocked_recipes or [])
+                unlocked.append(target.template_code)
+                char.unlocked_recipes = unlocked
+                discovered_recipe = target.template_code
+        template_code = target.template_code
+        rarity_val = target.rarity.value
+        item_display_name = (target.genetics or {}).get("custom_name", template_code)
+        if target.quantity > 1:
+            target.quantity -= 1
+        else:
+            await db.delete(target)
+        await db.commit()
+        await event_bus.publish(
+            ItemSalvaged(
+                hut_id=char.hut_id,
+                char_id=char.id,
+                template_code=template_code,
+                rarity=rarity_val,
+                scrap_gained=dict(scrap_gained),
+                discovered_recipe=discovered_recipe,
+            )
+        )
+        return {
+            "salvaged_item_name": item_display_name,
+            "scrap_gained": [
+                {
+                    "template_code": code,
+                    "name": snapshot.get_material(code).name if snapshot.get_material(code) else code,
+                    "quantity": qty,
+                }
+                for code, qty in scrap_gained.items()
+            ],
+            "recovered_rare": recovered_rare,
+            "discovered_recipe": (
+                {
+                    "recipe_code": discovered_recipe,
+                    "name": snapshot.recipes_riddles.recipes[discovered_recipe].name,
+                }
+                if discovered_recipe
+                else None
+            ),
+        }
+    @staticmethod
+    async def transcribe_riddle(db: AsyncSession, user_id: uuid.UUID, recipe_code: str) -> dict[str, Any]:
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id)
+        if recipe_code not in (char.unlocked_recipes or []):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Вы ещё не разгадали этот рецепт, чтобы переписать его на бересту",
+            )
+        snapshot = game_data_manager.current
+        riddle_entry = next(
+            (
+                (r_code, r_def)
+                for r_code, r_def in snapshot.recipes_riddles.riddles.items()
+                if r_def.unlocks_recipe_code == recipe_code
+            ),
+            None,
+        )
+        if riddle_entry is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Для этого рецепта нет берестяного свитка")
+        bast = next(
+            (it for it in (char.items or []) if it.template_code == "bast" and it.category == ItemCategory.RESOURCE),
+            None,
+        )
+        if bast is None or bast.quantity < 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Для записи загадки нужен 1 пучок Лыка")
+        bast.quantity -= 1
+        if bast.quantity <= 0:
+            await db.delete(bast)
+        riddle_code, riddle_def = riddle_entry
+        scroll = Item(
+            owner_char_id=char.id,
+            hut_id=char.hut_id,
+            template_code=riddle_code,
+            category=ItemCategory.RIDDLE,
+            quantity=1,
+            durability=10,
+            max_durability=10,
+            quality_score=50,
+            rarity=ItemRarity.COMMON,
+            genetics={"custom_name": riddle_def.title},
+        )
+        db.add(scroll)
+        await db.commit()
+        await db.refresh(scroll)
+        return {
+            "message": f"Загадка «{riddle_def.title}» переписана на свежую бересту.",
+            "scroll": serialize_item(scroll),
+        }
+    @staticmethod
+    async def toggle_equip_item(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        item_id: uuid.UUID,
+        equip: bool,
+    ) -> dict[str, Any]:
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id)
+        target = next((it for it in (char.items or []) if it.id == item_id), None)
+        if target is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
+        if not equip:
+            target.equipped_slot = None
+            await db.commit()
+            return {"item_id": str(target.id), "equipped_slot": None}
+        if target.category not in {ItemCategory.WEAPON, ItemCategory.ARMOR, ItemCategory.TOOL}:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Этот предмет нельзя экипировать")
+        snapshot = game_data_manager.current
+        recipe = snapshot.recipes_riddles.recipes.get(target.template_code)
+        slot_name = recipe.equipped_slot if (recipe and recipe.equipped_slot) else "MAIN_HAND"
+        for other in char.items or []:
+            if other.id != target.id and other.equipped_slot == slot_name:
+                other.equipped_slot = None
+        target.equipped_slot = slot_name
+        await db.commit()
+        return {"item_id": str(target.id), "equipped_slot": slot_name}
+""",
+    )
+    # 6. Эндпоинты авторизации и крафта (backend/app/api/auth.py и backend/app/api/crafting.py)
+    write_file(
+        root,
+        "backend/app/api/auth.py",
+        """from __future__ import annotations
+import uuid
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.config import settings
+from app.core.database import get_db
+from app.domains.auth.telegram import issue_session_token, verify_telegram_init_data
+from app.domains.hut.service import HutService
+from app.ws.manager import ws_manager
+router = APIRouter(prefix="/auth", tags=["auth"])
+class TelegramAuthRequest(BaseModel):
+    init_data: str = ""
+    dev_tg_id: int | None = None
+    dev_name: str | None = None
+@router.post("/telegram")
+async def auth_telegram(
+    body: TelegramAuthRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, object]:
+    if body.init_data:
+        identity = verify_telegram_init_data(body.init_data, settings.bot_token)
+    elif settings.app_env.lower() == "development" and body.dev_tg_id is not None:
+        identity = {
+            "tg_id": int(body.dev_tg_id),
+            "username": None,
+            "first_name": (body.dev_name or f"Выживший #{int(body.dev_tg_id) % 100}")[:128],
+        }
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуются подлинные данные Telegram initData",
+        )
+    user_id, char = await HutService.get_or_create_player_session(
+        db=db,
+        tg_id=identity["tg_id"],
+        username=identity["username"],
+        first_name=identity["first_name"],
+    )
+    token = issue_session_token(user_id=user_id, tg_id=identity["tg_id"])
+    online_ids = await ws_manager.get_online_char_ids(char.hut_id)
+    snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
+    return {"access_token": token, "snapshot": snapshot}
+""",
+    )
+    write_file(
+        root,
+        "backend/app/api/crafting.py",
+        """from __future__ import annotations
+import uuid
+from typing import Any
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.database import get_db
+from app.domains.auth.telegram import get_current_user_id
+from app.domains.crafting.service import CraftingService
+from app.domains.hut.service import HutService, serialize_character_public
+from app.models.game import Character
+from app.ws.manager import ws_manager
+router = APIRouter(prefix="/crafting", tags=["crafting"])
+class CraftRequest(BaseModel):
+    base_item_id: uuid.UUID
+    binding_item_id: uuid.UUID | None = None
+    working_part_item_id: uuid.UUID | None = None
+    catalyst_item_id: uuid.UUID | None = None
+class SalvageRequest(BaseModel):
+    item_id: uuid.UUID
+class TranscribeRequest(BaseModel):
+    recipe_code: str
+class EquipRequest(BaseModel):
+    item_id: uuid.UUID
+    equip: bool = True
+async def _with_hut_sync(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one()
+    online_ids = await ws_manager.get_online_char_ids(char.hut_id)
+    await ws_manager.broadcast_hut(
+        hut_id=char.hut_id,
+        event_type="PLAYER_STATE_CHANGED",
+        payload=serialize_character_public(char, online_ids),
+        exclude_char_id=char.id,
+    )
+    snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
+    return {"result": payload, "snapshot": snapshot}
+@router.get("/book")
+async def get_crafting_book(
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    return await CraftingService.get_crafting_book(db, user_id)
+@router.post("/craft")
+async def craft_on_workbench(
+    body: CraftRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    res = await CraftingService.craft_item(
+        db=db,
+        user_id=user_id,
+        base_item_id=body.base_item_id,
+        binding_item_id=body.binding_item_id,
+        working_part_item_id=body.working_part_item_id,
+        catalyst_item_id=body.catalyst_item_id,
+    )
+    return await _with_hut_sync(db, user_id, res)
+@router.post("/salvage")
+async def salvage_item(
+    body: SalvageRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    res = await CraftingService.salvage_item(db, user_id, body.item_id)
+    return await _with_hut_sync(db, user_id, res)
+@router.post("/transcribe")
+async def transcribe_riddle_scroll(
+    body: TranscribeRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    res = await CraftingService.transcribe_riddle(db, user_id, body.recipe_code)
+    return await _with_hut_sync(db, user_id, res)
+@router.post("/equip")
+async def equip_or_unequip_item(
+    body: EquipRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    res = await CraftingService.toggle_equip_item(db, user_id, body.item_id, body.equip)
+    return await _with_hut_sync(db, user_id, res)
+""",
+    )
+    print("PACKAGE 2 APPLIED: auth, event_bus, narrative handlers, HutService (0-5) & CraftingService.")
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)

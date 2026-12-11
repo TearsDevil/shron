@@ -1,0 +1,1330 @@
+Ниже — Пакет №4: недостающие модули клиентской части Telegram Mini App «Схрон» (полноэкранный режим TMA, тактильный стиль «Театр теней и бересты» с шрифтами Cormorant Garamond и PT Serif, 4-слотовый верстак с расчётом качества $Q$, карта троп, берестяная книга, общий ларь, печь с 4 чертами характера, Zustand-хранилище с WebSocket-синхронизацией до 10 игроков и пошаговым обучением 0–5).
+Все файлы ниже дополняют уже созданные ранее модули (package.json, vite.config.ts, index.html, api/client.ts, game/ShelterCanvas.tsx, game/spriteChromaKey.ts, ui/HudOverlay.tsx, App.tsx, main.tsx) без их дублирования и полностью совместимы с API и событиями из Пакетов №1–3.
+1. Типы данных клиента (frontend/src/types/game.ts)
+export type DayPhase = "DAY" | "NIGHT";
+export type TraitCode = "DARING" | "FOLKSY" | "CAUTIOUS" | "SEER";
+export type ItemCategory =
+  | "RESOURCE"
+  | "WEAPON"
+  | "ARMOR"
+  | "TOOL"
+  | "CONSUMABLE"
+  | "RIDDLE"
+  | "QUEST";
+export type ItemRarity = "TRASH" | "COMMON" | "FINE" | "ENCHANTED" | "MYTHIC";
+export type ModalKind =
+  | "NONE"
+  | "STOVE"
+  | "MAP"
+  | "WORKBENCH"
+  | "BAG"
+  | "CHEST"
+  | "CHRONICLE";
+export interface InventoryItem {
+  id: string;
+  template_code: string;
+  category: ItemCategory;
+  quantity: number;
+  equipped_slot: string | null;
+  durability: number;
+  max_durability: number;
+  quality_score: number;
+  rarity: ItemRarity;
+  genetics: {
+    custom_name?: string;
+    materials?: string[];
+    stats?: Record<string, number>;
+    perks?: Array<{ code: string; name: string; modifiers?: Record<string, number> }>;
+    active_skill?: string | null;
+    stamina_restore?: number;
+  };
+}
+export interface ResidentPublic {
+  id: string;
+  name: string;
+  avatar_variant: number;
+  room_location: string;
+  pos_x: number;
+  pos_y: number;
+  status: "IDLE" | "EXPEDITION" | "TUNNEL_NIGHT" | "CRAFTING" | "RESTING";
+  has_chill: boolean;
+  is_online: boolean;
+}
+export interface CharacterSelf extends ResidentPublic {
+  hp: number;
+  max_hp: number;
+  stamina: number;
+  max_stamina: number;
+  onboarding_step: number;
+  expedition_ends_at: string | null;
+  skills: Record<string, { level: number; exp: number }>;
+  traits: Record<TraitCode, number>;
+  unlocked_recipes: string[];
+  biography_log: Array<{ ts: string; text: string }>;
+  inventory: InventoryItem[];
+}
+export interface HutRoomState {
+  room_code: string;
+  name: string;
+  is_unlocked: boolean;
+  unlock_progress: Record<string, number>;
+  stations: Record<string, number>;
+}
+export interface HutState {
+  id: string;
+  name: string;
+  phase: DayPhase;
+  day_number: number;
+  season_chapter: number;
+  door_hp: number;
+  door_max_hp: number;
+  max_players: number;
+  shared_storage: Record<string, number>;
+}
+export interface HutSnapshot {
+  hut: HutState;
+  rooms: HutRoomState[];
+  me: CharacterSelf;
+  residents: ResidentPublic[];
+  onboarding_narrative?: string;
+}
+export interface CraftingRecipeInfo {
+  code: string;
+  name: string;
+  category: ItemCategory;
+  equipped_slot: string | null;
+  slots: {
+    base: string;
+    binding: string | null;
+    working_part: string | null;
+  };
+  base_stats: Record<string, number>;
+  base_durability: number;
+  unlocked: boolean;
+}
+export interface BirchRiddleInfo {
+  code: string;
+  recipe_code: string;
+  title: string;
+  verse: string;
+  hint: string;
+  transcribed: boolean;
+}
+export interface CraftingBook {
+  recipes: CraftingRecipeInfo[];
+  riddles: BirchRiddleInfo[];
+}
+2. Тактильные стили и полноэкранный режим Telegram Mini App (frontend/src/styles/tactile.css)
+:root {
+  --bg-void: #0d0b09;
+  --oak-dark: #1d1510;
+  --oak-mid: #2c2017;
+  --birch-light: #e7d5b4;
+  --birch-mid: #d3bc94;
+  --birch-ink: #241911;
+  --iron-border: #6f5a44;
+  --amber-glow: #e6a145;
+  --wax-red: #8c231c;
+  --wax-red-hover: #a82b22;
+  --safe-top: var(--tg-viewport-content-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--tg-viewport-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--birch-light);
+  font-family: "PT Serif", Georgia, serif;
+}
+.tma-shell {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #231a13 0%, #0d0b09 85%);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+}
+.shelter-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+/* Верхний и нижний HUD с учётом вырезов Telegram Fullscreen */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: calc(var(--safe-top) + 8px) 12px 8px;
+  background: linear-gradient(180deg, rgba(13, 11, 9, 0.92) 0%, rgba(13, 11, 9, 0) 100%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hud-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.phase-badge {
+  pointer-events: auto;
+  background: linear-gradient(180deg, #2d2219 0%, #19130e 100%);
+  border: 1px solid var(--iron-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--birch-light);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+.stat-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stat-pill {
+  position: relative;
+  overflow: hidden;
+  background: rgba(20, 15, 11, 0.88);
+  border: 1px solid #524130;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  z-index: 1;
+}
+.stat-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  opacity: 0.34;
+  z-index: -1;
+  transition: width 0.25s ease;
+}
+.quest-strip {
+  background: linear-gradient(90deg, rgba(231, 213, 180, 0.94), rgba(211, 188, 148, 0.94));
+  color: var(--birch-ink);
+  border: 1px solid #7d5c37;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+.hud-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: 8px 12px calc(var(--safe-bottom) + 10px);
+  background: linear-gradient(0deg, rgba(13, 11, 9, 0.95) 0%, rgba(13, 11, 9, 0) 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hud-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  background: linear-gradient(180deg, #322419 0%, #1c140e 100%);
+  border: 1.5px solid var(--iron-border);
+  border-radius: 8px;
+  color: var(--birch-light);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, 0.14), 0 4px 10px rgba(0, 0, 0, 0.7);
+}
+.hud-btn:active {
+  transform: translateY(1px);
+  border-color: var(--amber-glow);
+}
+.tactile-toast {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 74px);
+  left: 14px;
+  right: 14px;
+  z-index: 30;
+  background: #231912;
+  border: 1.5px solid var(--amber-glow);
+  color: var(--birch-light);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+}
+/* Модальные окна (Дуб, Береста, Сургуч, Кованое железо) */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(8, 6, 5, 0.82);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bottom) + 12px);
+}
+.oak-modal {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background-color: var(--oak-dark);
+  background-size: cover;
+  background-position: center;
+  border: 2px solid #755b3e;
+  border-radius: 12px;
+  padding: 16px 14px 14px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 12px 34px rgba(0, 0, 0, 0.92);
+}
+.birch-card {
+  background: linear-gradient(180deg, rgba(233, 216, 184, 0.96) 0%, rgba(213, 190, 150, 0.96) 100%);
+  color: var(--birch-ink);
+  border: 1.5px solid #8a663e;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+.modal-title {
+  margin: 0 0 8px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: inherit;
+}
+.wax-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid #e09f87;
+  background: radial-gradient(circle at 35% 35%, #b33026, var(--wax-red));
+  color: #f9ead2;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+.wax-close:active {
+  background: var(--wax-red-hover);
+  transform: scale(0.95);
+}
+.iron-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #3b2d22 0%, #211811 100%);
+  border: 1.5px solid #8c6e4b;
+  border-radius: 7px;
+  color: #f6e7ca;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 226, 179, 0.18), 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.iron-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.iron-btn:not(:disabled):active {
+  border-color: var(--amber-glow);
+  transform: translateY(1px);
+}
+.birch-choice {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  margin-top: 6px;
+  background: rgba(244, 232, 208, 0.9);
+  border: 1px solid #8c663b;
+  border-radius: 6px;
+  color: var(--birch-ink);
+  font-family: "PT Serif", serif;
+  font-size: 12.5px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.birch-choice:active {
+  background: #fff6e3;
+  border-color: #543818;
+}
+/* 4-слотовый Верстак */
+.wb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.wb-slot {
+  min-height: 68px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(22, 16, 12, 0.9);
+  border: 1.5px dashed #7a6042;
+  color: var(--birch-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.wb-slot--filled {
+  border-style: solid;
+  border-color: var(--amber-glow);
+  background: rgba(44, 31, 21, 0.95);
+}
+.wb-slot--locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-style: solid;
+  border-color: #4a3b2c;
+}
+.rarity-TRASH { color: #9c958c; }
+.rarity-COMMON { color: #e7d5b4; }
+.rarity-FINE { color: #7bc47f; }
+.rarity-ENCHANTED { color: #6ab0f3; }
+.rarity-MYTHIC { color: #e89b3c; }
+3. Хранилище состояния и WebSocket-синхронизация (frontend/src/store/useGameStore.ts)
+Подключает полноэкранный режим Telegram (requestFullscreen / expand), авторизует через /auth/telegram, держит WebSocket /ws/hut/{hut_id} с автоматическим переподключением и управляет всеми шагами онбординга (0–5) и крафтом.
+import { create } from "zustand";
+import { gameApi } from "../api/client";
+import type {
+  CraftingBook,
+  DayPhase,
+  HutSnapshot,
+  ModalKind,
+  ResidentPublic,
+  TraitCode,
+} from "../types/game";
+interface ChroniclePopupData {
+  title: string;
+  body: string;
+  lootSummary?: string[];
+}
+interface GameStore {
+  token: string | null;
+  snapshot: HutSnapshot | null;
+  craftingBook: CraftingBook | null;
+  isLoading: boolean;
+  error: string | null;
+  activeModal: ModalKind;
+  localPhaseOverride: DayPhase | null;
+  toast: string | null;
+  chroniclePopup: ChroniclePopupData | null;
+  wsConnected: boolean;
+  initGame: () => Promise<void>;
+  disposeGame: () => void;
+  setActiveModal: (modal: ModalKind) => void;
+  closeChroniclePopup: () => void;
+  togglePreviewPhase: () => void;
+  showToast: (text: string) => void;
+  moveLocalCharacter: (roomLocation: string, posX: number, posY: number) => void;
+  stokeStove: (choice: TraitCode) => Promise<void>;
+  startScout: () => Promise<void>;
+  claimScout: () => Promise<void>;
+  unlockHatch: () => Promise<void>;
+  firstCraft: () => Promise<void>;
+  contributeCommunity: (target: "DOOR" | "BUTCHERY") => Promise<void>;
+  loadCraftingBook: () => Promise<void>;
+  craftItem: (payload: {
+    base_item_id: string;
+    binding_item_id: string | null;
+    working_part_item_id: string | null;
+    catalyst_item_id: string | null;
+  }) => Promise<void>;
+  salvageItem: (itemId: string) => Promise<void>;
+  transcribeRiddle: (recipeCode: string) => Promise<void>;
+  toggleEquip: (itemId: string, equip: boolean) => Promise<void>;
+}
+let wsInstance: WebSocket | null = null;
+let reconnectTimer: number | null = null;
+let toastTimer: number | null = null;
+function enableTelegramFullscreen(): void {
+  const tg = (
+    window as unknown as {
+      Telegram?: {
+        WebApp?: {
+          ready?: () => void;
+          expand?: () => void;
+          requestFullscreen?: () => void;
+          disableVerticalSwipes?: () => void;
+          setHeaderColor?: (color: string) => void;
+          setBackgroundColor?: (color: string) => void;
+        };
+      };
+    }
+  ).Telegram?.WebApp;
+  if (!tg) return;
+  tg.ready?.();
+  tg.expand?.();
+  tg.disableVerticalSwipes?.();
+  tg.setHeaderColor?.("#0d0b09");
+  tg.setBackgroundColor?.("#0d0b09");
+  try {
+    tg.requestFullscreen?.();
+  } catch {
+    // Доступно в Bot API 8.0+; на старых клиентах работает expand()
+  }
+}
+function buildWsUrl(hutId: string, token: string): string {
+  const apiEnv = import.meta.env.VITE_API_URL as string | undefined;
+  if (apiEnv && apiEnv.startsWith("http")) {
+    const wsBase = apiEnv.replace(/^http/, "ws").replace(/\/api\/?$/, "");
+    return `${wsBase}/ws/hut/${hutId}?token=${encodeURIComponent(token)}`;
+  }
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}/ws/hut/${hutId}?token=${encodeURIComponent(token)}`;
+}
+export const useGameStore = create<GameStore>((set, get) => {
+  const connectWs = (hutId: string, token: string) => {
+    if (wsInstance) {
+      wsInstance.onclose = null;
+      wsInstance.close();
+      wsInstance = null;
+    }
+    if (reconnectTimer !== null) {
+      window.clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    const ws = new WebSocket(buildWsUrl(hutId, token));
+    wsInstance = ws;
+    ws.onopen = () => {
+      if (wsInstance === ws) set({ wsConnected: true });
+    };
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(String(ev.data)) as Record<string, unknown>;
+        const snap = get().snapshot;
+        if (!snap) return;
+        if (msg.type === "HUT_SNAPSHOT" && msg.snapshot) {
+          set({ snapshot: msg.snapshot as HutSnapshot });
+        } else if (msg.type === "PLAYER_MOVED" && typeof msg.char_id === "string") {
+          const updated = snap.residents.map((r: ResidentPublic) =>
+            r.id === msg.char_id
+              ? {
+                  ...r,
+                  room_location: String(msg.room_location ?? r.room_location),
+                  pos_x: Number(msg.pos_x ?? r.pos_x),
+                  pos_y: Number(msg.pos_y ?? r.pos_y),
+                }
+              : r
+          );
+          set({ snapshot: { ...snap, residents: updated } });
+        } else if (msg.type === "PLAYER_STATE_CHANGED" || msg.type === "ONBOARDING_STEP") {
+          void gameApi.getSnapshot(token).then((fresh) => set({ snapshot: fresh }));
+        }
+      } catch {
+        // Игнорируем некорректные фреймы
+      }
+    };
+    ws.onclose = () => {
+      if (wsInstance === ws) {
+        wsInstance = null;
+        set({ wsConnected: false });
+        reconnectTimer = window.setTimeout(() => connectWs(hutId, token), 2500);
+      }
+    };
+  };
+  return {
+    token: null,
+    snapshot: null,
+    craftingBook: null,
+    isLoading: true,
+    error: null,
+    activeModal: "NONE",
+    localPhaseOverride: null,
+    toast: null,
+    chroniclePopup: null,
+    wsConnected: false,
+    initGame: async () => {
+      enableTelegramFullscreen();
+      set({ isLoading: true, error: null });
+      try {
+        const auth = await gameApi.authTelegram();
+        set({
+          token: auth.access_token,
+          snapshot: auth.snapshot,
+          isLoading: false,
+        });
+        connectWs(auth.snapshot.hut.id, auth.access_token);
+        if (auth.snapshot.me.onboarding_step === 0 && auth.snapshot.onboarding_narrative) {
+          set({
+            chroniclePopup: {
+              title: "Пробуждение в холодной избе",
+              body: auth.snapshot.onboarding_narrative,
+            },
+          });
+        }
+      } catch (err) {
+        set({
+          isLoading: false,
+          error: err instanceof Error ? err.message : "Не удалось войти в избу",
+        });
+      }
+    },
+    disposeGame: () => {
+      if (reconnectTimer !== null) {
+        window.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (wsInstance) {
+        wsInstance.onclose = null;
+        wsInstance.close();
+        wsInstance = null;
+      }
+    },
+    setActiveModal: (modal) => {
+      set({ activeModal: modal });
+      if (modal === "WORKBENCH" || modal === "CHRONICLE") {
+        void get().loadCraftingBook();
+      }
+    },
+    closeChroniclePopup: () => set({ chroniclePopup: null }),
+    togglePreviewPhase: () => {
+      const snap = get().snapshot;
+      const cur = get().localPhaseOverride ?? snap?.hut.phase ?? "DAY";
+      const next: DayPhase = cur === "DAY" ? "NIGHT" : "DAY";
+      set({ localPhaseOverride: next });
+      get().showToast(
+        next === "NIGHT"
+          ? "Предпросмотр: Ночь МСК (открыт Тайный подкоп)"
+          : "Предпросмотр: День МСК (безопасные вылазки)"
+      );
+    },
+    showToast: (text) => {
+      if (toastTimer !== null) window.clearTimeout(toastTimer);
+      set({ toast: text });
+      toastTimer = window.setTimeout(() => set({ toast: null }), 3400);
+    },
+    moveLocalCharacter: (roomLocation, posX, posY) => {
+      const { token, snapshot } = get();
+      if (!token || !snapshot) return;
+      const myId = snapshot.me.id;
+      const updatedResidents = snapshot.residents.map((r) =>
+        r.id === myId ? { ...r, room_location: roomLocation, pos_x: posX, pos_y: posY } : r
+      );
+      set({
+        snapshot: {
+          ...snapshot,
+          me: { ...snapshot.me, room_location: roomLocation, pos_x: posX, pos_y: posY },
+          residents: updatedResidents,
+        },
+      });
+      void gameApi.moveCharacter(token, roomLocation, posX, posY).catch(() => {});
+    },
+    stokeStove: async (choice) => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.stokeStove(token, choice);
+        set({ snapshot: res.snapshot, activeModal: "NONE" });
+        get().showToast("Печь загудела теплом! Озноб отступил, дверь открыта.");
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Не удалось растопить печь");
+      }
+    },
+    startScout: async () => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.startScout(token);
+        set({ snapshot: res.snapshot, activeModal: "NONE" });
+        get().showToast("Выживший вышел на Заросшую Опушку (30 сек)...");
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Не удалось выйти в разведку");
+      }
+    },
+    claimScout: async () => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.claimScout(token);
+        set({
+          snapshot: res.snapshot,
+          activeModal: "NONE",
+          chroniclePopup: {
+            title: "Заросшая Опушка — Вылазка завершена",
+            body: res.result.incident_text,
+            lootSummary: res.result.loot.map((l) => `${l.name} ×${l.quantity}`),
+          },
+        });
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Разведка ещё идёт");
+      }
+    },
+    unlockHatch: async () => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.unlockHatch(token);
+        set({
+          snapshot: res.snapshot,
+          chroniclePopup: {
+            title: "Сырая клеть открыта",
+            body: res.result.unlock_text,
+          },
+        });
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Не удалось отпереть люк");
+      }
+    },
+    firstCraft: async () => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.firstCraft(token);
+        set({ snapshot: res.snapshot, activeModal: "NONE" });
+        get().showToast(`Смастерено: ${String(res.result.item_name ?? "Суковатая дубина")}`);
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Ошибка сборки");
+      }
+    },
+    contributeCommunity: async (target) => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.contributeCommunity(token, target);
+        set({
+          snapshot: res.snapshot,
+          activeModal: "NONE",
+          chroniclePopup: {
+            title: "Первый вклад в общину",
+            body: res.result.completion_text,
+          },
+        });
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Не удалось сделать вклад");
+      }
+    },
+    loadCraftingBook: async () => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const book = await gameApi.getCraftingBook(token);
+        set({ craftingBook: book });
+      } catch {
+        // Книга обновится при следующем открытии
+      }
+    },
+    craftItem: async (payload) => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.craftItem(token, payload);
+        set({ snapshot: res.snapshot });
+        void get().loadCraftingBook();
+        get().showToast(`Готово! Качество Q: ${String(res.result.quality_score ?? "—")}`);
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Сборка не удалась");
+      }
+    },
+    salvageItem: async (itemId) => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.salvageItem(token, itemId);
+        set({ snapshot: res.snapshot });
+        get().showToast("Предмет разобран на утиль и материалы.");
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Нельзя разобрать предмет");
+      }
+    },
+    transcribeRiddle: async (recipeCode) => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.transcribeRiddle(token, recipeCode);
+        set({ snapshot: res.snapshot });
+        void get().loadCraftingBook();
+        get().showToast(res.result.message || "Загадка переписана на бересту!");
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Не удалось переписать");
+      }
+    },
+    toggleEquip: async (itemId, equip) => {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const res = await gameApi.toggleEquip(token, itemId, equip);
+        set({ snapshot: res.snapshot });
+        get().showToast(equip ? "Экипировано." : "Снято в сумку.");
+      } catch (err) {
+        get().showToast(err instanceof Error ? err.message : "Не удалось сменить снаряжение");
+      }
+    },
+  };
+});
+4. Окно 4-слотового Верстака (frontend/src/ui/WorkbenchModal.tsx)
+import React, { useMemo, useState } from "react";
+import { useGameStore } from "../store/useGameStore";
+import type { InventoryItem } from "../types/game";
+export const WorkbenchModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const craftingBook = useGameStore((s) => s.craftingBook);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const firstCraft = useGameStore((s) => s.firstCraft);
+  const craftItem = useGameStore((s) => s.craftItem);
+  const transcribeRiddle = useGameStore((s) => s.transcribeRiddle);
+  const [baseId, setBaseId] = useState<string | null>(null);
+  const [bindingId, setBindingId] = useState<string | null>(null);
+  const [workingId, setWorkingId] = useState<string | null>(null);
+  const [catalystId, setCatalystId] = useState<string | null>(null);
+  const [pickingSlot, setPickingSlot] = useState<"BASE" | "BINDING" | "WORKING" | "CATALYST" | null>(
+    null
+  );
+  const resources = useMemo(
+    () => (snapshot?.me.inventory ?? []).filter((i) => i.category === "RESOURCE"),
+    [snapshot]
+  );
+  if (!snapshot) return null;
+  const cellar = snapshot.rooms.find((r) => r.room_code === "cellar_1");
+  const wbLevel = cellar?.stations?.workbench ?? 1;
+  const catalystUnlocked = wbLevel >= 2;
+  const isStep3Tutorial = snapshot.me.onboarding_step === 3;
+  const findItem = (id: string | null): InventoryItem | undefined =>
+    resources.find((r) => r.id === id);
+  const baseItem = findItem(baseId);
+  const bindingItem = findItem(bindingId);
+  const workingItem = findItem(workingId);
+  const catalystItem = findItem(catalystId);
+  const handlePickResource = (item: InventoryItem) => {
+    if (pickingSlot === "BASE") setBaseId(item.id);
+    if (pickingSlot === "BINDING") setBindingId(item.id);
+    if (pickingSlot === "WORKING") setWorkingId(item.id);
+    if (pickingSlot === "CATALYST") setCatalystId(item.id);
+    setPickingSlot(null);
+  };
+  const handleCraft = async () => {
+    if (isStep3Tutorial) {
+      await firstCraft();
+      return;
+    }
+    if (!baseId) return;
+    await craftItem({
+      base_item_id: baseId,
+      binding_item_id: bindingId,
+      working_part_item_id: workingId,
+      catalyst_item_id: catalystUnlocked ? catalystId : null,
+    });
+    setBaseId(null);
+    setBindingId(null);
+    setWorkingId(null);
+    setCatalystId(null);
+  };
+  const firstRiddle = craftingBook?.riddles?.[0];
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div
+        className="oak-modal"
+        style={{ backgroundImage: "url('/assets/03_workbench_panel.jpg')" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card" style={{ marginBottom: 10 }}>
+          <h2 className="modal-title">Верстак (Ур. {wbLevel})</h2>
+          {firstRiddle ? (
+            <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+              <strong>Береста: {firstRiddle.title}</strong>
+              <p style={{ margin: "4px 0", fontStyle: "italic" }}>«{firstRiddle.verse}»</p>
+              <span style={{ fontSize: 11.5, opacity: 0.85 }}>{firstRiddle.hint}</span>
+              {!firstRiddle.transcribed && (
+                <button
+                  type="button"
+                  className="birch-choice"
+                  onClick={() => void transcribeRiddle(firstRiddle.recipe_code)}
+                >
+                  ✍️ Переписать загадку в книгу рецептов
+                </button>
+              )}
+            </div>
+          ) : (
+            <p style={{ margin: 0, fontSize: 12.5 }}>
+              Соедини Основу, Связку и Рабочую часть. Уровень верстака и редкие материалы повышают
+              качество <strong>Q</strong>.
+            </p>
+          )}
+        </div>
+        {isStep3Tutorial ? (
+          <div className="birch-card">
+            <p style={{ margin: "0 0 8px", fontSize: 13 }}>
+              У тебя есть <strong>Сухой сук</strong> и <strong>Лыко</strong> — как раз то, о чём
+              гласит нацарапанная на стене загадка.
+            </p>
+            <button type="button" className="iron-btn" onClick={() => void handleCraft()}>
+              🔨 Смастерить Суковатую дубину
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="wb-grid">
+              <div
+                className={`wb-slot ${baseItem ? "wb-slot--filled" : ""}`}
+                onClick={() => setPickingSlot("BASE")}
+              >
+                <span style={{ fontSize: 11, opacity: 0.8 }}>1. Основа (обяз.)</span>
+                <strong style={{ fontSize: 13 }}>
+                  {baseItem ? baseItem.genetics.custom_name || baseItem.template_code : "+ Выбрать"}
+                </strong>
+              </div>
+              <div
+                className={`wb-slot ${bindingItem ? "wb-slot--filled" : ""}`}
+                onClick={() => setPickingSlot("BINDING")}
+              >
+                <span style={{ fontSize: 11, opacity: 0.8 }}>2. Связка</span>
+                <strong style={{ fontSize: 13 }}>
+                  {bindingItem
+                    ? bindingItem.genetics.custom_name || bindingItem.template_code
+                    : "+ Выбрать"}
+                </strong>
+              </div>
+              <div
+                className={`wb-slot ${workingItem ? "wb-slot--filled" : ""}`}
+                onClick={() => setPickingSlot("WORKING")}
+              >
+                <span style={{ fontSize: 11, opacity: 0.8 }}>3. Рабочая часть</span>
+                <strong style={{ fontSize: 13 }}>
+                  {workingItem
+                    ? workingItem.genetics.custom_name || workingItem.template_code
+                    : "+ Выбрать"}
+                </strong>
+              </div>
+              <div
+                className={`wb-slot ${!catalystUnlocked ? "wb-slot--locked" : catalystItem ? "wb-slot--filled" : ""}`}
+                onClick={() => catalystUnlocked && setPickingSlot("CATALYST")}
+              >
+                <span style={{ fontSize: 11, opacity: 0.8 }}>
+                  4. Катализатор {catalystUnlocked ? "" : "🔒 Ур. 2"}
+                </span>
+                <strong style={{ fontSize: 13 }}>
+                  {!catalystUnlocked
+                    ? "Нужен апгрейд"
+                    : catalystItem
+                      ? catalystItem.genetics.custom_name || catalystItem.template_code
+                      : "+ Выбрать"}
+                </strong>
+              </div>
+            </div>
+            {pickingSlot && (
+              <div className="birch-card" style={{ marginBottom: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                  Выбери материал из сумки:
+                </div>
+                {resources.length === 0 ? (
+                  <div style={{ fontSize: 12 }}>Подходящих материалов нет.</div>
+                ) : (
+                  resources.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="birch-choice"
+                      onClick={() => handlePickResource(item)}
+                    >
+                      {item.genetics.custom_name || item.template_code} (×{item.quantity})
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+            <button
+              type="button"
+              className="iron-btn"
+              disabled={!baseId}
+              onClick={() => void handleCraft()}
+            >
+              🔨 Смастерить предмет
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+5. Игровые окна: Печь, Карта троп, Сумка, Общий ларь и Береста (frontend/src/ui/Modals.tsx)
+import React, { useEffect, useState } from "react";
+import { useGameStore } from "../store/useGameStore";
+import type { TraitCode } from "../types/game";
+/* 1. Русская печь (Шаг 0 -> 1 обучения и снятие Озноба) */
+export const StoveModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const stokeStove = useGameStore((s) => s.stokeStove);
+  if (!snapshot) return null;
+  const step = snapshot.me.onboarding_step;
+  const choices: Array<{ code: TraitCode; label: string }> = [
+    { code: "DARING", label: "«Пусть суются, кочергой встречу»" },
+    { code: "FOLKSY", label: "«Подсаживайся ближе, вместе теплее»" },
+    { code: "CAUTIOUS", label: "«Прикрою вьюшку поплотнее, чтобы искры не летели»" },
+    { code: "SEER", label: "«Дым стелется по земле — к худой ночи»" },
+  ];
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">🔥 Русская печь</h2>
+          {step === 0 ? (
+            <>
+              <p style={{ fontSize: 13, lineHeight: 1.45 }}>
+                В устье печи тлеет последний уголёк. Сосед у окна бурчит:{" "}
+                <em>
+                  «Смотри, весь дым наружу повалил — как бы лесная тварь на запах не сбежалась»
+                </em>
+                . Подбросить 3 полена и ответить:
+              </p>
+              {choices.map((c) => (
+                <button
+                  key={c.code}
+                  type="button"
+                  className="birch-choice"
+                  onClick={() => void stokeStove(c.code)}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </>
+          ) : (
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
+              В печи ровно гудит огонь. Озноб снят, в избе сухо и тепло. На втором ярусе подвала
+              откроется коптильня и очаг для сытных похлёбок.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 2. Карта троп долины (Шаг 1 -> 2 вылазка на Заросшую Опушку + 5 локаций) */
+export const MapModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const startScout = useGameStore((s) => s.startScout);
+  const claimScout = useGameStore((s) => s.claimScout);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 500);
+    return () => window.clearInterval(id);
+  }, []);
+  if (!snapshot) return null;
+  const { me, hut } = snapshot;
+  const endsAtMs = me.expedition_ends_at ? Date.parse(me.expedition_ends_at) : 0;
+  const remainingSec = Math.max(0, Math.ceil((endsAtMs - nowMs) / 1000));
+  const isExpedition = me.status === "EXPEDITION";
+  const locations = [
+    { code: "meadow_1", name: "1. Заросшая Опушка", unlocked: true, desc: "Бурелом, лыко, шишиги" },
+    { code: "swamp_2", name: "2. Гнилая Топь", unlocked: hut.season_chapter >= 2, desc: "Болотная руда и янтарь" },
+    { code: "cemetery_3", name: "3. Горелый Погост", unlocked: hut.season_chapter >= 3, desc: "Угли Жаровника и кости" },
+    { code: "sanctum_4", name: "4. Древнее Капище", unlocked: hut.season_chapter >= 4, desc: "Капище Лешего-Костолома" },
+  ];
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div
+        className="oak-modal"
+        style={{ backgroundImage: "url('/assets/07_world_map_parchment.jpg')" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">🧭 Берестяная карта долины</h2>
+          <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
+            Фаза: <strong>{hut.phase === "DAY" ? "День МСК (разведка)" : "Ночь МСК (осада)"}</strong>
+          </p>
+          {locations.map((loc) => (
+            <div
+              key={loc.code}
+              style={{
+                padding: "8px 10px",
+                marginBottom: 6,
+                borderRadius: 6,
+                border: "1px solid #8a663e",
+                background: loc.unlocked ? "rgba(255,247,232,0.85)" : "rgba(40,30,22,0.2)",
+                opacity: loc.unlocked ? 1 : 0.65,
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: 13 }}>
+                {loc.unlocked ? "📍" : "🔒"} {loc.name}
+              </div>
+              <div style={{ fontSize: 11.5 }}>{loc.desc}</div>
+            </div>
+          ))}
+          {isExpedition ? (
+            remainingSec > 0 ? (
+              <button type="button" className="iron-btn" disabled>
+                ⏳ Выживший на Опушке... ({remainingSec} сек.)
+              </button>
+            ) : (
+              <button type="button" className="iron-btn" onClick={() => void claimScout()}>
+                🎒 Вернуться в избу и забрать трофеи
+              </button>
+            )
+          ) : me.onboarding_step === 1 ? (
+            <button type="button" className="iron-btn" onClick={() => void startScout()}>
+              🌲 Выйти на Заросшую Опушку (30 сек.)
+            </button>
+          ) : (
+            <div style={{ marginTop: 8, fontSize: 12 }}>
+              Для дальних рейдов сними печати с глубинных ярусов схрона.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 3. Сумка персонажа (Инвентарь, экипировка, разбор на утиль) */
+export const BagModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const toggleEquip = useGameStore((s) => s.toggleEquip);
+  const salvageItem = useGameStore((s) => s.salvageItem);
+  if (!snapshot) return null;
+  const items = snapshot.me.inventory;
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">🎒 Заплечный мешок ({items.length})</h2>
+          {items.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13 }}>В мешке пусто.</p>
+          ) : (
+            items.map((item) => {
+              const title = item.genetics.custom_name || item.template_code;
+              const equippable = item.category === "WEAPON" || item.category === "ARMOR";
+              const salvageable =
+                (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
+                !item.equipped_slot;
+              return (
+                <div
+                  key={item.id}
+                  style={{
+                    padding: "8px 10px",
+                    marginBottom: 6,
+                    borderRadius: 6,
+                    background: "rgba(29, 21, 16, 0.92)",
+                    color: "#e7d5b4",
+                    border: "1px solid #6f5a44",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                    <strong className={`rarity-${item.rarity}`}>
+                      {title} {item.quantity > 1 ? `×${item.quantity}` : ""}
+                    </strong>
+                    {item.equipped_slot && (
+                      <span style={{ fontSize: 11, color: "#e6a145" }}>[Надето]</span>
+                    )}
+                  </div>
+                  {item.quality_score > 0 && item.category !== "RESOURCE" && (
+                    <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 2 }}>
+                      Качество Q: {item.quality_score} • Прочность: {item.durability}/
+                      {item.max_durability}
+                    </div>
+                  )}
+                  {item.genetics.perks && item.genetics.perks.length > 0 && (
+                    <div style={{ fontSize: 11.5, color: "#7bc47f", marginTop: 2 }}>
+                      Ген: {item.genetics.perks.map((p) => p.name).join(", ")}
+                    </div>
+                  )}
+                  {(equippable || salvageable) && (
+                    <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                      {equippable && (
+                        <button
+                          type="button"
+                          className="iron-btn"
+                          style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
+                          onClick={() => void toggleEquip(item.id, !item.equipped_slot)}
+                        >
+                          {item.equipped_slot ? "Снять" : "Взять в руки"}
+                        </button>
+                      )}
+                      {salvageable && (
+                        <button
+                          type="button"
+                          className="iron-btn"
+                          style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
+                          onClick={() => void salvageItem(item.id)}
+                        >
+                          На утиль
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 4. Общий ларь и коллективный вклад в Схрон (Шаг 4 -> 5 обучения) */
+export const ChestModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const contributeCommunity = useGameStore((s) => s.contributeCommunity);
+  if (!snapshot) return null;
+  const { hut, me } = snapshot;
+  const storageEntries = Object.entries(hut.shared_storage ?? {});
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">📦 Общий ларь общины</h2>
+          <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
+            Прочность дубовой двери: <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
+          </p>
+          {storageEntries.length > 0 && (
+            <div style={{ marginBottom: 10, fontSize: 12.5 }}>
+              <strong>Припасы избы:</strong>{" "}
+              {storageEntries.map(([code, qty]) => `${code} ×${qty}`).join(", ")}
+            </div>
+          )}
+          {me.onboarding_step === 4 ? (
+            <>
+              <p style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+                Выбери, куда вложить <strong>1 Ржавый гвоздь</strong> на благо всей артели из 10
+                жильцов:
+              </p>
+              <button
+                type="button"
+                className="iron-btn"
+                onClick={() => void contributeCommunity("DOOR")}
+              >
+                🛡️ Укрепить Дубовую дверь (+прочность к ночи)
+              </button>
+              <button
+                type="button"
+                className="iron-btn"
+                onClick={() => void contributeCommunity("BUTCHERY")}
+              >
+                ⛏️ Вложить в расчистку Мясницкого погреба (Ярус −2)
+              </button>
+            </>
+          ) : (
+            <p style={{ margin: 0, fontSize: 12.5 }}>
+              Оборона двери и расчистка глубинных ярусов ведутся сообща всеми жильцами избы.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 5. Береста: книга загадок, характер и летопись выжившего */
+export const ChronicleBookModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const craftingBook = useGameStore((s) => s.craftingBook);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  if (!snapshot) return null;
+  const { me } = snapshot;
+  const traitNames: Record<TraitCode, string> = {
+    DARING: "Лихой",
+    FOLKSY: "Свой в доску",
+    CAUTIOUS: "Осторожный",
+    SEER: "Ведун",
+  };
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div
+        className="oak-modal"
+        style={{ backgroundImage: "url('/assets/04_chronicle_book.jpg')" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card" style={{ marginBottom: 8 }}>
+          <h2 className="modal-title">📜 Берестяная книга</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12 }}>
+            {(Object.keys(traitNames) as TraitCode[]).map((code) => (
+              <div key={code}>
+                {traitNames[code]}: <strong>{me.traits?.[code] ?? 0}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+        {craftingBook?.recipes && craftingBook.recipes.length > 0 && (
+          <div className="birch-card" style={{ marginBottom: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
+              Разгаданные чертежи:
+            </div>
+            {craftingBook.recipes.map((r) => (
+              <div key={r.code} style={{ fontSize: 12, marginBottom: 2 }}>
+                {r.unlocked ? "✅" : "❓"} {r.unlocked ? r.name : "Неразгаданная запись"}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="birch-card">
+          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Летопись судьбы:</div>
+          {me.biography_log.length === 0 ? (
+            <div style={{ fontSize: 12 }}>Первая страница ещё чиста.</div>
+          ) : (
+            [...me.biography_log].reverse().map((entry, idx) => (
+              <p
+                key={`${entry.ts}-${idx}`}
+                style={{
+                  margin: "0 0 6px",
+                  fontSize: 12,
+                  lineHeight: 1.4,
+                  borderBottom: "1px dashed #9e7b52",
+                  paddingBottom: 4,
+                }}
+              >
+                • {entry.text}
+              </p>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+Как проверяется связка Пакетов №1–4
+Полноэкранный режим Telegram: tactile.css опирается на 100dvh и --tg-viewport-content-safe-area-inset-top/bottom, а useGameStore.ts при старте вызывает tg.ready(), tg.expand(), tg.disableVerticalSwipes() и tg.requestFullscreen().
+Единый арт-пакет и фоллбэки: WorkbenchModal.tsx, MapModal и ChronicleBookModal используют текстуры 03_workbench_panel.jpg, 07_world_map_parchment.jpg и 04_chronicle_book.jpg поверх дубовых и берестяных подложек, поэтому интерфейс читается на мобильном экране даже без внешних картинок.
+Пошаговое обучение (Шаги 0–5): пульсация интерактивных зон на ShelterCanvas и строка подсказки в HudOverlay последовательно ведут игрока: Печь (снятие Озноба + выбор черты) → Дубовая дверь (30-сек разведка Опушки) → Люк в полу (ключ старосты) → Верстак (сборка дубины) → Общий ларь (вклад гвоздя в дверь или погреб).

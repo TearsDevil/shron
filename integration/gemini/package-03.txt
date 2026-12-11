@@ -1,0 +1,1387 @@
+#!/usr/bin/env python3
+"""
+Пакет №3 обновления «Схрон» (0.0.1 -> 0.2.0):
+Многопользовательский режим (до 10 игроков на избу), WebSocket-синхронизация
+(ws:hut:{hut_id}, PLAYER_JOINED, PLAYER_MOVED, PLAYER_STATE_CHANGED,
+PLAYER_OFFLINE, HUT_SNAPSHOT, PHASE_CHANGED, SIEGE_WAVE_RESOLVED,
+RAID_COMPLETED, TUNNEL_SORTIE_RESOLVED), суточный цикл День/Ночь по МСК
+(00:00 МСК), 3 ночные волны осады (03:00, 13:00, 21:00 МСК), Тайный Подкоп,
+кооперативные рейды и Бродячий Коробейник.
+Совместим с пакетами №1 и №2 (backend/app/models/game.py, game_data/,
+HutService, CraftingService, verify_telegram_init_data, event_bus).
+Запуск из корня репозитория (TearsDevil/shron):
+    python apply_package_03_multiplayer_ws_cycle_events.py
+"""
+from __future__ import annotations
+import json
+import random
+import sys
+import uuid
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, AsyncIterator, Literal
+from zoneinfo import ZoneInfo
+# Примечание: скрипт формирует пакет №3 поверх пакетов №1 и №2.
+def write_file(root: Path, rel_path: str, content: str) -> None:
+    target = root / rel_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+def main() -> None:
+    root = Path.cwd()
+    # 1. Расширенный конфиг монстров, волн, рейдов, подкопа и Коробейника (game_data/monsters_bosses.json)
+    write_file(
+        root,
+        "game_data/monsters_bosses.json",
+        json.dumps(
+            {
+                "night_duties": {
+                    "DOOR_TRAPS": {
+                        "label": "На засовах и ловушках",
+                        "base_door_repair": 28,
+                        "trap_damage_base": 18,
+                        "housekeeping_scale": 1.6,
+                        "stamina_cost": 14,
+                    },
+                    "WATCH_GUARD": {
+                        "label": "В дозоре с оружием",
+                        "base_defense_power": 22,
+                        "weapon_wear_on_wave": 4,
+                        "stamina_cost": 18,
+                    },
+                    "HEARTH_MEDIC": {
+                        "label": "У печи и в лазарете",
+                        "heal_per_guard": 14,
+                        "morok_cleanse_bonus": 0.35,
+                        "stamina_cost": 10,
+                    },
+                    "SLEEP": {
+                        "label": "Сон в глубине бункера",
+                        "stamina_restore": 35,
+                        "hp_restore": 12,
+                    },
+                },
+                "siege_waves": {
+                    "wave_hours_msk": [3, 13, 21],
+                    "wave_multipliers": {
+                        "3": 0.85,
+                        "13": 1.0,
+                        "21": 1.25,
+                    },
+                    "base_wave_power": 55,
+                    "power_per_unlocked_room": 28,
+                    "breach_plunder_ratio": 0.3,
+                    "plunderable_resources": [
+                        "dry_branch",
+                        "bast",
+                        "rusty_nails",
+                        "wolf_fang",
+                        "marsh_ore",
+                    ],
+                },
+                "tunnel": {
+                    "min_stamina": 20,
+                    "stamina_cost": 22,
+                    "forbidden_weapon_tags": ["heavy", "two_handed"],
+                    "forbidden_armor_tags": ["heavy_plate", "chainmail"],
+                    "base_success_chance": 0.62,
+                    "cautious_trait_bonus": 0.14,
+                    "daring_sabotage_bonus": 0.1,
+                    "level_bonus_per_tier": 0.06,
+                    "sabotage_wave_reduction_min": 0.2,
+                    "sabotage_wave_reduction_max": 0.35,
+                    "fail_hp_loss_min": 28,
+                    "fail_hp_loss_max": 45,
+                    "night_loot_pool": [
+                        {
+                            "template_code": "glowing_moss",
+                            "name": "Светящийся мох",
+                            "category": "RESOURCE",
+                            "weight": 40,
+                            "min_qty": 1,
+                            "max_qty": 3,
+                        },
+                        {
+                            "template_code": "plakun_dew",
+                            "name": "Роса плакун-травы",
+                            "category": "RESOURCE",
+                            "weight": 30,
+                            "min_qty": 1,
+                            "max_qty": 2,
+                        },
+                        {
+                            "template_code": "mavka_tear",
+                            "name": "Слеза Мавки",
+                            "category": "RESOURCE",
+                            "weight": 18,
+                            "min_qty": 1,
+                            "max_qty": 1,
+                        },
+                        {
+                            "template_code": "riddle_night_ward",
+                            "name": "Береста полуночного оберега",
+                            "category": "RIDDLE",
+                            "weight": 12,
+                            "min_qty": 1,
+                            "max_qty": 1,
+                        },
+                    ],
+                },
+                "monsters": {
+                    "shishiga": {
+                        "name": "Шишига",
+                        "tier": 1,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [0, 0],
+                        "location_code": "overgrown_edge",
+                        "hp": 45,
+                        "attack": 9,
+                        "accuracy_debuff": 0.12,
+                        "lore": "Взъерошенная лесная нежить, путающая тропы на опушке.",
+                    },
+                    "forest_hound": {
+                        "name": "Лесной Хорт",
+                        "tier": 1,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [1, 0],
+                        "location_code": "overgrown_edge",
+                        "hp": 60,
+                        "attack": 13,
+                        "lore": "Поджарый зверь Мора с костяными наростами вдоль хребта.",
+                    },
+                    "bog_wraith": {
+                        "name": "Болотник",
+                        "tier": 2,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [0, 1],
+                        "location_code": "rotten_marsh",
+                        "hp": 85,
+                        "attack": 16,
+                        "acid_armor_wear": 6,
+                        "lore": "Тяжёлый топляк в тине и ржавых цепях.",
+                    },
+                    "mavka": {
+                        "name": "Мавка",
+                        "tier": 2,
+                        "engraving_sheet": "/assets/engravings_monsters.jpg",
+                        "grid_pos": [1, 1],
+                        "location_code": "rotten_marsh",
+                        "hp": 70,
+                        "attack": 18,
+                        "morok_chance": 0.28,
+                        "lore": "Бледная тень березняка, наводящая морок и озноб.",
+                    },
+                },
+                "bosses_and_npc": {
+                    "zharovnik": {
+                        "name": "Жаровник",
+                        "role": "BOSS",
+                        "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+                        "grid_pos": [0, 0],
+                        "hp": 220,
+                        "attack": 26,
+                        "lore": "Тлеющий дух сгоревшей кузни.",
+                    },
+                    "leshy_bonebreaker": {
+                        "name": "Леший-Костолом",
+                        "role": "BOSS",
+                        "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+                        "grid_pos": [1, 0],
+                        "hp": 310,
+                        "attack": 32,
+                        "lore": "Древний хозяин бурелома, ломающий засовы избы.",
+                    },
+                    "wandering_peddler": {
+                        "name": "Бродячий Коробейник",
+                        "role": "TRADER",
+                        "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+                        "grid_pos": [2, 0],
+                        "lore": "Появляется у крыльца в фазу Дня и меняет редкости на сырьё.",
+                    },
+                },
+                "raid_bosses": {
+                    "zharovnik": {
+                        "name": "Жаровник",
+                        "location_code": "burnt_graveyard",
+                        "required_unlocked_room": "butchery_2",
+                        "min_players": 2,
+                        "max_players": 10,
+                        "stamina_cost": 25,
+                        "hp": 420,
+                        "attack": 32,
+                        "armor": 8,
+                        "weakness_tag": "cold_iron",
+                        "adds": ["forest_hound", "shishiga"],
+                        "chronicle_intro": "На Горелом Погосте загудели угли. Из провалившегося горна вышагнул Жаровник, лязгая раскалёнными клещами.",
+                        "guaranteed_loot": [
+                            {"template_code": "eternal_ember", "name": "Уголь вечного горна", "category": "RESOURCE", "qty": [2, 3]},
+                            {"template_code": "scrap_metal", "name": "Кованый лом", "category": "RESOURCE", "qty": [3, 5]},
+                        ],
+                    },
+                    "leshy_bonebreaker": {
+                        "name": "Леший-Костолом",
+                        "location_code": "ancient_sanctum",
+                        "required_unlocked_room": "herbalist_4",
+                        "min_players": 3,
+                        "max_players": 10,
+                        "stamina_cost": 35,
+                        "hp": 780,
+                        "attack": 46,
+                        "armor": 14,
+                        "weakness_tag": "fire_or_cleave",
+                        "adds": ["bog_wraith", "mavka"],
+                        "chronicle_intro": "Между почерневших идолов затрещали вековые корни. Леший-Костолом поднял кости прежних смельчаков.",
+                        "guaranteed_loot": [
+                            {"template_code": "rune_key", "name": "Рунный ключ от Капища", "category": "QUEST", "qty": [1, 1]},
+                            {"template_code": "ancient_heartwood", "name": "Сердцевина древня", "category": "RESOURCE", "qty": [1, 2]},
+                        ],
+                    },
+                },
+                "peddler_day_pool": [
+                    {"template_code": "rusty_nails", "name": "Ржавые гвозди", "stock": 6, "price_code": "dry_branch", "price_qty": 4},
+                    {"template_code": "wolf_sinew", "name": "Волчья жила", "stock": 3, "price_code": "bast", "price_qty": 5},
+                    {"template_code": "bog_amber", "name": "Болотный янтарь", "stock": 2, "price_code": "wolf_fang", "price_qty": 3},
+                    {"template_code": "riddle_iron_cleaver", "name": "Береста кованого тесака", "stock": 2, "price_code": "rusty_nails", "price_qty": 4},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    )
+    # 2. Redis-клиент и распределённые блокировки (backend/app/core/redis.py)
+    write_file(
+        root,
+        "backend/app/core/redis.py",
+        """from __future__ import annotations
+import asyncio
+import time
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+import redis.asyncio as aioredis
+from app.core.config import settings
+redis_client: aioredis.Redis = aioredis.from_url(
+    settings.redis_url,
+    encoding="utf-8",
+    decode_responses=True,
+)
+_LOCAL_LOCKS: dict[str, float] = {}
+_LOCAL_GUARD = asyncio.Lock()
+@asynccontextmanager
+async def redis_lock(lock_name: str, ttl_ms: int = 5000) -> AsyncIterator[bool]:
+    \"\"\"
+    Распределённая блокировка в Redis (для общего ларя, лавки Коробейника,
+    осад и рейдов) с безопасным локальным fallback при недоступности Redis.
+    \"\"\"
+    key = f"lock:{lock_name}"
+    token = str(uuid.uuid4())
+    acquired = False
+    used_redis = False
+    try:
+        acquired = bool(await redis_client.set(key, token, nx=True, px=ttl_ms))
+        used_redis = True
+    except Exception:
+        async with _LOCAL_GUARD:
+            now = time.monotonic()
+            exp = _LOCAL_LOCKS.get(key, 0.0)
+            if now >= exp:
+                _LOCAL_LOCKS[key] = now + (ttl_ms / 1000.0)
+                acquired = True
+    try:
+        yield acquired
+    finally:
+        if not acquired:
+            return
+        if used_redis:
+            release_script = \"\"\"
+            if redis.call("get", KEYS[1]) == ARGV[1] then
+                return redis.call("del", KEYS[1])
+            else
+                return 0
+            end
+            \"\"\"
+            try:
+                await redis_client.eval(release_script, 1, key, token)
+            except Exception:
+                pass
+        else:
+            async with _LOCAL_GUARD:
+                _LOCAL_LOCKS.pop(key, None)
+""",
+    )
+    # 3. WebSocket-менеджер избы на 10 человек (backend/app/ws/manager.py)
+    write_file(
+        root,
+        "backend/app/ws/manager.py",
+        """from __future__ import annotations
+import logging
+import time
+import uuid
+from collections import defaultdict
+from dataclasses import dataclass, field
+from typing import Any
+from fastapi import WebSocket
+from app.core.redis import redis_client
+logger = logging.getLogger("skhron.ws")
+@dataclass
+class SocketSessionEntry:
+    session_id: str
+    hut_id: uuid.UUID
+    char_id: uuid.UUID
+    websocket: WebSocket
+    last_activity: float = field(default_factory=time.monotonic)
+class HutConnectionManager:
+    \"\"\"
+    Управляет каналами ws:hut:{hut_id} для живой синхронизации до 10 игроков в избе,
+    поддерживая несколько вкладок одного игрока и отслеживая реальный онлайн.
+    \"\"\"
+    def __init__(self, stale_timeout_sec: float = 45.0) -> None:
+        self.stale_timeout_sec = stale_timeout_sec
+        self._sessions: dict[str, dict[str, dict[str, SocketSessionEntry]]] = defaultdict(
+            lambda: defaultdict(dict)
+        )
+    async def connect(
+        self,
+        hut_id: uuid.UUID,
+        char_id: uuid.UUID,
+        websocket: WebSocket,
+        session_id: str | None = None,
+    ) -> str:
+        await websocket.accept()
+        hut_key = str(hut_id)
+        char_key = str(char_id)
+        sid = session_id or uuid.uuid4().hex
+        self._sessions[hut_key][char_key][sid] = SocketSessionEntry(
+            session_id=sid,
+            hut_id=hut_id,
+            char_id=char_id,
+            websocket=websocket,
+        )
+        try:
+            await redis_client.sadd(f"ws:hut:{hut_key}:online", char_key)
+        except Exception:
+            pass
+        logger.info("WS подключен: hut=%s char=%s sid=%s", hut_key, char_key, sid)
+        return sid
+    def touch(self, hut_id: uuid.UUID, char_id: uuid.UUID, session_id: str) -> None:
+        entry = self._sessions.get(str(hut_id), {}).get(str(char_id), {}).get(session_id)
+        if entry is not None:
+            entry.last_activity = time.monotonic()
+    async def disconnect(
+        self,
+        hut_id: uuid.UUID,
+        char_id: uuid.UUID,
+        session_id: str,
+    ) -> bool:
+        \"\"\"Удаляет конкретную вкладку/сессию. Возвращает True, если персонаж полностью ушёл в офлайн.\"\"\"
+        hut_key = str(hut_id)
+        char_key = str(char_id)
+        char_map = self._sessions.get(hut_key, {}).get(char_key)
+        went_offline = False
+        if char_map is not None:
+            char_map.pop(session_id, None)
+            if not char_map:
+                self._sessions[hut_key].pop(char_key, None)
+                went_offline = True
+                if not self._sessions[hut_key]:
+                    self._sessions.pop(hut_key, None)
+        if went_offline:
+            try:
+                await redis_client.srem(f"ws:hut:{hut_key}:online", char_key)
+            except Exception:
+                pass
+        return went_offline
+    def purge_stale(self, hut_id: uuid.UUID | None = None) -> list[tuple[str, str]]:
+        now = time.monotonic()
+        offline_chars: list[tuple[str, str]] = []
+        hut_keys = [str(hut_id)] if hut_id is not None else list(self._sessions.keys())
+        for h_key in hut_keys:
+            chars_map = self._sessions.get(h_key)
+            if not chars_map:
+                continue
+            for c_key in list(chars_map.keys()):
+                sessions = chars_map.get(c_key, {})
+                for sid in list(sessions.keys()):
+                    if now - sessions[sid].last_activity > self.stale_timeout_sec:
+                        sessions.pop(sid, None)
+                if not sessions:
+                    chars_map.pop(c_key, None)
+                    offline_chars.append((h_key, c_key))
+            if not chars_map:
+                self._sessions.pop(h_key, None)
+        return offline_chars
+    async def get_online_char_ids(self, hut_id: uuid.UUID) -> list[str]:
+        self.purge_stale(hut_id)
+        hut_key = str(hut_id)
+        memory_ids = set(self._sessions.get(hut_key, {}).keys())
+        try:
+            redis_ids = set(await redis_client.smembers(f"ws:hut:{hut_key}:online"))
+            for stale_id in redis_ids - memory_ids:
+                await redis_client.srem(f"ws:hut:{hut_key}:online", stale_id)
+        except Exception:
+            pass
+        return list(memory_ids)
+    async def send_personal(
+        self,
+        hut_id: uuid.UUID,
+        char_id: uuid.UUID,
+        event_type: str,
+        payload: dict[str, Any],
+        session_id: str | None = None,
+    ) -> None:
+        char_map = self._sessions.get(str(hut_id), {}).get(str(char_id), {})
+        if not char_map:
+            return
+        targets = [char_map[session_id]] if (session_id and session_id in char_map) else list(char_map.values())
+        message = {"type": event_type, "payload": payload}
+        for entry in targets:
+            try:
+                await entry.websocket.send_json(message)
+            except Exception:
+                await self.disconnect(entry.hut_id, entry.char_id, entry.session_id)
+    async def broadcast_hut(
+        self,
+        hut_id: uuid.UUID,
+        event_type: str,
+        payload: dict[str, Any],
+        exclude_char_id: uuid.UUID | None = None,
+    ) -> None:
+        hut_key = str(hut_id)
+        chars_map = self._sessions.get(hut_key)
+        if not chars_map:
+            return
+        message = {"type": event_type, "payload": payload}
+        exclude_key = str(exclude_char_id) if exclude_char_id else None
+        broken: list[tuple[uuid.UUID, uuid.UUID, str]] = []
+        for c_key, sessions in list(chars_map.items()):
+            if exclude_key and c_key == exclude_key:
+                continue
+            for sid, entry in list(sessions.items()):
+                try:
+                    await entry.websocket.send_json(message)
+                except Exception:
+                    broken.append((entry.hut_id, entry.char_id, sid))
+        for h_id, c_id, sid in broken:
+            went_offline = await self.disconnect(h_id, c_id, sid)
+            if went_offline:
+                await self.broadcast_hut(
+                    h_id,
+                    "PLAYER_OFFLINE",
+                    {"char_id": str(c_id)},
+                    exclude_char_id=c_id,
+                )
+ws_manager = HutConnectionManager()
+""",
+    )
+    # 4. Домен ночных осад, рейдов и Тайного Подкопа (backend/app/domains/combat/service.py & tunnel.py)
+    write_file(
+        root,
+        "backend/app/domains/combat/service.py",
+        """from __future__ import annotations
+import random
+import uuid
+from dataclasses import dataclass
+from typing import Any, Literal
+from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.game_data import game_data_manager
+from app.core.redis import redis_lock
+from app.models.game import Character, CharacterStatus, Hut, HutPhase, HutRoom, Item, ItemCategory, ItemRarity, NightDuty
+from app.ws.manager import ws_manager
+NightDutyType = Literal["DOOR_TRAPS", "WATCH_GUARD", "HEARTH_MEDIC", "SLEEP"]
+@dataclass
+class RaidParticipantResult:
+    char_id: str
+    name: str
+    damage_dealt: int
+    damage_taken: int
+    hp_left: int
+    triggered_skill: str | None
+async def set_character_night_duty(
+    db: AsyncSession,
+    char_id: uuid.UUID,
+    duty: NightDutyType,
+) -> dict[str, Any]:
+    char = (await db.execute(select(Character).where(Character.id == char_id))).scalar_one_or_none()
+    if not char:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+    if char.status == CharacterStatus.INFIRMARY and duty != "SLEEP":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Раненый персонаж в лазарете может выбрать только сон в глубине бункера",
+        )
+    char.night_duty = NightDuty(duty)
+    await db.commit()
+    await db.refresh(char)
+    duty_cfg = game_data_manager.current.monsters_bosses.night_duties[duty]
+    payload = {
+        "char_id": str(char.id),
+        "night_duty": duty,
+        "duty_label": duty_cfg.label,
+    }
+    await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", payload)
+    return payload
+async def grant_item_to_character(
+    db: AsyncSession,
+    char_id: uuid.UUID,
+    hut_id: uuid.UUID,
+    template_code: str,
+    category: str,
+    quantity: int,
+    display_name: str | None = None,
+) -> None:
+    if quantity <= 0:
+        return
+    cat_enum = ItemCategory(category)
+    existing = (
+        await db.execute(
+            select(Item)
+            .where(
+                Item.owner_char_id == char_id,
+                Item.template_code == template_code,
+                Item.category == cat_enum,
+            )
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if existing and cat_enum in {ItemCategory.RESOURCE, ItemCategory.CONSUMABLE, ItemCategory.RIDDLE, ItemCategory.QUEST}:
+        existing.quantity += quantity
+    else:
+        db.add(
+            Item(
+                owner_char_id=char_id,
+                hut_id=hut_id,
+                template_code=template_code,
+                category=cat_enum,
+                quantity=quantity,
+                durability=100,
+                max_durability=100,
+                quality_score=50,
+                rarity=ItemRarity.COMMON,
+                genetics={"custom_name": display_name or template_code},
+            )
+        )
+def _calc_character_combat_power(char: Character, equipped_items: list[Item]) -> tuple[int, str | None]:
+    skills = char.skills or {}
+    blunt_lvl = int(skills.get("blunt_weapons", {}).get("level", 1))
+    traits = char.traits or {}
+    daring_pts = int(traits.get("DARING", 0))
+    power = 12 + blunt_lvl * 3
+    active_skill_name: str | None = None
+    for item in equipped_items:
+        if (item.durability or 0) <= 0:
+            continue
+        genetics = item.genetics or {}
+        stats = genetics.get("stats") or {}
+        dmg_min = int(stats.get("dmg_min", 4))
+        dmg_max = int(stats.get("dmg_max", 8))
+        power += random.randint(dmg_min, max(dmg_min, dmg_max))
+        if genetics.get("active_skill") and not active_skill_name:
+            active_skill_name = str(genetics["active_skill"].get("code", "Древний заговор"))
+    if daring_pts >= 2:
+        power = int(power * 1.12)
+    return power, active_skill_name
+async def resolve_siege_wave_for_hut(
+    db: AsyncSession,
+    hut_id: uuid.UUID,
+    wave_hour_msk: int,
+) -> dict[str, Any]:
+    cfg = game_data_manager.current.monsters_bosses
+    siege_cfg = cfg.siege_waves
+    duties_cfg = cfg.night_duties
+    async with redis_lock(f"hut:siege:{hut_id}", ttl_ms=10000):
+        hut = (await db.execute(select(Hut).where(Hut.id == hut_id).with_for_update())).scalar_one_or_none()
+        if not hut or hut.phase != HutPhase.NIGHT:
+            return {"skipped": True}
+        rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut_id))).scalars().all()
+        unlocked_count = sum(1 for r in rooms if r.is_unlocked)
+        chars = (
+            await db.execute(select(Character).where(Character.hut_id == hut_id).with_for_update())
+        ).scalars().all()
+        if not chars:
+            return {"skipped": True}
+        items = (
+            await db.execute(
+                select(Item)
+                .where(Item.hut_id == hut_id, Item.equipped_slot.is_not(None))
+                .with_for_update()
+            )
+        ).scalars().all()
+        items_by_char: dict[uuid.UUID, list[Item]] = {}
+        for it in items:
+            if it.owner_char_id:
+                items_by_char.setdefault(it.owner_char_id, []).append(it)
+        mult = siege_cfg.wave_multipliers.get(str(wave_hour_msk), 1.0)
+        raw_threat = int((siege_cfg.base_wave_power + unlocked_count * siege_cfg.power_per_unlocked_room) * mult)
+        world_flags = dict(hut.world_flags or {})
+        sabotage_pct = float(world_flags.pop("wave_sabotage_pct", 0.0))
+        saboteur_name = world_flags.pop("wave_saboteur_name", None)
+        hut.world_flags = world_flags
+        effective_threat = max(15, int(raw_threat * (1.0 - sabotage_pct)))
+        chronicle_lines: list[str] = [
+            f"Ночная стража ({wave_hour_msk:02d}:00 МСК). Из чёрного леса к стенам подступила орда (натиск: {effective_threat})."
+        ]
+        if sabotage_pct > 0 and saboteur_name:
+            chronicle_lines.append(
+                f"Диверсия через подкоп дала плоды: {saboteur_name} ослабил натиск на {int(sabotage_pct * 100)}%."
+            )
+        total_defense = 0
+        door_repaired = 0
+        medics_count = 0
+        guards: list[Character] = []
+        for c in chars:
+            duty: NightDutyType = (c.night_duty.value if isinstance(c.night_duty, NightDuty) else str(c.night_duty or "SLEEP"))  # type: ignore[assignment]
+            d_cfg = duties_cfg[duty]
+            skills = c.skills or {}
+            hk_lvl = int(skills.get("housekeeping", {}).get("level", 1))
+            if duty == "DOOR_TRAPS":
+                repair = int(d_cfg.base_door_repair + hk_lvl * d_cfg.housekeeping_scale)
+                trap_dmg = d_cfg.trap_damage_base + hk_lvl * 2
+                door_repaired += repair
+                total_defense += trap_dmg
+                c.stamina = max(0, c.stamina - d_cfg.stamina_cost)
+                chronicle_lines.append(
+                    f"• {c.name} у дубовой двери подпёр засовы (+{repair} прочности) и обварил крыльцо кипятком (−{trap_dmg} натиска)."
+                )
+            elif duty == "WATCH_GUARD":
+                c_power, skill_used = _calc_character_combat_power(c, items_by_char.get(c.id, []))
+                guard_score = d_cfg.base_defense_power + c_power
+                total_defense += guard_score
+                guards.append(c)
+                c.stamina = max(0, c.stamina - d_cfg.stamina_cost)
+                for eq in items_by_char.get(c.id, []):
+                    eq.durability = max(0, (eq.durability or 0) - d_cfg.weapon_wear_on_wave)
+                skill_note = f", пустив в ход «{skill_used}»" if skill_used else ""
+                chronicle_lines.append(
+                    f"• {c.name} встал в сенях с оружием наперевес{skill_note} (отбил {guard_score} натиска)."
+                )
+            elif duty == "HEARTH_MEDIC":
+                medics_count += 1
+                c.stamina = max(0, c.stamina - d_cfg.stamina_cost)
+                chronicle_lines.append(f"• {c.name} держал жар в печи и грел отвары для раненых дозорных.")
+            else:
+                c.stamina = min(c.max_stamina, c.stamina + d_cfg.stamina_restore)
+                c.hp = min(c.max_hp, c.hp + d_cfg.hp_restore)
+                if c.status == CharacterStatus.INFIRMARY and c.hp >= int(c.max_hp * 0.6):
+                    c.status = CharacterStatus.IDLE
+                chronicle_lines.append(f"• {c.name} проспал волну в глубине схрона.")
+        if medics_count > 0 and guards:
+            heal_each = duties_cfg["HEARTH_MEDIC"].heal_per_guard * medics_count
+            for g in guards:
+                g.hp = min(g.max_hp, g.hp + heal_each)
+        hut.door_hp = min(hut.door_max_hp, hut.door_hp + door_repaired)
+        unblocked_damage = max(0, effective_threat - total_defense)
+        plundered: dict[str, int] = {}
+        if unblocked_damage == 0:
+            chronicle_lines.append("Нечисть обломала когти о дубовые доски и отступила. Изба выстояла!")
+        else:
+            hut.door_hp = max(0, hut.door_hp - unblocked_damage)
+            chronicle_lines.append(
+                f"Твари прорвали заслон и разнесли дверь на {unblocked_damage} ед. (осталось {hut.door_hp}/{hut.door_max_hp})."
+            )
+            for g in guards:
+                dmg = max(5, unblocked_damage // max(1, len(guards)))
+                g.hp = max(1, g.hp - dmg)
+                if g.hp <= 15:
+                    g.status = CharacterStatus.INFIRMARY
+            if hut.door_hp == 0:
+                storage = dict(hut.shared_storage or {})
+                for res_code in siege_cfg.plunderable_resources:
+                    cur = int(storage.get(res_code, 0))
+                    if cur > 0:
+                        lost = max(1, int(cur * siege_cfg.breach_plunder_ratio))
+                        storage[res_code] = max(0, cur - lost)
+                        plundered[res_code] = lost
+                hut.shared_storage = storage
+                chronicle_lines.append(
+                    "Дверь слетела с петель! Нечисть утащила часть припасов из общего ларя."
+                    if plundered
+                    else "Дверь выбита, но общий ларь оказался пуст."
+                )
+        await db.commit()
+        result_payload = {
+            "wave_hour_msk": wave_hour_msk,
+            "threat": effective_threat,
+            "defense": total_defense,
+            "door_hp": hut.door_hp,
+            "door_max_hp": hut.door_max_hp,
+            "plundered": plundered,
+            "chronicle_pages": chronicle_lines,
+        }
+        await ws_manager.broadcast_hut(hut_id, "SIEGE_WAVE_RESOLVED", result_payload)
+        return result_payload
+async def run_cooperative_raid(
+    db: AsyncSession,
+    hut_id: uuid.UUID,
+    boss_code: str,
+    participant_char_ids: list[uuid.UUID],
+) -> dict[str, Any]:
+    cfg = game_data_manager.current.monsters_bosses
+    boss = cfg.raid_bosses.get(boss_code)
+    if not boss:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Неизвестный босс рейда")
+    unique_ids = list(dict.fromkeys(participant_char_ids))
+    if not (boss.min_players <= len(unique_ids) <= boss.max_players):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Для рейда на «{boss.name}» нужно от {boss.min_players} до {boss.max_players} выживших",
+        )
+    async with redis_lock(f"hut:raid:{hut_id}", ttl_ms=10000):
+        hut = (await db.execute(select(Hut).where(Hut.id == hut_id).with_for_update())).scalar_one_or_none()
+        if not hut or hut.phase != HutPhase.NIGHT:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Кооперативные рейды на логова проводятся только в ночную фазу",
+            )
+        req_room = (
+            await db.execute(
+                select(HutRoom).where(
+                    HutRoom.hut_id == hut_id,
+                    HutRoom.room_code == boss.required_unlocked_room,
+                )
+            )
+        ).scalar_one_or_none()
+        if not req_room or not req_room.is_unlocked:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Тропа закрыта: расчистите ярус «{boss.required_unlocked_room}»",
+            )
+        chars = (
+            await db.execute(
+                select(Character)
+                .where(Character.hut_id == hut_id, Character.id.in_(unique_ids))
+                .with_for_update()
+            )
+        ).scalars().all()
+        if len(chars) != len(unique_ids):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Часть участников не найдена в избе")
+        for c in chars:
+            if c.status == CharacterStatus.INFIRMARY or c.hp <= 15:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"{c.name} тяжело ранен и лежит в лазарете",
+                )
+            if c.stamina < boss.stamina_cost:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"У {c.name} не хватает выносливости (нужно {boss.stamina_cost})",
+                )
+        items = (
+            await db.execute(
+                select(Item)
+                .where(Item.owner_char_id.in_(unique_ids), Item.equipped_slot.is_not(None))
+                .with_for_update()
+            )
+        ).scalars().all()
+        items_by_char: dict[uuid.UUID, list[Item]] = {}
+        for it in items:
+            if it.owner_char_id:
+                items_by_char.setdefault(it.owner_char_id, []).append(it)
+        chronicle: list[str] = [boss.chronicle_intro]
+        boss_hp = boss.hp
+        damage_by_char = {c.id: 0 for c in chars}
+        taken_by_char = {c.id: 0 for c in chars}
+        skills_triggered: dict[uuid.UUID, str | None] = {c.id: None for c in chars}
+        for c in chars:
+            c.stamina = max(0, c.stamina - boss.stamina_cost)
+        for round_num in range(1, 7):
+            if boss_hp <= 0:
+                break
+            alive = [c for c in chars if c.hp > 10]
+            if not alive:
+                break
+            round_dmg = 0
+            for c in alive:
+                pwr, active_skill = _calc_character_combat_power(c, items_by_char.get(c.id, []))
+                net_dmg = max(4, pwr - boss.armor // 2)
+                if active_skill and round_num in (2, 4) and not skills_triggered[c.id]:
+                    net_dmg = int(net_dmg * 1.65)
+                    skills_triggered[c.id] = active_skill
+                    chronicle.append(
+                        f"Раунд {round_num}: у {c.name} вспыхнула руна «{active_skill}» — удар на {net_dmg}!"
+                    )
+                round_dmg += net_dmg
+                damage_by_char[c.id] += net_dmg
+            boss_hp = max(0, boss_hp - round_dmg)
+            if boss_hp <= 0:
+                break
+            target = random.choice(alive)
+            morok_triggered = "mavka" in boss.adds and random.random() < 0.18
+            if morok_triggered and len(alive) > 1:
+                ally = random.choice([x for x in alive if x.id != target.id])
+                friendly_hit = random.randint(10, 18)
+                ally.hp = max(1, ally.hp - friendly_hit)
+                taken_by_char[ally.id] += friendly_hit
+                chronicle.append(
+                    f"Раунд {round_num}: болотный Морок затуманил глаза {target.name} — удар пришёлся по {ally.name} (−{friendly_hit} ОЗ)!"
+                )
+            else:
+                boss_hit = max(8, boss.attack - random.randint(0, 8))
+                target.hp = max(1, target.hp - boss_hit)
+                taken_by_char[target.id] += boss_hit
+                chronicle.append(f"Раунд {round_num}: {boss.name} зацепил {target.name} на {boss_hit} ОЗ.")
+        victory = boss_hp <= 0
+        loot_awarded: list[dict[str, Any]] = []
+        for c in chars:
+            for eq in items_by_char.get(c.id, []):
+                eq.durability = max(0, (eq.durability or 0) - (8 if victory else 14))
+            if c.hp <= 15:
+                c.status = CharacterStatus.INFIRMARY
+            bio = list(c.biography_log or [])
+            bio.append(
+                {
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                    "text": f"{'Одолел' if victory else 'Отступил от'} «{boss.name}» в ночном рейде.",
+                }
+            )
+            c.biography_log = bio[-30:]
+        if victory:
+            chronicle.append(f"{boss.name} повержен! Отряд собрал трофеи.")
+            for idx, drop in enumerate(boss.guaranteed_loot):
+                qty = random.randint(drop.qty[0], drop.qty[1])
+                recipient = chars[idx % len(chars)]
+                await grant_item_to_character(
+                    db=db,
+                    char_id=recipient.id,
+                    hut_id=hut_id,
+                    template_code=drop.template_code,
+                    category=drop.category,
+                    quantity=qty,
+                    display_name=drop.name,
+                )
+                loot_awarded.append(
+                    {
+                        "recipient": recipient.name,
+                        "template_code": drop.template_code,
+                        "name": drop.name,
+                        "quantity": qty,
+                    }
+                )
+        else:
+            chronicle.append("Отряд отступил обратно к избе.")
+        await db.commit()
+        payload = {
+            "boss_code": boss_code,
+            "boss_name": boss.name,
+            "victory": victory,
+            "boss_hp_left": boss_hp,
+            "chronicle_pages": chronicle,
+            "loot": loot_awarded,
+            "participants": [
+                RaidParticipantResult(
+                    char_id=str(c.id),
+                    name=c.name,
+                    damage_dealt=damage_by_char[c.id],
+                    damage_taken=taken_by_char[c.id],
+                    hp_left=c.hp,
+                    triggered_skill=skills_triggered[c.id],
+                ).__dict__
+                for c in chars
+            ],
+        }
+        await ws_manager.broadcast_hut(hut_id, "RAID_COMPLETED", payload)
+        return payload
+""",
+    )
+    write_file(
+        root,
+        "backend/app/domains/expedition/tunnel.py",
+        """from __future__ import annotations
+import random
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Literal
+from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.game_data import game_data_manager
+from app.core.redis import redis_lock
+from app.domains.combat.service import grant_item_to_character
+from app.models.game import Character, CharacterStatus, Hut, HutPhase, HutRoom, Item, NightDuty
+from app.ws.manager import ws_manager
+TunnelAction = Literal["FORAGE_NIGHT", "SABOTAGE_LEADER"]
+async def execute_night_tunnel_sortie(
+    db: AsyncSession,
+    char_id: uuid.UUID,
+    action: TunnelAction,
+) -> dict[str, Any]:
+    tunnel_cfg = game_data_manager.current.monsters_bosses.tunnel
+    char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
+    if not char:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+    async with redis_lock(f"hut:tunnel:{char.hut_id}", ttl_ms=5000):
+        hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id).with_for_update())).scalar_one_or_none()
+        if not hut or hut.phase != HutPhase.NIGHT:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Тайный Подкоп используют только под покровом Ночи",
+            )
+        cellar = (
+            await db.execute(
+                select(HutRoom).where(HutRoom.hut_id == hut.id, HutRoom.room_code == "cellar_1")
+            )
+        ).scalar_one_or_none()
+        if not cellar or not cellar.is_unlocked:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Сначала отоприте люк в Сырую клеть",
+            )
+        if char.status == CharacterStatus.INFIRMARY or char.hp <= 20:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="С такими ранами в узкий земляной лаз не пролезть",
+            )
+        if char.stamina < tunnel_cfg.min_stamina:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Недостаточно выносливости (нужно минимум {tunnel_cfg.min_stamina})",
+            )
+        equipped = (
+            await db.execute(
+                select(Item).where(Item.owner_char_id == char.id, Item.equipped_slot.is_not(None))
+            )
+        ).scalars().all()
+        forbidden_tags = set(tunnel_cfg.forbidden_weapon_tags + tunnel_cfg.forbidden_armor_tags)
+        for eq in equipped:
+            tags = set((eq.genetics or {}).get("tags") or [])
+            if tags & forbidden_tags:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Снаряжение слишком громоздкое для Тайного Подкопа — снимите тяжёлую броню и двуручное оружие",
+                )
+        char.stamina = max(0, char.stamina - tunnel_cfg.stamina_cost)
+        traits = char.traits or {}
+        cautious_pts = int(traits.get("CAUTIOUS", 0))
+        daring_pts = int(traits.get("DARING", 0))
+        tunnel_lvl = max(1, int(hut.tunnel_level or 1))
+        success_chance = (
+            tunnel_cfg.base_success_chance
+            + (tunnel_lvl - 1) * tunnel_cfg.level_bonus_per_tier
+            + (tunnel_cfg.cautious_trait_bonus if cautious_pts >= 2 else 0.0)
+            + (tunnel_cfg.daring_sabotage_bonus if action == "SABOTAGE_LEADER" and daring_pts >= 2 else 0.0)
+        )
+        succeeded = random.random() <= min(0.92, success_chance)
+        bio = list(char.biography_log or [])
+        loot_out: list[dict[str, Any]] = []
+        sabotage_pct = 0.0
+        now_iso = datetime.now(timezone.utc).isoformat()
+        if succeeded:
+            if action == "SABOTAGE_LEADER":
+                sabotage_pct = round(
+                    random.uniform(tunnel_cfg.sabotage_wave_reduction_min, tunnel_cfg.sabotage_wave_reduction_max),
+                    2,
+                )
+                flags = dict(hut.world_flags or {})
+                prev = float(flags.get("wave_sabotage_pct", 0.0))
+                flags["wave_sabotage_pct"] = min(0.5, round(prev + sabotage_pct, 2))
+                flags["wave_saboteur_name"] = char.name
+                hut.world_flags = flags
+                narrative = f"{char.name} совершил ночную диверсию через подкоп и ослабил вожака волны на {int(sabotage_pct * 100)}%!"
+                bio.append({"ts": now_iso, "text": "Совершил ночную диверсию через Тайный Подкоп."})
+            else:
+                weights = [entry.weight for entry in tunnel_cfg.night_loot_pool]
+                chosen = random.choices(tunnel_cfg.night_loot_pool, weights=weights, k=1)[0]
+                qty = random.randint(chosen.min_qty, chosen.max_qty)
+                await grant_item_to_character(
+                    db=db,
+                    char_id=char.id,
+                    hut_id=hut.id,
+                    template_code=chosen.template_code,
+                    category=chosen.category,
+                    quantity=qty,
+                    display_name=chosen.name,
+                )
+                loot_out.append({"template_code": chosen.template_code, "name": chosen.name, "quantity": qty})
+                narrative = f"{char.name} вернулся из ночного подкопа с добычей: {chosen.name} ×{qty}."
+                bio.append({"ts": now_iso, "text": f"Добыл в ночном подкопе: {chosen.name} ×{qty}."})
+        else:
+            hp_loss = random.randint(tunnel_cfg.fail_hp_loss_min, tunnel_cfg.fail_hp_loss_max)
+            char.hp = max(1, char.hp - hp_loss)
+            char.status = CharacterStatus.INFIRMARY
+            char.night_duty = NightDuty.SLEEP
+            narrative = f"У выхода из подкопа {char.name} попал в засаду (−{hp_loss} ОЗ) и угодил в лазарет."
+            bio.append({"ts": now_iso, "text": "Попал в засаду у Тайного Подкопа и лёг в лазарет."})
+        char.biography_log = bio[-30:]
+        await db.commit()
+        result = {
+            "action": action,
+            "success": succeeded,
+            "narrative": narrative,
+            "sabotage_pct": sabotage_pct,
+            "loot": loot_out,
+            "hp": char.hp,
+            "stamina": char.stamina,
+            "status": char.status.value,
+        }
+        await ws_manager.broadcast_hut(hut.id, "TUNNEL_SORTIE_RESOLVED", {"char_id": str(char.id), **result})
+        return result
+""",
+    )
+    # 5. Планировщик цикла МСК, уведомления, роутеры WS/Night и подключение в main.py
+    write_file(
+        root,
+        "backend/app/bot/notifier.py",
+        """from __future__ import annotations
+import logging
+import uuid
+from aiogram import Bot
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.config import settings
+from app.models.game import Character, User
+logger = logging.getLogger("skhron.bot")
+def _build_launch_keyboard() -> InlineKeyboardMarkup | None:
+    if not settings.webapp_url:
+        return None
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🔥 Войти в Схрон",
+                    web_app=WebAppInfo(url=settings.webapp_url),
+                )
+            ]
+        ]
+    )
+async def notify_hut_players(db: AsyncSession, hut_id: uuid.UUID, text: str) -> None:
+    if not settings.bot_token or settings.bot_token.startswith("0000000000:"):
+        return
+    stmt = (
+        select(User.tg_id)
+        .join(Character, Character.user_id == User.id)
+        .where(Character.hut_id == hut_id)
+    )
+    tg_ids = (await db.execute(stmt)).scalars().all()
+    if not tg_ids:
+        return
+    bot = Bot(token=settings.bot_token)
+    markup = _build_launch_keyboard()
+    try:
+        for tg_id in tg_ids:
+            try:
+                await bot.send_message(chat_id=tg_id, text=text, reply_markup=markup)
+            except Exception as exc:
+                logger.warning("Не удалось отправить пуш tg_id=%s: %s", tg_id, exc)
+    finally:
+        await bot.session.close()
+""",
+    )
+    write_file(
+        root,
+        "backend/app/scheduler/msk_cycle.py",
+        """from __future__ import annotations
+import logging
+from zoneinfo import ZoneInfo
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
+from sqlalchemy import select
+from app.bot.notifier import notify_hut_players
+from app.core.config import settings
+from app.core.database import AsyncSessionLocal
+from app.core.game_data import game_data_manager
+from app.domains.combat.service import resolve_siege_wave_for_hut
+from app.models.game import Hut, HutPhase
+from app.ws.manager import ws_manager
+logger = logging.getLogger("skhron.scheduler")
+MSK_TZ = ZoneInfo(settings.tz)
+async def process_midnight_phase_switch() -> None:
+    peddler_cfg = game_data_manager.current.monsters_bosses.peddler_day_pool
+    async with AsyncSessionLocal() as db:
+        huts = (await db.execute(select(Hut).with_for_update())).scalars().all()
+        for hut in huts:
+            if hut.phase == HutPhase.DAY:
+                hut.phase = HutPhase.NIGHT
+                hut.peddler_stock = {}
+                msg = (
+                    f"🌑 Наступила Ночь в «{hut.name}» (День {hut.day_number}). "
+                    "Бродячий Коробейник ушёл до рассвета. Проверьте ночное дежурство до первой волны в 03:00 МСК!"
+                )
+            else:
+                hut.phase = HutPhase.DAY
+                hut.day_number = int(hut.day_number or 1) + 1
+                hut.peddler_stock = {
+                    offer.template_code: {
+                        "name": offer.name,
+                        "stock": offer.stock,
+                        "price_code": offer.price_code,
+                        "price_qty": offer.price_qty,
+                    }
+                    for offer in peddler_cfg
+                }
+                msg = (
+                    f"☀️ Рассвет над «{hut.name}» — наступил День {hut.day_number}! "
+                    "К крыльцу подъехал Бродячий Коробейник с ограниченным пулом дефицитного товара."
+                )
+            await db.commit()
+            await ws_manager.broadcast_hut(
+                hut.id,
+                "PHASE_CHANGED",
+                {
+                    "phase": hut.phase.value,
+                    "day_number": hut.day_number,
+                    "peddler_stock": hut.peddler_stock,
+                },
+            )
+            await notify_hut_players(db, hut.id, msg)
+async def process_siege_wave(wave_hour_msk: int) -> None:
+    async with AsyncSessionLocal() as db:
+        night_huts = (await db.execute(select(Hut).where(Hut.phase == HutPhase.NIGHT))).scalars().all()
+        for hut in night_huts:
+            result = await resolve_siege_wave_for_hut(db, hut.id, wave_hour_msk)
+            if result.get("skipped"):
+                continue
+            summary = "\\n".join(result["chronicle_pages"][:3])
+            await notify_hut_players(
+                db,
+                hut.id,
+                f"⚔️ Ночная волна ({wave_hour_msk:02d}:00 МСК) в «{hut.name}»:\\n{summary}",
+            )
+class MskCycleScheduler:
+    def __init__(self) -> None:
+        self.scheduler = AsyncIOScheduler(timezone=MSK_TZ)
+    def start(self) -> None:
+        self.scheduler.add_job(
+            process_midnight_phase_switch,
+            CronTrigger(hour=0, minute=0, timezone=MSK_TZ),
+            id="msk_midnight_phase_switch",
+            replace_existing=True,
+        )
+        for hour in (3, 13, 21):
+            self.scheduler.add_job(
+                process_siege_wave,
+                CronTrigger(hour=hour, minute=0, timezone=MSK_TZ),
+                args=[hour],
+                id=f"msk_siege_wave_{hour}",
+                replace_existing=True,
+            )
+        self.scheduler.start()
+        logger.info("Планировщик цикла МСК запущен (00:00 смена фаз; волны 03:00, 13:00, 21:00 МСК)")
+    def stop(self) -> None:
+        if self.scheduler.running:
+            self.scheduler.shutdown(wait=False)
+msk_scheduler = MskCycleScheduler()
+""",
+    )
+    write_file(
+        root,
+        "backend/app/api/ws_hut.py",
+        """from __future__ import annotations
+import uuid
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from sqlalchemy import select
+from app.core.database import AsyncSessionLocal
+from app.domains.auth.telegram import decode_session_token
+from app.domains.hut.service import HutService, serialize_character_public
+from app.models.game import Character
+from app.ws.manager import ws_manager
+router = APIRouter(tags=["websocket"])
+@router.websocket("/ws/hut")
+async def hut_websocket_endpoint(
+    websocket: WebSocket,
+    token: str = "",
+    session_id: str | None = None,
+) -> None:
+    try:
+        claims = decode_session_token(token)
+        user_id = uuid.UUID(str(claims["sub"]))
+    except HTTPException:
+        await websocket.close(code=4401)
+        return
+    async with AsyncSessionLocal() as db:
+        char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
+        if char is None:
+            await websocket.close(code=4404)
+            return
+        hut_id = char.hut_id
+        char_id = char.id
+    active_sid = await ws_manager.connect(hut_id, char_id, websocket, session_id=session_id)
+    online_ids = await ws_manager.get_online_char_ids(hut_id)
+    async with AsyncSessionLocal() as db:
+        snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
+        me_public = serialize_character_public(
+            (await db.execute(select(Character).where(Character.id == char_id))).scalar_one(),
+            online_ids,
+        )
+    await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
+    await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
+    try:
+        while True:
+            msg = await websocket.receive_json()
+            ws_manager.touch(hut_id, char_id, active_sid)
+            msg_type = str(msg.get("type") or "")
+            if msg_type == "PING":
+                await ws_manager.send_personal(hut_id, char_id, "PONG", {"ts": active_sid}, session_id=active_sid)
+            elif msg_type == "MOVE":
+                payload = msg.get("payload") or msg
+                room_code = str(payload.get("room_location") or "izba")
+                pos_x = float(payload.get("pos_x") or 0.45)
+                pos_y = float(payload.get("pos_y") or 0.65)
+                async with AsyncSessionLocal() as db:
+                    c = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one()
+                    c.room_location = room_code
+                    c.pos_x = max(0.05, min(0.95, pos_x))
+                    c.pos_y = max(0.15, min(0.92, pos_y))
+                    await db.commit()
+                    await db.refresh(c)
+                    cur_online = await ws_manager.get_online_char_ids(hut_id)
+                    pub = serialize_character_public(c, cur_online)
+                move_payload = {
+                    "char_id": str(char_id),
+                    "room_location": pub["room_location"],
+                    "pos_x": pub["pos_x"],
+                    "pos_y": pub["pos_y"],
+                    "resident": pub,
+                }
+                await ws_manager.send_personal(hut_id, char_id, "MOVE_CONFIRMED", move_payload, session_id=active_sid)
+                await ws_manager.broadcast_hut(hut_id, "PLAYER_MOVED", move_payload, exclude_char_id=char_id)
+    except WebSocketDisconnect:
+        went_offline = await ws_manager.disconnect(hut_id, char_id, active_sid)
+        if went_offline:
+            await ws_manager.broadcast_hut(
+                hut_id,
+                "PLAYER_OFFLINE",
+                {"char_id": str(char_id)},
+                exclude_char_id=char_id,
+            )
+""",
+    )
+    write_file(
+        root,
+        "backend/app/api/night.py",
+        """from __future__ import annotations
+import uuid
+from typing import Any, Literal
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.api.admin import verify_admin_token
+from app.core.database import get_db
+from app.domains.auth.telegram import get_current_user_id
+from app.domains.combat.service import run_cooperative_raid, set_character_night_duty
+from app.domains.expedition.tunnel import execute_night_tunnel_sortie
+from app.models.game import Character
+from app.scheduler.msk_cycle import process_midnight_phase_switch, process_siege_wave
+router = APIRouter(prefix="/night", tags=["night"])
+class SetDutyRequest(BaseModel):
+    duty: Literal["DOOR_TRAPS", "WATCH_GUARD", "HEARTH_MEDIC", "SLEEP"]
+class TunnelSortieRequest(BaseModel):
+    action: Literal["FORAGE_NIGHT", "SABOTAGE_LEADER"]
+class CoopRaidRequest(BaseModel):
+    boss_code: str
+    participant_char_ids: list[uuid.UUID] = Field(min_length=2, max_length=10)
+async def _get_char_for_user(db: AsyncSession, user_id: uuid.UUID) -> Character:
+    char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
+    if not char:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+    return char
+@router.post("/duty")
+async def update_night_duty(
+    body: SetDutyRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    return await set_character_night_duty(db, char.id, body.duty)
+@router.post("/tunnel")
+async def start_tunnel_sortie(
+    body: TunnelSortieRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    return await execute_night_tunnel_sortie(db, char.id, body.action)
+@router.post("/raid")
+async def start_cooperative_raid(
+    body: CoopRaidRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    if char.id not in body.participant_char_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Инициатор рейда должен входить в состав отряда",
+        )
+    return await run_cooperative_raid(db, char.hut_id, body.boss_code, body.participant_char_ids)
+@router.post("/admin/force-phase-switch", dependencies=[Depends(verify_admin_token)])
+async def force_phase_switch() -> dict[str, str]:
+    await process_midnight_phase_switch()
+    return {"status": "ok", "event": "phase_switched"}
+@router.post("/admin/force-wave/{wave_hour}", dependencies=[Depends(verify_admin_token)])
+async def force_siege_wave(wave_hour: int) -> dict[str, Any]:
+    if wave_hour not in (3, 13, 21):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Допустимые часы волн: 3, 13, 21")
+    await process_siege_wave(wave_hour)
+    return {"status": "ok", "wave_hour": wave_hour}
+""",
+    )
+    write_file(
+        root,
+        "backend/app/main.py",
+        """from __future__ import annotations
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.api.admin import router as admin_router
+from app.api.auth import router as auth_router
+from app.api.crafting import router as crafting_router
+from app.api.night import router as night_router
+from app.api.ws_hut import router as ws_hut_router
+from app.core.config import settings
+from app.core.game_data import game_data_manager
+from app.domains.narrative.handlers import register_domain_handlers
+from app.scheduler.msk_cycle import msk_scheduler
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    register_domain_handlers()
+    await game_data_manager.reload(trigger="startup")
+    if settings.game_data_auto_watch:
+        await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
+    msk_scheduler.start()
+    yield
+    msk_scheduler.stop()
+    await game_data_manager.stop_watcher()
+app = FastAPI(
+    title="Схрон — Slavic Survival Idle RPG Backend",
+    version="0.2.0",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(admin_router)
+app.include_router(auth_router)
+app.include_router(crafting_router)
+app.include_router(night_router)
+app.include_router(ws_hut_router)
+@app.get("/health", tags=["system"])
+async def health_check() -> dict[str, str]:
+    snapshot = game_data_manager.current
+    return {
+        "status": "ok",
+        "version": "0.2.0",
+        "game_data_revision": snapshot.revision_hash,
+        "balance_version": snapshot.balance.meta.version,
+    }
+""",
+    )
+    print("PACKAGE 3 APPLIED: multiplayer WS manager, MSK cycle scheduler, night sieges, tunnel sorties & raids.")
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
