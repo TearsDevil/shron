@@ -1,0 +1,303 @@
+{
+  "night_duties": {
+    "DOOR_TRAPS": {
+      "label": "На засовах и ловушках",
+      "base_door_repair": 28,
+      "trap_damage_base": 18,
+      "housekeeping_scale": 1.6,
+      "stamina_cost": 14
+    },
+    "WATCH_GUARD": {
+      "label": "В дозоре с оружием",
+      "base_defense_power": 22,
+      "weapon_wear_on_wave": 4,
+      "stamina_cost": 18
+    },
+    "HEARTH_MEDIC": {
+      "label": "У печи и в лазарете",
+      "heal_per_guard": 14,
+      "morok_cleanse_bonus": 0.35,
+      "stamina_cost": 10
+    },
+    "SLEEP": {
+      "label": "Сон в глубине бункера",
+      "stamina_restore": 35,
+      "hp_restore": 12
+    }
+  },
+  "siege_waves": {
+    "wave_hours_msk": [
+      3,
+      13,
+      21
+    ],
+    "wave_multipliers": {
+      "3": 0.85,
+      "13": 1.0,
+      "21": 1.25
+    },
+    "base_wave_power": 55,
+    "power_per_unlocked_room": 28,
+    "breach_plunder_ratio": 0.3,
+    "plunderable_resources": [
+      "dry_branch",
+      "bast",
+      "rusty_nails",
+      "wolf_fang",
+      "marsh_ore"
+    ]
+  },
+  "tunnel": {
+    "min_stamina": 20,
+    "stamina_cost": 22,
+    "forbidden_weapon_tags": [
+      "heavy",
+      "two_handed"
+    ],
+    "forbidden_armor_tags": [
+      "heavy_plate",
+      "chainmail"
+    ],
+    "base_success_chance": 0.62,
+    "cautious_trait_bonus": 0.14,
+    "daring_sabotage_bonus": 0.1,
+    "level_bonus_per_tier": 0.06,
+    "sabotage_wave_reduction_min": 0.2,
+    "sabotage_wave_reduction_max": 0.35,
+    "fail_hp_loss_min": 28,
+    "fail_hp_loss_max": 45,
+    "night_loot_pool": [
+      {
+        "template_code": "glowing_moss",
+        "name": "Светящийся мох",
+        "category": "RESOURCE",
+        "weight": 40,
+        "min_qty": 1,
+        "max_qty": 3
+      },
+      {
+        "template_code": "plakun_dew",
+        "name": "Роса плакун-травы",
+        "category": "RESOURCE",
+        "weight": 30,
+        "min_qty": 1,
+        "max_qty": 2
+      },
+      {
+        "template_code": "mavka_tear",
+        "name": "Слеза Мавки",
+        "category": "RESOURCE",
+        "weight": 18,
+        "min_qty": 1,
+        "max_qty": 1
+      },
+      {
+        "template_code": "riddle_night_ward",
+        "name": "Береста полуночного оберега",
+        "category": "RIDDLE",
+        "weight": 12,
+        "min_qty": 1,
+        "max_qty": 1
+      }
+    ]
+  },
+  "monsters": {
+    "shishiga": {
+      "name": "Шишига",
+      "tier": 1,
+      "engraving_sheet": "/assets/engravings_monsters.jpg",
+      "grid_pos": [
+        0,
+        0
+      ],
+      "location_code": "overgrown_edge",
+      "hp": 45,
+      "attack": 9,
+      "accuracy_debuff": 0.12,
+      "lore": "Взъерошенная лесная нежить, путающая тропы на опушке."
+    },
+    "forest_hound": {
+      "name": "Лесной Хорт",
+      "tier": 1,
+      "engraving_sheet": "/assets/engravings_monsters.jpg",
+      "grid_pos": [
+        1,
+        0
+      ],
+      "location_code": "overgrown_edge",
+      "hp": 60,
+      "attack": 13,
+      "lore": "Поджарый зверь Мора с костяными наростами вдоль хребта."
+    },
+    "bog_wraith": {
+      "name": "Болотник",
+      "tier": 2,
+      "engraving_sheet": "/assets/engravings_monsters.jpg",
+      "grid_pos": [
+        0,
+        1
+      ],
+      "location_code": "rotten_marsh",
+      "hp": 85,
+      "attack": 16,
+      "acid_armor_wear": 6,
+      "lore": "Тяжёлый топляк в тине и ржавых цепях."
+    },
+    "mavka": {
+      "name": "Мавка",
+      "tier": 2,
+      "engraving_sheet": "/assets/engravings_monsters.jpg",
+      "grid_pos": [
+        1,
+        1
+      ],
+      "location_code": "rotten_marsh",
+      "hp": 70,
+      "attack": 18,
+      "morok_chance": 0.28,
+      "lore": "Бледная тень березняка, наводящая морок и озноб."
+    }
+  },
+  "bosses_and_npc": {
+    "zharovnik": {
+      "name": "Жаровник",
+      "role": "BOSS",
+      "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+      "grid_pos": [
+        0,
+        0
+      ],
+      "hp": 220,
+      "attack": 26,
+      "lore": "Тлеющий дух сгоревшей кузни."
+    },
+    "leshy_bonebreaker": {
+      "name": "Леший-Костолом",
+      "role": "BOSS",
+      "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+      "grid_pos": [
+        1,
+        0
+      ],
+      "hp": 310,
+      "attack": 32,
+      "lore": "Древний хозяин бурелома, ломающий засовы избы."
+    },
+    "wandering_peddler": {
+      "name": "Бродячий Коробейник",
+      "role": "TRADER",
+      "engraving_sheet": "/assets/engravings_bosses_peddler.jpg",
+      "grid_pos": [
+        2,
+        0
+      ],
+      "lore": "Появляется у крыльца в фазу Дня и меняет редкости на сырьё."
+    }
+  },
+  "raid_bosses": {
+    "zharovnik": {
+      "name": "Жаровник",
+      "location_code": "burnt_graveyard",
+      "required_unlocked_room": "butchery_2",
+      "min_players": 2,
+      "max_players": 10,
+      "stamina_cost": 25,
+      "hp": 420,
+      "attack": 32,
+      "armor": 8,
+      "weakness_tag": "cold_iron",
+      "adds": [
+        "forest_hound",
+        "shishiga"
+      ],
+      "chronicle_intro": "На Горелом Погосте загудели угли. Из провалившегося горна вышагнул Жаровник, лязгая раскалёнными клещами.",
+      "guaranteed_loot": [
+        {
+          "template_code": "eternal_ember",
+          "name": "Уголь вечного горна",
+          "category": "RESOURCE",
+          "qty": [
+            2,
+            3
+          ]
+        },
+        {
+          "template_code": "scrap_metal",
+          "name": "Кованый лом",
+          "category": "RESOURCE",
+          "qty": [
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    "leshy_bonebreaker": {
+      "name": "Леший-Костолом",
+      "location_code": "ancient_sanctum",
+      "required_unlocked_room": "herbalist_4",
+      "min_players": 3,
+      "max_players": 10,
+      "stamina_cost": 35,
+      "hp": 780,
+      "attack": 46,
+      "armor": 14,
+      "weakness_tag": "fire_or_cleave",
+      "adds": [
+        "bog_wraith",
+        "mavka"
+      ],
+      "chronicle_intro": "Между почерневших идолов затрещали вековые корни. Леший-Костолом поднял кости прежних смельчаков.",
+      "guaranteed_loot": [
+        {
+          "template_code": "rune_key",
+          "name": "Рунный ключ от Капища",
+          "category": "QUEST",
+          "qty": [
+            1,
+            1
+          ]
+        },
+        {
+          "template_code": "ancient_heartwood",
+          "name": "Сердцевина древня",
+          "category": "RESOURCE",
+          "qty": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "peddler_day_pool": [
+    {
+      "template_code": "rusty_nails",
+      "name": "Ржавые гвозди",
+      "stock": 6,
+      "price_code": "dry_branch",
+      "price_qty": 4
+    },
+    {
+      "template_code": "wolf_sinew",
+      "name": "Волчья жила",
+      "stock": 3,
+      "price_code": "bast",
+      "price_qty": 5
+    },
+    {
+      "template_code": "bog_amber",
+      "name": "Болотный янтарь",
+      "stock": 2,
+      "price_code": "wolf_fang",
+      "price_qty": 3
+    },
+    {
+      "template_code": "riddle_iron_cleaver",
+      "name": "Береста кованого тесака",
+      "stock": 2,
+      "price_code": "rusty_nails",
+      "price_qty": 4
+    }
+  ]
+}

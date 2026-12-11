@@ -1,5 +1,6 @@
 from __future__ import annotations
 import logging
+from datetime import datetime
 from zoneinfo import ZoneInfo
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -9,38 +10,19 @@ from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.combat.service import resolve_siege_wave_for_hut
+from app.domains.hut.service import compute_msk_cycle, synchronize_hut_phase
 from app.models.game import Hut, HutPhase
 from app.ws.manager import ws_manager
 logger = logging.getLogger("skhron.scheduler")
 MSK_TZ = ZoneInfo(settings.tz)
-async def process_midnight_phase_switch() -> None:
-    peddler_cfg = game_data_manager.current.monsters_bosses.peddler_day_pool
+async def process_midnight_phase_switch(*, notify: bool = True) -> None:
     async with AsyncSessionLocal() as db:
-        huts = (await db.execute(select(Hut).with_for_update())).scalars().all()
-        for hut in huts:
-            if hut.phase == HutPhase.DAY:
-                hut.phase = HutPhase.NIGHT
-                hut.peddler_stock = {}
-                msg = (
-                    f"🌑 Наступила Ночь в «{hut.name}» (День {hut.day_number}). "
-                    "Бродячий Коробейник ушёл до рассвета. Проверьте ночное дежурство до первой волны в 03:00 МСК!"
-                )
-            else:
-                hut.phase = HutPhase.DAY
-                hut.day_number = int(hut.day_number or 1) + 1
-                hut.peddler_stock = {
-                    offer.template_code: {
-                        "name": offer.name,
-                        "stock": offer.stock,
-                        "price_code": offer.price_code,
-                        "price_qty": offer.price_qty,
-                    }
-                    for offer in peddler_cfg
-                }
-                msg = (
-                    f"☀️ Рассвет над «{hut.name}» — наступил День {hut.day_number}! "
-                    "К крыльцу подъехал Бродячий Коробейник с ограниченным пулом дефицитного товара."
-                )
+        hut_ids = (await db.scalars(select(Hut.id))).all()
+    for hut_id in hut_ids:
+        async with AsyncSessionLocal() as db:
+            hut = await db.scalar(select(Hut).where(Hut.id == hut_id).with_for_update())
+            if hut is None or not synchronize_hut_phase(hut):
+                continue
             await db.commit()
             await ws_manager.broadcast_hut(
                 hut.id,
@@ -51,20 +33,32 @@ async def process_midnight_phase_switch() -> None:
                     "peddler_stock": hut.peddler_stock,
                 },
             )
-            await notify_hut_players(db, hut.id, msg)
-async def process_siege_wave(wave_hour_msk: int) -> None:
+            if notify:
+                phase_name = "День" if hut.phase == HutPhase.DAY else "Ночь"
+                await notify_hut_players(db, hut.id, f"{phase_name} в «{hut.name}». Проверьте избу в игре.")
+
+
+async def process_siege_wave(wave_hour_msk: int, *, notify: bool = True) -> None:
     async with AsyncSessionLocal() as db:
-        night_huts = (await db.execute(select(Hut).where(Hut.phase == HutPhase.NIGHT))).scalars().all()
-        for hut in night_huts:
-            result = await resolve_siege_wave_for_hut(db, hut.id, wave_hour_msk)
-            if result.get("skipped"):
+        hut_ids = (await db.scalars(select(Hut.id).where(Hut.phase == HutPhase.NIGHT))).all()
+    for hut_id in hut_ids:
+        async with AsyncSessionLocal() as db:
+            result = await resolve_siege_wave_for_hut(db, hut_id, wave_hour_msk)
+            if result.get("skipped") or not notify:
                 continue
             summary = "\n".join(result["chronicle_pages"][:3])
-            await notify_hut_players(
-                db,
-                hut.id,
-                f"⚔️ Ночная волна ({wave_hour_msk:02d}:00 МСК) в «{hut.name}»:\n{summary}",
-            )
+            await notify_hut_players(db, hut_id, f"⚔️ Ночная волна ({wave_hour_msk:02d}:00 МСК)\n{summary}")
+
+
+async def restore_msk_cycle() -> None:
+    await process_midnight_phase_switch(notify=False)
+    phase, _, _ = compute_msk_cycle()
+    if phase == HutPhase.NIGHT:
+        for hour in game_data_manager.current.monsters_bosses.siege_waves.wave_hours_msk:
+            if hour <= datetime.now(MSK_TZ).hour:
+                await process_siege_wave(hour, notify=False)
+
+
 class MskCycleScheduler:
     def __init__(self) -> None:
         self.scheduler = AsyncIOScheduler(timezone=MSK_TZ)
@@ -75,7 +69,7 @@ class MskCycleScheduler:
             id="msk_midnight_phase_switch",
             replace_existing=True,
         )
-        for hour in (3, 13, 21):
+        for hour in game_data_manager.current.monsters_bosses.siege_waves.wave_hours_msk:
             self.scheduler.add_job(
                 process_siege_wave,
                 CronTrigger(hour=hour, minute=0, timezone=MSK_TZ),

@@ -1,0 +1,62 @@
+{
+  "genders": [
+    "MALE",
+    "FEMALE"
+  ],
+  "avatar_variants": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "hairstyles": {
+    "cropped": {
+      "label": "Под горшок",
+      "gender": "ANY"
+    },
+    "braid": {
+      "label": "Тугой колос",
+      "gender": "FEMALE"
+    },
+    "long_wild": {
+      "label": "Косматый",
+      "gender": "ANY"
+    },
+    "topknot": {
+      "label": "Чуб вольный",
+      "gender": "MALE"
+    }
+  },
+  "clothing": {
+    "peasant_linen": {
+      "label": "Посконная рубаха",
+      "tint": "#c8b28c"
+    },
+    "hunter_leather": {
+      "label": "Охотничий кожух",
+      "tint": "#6b472a"
+    },
+    "forester_wool": {
+      "label": "Лесной кафтан",
+      "tint": "#3f5738"
+    },
+    "herbalist_smock": {
+      "label": "Знахарский балахон",
+      "tint": "#514163"
+    }
+  },
+  "headgear": {
+    "none": {
+      "label": "Без убора"
+    },
+    "fur_cap": {
+      "label": "Малахай"
+    },
+    "linen_kerchief": {
+      "label": "Повойник"
+    },
+    "birch_band": {
+      "label": "Берестяной очельник"
+    }
+  }
+}

@@ -8,9 +8,7 @@ from app.core.event_bus import (
     CraftFailed,
     ItemCrafted,
     ItemSalvaged,
-    OnboardingStepCompleted,
     SkillExpGained,
-    TraitShifted,
     event_bus,
 )
 from app.core.game_data import game_data_manager
@@ -44,7 +42,7 @@ async def _grant_skill_exp(char_id: uuid.UUID, skill_code: str, exp_delta: int) 
     min_lvl = snapshot.balance.character.min_skill_level
     max_lvl = snapshot.balance.character.max_skill_level
     async with AsyncSessionLocal() as db:
-        char = (await db.execute(select(Character).where(Character.id == char_id))).scalar_one_or_none()
+        char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
         if char is None:
             return
         skills = dict(char.skills or {})
@@ -75,28 +73,7 @@ async def _on_item_salvaged(event: ItemSalvaged) -> None:
     exp_cfg = game_data_manager.current.balance.crafting.skill_exp
     gain = exp_cfg.salvage_base + (exp_cfg.recipe_discovered_bonus if event.discovered_recipe else 0)
     await _grant_skill_exp(event.char_id, "crafting", gain)
-async def _on_onboarding_completed(event: OnboardingStepCompleted) -> None:
-    trait_choice = event.metadata.get("trait_choice")
-    trait_delta = int(event.metadata.get("trait_delta", 0))
-    if isinstance(trait_choice, str) and trait_choice in TRAIT_KEYS and trait_delta != 0:
-        async with AsyncSessionLocal() as db:
-            char = (await db.execute(select(Character).where(Character.id == event.char_id))).scalar_one_or_none()
-            if char is not None:
-                traits = dict(char.traits or {})
-                new_val = int(traits.get(trait_choice, 0)) + trait_delta
-                traits[trait_choice] = new_val
-                char.traits = traits
-                await db.commit()
-                await event_bus.publish(
-                    TraitShifted(
-                        char_id=event.char_id,
-                        trait_code=trait_choice,
-                        delta=trait_delta,
-                        new_value=new_val,
-                    )
-                )
 def register_domain_handlers() -> None:
     event_bus.subscribe(ItemCrafted, _on_item_crafted)
     event_bus.subscribe(CraftFailed, _on_craft_failed)
     event_bus.subscribe(ItemSalvaged, _on_item_salvaged)
-    event_bus.subscribe(OnboardingStepCompleted, _on_onboarding_completed)

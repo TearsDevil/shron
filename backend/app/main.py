@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import logging
+
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,9 +16,15 @@ from fastapi.staticfiles import StaticFiles
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.hut import router as hut_router
+from app.api.crafting import router as crafting_router
+from app.api.night import router as night_router
+from app.api.ws_hut import router as ws_hut_router
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
+from app.core.database import engine
 from app.core.game_data import game_data_manager
+from app.domains.narrative.handlers import register_domain_handlers
+from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,17 +37,23 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     await game_data_manager.reload(trigger="startup")
     if settings.game_data_auto_watch:
         await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
+    if settings.app_env.lower() == "production" and settings.bot_token:
+        await restore_msk_cycle()
+    register_domain_handlers()
+    msk_scheduler.start()
     assets = static_dist / "assets" if static_dist is not None else None
     try:
         async with run_telegram(_app, assets):
             yield
     finally:
+        msk_scheduler.stop()
         await game_data_manager.stop_watcher()
+        await engine.dispose()
 
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.0.1",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -53,7 +68,22 @@ app.add_middleware(
 app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(hut_router)
+app.include_router(crafting_router)
+app.include_router(night_router)
+app.include_router(ws_hut_router)
 app.include_router(telegram_router)
+
+
+@app.get("/ready", tags=["system"])
+async def ready() -> dict[str, str]:
+    try:
+        async with engine.connect() as connection:
+            revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
+    except (OSError, SQLAlchemyError) as exc:
+        raise HTTPException(503, "База данных недоступна") from exc
+    if revision != "0002_character_gender_appearance":
+        raise HTTPException(503, "Не завершено обновление схемы базы данных")
+    return {"status": "ok", "database_revision": revision}
 
 
 @app.get("/health", tags=["system"])
@@ -61,6 +91,7 @@ async def health_check() -> dict[str, str]:
     snapshot = game_data_manager.current
     return {
         "status": "ok",
+        "version": app.version,
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
     }

@@ -1,0 +1,72 @@
+{
+  "rooms": {
+    "izba": {
+      "label": "Горница избы",
+      "always_unlocked": true,
+      "bounds": {
+        "min_x": 0.08,
+        "max_x": 0.92,
+        "min_y": 0.18,
+        "max_y": 0.88
+      }
+    },
+    "cellar_1": {
+      "label": "Сырая клеть",
+      "always_unlocked": false,
+      "bounds": {
+        "min_x": 0.1,
+        "max_x": 0.9,
+        "min_y": 0.2,
+        "max_y": 0.88
+      }
+    },
+    "butchery_2": {
+      "label": "Мясницкий погреб",
+      "always_unlocked": false,
+      "bounds": {
+        "min_x": 0.1,
+        "max_x": 0.9,
+        "min_y": 0.2,
+        "max_y": 0.88
+      }
+    },
+    "smeltery_3": {
+      "label": "Старая плавильня",
+      "always_unlocked": false,
+      "bounds": {
+        "min_x": 0.1,
+        "max_x": 0.9,
+        "min_y": 0.2,
+        "max_y": 0.88
+      }
+    },
+    "herbalist_4": {
+      "label": "Знахарский чулан",
+      "always_unlocked": false,
+      "bounds": {
+        "min_x": 0.1,
+        "max_x": 0.9,
+        "min_y": 0.2,
+        "max_y": 0.88
+      }
+    },
+    "sanctum_5": {
+      "label": "Запечатанное капище",
+      "always_unlocked": false,
+      "bounds": {
+        "min_x": 0.1,
+        "max_x": 0.9,
+        "min_y": 0.2,
+        "max_y": 0.88
+      }
+    }
+  },
+  "movement": {
+    "min_interval_ms": 120,
+    "max_step_delta": 0.85
+  },
+  "provisions": {
+    "hearth_stamina_restore": 15,
+    "hearth_cooldown_seconds": 30
+  }
+}

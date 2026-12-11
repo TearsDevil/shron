@@ -16,7 +16,7 @@ async def test_game_data_validation_and_reload() -> None:
     repo_game_data = Path(__file__).resolve().parents[2] / "game_data"
     mgr = GameDataManager(data_dir=repo_game_data)
     snap = await mgr.reload(trigger="test")
-    assert snap.balance.meta.version == "0.0.1"
+    assert snap.balance.meta.version == "0.2.0"
     assert "knotted_cudgel" in snap.recipes_riddles.recipes
     assert "riddle_cudgel" in snap.recipes_riddles.riddles
     assert len(snap.revision_hash) == 16

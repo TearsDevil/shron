@@ -295,6 +295,122 @@ class OnboardingStarterConfig(BaseModel):
     steps: OnboardingStepsGroupConfig
 
 
+class RoomBounds(BaseModel):
+    min_x: float
+    max_x: float
+    min_y: float
+    max_y: float
+
+
+class WorldRoom(BaseModel):
+    label: str
+    always_unlocked: bool
+    bounds: RoomBounds
+
+
+class WorldRules(BaseModel):
+    rooms: dict[str, WorldRoom]
+    movement: dict[str, float]
+    provisions: dict[str, int]
+
+
+class AppearanceCatalog(BaseModel):
+    genders: list[Literal["MALE", "FEMALE"]]
+    avatar_variants: list[int]
+    hairstyles: dict[str, dict[str, Any]]
+    clothing: dict[str, dict[str, Any]]
+    headgear: dict[str, dict[str, Any]]
+
+
+class NightDutyDefinition(BaseModel):
+    label: str
+    stamina_cost: int = 0
+    base_door_repair: int = 0
+    trap_damage_base: int = 0
+    housekeeping_scale: float = 0
+    base_defense_power: int = 0
+    weapon_wear_on_wave: int = 0
+    heal_per_guard: int = 0
+    morok_cleanse_bonus: float = 0
+    stamina_restore: int = 0
+    hp_restore: int = 0
+
+
+class SiegeRules(BaseModel):
+    wave_hours_msk: list[int]
+    wave_multipliers: dict[str, float]
+    base_wave_power: int
+    power_per_unlocked_room: int
+    breach_plunder_ratio: float
+    plunderable_resources: list[str]
+
+
+class LootDefinition(BaseModel):
+    template_code: str
+    name: str
+    category: str
+
+
+class TunnelLoot(LootDefinition):
+    weight: int = Field(gt=0)
+    min_qty: int
+    max_qty: int
+
+
+class TunnelRules(BaseModel):
+    min_stamina: int
+    stamina_cost: int
+    forbidden_weapon_tags: list[str]
+    forbidden_armor_tags: list[str]
+    base_success_chance: float
+    cautious_trait_bonus: float
+    daring_sabotage_bonus: float
+    level_bonus_per_tier: float
+    sabotage_wave_reduction_min: float
+    sabotage_wave_reduction_max: float
+    fail_hp_loss_min: int
+    fail_hp_loss_max: int
+    night_loot_pool: list[TunnelLoot] = Field(min_length=1)
+
+
+class RaidLoot(LootDefinition):
+    qty: tuple[int, int]
+
+
+class RaidBoss(BaseModel):
+    name: str
+    location_code: str
+    required_unlocked_room: str
+    min_players: int
+    max_players: int
+    stamina_cost: int
+    hp: int
+    attack: int
+    armor: int
+    weakness_tag: str
+    adds: list[str]
+    chronicle_intro: str
+    guaranteed_loot: list[RaidLoot]
+
+
+class PeddlerOffer(BaseModel):
+    template_code: str
+    name: str
+    stock: int
+    price_code: str
+    price_qty: int
+
+
+class MonstersBosses(BaseModel):
+    night_duties: dict[str, NightDutyDefinition]
+    siege_waves: SiegeRules
+    tunnel: TunnelRules
+    monsters: dict[str, dict[str, Any]]
+    bosses_and_npc: dict[str, dict[str, Any]]
+    raid_bosses: dict[str, RaidBoss]
+    peddler_day_pool: list[PeddlerOffer]
+
+
 class GameDataSnapshot(BaseModel):
     loaded_at: datetime
     revision_hash: str
@@ -303,6 +419,34 @@ class GameDataSnapshot(BaseModel):
     materials_genes: MaterialsGenesConfig
     recipes_riddles: RecipesRiddlesConfig
     onboarding: OnboardingStarterConfig
+    appearance_catalog: AppearanceCatalog
+    world_rules: WorldRules
+    monsters_bosses: MonstersBosses
+
+    def get_material(self, code: str) -> MaterialDefinition | None:
+        return self.materials_genes.materials.get(code)
+
+    def get_perk(self, code: str) -> PerkDefinition | None:
+        return self.materials_genes.perks.get(code)
+
+    def get_riddle(self, code: str) -> RiddleDefinition | None:
+        return self.recipes_riddles.riddles.get(code)
+
+    def find_recipe_by_slots(self, base: str, binding: str | None, working_part: str | None):
+        for code, recipe in self.recipes_riddles.recipes.items():
+            slots = recipe.slots
+            if (slots.base, slots.binding, slots.working_part) == (base, binding, working_part):
+                return code, recipe
+        return None
+
+    def resolve_rarity_tier(self, quality_score: int, has_catalyst: bool, at_altar: bool):
+        tiers = sorted(self.balance.crafting.rarity_tiers.items(), key=lambda entry: entry[1].min_q)
+        for code, tier in reversed(tiers):
+            if quality_score >= tier.min_q and (has_catalyst or not tier.requires_catalyst) and (
+                at_altar or not tier.requires_altar
+            ):
+                return code, tier
+        return tiers[0]
 
     @model_validator(mode="after")
     def validate_cross_file_integrity(self) -> GameDataSnapshot:
@@ -346,6 +490,9 @@ class GameDataManager:
         "materials_genes.json",
         "recipes_riddles.json",
         "onboarding_starter.json",
+        "appearance_catalog.json",
+        "world_rules.json",
+        "monsters_bosses.json",
     )
 
     def __init__(self, data_dir: Path) -> None:
@@ -397,6 +544,9 @@ class GameDataManager:
             materials_genes=MaterialsGenesConfig.model_validate(materials_raw),
             recipes_riddles=RecipesRiddlesConfig.model_validate(recipes_raw),
             onboarding=OnboardingStarterConfig.model_validate(onboarding_raw),
+            appearance_catalog=AppearanceCatalog.model_validate_json(raw_texts["appearance_catalog.json"]),
+            world_rules=WorldRules.model_validate_json(raw_texts["world_rules.json"]),
+            monsters_bosses=MonstersBosses.model_validate_json(raw_texts["monsters_bosses.json"]),
         )
         return snapshot, mtimes
 

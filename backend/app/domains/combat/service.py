@@ -111,7 +111,9 @@ async def resolve_siege_wave_for_hut(
     cfg = game_data_manager.current.monsters_bosses
     siege_cfg = cfg.siege_waves
     duties_cfg = cfg.night_duties
-    async with redis_lock(f"hut:siege:{hut_id}", ttl_ms=10000):
+    async with redis_lock(f"hut:siege:{hut_id}", ttl_ms=10000) as acquired:
+        if not acquired:
+            return {"skipped": True}
         hut = (await db.execute(select(Hut).where(Hut.id == hut_id).with_for_update())).scalar_one_or_none()
         if not hut or hut.phase != HutPhase.NIGHT:
             return {"skipped": True}
@@ -136,6 +138,12 @@ async def resolve_siege_wave_for_hut(
         mult = siege_cfg.wave_multipliers.get(str(wave_hour_msk), 1.0)
         raw_threat = int((siege_cfg.base_wave_power + unlocked_count * siege_cfg.power_per_unlocked_room) * mult)
         world_flags = dict(hut.world_flags or {})
+        resolved = dict(world_flags.get("resolved_waves", {}))
+        wave_key = str(wave_hour_msk)
+        if resolved.get(wave_key) == hut.day_number:
+            return {"skipped": True}
+        resolved[wave_key] = hut.day_number
+        world_flags["resolved_waves"] = resolved
         sabotage_pct = float(world_flags.pop("wave_sabotage_pct", 0.0))
         saboteur_name = world_flags.pop("wave_saboteur_name", None)
         hut.world_flags = world_flags
@@ -248,13 +256,19 @@ async def run_cooperative_raid(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Для рейда на «{boss.name}» нужно от {boss.min_players} до {boss.max_players} выживших",
         )
-    async with redis_lock(f"hut:raid:{hut_id}", ttl_ms=10000):
+    async with redis_lock(f"hut:raid:{hut_id}", ttl_ms=10000) as acquired:
+        if not acquired:
+            raise HTTPException(409, "Рейд уже рассчитывается")
         hut = (await db.execute(select(Hut).where(Hut.id == hut_id).with_for_update())).scalar_one_or_none()
         if not hut or hut.phase != HutPhase.NIGHT:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Кооперативные рейды на логова проводятся только в ночную фазу",
             )
+        world_flags = dict(hut.world_flags)
+        ready = dict(world_flags.get("raid_ready", {}))
+        if any(ready.get(str(char_id)) != hut.day_number for char_id in unique_ids):
+            raise HTTPException(409, "Каждый участник должен подтвердить готовность к рейду")
         req_room = (
             await db.execute(
                 select(HutRoom).where(
@@ -278,7 +292,7 @@ async def run_cooperative_raid(
         if len(chars) != len(unique_ids):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Часть участников не найдена в избе")
         for c in chars:
-            if c.status == CharacterStatus.INFIRMARY or c.hp <= 15:
+            if c.status != CharacterStatus.IDLE or c.hp <= 15:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"{c.name} тяжело ранен и лежит в лазарете",
@@ -381,6 +395,9 @@ async def run_cooperative_raid(
                 )
         else:
             chronicle.append("Отряд отступил обратно к избе.")
+        for char_id in unique_ids:
+            ready.pop(str(char_id), None)
+        hut.world_flags = {**world_flags, "raid_ready": ready}
         await db.commit()
         payload = {
             "boss_code": boss_code,

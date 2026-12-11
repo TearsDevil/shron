@@ -10,6 +10,9 @@ redis_client: aioredis.Redis = aioredis.from_url(
     settings.redis_url,
     encoding="utf-8",
     decode_responses=True,
+    socket_connect_timeout=0.5,
+    socket_timeout=0.5,
+    retry_on_timeout=False,
 )
 _LOCAL_LOCKS: dict[str, float] = {}
 _LOCAL_GUARD = asyncio.Lock()
@@ -36,9 +39,7 @@ async def redis_lock(lock_name: str, ttl_ms: int = 5000) -> AsyncIterator[bool]:
     try:
         yield acquired
     finally:
-        if not acquired:
-            return
-        if used_redis:
+        if acquired and used_redis:
             release_script = """
             if redis.call("get", KEYS[1]) == ARGV[1] then
                 return redis.call("del", KEYS[1])
@@ -50,6 +51,6 @@ async def redis_lock(lock_name: str, ttl_ms: int = 5000) -> AsyncIterator[bool]:
                 await redis_client.eval(release_script, 1, key, token)
             except Exception:
                 pass
-        else:
+        elif acquired:
             async with _LOCAL_GUARD:
                 _LOCAL_LOCKS.pop(key, None)

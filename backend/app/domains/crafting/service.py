@@ -71,12 +71,12 @@ class CraftingService:
     async def _load_char_with_rooms(
         db: AsyncSession,
         user_id: uuid.UUID,
+        *, lock: bool = False,
     ) -> tuple[Character, dict[str, HutRoom]]:
-        char = (
-            await db.execute(
-                select(Character).where(Character.user_id == user_id).options(selectinload(Character.items))
-            )
-        ).scalar_one_or_none()
+        query = select(Character).where(Character.user_id == user_id).options(
+            selectinload(Character.items)
+        ).execution_options(populate_existing=True)
+        char = await db.scalar(query.with_for_update() if lock else query)
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == char.hut_id))).scalars().all()
@@ -138,6 +138,7 @@ class CraftingService:
                 {
                     "item_id": str(item.id),
                     "riddle_code": item.template_code,
+                    "recipe_code": riddle_def.unlocks_recipe_code,
                     "title": riddle_def.title,
                     "tier": riddle_def.tier,
                     "folklore_text": riddle_def.folklore_text,
@@ -161,7 +162,7 @@ class CraftingService:
         working_part_item_id: uuid.UUID | None = None,
         catalyst_item_id: uuid.UUID | None = None,
     ) -> dict[str, Any]:
-        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id)
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
         if char.status not in {CharacterStatus.IDLE, CharacterStatus.CRAFTING}:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -412,7 +413,7 @@ class CraftingService:
         }
     @staticmethod
     async def salvage_item(db: AsyncSession, user_id: uuid.UUID, item_id: uuid.UUID) -> dict[str, Any]:
-        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id)
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
         cellar = rooms_map.get("cellar_1")
         if cellar is None or not cellar.is_unlocked:
             raise HTTPException(
@@ -517,7 +518,7 @@ class CraftingService:
         }
     @staticmethod
     async def transcribe_riddle(db: AsyncSession, user_id: uuid.UUID, recipe_code: str) -> dict[str, Any]:
-        char, _ = await CraftingService._load_char_with_rooms(db, user_id)
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
         if recipe_code not in (char.unlocked_recipes or []):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -570,7 +571,7 @@ class CraftingService:
         item_id: uuid.UUID,
         equip: bool,
     ) -> dict[str, Any]:
-        char, _ = await CraftingService._load_char_with_rooms(db, user_id)
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
         target = next((it for it in (char.items or []) if it.id == item_id), None)
         if target is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")

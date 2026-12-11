@@ -6,11 +6,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.admin import verify_admin_token
+from app.api.hut import sync_hut
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
 from app.domains.combat.service import run_cooperative_raid, set_character_night_duty
 from app.domains.expedition.tunnel import execute_night_tunnel_sortie
-from app.models.game import Character
+from app.models.game import Character, Hut, HutPhase
 from app.scheduler.msk_cycle import process_midnight_phase_switch, process_siege_wave
 router = APIRouter(prefix="/night", tags=["night"])
 class SetDutyRequest(BaseModel):
@@ -32,7 +33,7 @@ async def update_night_duty(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     char = await _get_char_for_user(db, user_id)
-    return await set_character_night_duty(db, char.id, body.duty)
+    return await sync_hut(db, user_id, await set_character_night_duty(db, char.id, body.duty))
 @router.post("/tunnel")
 async def start_tunnel_sortie(
     body: TunnelSortieRequest,
@@ -40,7 +41,32 @@ async def start_tunnel_sortie(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     char = await _get_char_for_user(db, user_id)
-    return await execute_night_tunnel_sortie(db, char.id, body.action)
+    return await sync_hut(db, user_id, await execute_night_tunnel_sortie(db, char.id, body.action))
+class RaidReadyRequest(BaseModel):
+    ready: bool
+
+
+@router.post("/raid-ready")
+async def set_raid_ready(
+    body: RaidReadyRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    hut = await db.scalar(select(Hut).where(Hut.id == char.hut_id).with_for_update())
+    if hut.phase != HutPhase.NIGHT or char.onboarding_step < 5:
+        raise HTTPException(409, "Рейд доступен ночью после обучения")
+    flags = dict(hut.world_flags)
+    ready = dict(flags.get("raid_ready", {}))
+    if body.ready:
+        ready[str(char.id)] = hut.day_number
+    else:
+        ready.pop(str(char.id), None)
+    hut.world_flags = {**flags, "raid_ready": ready}
+    await db.commit()
+    return await sync_hut(db, user_id, {"ready": body.ready})
+
+
 @router.post("/raid")
 async def start_cooperative_raid(
     body: CoopRaidRequest,
@@ -53,7 +79,7 @@ async def start_cooperative_raid(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Инициатор рейда должен входить в состав отряда",
         )
-    return await run_cooperative_raid(db, char.hut_id, body.boss_code, body.participant_char_ids)
+    return await sync_hut(db, user_id, await run_cooperative_raid(db, char.hut_id, body.boss_code, body.participant_char_ids))
 @router.post("/admin/force-phase-switch", dependencies=[Depends(verify_admin_token)])
 async def force_phase_switch() -> dict[str, str]:
     await process_midnight_phase_switch()

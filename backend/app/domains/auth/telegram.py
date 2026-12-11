@@ -53,14 +53,12 @@ def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
     received_hash = pairs.pop("hash", None)
     if not received_hash:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует hash")
-    auth_date_raw = pairs.get("auth_date")
-    if auth_date_raw:
-        try:
-            auth_date = int(auth_date_raw)
-            if int(time.time()) - auth_date > 86400 * 7:
-                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Данные авторизации устарели")
-        except ValueError as exc:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный auth_date") from exc
+    try:
+        age = int(time.time()) - int(pairs.get("auth_date", ""))
+    except ValueError as exc:
+        raise HTTPException(401, "Некорректный auth_date") from exc
+    if not -60 <= age <= settings.init_data_ttl_seconds:
+        raise HTTPException(401, "Данные авторизации устарели")
     data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
     secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
     computed_hash = hmac.new(secret_key, data_check_string.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -73,8 +71,8 @@ def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
         user_obj = json.loads(raw_user)
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный JSON пользователя Telegram") from exc
-    tg_id = user_obj.get("id")
-    if not isinstance(tg_id, int):
+    tg_id = user_obj.get("id") if isinstance(user_obj, dict) else None
+    if type(tg_id) is not int or not 0 < tg_id < 2**63:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный tg_id пользователя")
     return {
         "tg_id": tg_id,

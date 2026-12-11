@@ -8,14 +8,17 @@ from app.domains.hut.service import HutService, serialize_character_public
 from app.models.game import Character
 from app.ws.manager import ws_manager
 router = APIRouter(tags=["websocket"])
-@router.websocket("/ws/hut")
+@router.websocket("/ws/hut/{requested_hut_id}")
 async def hut_websocket_endpoint(
     websocket: WebSocket,
-    token: str = "",
-    session_id: str | None = None,
+    requested_hut_id: uuid.UUID,
 ) -> None:
+    protocols = websocket.scope.get("subprotocols", [])
+    if len(protocols) != 2 or protocols[0] != "shron":
+        await websocket.close(code=4401)
+        return
     try:
-        claims = decode_session_token(token)
+        claims = decode_session_token(protocols[1])
         user_id = uuid.UUID(str(claims["sub"]))
     except HTTPException:
         await websocket.close(code=4401)
@@ -25,49 +28,31 @@ async def hut_websocket_endpoint(
         if char is None:
             await websocket.close(code=4404)
             return
+        if char.hut_id != requested_hut_id:
+            await websocket.close(code=4403)
+            return
         hut_id = char.hut_id
         char_id = char.id
-    active_sid = await ws_manager.connect(hut_id, char_id, websocket, session_id=session_id)
-    online_ids = await ws_manager.get_online_char_ids(hut_id)
-    async with AsyncSessionLocal() as db:
-        snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
-        me_public = serialize_character_public(
-            (await db.execute(select(Character).where(Character.id == char_id))).scalar_one(),
-            online_ids,
-        )
-    await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
-    await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
+    active_sid = await ws_manager.connect(hut_id, char_id, websocket)
     try:
+        online_ids = await ws_manager.get_online_char_ids(hut_id)
+        async with AsyncSessionLocal() as db:
+            snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
+            me_public = serialize_character_public(
+                (await db.execute(select(Character).where(Character.id == char_id))).scalar_one(),
+                online_ids,
+            )
+        await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
+        await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         while True:
             msg = await websocket.receive_json()
             ws_manager.touch(hut_id, char_id, active_sid)
-            msg_type = str(msg.get("type") or "")
+            msg_type = msg.get("type") if isinstance(msg, dict) else None
             if msg_type == "PING":
                 await ws_manager.send_personal(hut_id, char_id, "PONG", {"ts": active_sid}, session_id=active_sid)
-            elif msg_type == "MOVE":
-                payload = msg.get("payload") or msg
-                room_code = str(payload.get("room_location") or "izba")
-                pos_x = float(payload.get("pos_x") or 0.45)
-                pos_y = float(payload.get("pos_y") or 0.65)
-                async with AsyncSessionLocal() as db:
-                    c = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one()
-                    c.room_location = room_code
-                    c.pos_x = max(0.05, min(0.95, pos_x))
-                    c.pos_y = max(0.15, min(0.92, pos_y))
-                    await db.commit()
-                    await db.refresh(c)
-                    cur_online = await ws_manager.get_online_char_ids(hut_id)
-                    pub = serialize_character_public(c, cur_online)
-                move_payload = {
-                    "char_id": str(char_id),
-                    "room_location": pub["room_location"],
-                    "pos_x": pub["pos_x"],
-                    "pos_y": pub["pos_y"],
-                    "resident": pub,
-                }
-                await ws_manager.send_personal(hut_id, char_id, "MOVE_CONFIRMED", move_payload, session_id=active_sid)
-                await ws_manager.broadcast_hut(hut_id, "PLAYER_MOVED", move_payload, exclude_char_id=char_id)
     except WebSocketDisconnect:
+        pass
+    finally:
         went_offline = await ws_manager.disconnect(hut_id, char_id, active_sid)
         if went_offline:
             await ws_manager.broadcast_hut(

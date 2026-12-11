@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -31,8 +32,11 @@ class Settings(BaseSettings):
     def use_async_postgres_driver(cls, url: str) -> str:
         for scheme in ("postgresql://", "postgres://"):
             if url.startswith(scheme):
-                return "postgresql+asyncpg://" + url.removeprefix(scheme)
-        return url
+                url = "postgresql+asyncpg://" + url.removeprefix(scheme)
+                break
+        parts = urlsplit(url)
+        params = [("ssl" if key == "sslmode" else key, val) for key, val in parse_qsl(parts.query)]
+        return urlunsplit(parts._replace(query=urlencode(params)))
 
 
 settings = Settings()

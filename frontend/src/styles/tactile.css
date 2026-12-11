@@ -1,0 +1,319 @@
+:root {
+  --bg-void: #0d0b09;
+  --oak-dark: #1d1510;
+  --oak-mid: #2c2017;
+  --birch-light: #e7d5b4;
+  --birch-mid: #d3bc94;
+  --birch-ink: #241911;
+  --iron-border: #6f5a44;
+  --amber-glow: #e6a145;
+  --wax-red: #8c231c;
+  --wax-red-hover: #a82b22;
+  --safe-top: var(--tg-viewport-content-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--tg-viewport-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--birch-light);
+  font-family: "PT Serif", Georgia, serif;
+}
+.tma-shell {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #231a13 0%, #0d0b09 85%);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+}
+.shelter-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+/* Верхний и нижний HUD с учётом вырезов Telegram Fullscreen */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: calc(var(--safe-top) + 8px) 12px 8px;
+  background: linear-gradient(180deg, rgba(13, 11, 9, 0.92) 0%, rgba(13, 11, 9, 0) 100%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hud-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.phase-badge {
+  pointer-events: auto;
+  background: linear-gradient(180deg, #2d2219 0%, #19130e 100%);
+  border: 1px solid var(--iron-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--birch-light);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+.stat-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stat-pill {
+  position: relative;
+  overflow: hidden;
+  background: rgba(20, 15, 11, 0.88);
+  border: 1px solid #524130;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  z-index: 1;
+}
+.stat-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  opacity: 0.34;
+  z-index: -1;
+  transition: width 0.25s ease;
+}
+.quest-strip {
+  background: linear-gradient(90deg, rgba(231, 213, 180, 0.94), rgba(211, 188, 148, 0.94));
+  color: var(--birch-ink);
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 1px solid #7d5c37;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+.hud-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: 8px 12px calc(var(--safe-bottom) + 10px);
+  background: linear-gradient(0deg, rgba(13, 11, 9, 0.95) 0%, rgba(13, 11, 9, 0) 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hud-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  background: linear-gradient(180deg, #322419 0%, #1c140e 100%);
+  border: 1.5px solid var(--iron-border);
+  border-radius: 8px;
+  color: var(--birch-light);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, 0.14), 0 4px 10px rgba(0, 0, 0, 0.7);
+}
+.hud-btn:active {
+  transform: translateY(1px);
+  border-color: var(--amber-glow);
+}
+.tactile-toast {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 74px);
+  left: 14px;
+  right: 14px;
+  z-index: 30;
+  background: #231912;
+  border: 1.5px solid var(--amber-glow);
+  color: var(--birch-light);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+}
+/* Модальные окна (Дуб, Береста, Сургуч, Кованое железо) */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(8, 6, 5, 0.82);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bottom) + 12px);
+}
+.oak-modal {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background-color: var(--oak-dark);
+  background-size: cover;
+  background-position: center;
+  border: 2px solid #755b3e;
+  border-radius: 12px;
+  padding: 16px 14px 14px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 12px 34px rgba(0, 0, 0, 0.92);
+}
+.birch-card {
+  background: linear-gradient(180deg, rgba(233, 216, 184, 0.96) 0%, rgba(213, 190, 150, 0.96) 100%);
+  color: var(--birch-ink);
+  border: 1.5px solid #8a663e;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+.modal-title {
+  margin: 0 0 8px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: inherit;
+}
+.wax-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid #e09f87;
+  background: radial-gradient(circle at 35% 35%, #b33026, var(--wax-red));
+  color: #f9ead2;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+.wax-close:active {
+  background: var(--wax-red-hover);
+  transform: scale(0.95);
+}
+.iron-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #3b2d22 0%, #211811 100%);
+  border: 1.5px solid #8c6e4b;
+  border-radius: 7px;
+  color: #f6e7ca;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 226, 179, 0.18), 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.iron-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.iron-btn:not(:disabled):active {
+  border-color: var(--amber-glow);
+  transform: translateY(1px);
+}
+.birch-choice {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  margin-top: 6px;
+  background: rgba(244, 232, 208, 0.9);
+  border: 1px solid #8c663b;
+  border-radius: 6px;
+  color: var(--birch-ink);
+  font-family: "PT Serif", serif;
+  font-size: 12.5px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.birch-choice:active {
+  background: #fff6e3;
+  border-color: #543818;
+}
+/* 4-слотовый Верстак */
+.wb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.wb-slot {
+  min-height: 68px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(22, 16, 12, 0.9);
+  border: 1.5px dashed #7a6042;
+  color: var(--birch-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.wb-slot--filled {
+  border-style: solid;
+  border-color: var(--amber-glow);
+  background: rgba(44, 31, 21, 0.95);
+}
+.wb-slot--locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-style: solid;
+  border-color: #4a3b2c;
+}
+.rarity-TRASH { color: #9c958c; }
+.rarity-COMMON { color: #e7d5b4; }
+.rarity-FINE { color: #7bc47f; }
+.rarity-ENCHANTED { color: #6ab0f3; }
+.rarity-MYTHIC { color: #e89b3c; }
+
+
+.birch-card + .birch-card {
+  margin-top: 8px;
+}
+
+.tma-shell--day {
+  background: #20140d url("/assets/01_izba_day.jpg") center / cover;
+}
+
+.tma-shell--night {
+  background: #130f17 url("/assets/02_izba_night.jpg") center / cover;
+}

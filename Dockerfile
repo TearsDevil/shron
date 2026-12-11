@@ -20,4 +20,4 @@ COPY backend/ ./
 COPY game_data/ ./game_data/
 COPY --from=frontend-build /build/dist/ ./frontend_dist/
 
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]

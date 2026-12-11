@@ -1,23 +1,103 @@
-export type HutPhase = "DAY" | "NIGHT";
-export type TraitKey = "DARING" | "FOLKSY" | "CAUTIOUS" | "SEER";
-export type HotspotId = "stove" | "door" | "chest" | "hatch" | "workbench" | "tunnel";
-
+export type NightDuty = "DOOR_TRAPS" | "WATCH_GUARD" | "HEARTH_MEDIC" | "SLEEP";
+export type TunnelAction = "FORAGE_NIGHT" | "SABOTAGE_LEADER";
+export type DayPhase = "DAY" | "NIGHT";
+export type TraitCode = "DARING" | "FOLKSY" | "CAUTIOUS" | "SEER";
+export type ItemCategory =
+  | "RESOURCE"
+  | "WEAPON"
+  | "ARMOR"
+  | "TOOL"
+  | "CONSUMABLE"
+  | "RIDDLE"
+  | "QUEST";
+export type ItemRarity = "TRASH" | "COMMON" | "FINE" | "ENCHANTED" | "MYTHIC";
+export type ModalKind =
+  | "NONE"
+  | "STOVE"
+  | "MAP"
+  | "WORKBENCH"
+  | "BAG"
+  | "CHEST"
+  | "CHRONICLE";
 export interface InventoryItem {
   id: string;
   template_code: string;
-  name: string;
-  category: string;
+  category: ItemCategory;
   quantity: number;
-  quality_score?: number;
-  rarity?: string;
+  equipped_slot: string | null;
+  durability: number;
+  max_durability: number;
+  quality_score: number;
+  rarity: ItemRarity;
+  name: string;
+  genetics: {
+    custom_name?: string;
+    materials?: string[];
+    stats?: Record<string, number>;
+    perks?: Array<{ code: string; name: string; modifiers?: Record<string, number> }>;
+    active_skill?: { code: string } | null;
+    stamina_restore?: number;
+  };
 }
-
-export interface ResidentSummary {
+export interface ResidentPublic {
   id: string;
   name: string;
   avatar_variant: number;
   room_location: string;
   pos_x: number;
   pos_y: number;
+  status: "IDLE" | "EXPEDITION" | "TUNNEL_NIGHT" | "CRAFTING" | "RAID" | "INFIRMARY";
+  night_duty: NightDuty;
   has_chill: boolean;
+  is_online: boolean;
+}
+export interface CharacterSelf extends ResidentPublic {
+  hp: number;
+  max_hp: number;
+  stamina: number;
+  max_stamina: number;
+  onboarding_step: number;
+  expedition_ends_at: string | null;
+  skills: Record<string, { level: number; exp: number }>;
+  traits: Record<TraitCode, number>;
+  unlocked_recipes: string[];
+  biography_log: Array<{ ts: string; text: string }>;
+  inventory: InventoryItem[];
+}
+export interface HutRoomState {
+  room_code: string;
+  name: string;
+  is_unlocked: boolean;
+  unlock_progress: Record<string, number>;
+  stations: Record<string, number>;
+}
+export interface HutState {
+  id: string;
+  name: string;
+  phase: DayPhase;
+  day_number: number;
+  season_chapter: number;
+  door_hp: number;
+  door_max_hp: number;
+  max_players: number;
+  shared_storage: Record<string, number>;
+  peddler_stock: Record<string, { name: string; stock: number; price_code: string; price_qty: number }>;
+  world_flags: { raid_ready?: Record<string, number> };
+}
+export interface HutSnapshot {
+  hut: HutState;
+  rooms: HutRoomState[];
+  me: CharacterSelf;
+  residents: ResidentPublic[];
+  onboarding_narrative?: string;
+}
+export interface CraftingBook {
+  unlocked_recipes: Array<{ recipe_code: string; name: string }>;
+  riddles: Array<{
+    item_id: string;
+    recipe_code: string;
+    title: string;
+    folklore_text: string;
+    is_solved: boolean;
+  }>;
 }

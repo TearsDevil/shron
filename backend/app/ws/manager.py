@@ -6,7 +6,6 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 from fastapi import WebSocket
-from app.core.redis import redis_client
 logger = logging.getLogger("skhron.ws")
 @dataclass
 class SocketSessionEntry:
@@ -32,7 +31,7 @@ class HutConnectionManager:
         websocket: WebSocket,
         session_id: str | None = None,
     ) -> str:
-        await websocket.accept()
+        await websocket.accept(subprotocol="shron")
         hut_key = str(hut_id)
         char_key = str(char_id)
         sid = session_id or uuid.uuid4().hex
@@ -42,10 +41,6 @@ class HutConnectionManager:
             char_id=char_id,
             websocket=websocket,
         )
-        try:
-            await redis_client.sadd(f"ws:hut:{hut_key}:online", char_key)
-        except Exception:
-            pass
         logger.info("WS подключен: hut=%s char=%s sid=%s", hut_key, char_key, sid)
         return sid
     def touch(self, hut_id: uuid.UUID, char_id: uuid.UUID, session_id: str) -> None:
@@ -70,11 +65,6 @@ class HutConnectionManager:
                 went_offline = True
                 if not self._sessions[hut_key]:
                     self._sessions.pop(hut_key, None)
-        if went_offline:
-            try:
-                await redis_client.srem(f"ws:hut:{hut_key}:online", char_key)
-            except Exception:
-                pass
         return went_offline
     def purge_stale(self, hut_id: uuid.UUID | None = None) -> list[tuple[str, str]]:
         now = time.monotonic()
@@ -98,14 +88,7 @@ class HutConnectionManager:
     async def get_online_char_ids(self, hut_id: uuid.UUID) -> list[str]:
         self.purge_stale(hut_id)
         hut_key = str(hut_id)
-        memory_ids = set(self._sessions.get(hut_key, {}).keys())
-        try:
-            redis_ids = set(await redis_client.smembers(f"ws:hut:{hut_key}:online"))
-            for stale_id in redis_ids - memory_ids:
-                await redis_client.srem(f"ws:hut:{hut_key}:online", stale_id)
-        except Exception:
-            pass
-        return list(memory_ids)
+        return list(self._sessions.get(hut_key, {}))
     async def send_personal(
         self,
         hut_id: uuid.UUID,
@@ -117,7 +100,10 @@ class HutConnectionManager:
         char_map = self._sessions.get(str(hut_id), {}).get(str(char_id), {})
         if not char_map:
             return
-        targets = [char_map[session_id]] if (session_id and session_id in char_map) else list(char_map.values())
+        if session_id is not None:
+            targets = [char_map[session_id]] if session_id in char_map else []
+        else:
+            targets = list(char_map.values())
         message = {"type": event_type, "payload": payload}
         for entry in targets:
             try:

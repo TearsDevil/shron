@@ -18,16 +18,20 @@ async def execute_night_tunnel_sortie(
     action: TunnelAction,
 ) -> dict[str, Any]:
     tunnel_cfg = game_data_manager.current.monsters_bosses.tunnel
-    char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
+    char = (await db.execute(select(Character).where(Character.id == char_id))).scalar_one_or_none()
     if not char:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-    async with redis_lock(f"hut:tunnel:{char.hut_id}", ttl_ms=5000):
+    async with redis_lock(f"hut:tunnel:{char.hut_id}", ttl_ms=5000) as acquired:
+        if not acquired:
+            raise HTTPException(409, "Вылазка уже рассчитывается")
         hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id).with_for_update())).scalar_one_or_none()
         if not hut or hut.phase != HutPhase.NIGHT:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Тайный Подкоп используют только под покровом Ночи",
             )
+        char = await db.scalar(select(Character).where(Character.id == char_id).with_for_update()
+                               .execution_options(populate_existing=True))
         cellar = (
             await db.execute(
                 select(HutRoom).where(HutRoom.hut_id == hut.id, HutRoom.room_code == "cellar_1")
@@ -38,7 +42,7 @@ async def execute_night_tunnel_sortie(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала отоприте люк в Сырую клеть",
             )
-        if char.status == CharacterStatus.INFIRMARY or char.hp <= 20:
+        if char.status != CharacterStatus.IDLE or char.hp <= 20:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="С такими ранами в узкий земляной лаз не пролезть",

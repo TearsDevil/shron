@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.config import settings
@@ -39,6 +39,23 @@ def compute_msk_cycle(now_utc: datetime | None = None) -> tuple[HutPhase, int, s
     hh = rem_sec // 3600
     mm = (rem_sec % 3600) // 60
     return phase, day_number, f"{hh:02d}:{mm:02d} до 00:00 МСК"
+def peddler_stock_for_day() -> dict:
+    return {
+        offer.template_code: offer.model_dump(exclude={"template_code"})
+        for offer in game_data_manager.current.monsters_bosses.peddler_day_pool
+    }
+
+
+def synchronize_hut_phase(hut: Hut) -> bool:
+    phase, day, _ = compute_msk_cycle()
+    if hut.phase == phase and hut.day_number == day:
+        return False
+    hut.phase, hut.day_number = phase, day
+    hut.peddler_stock = peddler_stock_for_day() if phase == HutPhase.DAY else {}
+    hut.world_flags = {**hut.world_flags, "raid_ready": {}}
+    return True
+
+
 def serialize_item(item: Item) -> dict[str, Any]:
     genetics = dict(item.genetics or {})
     return {
@@ -164,7 +181,7 @@ async def _allocate_hut_with_lock(db: AsyncSession, max_players: int) -> Hut:
         door_max_hp=250,
         tunnel_level=1,
         shared_storage={"scrap_metal": 0, "wood_chips": 0, "rags": 0},
-        peddler_stock={},
+        peddler_stock=peddler_stock_for_day() if phase == HutPhase.DAY else {},
         world_flags={},
     )
     db.add(new_hut)
@@ -192,6 +209,7 @@ class HutService:
     ) -> tuple[uuid.UUID, Character]:
         snapshot = game_data_manager.current
         max_players = snapshot.balance.hut.max_players
+        await db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": 7214141})
         user = (await db.execute(select(User).where(User.tg_id == tg_id))).scalar_one_or_none()
         if user is None:
             user = User(tg_id=tg_id, username=username, first_name=first_name or "Выживший")
@@ -258,30 +276,23 @@ class HutService:
                 select(Character)
                 .where(Character.user_id == user_id)
                 .options(selectinload(Character.items))
+                .execution_options(populate_existing=True)
             )
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
         server_phase, server_day, countdown = compute_msk_cycle()
-        if hut.phase != server_phase or hut.day_number != server_day:
-            hut.phase = server_phase
-            hut.day_number = server_day
-            await db.commit()
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         snapshot = game_data_manager.current
-        narrative = ""
-        try:
-            narrative = snapshot.onboarding.steps.step_0_intro.narrative
-        except Exception:
-            narrative = "За порогом сгущается Мор. Растопите русскую печь и снимите «Озноб»."
+        narrative = snapshot.onboarding.steps.step_0_intro.narrative
         return {
             "hut": {
                 "id": str(hut.id),
                 "name": hut.name,
-                "phase": hut.phase.value,
-                "day_number": hut.day_number,
+                "phase": server_phase.value,
+                "day_number": server_day,
                 "msk_countdown": countdown,
                 "season_chapter": hut.season_chapter,
                 "door_hp": hut.door_hp,
@@ -295,6 +306,7 @@ class HutService:
             "rooms": [
                 {
                     "room_code": r.room_code,
+                    "name": snapshot.world_rules.rooms[r.room_code].label,
                     "is_unlocked": r.is_unlocked,
                     "unlock_progress": dict(r.unlock_progress or {}),
                     "stations": dict(r.stations or {}),
@@ -326,13 +338,17 @@ class HutService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail="«Озноб» уже снят. Отправляйтесь к дубовой двери на разведку Опушки.",
             )
+        cfg = game_data_manager.current.onboarding.steps.step_1_stove.choices[choice]
+        traits = dict(char.traits or {})
+        traits[cfg.trait] = traits.get(cfg.trait, 0) + cfg.trait_delta
+        char.traits = traits
         char.has_chill = False
         char.stamina = min(char.max_stamina, char.stamina + 20)
         if char.onboarding_step == 0:
             char.onboarding_step = 1
         char.biography_log = [
             *(char.biography_log or []),
-            {"ts": datetime.now(timezone.utc).isoformat(), "text": f"Растопил печь и принял решение ({choice})."},
+            {"ts": datetime.now(timezone.utc).isoformat(), "text": cfg.biography_entry},
         ]
         await db.commit()
         await event_bus.publish(
@@ -340,7 +356,6 @@ class HutService:
                 hut_id=char.hut_id,
                 char_id=char.id,
                 step=1,
-                metadata={"trait_choice": choice, "trait_delta": 1},
             )
         )
         return {"message": "Огонь в печи разгорелся, «Озноб» отступил."}
@@ -353,9 +368,9 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        if char.onboarding_step < 1 or char.has_chill:
+        if char.onboarding_step != 1 or char.has_chill:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Сначала снимите «Озноб» у печи")
-        if char.status == CharacterStatus.EXPEDITION:
+        if char.status != CharacterStatus.IDLE:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Вылазка уже идёт")
         sec = game_data_manager.current.balance.character.onboarding_first_expedition_seconds
         char.status = CharacterStatus.EXPEDITION
@@ -374,7 +389,7 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        if char.status != CharacterStatus.EXPEDITION:
+        if char.status != CharacterStatus.EXPEDITION or char.onboarding_step != 1:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Активная вылазка не найдена")
         now = datetime.now(timezone.utc)
         if char.expedition_ends_at and now < char.expedition_ends_at:
@@ -394,7 +409,7 @@ class HutService:
             db,
             char,
             snapshot,
-            "riddle_knotted_cudgel",
+            "riddle_cudgel",
             ItemCategory.RIDDLE,
             1,
             "Обрывок бересты с опушки",
@@ -435,12 +450,14 @@ class HutService:
         ).scalar_one_or_none()
         if cellar is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Помещение cellar_1 не найдено")
-        if not cellar.is_unlocked:
+        if char.onboarding_step == 2:
             key = next((it for it in char.items if it.template_code == "starosta_key"), None)
             if key is None:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нужен Ржавый ключ старосты")
             cellar.is_unlocked = True
-        if char.onboarding_step < 3:
+        if char.onboarding_step < 2 or not cellar.is_unlocked:
+            raise HTTPException(403, "Сначала вернитесь с разведки")
+        if char.onboarding_step == 2:
             char.onboarding_step = 3
         char.room_location = "cellar_1"
         char.pos_x = 0.45
@@ -450,6 +467,10 @@ class HutService:
         return {"unlock_text": "Ржавый засов поддался — впереди Сырая клеть и старый верстак."}
     @staticmethod
     async def contribute_community(db: AsyncSession, user_id: uuid.UUID, target: str) -> dict[str, Any]:
+        hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
+        if hut_id is None:
+            raise HTTPException(404, "Персонаж не найден")
+        hut = await db.scalar(select(Hut).where(Hut.id == hut_id).with_for_update())
         char = (
             await db.execute(
                 select(Character)
@@ -460,7 +481,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id).with_for_update())).scalar_one()
+        if char.onboarding_step < 4:
+            raise HTTPException(409, "Сначала смастерите дубину")
         nails = next(
             (it for it in char.items if it.template_code == "rusty_nails" and it.category == ItemCategory.RESOURCE),
             None,

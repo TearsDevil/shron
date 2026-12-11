@@ -1,6 +1,6 @@
 [project]
 name = "skhron-backend"
-version = "0.0.1"
+version = "0.2.0"
 description = "Authoritative backend for Skhron Slavic Survival Idle RPG TMA"
 requires-python = ">=3.12"
 dependencies = [
@@ -14,7 +14,7 @@ dependencies = [
     "alembic>=1.14.0",
     "redis>=5.2.0",
     "aiogram>=3.34.0",
-    "apscheduler>=3.10.4",
+    "apscheduler>=3.10.4,<4",
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
     "httpx>=0.27.0",

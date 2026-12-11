@@ -1,0 +1,349 @@
+import React, { useEffect, useState } from "react";
+import { HutPhaseActions } from "./HutPhaseActions";
+import { useGameStore } from "../store/useGameStore";
+import type { TraitCode } from "../types/game";
+/* 1. Русская печь (Шаг 0 -> 1 обучения и снятие Озноба) */
+export const StoveModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const stokeStove = useGameStore((s) => s.stokeStove);
+  if (!snapshot) return null;
+  const step = snapshot.me.onboarding_step;
+  const choices: Array<{ code: TraitCode; label: string }> = [
+    { code: "DARING", label: "«Пусть суются, кочергой встречу»" },
+    { code: "FOLKSY", label: "«Подсаживайся ближе, вместе теплее»" },
+    { code: "CAUTIOUS", label: "«Прикрою вьюшку поплотнее, чтобы искры не летели»" },
+    { code: "SEER", label: "«Дым стелется по земле — к худой ночи»" },
+  ];
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">🔥 Русская печь</h2>
+          {step === 0 ? (
+            <>
+              <p style={{ fontSize: 13, lineHeight: 1.45 }}>
+                В устье печи тлеет последний уголёк. Сосед у окна бурчит:{" "}
+                <em>
+                  «Смотри, весь дым наружу повалил — как бы лесная тварь на запах не сбежалась»
+                </em>
+                . Подбросить 3 полена и ответить:
+              </p>
+              {choices.map((c) => (
+                <button
+                  key={c.code}
+                  type="button"
+                  className="birch-choice"
+                  onClick={() => void stokeStove(c.code)}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </>
+          ) : (
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
+              В печи ровно гудит огонь. Озноб снят, в избе сухо и тепло. На втором ярусе подвала
+              откроется коптильня и очаг для сытных похлёбок.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 2. Карта троп долины (Шаг 1 -> 2 вылазка на Заросшую Опушку + 5 локаций) */
+export const MapModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const startScout = useGameStore((s) => s.startScout);
+  const claimScout = useGameStore((s) => s.claimScout);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 500);
+    return () => window.clearInterval(id);
+  }, []);
+  if (!snapshot) return null;
+  const { me, hut } = snapshot;
+  const endsAtMs = me.expedition_ends_at ? Date.parse(me.expedition_ends_at) : 0;
+  const remainingSec = Math.max(0, Math.ceil((endsAtMs - nowMs) / 1000));
+  const isExpedition = me.status === "EXPEDITION";
+  const locations = [
+    { code: "meadow_1", name: "1. Заросшая Опушка", unlocked: true, desc: "Бурелом, лыко, шишиги" },
+    { code: "swamp_2", name: "2. Гнилая Топь", unlocked: hut.season_chapter >= 2, desc: "Болотная руда и янтарь" },
+    { code: "cemetery_3", name: "3. Горелый Погост", unlocked: hut.season_chapter >= 3, desc: "Угли Жаровника и кости" },
+    { code: "sanctum_4", name: "4. Древнее Капище", unlocked: hut.season_chapter >= 4, desc: "Капище Лешего-Костолома" },
+  ];
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div
+        className="oak-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">🧭 Берестяная карта долины</h2>
+          <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
+            Фаза: <strong>{hut.phase === "DAY" ? "День МСК (разведка)" : "Ночь МСК (осада)"}</strong>
+          </p>
+          {locations.map((loc) => (
+            <div
+              key={loc.code}
+              style={{
+                padding: "8px 10px",
+                marginBottom: 6,
+                borderRadius: 6,
+                border: "1px solid #8a663e",
+                background: loc.unlocked ? "rgba(255,247,232,0.85)" : "rgba(40,30,22,0.2)",
+                opacity: loc.unlocked ? 1 : 0.65,
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: 13 }}>
+                {loc.unlocked ? "📍" : "🔒"} {loc.name}
+              </div>
+              <div style={{ fontSize: 11.5 }}>{loc.desc}</div>
+            </div>
+          ))}
+          {isExpedition ? (
+            remainingSec > 0 ? (
+              <button type="button" className="iron-btn" disabled>
+                ⏳ Выживший на Опушке... ({remainingSec} сек.)
+              </button>
+            ) : (
+              <button type="button" className="iron-btn" onClick={() => void claimScout()}>
+                🎒 Вернуться в избу и забрать трофеи
+              </button>
+            )
+          ) : me.onboarding_step === 1 ? (
+            <button type="button" className="iron-btn" onClick={() => void startScout()}>
+              🌲 Выйти на Заросшую Опушку (30 сек.)
+            </button>
+          ) : (
+            <div style={{ marginTop: 8, fontSize: 12 }}>
+              Для дальних рейдов сними печати с глубинных ярусов схрона.
+            </div>
+          )}
+        </div>
+        {me.onboarding_step >= 5 && <HutPhaseActions />}
+      </div>
+    </div>
+  );
+};
+/* 3. Сумка персонажа (Инвентарь, экипировка, разбор на утиль) */
+export const BagModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const toggleEquip = useGameStore((s) => s.toggleEquip);
+  const salvageItem = useGameStore((s) => s.salvageItem);
+  if (!snapshot) return null;
+  const items = snapshot.me.inventory;
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">🎒 Заплечный мешок ({items.length})</h2>
+          {items.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13 }}>В мешке пусто.</p>
+          ) : (
+            items.map((item) => {
+              const title = item.genetics.custom_name || item.template_code;
+              const equippable = item.category === "WEAPON" || item.category === "ARMOR";
+              const salvageable =
+                (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
+                !item.equipped_slot;
+              return (
+                <div
+                  key={item.id}
+                  style={{
+                    padding: "8px 10px",
+                    marginBottom: 6,
+                    borderRadius: 6,
+                    background: "rgba(29, 21, 16, 0.92)",
+                    color: "#e7d5b4",
+                    border: "1px solid #6f5a44",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                    <strong className={`rarity-${item.rarity}`}>
+                      {title} {item.quantity > 1 ? `×${item.quantity}` : ""}
+                    </strong>
+                    {item.equipped_slot && (
+                      <span style={{ fontSize: 11, color: "#e6a145" }}>[Надето]</span>
+                    )}
+                  </div>
+                  {item.quality_score > 0 && item.category !== "RESOURCE" && (
+                    <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 2 }}>
+                      Качество Q: {item.quality_score} • Прочность: {item.durability}/
+                      {item.max_durability}
+                    </div>
+                  )}
+                  {item.genetics.perks && item.genetics.perks.length > 0 && (
+                    <div style={{ fontSize: 11.5, color: "#7bc47f", marginTop: 2 }}>
+                      Ген: {item.genetics.perks.map((p) => p.name).join(", ")}
+                    </div>
+                  )}
+                  {(equippable || salvageable) && (
+                    <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                      {equippable && (
+                        <button
+                          type="button"
+                          className="iron-btn"
+                          style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
+                          onClick={() => void toggleEquip(item.id, !item.equipped_slot)}
+                        >
+                          {item.equipped_slot ? "Снять" : "Взять в руки"}
+                        </button>
+                      )}
+                      {salvageable && (
+                        <button
+                          type="button"
+                          className="iron-btn"
+                          style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
+                          onClick={() => void salvageItem(item.id)}
+                        >
+                          На утиль
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 4. Общий ларь и коллективный вклад в Схрон (Шаг 4 -> 5 обучения) */
+export const ChestModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const contributeCommunity = useGameStore((s) => s.contributeCommunity);
+  if (!snapshot) return null;
+  const { hut, me } = snapshot;
+  const storageEntries = Object.entries(hut.shared_storage ?? {});
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card">
+          <h2 className="modal-title">📦 Общий ларь общины</h2>
+          <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
+            Прочность дубовой двери: <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
+          </p>
+          {storageEntries.length > 0 && (
+            <div style={{ marginBottom: 10, fontSize: 12.5 }}>
+              <strong>Припасы избы:</strong>{" "}
+              {storageEntries.map(([code, qty]) => `${code} ×${qty}`).join(", ")}
+            </div>
+          )}
+          {me.onboarding_step === 4 ? (
+            <>
+              <p style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+                Выбери, куда вложить <strong>1 Ржавый гвоздь</strong> на благо всей артели из 10
+                жильцов:
+              </p>
+              <button
+                type="button"
+                className="iron-btn"
+                onClick={() => void contributeCommunity("DOOR")}
+              >
+                🛡️ Укрепить Дубовую дверь (+прочность к ночи)
+              </button>
+              <button
+                type="button"
+                className="iron-btn"
+                onClick={() => void contributeCommunity("BUTCHERY")}
+              >
+                ⛏️ Вложить в расчистку Мясницкого погреба (Ярус −2)
+              </button>
+            </>
+          ) : (
+            <p style={{ margin: 0, fontSize: 12.5 }}>
+              Оборона двери и расчистка глубинных ярусов ведутся сообща всеми жильцами избы.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+/* 5. Береста: книга загадок, характер и летопись выжившего */
+export const ChronicleBookModal: React.FC = () => {
+  const snapshot = useGameStore((s) => s.snapshot);
+  const craftingBook = useGameStore((s) => s.craftingBook);
+  const setActiveModal = useGameStore((s) => s.setActiveModal);
+  if (!snapshot) return null;
+  const { me } = snapshot;
+  const traitNames: Record<TraitCode, string> = {
+    DARING: "Лихой",
+    FOLKSY: "Свой в доску",
+    CAUTIOUS: "Осторожный",
+    SEER: "Ведун",
+  };
+  return (
+    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
+      <div
+        className="oak-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+          ✕
+        </button>
+        <div className="birch-card" style={{ marginBottom: 8 }}>
+          <h2 className="modal-title">📜 Берестяная книга</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12 }}>
+            {(Object.keys(traitNames) as TraitCode[]).map((code) => (
+              <div key={code}>
+                {traitNames[code]}: <strong>{me.traits?.[code] ?? 0}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+        {!!craftingBook?.unlocked_recipes.length && (
+          <div className="birch-card" style={{ marginBottom: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
+              Разгаданные чертежи:
+            </div>
+            {craftingBook.unlocked_recipes.map((r) => (
+              <div key={r.recipe_code} style={{ fontSize: 12, marginBottom: 2 }}>
+                {r.name}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="birch-card">
+          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Летопись судьбы:</div>
+          {me.biography_log.length === 0 ? (
+            <div style={{ fontSize: 12 }}>Первая страница ещё чиста.</div>
+          ) : (
+            [...me.biography_log].reverse().map((entry, idx) => (
+              <p
+                key={`${entry.ts}-${idx}`}
+                style={{
+                  margin: "0 0 6px",
+                  fontSize: 12,
+                  lineHeight: 1.4,
+                  borderBottom: "1px dashed #9e7b52",
+                  paddingBottom: 4,
+                }}
+              >
+                • {entry.text}
+              </p>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

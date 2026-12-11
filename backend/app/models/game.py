@@ -16,9 +16,9 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-class Base(DeclarativeBase):
-    pass
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
 class HutPhase(str, enum.Enum):
     DAY = "DAY"
     NIGHT = "NIGHT"
@@ -131,7 +131,6 @@ class Character(Base):
     onboarding_step: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     expedition_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     biography_log: Mapped[list[Any]] = mapped_column(JSONB, default=list, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     user: Mapped[User] = relationship(back_populates="character")
     hut: Mapped[Hut] = relationship(back_populates="characters")
     items: Mapped[list[Item]] = relationship(back_populates="owner", cascade="all, delete-orphan")
@@ -155,6 +154,5 @@ class Item(Base):
         Enum(ItemRarity, name="item_rarity_enum"), default=ItemRarity.COMMON, nullable=False
     )
     genetics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     owner: Mapped[Character | None] = relationship(back_populates="items")
     hut: Mapped[Hut] = relationship(back_populates="items")

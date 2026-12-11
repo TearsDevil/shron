@@ -1,214 +1,166 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
+import uuid
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, WebSocket, WebSocketDisconnect, status
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
-from app.core.database import AsyncSessionLocal, get_db
+from app.core.database import get_db
 from app.core.game_data import game_data_manager
-from app.models.game import Character, Hut, HutPhase, HutRoom, Item, User
-from app.services.auth_service import parse_session_token
-from app.ws.manager import hut_ws_manager
+from app.domains.auth.telegram import get_current_user_id
+from app.domains.crafting.service import CraftingService
+from app.domains.combat.service import grant_item_to_character
+from app.domains.hut.service import HutService, compute_msk_cycle, serialize_character_public
+from app.models.game import Character, Hut, HutPhase, HutRoom, Item, ItemCategory
+from app.ws.manager import ws_manager
 
 router = APIRouter(prefix="/hut", tags=["hut"])
+UserId = Depends(get_current_user_id)
+Database = Depends(get_db)
 
 
-def compute_server_msk_phase(now_utc: datetime | None = None) -> tuple[HutPhase, int, str]:
-    now = now_utc or datetime.now(timezone.utc)
-    msk_tz = ZoneInfo(settings.tz)
-    now_msk = now.astimezone(msk_tz)
-    epoch_date = datetime(2026, 12, 8, 0, 0, 0, tzinfo=msk_tz).date()
-    days_since = (now_msk.date() - epoch_date).days
-    phase = HutPhase.DAY if days_since % 2 == 0 else HutPhase.NIGHT
-    day_number = max(1, (days_since // 2) + 1)
-    next_midnight = now_msk.replace(hour=0, minute=0, second=0, microsecond=0)
-    if next_midnight <= now_msk:
-        next_midnight = next_midnight + timedelta(days=1)
-    rem = int((next_midnight - now_msk).total_seconds())
-    hh = rem // 3600
-    mm = (rem % 3600) // 60
-    return phase, day_number, f"{hh:02d}:{mm:02d} до 00:00 МСК"
-
-
-async def get_current_character(
-    authorization: str | None = Header(default=None),
-    db: AsyncSession = Depends(get_db),
-) -> Character:
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется авторизация")
-    token = authorization.removeprefix("Bearer ").strip()
-    user_id = parse_session_token(token)
-    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Пользователь не найден")
-    char = (await db.execute(select(Character).where(Character.user_id == user.id))).scalar_one_or_none()
-    if not char:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+async def load_character(db: AsyncSession, user_id: uuid.UUID, *, lock: bool = False) -> Character:
+    query = select(Character).where(Character.user_id == user_id)
+    char = await db.scalar(query.with_for_update() if lock else query)
+    if char is None:
+        raise HTTPException(404, "Персонаж не найден")
     return char
 
 
+async def snapshot_for(db: AsyncSession, char: Character) -> dict:
+    online_ids = await ws_manager.get_online_char_ids(char.hut_id)
+    return await HutService.build_snapshot(db, char.user_id, online_ids)
+
+
+async def sync_hut(db: AsyncSession, user_id: uuid.UUID, result: dict) -> dict:
+    char = await load_character(db, user_id)
+    snapshot = await snapshot_for(db, char)
+    await ws_manager.broadcast_hut(
+        char.hut_id, "PLAYER_STATE_CHANGED", {"char_id": str(char.id)}, exclude_char_id=char.id,
+    )
+    return {"result": result, "snapshot": snapshot}
+
+
 class MoveRequest(BaseModel):
-    room_location: str
-    pos_x: float
-    pos_y: float
+    room_location: str = Field(max_length=32)
+    pos_x: float = Field(allow_inf_nan=False)
+    pos_y: float = Field(allow_inf_nan=False)
+
+
+class StoveRequest(BaseModel):
+    choice: Literal["DARING", "FOLKSY", "CAUTIOUS", "SEER"]
+
+
+class CommunityRequest(BaseModel):
+    target: Literal["DOOR", "BUTCHERY"]
 
 
 @router.get("/snapshot")
-async def get_hut_snapshot(
-    char: Character = Depends(get_current_character),
-    db: AsyncSession = Depends(get_db),
-) -> dict:
-    hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
-    server_phase, server_day, countdown = compute_server_msk_phase()
-    hut.phase = server_phase
-    hut.day_number = server_day
-    await db.commit()
-
-    rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
-    residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
-    items = (await db.execute(select(Item).where(Item.owner_char_id == char.id))).scalars().all()
-    online_ids = hut_ws_manager.online_character_ids(hut.id)
-
-    snapshot = game_data_manager.current
-    return {
-        "hut": {
-            "id": str(hut.id),
-            "name": hut.name,
-            "phase": hut.phase.value,
-            "day_number": hut.day_number,
-            "msk_countdown": countdown,
-            "season_chapter": hut.season_chapter,
-            "door_hp": hut.door_hp,
-            "door_max_hp": hut.door_max_hp,
-            "tunnel_level": hut.tunnel_level,
-            "shared_storage": hut.shared_storage,
-            "max_players": snapshot.balance.hut.max_players,
-        },
-        "rooms": [
-            {
-                "room_code": r.room_code,
-                "is_unlocked": r.is_unlocked,
-                "unlock_progress": r.unlock_progress,
-                "stations": r.stations,
-            }
-            for r in rooms
-        ],
-        "residents": [
-            {
-                "id": str(c.id),
-                "name": c.name,
-                "avatar_variant": c.avatar_variant,
-                "is_online": c.id in online_ids or c.id == char.id,
-                "room_location": c.room_location,
-                "pos_x": c.pos_x,
-                "pos_y": c.pos_y,
-                "hp": c.hp,
-                "max_hp": c.max_hp,
-                "stamina": c.stamina,
-                "max_stamina": c.max_stamina,
-                "has_chill": c.has_chill,
-                "status": c.status.value,
-                "night_duty": c.night_duty.value,
-                "onboarding_step": c.onboarding_step,
-            }
-            for c in residents
-        ],
-        "me": {
-            "id": str(char.id),
-            "name": char.name,
-            "avatar_variant": char.avatar_variant,
-            "is_online": True,
-            "room_location": char.room_location,
-            "pos_x": char.pos_x,
-            "pos_y": char.pos_y,
-            "hp": char.hp,
-            "max_hp": char.max_hp,
-            "stamina": char.stamina,
-            "max_stamina": char.max_stamina,
-            "has_chill": char.has_chill,
-            "status": char.status.value,
-            "night_duty": char.night_duty.value,
-            "skills": char.skills,
-            "traits": char.traits,
-            "unlocked_recipes": char.unlocked_recipes,
-            "onboarding_step": char.onboarding_step,
-            "biography_log": char.biography_log,
-            "inventory": [
-                {
-                    "id": str(it.id),
-                    "template_code": it.template_code,
-                    "category": it.category.value,
-                    "quantity": it.quantity,
-                    "equipped_slot": it.equipped_slot,
-                    "durability": it.durability,
-                    "max_durability": it.max_durability,
-                    "quality_score": it.quality_score,
-                    "rarity": it.rarity.value,
-                    "genetics": it.genetics,
-                }
-                for it in items
-            ],
-        },
-        "onboarding_narrative": snapshot.onboarding.steps.step_0_intro.narrative,
-    }
+async def get_hut_snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    return await snapshot_for(db, await load_character(db, user_id))
 
 
 @router.post("/move")
-async def move_character(
-    req: MoveRequest,
-    char: Character = Depends(get_current_character),
-    db: AsyncSession = Depends(get_db),
-) -> dict:
-    char.room_location = req.room_location[:32]
-    char.pos_x = max(0.05, min(0.95, float(req.pos_x)))
-    char.pos_y = max(0.05, min(0.95, float(req.pos_y)))
+async def move_character(body: MoveRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    char = await load_character(db, user_id, lock=True)
+    if body.room_location != "izba":
+        room = await db.scalar(select(HutRoom).where(
+            HutRoom.hut_id == char.hut_id, HutRoom.room_code == body.room_location,
+        ))
+        if room is None or not room.is_unlocked or char.onboarding_step < 3:
+            raise HTTPException(403, "Помещение закрыто")
+    char.room_location = body.room_location
+    bounds = game_data_manager.current.world_rules.rooms[body.room_location].bounds
+    char.pos_x = max(bounds.min_x, min(bounds.max_x, body.pos_x))
+    char.pos_y = max(bounds.min_y, min(bounds.max_y, body.pos_y))
     await db.commit()
-    await hut_ws_manager.broadcast_to_hut(
-        char.hut_id,
-        {
-            "type": "PLAYER_STATE_CHANGED",
-            "char_id": str(char.id),
-            "room_location": char.room_location,
-            "pos_x": char.pos_x,
-            "pos_y": char.pos_y,
-        },
-    )
-    return {
-        "char_id": str(char.id),
-        "room_location": char.room_location,
-        "pos_x": char.pos_x,
-        "pos_y": char.pos_y,
+    resident = serialize_character_public(char, await ws_manager.get_online_char_ids(char.hut_id))
+    result = {
+        "char_id": str(char.id), "room_location": char.room_location,
+        "pos_x": char.pos_x, "pos_y": char.pos_y,
     }
+    await ws_manager.broadcast_hut(
+        char.hut_id, "PLAYER_MOVED", {**result, "resident": resident}, exclude_char_id=char.id,
+    )
+    return result
 
 
-@router.websocket("/ws")
-async def hut_websocket(websocket: WebSocket, token: str = "") -> None:
-    try:
-        user_id = parse_session_token(token)
-    except HTTPException:
-        await websocket.close(code=4401)
-        return
+@router.post("/onboarding/stoke-stove")
+async def stoke_stove(body: StoveRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    return await sync_hut(db, user_id, await HutService.stoke_stove(db, user_id, body.choice))
 
-    async with AsyncSessionLocal() as db:
-        char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
-        if not char:
-            await websocket.close(code=4404)
-            return
-        hut_id = char.hut_id
-        char_id = char.id
 
-    await hut_ws_manager.connect(hut_id, char_id, websocket)
-    await hut_ws_manager.broadcast_to_hut(hut_id, {"type": "PRESENCE_UPDATE", "char_id": str(char_id), "online": True})
-    try:
-        while True:
-            msg = await websocket.receive_json()
-            if msg.get("type") == "PING":
-                await websocket.send_json({"type": "PONG"})
-    except WebSocketDisconnect:
-        hut_ws_manager.disconnect(hut_id, char_id, websocket)
-        await hut_ws_manager.broadcast_to_hut(hut_id, {"type": "PRESENCE_UPDATE", "char_id": str(char_id), "online": False})
+@router.post("/onboarding/start-scout")
+async def start_scout(user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    return await sync_hut(db, user_id, await HutService.start_scout(db, user_id))
+
+
+@router.post("/onboarding/claim-scout")
+async def claim_scout(user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    return await sync_hut(db, user_id, await HutService.claim_scout(db, user_id))
+
+
+@router.post("/onboarding/unlock-hatch")
+async def unlock_hatch(user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    return await sync_hut(db, user_id, await HutService.unlock_hatch(db, user_id))
+
+
+@router.post("/onboarding/first-craft")
+async def first_craft(user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    if char.onboarding_step != 3:
+        raise HTTPException(409, "Этот шаг обучения сейчас недоступен")
+    cfg = game_data_manager.current
+    recipe = cfg.recipes_riddles.recipes[cfg.onboarding.steps.step_4_craft.target_recipe_code]
+    materials = {item.template_code: item.id for item in char.items if item.category == ItemCategory.RESOURCE}
+    codes = [recipe.slots.base, recipe.slots.binding, recipe.slots.working_part]
+    if any(code and code not in materials for code in codes):
+        raise HTTPException(400, "Для дубины не хватает материалов")
+    result = await CraftingService.craft_item(
+        db, user_id, materials[recipe.slots.base], materials.get(recipe.slots.binding),
+        materials.get(recipe.slots.working_part),
+    )
+    return await sync_hut(db, user_id, {**result, "item_name": result["item"]["name"]})
+
+
+@router.post("/onboarding/contribute")
+async def contribute(body: CommunityRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    return await sync_hut(db, user_id, await HutService.contribute_community(db, user_id, body.target))
+
+class PeddlerRequest(BaseModel):
+    template_code: str = Field(max_length=64)
+
+
+@router.post("/peddler/trade")
+async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    current = await load_character(db, user_id)
+    hut = await db.scalar(select(Hut).where(Hut.id == current.hut_id).with_for_update())
+    char = await load_character(db, user_id, lock=True)
+    phase, day, _ = compute_msk_cycle()
+    if phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
+        raise HTTPException(409, "Коробейник торгует днём после обучения")
+    stock = dict(hut.peddler_stock)
+    offer = stock.get(body.template_code)
+    if not offer or offer["stock"] < 1:
+        raise HTTPException(409, "Товар закончился")
+    payment = await db.scalar(select(Item).where(
+        Item.owner_char_id == char.id,
+        Item.template_code == offer["price_code"],
+        Item.category == ItemCategory.RESOURCE,
+    ))
+    if payment is None or payment.quantity < offer["price_qty"]:
+        raise HTTPException(400, "Не хватает сырья для обмена")
+    payment.quantity -= offer["price_qty"]
+    if payment.quantity == 0:
+        await db.delete(payment)
+    stock[body.template_code] = {**offer, "stock": offer["stock"] - 1}
+    hut.peddler_stock = stock
+    await grant_item_to_character(
+        db, char.id, hut.id, body.template_code,
+        "RIDDLE" if body.template_code.startswith("riddle_") else "RESOURCE", 1, offer["name"],
+    )
+    await db.commit()
+    return await sync_hut(db, user_id, {"message": f"Получено: {offer['name']}"})

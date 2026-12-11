@@ -1,11 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { App } from "./App";
-import { openTelegramFullscreen } from "./telegram";
-import "./styles.css";
-
-openTelegramFullscreen();
-
+import App from "./App";
+import "./styles/tactile.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
