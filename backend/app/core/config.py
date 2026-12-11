@@ -1,6 +1,8 @@
+import re
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-from pydantic import field_validator
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
+
+from pydantic import ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +11,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     app_env: str = "development"
@@ -20,12 +23,36 @@ class Settings(BaseSettings):
     webapp_url: str = ""
     init_data_ttl_seconds: int = 86400
 
+    database_session_pooler_host: str = ""
     database_url: str = "postgresql+asyncpg://skhron_user:skhron_pass@localhost:5432/skhron_db"
     redis_url: str = "redis://localhost:6379/0"
 
     game_data_dir: Path = Path("/app/game_data")
     game_data_auto_watch: bool = True
     game_data_watch_interval_sec: float = 2.0
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def use_configured_session_pooler(cls, url: str, info: ValidationInfo) -> str:
+        pooler = info.data.get("database_session_pooler_host")
+        if not pooler:
+            return url
+        if not re.fullmatch(r"aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com", pooler):
+            raise ValueError("Ожидался адрес Session pooler Supabase")
+        authority, _, target = url.rpartition("@")
+        identity, _, credential = authority.partition("://")[2].partition(":")
+        match = re.fullmatch(
+            r"(?:db\.([a-z0-9]+)\.supabase\.co|\[db\.([a-z0-9]+)\.supabase\.co\])"
+            r"(?::5432)?/postgres(?:\?.*)?",
+            target,
+        )
+        if not match or identity != "postgres" or not credential:
+            raise ValueError("Ожидалась существующая строка прямого подключения Supabase")
+        project = match.group(1) or match.group(2)
+        password = unquote(credential.removeprefix("[").removesuffix("]"))
+        if not password or password.upper() in {"YOUR-PASSWORD", "YOUR-DATABASE-PASSWORD"}:
+            raise ValueError("В DATABASE_URL отсутствует пароль базы Supabase")
+        return f"postgresql://postgres.{project}:{quote(password, safe='')}@{pooler}:5432/postgres?ssl=require"
 
     @field_validator("database_url")
     @classmethod
