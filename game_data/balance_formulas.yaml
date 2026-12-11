@@ -1,0 +1,136 @@
+meta:
+  version: "0.0.1"
+  season: 1
+  timezone: "Europe/Moscow"
+
+cycle:
+  phase_switch_hour_msk: 0
+  day_duration_hours: 24
+  night_duration_hours: 24
+  siege_wave_hours_msk: [3, 13, 21]
+  peddler_active_phase: "DAY"
+
+hut:
+  max_players: 10
+  base_door_hp: 100
+  max_door_hp: 250
+  rooms_order:
+    - cellar_1
+    - butchery_2
+    - smeltery_3
+    - herbalist_4
+    - sanctum_5
+
+character:
+  base_hp: 100
+  base_stamina: 100
+  chill_stamina_regen_multiplier: 0.5
+  min_skill_level: 1
+  max_skill_level: 20
+  onboarding_first_expedition_seconds: 30
+
+crafting:
+  quality_formula:
+    skill_multiplier: 1.5
+    rng_min: -5
+    rng_max: 15
+    catalyst_rng_shift: 10
+    seer_trait_catalyst_bonus: 5
+  rarity_tiers:
+    TRASH:
+      label: "Хлам"
+      min_q: -100
+      max_q: 34
+      stat_multiplier: 0.65
+      durability_multiplier: 0.6
+      inherited_perks_count: 0
+      grants_active_skill: false
+      requires_catalyst: false
+      requires_altar: false
+    COMMON:
+      label: "Обычное"
+      min_q: 35
+      max_q: 64
+      stat_multiplier: 1.0
+      durability_multiplier: 1.0
+      inherited_perks_count: 1
+      grants_active_skill: false
+      requires_catalyst: false
+      requires_altar: false
+    FINE:
+      label: "Добротное"
+      min_q: 65
+      max_q: 99
+      stat_multiplier: 1.25
+      durability_multiplier: 1.25
+      inherited_perks_count: 1
+      grants_active_skill: false
+      requires_catalyst: false
+      requires_altar: false
+    ENCHANTED:
+      label: "Заговорённое"
+      min_q: 100
+      max_q: 139
+      stat_multiplier: 1.55
+      durability_multiplier: 1.5
+      inherited_perks_count: 2
+      grants_active_skill: true
+      requires_catalyst: true
+      requires_altar: false
+    MYTHIC:
+      label: "Мифическое"
+      min_q: 140
+      max_q: 999
+      stat_multiplier: 2.0
+      durability_multiplier: 2.0
+      inherited_perks_count: 3
+      grants_active_skill: true
+      requires_catalyst: true
+      requires_altar: true
+  failed_craft:
+    base_material_loss_ratio: 0.5
+    workbench_loss_reduction_per_level: 0.1
+    scrap_by_material_group:
+      WOOD: "wood_chips"
+      METAL: "scrap_metal"
+      FIBER: "rags"
+      BONE: "bone_splinters"
+      CATALYST: "scrap_metal"
+  salvage:
+    min_return_ratio: 0.3
+    max_return_ratio: 0.6
+    skill_bonus_per_level: 0.02
+    cautious_trait_bonus: 0.05
+    rare_component_recover_base: 0.1
+    rare_component_recover_max: 0.25
+  skill_exp:
+    craft_success_base: 25
+    craft_fail_base: 10
+    salvage_base: 15
+    recipe_discovered_bonus: 50
+
+traits:
+  DARING:
+    label: "Лихой"
+    melee_damage_bonus: 0.12
+    crit_chance_bonus: 0.08
+    raid_morale_bonus: 0.05
+    ambush_escape_penalty: 0.1
+    ambush_chance_multiplier: 1.15
+  FOLKSY:
+    label: "Свой в доску"
+    peddler_price_multiplier: 0.9
+    pacify_chance_bonus: 0.15
+    max_hp_multiplier: 1.05
+  CAUTIOUS:
+    label: "Осторожный"
+    weapon_wear_multiplier: 0.85
+    salvage_yield_bonus: 0.1
+    stealth_bonus: 0.15
+    clue_find_multiplier: 1.1
+  SEER:
+    label: "Ведун"
+    riddle_decipher_bonus: 0.15
+    morok_resist_bonus: 0.2
+    catalyst_roll_bonus: 5
+    max_stamina_multiplier: 1.05

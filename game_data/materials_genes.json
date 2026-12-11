@@ -1,0 +1,122 @@
+{
+  "perks": {
+    "splinter_bite": {
+      "name": "Занозистая",
+      "description": "Оставляет глубокие занозы и повышает урон в ближнем бою.",
+      "modifiers": {
+        "melee_damage_pct": 0.1
+      }
+    },
+    "plait_grip": {
+      "name": "Плетёный хват",
+      "description": "Плотная обмотка не даёт рукояти провернуться в руке.",
+      "modifiers": {
+        "stamina_cost_mult": -0.1
+      }
+    },
+    "rust_sting": {
+      "name": "Ржавый укус",
+      "description": "Рваная окалина усиливает пробитие.",
+      "modifiers": {
+        "armor_pierce_pct": 0.12
+      }
+    },
+    "amber_spark": {
+      "name": "Янтарная искра",
+      "description": "Смола тлеет и отпугивает лесную нечисть.",
+      "modifiers": {
+        "morok_resist_pct": 0.15
+      }
+    }
+  },
+  "materials": {
+    "dry_branch": {
+      "name": "Сухой сук",
+      "group": "WOOD",
+      "allowed_slots": [
+        "BASE"
+      ],
+      "tier_value": 10,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": "splinter_bite"
+    },
+    "bast": {
+      "name": "Пучок лыка",
+      "group": "FIBER",
+      "allowed_slots": [
+        "BINDING"
+      ],
+      "tier_value": 10,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": "plait_grip"
+    },
+    "rusty_nails": {
+      "name": "Ржавые гвозди",
+      "group": "METAL",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "tier_value": 14,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": "rust_sting"
+    },
+    "bog_amber": {
+      "name": "Болотный янтарь",
+      "group": "CATALYST",
+      "allowed_slots": [
+        "CATALYST"
+      ],
+      "tier_value": 25,
+      "is_catalyst": true,
+      "is_scrap": false,
+      "gene_perk": "amber_spark"
+    },
+    "wood_chips": {
+      "name": "Щепа",
+      "group": "WOOD",
+      "allowed_slots": [
+        "BASE"
+      ],
+      "tier_value": 2,
+      "is_catalyst": false,
+      "is_scrap": true,
+      "gene_perk": null
+    },
+    "scrap_metal": {
+      "name": "Лом",
+      "group": "METAL",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "tier_value": 3,
+      "is_catalyst": false,
+      "is_scrap": true,
+      "gene_perk": null
+    },
+    "rags": {
+      "name": "Ветошь",
+      "group": "FIBER",
+      "allowed_slots": [
+        "BINDING"
+      ],
+      "tier_value": 2,
+      "is_catalyst": false,
+      "is_scrap": true,
+      "gene_perk": null
+    },
+    "bone_splinters": {
+      "name": "Костяные осколки",
+      "group": "BONE",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "tier_value": 4,
+      "is_catalyst": false,
+      "is_scrap": true,
+      "gene_perk": null
+    }
+  }
+}

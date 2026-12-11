@@ -1,0 +1,181 @@
+{
+  "starter_hut": {
+    "default_name_prefix": "Изба старосты",
+    "initial_shared_storage": {
+      "dry_branch": 3,
+      "bast": 2,
+      "rusty_nails": 2
+    },
+    "rooms": [
+      {
+        "room_code": "cellar_1",
+        "name": "Сырая клеть",
+        "is_unlocked_by_default": false,
+        "unlock_requirements": {
+          "key": "starosta_key"
+        },
+        "default_stations": {
+          "workbench": 1
+        }
+      },
+      {
+        "room_code": "butchery_2",
+        "name": "Мясницкий погреб",
+        "is_unlocked_by_default": false,
+        "unlock_requirements": {
+          "dry_branch": 20,
+          "bast": 10
+        },
+        "default_stations": {}
+      },
+      {
+        "room_code": "smeltery_3",
+        "name": "Старая плавильня",
+        "is_unlocked_by_default": false,
+        "unlock_requirements": {},
+        "default_stations": {}
+      },
+      {
+        "room_code": "herbalist_4",
+        "name": "Знахарский чулан",
+        "is_unlocked_by_default": false,
+        "unlock_requirements": {},
+        "default_stations": {}
+      },
+      {
+        "room_code": "sanctum_5",
+        "name": "Запечатанное капище",
+        "is_unlocked_by_default": false,
+        "unlock_requirements": {},
+        "default_stations": {}
+      }
+    ]
+  },
+  "starter_character": {
+    "spawn_x": 0.42,
+    "spawn_y": 0.34,
+    "spawn_room": "izba",
+    "initial_skills": {
+      "housekeeping": {
+        "level": 1,
+        "exp": 0
+      },
+      "blunt_weapons": {
+        "level": 1,
+        "exp": 0
+      },
+      "foraging": {
+        "level": 1,
+        "exp": 0
+      },
+      "crafting": {
+        "level": 1,
+        "exp": 0
+      }
+    },
+    "initial_traits": {
+      "DARING": 0,
+      "FOLKSY": 0,
+      "CAUTIOUS": 0,
+      "SEER": 0
+    },
+    "starter_items": [
+      {
+        "template_code": "dry_branch",
+        "name": "Сухой сук",
+        "category": "RESOURCE",
+        "quantity": 1
+      }
+    ]
+  },
+  "steps": {
+    "step_0_intro": {
+      "narrative": "Холод пробирает до костей. Нажми на Русскую печь, чтобы развести огонь и снять «Озноб»."
+    },
+    "step_1_stove": {
+      "firewood_cost": 1,
+      "housekeeping_exp": 15,
+      "prompt": "Угли в печи занялись. Как встретишь лихолетье?",
+      "choices": {
+        "DARING": {
+          "text": "Схватить рогатину и идти в чащу навстречу Мору.",
+          "trait": "DARING",
+          "trait_delta": 1,
+          "biography_entry": "Растопил печь в избе старосты и вызвался биться с Мором в открытую."
+        },
+        "FOLKSY": {
+          "text": "Подкинуть полешек, поделиться теплом с соседями и сберечь припасы.",
+          "trait": "FOLKSY",
+          "trait_delta": 1,
+          "biography_entry": "Согрел избу и поладил с выжившими у общего огня."
+        },
+        "CAUTIOUS": {
+          "text": "Сначала осмотреть засовы, залатать дыры и не лезть на рожон.",
+          "trait": "CAUTIOUS",
+          "trait_delta": 1,
+          "biography_entry": "Разжёг очаг и первым делом проверил крепость избы."
+        },
+        "SEER": {
+          "text": "Присмотреться к дыму и шепоту углей — в них таится старый знак.",
+          "trait": "SEER",
+          "trait_delta": 1,
+          "biography_entry": "Растопил печь и приметил знаки в колыхании пламени."
+        }
+      }
+    },
+    "step_2_scout": {
+      "location_code": "overgrown_outskirts",
+      "duration_seconds": 30,
+      "incident_text": "У опрокинутой телеги на Заросшей Опушке ты нашёл ржавый ключ старосты и связку сырья.",
+      "blunt_weapons_exp": 10,
+      "foraging_exp": 15,
+      "biography_entry": "Сходил в разведку на Заросшую Опушку и раздобыл ключ старосты.",
+      "guaranteed_loot": [
+        {
+          "template_code": "dry_branch",
+          "name": "Сухой сук",
+          "category": "RESOURCE",
+          "quantity": 1
+        },
+        {
+          "template_code": "bast",
+          "name": "Пучок лыка",
+          "category": "RESOURCE",
+          "quantity": 1
+        },
+        {
+          "template_code": "rusty_nails",
+          "name": "Ржавые гвозди",
+          "category": "RESOURCE",
+          "quantity": 1
+        }
+      ]
+    },
+    "step_3_hatch": {
+      "required_key_code": "dry_branch",
+      "unlock_text": "Люк в Сырую клеть поддан — внизу ждёт верстак.",
+      "biography_entry": "Открыл люк в Сырую клеть и спустился в подземный схрон."
+    },
+    "step_4_craft": {
+      "target_recipe_code": "knotted_cudgel",
+      "riddle_code": "riddle_cudgel",
+      "biography_entry": "Собрал на верстаке Суковатую дубину."
+    },
+    "step_5_community": {
+      "required_material_code": "rusty_nails",
+      "required_quantity": 1,
+      "door_hp_gain": 15,
+      "butchery_contribution_key": "dry_branch",
+      "reward_items": [
+        {
+          "template_code": "bog_amber",
+          "name": "Болотный янтарь",
+          "category": "RESOURCE",
+          "quantity": 1
+        }
+      ],
+      "completion_text": "Вклад в общину засчитан: дверь избы укреплена, а вы готовы к новым вылазкам.",
+      "biography_entry": "Внёс припасы в общий ларь и укрепил общую избу."
+    }
+  }
+}

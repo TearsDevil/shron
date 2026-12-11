@@ -1,0 +1,33 @@
+{
+  "recipes": {
+    "knotted_cudgel": {
+      "name": "Суковатая дубина",
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 1,
+      "requires_altar": false,
+      "slots": {
+        "base": "dry_branch",
+        "binding": "bast",
+        "working_part": null,
+        "catalyst_optional": true
+      },
+      "base_stats": {
+        "dmg_min": 8,
+        "dmg_max": 13
+      },
+      "base_durability": 45,
+      "active_skills_pool": [
+        "heavy_blow"
+      ]
+    }
+  },
+  "riddles": {
+    "riddle_cudgel": {
+      "title": "Береста старосты №1",
+      "tier": 1,
+      "unlocks_recipe_code": "knotted_cudgel",
+      "folklore_text": "Срежь сухой сук с орешника, обмотай корой молодой липы, чтобы ладонь не набить — выйдет первый упрямый аргумент для лесной нечисти."
+    }
+  }
+}
