@@ -1,31 +1,44 @@
+from __future__ import annotations
+import asyncio
+import time
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-import uuid
-
 import redis.asyncio as aioredis
-
 from app.core.config import settings
-
 redis_client: aioredis.Redis = aioredis.from_url(
     settings.redis_url,
     encoding="utf-8",
     decode_responses=True,
 )
-
-
+_LOCAL_LOCKS: dict[str, float] = {}
+_LOCAL_GUARD = asyncio.Lock()
 @asynccontextmanager
 async def redis_lock(lock_name: str, ttl_ms: int = 5000) -> AsyncIterator[bool]:
+    """
+    Распределённая блокировка в Redis (для общего ларя, лавки Коробейника,
+    осад и рейдов) с безопасным локальным fallback при недоступности Redis.
+    """
     key = f"lock:{lock_name}"
     token = str(uuid.uuid4())
+    acquired = False
+    used_redis = False
     try:
-        acquired = await redis_client.set(key, token, nx=True, px=ttl_ms)
+        acquired = bool(await redis_client.set(key, token, nx=True, px=ttl_ms))
+        used_redis = True
     except Exception:
-        yield True
-        return
+        async with _LOCAL_GUARD:
+            now = time.monotonic()
+            exp = _LOCAL_LOCKS.get(key, 0.0)
+            if now >= exp:
+                _LOCAL_LOCKS[key] = now + (ttl_ms / 1000.0)
+                acquired = True
     try:
-        yield bool(acquired)
+        yield acquired
     finally:
-        if acquired:
+        if not acquired:
+            return
+        if used_redis:
             release_script = """
             if redis.call("get", KEYS[1]) == ARGV[1] then
                 return redis.call("del", KEYS[1])
@@ -37,3 +50,6 @@ async def redis_lock(lock_name: str, ttl_ms: int = 5000) -> AsyncIterator[bool]:
                 await redis_client.eval(release_script, 1, key, token)
             except Exception:
                 pass
+        else:
+            async with _LOCAL_GUARD:
+                _LOCAL_LOCKS.pop(key, None)

@@ -1,0 +1,94 @@
+from __future__ import annotations
+import base64
+import hashlib
+import hmac
+import json
+import time
+import uuid
+from typing import Any
+from urllib.parse import parse_qsl
+from fastapi import Depends, Header, HTTPException, status
+from app.core.config import settings
+TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7
+def _sign_payload(payload_bytes: bytes) -> str:
+    secret = getattr(settings, "secret_key", None) or settings.admin_reload_token
+    sig = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
+def issue_session_token(user_id: uuid.UUID, tg_id: int) -> str:
+    body = {
+        "sub": str(user_id),
+        "tg": tg_id,
+        "exp": int(time.time()) + TOKEN_TTL_SECONDS,
+    }
+    raw = json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    encoded_body = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    return f"{encoded_body}.{_sign_payload(raw)}"
+def decode_session_token(token: str) -> dict[str, Any]:
+    if not token or "." not in token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный токен сессии")
+    encoded_body, provided_sig = token.split(".", 1)
+    padded = encoded_body + "=" * (-len(encoded_body) % 4)
+    try:
+        raw = base64.urlsafe_b64decode(padded.encode("ascii"))
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Повреждённый токен сессии") from exc
+    expected_sig = _sign_payload(raw)
+    if not hmac.compare_digest(expected_sig, provided_sig):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Неверная подпись токена сессии")
+    data = json.loads(raw.decode("utf-8"))
+    if int(data.get("exp", 0)) < int(time.time()):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Срок действия сессии истёк")
+    return data
+def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
+    """
+    Проверяет подпись Telegram Mini App initData согласно спецификации Telegram WebApp
+    (HMAC-SHA256 от data_check_string по ключу HMAC-SHA256('WebAppData', bot_token)).
+    """
+    if not init_data or not bot_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Отсутствуют initData или токен бота",
+        )
+    pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+    received_hash = pairs.pop("hash", None)
+    if not received_hash:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует hash")
+    auth_date_raw = pairs.get("auth_date")
+    if auth_date_raw:
+        try:
+            auth_date = int(auth_date_raw)
+            if int(time.time()) - auth_date > 86400 * 7:
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Данные авторизации устарели")
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный auth_date") from exc
+    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
+    secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
+    computed_hash = hmac.new(secret_key, data_check_string.encode("utf-8"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(computed_hash, received_hash):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Недействительная подпись Telegram initData")
+    raw_user = pairs.get("user")
+    if not raw_user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует блок user")
+    try:
+        user_obj = json.loads(raw_user)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный JSON пользователя Telegram") from exc
+    tg_id = user_obj.get("id")
+    if not isinstance(tg_id, int):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный tg_id пользователя")
+    return {
+        "tg_id": tg_id,
+        "username": user_obj.get("username"),
+        "first_name": user_obj.get("first_name") or "Выживший",
+    }
+async def get_current_user_id(
+    authorization: str | None = Header(default=None),
+) -> uuid.UUID:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется Bearer-токен")
+    token = authorization.removeprefix("Bearer ").strip()
+    claims = decode_session_token(token)
+    try:
+        return uuid.UUID(str(claims["sub"]))
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный идентификатор пользователя") from exc

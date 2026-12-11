@@ -1,72 +1,43 @@
 from __future__ import annotations
-
+import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.config import settings
 from app.core.database import get_db
-from app.services.auth_service import (
-    get_or_create_player_session,
-    issue_session_token,
-    verify_telegram_init_data,
-)
-
+from app.domains.auth.telegram import issue_session_token, verify_telegram_init_data
+from app.domains.hut.service import HutService
+from app.ws.manager import ws_manager
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
 class TelegramAuthRequest(BaseModel):
     init_data: str = ""
     dev_tg_id: int | None = None
     dev_name: str | None = None
-    character_name: str | None = None
-    avatar_variant: int | None = None
-
-
-class AuthResponse(BaseModel):
-    access_token: str
-    character_id: str
-    hut_id: str
-    name: str
-    avatar_variant: int
-    onboarding_step: int
-
-
-@router.post("/telegram", response_model=AuthResponse)
-async def auth_telegram(req: TelegramAuthRequest, db: AsyncSession = Depends(get_db)) -> AuthResponse:
-    if req.init_data:
-        tg_user = verify_telegram_init_data(
-            init_data=req.init_data,
-            bot_token=settings.bot_token,
-            max_age_sec=settings.init_data_ttl_seconds,
-        )
-        tg_id = int(tg_user["id"])
-        first_name = str(tg_user.get("first_name") or tg_user.get("username") or f"Игрок {tg_id}")
-        username = tg_user.get("username")
+@router.post("/telegram")
+async def auth_telegram(
+    body: TelegramAuthRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, object]:
+    if body.init_data:
+        identity = verify_telegram_init_data(body.init_data, settings.bot_token)
+    elif settings.app_env.lower() == "development" and body.dev_tg_id is not None:
+        identity = {
+            "tg_id": int(body.dev_tg_id),
+            "username": None,
+            "first_name": (body.dev_name or f"Выживший #{int(body.dev_tg_id) % 100}")[:128],
+        }
     else:
-        if settings.app_env != "development" or not req.dev_tg_id:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Требуется корректный Telegram initData",
-            )
-        tg_id = int(req.dev_tg_id)
-        first_name = (req.dev_name or f"Выживший #{tg_id % 100}")[:128]
-        username = None
-
-    user, char = await get_or_create_player_session(
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуются подлинные данные Telegram initData",
+        )
+    user_id, char = await HutService.get_or_create_player_session(
         db=db,
-        tg_id=tg_id,
-        first_name=first_name,
-        username=username,
-        custom_char_name=req.character_name,
-        avatar_variant=req.avatar_variant,
+        tg_id=identity["tg_id"],
+        username=identity["username"],
+        first_name=identity["first_name"],
     )
-    token = issue_session_token(user.id)
-    return AuthResponse(
-        access_token=token,
-        character_id=str(char.id),
-        hut_id=str(char.hut_id),
-        name=char.name,
-        avatar_variant=char.avatar_variant,
-        onboarding_step=char.onboarding_step,
-    )
+    token = issue_session_token(user_id=user_id, tg_id=identity["tg_id"])
+    online_ids = await ws_manager.get_online_char_ids(char.hut_id)
+    snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
+    return {"access_token": token, "snapshot": snapshot}

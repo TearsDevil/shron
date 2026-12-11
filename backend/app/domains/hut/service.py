@@ -1,0 +1,500 @@
+from __future__ import annotations
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from zoneinfo import ZoneInfo
+from fastapi import HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from app.core.config import settings
+from app.core.event_bus import OnboardingStepCompleted, event_bus
+from app.core.game_data import GameDataSnapshot, game_data_manager
+from app.models.game import (
+    Character,
+    CharacterGender,
+    CharacterStatus,
+    Hut,
+    HutPhase,
+    HutRoom,
+    Item,
+    ItemCategory,
+    ItemRarity,
+    NightDuty,
+    User,
+)
+DEFAULT_ROOMS_ORDER = ("cellar_1", "butchery_2", "smeltery_3", "herbalist_4", "sanctum_5")
+def compute_msk_cycle(now_utc: datetime | None = None) -> tuple[HutPhase, int, str]:
+    now = now_utc or datetime.now(timezone.utc)
+    msk_tz = ZoneInfo(settings.tz)
+    now_msk = now.astimezone(msk_tz)
+    epoch_date = datetime(2026, 12, 8, 0, 0, 0, tzinfo=msk_tz).date()
+    days_since = (now_msk.date() - epoch_date).days
+    phase = HutPhase.DAY if days_since % 2 == 0 else HutPhase.NIGHT
+    day_number = max(1, (days_since // 2) + 1)
+    next_midnight = now_msk.replace(hour=0, minute=0, second=0, microsecond=0)
+    if next_midnight <= now_msk:
+        next_midnight = next_midnight + timedelta(days=1)
+    rem_sec = max(0, int((next_midnight - now_msk).total_seconds()))
+    hh = rem_sec // 3600
+    mm = (rem_sec % 3600) // 60
+    return phase, day_number, f"{hh:02d}:{mm:02d} до 00:00 МСК"
+def serialize_item(item: Item) -> dict[str, Any]:
+    genetics = dict(item.genetics or {})
+    return {
+        "id": str(item.id),
+        "template_code": item.template_code,
+        "name": genetics.get("custom_name") or genetics.get("name") or item.template_code,
+        "category": item.category.value,
+        "quantity": item.quantity,
+        "equipped_slot": item.equipped_slot,
+        "durability": item.durability,
+        "max_durability": item.max_durability,
+        "quality_score": item.quality_score,
+        "rarity": item.rarity.value,
+        "genetics": genetics,
+    }
+def serialize_character_public(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    online_set = set(str(x) for x in online_ids)
+    gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
+    return {
+        "id": str(char.id),
+        "name": char.name,
+        "gender": gender_val,
+        "avatar_variant": char.avatar_variant,
+        "appearance": char.appearance or {
+            "customized": False,
+            "hairstyle": "cropped",
+            "clothing": "peasant_linen",
+            "headgear": "none",
+        },
+        "customization_completed": bool(char.customization_completed),
+        "is_online": str(char.id) in online_set,
+        "room_location": char.room_location,
+        "pos_x": char.pos_x,
+        "pos_y": char.pos_y,
+        "hp": char.hp,
+        "max_hp": char.max_hp,
+        "stamina": char.stamina,
+        "max_stamina": char.max_stamina,
+        "has_chill": char.has_chill,
+        "status": char.status.value,
+        "night_duty": char.night_duty.value,
+        "onboarding_step": char.onboarding_step,
+    }
+def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    base = serialize_character_public(char, online_ids)
+    items = list(char.items or [])
+    base.update(
+        {
+            "skills": dict(char.skills or {}),
+            "traits": dict(char.traits or {}),
+            "unlocked_recipes": list(char.unlocked_recipes or []),
+            "expedition_ends_at": char.expedition_ends_at.isoformat() if char.expedition_ends_at else None,
+            "biography_log": list(char.biography_log or []),
+            "inventory": [serialize_item(it) for it in items],
+        }
+    )
+    return base
+async def _add_item_stack(
+    db: AsyncSession,
+    char: Character,
+    snapshot: GameDataSnapshot,
+    template_code: str,
+    category: ItemCategory,
+    quantity: int,
+    fallback_name: str | None = None,
+) -> None:
+    if quantity <= 0:
+        return
+    mat_def = snapshot.get_material(template_code) if hasattr(snapshot, "get_material") else None
+    riddle_def = snapshot.get_riddle(template_code) if hasattr(snapshot, "get_riddle") else None
+    display_name = (
+        fallback_name
+        or (mat_def.name if mat_def else None)
+        or (riddle_def.title if riddle_def else None)
+        or template_code
+    )
+    if category == ItemCategory.RESOURCE:
+        existing = (
+            await db.execute(
+                select(Item)
+                .where(
+                    Item.owner_char_id == char.id,
+                    Item.template_code == template_code,
+                    Item.category == ItemCategory.RESOURCE,
+                )
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if existing is not None:
+            existing.quantity += quantity
+            return
+    db.add(
+        Item(
+            owner_char_id=char.id,
+            hut_id=char.hut_id,
+            template_code=template_code,
+            category=category,
+            quantity=quantity,
+            durability=25,
+            max_durability=25,
+            quality_score=50,
+            rarity=ItemRarity.COMMON,
+            genetics={"custom_name": display_name},
+        )
+    )
+async def _allocate_hut_with_lock(db: AsyncSession, max_players: int) -> Hut:
+    """Находит избу с местом (< max_players) или создаёт новую избу на 10 игроков."""
+    huts = (await db.execute(select(Hut).order_by(Hut.created_at.asc()).with_for_update())).scalars().all()
+    for hut in huts:
+        count = (
+            await db.execute(select(func.count(Character.id)).where(Character.hut_id == hut.id))
+        ).scalar_one()
+        if int(count) < max_players:
+            return hut
+    phase, day_number, _ = compute_msk_cycle()
+    hut_idx = len(huts) + 1
+    new_hut = Hut(
+        name=f"Изба старосты #{hut_idx}",
+        phase=phase,
+        day_number=day_number,
+        season_chapter=1,
+        door_hp=100,
+        door_max_hp=250,
+        tunnel_level=1,
+        shared_storage={"scrap_metal": 0, "wood_chips": 0, "rags": 0},
+        peddler_stock={},
+        world_flags={},
+    )
+    db.add(new_hut)
+    await db.flush()
+    for code in DEFAULT_ROOMS_ORDER:
+        stations = {"workbench": 1} if code == "cellar_1" else {}
+        db.add(
+            HutRoom(
+                hut_id=new_hut.id,
+                room_code=code,
+                is_unlocked=False,
+                unlock_progress={},
+                stations=stations,
+            )
+        )
+    await db.flush()
+    return new_hut
+class HutService:
+    @staticmethod
+    async def get_or_create_player_session(
+        db: AsyncSession,
+        tg_id: int,
+        username: str | None,
+        first_name: str,
+    ) -> tuple[uuid.UUID, Character]:
+        snapshot = game_data_manager.current
+        max_players = snapshot.balance.hut.max_players
+        user = (await db.execute(select(User).where(User.tg_id == tg_id))).scalar_one_or_none()
+        if user is None:
+            user = User(tg_id=tg_id, username=username, first_name=first_name or "Выживший")
+            db.add(user)
+            await db.flush()
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user.id)
+                .options(selectinload(Character.items))
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            hut = await _allocate_hut_with_lock(db, max_players=max_players)
+            char = Character(
+                user_id=user.id,
+                hut_id=hut.id,
+                name=(first_name or "Выживший")[:64],
+                gender=CharacterGender.MALE,
+                avatar_variant=0,
+                appearance={
+                    "customized": False,
+                    "hairstyle": "cropped",
+                    "clothing": "peasant_linen",
+                    "headgear": "none",
+                },
+                customization_completed=False,
+                room_location="izba",
+                pos_x=0.42,
+                pos_y=0.68,
+                hp=snapshot.balance.character.base_hp,
+                max_hp=snapshot.balance.character.base_hp,
+                stamina=snapshot.balance.character.base_stamina,
+                max_stamina=snapshot.balance.character.base_stamina,
+                has_chill=True,
+                status=CharacterStatus.IDLE,
+                night_duty=NightDuty.SLEEP,
+                skills={"crafting": {"level": 1, "exp": 0}},
+                traits={"DARING": 0, "FOLKSY": 0, "CAUTIOUS": 0, "SEER": 0},
+                unlocked_recipes=[],
+                onboarding_step=0,
+                biography_log=[{"ts": datetime.now(timezone.utc).isoformat(), "text": "Вошёл в остывшую избу старосты."}],
+            )
+            db.add(char)
+            await db.commit()
+            char = (
+                await db.execute(
+                    select(Character)
+                    .where(Character.id == char.id)
+                    .options(selectinload(Character.items))
+                )
+            ).scalar_one()
+        else:
+            await db.commit()
+        return user.id, char
+    @staticmethod
+    async def build_snapshot(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        online_ids: set[str] | list[str],
+    ) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
+        server_phase, server_day, countdown = compute_msk_cycle()
+        if hut.phase != server_phase or hut.day_number != server_day:
+            hut.phase = server_phase
+            hut.day_number = server_day
+            await db.commit()
+        rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
+        residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
+        snapshot = game_data_manager.current
+        narrative = ""
+        try:
+            narrative = snapshot.onboarding.steps.step_0_intro.narrative
+        except Exception:
+            narrative = "За порогом сгущается Мор. Растопите русскую печь и снимите «Озноб»."
+        return {
+            "hut": {
+                "id": str(hut.id),
+                "name": hut.name,
+                "phase": hut.phase.value,
+                "day_number": hut.day_number,
+                "msk_countdown": countdown,
+                "season_chapter": hut.season_chapter,
+                "door_hp": hut.door_hp,
+                "door_max_hp": hut.door_max_hp,
+                "tunnel_level": hut.tunnel_level,
+                "shared_storage": dict(hut.shared_storage or {}),
+                "peddler_stock": dict(hut.peddler_stock or {}),
+                "world_flags": dict(hut.world_flags or {}),
+                "max_players": snapshot.balance.hut.max_players,
+            },
+            "rooms": [
+                {
+                    "room_code": r.room_code,
+                    "is_unlocked": r.is_unlocked,
+                    "unlock_progress": dict(r.unlock_progress or {}),
+                    "stations": dict(r.stations or {}),
+                }
+                for r in rooms
+            ],
+            "residents": [serialize_character_public(c, online_ids) for c in residents],
+            "me": serialize_character_private(char, online_ids),
+            "onboarding_narrative": narrative,
+        }
+    @staticmethod
+    async def stoke_stove(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        choice: str,
+    ) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character).where(Character.user_id == user_id).options(selectinload(Character.items)).with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        valid_choices = {"DARING", "FOLKSY", "CAUTIOUS", "SEER"}
+        if choice not in valid_choices:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Некорректный вариант выбора")
+        if not char.has_chill and char.onboarding_step >= 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="«Озноб» уже снят. Отправляйтесь к дубовой двери на разведку Опушки.",
+            )
+        char.has_chill = False
+        char.stamina = min(char.max_stamina, char.stamina + 20)
+        if char.onboarding_step == 0:
+            char.onboarding_step = 1
+        char.biography_log = [
+            *(char.biography_log or []),
+            {"ts": datetime.now(timezone.utc).isoformat(), "text": f"Растопил печь и принял решение ({choice})."},
+        ]
+        await db.commit()
+        await event_bus.publish(
+            OnboardingStepCompleted(
+                hut_id=char.hut_id,
+                char_id=char.id,
+                step=1,
+                metadata={"trait_choice": choice, "trait_delta": 1},
+            )
+        )
+        return {"message": "Огонь в печи разгорелся, «Озноб» отступил."}
+    @staticmethod
+    async def start_scout(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character).where(Character.user_id == user_id).with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        if char.onboarding_step < 1 or char.has_chill:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Сначала снимите «Озноб» у печи")
+        if char.status == CharacterStatus.EXPEDITION:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Вылазка уже идёт")
+        sec = game_data_manager.current.balance.character.onboarding_first_expedition_seconds
+        char.status = CharacterStatus.EXPEDITION
+        char.expedition_ends_at = datetime.now(timezone.utc) + timedelta(seconds=sec)
+        await db.commit()
+        return {"status": "EXPEDITION", "duration_seconds": sec}
+    @staticmethod
+    async def claim_scout(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        if char.status != CharacterStatus.EXPEDITION:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Активная вылазка не найдена")
+        now = datetime.now(timezone.utc)
+        if char.expedition_ends_at and now < char.expedition_ends_at:
+            rem = int((char.expedition_ends_at - now).total_seconds()) + 1
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Разведка ещё не завершена ({rem} сек.)")
+        snapshot = game_data_manager.current
+        char.status = CharacterStatus.IDLE
+        char.expedition_ends_at = None
+        char.stamina = max(10, char.stamina - 15)
+        if char.onboarding_step < 2:
+            char.onboarding_step = 2
+        await _add_item_stack(db, char, snapshot, "starosta_key", ItemCategory.QUEST, 1, "Ржавый ключ старосты")
+        await _add_item_stack(db, char, snapshot, "dry_branch", ItemCategory.RESOURCE, 2, "Сухой сук")
+        await _add_item_stack(db, char, snapshot, "bast", ItemCategory.RESOURCE, 2, "Лыко")
+        await _add_item_stack(db, char, snapshot, "rusty_nails", ItemCategory.RESOURCE, 1, "Ржавые гвозди")
+        await _add_item_stack(
+            db,
+            char,
+            snapshot,
+            "riddle_knotted_cudgel",
+            ItemCategory.RIDDLE,
+            1,
+            "Обрывок бересты с опушки",
+        )
+        incident_text = "У перевёрнутой телеги мелькнула Шишига — вы успели подобрать ключ старосты и связку хвороста."
+        char.biography_log = [
+            *(char.biography_log or []),
+            {"ts": now.isoformat(), "text": "Вернулся с Заросшей Опушки с ключом старосты и берестой."},
+        ]
+        await db.commit()
+        await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=2))
+        return {
+            "incident_text": incident_text,
+            "loot": [
+                {"name": "Ржавый ключ старосты", "quantity": 1},
+                {"name": "Сухой сук", "quantity": 2},
+                {"name": "Лыко", "quantity": 2},
+                {"name": "Ржавые гвозди", "quantity": 1},
+                {"name": "Обрывок бересты с опушки", "quantity": 1},
+            ],
+        }
+    @staticmethod
+    async def unlock_hatch(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        cellar = (
+            await db.execute(
+                select(HutRoom).where(HutRoom.hut_id == char.hut_id, HutRoom.room_code == "cellar_1").with_for_update()
+            )
+        ).scalar_one_or_none()
+        if cellar is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Помещение cellar_1 не найдено")
+        if not cellar.is_unlocked:
+            key = next((it for it in char.items if it.template_code == "starosta_key"), None)
+            if key is None:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нужен Ржавый ключ старосты")
+            cellar.is_unlocked = True
+        if char.onboarding_step < 3:
+            char.onboarding_step = 3
+        char.room_location = "cellar_1"
+        char.pos_x = 0.45
+        char.pos_y = 0.65
+        await db.commit()
+        await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=3))
+        return {"unlock_text": "Ржавый засов поддался — впереди Сырая клеть и старый верстак."}
+    @staticmethod
+    async def contribute_community(db: AsyncSession, user_id: uuid.UUID, target: str) -> dict[str, Any]:
+        char = (
+            await db.execute(
+                select(Character)
+                .where(Character.user_id == user_id)
+                .options(selectinload(Character.items))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if char is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id).with_for_update())).scalar_one()
+        nails = next(
+            (it for it in char.items if it.template_code == "rusty_nails" and it.category == ItemCategory.RESOURCE),
+            None,
+        )
+        if nails is None or nails.quantity < 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нужен хотя бы 1 предмет «Ржавые гвозди»")
+        nails.quantity -= 1
+        if nails.quantity <= 0:
+            await db.delete(nails)
+        storage = dict(hut.shared_storage or {})
+        storage["rusty_nails"] = int(storage.get("rusty_nails", 0)) + 1
+        hut.shared_storage = storage
+        if target == "BUTCHERY":
+            butchery = (
+                await db.execute(
+                    select(HutRoom).where(HutRoom.hut_id == hut.id, HutRoom.room_code == "butchery_2").with_for_update()
+                )
+            ).scalar_one_or_none()
+            if butchery:
+                prog = dict(butchery.unlock_progress or {})
+                prog["rusty_nails"] = int(prog.get("rusty_nails", 0)) + 1
+                butchery.unlock_progress = prog
+                if prog["rusty_nails"] >= 2:
+                    butchery.is_unlocked = True
+            msg = "Гвозди вложены в расчистку Мясницкого погреба."
+        else:
+            hut.door_hp = min(hut.door_max_hp, hut.door_hp + 15)
+            msg = "Дубовая дверь избы укреплена (+15 прочности)."
+        if char.onboarding_step < 5:
+            char.onboarding_step = 5
+        char.biography_log = [
+            *(char.biography_log or []),
+            {"ts": datetime.now(timezone.utc).isoformat(), "text": msg},
+        ]
+        await db.commit()
+        await event_bus.publish(OnboardingStepCompleted(hut_id=hut.id, char_id=char.id, step=5))
+        return {"completion_text": msg}

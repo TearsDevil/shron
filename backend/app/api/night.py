@@ -1,0 +1,66 @@
+from __future__ import annotations
+import uuid
+from typing import Any, Literal
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.api.admin import verify_admin_token
+from app.core.database import get_db
+from app.domains.auth.telegram import get_current_user_id
+from app.domains.combat.service import run_cooperative_raid, set_character_night_duty
+from app.domains.expedition.tunnel import execute_night_tunnel_sortie
+from app.models.game import Character
+from app.scheduler.msk_cycle import process_midnight_phase_switch, process_siege_wave
+router = APIRouter(prefix="/night", tags=["night"])
+class SetDutyRequest(BaseModel):
+    duty: Literal["DOOR_TRAPS", "WATCH_GUARD", "HEARTH_MEDIC", "SLEEP"]
+class TunnelSortieRequest(BaseModel):
+    action: Literal["FORAGE_NIGHT", "SABOTAGE_LEADER"]
+class CoopRaidRequest(BaseModel):
+    boss_code: str
+    participant_char_ids: list[uuid.UUID] = Field(min_length=2, max_length=10)
+async def _get_char_for_user(db: AsyncSession, user_id: uuid.UUID) -> Character:
+    char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
+    if not char:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+    return char
+@router.post("/duty")
+async def update_night_duty(
+    body: SetDutyRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    return await set_character_night_duty(db, char.id, body.duty)
+@router.post("/tunnel")
+async def start_tunnel_sortie(
+    body: TunnelSortieRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    return await execute_night_tunnel_sortie(db, char.id, body.action)
+@router.post("/raid")
+async def start_cooperative_raid(
+    body: CoopRaidRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    char = await _get_char_for_user(db, user_id)
+    if char.id not in body.participant_char_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Инициатор рейда должен входить в состав отряда",
+        )
+    return await run_cooperative_raid(db, char.hut_id, body.boss_code, body.participant_char_ids)
+@router.post("/admin/force-phase-switch", dependencies=[Depends(verify_admin_token)])
+async def force_phase_switch() -> dict[str, str]:
+    await process_midnight_phase_switch()
+    return {"status": "ok", "event": "phase_switched"}
+@router.post("/admin/force-wave/{wave_hour}", dependencies=[Depends(verify_admin_token)])
+async def force_siege_wave(wave_hour: int) -> dict[str, Any]:
+    if wave_hour not in (3, 13, 21):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Допустимые часы волн: 3, 13, 21")
+    await process_siege_wave(wave_hour)
+    return {"status": "ok", "wave_hour": wave_hour}
