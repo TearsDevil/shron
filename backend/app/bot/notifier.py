@@ -14,15 +14,15 @@ from app.models.game import Character, User
 logger = logging.getLogger("skhron.bot")
 
 
-def _build_launch_keyboard() -> InlineKeyboardMarkup | None:
-    if not settings.webapp_url:
+def build_launch_keyboard(url: str) -> InlineKeyboardMarkup | None:
+    if not url:
         return None
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="🔥 Войти в Схрон",
-                    web_app=WebAppInfo(url=settings.webapp_url),
+                    text="Играть",
+                    web_app=WebAppInfo(url=url),
                 )
             ]
         ]
@@ -48,7 +48,7 @@ async def notify_hut_players(
         return
 
     bot = Bot(token=settings.bot_token)
-    markup = _build_launch_keyboard()
+    markup = build_launch_keyboard(settings.webapp_url)
     try:
         for tg_id in tg_ids:
             try:

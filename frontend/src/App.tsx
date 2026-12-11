@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
+import { DockIcon } from "./game/DockIcon";
 import { IzbaStage } from "./game/IzbaStage";
 import type { HotspotId, HutPhase, InventoryItem, ResidentSummary, TraitKey } from "./types/game";
 
@@ -37,12 +38,6 @@ export const App: React.FC = () => {
   const [logEntries, setLogEntries] = useState<string[]>([
     "Очнулся в холодной избе старосты, пока за дверью скребётся Мор.",
   ]);
-
-  useEffect(() => {
-    const tg = (window as unknown as { Telegram?: { WebApp?: { ready?: () => void; expand?: () => void } } }).Telegram?.WebApp;
-    tg?.ready?.();
-    tg?.expand?.();
-  }, []);
 
   const activeHint: HotspotId | null = useMemo(() => {
     if (hasChill) return "stove";
@@ -203,15 +198,15 @@ export const App: React.FC = () => {
 
         <nav className="bottom-dock">
           <button className="dock-btn" onClick={() => setActiveModal("BAG")}>
-            <span>🎒</span>
+            <DockIcon name="bag" />
             <span>Сумка ({inventory.reduce((a, b) => a + b.quantity, 0)})</span>
           </button>
           <button className="dock-btn" onClick={() => setActiveModal("CHRONICLE")}>
-            <span>📜</span>
+            <DockIcon name="chronicle" />
             <span>Береста</span>
           </button>
           <button className="dock-btn" onClick={() => handleSelectHotspot("door")}>
-            <span>🧭</span>
+            <DockIcon name="expedition" />
             <span>Вылазка</span>
           </button>
         </nav>

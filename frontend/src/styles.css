@@ -17,6 +17,10 @@ body,
 }
 
 .app-shell {
+  --inset-top: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+  --inset-right: max(env(safe-area-inset-right, 0px), calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)));
+  --inset-bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)));
+  --inset-left: max(env(safe-area-inset-left, 0px), calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)));
   width: 100%;
   height: 100%;
   display: flex;
@@ -26,7 +30,8 @@ body,
 
 .phone-viewport {
   width: 100%;
-  max-width: 440px;
+  max-width: 520px;
+  padding: var(--inset-top) var(--inset-right) 0 var(--inset-left);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -109,7 +114,7 @@ body,
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 10px calc(8px + var(--inset-bottom));
   background: #17110d;
   border-top: 1px solid rgba(212, 168, 92, 0.3);
 }
@@ -240,4 +245,9 @@ body,
   padding-left: 18px;
   font-size: 13px;
   line-height: 1.45;
+}
+
+.dock-icon {
+  flex-shrink: 0;
+  color: #e2b476;
 }
