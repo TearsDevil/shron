@@ -272,7 +272,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       const token = get().token;
       if (!token) return;
       try {
-        const res = await gameApi.craftItem(token, payload);
+        const res = await gameApi.craftItem(token, {...payload,version:get().craftingBook?.inventory_version || ""});
         set({ snapshot: res.snapshot });
         void get().loadCraftingBook();
         get().showToast(res.result.outcome === "SUCCESS"

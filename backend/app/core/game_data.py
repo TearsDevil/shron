@@ -174,6 +174,7 @@ class RecipeDefinition(BaseModel):
     requires_altar: bool = False
     slots: RecipeSlotsConfig
     base_stats: dict[str, float]
+    repair_cost: dict[str,int] = Field(default_factory=dict)
     base_durability: int = Field(gt=0)
     active_skills_pool: list[str] = Field(default_factory=list)
 

@@ -2,24 +2,312 @@
   "recipes": {
     "knotted_cudgel": {
       "name": "Суковатая дубина",
-      "category": "WEAPON",
-      "equipped_slot": "MAIN_HAND",
-      "required_workbench_level": 1,
-      "requires_altar": false,
       "slots": {
         "base": "dry_branch",
         "binding": "bast",
-        "working_part": null,
-        "catalyst_optional": true
+        "working_part": null
       },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 1,
+      "base_durability": 35,
       "base_stats": {
-        "dmg_min": 8,
-        "dmg_max": 13
+        "dmg_min": 5,
+        "dmg_max": 9,
+        "speed_bonus": 0
       },
+      "repair_cost": {
+        "dry_branch": 1,
+        "bast": 1
+      }
+    },
+    "bast_lapti": {
+      "name": "Крепкие онучи и лапти",
+      "slots": {
+        "base": "bast",
+        "binding": "bast",
+        "working_part": "rawhide_strap"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "BOOTS",
+      "required_workbench_level": 1,
       "base_durability": 45,
-      "active_skills_pool": [
-        "heavy_blow"
-      ]
+      "base_stats": {
+        "armor": 2,
+        "stamina_save_pct": 10
+      },
+      "repair_cost": {
+        "bast": 1,
+        "rags": 1
+      }
+    },
+    "bone_fishing_rod": {
+      "name": "Костяная удочка",
+      "slots": {
+        "base": "hazel_rod",
+        "binding": "wolf_sinew",
+        "working_part": "bone_hook"
+      },
+      "category": "TOOL",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 1,
+      "base_durability": 50,
+      "base_stats": {
+        "fishing_power": 12,
+        "dmg_min": 2,
+        "dmg_max": 4
+      },
+      "repair_cost": {
+        "hazel_rod": 1,
+        "bast": 1
+      }
+    },
+    "hearth_torch": {
+      "name": "Смоляной факел",
+      "slots": {
+        "base": "dry_branch",
+        "binding": "bast",
+        "working_part": "bog_amber"
+      },
+      "category": "TOOL",
+      "equipped_slot": "OFF_HAND",
+      "required_workbench_level": 1,
+      "base_durability": 40,
+      "base_stats": {
+        "morok_resist_pct": 20,
+        "dmg_min": 3,
+        "dmg_max": 6
+      },
+      "repair_cost": {
+        "dry_branch": 1,
+        "bast": 1
+      }
+    },
+    "forest_snare": {
+      "name": "Лесной силок",
+      "slots": {
+        "base": "hazel_rod",
+        "binding": "bast",
+        "working_part": "wolf_sinew"
+      },
+      "category": "TOOL",
+      "equipped_slot": "TRAP",
+      "required_workbench_level": 1,
+      "base_durability": 40,
+      "base_stats": {
+        "trap_yield_bonus": 15,
+        "trap_damage": 10
+      },
+      "repair_cost": {
+        "hazel_rod": 1,
+        "bast": 1
+      }
+    },
+    "whetstone_strap": {
+      "name": "Точильный ремень с костью",
+      "slots": {
+        "base": "rawhide_strap",
+        "binding": "bast",
+        "working_part": "marsh_bone"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "BELT",
+      "required_workbench_level": 1,
+      "base_durability": 55,
+      "base_stats": {
+        "wear_reduction_pct": 15,
+        "armor": 1
+      },
+      "repair_cost": {
+        "bast": 1,
+        "rags": 1
+      }
+    },
+    "rawhide_satchel": {
+      "name": "Укреплённая перемётная сума",
+      "slots": {
+        "base": "rawhide_strap",
+        "binding": "bast",
+        "working_part": "wolf_sinew"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "BACK",
+      "required_workbench_level": 1,
+      "base_durability": 50,
+      "base_stats": {
+        "carry_weight": 15,
+        "armor": 1
+      },
+      "repair_cost": {
+        "bast": 1,
+        "rags": 1
+      }
+    },
+    "spiked_club": {
+      "name": "Окованная палица",
+      "slots": {
+        "base": "dry_branch",
+        "binding": "rawhide_strap",
+        "working_part": "forged_spike"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 2,
+      "base_durability": 60,
+      "base_stats": {
+        "dmg_min": 10,
+        "dmg_max": 16,
+        "speed_bonus": -0.04
+      },
+      "repair_cost": {
+        "dry_branch": 1,
+        "rusty_nails": 1
+      }
+    },
+    "marsh_crusher": {
+      "name": "Костолом Топи",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "wolf_sinew",
+        "working_part": "marsh_bone"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 2,
+      "base_durability": 75,
+      "base_stats": {
+        "dmg_min": 14,
+        "dmg_max": 20,
+        "speed_bonus": 0.02
+      },
+      "repair_cost": {
+        "dry_branch": 2,
+        "wolf_fang": 1
+      }
+    },
+    "bark_buckler": {
+      "name": "Окованный щиток",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "rawhide_strap",
+        "working_part": "rusty_nails"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "OFF_HAND",
+      "required_workbench_level": 2,
+      "base_durability": 70,
+      "base_stats": {
+        "armor": 5,
+        "block_chance_pct": 12
+      },
+      "repair_cost": {
+        "rusty_nails": 2,
+        "rags": 1
+      }
+    },
+    "iron_pick_axe": {
+      "name": "Кирка-мотыга",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "rawhide_strap",
+        "working_part": "forged_spike"
+      },
+      "category": "TOOL",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 2,
+      "base_durability": 65,
+      "base_stats": {
+        "mining_power": 15,
+        "dmg_min": 7,
+        "dmg_max": 12
+      },
+      "repair_cost": {
+        "dry_branch": 1,
+        "rusty_nails": 2
+      }
+    },
+    "amber_ward_talisman": {
+      "name": "Янтарный оберег межи",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "wolf_sinew",
+        "working_part": "bog_amber"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "NECK",
+      "required_workbench_level": 2,
+      "base_durability": 60,
+      "base_stats": {
+        "morok_resist_pct": 25,
+        "chill_resist_pct": 15
+      },
+      "repair_cost": {
+        "bast": 1,
+        "ash_dust": 1
+      }
+    },
+    "polearm_pike": {
+      "name": "Окованный рогатинник",
+      "slots": {
+        "base": "hazel_rod",
+        "binding": "rawhide_strap",
+        "working_part": "iron_strip"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 2,
+      "base_durability": 75,
+      "base_stats": {
+        "dmg_min": 12,
+        "dmg_max": 18,
+        "armor": 2
+      },
+      "repair_cost": {
+        "hazel_rod": 1,
+        "rusty_nails": 2
+      }
+    },
+    "iron_cleaver": {
+      "name": "Кузнечный тесак",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "rawhide_strap",
+        "working_part": "iron_strip"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 3,
+      "base_durability": 95,
+      "base_stats": {
+        "dmg_min": 18,
+        "dmg_max": 26,
+        "speed_bonus": 0.05
+      },
+      "repair_cost": {
+        "rusty_nails": 2,
+        "rags": 1
+      }
+    },
+    "ember_brand": {
+      "name": "Клеймёный головёшковый посох",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "wolf_sinew",
+        "working_part": "forged_spike"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 3,
+      "base_durability": 90,
+      "base_stats": {
+        "dmg_min": 16,
+        "dmg_max": 24,
+        "fire_damage_pct": 18
+      },
+      "repair_cost": {
+        "dry_branch": 2,
+        "ash_dust": 2
+      }
     }
   },
   "riddles": {
@@ -28,6 +316,18 @@
       "tier": 1,
       "unlocks_recipe_code": "knotted_cudgel",
       "folklore_text": "Срежь сухой сук с орешника, обмотай корой молодой липы, чтобы ладонь не набить — выйдет первый упрямый аргумент для лесной нечисти."
+    },
+    "riddle_bast_lapti": {
+      "title": "Крепкие онучи и лапти",
+      "tier": 1,
+      "unlocks_recipe_code": "bast_lapti",
+      "folklore_text": "Защита ног и снижение расхода сил на сырых тропах"
+    },
+    "riddle_bone_fishing_rod": {
+      "title": "Костяная удочка",
+      "tier": 1,
+      "unlocks_recipe_code": "bone_fishing_rod",
+      "folklore_text": "Добыча припасов у лесной воды и ручьёв"
     }
   }
 }

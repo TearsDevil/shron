@@ -3,6 +3,7 @@ import { telegramWebApp } from "../telegram";
 
 type Mutation<T> = { result: T; snapshot: HutSnapshot };
 type CraftRequest = {
+  version:string;
   base_item_id: string;
   binding_item_id: string | null;
   working_part_item_id: string | null;

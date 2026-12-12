@@ -79,6 +79,22 @@
     "min_qty": 1,
     "max_qty": 2,
     "chance": 0.7
+   },
+   {
+    "template_code": "bog_oak",
+    "name": "Морёный дуб",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   },
+   {
+    "template_code": "eternal_ember",
+    "name": "Угли вечного горна",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
    }
   ],
   "birch_hollow_deep_loot": [
@@ -123,6 +139,30 @@
     "min_qty": 1,
     "max_qty": 1,
     "chance": 0.35
+   },
+   {
+    "template_code": "iron_strip",
+    "name": "Железная полоса",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   },
+   {
+    "template_code": "bone_hook",
+    "name": "Костяной крючок",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   },
+   {
+    "template_code": "forged_spike",
+    "name": "Кованый костыль",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
    }
   ],
   "well_clue_loot": [
@@ -148,6 +188,22 @@
     "template_code": "starosta_key",
     "name": "Ржавый ключ старосты",
     "category": "QUEST",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   },
+   {
+    "template_code": "ash_dust",
+    "name": "Зола",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   },
+   {
+    "template_code": "marsh_bone",
+    "name": "Кость Болотника",
+    "category": "RESOURCE",
     "min_qty": 1,
     "max_qty": 1,
     "chance": 0.35

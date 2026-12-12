@@ -1,3 +1,4 @@
+import {Maintain} from "./Maintain";
 import React, { useMemo, useState } from "react";
 import { useGameStore } from "../store/useGameStore";
 import type { InventoryItem } from "../types/game";
@@ -66,6 +67,8 @@ export const WorkbenchModal: React.FC = () => {
         </button>
         <div className="birch-card" style={{ marginBottom: 10 }}>
           <h2 className="modal-title">Верстак (Ур. {wbLevel})</h2>
+          {wbLevel<3 && <Maintain level={wbLevel}/>}
+          <details><summary>Рецепты и материалы</summary>{craftingBook?.catalog.map(r=><p key={r.name}>{r.name} · ур. {r.level}<br/>{r.parts.join(" + ")}</p>)}</details>
           {firstRiddle ? (
             <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
               <strong>Береста: {firstRiddle.title}</strong>

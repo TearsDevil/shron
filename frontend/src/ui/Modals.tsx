@@ -1,3 +1,4 @@
+import {Maintain} from "./Maintain";
 import React, { useEffect, useState } from "react";
 import { HutPhaseActions } from "./HutPhaseActions";
 import { useGameStore } from "../store/useGameStore";
@@ -154,7 +155,7 @@ export const BagModal: React.FC = () => {
           ) : (
             items.map((item) => {
               const title = item.genetics.custom_name || item.template_code;
-              const equippable = item.category === "WEAPON" || item.category === "ARMOR";
+              const equippable = item.category === "TOOL" || item.category === "WEAPON" || item.category === "ARMOR";
               const salvageable =
                 (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
                 !item.equipped_slot;
@@ -191,6 +192,7 @@ export const BagModal: React.FC = () => {
                   )}
                   {(equippable || salvageable) && (
                     <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                      {equippable && item.durability<item.max_durability && <Maintain item_id={item.id}/>}
                       {equippable && (
                         <button
                           type="button"

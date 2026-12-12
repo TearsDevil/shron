@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.game import Character
-from sqlalchemy import update
+from sqlalchemy import update, select
 from app.core.game_data import game_data_manager
 from app.main import app
 def _build_signed_init_data(tg_id: int, first_name: str, bot_token: str) -> str:
@@ -195,3 +195,42 @@ async def test_returning_player_keeps_progress(test_client, monkeypatch):
     after = (await client.get("/hut/snapshot", headers=headers)).json()["me"]
     for field in ("name","onboarding_step","unlocked_recipes"):
         assert before[field] == after[field]
+
+
+@pytest.mark.asyncio
+async def test_workshop_duplicate_and_repair(test_client,monkeypatch):
+    from app.models.game import Item,ItemCategory,HutRoom
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    a=(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json()
+    headers={"Authorization":"Bearer "+a["access_token"]}
+    async with sessions() as db:
+        char=await db.get(Character,uuid.UUID(a["snapshot"]["me"]["id"]))
+        char.onboarding_step=5
+        room=await db.scalar(select(HutRoom).where(HutRoom.hut_id==char.hut_id,HutRoom.room_code=="cellar_1"))
+        room.is_unlocked=True
+        body={}
+        for slot,code in [("base","dry_branch"),("binding","bast")]:
+            item=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.template_code==code))
+            if not item:
+                item=Item(owner_char_id=char.id,hut_id=char.hut_id,category=ItemCategory.RESOURCE,template_code=code)
+                db.add(item)
+            item.quantity=4
+            await db.flush()
+            body[slot+"_item_id"]=str(item.id)
+        await db.commit()
+    book=(await client.get("/crafting/book",headers=headers)).json()
+    assert len(book["catalog"])==15
+    body["version"]=book["inventory_version"]
+    async def twice(path,payload):
+        replies=await asyncio.gather(*[client.post("/crafting/"+path,headers=headers,json=payload) for _ in range(2)])
+        assert sorted(r.status_code for r in replies)==[200,404 if path=="salvage" else 409]
+        return next(r.json() for r in replies if r.status_code==200)
+    made=await twice("craft",body)
+    key=made["result"]["item"]["id"]
+    async with sessions() as db:
+        item=await db.get(Item,uuid.UUID(key))
+        item.durability=1
+        await db.commit()
+    await twice("maintain",dict(item_id=key))
+    await twice("salvage",dict(item_id=key))

@@ -45,7 +45,8 @@
       "name": "Пучок лыка",
       "group": "FIBER",
       "allowed_slots": [
-        "BINDING"
+        "BINDING",
+        "BASE"
       ],
       "tier_value": 10,
       "is_catalyst": false,
@@ -67,7 +68,8 @@
       "name": "Болотный янтарь",
       "group": "CATALYST",
       "allowed_slots": [
-        "CATALYST"
+        "CATALYST",
+        "WORKING_PART"
       ],
       "tier_value": 25,
       "is_catalyst": true,
@@ -117,6 +119,133 @@
       "is_catalyst": false,
       "is_scrap": true,
       "gene_perk": null
+    },
+    "hazel_rod": {
+      "name": "Гибкий орешник",
+      "group": "WOOD",
+      "allowed_slots": [
+        "BASE"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "splinter_bite"
+    },
+    "wolf_sinew": {
+      "name": "Волчья жила",
+      "group": "FIBER",
+      "allowed_slots": [
+        "BINDING",
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "plait_grip"
+    },
+    "rawhide_strap": {
+      "name": "Сыромятный ремень",
+      "group": "FIBER",
+      "allowed_slots": [
+        "WORKING_PART",
+        "BASE",
+        "BINDING"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "plait_grip"
+    },
+    "forged_spike": {
+      "name": "Кованый костыль",
+      "group": "METAL",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "rust_sting"
+    },
+    "bog_oak": {
+      "name": "Морёный дуб",
+      "group": "WOOD",
+      "allowed_slots": [
+        "BASE"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "splinter_bite"
+    },
+    "marsh_bone": {
+      "name": "Кость Болотника",
+      "group": "BONE",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": null
+    },
+    "iron_strip": {
+      "name": "Железная полоса",
+      "group": "METAL",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "rust_sting"
+    },
+    "eternal_ember": {
+      "name": "Угли вечного горна",
+      "group": "METAL",
+      "allowed_slots": [],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "rust_sting"
+    },
+    "bone_hook": {
+      "name": "Костяной крючок",
+      "group": "BONE",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": null
+    },
+    "wolf_fang": {
+      "name": "Волчий клык",
+      "group": "BONE",
+      "allowed_slots": [],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": null
+    },
+    "ash_dust": {
+      "name": "Зола",
+      "group": "METAL",
+      "allowed_slots": [],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "rust_sting"
+    },
+    "raw_firewood": {
+      "name": "Дрова",
+      "group": "WOOD",
+      "allowed_slots": [],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 16,
+      "gene_perk": "splinter_bite"
     }
   }
 }

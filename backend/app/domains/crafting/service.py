@@ -66,6 +66,11 @@ async def _add_resource_stack(
                 genetics={"custom_name": display_name},
             )
         )
+def inventory_version(char):
+    import hashlib
+    return hashlib.sha256(str(sorted((str(i.id),i.quantity,i.durability) for i in char.items)).encode()).hexdigest()
+
+
 class CraftingService:
     @staticmethod
     async def _load_char_with_rooms(
@@ -146,6 +151,10 @@ class CraftingService:
                 }
             )
         return {
+            "inventory_version": inventory_version(char),
+            "catalog": [{"name":r.name,"level":r.required_workbench_level,
+                         "parts":[snapshot.get_material(k).name for k in (r.slots.base,r.slots.binding,r.slots.working_part) if k]}
+                        for r in snapshot.recipes_riddles.recipes.values()],
             "workbench_level": workbench_level,
             "catalyst_slot_unlocked": workbench_level >= 2,
             "altar_unlocked": altar_unlocked,
@@ -161,8 +170,11 @@ class CraftingService:
         binding_item_id: uuid.UUID | None = None,
         working_part_item_id: uuid.UUID | None = None,
         catalyst_item_id: uuid.UUID | None = None,
+        version: str | None = None,
     ) -> dict[str, Any]:
         char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        if version is not None and (inventory_version(char)!=version or char.onboarding_step<3 or (char.narrative or {}).get("edge")):
+            raise HTTPException(409,"Состав сумки изменился или верстак недоступен")
         if char.status not in {CharacterStatus.IDLE, CharacterStatus.CRAFTING}:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

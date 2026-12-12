@@ -93,6 +93,7 @@ export interface HutSnapshot {
   onboarding_narrative?: string;
 }
 export interface CraftingBook {
+  inventory_version:string; catalog:{name:string;level:number;parts:string[]}[];
   unlocked_recipes: Array<{ recipe_code: string; name: string }>;
   riddles: Array<{
     item_id: string;
