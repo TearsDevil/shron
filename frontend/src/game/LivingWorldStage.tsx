@@ -13,7 +13,7 @@ type Props = {
 export function LivingWorldStage({room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
   const lit = done || flags.includes("stove_lit");
   const cellar = room === "cellar_1";
-  const open = flags.includes("door_exited") && !flags.includes("door_entered");
+  const open = false;
   const look = (preset || "preset_m_wanderer_0").slice(0,-2);
   // The supplied room backgrounds already contain the furniture.
   const object = (id:string, x:number,y:number,width:number,height:number) =>

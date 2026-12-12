@@ -146,12 +146,15 @@ async def test_last_hearth(test_client, monkeypatch):
         return await client.post("/v030/command", headers=headers,
                                  json=dict(action=action, revision=revision, name="Арина"))
     assert (await send("first_night_survived", 0)).status_code == 400
-    for rev in range(30):
+    for rev in range(45):
         state = (await client.get("/v030/snapshot", headers=headers)).json()
         if state["done"]:
             break
         assert state["revision"] == rev
-        if "presets" in state:
+        if state["edge"]:
+            e=state["edge"]
+            action="strike" if e.get("enemy") else "fight_shishiga_for_key" if e["event"] else "home" if e["key"] else "starosta_cart"
+        elif "presets" in state:
             action = "preset_f_scout_0"
         elif "dialogue" in state:
             action = state["dialogue"]["choices"][0]["id"]
@@ -181,11 +184,14 @@ async def test_returning_player_keeps_progress(test_client, monkeypatch):
         st = (await client.get("/v030/snapshot", headers=headers)).json()
         if st["done"]:
             break
-        action = st.get("action") or st["dialogue"]["choices"][0]["id"]
+        action = st.get("action") or st.get("edge") or st["dialogue"]["choices"][0]["id"]
+        if st["edge"]:
+            e=st["edge"]
+            action="snatch_key_and_slip" if e["event"] else "home" if e["key"] else "starosta_cart"
         response = await client.post("/v030/command", headers=headers,
                                      json=dict(revision=st["revision"], action=action))
         assert response.status_code == 200
     assert st["done"]
     after = (await client.get("/hut/snapshot", headers=headers)).json()["me"]
-    for field in ("name","onboarding_step","hp","inventory","unlocked_recipes","traits"):
+    for field in ("name","onboarding_step","unlocked_recipes"):
         assert before[field] == after[field]

@@ -1,3 +1,4 @@
+from app.domains.world.edge import advance, present
 import json
 import uuid
 from fastapi import APIRouter, HTTPException
@@ -16,6 +17,9 @@ router = APIRouter(prefix="/v030", tags=["Последний очаг"])
 engine = StoryEngine030(json.loads((settings.game_data_dir / "prologue_030.json").read_text()))
 lines = json.loads((settings.game_data_dir / "dialogues.json").read_text())["dialogues"]
 origins = json.loads((settings.game_data_dir / "origins.json").read_text())["backgrounds"]
+engine.nodes["node_first_expedition_briefing"]["text"]="— Ты знаешь, что скрывается за порогом. Забери хворост и проверь засов до темноты."
+engine.nodes["node_key_riddle"]["choices"][0]["label"]="Отправлюсь за ключом."
+engine.nodes["node_key_riddle"]["text"]="— Староста вёз ключ от клети через опушку. Проверь телегу. Если там нечисть, ищи под межевым камнем."
 engine.nodes["prologue_wake"]["narration"] = " ".join(lines[1]["lines"])
 engine.nodes["prologue_wake"]["text"] = " ".join(lines[2]["lines"])
 engine.nodes["node_stove_briefing"]["narration"] = " ".join(lines[3]["lines"])
@@ -27,16 +31,16 @@ steps = [
     (2, "tinder_collected", "chest", "Взять лучину из сундука"),
     (2, "firewood_collected", "south_east", "Подобрать дрова"),
     (2, "stove_lit", "stove", "Разжечь огонь"),
-    (3, "cellar_key_found", "chest", "Поискать ключ под травами"),
+    (3, "cellar_key_found", "hatch_stand", "Примерить ключ к люку"),
     (4, "hatch_unlocked", "hatch_stand", "Отпереть люк"),
     (4, "descended_to_cellar_1", "hatch_stand", "Спуститься в Сырую клеть"),
     (5, "workbench_inspected", "workbench", "Осмотреть верстак"),
     (5, "first_weapon_crafted", "workbench", "Смастерить суковатую дубину"),
     (5, "first_weapon_equipped", "workbench", "Взять дубину в руку"),
     (6, "upstairs", "stairs", "Подняться по лестнице"),
-    (6, "door_exited", "door", "Выйти на опушку"),
-    (6, "first_expedition_resolved", "door", "У телеги шорох. Забрать хворост и отступить"),
-    (7, "door_entered", "door", "Вернуться в избу"),
+    (6, "door_exited", "door", "Проверить засов"),
+    (6, "first_expedition_resolved", "door", "Взять хворост у порога"),
+    (7, "door_entered", "door", "Затворить дверь"),
     (7, "loot_deposited_to_chest", "chest", "Сложить хворост в сундук"),
     (8, "first_night_survived", "stove", "Поддерживать огонь до рассвета"),
 ]
@@ -47,7 +51,7 @@ def view(char):
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
     node = engine.nodes.get(st.current_dialogue_node)
-    result = dict(revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
+    result = dict(edge=present(char),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
                   title=engine.stages_by_id[st.active_stage]["title"], room=room,
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
@@ -61,6 +65,8 @@ def view(char):
         result["dialogue"] = node
     else:
         _, action, target, label = next(row for row in steps if row[0] == st.active_stage and row[1] not in st.server_flags)
+        if action=="cellar_key_found" and not raw.get("key"):
+            action,target,label="depart","door","Искать ключ на Заросшей опушке"
         result.update(action=action, target=target, label=label)
     return result
 
@@ -82,6 +88,9 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     route = []
     key = str(body.revision)
     space = st.prologue_space
+    if current["edge"] or (action=="depart" and (current.get("action")=="depart" or (current["done"] and current["room"]=="izba"))):
+        await advance(db,char,action,not current["done"])
+        return view(char)
     if current["done"]:
         nav = hut if current["room"] == "izba" else cellar
         targets = {"izba":{"stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},

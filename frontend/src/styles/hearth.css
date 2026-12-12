@@ -53,3 +53,10 @@
 .stove:before{border-radius:50% 50% 10% 10%}
 .hatch_stand:before{transform:skew(30deg) rotate(-7deg)}
 .hearth-scene{bottom:var(--safe-bottom);height:calc(100% - var(--safe-bottom))}
+.trails{display:grid;grid-template-columns:1fr 1fr;gap:15px;position:relative;padding:12px 4px;background:radial-gradient(#e1c38a,#956c42);margin-bottom:10px}
+.trails svg{position:absolute;width:100%;height:100%}
+.trails button{position:relative;font-size:14px;padding:6px}
+.trails button:last-child{grid-column:span 2;width:55%;margin:auto}
+.home button{padding:8px 6px}
+.receipt{position:absolute;top:24%;padding:10px;background:#241710e6;pointer-events:none}
+.story-error{cursor:pointer}

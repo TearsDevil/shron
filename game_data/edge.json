@@ -1,0 +1,874 @@
+{
+ "schema_version": "0.3.0",
+ "location_id": "overgrown_edge",
+ "title": "Заросшая опушка",
+ "no_single_30s_lock": true,
+ "allow_early_return": true,
+ "key_recovery_fallback": {
+  "never_deadlock": true,
+  "borislav_hint_dialogue": "Если не удалось забрать ключ у телеги или пришлось вернуться раньше — Борислав подскажет, где искать упущенное: у брошенного скарба или у межевого знака.",
+  "guaranteed_fallback_sources": [
+   "starosta_cart",
+   "abandoned_well",
+   "boundary_stone"
+  ]
+ },
+ "events": [
+  {
+   "id": "overturned_cart_shishiga",
+   "poi": "starosta_cart",
+   "weight": 35,
+   "availability": {
+    "chapter": "CHAPTER_1_LAST_HEARTH"
+   },
+   "repeat_limit": {
+    "max_triggers": 3,
+    "cooldown_visits": 1
+   },
+   "description": "У покосившегося плетня валяется опрокинутая телега старосты. Из-за кустов с тихим шипением выскакивает Шишига, тяня цепкие лапы к связке железа и берестяному свёртку.",
+   "choices": [
+    {
+     "id": "fight_shishiga_for_key",
+     "label": "Вступить в схватку и отбить ключ старосты",
+     "stamina_cost": 12,
+     "hp_delta": 0,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "shishiga_cart_key_loot",
+     "consequences": [
+      "Запускает бой с Шишигой; при победе гарантирует Ржавый ключ старосты и материалы."
+     ]
+    },
+    {
+     "id": "snatch_key_and_slip",
+     "label": "Ловко вытянуть ключ и уйти из-под удара",
+     "stamina_cost": 9,
+     "hp_delta": -4,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "shishiga_cart_key_loot",
+     "consequences": [
+      "Забирает ключ и часть припасов, но при промахе ловкости цепляет царапину."
+     ]
+    },
+    {
+     "id": "distract_shishiga_and_search",
+     "label": "Отвлечь Шишигу и обыскать телегу позже",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Экономит силы и оставляет ключ доступным в повторном осмотре телеги или у межевого камня."
+     ]
+    }
+   ],
+   "chronicle_entry": "Столкнулся с Шишигой у опрокинутой телеги старосты на Заросшей опушке."
+  },
+  {
+   "id": "fallen_birch_hollow",
+   "poi": "fallen_birch",
+   "weight": 22,
+   "availability": {
+    "min_stamina": 6
+   },
+   "repeat_limit": {
+    "max_triggers": 5,
+    "cooldown_visits": 1
+   },
+   "description": "Толстый ствол упавшей берёзы осел в сырой мох. В трещине коры темнеет сухое дупло, откуда тянет смолой и прелым листом.",
+   "choices": [
+    {
+     "id": "pry_bark_with_tool_or_hand",
+     "label": "Осторожно разворошить кору и достать волокно и сучья",
+     "stamina_cost": 7,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "birch_hollow_loot",
+     "consequences": [
+      "Даёт сухой сук и лыко без лишнего риска."
+     ]
+    },
+    {
+     "id": "reach_deep_hollow",
+     "label": "Запустить руку глубже в дупло в поисках спрятанного",
+     "stamina_cost": 9,
+     "hp_delta": -5,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "birch_hollow_deep_loot",
+     "consequences": [
+      "Повышает шанс редкой находки, но может обернуться уколом или укусом."
+     ]
+    }
+   ],
+   "chronicle_entry": "Обследовал дупло под упавшей берёзой на Заросшей опушке."
+  },
+  {
+   "id": "abandoned_well_whisper",
+   "poi": "abandoned_well",
+   "weight": 18,
+   "availability": {
+    "poi": "abandoned_well"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "Из каменного сруба заброшенного колодца доносится глухое бульканье и тихий шёпот, будто кто-то зовёт по имени из сырой глубины.",
+   "choices": [
+    {
+     "id": "lower_line_into_well",
+     "label": "Спустить обвязку или крепкий прут и вытянуть находку",
+     "stamina_cost": 10,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "well_salvage_loot",
+     "consequences": [
+      "Может вытянуть гвозди, обвязку или забытый ключ старосты, если тот обронил его у сруба."
+     ]
+    },
+    {
+     "id": "peer_and_listen_deep",
+     "label": "Наклониться над срубом и вслушаться в шёпот",
+     "stamina_cost": 6,
+     "hp_delta": -3,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "loot_table": "well_clue_loot",
+     "consequences": [
+      "Приносит тайную заметку о разломе, но усиливает моровую зябкость."
+     ]
+    }
+   ],
+   "chronicle_entry": "Прислушался к глухому эху у заброшенного колодца."
+  },
+  {
+   "id": "boundary_stone_carvings",
+   "poi": "boundary_stone",
+   "weight": 18,
+   "availability": {
+    "poi": "boundary_stone"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "Поверх древних знаков Хранителей Межи на замшелом камне видны свежие засечки от железа и обрывок тёмной нити.",
+   "choices": [
+    {
+     "id": "trace_runes_quietly",
+     "label": "Провести пальцами по знакам и запомнить узор",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "loot_table": "boundary_stone_loot",
+     "consequences": [
+      "Открывает зацепку к тайне Межевого Идола и может вернуть потерянный ключ старосты."
+     ]
+    },
+    {
+     "id": "clear_moss_around_base",
+     "label": "Расчистить мох у подножия камня",
+     "stamina_cost": 8,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Находит сырьё у основания камня."
+     ]
+    }
+   ],
+   "chronicle_entry": "Осмотрел свежие зарубки на древнем межевом камне."
+  },
+  {
+   "id": "forest_khort_ambush",
+   "poi": "fallen_birch",
+   "weight": 14,
+   "availability": {
+    "min_visit": 1
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 2
+   },
+   "description": "Из густого малинника с хрипом выходит отощавший Лесной Хорт с мутным взглядом и жёсткой щетиной.",
+   "choices": [
+    {
+     "id": "stand_ground_against_khort",
+     "label": "Встать в стойку и встретить зверя",
+     "stamina_cost": 14,
+     "hp_delta": -8,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "khort_trophy_loot",
+     "consequences": [
+      "Даёт охотничьи трофеи для верстака ценой сил и раны."
+     ]
+    },
+    {
+     "id": "back_away_slowly",
+     "label": "Медленно отступить, не поворачиваясь спиной",
+     "stamina_cost": 7,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Избегает тяжёлого столкновения и бережёт здоровье."
+     ]
+    }
+   ],
+   "chronicle_entry": "Встретил Лесного Хорта у зарослей на Заросшей опушке."
+  },
+  {
+   "id": "tangled_snare_bundle",
+   "poi": "abandoned_well",
+   "weight": 15,
+   "availability": {
+    "poi": "abandoned_well"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "В колючих ветвях у тропы запутался старый узелок из лыка и ремня с привязанной железкой.",
+   "choices": [
+    {
+     "id": "untangle_carefully",
+     "label": "Терпеливо распутать узел, чтобы не порвать волокно",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "snare_bundle_loot",
+     "consequences": [
+      "Сохраняет больше целого волокна и железа."
+     ]
+    },
+    {
+     "id": "cut_and_pull_bundle",
+     "label": "Резко дёрнуть и забрать всё разом",
+     "stamina_cost": 7,
+     "hp_delta": -2,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Быстро забирает добычу, но портит часть связки."
+     ]
+    }
+   ],
+   "chronicle_entry": "Снял старый узелок с волокном и железом у тропы."
+  },
+  {
+   "id": "bootprints_in_mud",
+   "poi": "starosta_cart",
+   "weight": 14,
+   "availability": {
+    "poi": "starosta_cart"
+   },
+   "repeat_limit": {
+    "max_triggers": 3,
+    "cooldown_visits": 1
+   },
+   "description": "В раскисшей глине у колеи отчётливо видны тяжёлые следы сапог, уводящие к краю опушки.",
+   "choices": [
+    {
+     "id": "follow_prints_short",
+     "label": "Пройти по следам до ближайшего куста",
+     "stamina_cost": 8,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "starosta_trail_loot",
+     "consequences": [
+      "Находит обронённый припас или ключ старосты, если тот не был подобран раньше."
+     ]
+    },
+    {
+     "id": "ignore_prints_return",
+     "label": "Не отвлекаться от основной тропы",
+     "stamina_cost": 3,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Экономит силы для дальнейшего пути."
+     ]
+    }
+   ],
+   "chronicle_entry": "Заметил свежие следы сапог в глине у телеги старосты."
+  },
+  {
+   "id": "tinder_bracket_fungus",
+   "poi": "fallen_birch",
+   "weight": 16,
+   "availability": {
+    "poi": "fallen_birch"
+   },
+   "repeat_limit": {
+    "max_triggers": 5,
+    "cooldown_visits": 1
+   },
+   "description": "На поваленном стволе вырос плотный трутовик — сухой внутри, несмотря на сырой лесной воздух.",
+   "choices": [
+    {
+     "id": "harvest_tinder_gently",
+     "label": "Аккуратно отделить нарост, сохраняя сухой край",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "tinder_loot",
+     "consequences": [
+      "Даёт хороший материал для огня и ремесла."
+     ]
+    },
+    {
+     "id": "knock_tinder_off",
+     "label": "Сбить нарост резким ударом",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Быстро снимает трутовик, но часть крошится."
+     ]
+    }
+   ],
+   "chronicle_entry": "Срезал сухой трутовик с валежника на опушке."
+  },
+  {
+   "id": "old_coin_in_trough",
+   "poi": "abandoned_well",
+   "weight": 11,
+   "availability": {
+    "poi": "abandoned_well"
+   },
+   "repeat_limit": {
+    "max_triggers": 2,
+    "cooldown_visits": 2
+   },
+   "description": "В щели каменного жёлоба у колодца тускло поблескивает тёмная старинная монета.",
+   "choices": [
+    {
+     "id": "take_old_coin",
+     "label": "Поддеть монету и положить в сумку",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "old_coin_loot",
+     "consequences": [
+      "Добавляет редкий памятный трофей для обмена или летописи."
+     ]
+    },
+    {
+     "id": "leave_coin_as_offering",
+     "label": "Оставить монету на камне ради доброго пути",
+     "stamina_cost": 3,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Оставляет монету и фиксирует обетный жест в летописи."
+     ]
+    }
+   ],
+   "chronicle_entry": "Наткнулся на старинную монету в жёлобе у заброшенного колодца."
+  },
+  {
+   "id": "mist_wall_crossroads",
+   "poi": "return_trail",
+   "weight": 13,
+   "availability": {
+    "poi": "return_trail"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "На развилке тропы плотно ложится белёсый туман, скрадывая очертания деревьев и искажая звуки.",
+   "choices": [
+    {
+     "id": "walk_edge_of_trail",
+     "label": "Идти, опираясь на кромку тропы и счёт шагов",
+     "stamina_cost": 7,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Надёжно выводит из тумана без потери здоровья."
+     ]
+    },
+    {
+     "id": "push_through_mist",
+     "label": "Пробить туман быстрым шагом напрямик",
+     "stamina_cost": 10,
+     "hp_delta": -4,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "mist_loot",
+     "consequences": [
+      "Быстро проходит полосу тумана, но расходует больше сил."
+     ]
+    }
+   ],
+   "chronicle_entry": "Пройдя через полосу тумана на лесной развилке."
+  },
+  {
+   "id": "broken_haft_by_fence",
+   "poi": "starosta_cart",
+   "weight": 15,
+   "availability": {
+    "poi": "starosta_cart"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "У покосившегося плетня валяется треснувшее древко с обрывками кожи и прилипшей грязью.",
+   "choices": [
+    {
+     "id": "keep_usable_wood_and_strap",
+     "label": "Отобрать годные куски дерева и ремня для верстака",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "haft_salvage_loot",
+     "consequences": [
+      "Даёт материалы для ремесла."
+     ]
+    },
+    {
+     "id": "snap_test_haft",
+     "label": "Проверить древко на излом",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Отделяет сухую древесину."
+     ]
+    }
+   ],
+   "chronicle_entry": "Осмотрел треснувшее древко у плетня возле телеги."
+  },
+  {
+   "id": "reeds_rustle_near_well",
+   "poi": "abandoned_well",
+   "weight": 13,
+   "availability": {
+    "poi": "abandoned_well"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "В высокой траве у сырого колодца что-то скользнуло, тихо шевельнув стебли.",
+   "choices": [
+    {
+     "id": "freeze_and_observe",
+     "label": "Замереть и выждать, не выдавая себя",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "loot_table": "well_salvage_loot",
+     "consequences": [
+      "Позволяет заметить спрятанное без тревоги."
+     ]
+    },
+    {
+     "id": "probe_reeds_with_branch",
+     "label": "Проверить траву длинным суком",
+     "stamina_cost": 7,
+     "hp_delta": -2,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Спугивает мелочь и поднимает припасы."
+     ]
+    }
+   ],
+   "chronicle_entry": "Заметил скрытое движение в траве у заброшенного колодца."
+  },
+  {
+   "id": "charred_birch_under_stone",
+   "poi": "boundary_stone",
+   "weight": 14,
+   "availability": {
+    "poi": "boundary_stone"
+   },
+   "repeat_limit": {
+    "max_triggers": 2,
+    "cooldown_visits": 1
+   },
+   "description": "Под плоским камнем у подножия межи лежит свёрток почерневшей бересты с полустёртыми строками.",
+   "choices": [
+    {
+     "id": "unroll_birch_carefully",
+     "label": "Осторожно развернуть бересту и прочесть строки",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "loot_table": "birch_riddle_loot",
+     "consequences": [
+      "Добавляет берестяную загадку или подсказку о сборке на верстаке."
+     ]
+    },
+    {
+     "id": "tuck_birch_away",
+     "label": "Спрятать свёрток за пазуху и разобрать дома",
+     "stamina_cost": 4,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "birch_riddle_loot",
+     "consequences": [
+      "Сохраняет бересту целой."
+     ]
+    }
+   ],
+   "chronicle_entry": "Нашёл свёрток почерневшей бересты у межевого камня."
+  },
+  {
+   "id": "rusted_clamp_in_rut",
+   "poi": "starosta_cart",
+   "weight": 15,
+   "availability": {
+    "poi": "starosta_cart"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "Глубокая колея от тележного колеса скрывает ржавую скобу и горсть потемневших гвоздей.",
+   "choices": [
+    {
+     "id": "dig_out_nails_and_clamp",
+     "label": "Выкопать гвозди и скобу для ремесла и обороны",
+     "stamina_cost": 8,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "nails_loot",
+     "consequences": [
+      "Даёт ржавые гвозди для сборки и укрепления избы."
+     ]
+    },
+    {
+     "id": "leave_rusted_iron",
+     "label": "Оставить ржавчину в грязи и идти дальше",
+     "stamina_cost": 2,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Экономит силы."
+     ]
+    }
+   ],
+   "chronicle_entry": "Достал ржавые гвозди и скобу из старой колеи."
+  },
+  {
+   "id": "warm_stone_at_edge",
+   "poi": "boundary_stone",
+   "weight": 10,
+   "availability": {
+    "poi": "boundary_stone",
+    "hidden_event": true
+   },
+   "repeat_limit": {
+    "max_triggers": 2,
+    "cooldown_visits": 2
+   },
+   "description": "Один из камней у межи кажется странно тёплым, словно под ним всё ещё дышит глубокое тепло.",
+   "choices": [
+    {
+     "id": "warm_hands_briefly",
+     "label": "Приложить ладони на миг и отступить",
+     "stamina_cost": 4,
+     "hp_delta": 4,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Слегка согревает и даёт мистическую подсказку."
+     ]
+    },
+    {
+     "id": "mark_stone_for_elder",
+     "label": "Запомнить место и рассказать Бориславу",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "boundary_stone_loot",
+     "consequences": [
+      "Добавляет запись о тёплом знаке у межи."
+     ]
+    }
+   ],
+   "chronicle_entry": "Заметил странно тёплый камень у границы леса."
+  },
+  {
+   "id": "torn_cloth_on_briar",
+   "poi": "return_trail",
+   "weight": 12,
+   "availability": {
+    "poi": "return_trail"
+   },
+   "repeat_limit": {
+    "max_triggers": 3,
+    "cooldown_visits": 1
+   },
+   "description": "На колючем кусте у тропы зацепился обрывок плотной ткани — словно кто-то в спешке продирался через чащу.",
+   "choices": [
+    {
+     "id": "take_cloth_scrap",
+     "label": "Снять лоскут и привязать к сумке как примету",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Добавляет волокно и запись о следе пропавших."
+     ]
+    },
+    {
+     "id": "scan_bushes_around",
+     "label": "Осмотреть кусты вокруг на предмет обронённого",
+     "stamina_cost": 7,
+     "hp_delta": -2,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "starosta_trail_loot",
+     "consequences": [
+      "Может найти потерянный предмет у тропы."
+     ]
+    }
+   ],
+   "chronicle_entry": "Нашёл обрывок ткани на колючих кустах у тропы."
+  },
+  {
+   "id": "quiet_trickle_ravine",
+   "poi": "fallen_birch",
+   "weight": 12,
+   "availability": {
+    "poi": "fallen_birch"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "В неглубоком овражке среди корней тонкой струйкой бежит студёная лесная вода.",
+   "choices": [
+    {
+     "id": "drink_and_wash_face",
+     "label": "Ополоснуть лицо и перевести дух у воды",
+     "stamina_cost": 3,
+     "hp_delta": 3,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Освежает и слегка восстанавливает самочувствие."
+     ]
+    },
+    {
+     "id": "check_bank_for_snare_loot",
+     "label": "Осмотреть берег и корни у ручья",
+     "stamina_cost": 7,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "birch_hollow_loot",
+     "consequences": [
+      "Находит припасы у лесного ручья."
+     ]
+    }
+   ],
+   "chronicle_entry": "Остановился у студёного ручейка в овражке на опушке."
+  },
+  {
+   "id": "spent_charm_on_bough",
+   "poi": "boundary_stone",
+   "weight": 11,
+   "availability": {
+    "poi": "boundary_stone",
+    "hidden_event": true
+   },
+   "repeat_limit": {
+    "max_triggers": 2,
+    "cooldown_visits": 2
+   },
+   "description": "На сухом суку у межи висит выцветший оберег из трав и ниток — старая защита давно иссякла.",
+   "choices": [
+    {
+     "id": "take_charm_remains",
+     "label": "Снять остатки оберега для ремесла",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "loot_table": "snare_bundle_loot",
+     "consequences": [
+      "Даёт волокно и зацепку о былых оберегах."
+     ]
+    },
+    {
+     "id": "leave_charm_undisturbed",
+     "label": "Оставить старый оберег нетронутым",
+     "stamina_cost": 2,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Сохраняет покой знака."
+     ]
+    }
+   ],
+   "chronicle_entry": "Заметил иссякший оберег на ветке у межевого камня."
+  },
+  {
+   "id": "snapping_twigs_behind",
+   "poi": "return_trail",
+   "weight": 13,
+   "availability": {
+    "poi": "return_trail"
+   },
+   "repeat_limit": {
+    "max_triggers": 4,
+    "cooldown_visits": 1
+   },
+   "description": "За спиной на тропе слышится резкий хруст сучьев, но при повороте в ветвях мелькает лишь тень.",
+   "choices": [
+    {
+     "id": "raise_guard_and_step_back",
+     "label": "Принять стойку и отступить к укрытию",
+     "stamina_cost": 8,
+     "hp_delta": 0,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "none",
+     "consequences": [
+      "Держит дистанцию от возможной засады."
+     ]
+    },
+    {
+     "id": "hush_and_slip_away",
+     "label": "Затаиться и тихо уйти по тропе",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Избегает столкновения и поднимает припасы."
+     ]
+    }
+   ],
+   "chronicle_entry": "Услышал подозрительный хруст за спиной на обратной тропе."
+  },
+  {
+   "id": "root_hollow_stash",
+   "poi": "fallen_birch",
+   "weight": 10,
+   "availability": {
+    "poi": "fallen_birch",
+    "hidden_event": true
+   },
+   "repeat_limit": {
+    "max_triggers": 2,
+    "cooldown_visits": 2
+   },
+   "description": "Под сплетением толстых корней у края тропы спрятан небольшой тайник с припасами и берестяной заметкой.",
+   "choices": [
+    {
+     "id": "take_stash_all",
+     "label": "Забрать припасы из тайника",
+     "stamina_cost": 6,
+     "hp_delta": 0,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "loot_table": "stash_loot",
+     "consequences": [
+      "Приносит ценное сырьё и бересту."
+     ]
+    },
+    {
+     "id": "take_part_leave_note",
+     "label": "Взять лишь часть, оставив знак для других",
+     "stamina_cost": 5,
+     "hp_delta": 0,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "loot_table": "edge_common_resources",
+     "consequences": [
+      "Даёт припасы и укрепляет соседский лад."
+     ]
+    }
+   ],
+   "chronicle_entry": "Нашёл скрытый тайник под корнями у лесной тропы."
+  }
+ ]
+}

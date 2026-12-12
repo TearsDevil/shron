@@ -8,5 +8,5 @@ def restore(char):
 
 
 def save(char, state, revision, position):
-    char.narrative = {"version": "0.3.0", "revision": revision, "position": position,
+    char.narrative = {**(char.narrative or {}), "version": "0.3.0", "revision": revision, "position": position,
                       "narrative": jsonable_encoder(state)}

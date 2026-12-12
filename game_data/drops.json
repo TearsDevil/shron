@@ -1,0 +1,329 @@
+{
+ "schema_version": "0.3.0",
+ "location_id": "overgrown_edge",
+ "tables": {
+  "none": [],
+  "shishiga_cart_key_loot": [
+   {
+    "template_code": "starosta_key",
+    "name": "Ржавый ключ старосты",
+    "category": "QUEST",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 1
+   },
+   {
+    "template_code": "dry_branch",
+    "name": "Сухой сук",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 1
+   },
+   {
+    "template_code": "bast",
+    "name": "Лыко",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 1
+   },
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 1
+   },
+   {
+    "template_code": "riddle_knotted_cudgel",
+    "name": "Обрывок бересты с опушки",
+    "category": "RIDDLE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 1
+   }
+  ],
+  "edge_common_resources": [
+   {
+    "template_code": "dry_branch",
+    "name": "Сухой сук",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.8
+   },
+   {
+    "template_code": "bast",
+    "name": "Лыко",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.75
+   }
+  ],
+  "birch_hollow_loot": [
+   {
+    "template_code": "dry_branch",
+    "name": "Сухой сук",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 3,
+    "chance": 0.9
+   },
+   {
+    "template_code": "bast",
+    "name": "Лыко",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.7
+   }
+  ],
+  "birch_hollow_deep_loot": [
+   {
+    "template_code": "hazel_rod",
+    "name": "Гибкий орешник",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.75
+   },
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.6
+   }
+  ],
+  "well_salvage_loot": [
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 3,
+    "chance": 0.85
+   },
+   {
+    "template_code": "rawhide_strap",
+    "name": "Сыромятный ремень",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.45
+   },
+   {
+    "template_code": "starosta_key",
+    "name": "Ржавый ключ старосты",
+    "category": "QUEST",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   }
+  ],
+  "well_clue_loot": [
+   {
+    "template_code": "riddle_bast_lapti",
+    "name": "Запись на почерневшем лыке",
+    "category": "RIDDLE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.65
+   }
+  ],
+  "boundary_stone_loot": [
+   {
+    "template_code": "riddle_bone_fishing_rod",
+    "name": "Берестяная загадка ручья",
+    "category": "RIDDLE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.6
+   },
+   {
+    "template_code": "starosta_key",
+    "name": "Ржавый ключ старосты",
+    "category": "QUEST",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   }
+  ],
+  "khort_trophy_loot": [
+   {
+    "template_code": "wolf_fang",
+    "name": "Волчий клык",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.75
+   },
+   {
+    "template_code": "wolf_sinew",
+    "name": "Волчья жила",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.6
+   }
+  ],
+  "snare_bundle_loot": [
+   {
+    "template_code": "bast",
+    "name": "Лыко",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.85
+   },
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.65
+   }
+  ],
+  "starosta_trail_loot": [
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.8
+   },
+   {
+    "template_code": "starosta_key",
+    "name": "Ржавый ключ старосты",
+    "category": "QUEST",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.4
+   }
+  ],
+  "tinder_loot": [
+   {
+    "template_code": "dry_branch",
+    "name": "Сухой сук",
+    "category": "RESOURCE",
+    "min_qty": 2,
+    "max_qty": 3,
+    "chance": 0.95
+   },
+   {
+    "template_code": "raw_firewood",
+    "name": "Сырое полено",
+    "category": "CONSUMABLE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.55
+   }
+  ],
+  "old_coin_loot": [
+   {
+    "template_code": "bog_amber",
+    "name": "Болотный янтарь",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.35
+   },
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.7
+   }
+  ],
+  "mist_loot": [
+   {
+    "template_code": "bast",
+    "name": "Лыко",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.7
+   }
+  ],
+  "haft_salvage_loot": [
+   {
+    "template_code": "dry_branch",
+    "name": "Сухой сук",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.85
+   },
+   {
+    "template_code": "rawhide_strap",
+    "name": "Сыромятный ремень",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.45
+   }
+  ],
+  "nails_loot": [
+   {
+    "template_code": "rusty_nails",
+    "name": "Ржавые гвозди",
+    "category": "RESOURCE",
+    "min_qty": 2,
+    "max_qty": 4,
+    "chance": 0.95
+   }
+  ],
+  "birch_riddle_loot": [
+   {
+    "template_code": "riddle_knotted_cudgel",
+    "name": "Обрывок бересты с опушки",
+    "category": "RIDDLE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.8
+   },
+   {
+    "template_code": "riddle_bone_fishing_rod",
+    "name": "Берестяная загадка ручья",
+    "category": "RIDDLE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.4
+   }
+  ],
+  "stash_loot": [
+   {
+    "template_code": "wolf_sinew",
+    "name": "Волчья жила",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.7
+   },
+   {
+    "template_code": "dry_branch",
+    "name": "Сухой сук",
+    "category": "RESOURCE",
+    "min_qty": 2,
+    "max_qty": 3,
+    "chance": 0.9
+   },
+   {
+    "template_code": "riddle_bast_lapti",
+    "name": "Запись на почерневшем лыке",
+    "category": "RIDDLE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.5
+   }
+  ]
+ }
+}

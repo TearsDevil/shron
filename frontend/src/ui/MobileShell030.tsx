@@ -5,7 +5,7 @@ import { art,feet,LivingWorldStage,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
 type Story = {
-  arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
+  edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
   presets?:{id:string; label:string; portrait:string; avatar:string}[];
@@ -47,7 +47,7 @@ export function MobileShell030() {
         }
       }
       set(next);
-      if(next.done){
+      if(next.done && !next.edge){
         const snapshot=await gameApi.getSnapshot(token);
         useGameStore.setState({snapshot});
         const modal=({door:"MAP",bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "door"];
@@ -59,15 +59,16 @@ export function MobileShell030() {
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
   return <main className="tma-shell hearth">
-    {state && <LivingWorldStage {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+    {state && !state.edge && <LivingWorldStage {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
       <div><small>ПОСЛЕДНИЙ ОЧАГ · {state?.done?player.name:(state?.stage || 1)+"/8"}</small><h2>{state?.title}</h2></div>
       {state && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
       
     </header>
+    {state?.receipt && !state.edge && <small className="receipt">{state.receipt}</small>}
     {error && <div className="story-error">{error} <button onClick={()=>location.reload()}>Обновить</button></div>}
-    {!state ? <p>Зажигаем лучину…</p> : journal ?
+    {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}
         {Object.keys(state.items).map(k=><p key={k}>{k} × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
@@ -83,7 +84,7 @@ export function MobileShell030() {
         <input maxLength={32} aria-label="Имя" placeholder="Имя" value={name} onChange={e=>rename(e.target.value)}/>
         <button className="primary" disabled={busy || !name.trim()} onClick={()=>command(choice.id)}>Начать историю</button>
       </section>
-    : state.done ? <footer className="home"><button onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="izba" && <button onClick={()=>command("depart")}>Лес</button>}<button onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button onClick={()=>store().setActiveModal("MAP")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button onClick={()=>store().setActiveModal("CHRONICLE")}>Береста</button></footer>
@@ -94,4 +95,27 @@ export function MobileShell030() {
       </section>
     : <footer><button className="primary" disabled={busy} onClick={()=>command(state.action)}>{state.label}</button></footer>}
   </main>
+}
+
+type Edge={visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
+ bag:Record<string,{name:string;qty:number}>;event?:{description:string;choices:{id:string;label:string;stamina_cost:number}[]}}
+function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean}){
+ const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
+ const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
+ const btn=(id:string,label:string)=><button key={id} disabled={busy} onClick={()=>send(id)}>{label}</button>;
+ return <section className="story-panel forest">
+ <b>Заросшая опушка · ♥ {e.hp} · Силы {e.energy}</b>
+ <p>{e.notice}</p>
+ {e.enemy>0?<><h2>Шишига · ♥ {e.enemy}</h2>{btn("strike","Ударить · 2")}</>:e.event?<><p>{e.event.description}</p>{e.event.choices.map(c=>btn(c.id,c.label+" · "+c.stamina_cost))}</>:
+ <div className="trails">
+ <svg viewBox="0 0 300 230" aria-hidden="true">
+ <path d="M153 211 Q73 156 225 110 T78 33 M75 110 Q162 40 224 33 M74 110 L150 211" stroke="#573719" strokeWidth="4" strokeDasharray="6 4" fill="none"/>
+ {Array.from({length:42},(_,i)=><path key={i} d="M0 0l-7 16h4l-7 10h20l-7-10h4z" fill="#493b23" opacity=".6" transform={"translate("+i*83%300+" "+i*41%205+")"}/>)}
+ </svg>
+ {places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)} onClick={()=>send(p)}>{labels[i]} {e.visited.includes(p)?"✓":"· 3"}</button>)}
+ </div>}
+ {e.event && btn("retreat","Отступить")}
+ <small>{e.key?"Ключ старосты · ":""}{Object.values(e.bag).map(b=>b.name+" × "+b.qty).join(", ")}</small>
+ {btn("home","Вернуться домой")}
+ </section>
 }
