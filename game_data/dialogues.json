@@ -1,0 +1,577 @@
+{
+ "schema_version": "0.3.0",
+ "chapter": "CHAPTER_1_LAST_HEARTH",
+ "title": "Последний очаг",
+ "canonical_mode": "LAST_HEARTH",
+ "allow_legacy_izba_route": false,
+ "dialogues": [
+  {
+   "id": "dlg_01_prologue_and_creation",
+   "stage_code": "create_hero",
+   "speaker": "Повествователь",
+   "lines": [
+    "Когда-то долина у старого тракта жила по тихому обету с глубиной — пока не треснул Межевой Идол и по лесу не пополз Чёрный Мор.",
+    "Прежде чем шагнуть в стужу и морок, вспомни, кем ты был до беды и что держит тебя на ногах."
+   ],
+   "choices": [
+    {
+     "id": "choice_mark_of_keeper",
+     "text": "Осмотреть тёмный знак на запястье и назвать своё имя",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "SEER": 1
+      },
+      "grants_clue": "clue_wrist_mark",
+      "unlocks_branch": "borislav_mark_question",
+      "chronicle_entry": "Вспомнил своё имя и заметил на запястье древний межевой знак."
+     }
+    },
+    {
+     "id": "choice_grip_motive",
+     "text": "Сжать ладонь и удержать в памяти то, ради чего стоит идти дальше",
+     "consequences": {
+      "trust_delta": 0,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "grants_clue": "clue_lost_kin",
+      "unlocks_branch": "borislav_motive_question",
+      "chronicle_entry": "Назвал себя и поклялся не сгинуть в моровую стужу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_02_awakening_cold_izba",
+   "stage_code": "wake_in_cold_izba",
+   "speaker": "Повествователь",
+   "lines": [
+    "Первым возвращается холод: сырой сквозняк тянет из-под половиц, а над головой темнеют старые брёвна сруба.",
+    "В памяти обрывки — лесной путь, глухой колокольный звон и чьи-то шаги за спиной. Озноб сковывает пальцы."
+   ],
+   "choices": [
+    {
+     "id": "choice_rise_steady",
+     "text": "Медленно приподняться на лавке и прислушаться к дому",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "stamina_delta": -2,
+      "grants_clue": "clue_underfloor_draft",
+      "chronicle_entry": "Очнулся в промёрзшей избе и прислушался к скрипу половиц."
+     }
+    },
+    {
+     "id": "choice_rise_alert",
+     "text": "Резко вскинуться, оглядывая дверь и тёмные углы",
+     "consequences": {
+      "trust_delta": 0,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "stamina_delta": -5,
+      "grants_clue": "clue_door_scratches",
+      "chronicle_entry": "Очнулся на стороже и сразу заметил свежие царапины у двери."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_03_meet_borislav",
+   "stage_code": "meet_borislav",
+   "speaker": "Борислав",
+   "lines": [
+    "— Очнулся всё-таки. Я вытащил тебя на рассвете у занесённой тропы — полуживого, с ледяной коркой на полах.",
+    "— В такую пору всякая живая рука на счету, а на тебе — старый знак Хранителей Межи. Зовут Бориславом. Не спеши рваться за порог, пока не согреешься."
+   ],
+   "choices": [
+    {
+     "id": "choice_ask_rescue_reason",
+     "text": "«Зачем ты вытащил меня из снега, старик? В чём твоя выгода?»",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "grants_clue": "clue_borislav_wary_hope",
+      "chronicle_entry": "Спросил Борислава о причинах спасения — старик ответил прямо и настороженно."
+     }
+    },
+    {
+     "id": "choice_thank_borislav",
+     "text": "«Спасибо, Борислав. Что со мной случилось на той тропе?»",
+     "consequences": {
+      "trust_delta": 3,
+      "trait_delta": {
+       "FOLKSY": 1
+      },
+      "grants_clue": "clue_bell_and_steps",
+      "chronicle_entry": "Поблагодарил Борислава за спасение и расспросил о событиях у тропы."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_04_first_blight_lore",
+   "stage_code": "first_blight_lore",
+   "speaker": "Борислав",
+   "lines": [
+    "— Мор пришёл не одним днём. Сначала потянуло ледяным туманом и зазвенело в ночи без всякого колокола.",
+    "— Межевой Идол в лесу расколот, а под землёй ворочается древний разлом. Днём ещё можно пройти тропой, но с наступлением ночи тьма сгущается и тянет тварей к живому теплу."
+   ],
+   "choices": [
+    {
+     "id": "choice_ask_idol",
+     "text": "«Кто расколол Межевой Идол и что спит под землёй?»",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "SEER": 1
+      },
+      "grants_clue": "clue_shattered_idol",
+      "chronicle_entry": "Узнал от Борислава о расколотом Межевом Идоле и дыхании глубинного разлома."
+     }
+    },
+    {
+     "id": "choice_focus_survival",
+     "text": "«Значит, нам нужен огонь, укрытие и оружие до темноты»",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "grants_clue": "clue_night_threat",
+      "chronicle_entry": "Принял к сведению угрозу Чёрного Мора и ночных натисков."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_05_explore_izba",
+   "stage_code": "explore_izba",
+   "speaker": "Борислав",
+   "lines": [
+    "— Не стой столбом. Осмотри избу: глянь печь, ларь, засов на двери и кованый люк в половицах.",
+    "— Только не трогай лишнего без толку и помни: в срубе есть и другие выжившие, у каждого свой глаз и своя ноша."
+   ],
+   "choices": [
+    {
+     "id": "choice_inspect_corners",
+     "text": "Обойти сруб, проверяя пол, засов и печной устьевой шесток",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "stamina_delta": -3,
+      "chronicle_entry": "Осмотрел избу Борислава и наметил ключевые точки укрытия."
+     }
+    },
+    {
+     "id": "choice_greet_neighbors",
+     "text": "Перекинуться парой слов с соседями у лавки и осмотреть углы",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "FOLKSY": 1
+      },
+      "stamina_delta": -3,
+      "chronicle_entry": "Познакомился с обстановкой в избе и соседями по укрытию."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_06_gather_kindling",
+   "stage_code": "gather_kindling",
+   "speaker": "Борислав",
+   "lines": [
+    "— В избе найдётся сухая лучина и поленья, если хорошенько поискать по углам да в закромах.",
+    "— Сухая щепа возьмётся быстро, а поленья удержат жар, чтобы кости не сводило."
+   ],
+   "choices": [
+    {
+     "id": "choice_gather_carefully",
+     "text": "Собрать сухую лучину и поленья, не рассыпая золу и припасы",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "stamina_delta": -4,
+      "chronicle_entry": "Собрал лучину и поленья для растопки печи."
+     }
+    },
+    {
+     "id": "choice_gather_briskly",
+     "text": "Быстро набрать растопки, пока не остыл воздух",
+     "consequences": {
+      "trust_delta": 0,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "stamina_delta": -6,
+      "chronicle_entry": "Быстро собрал материалы для огня в холодной избе."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_07_light_stove",
+   "stage_code": "light_stove",
+   "speaker": "Борислав",
+   "lines": [
+    "— Хорошо. Подкладывай лучину, за ней — полено, и высекай искру. Как разгорится — сразу легче станет.",
+    "— Только смотри за дымом и тягой: худой дым порой тянет за собой недобрый глаз."
+   ],
+   "choices": [
+    {
+     "id": "choice_tend_flame_steady",
+     "text": "Раздуть пламя ровно и прикрыть вьюшку от лишних искр",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "removes_effect": "CHILL",
+      "grants_clue": "clue_draft_control",
+      "chronicle_entry": "Разжёг печь в избе и прогнал утренний озноб."
+     }
+    },
+    {
+     "id": "choice_tend_flame_warm_all",
+     "text": "Разжечь жаркое пламя и позвать замёрзших поближе к огню",
+     "consequences": {
+      "trust_delta": 3,
+      "trait_delta": {
+       "FOLKSY": 1
+      },
+      "removes_effect": "CHILL",
+      "grants_clue": "clue_hearth_fellowship",
+      "chronicle_entry": "Развёл огонь в печи и согрел холодный сруб."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_08_learn_starosta_and_key",
+   "stage_code": "learn_starosta_and_key",
+   "speaker": "Борислав",
+   "lines": [
+    "— Под половицами у нас люк в Сырую клеть — первый этаж старого схрона Хранителей Межи. Там лежат верстак и точило, без которых в лесу делать нечего.",
+    "— Люк заперт. Староста ушёл на Заросшую опушку со связкой ключей, пытаясь собрать старые знаки, да сгинул у своей телеги. Ищи ключ там — или по следам, если с пути собьёшься."
+   ],
+   "choices": [
+    {
+     "id": "choice_ask_starosta_secret",
+     "text": "«Зачем старосте понадобилось лезть в схрон накануне Мора?»",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "SEER": 1
+      },
+      "grants_clue": "clue_starosta_mission",
+      "chronicle_entry": "Узнал о пропавшем старосте и его тайной попытке спасти печать схрона."
+     }
+    },
+    {
+     "id": "choice_head_to_edge",
+     "text": "«Понял. Пойду на Заросшую опушку искать ключ старосты»",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "grants_clue": "clue_edge_route",
+      "chronicle_entry": "Получил наводку на ключ старосты и собрался на Заросшую опушку."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_09_first_expedition_depart",
+   "stage_code": "first_expedition_depart",
+   "speaker": "Борислав",
+   "lines": [
+    "— За дверью — Заросшая опушка. Там упавшая берёза, телега старосты, заброшенный колодец, межевой камень и обратная тропа.",
+    "— Не трать силы зря, смотри под ноги и не бойся повернуть назад, если чуешь беду."
+   ],
+   "choices": [
+    {
+     "id": "choice_head_straight_cart",
+     "text": "Двигаться к телеге старосты через упавшую берёзу",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "next_poi": "fallen_birch",
+      "chronicle_entry": "Вышел за порог избы и взял курс на Заросшую опушку."
+     }
+    },
+    {
+     "id": "choice_watch_boundary_first",
+     "text": "Осторожно оглядеть тропу и держаться ближе к межевым приметам",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "next_poi": "fallen_birch",
+      "chronicle_entry": "Вышел на Заросшую опушку, внимательно оценивая тропу и силы."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_10_find_key_and_materials",
+   "stage_code": "find_key_and_materials",
+   "speaker": "Повествователь",
+   "lines": [
+    "У телеги старосты среди перевёрнутого скарба звякает потемневшее железо — Ржавый ключ старосты, рядом сухой сук, лыко, ржавые гвозди и обрывок бересты.",
+    "Мелкая Шишига зыркает из-за плетня, норовя утащить добычу."
+   ],
+   "choices": [
+    {
+     "id": "choice_secure_key_and_fight",
+     "text": "Схватить ключ и дать отпор Шишиге",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "triggers_combat": "shishiga",
+      "chronicle_entry": "Нашёл ключ старосты у телеги и вступил в стычку с Шишигой."
+     }
+    },
+    {
+     "id": "choice_secure_key_and_slip",
+     "text": "Забрать ключ с припасами и уйти от резкого удара",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "grants_clue": "clue_shishiga_habit",
+      "chronicle_entry": "Добыл ключ старосты и материалы у телеги, избежав лишней крови."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_11_return_to_izba",
+   "stage_code": "return_to_izba",
+   "speaker": "Борислав",
+   "lines": [
+    "— Вернулся! И не пустой — ржавый ключ на месте, да и добра кое-какого прихватил.",
+    "— Ступай к люку в половицах: посмотрим, что скрывает Сырая клеть."
+   ],
+   "choices": [
+    {
+     "id": "choice_report_find_borislav",
+     "text": "Показать Бориславу ключ и обрывок бересты",
+     "consequences": {
+      "trust_delta": 3,
+      "trait_delta": {
+       "FOLKSY": 1
+      },
+      "grants_clue": "clue_borislav_key_nod",
+      "chronicle_entry": "Вернулся в избу с ключом старосты и показал находки Бориславу."
+     }
+    },
+    {
+     "id": "choice_go_straight_to_hatch",
+     "text": "Сразу подойти к люку в полу и примерить ключ",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "chronicle_entry": "Вернулся в избу и направился к запертому люку."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_12_unlock_hatch",
+   "stage_code": "unlock_hatch",
+   "speaker": "Повествователь",
+   "lines": [
+    "Ржавый ключ с хрустом проворачивается в замке. Под половицами приподнимается тяжёлая крышка, открывая каменные ступени вниз.",
+    "Из глубины тянет прохладой, сухим деревом и старым железом."
+   ],
+   "choices": [
+    {
+     "id": "choice_open_hatch_careful",
+     "text": "Откинуть крышку люка на упор и осмотреть ступени",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "unlocks_room": "cellar_1",
+      "chronicle_entry": "Отпер люк старосты и открыл путь в Сырую клеть."
+     }
+    },
+    {
+     "id": "choice_open_hatch_bold",
+     "text": "Резко провернуть засов и распахнуть люк",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "unlocks_room": "cellar_1",
+      "chronicle_entry": "Взломал замок люка и распахнул вход в нижний ярус."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_13_descend_to_workshop",
+   "stage_code": "descend_to_workshop",
+   "speaker": "Борислав",
+   "lines": [
+    "— Спускайся в Сырую клеть. Здесь верстак да точило — отсюда начинается настоящий схрон.",
+    "— Прочти бересту, подбери основу да связку и сбей себе первое орудие."
+   ],
+   "choices": [
+    {
+     "id": "choice_examine_workbench",
+     "text": "Осмотреть четырёхслотовый верстак и развернуть бересту",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "SEER": 1
+      },
+      "unlocks_recipe": "knotted_cudgel",
+      "chronicle_entry": "Спустился в Сырую клеть и изучил устройство верстака."
+     }
+    },
+    {
+     "id": "choice_test_tools_cellar",
+     "text": "Проверить устойчивость верстака и разложить материалы по местам",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "unlocks_recipe": "knotted_cudgel",
+      "chronicle_entry": "Спустился в мастерскую и подготовил материалы к сборке."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_14_craft_first_weapon",
+   "stage_code": "craft_first_weapon",
+   "speaker": "Повествователь",
+   "lines": [
+    "На четырёхслотовом верстаке лежат сухой сук, лыко и припасы. По берестяной загадке вырисовывается простая, но крепкая суковатая дубина.",
+    "Удар молотка ложится ровно — дерево и обвязка схватываются намертво."
+   ],
+   "choices": [
+    {
+     "id": "choice_craft_clean_cudgel",
+     "text": "Собрать суковатую дубину по берестяной загадке (основа + связка)",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "crafts_item": "knotted_cudgel",
+      "chronicle_entry": "Собрал на верстаке в Сырой клети первую суковатую дубину."
+     }
+    },
+    {
+     "id": "choice_craft_with_experiment_flair",
+     "text": "Собрать суковатую дубину и прикинуть дальнейшие сочетания",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "SEER": 1
+      },
+      "crafts_item": "knotted_cudgel",
+      "grants_clue": "clue_four_slots_lore",
+      "chronicle_entry": "Создал первую суковатую дубину и задумался о свойствах материалов."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_15_equip_first_weapon",
+   "stage_code": "equip_first_weapon",
+   "speaker": "Борислав",
+   "lines": [
+    "— Возьми её в руку и проверь хват. С пустыми руками против лесного зверья или ночного морока долго не простоишь.",
+    "— Теперь дубина при тебе — и в руке, и в облике."
+   ],
+   "choices": [
+    {
+     "id": "choice_equip_ready",
+     "text": "Взять суковатую дубину в руку и встать в стойку",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "equips_item": "knotted_cudgel",
+      "chronicle_entry": "Экипировал суковатую дубину и приготовился к защите."
+     }
+    },
+    {
+     "id": "choice_equip_measured",
+     "text": "Надеть оружие на пояс/в руку и проверить баланс",
+     "consequences": {
+      "trust_delta": 1,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "equips_item": "knotted_cudgel",
+      "chronicle_entry": "Экипировал первое орудие и оценил его вес и прочность."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dlg_16_prepare_first_night_and_free_play",
+   "stage_code": "prepare_first_night",
+   "speaker": "Борислав",
+   "lines": [
+    "— Сумерки сгущаются. Поднимись наверх: проверь огонь, разложи припасы и выбери, как встретишь первую ночь.",
+    "— С этого мига изба и весь путь «Последнего очага» — твои. Действуй по уму, а когда ночь спадёт — продолжим жить по правде долины."
+   ],
+   "choices": [
+    {
+     "id": "choice_guard_hearth_tonight",
+     "text": "Поддержать огонь, проверить дверь и встать на ночное дежурство",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "DARING": 1
+      },
+      "completes_chapter_1": true,
+      "enters_free_play_mode": "LAST_HEARTH",
+      "chronicle_entry": "Подготовился к первой ночи в «Последнем очаге» и перешёл к самостоятельной игре."
+     }
+    },
+    {
+     "id": "choice_rest_and_watch_tonight",
+     "text": "Сберечь силы, укрепить припасы и укрыться в надёжном месте к ночи",
+     "consequences": {
+      "trust_delta": 2,
+      "trait_delta": {
+       "CAUTIOUS": 1
+      },
+      "completes_chapter_1": true,
+      "enters_free_play_mode": "LAST_HEARTH",
+      "chronicle_entry": "Подготовил припасы к первой ночи и начал самостоятельную жизнь в схроне."
+     }
+    }
+   ]
+  }
+ ]
+}

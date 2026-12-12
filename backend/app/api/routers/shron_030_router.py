@@ -14,6 +14,11 @@ from app.models.game import CharacterGender, HutRoom, Item, ItemCategory
 
 router = APIRouter(prefix="/v030", tags=["Последний очаг"])
 engine = StoryEngine030(json.loads((settings.game_data_dir / "prologue_030.json").read_text()))
+lines = json.loads((settings.game_data_dir / "dialogues.json").read_text())["dialogues"]
+origins = json.loads((settings.game_data_dir / "origins.json").read_text())["backgrounds"]
+engine.nodes["prologue_wake"]["narration"] = " ".join(lines[1]["lines"])
+engine.nodes["prologue_wake"]["text"] = " ".join(lines[2]["lines"])
+engine.nodes["node_stove_briefing"]["narration"] = " ".join(lines[3]["lines"])
 presets = json.loads((settings.game_data_dir / "characters_030.json").read_text())["starter_presets"]
 # A target is resolved against the current room, never a position supplied by a client.
 steps = [
@@ -47,10 +52,11 @@ def view(char):
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
-    if st.chapter_completed:
+    if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
+        result.update(done=True,room=raw.get("room","izba"),title="Общий сруб")
         return result
     if not char.customization_completed and not char.onboarding_step:
-        result["presets"] = presets
+        result.update(presets=presets, origins=origins, intro=" ".join(lines[0]["lines"]))
     elif node:
         result["dialogue"] = node
     else:
@@ -68,7 +74,7 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     char = await load_character(db, user_id, lock=True)
     current = view(char)
-    if current["done"] or body.revision != current["revision"]:
+    if body.revision != current["revision"]:
         return current
     st = restore(char)
     action = body.action
@@ -76,13 +82,41 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     route = []
     key = str(body.revision)
     space = st.prologue_space
+    if current["done"]:
+        nav = hut if current["room"] == "izba" else cellar
+        targets = {"izba":{"stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
+                   "cellar_1":{"up":"stairs","bench":"workbench"}}
+        target = targets[current["room"]].get(action)
+        goal = body.goal if action=="walk" else nav.waypoints.get("wp_"+str(target))
+        route = goal and nav.find_path(tuple(pos), goal)
+        if not route:
+            raise HTTPException(409,"Туда не пройти")
+        room = current["room"]
+        if action=="down":
+            room,goal="cellar_1",cellar.waypoints["wp_stairs"]
+        elif action=="up":
+            room,goal="izba",hut.waypoints["wp_hatch_stand"]
+        char.narrative={**(char.narrative or {}),"resident":True,"room":room,"position":goal,"revision":body.revision+1}
+        char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
+        char.room_location=room
+        await db.commit()
+        return {**view(char),"route":route,"arrived":action}
     if "presets" in current:
         preset = next((p for p in presets if p["id"] == action), None)
         if not preset or not body.name.strip().isprintable() or not body.name.strip():
             raise HTTPException(400, "Выберите облик и укажите имя")
+        origin=next((o for o in origins if o["id"]==body.origin),None)
+        if not origin or body.motive not in ["Вернуть близких","Раскрыть тайну Мора","Защитить общину"]:
+            raise HTTPException(400,"Неизвестное прошлое")
+        for skill, bonus in origin["stat_modifiers"].items():
+            if skill=="stamina":
+                char.max_stamina+=bonus
+                char.stamina+=bonus
+            elif skill in char.skills:
+                char.skills={**char.skills,skill:{**char.skills[skill],"level":char.skills[skill]["level"]+bonus}}
         char.name = body.name.strip()
         char.gender = CharacterGender.MALE if preset["gender"] == "M" else CharacterGender.FEMALE
-        char.appearance = {**char.appearance, "preset": action, "customized": True}
+        char.appearance = {**char.appearance, "origin":body.origin,"motive":body.motive,"preset": action, "customized": True}
         char.customization_completed = True
     elif "dialogue" in current:
         if not engine.choose_dialogue_option(st, key, st.current_dialogue_node, action).ok:

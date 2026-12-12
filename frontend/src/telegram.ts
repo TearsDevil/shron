@@ -27,5 +27,5 @@ export function openTelegramFullscreen(): void {
   webApp.setHeaderColor("#120e0b");
   webApp.setBackgroundColor("#120e0b");
   webApp.setBottomBarColor("#17110d");
-  if (webApp.platform !== "unknown") webApp.requestFullscreen();
+  if (webApp.platform !== "unknown") try { webApp.requestFullscreen(); } catch { webApp.expand(); }
 }

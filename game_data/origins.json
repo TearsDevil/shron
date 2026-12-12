@@ -1,0 +1,147 @@
+{
+ "schema_version": "0.3.0",
+ "presets": {
+  "male": [
+   {
+    "id": "m_hunter",
+    "label": "Лесной охотник",
+    "default_background": "hunter"
+   },
+   {
+    "id": "m_wanderer",
+    "label": "Дорожный странник",
+    "default_background": "wanderer"
+   },
+   {
+    "id": "m_guardsman",
+    "label": "Беглый дружинник",
+    "default_background": "rogue_guardsman"
+   },
+   {
+    "id": "m_fisherman",
+    "label": "Речной рыбак",
+    "default_background": "fisherman"
+   }
+  ],
+  "female": [
+   {
+    "id": "f_herbalist",
+    "label": "Травница опушки",
+    "default_background": "herbalist"
+   },
+   {
+    "id": "f_craftsman",
+    "label": "Ремесленница-резчица",
+    "default_background": "craftsman"
+   },
+   {
+    "id": "f_fisherman",
+    "label": "Озёрная рыбачка",
+    "default_background": "fisherman"
+   },
+   {
+    "id": "f_wanderer",
+    "label": "Лесной следопыт",
+    "default_background": "wanderer"
+   }
+  ]
+ },
+ "backgrounds": [
+  {
+   "id": "hunter",
+   "name": "Охотник",
+   "strengths": [
+    "Сильнее в сборе трофеев и чтении лесных следов",
+    "Выносливее на тропе"
+   ],
+   "weaknesses": [
+    "Хуже владеет тонкой обработкой металла",
+    "Уязвимее в тесном бою без манёвра"
+   ],
+   "stat_modifiers": {
+    "foraging": 1,
+    "stamina": 5
+   }
+  },
+  {
+   "id": "craftsman",
+   "name": "Ремесленник",
+   "strengths": [
+    "Выше точность сборки и оценки материалов на верстаке",
+    "Больше переносимый вес"
+   ],
+   "weaknesses": [
+    "Медленнее ориентируется в диком лесу",
+    "Слабее в знахарских составах"
+   ],
+   "stat_modifiers": {
+    "crafting": 1,
+    "carry_weight": 10
+   }
+  },
+  {
+   "id": "wanderer",
+   "name": "Странник",
+   "strengths": [
+    "Больше запас сил и быстрее перемещается по маршрутам",
+    "Привычен к дороге и холоду"
+   ],
+   "weaknesses": [
+    "Меньше привязан к стационарным станкам",
+    "Уязвим при затяжной осаде в упор"
+   ],
+   "stat_modifiers": {
+    "stamina": 10,
+    "scout_speed_pct": 5
+   }
+  },
+  {
+   "id": "herbalist",
+   "name": "Травник",
+   "strengths": [
+    "Выше здоровье и стойкость к ознобу и хвори",
+    "Лучше понимает травы и припарки"
+   ],
+   "weaknesses": [
+    "Меньше физической мощи в тяжёлом ударе",
+    "Ограничен в тяжёлом кузнечном деле"
+   ],
+   "stat_modifiers": {
+    "health": 10,
+    "chill_resist_pct": 10
+   }
+  },
+  {
+   "id": "rogue_guardsman",
+   "name": "Беглый дружинник",
+   "strengths": [
+    "Увереннее держит удар и орудует оружием",
+    "Крепче в прямом столкновении"
+   ],
+   "weaknesses": [
+    "Меньше навыков лесного собирательства",
+    "Повышенное недоверие со стороны настороженных путников"
+   ],
+   "stat_modifiers": {
+    "blunt_weapons": 1,
+    "health": 10
+   }
+  },
+  {
+   "id": "fisherman",
+   "name": "Рыбак",
+   "strengths": [
+    "Ровный запас сил и практичность в хозяйстве",
+    "Умеет работать у воды и снастями"
+   ],
+   "weaknesses": [
+    "Меньше опыта в глубокой лесной охоте",
+    "Слабее в тяжёлом доспехе"
+   ],
+   "stat_modifiers": {
+    "housekeeping": 1,
+    "stamina": 8
+   }
+  }
+ ]
+}

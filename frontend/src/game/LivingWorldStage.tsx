@@ -7,19 +7,19 @@ export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 type Props = {
   room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
-  interact:()=>void; label?:string;
+  done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; label?:string;
 };
 
-export function LivingWorldStage({room,flags,preset,target,position,hero,walking,night,interact,label}:Props) {
-  const lit = flags.includes("stove_lit");
+export function LivingWorldStage({room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
+  const lit = done || flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const open = flags.includes("door_exited") && !flags.includes("door_entered");
   const look = (preset || "preset_m_wanderer_0").slice(0,-2);
   // The supplied room backgrounds already contain the furniture.
   const object = (id:string, x:number,y:number,width:number,height:number) =>
-    target===id && <button className="fixture" style={{...feet([x,y]),width:width/5.4+"%",height:height/9.6+"%"}}
-      aria-label={label} onClick={interact}><span>◆</span></button>;
-  return <div className="hearth-scene">
+    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id} style={{...feet([x,y]),width:width/5.4+"%",height:height/9.6+"%"}}
+      aria-label={done?id:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}><span>◆</span></button>;
+  return <div className="hearth-scene" onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
       {object("workbench",151,710,200,124)}
