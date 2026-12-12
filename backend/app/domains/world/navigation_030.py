@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+Point = tuple[float, float]
+
+
+def point_in_polygon(pt: Point, poly: list[Point]) -> bool:
+    x, y = pt
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if ((y1 > y) != (y2 > y)) and (x < (x2 - x1) * (y - y1) / ((y2 - y1) or 1e-9) + x1):
+            inside = not inside
+    return inside
+
+
+def _on_segment(p: Point, q: Point, r: Point, eps: float = 1e-6) -> bool:
+    return (
+        min(p[0], r[0]) - eps <= q[0] <= max(p[0], r[0]) + eps
+        and min(p[1], r[1]) - eps <= q[1] <= max(p[1], r[1]) + eps
+        and abs((q[1] - p[1]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[1] - p[1])) <= eps * 10.0
+    )
+
+
+def segments_intersect(a: Point, b: Point, c: Point, d: Point) -> bool:
+    def ccw(p1: Point, p2: Point, p3: Point) -> float:
+        return (p3[1] - p1[1]) * (p2[0] - p1[0]) - (p2[1] - p1[1]) * (p3[0] - p1[0])
+
+    d1 = ccw(a, b, c)
+    d2 = ccw(a, b, d)
+    d3 = ccw(c, d, a)
+    d4 = ccw(c, d, b)
+
+    if ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and ((d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)):
+        return True
+
+    if abs(d1) <= 1e-6 and _on_segment(a, c, b):
+        return True
+    if abs(d2) <= 1e-6 and _on_segment(a, d, b):
+        return True
+    if abs(d3) <= 1e-6 and _on_segment(c, a, d):
+        return True
+    if abs(d4) <= 1e-6 and _on_segment(c, b, d):
+        return True
+    return False
+
+
+@dataclass
+class FloorTransition:
+    from_room: str
+    to_room: str
+    required_floor_unlocked: int
+    hatch_or_stairs_id: str
+    stand_point: Point
+
+
+@dataclass
+class RoomNavMesh:
+    room_id: str
+    walkable_polygon: list[Point]
+    obstacles: list[list[Point]]
+    waypoints: dict[str, Point]
+    edges: list[tuple[str, str]]
+
+    def is_point_walkable(self, pt: Point) -> bool:
+        if not point_in_polygon(pt, self.walkable_polygon):
+            return False
+        for obs in self.obstacles:
+            if point_in_polygon(pt, obs):
+                return False
+        return True
+
+    def segment_clear(self, a: Point, b: Point) -> bool:
+        if not (self.is_point_walkable(a) and self.is_point_walkable(b)):
+            return False
+        steps = max(4, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 10))
+        for s in range(1, steps):
+            t = s / steps
+            mid = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            if not self.is_point_walkable(mid):
+                return False
+        for poly in [self.walkable_polygon, *self.obstacles]:
+            for i in range(len(poly)):
+                if segments_intersect(a, b, poly[i], poly[(i + 1) % len(poly)]):
+                    return False
+        return True
+
+    def find_path(self, start: Point, goal: Point) -> list[Point] | None:
+        if not (self.is_point_walkable(start) and self.is_point_walkable(goal)):
+            return None
+        if self.segment_clear(start, goal):
+            return [start, goal]
+
+        nodes: dict[str, Point] = {"__start__": start, "__goal__": goal, **self.waypoints}
+        adj: dict[str, list[tuple[str, float]]] = {k: [] for k in nodes}
+
+        for u, v in self.edges:
+            if u in nodes and v in nodes and self.segment_clear(nodes[u], nodes[v]):
+                w = math.hypot(nodes[u][0] - nodes[v][0], nodes[u][1] - nodes[v][1])
+                adj[u].append((v, w))
+                adj[v].append((u, w))
+
+        for wp_name, wp_pt in self.waypoints.items():
+            if self.segment_clear(start, wp_pt):
+                w = math.hypot(start[0] - wp_pt[0], start[1] - wp_pt[1])
+                adj["__start__"].append((wp_name, w))
+                adj[wp_name].append(("__start__", w))
+            if self.segment_clear(wp_pt, goal):
+                w = math.hypot(wp_pt[0] - goal[0], wp_pt[1] - goal[1])
+                adj[wp_name].append(("__goal__", w))
+                adj["__goal__"].append((wp_name, w))
+
+        dist: dict[str, float] = {k: float("inf") for k in nodes}
+        prev: dict[str, str | None] = {k: None for k in nodes}
+        dist["__start__"] = 0.0
+        unvisited = set(nodes.keys())
+
+        while unvisited:
+            cur = min(unvisited, key=lambda k: dist[k])
+            if cur == "__goal__" or dist[cur] == float("inf"):
+                break
+            unvisited.remove(cur)
+            for nxt, w in adj[cur]:
+                if nxt in unvisited and dist[cur] + w < dist[nxt]:
+                    dist[nxt] = dist[cur] + w
+                    prev[nxt] = cur
+
+        if dist["__goal__"] == float("inf"):
+            return None
+
+        path: list[Point] = []
+        curr: str | None = "__goal__"
+        while curr is not None:
+            path.append(nodes[curr])
+            curr = prev[curr]
+        path.reverse()
+        return path
+
+
+DEFAULT_IZBA_NAVMESH = RoomNavMesh(
+    room_id="izba",
+    walkable_polygon=[
+        (135.0, 625.0),
+        (455.0, 625.0),
+        (495.0, 860.0),
+        (195.0, 860.0),
+        (115.0, 725.0),
+    ],
+    obstacles=[
+        [(210.0, 665.0), (355.0, 665.0), (365.0, 720.0), (200.0, 720.0)],
+        [(195.0, 615.0), (295.0, 615.0), (295.0, 642.0), (195.0, 642.0)],
+    ],
+    waypoints={
+        "wp_stove": (165.0, 675.0),
+        "wp_chest": (245.0, 652.0),
+        "wp_door": (440.0, 675.0),
+        "wp_south_west": (185.0, 765.0),
+        "wp_south_east": (415.0, 765.0),
+        "wp_hatch_stand": (285.0, 735.0),
+    },
+    edges=[
+        ("wp_stove", "wp_chest"),
+        ("wp_chest", "wp_door"),
+        ("wp_stove", "wp_south_west"),
+        ("wp_south_west", "wp_hatch_stand"),
+        ("wp_hatch_stand", "wp_south_east"),
+        ("wp_south_east", "wp_door"),
+    ],
+)
+
+DEFAULT_CELLAR_1_NAVMESH = RoomNavMesh(
+    room_id="cellar_1",
+    walkable_polygon=[
+        (145.0, 645.0),
+        (430.0, 645.0),
+        (465.0, 865.0),
+        (120.0, 865.0),
+    ],
+    obstacles=[
+        [(120.0, 645.0), (245.0, 645.0), (245.0, 735.0), (120.0, 735.0)],
+    ],
+    waypoints={
+        "wp_stairs": (290.0, 660.0),
+        "wp_workbench": (258.0, 710.0),
+        "wp_rune_door": (405.0, 690.0),
+        "wp_center": (300.0, 780.0),
+    },
+    edges=[
+        ("wp_stairs", "wp_workbench"),
+        ("wp_stairs", "wp_rune_door"),
+        ("wp_workbench", "wp_center"),
+        ("wp_rune_door", "wp_center"),
+    ],
+)
+
+FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
+    ("izba", "cellar_1"): FloorTransition("izba", "cellar_1", 1, "izba_hatch", (285.0, 735.0)),
+    ("cellar_1", "izba"): FloorTransition("cellar_1", "izba", 1, "cellar1_stairs_up", (290.0, 660.0)),
+}
+
+
+def can_transition_floor(from_room: str, to_room: str, unlocked_floors: set[int]) -> bool:
+    tr = FLOOR_TRANSITIONS.get((from_room, to_room))
+    if not tr:
+        return False
+    return tr.required_floor_unlocked in unlocked_floors

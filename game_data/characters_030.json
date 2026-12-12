@@ -1,0 +1,257 @@
+{
+  "version": "0.3.0",
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "frame_size": {
+    "width": 96,
+    "height": 148
+  },
+  "starter_presets": [
+    {
+      "id": "preset_m_hunter_0",
+      "gender": "M",
+      "label": "Охотник",
+      "portrait": "portrait_m_hunter",
+      "avatar": "avatar_m_hunter"
+    },
+    {
+      "id": "preset_m_wanderer_0",
+      "gender": "M",
+      "label": "Странник",
+      "portrait": "portrait_m_wanderer",
+      "avatar": "avatar_m_wanderer"
+    },
+    {
+      "id": "preset_m_guardsman_0",
+      "gender": "M",
+      "label": "Беглый дружинник",
+      "portrait": "portrait_m_guardsman",
+      "avatar": "avatar_m_guardsman"
+    },
+    {
+      "id": "preset_m_fisherman_0",
+      "gender": "M",
+      "label": "Рыбак",
+      "portrait": "portrait_m_fisherman",
+      "avatar": "avatar_m_fisherman"
+    },
+    {
+      "id": "preset_f_herbalist_0",
+      "gender": "F",
+      "label": "Травница",
+      "portrait": "portrait_f_herbalist",
+      "avatar": "avatar_f_herbalist"
+    },
+    {
+      "id": "preset_f_craftsman_0",
+      "gender": "F",
+      "label": "Ремесленница",
+      "portrait": "portrait_f_craftsman",
+      "avatar": "avatar_f_craftsman"
+    },
+    {
+      "id": "preset_f_fisher_0",
+      "gender": "F",
+      "label": "Рыбачка",
+      "portrait": "portrait_f_fisher",
+      "avatar": "avatar_f_fisher"
+    },
+    {
+      "id": "preset_f_scout_0",
+      "gender": "F",
+      "label": "Следопыт",
+      "portrait": "portrait_f_scout",
+      "avatar": "avatar_f_scout"
+    }
+  ],
+  "animations": {
+    "IDLE": {
+      "frames": [
+        "preset_m_hunter_0",
+        "preset_m_hunter_idle_1"
+      ],
+      "fps": 4,
+      "duration_sec": 0.5,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": true
+    },
+    "BREATHE": {
+      "frames": [
+        "elder_idle_0",
+        "elder_idle_1"
+      ],
+      "fps": 4,
+      "duration_sec": 0.5,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": true
+    },
+    "BLINK": {
+      "frames": [
+        "elder_idle_0",
+        "elder_idle_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "WALK": {
+      "frames": [
+        "preset_m_hunter_walk_0",
+        "preset_m_hunter_walk_1"
+      ],
+      "fps": 8,
+      "duration_sec": 0.25,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": true
+    },
+    "TALK": {
+      "frames": [
+        "elder_talk_0",
+        "elder_talk_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": true
+    },
+    "BEND": {
+      "frames": [
+        "anim_bend_0",
+        "anim_bend_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "PICKUP": {
+      "frames": [
+        "anim_pickup_0",
+        "anim_pickup_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "IGNITE": {
+      "frames": [
+        "anim_ignite_0",
+        "anim_ignite_1",
+        "anim_ignite_2"
+      ],
+      "fps": 6,
+      "duration_sec": 0.5,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "KEY": {
+      "frames": [
+        "anim_key_0",
+        "anim_key_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "HATCH": {
+      "frames": [
+        "anim_hatch_0",
+        "anim_hatch_1",
+        "anim_hatch_2"
+      ],
+      "fps": 6,
+      "duration_sec": 0.5,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "STAIRS": {
+      "frames": [
+        "anim_stairs_0",
+        "anim_stairs_1",
+        "anim_stairs_2"
+      ],
+      "fps": 6,
+      "duration_sec": 0.5,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "WORKBENCH": {
+      "frames": [
+        "anim_workbench_0",
+        "anim_workbench_1",
+        "anim_workbench_2"
+      ],
+      "fps": 8,
+      "duration_sec": 0.38,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": true
+    },
+    "DOOR": {
+      "frames": [
+        "anim_door_0",
+        "anim_door_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    },
+    "EXIT": {
+      "frames": [
+        "anim_exit_0",
+        "anim_exit_1"
+      ],
+      "fps": 6,
+      "duration_sec": 0.33,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "loop": false
+    }
+  }
+}

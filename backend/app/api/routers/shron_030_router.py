@@ -1,0 +1,144 @@
+import json
+import uuid
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.hut import UserId, Database, load_character
+from app.core.config import settings
+from app.domains.narrative.models_030 import Command
+from app.domains.narrative.repository_030 import restore, save
+from app.domains.narrative.story_engine_030 import StoryEngine030
+from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar
+from app.models.game import CharacterGender, HutRoom, Item, ItemCategory
+
+router = APIRouter(prefix="/v030", tags=["Последний очаг"])
+engine = StoryEngine030(json.loads((settings.game_data_dir / "prologue_030.json").read_text()))
+presets = json.loads((settings.game_data_dir / "characters_030.json").read_text())["starter_presets"]
+# A target is resolved against the current room, never a position supplied by a client.
+steps = [
+    (1, "player_moved_once", "stove", "Подойти к печи"),
+    (2, "stove_inspected", "stove", "Осмотреть холодную печь"),
+    (2, "tinder_collected", "chest", "Взять лучину из сундука"),
+    (2, "firewood_collected", "south_east", "Подобрать дрова"),
+    (2, "stove_lit", "stove", "Разжечь огонь"),
+    (3, "cellar_key_found", "chest", "Поискать ключ под травами"),
+    (4, "hatch_unlocked", "hatch_stand", "Отпереть люк"),
+    (4, "descended_to_cellar_1", "hatch_stand", "Спуститься в Сырую клеть"),
+    (5, "workbench_inspected", "workbench", "Осмотреть верстак"),
+    (5, "first_weapon_crafted", "workbench", "Смастерить суковатую дубину"),
+    (5, "first_weapon_equipped", "workbench", "Взять дубину в руку"),
+    (6, "upstairs", "stairs", "Подняться по лестнице"),
+    (6, "door_exited", "door", "Выйти на опушку"),
+    (6, "first_expedition_resolved", "door", "У телеги шорох. Забрать хворост и отступить"),
+    (7, "door_entered", "door", "Вернуться в избу"),
+    (7, "loot_deposited_to_chest", "chest", "Сложить хворост в сундук"),
+    (8, "first_night_survived", "stove", "Поддерживать огонь до рассвета"),
+]
+
+
+def view(char):
+    raw = char.narrative or {}
+    st = restore(char)
+    room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
+    node = engine.nodes.get(st.current_dialogue_node)
+    result = dict(revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
+                  title=engine.stages_by_id[st.active_stage]["title"], room=room,
+                  position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
+                  name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
+                  journal=st.chronicle, items=st.prologue_space.tutorial_items)
+    if st.chapter_completed:
+        return result
+    if not char.customization_completed and not char.onboarding_step:
+        result["presets"] = presets
+    elif node:
+        result["dialogue"] = node
+    else:
+        _, action, target, label = next(row for row in steps if row[0] == st.active_stage and row[1] not in st.server_flags)
+        result.update(action=action, target=target, label=label)
+    return result
+
+
+@router.get("/snapshot")
+async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    return view(await load_character(db, user_id))
+
+
+@router.post("/command")
+async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    char = await load_character(db, user_id, lock=True)
+    current = view(char)
+    if current["done"] or body.revision != current["revision"]:
+        return current
+    st = restore(char)
+    action = body.action
+    pos = current["position"]
+    route = []
+    key = str(body.revision)
+    space = st.prologue_space
+    if "presets" in current:
+        preset = next((p for p in presets if p["id"] == action), None)
+        if not preset or not body.name.strip().isprintable() or not body.name.strip():
+            raise HTTPException(400, "Выберите облик и укажите имя")
+        char.name = body.name.strip()
+        char.gender = CharacterGender.MALE if preset["gender"] == "M" else CharacterGender.FEMALE
+        char.appearance = {**char.appearance, "preset": action, "customized": True}
+        char.customization_completed = True
+    elif "dialogue" in current:
+        if not engine.choose_dialogue_option(st, key, st.current_dialogue_node, action).ok:
+            raise HTTPException(409, "Ответ недоступен")
+    else:
+        if action != current["action"]:
+            raise HTTPException(409, "Сначала закончите текущее задание")
+        nav = hut if current["room"] == "izba" else cellar
+        goal = nav.waypoints["wp_" + current["target"]]
+        route = nav.find_path(tuple(pos), goal)
+        if not route:
+            raise HTTPException(409, "Путь перекрыт")
+        pos = list(goal)
+        engine.record_server_action(st, key, action)
+        items = space.tutorial_items
+        if action == "tinder_collected":
+            items["Лучина"] = 1
+        elif action == "firewood_collected":
+            items["Дрова"] = 1
+        elif action == "stove_lit":
+            items.clear()
+            space.stove_state = "BURNING"
+            if not char.onboarding_step:
+                char.has_chill = False
+        elif action == "cellar_key_found":
+            items["Ключ"] = 1
+        elif action == "hatch_unlocked":
+            items.pop("Ключ")
+            space.hatch_state = "OPEN"
+            space.unlocked_floors.add(1)
+        elif action == "descended_to_cellar_1":
+            pos = list(cellar.waypoints["wp_stairs"])
+        elif action == "first_weapon_crafted":
+            items["Суковатая дубина"] = 1
+        elif action == "first_weapon_equipped":
+            space.equipped_weapon = "knotted_cudgel"
+            space.workbench_state = "COMPLETED"
+        elif action == "upstairs":
+            pos = list(hut.waypoints["wp_hatch_stand"])
+        elif action == "first_expedition_resolved":
+            items["Хворост"] = 2
+        elif action == "loot_deposited_to_chest":
+            items.pop("Хворост")
+        required = engine.stages_by_id[st.active_stage]["required_server_flags"]
+        if set(required) <= st.server_flags:
+            engine.complete_active_stage(st, "stage:" + key, st.active_stage)
+    if st.chapter_completed and not char.onboarding_step:
+        room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == char.hut_id,
+                              HutRoom.room_code == "cellar_1").with_for_update())
+        room.is_unlocked = True
+        char.onboarding_step = 5
+        char.unlocked_recipes = list(dict.fromkeys([*char.unlocked_recipes, "knotted_cudgel"]))
+        db.add(Item(owner_char_id=char.id, hut_id=char.hut_id, category=ItemCategory.WEAPON,
+                    template_code="knotted_cudgel", equipped_slot="MAIN_HAND", durability=35,
+                    max_durability=35, genetics={"custom_name": "Суковатая дубина"}))
+        char.biography_log = [*char.biography_log, {"ts": "chapter_1", "text": "Последний очаг. Первая ночь позади."}]
+    save(char, st, body.revision + 1, pos)
+    await db.commit()
+    return {**view(char), "route": route}

@@ -1,0 +1,229 @@
+{
+  "version": "0.3.0",
+  "chapter": "CHAPTER_1_LAST_HEARTH",
+  "title": "Последний очаг",
+  "shared_izba_transition_note": "Когда печь согрета, люк отперт, а первое орудие выковано в Сырой клети, Борислав открывает ворота общего сруба — теперь ты не один перед лицом Чёрного Мора.",
+  "elder_borislav": {
+    "id": "elder_borislav",
+    "name": "Борислав",
+    "portrait": "portrait_elder_borislav",
+    "avatar": "avatar_elder_borislav",
+    "trust_bounds": {
+      "min": -20,
+      "max": 50,
+      "initial": 0
+    },
+    "dialogue_nodes": {
+      "prologue_wake": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "narration": "Первым вернулся холод. Он пробрался под одежду, сковал пальцы и заставил тебя открыть глаза. Над головой чернели старые брёвна. Где-то за стеной скреблись ветви. Последнее, что осталось в памяти, — лес, далёкий колокольный звон и чьи-то шаги за спиной.",
+        "text": "— Очнулся всё-таки. Не вставай резко. До ночи нам ещё многое предстоит сделать.",
+        "choices": [
+          {
+            "id": "where_am_i",
+            "label": "«Где я?»",
+            "trust_delta": 2,
+            "consequence_flag": "asked_location",
+            "next_node": "node_where_am_i"
+          },
+          {
+            "id": "who_are_you",
+            "label": "«Кто ты такой?»",
+            "trust_delta": 3,
+            "consequence_flag": "asked_identity",
+            "next_node": "node_who_are_you"
+          },
+          {
+            "id": "what_happened",
+            "label": "«Что произошло со мной?»",
+            "trust_delta": 2,
+            "consequence_flag": "asked_rescue",
+            "next_node": "node_what_happened"
+          },
+          {
+            "id": "need_to_leave",
+            "label": "«Мне нужно выйти отсюда».",
+            "trust_delta": -2,
+            "consequence_flag": "tried_leave_early",
+            "next_node": "node_need_to_leave"
+          }
+        ]
+      },
+      "node_where_am_i": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— В межевой избе на краю долины, где Чёрный Мор сжимает кольцо. Сначала согреем очаг у левой стены.",
+        "choices": [
+          {
+            "id": "go_stove",
+            "label": "«Хорошо. Подойду к печи».",
+            "trust_delta": 1,
+            "consequence_flag": "awakened_and_moved",
+            "next_node": "node_stove_briefing"
+          }
+        ]
+      },
+      "node_who_are_you": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— Борислав я, последний ученик межевого знахаря. Хранители Межи строили схрон не ради кладов, а чтобы удержать подземный разлом.",
+        "choices": [
+          {
+            "id": "go_stove",
+            "label": "«Расскажешь больше, когда раздуем огонь?»",
+            "trust_delta": 1,
+            "consequence_flag": "awakened_and_moved",
+            "next_node": "node_stove_briefing"
+          }
+        ]
+      },
+      "node_what_happened": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— Нашёл тебя на рассвете у занесённой тропы, когда ты шептал про колокол и шаги в тумане. Отогреешься у печи — разберёмся.",
+        "choices": [
+          {
+            "id": "go_stove",
+            "label": "«Спасибо, Борислав. Займусь печью».",
+            "trust_delta": 2,
+            "consequence_flag": "awakened_and_moved",
+            "next_node": "node_stove_briefing"
+          }
+        ]
+      },
+      "node_need_to_leave": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— За порогом туман и хворь, а у тебя ни огня, ни орудия. Сначала растопи печь.",
+        "choices": [
+          {
+            "id": "go_stove",
+            "label": "«Ладно — сначала огонь».",
+            "trust_delta": 0,
+            "consequence_flag": "awakened_and_moved",
+            "next_node": "node_stove_briefing"
+          }
+        ]
+      },
+      "node_stove_briefing": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— Собери сухую лучину и дрова и раздуй печь. Без тепла до ночи не дотянуть.",
+        "choices": [
+          {
+            "id": "confirm_stove",
+            "label": "Приняться за растопку печи",
+            "trust_delta": 0,
+            "consequence_flag": "prologue_dialogue_done",
+            "next_node": null
+          }
+        ]
+      },
+      "node_key_riddle": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— Ключ от люка в мастерскую спрятан там, где сохнут травы под балкой. Отыщи его и открой спуск.",
+        "choices": [
+          {
+            "id": "search_key",
+            "label": "Осмотреть травы и отыскать ключ",
+            "trust_delta": 1,
+            "consequence_flag": "key_riddle_heard",
+            "next_node": null
+          }
+        ]
+      },
+      "node_first_expedition_briefing": {
+        "speaker": "Борислав",
+        "portrait": "portrait_elder_borislav",
+        "text": "— Теперь у тебя есть орудие из Сырой клети. Выходи за дверь в первый поход, вернись с добычей и встретим первую ночь.",
+        "choices": [
+          {
+            "id": "ready_night",
+            "label": "К походу и ночи готов",
+            "trust_delta": 1,
+            "consequence_flag": "expedition_accepted",
+            "next_node": null
+          }
+        ]
+      }
+    }
+  },
+  "stages": [
+    {
+      "id": 1,
+      "code": "AWAKENING",
+      "title": "Пробуждение",
+      "required_server_flags": [
+        "prologue_dialogue_done",
+        "player_moved_once"
+      ]
+    },
+    {
+      "id": 2,
+      "code": "COLD_STOVE",
+      "title": "Холодная печь",
+      "required_server_flags": [
+        "stove_inspected",
+        "tinder_collected",
+        "firewood_collected",
+        "stove_lit"
+      ]
+    },
+    {
+      "id": 3,
+      "code": "KEY_SEARCH",
+      "title": "Поиски ключа",
+      "required_server_flags": [
+        "key_riddle_heard",
+        "cellar_key_found"
+      ]
+    },
+    {
+      "id": 4,
+      "code": "FIRST_HATCH",
+      "title": "Открытие первого подземного помещения",
+      "required_server_flags": [
+        "hatch_unlocked",
+        "descended_to_cellar_1"
+      ]
+    },
+    {
+      "id": 5,
+      "code": "FIRST_CRAFT",
+      "title": "Первое ремесло",
+      "required_server_flags": [
+        "workbench_inspected",
+        "first_weapon_crafted",
+        "first_weapon_equipped"
+      ]
+    },
+    {
+      "id": 6,
+      "code": "FIRST_EXPEDITION",
+      "title": "Первый поход",
+      "required_server_flags": [
+        "door_exited",
+        "first_expedition_resolved"
+      ]
+    },
+    {
+      "id": 7,
+      "code": "RETURN_HOME",
+      "title": "Возвращение",
+      "required_server_flags": [
+        "door_entered",
+        "loot_deposited_to_chest"
+      ]
+    },
+    {
+      "id": 8,
+      "code": "FIRST_NIGHT",
+      "title": "Первая ночь",
+      "required_server_flags": [
+        "first_night_survived"
+      ]
+    }
+  ]
+}

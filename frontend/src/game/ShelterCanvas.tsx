@@ -100,6 +100,9 @@ export const ShelterCanvas: React.FC<ShelterCanvasProps> = ({
             : Promise.resolve(null),
         ]);
       if (destroyed) return;
+      const outfits = ["m_hunter","m_wanderer","m_guardsman","m_fisherman","f_herbalist","f_craftsman","f_fisher","f_scout"];
+      const textures = await Promise.all(outfits.map(o => loadTextureSafe("/assets/0.3.0/characters/preset_" + o + "_0.png")));
+      if (destroyed) return;
       const bg = new Sprite(latestPropsRef.current.phase === "DAY" ? dayTex : nightTex);
       bg.width = STAGE_W;
       bg.height = STAGE_H;
@@ -242,7 +245,14 @@ export const ShelterCanvas: React.FC<ShelterCanvasProps> = ({
             container.y = py;
             let sprite: Sprite | null = null;
             let fallbackBody: Graphics | null = null;
-            if (sliced && sliced.variants.length > 0) {
+            const look = outfits.findIndex(o => "preset_" + o + "_0" === res.appearance?.preset);
+            const art = textures[look < 0 ? res.avatar_variant % textures.length : look];
+            if (art && art !== Texture.EMPTY) {
+              sprite = new Sprite(art);
+              sprite.anchor.set(0.5, 1);
+              sprite.scale.set(110 / sprite.height);
+              container.addChild(sprite);
+            } else if (sliced && sliced.variants.length > 0) {
               sprite = new Sprite(sliced.variants[res.avatar_variant % sliced.variants.length]);
               sprite.anchor.set(0.5, 0.95);
               sprite.scale.set(110 / Math.max(1, sprite.height));

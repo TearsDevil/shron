@@ -15,7 +15,7 @@ type CraftResult = {
 };
 const base = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "/api" : "")).replace(/\/$/, "");
 
-async function request<T>(path: string, token?: string, body?: object): Promise<T> {
+export async function request<T>(path: string, token?: string, body?: object): Promise<T> {
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body) headers.set("Content-Type", "application/json");

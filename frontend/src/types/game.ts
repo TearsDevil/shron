@@ -42,6 +42,7 @@ export interface InventoryItem {
 export interface ResidentPublic {
   id: string;
   name: string;
+  appearance?: { preset?: string };
   avatar_variant: number;
   room_location: string;
   pos_x: number;

@@ -4,7 +4,9 @@ import { useGameStore } from "./store/useGameStore";
 import { HudOverlay } from "./ui/HudOverlay";
 import { BagModal, ChestModal, ChronicleBookModal, MapModal, StoveModal } from "./ui/Modals";
 import { WorkbenchModal } from "./ui/WorkbenchModal";
+import { MobileShell030 } from "./ui/MobileShell030";
 export const App: React.FC = () => {
+  const [story, showStory] = React.useState(false);
   const snapshot = useGameStore((s) => s.snapshot);
   const isLoading = useGameStore((s) => s.isLoading);
   const error = useGameStore((s) => s.error);
@@ -41,6 +43,7 @@ export const App: React.FC = () => {
       </div>
     );
   }
+  if (story || snapshot.me.onboarding_step === 0) return <MobileShell030 optional={snapshot.me.onboarding_step > 0} leave={() => showStory(false)} />;
   return (
     <div className={`tma-shell tma-shell--${snapshot.hut.phase.toLowerCase()}`}>
       <ShelterCanvas
@@ -55,6 +58,7 @@ export const App: React.FC = () => {
         onMoveCharacter={moveLocalCharacter}
       />
       <HudOverlay />
+      <button className="open-story" onClick={() => showStory(true)}>Последний очаг</button>
       {activeModal === "STOVE" && <StoveModal />}
       {activeModal === "MAP" && <MapModal />}
       {activeModal === "WORKBENCH" && <WorkbenchModal />}

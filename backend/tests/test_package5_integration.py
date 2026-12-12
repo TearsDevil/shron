@@ -133,3 +133,59 @@ async def test_anti_duplication_and_onboarding_flow(test_client, monkeypatch) ->
     assert contribution.status_code == 200
     assert contribution.json()["snapshot"]["me"]["onboarding_step"] == 5
     assert (await test_client.post("/hut/onboarding/start-scout", headers=headers)).status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_last_hearth(test_client, monkeypatch):
+    client, _ = test_client
+    monkeypatch.setattr(settings, "app_env", "development")
+    auth = await client.post("/auth/telegram", json={"dev_tg_id": uuid.uuid4().int % 2**50})
+    headers = {"Authorization": "Bearer " + auth.json()["access_token"]}
+    assert (await client.get("/v030/snapshot")).status_code in (401, 403)
+    async def send(action, revision):
+        return await client.post("/v030/command", headers=headers,
+                                 json=dict(action=action, revision=revision, name="Арина"))
+    assert (await send("first_night_survived", 0)).status_code == 400
+    for rev in range(30):
+        state = (await client.get("/v030/snapshot", headers=headers)).json()
+        if state["done"]:
+            break
+        assert state["revision"] == rev
+        if "presets" in state:
+            action = "preset_f_scout_0"
+        elif "dialogue" in state:
+            action = state["dialogue"]["choices"][0]["id"]
+        else:
+            action = state["action"]
+        if rev == 1:
+            assert (await send("stove_lit", rev)).status_code == 409
+        replies = await asyncio.gather(send(action, rev), send(action, rev))
+        for response in replies:
+            assert response.status_code == 200, response.text
+            assert response.json()["revision"] == rev + 1
+    assert state["done"] and len([e for e in state["journal"] if e["type"] == "STAGE_COMPLETED"]) == 8
+    me = (await client.get("/hut/snapshot", headers=headers)).json()["me"]
+    assert me["name"] == "Арина" and me["onboarding_step"] == 5
+    assert len([i for i in me["inventory"] if i["template_code"] == "knotted_cudgel"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_returning_player_keeps_progress(test_client, monkeypatch):
+    client, _ = test_client
+    monkeypatch.setattr(settings, "app_env", "development")
+    auth = await client.post("/auth/telegram", json={"dev_tg_id": uuid.uuid4().int % 2**50})
+    headers = {"Authorization": "Bearer " + auth.json()["access_token"]}
+    before = (await client.post("/hut/onboarding/stoke-stove", headers=headers,
+                                json={"choice":"DARING"})).json()["snapshot"]["me"]
+    for _ in range(30):
+        st = (await client.get("/v030/snapshot", headers=headers)).json()
+        if st["done"]:
+            break
+        action = st.get("action") or st["dialogue"]["choices"][0]["id"]
+        response = await client.post("/v030/command", headers=headers,
+                                     json=dict(revision=st["revision"], action=action))
+        assert response.status_code == 200
+    assert st["done"]
+    after = (await client.get("/hut/snapshot", headers=headers)).json()["me"]
+    for field in ("name","onboarding_step","hp","inventory","unlocked_recipes","traits"):
+        assert before[field] == after[field]

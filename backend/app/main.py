@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.routers.shron_030_router import router as story_router
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.hut import router as hut_router
@@ -53,7 +54,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -65,6 +66,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(story_router)
 app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(hut_router)
@@ -81,7 +83,7 @@ async def ready() -> dict[str, str]:
             revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
-    if revision != "0002_character_gender_appearance":
+    if revision != "0003_last_hearth":
         raise HTTPException(503, "Не завершено обновление схемы базы данных")
     return {"status": "ok", "database_revision": revision}
 

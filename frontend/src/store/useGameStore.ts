@@ -126,14 +126,6 @@ export const useGameStore = create<GameStore>((set, get) => {
           isLoading: false,
         });
         connectWs(auth.snapshot.hut.id, auth.access_token);
-        if (auth.snapshot.me.onboarding_step === 0 && auth.snapshot.onboarding_narrative) {
-          set({
-            chroniclePopup: {
-              title: "Пробуждение в холодной избе",
-              body: auth.snapshot.onboarding_narrative,
-            },
-          });
-        }
       } catch (err) {
         if (current !== lifecycle) return;
         set({

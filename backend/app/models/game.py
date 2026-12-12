@@ -128,6 +128,7 @@ class Character(Base):
     skills: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
     traits: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
     unlocked_recipes: Mapped[list[Any]] = mapped_column(JSONB, default=list, nullable=False)
+    narrative: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     onboarding_step: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     expedition_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     biography_log: Mapped[list[Any]] = mapped_column(JSONB, default=list, nullable=False)
