@@ -25,7 +25,7 @@ async def set_character_night_duty(
     char_id: uuid.UUID,
     duty: NightDutyType,
 ) -> dict[str, Any]:
-    char = (await db.execute(select(Character).where(Character.id == char_id))).scalar_one_or_none()
+    char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
     if not char:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
     if char.status == CharacterStatus.INFIRMARY and duty != "SLEEP":
@@ -121,7 +121,7 @@ async def resolve_siege_wave_for_hut(
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut_id))).scalars().all()
         unlocked_count = sum(1 for r in rooms if r.is_unlocked)
         chars = (
-            await db.execute(select(Character).where(Character.hut_id == hut_id).with_for_update())
+            await db.execute(select(Character).where(Character.hut_id == hut_id, Character.onboarding_step >= 5).with_for_update())
         ).scalars().all()
         if not chars:
             return {"skipped": True}
@@ -161,6 +161,11 @@ async def resolve_siege_wave_for_hut(
         medics_count = 0
         guards: list[Character] = []
         for c in chars:
+            raw=c.narrative or {}
+            if raw.get("defense") and c.onboarding_step>=5:
+                total_defense+=raw["defense"]
+                chronicle_lines.append(f"{c.name} подготовил укрепления (+{raw['defense']}).")
+                c.narrative={**raw,"defense":0}
             duty: NightDutyType = (c.night_duty.value if isinstance(c.night_duty, NightDuty) else str(c.night_duty or "SLEEP"))  # type: ignore[assignment]
             d_cfg = duties_cfg[duty]
             skills = c.skills or {}
@@ -229,6 +234,9 @@ async def resolve_siege_wave_for_hut(
                     if plundered
                     else "Дверь выбита, но общий ларь оказался пуст."
                 )
+        for resident in chars:
+            resident.biography_log=[*resident.biography_log,{"ts":f"{hut.day_number}/{wave_hour_msk}",
+                "text":f"Дозор {wave_hour_msk:02d}:00 · защита {total_defense}, натиск {effective_threat}, дверь {hut.door_hp}."}]
         await db.commit()
         result_payload = {
             "wave_hour_msk": wave_hour_msk,

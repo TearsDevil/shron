@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **v0.0.1** — базовый монорепозиторий проекта:
+Релиз **0.4.0** — «Последний очаг». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
@@ -23,9 +23,9 @@ docker compose up --build -d
 укажите его HTTPS-адрес в `WEBAPP_URL` и в настройках Mini App у BotFather.
 
 Проверьте `/health`, главную страницу и открытие игры через Telegram.
-Путь обучения в этой версии использует состояние клиента.
+Путь обучения и вылазка восстанавливаются по GET `/v030/snapshot`.
 
-## Render 0.2.0
+## Render 0.4.0
 
 Сервис `shron-game` собирается из корневого Dockerfile. При старте образ применяет
 `alembic upgrade head` к настроенной базе PostgreSQL и запускает FastAPI.

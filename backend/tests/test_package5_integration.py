@@ -32,12 +32,13 @@ def _build_signed_init_data(tg_id: int, first_name: str, bot_token: str) -> str:
     params["hash"] = signature
     return urllib.parse.urlencode(params)
 @pytest.fixture()
-async def test_client():
+async def test_client(monkeypatch):
     url = os.getenv("SHRON_TEST_DATABASE_URL")
     if not url:
         pytest.skip("Укажите SHRON_TEST_DATABASE_URL для отдельной тестовой базы PostgreSQL с миграциями")
     engine = create_async_engine(settings.use_async_postgres_driver(url))
     sessions = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
+    monkeypatch.setattr("app.domains.narrative.handlers.AsyncSessionLocal", sessions)
     async def override_get_db():
         async with sessions() as session:
             yield session
@@ -180,7 +181,7 @@ async def test_returning_player_keeps_progress(test_client, monkeypatch):
     headers = {"Authorization": "Bearer " + auth.json()["access_token"]}
     before = (await client.post("/hut/onboarding/stoke-stove", headers=headers,
                                 json={"choice":"DARING"})).json()["snapshot"]["me"]
-    for _ in range(30):
+    for _ in range(45):
         st = (await client.get("/v030/snapshot", headers=headers)).json()
         if st["done"]:
             break
@@ -234,3 +235,31 @@ async def test_workshop_duplicate_and_repair(test_client,monkeypatch):
         await db.commit()
     await twice("maintain",dict(item_id=key))
     await twice("salvage",dict(item_id=key))
+
+
+@pytest.mark.asyncio
+async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
+    from app.models.game import Item,ItemCategory
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    a=(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json()
+    headers={"Authorization":"Bearer "+a["access_token"]}
+    async with sessions() as db:
+        char=await db.get(Character,uuid.UUID(a["snapshot"]["me"]["id"]))
+        char.onboarding_step=5
+        db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,category=ItemCategory.RESOURCE,template_code="dry_branch",quantity=3))
+        await db.commit()
+    old=a["snapshot"]["hut"]
+    body={"code":"dry_branch","revision":old["world_flags"].get("community_rev",0)}
+    results=await asyncio.gather(*[client.post("/hut/community",headers=headers,json=body) for _ in range(2)])
+    assert sorted(r.status_code for r in results)==[200,409]
+    house=next(r.json()["snapshot"]["hut"] for r in results if r.status_code==200)
+    assert house["shared_storage"]["dry_branch"]==old["shared_storage"].get("dry_branch",0)+1
+    for rev,action in enumerate(["depart","home"]):
+        state=(await client.post("/v030/command",headers=headers,json={"revision":rev,"action":action})).json()
+        assert state["done"] and state["revision"]==rev+1
+
+    assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[40,50]})).status_code==409
+    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[440,675]})
+    assert result.status_code==200 and len(result.json()["route"])>=3
+    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[440,675]

@@ -44,13 +44,17 @@ async def advance(db,char,action,first):
             bag[code]=dict(name=item["name"],category=item["category"],qty=old+random.randint(item["min_qty"],item["max_qty"]))
     if not edge:
         require(action=="depart" and char.status.value=="IDLE")
-        elapsed=int(time.time()-raw.get("rest",time.time()))
+        elapsed=int(time.time()-raw.get("rest",time.time()-30))
+        char.hp=min(char.max_hp,char.hp+max(0,elapsed//30))
         char.stamina=min(char.max_stamina,char.stamina+max(0,elapsed//10))
+        require(char.stamina>=3,"Отдохни у печи. Одна сила восстанавливается за 10 секунд.")
+        raw["rest"]=int(time.time())
         edge=dict(visited=[],bag={},key=False,notice="Сквозь туман виднеется телега старосты.")
     elif action=="home":
         for code,item in edge["bag"].items():
             await grant_item_to_character(db,char.id,char.hut_id,code,item["category"],item["qty"],item["name"])
-        raw["rest"]=int(time.time())
+        if edge["visited"] or "rest" not in raw:
+            raw["rest"]=int(time.time())
         raw["visits"]=raw.get("visits",0)+1
         raw["key"]=edge["key"] or (first and bool(edge["visited"]) and (edge.get("retreated") or raw["visits"]>=2))
         raw["receipt"]="На бересте: "+(", ".join(x["name"]+" × "+str(x["qty"]) for x in edge["bag"].values()) or "вернулся с пустыми руками")
@@ -100,6 +104,6 @@ async def advance(db,char,action,first):
         pool=[e for e in events if e["poi"]==action]
         event=pool[0] if first and action=="starosta_cart" else random.choices(pool,weights=[e["weight"] for e in pool])[0]
         edge.update(visited=[*edge["visited"],action],event=event["id"])
-    raw.update(edge=edge,revision=raw["revision"]+1)
+    raw.update(edge=edge,revision=raw.get("revision",0)+1,resident=not first)
     char.narrative=raw
     await db.commit()

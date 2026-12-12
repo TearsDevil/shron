@@ -21,6 +21,7 @@ export function MobileShell030() {
   const [name,rename] = useState(player.name.slice(0,32));
   const [origin,background]=useState("hunter");
   const [motive,motivate]=useState("Вернуть близких");
+  const residents=useGameStore(s=>s.snapshot!.residents);
   const phase=useGameStore(s=>s.snapshot!.hut.phase);
   const store=useGameStore.getState;
   const [index,select] = useState(0);
@@ -47,6 +48,7 @@ export function MobileShell030() {
         }
       }
       set(next);
+      if(action==="home" && next.receipt)store().showToast(next.receipt);
       if(next.done && !next.edge){
         const snapshot=await gameApi.getSnapshot(token);
         useGameStore.setState({snapshot});
@@ -59,17 +61,18 @@ export function MobileShell030() {
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
   return <main className="tma-shell hearth">
-    {state && !state.edge && <LivingWorldStage {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+    {state && !state.edge && <LivingWorldStage others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
-      <div><small>ПОСЛЕДНИЙ ОЧАГ · {state?.done?player.name:(state?.stage || 1)+"/8"}</small><h2>{state?.title}</h2></div>
+      <div><small>ПОСЛЕДНИЙ ОЧАГ · {state?.done?player.name:(state?.stage || 1)+"/8"}</small><h2>{state?.title}</h2>{state?.done && <small>♥ {player.hp} · Силы {player.stamina} · {phase==="DAY"?"День":"Ночь"}</small>}</div>
       {state && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
       
     </header>
-    {state?.receipt && !state.edge && <small className="receipt">{state.receipt}</small>}
-    {error && <div className="story-error">{error} <button onClick={()=>location.reload()}>Обновить</button></div>}
+
+    {error && <div className="story-error">{error} <button onClick={()=>state?fail(""):location.reload()}>Понятно</button></div>}
+    {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal ?
-      <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}
+      <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).map(k=><p key={k}>{k} × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>

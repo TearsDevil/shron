@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ws.manager import ws_manager
 from app.api.hut import UserId, Database, load_character
 from app.core.config import settings
 from app.domains.narrative.models_030 import Command
@@ -15,6 +16,7 @@ from app.models.game import CharacterGender, HutRoom, Item, ItemCategory
 
 router = APIRouter(prefix="/v030", tags=["Последний очаг"])
 engine = StoryEngine030(json.loads((settings.game_data_dir / "prologue_030.json").read_text()))
+night_events=json.loads((settings.game_data_dir/"night.json").read_text())["events"]
 lines = json.loads((settings.game_data_dir / "dialogues.json").read_text())["dialogues"]
 origins = json.loads((settings.game_data_dir / "origins.json").read_text())["backgrounds"]
 engine.nodes["node_first_expedition_briefing"]["text"]="— Ты знаешь, что скрывается за порогом. Забери хворост и проверь засов до темноты."
@@ -58,6 +60,12 @@ def view(char):
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
     if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
         result.update(done=True,room=raw.get("room","izba"),title="Общий сруб")
+        if not raw.get("position"):
+            result["position"]=[185,765]
+        return result
+    if st.active_stage==8 and raw.get("night_index",0)<3:
+        event=night_events[raw.get("night_index",0)]
+        result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=event["choices"])
         return result
     if not char.customization_completed and not char.onboarding_step:
         result.update(presets=presets, origins=origins, intro=" ".join(lines[0]["lines"]))
@@ -90,6 +98,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     space = st.prologue_space
     if current["edge"] or (action=="depart" and (current.get("action")=="depart" or (current["done"] and current["room"]=="izba"))):
         await advance(db,char,action,not current["done"])
+        if action in {"home","depart"}:
+            await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
         return view(char)
     if current["done"]:
         nav = hut if current["room"] == "izba" else cellar
@@ -109,6 +119,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
         char.room_location=room
         await db.commit()
+        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
         return {**view(char),"route":route,"arrived":action}
     if "presets" in current:
         preset = next((p for p in presets if p["id"] == action), None)
@@ -127,6 +138,19 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.gender = CharacterGender.MALE if preset["gender"] == "M" else CharacterGender.FEMALE
         char.appearance = {**char.appearance, "origin":body.origin,"motive":body.motive,"preset": action, "customized": True}
         char.customization_completed = True
+    elif st.active_stage==8 and "dialogue" in current:
+        index=char.narrative.get("night_index",0)
+        choice=next((c for c in night_events[index]["choices"] if c["id"]==action),None)
+        if not choice:
+            raise HTTPException(409,"Событие завершено")
+        cost=choice["stamina_cost"]
+        effort=min(char.stamina,cost)
+        char.stamina=min(char.max_stamina,char.stamina-effort+choice.get("stamina_restore",0))
+        bonus=choice.get("defense_contribution",0) if effort==cost else 0
+        char.narrative={**char.narrative,"night_index":index+1,"defense":char.narrative.get("defense",0)+bonus}
+        char.traits={**char.traits,**{k:char.traits.get(k,0)+v for k,v in choice["trait_delta"].items()}}
+        st.chronicle.append({"type":"FIRST_NIGHT","label":choice["chronicle_entry"]})
+        char.biography_log=[*char.biography_log,{"ts":"night_1","text":choice["chronicle_entry"]}]
     elif "dialogue" in current:
         if not engine.choose_dialogue_option(st, key, st.current_dialogue_node, action).ok:
             raise HTTPException(409, "Ответ недоступен")
@@ -176,6 +200,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == char.hut_id,
                               HutRoom.room_code == "cellar_1").with_for_update())
         room.is_unlocked = True
+        char.room_location="izba"
+        char.pos_x,char.pos_y=pos[0]/540,pos[1]/960
         char.onboarding_step = 5
         char.unlocked_recipes = list(dict.fromkeys([*char.unlocked_recipes, "knotted_cudgel"]))
         db.add(Item(owner_char_id=char.id, hut_id=char.hut_id, category=ItemCategory.WEAPON,

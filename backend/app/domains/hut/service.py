@@ -39,6 +39,10 @@ def compute_msk_cycle(now_utc: datetime | None = None) -> tuple[HutPhase, int, s
     hh = rem_sec // 3600
     mm = (rem_sec % 3600) // 60
     return phase, day_number, f"{hh:02d}:{mm:02d} до 00:00 МСК"
+import json
+floors=json.loads((settings.game_data_dir/"floors.json").read_text())["floors"]
+
+
 def peddler_stock_for_day() -> dict:
     return {
         offer.template_code: offer.model_dump(exclude={"template_code"})
@@ -87,6 +91,7 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
         },
         "customization_completed": bool(char.customization_completed),
         "is_online": str(char.id) in online_set,
+        "in_home":bool((char.narrative or {}).get("resident") or char.onboarding_step>=5) and not (char.narrative or {}).get("edge"),
         "room_location": char.room_location,
         "pos_x": char.pos_x,
         "pos_y": char.pos_y,
@@ -295,6 +300,7 @@ class HutService:
                 "day_number": server_day,
                 "msk_countdown": countdown,
                 "season_chapter": hut.season_chapter,
+                "next_floor":next((f for f in floors if f["id"] not in {r.room_code for r in rooms if r.is_unlocked}),None),
                 "door_hp": hut.door_hp,
                 "door_max_hp": hut.door_max_hp,
                 "tunnel_level": hut.tunnel_level,

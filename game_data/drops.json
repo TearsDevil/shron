@@ -163,6 +163,14 @@
     "min_qty": 1,
     "max_qty": 1,
     "chance": 0.35
+   },
+   {
+    "template_code": "marsh_ore",
+    "name": "Болотная руда",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 4,
+    "chance": 0.5
    }
   ],
   "well_clue_loot": [
@@ -173,6 +181,14 @@
     "min_qty": 1,
     "max_qty": 1,
     "chance": 0.65
+   },
+   {
+    "template_code": "marsh_slime",
+    "name": "Болотная слизь",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 2,
+    "chance": 0.5
    }
   ],
   "boundary_stone_loot": [
@@ -207,6 +223,14 @@
     "min_qty": 1,
     "max_qty": 1,
     "chance": 0.35
+   },
+   {
+    "template_code": "rune_key",
+    "name": "Рунный ключ",
+    "category": "RESOURCE",
+    "min_qty": 1,
+    "max_qty": 1,
+    "chance": 0.5
    }
   ],
   "khort_trophy_loot": [

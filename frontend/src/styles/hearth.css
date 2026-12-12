@@ -60,3 +60,8 @@
 .home button{padding:8px 6px}
 .receipt{position:absolute;top:24%;padding:10px;background:#241710e6;pointer-events:none}
 .story-error{cursor:pointer}
+.neighbor{transition:left .55s linear,top .55s linear;text-align:center;text-shadow:0 2px 3px black}
+.neighbor small{position:relative;bottom:20px}
+.hearth .neighbor img{animation:none}
+.modal-backdrop{padding-top:calc(10px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.oak-modal{max-height:100%;overflow-y:auto;touch-action:pan-y}

@@ -1,0 +1,93 @@
+{
+ "schema_version": "0.3.0",
+ "phase": "FIRST_NIGHT",
+ "canonical_mode": "LAST_HEARTH",
+ "siege_waves_msk": [
+  "03:00",
+  "13:00",
+  "21:00"
+ ],
+ "events": [
+  {
+   "id": "fn_01_door_scratching",
+   "title": "Скрежет в дубовый засов",
+   "description": "В темноте за дверью раздаётся глухой скрежет, словно кто-то проверяет прочность дерева и железа.",
+   "choices": [
+    {
+     "id": "brace_door_and_watch",
+     "label": "Подпереть засов и встать в дозор с дубиной",
+     "stamina_cost": 10,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "defense_contribution": 18,
+     "chronicle_entry": "Встал у двери во время первой ночной тревоги."
+    },
+    {
+     "id": "tend_hearth_and_ready_trap",
+     "label": "Подбросить жару в печь и подготовить встречу",
+     "stamina_cost": 8,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "defense_contribution": 14,
+     "chronicle_entry": "Поддержал огонь в очаге и подготовил защиту к ночи."
+    }
+   ]
+  },
+  {
+   "id": "fn_02_mist_at_windows",
+   "title": "Холодный морок у окон",
+   "description": "По стёклам скользит серая дымка, а в углу избы становится зябко, несмотря на огонь печи.",
+   "choices": [
+    {
+     "id": "keep_steady_breath",
+     "label": "Сохранить спокойствие и следить за пламенем",
+     "stamina_cost": 6,
+     "trait_delta": {
+      "SEER": 1
+     },
+     "defense_contribution": 12,
+     "chronicle_entry": "Удержал ровный взгляд перед лицом первого ночного морока."
+    },
+    {
+     "id": "share_warmth_with_all",
+     "label": "Поделиться припасами и перемолвиться с соседями",
+     "stamina_cost": 6,
+     "trait_delta": {
+      "FOLKSY": 1
+     },
+     "defense_contribution": 14,
+     "chronicle_entry": "Сплотил укрывшихся перед первой ночью."
+    }
+   ]
+  },
+  {
+   "id": "fn_03_dawn_after_first_night",
+   "title": "Первый рассвет в «Последнем очаге»",
+   "description": "Сквозь щели сруба пробивается бледный рассвет. Ночь позади, но дыхание Чёрного Мора не ушло.",
+   "choices": [
+    {
+     "id": "plan_morning_scouting",
+     "label": "Собраться с силами и наметить утренний выход",
+     "stamina_cost": 0,
+     "stamina_restore": 20,
+     "trait_delta": {
+      "DARING": 1
+     },
+     "chronicle_entry": "Встретил первый рассвет в «Последнем очаге» и готов к новым вылазкам."
+    },
+    {
+     "id": "check_supplies_and_cellar",
+     "label": "Проверить припасы, инвентарь и спуститься в мастерскую",
+     "stamina_cost": 0,
+     "stamina_restore": 20,
+     "trait_delta": {
+      "CAUTIOUS": 1
+     },
+     "chronicle_entry": "Пережил первую ночь и привёл в порядок припасы и мастерскую."
+    }
+   ]
+  }
+ ]
+}

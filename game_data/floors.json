@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.3.0",
+  "floors": [
+    {
+      "floor": 1,
+      "id": "cellar_1",
+      "name": "Сырая клеть",
+      "cost": {
+        "starosta_key": 1
+      }
+    },
+    {
+      "floor": 2,
+      "id": "butchery_2",
+      "name": "Хранилище припасов / Мясницкий погреб",
+      "cost": {
+        "dry_branch": 20,
+        "bast": 10,
+        "wolf_fang": 5
+      }
+    },
+    {
+      "floor": 3,
+      "id": "smeltery_3",
+      "name": "Помещение древних обрядов / Старая плавильня",
+      "cost": {
+        "marsh_ore": 15,
+        "rusty_nails": 10,
+        "bog_amber": 1
+      }
+    },
+    {
+      "floor": 4,
+      "id": "herbalist_4",
+      "name": "Забытый комплекс / Знахарский чулан",
+      "cost": {
+        "eternal_ember": 2,
+        "marsh_slime": 5
+      }
+    },
+    {
+      "floor": 5,
+      "id": "sanctum_5",
+      "name": "Тайна происхождения / Запечатанное капище",
+      "cost": {
+        "rune_key": 1
+      }
+    }
+  ]
+}

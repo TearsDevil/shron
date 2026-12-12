@@ -1,3 +1,4 @@
+import {Community} from "./Community";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useState } from "react";
 import { HutPhaseActions } from "./HutPhaseActions";
@@ -249,6 +250,7 @@ export const ChestModal: React.FC = () => {
               {storageEntries.map(([code, qty]) => `${code} ×${qty}`).join(", ")}
             </div>
           )}
+          {me.onboarding_step>=5 && <Community/>}
           {me.onboarding_step === 4 ? (
             <>
               <p style={{ fontSize: 12.5, lineHeight: 1.4 }}>

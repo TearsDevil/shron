@@ -63,31 +63,6 @@ async def get_hut_snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Datab
     return await snapshot_for(db, await load_character(db, user_id))
 
 
-@router.post("/move")
-async def move_character(body: MoveRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
-    char = await load_character(db, user_id, lock=True)
-    if body.room_location != "izba":
-        room = await db.scalar(select(HutRoom).where(
-            HutRoom.hut_id == char.hut_id, HutRoom.room_code == body.room_location,
-        ))
-        if room is None or not room.is_unlocked or char.onboarding_step < 3:
-            raise HTTPException(403, "Помещение закрыто")
-    char.room_location = body.room_location
-    bounds = game_data_manager.current.world_rules.rooms[body.room_location].bounds
-    char.pos_x = max(bounds.min_x, min(bounds.max_x, body.pos_x))
-    char.pos_y = max(bounds.min_y, min(bounds.max_y, body.pos_y))
-    await db.commit()
-    resident = serialize_character_public(char, await ws_manager.get_online_char_ids(char.hut_id))
-    result = {
-        "char_id": str(char.id), "room_location": char.room_location,
-        "pos_x": char.pos_x, "pos_y": char.pos_y,
-    }
-    await ws_manager.broadcast_hut(
-        char.hut_id, "PLAYER_MOVED", {**result, "resident": resident}, exclude_char_id=char.id,
-    )
-    return result
-
-
 @router.post("/onboarding/stoke-stove")
 async def stoke_stove(body: StoveRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
     return await sync_hut(db, user_id, await HutService.stoke_stove(db, user_id, body.choice))
@@ -164,3 +139,55 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     )
     await db.commit()
     return await sync_hut(db, user_id, {"message": f"Получено: {offer['name']}"})
+
+
+class CommunityAction(BaseModel):
+    revision: int
+    code: str = Field(max_length=48)
+
+
+@router.post("/community")
+async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncSession=Database):
+    from app.domains.hut.service import floors
+    hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
+    house=await db.scalar(select(Hut).where(Hut.id==hut_id).with_for_update())
+    char=await load_character(db,user_id,lock=True)
+    if char.onboarding_step<5 or (char.narrative or {}).get("edge"):
+        raise HTTPException(409,"Вернитесь в общую избу")
+    flags=dict(house.world_flags)
+    if body.revision!=flags.get("community_rev",0):
+        raise HTTPException(409,"Запасы изменились. Проверьте ларь.")
+    stock=dict(house.shared_storage)
+    if body.code=="reinforce":
+        if house.door_hp>=house.door_max_hp or stock.get("dry_branch",0)<1:
+            raise HTTPException(409,"Для ремонта нужен сухой сук и повреждённая дверь")
+        stock["dry_branch"]-=1
+        house.door_hp=min(house.door_max_hp,house.door_hp+15)
+        note="Укреплена дверь"
+    elif body.code=="unlock":
+        rooms={r.room_code:r for r in (await db.scalars(select(HutRoom).where(HutRoom.hut_id==hut_id).with_for_update())).all()}
+        floor=next((f for f in floors if not rooms[f["id"]].is_unlocked),None)
+        if not floor or any(stock.get(k,0)<v for k,v in floor["cost"].items()):
+            raise HTTPException(409,"Недостаточно общих припасов")
+        for k,v in floor["cost"].items():
+            stock[k]-=v
+        room=rooms[floor["id"]]
+        room.is_unlocked=True
+        if floor["floor"]==5:
+            room.stations={**room.stations,"altar":1}
+        house.season_chapter=max(house.season_chapter,floor["floor"])
+        note="Открыт этаж · "+floor["name"]
+    else:
+        item=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.template_code==body.code,
+                              Item.category==ItemCategory.RESOURCE,Item.quantity>0).limit(1).with_for_update())
+        if not item:
+            raise HTTPException(409,"В сумке нет материала")
+        stock[body.code]=stock.get(body.code,0)+1
+        item.quantity-=1
+        if item.quantity==0:
+            await db.delete(item)
+        note=char.name+" пополняет общий ларь"
+    house.shared_storage=stock
+    house.world_flags={**flags,"community_rev":body.revision+1,"community_note":note}
+    await db.commit()
+    return await sync_hut(db,user_id,{"note":note})
