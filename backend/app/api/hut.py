@@ -24,7 +24,7 @@ Database = Depends(get_db)
 
 async def load_character(db: AsyncSession, user_id: uuid.UUID, *, lock: bool = False) -> Character:
     query = select(Character).where(Character.user_id == user_id)
-    char = await db.scalar(query.with_for_update() if lock else query)
+    char = await db.scalar(query.with_for_update().execution_options(populate_existing=True) if lock else query)
     if char is None:
         raise HTTPException(404, "Персонаж не найден")
     return char
@@ -115,6 +115,8 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     hut = await db.scalar(select(Hut).where(Hut.id == current.hut_id).with_for_update())
     char = await load_character(db, user_id, lock=True)
     phase, day, _ = compute_msk_cycle()
+    if (char.narrative or {}).get("edge"):
+        raise HTTPException(409,"Сначала вернись из вылазки")
     if phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
         raise HTTPException(409, "Коробейник торгует днём после обучения")
     stock = dict(hut.peddler_stock)

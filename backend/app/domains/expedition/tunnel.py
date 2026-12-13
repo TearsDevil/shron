@@ -42,7 +42,7 @@ async def execute_night_tunnel_sortie(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала отоприте люк в Сырую клеть",
             )
-        if char.status != CharacterStatus.IDLE or char.hp <= 20:
+        if (char.narrative or {}).get("edge") or char.status != CharacterStatus.IDLE or char.hp <= 20:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="С такими ранами в узкий земляной лаз не пролезть",

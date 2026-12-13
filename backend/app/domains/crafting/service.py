@@ -84,6 +84,8 @@ class CraftingService:
         char = await db.scalar(query.with_for_update() if lock else query)
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        if lock and (char.narrative or {}).get("edge"):
+            raise HTTPException(409, "Сначала вернись из вылазки")
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == char.hut_id))).scalars().all()
         return char, {r.room_code: r for r in rooms}
     @staticmethod

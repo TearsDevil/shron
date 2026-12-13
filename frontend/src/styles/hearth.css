@@ -32,7 +32,7 @@
 .looks button {padding:2px;margin:3px 0}
 .looks img {height:min(8dvh,76px);object-fit:contain}
 .looks button[aria-pressed=true] {border:2px solid #ffd78d;background:#905226}
-.story-error {position:absolute;top:20%;background:#652719;padding:14px;z-index:8}
+.story-error {position:absolute;top:20%;padding:8px;z-index:8}
 .open-story {position:absolute;right:12px;bottom:calc(105px + var(--safe-bottom));z-index:3;font-size:14px}
 .hearth header{padding-top:calc(10px + max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))}
 .hearth{--safe-bottom:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px));height:var(--tg-viewport-stable-height,100dvh)}

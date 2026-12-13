@@ -18,6 +18,7 @@ export type ModalKind =
   | "WORKBENCH"
   | "BAG"
   | "CHEST"
+  | "COMMUNITY"
   | "CHRONICLE";
 export interface InventoryItem {
   id: string;

@@ -174,20 +174,15 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
 
 DEFAULT_CELLAR_1_NAVMESH = RoomNavMesh(
     room_id="cellar_1",
-    walkable_polygon=[
-        (145.0, 645.0),
-        (430.0, 645.0),
-        (465.0, 865.0),
-        (120.0, 865.0),
-    ],
-    obstacles=[
-        [(120.0, 645.0), (245.0, 645.0), (245.0, 735.0), (120.0, 735.0)],
-    ],
+    # Floor below the workbench, stool and arched doorway (540 x 960).
+    walkable_polygon=[(94., 801.), (285., 748.), (352., 744.), (430., 778.),
+                      (445., 849.), (335., 889.), (117., 863.)],
+    obstacles=[[(98., 740.), (208., 740.), (208., 787.), (98., 803.)]],
     waypoints={
-        "wp_stairs": (290.0, 660.0),
-        "wp_workbench": (258.0, 710.0),
-        "wp_rune_door": (405.0, 690.0),
-        "wp_center": (300.0, 780.0),
+        "wp_stairs": (309., 806.),
+        "wp_workbench": (192., 814.),
+        "wp_rune_door": (380., 791.),
+        "wp_center": (277., 835.),
     },
     edges=[
         ("wp_stairs", "wp_workbench"),
@@ -199,7 +194,7 @@ DEFAULT_CELLAR_1_NAVMESH = RoomNavMesh(
 
 FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
     ("izba", "cellar_1"): FloorTransition("izba", "cellar_1", 1, "izba_hatch", (285.0, 735.0)),
-    ("cellar_1", "izba"): FloorTransition("cellar_1", "izba", 1, "cellar1_stairs_up", (290.0, 660.0)),
+    ("cellar_1", "izba"): FloorTransition("cellar_1", "izba", 1, "cellar1_stairs_up", (309., 806.)),
 }
 
 

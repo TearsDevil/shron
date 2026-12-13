@@ -1,0 +1,3354 @@
+{
+ "areas": [
+  [
+   "overgrown_edge",
+   "Заросшая опушка"
+  ],
+  [
+   "rotting_marsh",
+   "Гнилая топь"
+  ],
+  [
+   "burnt_graveyard",
+   "Горелый погост"
+  ],
+  [
+   "ancient_sanctum",
+   "Древнее капище"
+  ]
+ ],
+ "recovery_seconds": 120,
+ "loss_ratio": 0.5,
+ "events": [
+  {
+   "id": "PROP_042_EVT_OE_01",
+   "location": "overgrown_edge",
+   "title": "Гнилой сруб у колодца",
+   "text": "Сруб колодца оброс мокрой осокой. На мокрой доске видны свежие царапины и тёмные капли.",
+   "danger_signs": [
+    "свежие царапины по краю сруба",
+    "гнилостный запах со дна"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Опустить крюк и потянуть бадью",
+     "action_cost": {
+      "stamina": 8,
+      "time_min": 10
+     },
+     "trait_affinity": "CAUTIOUS",
+     "equipment_synergy": [
+      "rope",
+      "hook"
+     ],
+     "possible_outcomes": [
+      {
+       "chance": 0.55,
+       "loot_gain": [
+        "rusty_nails",
+        "bast"
+       ],
+       "set_flags": []
+      },
+      {
+       "chance": 0.3,
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 20
+       },
+       "loot_loss_ratio": 0.25
+      },
+      {
+       "chance": 0.15,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 12
+       },
+       "supplies_loss": {
+        "dry_branch": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Заглянуть внутрь, держа факел или фонарь",
+     "action_cost": {
+      "stamina": 5,
+      "supplies": {
+       "dry_branch": 1
+      }
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.6,
+       "loot_gain": [
+        "bog_amber"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_WELL_SEEN"
+       ]
+      },
+      {
+       "chance": 0.4,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       },
+       "stamina_loss": 10
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "label": "Обойти сруб стороной",
+     "action_cost": {
+      "stamina": 2
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "loot_gain": [
+        "dry_branch"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_02",
+   "location": "overgrown_edge",
+   "title": "Хруст за берёзовым валежником",
+   "text": "В зарослях что-то тяжёлое задело сушняк. Трава примята широким кругом.",
+   "danger_signs": [
+    "примятая трава в круг",
+    "резкий хруст сухих веток"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Замереть и прислушаться",
+     "action_cost": {
+      "stamina": 4
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "wolf_sinew"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_AVOIDED_STALKER"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "stamina_loss": 14,
+       "loot_loss_ratio": 0.2
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Ударить суком или орудием по кустам на опережение",
+     "action_cost": {
+      "stamina": 12
+     },
+     "trait_affinity": "DARING",
+     "equipment_synergy": [
+      "weapon"
+     ],
+     "possible_outcomes": [
+      {
+       "chance": 0.5,
+       "loot_gain": [
+        "rawhide_strap",
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "gear_wear": {
+        "slot": "MAIN_HAND",
+        "amount": 25
+       },
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 14
+       }
+      },
+      {
+       "chance": 0.2,
+       "gear_break_risk": "MAIN_HAND",
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 22
+       }
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "label": "Бросить приманку и отойти к тропе",
+     "action_cost": {
+      "stamina": 6,
+      "supplies": {
+       "bast": 1
+      }
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "set_flags": [
+        "PROP_042_FLAG_LURE_USED"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "loot_loss_ratio": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_03",
+   "location": "overgrown_edge",
+   "title": "Зарубки на межевом камне",
+   "text": "На замшелом межевом камне свежие зарубки и обрывок кожи от ремня.",
+   "danger_signs": [
+    "свежие сколы на мху",
+    "обрывок старого ремня"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MEZHA_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 5
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Осмотреть след вдоль межи",
+     "action_cost": {
+      "stamina": 7
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_1"
+       ],
+       "loot_gain": [
+        "bast"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Поддеть камень рычагом",
+     "action_cost": {
+      "stamina": 14
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.5,
+       "loot_gain": [
+        "rusty_nails"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_1"
+       ]
+      },
+      {
+       "chance": 0.5,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 15
+       },
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "label": "Не трогать межу и пойти дальше",
+     "action_cost": {
+      "stamina": 2
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_SPARED"
+       ],
+       "delayed_effect": {
+        "in_expeditions": 2,
+        "flag": "PROP_042_FLAG_MEZHA_STAGE_1"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_04",
+   "location": "overgrown_edge",
+   "title": "Опрокинутый воз у плетня",
+   "text": "Ось сломана, колесо ушло в грязь. Под рогожей темнеет что-то тяжёлое.",
+   "danger_signs": [
+    "треснутая ось с прелой щепой",
+    "тень за плетнём"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Вытащить тюк из-под рогожи",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.6,
+       "loot_gain": [
+        "hazel_rod",
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.4,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 11
+       },
+       "loot_loss_ratio": 0.2
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Снять с телеги добротные колья и лыко",
+     "action_cost": {
+      "stamina": 7
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "loot_gain": [
+        "bast",
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "stamina_loss": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_05",
+   "location": "overgrown_edge",
+   "title": "Туманный провал на тропе",
+   "text": "Низина заполнилась белёсым дымом, хотя ветра нет. В нём теряются ориентиры.",
+   "danger_signs": [
+    "неподвижный туман у земли",
+    "глухой звук шагов в стороне"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 5
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Идти по краю кроны, держась за ветви",
+     "action_cost": {
+      "stamina": 10
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "stamina_loss": 4
+      },
+      {
+       "chance": 0.3,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 10
+       },
+       "gear_wear": {
+        "slot": "ARMOR",
+        "amount": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Пересечь низину напрямик",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.45,
+       "loot_gain": [
+        "bog_amber"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MIST_MARKED"
+       ]
+      },
+      {
+       "chance": 0.55,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       },
+       "loot_loss_ratio": 0.3
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "label": "Разжечь малый огонь из сушняка",
+     "action_cost": {
+      "stamina": 6,
+      "supplies": {
+       "dry_branch": 2
+      }
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 0.85,
+       "loot_gain": [
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.15,
+       "stamina_loss": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_06",
+   "location": "overgrown_edge",
+   "title": "Брошенный лесной лагерь",
+   "text": "Зола в очаге уже остыла, рядом валяется сломанный посох и пустая фляга.",
+   "danger_signs": [
+    "холодная зола с обрывками ткани",
+    "сломанный посох у сосны"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MIKULA_RESOLVED"
+    ]
+   },
+   "weight": 9,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 5
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Обыскать подстилку и угли",
+     "action_cost": {
+      "stamina": 6
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "rusty_nails",
+        "dry_branch"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_1"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 9
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Позвать вполголоса и оглядеть опушку",
+     "action_cost": {
+      "stamina": 7
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_1",
+        "PROP_042_FLAG_CALLED_MIKULA"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "stamina_loss": 13,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_07",
+   "location": "overgrown_edge",
+   "title": "Трутовая шляпка на старом пне",
+   "text": "На трухлявом пне вырос плотный трутовик, но у корней кто-то рыл землю.",
+   "danger_signs": [
+    "свежевырытая земля у корней",
+    "пучки серой шерсти на коре"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 4
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Срезать трутовик ножом или орудием",
+     "action_cost": {
+      "stamina": 5
+     },
+     "equipment_synergy": [
+      "tool",
+      "weapon"
+     ],
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "loot_gain": [
+        "dry_branch",
+        "bast"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 15
+       },
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 8
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Вырвать руками и сразу уйти",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.6,
+       "loot_gain": [
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.4,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 12
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_08",
+   "location": "overgrown_edge",
+   "title": "Знак знахарки на развилке",
+   "text": "На ветке повязан узелок с сушёной травой — метка Улиты из дальнего двора.",
+   "danger_signs": [
+    "почерневшая повязка на ветке",
+    "горький запах полыни"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MARSH_STAGE_1"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MARSH_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 4
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Забрать узелок и следовать указанию",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.85,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_2"
+       ],
+       "loot_gain": [
+        "bast"
+       ]
+      },
+      {
+       "chance": 0.15,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Оставить знак нетронутым",
+     "action_cost": {
+      "stamina": 2
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_2",
+        "PROP_042_FLAG_LEFT_ULITA_MARK"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_09",
+   "location": "overgrown_edge",
+   "title": "Ржавый капкан в ежевике",
+   "text": "Под колючими плетями блестит стальная дуга. Пружина взведена.",
+   "danger_signs": [
+    "блеск металла под ежевикой",
+    "придавленный прут у чеки"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 9,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Осторожно сбить пружину длинной палкой",
+     "action_cost": {
+      "stamina": 7
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "loot_gain": [
+        "rusty_nails"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 13
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Попытаться снять капкан целиком",
+     "action_cost": {
+      "stamina": 11
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.45,
+       "loot_gain": [
+        "rusty_nails",
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.55,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 24
+       },
+       "gear_wear": {
+        "slot": "ARMOR",
+        "amount": 20
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_10",
+   "location": "overgrown_edge",
+   "title": "Ручей с мутной отмелью",
+   "text": "Вода в ручье тянет ил, а на песчаной косе лежит обломок кости.",
+   "danger_signs": [
+    "мутная пена у берега",
+    "размытый берег с провалами"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 5
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Просеять песок на отмели",
+     "action_cost": {
+      "stamina": 8
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "stamina_loss": 12,
+       "loot_loss_ratio": 0.15
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Набрать воды из протока",
+     "action_cost": {
+      "stamina": 4
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "stamina_restore": 10
+      },
+      {
+       "chance": 0.3,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_11",
+   "location": "overgrown_edge",
+   "title": "Глухой звон в безветрии",
+   "text": "Кроны не шелохнутся, но где-то впереди раздаётся низкий медный гул.",
+   "danger_signs": [
+    "низкий гул без ветра",
+    "птицы сорвались с веток"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_BELL_STAGE_1"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_BELL_RESOLVED"
+    ]
+   },
+   "weight": 9,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Пойти на звук, прикрыв рот тканью",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_2"
+       ],
+       "loot_gain": [
+        "hazel_rod"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "stamina_loss": 16,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Свернуть на обратную тропу",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_12",
+   "location": "overgrown_edge",
+   "title": "Дупло с восковыми сотами",
+   "text": "В расколе старого дуба тёмный воск и запах дикого мёда с примесью смолы.",
+   "danger_signs": [
+    "смолистые потёки по коре",
+    "низкое жужжание в дупле"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Выкурить дымом и взять кусок сот",
+     "action_cost": {
+      "stamina": 7,
+      "supplies": {
+       "dry_branch": 1
+      }
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "loot_gain": [
+        "bast"
+       ],
+       "stamina_restore": 12
+      },
+      {
+       "chance": 0.2,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Зачерпнуть рукой вслепую",
+     "action_cost": {
+      "stamina": 6
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.45,
+       "stamina_restore": 15,
+       "loot_gain": [
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.55,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 14
+       },
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_13",
+   "location": "overgrown_edge",
+   "title": "Следы волочения к оврагу",
+   "text": "По краю оврага тянется широкая борозда, будто волокли мешок с камнями.",
+   "danger_signs": [
+    "глубокая борозда к обрыву",
+    "осыпающаяся кромка грунта"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 7
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Спуститься по склону на верёвке или кореньях",
+     "action_cost": {
+      "stamina": 11
+     },
+     "equipment_synergy": [
+      "rope"
+     ],
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "wolf_sinew",
+        "rusty_nails"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 20
+       },
+       "loot_loss_ratio": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Осмотреть край сверху с безопасного выступа",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "loot_gain": [
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "stamina_loss": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_14",
+   "location": "overgrown_edge",
+   "title": "Тайник под каменной плитой",
+   "text": "Плита у колодца сдвинута на вершок. В щели виднеется промасленный свёрток.",
+   "danger_signs": [
+    "сдвинутая плита с свежим песком",
+    "слабый стук из-под земли"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MEZHA_STAGE_3"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MEZHA_RESOLVED"
+    ]
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Достать свёрток и отнести в схрон",
+     "action_cost": {
+      "stamina": 10
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "loot_gain": [
+        "bog_amber",
+        "rusty_nails"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_RESOLVED",
+        "PROP_042_FLAG_STASH_CLAIMED"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 14
+       },
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_RESOLVED"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Оставить знак Бориславу и не брать свёрток",
+     "action_cost": {
+      "stamina": 6
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_RESOLVED",
+        "PROP_042_FLAG_STASH_SHARED"
+       ],
+       "loot_gain": [
+        "bast"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_15",
+   "location": "overgrown_edge",
+   "title": "Сломанная ветвь с синеватым изломом",
+   "text": "Слом свежий, но древесина внутри отливает мертвенной синевой и не горит.",
+   "danger_signs": [
+    "синеватый срез без смолы",
+    "остывший воздух вокруг ветви"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 9,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 5
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Взять образец для проверки на верстаке",
+     "action_cost": {
+      "stamina": 6
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "loot_gain": [
+        "hazel_rod"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_BLUEWOOD_SAMPLE"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Пройти мимо",
+     "action_cost": {
+      "stamina": 2
+     },
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "stamina_loss": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_OE_16",
+   "location": "overgrown_edge",
+   "title": "Пустой силок у тропы",
+   "text": "Петля оборвана с силой; рядом видны клочья серой шерсти и капли смолы.",
+   "danger_signs": [
+    "разорванная петля из жилы",
+    "клочья шерсти на кустах"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 5
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Собрать уцелевшие жилы и прутья",
+     "action_cost": {
+      "stamina": 6
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "loot_gain": [
+        "wolf_sinew",
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 9
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Переставить петлю на новый проход",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "set_flags": [
+        "PROP_042_FLAG_SNARE_RESET"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 15
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_01",
+   "location": "rotting_marsh",
+   "title": "Пузыри над топким омутом",
+   "text": "Поверхность топи вздувается жирными пузырями; от воды тянет болотной гарью.",
+   "danger_signs": [
+    "частые пузыри у коряги",
+    "тяжёлый смрад болотного газа"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MARSH_RESOLVED"
+    ]
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Проверить дно шестом с твёрдой кочки",
+     "action_cost": {
+      "stamina": 10
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "bog_amber"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_1"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "poison": {
+        "severity": "medium",
+        "duration_expeditions": 2
+       },
+       "stamina_loss": 14
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Шагнуть на зыбкую кочку за добычей",
+     "action_cost": {
+      "stamina": 12
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.45,
+       "loot_gain": [
+        "bog_amber",
+        "wolf_sinew"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_1"
+       ]
+      },
+      {
+       "chance": 0.55,
+       "poison": {
+        "severity": "medium",
+        "duration_expeditions": 2
+       },
+       "loot_loss_ratio": 0.35,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 14
+       }
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "label": "Отойти на сухой мох",
+     "action_cost": {
+      "stamina": 4
+     },
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_02",
+   "location": "rotting_marsh",
+   "title": "Блуждающий огонёк над осокой",
+   "text": "Тусклый жёлтый свет пляшет над водой и манит в сторону провала.",
+   "danger_signs": [
+    "неподвижный воздух вокруг огонька",
+    "пропажа кваканья лягушек"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 7
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Не смотреть на свет и идти по ветру",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "loot_gain": [
+        "bast"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "stamina_loss": 15
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Подойти ближе и разглядеть источник",
+     "action_cost": {
+      "stamina": 10
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.4,
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.6,
+       "poison": {
+        "severity": "medium",
+        "duration_expeditions": 2
+       },
+       "loot_loss_ratio": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_03",
+   "location": "rotting_marsh",
+   "title": "Трухлявая гать через трясину",
+   "text": "Брёвна гати прогнили в середине; под одним из них хлюпает чёрная жижа.",
+   "danger_signs": [
+    "просевшие брёвна с чёрной тиной",
+    "треск гнилой заболони"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Переползти или идти медленно по краям",
+     "action_cost": {
+      "stamina": 11
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "stamina_loss": 5
+      },
+      {
+       "chance": 0.3,
+       "gear_wear": {
+        "slot": "ARMOR",
+        "amount": 20
+       },
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 12
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Подложить сухой сук и перебежать",
+     "action_cost": {
+      "stamina": 9,
+      "supplies": {
+       "dry_branch": 1
+      }
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "loot_gain": [
+        "rusty_nails"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 18
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_04",
+   "location": "rotting_marsh",
+   "title": "Ходок Микула у сломанной гати",
+   "text": "Из-за коряги выглядывает Микула: нога перевязана тряпицей, дыхание сбито.",
+   "danger_signs": [
+    "кровавый след на мху",
+    "прерывистое дыхание в камышах"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MIKULA_STAGE_1"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MIKULA_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Отдать припасы и помочь подняться",
+     "action_cost": {
+      "stamina": 10,
+      "supplies": {
+       "bast": 1
+      }
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_2",
+        "PROP_042_FLAG_MIKULA_SAVED"
+       ],
+       "loot_gain": [
+        "wolf_sinew"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Взять его дорожный мешок и уйти",
+     "action_cost": {
+      "stamina": 6
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "loot_gain": [
+        "bog_amber",
+        "rusty_nails"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_2",
+        "PROP_042_FLAG_MIKULA_BETRAYED"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 15
+       },
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_2",
+        "PROP_042_FLAG_MIKULA_BETRAYED"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_05",
+   "location": "rotting_marsh",
+   "title": "Кислая роса на болотном вереске",
+   "text": "Кусты покрыты липкой влагой; от прикосновения щиплет кожу.",
+   "danger_signs": [
+    "липкий налёт на листьях",
+    "едкий кислый запах"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Собрать росу в склянку или ткань",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       },
+       "gear_wear": {
+        "slot": "ARMOR",
+        "amount": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Не касаться зарослей",
+     "action_cost": {
+      "stamina": 4
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "stamina_loss": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_06",
+   "location": "rotting_marsh",
+   "title": "Затонувший воз в тине",
+   "text": "Из грязи торчит оглобля старого воза; у обода застрял тёмный сосуд.",
+   "danger_signs": [
+    "засасывающая тина вокруг обода",
+    "тёмный сосуд с плотной пробкой"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MARSH_STAGE_2"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MARSH_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 9
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Зацепить сосуд багром или веткой",
+     "action_cost": {
+      "stamina": 10
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_3"
+       ],
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "loot_loss_ratio": 0.25,
+       "stamina_loss": 14
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Залезть в трясину за сосудом",
+     "action_cost": {
+      "stamina": 14
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.5,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_STAGE_3"
+       ],
+       "loot_gain": [
+        "bog_amber",
+        "wolf_sinew"
+       ]
+      },
+      {
+       "chance": 0.5,
+       "poison": {
+        "severity": "medium",
+        "duration_expeditions": 2
+       },
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 22
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_07",
+   "location": "rotting_marsh",
+   "title": "Коряга в форме согнутой спины",
+   "text": "В полумраке коряга похожа на сгорбленного человека; при шаге в сторону вода рябит.",
+   "danger_signs": [
+    "рябь по воде без ветра",
+    "неподвижная тень в камыше"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 9,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 7
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Ударить по коряге древком с берега",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.55,
+       "loot_gain": [
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.45,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 16
+       },
+       "gear_wear": {
+        "slot": "MAIN_HAND",
+        "amount": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Обойти широкой дугой по кочкам",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.85,
+       "stamina_loss": 5
+      },
+      {
+       "chance": 0.15,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_08",
+   "location": "rotting_marsh",
+   "title": "Всплывший обломок с клеймом",
+   "text": "На плоском обломке дерева проступает клеймо, знакомое по старому погосту.",
+   "danger_signs": [
+    "клеймо на тёмном дереве",
+    "водоворот у корней ольхи"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_BELL_STAGE_3"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_BELL_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Выловить обломок и сохранить",
+     "action_cost": {
+      "stamina": 9
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_4"
+       ],
+       "loot_gain": [
+        "rusty_nails"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       },
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_4"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Оттолкнуть прочь в тину",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_09",
+   "location": "rotting_marsh",
+   "title": "Гнездо болотной птицы на кочке",
+   "text": "В сухом гнезде лежат гладкие камешки и тусклая бусина.",
+   "danger_signs": [
+    "шипение в зарослях сзади",
+    "топкая корка вокруг кочки"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 9,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 6
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Взять бусину и отступить",
+     "action_cost": {
+      "stamina": 7
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 13
+       },
+       "loot_loss_ratio": 0.2
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Оставить гнездо в покое",
+     "action_cost": {
+      "stamina": 3
+     },
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "stamina_loss": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_RM_10",
+   "location": "rotting_marsh",
+   "title": "Просевшая тропа у мертвого леса",
+   "text": "Сухие стволы стоят без коры; почва под ногами пружинит и оседает.",
+   "danger_signs": [
+    "оседающий мох под шагами",
+    "треск сухих стволов сверху"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 7
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Ускорить шаг к твёрдой гриве",
+     "action_cost": {
+      "stamina": 12
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "stamina_loss": 6
+      },
+      {
+       "chance": 0.35,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 15
+       },
+       "gear_wear": {
+        "slot": "ARMOR",
+        "amount": 18
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Идти с паузами, проверяя опору",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "loot_gain": [
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_01",
+   "location": "burnt_graveyard",
+   "title": "Оплавленная бронза в золе погоста",
+   "text": "Среди чёрных головёшек виднеется оплавленный металл и почерневший крест.",
+   "danger_signs": [
+    "ещё тёплая зола под пеплом",
+    "обрушенная балка над проходом"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "PROP_042_FLAG_BELL_RESOLVED"
+    ]
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Разгрести золу кочергой или палкой",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "loot_gain": [
+        "rusty_nails"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_1"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 14
+       },
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Схватить металл сразу",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.5,
+       "loot_gain": [
+        "rusty_nails",
+        "bone_hook"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_1"
+       ]
+      },
+      {
+       "chance": 0.5,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 22
+       },
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_02",
+   "location": "burnt_graveyard",
+   "title": "Перекошенный крест у ограды",
+   "text": "Старый крест накренился; у его основания виден угол вкопанного ларца.",
+   "danger_signs": [
+    "подвижный грунт у основания",
+    "резкий запах гари из щели"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Попытаться вытянуть ларец",
+     "action_cost": {
+      "stamina": 12
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.55,
+       "loot_gain": [
+        "bog_amber",
+        "rusty_nails"
+       ]
+      },
+      {
+       "chance": 0.45,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 20
+       },
+       "loot_loss_ratio": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Укрепить крест и не тревожить могильник",
+     "action_cost": {
+      "stamina": 7
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 0.85,
+       "loot_gain": [
+        "dry_branch"
+       ],
+       "set_flags": [
+        "PROP_042_FLAG_GRAVEYARD_RESPECTED"
+       ]
+      },
+      {
+       "chance": 0.15,
+       "stamina_loss": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_03",
+   "location": "burnt_graveyard",
+   "title": "Скрытая закладка Микулы в срубе",
+   "text": "В обугленном срубе спрятан узелок с пометками о ночных тропах.",
+   "danger_signs": [
+    "нетронутый угол среди пепла",
+    "свежий надрез на бревне"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MIKULA_STAGE_2"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MIKULA_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 7
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Забрать узелок и прочесть метки",
+     "action_cost": {
+      "stamina": 8
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_3"
+       ],
+       "loot_gain": [
+        "wolf_sinew",
+        "bast"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 12
+       },
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Осмотреть сруб снаружи, не заходя внутрь",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_STAGE_3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_04",
+   "location": "burnt_graveyard",
+   "title": "Долговая бирка в золе подворья",
+   "text": "Под сгоревшим навесом найдена резная бирка с именем старого старосты.",
+   "danger_signs": [
+    "обвалившийся навес над золой",
+    "глухой шорох за стеной"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MEZHA_STAGE_2"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MEZHA_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Подобрать бирку и осмотреть золу",
+     "action_cost": {
+      "stamina": 9
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_3"
+       ],
+       "loot_gain": [
+        "rusty_nails"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       },
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Не задерживаться на пепелище",
+     "action_cost": {
+      "stamina": 4
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_05",
+   "location": "burnt_graveyard",
+   "title": "Погреб под обугленной часовней",
+   "text": "Дверь погреба приоткрыта; снизу тянет холодом и сырой копотью.",
+   "danger_signs": [
+    "холодный сквозняк из проёма",
+    "гнилые ступени вниз"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_BELL_STAGE_2"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_BELL_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 10
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Спуститься на пару ступеней и забрать свиток/железо",
+     "action_cost": {
+      "stamina": 12
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_3"
+       ],
+       "loot_gain": [
+        "rusty_nails",
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 21
+       },
+       "gear_wear": {
+        "slot": "MAIN_HAND",
+        "amount": 20
+       },
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Прикрыть дверь и уйти",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_STAGE_3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_06",
+   "location": "burnt_graveyard",
+   "title": "Расколотый идол у сарая",
+   "text": "Среди обгорелых досок лежит каменный обломок с вырезанным знаком.",
+   "danger_signs": [
+    "острые сколы камня в пепле",
+    "опасность обвала стены"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_IDOLS_STAGE_1"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_IDOLS_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Зарисовать знак или забрать осколок",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_2"
+       ],
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 14
+       },
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Пройти мимо, не трогая обломок",
+     "action_cost": {
+      "stamina": 4
+     },
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_07",
+   "location": "burnt_graveyard",
+   "title": "Скелет телеги посреди пепелища",
+   "text": "От телеги остались только ободья и почерневшие оглобли.",
+   "danger_signs": [
+    "ржавые гвозди в обугленном дереве",
+    "просевшая яма под колесом"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 7
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Выдернуть гвозди и припасы",
+     "action_cost": {
+      "stamina": 8
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "loot_gain": [
+        "rusty_nails",
+        "dry_branch"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "wound": {
+        "severity": "minor",
+        "hp_loss": 12
+       },
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Обойти стороной",
+     "action_cost": {
+      "stamina": 3
+     },
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "stamina_loss": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_BG_08",
+   "location": "burnt_graveyard",
+   "title": "Пепельный обряд на погосте",
+   "text": "Ветер кружит золу вокруг старого креста; тени удлиняются быстрее обычного.",
+   "danger_signs": [
+    "вихрь золы без сквозняка",
+    "резкий холод у земли"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_BELL_STAGE_4"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_BELL_RESOLVED"
+    ]
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 10
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Провести тихий обряд и уйти до темноты",
+     "action_cost": {
+      "stamina": 11,
+      "supplies": {
+       "dry_branch": 1
+      }
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_RESOLVED",
+        "PROP_042_FLAG_BELL_CALMED"
+       ],
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 20
+       },
+       "set_flags": [
+        "PROP_042_FLAG_BELL_RESOLVED"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Схватить остатки добычи и прорываться",
+     "action_cost": {
+      "stamina": 14
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.5,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_RESOLVED"
+       ],
+       "loot_gain": [
+        "rusty_nails",
+        "wolf_sinew"
+       ]
+      },
+      {
+       "chance": 0.5,
+       "set_flags": [
+        "PROP_042_FLAG_BELL_RESOLVED",
+        "PROP_042_FLAG_BELL_WRATH"
+       ],
+       "wound": {
+        "severity": "heavy",
+        "hp_loss": 28
+       },
+       "loot_loss_ratio": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_AS_01",
+   "location": "ancient_sanctum",
+   "title": "Тёплый камень жертвенника",
+   "text": "Камень капища хранит ровное тепло, хотя солнце давно скрылось за деревьями.",
+   "danger_signs": [
+    "необычное тепло камня",
+    "резкая тишина в чаще"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "PROP_042_FLAG_IDOLS_RESOLVED"
+    ]
+   },
+   "weight": 12,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Положить малый дар из припасов",
+     "action_cost": {
+      "stamina": 7,
+      "supplies": {
+       "bast": 1
+      }
+     },
+     "trait_affinity": "FOLKSY",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_1"
+       ],
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "stamina_loss": 14,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Осмотреть знаки на камне и не оставлять дара",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.65,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_1"
+       ],
+       "loot_gain": [
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.35,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 20
+       },
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_STAGE_1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_AS_02",
+   "location": "ancient_sanctum",
+   "title": "Знак на корнях древнего идола",
+   "text": "Корни оплели идол; в просвете видна та же зарубка, что на межевом камне.",
+   "danger_signs": [
+    "туго натянутые корни",
+    "тёмные подтёки на дереве"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MEZHA_STAGE_1"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MEZHA_RESOLVED"
+    ]
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 9
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Расчистить углубление под корнями",
+     "action_cost": {
+      "stamina": 11
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.7,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_2"
+       ],
+       "loot_gain": [
+        "wolf_sinew"
+       ]
+      },
+      {
+       "chance": 0.3,
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 19
+       },
+       "gear_wear": {
+        "slot": "TOOL",
+        "amount": 20
+       },
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Ограничиться осмотром и уйти",
+     "action_cost": {
+      "stamina": 5
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MEZHA_STAGE_2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_AS_03",
+   "location": "ancient_sanctum",
+   "title": "Замшелый круг из валунов",
+   "text": "Внутри круга трава не растёт, а воздух заметно тяжелее, чем у входа.",
+   "danger_signs": [
+    "мёртвая земля внутри круга",
+    "гул в ушах при приближении"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": []
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 2
+   },
+   "stat_requirements": {
+    "min_stamina": 9
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Войти в круг за находкой у центрального камня",
+     "action_cost": {
+      "stamina": 13
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.5,
+       "loot_gain": [
+        "bog_amber",
+        "bone_hook"
+       ]
+      },
+      {
+       "chance": 0.5,
+       "wound": {
+        "severity": "heavy",
+        "hp_loss": 26
+       },
+       "poison": {
+        "severity": "medium",
+        "duration_expeditions": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Обойти круг по внешней кромке",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "stamina_loss": 6
+      },
+      {
+       "chance": 0.2,
+       "stamina_loss": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_AS_04",
+   "location": "ancient_sanctum",
+   "title": "Поздний отклик Микулы",
+   "text": "У границы капища раздаётся знакомый свист — Микула помнит, как вы обошлись с ним.",
+   "danger_signs": [
+    "сигнальный свист из тени",
+    "шорох в подлеске вокруг"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MIKULA_STAGE_3"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MIKULA_RESOLVED"
+    ]
+   },
+   "weight": 10,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Принять помощь или сделку ходока",
+     "action_cost": {
+      "stamina": 7
+     },
+     "possible_outcomes": [
+      {
+       "chance": 0.8,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_RESOLVED"
+       ],
+       "loot_gain": [
+        "wolf_sinew",
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.2,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_RESOLVED"
+       ],
+       "loot_loss_ratio": 0.3
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Держать дистанцию и уйти самому",
+     "action_cost": {
+      "stamina": 9
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_MIKULA_RESOLVED"
+       ],
+       "stamina_loss": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_AS_05",
+   "location": "ancient_sanctum",
+   "title": "Испытание болотного настоя",
+   "text": "Настой в сосуде потемнел; у капища решающий миг — вылить или сохранить.",
+   "danger_signs": [
+    "потемневший осадок в сосуде",
+    "тяжёлый пар над пробкой"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_MARSH_STAGE_3"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_MARSH_RESOLVED"
+    ]
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 8
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Вылить остаток в землю и очистить сосуд",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 0.85,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_RESOLVED",
+        "PROP_042_FLAG_MARSH_PURGED"
+       ],
+       "stamina_restore": 10
+      },
+      {
+       "chance": 0.15,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_RESOLVED"
+       ],
+       "poison": {
+        "severity": "mild",
+        "duration_expeditions": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Сохранить настой для крайнего случая",
+     "action_cost": {
+      "stamina": 7
+     },
+     "trait_affinity": "DARING",
+     "possible_outcomes": [
+      {
+       "chance": 0.6,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_RESOLVED",
+        "PROP_042_FLAG_MARSH_KEPT"
+       ],
+       "loot_gain": [
+        "bog_amber"
+       ]
+      },
+      {
+       "chance": 0.4,
+       "set_flags": [
+        "PROP_042_FLAG_MARSH_RESOLVED",
+        "PROP_042_FLAG_MARSH_TAINTED"
+       ],
+       "poison": {
+        "severity": "medium",
+        "duration_expeditions": 2
+       },
+       "delayed_effect": {
+        "in_expeditions": 2,
+        "flag": "PROP_042_FLAG_OUTBREAK_RISK"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PROP_042_EVT_AS_06",
+   "location": "ancient_sanctum",
+   "title": "Ночной допрос капища",
+   "text": "В сумерках у капища резьба на идолах будто меняет рисунок при каждом шаге.",
+   "danger_signs": [
+    "движущиеся тени между столбов",
+    "ледяной ветер из глубины чащи"
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "PROP_042_FLAG_IDOLS_STAGE_2"
+    ],
+    "forbidden_flags": [
+     "PROP_042_FLAG_IDOLS_RESOLVED"
+    ]
+   },
+   "weight": 11,
+   "repeat_limits": {
+    "per_expedition": 1,
+    "cooldown_expeditions": 1
+   },
+   "stat_requirements": {
+    "min_stamina": 10
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "label": "Прочесть знаки и сделать взвешенный выбор",
+     "action_cost": {
+      "stamina": 10
+     },
+     "trait_affinity": "SEER",
+     "possible_outcomes": [
+      {
+       "chance": 0.75,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_RESOLVED",
+        "PROP_042_FLAG_IDOLS_BLESSING"
+       ],
+       "loot_gain": [
+        "bog_amber",
+        "wolf_sinew"
+       ]
+      },
+      {
+       "chance": 0.25,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_RESOLVED"
+       ],
+       "wound": {
+        "severity": "medium",
+        "hp_loss": 22
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "label": "Покинуть капище без спора с тенями",
+     "action_cost": {
+      "stamina": 8
+     },
+     "trait_affinity": "CAUTIOUS",
+     "possible_outcomes": [
+      {
+       "chance": 1,
+       "set_flags": [
+        "PROP_042_FLAG_IDOLS_RESOLVED"
+       ],
+       "stamina_loss": 6
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "regional_drops": {
+  "overgrown_edge": {
+   "khort_trophy_loot": [
+    "wolf_fang"
+   ],
+   "birch_hollow_loot": [
+    "bog_oak"
+   ]
+  },
+  "rotting_marsh": {
+   "well_salvage_loot": [
+    "marsh_ore"
+   ],
+   "well_clue_loot": [
+    "marsh_slime"
+   ]
+  },
+  "burnt_graveyard": {
+   "birch_hollow_loot": [
+    "eternal_ember"
+   ],
+   "well_salvage_loot": [
+    "forged_spike"
+   ]
+  },
+  "ancient_sanctum": {
+   "boundary_stone_loot": [
+    "rune_key",
+    "marsh_bone"
+   ]
+  }
+ }
+}

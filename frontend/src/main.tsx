@@ -8,3 +8,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   </React.StrictMode>
 );
 import "./styles/living.css";
+import "./styles/survival.css";

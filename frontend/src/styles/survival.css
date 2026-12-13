@@ -1,0 +1,84 @@
+/* 0.4.2 */
+.hearth .traveller:not(.neighbor) {filter:none}
+.hearth .traveller:not(.neighbor) img {animation:none;opacity:1}
+.breach,.shelf,.sconce {position:absolute;pointer-events:none}
+.breach {width:18%;height:23%;left:81%;top:39%;filter:brightness(.76)}
+.shelf {width:13%;left:2%;top:43%}
+.sconce {width:9%;left:67%;top:36%}
+.workshop .tools {display:none}
+.hearth .vitals {display:flex;align-items:center;gap:10px}
+.hearth .story-error,.tactile-toast {
+  position:absolute;inset:calc(var(--headroom) + 88px) 6% auto;z-index:45;
+  padding:8px 14px;border:1px solid #a4804c;border-radius:20px;
+  background:linear-gradient(#38281cf5,#170f09fa);color:#ffe4aa;
+  box-shadow:0 4px 12px #10090499;text-align:center;font:14px/1.3 Georgia;
+}
+.tactile-toast {max-height:56px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hearth .story-error>button {padding:5px 15px;min-height:36px;margin-left:8px}
+.modal-backdrop~.tactile-toast {top:auto;bottom:calc(var(--footroom) + 6px)}
+.hearth .story-panel,.oak-modal {scroll-padding:50px 0 80px}
+.oak-modal .birch-card {
+  background:#e7d0a0 linear-gradient(105deg,#ceac72,#ead5aa 12%,#ead6ae 84%,#d3b47f);
+  color:#271609;font:15px/1.34 Georgia,serif;box-shadow:inset 0 0 10px #855a2c66;padding:14px;
+}
+.oak-modal .birch-card p {font-size:14px!important}
+.oak-modal .wax-close {background:#372113;border:2px solid #c29860;color:wheat;width:38px;height:38px;top:5px;right:5px;font-size:18px}
+.oak-modal .iron-btn,.oak-modal .birch-choice {
+  font:600 14px/1.25 Georgia,serif;color:#ffe9ba;background:#432e20;
+  border:1px solid #a67e4a;border-radius:5px;text-shadow:0 1px #111;
+  min-height:43px;max-width:100%;padding:9px 10px;box-shadow:inset 0 0 12px #1c0e08;
+}
+.oak-modal button:disabled,.hearth .forest button:disabled,.hearth .prep button:disabled{opacity:.75;filter:grayscale(.9)}
+.oak-modal summary {padding:9px 0;font-weight:bold;cursor:pointer}
+.oak-modal .stock {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.stock>span {font-size:13px;display:flex;align-items:center;gap:3px}
+.stock .socket,.community .socket {width:27px;height:27px}
+.stock .socket img,.community .socket img {width:22px;height:22px}
+.defense,.resident,.council {display:flex;align-items:center;gap:8px}
+.defense img {width:23%;max-height:92px;object-fit:contain}
+.defense p {margin:5px 0}
+.council button.iron-btn {flex:1;padding:6px 2px;margin:8px 0 0}
+.council button[aria-pressed=true]{background:#884617;outline:1px solid #5c3e22}
+.resident {justify-content:space-between;border-top:1px solid #966c40;margin:6px 0;padding:6px 0}
+.resident b {flex:none}
+.community .modal-title:before,.stock:before,.prep h2:before,.forest:before,.wb-grid:before,.glyph.book:before,.glyph.chest:before {content:"";display:inline-block;width:38px;height:36px;vertical-align:middle;background:center/contain no-repeat}
+.community .modal-title:before{background-image:url(/assets/042/palisade.webp)}
+.stock:before {display:none}
+.community .iron-btn:has(+ .stock):before {content:none}
+.prep h2:before{background-image:url(/assets/042/basket.webp)}
+.glyph.chest:before {background-image:url(/assets/042/logs.webp)}
+.glyph.book:before {background-image:url(/assets/042/candle.webp)}
+.glyph.bench {--symbol:url(/assets/042/bench.webp)}
+.glyph.stove {--symbol:url(/assets/042/herbs.webp)}
+.wb-grid:before{display:none}
+.hearth .forest:before{display:none}
+.hearth .home .hatch {--symbol:url(/assets/042/lid.webp)}
+.hearth .prep>button.destination {display:flex;align-items:center;gap:4px;margin-top:4px;padding:6px 10%;text-align:left}
+.destination img {width:36px;height:36px;object-fit:contain}
+.hearth .forest>button,.hearth .prep>button {padding:10px 9%;font-size:15px}
+.hearth .prep .dismiss {float:right;width:auto;padding:8px 17px;margin:0}
+.hearth .forest small,.hearth .prep small {display:block;font-size:13px;letter-spacing:0;color:#ffcd86;line-height:1.25}
+.hearth .forest>button:disabled small {color:#fff}
+.hearth .forest p,.hearth .prep p {font-size:15px;margin:7px 0}
+.loot {display:flex;flex-wrap:wrap;gap:4px;padding-top:5px}
+.loot>span {display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:3px 6px;background:#150f0a99;border:1px solid #825832;border-radius:5px;color:#f6d29c;font-size:13px}
+.loot .goods:has(img)>span:last-child {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.loot .socket {width:29px;height:29px}
+.loot .socket img {width:25px;height:25px}
+.hearth .prep .loot .goods>span:last-child {position:static;clip-path:none;height:auto;width:auto}
+@media(max-height:680px){
+ .hearth .forest,.hearth .prep {max-height:calc(100% - var(--headroom) - var(--footroom) - 100px)}
+ .hearth .forest>button {font-size:14px;margin-top:5px}
+ .hearth .forest small {font-size:12px}
+ .oak-modal .stock {grid-template-columns:1fr}
+}
+.hearth .forest>button:has(small),.hearth .prep>button.destination {
+  background:linear-gradient(110deg,#40291ada,#2e1b10f5);
+  border:1px solid #986b3f;border-radius:4px;box-shadow:inset 0 1px #c39a5f44;
+  padding:9px 12px;text-align:left
+}
+.hearth .forest>button:has(small) small {margin-top:4px}
+.hearth:has(.prep,.story-panel) .hearth-scene {pointer-events:none}
+.hearth:has(.story-panel)~.tactile-toast {top:calc(var(--headroom) + 74px);bottom:auto}
+.tma-shell:has(.tactile-toast) .hearth .story-panel {max-height:calc(100% - var(--headroom) - var(--footroom) - 153px)}
+.modal-backdrop:has(~.tactile-toast) {padding-bottom:calc(var(--footroom) + 72px)}
