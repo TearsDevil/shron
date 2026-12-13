@@ -136,5 +136,17 @@
   },
   "craft_xp": 4,
   "trip_xp": 2,
-  "iron_chance": 0.25
+  "iron_chance": 0.25,
+  "foraging": {
+    "forest_snare": [
+      "overgrown_edge",
+      "wild_game",
+      "trap_yield_bonus"
+    ],
+    "bone_fishing_rod": [
+      "rotting_marsh",
+      "fresh_fish",
+      "fishing_power"
+    ]
+  }
 }

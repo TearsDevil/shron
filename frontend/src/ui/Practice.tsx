@@ -46,6 +46,8 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
       const lock=job.rank<r.need?job.name+" "+r.need:bench<r.level?"Верстак "+r.level:"";
       return <details key={r.code+r.slots[0]}><summary><Goods code={r.code} name={r.name}/> · {lock||r.parts[0]}</summary>
         <small>{r.parts.map((m,n)=>ids[n]?m:"Нет · "+m).join(" + ")}</small>
+        {r.code==="dried_catch" && <small>За рыбой · на болото с удочкой</small>}
+        {r.code==="trail_ration" && <small>За дичью · на опушку с силком</small>}
         <small>Качество {r.low}–{r.high} · основа характеристик · {measures(r.stats)}</small>
         <button className="iron-btn" disabled={!!lock||r.parts.some((_,n)=>!ids[n])}
           onClick={()=>pick(ids)}>Разложить материалы</button></details>

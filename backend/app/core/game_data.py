@@ -126,7 +126,7 @@ class BalanceFormulasConfig(BaseModel):
 
 
 MaterialSlotType = Literal["BASE", "BINDING", "WORKING_PART", "CATALYST"]
-MaterialGroupType = Literal["WOOD", "METAL", "FIBER", "BONE", "CATALYST"]
+MaterialGroupType = Literal["WOOD", "METAL", "FIBER", "BONE", "CATALYST", "FOOD"]
 
 
 class PerkDefinition(BaseModel):

@@ -361,9 +361,9 @@
     "trail_ration": {
       "name": "Паёк дозорного",
       "slots": {
-        "base": "bast",
-        "binding": "rawhide_strap",
-        "working_part": "wolf_sinew"
+        "base": "dry_branch",
+        "binding": "bast",
+        "working_part": "wild_game"
       },
       "category": "CONSUMABLE",
       "equipped_slot": null,
@@ -377,9 +377,9 @@
     "dried_catch": {
       "name": "Вяленый улов",
       "slots": {
-        "base": "bast",
+        "base": "dry_branch",
         "binding": "bast",
-        "working_part": "bone_hook"
+        "working_part": "fresh_fish"
       },
       "category": "CONSUMABLE",
       "equipped_slot": null,

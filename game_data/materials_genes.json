@@ -249,6 +249,28 @@
       "is_catalyst": false,
       "tier_value": 16,
       "gene_perk": "splinter_bite"
+    },
+    "wild_game": {
+      "name": "Мелкая дичь",
+      "group": "FOOD",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 10,
+      "gene_perk": null
+    },
+    "fresh_fish": {
+      "name": "Свежая рыба",
+      "group": "FOOD",
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
+      "is_scrap": false,
+      "is_catalyst": false,
+      "tier_value": 10,
+      "gene_perk": null
     }
   }
 }

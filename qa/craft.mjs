@@ -134,6 +134,17 @@ try {
   await page.locator(".guild").evaluate(el=>el.scrollIntoView({block:"start"}));
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
   await shot("bench");
+  await page.locator('.guild button[aria-label="Плотник"]').click();
+  const club=page.locator(".practice details").nth(1);
+  await club.locator("summary").click();
+  const fill=club.locator("button");
+  assert.ok(await fill.isEnabled(),await club.innerText());
+  await fill.click();
+  const result=page.waitForResponse(r=>r.url().endsWith("/crafting/craft"));
+  await page.getByText("Смастерить предмет").click();
+  const crafted=await result;
+  assert.equal(crafted.status(),200);
+  assert.equal((await crafted.json()).result.item.template_code,"knotted_cudgel");
   await page.locator(".wax-close").click();
   await page.locator(".stairs").click();
   await page.locator(".hatch_stand").waitFor();

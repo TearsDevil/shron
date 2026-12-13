@@ -299,6 +299,11 @@ async def resolve(db, char, raw, edge, choice):
         notes.append(add_material(edge, entry["item_id"], random.randint(entry["min_qty"], entry["max_qty"])))
     # Only successful searches can yield a regional building resource.
     if outcome.get("loot_gain"):
+        for item in gear:
+            if item.template_code in mastery.rules["foraging"]:
+                catch = mastery.forage(item, edge["area"], random.random())
+                if catch:
+                    notes.append(add_material(edge, catch, 1))
         regional = rules["regional_drops"][edge["area"]]
         candidates = [x for table, codes in regional.items() for x in drops[table] if x["template_code"] in codes]
         bonus = random.choice(candidates)

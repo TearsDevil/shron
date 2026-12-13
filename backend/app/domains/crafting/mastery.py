@@ -83,6 +83,13 @@ def salvage_limit(count, ratio):
     return 0 if count < 2 else max(1, int(count * min(.6, ratio)))
 
 
+def forage(item, area, roll):
+    rule = rules["foraging"].get(item.template_code)
+    if rule and item.equipped_slot and item.durability > 0 and rule[0] == area:
+        if roll < min(.65, .3 + stats(item).get(rule[2], 0) / 100):
+            return rule[1]
+
+
 def benefits(gear):
     # Each occupied slot contributes once. A broken item keeps its slot but has no effect.
     unique = {i.equipped_slot: i for i in gear if i.equipped_slot and i.durability > 0}

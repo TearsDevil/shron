@@ -81,3 +81,66 @@ async def test_variants_and_single_treatment(test_client, monkeypatch):
         assert char.narrative["trail_due"]=={"old":7}
         assert m.experience(char,"herbalist")==4
         assert m.experience(char,"carpenter")==8
+
+    uid = first["item"]["id"]
+    async def act(command, **kwargs):
+        return await client.post("/crafting/"+command, headers=headers, json=dict(item_id=uid, **kwargs))
+    assert (await act("equip",equip=True)).status_code == 200
+    assert (await act("salvage")).status_code == 400
+    async with sessions() as db:
+        gear=await db.get(Item,uuid.UUID(uid))
+        assert gear.equipped_slot == "MAIN_HAND"
+        gear.durability -= 3
+        await db.commit()
+    assert (await act("maintain")).status_code == 409
+    async with sessions() as db:
+        gear=await db.get(Item,uuid.UUID(uid))
+        assert gear.durability == gear.max_durability-3
+        for code in ("dry_branch","bast"):
+            db.add(Item(owner_char_id=cid,hut_id=gear.hut_id,category=ItemCategory.RESOURCE,template_code=code,quantity=2))
+        await db.commit()
+    assert sorted(r.status_code for r in await asyncio.gather(act("maintain"),act("maintain")))==[200,409]
+    async with sessions() as db:
+        gear=await db.get(Item,uuid.UUID(uid))
+        assert gear.durability == gear.max_durability
+        for code in ("dry_branch","bast"):
+            assert await db.scalar(select(Item.quantity).where(Item.owner_char_id==cid,Item.template_code==code)) == 1
+    assert (await act("equip",equip=False)).status_code == 200
+    responses=await asyncio.gather(act("salvage"),act("salvage"))
+    assert sorted(r.status_code for r in responses)==[200,404]
+    result=next(r.json()["result"] for r in responses if r.status_code==200)
+    assert sum(i["quantity"] for i in result["scrap_gained"]+result["recovered_rare"]) <= 1
+    async with sessions() as db:
+        assert not await db.get(Item,uuid.UUID(uid))
+        assert m.experience(await db.get(Character,cid),"carpenter")==8
+
+
+def test_catalog_paths():
+    import json
+    data=lambda name: json.loads((settings.game_data_dir/name).read_text())
+    recipes=data("recipes_riddles.json")["recipes"]
+    mats=data("materials_genes.json")["materials"]
+    assert set(recipes)==set(m.rules["recipes"])
+    paths=set()
+    for code,recipe in recipes.items():
+        job,rank=m.rules["recipes"][code]
+        assert job in m.rules["names"] and 1 <= rank <= len(m.thresholds)
+        assert 1 <= recipe["required_workbench_level"] <= 3
+        for base in [recipe["slots"]["base"],*m.rules["variants"].get(code,[])]:
+            slots={**recipe["slots"],"base":base}
+            key=tuple(slots[k] for k in ("base","binding","working_part"))
+            assert key not in paths
+            paths.add(key)
+            for slot,mat in slots.items():
+                if mat:
+                    assert not mats[mat]["is_scrap"] and slot.upper() in mats[mat]["allowed_slots"]
+        assert all(mat in mats and n>0 for mat,n in recipe["repair_cost"].items())
+    for job in m.rules["names"]:
+        assert any(pair==[job,1] and recipes[code]["required_workbench_level"]==1
+                   for code,pair in m.rules["recipes"].items())
+    assert len(paths)==29
+    for code,(area,food,stat) in m.rules["foraging"].items():
+        item=Obj(template_code=code,durability=5,equipped_slot="MAIN_HAND",genetics={"stats":{stat:12}})
+        assert m.forage(item,area,.4)==food and not m.forage(item,"other",0)
+        item.durability=0
+        assert not m.forage(item,area,0)
