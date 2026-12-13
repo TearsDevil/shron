@@ -1,0 +1,361 @@
+{
+ "chains": [
+  {
+   "chain_id": "PROP_042_CHAIN_BOUNDARY_DEBT",
+   "title": "Долг старой межи",
+   "stages_count": 4,
+   "recurring_npcs": [
+    "npc_borislav",
+    "PROP_042_NPC_MIKULA"
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "location": "overgrown_edge",
+     "event_ref": "PROP_042_EVT_OE_03",
+     "summary": "Свежие зарубки у межевого камня и обрывок поясного ремня старосты.",
+     "sets_flag": "PROP_042_FLAG_MEZHA_STAGE_1"
+    },
+    {
+     "stage": 2,
+     "location": "ancient_sanctum",
+     "event_ref": "PROP_042_EVT_AS_02",
+     "summary": "Знак на корнях идола совпадает с зарубкой на меже.",
+     "requires_flag": "PROP_042_FLAG_MEZHA_STAGE_1",
+     "sets_flag": "PROP_042_FLAG_MEZHA_STAGE_2"
+    },
+    {
+     "stage": 3,
+     "location": "burnt_graveyard",
+     "event_ref": "PROP_042_EVT_BG_04",
+     "summary": "В золе подворья найдена долговая бирка общины.",
+     "requires_flag": "PROP_042_FLAG_MEZHA_STAGE_2",
+     "sets_flag": "PROP_042_FLAG_MEZHA_STAGE_3"
+    },
+    {
+     "stage": 4,
+     "location": "overgrown_edge",
+     "event_ref": "PROP_042_EVT_OE_14",
+     "summary": "Развязка у заброшенного колодца: тайник общины или расплата за молчание.",
+     "requires_flag": "PROP_042_FLAG_MEZHA_STAGE_3",
+     "sets_flag": "PROP_042_FLAG_MEZHA_RESOLVED"
+    }
+   ]
+  },
+  {
+   "chain_id": "PROP_042_CHAIN_SWAMP_FEVER",
+   "title": "Кровь в топкой воде",
+   "stages_count": 4,
+   "recurring_npcs": [
+    "PROP_042_NPC_ULITA_HERBALIST",
+    "npc_borislav"
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "location": "rotting_marsh",
+     "event_ref": "PROP_042_EVT_RM_01",
+     "summary": "Мутные пузыри и сладковатый смрад у коряги — знак болотного мора.",
+     "sets_flag": "PROP_042_FLAG_MARSH_STAGE_1"
+    },
+    {
+     "stage": 2,
+     "location": "overgrown_edge",
+     "event_ref": "PROP_042_EVT_OE_08",
+     "summary": "Послание от знахарки Улиты у лесного лагеря: трава нужна до заката.",
+     "requires_flag": "PROP_042_FLAG_MARSH_STAGE_1",
+     "sets_flag": "PROP_042_FLAG_MARSH_STAGE_2"
+    },
+    {
+     "stage": 3,
+     "location": "rotting_marsh",
+     "event_ref": "PROP_042_EVT_RM_06",
+     "summary": "Затонувший воз и склянка с тёмным настоем.",
+     "requires_flag": "PROP_042_FLAG_MARSH_STAGE_2",
+     "sets_flag": "PROP_042_FLAG_MARSH_STAGE_3"
+    },
+    {
+     "stage": 4,
+     "location": "ancient_sanctum",
+     "event_ref": "PROP_042_EVT_AS_05",
+     "summary": "Отложенный исход: очищение снадобья или вспышка болезни в схроне.",
+     "requires_flag": "PROP_042_FLAG_MARSH_STAGE_3",
+     "sets_flag": "PROP_042_FLAG_MARSH_RESOLVED"
+    }
+   ]
+  },
+  {
+   "chain_id": "PROP_042_CHAIN_ASH_BELL",
+   "title": "Пепел колокольного звона",
+   "stages_count": 5,
+   "recurring_npcs": [
+    "npc_borislav",
+    "PROP_042_NPC_ULITA_HERBALIST"
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "location": "burnt_graveyard",
+     "event_ref": "PROP_042_EVT_BG_01",
+     "summary": "Оплавленная бронза в золе погоста и треснувший крест.",
+     "sets_flag": "PROP_042_FLAG_BELL_STAGE_1"
+    },
+    {
+     "stage": 2,
+     "location": "overgrown_edge",
+     "event_ref": "PROP_042_EVT_OE_11",
+     "summary": "Эхо глухого звона в безветренной чаще.",
+     "requires_flag": "PROP_042_FLAG_BELL_STAGE_1",
+     "sets_flag": "PROP_042_FLAG_BELL_STAGE_2"
+    },
+    {
+     "stage": 3,
+     "location": "burnt_graveyard",
+     "event_ref": "PROP_042_EVT_BG_05",
+     "summary": "Погреб под часовней: уцелевший список имён общинников.",
+     "requires_flag": "PROP_042_FLAG_BELL_STAGE_2",
+     "sets_flag": "PROP_042_FLAG_BELL_STAGE_3"
+    },
+    {
+     "stage": 4,
+     "location": "rotting_marsh",
+     "event_ref": "PROP_042_EVT_RM_08",
+     "summary": "В топи всплывает обломок утвари с тем же клеймом.",
+     "requires_flag": "PROP_042_FLAG_BELL_STAGE_3",
+     "sets_flag": "PROP_042_FLAG_BELL_STAGE_4"
+    },
+    {
+     "stage": 5,
+     "location": "burnt_graveyard",
+     "event_ref": "PROP_042_EVT_BG_08",
+     "summary": "Финал цепочки: пепельный обряд или ночной натиск у ворот погоста.",
+     "requires_flag": "PROP_042_FLAG_BELL_STAGE_4",
+     "sets_flag": "PROP_042_FLAG_BELL_RESOLVED"
+    }
+   ]
+  },
+  {
+   "chain_id": "PROP_042_CHAIN_THREE_IDOLS",
+   "title": "Шёпот трёх идолов",
+   "stages_count": 3,
+   "recurring_npcs": [
+    "PROP_042_NPC_ULITA_HERBALIST"
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "location": "ancient_sanctum",
+     "event_ref": "PROP_042_EVT_AS_01",
+     "summary": "Тёплый камень жертвенника и свежая нить на ветвях.",
+     "sets_flag": "PROP_042_FLAG_IDOLS_STAGE_1"
+    },
+    {
+     "stage": 2,
+     "location": "burnt_graveyard",
+     "event_ref": "PROP_042_EVT_BG_06",
+     "summary": "Сломанный идол в завале сарая с вырезанным знаком.",
+     "requires_flag": "PROP_042_FLAG_IDOLS_STAGE_1",
+     "sets_flag": "PROP_042_FLAG_IDOLS_STAGE_2"
+    },
+    {
+     "stage": 3,
+     "location": "ancient_sanctum",
+     "event_ref": "PROP_042_EVT_AS_06",
+     "summary": "Ночной допрос капища: дар предков или проклятие малого шага.",
+     "requires_flag": "PROP_042_FLAG_IDOLS_STAGE_2",
+     "sets_flag": "PROP_042_FLAG_IDOLS_RESOLVED"
+    }
+   ]
+  },
+  {
+   "chain_id": "PROP_042_CHAIN_MIKULA_TRAIL",
+   "title": "Тропа ходока Микулы",
+   "stages_count": 4,
+   "recurring_npcs": [
+    "PROP_042_NPC_MIKULA"
+   ],
+   "stages": [
+    {
+     "stage": 1,
+     "location": "overgrown_edge",
+     "event_ref": "PROP_042_EVT_OE_06",
+     "summary": "Сломанный посох и следы волочения у лесного лагеря.",
+     "sets_flag": "PROP_042_FLAG_MIKULA_STAGE_1"
+    },
+    {
+     "stage": 2,
+     "location": "rotting_marsh",
+     "event_ref": "PROP_042_EVT_RM_04",
+     "summary": "Ходок Микула у гати: просит перевязку или припасы.",
+     "requires_flag": "PROP_042_FLAG_MIKULA_STAGE_1",
+     "sets_flag": "PROP_042_FLAG_MIKULA_STAGE_2"
+    },
+    {
+     "stage": 3,
+     "location": "burnt_graveyard",
+     "event_ref": "PROP_042_EVT_BG_03",
+     "summary": "Заброшенный тайник Микулы с пометками об опасности.",
+     "requires_flag": "PROP_042_FLAG_MIKULA_STAGE_2",
+     "sets_flag": "PROP_042_FLAG_MIKULA_STAGE_3"
+    },
+    {
+     "stage": 4,
+     "location": "ancient_sanctum",
+     "event_ref": "PROP_042_EVT_AS_04",
+     "summary": "Поздний отклик: Микула выручает в засаде или оставляет горький долг.",
+     "requires_flag": "PROP_042_FLAG_MIKULA_STAGE_3",
+     "sets_flag": "PROP_042_FLAG_MIKULA_RESOLVED"
+    }
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "effect_id": "PROP_042_DELAYED_ROT_FEVER",
+   "trigger_flag": "PROP_042_FLAG_OUTBREAK_RISK",
+   "delay_expeditions": 2,
+   "name": "Гнилая лихорадка в схроне",
+   "description": "Лихорадка. В следующем походе действия стоят на четверть больше.",
+   "consequences": {
+    "extra_cost": 0.25
+   }
+  },
+  {
+   "effect_id": "PROP_042_DELAYED_BELL_ALARM",
+   "trigger_flag": "PROP_042_FLAG_BELL_WRATH",
+   "delay_expeditions": 1,
+   "name": "Тревога пепельного звона",
+   "description": "На погосте тени ждут тебя. В следующем походе опасность там выше.",
+   "consequences": {
+    "threat": 0.2,
+    "location": "burnt_graveyard"
+   }
+  },
+  {
+   "effect_id": "PROP_042_DELAYED_MIKULA_RETURN",
+   "trigger_flag": "PROP_042_FLAG_MIKULA_SAVED",
+   "delay_expeditions": 2,
+   "name": "Ответный долг Микулы",
+   "description": "Спасённый ходок оставляет тайник с жилами и янтарём у лесного лагеря.",
+   "consequences": {
+    "unlock_event": "PROP_042_EVT_AS_04",
+    "bonus_loot": [
+     "wolf_sinew",
+     "bog_amber"
+    ]
+   }
+  },
+  {
+   "effect_id": "PROP_042_DELAYED_STASH_WHISPER",
+   "trigger_flag": "PROP_042_FLAG_STASH_CLAIMED",
+   "delay_expeditions": 3,
+   "name": "Недоверие у очага",
+   "description": "Утаённый свёрток со старой межи вызывает косые взгляды старосты Борислава.",
+   "consequences": {
+    "npc_trust_delta": {
+     "npc_id": "npc_borislav",
+     "delta": -20
+    }
+   }
+  }
+ ],
+ "rare": [
+  {
+   "table_id": "PROP_042_LOOT_OVERGROWN_RARE",
+   "location": "overgrown_edge",
+   "entries": [
+    {
+     "item_id": "bog_amber",
+     "weight": 25,
+     "min_qty": 1,
+     "max_qty": 1
+    },
+    {
+     "item_id": "wolf_sinew",
+     "weight": 35,
+     "min_qty": 1,
+     "max_qty": 2
+    },
+    {
+     "item_id": "hazel_rod",
+     "weight": 40,
+     "min_qty": 1,
+     "max_qty": 1
+    }
+   ]
+  },
+  {
+   "table_id": "PROP_042_LOOT_MARSH_RARE",
+   "location": "rotting_marsh",
+   "entries": [
+    {
+     "item_id": "bog_amber",
+     "weight": 45,
+     "min_qty": 1,
+     "max_qty": 2
+    },
+    {
+     "item_id": "bone_hook",
+     "weight": 30,
+     "min_qty": 1,
+     "max_qty": 1
+    },
+    {
+     "item_id": "wolf_sinew",
+     "weight": 25,
+     "min_qty": 1,
+     "max_qty": 1
+    }
+   ]
+  },
+  {
+   "table_id": "PROP_042_LOOT_GRAVEYARD_RARE",
+   "location": "burnt_graveyard",
+   "entries": [
+    {
+     "item_id": "rusty_nails",
+     "weight": 45,
+     "min_qty": 2,
+     "max_qty": 4
+    },
+    {
+     "item_id": "bone_hook",
+     "weight": 30,
+     "min_qty": 1,
+     "max_qty": 1
+    },
+    {
+     "item_id": "bog_amber",
+     "weight": 25,
+     "min_qty": 1,
+     "max_qty": 1
+    }
+   ]
+  },
+  {
+   "table_id": "PROP_042_LOOT_SANCTUM_RARE",
+   "location": "ancient_sanctum",
+   "entries": [
+    {
+     "item_id": "bog_amber",
+     "weight": 50,
+     "min_qty": 1,
+     "max_qty": 2
+    },
+    {
+     "item_id": "bone_hook",
+     "weight": 25,
+     "min_qty": 1,
+     "max_qty": 1
+    },
+    {
+     "item_id": "wolf_sinew",
+     "weight": 25,
+     "min_qty": 1,
+     "max_qty": 2
+    }
+   ]
+  }
+ ],
+ "rare_chance": 0.08
+}

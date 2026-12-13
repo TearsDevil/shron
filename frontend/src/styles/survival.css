@@ -82,3 +82,18 @@
 .hearth:has(.story-panel)~.tactile-toast {top:calc(var(--headroom) + 74px);bottom:auto}
 .tma-shell:has(.tactile-toast) .hearth .story-panel {max-height:calc(100% - var(--headroom) - var(--footroom) - 153px)}
 .modal-backdrop:has(~.tactile-toast) {padding-bottom:calc(var(--footroom) + 72px)}
+.hearth.woodland[style] {
+  background:linear-gradient(#120c08bd,transparent 17%,transparent 27%,#130c08ed 45%),
+    var(--landscape) center var(--headroom)/auto 44% no-repeat,#191009 var(--timber) center/cover;
+}
+.hearth :is(.prep,.forest) summary {cursor:pointer;color:#ffda93;padding:9px 3px;font-size:15px}
+.hearth .forest .omen {color:#ffcd86;font-style:italic}
+.hearth .forest .omen:first-letter {text-transform:uppercase}
+.hearth .forest h2 {margin:3px 0 6px}
+.hearth .forest>button:has(small) {margin-top:4px;padding:8px 11px}
+.hearth .forest>button:has(small) small {display:inline;margin-left:.4em}
+.hearth .forest>button:has(small) small:last-child {display:block;margin:3px 0 0}
+.hearth .forest button small.peril {color:#ffac7a;font-weight:700}
+@media(max-height:650px) {
+  .hearth.woodland[style] {background-position:center,center calc(var(--headroom) - 34px),center}
+}
