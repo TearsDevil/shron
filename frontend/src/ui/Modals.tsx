@@ -1,5 +1,5 @@
-import { Goods, Gauge } from "./Artwork";
-import {Community} from "./Community";
+import { Goods, Gauge, readable } from "./Artwork";
+import {Community,Stock} from "./Community";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useState } from "react";
 import { HutPhaseActions } from "./HutPhaseActions";
@@ -21,7 +21,7 @@ export const StoveModal: React.FC = () => {
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
       <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+        <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
@@ -85,7 +85,7 @@ export const MapModal: React.FC = () => {
         className="oak-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+        <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
@@ -131,7 +131,7 @@ export const MapModal: React.FC = () => {
             </div>
           )}
         </div>
-        {me.onboarding_step >= 5 && <HutPhaseActions />}
+
       </div>
     </div>
   );
@@ -147,7 +147,7 @@ export const BagModal: React.FC = () => {
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
       <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+        <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
@@ -236,21 +236,16 @@ export const ChestModal: React.FC = () => {
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
       <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+        <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
           <h2 className="modal-title glyph chest"> Общий ларь общины</h2>
           <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
-            Прочность дубовой двери: <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
+            Дверь · <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
           </p>
-          <div className="pantry">Запасы подклета</div>
-          {storageEntries.length > 0 && (
-            <div style={{ marginBottom: 10, fontSize: 12.5 }}>
-              <strong>Припасы избы:</strong>{" "}
-              {storageEntries.map(([code, qty]) => <div key={code}><Goods code={code}/> ×{qty}</div>)}
-            </div>
-          )}
+
+          <Stock/>
           {me.onboarding_step>=5 && <Community/>}
           {me.onboarding_step === 4 ? (
             <>
@@ -275,7 +270,7 @@ export const ChestModal: React.FC = () => {
             </>
           ) : (
             <p style={{ margin: 0, fontSize: 12.5 }}>
-              Оборона двери и расчистка глубинных ярусов ведутся сообща всеми жильцами избы.
+              Ремонт двери доступен в общине.
             </p>
           )}
         </div>
@@ -302,11 +297,11 @@ export const ChronicleBookModal: React.FC = () => {
         className="oak-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="wax-close" onClick={() => setActiveModal("NONE")}>
+        <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card" style={{ marginBottom: 8 }}>
-          <h2 className="modal-title glyph book"> Берестяная книга</h2>
+          <h2 className="modal-title glyph book"> Летопись</h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12 }}>
             {(Object.keys(traitNames) as TraitCode[]).map((code) => (
               <div key={code}>
@@ -328,11 +323,11 @@ export const ChronicleBookModal: React.FC = () => {
           </div>
         )}
         <div className="birch-card">
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Летопись судьбы:</div>
+          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Последние события</div>
           {me.biography_log.length === 0 ? (
             <div style={{ fontSize: 12 }}>Первая страница ещё чиста.</div>
           ) : (
-            [...me.biography_log].reverse().map((entry, idx) => (
+            me.biography_log.slice(-40).reverse().map((entry, idx) => (
               <p
                 key={`${entry.ts}-${idx}`}
                 style={{
@@ -343,7 +338,7 @@ export const ChronicleBookModal: React.FC = () => {
                   paddingBottom: 4,
                 }}
               >
-                • {entry.text}
+                {readable(entry.text)}
               </p>
             ))
           )}

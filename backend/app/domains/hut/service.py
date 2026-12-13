@@ -78,6 +78,12 @@ def serialize_item(item: Item) -> dict[str, Any]:
 def serialize_character_public(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
     online_set = set(str(x) for x in online_ids)
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
+    x, y = char.pos_x, char.pos_y
+    if char.room_location == "cellar_1":
+        from app.domains.world.navigation_030 import DEFAULT_CELLAR_1_NAVMESH as cellar
+        if not cellar.is_point_walkable((x*540, y*960)):
+            sx, sy = cellar.waypoints["wp_stairs"]
+            x, y = sx/540, sy/960
     return {
         "id": str(char.id),
         "name": char.name,
@@ -93,8 +99,8 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
         "is_online": str(char.id) in online_set,
         "in_home":bool((char.narrative or {}).get("resident") or char.onboarding_step>=5) and not (char.narrative or {}).get("edge"),
         "room_location": char.room_location,
-        "pos_x": char.pos_x,
-        "pos_y": char.pos_y,
+        "pos_x": x,
+        "pos_y": y,
         "hp": char.hp,
         "max_hp": char.max_hp,
         "stamina": char.stamina,

@@ -86,8 +86,9 @@ export const useGameStore = create<GameStore>((set, get) => {
         if (msg.type === "HUT_SNAPSHOT") {
           set({ snapshot: msg.payload as HutSnapshot });
         } else if (msg.type !== "PONG") {
+          const prior=get().snapshot;
           void gameApi.getSnapshot(token).then((snapshot) => {
-            if (wsInstance === ws) set({ snapshot });
+            if (wsInstance === ws && prior===get().snapshot) set({ snapshot });
           }).catch(() => {});
         }
       } catch {

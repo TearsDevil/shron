@@ -1,0 +1,144 @@
+{
+  "interactive_objects_02_ladders_shelves_lights_totems_windows.png": {
+    "sha256": "c9053655c6560e1989a3c170266cb3bf623432e8b9a29926643fee65406a3051",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cuts": {
+      "shelf": [
+        220,
+        261,
+        392,
+        486
+      ],
+      "herbs": [
+        26,
+        645,
+        154,
+        809
+      ],
+      "candle": [
+        855,
+        645,
+        996,
+        814
+      ]
+    }
+  },
+  "interactive_objects_01_stove_door_hatch_chest_workbench.png": {
+    "sha256": "9d70741c2821f21527b328b78e9514694cc5c2cfb800595cd6af753bbbedce78",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cuts": {
+      "door": [
+        77,
+        266,
+        261,
+        507
+      ],
+      "broken": [
+        758,
+        264,
+        947,
+        507
+      ],
+      "lid": [
+        266,
+        527,
+        504,
+        765
+      ],
+      "bench": [
+        594,
+        768,
+        940,
+        1021
+      ]
+    }
+  },
+  "env_props_02_exterior_palisade_stumps_swamp_tracks_4x4.png": {
+    "sha256": "29b8d166bea9a579a312c37b239d1b3659292dfa97e4d4c6772d6e0f9f5916d1",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cuts": {
+      "palisade": [
+        3,
+        3,
+        253,
+        253
+      ],
+      "tracks": [
+        517,
+        773,
+        763,
+        1016
+      ],
+      "marsh": [
+        259,
+        517,
+        507,
+        763
+      ],
+      "ashes": [
+        3,
+        773,
+        253,
+        1021
+      ],
+      "idol": [
+        773,
+        771,
+        1021,
+        1021
+      ]
+    }
+  },
+  "env_props_01_interior_beams_logs_roots_utensils_4x4.png": {
+    "sha256": "f1c82a1707af84a04dded0863ce7e96915f84d91cb7f2a9035fce02902ff993f",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cuts": {
+      "logs": [
+        259,
+        3,
+        507,
+        253
+      ],
+      "basket": [
+        515,
+        771,
+        763,
+        1021
+      ],
+      "sconce": [
+        3,
+        771,
+        251,
+        1021
+      ]
+    }
+  }
+}

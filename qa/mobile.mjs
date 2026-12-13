@@ -42,7 +42,7 @@ try {
     await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
     const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".hearth,.story-panel,.oak-modal,.home")].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className));
     assert.deepEqual(overflow,[]);
-    await page.screenshot({timeout:30000,animations:"disabled",path:new URL("../docs/041/screens/"+process.argv[2]+"-"+name+".png",import.meta.url).pathname});
+    await page.screenshot({timeout:30000,animations:"disabled",path:new URL("../docs/042/screens/"+process.argv[2]+"-"+name+".png",import.meta.url).pathname});
   };
 
   await page.addInitScript(()=>{
@@ -68,7 +68,7 @@ try {
       await page.getByText(/Ловко вытянуть/).waitFor();
       await page.reload({waitUntil:"domcontentloaded"});
       await page.getByText(/Ловко вытянуть/).click();
-      await page.getByText(/Ключ старосты ·/).waitFor();
+      await page.locator(".loot .socket").first().waitFor();
       await page.getByText("Вернуться домой").click();
       await page.locator("footer").waitFor();
       i--;
@@ -86,6 +86,30 @@ try {
   }
   await page.locator(".home").waitFor();
   await shot("hut");
+  await page.locator(".home .hut").click();
+  await page.locator(".community").waitFor();
+  await shot("council");
+  await page.locator(".council button").nth(1).click();
+  await shot("stock");
+  assert.doesNotMatch(await page.locator(".community").innerText(),/[a-z]+_[a-z]+|rags/);
+  await page.locator(".wax-close").click();
+  await page.locator(".home .map").click();
+  await shot("prep");
+  await page.locator(".destination").first().click();
+  await page.getByText(/Идти по следу/).click();
+  await page.getByText("Отступить").waitFor();
+
+  await shot("risk");
+  const response=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
+  await page.reload({waitUntil:"domcontentloaded"});
+  const trip=(await (await response).json()).edge;
+  await page.locator(".forest").waitFor();
+  for(const [css,val] of [[".heart",trip.hp],[".energy",trip.energy]])
+    assert.equal(Number(await page.locator(css).getAttribute("aria-valuenow")),val);
+  await page.getByText("Отступить").click();
+  await page.getByText(/Ты обошёл/).waitFor();
+  await page.getByText("Вернуться домой").click();
+  await page.locator(".home").waitFor();
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
   await shot("bag");
@@ -98,6 +122,8 @@ try {
   }
   await page.locator(".hatch_stand").click();
   await page.locator(".stairs").waitFor();
+  await shot("cellar");
+  assert.ok(await page.locator(".traveller:not(.neighbor)").evaluate(el=>el.offsetTop/el.parentElement.offsetHeight>.8));
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".workbench").click();
   await page.locator(".wb-grid").waitFor();

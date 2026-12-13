@@ -1,3 +1,5 @@
+import {readable} from "./ui/Artwork";
+import { CommunityModal } from "./ui/Community";
 import React, { useEffect } from "react";
 import { useGameStore } from "./store/useGameStore";
 import { BagModal, ChestModal, ChronicleBookModal, MapModal, StoveModal } from "./ui/Modals";
@@ -41,6 +43,7 @@ export const App: React.FC = () => {
   return (
     <div className="tma-shell">
       <MobileShell030 />
+      {activeModal === "COMMUNITY" && <CommunityModal />}
       {activeModal === "STOVE" && <StoveModal />}
       {activeModal === "MAP" && <MapModal />}
       {activeModal === "WORKBENCH" && <WorkbenchModal />}
@@ -50,7 +53,7 @@ export const App: React.FC = () => {
       {chroniclePopup && (
         <div className="modal-backdrop" onClick={closeChroniclePopup}>
           <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="wax-close" onClick={closeChroniclePopup}>
+            <button type="button" aria-label="Закрыть" className="wax-close" onClick={closeChroniclePopup}>
               ✕
             </button>
             <div className="birch-card">
@@ -68,7 +71,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
-      {toast && <div className="tactile-toast">{toast}</div>}
+      {toast && <div className="tactile-toast" role="status">{readable(toast)}</div>}
     </div>
   );
 };

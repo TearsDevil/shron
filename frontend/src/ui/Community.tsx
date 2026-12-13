@@ -2,10 +2,45 @@ import {useState} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
 import type {HutSnapshot} from "../types/game";
+import {duties,HutPhaseActions} from "./HutPhaseActions";
+import {Goods,Gauge} from "./Artwork";
 
-const names:Record<string,string>={dry_branch:"Сухой сук",bast:"Лыко",wolf_fang:"Волчий клык",marsh_ore:"Болотная руда",rusty_nails:"Гвозди",bog_amber:"Янтарь",marsh_slime:"Болотная слизь",eternal_ember:"Вечный уголь",rune_key:"Рунный ключ"};
-export function Community(){
- const {hut,me,residents,rooms}=useGameStore(s=>s.snapshot!);
+export function CommunityModal(){
+ const {hut,rooms,residents}=useGameStore(s=>s.snapshot!);
+ const close=()=>useGameStore.getState().setActiveModal("NONE");
+ const [tab,pick]=useState(0);
+ return <div className="modal-backdrop" onClick={close}>
+  <div className="oak-modal community" role="dialog" aria-label="Община" onClick={e=>e.stopPropagation()}>
+   <button className="wax-close" aria-label="Закрыть" onClick={close}>✕</button>
+   <div className="birch-card">
+    <h2 className="modal-title">Община · {residents.length}/{hut.max_players}</h2>
+    <div className="defense"><img alt="" src={"/assets/042/"+(hut.door_hp?"door":"broken")+".webp"}/>
+     <div>{hut.door_hp?"Дубовая дверь":"Дверь выбита"} <Gauge value={hut.door_hp} max={hut.door_max_hp} type="wear"/>
+     <p>{!hut.door_hp?"При прорыве пропадёт часть общих запасов.":hut.door_hp<hut.door_max_hp?"Нужен сухой сук для ремонта.":"Засов крепок."}</p></div>
+    </div>
+    <div className="council">{["Изба","Запасы",hut.phase==="DAY"?"Обмен":"Дозор"].map((label,i)=>
+      <button className="iron-btn" key={i} aria-pressed={tab===i} onClick={()=>pick(i)}>{label}</button>)}</div>
+    {tab===0 && <>
+      <p>Волны осады ночью в 03, 13 и 21 час по Москве.</p>
+      {residents.map(r=><p className="resident" key={r.id}><span>{r.is_online?"● ":"○ "}{r.name}</span>
+        <b>{r.in_home?duties[r.night_duty]:r.status==="EXPEDITION"?"Разведка":"Вне избы"}</b></p>)}
+      <small>Открыто · {rooms.filter(r=>r.is_unlocked).map(r=>r.name).join(", ")}</small>
+      <Community repair/>
+    </>}
+    {tab===1 && <><Stock/><Community/></>}
+   </div>
+   {tab===2 && <HutPhaseActions/>}
+  </div>
+ </div>
+}
+
+export function Stock(){
+ const stock=useGameStore(s=>s.snapshot!.hut.shared_storage);
+ return <div className="stock">{Object.entries(stock).map(([k,n])=><span key={k}><Goods code={k}/> ×{n}</span>)}</div>
+}
+
+export function Community({repair=false}:{repair?:boolean}){
+ const {hut,me}=useGameStore(s=>s.snapshot!);
  const [busy,wait]=useState(false);
  const [note,show]=useState("");
  const floor=hut.next_floor;
@@ -13,20 +48,30 @@ export function Community(){
    const token=useGameStore.getState().token!;
    wait(true);
    try{
-    const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0});
-    useGameStore.setState({snapshot:res.snapshot});show(res.result.note)
-   }catch(e){show((e as Error).message);useGameStore.setState({snapshot:await gameApi.getSnapshot(token)})}
-   finally{wait(false)}
+     const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0});
+     useGameStore.setState({snapshot:res.snapshot});show(res.result.note)
+   }catch(e){
+     show((e as Error).message);
+     const snapshot=await gameApi.getSnapshot(token).catch(()=>null);
+     if(snapshot)useGameStore.setState({snapshot});
+   }finally{wait(false)}
  }
- const btn=(code:string,title:string)=><button key={code} className="birch-choice" disabled={busy} onClick={()=>act(code)}>{title}</button>
+ const materials=me.inventory.filter(i=>i.category==="RESOURCE");
+ const needBranch=!hut.shared_storage.dry_branch;
  return <div>
- <p>{residents.map(r=>(r.is_online?"● ":"○ ")+r.name).join(" · ")}</p>
- <strong>{note||hut.world_flags.community_note}</strong>
- {btn("reinforce","Укрепить дверь · 1 сухой сук")}
- <p>Открыто · {rooms.filter(r=>r.is_unlocked).map(r=>r.name).join(", ")}</p>
- {floor && <><p>{floor.name}</p>
- {Object.entries(floor.cost).map(([k,v])=><div key={k}>{names[k]||k} · {hut.shared_storage[k]||0}/{v}</div>)}
- {btn("unlock","Открыть этаж из общих запасов")}</>}
- <details><summary>Внести одну единицу в ларь</summary>
- {me.inventory.filter(i=>i.category==="RESOURCE").map(i=>btn(i.template_code,(names[i.template_code]||i.name)+" × "+i.quantity))}</details></div>
+  <small role="status">{note||hut.world_flags.community_note}</small>
+  {repair ? <>
+   {hut.door_hp<hut.door_max_hp && <button className="iron-btn" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
+    {needBranch?"Внеси сук в запасы":"Укрепить дверь · +15 за сук"}</button>}
+  </> : <>
+   <details><summary>Внести в ларь</summary>
+    {!materials.length && <p>В сумке нет материалов.</p>}
+    {materials.map(i=><button key={i.id} className="birch-choice" disabled={busy} onClick={()=>act(i.template_code)}>
+      <Goods code={i.template_code} name={i.name}/> · 1 из {i.quantity}</button>)}
+   </details>
+   {floor && <><h3>{floor.name}</h3>
+    <div className="stock">{Object.entries(floor.cost).map(([k,v])=><span key={k}><Goods code={k}/> {hut.shared_storage[k]||0}/{v}</span>)}</div>
+    <button className="iron-btn" disabled={busy||Object.entries(floor.cost).some(([k,v])=>(hut.shared_storage[k]||0)<v)} onClick={()=>act("unlock")}>Открыть ярус</button></>}
+  </>}
+ </div>
 }

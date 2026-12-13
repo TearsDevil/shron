@@ -4,7 +4,7 @@ import { gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import type { HutSnapshot, NightDuty } from "../types/game";
 
-const duties: Record<NightDuty, string> = {
+export const duties: Record<NightDuty, string> = {
   DOOR_TRAPS: "Засовы и ловушки",
   WATCH_GUARD: "Дозор",
   HEARTH_MEDIC: "Лазарет",
@@ -53,7 +53,7 @@ export function HutPhaseActions() {
       {Object.entries(hut.peddler_stock).map(([code, offer]) => (
         <button className="birch-choice" type="button" key={code} disabled={busy || offer.stock < 1}
           onClick={() => void perform(gameApi.trade(token, code), (result) => result.message)}>
-          <Goods code={code} name={offer.name}/> · {offer.price_qty} × {priceNames[offer.price_code] ?? offer.price_code}
+          <Goods code={code} name={offer.name}/> · {offer.price_qty} × {priceNames[offer.price_code] ?? "припасы"}
           {offer.stock > 0 ? ` · Осталось ${offer.stock}` : " · Раскупили"}
         </button>
       ))}

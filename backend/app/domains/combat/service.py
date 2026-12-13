@@ -162,6 +162,8 @@ async def resolve_siege_wave_for_hut(
         guards: list[Character] = []
         for c in chars:
             raw=c.narrative or {}
+            if raw.get("edge"):
+                continue
             if raw.get("defense") and c.onboarding_step>=5:
                 total_defense+=raw["defense"]
                 chronicle_lines.append(f"{c.name} подготовил укрепления (+{raw['defense']}).")
@@ -226,13 +228,17 @@ async def resolve_siege_wave_for_hut(
                     cur = int(storage.get(res_code, 0))
                     if cur > 0:
                         lost = max(1, int(cur * siege_cfg.breach_plunder_ratio))
+                        if len(chars) == 1:
+                            lost = min(lost, cur - 1)
+                            if not lost:
+                                continue
                         storage[res_code] = max(0, cur - lost)
                         plundered[res_code] = lost
                 hut.shared_storage = storage
                 chronicle_lines.append(
                     "Дверь слетела с петель! Нечисть утащила часть припасов из общего ларя."
                     if plundered
-                    else "Дверь выбита, но общий ларь оказался пуст."
+                    else "Дверь выбита. Оставшиеся запасы уцелели."
                 )
         for resident in chars:
             resident.biography_log=[*resident.biography_log,{"ts":f"{hut.day_number}/{wave_hour_msk}",
@@ -294,14 +300,14 @@ async def run_cooperative_raid(
         chars = (
             await db.execute(
                 select(Character)
-                .where(Character.hut_id == hut_id, Character.id.in_(unique_ids))
+                .where(Character.hut_id == hut_id, Character.id.in_(unique_ids)).execution_options(populate_existing=True)
                 .with_for_update()
             )
         ).scalars().all()
         if len(chars) != len(unique_ids):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Часть участников не найдена в избе")
         for c in chars:
-            if c.status != CharacterStatus.IDLE or c.hp <= 15:
+            if (c.narrative or {}).get("edge") or c.status != CharacterStatus.IDLE or c.hp <= 15:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"{c.name} тяжело ранен и лежит в лазарете",

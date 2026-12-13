@@ -6,16 +6,23 @@ export type Point = [number,number];
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
 type Props = {
-  room:string; flags:string[]; preset?:string; target?:string; position:Point;
+  broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; label?:string;
 };
 
-export function LivingWorldStage({others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
+export function LivingWorldStage({broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
   const lit = done || flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const titles:Record<string,string>={door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
   const look = (preset || "preset_m_wanderer_0").slice(0,-2);
+  const [frame,change]=React.useState(0);
+  React.useEffect(()=>{
+    change(0);
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const interval=window.setInterval(()=>change(i=>1-i),walking?180:1150);
+    return ()=>clearInterval(interval);
+  },[walking,look]);
   // The supplied room backgrounds already contain the furniture.
   const object = (id:string, x:number,y:number,width:number,height:number) =>
     (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),width:width/5.4+"%",height:height/9.6+"%"}}
@@ -25,10 +32,13 @@ export function LivingWorldStage({others,room,flags,preset,target,position,hero,
     {cellar ? <>
       <img className="tools" alt="" src="/assets/041/tools.webp"/>
       <img className="lamp" alt="" src="/assets/041/lantern.webp"/>
+      <img className="shelf" src="/assets/042/shelf.webp" alt=""/>
+      <img className="sconce" src="/assets/042/sconce.webp" alt=""/>
       <span className="lamp-light"/>
       {object("workbench",151,710,200,124)}
       {object("stairs",300,310,105,156)}
     </> : <>
+      {broken && done && <img className="breach" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       {object("door",478,583,91,198)}
       {object("stove",107,550,106,107)}
       {object("chest",246,567,106,88)}
@@ -44,9 +54,8 @@ export function LivingWorldStage({others,room,flags,preset,target,position,hero,
     <div className="dusk"/>
     {done && others.filter(r=>r.pos_y>=.64 && r.pos_y<=.9).map(r=><div className="traveller neighbor" key={r.id} style={feet([r.pos_x*540,r.pos_y*960])}><small>{r.name}</small><img alt="" src={art+"characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></div>)}
     <div className="traveller" ref={hero} style={feet(position)}>
-      {["_0","_idle_1","_walk_0","_walk_1"].map((suffix,i)=>
-        <img key={suffix} hidden={walking !== (i>=2)} className={walking?"stride":"breath"}
-          src={art+"characters/"+look+suffix+".png"} alt=""/>)}
+      <img data-walking={walking} src={art+"characters/"+look+
+        (walking?"_walk_"+frame:frame?"_idle_1":"_0")+".png"} alt=""/>
     </div>
   </div>
 }

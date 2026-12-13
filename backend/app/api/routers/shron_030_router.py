@@ -1,3 +1,4 @@
+from app.domains.world import survival
 from app.domains.world.edge import advance, present
 import json
 import uuid
@@ -53,16 +54,26 @@ def view(char):
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
     node = engine.nodes.get(st.current_dialogue_node)
-    result = dict(edge=present(char),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
+    trip = raw.get("edge") or {}
+    result = dict(edge=survival.present(char,trip) if trip.get("area") else present(char),
+                  recover=survival.recovery(raw),poison=raw.get("poison",0),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
                   title=engine.stages_by_id[st.active_stage]["title"], room=room,
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
     if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
         result.update(done=True,room=raw.get("room","izba"),title="Общий сруб")
-        if not raw.get("position"):
+        if result["room"]=="cellar_1":
+            result["title"]="Сырая клеть · Мастерская"
+            if not cellar.is_point_walkable(tuple(result["position"])):
+                result["position"]=list(cellar.waypoints["wp_stairs"])
+        if result["edge"]:
+            result["title"]=result["edge"].get("title","Заросшая опушка")
+        if not raw.get("position") and result["room"]=="izba":
             result["position"]=[185,765]
         return result
+    if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
+        result["position"]=list(cellar.waypoints["wp_stairs"])
     if st.active_stage==8 and raw.get("night_index",0)<3:
         event=night_events[raw.get("night_index",0)]
         result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=event["choices"])
@@ -96,7 +107,14 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     route = []
     key = str(body.revision)
     space = st.prologue_space
-    if current["edge"] or (action=="depart" and (current.get("action")=="depart" or (current["done"] and current["room"]=="izba"))):
+    active = current["edge"]
+    if current["done"] and ((active and active.get("area")) or
+                            (not active and (action in ("rest","depart") or action.startswith("depart:")))):
+        await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action)
+        if not active or not (char.narrative or {}).get("edge"):
+            await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)
+        return view(char)
+    if active or (action=="depart" and current.get("action")=="depart"):
         await advance(db,char,action,not current["done"])
         if action in {"home","depart"}:
             await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
