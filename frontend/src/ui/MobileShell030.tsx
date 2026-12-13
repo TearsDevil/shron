@@ -1,3 +1,4 @@
+import { Goods, Gauge } from "./Artwork";
 import React,{useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
@@ -44,7 +45,14 @@ export function MobileShell030() {
         const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
         if(length>1){
           walk(true);
-          await hero.current.animate(path.map(feet),{duration:length*3.5}).finished;
+          let travelled=0;
+          const frames=path.map(([x,y],i)=>{
+            if(i)travelled+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
+            return {...feet([x,y]),offset:travelled/length};
+          });
+          const motion=hero.current.animate(frames,{duration:length*3.5,fill:"forwards"});
+          await motion.finished.catch(()=>undefined);
+          requestAnimationFrame(()=>motion.cancel());
         }
       }
       set(next);
@@ -60,12 +68,12 @@ export function MobileShell030() {
   }
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
-  return <main className="tma-shell hearth">
-    {state && !state.edge && <LivingWorldStage others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+  return <main className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
+    {state && !choice && !state.edge && <LivingWorldStage others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
-      <div><small>ПОСЛЕДНИЙ ОЧАГ · {state?.done?player.name:(state?.stage || 1)+"/8"}</small><h2>{state?.title}</h2>{state?.done && <small>♥ {player.hp} · Силы {player.stamina} · {phase==="DAY"?"День":"Ночь"}</small>}</div>
-      {state && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
+      <div><small>ПОСЛЕДНИЙ ОЧАГ · {state?.done?player.name:(state?.stage || 1)+"/8"}</small><h2>{state?.title}</h2>{state?.done && <small><Gauge type="heart" value={player.hp} max={player.max_hp}/> <Gauge type="energy" value={player.stamina} max={player.max_stamina}/> {phase==="DAY"?"День":"Ночь"}</small>}</div>
+      {state && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
       
     </header>
 
@@ -73,11 +81,11 @@ export function MobileShell030() {
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
-        {Object.keys(state.items).map(k=><p key={k}>{k} × {state.items[k]}</p>)}
+        {Object.keys(state.items).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
     : choice ? <section className="story-panel create">
-        <p>{state.intro}</p><img className="portrait" src={art+"portraits/"+choice.portrait+".png"} alt=""/>
+        <details><summary>До пробуждения</summary><p>{state.intro}</p></details><img className="portrait" src={art+"portraits/"+choice.portrait+".png"} alt=""/>
         <h2>{choice.label}</h2>
         <div className="looks">{state.presets!.map((p,i)=><button key={p.id} aria-label={p.label} aria-pressed={index===i} onClick={()=>select(i)}>
           <img src={art+"avatars/"+p.avatar+".png"} alt=""/></button>)}</div>
@@ -87,10 +95,10 @@ export function MobileShell030() {
         <input maxLength={32} aria-label="Имя" placeholder="Имя" value={name} onChange={e=>rename(e.target.value)}/>
         <button className="primary" disabled={busy || !name.trim()} onClick={()=>command(choice.id)}>Начать историю</button>
       </section>
-    : state.done ? <footer className="home">{state.room==="izba" && <button onClick={()=>command("depart")}>Лес</button>}<button onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
-      <button onClick={()=>store().setActiveModal("MAP")}>Община</button>
-      {player.onboarding_step>0 && player.onboarding_step<5 && <button onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
-      <button onClick={()=>store().setActiveModal("CHRONICLE")}>Береста</button></footer>
+    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>command("depart")}>Лес</button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+      <button className="hut" onClick={()=>store().setActiveModal("MAP")}>Община</button>
+      {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
+      <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Береста</button></footer>
     : talk ? <section key={state.revision} className="story-panel">
         <img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>
         <h2>{talk.speaker}</h2><p>{talk.narration}</p><p>{talk.text}</p>
@@ -118,7 +126,7 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
  {places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)} onClick={()=>send(p)}>{labels[i]} {e.visited.includes(p)?"✓":"· 3"}</button>)}
  </div>}
  {e.event && btn("retreat","Отступить")}
- <small>{e.key?"Ключ старосты · ":""}{Object.values(e.bag).map(b=>b.name+" × "+b.qty).join(", ")}</small>
+ <small>{e.key?"Ключ старосты · ":""}{Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty} </span>)}</small>
  {btn("home","Вернуться домой")}
  </section>
 }

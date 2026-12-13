@@ -1,3 +1,4 @@
+import { Goods, Gauge } from "./Artwork";
 import {Community} from "./Community";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useState } from "react";
@@ -24,7 +25,7 @@ export const StoveModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title">🔥 Русская печь</h2>
+          <h2 className="modal-title glyph stove"> Русская печь</h2>
           {step === 0 ? (
             <>
               <p style={{ fontSize: 13, lineHeight: 1.45 }}>
@@ -88,7 +89,7 @@ export const MapModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title">🧭 Берестяная карта долины</h2>
+          <h2 className="modal-title glyph map"> Берестяная карта долины</h2>
           <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
             Фаза: <strong>{hut.phase === "DAY" ? "День МСК (разведка)" : "Ночь МСК (осада)"}</strong>
           </p>
@@ -150,12 +151,12 @@ export const BagModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title">🎒 Заплечный мешок ({items.length})</h2>
+          <h2 className="modal-title glyph bag"> Заплечный мешок ({items.length})</h2>
           {items.length === 0 ? (
             <p style={{ margin: 0, fontSize: 13 }}>В мешке пусто.</p>
           ) : (
             items.map((item) => {
-              const title = item.genetics.custom_name || item.template_code;
+              const title = <Goods code={item.template_code} name={item.genetics.custom_name} rarity={item.rarity}/>;
               const equippable = item.category === "TOOL" || item.category === "WEAPON" || item.category === "ARMOR";
               const salvageable =
                 (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
@@ -180,10 +181,9 @@ export const BagModal: React.FC = () => {
                       <span style={{ fontSize: 11, color: "#e6a145" }}>[Надето]</span>
                     )}
                   </div>
-                  {item.quality_score > 0 && item.category !== "RESOURCE" && (
+                  {equippable && item.max_durability > 0 && (
                     <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 2 }}>
-                      Качество Q: {item.quality_score} • Прочность: {item.durability}/
-                      {item.max_durability}
+                      {item.quality_score>0 && <>Качество {item.quality_score} · </>}Прочность <Gauge type="wear" value={item.durability} max={item.max_durability}/>
                     </div>
                   )}
                   {item.genetics.perks && item.genetics.perks.length > 0 && (
@@ -240,14 +240,15 @@ export const ChestModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title">📦 Общий ларь общины</h2>
+          <h2 className="modal-title glyph chest"> Общий ларь общины</h2>
           <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
             Прочность дубовой двери: <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
           </p>
+          <div className="pantry">Запасы подклета</div>
           {storageEntries.length > 0 && (
             <div style={{ marginBottom: 10, fontSize: 12.5 }}>
               <strong>Припасы избы:</strong>{" "}
-              {storageEntries.map(([code, qty]) => `${code} ×${qty}`).join(", ")}
+              {storageEntries.map(([code, qty]) => <div key={code}><Goods code={code}/> ×{qty}</div>)}
             </div>
           )}
           {me.onboarding_step>=5 && <Community/>}
@@ -305,7 +306,7 @@ export const ChronicleBookModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card" style={{ marginBottom: 8 }}>
-          <h2 className="modal-title">📜 Берестяная книга</h2>
+          <h2 className="modal-title glyph book"> Берестяная книга</h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12 }}>
             {(Object.keys(traitNames) as TraitCode[]).map((code) => (
               <div key={code}>

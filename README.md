@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **0.4.0** — «Последний очаг». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
+Релиз **0.4.1** — «Живой очаг». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
@@ -25,7 +25,7 @@ docker compose up --build -d
 Проверьте `/health`, главную страницу и открытие игры через Telegram.
 Путь обучения и вылазка восстанавливаются по GET `/v030/snapshot`.
 
-## Render 0.4.0
+## Render 0.4.1
 
 Сервис `shron-game` собирается из корневого Dockerfile. При старте образ применяет
 `alembic upgrade head` к настроенной базе PostgreSQL и запускает FastAPI.
@@ -36,7 +36,8 @@ docker compose up --build -d
 базе и передайте её адрес в `SHRON_TEST_DATABASE_URL`. Запустите `pytest -q`
 из `backend`. Клиент собирается командой `npm ci && npm run build` в `frontend`.
 
-Для отката на 0.0.1 используйте предыдущий успешный деплой
-`dep-dcdvr4bncjis73dvb7n0` в Render. Исходники этого деплоя закреплены в ветке
-`rollback/0.0.1`. Миграция 0002 добавляет поля с серверными значениями по
-умолчанию, поэтому откат приложения не требует отката схемы.
+Графику проверяет команда `python qa/assets041.py` из корня репозитория.
+[Передача версии 0.4.1](docs/HANDOFF_041.md) · [Скриншоты](docs/041/screens) · [Манифест](docs/041/manifest.json).
+
+Для отката приложения выберите в Render успешный деплой 0.4.0
+`dep-dces4al6e07s73akjrs0`. Схема БД не менялась.
