@@ -35,6 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: pip install pillow && python qa/art043.py
       - run: cd frontend && npm ci && npm run build
       - run: cd backend && pip install . && alembic upgrade head && pytest -q
         if: always()
