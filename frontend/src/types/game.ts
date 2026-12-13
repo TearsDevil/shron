@@ -97,7 +97,8 @@ export interface HutSnapshot {
 }
 export interface CraftingBook {
   inventory_version:string; jobs:{id:string;name:string;rank:number;xp:number;target:number|null;next:string}[];
-  catalog:{name:string;code:string;job:string;need:number;level:number;parts:string[];
+  catalog:{forecast:{key:string;minimum:number;maximum:number}|null;
+    enhanced:{key:string;minimum:number;maximum:number}|null;name:string;code:string;job:string;need:number;level:number;parts:string[];
     slots:(string|null)[];low:number;high:number;catLow:number;catHigh:number;
     stats:Record<string,number>;slot:string|null;cost:string[]}[];
   unlocked_recipes: Array<{ recipe_code: string; name: string }>;

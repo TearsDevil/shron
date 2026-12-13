@@ -21,6 +21,8 @@ def test_limits_and_old_character():
             assert 0 <= m.salvage_limit(count, ratio) <= count * .6
     coat = Obj(durability=4, equipped_slot="BODY", genetics={"stats":{"armor":6}})
     assert 0 < m.benefits([coat])[1] == m.benefits([coat,coat])[1] < 1
+    coat.genetics["perks"]=[{"modifiers":{"morok_resist_pct":.15,"stamina_cost_mult":-.1}}]
+    assert m.benefits([coat,coat])[2:]==(.15,.1)
     coat.durability = 0
     assert m.benefits([coat])[1] == 0
 
@@ -141,6 +143,21 @@ def test_catalog_paths():
         assert any(pair==[job,1] and recipes[code]["required_workbench_level"]==1
                    for code,pair in m.rules["recipes"].items())
     assert len(paths)==29
+    survival=data("survival_042.json")
+    tables=data("drops.json")["tables"]
+    found={k for event in survival["events"] for c in event["choices"]
+           for o in c["possible_outcomes"] if o["chance"] for k in o.get("loot_gain",[])}
+    for area in survival["regional_drops"].values():
+        for table,codes in area.items():
+            found.update(x["template_code"] for x in tables[table] if x["chance"] and x["template_code"] in codes)
+    assert 0 < m.rules["iron_chance"] < m.rules["iron_chance"]+m.rules["ash_chance"] <= 1
+    found.update(["iron_strip","ash_dust","rags"])
+    for tool,(_,food,_) in m.rules["foraging"].items():
+        assert all(k in found for k in recipes[tool]["slots"].values() if k)
+        found.add(food)
+    for path in paths:
+        assert all(k in found for k in path if k)
+    assert all(set(recipe["repair_cost"]) <= found for recipe in recipes.values())
     for code,(area,food,stat) in m.rules["foraging"].items():
         item=Obj(template_code=code,durability=5,equipped_slot="MAIN_HAND",genetics={"stats":{stat:12}})
         assert m.forage(item,area,.4)==food and not m.forage(item,"other",0)

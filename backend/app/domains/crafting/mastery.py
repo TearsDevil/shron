@@ -47,7 +47,7 @@ def patterns(snapshot):
             yield code, recipe, [base, slots.binding, slots.working_part]
 
 
-def book(char, snapshot, seer):
+def book(char, snapshot, seer, altar):
     q = snapshot.balance.crafting.quality_formula
     general = (char.skills or {}).get("crafting", {}).get("level", 1)
     catalog = []
@@ -69,8 +69,18 @@ def book(char, snapshot, seer):
         cat = snapshot.get_material("bog_amber").tier_value + q.catalyst_rng_shift
         if seer:
             cat += q.seer_trait_catalyst_bonus
+        def preview(extra):
+            key = next((k for k in ("heal", "energy", "armor", "craft", "dmg_max",
+                        "morok_resist_pct", "trap_yield_bonus") if k in recipe.base_stats), None)
+            if not key:
+                return None
+            def bound(rng, jitter):
+                _, tier = snapshot.resolve_rarity_tier(round(score+extra+rng), bool(extra), altar)
+                return round(recipe.base_stats[key] * tier.stat_multiplier * jitter, 2)
+            return dict(key=key, minimum=bound(q.rng_min,.95), maximum=bound(q.rng_max,1.05))
         catalog.append(dict(code=code, name=recipe.name, job=job, slots=slots,
                             need=1 if code in (char.unlocked_recipes or []) else need,
+                            forecast=preview(0), enhanced=preview(cat),
                             level=recipe.required_workbench_level, parts=[m.name for m in mats],
                             low=round(score+q.rng_min), high=round(score+q.rng_max),
                             catLow=round(score+cat+q.rng_min), catHigh=round(score+cat+q.rng_max),
@@ -95,6 +105,14 @@ def benefits(gear):
     unique = {i.equipped_slot: i for i in gear if i.equipped_slot and i.durability > 0}
     def total(key):
         return sum(stats(i).get(key, 0) for i in unique.values())
-    return (min(.28, total("dmg_max") / 100 + total("trap_yield_bonus") / 200),
-            min(.35, total("armor") * .035), min(.35, total("morok_resist_pct") / 100),
-            min(.25, total("stamina_save_pct") / 100))
+    def gene(item, key):
+        return sum(p.get("modifiers", {}).get(key, 0)
+                   for p in (getattr(item, "genetics", None) or {}).get("perks", []))
+    damage = sum(stats(i).get("dmg_max", 0) *
+                 (1 + gene(i, "melee_damage_pct") + gene(i, "armor_pierce_pct"))
+                 for i in unique.values())
+    ward = sum(gene(i, "morok_resist_pct") for i in unique.values())
+    saving = sum(-gene(i, "stamina_cost_mult") for i in unique.values())
+    return (min(.28, damage / 100 + total("trap_yield_bonus") / 200),
+            min(.35, total("armor") * .035), min(.35, total("morok_resist_pct") / 100 + ward),
+            min(.25, total("stamina_save_pct") / 100 + saving))

@@ -155,7 +155,7 @@ class CraftingService:
             )
         return {
             "inventory_version": inventory_version(char),
-            **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER"),
+            **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,
             "catalyst_slot_unlocked": workbench_level >= 2,
             "altar_unlocked": altar_unlocked,

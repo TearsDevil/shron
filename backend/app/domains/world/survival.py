@@ -314,8 +314,12 @@ async def resolve(db, char, raw, edge, choice):
             notes.append(f"{item['name']} +{qty}")
     if outcome.get("supplies_loss"):
         await consume(db, items, outcome["supplies_loss"], True)
-    if outcome.get("loot_gain") and edge["area"] == "burnt_graveyard" and random.random() < mastery.rules["iron_chance"]:
-        notes.append(add_material(edge, "iron_strip", 1))
+    if outcome.get("loot_gain") and edge["area"] == "burnt_graveyard":
+        roll = random.random()
+        if roll < mastery.rules["iron_chance"]:
+            notes.append(add_material(edge, "iron_strip", 1))
+        elif roll < mastery.rules["iron_chance"] + mastery.rules["ash_chance"]:
+            notes.append(add_material(edge, "ash_dust", 1))
     before = edge["stock"]
     edge["stock"] = stock(items)
     for key, number in edge["stock"].items():
@@ -345,7 +349,7 @@ async def resolve(db, char, raw, edge, choice):
             notes.append(f"Прочность −{dmg}")
             break
     delta = outcome.get("stamina_restore",0) - outcome.get("stamina_loss",0)
-    delta += int(choice["action_cost"].get("stamina", 0) * thrift)
+    delta += round(choice["action_cost"].get("stamina", 0) * thrift)
     char.stamina = min(char.max_stamina,max(0,char.stamina + delta))
     if delta:
         notes.append(f"Силы {delta:+}")

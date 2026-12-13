@@ -137,6 +137,7 @@
   "craft_xp": 4,
   "trip_xp": 2,
   "iron_chance": 0.25,
+  "ash_chance": 0.2,
   "foraging": {
     "forest_snare": [
       "overgrown_edge",

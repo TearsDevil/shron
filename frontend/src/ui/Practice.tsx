@@ -14,6 +14,12 @@ export function measures(stats:Record<string,number>={}){
   return Object.entries(stats).filter(([k])=>labels[k]).map(([k,v])=>
     ["antidote","fever"].includes(k)?labels[k]:labels[k]+" "+Math.round(v)).join(" · ");
 }
+export function forecast(r:Pattern,amber=false){
+  const f=amber?r.enhanced:r.forecast;
+  if(!f)return measures(r.stats);
+  const key=f.key==="dmg_max"?"Макс. урон":labels[f.key];
+  return key+" "+Math.round(f.minimum)+"–"+Math.round(f.maximum);
+}
 export function Practice({book,resources,bench,pick}:{book:CraftingBook;resources:InventoryItem[];bench:number;pick:(ids:string[])=>void}){
   const [id,choose]=useState("carpenter");
   const job=book.jobs.find(j=>j.id===id)!;
@@ -48,7 +54,7 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
         <small>{r.parts.map((m,n)=>ids[n]?m:"Нет · "+m).join(" + ")}</small>
         {r.code==="dried_catch" && <small>За рыбой · на болото с удочкой</small>}
         {r.code==="trail_ration" && <small>За дичью · на опушку с силком</small>}
-        <small>Качество {r.low}–{r.high} · основа характеристик · {measures(r.stats)}</small>
+        <small>Качество {r.low}–{r.high} · {forecast(r)}</small>
         <button className="iron-btn" disabled={!!lock||r.parts.some((_,n)=>!ids[n])}
           onClick={()=>pick(ids)}>Разложить материалы</button></details>
     })}

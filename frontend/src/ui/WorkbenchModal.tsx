@@ -1,4 +1,4 @@
-import {Practice} from "./Practice";
+import {Practice,forecast} from "./Practice";
 import { Goods,readable } from "./Artwork";
 import {Maintain} from "./Maintain";
 import React, { useMemo, useState } from "react";
@@ -192,7 +192,7 @@ export const WorkbenchModal: React.FC = () => {
             )}
             {baseId && <p>{current ? <>
               {current.name} · {job?.name} {current.need} · верстак {current.level}<br/>
-              Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high}
+              Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high} · {forecast(current,!!catalystItem)}
               </> : "Пробная сборка · возможна потеря сырья"}</p>}
             <button
               type="button"
