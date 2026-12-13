@@ -3322,6 +3322,9 @@
  ],
  "regional_drops": {
   "overgrown_edge": {
+   "haft_salvage_loot": [
+    "rawhide_strap"
+   ],
    "khort_trophy_loot": [
     "wolf_fang"
    ],

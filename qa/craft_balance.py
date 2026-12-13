@@ -10,6 +10,7 @@ from app.domains.world import survival as s
 async def run(hp, stamina, equipped, cautious, count=2000, prepared=False):
     random.seed(420)
     defeats = injuries = retreats = turns = rewards = 0
+    repairs = 0
     for n in range(count):
         hero = Obj(id=1,hut_id=1,hp=hp,max_hp=100,stamina=stamina,max_stamina=100,
                    biography_log=[],traits={"CAUTIOUS":4,"SEER":3,"DARING":3} if prepared else {})
@@ -48,8 +49,10 @@ async def run(hp, stamina, equipped, cautious, count=2000, prepared=False):
                 if raw.get("recover_until"):
                     defeats+=1
                     break
+        if equipped:
+            repairs += 2*(35-items[2].durability)/35 + 2*(38-items[3].durability)/38
         rewards+=sum(i["qty"] for i in edge["bag"].values())
-    print(hp,stamina,equipped,prepared,cautious,count,turns,injuries,defeats,retreats,round(rewards/count,2))
+    print(hp,stamina,equipped,prepared,cautious,count,turns,injuries,defeats,retreats,round(rewards/count,2),round(repairs/count,2),round((rewards-repairs)/count,2))
     assert not cautious or not defeats
 
 

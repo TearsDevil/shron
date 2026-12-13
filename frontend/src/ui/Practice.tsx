@@ -52,7 +52,10 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
       const lock=job.rank<r.need?job.name+" "+r.need:bench<r.level?"Верстак "+r.level:"";
       return <details key={r.code+r.slots[0]}><summary><Goods code={r.code} name={r.name}/> · {lock||r.parts[0]}</summary>
         <small>{r.parts.map((m,n)=>ids[n]?m:"Нет · "+m).join(" + ")}</small>
-        {r.code==="dried_catch" && <small>За рыбой · на болото с удочкой</small>}
+        {r.slots.includes("rawhide_strap") && <small>Сыромятный ремень · опушка</small>}
+        {r.slots.some(k=>k==="iron_strip"||k==="forged_spike") && <small>За металлом · на погост</small>}
+        {r.slots.includes("marsh_bone") && <small>Кость Болотника · Древнее капище</small>}
+        {r.code==="dried_catch" && <small>За рыбой · в Гнилую топь с удочкой</small>}
         {r.code==="trail_ration" && <small>За дичью · на опушку с силком</small>}
         <small>Качество {r.low}–{r.high} · {forecast(r)}</small>
         <button className="iron-btn" disabled={!!lock||r.parts.some((_,n)=>!ids[n])}
