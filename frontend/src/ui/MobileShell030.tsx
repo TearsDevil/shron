@@ -7,7 +7,7 @@ import { art,feet,LivingWorldStage,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
 type Story = {
-  recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
+  lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
   presets?:{id:string; label:string; portrait:string; avatar:string}[];
@@ -101,7 +101,7 @@ export function MobileShell030() {
       flushSync(()=>{walk(false);apply(next);if(next.edge || next.room!=="izba")prepare(false)});
       motion.current?.cancel();motion.current=undefined;
       if(state.edge && !next.edge && next.receipt){
-        const amount=Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
+        const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
         store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. добычи":"Вернулся без добычи");
       }
       if(next.done && !next.edge){
@@ -130,7 +130,7 @@ export function MobileShell030() {
   },[packing,state?.recover]);
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
-  return <main className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
+  return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
     {state && !choice && !state.edge && <LivingWorldStage broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
@@ -139,7 +139,7 @@ export function MobileShell030() {
         {(state?.done || state?.edge) && <small className="vitals">
           <Gauge type="heart" value={state?.edge?.hp ?? player.hp} max={player.max_hp}/>
           <Gauge type="energy" value={state?.edge?.energy ?? player.stamina} max={player.max_stamina}/>
-          {phase==="DAY"?"День":"Ночь"}
+          {(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}
         </small>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
@@ -168,7 +168,10 @@ export function MobileShell030() {
         <h2>Снаряжение</h2>
         <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><Goods key={i.id} code={i.template_code} name={i.name}/>)} </p>
         <div className="loot">{["dry_branch","bast"].map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
-        <p>За шаг — 3 силы. При поражении потеряешь половину найденного сырья. Отдых займёт 2 минуты.</p>
+        <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>
+        {state.fever && <small>Лихорадка · расход сил на действия +25%</small>}
+        {state.alarm && <small>Пепельный звон · на погосте опаснее</small>}
+        {!!state.tracks?.length && <details><summary>Сюжетные следы</summary>{state.tracks.map(t=><small key={t}>{t}</small>)}</details>}
         {!!state.poison && <small>Яд · ещё походов {state.poison}. Действия дороже на 1.</small>}
         <button disabled={busy} onClick={()=>command("rest")}>У печи · +1 сила за 10 с</button>
         {state.recover>0 && <small>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</small>}
@@ -192,7 +195,7 @@ export function MobileShell030() {
 
 const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]];
 const signs=["tracks","marsh","ashes","idol"];
-type Edge={area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
+type Edge={phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
   visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
   bag:Record<string,{name:string;qty:number}>;
   event?:{description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;supplies?:Record<string,number>}[]}}
@@ -204,13 +207,14 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
    const reason=cost>e.energy?"Не хватает сил":missing?"Нет припасов":"";
    return <button key={id} disabled={busy||!!reason} onClick={()=>send(id)}>{label}{cost>0?" · "+cost:""}
      {Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
-     {risk && <small>{risk}</small>}{reason && <small>{reason}</small>}</button>
+     {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
  }
  return <section className="story-panel forest" key={e.event?.title||e.visited.length}>
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
    {e.notice && <p>{e.notice}</p>}
-   {e.enemy>0?<><h2>Шишига · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<><h2>{e.event.title}</h2>
-     <p>{e.event.description}</p><small>{e.event.sign}</small>
+   {e.enemy>0?<><h2>Шишига · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
+     {e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
+       <details><summary>Осмотреться</summary><p>{e.event.description}</p></details></> : <p>{e.event.description}</p>}
      {e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies))}</>:
      e.area ? <>{e.exhausted?<p>{e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</p>:btn("explore","Идти по следу",3)}</>
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>

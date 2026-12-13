@@ -62,7 +62,7 @@ def view(char):
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
     if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
-        result.update(done=True,room=raw.get("room","izba"),title="Общий сруб")
+        result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
         if result["room"]=="cellar_1":
             result["title"]="Сырая клеть · Мастерская"
             if not cellar.is_point_walkable(tuple(result["position"])):

@@ -1,0 +1,62 @@
+"""Offline balance exercise. Run with backend on PYTHONPATH. No game database."""
+import asyncio
+import random
+from types import SimpleNamespace as Obj
+from unittest.mock import AsyncMock, patch
+
+from app.domains.world import survival as s
+
+
+async def run(hp, stamina, equipped, cautious, count=2000):
+    random.seed(420)
+    defeats = injuries = retreats = turns = rewards = 0
+    for n in range(count):
+        hero = Obj(id=1,hut_id=1,hp=hp,max_hp=100,stamina=stamina,max_stamina=100,
+                   biography_log=[],traits={"CAUTIOUS":4,"SEER":3,"DARING":3} if equipped else {})
+        items = [Obj(template_code=k,quantity=6 if equipped else 0,category=s.ItemCategory.RESOURCE,
+                     equipped_slot=None) for k in ("bast","dry_branch")]
+        if equipped:
+            items.append(Obj(template_code="knotted_cudgel",category=s.ItemCategory.WEAPON,
+                             durability=35,equipped_slot="WEAPON"))
+        edge = dict(area=list(s.areas)[n%4],phase="night" if n%8<4 else "day",bag={},visited=[],
+                    stock=s.stock(items),sick=False)
+        raw = {}
+        with patch.object(s,"inventory",AsyncMock(return_value=items)):
+            for _ in range(5):
+                events = s.pool(raw,edge,hero.stamina-3)
+                if not events:
+                    break
+                event = random.choices(events,weights=[e["weight"]*(2 if e["id"] in s.stages else 1) for e in events])[0]
+                edge["event"]=event["id"]
+                edge["visited"].append(event["id"])
+                hero.stamina-=3
+                choices=[c for c in event["choices"] if s.cost(edge,c)<=hero.stamina and
+                         all(edge["stock"][k]>=v for k,v in c["action_cost"].get("supplies",{}).items())]
+                if cautious:
+                    choices=[c for c in choices if all(o.get("wound",{}).get("hp_loss",0)<hero.hp for o in c["possible_outcomes"])]
+                if not choices:
+                    retreats+=1
+                    break
+                choice=random.choice(choices)
+                turns+=1
+                hero.stamina-=s.cost(edge,choice)
+                before=hero.hp
+                await s.resolve(None,hero,raw,edge,choice)
+                injuries+=hero.hp<before
+                if raw.get("recover_until"):
+                    defeats+=1
+                    break
+        rewards+=sum(i["qty"] for i in edge["bag"].values())
+    print(hp,stamina,equipped,cautious,count,turns,injuries,defeats,retreats,round(rewards/count,2))
+    assert not cautious or not defeats
+
+
+async def main():
+    with patch.object(s,"grant_item_to_character",AsyncMock()):
+        for stats in [(20,38,False),(55,65,False),(95,95,True)]:
+            for safe in (False,True):
+                await run(*stats,safe)
+
+
+if __name__=="__main__":
+    asyncio.run(main())

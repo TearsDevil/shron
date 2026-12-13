@@ -19,6 +19,109 @@ catalog = {e["id"]: e for e in rules["events"]}
 materials = json.loads((settings.game_data_dir / "materials_genes.json").read_text())["materials"]
 
 
+trails = json.loads((settings.game_data_dir / "trails_042.json").read_text())
+stages = {s["event_ref"]: (chain, s) for chain in trails["chains"] for s in chain["stages"]}
+rare = {t["location"]: t["entries"] for t in trails["rare"]}
+effects = {e["trigger_flag"]: e for e in trails["effects"]}
+
+
+def tracks(raw):
+    flags = set(raw.get("trail_flags", []))
+    for chain in trails["chains"]:
+        step = next((s for s in chain["stages"] if s["sets_flag"] not in flags), None)
+        if step and step["stage"] == 1:
+            continue
+        dest = "Завершено"
+        if step:
+            event = catalog[step["event_ref"]]
+            dest = areas[step["location"]]
+            if "night" not in event["spawn_conditions"]["time_of_day"]:
+                dest += " · днём"
+            elif "day" not in event["spawn_conditions"]["time_of_day"]:
+                dest += " · ночью"
+        yield chain["title"] + " · " + dest
+
+
+def landscape(edge):
+    if edge["area"] != "overgrown_edge":
+        return edge["area"]
+    key = (edge.get("event") or "")[-5:]
+    if key in ("OE_01", "OE_14"):
+        return "abandoned_well"
+    if key in ("OE_06", "OE_08"):
+        return "forest_camp"
+    return "night_thicket" if edge["phase"] == "night" or key in ("OE_02","OE_05","OE_11") else "forest_camp"
+
+
+def after_trip(raw, edge):
+    """Only a trip with a visited site advances timers. Caller commits rewards atomically."""
+    turn = raw["journeys"]
+    flags = set(raw.get("trail_flags", []))
+    due = raw.setdefault("trail_due", {})
+    done = set(raw.get("trail_applied", []))
+    notes = []
+    if edge.get("fever"):
+        raw.pop("fever", None)
+    if edge.get("alarm"):
+        raw.pop("alarm", None)
+    for flag, effect in effects.items():
+        key = effect["effect_id"]
+        if key in done:
+            continue
+        if flag in flags:
+            due.setdefault(key, turn + effect["delay_expeditions"])
+        if due.get(key, turn + 1) > turn:
+            continue
+        done.add(key)
+        del due[key]
+        flags.add(flag)
+        raw.get("pending", {}).pop(flag, None)
+        result = effect["consequences"]
+        notes.append(effect["name"])
+        if "extra_cost" in result:
+            raw["fever"] = result["extra_cost"]
+            notes.append("Следующий поход · расход сил +25%")
+        if "threat" in result:
+            raw["alarm"] = result["threat"]
+            notes.append("На погосте опаснее до следующего возвращения оттуда")
+        if "npc_trust_delta" in result:
+            delta = result["npc_trust_delta"]["delta"]
+            if raw.get("version") == "0.3.0" and "narrative" in raw:
+                state = raw["narrative"]
+                state["elder_trust"] = max(-20, state.get("elder_trust", 0) + delta)
+            else:
+                raw["trust_delta"] = delta
+            notes.append(f"Доверие Борислава {delta}")
+        for code in result.get("bonus_loot", []):
+            add_material(edge, code, 1)
+    raw.update(trail_applied=sorted(done), trail_flags=sorted(flags))
+    return notes
+
+
+def add_material(edge, code, qty):
+    item = edge["bag"].setdefault(code, dict(name=materials[code]["name"], category="RESOURCE", qty=0))
+    item["qty"] += qty
+    return item["name"] + f" +{qty}"
+
+
+def odds(char, edge, choice, items, flags):
+    gear = [i for i in items if i.equipped_slot and i.durability > 0]
+    tags = {i.category.value.lower() for i in gear}
+    if any(i.template_code == "bone_fishing_rod" for i in gear):
+        tags.add("hook")
+    if stock(items)["bast"]:
+        tags.add("rope")
+    affinity = min(5, max(0, (char.traits or {}).get(choice.get("trait_affinity"), 0)))
+    advantage = .04 * affinity + .2 * bool(tags.intersection(choice.get("equipment_synergy", [])))
+    advantage -= .2 * (char.hp < char.max_hp / 3) + .1 * (edge["phase"] == "night")
+    advantage -= edge.get("alarm", 0)
+    if edge.get("event") == "PROP_042_EVT_AS_04":
+        advantage += .35 if "PROP_042_FLAG_MIKULA_SAVED" in flags else -.35
+    antidote = "PROP_042_NPC_ULITA_HERBALIST_KNOWN" in flags
+    return [o["chance"] * (1 + advantage if i == 0 else 1) * (.8 if antidote and "poison" in o else 1)
+            for i,o in enumerate(choice["possible_outcomes"])]
+
+
 def check(ok, reason):
     if not ok:
         raise HTTPException(409, reason)
@@ -54,6 +157,10 @@ def pool(raw, edge, stamina):
             continue
         if e["id"] in edge["visited"] or stamina < e["stat_requirements"]["min_stamina"]:
             continue
+        if e["id"] in stages:
+            _, step = stages[e["id"]]
+            if step["sets_flag"] in flags or step["sets_flag"] in raw.get("pending", {}):
+                continue
         available.append(e)
     recent = raw.get("recent", [])
     fresh = [e for e in available if not any(e["id"] in trip for trip in recent[-e["repeat_limits"]["cooldown_expeditions"]:])]
@@ -68,10 +175,10 @@ def pool(raw, edge, stamina):
 
 
 def cost(edge, choice):
-    return choice["action_cost"].get("stamina", 0) + int(edge.get("sick", False))
+    return math.ceil(choice["action_cost"].get("stamina", 0) * (1 + edge.get("fever", 0))) + int(edge.get("sick", False))
 
 
-def warning(choice):
+def warning(choice, hp=None):
     outcomes = choice["possible_outcomes"]
     worst = max(o.get("wound", {}).get("hp_loss", 0) for o in outcomes)
     risks = []
@@ -82,19 +189,28 @@ def warning(choice):
                        ("stamina_loss","усталость")):
         if any(key in o for o in outcomes):
             risks.append(label)
-    return ("Высокий" if worst >= 18 else "Средний" if risks else "Низкий") + " риск" + (" · " + ", ".join(risks) if risks else "")
+    for o in outcomes:
+        for flag in [*o.get("set_flags", []), o.get("delayed_effect", {}).get("flag")]:
+            if flag in effects and "bonus_loot" not in effects[flag]["consequences"]:
+                risks.append(effects[flag]["name"])
+    danger = "Высокий" if worst >= 18 else "Средний" if risks else "Низкий"
+    level = "Возможно поражение" if hp is not None and worst >= hp else danger + " риск"
+    return level + (" · " + ", ".join(risks) if risks else "")
 
 
 def present(char, edge):
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
-    visible.update(hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
+    visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
                    exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
     if event:
+        if event["id"] in stages:
+            chain, step = stages[event["id"]]
+            visible["chapter"] = f"{chain['title']} · {step['stage']}/{len(chain['stages'])}"
         visible["event"] = dict(description=event["text"], title=event["title"],
             sign=" · ".join(event["danger_signs"]),
             choices=[dict(id=c["id"], label=c["label"], stamina_cost=cost(edge,c),
-                          risk=warning(c), supplies=c["action_cost"].get("supplies", {}))
+                          risk=warning(c,char.hp), supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
     return visible
 
@@ -127,15 +243,16 @@ async def finish(db, char, raw, edge, defeated=False):
                     del edge["bag"][code]
         char.hp = 1
         raw["recover_until"] = now + rules["recovery_seconds"]
-    for code, item in edge["bag"].items():
-        await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
     if edge["visited"]:
         raw["recent"] = [*raw.get("recent", []), edge["visited"]][-3:]
         raw["journeys"] = raw.get("journeys", 0) + 1
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
+    notes = after_trip(raw, edge) if edge["visited"] else []
+    for code, item in edge["bag"].items():
+        await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
     summary = ", ".join(f"{x['name']} ×{x['qty']}" for x in edge["bag"].values()) or "без добычи"
     prefix = "Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение."
-    raw.update(edge=None, rest=now, rest_s=0, rest_h=0, receipt=f"{prefix} {summary}")
+    raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))
     char.biography_log = [*char.biography_log, {"ts":str(now),"text":areas[edge["area"]] + ". " + raw["receipt"]}]
 
 
@@ -166,22 +283,16 @@ async def resolve(db, char, raw, edge, choice):
     items = await inventory(db, char)
     await consume(db, items, choice["action_cost"].get("supplies", {}))
     gear = [i for i in items if i.equipped_slot and i.durability > 0]
-    tags = {i.category.value.lower() for i in gear}
-    if any(i.template_code == "bone_fishing_rod" for i in gear):
-        tags.add("hook")
-    if stock(items)["bast"]:
-        tags.add("rope")
-    affinity = min(5, max(0, (char.traits or {}).get(choice.get("trait_affinity"), 0)))
-    advantage = .04 * affinity + .2 * bool(tags.intersection(choice.get("equipment_synergy", [])))
-    advantage -= .2 * (char.hp < char.max_hp / 3) + .1 * (edge["phase"] == "night")
     options = choice["possible_outcomes"]
-    weights = [o["chance"] * (1 + advantage if i == 0 else 1) for i,o in enumerate(options)]
+    weights = odds(char, edge, choice, items, raw.get("trail_flags", []))
     outcome = random.choices(options, weights=weights)[0]
     notes = []
     for code in outcome.get("loot_gain", []):
-        item = edge["bag"].setdefault(code, dict(name=materials[code]["name"], category="RESOURCE", qty=0))
-        item["qty"] += 1
-        notes.append(item["name"] + " +1")
+        notes.append(add_material(edge, code, 1))
+    if outcome.get("loot_gain") and len(options) > 1 and random.random() < trails["rare_chance"]:
+        entries = rare[edge["area"]]
+        entry = random.choices(entries, weights=[r["weight"] for r in entries])[0]
+        notes.append(add_material(edge, entry["item_id"], random.randint(entry["min_qty"], entry["max_qty"])))
     # Only successful searches can yield a regional building resource.
     if outcome.get("loot_gain"):
         regional = rules["regional_drops"][edge["area"]]
@@ -222,11 +333,22 @@ async def resolve(db, char, raw, edge, choice):
         char.hp -= loss
         notes.append(f"Рана −{loss}")
     flags = set(raw.get("trail_flags", []))
+    if edge.get("event") in stages:
+        chain, step = stages[edge["event"]]
+        if step["sets_flag"] in outcome.get("set_flags", []) and step["sets_flag"] not in flags:
+            final = step == chain["stages"][-1]
+            notes.append(("Завершено · " if final else "След · ") + chain["title"])
+            char.biography_log = [*(char.biography_log or []), {"ts":str(int(time.time())),
+                "text":chain["title"] + ". " + step["summary"] + " — " + choice["label"]}]
     flags.update(outcome.get("set_flags", []))
     raw["trail_flags"] = sorted(flags)
     if outcome.get("delayed_effect"):
         effect = outcome["delayed_effect"]
-        raw["pending"] = {**raw.get("pending",{}), effect["flag"]:raw.get("journeys",0)+effect["in_expeditions"]}
+        if effect["flag"] in effects:
+            key = effects[effect["flag"]]["effect_id"]
+            raw.setdefault("trail_due", {}).setdefault(key, raw.get("journeys",0)+1+effect["in_expeditions"])
+        else:
+            raw.setdefault("pending", {}).setdefault(effect["flag"], raw.get("journeys",0)+effect["in_expeditions"])
         notes.append("След проявится позже")
     edge.update(event=None, notice=" · ".join(notes) or choice["label"])
     if char.hp <= 0:
@@ -250,7 +372,10 @@ async def advance(db, char, action):
             pending = dict(raw.get("pending", {}))
             for flag, turn in list(pending.items()):
                 if raw.get("journeys",0) >= turn:
-                    flags.add(flag)
+                    if flag in effects:
+                        raw.setdefault("trail_due", {})[effects[flag]["effect_id"]] = turn
+                    else:
+                        flags.add(flag)
                     del pending[flag]
             raw.update(trail_flags=sorted(flags), pending=pending)
             from app.domains.hut.service import compute_msk_cycle
@@ -258,6 +383,10 @@ async def advance(db, char, action):
             edge = dict(area=area, phase=phase, visited=[], bag={}, event=None,
                         stock=stock(await inventory(db,char)), sick=bool(raw.get("poison")),
                         notice="По следам можно идти дальше. Возвращение бесплатно.")
+            if raw.get("fever"):
+                edge.update(fever=raw["fever"], notice="Лихорадка · расход сил на действия +25%")
+            if raw.get("alarm") and area == "burnt_graveyard":
+                edge.update(alarm=raw["alarm"], notice="Звон привлёк тени · повышенный риск")
             check(pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             raw["edge"] = edge
     elif action == "home":
@@ -277,7 +406,7 @@ async def advance(db, char, action):
         available = pool(raw,edge,char.stamina-3)
         check(available, "Нет доступных следов. Пора домой.")
         char.stamina -= 3
-        event = random.choices(available,weights=[e["weight"] for e in available])[0]
+        event = random.choices(available,weights=[e["weight"] * (2 if e["id"] in stages else 1) for e in available])[0]
         edge["visited"].append(event["id"])
         edge.update(event=event["id"], notice="")
     raw.update(resident=True, revision=raw.get("revision",0)+1)

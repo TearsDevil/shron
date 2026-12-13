@@ -739,7 +739,8 @@
       {
        "chance": 0.85,
        "set_flags": [
-        "PROP_042_FLAG_MARSH_STAGE_2"
+        "PROP_042_FLAG_MARSH_STAGE_2",
+        "PROP_042_NPC_ULITA_HERBALIST_KNOWN"
        ],
        "loot_gain": [
         "bast"

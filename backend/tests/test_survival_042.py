@@ -53,7 +53,7 @@ async def test_every_outcome(monkeypatch):
             for o in c["possible_outcomes"]:
                 char=SimpleNamespace(hp=100,max_hp=100,stamina=80,max_stamina=100,traits={})
                 edge=dict(area=e["location"],phase="night",bag={},stock={"dry_branch":8,"bast":8})
-                with patch.object(s.random,"choices",return_value=[o]):
+                with patch.object(s.random,"choices",return_value=[o]), patch.object(s.random,"random",return_value=1):
                     await s.resolve(None,char,{},edge,c)
                 assert 0<char.hp<=100 and 0<=char.stamina<=100 and edge["event"] is None
                 n+=1
@@ -167,3 +167,74 @@ async def test_solo_breach_and_repair(test_client,monkeypatch):
                           json={"revision":0,"code":"reinforce"})
     assert res.status_code==200,res.text
     assert res.json()["snapshot"]["hut"]["door_hp"]==15
+
+
+@pytest.mark.asyncio
+async def test_chain_paths(monkeypatch):
+    async def inventory(*_):
+        return [SimpleNamespace(category=ItemCategory.RESOURCE,quantity=20,template_code=k,equipped_slot=None)
+                for k in ("dry_branch","bast")]
+    monkeypatch.setattr(s, "inventory", inventory)
+    for chain in s.trails["chains"]:
+        raw = {}
+        hero = SimpleNamespace(hp=100,max_hp=100,stamina=100,max_stamina=100,traits={},biography_log=[])
+        for step in chain["stages"]:
+            event = s.catalog[step["event_ref"]]
+            assert step["location"] == event["location"]
+            trip = dict(area=event["location"],phase=next(t for t in ("day","night") if t in event["spawn_conditions"]["time_of_day"]),visited=[],bag={},stock=s.stock(await inventory()))
+            assert event in s.pool(raw,trip,97)
+            choice,outcome = next((c,o) for c in event["choices"] for o in c["possible_outcomes"]
+                                  if step["sets_flag"] in o.get("set_flags",[]) and o["chance"]>0)
+            trip["event"] = event["id"]
+            with patch.object(s.random, "choices",return_value=[outcome]),patch.object(s.random,"random",return_value=1):
+                await s.resolve(None,hero,raw,trip,choice)
+            assert event not in s.pool(raw,trip,97)
+        assert list(s.tracks(raw)) == [chain["title"]+" · Завершено"]
+        assert len(hero.biography_log)==len(chain["stages"])
+
+
+def test_delayed_once():
+    raw = dict(trail_flags=list(s.effects),version="0.3.0",narrative={"elder_trust":12})
+    trip = dict(bag={})
+    for n in range(1,9):
+        raw["journeys"] = n
+        s.after_trip(raw, trip)
+        assert len(raw["trail_applied"])==sum(e["delay_expeditions"]<n for e in s.effects.values())
+    assert raw["narrative"]["elder_trust"]==-8 and raw["alarm"] and raw["fever"]
+    assert {k:i["qty"] for k,i in trip["bag"].items()}=={"wolf_sinew":1,"bog_amber":1}
+    assert all(x["item_id"] in s.materials for entries in s.rare.values() for x in entries)
+
+
+@pytest.mark.asyncio
+async def test_locked_roll_and_delayed_reward(test_client,monkeypatch):
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    auth=(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json()
+    headers={"Authorization":"Bearer "+auth["access_token"]}
+    cid=uuid.UUID(auth["snapshot"]["me"]["id"])
+    async def send(rev,action):
+        response=await client.post("/v030/command",headers=headers,json={"revision":rev,"action":action})
+        assert response.status_code==200,response.text
+        return response.json()
+    async with sessions() as db:
+        c=await db.get(Character,cid)
+        c.onboarding_step=5
+        event="PROP_042_EVT_OE_01"
+        c.narrative=dict(resident=True,trail_due={"PROP_042_DELAYED_MIKULA_RETURN":1},
+            edge=dict(area="overgrown_edge",phase="day",event=event,visited=[event],bag={},sick=False,
+                      notice="",stock={"dry_branch":0,"bast":0}))
+        await db.commit()
+    def first(options,**kwargs):
+        return [options[0]]
+    with patch.object(s.random,"choices",side_effect=first) as roll,patch.object(s.random,"random",return_value=0):
+        a,b=await asyncio.gather(send(0,"c1"),send(0,"c1"))
+        assert a["edge"]==b["edge"] and roll.call_count==2  # outcome and one rare item
+        assert (await client.get("/v030/snapshot",headers=headers)).json()["edge"]==a["edge"]
+        await send(0,"c1")
+        assert roll.call_count==2
+    await asyncio.gather(send(1,"home"),send(1,"home"))
+    async with sessions() as db:
+        qty=Counter()
+        for i in (await db.scalars(select(Item).where(Item.owner_char_id==cid))).all():
+            qty[i.template_code]+=i.quantity
+        assert qty["bog_amber"]==2 and qty["wolf_sinew"]==1

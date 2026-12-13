@@ -83,7 +83,7 @@
 .energy {--badge:url(/assets/041/energy.webp)}
 .energy i,.wear i {background:linear-gradient(#efb953,#834319)}
 .wear {margin:0;background-image:url(/assets/041/gauge.webp);background-size:100% 100%}
-.woodland {background:linear-gradient(transparent 27%,#150c07d9 60%),url(/assets/041/forest.webp) center var(--headroom)/auto 46% no-repeat, #20160c var(--timber) center/cover}
+.woodland {background:linear-gradient(transparent 27%,#150c07d9 60%),var(--landscape,url(/assets/041/forest.webp)) center var(--headroom)/auto 44% no-repeat, #20160c var(--timber) center/cover}
 .hearth .trails {background:url(/assets/041/paper.webp) center/100% 100%;padding:18px 10px;gap:9px}
 .hearth .trails button{background:transparent url(/assets/041/button.webp) center/100% 100%;border:0;min-height:44px;text-shadow:0 1px 2px #000;padding:6px;font-size:13px}
 .forest .socket {width:28px;height:28px}
