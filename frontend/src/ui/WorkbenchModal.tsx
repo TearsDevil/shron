@@ -1,3 +1,4 @@
+import { Goods } from "./Artwork";
 import {Maintain} from "./Maintain";
 import React, { useMemo, useState } from "react";
 import { useGameStore } from "../store/useGameStore";
@@ -66,9 +67,9 @@ export const WorkbenchModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card" style={{ marginBottom: 10 }}>
-          <h2 className="modal-title">Верстак (Ур. {wbLevel})</h2>
+          <h2 className="modal-title glyph bench">Верстак (Ур. {wbLevel})</h2>
           {wbLevel<3 && <Maintain level={wbLevel}/>}
-          <details><summary>Рецепты и материалы</summary>{craftingBook?.catalog.map(r=><p key={r.name}>{r.name} · ур. {r.level}<br/>{r.parts.join(" + ")}</p>)}</details>
+          <details><summary>Рецепты и материалы</summary>{craftingBook?.catalog.map(r=><p key={r.name}><Goods code={r.name}/> · ур. {r.level}<br/>{r.parts.join(" + ")}</p>)}</details>
           {firstRiddle ? (
             <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
               <strong>Береста: {firstRiddle.title}</strong>
@@ -109,7 +110,7 @@ export const WorkbenchModal: React.FC = () => {
               >
                 <span style={{ fontSize: 11, opacity: 0.8 }}>1. Основа (обяз.)</span>
                 <strong style={{ fontSize: 13 }}>
-                  {baseItem ? baseItem.genetics.custom_name || baseItem.template_code : "+ Выбрать"}
+                  {baseItem ? <Goods code={baseItem.template_code} name={baseItem.genetics.custom_name}/> : "+ Выбрать"}
                 </strong>
               </div>
               <div
@@ -119,7 +120,7 @@ export const WorkbenchModal: React.FC = () => {
                 <span style={{ fontSize: 11, opacity: 0.8 }}>2. Связка</span>
                 <strong style={{ fontSize: 13 }}>
                   {bindingItem
-                    ? bindingItem.genetics.custom_name || bindingItem.template_code
+                    ? <Goods code={bindingItem.template_code} name={bindingItem.genetics.custom_name}/>
                     : "+ Выбрать"}
                 </strong>
               </div>
@@ -130,7 +131,7 @@ export const WorkbenchModal: React.FC = () => {
                 <span style={{ fontSize: 11, opacity: 0.8 }}>3. Рабочая часть</span>
                 <strong style={{ fontSize: 13 }}>
                   {workingItem
-                    ? workingItem.genetics.custom_name || workingItem.template_code
+                    ? <Goods code={workingItem.template_code} name={workingItem.genetics.custom_name}/>
                     : "+ Выбрать"}
                 </strong>
               </div>
@@ -145,7 +146,7 @@ export const WorkbenchModal: React.FC = () => {
                   {!catalystUnlocked
                     ? "Нужен апгрейд"
                     : catalystItem
-                      ? catalystItem.genetics.custom_name || catalystItem.template_code
+                      ? <Goods code={catalystItem.template_code} name={catalystItem.genetics.custom_name}/>
                       : "+ Выбрать"}
                 </strong>
               </div>
@@ -165,7 +166,7 @@ export const WorkbenchModal: React.FC = () => {
                       className="birch-choice"
                       onClick={() => handlePickResource(item)}
                     >
-                      {item.genetics.custom_name || item.template_code} (×{item.quantity})
+                      <Goods code={item.template_code} name={item.genetics.custom_name}/> (×{item.quantity})
                     </button>
                   ))
                 )}

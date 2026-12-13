@@ -1,0 +1,4519 @@
+{
+  "sources": [
+    {
+      "file": "17_hut_exterior_forest_path.jpg",
+      "size": [
+        756,
+        1344
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "132184b73aeb10a4bd60baca74a4cb580f40b361450da3ec1294c6b9c894bdb0",
+      "used": true
+    },
+    {
+      "file": "18_interactive_objects_sheet.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "ce46a9756c2b54689f587c43cb1d96070a0b05c5bc1c3259cfdb105c49418848",
+      "used": false
+    },
+    {
+      "file": "14_villagers_portraits_set.jpg",
+      "size": [
+        756,
+        1344
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "ab85e1e2b969c02f72802e272aa662cbd06269365509f3cb164d8cb84f03a458",
+      "used": false
+    },
+    {
+      "file": "16_survivor_animations_spritesheet.jpg",
+      "size": [
+        756,
+        1344
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "e239c58c20f2ed4c921b6ed1f8527553a7bf3fa23f5433ef5d95bd7dfe870e80",
+      "used": false
+    },
+    {
+      "file": "15_izba_cellar_cutaway.jpg",
+      "size": [
+        756,
+        1344
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "aaa1e1ffaef77853c968bed2851e826a4ad43db19a7c4246464f7c3d2d8dfaa1",
+      "used": false
+    },
+    {
+      "file": "13_inventory_crafting_icons.jpg",
+      "size": [
+        756,
+        1344
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "9f062fa21de4b7a39954ca9d642015fe7208e1db1ec18301c1e3c55682b8ba95",
+      "used": false
+    },
+    {
+      "file": "layer_workshop_02_workbench_props.png",
+      "size": [
+        390,
+        844
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "261e9c9b853eee9a0aafd5e1d89839113f52dc5e41c5a28d615ac756b7e89405",
+      "used": true
+    },
+    {
+      "file": "layer_workshop_03_door_hatch_stairs_lights.png",
+      "size": [
+        390,
+        844
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "0ae4e8781146521140318e6953dda7ea5ecdc0449880fb6ba42ea2e306bc3ec6",
+      "used": true
+    },
+    {
+      "file": "layer_workshop_01_bg_clean.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "2fbdb5340d0a3c309e22a3377eb9fc48f3e8bfc62a61f6756d7bf50c7c537172",
+      "used": false
+    },
+    {
+      "file": "layer_srub_05_lighting_shadows.png",
+      "size": [
+        390,
+        844
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "f84687b9e694073fc8f7835bd0102170ad7f92a653c8fdc95c2c5fd769fc89a5",
+      "used": false
+    },
+    {
+      "file": "layer_srub_03_stove_fire.png",
+      "size": [
+        390,
+        844
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "9b0bdb458c3e3d2e99f8627c659c65f85a0a8c98e1b79ae772a84c6907a79511",
+      "used": true
+    },
+    {
+      "file": "layer_srub_04_door_chest_hatch.png",
+      "size": [
+        390,
+        844
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "0552e990dadb23353675fbfe8e3213040e4119dcc1652e5e9c7509d42e390aa0",
+      "used": true
+    },
+    {
+      "file": "layer_srub_02_furniture_beams.png",
+      "size": [
+        390,
+        844
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "2484f48004e6a1bbb58fa0ee72b63aca5b663c311875283562f92ee6a0d5d19c",
+      "used": false
+    },
+    {
+      "file": "layer_srub_01_bg_clean.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "6b331daf6eb05476f24a97ef21a72ac004798e9fb5ff01007237614de179d57b",
+      "used": false
+    },
+    {
+      "file": "09_hero_and_equipment.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "e6d57fd47bc42400287797cc74a0a32d550be618abf48574185f9c4a8b3d0bfc",
+      "used": false
+    },
+    {
+      "file": "11_dialogue_elder_borislav.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "3fbfcb241683099d33c68e7c111e1c0a2ff57fbce55b20aeef45ea48dffccd1c",
+      "used": false
+    },
+    {
+      "file": "12_night_siege_srub.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "6354146c2c53cc6ab708176cbc97e50e9779c85eb79085cf95aca63b7ccafc90",
+      "used": false
+    },
+    {
+      "file": "10_bestiary_shishiga.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "aa79d80de6c5d820bf2d7f598bafc7ac217d695504465c4b5f43bb8b467f4819",
+      "used": false
+    },
+    {
+      "file": "08_encounter_shishiga.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "67620a2d9b0503dedc85839ea12b1e1453ae0374cf17519383c0ddab4d21f374",
+      "used": false
+    },
+    {
+      "file": "07_expedition_overgrown_edge.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "db3034babd9743cbbe7f3484ba50d890388a052570776958334c4e2b5468a02e",
+      "used": true
+    },
+    {
+      "file": "06_birch_bark_valley_map.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "cbd1b353145ee5ba00b4c10bf7e27fc715198ca108340650428d9d24990c5cce",
+      "used": false
+    },
+    {
+      "file": "05_living_srub_day.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "bcf3c159f9498da791695e1738c27277e527b6064376910e316a7df0540dfccb",
+      "used": false
+    },
+    {
+      "file": "04_visual_workbench.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "205362d543c53f3e85f53be41dd5ee45d7bb5e3bc619eb35c5129b252fa069c4",
+      "used": false
+    },
+    {
+      "file": "02_underground_workshop.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "87d79f4abea394f8de5c12790cfda761869342a7aedbb0539e9d21faf4b165ea",
+      "used": false
+    },
+    {
+      "file": "03_inventory_and_equipment.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "1e726f1b9133c8386e45b5b4023f54f3c7d49262d7a92ddb20b06aeafe899354",
+      "used": false
+    },
+    {
+      "file": "01_living_srub_night.jpg",
+      "size": [
+        390,
+        844
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "635ebe941685d1dc642973d9bb1cc9592e41bda86e511951adec65d1ec8f5d47",
+      "used": false
+    },
+    {
+      "file": "item_atlas_06_quest_keys_scrolls_artifacts_4x4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "107480702eab28795b838a844144528137812f3b6245a9997bb1ab335542eff9",
+      "used": true
+    },
+    {
+      "file": "item_atlas_04_clothing_armor_bags_charms_4x4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "5cd361d3daa61c0893d5ee6f5b7552826f8d6f5f71328f9b6b9d6d5853361afb",
+      "used": true
+    },
+    {
+      "file": "item_atlas_05_food_herbs_medicines_supplies_4x4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "4bfaf69f60e4b570c60640b3c3983b182f8a26062eb35d977f23e6ac0a00f0a7",
+      "used": true
+    },
+    {
+      "file": "item_atlas_02_metals_ore_bones_trophies_4x4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "b4cd63706bfcc9150c7a1a57b08ba6c000301d10fffe2ad8af9da4724d9fd1d1",
+      "used": true
+    },
+    {
+      "file": "item_atlas_03_weapons_hunting_gear_4x4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "3c03940d1b57f076dceca1ed941f13c95b464f5618ad0bb7f95f055ae4742469",
+      "used": true
+    },
+    {
+      "file": "item_atlas_01_wood_bark_bast_resin_4x4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "7096707ef82d9e87c84c2af407e6300eff815664dab1648c564f2942cc33fc2a",
+      "used": true
+    },
+    {
+      "file": "ui_atlas_06_dialogue_story_frames.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "313aa56beb589e2f9cd3faf3bd3d2310e5f2c07c54edcedf184934db65eb25d9",
+      "used": true
+    },
+    {
+      "file": "ui_atlas_05_decor_runes_seals_ornaments.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "98b6fe6cca59fdefb9601b46c2c21e93c7e8e6a9fce89ca911b5351536d399c3",
+      "used": true
+    },
+    {
+      "file": "ui_atlas_04_hud_bars_durability_progress.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "956a8e420b8863bc20ae8fa14a77d1001b2647b6d5b97bcf6080e9f87d57e07e",
+      "used": true
+    },
+    {
+      "file": "ui_atlas_03_inventory_equipment_slots_rarity.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "64fc793ffd2da911f36432c3ca28fa3d93aa9b97ffd2ca3b70db1a4fbe9245e6",
+      "used": true
+    },
+    {
+      "file": "ui_atlas_02_navigation_icons.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "a3bbd77f4133cce618384ff5401bdcef5e2c881a3880e16e8e6733d2d588f929",
+      "used": true
+    },
+    {
+      "file": "ui_atlas_01_buttons_frames_panels_tabs_toggles.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG",
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "a232d17ee86279fc753ae369fd52f58900e2945d27eb99a90defa4509c3e159a",
+      "used": true
+    },
+    {
+      "file": "layer_cellar_pantry_01_bg_clean.jpg",
+      "size": [
+        756,
+        1344
+      ],
+      "format": "JPEG",
+      "alpha": null,
+      "sha256": "69b43e9e161fd001bb05914511fcf0c21626bec5f1fe12a30e7d9f4f8bb9155a",
+      "used": true
+    }
+  ],
+  "sprites": {
+    "starosta_key": {
+      "source": 26,
+      "xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-26-1": {
+      "source": 26,
+      "xyxy": [
+        256,
+        0,
+        512,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "rune_key": {
+      "source": 26,
+      "xyxy": [
+        512,
+        0,
+        768,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "riddle_iron_cleaver": {
+      "source": 26,
+      "xyxy": [
+        768,
+        0,
+        1024,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "riddle_knotted_cudgel": {
+      "source": 26,
+      "xyxy": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-26-5": {
+      "source": 26,
+      "xyxy": [
+        256,
+        256,
+        512,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-6": {
+      "source": 26,
+      "xyxy": [
+        512,
+        256,
+        768,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-7": {
+      "source": 26,
+      "xyxy": [
+        768,
+        256,
+        1024,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "riddle_bast_lapti": {
+      "source": 26,
+      "xyxy": [
+        0,
+        512,
+        256,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-26-9": {
+      "source": 26,
+      "xyxy": [
+        256,
+        512,
+        512,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-10": {
+      "source": 26,
+      "xyxy": [
+        512,
+        512,
+        768,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-11": {
+      "source": 26,
+      "xyxy": [
+        768,
+        512,
+        1024,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-12": {
+      "source": 26,
+      "xyxy": [
+        0,
+        768,
+        256,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-13": {
+      "source": 26,
+      "xyxy": [
+        256,
+        768,
+        512,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-14": {
+      "source": 26,
+      "xyxy": [
+        512,
+        768,
+        768,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-26-15": {
+      "source": 26,
+      "xyxy": [
+        768,
+        768,
+        1024,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "bast_lapti": {
+      "source": 27,
+      "xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-27-1": {
+      "source": 27,
+      "xyxy": [
+        256,
+        0,
+        512,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-2": {
+      "source": 27,
+      "xyxy": [
+        512,
+        0,
+        768,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-3": {
+      "source": 27,
+      "xyxy": [
+        768,
+        0,
+        1024,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-4": {
+      "source": 27,
+      "xyxy": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-5": {
+      "source": 27,
+      "xyxy": [
+        256,
+        256,
+        512,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-6": {
+      "source": 27,
+      "xyxy": [
+        512,
+        256,
+        768,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-7": {
+      "source": 27,
+      "xyxy": [
+        768,
+        256,
+        1024,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "rawhide_satchel": {
+      "source": 27,
+      "xyxy": [
+        0,
+        512,
+        256,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-27-9": {
+      "source": 27,
+      "xyxy": [
+        256,
+        512,
+        512,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-10": {
+      "source": 27,
+      "xyxy": [
+        512,
+        512,
+        768,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-11": {
+      "source": 27,
+      "xyxy": [
+        768,
+        512,
+        1024,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-12": {
+      "source": 27,
+      "xyxy": [
+        0,
+        768,
+        256,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "amber_ward_talisman": {
+      "source": 27,
+      "xyxy": [
+        256,
+        768,
+        512,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-27-14": {
+      "source": 27,
+      "xyxy": [
+        512,
+        768,
+        768,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-27-15": {
+      "source": 27,
+      "xyxy": [
+        768,
+        768,
+        1024,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-0": {
+      "source": 28,
+      "xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-1": {
+      "source": 28,
+      "xyxy": [
+        256,
+        0,
+        512,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-2": {
+      "source": 28,
+      "xyxy": [
+        512,
+        0,
+        768,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-3": {
+      "source": 28,
+      "xyxy": [
+        768,
+        0,
+        1024,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-4": {
+      "source": 28,
+      "xyxy": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-5": {
+      "source": 28,
+      "xyxy": [
+        256,
+        256,
+        512,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-6": {
+      "source": 28,
+      "xyxy": [
+        512,
+        256,
+        768,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-7": {
+      "source": 28,
+      "xyxy": [
+        768,
+        256,
+        1024,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "glowing_moss": {
+      "source": 28,
+      "xyxy": [
+        0,
+        512,
+        256,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-28-9": {
+      "source": 28,
+      "xyxy": [
+        256,
+        512,
+        512,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "plakun_dew": {
+      "source": 28,
+      "xyxy": [
+        512,
+        512,
+        768,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-28-11": {
+      "source": 28,
+      "xyxy": [
+        768,
+        512,
+        1024,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-12": {
+      "source": 28,
+      "xyxy": [
+        0,
+        768,
+        256,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "mavka_tear": {
+      "source": 28,
+      "xyxy": [
+        256,
+        768,
+        512,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-28-14": {
+      "source": 28,
+      "xyxy": [
+        512,
+        768,
+        768,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-28-15": {
+      "source": 28,
+      "xyxy": [
+        768,
+        768,
+        1024,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-29-0": {
+      "source": 29,
+      "xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "iron_strip": {
+      "source": 29,
+      "xyxy": [
+        256,
+        0,
+        512,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "rusty_nails": {
+      "source": 29,
+      "xyxy": [
+        512,
+        0,
+        768,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "forged_spike": {
+      "source": 29,
+      "xyxy": [
+        768,
+        0,
+        1024,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "scrap_metal": {
+      "source": 29,
+      "xyxy": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "marsh_ore": {
+      "source": 29,
+      "xyxy": [
+        256,
+        256,
+        512,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "wolf_fang": {
+      "source": 29,
+      "xyxy": [
+        512,
+        256,
+        768,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-29-7": {
+      "source": 29,
+      "xyxy": [
+        768,
+        256,
+        1024,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-29-8": {
+      "source": 29,
+      "xyxy": [
+        0,
+        512,
+        256,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "marsh_bone": {
+      "source": 29,
+      "xyxy": [
+        256,
+        512,
+        512,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "bone_splinters": {
+      "source": 29,
+      "xyxy": [
+        512,
+        512,
+        768,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "rawhide_strap": {
+      "source": 29,
+      "xyxy": [
+        768,
+        512,
+        1024,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-29-12": {
+      "source": 29,
+      "xyxy": [
+        0,
+        768,
+        256,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-29-13": {
+      "source": 29,
+      "xyxy": [
+        256,
+        768,
+        512,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-29-14": {
+      "source": 29,
+      "xyxy": [
+        512,
+        768,
+        768,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-29-15": {
+      "source": 29,
+      "xyxy": [
+        768,
+        768,
+        1024,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "knotted_cudgel": {
+      "source": 30,
+      "xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "spiked_club": {
+      "source": 30,
+      "xyxy": [
+        256,
+        0,
+        512,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "polearm_pike": {
+      "source": 30,
+      "xyxy": [
+        512,
+        0,
+        768,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-30-3": {
+      "source": 30,
+      "xyxy": [
+        768,
+        0,
+        1024,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-30-4": {
+      "source": 30,
+      "xyxy": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-30-5": {
+      "source": 30,
+      "xyxy": [
+        256,
+        256,
+        512,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-30-6": {
+      "source": 30,
+      "xyxy": [
+        512,
+        256,
+        768,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-30-7": {
+      "source": 30,
+      "xyxy": [
+        768,
+        256,
+        1024,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "forest_snare": {
+      "source": 30,
+      "xyxy": [
+        0,
+        512,
+        256,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-30-9": {
+      "source": 30,
+      "xyxy": [
+        256,
+        512,
+        512,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "hearth_torch": {
+      "source": 30,
+      "xyxy": [
+        512,
+        512,
+        768,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-30-11": {
+      "source": 30,
+      "xyxy": [
+        768,
+        512,
+        1024,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "bone_fishing_rod": {
+      "source": 30,
+      "xyxy": [
+        0,
+        768,
+        256,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-30-13": {
+      "source": 30,
+      "xyxy": [
+        256,
+        768,
+        512,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "iron_pick_axe": {
+      "source": 30,
+      "xyxy": [
+        512,
+        768,
+        768,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "bark_buckler": {
+      "source": 30,
+      "xyxy": [
+        768,
+        768,
+        1024,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "dry_branch": {
+      "source": 31,
+      "xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "hazel_rod": {
+      "source": 31,
+      "xyxy": [
+        256,
+        0,
+        512,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "bast": {
+      "source": 31,
+      "xyxy": [
+        512,
+        0,
+        768,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "riddle_bone_fishing_rod": {
+      "source": 31,
+      "xyxy": [
+        768,
+        0,
+        1024,
+        256
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-31-4": {
+      "source": 31,
+      "xyxy": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "bog_amber": {
+      "source": 31,
+      "xyxy": [
+        256,
+        256,
+        512,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "wood_chips": {
+      "source": 31,
+      "xyxy": [
+        512,
+        256,
+        768,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "bog_oak": {
+      "source": 31,
+      "xyxy": [
+        768,
+        256,
+        1024,
+        512
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "raw_firewood": {
+      "source": 31,
+      "xyxy": [
+        0,
+        512,
+        256,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-31-9": {
+      "source": 31,
+      "xyxy": [
+        256,
+        512,
+        512,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "ancient_heartwood": {
+      "source": 31,
+      "xyxy": [
+        512,
+        512,
+        768,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-31-11": {
+      "source": 31,
+      "xyxy": [
+        768,
+        512,
+        1024,
+        768
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-31-12": {
+      "source": 31,
+      "xyxy": [
+        0,
+        768,
+        256,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "cell-31-13": {
+      "source": 31,
+      "xyxy": [
+        256,
+        768,
+        512,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "eternal_ember": {
+      "source": 31,
+      "xyxy": [
+        512,
+        768,
+        768,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": true
+    },
+    "cell-31-15": {
+      "source": 31,
+      "xyxy": [
+        768,
+        768,
+        1024,
+        1024
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "live": false
+    },
+    "ui-32-0": {
+      "source": 32,
+      "xyxy": [
+        31,
+        31,
+        510,
+        293
+      ],
+      "size": [
+        479,
+        262
+      ],
+      "live": false
+    },
+    "ui-32-1": {
+      "source": 32,
+      "xyxy": [
+        543,
+        31,
+        771,
+        259
+      ],
+      "size": [
+        228,
+        228
+      ],
+      "live": false
+    },
+    "ui-32-2": {
+      "source": 32,
+      "xyxy": [
+        804,
+        31,
+        988,
+        259
+      ],
+      "size": [
+        184,
+        228
+      ],
+      "live": false
+    },
+    "ui-32-3": {
+      "source": 32,
+      "xyxy": [
+        544,
+        283,
+        770,
+        514
+      ],
+      "size": [
+        226,
+        231
+      ],
+      "live": false
+    },
+    "ui-32-4": {
+      "source": 32,
+      "xyxy": [
+        806,
+        284,
+        987,
+        509
+      ],
+      "size": [
+        181,
+        225
+      ],
+      "live": false
+    },
+    "ui-32-5": {
+      "source": 32,
+      "xyxy": [
+        35,
+        314,
+        507,
+        510
+      ],
+      "size": [
+        472,
+        196
+      ],
+      "live": false
+    },
+    "caption": {
+      "source": 32,
+      "xyxy": [
+        27,
+        535,
+        499,
+        657
+      ],
+      "size": [
+        472,
+        122
+      ],
+      "live": true
+    },
+    "ui-32-7": {
+      "source": 32,
+      "xyxy": [
+        527,
+        535,
+        999,
+        657
+      ],
+      "size": [
+        472,
+        122
+      ],
+      "live": false
+    },
+    "answer": {
+      "source": 32,
+      "xyxy": [
+        26,
+        678,
+        499,
+        797
+      ],
+      "size": [
+        473,
+        119
+      ],
+      "live": true
+    },
+    "ui-32-9": {
+      "source": 32,
+      "xyxy": [
+        543,
+        688,
+        983,
+        731
+      ],
+      "size": [
+        440,
+        43
+      ],
+      "live": false
+    },
+    "ui-32-10": {
+      "source": 32,
+      "xyxy": [
+        538,
+        754,
+        746,
+        837
+      ],
+      "size": [
+        208,
+        83
+      ],
+      "live": false
+    },
+    "ui-32-11": {
+      "source": 32,
+      "xyxy": [
+        774,
+        764,
+        997,
+        821
+      ],
+      "size": [
+        223,
+        57
+      ],
+      "live": false
+    },
+    "ui-32-12": {
+      "source": 32,
+      "xyxy": [
+        39,
+        819,
+        487,
+        908
+      ],
+      "size": [
+        448,
+        89
+      ],
+      "live": false
+    },
+    "ui-32-13": {
+      "source": 32,
+      "xyxy": [
+        775,
+        863,
+        998,
+        919
+      ],
+      "size": [
+        223,
+        56
+      ],
+      "live": false
+    },
+    "ui-32-14": {
+      "source": 32,
+      "xyxy": [
+        527,
+        865,
+        756,
+        916
+      ],
+      "size": [
+        229,
+        51
+      ],
+      "live": false
+    },
+    "ui-32-15": {
+      "source": 32,
+      "xyxy": [
+        40,
+        924,
+        487,
+        999
+      ],
+      "size": [
+        447,
+        75
+      ],
+      "live": false
+    },
+    "ui-32-16": {
+      "source": 32,
+      "xyxy": [
+        527,
+        944,
+        756,
+        1009
+      ],
+      "size": [
+        229,
+        65
+      ],
+      "live": false
+    },
+    "ui-32-17": {
+      "source": 32,
+      "xyxy": [
+        775,
+        946,
+        997,
+        990
+      ],
+      "size": [
+        222,
+        44
+      ],
+      "live": false
+    },
+    "ui-33-0": {
+      "source": 33,
+      "xyxy": [
+        25,
+        25,
+        195,
+        196
+      ],
+      "size": [
+        170,
+        171
+      ],
+      "live": false
+    },
+    "ui-33-1": {
+      "source": 33,
+      "xyxy": [
+        829,
+        25,
+        999,
+        196
+      ],
+      "size": [
+        170,
+        171
+      ],
+      "live": false
+    },
+    "knot": {
+      "source": 33,
+      "xyxy": [
+        217,
+        29,
+        417,
+        67
+      ],
+      "size": [
+        200,
+        38
+      ],
+      "live": true
+    },
+    "ui-33-3": {
+      "source": 33,
+      "xyxy": [
+        438,
+        29,
+        586,
+        69
+      ],
+      "size": [
+        148,
+        40
+      ],
+      "live": false
+    },
+    "ui-33-4": {
+      "source": 33,
+      "xyxy": [
+        608,
+        29,
+        807,
+        68
+      ],
+      "size": [
+        199,
+        39
+      ],
+      "live": false
+    },
+    "ui-33-5": {
+      "source": 33,
+      "xyxy": [
+        389,
+        99,
+        440,
+        189
+      ],
+      "size": [
+        51,
+        90
+      ],
+      "live": false
+    },
+    "ui-33-6": {
+      "source": 33,
+      "xyxy": [
+        590,
+        99,
+        696,
+        209
+      ],
+      "size": [
+        106,
+        110
+      ],
+      "live": false
+    },
+    "ui-33-7": {
+      "source": 33,
+      "xyxy": [
+        809,
+        99,
+        933,
+        227
+      ],
+      "size": [
+        124,
+        128
+      ],
+      "live": false
+    },
+    "ui-33-8": {
+      "source": 33,
+      "xyxy": [
+        99,
+        101,
+        156,
+        188
+      ],
+      "size": [
+        57,
+        87
+      ],
+      "live": false
+    },
+    "ui-33-9": {
+      "source": 33,
+      "xyxy": [
+        176,
+        101,
+        232,
+        187
+      ],
+      "size": [
+        56,
+        86
+      ],
+      "live": false
+    },
+    "ui-33-10": {
+      "source": 33,
+      "xyxy": [
+        456,
+        101,
+        568,
+        258
+      ],
+      "size": [
+        112,
+        157
+      ],
+      "live": false
+    },
+    "ui-33-11": {
+      "source": 33,
+      "xyxy": [
+        717,
+        101,
+        791,
+        132
+      ],
+      "size": [
+        74,
+        31
+      ],
+      "live": false
+    },
+    "ui-33-12": {
+      "source": 33,
+      "xyxy": [
+        250,
+        102,
+        306,
+        187
+      ],
+      "size": [
+        56,
+        85
+      ],
+      "live": false
+    },
+    "ui-33-13": {
+      "source": 33,
+      "xyxy": [
+        325,
+        102,
+        373,
+        187
+      ],
+      "size": [
+        48,
+        85
+      ],
+      "live": false
+    },
+    "ui-33-14": {
+      "source": 33,
+      "xyxy": [
+        727,
+        155,
+        836,
+        266
+      ],
+      "size": [
+        109,
+        111
+      ],
+      "live": false
+    },
+    "ui-33-15": {
+      "source": 33,
+      "xyxy": [
+        395,
+        208,
+        437,
+        296
+      ],
+      "size": [
+        42,
+        88
+      ],
+      "live": false
+    },
+    "ui-33-16": {
+      "source": 33,
+      "xyxy": [
+        175,
+        209,
+        231,
+        295
+      ],
+      "size": [
+        56,
+        86
+      ],
+      "live": false
+    },
+    "ui-33-17": {
+      "source": 33,
+      "xyxy": [
+        322,
+        209,
+        378,
+        296
+      ],
+      "size": [
+        56,
+        87
+      ],
+      "live": false
+    },
+    "ui-33-18": {
+      "source": 33,
+      "xyxy": [
+        100,
+        210,
+        155,
+        295
+      ],
+      "size": [
+        55,
+        85
+      ],
+      "live": false
+    },
+    "ui-33-19": {
+      "source": 33,
+      "xyxy": [
+        250,
+        210,
+        305,
+        295
+      ],
+      "size": [
+        55,
+        85
+      ],
+      "live": false
+    },
+    "ui-33-20": {
+      "source": 33,
+      "xyxy": [
+        791,
+        216,
+        911,
+        335
+      ],
+      "size": [
+        120,
+        119
+      ],
+      "live": false
+    },
+    "ui-33-21": {
+      "source": 33,
+      "xyxy": [
+        959,
+        218,
+        998,
+        436
+      ],
+      "size": [
+        39,
+        218
+      ],
+      "live": false
+    },
+    "ui-33-22": {
+      "source": 33,
+      "xyxy": [
+        26,
+        221,
+        65,
+        433
+      ],
+      "size": [
+        39,
+        212
+      ],
+      "live": false
+    },
+    "ui-33-23": {
+      "source": 33,
+      "xyxy": [
+        589,
+        248,
+        699,
+        442
+      ],
+      "size": [
+        110,
+        194
+      ],
+      "live": false
+    },
+    "ui-33-24": {
+      "source": 33,
+      "xyxy": [
+        457,
+        288,
+        567,
+        436
+      ],
+      "size": [
+        110,
+        148
+      ],
+      "live": false
+    },
+    "ui-33-25": {
+      "source": 33,
+      "xyxy": [
+        738,
+        291,
+        840,
+        397
+      ],
+      "size": [
+        102,
+        106
+      ],
+      "live": false
+    },
+    "ui-33-26": {
+      "source": 33,
+      "xyxy": [
+        322,
+        314,
+        378,
+        403
+      ],
+      "size": [
+        56,
+        89
+      ],
+      "live": false
+    },
+    "ui-33-27": {
+      "source": 33,
+      "xyxy": [
+        99,
+        315,
+        153,
+        404
+      ],
+      "size": [
+        54,
+        89
+      ],
+      "live": false
+    },
+    "ui-33-28": {
+      "source": 33,
+      "xyxy": [
+        173,
+        315,
+        230,
+        403
+      ],
+      "size": [
+        57,
+        88
+      ],
+      "live": false
+    },
+    "ui-33-29": {
+      "source": 33,
+      "xyxy": [
+        248,
+        315,
+        305,
+        403
+      ],
+      "size": [
+        57,
+        88
+      ],
+      "live": false
+    },
+    "ui-33-30": {
+      "source": 33,
+      "xyxy": [
+        399,
+        315,
+        431,
+        403
+      ],
+      "size": [
+        32,
+        88
+      ],
+      "live": false
+    },
+    "ui-33-31": {
+      "source": 33,
+      "xyxy": [
+        814,
+        324,
+        933,
+        442
+      ],
+      "size": [
+        119,
+        118
+      ],
+      "live": false
+    },
+    "ui-33-32": {
+      "source": 33,
+      "xyxy": [
+        312,
+        420,
+        427,
+        622
+      ],
+      "size": [
+        115,
+        202
+      ],
+      "live": false
+    },
+    "ui-33-33": {
+      "source": 33,
+      "xyxy": [
+        600,
+        424,
+        713,
+        621
+      ],
+      "size": [
+        113,
+        197
+      ],
+      "live": false
+    },
+    "ui-33-34": {
+      "source": 33,
+      "xyxy": [
+        21,
+        456,
+        152,
+        569
+      ],
+      "size": [
+        131,
+        113
+      ],
+      "live": false
+    },
+    "ui-33-35": {
+      "source": 33,
+      "xyxy": [
+        451,
+        456,
+        574,
+        598
+      ],
+      "size": [
+        123,
+        142
+      ],
+      "live": false
+    },
+    "ui-33-36": {
+      "source": 33,
+      "xyxy": [
+        871,
+        456,
+        1002,
+        569
+      ],
+      "size": [
+        131,
+        113
+      ],
+      "live": false
+    },
+    "ui-33-37": {
+      "source": 33,
+      "xyxy": [
+        177,
+        463,
+        288,
+        574
+      ],
+      "size": [
+        111,
+        111
+      ],
+      "live": false
+    },
+    "ui-33-38": {
+      "source": 33,
+      "xyxy": [
+        736,
+        463,
+        848,
+        573
+      ],
+      "size": [
+        112,
+        110
+      ],
+      "live": false
+    },
+    "ui-33-39": {
+      "source": 33,
+      "xyxy": [
+        26,
+        591,
+        65,
+        816
+      ],
+      "size": [
+        39,
+        225
+      ],
+      "live": false
+    },
+    "ui-33-40": {
+      "source": 33,
+      "xyxy": [
+        959,
+        591,
+        998,
+        817
+      ],
+      "size": [
+        39,
+        226
+      ],
+      "live": false
+    },
+    "ui-33-41": {
+      "source": 33,
+      "xyxy": [
+        87,
+        596,
+        133,
+        779
+      ],
+      "size": [
+        46,
+        183
+      ],
+      "live": false
+    },
+    "ui-33-42": {
+      "source": 33,
+      "xyxy": [
+        891,
+        596,
+        937,
+        779
+      ],
+      "size": [
+        46,
+        183
+      ],
+      "live": false
+    },
+    "ui-33-43": {
+      "source": 33,
+      "xyxy": [
+        745,
+        603,
+        873,
+        730
+      ],
+      "size": [
+        128,
+        127
+      ],
+      "live": false
+    },
+    "ui-33-44": {
+      "source": 33,
+      "xyxy": [
+        153,
+        604,
+        278,
+        728
+      ],
+      "size": [
+        125,
+        124
+      ],
+      "live": false
+    },
+    "ui-33-45": {
+      "source": 33,
+      "xyxy": [
+        457,
+        609,
+        567,
+        719
+      ],
+      "size": [
+        110,
+        110
+      ],
+      "live": false
+    },
+    "ui-33-46": {
+      "source": 33,
+      "xyxy": [
+        265,
+        632,
+        444,
+        704
+      ],
+      "size": [
+        179,
+        72
+      ],
+      "live": false
+    },
+    "ui-33-47": {
+      "source": 33,
+      "xyxy": [
+        578,
+        632,
+        759,
+        704
+      ],
+      "size": [
+        181,
+        72
+      ],
+      "live": false
+    },
+    "ui-33-48": {
+      "source": 33,
+      "xyxy": [
+        699,
+        703,
+        809,
+        813
+      ],
+      "size": [
+        110,
+        110
+      ],
+      "live": false
+    },
+    "ui-33-49": {
+      "source": 33,
+      "xyxy": [
+        214,
+        706,
+        322,
+        816
+      ],
+      "size": [
+        108,
+        110
+      ],
+      "live": false
+    },
+    "ui-33-50": {
+      "source": 33,
+      "xyxy": [
+        346,
+        729,
+        678,
+        758
+      ],
+      "size": [
+        332,
+        29
+      ],
+      "live": false
+    },
+    "ui-33-51": {
+      "source": 33,
+      "xyxy": [
+        742,
+        745,
+        873,
+        873
+      ],
+      "size": [
+        131,
+        128
+      ],
+      "live": false
+    },
+    "ui-33-52": {
+      "source": 33,
+      "xyxy": [
+        154,
+        747,
+        279,
+        872
+      ],
+      "size": [
+        125,
+        125
+      ],
+      "live": false
+    },
+    "ui-33-53": {
+      "source": 33,
+      "xyxy": [
+        338,
+        770,
+        686,
+        819
+      ],
+      "size": [
+        348,
+        49
+      ],
+      "live": false
+    },
+    "ui-33-54": {
+      "source": 33,
+      "xyxy": [
+        90,
+        796,
+        230,
+        935
+      ],
+      "size": [
+        140,
+        139
+      ],
+      "live": false
+    },
+    "ui-33-55": {
+      "source": 33,
+      "xyxy": [
+        794,
+        796,
+        935,
+        935
+      ],
+      "size": [
+        141,
+        139
+      ],
+      "live": false
+    },
+    "ui-33-56": {
+      "source": 33,
+      "xyxy": [
+        23,
+        833,
+        192,
+        1002
+      ],
+      "size": [
+        169,
+        169
+      ],
+      "live": false
+    },
+    "ui-33-57": {
+      "source": 33,
+      "xyxy": [
+        299,
+        833,
+        725,
+        876
+      ],
+      "size": [
+        426,
+        43
+      ],
+      "live": false
+    },
+    "ui-33-58": {
+      "source": 33,
+      "xyxy": [
+        832,
+        833,
+        1001,
+        1002
+      ],
+      "size": [
+        169,
+        169
+      ],
+      "live": false
+    },
+    "ui-33-59": {
+      "source": 33,
+      "xyxy": [
+        254,
+        890,
+        770,
+        934
+      ],
+      "size": [
+        480,
+        41
+      ],
+      "live": false
+    },
+    "ui-33-60": {
+      "source": 33,
+      "xyxy": [
+        210,
+        955,
+        415,
+        999
+      ],
+      "size": [
+        205,
+        44
+      ],
+      "live": false
+    },
+    "ui-33-61": {
+      "source": 33,
+      "xyxy": [
+        433,
+        955,
+        814,
+        999
+      ],
+      "size": [
+        381,
+        44
+      ],
+      "live": false
+    },
+    "ui-34-0": {
+      "source": 34,
+      "xyxy": [
+        549,
+        42,
+        638,
+        176
+      ],
+      "size": [
+        89,
+        134
+      ],
+      "live": false
+    },
+    "ui-34-1": {
+      "source": 34,
+      "xyxy": [
+        669,
+        42,
+        784,
+        185
+      ],
+      "size": [
+        115,
+        143
+      ],
+      "live": false
+    },
+    "heart": {
+      "source": 34,
+      "xyxy": [
+        50,
+        56,
+        171,
+        167
+      ],
+      "size": [
+        121,
+        111
+      ],
+      "live": true
+    },
+    "ui-34-3": {
+      "source": 34,
+      "xyxy": [
+        196,
+        56,
+        322,
+        167
+      ],
+      "size": [
+        126,
+        111
+      ],
+      "live": false
+    },
+    "ui-34-4": {
+      "source": 34,
+      "xyxy": [
+        810,
+        68,
+        976,
+        125
+      ],
+      "size": [
+        166,
+        57
+      ],
+      "live": false
+    },
+    "ui-34-5": {
+      "source": 34,
+      "xyxy": [
+        349,
+        69,
+        497,
+        154
+      ],
+      "size": [
+        148,
+        85
+      ],
+      "live": false
+    },
+    "energy": {
+      "source": 34,
+      "xyxy": [
+        209,
+        206,
+        297,
+        331
+      ],
+      "size": [
+        88,
+        125
+      ],
+      "live": true
+    },
+    "ui-34-7": {
+      "source": 34,
+      "xyxy": [
+        50,
+        218,
+        172,
+        330
+      ],
+      "size": [
+        122,
+        112
+      ],
+      "live": false
+    },
+    "ui-34-8": {
+      "source": 34,
+      "xyxy": [
+        688,
+        237,
+        804,
+        311
+      ],
+      "size": [
+        116,
+        74
+      ],
+      "live": false
+    },
+    "ui-34-9": {
+      "source": 34,
+      "xyxy": [
+        521,
+        248,
+        661,
+        301
+      ],
+      "size": [
+        140,
+        53
+      ],
+      "live": false
+    },
+    "ui-34-10": {
+      "source": 34,
+      "xyxy": [
+        830,
+        248,
+        976,
+        300
+      ],
+      "size": [
+        146,
+        52
+      ],
+      "live": false
+    },
+    "ui-34-11": {
+      "source": 34,
+      "xyxy": [
+        332,
+        249,
+        494,
+        303
+      ],
+      "size": [
+        162,
+        54
+      ],
+      "live": false
+    },
+    "ui-34-12": {
+      "source": 34,
+      "xyxy": [
+        208,
+        362,
+        300,
+        473
+      ],
+      "size": [
+        92,
+        111
+      ],
+      "live": false
+    },
+    "ui-34-13": {
+      "source": 34,
+      "xyxy": [
+        534,
+        378,
+        739,
+        448
+      ],
+      "size": [
+        205,
+        70
+      ],
+      "live": false
+    },
+    "ui-34-14": {
+      "source": 34,
+      "xyxy": [
+        340,
+        381,
+        488,
+        450
+      ],
+      "size": [
+        148,
+        69
+      ],
+      "live": false
+    },
+    "ui-34-15": {
+      "source": 34,
+      "xyxy": [
+        45,
+        382,
+        175,
+        455
+      ],
+      "size": [
+        130,
+        73
+      ],
+      "live": false
+    },
+    "ui-34-16": {
+      "source": 34,
+      "xyxy": [
+        773,
+        387,
+        975,
+        438
+      ],
+      "size": [
+        202,
+        51
+      ],
+      "live": false
+    },
+    "ui-34-17": {
+      "source": 34,
+      "xyxy": [
+        538,
+        511,
+        973,
+        551
+      ],
+      "size": [
+        435,
+        40
+      ],
+      "live": false
+    },
+    "ui-34-18": {
+      "source": 34,
+      "xyxy": [
+        52,
+        513,
+        485,
+        549
+      ],
+      "size": [
+        433,
+        36
+      ],
+      "live": false
+    },
+    "gauge": {
+      "source": 34,
+      "xyxy": [
+        52,
+        575,
+        485,
+        636
+      ],
+      "size": [
+        433,
+        61
+      ],
+      "live": true
+    },
+    "ui-34-20": {
+      "source": 34,
+      "xyxy": [
+        537,
+        575,
+        973,
+        635
+      ],
+      "size": [
+        436,
+        60
+      ],
+      "live": false
+    },
+    "ui-34-21": {
+      "source": 34,
+      "xyxy": [
+        55,
+        664,
+        482,
+        719
+      ],
+      "size": [
+        427,
+        55
+      ],
+      "live": false
+    },
+    "ui-34-22": {
+      "source": 34,
+      "xyxy": [
+        537,
+        671,
+        973,
+        712
+      ],
+      "size": [
+        436,
+        41
+      ],
+      "live": false
+    },
+    "ui-34-23": {
+      "source": 34,
+      "xyxy": [
+        53,
+        746,
+        484,
+        793
+      ],
+      "size": [
+        431,
+        47
+      ],
+      "live": false
+    },
+    "ui-34-24": {
+      "source": 34,
+      "xyxy": [
+        540,
+        747,
+        970,
+        793
+      ],
+      "size": [
+        430,
+        46
+      ],
+      "live": false
+    },
+    "ui-34-25": {
+      "source": 34,
+      "xyxy": [
+        305,
+        824,
+        477,
+        977
+      ],
+      "size": [
+        172,
+        153
+      ],
+      "live": false
+    },
+    "ui-34-26": {
+      "source": 34,
+      "xyxy": [
+        74,
+        827,
+        239,
+        991
+      ],
+      "size": [
+        165,
+        164
+      ],
+      "live": false
+    },
+    "ui-34-27": {
+      "source": 34,
+      "xyxy": [
+        541,
+        828,
+        704,
+        991
+      ],
+      "size": [
+        163,
+        163
+      ],
+      "live": false
+    },
+    "ui-34-28": {
+      "source": 34,
+      "xyxy": [
+        759,
+        831,
+        952,
+        950
+      ],
+      "size": [
+        193,
+        119
+      ],
+      "live": false
+    },
+    "slot": {
+      "source": 35,
+      "xyxy": [
+        11,
+        10,
+        161,
+        164
+      ],
+      "size": [
+        150,
+        154
+      ],
+      "live": true
+    },
+    "ui-35-1": {
+      "source": 35,
+      "xyxy": [
+        182,
+        12,
+        332,
+        162
+      ],
+      "size": [
+        150,
+        150
+      ],
+      "live": false
+    },
+    "ui-35-2": {
+      "source": 35,
+      "xyxy": [
+        522,
+        12,
+        673,
+        162
+      ],
+      "size": [
+        151,
+        150
+      ],
+      "live": false
+    },
+    "ui-35-3": {
+      "source": 35,
+      "xyxy": [
+        353,
+        13,
+        501,
+        161
+      ],
+      "size": [
+        148,
+        148
+      ],
+      "live": false
+    },
+    "ui-35-4": {
+      "source": 35,
+      "xyxy": [
+        694,
+        13,
+        842,
+        161
+      ],
+      "size": [
+        148,
+        148
+      ],
+      "live": false
+    },
+    "ui-35-5": {
+      "source": 35,
+      "xyxy": [
+        354,
+        184,
+        500,
+        330
+      ],
+      "size": [
+        146,
+        146
+      ],
+      "live": false
+    },
+    "ui-35-6": {
+      "source": 35,
+      "xyxy": [
+        524,
+        184,
+        670,
+        330
+      ],
+      "size": [
+        146,
+        146
+      ],
+      "live": false
+    },
+    "ui-35-7": {
+      "source": 35,
+      "xyxy": [
+        694,
+        184,
+        842,
+        331
+      ],
+      "size": [
+        148,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-8": {
+      "source": 35,
+      "xyxy": [
+        184,
+        185,
+        329,
+        330
+      ],
+      "size": [
+        145,
+        145
+      ],
+      "live": false
+    },
+    "ui-35-9": {
+      "source": 35,
+      "xyxy": [
+        14,
+        186,
+        159,
+        329
+      ],
+      "size": [
+        145,
+        143
+      ],
+      "live": false
+    },
+    "ui-35-10": {
+      "source": 35,
+      "xyxy": [
+        13,
+        354,
+        159,
+        501
+      ],
+      "size": [
+        146,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-11": {
+      "source": 35,
+      "xyxy": [
+        183,
+        354,
+        330,
+        501
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-12": {
+      "source": 35,
+      "xyxy": [
+        354,
+        354,
+        500,
+        501
+      ],
+      "size": [
+        146,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-13": {
+      "source": 35,
+      "xyxy": [
+        524,
+        354,
+        671,
+        501
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-14": {
+      "source": 35,
+      "xyxy": [
+        694,
+        354,
+        841,
+        501
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-15": {
+      "source": 35,
+      "xyxy": [
+        352,
+        523,
+        502,
+        674
+      ],
+      "size": [
+        150,
+        151
+      ],
+      "live": false
+    },
+    "ui-35-16": {
+      "source": 35,
+      "xyxy": [
+        692,
+        523,
+        843,
+        674
+      ],
+      "size": [
+        151,
+        151
+      ],
+      "live": false
+    },
+    "ui-35-17": {
+      "source": 35,
+      "xyxy": [
+        13,
+        525,
+        160,
+        672
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-18": {
+      "source": 35,
+      "xyxy": [
+        183,
+        525,
+        330,
+        672
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-19": {
+      "source": 35,
+      "xyxy": [
+        524,
+        525,
+        671,
+        672
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-20": {
+      "source": 35,
+      "xyxy": [
+        13,
+        696,
+        160,
+        843
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-21": {
+      "source": 35,
+      "xyxy": [
+        183,
+        696,
+        330,
+        843
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-22": {
+      "source": 35,
+      "xyxy": [
+        353,
+        696,
+        501,
+        843
+      ],
+      "size": [
+        148,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-23": {
+      "source": 35,
+      "xyxy": [
+        524,
+        696,
+        671,
+        843
+      ],
+      "size": [
+        147,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-24": {
+      "source": 35,
+      "xyxy": [
+        694,
+        696,
+        842,
+        843
+      ],
+      "size": [
+        148,
+        147
+      ],
+      "live": false
+    },
+    "ui-35-25": {
+      "source": 35,
+      "xyxy": [
+        19,
+        872,
+        152,
+        1006
+      ],
+      "size": [
+        133,
+        134
+      ],
+      "live": false
+    },
+    "ui-35-26": {
+      "source": 35,
+      "xyxy": [
+        190,
+        872,
+        323,
+        1006
+      ],
+      "size": [
+        133,
+        134
+      ],
+      "live": false
+    },
+    "ui-35-27": {
+      "source": 35,
+      "xyxy": [
+        360,
+        872,
+        493,
+        1006
+      ],
+      "size": [
+        133,
+        134
+      ],
+      "live": false
+    },
+    "ui-35-28": {
+      "source": 35,
+      "xyxy": [
+        531,
+        872,
+        664,
+        1005
+      ],
+      "size": [
+        133,
+        133
+      ],
+      "live": false
+    },
+    "ui-35-29": {
+      "source": 35,
+      "xyxy": [
+        701,
+        872,
+        834,
+        1006
+      ],
+      "size": [
+        133,
+        134
+      ],
+      "live": false
+    },
+    "ui-35-30": {
+      "source": 35,
+      "xyxy": [
+        872,
+        872,
+        1005,
+        1006
+      ],
+      "size": [
+        133,
+        134
+      ],
+      "live": false
+    },
+    "bag": {
+      "source": 36,
+      "xyxy": [
+        54,
+        57,
+        316,
+        323
+      ],
+      "size": [
+        98,
+        100
+      ],
+      "live": true
+    },
+    "map": {
+      "source": 36,
+      "xyxy": [
+        375,
+        57,
+        647,
+        324
+      ],
+      "size": [
+        100,
+        98
+      ],
+      "live": true
+    },
+    "hut": {
+      "source": 36,
+      "xyxy": [
+        684,
+        75,
+        984,
+        314
+      ],
+      "size": [
+        100,
+        80
+      ],
+      "live": true
+    },
+    "ui-36-3": {
+      "source": 36,
+      "xyxy": [
+        707,
+        379,
+        968,
+        657
+      ],
+      "size": [
+        94,
+        100
+      ],
+      "live": false
+    },
+    "book": {
+      "source": 36,
+      "xyxy": [
+        50,
+        385,
+        321,
+        650
+      ],
+      "size": [
+        100,
+        98
+      ],
+      "live": true
+    },
+    "bench": {
+      "source": 36,
+      "xyxy": [
+        373,
+        404,
+        651,
+        645
+      ],
+      "size": [
+        100,
+        87
+      ],
+      "live": true
+    },
+    "ui-36-6": {
+      "source": 36,
+      "xyxy": [
+        381,
+        710,
+        643,
+        973
+      ],
+      "size": [
+        100,
+        100
+      ],
+      "live": false
+    },
+    "ui-37-0": {
+      "source": 37,
+      "xyxy": [
+        525,
+        25,
+        746,
+        248
+      ],
+      "size": [
+        221,
+        223
+      ],
+      "live": false
+    },
+    "ui-37-1": {
+      "source": 37,
+      "xyxy": [
+        772,
+        25,
+        1000,
+        248
+      ],
+      "size": [
+        228,
+        223
+      ],
+      "live": false
+    },
+    "ui-37-2": {
+      "source": 37,
+      "xyxy": [
+        274,
+        26,
+        498,
+        109
+      ],
+      "size": [
+        224,
+        83
+      ],
+      "live": false
+    },
+    "button": {
+      "source": 37,
+      "xyxy": [
+        25,
+        30,
+        247,
+        106
+      ],
+      "size": [
+        222,
+        76
+      ],
+      "live": true
+    },
+    "ui-37-4": {
+      "source": 37,
+      "xyxy": [
+        274,
+        122,
+        499,
+        204
+      ],
+      "size": [
+        225,
+        82
+      ],
+      "live": false
+    },
+    "ui-37-5": {
+      "source": 37,
+      "xyxy": [
+        25,
+        126,
+        248,
+        203
+      ],
+      "size": [
+        223,
+        77
+      ],
+      "live": false
+    },
+    "ui-37-6": {
+      "source": 37,
+      "xyxy": [
+        273,
+        221,
+        498,
+        296
+      ],
+      "size": [
+        225,
+        75
+      ],
+      "live": false
+    },
+    "ui-37-7": {
+      "source": 37,
+      "xyxy": [
+        25,
+        223,
+        247,
+        294
+      ],
+      "size": [
+        222,
+        71
+      ],
+      "live": false
+    },
+    "ui-37-8": {
+      "source": 37,
+      "xyxy": [
+        526,
+        270,
+        999,
+        403
+      ],
+      "size": [
+        473,
+        133
+      ],
+      "live": false
+    },
+    "ui-37-9": {
+      "source": 37,
+      "xyxy": [
+        280,
+        315,
+        372,
+        407
+      ],
+      "size": [
+        92,
+        92
+      ],
+      "live": false
+    },
+    "ui-37-10": {
+      "source": 37,
+      "xyxy": [
+        402,
+        315,
+        494,
+        407
+      ],
+      "size": [
+        92,
+        92
+      ],
+      "live": false
+    },
+    "ui-37-11": {
+      "source": 37,
+      "xyxy": [
+        25,
+        320,
+        247,
+        396
+      ],
+      "size": [
+        222,
+        76
+      ],
+      "live": false
+    },
+    "ui-37-12": {
+      "source": 37,
+      "xyxy": [
+        280,
+        418,
+        372,
+        510
+      ],
+      "size": [
+        92,
+        92
+      ],
+      "live": false
+    },
+    "ui-37-13": {
+      "source": 37,
+      "xyxy": [
+        402,
+        419,
+        494,
+        509
+      ],
+      "size": [
+        92,
+        90
+      ],
+      "live": false
+    },
+    "ui-37-14": {
+      "source": 37,
+      "xyxy": [
+        26,
+        420,
+        247,
+        507
+      ],
+      "size": [
+        221,
+        87
+      ],
+      "live": false
+    },
+    "ui-37-15": {
+      "source": 37,
+      "xyxy": [
+        527,
+        421,
+        999,
+        514
+      ],
+      "size": [
+        472,
+        93
+      ],
+      "live": false
+    },
+    "ui-37-16": {
+      "source": 37,
+      "xyxy": [
+        26,
+        536,
+        478,
+        635
+      ],
+      "size": [
+        452,
+        99
+      ],
+      "live": false
+    },
+    "ui-37-17": {
+      "source": 37,
+      "xyxy": [
+        500,
+        537,
+        752,
+        638
+      ],
+      "size": [
+        252,
+        101
+      ],
+      "live": false
+    },
+    "ui-37-18": {
+      "source": 37,
+      "xyxy": [
+        764,
+        537,
+        998,
+        636
+      ],
+      "size": [
+        234,
+        99
+      ],
+      "live": false
+    },
+    "ui-37-19": {
+      "source": 37,
+      "xyxy": [
+        892,
+        656,
+        996,
+        712
+      ],
+      "size": [
+        104,
+        56
+      ],
+      "live": false
+    },
+    "oak": {
+      "source": 37,
+      "xyxy": [
+        24,
+        659,
+        316,
+        1001
+      ],
+      "size": [
+        292,
+        342
+      ],
+      "live": true
+    },
+    "paper": {
+      "source": 37,
+      "xyxy": [
+        339,
+        659,
+        590,
+        1001
+      ],
+      "size": [
+        251,
+        342
+      ],
+      "live": true
+    },
+    "ui-37-22": {
+      "source": 37,
+      "xyxy": [
+        617,
+        659,
+        726,
+        709
+      ],
+      "size": [
+        109,
+        50
+      ],
+      "live": false
+    },
+    "ui-37-23": {
+      "source": 37,
+      "xyxy": [
+        759,
+        666,
+        864,
+        702
+      ],
+      "size": [
+        105,
+        36
+      ],
+      "live": false
+    },
+    "ui-37-24": {
+      "source": 37,
+      "xyxy": [
+        751,
+        715,
+        865,
+        780
+      ],
+      "size": [
+        114,
+        65
+      ],
+      "live": false
+    },
+    "ui-37-25": {
+      "source": 37,
+      "xyxy": [
+        892,
+        719,
+        996,
+        777
+      ],
+      "size": [
+        104,
+        58
+      ],
+      "live": false
+    },
+    "ui-37-26": {
+      "source": 37,
+      "xyxy": [
+        617,
+        729,
+        726,
+        781
+      ],
+      "size": [
+        109,
+        52
+      ],
+      "live": false
+    },
+    "ui-37-27": {
+      "source": 37,
+      "xyxy": [
+        756,
+        789,
+        998,
+        841
+      ],
+      "size": [
+        242,
+        52
+      ],
+      "live": false
+    },
+    "ui-37-28": {
+      "source": 37,
+      "xyxy": [
+        617,
+        800,
+        726,
+        851
+      ],
+      "size": [
+        109,
+        51
+      ],
+      "live": false
+    },
+    "ui-37-29": {
+      "source": 37,
+      "xyxy": [
+        757,
+        856,
+        997,
+        892
+      ],
+      "size": [
+        240,
+        36
+      ],
+      "live": false
+    },
+    "ui-37-30": {
+      "source": 37,
+      "xyxy": [
+        615,
+        870,
+        728,
+        936
+      ],
+      "size": [
+        113,
+        66
+      ],
+      "live": false
+    },
+    "ui-37-31": {
+      "source": 37,
+      "xyxy": [
+        755,
+        914,
+        999,
+        942
+      ],
+      "size": [
+        244,
+        28
+      ],
+      "live": false
+    },
+    "ui-37-32": {
+      "source": 37,
+      "xyxy": [
+        616,
+        953,
+        725,
+        1002
+      ],
+      "size": [
+        109,
+        49
+      ],
+      "live": false
+    },
+    "ui-37-33": {
+      "source": 37,
+      "xyxy": [
+        756,
+        956,
+        999,
+        999
+      ],
+      "size": [
+        243,
+        43
+      ],
+      "live": false
+    },
+    "lantern": {
+      "source": 7,
+      "xyxy": [
+        73,
+        503,
+        129,
+        575
+      ],
+      "size": [
+        56,
+        72
+      ],
+      "live": true
+    },
+    "chest": {
+      "source": 11,
+      "xyxy": [
+        204,
+        415,
+        291,
+        479
+      ],
+      "size": [
+        87,
+        64
+      ],
+      "live": true
+    },
+    "hatch": {
+      "source": 11,
+      "xyxy": [
+        40,
+        604,
+        253,
+        720
+      ],
+      "size": [
+        213,
+        116
+      ],
+      "live": true
+    },
+    "stove": {
+      "source": 10,
+      "xyxy": [
+        12,
+        341,
+        179,
+        511
+      ],
+      "size": [
+        167,
+        170
+      ],
+      "live": true
+    },
+    "tools": {
+      "source": 6,
+      "xyxy": [
+        189,
+        362,
+        275,
+        476
+      ],
+      "size": [
+        86,
+        114
+      ],
+      "live": true
+    },
+    "cellar": {
+      "source": 38,
+      "xyxy": [
+        0,
+        0,
+        756,
+        1344
+      ],
+      "size": [
+        405,
+        720
+      ],
+      "live": true
+    },
+    "forest": {
+      "source": 19,
+      "xyxy": [
+        22,
+        124,
+        369,
+        355
+      ],
+      "size": [
+        347,
+        231
+      ],
+      "live": true
+    },
+    "exterior": {
+      "source": 0,
+      "xyxy": [
+        0,
+        0,
+        756,
+        1344
+      ],
+      "size": [
+        540,
+        960
+      ],
+      "live": true
+    }
+  },
+  "items": {
+    "starosta_key": "Ржавый ключ старосты",
+    "rune_key": "Рунный ключ от Капища",
+    "riddle_iron_cleaver": "Береста кованого тесака",
+    "riddle_knotted_cudgel": "Обрывок бересты с опушки",
+    "riddle_bast_lapti": "Запись на почерневшем лыке",
+    "bast_lapti": "Крепкие онучи и лапти",
+    "rawhide_satchel": "Укреплённая перемётная сума",
+    "amber_ward_talisman": "Янтарный оберег межи",
+    "glowing_moss": "Светящийся мох",
+    "plakun_dew": "Роса плакун-травы",
+    "mavka_tear": "Слеза Мавки",
+    "iron_strip": "Железная полоса",
+    "rusty_nails": "Ржавые гвозди",
+    "forged_spike": "Кованый костыль",
+    "scrap_metal": "Кованый лом",
+    "marsh_ore": "Болотная руда",
+    "wolf_fang": "Волчий клык",
+    "marsh_bone": "Кость Болотника",
+    "bone_splinters": "Костяные осколки",
+    "rawhide_strap": "Сыромятный ремень",
+    "knotted_cudgel": "Суковатая дубина",
+    "spiked_club": "Окованная палица",
+    "polearm_pike": "Окованный рогатинник",
+    "forest_snare": "Лесной силок",
+    "hearth_torch": "Смоляной факел",
+    "bone_fishing_rod": "Костяная удочка",
+    "iron_pick_axe": "Кирка-мотыга",
+    "bark_buckler": "Окованный щиток",
+    "dry_branch": "Сухой сук",
+    "hazel_rod": "Гибкий орешник",
+    "bast": "Пучок лыка",
+    "riddle_bone_fishing_rod": "Берестяная загадка ручья",
+    "bog_amber": "Болотный янтарь",
+    "wood_chips": "Щепа",
+    "bog_oak": "Морёный дуб",
+    "raw_firewood": "Дрова",
+    "ancient_heartwood": "Сердцевина древня",
+    "eternal_ember": "Уголь вечного горна"
+  }
+}
