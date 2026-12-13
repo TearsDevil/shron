@@ -1,0 +1,140 @@
+{
+  "names": {
+    "smith": "Кузнец",
+    "carpenter": "Плотник",
+    "herbalist": "Знахарь",
+    "tanner": "Кожевник",
+    "hunter": "Охотник",
+    "seer": "Ведун",
+    "fisher": "Рыболов"
+  },
+  "recipes": {
+    "smith_hammer": [
+      "smith",
+      1
+    ],
+    "spiked_club": [
+      "smith",
+      2
+    ],
+    "iron_pick_axe": [
+      "smith",
+      3
+    ],
+    "polearm_pike": [
+      "smith",
+      4
+    ],
+    "iron_cleaver": [
+      "smith",
+      7
+    ],
+    "knotted_cudgel": [
+      "carpenter",
+      1
+    ],
+    "hearth_torch": [
+      "carpenter",
+      1
+    ],
+    "marsh_crusher": [
+      "carpenter",
+      4
+    ],
+    "bast_lapti": [
+      "tanner",
+      1
+    ],
+    "rawhide_satchel": [
+      "tanner",
+      1
+    ],
+    "whetstone_strap": [
+      "tanner",
+      1
+    ],
+    "hide_coat": [
+      "tanner",
+      2
+    ],
+    "bark_buckler": [
+      "tanner",
+      3
+    ],
+    "marsh_boots": [
+      "tanner",
+      5
+    ],
+    "field_wrap": [
+      "herbalist",
+      1
+    ],
+    "antivenom": [
+      "herbalist",
+      2
+    ],
+    "tonic": [
+      "herbalist",
+      5
+    ],
+    "forest_snare": [
+      "hunter",
+      1
+    ],
+    "trail_ration": [
+      "hunter",
+      1
+    ],
+    "hunter_spear": [
+      "hunter",
+      3
+    ],
+    "bark_sign": [
+      "seer",
+      1
+    ],
+    "amber_ward_talisman": [
+      "seer",
+      3
+    ],
+    "ember_brand": [
+      "seer",
+      6
+    ],
+    "bone_fishing_rod": [
+      "fisher",
+      1
+    ],
+    "dried_catch": [
+      "fisher",
+      1
+    ]
+  },
+  "thresholds": [
+    0,
+    8,
+    20,
+    36,
+    56,
+    80,
+    108,
+    140,
+    176,
+    216
+  ],
+  "variants": {
+    "knotted_cudgel": [
+      "hazel_rod",
+      "bog_oak"
+    ],
+    "smith_hammer": [
+      "hazel_rod"
+    ],
+    "bark_sign": [
+      "hazel_rod"
+    ]
+  },
+  "craft_xp": 4,
+  "trip_xp": 2,
+  "iron_chance": 0.25
+}

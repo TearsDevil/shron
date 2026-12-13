@@ -308,6 +308,184 @@
         "dry_branch": 2,
         "ash_dust": 2
       }
+    },
+    "field_wrap": {
+      "name": "Лыковая повязка",
+      "slots": {
+        "base": "bast",
+        "binding": "bast",
+        "working_part": null
+      },
+      "category": "CONSUMABLE",
+      "equipped_slot": null,
+      "required_workbench_level": 1,
+      "base_durability": 1,
+      "base_stats": {
+        "heal": 15
+      },
+      "repair_cost": {}
+    },
+    "antivenom": {
+      "name": "Отвар от яда",
+      "slots": {
+        "base": "hazel_rod",
+        "binding": "bast",
+        "working_part": "bog_amber"
+      },
+      "category": "CONSUMABLE",
+      "equipped_slot": null,
+      "required_workbench_level": 1,
+      "base_durability": 1,
+      "base_stats": {
+        "antidote": 1
+      },
+      "repair_cost": {}
+    },
+    "tonic": {
+      "name": "Знахарский настой",
+      "slots": {
+        "base": "bog_oak",
+        "binding": "wolf_sinew",
+        "working_part": "bog_amber"
+      },
+      "category": "CONSUMABLE",
+      "equipped_slot": null,
+      "required_workbench_level": 2,
+      "base_durability": 1,
+      "base_stats": {
+        "heal": 36,
+        "fever": 1
+      },
+      "repair_cost": {}
+    },
+    "trail_ration": {
+      "name": "Паёк дозорного",
+      "slots": {
+        "base": "bast",
+        "binding": "rawhide_strap",
+        "working_part": "wolf_sinew"
+      },
+      "category": "CONSUMABLE",
+      "equipped_slot": null,
+      "required_workbench_level": 1,
+      "base_durability": 1,
+      "base_stats": {
+        "energy": 30
+      },
+      "repair_cost": {}
+    },
+    "dried_catch": {
+      "name": "Вяленый улов",
+      "slots": {
+        "base": "bast",
+        "binding": "bast",
+        "working_part": "bone_hook"
+      },
+      "category": "CONSUMABLE",
+      "equipped_slot": null,
+      "required_workbench_level": 1,
+      "base_durability": 1,
+      "base_stats": {
+        "energy": 18
+      },
+      "repair_cost": {}
+    },
+    "bark_sign": {
+      "name": "Берестяной знак",
+      "slots": {
+        "base": "dry_branch",
+        "binding": "wolf_sinew",
+        "working_part": null
+      },
+      "category": "ARMOR",
+      "equipped_slot": "NECK",
+      "required_workbench_level": 1,
+      "base_durability": 38,
+      "base_stats": {
+        "morok_resist_pct": 12
+      },
+      "repair_cost": {
+        "bast": 1,
+        "dry_branch": 1
+      }
+    },
+    "smith_hammer": {
+      "name": "Молот мастера",
+      "slots": {
+        "base": "dry_branch",
+        "binding": "bast",
+        "working_part": "rusty_nails"
+      },
+      "category": "TOOL",
+      "equipped_slot": "BELT",
+      "required_workbench_level": 1,
+      "base_durability": 38,
+      "base_stats": {
+        "craft": 4
+      },
+      "repair_cost": {
+        "bast": 1,
+        "dry_branch": 1
+      }
+    },
+    "hunter_spear": {
+      "name": "Копьё межи",
+      "slots": {
+        "base": "hazel_rod",
+        "binding": "wolf_sinew",
+        "working_part": "wolf_fang"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 1,
+      "base_durability": 38,
+      "base_stats": {
+        "dmg_min": 9,
+        "dmg_max": 15
+      },
+      "repair_cost": {
+        "bast": 1,
+        "dry_branch": 1
+      }
+    },
+    "hide_coat": {
+      "name": "Куртка ходока",
+      "slots": {
+        "base": "rawhide_strap",
+        "binding": "wolf_sinew",
+        "working_part": "bast"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "BODY",
+      "required_workbench_level": 2,
+      "base_durability": 38,
+      "base_stats": {
+        "armor": 5
+      },
+      "repair_cost": {
+        "bast": 1,
+        "dry_branch": 1
+      }
+    },
+    "marsh_boots": {
+      "name": "Болотные сапоги",
+      "slots": {
+        "base": "rawhide_strap",
+        "binding": "wolf_sinew",
+        "working_part": "marsh_bone"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "BOOTS",
+      "required_workbench_level": 2,
+      "base_durability": 38,
+      "base_stats": {
+        "armor": 4,
+        "stamina_save_pct": 15
+      },
+      "repair_cost": {
+        "bast": 1,
+        "dry_branch": 1
+      }
     }
   },
   "riddles": {

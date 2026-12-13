@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.core.config import settings
+from app.domains.crafting import mastery
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -113,6 +114,8 @@ def odds(char, edge, choice, items, flags):
         tags.add("rope")
     affinity = min(5, max(0, (char.traits or {}).get(choice.get("trait_affinity"), 0)))
     advantage = .04 * affinity + .2 * bool(tags.intersection(choice.get("equipment_synergy", [])))
+    power, _, ward, _ = mastery.benefits(gear)
+    advantage += power + (ward if edge["phase"] == "night" else 0)
     advantage -= .2 * (char.hp < char.max_hp / 3) + .1 * (edge["phase"] == "night")
     advantage -= edge.get("alarm", 0)
     if edge.get("event") == "PROP_042_EVT_AS_04":
@@ -283,6 +286,7 @@ async def resolve(db, char, raw, edge, choice):
     items = await inventory(db, char)
     await consume(db, items, choice["action_cost"].get("supplies", {}))
     gear = [i for i in items if i.equipped_slot and i.durability > 0]
+    _, armor, _, thrift = mastery.benefits(gear)
     options = choice["possible_outcomes"]
     weights = odds(char, edge, choice, items, raw.get("trail_flags", []))
     outcome = random.choices(options, weights=weights)[0]
@@ -305,6 +309,8 @@ async def resolve(db, char, raw, edge, choice):
             notes.append(f"{item['name']} +{qty}")
     if outcome.get("supplies_loss"):
         await consume(db, items, outcome["supplies_loss"], True)
+    if outcome.get("loot_gain") and edge["area"] == "burnt_graveyard" and random.random() < mastery.rules["iron_chance"]:
+        notes.append(add_material(edge, "iron_strip", 1))
     before = edge["stock"]
     edge["stock"] = stock(items)
     for key, number in edge["stock"].items():
@@ -314,6 +320,19 @@ async def resolve(db, char, raw, edge, choice):
         notes.append(f"Потеряно сырья · {lose(edge['bag'], outcome['loot_loss_ratio'])}")
     wear = outcome.get("gear_wear", {})
     slot = wear.get("slot") or outcome.get("gear_break_risk")
+    practiced = set()
+    for item in gear:
+        code = item.template_code
+        if code not in mastery.rules["recipes"] or code == "smith_hammer":
+            continue
+        job = mastery.rules["recipes"][code][0]
+        if outcome.get("loot_gain") and job not in practiced:
+            mastery.train(char, job, mastery.rules["trip_xp"])
+            practiced.add(job)
+        if slot not in (item.equipped_slot, item.category.value):
+            item.durability -= 1
+            if not item.durability:
+                notes.append("Сломано · " + (getattr(item,"genetics",None) or {}).get("custom_name","снаряжение"))
     for item in gear:
         if slot in (item.equipped_slot, item.category.value):
             dmg = min(item.durability, wear.get("amount", item.durability))
@@ -321,6 +340,7 @@ async def resolve(db, char, raw, edge, choice):
             notes.append(f"Прочность −{dmg}")
             break
     delta = outcome.get("stamina_restore",0) - outcome.get("stamina_loss",0)
+    delta += int(choice["action_cost"].get("stamina", 0) * thrift)
     char.stamina = min(char.max_stamina,max(0,char.stamina + delta))
     if delta:
         notes.append(f"Силы {delta:+}")
@@ -329,7 +349,7 @@ async def resolve(db, char, raw, edge, choice):
         edge["sick"] = True
         notes.append("Отравление · действия дороже на 1")
     if outcome.get("wound"):
-        loss = outcome["wound"]["hp_loss"]
+        loss = max(1, round(outcome["wound"]["hp_loss"] * (1 - armor)))
         char.hp -= loss
         notes.append(f"Рана −{loss}")
     flags = set(raw.get("trail_flags", []))

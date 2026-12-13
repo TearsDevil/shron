@@ -1,0 +1,93 @@
+"""Practice belongs to the same transaction as the item or expedition."""
+import json
+from app.core.config import settings
+
+rules = json.loads((settings.game_data_dir / "workshop_043.json").read_text())
+thresholds = rules["thresholds"]
+
+
+def level(xp):
+    return sum(xp >= limit for limit in thresholds)
+
+
+def experience(char, job):
+    return (getattr(char, "skills", None) or {}).get("professions", {}).get(job, 0)
+
+
+def train(char, job, amount):
+    skills = dict(getattr(char, "skills", None) or {})
+    xp = min(thresholds[-1], experience(char, job) + amount)
+    skills["professions"] = {**skills.get("professions", {}), job: xp}
+    char.skills = skills
+
+
+def stats(item):
+    return (getattr(item, "genetics", None) or {}).get("stats", {})
+
+
+def tool(char):
+    return next((i for i in char.items if i.equipped_slot == "BELT"
+                 and i.template_code == "smith_hammer" and i.durability > 0), None)
+
+
+def mastery(char, code):
+    job, required = rules["recipes"][code]
+    rank = level(experience(char, job))
+    hammer = tool(char)
+    bonus = round(stats(hammer).get("craft", 0)) if hammer else 0
+    if hammer and hammer.durability * 3 < hammer.max_durability:
+        bonus //= 2
+    return job, rank, required, bonus
+
+
+def patterns(snapshot):
+    for code, recipe in snapshot.recipes_riddles.recipes.items():
+        slots = recipe.slots
+        for base in [slots.base, *rules["variants"].get(code, [])]:
+            yield code, recipe, [base, slots.binding, slots.working_part]
+
+
+def book(char, snapshot, seer):
+    q = snapshot.balance.crafting.quality_formula
+    general = (char.skills or {}).get("crafting", {}).get("level", 1)
+    catalog = []
+    jobs = []
+    for job, name in rules["names"].items():
+        xp = experience(char, job)
+        rank = level(xp)
+        upcoming = sorted((n, snapshot.recipes_riddles.recipes[k].name)
+                          for k, (j, n) in rules["recipes"].items()
+                          if j == job and n > rank and k not in (char.unlocked_recipes or []))
+        jobs.append(dict(id=job, name=name, rank=rank, xp=xp,
+                         target=thresholds[rank] if rank < len(thresholds) else None,
+                         next=f"{upcoming[0][1]} · ур. {upcoming[0][0]}" if upcoming else
+                         ("Качество +1" if rank < len(thresholds) else "Мастер")))
+    for code, recipe, slots in patterns(snapshot):
+        job, rank, need, bonus = mastery(char, code)
+        mats = [snapshot.get_material(k) for k in slots if k]
+        score = sum(m.tier_value for m in mats) + general*q.skill_multiplier + rank-1 + bonus
+        cat = snapshot.get_material("bog_amber").tier_value + q.catalyst_rng_shift
+        if seer:
+            cat += q.seer_trait_catalyst_bonus
+        catalog.append(dict(code=code, name=recipe.name, job=job, slots=slots,
+                            need=1 if code in (char.unlocked_recipes or []) else need,
+                            level=recipe.required_workbench_level, parts=[m.name for m in mats],
+                            low=round(score+q.rng_min), high=round(score+q.rng_max),
+                            catLow=round(score+cat+q.rng_min), catHigh=round(score+cat+q.rng_max),
+                            slot=recipe.equipped_slot, stats=recipe.base_stats,
+                            cost=[f"{snapshot.get_material(k).name} ×{n}" for k,n in recipe.repair_cost.items()]))
+    return dict(jobs=jobs, catalog=catalog)
+
+
+def salvage_limit(count, ratio):
+    return min(int(count * min(.6, ratio)), max(0, count - 1)) if count < 2 else max(1, int(count * min(.6, ratio)))
+
+
+def benefits(gear):
+    # Each occupied slot contributes once. A broken item keeps its slot but has no effect.
+    unique = {i.equipped_slot: i for i in gear if i.equipped_slot and i.durability > 0}
+    def total(key):
+        return sum(stats(i).get(key, 0) for i in unique.values())
+    return (min(.28, total("dmg_max") / 100 + total("trap_yield_bonus") / 200),
+            min(.35, total("armor") * .035), min(.35, total("morok_resist_pct") / 100),
+            min(.25, total("stamina_save_pct") / 100))

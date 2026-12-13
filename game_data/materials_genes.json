@@ -46,7 +46,8 @@
       "group": "FIBER",
       "allowed_slots": [
         "BINDING",
-        "BASE"
+        "BASE",
+        "WORKING_PART"
       ],
       "tier_value": 10,
       "is_catalyst": false,
@@ -223,7 +224,9 @@
     "wolf_fang": {
       "name": "Волчий клык",
       "group": "BONE",
-      "allowed_slots": [],
+      "allowed_slots": [
+        "WORKING_PART"
+      ],
       "is_scrap": false,
       "is_catalyst": false,
       "tier_value": 16,
