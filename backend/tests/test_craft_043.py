@@ -1,0 +1,83 @@
+import asyncio
+import uuid
+from types import SimpleNamespace as Obj
+
+from sqlalchemy import select
+from app.core.config import settings
+from app.domains.crafting import mastery as m
+from app.models.game import Character, HutRoom, Item, ItemCategory
+from tests.test_package5_integration import test_client
+
+
+def test_limits_and_old_character():
+    old = Obj(skills={"crafting": {"level": 6}})
+    for job in m.rules["names"]:
+        assert m.experience(old, job) == 0
+        m.train(old, job, 8)
+        assert m.level(m.experience(old, job)) == 2
+    assert old.skills["crafting"]["level"] == 6
+    for count in range(1, 5):
+        for ratio in [.3, .5, .6, 1]:
+            assert 0 <= m.salvage_limit(count, ratio) <= count * .6
+    coat = Obj(durability=4, equipped_slot="BODY", genetics={"stats":{"armor":6}})
+    assert 0 < m.benefits([coat])[1] == m.benefits([coat,coat])[1] < 1
+    coat.durability = 0
+    assert m.benefits([coat])[1] == 0
+
+
+async def test_variants_and_single_treatment(test_client, monkeypatch):
+    client, sessions = test_client
+    monkeypatch.setattr(settings, "app_env", "development")
+    auth = (await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json()
+    headers = {"Authorization":"Bearer "+auth["access_token"]}
+    cid = uuid.UUID(auth["snapshot"]["me"]["id"])
+    ids = {}
+    async with sessions() as db:
+        char = await db.get(Character, cid)
+        char.onboarding_step = 5
+        char.hp = 31
+        char.narrative = {"resident":True, "trail_due":{"old":7}, "revision":9}
+        room = await db.scalar(select(HutRoom).where(HutRoom.hut_id==char.hut_id,HutRoom.room_code=="cellar_1"))
+        room.is_unlocked = True
+        for code,qty in [("dry_branch",1),("hazel_rod",1),("bast",5)]:
+            item=await db.scalar(select(Item).where(Item.owner_char_id==cid,Item.template_code==code))
+            if not item:
+                item=Item(owner_char_id=cid,hut_id=char.hut_id,category=ItemCategory.RESOURCE,template_code=code)
+                db.add(item)
+            item.quantity=qty
+            await db.flush()
+            ids[code]=str(item.id)
+        await db.commit()
+
+    async def make(base, expected=200):
+        book=(await client.get("/crafting/book",headers=headers)).json()
+        body=dict(base_item_id=ids[base],binding_item_id=ids["bast"],version=book["inventory_version"])
+        res=await client.post("/crafting/craft",headers=headers,json=body)
+        assert res.status_code==expected, res.text[:160]
+        if expected==200:
+            return res.json()["result"]
+
+    first = await make("dry_branch")
+    second = await make("hazel_rod")
+    assert first["item"]["template_code"] == second["item"]["template_code"] == "knotted_cudgel"
+    assert first["quality_breakdown"]["b_mat"] < second["quality_breakdown"]["b_mat"]
+    wrap = (await make("bast"))["item"]
+    await make("bast",400)
+    async def use():
+        return await client.post("/crafting/use",headers=headers,json={"item_id":wrap["id"]})
+    async with sessions() as db:
+        char=await db.get(Character,cid)
+        char.narrative={**char.narrative,"edge":{"visited":[],"area":"overgrown_edge"}}
+        await db.commit()
+    assert (await use()).status_code==409
+    async with sessions() as db:
+        char=await db.get(Character,cid)
+        char.narrative={**char.narrative,"edge":None}
+        await db.commit()
+    assert sorted(r.status_code for r in await asyncio.gather(use(),use()))==[200,409]
+    async with sessions() as db:
+        char=await db.get(Character,cid)
+        assert char.hp==31+round(wrap["genetics"]["stats"]["heal"])
+        assert char.narrative["trail_due"]=={"old":7}
+        assert m.experience(char,"herbalist")==4
+        assert m.experience(char,"carpenter")==8

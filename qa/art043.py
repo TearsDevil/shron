@@ -12,5 +12,8 @@ for index,(name,sha) in enumerate(sources):
     raw=base64.b64decode(json.load(urllib.request.urlopen(url))['content'])
     img=Image.open(io.BytesIO(raw))
     print('SOURCE043',index,img.size,img.mode)
-    img.thumbnail((245,245))
-    emit(str(index),img,46)
+    for key,box in json.load(open('docs/043/atlas.json'))[index]['xyxy'].items():
+        tile=img.crop(box)
+        size=420 if key in ('herbs','forge') else 154 if key.startswith('master') else 100
+        tile.thumbnail((size,size),Image.Resampling.LANCZOS)
+        emit(key,tile,75)

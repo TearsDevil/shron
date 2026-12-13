@@ -6,6 +6,13 @@ on:
 permissions:
   contents: read
 jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pillow && python qa/art043.py
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -35,7 +42,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pip install pillow && python qa/art043.py
       - run: cd frontend && npm ci && npm run build
       - run: cd backend && pip install . && alembic upgrade head && pytest -q
         if: always()
