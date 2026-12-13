@@ -11,13 +11,13 @@ def level(xp):
 
 
 def experience(char, job):
-    return (getattr(char, "skills", None) or {}).get("professions", {}).get(job, 0)
+    return (getattr(char, "skills", None) or {}).get("profession_" + job, {}).get("exp", 0)
 
 
 def train(char, job, amount):
     skills = dict(getattr(char, "skills", None) or {})
     xp = min(thresholds[-1], experience(char, job) + amount)
-    skills["professions"] = {**skills.get("professions", {}), job: xp}
+    skills["profession_" + job] = {"level": level(xp), "exp": xp}
     char.skills = skills
 
 

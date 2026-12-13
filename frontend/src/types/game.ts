@@ -96,7 +96,10 @@ export interface HutSnapshot {
   onboarding_narrative?: string;
 }
 export interface CraftingBook {
-  inventory_version:string; catalog:{name:string;level:number;parts:string[]}[];
+  inventory_version:string; jobs:{id:string;name:string;rank:number;xp:number;target:number|null;next:string}[];
+  catalog:{name:string;code:string;job:string;need:number;level:number;parts:string[];
+    slots:(string|null)[];low:number;high:number;catLow:number;catHigh:number;
+    stats:Record<string,number>;slot:string|null;cost:string[]}[];
   unlocked_recipes: Array<{ recipe_code: string; name: string }>;
   riddles: Array<{
     item_id: string;

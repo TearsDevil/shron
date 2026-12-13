@@ -1,0 +1,76 @@
+import {useState} from "react";
+import {Goods} from "./Artwork";
+import {request} from "../api/client";
+import {useGameStore} from "../store/useGameStore";
+import type {CraftingBook,HutSnapshot,InventoryItem} from "../types/game";
+import "../styles/practice.css";
+
+type Pattern=CraftingBook["catalog"][number];
+const labels:Record<string,string>={heal:"Здоровье",energy:"Силы",armor:"Защита",craft:"Качество",
+  dmg_max:"Урон до",morok_resist_pct:"Заслон ночью, %",stamina_save_pct:"Экономия сил, %",
+  trap_yield_bonus:"Силки",fishing_power:"Ловля",mining_power:"Добыча",carry_weight:"Поклажа",
+  wear_reduction_pct:"Стойкость, %",antidote:"Снимает яд",fever:"Снимает жар"};
+export function measures(stats:Record<string,number>={}){
+  return Object.entries(stats).filter(([k])=>labels[k]).map(([k,v])=>
+    ["antidote","fever"].includes(k)?labels[k]:labels[k]+" "+Math.round(v)).join(" · ");
+}
+export function Practice({book,resources,bench,pick}:{book:CraftingBook;resources:InventoryItem[];bench:number;pick:(ids:string[])=>void}){
+  const [id,choose]=useState("carpenter");
+  const job=book.jobs.find(j=>j.id===id)!;
+  const herbs=["herbalist","seer","fisher"].includes(id);
+  const guide=herbs?(id==="seer"?"seer":"herbalist"):"smith";
+  function find(r:Pattern){
+    const left=new Map(resources.map(i=>[i.id,i.quantity]));
+    return r.slots.map(k=>{
+      const i=resources.find(i=>i.template_code===k && left.get(i.id)!>0);
+      if(i)left.set(i.id,left.get(i.id)!-1);
+      return i?.id||"";
+    });
+  }
+  return <div className="practice">
+    <div className="guild">{book.jobs.map(j=><button key={j.id} type="button" aria-label={j.name}
+      aria-pressed={j.id===id} onClick={()=>choose(j.id)}>
+      <img alt="" src={"/assets/043/"+j.id+".webp"}/></button>)}</div>
+    <div className="mentor" style={{backgroundImage:"linear-gradient(90deg,#130f0ae6,#130f0a88),url(/assets/043/"+(herbs?"herbs":"forge")+".webp)"}}>
+      <img src={"/assets/043/master_"+guide+".webp"} alt=""/>
+      <div><strong>{job.name} · {job.rank}</strong> {job.target && <small>{job.xp}/{job.target}</small>}
+      <small>{job.next}</small></div>
+      {["carpenter","tanner"].includes(id)&&<img style={{width:34,height:34,marginLeft:"auto"}} alt="" src={"/assets/043/"+(id==="carpenter"?"adze":"knife")+".webp"}/>
+    </div>
+    {book.catalog.filter(r=>r.job===id).map(r=>{
+      const ids=find(r);
+      const lock=job.rank<r.need?job.name+" "+r.need:bench<r.level?"Верстак "+r.level:"";
+      return <details key={r.code+r.slots[0]}><summary><Goods code={r.code} name={r.name}/> · {lock||r.parts[0]}</summary>
+        <small>{r.parts.map((m,n)=>ids[n]?m:"Нет · "+m).join(" + ")}</small>
+        <small>Качество {r.low}–{r.high} · основа характеристик · {measures(r.stats)}</small>
+        <button className="iron-btn" disabled={!!lock||r.parts.some((_,n)=>!ids[n])}
+          onClick={()=>pick(ids)}>Разложить материалы</button></details>
+    })}
+  </div>
+}
+
+export function ItemInfo({item,items}:{item:InventoryItem;items:InventoryItem[]}){
+  const book=useGameStore(s=>s.craftingBook);
+  const [busy,set]=useState(false);
+  const r=book?.catalog.find(r=>r.code===item.template_code);
+  if(!r){
+    const uses=Array.from(new Set(book?.catalog.filter(p=>p.slots.includes(item.template_code)).map(p=>p.name)));
+    return uses.length?<details><summary>Для чего</summary>{uses.join(" · ")}</details>:null;
+  }
+  const worn=items.find(i=>i.equipped_slot && i.equipped_slot===r.slot && i.id!==item.id);
+  async function consume(){
+    const s=useGameStore.getState();
+    set(true);
+    try{
+      const {snapshot}=await request<{snapshot:HutSnapshot}>("/crafting/use",s.token!,{item_id:item.id});
+      useGameStore.setState({snapshot});
+      s.showToast("Припас использован");
+    }catch(e){s.showToast((e as Error).message)}
+    finally{window.dispatchEvent(new Event("workshop-sync"));set(false)}
+  }
+  return <div className="comparison"><small>{measures(item.genetics.stats||r.stats)}</small>
+    {worn && <small>Надето · {worn.name} · {measures(worn.genetics.stats||book?.catalog.find(p=>p.code===worn.template_code)?.stats)}</small>}
+    {r.slot && item.durability<item.max_durability && <small>Починка · {r.cost.join(" + ")}</small>}
+    {item.category==="CONSUMABLE" && <button disabled={busy} className="iron-btn" onClick={consume}>Использовать</button>}
+  </div>
+}

@@ -1,3 +1,4 @@
+import {ItemInfo} from "./Practice";
 import { Goods, Gauge, readable } from "./Artwork";
 import {Community,Stock} from "./Community";
 import {Maintain} from "./Maintain";
@@ -181,6 +182,7 @@ export const BagModal: React.FC = () => {
                       <span style={{ fontSize: 11, color: "#e6a145" }}>[Надето]</span>
                     )}
                   </div>
+                  <ItemInfo item={item} items={items}/>
                   {equippable && item.max_durability > 0 && (
                     <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 2 }}>
                       {item.quality_score>0 && <>Качество {item.quality_score} · </>}Прочность <Gauge type="wear" value={item.durability} max={item.max_durability}/>
@@ -201,7 +203,7 @@ export const BagModal: React.FC = () => {
                           style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
                           onClick={() => void toggleEquip(item.id, !item.equipped_slot)}
                         >
-                          {item.equipped_slot ? "Снять" : "Взять в руки"}
+                          {item.equipped_slot ? "Снять" : "Надеть"}
                         </button>
                       )}
                       {salvageable && (
