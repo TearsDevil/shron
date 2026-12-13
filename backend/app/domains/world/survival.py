@@ -113,9 +113,9 @@ def odds(char, edge, choice, items, flags):
     if stock(items)["bast"]:
         tags.add("rope")
     affinity = min(5, max(0, (char.traits or {}).get(choice.get("trait_affinity"), 0)))
-    advantage = .04 * affinity + .2 * bool(tags.intersection(choice.get("equipment_synergy", [])))
+    synergy = .2 * bool(tags.intersection(choice.get("equipment_synergy", [])))
     power, _, ward, _ = mastery.benefits(gear)
-    advantage += power + (ward if edge["phase"] == "night" else 0)
+    advantage = .04 * affinity + max(synergy, power, ward if edge["phase"] == "night" else 0)
     advantage -= .2 * (char.hp < char.max_hp / 3) + .1 * (edge["phase"] == "night")
     advantage -= edge.get("alarm", 0)
     if edge.get("event") == "PROP_042_EVT_AS_04":

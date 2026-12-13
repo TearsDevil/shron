@@ -80,7 +80,7 @@ def book(char, snapshot, seer):
 
 
 def salvage_limit(count, ratio):
-    return min(int(count * min(.6, ratio)), max(0, count - 1)) if count < 2 else max(1, int(count * min(.6, ratio)))
+    return 0 if count < 2 else max(1, int(count * min(.6, ratio)))
 
 
 def benefits(gear):

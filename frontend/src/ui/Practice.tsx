@@ -35,8 +35,12 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
       <img src={"/assets/043/master_"+guide+".webp"} alt=""/>
       <div><strong>{job.name} · {job.rank}</strong> {job.target && <small>{job.xp}/{job.target}</small>}
       <small>{job.next}</small></div>
-      {["carpenter","tanner"].includes(id)&&<img style={{width:34,height:34,marginLeft:"auto"}} alt="" src={"/assets/043/"+(id==="carpenter"?"adze":"knife")+".webp"}/>
+      {["carpenter","tanner"].includes(id)&&<img style={{width:34,height:34,marginLeft:"auto"}} alt="" src={"/assets/043/"+(id==="carpenter"?"adze":"knife")+".webp"}/>}
     </div>
+    <details><summary>Как стать мастером</summary>
+      <small>Изделие даёт 4 опыта. Если найдёшь добычу, получишь 2 опыта за каждое ремесло надетых вещей, кроме молота. За действие в пути вещи теряют прочность. Сломанные не помогают.</small>
+      <small>Молот на поясе повышает качество и изнашивается при работе. Ниже трети прочности бонус уменьшается вдвое.</small>
+    </details>
     {book.catalog.filter(r=>r.job===id).map(r=>{
       const ids=find(r);
       const lock=job.rank<r.need?job.name+" "+r.need:bench<r.level?"Верстак "+r.level:"";

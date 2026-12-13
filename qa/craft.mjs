@@ -130,7 +130,7 @@ try {
   await page.locator(".guild button").first().waitFor();
   assert.equal(await page.locator(".guild button").count(),7);
   await page.locator('.guild button[aria-label="Знахарь"]').click();
-  await page.locator(".practice summary").first().click();
+  await page.locator(".practice details:nth-of-type(2) summary").first().click();
   await page.locator(".guild").evaluate(el=>el.scrollIntoView({block:"start"}));
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
   await shot("bench");

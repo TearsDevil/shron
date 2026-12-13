@@ -7,13 +7,13 @@ from unittest.mock import AsyncMock, patch
 from app.domains.world import survival as s
 
 
-async def run(hp, stamina, equipped, cautious, count=2000):
+async def run(hp, stamina, equipped, cautious, count=2000, prepared=False):
     random.seed(420)
     defeats = injuries = retreats = turns = rewards = 0
     for n in range(count):
         hero = Obj(id=1,hut_id=1,hp=hp,max_hp=100,stamina=stamina,max_stamina=100,
-                   biography_log=[],traits={"CAUTIOUS":4,"SEER":3,"DARING":3} if equipped else {})
-        items = [Obj(template_code=k,quantity=6 if equipped else 0,category=s.ItemCategory.RESOURCE,
+                   biography_log=[],traits={"CAUTIOUS":4,"SEER":3,"DARING":3} if prepared else {})
+        items = [Obj(template_code=k,quantity=6 if prepared else 0,category=s.ItemCategory.RESOURCE,
                      equipped_slot=None) for k in ("bast","dry_branch")]
         if equipped:
             items.append(Obj(template_code="knotted_cudgel",category=s.ItemCategory.WEAPON,
@@ -49,7 +49,7 @@ async def run(hp, stamina, equipped, cautious, count=2000):
                     defeats+=1
                     break
         rewards+=sum(i["qty"] for i in edge["bag"].values())
-    print(hp,stamina,equipped,cautious,count,turns,injuries,defeats,retreats,round(rewards/count,2))
+    print(hp,stamina,equipped,prepared,cautious,count,turns,injuries,defeats,retreats,round(rewards/count,2))
     assert not cautious or not defeats
 
 
@@ -58,6 +58,19 @@ async def main():
         for stats in [(20,38,False),(55,65,False),(95,95,False),(95,95,True)]:
             for safe in (False,True):
                 await run(*stats,safe)
+        for safe in (False, True):
+            await run(95,95,True,safe,prepared=True)
+    for successes in (0,1,2):
+        hero = Obj(skills={})
+        ranks = []
+        for day in range(1,31):
+            s.mastery.train(hero,"carpenter",s.mastery.rules["craft_xp"])
+            for _ in range(successes):
+                s.mastery.train(hero,"carpenter",s.mastery.rules["trip_xp"])
+            if day in (3,7,12,18,24,30):
+                ranks.append(s.mastery.level(s.mastery.experience(hero,"carpenter")))
+        print("30d", successes, ranks)
+        assert ranks == sorted(ranks) and 7 <= ranks[-1] <= 10
 
 
 if __name__=="__main__":
