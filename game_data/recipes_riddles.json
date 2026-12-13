@@ -345,7 +345,7 @@
       "name": "Знахарский настой",
       "slots": {
         "base": "bog_oak",
-        "binding": "wolf_sinew",
+        "binding": "bast",
         "working_part": "bog_amber"
       },
       "category": "CONSUMABLE",
