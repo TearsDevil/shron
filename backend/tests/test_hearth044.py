@@ -32,5 +32,8 @@ def test_approaches():
             for b in nav.waypoints.values():
                 path = nav.find_path(a,b)
                 assert path and all(nav.segment_clear(x,y) for x,y in zip(path,path[1:]))
+    hut = DEFAULT_IZBA_NAVMESH
+    path = hut.find_path((185,765), (385,620))
+    assert path and len(path) >= 3 and not hut.segment_clear(path[0],path[-1])
     for point in ((260,645),(350,660),(100,735),(300,310)):
         assert not DEFAULT_IZBA_NAVMESH.is_point_walkable(point)
