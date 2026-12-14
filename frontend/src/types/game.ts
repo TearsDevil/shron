@@ -83,7 +83,7 @@ export interface HutState {
   door_hp: number;
   door_max_hp: number;
   max_players: number;
-  hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number};
+  hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number};
   shared_storage: Record<string, number>;
   peddler_stock: Record<string, { name: string; stock: number; price_code: string; price_qty: number }>;
   next_floor?:{name:string;cost:Record<string,number>};

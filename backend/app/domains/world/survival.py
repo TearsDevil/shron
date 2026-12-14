@@ -393,7 +393,10 @@ async def advance(db, char, action):
         check(char.status in {CharacterStatus.IDLE,CharacterStatus.INFIRMARY}, "Сначала заверши текущее дело")
         from app.domains.hut.hearth import warmth
         house = await db.get(Hut, char.hut_id)
-        rest(char, raw, now, warmth(house.world_flags or {}, raw, now))
+        flags = house.world_flags or {}
+        rest(char, raw, now, warmth(flags, raw, now))
+        if flags.get("stove044", {}).get("until", 0) > now:
+            char.has_chill = False
         if action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             area = action.removeprefix("depart:")

@@ -155,6 +155,7 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
         "wp_stove": (165.0, 675.0),
         "wp_chest": (177., 618.),
         "wp_bed": (218., 789.),
+        "wp_window": (429., 622.),
         "wp_door": (440.0, 675.0),
         "wp_south_west": (185.0, 765.0),
         "wp_south_east": (415.0, 765.0),
@@ -163,7 +164,7 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
     edges=[
         ("wp_stove", "wp_chest"),
         ("wp_south_west", "wp_bed"),
-        ("wp_chest", "wp_door"),
+        ("wp_window", "wp_door"),
         ("wp_stove", "wp_south_west"),
         ("wp_south_west", "wp_hatch_stand"),
         ("wp_hatch_stand", "wp_south_east"),

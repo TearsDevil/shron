@@ -1,9 +1,9 @@
-from app.domains.hut.hearth import BURN, EMBERS, LIMIT, change, public, warmth
+from app.domains.hut.hearth import COST, BURN, EMBERS, LIMIT, change, public, warmth
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH, DEFAULT_CELLAR_1_NAVMESH
 
 
 def test_cycle():
-    flags, stock = {}, {"dry_branch": LIMIT+1}
+    flags, stock = {}, {"dry_branch": LIMIT*COST+1}
     for i in range(LIMIT):
         now = (i+1)*BURN
         assert public(flags, now)["state"] == "cold"

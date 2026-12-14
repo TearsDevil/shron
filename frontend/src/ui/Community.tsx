@@ -62,6 +62,7 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
    const fire=hut.hearth;
    if(!fire)return <p>Сверяем состояние печи…</p>;
    const {state,seconds,bonus}=fire;
+   const required=state==='cold'?fire.cost:1;
    const label={cold:"Печь остыла",prepared:"Растопка готова",burning:"Дрова горят",dying:"Угли догорают",damaged:"Заслонка треснула"}[state];
    return <div aria-live="polite">
     <h3>{label}</h3>
@@ -69,8 +70,8 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
      state==="prepared" ? <button className="birch-choice" disabled={busy} onClick={()=>void act("ignite")}>Высечь искру</button> :
      <>
       <p>В общем ларе сухих сучьев · {hut.shared_storage.dry_branch||0}</p>
-      {needBranch ? <button className="birch-choice" onClick={()=>useGameStore.getState().setActiveModal("CHEST")}>Открыть общий ларь</button> :
-       <button disabled={busy} className="birch-choice" onClick={()=>void act(state==="cold"?"fuel":"mend_stove")}>{state==="cold"?"Уложить растопку":"Починить заслонку"} · 1 сухой сук</button>}
+      {(hut.shared_storage.dry_branch||0)<required ? <button className="birch-choice" onClick={()=>useGameStore.getState().setActiveModal("CHEST")}>В ларь · нужно {required}</button> :
+       <button disabled={busy} className="birch-choice" onClick={()=>void act(state==="cold"?"fuel":"mend_stove")}>{state==="cold"?"Уложить растопку":"Починить заслонку"} · сухой сук ×{required}</button>}
      </>}
     <small>{note}</small>
    </div>

@@ -3,11 +3,12 @@ import json
 from app.core.config import settings
 
 rules = json.loads((settings.game_data_dir / "hearth_044.json").read_text())
+COST = rules["fuel_cost"]
 BURN = rules["burn_seconds"]
 EMBERS = rules["ember_seconds"]
 LIMIT = rules["fires_before_repair"]
 BONUS = rules["bonus_percent"]
-if not (0 < EMBERS < BURN and LIMIT > 0 and 0 < BONUS <= 25):
+if not (COST > 0 and 0 < EMBERS < BURN and LIMIT > 0 and 0 < BONUS <= 25):
     raise ValueError("hearth_044")
 
 
@@ -20,7 +21,7 @@ def public(flags, now):
         state = "damaged"
     else:
         state = "prepared" if stove.get("loaded") else "cold"
-    return dict(state=state, seconds=left, bonus=BONUS,
+    return dict(state=state, seconds=left, bonus=BONUS, cost=COST,
                 refresh=left - EMBERS if left > EMBERS else left)
 
 
@@ -31,9 +32,10 @@ def change(flags, stock, code, now):
         stove.update(loaded=False, until=now + BURN, fires=stove.get("fires", 0) + 1)
         note = "Огонь разгорелся"
     elif (state, code) in {("cold", "fuel"), ("damaged", "mend_stove")}:
-        if stock.get("dry_branch", 0) < 1:
-            raise ValueError("Положи сухой сук в общий ларь")
-        stock["dry_branch"] -= 1
+        required = COST if state == "cold" else 1
+        if stock.get("dry_branch", 0) < required:
+            raise ValueError(f"В общем ларе нужно сухих сучьев · {required}")
+        stock["dry_branch"] -= required
         if state == "cold":
             stove["loaded"] = True
             note = "Растопка уложена"

@@ -273,6 +273,8 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
     assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[385,620]
 
 
+    deposit={"code":"dry_branch","revision":house["world_flags"]["community_rev"]}
+    house=(await client.post("/hut/community",headers=headers,json=deposit)).json()["snapshot"]["hut"]
     for code,phase in [("fuel","prepared"), ("ignite","burning")]:
         change={"code":code,"revision":house["world_flags"]["community_rev"]}
         replies=await asyncio.gather(*(client.post("/hut/community",headers=headers,json=change) for _ in range(2)))

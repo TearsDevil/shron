@@ -167,6 +167,8 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
             raise HTTPException(409, "Поднимись в избу")
         try:
             note = change(flags, stock, body.code, int(time.time()))
+            if body.code == "ignite":
+                char.has_chill = False
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
     elif body.code=="reinforce":
