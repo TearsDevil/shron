@@ -221,7 +221,9 @@ async def test_workshop_duplicate_and_repair(test_client,monkeypatch):
             body[slot+"_item_id"]=str(item.id)
         await db.commit()
     book=(await client.get("/crafting/book",headers=headers)).json()
-    assert len(book["catalog"])==15
+    assert len(book["catalog"]) == 29
+    assert len({r["code"] for r in book["catalog"]}) == 25
+    assert len(book["jobs"]) == 7
     body["version"]=book["inventory_version"]
     async def twice(path,payload):
         replies=await asyncio.gather(*[client.post("/crafting/"+path,headers=headers,json=payload) for _ in range(2)])
@@ -229,6 +231,12 @@ async def test_workshop_duplicate_and_repair(test_client,monkeypatch):
         return next(r.json() for r in replies if r.status_code==200)
     made=await twice("craft",body)
     key=made["result"]["item"]["id"]
+    refreshed=(await client.get("/crafting/book", headers=headers)).json()
+    assert next(j for j in refreshed["jobs"] if j["id"]=="carpenter")["xp"]==4
+    for equip in (True,False):
+        response=await client.post("/crafting/equip",headers=headers,json=dict(item_id=key,equip=equip))
+        assert response.status_code==200
+        assert response.json()["result"]["equipped_slot"] == ("MAIN_HAND" if equip else None)
     async with sessions() as db:
         item=await db.get(Item,uuid.UUID(key))
         item.durability=1

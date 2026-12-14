@@ -1,0 +1,194 @@
+[
+  {
+    "source": "art_043_herbal_remedies_bandages_set.png",
+    "blob": "51039d22e2470bdce43be179c4f85178c1be0215",
+    "xyxy": {
+      "field_wrap": [
+        383,
+        255,
+        720,
+        466
+      ],
+      "antivenom": [
+        114,
+        155,
+        280,
+        439
+      ],
+      "tonic": [
+        279,
+        123,
+        452,
+        365
+      ]
+    }
+  },
+  {
+    "source": "art_043_professions_emblems_set.png",
+    "blob": "bddd8966ec557fa2dd0b58317f63d0b2c7475daa",
+    "xyxy": {
+      "smith": [
+        4,
+        279,
+        188,
+        476
+      ],
+      "carpenter": [
+        196,
+        279,
+        380,
+        476
+      ],
+      "herbalist": [
+        388,
+        279,
+        572,
+        476
+      ],
+      "tanner": [
+        580,
+        279,
+        764,
+        476
+      ],
+      "hunter": [
+        772,
+        279,
+        956,
+        476
+      ],
+      "seer": [
+        964,
+        279,
+        1148,
+        476
+      ],
+      "fisher": [
+        1156,
+        279,
+        1340,
+        476
+      ]
+    }
+  },
+  {
+    "source": "art_043_bg_forge_carpenter_workshop.jpg",
+    "blob": "9e20bf336f0eb5e8549afd5bc8035b921b4ba7e0",
+    "xyxy": {
+      "forge": [
+        0,
+        0,
+        1344,
+        756
+      ]
+    }
+  },
+  {
+    "source": "art_043_portraits_smith_herbalist_seer.jpg",
+    "blob": "c2de53d181101ffc072827e6de0ec875179a4d57",
+    "xyxy": {
+      "master_smith": [
+        22,
+        242,
+        320,
+        786
+      ],
+      "master_herbalist": [
+        360,
+        242,
+        660,
+        786
+      ],
+      "master_seer": [
+        707,
+        242,
+        1005,
+        786
+      ]
+    }
+  },
+  {
+    "source": "art_043_armor_travel_clothing_set.png",
+    "blob": "5b542ca384430a3326917f8745544d7f9fe24eab",
+    "xyxy": {
+      "marsh_boots": [
+        36,
+        320,
+        339,
+        701
+      ],
+      "hide_coat": [
+        350,
+        260,
+        670,
+        760
+      ],
+      "bark_buckler": [
+        671,
+        340,
+        990,
+        676
+      ]
+    }
+  },
+  {
+    "source": "art_043_weapons_progression_set.png",
+    "blob": "61daae9a565270bad8cc937a5f5580bd8a86c685",
+    "xyxy": {
+      "knotted_cudgel": [
+        88,
+        30,
+        319,
+        988
+      ],
+      "spiked_club": [
+        356,
+        30,
+        644,
+        988
+      ],
+      "iron_cleaver": [
+        690,
+        42,
+        923,
+        1000
+      ]
+    }
+  },
+  {
+    "source": "art_043_bg_herbalist_workshop.jpg",
+    "blob": "4f312dc434c0fb5016acd2cc1bc059c8f0d72c07",
+    "xyxy": {
+      "herbs": [
+        0,
+        210,
+        756,
+        870
+      ]
+    }
+  },
+  {
+    "source": "art_043_tools_smith_carpenter_knife.png",
+    "blob": "6d73c2780d47e745fccaf722c7b1e393dec23ca1",
+    "xyxy": {
+      "smith_hammer": [
+        36,
+        108,
+        372,
+        929
+      ],
+      "adze": [
+        385,
+        104,
+        758,
+        935
+      ],
+      "knife": [
+        763,
+        95,
+        982,
+        951
+      ]
+    }
+  }
+]

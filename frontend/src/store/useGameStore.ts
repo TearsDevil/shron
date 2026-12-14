@@ -150,7 +150,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
     setActiveModal: (modal) => {
       set({ activeModal: modal });
-      if (modal === "WORKBENCH" || modal === "CHRONICLE") {
+      if (modal === "BAG" || modal === "WORKBENCH" || modal === "CHRONICLE") {
         void get().loadCraftingBook();
       }
     },
@@ -281,6 +281,8 @@ export const useGameStore = create<GameStore>((set, get) => {
           : res.result.message ?? "Сборка не удалась");
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Сборка не удалась");
+        window.dispatchEvent(new Event("workshop-sync"));
+        void get().loadCraftingBook();
       }
     },
     salvageItem: async (itemId) => {

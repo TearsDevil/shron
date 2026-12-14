@@ -127,3 +127,37 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
             await db.delete(mat)
     await db.commit()
     return await _with_hut_sync(db,user_id,{"ok":True})
+
+
+class UseRequest(BaseModel):
+    item_id: uuid.UUID
+
+
+@router.post("/use")
+async def use_supply(body: UseRequest, user_id: uuid.UUID = Depends(get_current_user_id),
+                     db: AsyncSession = Depends(get_db)):
+    from fastapi import HTTPException
+    from app.models.game import ItemCategory, CharacterStatus
+    from app.domains.crafting.mastery import stats
+    char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    item = next((i for i in char.items if i.id == body.item_id), None)
+    raw = dict(char.narrative or {})
+    if (not item or item.category != ItemCategory.CONSUMABLE or item.quantity != 1
+            or char.status != CharacterStatus.IDLE or char.onboarding_step < 5):
+        raise HTTPException(409, "Припас недоступен")
+    old = (char.hp, char.stamina, raw.get("poison"), raw.get("fever"))
+    if item.template_code in ("field_wrap", "tonic"):
+        char.hp = min(char.max_hp, char.hp + round(stats(item)["heal"]))
+        if item.template_code == "tonic":
+            raw.pop("fever", None)
+    elif item.template_code == "antivenom" and raw.get("poison"):
+        raw.pop("poison")
+    elif item.template_code in ("trail_ration", "dried_catch"):
+        char.stamina = min(char.max_stamina, char.stamina + round(stats(item)["energy"]))
+    if old == (char.hp, char.stamina, raw.get("poison"), raw.get("fever")):
+        raise HTTPException(409, "Сейчас это не поможет")
+    raw["revision"] = raw.get("revision", 0) + 1
+    char.narrative = raw
+    await db.delete(item)
+    await db.commit()
+    return await _with_hut_sync(db, user_id, {"ok": True})

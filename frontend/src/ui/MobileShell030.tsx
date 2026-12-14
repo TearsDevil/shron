@@ -65,9 +65,12 @@ export function MobileShell030() {
     channel.current=bus;
     if(bus)bus.onmessage=()=>void sync();
     window.addEventListener("online",wake);
+    const changed=()=>{bus?.postMessage("sync");wake()};
+    window.addEventListener("workshop-sync",changed);
     document.addEventListener("visibilitychange",wake);
     return ()=>{
       seq.current++;motion.current?.cancel();bus?.close();
+      window.removeEventListener("workshop-sync",changed);
       window.removeEventListener("online",wake);
       document.removeEventListener("visibilitychange",wake);
     }
@@ -166,8 +169,10 @@ export function MobileShell030() {
     : state.done && packing ? <section className="story-panel prep">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
         <h2>Снаряжение</h2>
-        <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><Goods key={i.id} code={i.template_code} name={i.name}/>)} </p>
+        <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> {i.durability}/{i.max_durability} </span>)} </p>
         <div className="loot">{["dry_branch","bast"].map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
+        {player.inventory.some(i=>i.category==="CONSUMABLE") && <details><summary>Припасы · использовать в сумке</summary>
+          {player.inventory.filter(i=>i.category==="CONSUMABLE").map(i=><Goods key={i.id} code={i.template_code} name={i.name}/>)}</details>}
         <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>
         {state.fever && <small>Лихорадка · расход сил на действия +25%</small>}
         {state.alarm && <small>Пепельный звон · на погосте опаснее</small>}
@@ -177,7 +182,7 @@ export function MobileShell030() {
         {state.recover>0 && <small>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</small>}
         <button onClick={()=>store().setActiveModal("BAG")}>Сменить снаряжение</button>
         {areas.map(([id,title],i)=><button key={id} className="destination" disabled={busy||i>=house.season_chapter||state.recover>0||player.stamina<7}
-          onClick={()=>command("depart:"+id)}><img src={"/assets/042/"+signs[i]+".webp"} alt=""/>{title}
+          onClick={()=>command("depart:"+id)}><img src={"/assets/042/"+signs[i]+".webp"} alt=""/> {title} · {["звери","яд","износ","раны"][i]}
           {i>=house.season_chapter?" · нужен ярус "+(i+1):player.stamina<7?" · мало сил":""}</button>)}
       </section>
     : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>{prepare(true);void command("rest")}}>Вылазка</button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>

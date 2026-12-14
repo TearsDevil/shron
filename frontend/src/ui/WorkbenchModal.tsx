@@ -1,3 +1,4 @@
+import {Practice,forecast} from "./Practice";
 import { Goods,readable } from "./Artwork";
 import {Maintain} from "./Maintain";
 import React, { useMemo, useState } from "react";
@@ -56,6 +57,10 @@ export const WorkbenchModal: React.FC = () => {
     setWorkingId(null);
     setCatalystId(null);
   };
+  const current=craftingBook?.catalog.find(r=>r.slots.every((code,i)=>
+    code===([baseItem,bindingItem,workingItem][i]?.template_code??null)));
+  const job=craftingBook?.jobs.find(j=>j.id===current?.job);
+  const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
   const firstRiddle = craftingBook?.riddles?.[0];
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
@@ -69,8 +74,14 @@ export const WorkbenchModal: React.FC = () => {
         <div className="birch-card" style={{ marginBottom: 10 }}>
           <h2 className="modal-title glyph bench">Верстак (Ур. {wbLevel})</h2>
           {wbLevel<3 && <Maintain level={wbLevel}/>}
-          <details><summary>Рецепты и материалы</summary>{craftingBook?.catalog.map(r=><p key={r.name}><Goods code={r.name}/> · ур. {r.level}<br/>{readable(r.parts.join(" + "))}</p>)}</details>
+          {!isStep3Tutorial && craftingBook && <Practice book={craftingBook} resources={resources} bench={wbLevel}
+            pick={ids=>{
+              setBaseId(ids[0]);setBindingId(ids[1]||null);setWorkingId(ids[2]||null);setCatalystId(null);
+              setPickingSlot(null);
+              requestAnimationFrame(()=>document.querySelector(".wb-grid")?.scrollIntoView({block:"center"}));
+            }}/>}
           {firstRiddle ? (
+            <details><summary>Береста</summary>
             <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
               <strong>Береста: {firstRiddle.title}</strong>
               <p style={{ margin: "4px 0", fontStyle: "italic" }}>«{firstRiddle.folklore_text}»</p>
@@ -83,7 +94,7 @@ export const WorkbenchModal: React.FC = () => {
                   ✍️ Сделать копию свитка за 1 лыко
                 </button>
               )}
-            </div>
+            </div></details>
           ) : (
             <p style={{ margin: 0, fontSize: 12.5 }}>
               Соедини Основу, Связку и Рабочую часть. Уровень верстака и редкие материалы повышают
@@ -156,6 +167,13 @@ export const WorkbenchModal: React.FC = () => {
                 <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
                   Выбери материал из сумки:
                 </div>
+                <button className="birch-choice" onClick={()=>{
+                  if(pickingSlot==="BASE")setBaseId(null);
+                  if(pickingSlot==="BINDING")setBindingId(null);
+                  if(pickingSlot==="WORKING")setWorkingId(null);
+                  if(pickingSlot==="CATALYST")setCatalystId(null);
+                  setPickingSlot(null);
+                }}>Очистить</button>
                 {resources.length === 0 ? (
                   <div style={{ fontSize: 12 }}>Подходящих материалов нет.</div>
                 ) : (
@@ -172,10 +190,14 @@ export const WorkbenchModal: React.FC = () => {
                 )}
               </div>
             )}
+            {baseId && <p>{current ? <>
+              {current.name} · {job?.name} {current.need} · верстак {current.level}<br/>
+              Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high} · {forecast(current,!!catalystItem)}
+              </> : "Пробная сборка · возможна потеря сырья"}</p>}
             <button
               type="button"
               className="iron-btn"
-              disabled={!baseId}
+              disabled={!baseId||!craftingBook||blocked||!!(catalystItem && catalystItem.template_code!=="bog_amber")}
               onClick={() => void handleCraft()}
             >
               🔨 Смастерить предмет

@@ -1,5 +1,6 @@
 from __future__ import annotations
 import random
+from . import mastery
 import uuid
 from collections import Counter
 from typing import Any
@@ -68,7 +69,7 @@ async def _add_resource_stack(
         )
 def inventory_version(char):
     import hashlib
-    return hashlib.sha256(str(sorted((str(i.id),i.quantity,i.durability) for i in char.items)).encode()).hexdigest()
+    return hashlib.sha256(str(sorted((str(i.id),i.quantity,i.durability,i.equipped_slot) for i in char.items)).encode()).hexdigest()
 
 
 class CraftingService:
@@ -154,9 +155,7 @@ class CraftingService:
             )
         return {
             "inventory_version": inventory_version(char),
-            "catalog": [{"name":r.name,"level":r.required_workbench_level,
-                         "parts":[snapshot.get_material(k).name for k in (r.slots.base,r.slots.binding,r.slots.working_part) if k]}
-                        for r in snapshot.recipes_riddles.recipes.values()],
+            **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,
             "catalyst_slot_unlocked": workbench_level >= 2,
             "altar_unlocked": altar_unlocked,
@@ -244,12 +243,21 @@ class CraftingService:
             binding=items_by_id[binding_item_id].template_code if binding_item_id else None,
             working_part=items_by_id[working_part_item_id].template_code if working_part_item_id else None,
         )
+        if not matched:
+            selected = [items_by_id[slot_ids[k]].template_code if slot_ids[k] else None
+                        for k in ("BASE", "BINDING", "WORKING_PART")]
+            matched = next(((k, r) for k, r, parts in mastery.patterns(snapshot) if parts == selected), None)
         recipe_valid = False
         if matched is not None:
-            _, recipe = matched
+            code, recipe = matched
+            job, rank, need, bonus = mastery.mastery(char, code)
+            if rank < need and code not in (char.unlocked_recipes or []):
+                raise HTTPException(409, f"{mastery.rules['names'][job]} · нужен уровень {need}")
             if workbench_lvl >= recipe.required_workbench_level and (not recipe.requires_altar or at_altar):
                 recipe_valid = True
         if not recipe_valid:
+            if matched:
+                raise HTTPException(409, "Сначала улучши верстак")
             fail_cfg = snapshot.balance.crafting.failed_craft
             loss_ratio = max(
                 0.10,
@@ -280,6 +288,8 @@ class CraftingService:
             char.pos_x = 0.34
             char.pos_y = 0.72
             await db.commit()
+            if not lost_names:
+                return {"outcome": "FAILED", "message": "Материалы сохранены. Проверь сочетание."}
             await event_bus.publish(
                 CraftFailed(
                     hut_id=char.hut_id,
@@ -322,7 +332,7 @@ class CraftingService:
             catalyst_bonus += qf.catalyst_rng_shift
             if dominant_trait == "SEER":
                 catalyst_bonus += qf.seer_trait_catalyst_bonus
-        quality_score = round(b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus)
+        quality_score = round(b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus + rank - 1 + bonus)
         rarity_code, tier_cfg = snapshot.resolve_rarity_tier(
             quality_score=quality_score,
             has_catalyst=cat_mat is not None,
@@ -390,6 +400,10 @@ class CraftingService:
                 "active_skill": active_skill_obj,
             },
         )
+        hammer = mastery.tool(char)
+        if hammer:
+            hammer.durability -= 1
+        mastery.train(char, job, mastery.rules["craft_xp"])
         db.add(crafted_item)
         unlocked_list = list(char.unlocked_recipes or [])
         is_new_discovery = recipe_code not in unlocked_list
@@ -468,7 +482,9 @@ class CraftingService:
             salvage_cfg.rare_component_recover_max,
             salvage_cfg.rare_component_recover_base + s_craft * 0.003,
         )
-        for code in mat_codes:
+        eligible = [c for c in mat_codes if snapshot.get_material(c) and not snapshot.get_material(c).is_catalyst]
+        random.shuffle(eligible)
+        for code in eligible[:mastery.salvage_limit(len(mat_codes), return_ratio)]:
             mat_def = snapshot.get_material(code)
             if mat_def is None:
                 continue
@@ -477,8 +493,7 @@ class CraftingService:
                 recovered_rare.append({"template_code": code, "name": mat_def.name, "quantity": 1})
                 continue
             scrap_code = fail_cfg.scrap_by_material_group.get(mat_def.group, "scrap_metal")
-            base_units = max(1, round((mat_def.tier_value / 10.0) * return_ratio * 2))
-            scrap_gained[scrap_code] += base_units
+            scrap_gained[scrap_code] += 1
         for scrap_code, qty in scrap_gained.items():
             await _add_resource_stack(db, char, snapshot, scrap_code, qty)
         discovered_recipe: str | None = None
@@ -595,6 +610,8 @@ class CraftingService:
             return {"item_id": str(target.id), "equipped_slot": None}
         if target.category not in {ItemCategory.WEAPON, ItemCategory.ARMOR, ItemCategory.TOOL}:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Этот предмет нельзя экипировать")
+        if target.durability <= 0:
+            raise HTTPException(409, "Сначала почини предмет")
         snapshot = game_data_manager.current
         recipe = snapshot.recipes_riddles.recipes.get(target.template_code)
         slot_name = recipe.equipped_slot if (recipe and recipe.equipped_slot) else "MAIN_HAND"
