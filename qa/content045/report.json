@@ -1,0 +1,25 @@
+{
+ "choices": 461,
+ "guarded": [
+  "EVT_045_RR_04",
+  "EVT_045_R1D_CHN07_S2",
+  "EVT_045_R1D_CHN08_S4",
+  "EVT_045_R1D_CHN08_S5"
+ ],
+ "questItems": [
+  "ITM_045_FAMILY_PACT_CHARTER",
+  "ITM_045_CHILD_WARD_TOKEN",
+  "ITM_045_WAYFARER_PACT_SCROLL"
+ ],
+ "warnings": [],
+ "retained": [
+  "EVT_045_BW_03",
+  "EVT_045_RM_01",
+  "EVT_045_AG_03",
+  "EVT_045_DV_01",
+  "EVT_045_SM_01",
+  "EVT_045_DM_01",
+  "EVT_045_SIS_01",
+  "EVT_045_RR_01"
+ ]
+}

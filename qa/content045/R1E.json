@@ -1,0 +1,4097 @@
+{
+ "events": [
+  {
+   "id": "EVT_045_R1E_CHN09_S1",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "stage": 1,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_resource_dispute",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Пропавшая поклажа у поленницы",
+   "description": "Вернувшись в убежище после ночной осады, вы замечаете сбитый засов на пристройке: из ларя ушли мешок четвёрговой соли и связка кованых скоб, а на сырой глине у калитки отпечатались знакомые каблуки с медной подковкой. В тени сеней стоит ваш недавний спутник — либо ходок Еремей, если вы привели его в союзники, либо межевой переписчик Тимофей, прибившийся к порогу в грозу.",
+   "environment_threat": "Утренний дым стелется низко, в срубе пахнет сырым железом и чужой спешкой; открытый спор на виду у соседей может расколоть двор раньше, чем вы узнаете правду.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN09_S1_DONE",
+     "FLAG_045_R1E_CHN09_RESOLVED"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN09_S1_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вызвать подозреваемого на прямой разговор у очага без свидетелей",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S1_DONE",
+        "FLAG_045_R1E_CHN09_CALM_INQUIRY"
+       ],
+       "narrative": "«Я брал не себе — долг старый горит, а без соли меня у шлюза живьём сожрут», — глухо роняет он, пряча ладони за спину. Он назначает встречу у водосброса Затопленной мельницы, обещая вернуть больше, чем взял."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Запереть склад на засов и молча выследить его выход за частокол",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S1_DONE",
+        "FLAG_045_R1E_CHN09_SHADOW_TRAIL"
+       ],
+       "narrative": "С наступлением сумерек он выскальзывает за частокол с тугим заплечным мешком и уходит по гати к Затопленной мельнице, оглядываясь на каждый треск ветки."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Сверить оттиск на засове с межевой биркой и расспросить соседей у колодца",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "consume_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S1_DONE",
+        "FLAG_045_R1E_CHN09_EVIDENCE_LOGGED"
+       ],
+       "narrative": "Меловой оттиск выявляет клеймо шлюзовой артели, а сосед-углежог шепчет, что ночью у вашего тына вертелся человек с повязкой шайки Коршуна."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN09_S2",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "stage": 2,
+   "event_kind": "unique_story_stage",
+   "category": "betrayal_trail",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_DROWNED_MILL",
+   "title": "Шепот за мокрым шлюзом",
+   "description": "Подгнивший настил у нижнего шлюза Затопленной мельницы дрожит от тёмной воды. В коморке под колесом горят два фитиля: ваш спутник спорит с переговорщиком от шайки с тракта, выкладывая на сырой стол краденую соль и затёртую схему подходов к вашему убежищу.",
+   "environment_threat": "Сырые балки скользят под сапогом, а из-под пола тянет застойным угаром; одно неловкое движение выдаст вас раньше, чем вы услышите имя заказчика.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN09_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN09_S2_DONE",
+     "FLAG_045_R1E_CHN09_RESOLVED"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN09_S2_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подкрасться по балке с лишайниковым фонарём и дослушать разговор до конца",
+     "required_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S2_DONE",
+        "FLAG_045_R1E_CHN09_HEARD_COERCION"
+       ],
+       "narrative": "Из обрывков спора становится ясно: перебежчик отдал неверную карту троп, чтобы выманить наёмников к мельнице и выкупить заложницу — сестру кузнечного подмастерья."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Ворваться в коморку с порога и перехватить чертёж со стола",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON",
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S2_DONE",
+        "FLAG_045_R1E_CHN09_SEIZED_MAP"
+       ],
+       "narrative": "Переговорщик сигает в тёмный пролом пола, а ваш спутник замирает с поднятыми руками: «Не руби сгоряча, я сам хотел свести их в трясину!»"
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "stamina_cost": 15,
+       "gear_wear": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S2_DONE",
+        "FLAG_045_R1E_CHN09_AMBUSHED_MILL"
+       ],
+       "narrative": "Доска под ногой проламывается; переговорщик полосует вас багром и уходит в темноту, а спутник вытаскивает вас из ледяной воды."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Перекрыть заслонку водосброса крюком и отрезать обоим путь к лодке",
+     "required_items": [
+      "ITM_045_GRAPPLING_HOOK"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_MILL_TIMBER"
+       ],
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S2_DONE",
+        "FLAG_045_R1E_CHN09_TRAPPED_PAIR"
+       ],
+       "narrative": "Железный засов падает с лязгом; наёмник сдаёт имена скупщиков на Каменной меже в обмен на выход, а ваш спутник бледнеет, глядя вам в глаза."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN09_S3",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "stage": 3,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_debt_and_visitors",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Берестяной узел на засове калитки",
+   "description": "Пока вы были в походе, кто-то привязал к калитке убежища тройной берестяной узел и положил рядом кованую подковку. Внутри записки — сухой почерк: либо от купца Гордея, предупреждающего о скупке краденого на меже, либо от скрытного наблюдателя сруба, заметившего чужих у вашей тропы.",
+   "environment_threat": "Соседи по окоёму косятся на ваш дым: слух о том, что из вашего двора ушла соль и карта троп, уже дошёл до ближних заимок.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN09_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN09_S3_DONE",
+     "FLAG_045_R1E_CHN09_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN09_S3_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Принять предложение перебежчика и устроить двойную ловушку в Мёртвой деревне",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S3_DONE",
+        "FLAG_045_R1E_CHN09_DOUBLE_TRAP"
+       ],
+       "narrative": "Вы оставляете ответный знак на поленнице: если спутник не врёт, он выведет заказчиков прямо под ваш прицел в пустом амбаре Мёртвой деревни."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Потребовать уплаты долга по старому счётному правилу и созвать старших соседей",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SEASONED_TIMBER",
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S3_DONE",
+        "FLAG_045_R1E_CHN09_PUBLIC_RECKONING"
+       ],
+       "narrative": "Соседи принимают вашу прямоту; перебежчик присылает через мальчишку связку добротного тёса в уплату, но теперь боится показаться на пороге без охраны."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Посоветоваться у печи с поминальной записью и вспомнить прежние сбои памяти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S3_DONE",
+        "FLAG_045_R1E_CHN09_MEMORY_CHECK"
+       ],
+       "narrative": "Сверив даты на бересте со своими пометками, вы замечаете: подпись на чертеже сделана в ночь, когда вы сами стояли в карауле, а значит в деле замешан третий человек."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN09_S4",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "stage": 4,
+   "event_kind": "unique_story_stage",
+   "category": "betrayal_ambush",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Пустой лабаз в Мёртвой деревне",
+   "description": "Покосившийся амбар на краю Мёртвой деревни пахнет прелым зерном и дегтярной паклей. Внутри сидят трое наёмников со сбитыми межевыми бирками, а ваш спутник стоит у распахнутых ворот с погасшим фонарём, ожидая вашего шага.",
+   "environment_threat": "Гнилые стропила трещат на ветру; в узком проходе легко попасть под перекрёстный удар, если войти без разведки.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN09_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN09_S4_DONE",
+     "FLAG_045_R1E_CHN09_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN09_S4_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подать условный свист и ударить по наёмникам вместе со спутником",
+     "required_items": [
+      "ITM_045_SIGNAL_WHISTLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_FORGED_NAILS"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S4_DONE",
+        "FLAG_045_R1E_CHN09_ALLY_PROVED"
+       ],
+       "narrative": "По свистку спутник захлопывает засов снаружи и перерубает подпорку навеса; наёмники бросают поклажу и бегут в бурьян."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вломиться в амбар в одиночку и прижать и спутника, и скупщиков к стене",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH"
+       ],
+       "stamina_cost": 14,
+       "gear_wear": 15,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S4_DONE",
+        "FLAG_045_R1E_CHN09_SOLO_VICTORY"
+       ],
+       "narrative": "Вы сбиваете главного наёмника с ног и прижимаете спутника к бревну: он клянётся, что не выдавал тропы к вашему срубу, а лишь тянул время."
+      },
+      {
+       "probability": 0.4,
+       "injury": "heavy",
+       "stamina_cost": 20,
+       "gear_wear": 22,
+       "force_early_return_recommended": true,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S4_DONE",
+        "FLAG_045_R1E_CHN09_WOUNDED_ESCAPE"
+       ],
+       "narrative": "Удар кистеня достаёт вас в плечо; в суматохе спутник перевязывает вам руку рваным холстом и уводит оврагом от погони."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Подпереть ворота снаружи и выкурить засаду смоляным факелом",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_LINEN_RAGS"
+       ],
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S4_DONE",
+        "FLAG_045_R1E_CHN09_SMOKED_OUT"
+       ],
+       "narrative": "Едкий дым выгоняет наёмников через лаз в крыше; они бросают долговую расписку с печатью Каменной межи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN09_S5",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "stage": 5,
+   "event_kind": "unique_story_stage",
+   "category": "border_confrontation",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Счётный камень у межевого распутья",
+   "description": "На обветренном уступе Каменной межи, где сходятся тропы от тракта и сруба, стоит ваш раненый спутник и держит в руках ту самую медную подковку и связку чужих долговых бирок. Ветер треплет его плащ, а внизу по склону уже поднимаются люди заказчика.",
+   "environment_threat": "Открытый гребень не даёт укрытия от ветра и стрел; любое решение здесь определит, останется ли перебежчик в вашем круге или уйдёт за черту.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN09_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN09_S5_DONE",
+     "FLAG_045_R1E_CHN09_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN09_S5_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вскрыть имена настоящих зачинщиков и принять спутника обратно под поруку",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S5_DONE",
+        "FLAG_045_R1E_CHN09_PATH_EXPOSE"
+       ],
+       "narrative": "Вы прибиваете долговые бирки к межевому столбу: скупщики теряют прикрытие, а ваш спутник клянётся искупить промах в разведке."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Заключить холодный расчёт: забрать все трофеи и заставить его нести дозор на дальней тропе",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_STRONG_CORD"
+       ],
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S5_DONE",
+        "FLAG_045_R1E_CHN09_PATH_TRUCE"
+       ],
+       "narrative": "Без лишних слов он отдаёт мешок с добычей и перевязывает плечо: отныне между вами нет братства, только сухой взаимный расчёт."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отнять у него знаки убежища и навсегда изгнать за Каменную межу",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_S5_DONE",
+        "FLAG_045_R1E_CHN09_PATH_SEVER"
+       ],
+       "narrative": "Он молча кладёт медную подковку на камень и спускается в серую осыпь, не оборачиваясь на ваш порог."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN09_S6",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "stage": 6,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_resolution",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Новый засов на двери сруба",
+   "description": "Вечер в убежище тих, но двор стал иным: соседи у колодца ждут, каким будет ваш порядок после измены и ночной смуты. У очага лежит перекованная скоба и счётная дощечка похода.",
+   "environment_threat": "Уклад убежища держится на доверии; выбранное вами правило надолго определит, как к вашему порогу будут относиться путники и соседи.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN09_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN09_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN09_RESOLVED"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Огласить имена заговорщиков на сходе и вернуть поручителю место у очага",
+     "required_flags": [
+      "FLAG_045_R1E_CHN09_S5_DONE",
+      "FLAG_045_R1E_CHN09_PATH_EXPOSE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_RESOLVED",
+        "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+        "FLAG_045_R1E_SHELTER_TRUST_RESTORED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "encounter_ambush_risk",
+         "scope": "all_regions",
+         "value": -0.1,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "stack_additive_capped",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.4,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "exposed_betrayal_network"
+         ]
+        }
+       ],
+       "narrative": "Соседи принимают честный разбор, а спасённый от ложного навета спутник теперь заранее предупреждает вас о засадах на дальних тропах."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Закрепить сухой договор: долг отработан, но двери склада отныне под двойным замком",
+     "required_flags": [
+      "FLAG_045_R1E_CHN09_S5_DONE",
+      "FLAG_045_R1E_CHN09_PATH_TRUCE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_RESOLVED",
+        "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+        "FLAG_045_R1E_BITTER_LEDGER_KEPT"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "hidden_cache_discovery",
+         "scope": "all_regions",
+         "value": 0.12,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.3,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "informant_on_leash"
+         ]
+        }
+       ],
+       "narrative": "Перебежчик исправно приносит сведения о чужих схронах, но за общий стол в вашем срубе больше не садится."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Вбить новый засов в притолоку и закрыть двор для чужаков без поруки",
+     "required_flags": [
+      "FLAG_045_R1E_CHN09_S5_DONE",
+      "FLAG_045_R1E_CHN09_PATH_SEVER"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN09_RESOLVED",
+        "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+        "FLAG_045_R1E_CLOSED_HEARTH_RULE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "stamina_recovery_bonus",
+         "scope": "shelter",
+         "value": 0.12,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.25,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "fortified_shelter_gate"
+         ]
+        }
+       ],
+       "narrative": "В убежище стало тише и безопаснее ночевать, хоть за частоколом теперь редко останавливаются попутчики."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S1",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 1,
+   "event_kind": "unique_story_stage",
+   "category": "warden_heritage",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Тринадцатый столб без имени",
+   "description": "Среди выветренных камней Каменной межи вы находите обрушенный межевой столб, под которым открылась сухая каменная ниша. Внутри лежит медная пластина с выбитыми строками присяги Хранителей Межи, где последнее имя стёрто зубилом, а рядом отпечатан знак, схожий с отметиной из ваших снов.",
+   "environment_threat": "Над гребнем тянет сухой пылью древнего известняка; при прикосновении к меди в висках возникает глухой звон, как от дальнего колокола на погосте.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_S1_DONE",
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_S1_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Снять оттиск с медной пластины и прочесть уцелевшие строки присяги",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S1_DONE",
+        "FLAG_045_R1E_CHN10_OATH_READ"
+       ],
+       "narrative": "Строки гласят: «Хранитель не владеет землёй, но держит черту, пока три поминальных камня помнят имена ушедших». Первый камень указан на Заброшенном погосте."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осторожно выправить обрушенный столб и укрепить нишу кремнем",
+     "required_items": [
+      "ITM_045_CHISEL_HAMMER"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "stamina_cost": 8,
+       "gear_wear": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S1_DONE",
+        "FLAG_045_R1E_CHN10_PILLAR_RIGHTED"
+       ],
+       "narrative": "Столб встаёт ровно по гребню; из-под основания высыпается горсть межевого кремня и открывается направление к старой часовне погоста."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Запомнить рисунок зарубки и уйти, не тревожа древнюю кладку",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S1_DONE",
+        "FLAG_045_R1E_CHN10_CAUTIOUS_NOTE"
+       ],
+       "narrative": "Вы зарисовываете знак на ладони углём: ветви зарубки ведут в сторону Заброшенного погоста и старой мельницы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S2",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 2,
+   "event_kind": "unique_story_stage",
+   "category": "warden_heritage",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Поминальная плита без креста",
+   "description": "За алтарной стеной Заброшенного погоста лежит широкая базальтовая плита с тремя выемками для светильников. У её края сидит седой могильщик — если вы заслужили его доверие раньше, он сам подаёт вам очищенную золу; если нет — молча отходит к ограде, оставляя вас наедине с надписью.",
+   "environment_threat": "Сырой ветер с могил гасит слабый огонь, а в трещинах плиты темнеет старый моровый налёт.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN10_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_S2_DONE",
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_S2_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Очистить выемки четверговой солью и зажечь смоляной факел по чину дозора",
+     "required_items": [
+      "ITM_045_SALT_POUCH",
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH",
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S2_DONE",
+        "FLAG_045_R1E_CHN10_RITE_PERFORMED"
+       ],
+       "narrative": "Пламя вспыхивает ровным синеватым светом, проявляя на камне имена последних Хранителей и место хранения их свитка под водой мельницы."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Списать стёртые имена на бересту при дневном свете",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH"
+       ],
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S2_DONE",
+        "FLAG_045_R1E_CHN10_NAMES_COPIED"
+       ],
+       "narrative": "Вы разбираете три имени и приписку: «Вторая печать отдана на сохранение мельнику у запруды, дабы вода хранила память»."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Приподнять край плиты и забрать уцелевший костяной знак из тайника",
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_BONE_RELIC"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S2_DONE",
+        "FLAG_045_R1E_CHN10_RELIC_TAKEN"
+       ],
+       "narrative": "Вы достаёте резной костяной жетон с межевым клеймом, но воздух над погостом становится тяжелее."
+      },
+      {
+       "probability": 0.45,
+       "injury": "minor",
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S2_DONE",
+        "FLAG_045_R1E_CHN10_RELIC_TAKEN"
+       ],
+       "narrative": "Край плиты срывается, рассекая ладонь до крови; вы всё же вытягиваете костяной знак из-под камня."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S3",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 3,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_visitor_and_memory",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Старый межевик у порога убежища",
+   "description": "В сумерках у частокола появляется хромой старик в залатанном армяке с потёртой медной биркой на поясе. Он просит кружку горячего взвара и смотрит на ваш очаг так, будто когда-то сам клал его первые камни: «Сруб этот стоял на межевой тропе ещё до первого Мора, путник. Чью клятву ты в нём держишь?»",
+   "environment_threat": "Ночь за стенами сруба сгущается; разговор у огня заставляет вспомнить неясные обрывки прошлого и решить, кому принадлежит наследие Хранителей.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN10_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_S3_DONE",
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_S3_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Напоить старика из бурака с настоем мяты и показать переписанные имена",
+     "required_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "consume_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S3_DONE",
+        "FLAG_045_R1E_CHN10_ELDER_BLESSING"
+       ],
+       "narrative": "Старик узнаёт имена товарищей и шепчет ключ к тайнику под жерновом Затопленной мельницы, где спрятана Уставная грамота."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Выслушать старика у печи и расспросить о судьбе прежних хозяев сруба",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S3_DONE",
+        "FLAG_045_R1E_CHN10_SHELTER_ORIGIN_KNOWN"
+       ],
+       "narrative": "Он рассказывает, что хозяин сруба ушёл в Разлом закрывать прорыв, оставив очаг следующему, кто осмелится держать рубеж."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не пускать незнакомца за порог и переписать его слова через щель ставни",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S3_DONE",
+        "FLAG_045_R1E_CHN10_GUARDED_STANCE"
+       ],
+       "narrative": "Старик усмехается: «Осторожность хранит жизнь, но не сбережёт память. Ищи медный тубус под шлюзовым колесом»."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S4",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 4,
+   "event_kind": "unique_story_stage",
+   "category": "warden_archive",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_DROWNED_MILL",
+   "title": "Медный тубус за шлюзовым колесом",
+   "description": "В полузатопленной нише за неподвижным колесом Затопленной мельницы виден засмоленный медный тубус, прикованный к дубовой свае. Вода вокруг него тёмная и неподвижная, а на сваях вырезаны предупреждающие знаки дозора.",
+   "environment_threat": "Ледяная вода быстро сводит руки, а гнилые перекладины могут обломиться под весом тела.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN10_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_S4_DONE",
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_S4_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подцепить тубус страховочным тросом и открыть замок отмычкой",
+     "required_items": [
+      "ITM_045_BRAIDED_LINE",
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S4_DONE",
+        "FLAG_045_R1E_CHN10_CHARTER_INTACT"
+       ],
+       "narrative": "Тубус извлечён сухим: внутри лежит Уставная грамота Хранителей Межи с перечнем всех пограничных стоянок и срубов."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Спуститься по мокрым сваям вручную и сбить цепь камнем",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S4_DONE",
+        "FLAG_045_R1E_CHN10_CHARTER_INTACT"
+       ],
+       "narrative": "Окоченевшими пальцами вы сбиваете ржавое звено и выносите тубус на сухой настил."
+      },
+      {
+       "probability": 0.4,
+       "poison": "moderate",
+       "stamina_cost": 18,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S4_DONE",
+        "FLAG_045_R1E_CHN10_CHARTER_DAMP"
+       ],
+       "narrative": "Вы срываетесь в застоялую заводь, наглотавшись болотной жижи, но всё же вытаскиваете подмокший свиток на берег."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Проверить глубину щупом и перерубить крепление с настила",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_MILL_TIMBER"
+       ],
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S4_DONE",
+        "FLAG_045_R1E_CHN10_CHARTER_INTACT"
+       ],
+       "narrative": "Щуп находит твёрдую опору под водой; вы спокойно поднимаете тубус без риска сорваться в омут."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S5",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 5,
+   "event_kind": "unique_story_stage",
+   "category": "warden_heritage",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Зарубка на межевом дубе Чернолесья",
+   "description": "В глубине Чернолесья, там, где старые ели смыкаются над забытой просекой, стоит вековой дуб с глубокой межевой выемкой. В свете вашего визита становится видно, что свежие зарубки на коре совпадают с маршрутом спасённого Еремея и тайными тропами, ведущими к вашему убежищу.",
+   "environment_threat": "В чаще сгущаются сумерки; вокруг корней слышен тяжёлый шорох лесных зверей, почуявших старую межевую соль.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN10_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_S5_DONE",
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_S5_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Обновить межевой знак на дубе по правилам Уставной грамоты",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DARK_RESIN",
+        "RES_045_FOREST_HERBS"
+       ],
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S5_DONE",
+        "FLAG_045_R1E_CHN10_FOREST_MARKED"
+       ],
+       "narrative": "Свежий срез смолистой коры пахнет хвоей и дымом: старая лесная межа снова читается от самой опушки до каменной гряды."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Сверить записи грамоты с зарубками и составить карту безопасных проходов",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S5_DONE",
+        "FLAG_045_R1E_CHN10_PATHS_MAPPED"
+       ],
+       "narrative": "Вы наносите на бересту точные ориентиры: теперь видно, как Хранители обходили гиблые окна топи и ночные засады."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Забрать из дупла оставленную кем-то походную поклажу и скрыться в чаще",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_DRY_KINDLING"
+       ],
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S5_DONE",
+        "FLAG_045_R1E_CHN10_STASH_LOOTED"
+       ],
+       "narrative": "Вы выгребаете сухой трут и жилы из дупла, оставляя старый знак дозора зарастать мхом."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S6",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 6,
+   "event_kind": "unique_story_stage",
+   "category": "warden_conclave",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Каменный круг трёх клятв",
+   "description": "На высшей точке Каменной межи стоят три вкопанные плиты, образующие открытый треугольник. В центре лежит выщербленный жернов присяги, куда веками клали медные бирки ушедших Хранителей. Пора решить, какую судьбу вы уготовили забытому ордену границы.",
+   "environment_threat": "На высоте гуляет ледяной ветер, вытягивающий силы; камни круга холодят даже сквозь рукавицы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN10_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_S6_DONE",
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 7
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_S6_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Принести обет нового Хранителя Межи и вписать свой сруб в уставной свиток",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S6_DONE",
+        "FLAG_045_R1E_CHN10_PATH_RENEW"
+       ],
+       "narrative": "Вы кладёте ладонь на холодный жернов и произносите слова старой присяги: граница принимает нового стража, но требует держать слово."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Запечатать грамоту в каменный архив круга как памятник ушедшим",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S6_DONE",
+        "FLAG_045_R1E_CHN10_PATH_ARCHIVE"
+       ],
+       "narrative": "Вы убираете тубус в сухой каменный ларь под центральной плитой: знание сохранено для будущих путников, но ярмо чужой клятвы вы на себя не берёте."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Развеять пепел старой грамоты по ветру, освободив землю от мёртвых долгов",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_S6_DONE",
+        "FLAG_045_R1E_CHN10_PATH_FADE"
+       ],
+       "narrative": "Ветер уносит сухие обрывки пергамента над гребнем; старый порядок окончательно уступает место новому миру."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN10_S7",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "stage": 7,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_resolution",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Межевой знак над дверью убежища",
+   "description": "Вы вернулись в убежище с Каменной межи. Над вашей дверью темнеет старая балка, где некогда крепился знак пограничной стоянки. От того, что вы укрепите над порогом сегодня, зависит голос вашего убежища во всём окоёме.",
+   "environment_threat": "У печи тепло и тихо, но выбор у порога навсегда закрепит роль вашего сруба в судьбе окраины.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN10_S6_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN10_RESOLVED"
+    ],
+    "min_completed_expeditions": 7
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN10_RESOLVED"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Прибить медную бирку Хранителя над порогом и зажечь пограничный огонь",
+     "required_flags": [
+      "FLAG_045_R1E_CHN10_S6_DONE",
+      "FLAG_045_R1E_CHN10_PATH_RENEW"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_RESOLVED",
+        "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+        "FLAG_045_R1E_WARDEN_VOW_ACTIVE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "ward_curse_resistance",
+         "scope": "all_regions",
+         "value": 0.12,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.35,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "renewed_warden_oath"
+         ]
+        }
+       ],
+       "narrative": "Медь тихо позванивает на ветру; путники и соседи отныне знают, что в этом срубе соблюдают закон границы и дают приют честным людям."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Переписать устав на доску у очага как летопись для тех, кто придёт следом",
+     "required_flags": [
+      "FLAG_045_R1E_CHN10_S6_DONE",
+      "FLAG_045_R1E_CHN10_PATH_ARCHIVE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_RESOLVED",
+        "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+        "FLAG_045_R1E_STONE_ARCHIVE_KEPT"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "omen_clarity_bonus",
+         "scope": "all_regions",
+         "value": 0.15,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.3,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "warden_chronicle_studied"
+         ]
+        }
+       ],
+       "narrative": "Летопись у очага помогает безошибочно читать древние знаки на меже и в капищах, не связывая вас чужой присягой."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Стесать старое клеймо с притолоки и жить собственным умом без древних обетов",
+     "required_flags": [
+      "FLAG_045_R1E_CHN10_S6_DONE",
+      "FLAG_045_R1E_CHN10_PATH_FADE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN10_RESOLVED",
+        "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+        "FLAG_045_R1E_CHARTER_ABANDONED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "stamina_recovery_bonus",
+         "scope": "all_regions",
+         "value": 0.08,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.25,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "free_from_ancient_vows"
+         ]
+        }
+       ],
+       "narrative": "Свежее дерево пахнет смолой; вы сами хозяин своему порогу и больше не несёте груз давно сгинувших стражей."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S1",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 1,
+   "event_kind": "unique_story_stage",
+   "category": "deep_rift_pact",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_ROOT_RIFT",
+   "title": "Бронзовая плита у корней затвора",
+   "description": "На нижнем уступе Разлома под корнями, где толстые древесные жилы обхватывают базальтовый свод, вы находите полузасыпанную бронзовую плиту с тремя замковыми пазами. Рядом лежат свежие кузнечные клещи — след того, как мастер Демьян или его предшественники пытались удержать разбухший затвор.",
+   "environment_threat": "Из глубины трещины тянет сухим теплом и серным привкусом; длительное пребывание у плиты вытягивает выносливость и притупляет действие обычных припарок.",
+   "medicine_conditions": {
+    "restricted_in_zone": true,
+    "note": "Тёплый подземный пар сушит повязки; обычное лечение ослаблено без оберега или травяного настоя."
+   },
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S1_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S1_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осветить пазы лишайниковым факелом и срисовать текст Древнего договора",
+     "required_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_RIFT_ORE"
+       ],
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S1_DONE",
+        "FLAG_045_R1E_CHN11_TEXT_COPIED"
+       ],
+       "narrative": "Свет проявляет три части договора: межевая соль, кузнечный переков сплава и храмовый оберег, без которых нижний затвор начинает расходиться."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Снять рунный оттиск зубилом и молотком с края плиты",
+     "required_items": [
+      "ITM_045_CHISEL_HAMMER"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_RIFT_ORE"
+       ],
+       "stamina_cost": 10,
+       "gear_wear": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S1_DONE",
+        "FLAG_045_R1E_CHN11_RUBBING_TAKEN"
+       ],
+       "narrative": "Вы откалываете образцовый рунный скол; порода отвечает низким гулом, словно глубина запомнила ваше прикосновение."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Осмотреть трещину без инструментов и отступить до усиления пара",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S1_DONE",
+        "FLAG_045_R1E_CHN11_GLIMPSED_PACT"
+       ],
+       "narrative": "Вы успеваете заметить, что один из трёх бронзовых ключей унесён в сторону Затопленной мельницы, прежде чем горячий пар заставляет подняться выше."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S2",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 2,
+   "event_kind": "unique_story_stage",
+   "category": "deep_rift_pact",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_DROWNED_MILL",
+   "title": "Шлюзовая книга прежних смотрителей",
+   "description": "На чердаке Затопленной мельницы, среди рассохшихся мешков и ржавых шестерён, лежит окованная кожаная книга учёта воды. На последних страницах чернилами и углём записано, сколько кулей соли и руды спускали в Разлом в обмен на тишину под корнями.",
+   "environment_threat": "Балки чердака прогнили; внизу плещется тёмная вода, а на лестнице видны свежие следы чужих сапог.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S2_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S2_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сверить записи о поставках с торговой книжкой обоза и забрать шлюзовый ключ",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S2_DONE",
+        "FLAG_045_R1E_CHN11_LEDGER_DECODED"
+       ],
+       "narrative": "Оказывается, обозы купца Гордея везли соль не для торговли, а для поддержания старого договора; ключ от водосброса теперь у вас."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вскрыть потайной ящик в конторке смотрителя отмычкой",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON",
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S2_DONE",
+        "FLAG_045_R1E_CHN11_SECRET_DRAWER_OPEN"
+       ],
+       "narrative": "Внутри лежит бронзовый калибр затвора и записка: «Если сплав треснет — перековать можно только на горне кузнеца из Мёртвой деревни»."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Забрать листы из книги и быстро уйти, пока не вернулись прежние гости",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S2_DONE",
+        "FLAG_045_R1E_CHN11_PAGES_TAKEN"
+       ],
+       "narrative": "Вы вырываете нужные страницы и спускаетесь по приставной лестнице в камыши."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S3",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 3,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_visitor_offer",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Посланец из-за межи у ночного костра",
+   "description": "Поздним вечером к вашему убежищу подходит молчаливый путник в дорожном плаще с обгоревшим подолом — тот самый загадочный ходок, чьи следы не остаются на сырой земле, или его вестник. Он кладёт на бревно у огня запечатанный берестяной свиток: «Древний договор трещит по швам. Ты можешь залатать его по старой цене, перековать на свой лад или сорвать печати вовсе».",
+   "environment_threat": "Пламя в очаге вытягивается в сторону двери; каждый вариант договора грозит разной ценой для убежища и глубин.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S3_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S3_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Принять свиток и расспросить о цене соблюдения старого договора",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S3_DONE",
+        "FLAG_045_R1E_CHN11_LEARNED_OLD_PRICE"
+       ],
+       "narrative": "«Старая цена — постоянная дань солью и покой в Разломе», — отвечает путник, прежде чем раствориться в сумеречном тумане."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Очертить порог четверговой солью и потребовать правду о перековке затвора",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S3_DONE",
+        "FLAG_045_R1E_CHN11_LEARNED_REFORGE"
+       ],
+       "narrative": "Соль вспыхивает искрами у сапог гостя; он кивает с уважением: «Перековка потребует руды Разлома и огня старой кузницы — тогда ты сам задашь меру затвору»."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Бросить свиток на стол и заявить, что не станешь платить чужую дань",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S3_DONE",
+        "FLAG_045_R1E_CHN11_DEFIANT_STANCE"
+       ],
+       "narrative": "«Тогда готовься встретить то, что проснётся у корней, когда засов лопнет», — тихо говорит путник и уходит в темноту."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S4",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 4,
+   "event_kind": "unique_story_stage",
+   "category": "deep_rift_pact",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Холодный горн кузницы Демьяна",
+   "description": "В полуразрушенной кузнице Мёртвой деревни стоит наковальня с выбитым межевым клеймом. Если семья Демьяна была спасена ранее, в углу уже сложены сухие угли и оставлена записка мастера; если нет — вам придётся раздувать горн в одиночку среди обгоревших балок.",
+   "environment_threat": "Трухлявая кровля кузницы скрипит под порывами ветра, а по пустым дворам рыщут одичавшие псы, привлечённые звоном металла.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S4_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S4_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Раздуть горн и выковать новую затворную скобу с помощью кузнечного набора",
+     "required_items": [
+      "ITM_045_SMITH_PATCH_KIT"
+     ],
+     "consume_items": [
+      "ITM_045_SMITH_PATCH_KIT"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS",
+        "RES_045_OLD_IRON"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S4_DONE",
+        "FLAG_045_R1E_CHN11_CLASP_FORGED"
+       ],
+       "narrative": "Раскалённый металл ложится ровно по старому шаблону: в ваших руках тяжёлая затворная скоба, способная удержать плиту Разлома."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забрать из-под горна готовый межевой клин и запасные клещи",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S4_DONE",
+        "FLAG_045_R1E_CHN11_WEDGE_FOUND"
+       ],
+       "narrative": "Под золой горна вы находите закалённый бронзовый клин — им можно как запереть, так и разжать древний засов."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Собрать уцелевшие инструменты и осмотреть клеймо на наковальне",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S4_DONE",
+        "FLAG_045_R1E_CHN11_ANVIL_STUDIED"
+       ],
+       "narrative": "Клеймо подтверждает: кузнецы деревни веками чинили затвор Разлома по договору с Каменной межой."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S5",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 5,
+   "event_kind": "unique_story_stage",
+   "category": "deep_rift_pact",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Присяжный столб на Каменной меже",
+   "description": "Чтобы спуститься к затвору Разлома с силой договора, нужно приложить межевую печать к Присяжному столбу на Каменной меже. В трещине камня тлеет сухой мох, а вокруг кружат каменные сторожа, чувствующие приближение развязки.",
+   "environment_threat": "Острые уступы и ледяной ветер; без подготовки подъём к столбу оборачивается тяжёлой усталостью и срывом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S5_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 7
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S5_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подняться по верёвке и приложить янтарный амулет к выемке столба",
+     "required_items": [
+      "ITM_045_HEMP_ROPE",
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "consume_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S5_DONE",
+        "FLAG_045_R1E_CHN11_SEAL_CHARGED"
+       ],
+       "narrative": "Янтарь вспыхивает тёплым светом и вплавляется в паз: межевой знак активирован без крови и потерь."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Взобраться на уступ без снаряжения и приложить ладонь к ледяному камню",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "stamina_cost": 16,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S5_DONE",
+        "FLAG_045_R1E_CHN11_SEAL_CHARGED"
+       ],
+       "narrative": "Камень обжигает пальцы морозом, но знак пробуждается; вы спускаетесь с гребня, тяжело переводя дух."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "stamina_cost": 20,
+       "gear_wear": 16,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S5_DONE",
+        "FLAG_045_R1E_CHN11_SEAL_SCARRED"
+       ],
+       "narrative": "Вы срываетесь на острый сланец, рассекая колено, но успеваете коснуться руны на столбе."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Положить к подножию вяленую дичину и пройти по нижнему карнизу",
+     "required_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "consume_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S5_DONE",
+        "FLAG_045_R1E_CHN11_LOWER_PASS"
+       ],
+       "narrative": "Старый обычай умиротворяет межевой уступ; вы проходите к спуску в Разлом без лишнего риска."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S6",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 6,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_interlude",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Трещина в очаге убежища",
+   "description": "Перед решающим спуском в Разлом вы замечаете тонкую тёплую трещину в каменной кладке под очагом убежища: оттуда тянет тем же сухим запахом корней и старой бронзы. В окно стучит сойка, роняя на подоконник обрывок суровой нити с узелком.",
+   "environment_threat": "Даже стены убежища чувствуют напряжение под землёй; пора выбрать, с каким намерением вы спуститесь к бронзовому затвору.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S6_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 7
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S6_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подготовить мешок соли и поминальные знаки, чтобы исполнить Древний договор по-старому",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S6_DONE",
+        "FLAG_045_R1E_CHN11_INTENT_HONOR"
+       ],
+       "narrative": "Вы укладываете в заплечный мешок всё нужное для старого обряда: затвор будет заперт так, как завещали предки."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Заточить клинья и скобу, чтобы перековать затвор на новых условиях",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S6_DONE",
+        "FLAG_045_R1E_CHN11_INTENT_REFORGE"
+       ],
+       "narrative": "Вы правите кромку металла у очага: договор не будет рабским, но и глубина не вырвется наружу."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Взять ломик и зубило, чтобы сорвать старые цепи и освободить себя от дани",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S6_DONE",
+        "FLAG_045_R1E_CHN11_INTENT_BREAK"
+       ],
+       "narrative": "Вы проверяете вес зубила в руке: хватит кормить тень под корнями чужими страхами."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S7",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 7,
+   "event_kind": "unique_story_stage",
+   "category": "deep_rift_climax",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_ROOT_RIFT",
+   "title": "Бронзовый затвор у сердцевины корней",
+   "description": "В глубоком гроте Разлома под корнями бронзовая плита затвора дрожит, словно за ней дышит исполинский зверь. Три паза открыты перед вами, а из трещины тянет сухим пеплом. Окончательная природа Чёрного Мора остаётся скрытой во тьме недр, но судьба самого договора решается сейчас.",
+   "environment_threat": "Жар и давление глубины на пределе; без осторожности легко получить тяжёлую рану и потерять часть поклажи при подъёме.",
+   "medicine_conditions": {
+    "restricted_in_zone": true,
+    "note": "У сердцевины корней обычные повязки не держат кровь без оберега или выхода в верхний грот."
+   },
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S6_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_S7_DONE",
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 8
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_S7_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вложить межевую печать и запереть затвор по старому чину Древнего договора",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ROOT_HEARTWOOD"
+       ],
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S7_DONE",
+        "FLAG_045_R1E_CHN11_PATH_HONORED"
+       ],
+       "narrative": "Бронзовые засовы входят в пазы с глухим колокольным звоном; дрожь под корнями стихает, уступая место тяжелому, ровному покою."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вбить новую скобу и перековать замок затвора под собственный контроль",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_RIFT_ORE",
+        "RES_045_SOUL_EMBER"
+       ],
+       "stamina_cost": 16,
+       "gear_wear": 18,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S7_DONE",
+        "FLAG_045_R1E_CHN11_PATH_REFORGED"
+       ],
+       "narrative": "Сплав схватывается намертво; затвор держит глубину, но теперь подчиняется вашей метке, открывая доступ к рудным жилам."
+      },
+      {
+       "probability": 0.25,
+       "injury": "heavy",
+       "loot_gain": [
+        "RES_045_RIFT_ORE"
+       ],
+       "stamina_cost": 22,
+       "gear_wear": 24,
+       "force_early_return_recommended": true,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S7_DONE",
+        "FLAG_045_R1E_CHN11_PATH_REFORGED"
+       ],
+       "narrative": "Выброс горячего пара обжигает плечо, но засов выдерживает удар и защёлкивается на новом клине."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Сорвать бронзовые цепи и вырвать рудный сердечник из расщелины",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SOUL_EMBER",
+        "RES_045_RIFT_ORE"
+       ],
+       "injury": "heavy",
+       "stamina_cost": 20,
+       "force_early_return_recommended": true,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_S7_DONE",
+        "FLAG_045_R1E_CHN11_PATH_BROKEN"
+       ],
+       "narrative": "Цепи лопаются с оглушительным треском; в ваши руки падает раскалённый угль недр, а снизу поднимается долгий протяжный вздох."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN11_S8",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "stage": 8,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_resolution",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Тишина под полом убежища",
+   "description": "Вы вернулись из Разлома под корнями. Трещина под очагом убежища либо затянулась сухой глиной, либо светится слабым угольным жаром — в зависимости от того, как вы обошлись с Древним договором.",
+   "environment_threat": "Мир запомнил ваш выбор у корней; последствия договора отныне будут ощущаться в каждом походе к глубинным землям.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN11_S7_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN11_RESOLVED"
+    ],
+    "min_completed_expeditions": 8
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN11_RESOLVED"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Закрепить мирный покой у очага и принять благословение утихомиренной земли",
+     "required_flags": [
+      "FLAG_045_R1E_CHN11_S7_DONE",
+      "FLAG_045_R1E_CHN11_PATH_HONORED"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_RESOLVED",
+        "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+        "FLAG_045_R1E_PACT_HONORED_STATE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "stamina_drain_escalate",
+         "scope": "REG_045_ROOT_RIFT",
+         "value": -0.15,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "stack_additive_capped",
+         "refresh_rule": "extend_duration",
+         "max_value": 0.4,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "honored_ancient_pact"
+         ]
+        }
+       ],
+       "narrative": "Разлом под корнями затих; спускаться в глубины стало безопаснее, а старый договор снова держит равновесие."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вписать новый межевой знак в железо печи как знак перекованного договора",
+     "required_flags": [
+      "FLAG_045_R1E_CHN11_S7_DONE",
+      "FLAG_045_R1E_CHN11_PATH_REFORGED"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_RIFT_ORE"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_RESOLVED",
+        "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+        "FLAG_045_R1E_PACT_REFORGED_STATE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "rift_perception_acuity",
+         "scope": "REG_045_ROOT_RIFT",
+         "value": 0.2,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.3,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "reforged_rift_pact"
+         ]
+        }
+       ],
+       "narrative": "Перекованный затвор открывает перед вами тайные рудные жилы глубин, хотя земля под ногами остаётся настороженной."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Сохранить добытый жар недр в железном горшке, приняв беспокойство разлома",
+     "required_flags": [
+      "FLAG_045_R1E_CHN11_S7_DONE",
+      "FLAG_045_R1E_CHN11_PATH_BROKEN"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SOUL_EMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN11_RESOLVED",
+        "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+        "FLAG_045_R1E_PACT_BROKEN_STATE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "hidden_cache_discovery",
+         "scope": "REG_045_ROOT_RIFT",
+         "value": 0.25,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.3,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "unsealed_rift_riches"
+         ]
+        },
+        {
+         "type": "idol_curse_burden",
+         "scope": "REG_045_ROOT_RIFT",
+         "value": 0.15,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "stack_additive_capped",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.45,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "broken_pact_chill"
+         ]
+        }
+       ],
+       "narrative": "Недра щедро отдают скрытые сокровища, но каждый спуск к корням теперь отдаётся ледяной тяжестью в костях."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S1",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 1,
+   "event_kind": "unique_story_stage",
+   "category": "idol_aftermath",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+   "title": "Поющий разлом между половин Идола",
+   "description": "Над расколотым Идолом воздух дрожит, как над раскалённой печью, хотя камни покрыты сухой серой изморозью. Из расщелины между двумя половинами святыни тянется тонкая дорожка тёмного пепла, уходящая в сторону Гнилой топи и Чернолесья, а отголоски ваших прошлых решений у святыни отзываются глухим звоном в ушах.",
+   "environment_threat": "Сухой жар капища разъедает повязки и вытягивает силы; без оберега долгое пребывание у раскола оставляет тяжёлый осадок.",
+   "medicine_conditions": {
+    "restricted_in_zone": true,
+    "note": "У расколотого Идола обычные припарки сворачиваются коркой без оберега."
+   },
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S1_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S1_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Очертить расщелину рябиновым оберегом и собрать пробудившийся пепел",
+     "required_items": [
+      "ITM_045_ROWAN_WARD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_RITUAL_OCHRE",
+        "RES_045_IDOL_SHARD"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S1_DONE",
+        "FLAG_045_R1E_CHN12_ASH_CONTAINED"
+       ],
+       "narrative": "Рябина трещит и обугливается по краям, но пепельный след обрывается у черты; вы видите, куда именно потянулась моровая пыль — к Гнилой топи."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Проследить направление пепельного следа до опушки круга",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S1_DONE",
+        "FLAG_045_R1E_CHN12_TRAIL_TRACED"
+       ],
+       "narrative": "Вы замечаете, что трава вдоль следа поседела, словно после раннего заморозка, и уходит низиной прямо в Гнилую топь."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Взять малый скол гранита для изучения и быстро покинуть круг",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_IDOL_SHARD"
+       ],
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S1_DONE",
+        "FLAG_045_R1E_CHN12_SHARD_SAMPLED"
+       ],
+       "narrative": "Скол холодит ладонь даже сквозь рукавицу; он едва заметно вздрагивает, когда вы поворачиваетесь к низинам."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "loot_gain": [
+        "RES_045_IDOL_SHARD"
+       ],
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S1_DONE",
+        "FLAG_045_R1E_CHN12_SHARD_SAMPLED"
+       ],
+       "narrative": "Острая грань камня рассекает пальцы; капля крови шипит на сером граните, оставляя горький запах гари."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S2",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 2,
+   "event_kind": "unique_story_stage",
+   "category": "idol_aftermath",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Седой иней над стоячей топью",
+   "description": "На кочках Гнилой топи произошло странное: там, где вчера пузырилась тёплая ржавая жижа, камыш покрылся сухим серым налётом, а вода стала прозрачной и мёртвой. У старой гати стоит травница-отшельница с пучком горькой полыни: «От Капища пошёл сухой мор, путник. Если его не перехватить в низине, к зиме он выжжет и лес, и ваш двор».",
+   "environment_threat": "Сладковатый угар сменился сухим морозным духом, от которого першит в горле и ломит суставы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S2_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S2_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Смешать полынный отвар с зольным настоем по рецепту травницы",
+     "required_items": [
+      "ITM_045_WORMWOOD_DRAUGHT"
+     ],
+     "consume_items": [
+      "ITM_045_WORMWOOD_DRAUGHT"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD",
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S2_DONE",
+        "FLAG_045_R1E_CHN12_MIRE_PURIFIED"
+       ],
+       "narrative": "Густой отвар шипит в стоячем окне; седой налёт на камыше темнеет и оседает на дно, а травница даёт вам мешочек очищенной болотной смолы."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Собрать поседевший мох и полынь для изучения в убежище",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S2_DONE",
+        "FLAG_045_R1E_CHN12_MIRE_SAMPLED"
+       ],
+       "narrative": "Вы убираете образцы в берестяной туес: видно, что сухой иней идёт вдоль старых ручьёв к Заброшенному погосту."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Помочь травнице укрепить переправу через протоку, чтобы беженцы могли уйти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_REED_FIBER"
+       ],
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S2_DONE",
+        "FLAG_045_R1E_CHN12_REFUGEES_AIDED"
+       ],
+       "narrative": "Гать выдерживает вес; травница шепчет, что за помощью к вашему убежищу скоро придут соседи с дальних хуторов."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S3",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 3,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_siege_and_visitors",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Беженцы у частокола после пепельной ночи",
+   "description": "После ночи, когда ветер со стороны Капища нёс сухую серую пыль, у ворот вашего убежища собрались трое измученных соседей с дальних заимок — среди них может оказаться и спасённая родня кузнеца Демьяна, и возница купца Гордея. Колодец покрылся тонкой плёнкой пепла, а люди просят приюта и совета.",
+   "environment_threat": "Запасы воды и дров в убежище под нагрузкой; отказ разозлит округу, а неумелый приём истощит ваш сруб.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S3_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S3_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поделиться ключевой водой из фляги и разжечь очищающий костёр у колодца",
+     "required_items": [
+      "ITM_045_SPRING_FLASK"
+     ],
+     "consume_items": [
+      "ITM_045_SPRING_FLASK"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S3_DONE",
+        "FLAG_045_R1E_CHN12_NEIGHBORS_RALLIED"
+       ],
+       "narrative": "Люди приходят в себя, чистят колодец и приносят вязанки сухого хвороста; соседский староста обещает прикрывать ваш тыл."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Принять путников на одну ночь в обмен на работу по укреплению тына",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S3_DONE",
+        "FLAG_045_R1E_CHN12_PALISADE_REINFORCED"
+       ],
+       "narrative": "К утру частокол укреплён свежими кольями, а путники уходят на рассвете, оставив сведения о трещинах на Заброшенном погосте."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Оказать перевязку раненым и выдать припасы на дорогу к тракту",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S3_DONE",
+        "FLAG_045_R1E_CHN12_SAFE_PASSAGE"
+       ],
+       "narrative": "Вы провожаете соседей до безопасного тракта; в благодарность они передают старую поминальную свечу с погоста."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S4",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 4,
+   "event_kind": "unique_story_stage",
+   "category": "idol_aftermath",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Треснувшая звонница на погосте",
+   "description": "На Заброшенном погосте каменный фундамент старой часовни дал свежую трещину, из которой тянет тем же сухим пеплом, что и на Капище. Вокруг алтарного камня кружат вороны, а у ограды сложены свежие поминальные плошки с золой.",
+   "environment_threat": "Над могилами стоит густой холодный туман, вызывающий озноб и спутанность мыслей у неподготовленного путника.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S4_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 6
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S4_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Засыпать трещину четверговой солью и удержать погостный контур",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH",
+        "RES_045_WAX_STUB"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S4_DONE",
+        "FLAG_045_R1E_CHN12_GRAVEYARD_SEALED"
+       ],
+       "narrative": "Соль схватывает серый пепел плотной коркой; гул под плитами стихает, не давая моровой пыли пойти дальше к деревне."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Спуститься в обрушенный склеп за поминальным сосудом",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_BONE_RELIC",
+        "RES_045_GRAVE_ASH"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S4_DONE",
+        "FLAG_045_R1E_CHN12_CRYPT_VESSEL"
+       ],
+       "narrative": "Вы выносите из склепа тяжёлый глиняный сосуд с охрой умиротворения."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "stamina_cost": 15,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S4_DONE",
+        "FLAG_045_R1E_CHN12_CRYPT_VESSEL"
+       ],
+       "narrative": "Ступень склепа осыпается под ногой, но вы успеваете подхватить сосуд с охрой перед падением."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Осмотреть трещину со стороны и уйти, не тревожа потревоженные могилы",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S4_DONE",
+        "FLAG_045_R1E_CHN12_GRAVEYARD_OBSERVED"
+       ],
+       "narrative": "Вы запоминаете, что трещина тянется строго от Капища к Чернолесью, и отступаете до наступления полуночи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S5",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 5,
+   "event_kind": "unique_story_stage",
+   "category": "idol_aftermath",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Поседевшая просека у ближней границы",
+   "description": "Волна сухого пепла достигла ближнего Чернолесья: иголки на старых елях осыпаются серебристой пылью, а звериные тропы опустели. У развилки, откуда рукой подать до вашего убежища, стоит скрытный следопыт межи с натянутым луком и молча указывает на круг почерневшего мха.",
+   "environment_threat": "Сухой воздух сушит губы и сбивает дыхание; промедление позволит пепельному следу подойти к самому частоколу сруба.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S5_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 7
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S5_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Прорубить защитную просеку и пролить её настоем мяты и смолы",
+     "required_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "consume_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DARK_RESIN"
+       ],
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S5_DONE",
+        "FLAG_045_R1E_CHN12_FOREST_BARRIER"
+       ],
+       "narrative": "Густая смола и мятный настой гасят серую пыль на мху; ближний бор у убежища ограждён от сухой порчи."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Выжечь заражённый круг сухим хворостом под присмотром следопыта",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S5_DONE",
+        "FLAG_045_R1E_CHN12_SCORCH_BARRIER"
+       ],
+       "narrative": "Огонь выедает пепельный мох до чёрной земли; путь к срубу прикрыт, хоть на месте просеки осталась чёрная плешь."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "stamina_cost": 16,
+       "gear_wear": 15,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S5_DONE",
+        "FLAG_045_R1E_CHN12_SCORCH_BARRIER"
+       ],
+       "narrative": "Порыв ветра швыряет искры вам в лицо, опаляя рукав и кожу, но огонь останавливает расползание серого налёта."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отступить к убежищу, чтобы запереть ворота и переждать волну за стенами",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S5_DONE",
+        "FLAG_045_R1E_CHN12_RETREATED_SHELTER"
+       ],
+       "narrative": "Вы возвращаетесь в сруб до заката; за частоколом всю ночь шуршит седой пепел, покрывая крыши тонким белым слоем."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S6",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 6,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_interlude",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Седой иней на пороге убежища",
+   "description": "Наутро двор убежища выглядит как в раннем ноябре: на поленнице и колодезном срубе лежит сухой серый иней, не тающий от солнца. В печи потрескивают сырые поленья, а на столе лежат собранные за все походы обрывки сведений о расколотом Идоле и его святилище.",
+   "environment_threat": "Холод святилища дотянулся до вашего порога; чтобы остановить его, придётся вернуться в самый центр Капища.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S6_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 8
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S6_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Собрать обереги, охру и соль для умиротворения круга Капища",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S6_DONE",
+        "FLAG_045_R1E_CHN12_PLAN_CONTAIN"
+       ],
+       "narrative": "Вы готовите всё нужное, чтобы замкнуть контур вокруг расколотого камня и остановить расползание седого инея."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Взять тяжелое зубило и походные факелы, чтобы расколоть и выжечь очаг скверны",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S6_DONE",
+        "FLAG_045_R1E_CHN12_PLAN_SCAR"
+       ],
+       "narrative": "Вы решаете ударить прямо в сердце каменного круга, даже если святилище навсегда останется выжженной пустошью."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Утеплить сруб, заготовить дрова и пережить долгую стужу за крепкими стенами",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S6_DONE",
+        "FLAG_045_R1E_CHN12_PLAN_WINTER"
+       ],
+       "narrative": "Вы набиваете дровник под самую крышу: пусть святилище бесится в чаще, ваш очаг не погаснет."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S7",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 7,
+   "event_kind": "unique_story_stage",
+   "category": "idol_climax",
+   "spawn_context": "expedition_region",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+   "title": "Сердцевина расколотого круга",
+   "description": "В центре Капища расколотого Идола воздух звенит, как натянутая струна. Между двумя половинами поверженного камня клубится сухой серый пепел, питающий холод по всей округе. Глобальная тайна происхождения Чёрного Мора остаётся за пределами этого круга, но судьба самого святилища решается здесь.",
+   "environment_threat": "Удар камня и пепла здесь способен тяжело ранить даже бывалого ходока; обычные мази не действуют без защиты.",
+   "medicine_conditions": {
+    "restricted_in_zone": true,
+    "note": "Без оберега лечение в круге святилища почти не останавливает кровотечение."
+   },
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S6_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_S7_DONE",
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 8
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_S7_DONE"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сомкнуть охранный контур вокруг расколотого Идола и утихомирить пепельный поток",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_RITUAL_OCHRE",
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S7_DONE",
+        "FLAG_045_R1E_CHN12_PATH_CONTAINED"
+       ],
+       "narrative": "Серый вихрь между половинами камня опадает; воздух в круге становится прозрачным и холодным, но больше не разъедает землю вокруг."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Разбить сердцевину постамента и выжечь алтарные плиты до чёрного стекла",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_IDOL_SHARD",
+        "RES_045_SOUL_EMBER"
+       ],
+       "stamina_cost": 18,
+       "gear_wear": 20,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S7_DONE",
+        "FLAG_045_R1E_CHN12_PATH_SCARRED"
+       ],
+       "narrative": "С сухим грохотом постамент трескается; святилище превращается в мёртвое пепелище, а пепельный ветер обрывается разом."
+      },
+      {
+       "probability": 0.3,
+       "injury": "heavy",
+       "loot_gain": [
+        "RES_045_IDOL_SHARD"
+       ],
+       "stamina_cost": 22,
+       "gear_wear": 25,
+       "force_early_return_recommended": true,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S7_DONE",
+        "FLAG_045_R1E_CHN12_PATH_SCARRED"
+       ],
+       "narrative": "Осколок гранита бьёт вас в бок при обвале плиты, но сердцевина круга разрушена и больше не дышит холодом."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Забрать уцелевшие осколки и отступить к меже, оставив круг замерзать",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_IDOL_SHARD"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_S7_DONE",
+        "FLAG_045_R1E_CHN12_PATH_WINTER"
+       ],
+       "narrative": "Вы уходите за каменную гряду; за спиной над Капищем встаёт тихая белая дымка ранней стужи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1E_CHN12_S8",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "stage": 8,
+   "event_kind": "unique_story_stage",
+   "category": "shelter_resolution",
+   "spawn_context": "shelter_between_expeditions",
+   "region_id": null,
+   "title": "Очаг посреди изменившегося окоёма",
+   "description": "Походный круг замкнулся: вы снова у своего очага в убежище. За окном шумит ветер над Чернолесьем, а мир вокруг хранит память о каждом вашем шаге — от спасённых путников у гати до тишины у расколотого Идола. Глобальная тайна Чёрного Мора ещё ждёт будущих глав, но ваш сруб стал настоящим оплотом этой земли.",
+   "environment_threat": "Очаг горит ровно; выбранная развязка закрепит облик святилища и ритм жизни вокруг убежища.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1E_CHN12_S7_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1E_CHN12_RESOLVED"
+    ],
+    "min_completed_expeditions": 8
+   },
+   "resume_policy": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "checkpoint_flag": "FLAG_045_R1E_CHN12_RESOLVED"
+   },
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Закрепить охранные знаки у порога, празднуя утихомиренный круг святилища",
+     "required_flags": [
+      "FLAG_045_R1E_CHN12_S7_DONE",
+      "FLAG_045_R1E_CHN12_PATH_CONTAINED"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_RESOLVED",
+        "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+        "FLAG_045_R1E_BIGHT_CONTAINED_STATE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "medicine_potency_dampen",
+         "scope": "REG_045_SHATTERED_IDOL_SHRINE",
+         "value": -0.2,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.5,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "contained_shrine_blight"
+         ]
+        }
+       ],
+       "narrative": "Пепельная волна остановлена у самой черты круга; в Капище больше не гаснут повязки, а соседи приносят к вашему порогу добрую весть."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Положить оплавленный осколок на камень очага в память об иссечённом капище",
+     "required_flags": [
+      "FLAG_045_R1E_CHN12_S7_DONE",
+      "FLAG_045_R1E_CHN12_PATH_SCARRED"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_SOUL_EMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_RESOLVED",
+        "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+        "FLAG_045_R1E_SHRINE_SCARRED_STATE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "ward_curse_resistance",
+         "scope": "REG_045_SHATTERED_IDOL_SHRINE",
+         "value": 0.18,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.35,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "scarred_idol_altar"
+         ]
+        }
+       ],
+       "narrative": "Выжженное святилище замолкло; проклятия там слабее, но древние тайны камня навсегда ушли в пепел."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Подбросить сухих поленьев в печь и подготовить сруб к долгой стуже",
+     "required_flags": [
+      "FLAG_045_R1E_CHN12_S7_DONE",
+      "FLAG_045_R1E_CHN12_PATH_WINTER"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1E_CHN12_RESOLVED",
+        "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+        "FLAG_045_R1E_LONG_WINTER_STATE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "time_dilation_fatigue",
+         "scope": "REG_045_SHATTERED_IDOL_SHRINE",
+         "value": 0.15,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "replace_if_stronger",
+         "refresh_rule": "reset_counter",
+         "max_value": 0.3,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "shrine_long_winter"
+         ]
+        },
+        {
+         "type": "stamina_recovery_bonus",
+         "scope": "shelter",
+         "value": 0.15,
+         "value_status": "PROPOSED",
+         "duration": "permanent",
+         "stacking_rule": "take_highest",
+         "refresh_rule": "refresh_duration_on_reapply",
+         "max_value": 0.25,
+         "expiry_rule": "never_expires_automatically",
+         "constraints": [
+          "warm_hearth_refuge"
+         ]
+        }
+       ],
+       "narrative": "Над святилищем легла ранняя стужа, но ваш собственный очаг стал самым тёплым и надёжным местом во всей округе."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "mapping": [],
+ "stories": [
+  {
+   "id": "CHN_045_09_ALLY_BETRAYAL",
+   "title": "Предательство союзника",
+   "synopsis": "Сюжетная линия о пропаже ценной поклажи из убежища и тайных переговорах спутника за шлюзом Затопленной мельницы, где под личиной измены скрываются старые долги, шантаж шайки и проверка доверия у порога.",
+   "relative_expedition_counter_field": "min_expedition_offset",
+   "shelter_and_field_link": "Сцены 1, 3 и 6 происходят в убежище (spawn_context = 'shelter_between_expeditions'), а полевые этапы разворачиваются на Затопленной мельнице, в Мёртвой деревне и на Каменной меже.",
+   "cross_pack_links": [
+    "R1-A: Ходок Еремей (FLAG_045_R1A_EREMEI_ALLY_ACTIVE) как опциональный контекст союзника; шайка Коршуна в Мёртвой деревне",
+    "R1-B: Скрытный следопыт межи (FLAG_045_R1B_WATCHMAN_ALLY) как опциональный свидетель у тропы",
+    "R1-C: Шлюзовые ходы Затопленной мельницы (REG_045_DROWNED_MILL)"
+   ],
+   "canonical_lore_links": [
+    "Хранители Межи (межевые подковки, счётные камни и закон поруки)",
+    "Убежище как живой узел между походами (осады, соседи, внутренние споры)"
+   ],
+   "resume_safety": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "no_dead_end_without_rare_item": true
+   },
+   "stages_count": 6,
+   "stages": [
+    {
+     "stage": 1,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN09_S1",
+     "summary": "Обнаружение взломанного ларя в убежище и первый допрос или выслеживание подозреваемого спутника.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_S1_DONE",
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1E_CHN09_S2",
+     "summary": "Тайная встреча у нижнего шлюза Затопленной мельницы и перехват схемы подходов.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN09_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_S2_DONE",
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN09_S3",
+     "summary": "Берестяной узел на калитке убежища: выбор между двойной ловушкой, сходом соседей или сверкой с поминальными записями.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN09_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_S3_DONE",
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DEAD_VILLAGE",
+     "event_ref": "EVT_045_R1E_CHN09_S4",
+     "summary": "Развязка засады в заброшенном амбаре Мёртвой деревни против скупщиков.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN09_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_S4_DONE",
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 5,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1E_CHN09_S5",
+     "summary": "Суд у счётного камня на Каменной меже: разоблачение зачинщиков, холодный расчёт или изгнание.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN09_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_S5_DONE",
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 6,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN09_S6",
+     "summary": "Закрепление нового порядка в убежище и одной из трёх развязок цепочки.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN09_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN09_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    }
+   ],
+   "endings": [
+    "END_045_09_EXPOSED_SCHEME",
+    "END_045_09_BITTER_TRUCE",
+    "END_045_09_SEVERED_TIES"
+   ]
+  },
+  {
+   "id": "CHN_045_10_WARDEN_VOWS",
+   "title": "Забытые обеты Хранителей Межи",
+   "synopsis": "Расследование по следам Тринадцатого межевого столба, связывающее забытую присягу Хранителей Межи, поминальную плиту погоста, уставной тубус в воде мельницы и прошлое самого сруба убежища.",
+   "relative_expedition_counter_field": "min_expedition_offset",
+   "shelter_and_field_link": "Сцены 3 и 7 проходят в убежище (spawn_context = 'shelter_between_expeditions'), соединяя Каменную межу, Заброшенный погост, Затопленную мельницу и Чернолесье.",
+   "cross_pack_links": [
+    "R1-A: Старые зарубки Хранителей в Чернолесье (REG_045_BLACKWOODS)",
+    "R1-B: Память Хранителей Межи (FLAG_045_R1B_MEMORY_WARDEN_PATH) и доверие могильщика (FLAG_045_R1B_GRAVEDIGGER_TRUST)",
+    "R1-C: Судебные печати и межевые контуры Каменной межи"
+   ],
+   "canonical_lore_links": [
+    "Хранители Межи (уставная грамота, тринадцатый столб, поминальные огни)",
+    "История сруба убежища как бывшей межевой заставы"
+   ],
+   "resume_safety": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "no_dead_end_without_rare_item": true
+   },
+   "stages_count": 7,
+   "stages": [
+    {
+     "stage": 1,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1E_CHN10_S1",
+     "summary": "Обнаружение медной пластины присяги под Тринадцатым столбом на Каменной меже.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_S1_DONE",
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_ABANDONED_GRAVEYARD",
+     "event_ref": "EVT_045_R1E_CHN10_S2",
+     "summary": "Чтение поминальной плиты без креста на Заброшенном погосте.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN10_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_S2_DONE",
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN10_S3",
+     "summary": "Визит хромого старого межевика к очагу убежища и раскрытие истории самого сруба.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN10_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_S3_DONE",
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1E_CHN10_S4",
+     "summary": "Извлечение медного тубуса с Уставной грамотой из-за шлюзового колеса Затопленной мельницы.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN10_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_S4_DONE",
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 5,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1E_CHN10_S5",
+     "summary": "Обновление межевых зарубок на вековом дубе Чернолесья по Уставной грамоте.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN10_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_S5_DONE",
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 6,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1E_CHN10_S6",
+     "summary": "Решение в Каменном круге трёх клятв на вершине Каменной межи.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN10_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_S6_DONE",
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 7,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN10_S7",
+     "summary": "Закрепление межевого знака над дверью убежища и одной из трёх развязок.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN10_S6_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN10_RESOLVED"
+     ],
+     "min_expedition_offset": 5
+    }
+   ],
+   "endings": [
+    "END_045_10_VOW_RENEWED",
+    "END_045_10_STONE_ARCHIVE",
+    "END_045_10_FADING_CHARTER"
+   ]
+  },
+  {
+   "id": "CHN_045_11_ANCIENT_PACT",
+   "title": "Древний договор",
+   "synopsis": "Глубинная восьмиэтапная история о бронзовом затворе в Разломе под корнями, связывающая шлюзовые книги мельницы, кузницу Мёртвой деревни, присяжный столб межи и трещину под очагом убежища без преждевременного раскрытия окончательной тайны Чёрного Мора.",
+   "relative_expedition_counter_field": "min_expedition_offset",
+   "shelter_and_field_link": "Сцены 3, 6 и 8 происходят в убежище (spawn_context = 'shelter_between_expeditions'), а полевые сцены ведут от Разлома через мельницу, деревню и межу обратно к сердцевине корней.",
+   "cross_pack_links": [
+    "R1-A: Обозы соли купца Гордея (CHN_045_02_MERCHANT_VANISH)",
+    "R1-C: Зов из подземного разлома (CHN_045_06_RIFT_CALL)",
+    "R1-D: Семья кузнеца Демьяна (CHN_045_07_MISSING_FAMILY) и загадочный путник (CHN_045_08_MYSTERIOUS_WAYFARER)"
+   ],
+   "canonical_lore_links": [
+    "Разлом под корнями (бронзовый затвор, рудные жилы и подземные уговоры)",
+    "Хранители Межи и кузнечный род Мёртвой деревни"
+   ],
+   "resume_safety": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "no_dead_end_without_rare_item": true
+   },
+   "stages_count": 8,
+   "stages": [
+    {
+     "stage": 1,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_ROOT_RIFT",
+     "event_ref": "EVT_045_R1E_CHN11_S1",
+     "summary": "Обнаружение бронзовой плиты с тремя замковыми пазами у корней Разлома.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S1_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1E_CHN11_S2",
+     "summary": "Расшифровка шлюзовой книги прежних смотрителей на Затопленной мельнице.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S2_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN11_S3",
+     "summary": "Ночной визит посланца из-за межи к костру убежища с предложением о судьбе договора.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S3_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DEAD_VILLAGE",
+     "event_ref": "EVT_045_R1E_CHN11_S4",
+     "summary": "Работа у холодного горна кузницы Демьяна в Мёртвой деревне.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S4_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 5,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1E_CHN11_S5",
+     "summary": "Активация знака у Присяжного столба на Каменной меже.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S5_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 6,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN11_S6",
+     "summary": "Выбор намерения перед спуском у тёплой трещины в очаге убежища.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S6_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 7,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_ROOT_RIFT",
+     "event_ref": "EVT_045_R1E_CHN11_S7",
+     "summary": "Решающее действие у бронзового затвора в сердцевине корней Разлома.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S6_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_S7_DONE",
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 8,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN11_S8",
+     "summary": "Закрепление последствий Древнего договора у очага убежища.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN11_S7_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN11_RESOLVED"
+     ],
+     "min_expedition_offset": 5
+    }
+   ],
+   "endings": [
+    "END_045_11_PACT_HONORED",
+    "END_045_11_PACT_REFORGED",
+    "END_045_11_PACT_BROKEN"
+   ]
+  },
+  {
+   "id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "title": "Последствия пробуждения расколотого Идола",
+   "synopsis": "Финальная восьмиэтапная дуга пакета SHR-CONTENT-045: волна сухого серого пепла и стужи расходится от Капища расколотого Идола через Гнилую топь, Заброшенный погост и Чернолесье к стенам убежища, заставляя игрока объединить весь накопленный опыт походов, не раскрывая преждевременно окончательную тайну мира.",
+   "relative_expedition_counter_field": "min_expedition_offset",
+   "shelter_and_field_link": "Сцены 3, 6 и 8 проходят в убежище (spawn_context = 'shelter_between_expeditions'), отражая приход соседей, седой иней на пороге и финальное укрепление очага.",
+   "cross_pack_links": [
+    "Base SHR-CONTENT-045: DLY_045_SHRINE_AFTERMATH и EVT_045_SIS_01",
+    "R1-A & R1-B: Союзники и следопыты Чернолесья/топи, моровый угар",
+    "R1-C & R1-D: События Капища расколотого Идола и отголоски святыни"
+   ],
+   "canonical_lore_links": [
+    "Расколотый Идол (пробуждённый пепел, сухой иней и равновесие круга)",
+    "Чёрный Мор (проявления на окраинах без снятия главной загадки для будущих глав)"
+   ],
+   "resume_safety": {
+    "survives_defeat": true,
+    "survives_early_return": true,
+    "survives_disconnect": true,
+    "no_dead_end_without_rare_item": true
+   },
+   "stages_count": 8,
+   "stages": [
+    {
+     "stage": 1,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+     "event_ref": "EVT_045_R1E_CHN12_S1",
+     "summary": "Пробуждение пепельного разлома между половин Идола в Капище.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S1_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_ROTTEN_MIRE",
+     "event_ref": "EVT_045_R1E_CHN12_S2",
+     "summary": "Борьба с сухим инеем в Гнилой топи вместе с травницей-отшельницей.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S2_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN12_S3",
+     "summary": "Приход беженцев с дальних заимок к частоколу убежища после пепельной ночи.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S3_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_ABANDONED_GRAVEYARD",
+     "event_ref": "EVT_045_R1E_CHN12_S4",
+     "summary": "Удержание треснувшей звонницы на Заброшенном погосте.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S4_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 5,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1E_CHN12_S5",
+     "summary": "Остановка пепельной волны на поседевшей просеке Чернолесья у ближней границы.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S5_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 6,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN12_S6",
+     "summary": "Седой иней на пороге убежища и выбор плана действий в Капище.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S6_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 7,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+     "event_ref": "EVT_045_R1E_CHN12_S7",
+     "summary": "Кульминация в сердцевине расколотого круга святилища.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S6_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_S7_DONE",
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 8,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1E_CHN12_S8",
+     "summary": "Финальное закрепление развязки у очага убежища.",
+     "requires_flags": [
+      "FLAG_045_R1E_CHN12_S7_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1E_CHN12_RESOLVED"
+     ],
+     "min_expedition_offset": 5
+    }
+   ],
+   "endings": [
+    "END_045_12_BIGHT_CONTAINED",
+    "END_045_12_SHRINE_SCARRED",
+    "END_045_12_LONG_WINTER"
+   ]
+  }
+ ],
+ "finals": [
+  {
+   "id": "END_045_09_EXPOSED_SCHEME",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "title": "Раскрытый навет у очага",
+   "trigger_event": "EVT_045_R1E_CHN09_S6",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1E_CHN09_S5_DONE",
+    "FLAG_045_R1E_CHN09_PATH_EXPOSE"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN09_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN09_END_01",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+   "narrative": "Вы вскрыли подлог скупщиков перед соседями; оправданный спутник вернулся в строй и отныне предупреждает о засадах на дальних тропах.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN09_RESOLVED",
+     "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+     "FLAG_045_R1E_SHELTER_TRUST_RESTORED"
+    ],
+    "modifiers": [
+     {
+      "type": "encounter_ambush_risk",
+      "scope": "all_regions",
+      "value": -0.1,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "stack_additive_capped",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.4,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "exposed_betrayal_network"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "BETRAYAL_SCHEME_EXPOSED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_09_BITTER_TRUCE",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "title": "Сухой расчёт за порогом",
+   "trigger_event": "EVT_045_R1E_CHN09_S6",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1E_CHN09_S5_DONE",
+    "FLAG_045_R1E_CHN09_PATH_TRUCE"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN09_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN09_END_02",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+   "narrative": "Вы принудили перебежчика отработать долг сведениями о чужих схронах, но двери сруба для него закрыты.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN09_RESOLVED",
+     "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+     "FLAG_045_R1E_BITTER_LEDGER_KEPT"
+    ],
+    "modifiers": [
+     {
+      "type": "hidden_cache_discovery",
+      "scope": "all_regions",
+      "value": 0.12,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.3,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "informant_on_leash"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "BITTER_INFORMANT_PACT"
+    ]
+   }
+  },
+  {
+   "id": "END_045_09_SEVERED_TIES",
+   "chain_id": "CHN_045_09_ALLY_BETRAYAL",
+   "title": "Запертый засов убежища",
+   "trigger_event": "EVT_045_R1E_CHN09_S6",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1E_CHN09_S5_DONE",
+    "FLAG_045_R1E_CHN09_PATH_SEVER"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN09_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN09_END_03",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+   "narrative": "Вы изгнали нарушителя за межу и укрепили ворота сруба: отдых у очага стал спокойнее, хоть круг попутчиков сузился.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN09_RESOLVED",
+     "FLAG_045_R1E_CHN09_REWARD_CLAIMED",
+     "FLAG_045_R1E_CLOSED_HEARTH_RULE"
+    ],
+    "modifiers": [
+     {
+      "type": "stamina_recovery_bonus",
+      "scope": "shelter",
+      "value": 0.12,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.25,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "fortified_shelter_gate"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "CLOSED_SHELTER_GATES"
+    ]
+   }
+  },
+  {
+   "id": "END_045_10_VOW_RENEWED",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "title": "Возобновлённый обет Хранителя",
+   "trigger_event": "EVT_045_R1E_CHN10_S7",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1E_CHN10_S6_DONE",
+    "FLAG_045_R1E_CHN10_PATH_RENEW"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN10_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN10_END_01",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+   "narrative": "Медная бирка Хранителя заняла место над дверью сруба; старая присяга границы снова защищает вас от скверны святилищ.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN10_RESOLVED",
+     "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+     "FLAG_045_R1E_WARDEN_VOW_ACTIVE"
+    ],
+    "modifiers": [
+     {
+      "type": "ward_curse_resistance",
+      "scope": "all_regions",
+      "value": 0.12,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.35,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "renewed_warden_oath"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "WARDEN_OATH_RENEWED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_10_STONE_ARCHIVE",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "title": "Каменная летопись границы",
+   "trigger_event": "EVT_045_R1E_CHN10_S7",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1E_CHN10_S6_DONE",
+    "FLAG_045_R1E_CHN10_PATH_ARCHIVE"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN10_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN10_END_02",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+   "narrative": "Устав Хранителей сохранён в каменном архиве и переписан у очага: знание древних знаков помогает в походах без бремени старой клятвы.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN10_RESOLVED",
+     "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+     "FLAG_045_R1E_STONE_ARCHIVE_KEPT"
+    ],
+    "modifiers": [
+     {
+      "type": "omen_clarity_bonus",
+      "scope": "all_regions",
+      "value": 0.15,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.3,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "warden_chronicle_studied"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "WARDEN_STONE_ARCHIVE"
+    ]
+   }
+  },
+  {
+   "id": "END_045_10_FADING_CHARTER",
+   "chain_id": "CHN_045_10_WARDEN_VOWS",
+   "title": "Истлевшая грамота прошлого",
+   "trigger_event": "EVT_045_R1E_CHN10_S7",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1E_CHN10_S6_DONE",
+    "FLAG_045_R1E_CHN10_PATH_FADE"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN10_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN10_END_03",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+   "narrative": "Вы отпустили мёртвые обеты прошлого по ветру и строите новый уклад окраины на собственных силах.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN10_RESOLVED",
+     "FLAG_045_R1E_CHN10_REWARD_CLAIMED",
+     "FLAG_045_R1E_CHARTER_ABANDONED"
+    ],
+    "modifiers": [
+     {
+      "type": "stamina_recovery_bonus",
+      "scope": "all_regions",
+      "value": 0.08,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.25,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "free_from_ancient_vows"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "WARDEN_CHARTER_FADED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_11_PACT_HONORED",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "title": "Исполненный Древний договор",
+   "trigger_event": "EVT_045_R1E_CHN11_S8",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1E_CHN11_S7_DONE",
+    "FLAG_045_R1E_CHN11_PATH_HONORED"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN11_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN11_END_01",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+   "narrative": "Бронзовый затвор Разлома заперт по старому чину; глубинный гул утих, и походы к корням меньше истощают силы.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN11_RESOLVED",
+     "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+     "FLAG_045_R1E_PACT_HONORED_STATE"
+    ],
+    "modifiers": [
+     {
+      "type": "stamina_drain_escalate",
+      "scope": "REG_045_ROOT_RIFT",
+      "value": -0.15,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "stack_additive_capped",
+      "refresh_rule": "extend_duration",
+      "max_value": 0.4,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "honored_ancient_pact"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "ANCIENT_PACT_HONORED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_11_PACT_REFORGED",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "title": "Перекованный затвор корней",
+   "trigger_event": "EVT_045_R1E_CHN11_S8",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1E_CHN11_S7_DONE",
+    "FLAG_045_R1E_CHN11_PATH_REFORGED"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN11_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN11_END_02",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+   "narrative": "Вы перековали замок Разлома новой скобой; недра удержаны, а вам открылись скрытые рудные жилы нижних гротов.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN11_RESOLVED",
+     "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+     "FLAG_045_R1E_PACT_REFORGED_STATE"
+    ],
+    "modifiers": [
+     {
+      "type": "rift_perception_acuity",
+      "scope": "REG_045_ROOT_RIFT",
+      "value": 0.2,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.3,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "reforged_rift_pact"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "ANCIENT_PACT_REFORGED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_11_PACT_BROKEN",
+   "chain_id": "CHN_045_11_ANCIENT_PACT",
+   "title": "Разорванные цепи глубины",
+   "trigger_event": "EVT_045_R1E_CHN11_S8",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1E_CHN11_S7_DONE",
+    "FLAG_045_R1E_CHN11_PATH_BROKEN"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN11_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN11_END_03",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+   "narrative": "Сорвав бронзовые цепи, вы получили доступ к богатым тайникам недр, но ледяное дыхание Разлома теперь тяжелее давит на каждого путника.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN11_RESOLVED",
+     "FLAG_045_R1E_CHN11_REWARD_CLAIMED",
+     "FLAG_045_R1E_PACT_BROKEN_STATE"
+    ],
+    "modifiers": [
+     {
+      "type": "hidden_cache_discovery",
+      "scope": "REG_045_ROOT_RIFT",
+      "value": 0.25,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.3,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "unsealed_rift_riches"
+      ]
+     },
+     {
+      "type": "idol_curse_burden",
+      "scope": "REG_045_ROOT_RIFT",
+      "value": 0.15,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "stack_additive_capped",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.45,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "broken_pact_chill"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "ANCIENT_PACT_BROKEN"
+    ]
+   }
+  },
+  {
+   "id": "END_045_12_BIGHT_CONTAINED",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "title": "Утихомиренный круг Идола",
+   "trigger_event": "EVT_045_R1E_CHN12_S8",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1E_CHN12_S7_DONE",
+    "FLAG_045_R1E_CHN12_PATH_CONTAINED"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN12_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN12_END_01",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+   "narrative": "Охранный контур удержал пепельный выброс расколотого Идола; в Капище больше не гаснет целебная сила мазей.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN12_RESOLVED",
+     "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+     "FLAG_045_R1E_BIGHT_CONTAINED_STATE"
+    ],
+    "modifiers": [
+     {
+      "type": "medicine_potency_dampen",
+      "scope": "REG_045_SHATTERED_IDOL_SHRINE",
+      "value": -0.2,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.5,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "contained_shrine_blight"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "IDOL_AFTERMATH_CONTAINED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_12_SHRINE_SCARRED",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "title": "Иссечённое пепелище святыни",
+   "trigger_event": "EVT_045_R1E_CHN12_S8",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1E_CHN12_S7_DONE",
+    "FLAG_045_R1E_CHN12_PATH_SCARRED"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN12_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN12_END_02",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+   "narrative": "Разрушив сердцевину постамента, вы пресекли пепельную волну; проклятия святилища ослабли, хоть сам круг навсегда выжжен.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN12_RESOLVED",
+     "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+     "FLAG_045_R1E_SHRINE_SCARRED_STATE"
+    ],
+    "modifiers": [
+     {
+      "type": "ward_curse_resistance",
+      "scope": "REG_045_SHATTERED_IDOL_SHRINE",
+      "value": 0.18,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.35,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "scarred_idol_altar"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "IDOL_SHRINE_SCARRED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_12_LONG_WINTER",
+   "chain_id": "CHN_045_12_SHATTERED_IDOL_AFTERMATH",
+   "title": "Долгая стужа у тёплого очага",
+   "trigger_event": "EVT_045_R1E_CHN12_S8",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1E_CHN12_S7_DONE",
+    "FLAG_045_R1E_CHN12_PATH_WINTER"
+   ],
+   "forbidden_flags": [
+    "FLAG_045_R1E_CHN12_RESOLVED"
+   ],
+   "transaction_id": "TXN_045_R1E_CHN12_END_03",
+   "one_time_reward_guard_flag": "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+   "narrative": "Над святилищем легла ранняя стужа, но укреплённый сруб стал самым тёплым и надёжным прибежищем в округе.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1E_CHN12_RESOLVED",
+     "FLAG_045_R1E_CHN12_REWARD_CLAIMED",
+     "FLAG_045_R1E_LONG_WINTER_STATE"
+    ],
+    "modifiers": [
+     {
+      "type": "time_dilation_fatigue",
+      "scope": "REG_045_SHATTERED_IDOL_SHRINE",
+      "value": 0.15,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "replace_if_stronger",
+      "refresh_rule": "reset_counter",
+      "max_value": 0.3,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "shrine_long_winter"
+      ]
+     },
+     {
+      "type": "stamina_recovery_bonus",
+      "scope": "shelter",
+      "value": 0.15,
+      "value_status": "PROPOSED",
+      "duration": "permanent",
+      "stacking_rule": "take_highest",
+      "refresh_rule": "refresh_duration_on_reapply",
+      "max_value": 0.25,
+      "expiry_rule": "never_expires_automatically",
+      "constraints": [
+       "warm_hearth_refuge"
+      ]
+     }
+    ],
+    "unlock_tags": [
+     "IDOL_LONG_WINTER"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "schema_version": "0.4.5",
+ "content_pack": "SHR-CONTENT-045",
+ "proposed_balance_values": {
+  "tier_danger_escalation": {
+   "tier_1": {
+    "base_injury_chance": 0.2,
+    "loot_loss_fraction_range": [
+     0.15,
+     0.25
+    ]
+   },
+   "tier_2": {
+    "base_injury_chance": 0.35,
+    "loot_loss_fraction_range": [
+     0.2,
+     0.3
+    ]
+   },
+   "tier_3": {
+    "base_injury_chance": 0.5,
+    "loot_loss_fraction_range": [
+     0.25,
+     0.35
+    ]
+   },
+   "tier_4": {
+    "base_injury_chance": 0.65,
+    "loot_loss_fraction_range": [
+     0.3,
+     0.45
+    ]
+   }
+  },
+  "status_effects": [
+   "injury_minor",
+   "injury_medium",
+   "injury_heavy",
+   "exhaustion",
+   "bleeding",
+   "poison",
+   "gear_damage",
+   "temporary_curse"
+  ],
+  "defeat_rule": "Поражение в походе ведёт к потере части походной добычи, состояниям/износу и досрочному возвращению, но не обнуляет постоянный прогресс убежища и героя."
+ },
+ "confirmed_game_parameters": {
+  "note": "Подтверждённые параметры берутся из актуальных конфигураций проекта 0.4.x без изменения production/серверного кода и без показа вероятностей/цифр риска игроку в UI."
+ }
+}
