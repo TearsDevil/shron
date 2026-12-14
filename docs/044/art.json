@@ -1,0 +1,82 @@
+{
+  "bg_izba_day.jpg": [
+    756,
+    1344,
+    968399
+  ],
+  "bg_izba_night.jpg": [
+    756,
+    1344,
+    800227
+  ],
+  "bg_cellar_01.jpg": [
+    756,
+    1344,
+    991749
+  ],
+  "stove_cold_chromakey.jpg": [
+    864,
+    1152,
+    662981
+  ],
+  "stove_prepared_chromakey.jpg": [
+    864,
+    1152,
+    551724
+  ],
+  "stove_burning_chromakey.jpg": [
+    864,
+    1152,
+    650103
+  ],
+  "stove_dying_chromakey.jpg": [
+    864,
+    1152,
+    645463
+  ],
+  "stove_damaged_chromakey.jpg": [
+    864,
+    1152,
+    648455
+  ],
+  "door_closed_chromakey.jpg": [
+    864,
+    1152,
+    688422
+  ],
+  "door_open_chromakey.jpg": [
+    864,
+    1152,
+    581086
+  ],
+  "hatch_closed_chromakey.jpg": [
+    1024,
+    1024,
+    628478
+  ],
+  "hatch_open_chromakey.jpg": [
+    1024,
+    1024,
+    628351
+  ],
+  "chest_closed_chromakey.jpg": [
+    1152,
+    864,
+    647206
+  ],
+  "chest_open_chromakey.jpg": [
+    1152,
+    864,
+    679003
+  ],
+  "bed_bunk_chromakey.jpg": [
+    1152,
+    864,
+    639515
+  ],
+  "workbench_chromakey.jpg": [
+    1152,
+    864,
+    653168
+  ]
+}
