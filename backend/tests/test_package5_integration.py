@@ -268,9 +268,9 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
         assert state["done"] and state["revision"]==rev+1
 
     assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[40,50]})).status_code==409
-    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[440,675]})
+    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[385,620]})
     assert result.status_code==200 and len(result.json()["route"])>=3
-    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[440,675]
+    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[385,620]
 
 
     for code,phase in [("fuel","prepared"), ("ignite","burning")]:
