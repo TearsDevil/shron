@@ -144,19 +144,18 @@ class RoomNavMesh:
 DEFAULT_IZBA_NAVMESH = RoomNavMesh(
     room_id="izba",
     walkable_polygon=[
-        (135.0, 625.0),
-        (455.0, 625.0),
-        (495.0, 860.0),
-        (195.0, 860.0),
-        (115.0, 725.0),
+        (134., 606.), (437., 606.), (490., 845.), (232., 852.),
+        (170., 790.), (112., 720.),
     ],
     obstacles=[
-        [(210.0, 665.0), (355.0, 665.0), (365.0, 720.0), (200.0, 720.0)],
-        [(195.0, 615.0), (295.0, 615.0), (295.0, 642.0), (195.0, 642.0)],
+        [(181., 627.), (317., 604.), (432., 665.), (268., 704.)],
+        [(110., 715.), (156., 767.), (215., 857.), (90., 862.)],
     ],
     waypoints={
         "wp_stove": (165.0, 675.0),
-        "wp_chest": (245.0, 652.0),
+        "wp_chest": (177., 618.),
+        "wp_bed": (218., 789.),
+        "wp_window": (429., 622.),
         "wp_door": (440.0, 675.0),
         "wp_south_west": (185.0, 765.0),
         "wp_south_east": (415.0, 765.0),
@@ -164,7 +163,8 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
     },
     edges=[
         ("wp_stove", "wp_chest"),
-        ("wp_chest", "wp_door"),
+        ("wp_south_west", "wp_bed"),
+        ("wp_window", "wp_door"),
         ("wp_stove", "wp_south_west"),
         ("wp_south_west", "wp_hatch_stand"),
         ("wp_hatch_stand", "wp_south_east"),

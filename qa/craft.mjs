@@ -42,7 +42,7 @@ try {
     await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
     const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".hearth,.story-panel,.oak-modal,.home")].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className));
     assert.deepEqual(overflow,[]);
-    await page.screenshot({timeout:30000,animations:"disabled",path:new URL("../docs/043/screens/"+process.argv[2]+"-"+name+".png",import.meta.url).pathname});
+    await page.screenshot({timeout:30000,animations:"disabled",path:new URL("../docs/044/screens/"+process.argv[2]+"-"+name+".png",import.meta.url).pathname});
   };
 
   await page.addInitScript(()=>{
@@ -86,6 +86,13 @@ try {
   }
   await page.locator(".home").waitFor();
   await shot("hut");
+  const resting=page.waitForResponse(r=>r.url().endsWith("/v030/command"));
+  await page.locator(".fixture.bed").click();
+  assert.equal((await (await resting).json()).arrived,"bed");
+  await page.waitForFunction(()=>!document.querySelector("footer button:disabled"));
+  const fire=await page.locator(".hearth-scene").getAttribute("data-fire");
+  assert.ok(["cold","prepared","burning","dying","damaged"].includes(fire));
+  assert.equal(await page.locator(".flames").count(),["burning","dying"].includes(fire)?1:0);
   await page.locator(".home .hut").click();
   await page.locator(".community").waitFor();
   await shot("council");

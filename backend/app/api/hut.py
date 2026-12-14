@@ -160,7 +160,18 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     if body.revision!=flags.get("community_rev",0):
         raise HTTPException(409,"Запасы изменились. Проверьте ларь.")
     stock=dict(house.shared_storage)
-    if body.code=="reinforce":
+    if body.code in {"fuel", "ignite", "mend_stove"}:
+        import time
+        from app.domains.hut.hearth import change
+        if (char.narrative or {}).get("room", "izba") != "izba":
+            raise HTTPException(409, "Поднимись в избу")
+        try:
+            note = change(flags, stock, body.code, int(time.time()))
+            if body.code == "ignite":
+                char.has_chill = False
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+    elif body.code=="reinforce":
         if house.door_hp>=house.door_max_hp or stock.get("dry_branch",0)<1:
             raise HTTPException(409,"Для ремонта нужен сухой сук и повреждённая дверь")
         stock["dry_branch"]-=1

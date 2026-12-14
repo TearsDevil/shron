@@ -134,8 +134,8 @@ def recovery(raw):
     return max(0, math.ceil(raw.get("recover_until", 0) - time.time()))
 
 
-def rest(char, raw, now):
-    elapsed = max(0, now - raw.get("rest", now))
+def rest(char, raw, now, extra=0):
+    elapsed = max(0, now - raw.get("rest", now)) + extra
     strength, raw["rest_s"] = divmod(elapsed + raw.get("rest_s", 0), 10)
     healing, raw["rest_h"] = divmod(elapsed + raw.get("rest_h", 0), 30)
     char.stamina = min(char.max_stamina, char.stamina + strength)
@@ -391,11 +391,15 @@ async def advance(db, char, action):
     if not edge:
         check(raw.get("room","izba") == "izba", "Поднимись в сруб")
         check(char.status in {CharacterStatus.IDLE,CharacterStatus.INFIRMARY}, "Сначала заверши текущее дело")
-        rest(char,raw,now)
+        from app.domains.hut.hearth import warmth
+        house = await db.get(Hut, char.hut_id)
+        flags = house.world_flags or {}
+        rest(char, raw, now, warmth(flags, raw, now))
+        if flags.get("stove044", {}).get("until", 0) > now:
+            char.has_chill = False
         if action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             area = action.removeprefix("depart:")
-            house = await db.get(Hut,char.hut_id)
             check(area in list(areas)[:house.season_chapter], "Открой соответствующий этаж")
             flags = set(raw.get("trail_flags", []))
             pending = dict(raw.get("pending", {}))

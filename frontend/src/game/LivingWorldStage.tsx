@@ -3,18 +3,22 @@ import React from "react";
 
 export const art = "/assets/0.3.0/";
 export type Point = [number,number];
+export const placement = ([x,y]:Point) => ({
+  ...feet([x,y] as Point), zIndex:Math.round(y),
+  transform:"translate(-50%,-100%) scale("+Math.max(.84,Math.min(1.12,.84+(y-600)/940))+")"
+});
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
 type Props = {
-  broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
+  fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; label?:string;
 };
 
-export function LivingWorldStage({broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
-  const lit = done || flags.includes("stove_lit");
+export function LivingWorldStage({fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
+  const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
-  const titles:Record<string,string>={door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
+  const titles:Record<string,string>={bed:"Отдохнуть на лежанке",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
   const look = (preset || "preset_m_wanderer_0").slice(0,-2);
   const [frame,change]=React.useState(0);
   React.useEffect(()=>{
@@ -27,7 +31,7 @@ export function LivingWorldStage({broken,others,room,flags,preset,target,positio
   const object = (id:string, x:number,y:number,width:number,height:number) =>
     (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),width:width/5.4+"%",height:height/9.6+"%"}}
       aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}></button>;
-  return <div className={["hearth-scene",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+  return <div data-fire={done?fire:undefined} className={["hearth-scene",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
       <img className="tools" alt="" src="/assets/041/tools.webp"/>
@@ -39,6 +43,8 @@ export function LivingWorldStage({broken,others,room,flags,preset,target,positio
       {object("stairs",300,310,105,156)}
     </> : <>
       {broken && done && <img className="breach" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
+      {done && <img className="bedding" src="/assets/044/bedding.svg" alt=""/>}
+      {object("bed",87,844,155,102)}
       {object("door",478,583,91,198)}
       {object("stove",107,550,106,107)}
       {object("chest",246,567,106,88)}
@@ -49,11 +55,11 @@ export function LivingWorldStage({broken,others,room,flags,preset,target,positio
       {lit && <div className="sparks" aria-hidden="true"><i/><i/><i/></div>}
       <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>
       {lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
-      <img className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
+      <img style={{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
     </>}
     <div className="dusk"/>
-    {done && others.filter(r=>r.pos_y>=.64 && r.pos_y<=.9).map(r=><div className="traveller neighbor" key={r.id} style={feet([r.pos_x*540,r.pos_y*960])}><small>{r.name}</small><img alt="" src={art+"characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></div>)}
-    <div className="traveller" ref={hero} style={feet(position)}>
+    {done && others.map(r=><div className="traveller neighbor" key={r.id} style={placement([r.pos_x*540,r.pos_y*960])}><small>{r.name}</small><img alt="" src={art+"characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></div>)}
+    <div className="traveller" ref={hero} style={placement(position)}>
       <img data-walking={walking} src={art+"characters/"+look+
         (walking?"_walk_"+frame:frame?"_idle_1":"_0")+".png"} alt=""/>
     </div>

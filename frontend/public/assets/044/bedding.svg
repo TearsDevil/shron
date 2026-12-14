@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 160">
+<defs>
+ <linearGradient id="linen" x2=".25" y2="1"><stop stop-color="#b29a71"/><stop offset=".62" stop-color="#756348"/><stop offset="1" stop-color="#413523"/></linearGradient>
+ <pattern id="wool" width="6" height="4" patternUnits="userSpaceOnUse"><path d="M0 0l6 4M-3 2l3 2" stroke="#150e09" opacity=".38"/></pattern>
+ <path id="rug" d="M-4 19Q17 11 36 15L195 124Q188 131 164 139L57 78 0 59Z"/>
+</defs>
+<g stroke="#1c140e" stroke-linejoin="round">
+ <use href="#rug" fill="url(#linen)" stroke-width="4"/>
+ <use href="#rug" fill="url(#wool)"/>
+ <path fill="#612f21" stroke-width="2" d="M121 74l-42 18 55 35 34-22z"/>
+ <path fill="none" stroke="#b2895a" stroke-width="2" d="M91 93l33-14m-27 18 33-14m-12 27 32-14m-26 18 32-14"/>
+ <path fill="#c59965" d="M104 97l9-6 8 2-8 6zm16 5 9-6 8 2-8 6z"/>
+ <path fill="url(#linen)" stroke-width="3" d="M-3 19Q-1 4 25 9L73 39Q74 52 49 58L-4 38Z"/>
+ <path fill="none" d="M2 13l39 24q14 12 25 5M2 29l41 23m9 0 11-4M149 128l15 7 21-9"/>
+</g></svg>

@@ -39,7 +39,7 @@ export function Stock(){
  return <div className="stock">{Object.entries(stock).map(([k,n])=><span key={k}><Goods code={k}/> ×{n}</span>)}</div>
 }
 
-export function Community({repair=false}:{repair?:boolean}){
+export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boolean}){
  const {hut,me}=useGameStore(s=>s.snapshot!);
  const [busy,wait]=useState(false);
  const [note,show]=useState("");
@@ -58,6 +58,24 @@ export function Community({repair=false}:{repair?:boolean}){
  }
  const materials=me.inventory.filter(i=>i.category==="RESOURCE");
  const needBranch=!hut.shared_storage.dry_branch;
+ if(stove){
+   const fire=hut.hearth;
+   if(!fire)return <p>Сверяем состояние печи…</p>;
+   const {state,seconds,bonus}=fire;
+   const required=state==='cold'?fire.cost:1;
+   const label={cold:"Печь остыла",prepared:"Растопка готова",burning:"Дрова горят",dying:"Угли догорают",damaged:"Заслонка треснула"}[state];
+   return <div aria-live="polite">
+    <h3>{label}</h3>
+    {seconds>0 ? <p>Тепла ещё на {Math.ceil(seconds/60)} мин. Здоровье и силы восстанавливаются на {bonus}% быстрее.</p> :
+     state==="prepared" ? <button className="birch-choice" disabled={busy} onClick={()=>void act("ignite")}>Высечь искру</button> :
+     <>
+      <p>В общем ларе сухих сучьев · {hut.shared_storage.dry_branch||0}</p>
+      {(hut.shared_storage.dry_branch||0)<required ? <button className="birch-choice" onClick={()=>useGameStore.getState().setActiveModal("CHEST")}>В ларь · нужно {required}</button> :
+       <button disabled={busy} className="birch-choice" onClick={()=>void act(state==="cold"?"fuel":"mend_stove")}>{state==="cold"?"Уложить растопку":"Починить заслонку"} · сухой сук ×{required}</button>}
+     </>}
+    <small>{note}</small>
+   </div>
+ }
  return <div>
   <small role="status">{note||hut.world_flags.community_note}</small>
   {repair ? <>

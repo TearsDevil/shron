@@ -1,0 +1,68 @@
+name: Shelter checks
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['backend/**', 'frontend/**', 'game_data/**', 'qa/**']
+  push:
+    branches: [feature/0.4.4-living-shelter]
+    paths: ['backend/**', 'frontend/**', 'game_data/**', 'qa/**']
+permissions:
+  contents: read
+concurrency:
+  group: shelter-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: craft_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    env:
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/craft_test
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/craft_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd frontend && npm ci && npm run build
+      - run: cd backend && pip install . && alembic upgrade head && pytest -q
+        if: always()
+      - run: |
+          pg="${{ job.services.postgres.id }}"
+          docker exec "$pg" pg_dump -U postgres -Fc craft_test > "$RUNNER_TEMP/check.dump"
+          docker exec "$pg" createdb -U postgres check_restore
+          docker exec -i "$pg" pg_restore -e -U postgres -d check_restore < "$RUNNER_TEMP/check.dump"
+          for db in craft_test check_restore; do
+            docker exec "$pg" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d "$db" -c 'select version_num, (select count(*) from characters), (select count(*) from items), (select count(*) from huts) from alembic_version'
+            docker exec "$pg" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d "$db" -c "select md5(string_agg(to_jsonb(c)::text, ',' order by id)) from characters c union all select md5(string_agg(to_jsonb(h)::text, ',' order by id)) from huts h union all select md5(string_agg(to_jsonb(i)::text, ',' order by id)) from items i" > "$RUNNER_TEMP/$db.md5"
+          done
+          cmp "$RUNNER_TEMP/craft_test.md5" "$RUNNER_TEMP/check_restore.md5"
+      - run: |
+          npm install --no-save playwright-core
+          mkdir -p docs/044/screens
+          BOT_TOKEN=123456:LOCAL_TEST_BOT python -m uvicorn app.main:app --port 58000 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58000/ready
+          for width in 320 390 402; do CHROME=$(which google-chrome) node qa/craft.mjs "$width"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: craft-mobile
+          path: docs/044/screens

@@ -61,8 +61,13 @@ def view(char):
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
+    if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
+        result["position"]=[185,765]
     if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
         result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
+        result["position"]=raw.get("position", [185,765])
+        if result["room"]=="izba" and not hut.is_point_walkable(tuple(result["position"])):
+            result["position"]=[185,765]
         if result["room"]=="cellar_1":
             result["title"]="Сырая клеть · Мастерская"
             if not cellar.is_point_walkable(tuple(result["position"])):
@@ -121,7 +126,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return view(char)
     if current["done"]:
         nav = hut if current["room"] == "izba" else cellar
-        targets = {"izba":{"stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
+        targets = {"izba":{"bed":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
                    "cellar_1":{"up":"stairs","bench":"workbench"}}
         target = targets[current["room"]].get(action)
         goal = body.goal if action=="walk" else nav.waypoints.get("wp_"+str(target))
@@ -129,6 +134,12 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         if not route:
             raise HTTPException(409,"Туда не пройти")
         room = current["room"]
+        if action=="bed":
+            char.narrative={**(char.narrative or {}),"position":goal,"resident":True}
+            char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
+            await survival.advance(db, char, "rest")
+            await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+            return {**view(char),"route":route,"arrived":"bed"}
         if action=="down":
             room,goal="cellar_1",cellar.waypoints["wp_stairs"]
         elif action=="up":

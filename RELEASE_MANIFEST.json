@@ -1,6 +1,7 @@
 {
-  "version": "0.4.2",
-  "rollback": "a6260f114d6fff228863555c1c984bcdf569da35",
+  "version": "0.4.4",
+  "rollback": "9222b5773888bb181f159c41eb6f907d3f932b27",
+  "rollback_deploy": "dep-dcfo46vb9u1s73cd6920",
   "revision": "0003_last_hearth",
-  "changes": "Цена выживания. Община, опасные вылазки, восстановление, движение и синхронизация HUD"
+  "changes": "Живое убежище"
 }

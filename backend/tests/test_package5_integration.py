@@ -268,6 +268,21 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
         assert state["done"] and state["revision"]==rev+1
 
     assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[40,50]})).status_code==409
-    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[440,675]})
+    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[385,620]})
     assert result.status_code==200 and len(result.json()["route"])>=3
-    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[440,675]
+    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[385,620]
+
+
+    deposit={"code":"dry_branch","revision":house["world_flags"]["community_rev"]}
+    house=(await client.post("/hut/community",headers=headers,json=deposit)).json()["snapshot"]["hut"]
+    for code,phase in [("fuel","prepared"), ("ignite","burning")]:
+        change={"code":code,"revision":house["world_flags"]["community_rev"]}
+        replies=await asyncio.gather(*(client.post("/hut/community",headers=headers,json=change) for _ in range(2)))
+        assert sorted(r.status_code for r in replies)==[200,409]
+        house=next(r.json()["snapshot"]["hut"] for r in replies if r.status_code==200)
+        assert house["hearth"]["state"]==phase
+        assert house["shared_storage"]["dry_branch"]==old["shared_storage"].get("dry_branch",0)
+    body={"revision":3,"action":"bed"}
+    replies=await asyncio.gather(*(client.post("/v030/command",headers=headers,json=body) for _ in range(2)))
+    assert all(r.json()["revision"]==4 for r in replies)
+    assert sum(r.json().get("arrived")=="bed" for r in replies)==1

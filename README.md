@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **0.4.3** — «Ремесло выживших». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
+Релиз **0.4.4** — «Живое убежище». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
@@ -31,7 +31,11 @@ docker compose up --build -d
 
 [Описание 0.4.3](docs/HANDOFF_043.md) · [Снимки](docs/043/screens) · [Атлас](docs/043/atlas.json) · [Правила ремёсел](game_data/workshop_043.json)
 
-## Render 0.4.3
+## Убежище
+
+Внеси два сухих сука в общий ларь. У печи уложи растопку и высеки искру. Лежанка слева покажет восстановленные здоровье и силы. [Устройство печи и проверка](docs/HANDOFF_044.md).
+
+## Render 0.4.4
 
 Сервис `shron-game` собирается из корневого Dockerfile. При старте образ применяет
 `alembic upgrade head` к настроенной базе PostgreSQL и запускает FastAPI.
@@ -46,4 +50,4 @@ docker compose up --build -d
 
 Правила вылазок и события хранятся в `game_data/survival_042.json`. Община объединяет подготовку к осаде, развитие этажей и общие запасы. Карта доступна у двери.
 
-Для отката приложения выберите в Render деплой 0.4.2 `dep-dcfh4d5g1s2s73aj135g`. Схема БД не менялась.
+Для отката приложения выберите в Render деплой 0.4.3 `dep-dcfo46vb9u1s73cd6920`. Схема БД не менялась.
