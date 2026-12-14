@@ -1,7 +1,7 @@
 name: Expedition data
 on:
-  push:
-    branches: [feature/0.4.5-expedition-content]
+  pull_request:
+    branches: [main]
     paths: ['qa/content045/**','.github/workflows/content045.yml']
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: node qa/content045/check.mjs
   baseline:
-    if: contains(github.event.head_commit.message, '[smoke044]')
+    if: github.head_ref == 'feature/0.4.5-expedition-content'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
