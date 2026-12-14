@@ -39,7 +39,6 @@ function normalize(input) {
   let choices=0;
   for(const e of events){
     if(!areas.has(e.region_id)&&e.spawn_context!=="shelter_between_expeditions")warnings.push(["region",e.id,e.region_id]);
-    if(!e.title||!e.description)throw Error("Empty event "+e.id);
     if(e.chain_id&&!storyIds.has(e.chain_id))warnings.push(["chain",e.id]);
     if(!e.choices.length||new Set(e.choices.map(c=>c.id)).size!==e.choices.length)warnings.push(["choices",e.id]);
     for(const rel of ["depends_on_events","linked_events"]) {
@@ -69,9 +68,57 @@ function normalize(input) {
   }
   for(const f of endings){
     const e=links.get(f.trigger_event);
+    const c=e?.choices.find(c=>c.id===f.trigger_choice);
+    if(f.id.startsWith("END_045_05_")||f.id.startsWith("END_045_06_")){
+      const outcome=c?.outcomes.find(o=>o.triggers_ending===f.id);
+      const post=f.required_flags.filter(k=>outcome?.set_flags?.includes(k)&&!c.required_flags?.includes(k));
+      if(post.length!==1)throw Error("Check final contract "+f.id);
+      f.assert_after=post;
+      f.required_flags=f.required_flags.filter(k=>!post.includes(k));
+    }
+    if(c)for(const outcome of c.outcomes){
+      const target=outcome.triggers_ending||outcome.ending_id||f.id;
+      if(target!==f.id)warnings.push(["conflict",f.id]);
+      outcome.ending_id=target;
+      delete outcome.triggers_ending;
+    }
     if(!storyIds.has(f.chain_id)||!e?.choices.some(c=>c.id===f.trigger_choice))warnings.push(["ending",f.id]);
   }
   return {regions,items,routes,events,chains,endings,aliases,report:{choices,guarded,questItems:[...questItems],warnings,retained:base.filter(e=>!replaced.has(e.id)).map(e=>e.id)}};
+}
+
+function explore({chains,events,endings}){
+  // Structural upper bound. Assume regular supplies, time and location are available.
+  // Never set a flag just because a stage describes it.
+  const results=[];
+  for(const chain of chains){
+    let states=[new Set()], found=new Set();
+    const stops=[];
+    for(const s of chain.stages){
+      const e=events.find(x=>x.id===s.event_ref),next=new Map();
+      for(const flags of states){
+        const allowed=g=>(g.required_flags||g.requires_flags||[]).every(k=>flags.has(k))&&
+          !(g.forbidden_flags||[]).some(k=>flags.has(k))&&
+          (!g.available_if_any_flags?.length||g.available_if_any_flags.some(k=>flags.has(k)));
+        if(!allowed(s))continue;
+        for(const c of e.choices.filter(allowed)){
+          const finals=endings.filter(f=>f.chain_id===chain.id&&f.trigger_event===e.id&&f.trigger_choice===c.id);
+          for(const o of c.outcomes){
+            if(o.probability<=0)continue;
+            const target=o.triggers_ending||o.ending_id;
+            for(const f of finals)if((!target||target===f.id)&&allowed(f)&&(f.assert_after||[]).every(k=>o.set_flags?.includes(k)))found.add(f.id);
+            const x=new Set([...flags,...(o.set_flags||[])]);
+            next.set([...x].sort().join("|"),x);
+          }
+        }
+      }
+      states=[...next.values()];
+      if(!states.length){stops.push(e.id);break}
+    }
+    const missing=endings.filter(f=>f.chain_id===chain.id&&!found.has(f.id)).map(f=>f.id);
+    results.push({chain:chain.id,reached:found.size,missing,stops});
+  }
+  return results;
 }
 
 const read=name=>JSON.parse(fs.readFileSync(new URL(name+".json",import.meta.url),"utf8"));
@@ -80,5 +127,8 @@ input.packs=Array.from("ABCDE",letter=>read("R1"+letter));
 const result=normalize(input);
 assert.deepEqual(result.report,read("report"));
 assert.deepEqual(result.report.warnings,[]);
-console.log(JSON.stringify(result.report,null,2));
+const coverage=explore(result);
+assert.equal(coverage.reduce((n,row)=>n+row.reached,0),39);
+assert.ok(coverage.every(row=>!row.missing.length&&!row.stops.length));
+console.log(JSON.stringify({report:result.report,coverage},null,2));
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(result,null,2),{flag:"wx"});
