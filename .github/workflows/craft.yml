@@ -46,21 +46,6 @@ jobs:
           BOT_TOKEN=123456:LOCAL_TEST_BOT python -m uvicorn app.main:app --port 58000 &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58000/ready
           for width in 320 390 402; do CHROME=$(which google-chrome) node qa/craft.mjs "$width"; done
-      - run: |
-          pip install pillow
-          python - <<'PY'
-          import base64,io,pathlib
-          from PIL import Image
-          for k in ['390-bench','320-prep','402-bag']:
-              path=pathlib.Path('docs/043/screens/'+k+'.png')
-              if not path.exists():continue
-              img=Image.open(path)
-              buf=io.BytesIO()
-              img.save(buf,'WEBP',quality=77)
-              data=base64.b64encode(buf.getvalue()).decode()
-              for i in range(0,len(data),2500): print('WEB043',k,data[i:i+2500])
-          PY
-        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with:

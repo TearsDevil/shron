@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **0.4.2** — «Цена выживания». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
+Релиз **0.4.3** — «Ремесло выживших». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
@@ -25,7 +25,13 @@ docker compose up --build -d
 Проверьте `/health`, главную страницу и открытие игры через Telegram.
 Путь обучения и вылазка восстанавливаются по GET `/v030/snapshot`.
 
-## Render 0.4.2
+## Мастерская
+
+В клети выбери профессию, раскрой рецепт и разложи материалы. Проверь качество и характеристики до изготовления. В сумке можно сравнить вещи, починить их и применить припасы. На опушке пригодится силок, в топи — удочка.
+
+[Описание 0.4.3](docs/HANDOFF_043.md) · [Снимки](docs/043/screens) · [Атлас](docs/043/atlas.json) · [Правила ремёсел](game_data/workshop_043.json)
+
+## Render 0.4.3
 
 Сервис `shron-game` собирается из корневого Dockerfile. При старте образ применяет
 `alembic upgrade head` к настроенной базе PostgreSQL и запускает FastAPI.
@@ -40,4 +46,4 @@ docker compose up --build -d
 
 Правила вылазок и события хранятся в `game_data/survival_042.json`. Община объединяет подготовку к осаде, развитие этажей и общие запасы. Карта доступна у двери.
 
-Для отката приложения выберите в Render деплой 0.4.1 `dep-dcf9vdqvcj2c73chjtk0`. Схема БД не менялась.
+Для отката приложения выберите в Render деплой 0.4.2 `dep-dcfh4d5g1s2s73aj135g`. Схема БД не менялась.
