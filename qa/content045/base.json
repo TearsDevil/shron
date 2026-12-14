@@ -1,0 +1,1757 @@
+{
+ "base": [
+  {
+   "id": "EVT_045_BW_01",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_02",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_03",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Крутой обрыв над лесным оврагом",
+   "description": "Тропа обрывается над глубоким оврагом, где внизу блестит коряга и виден тёмный лаз под корнями. Склон осыпается мелкой крошкой.",
+   "environment_threat": "Осыпающийся край склона и крутой спуск вниз — без опоры легко сорваться.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Закрепить пеньковую верёвку за ствол и спуститься в овраг",
+     "required_items": [
+      "ITM_045_HEMP_ROPE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_DARK_RESIN",
+        "RES_045_WOLF_SINEW"
+       ],
+       "set_flags": [
+        "FLAG_045_RAVINE_EXPLORED"
+       ],
+       "narrative": "Опираясь на верёвку, вы безопасно спускаетесь на дно оврага и собираете редкую смолу и жилы."
+      },
+      {
+       "probability": 0.25,
+       "injury": "minor",
+       "gear_wear": 10,
+       "narrative": "Камень соскользнул из-под сапога, оставив ссадину и лёгкий след на снаряжении."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Лезть вниз, цепляясь за корни голыми руками",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_DARK_RESIN"
+       ],
+       "stamina_cost": 15,
+       "narrative": "Вы с трудом спускаетесь, вымотавшись и зацепив смолу у корней."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "bleeding": true,
+       "loot_loss_fraction": 0.2,
+       "narrative": "Корень обломился — при падении вы рассекли руку и упустили часть походной добычи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Обойти овраг по верху и не спускаться",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "narrative": "Вы обходите опасный край, сохранив силы и вещи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_BW_04",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_05",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_06",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_07",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_08",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_09",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_BW_10",
+   "region_id": "REG_045_BLACKWOODS"
+  },
+  {
+   "id": "EVT_045_RM_01",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Ослабевший путник у топкой гати",
+   "description": "У полусгнившей гати сидит бледный человек, зажимая посиневшее предплечье; вокруг тянет тяжёлым болотным угаром. Рядом виднеются пузыри в тине.",
+   "environment_threat": "Болотный угар сгущается над водой, а у путника явные признаки яда.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Дать путнику полынный противоядный отвар",
+     "required_items": [
+      "ITM_045_WORMWOOD_DRAUGHT"
+     ],
+     "consume_items": [
+      "ITM_045_WORMWOOD_DRAUGHT"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "set_flags": [
+        "FLAG_045_SAVED_MIRE_TRAVELER"
+       ],
+       "delayed_effect_trigger": "DLY_045_SAVED_GUIDE_GIFT",
+       "loot_gain": [
+        "RES_045_MIRE_AMBER"
+       ],
+       "narrative": "Горький отвар приводит путника в чувство; перед уходом он оставляет вам кусок болотного янтаря."
+      },
+      {
+       "probability": 0.15,
+       "poison": "mild",
+       "set_flags": [
+        "FLAG_045_SAVED_MIRE_TRAVELER"
+       ],
+       "narrative": "Путник выжил, но пока вы возились у гати, вас зацепил болотный угар."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Попробовать вывести его на сухую тропу без снадобья",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "stamina_cost": 18,
+       "set_flags": [
+        "FLAG_045_TRAVELER_WEAKENED"
+       ],
+       "narrative": "Вы довели его до края топи, но потратили много сил."
+      },
+      {
+       "probability": 0.5,
+       "poison": "medium",
+       "set_flags": [
+        "FLAG_045_TRAVELER_LOST"
+       ],
+       "narrative": "Тяжёлый воздух топи ударил в голову, а путник сорвался в трясину."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Пройти мимо, не задерживаясь в угаре",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_LEFT_TRAVELER"
+       ],
+       "delayed_effect_trigger": "DLY_045_UNHELPED_GUILT",
+       "narrative": "Вы оставляете гать за спиной, унося тяжёлое молчание."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_RM_02",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_03",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_04",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_05",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_06",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_07",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_08",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_09",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_RM_10",
+   "region_id": "REG_045_ROTTEN_MIRE"
+  },
+  {
+   "id": "EVT_045_AG_01",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_02",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_03",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Тёмный склеп с вырезанной плитой",
+   "description": "В полутёмном склепе стена покрыта копотью и сырым мхом. В нише угадывается резная плита, но в глубине не разобрать знаков без яркого света.",
+   "environment_threat": "Сырая темень склепа скрывает провалы и неясные знаки на камне.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поднести смоляной факел и осмотреть резную плиту",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "set_flags": [
+        "FLAG_045_GRAVEYARD_CLUE_FOUND"
+       ],
+       "loot_gain": [
+        "RES_045_BONE_RELIC",
+        "RES_045_OLD_IRON"
+       ],
+       "narrative": "Яркое пламя высветило скрытую надпись о клятве Хранителей и тайный выступ с реликвией."
+      },
+      {
+       "probability": 0.2,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_GRAVEYARD_CLUE_FOUND"
+       ],
+       "narrative": "Вы прочли знак, но на выходе задели острую кромку плиты."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Ощупать плиту и нишу в темноте",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH"
+       ],
+       "narrative": "Пальцы нащупали лишь золу и крошку старого камня."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "bleeding": true,
+       "narrative": "Рука соскользнула по щербатому камню — глубокий порез и кровь."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не заходить вглубь склепа и вернуться к ограде",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "narrative": "Вы не стали испытывать судьбу в темноте склепа."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_04",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_05",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_06",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_07",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_08",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_09",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_AG_10",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD"
+  },
+  {
+   "id": "EVT_045_DV_01",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Окованный сундук в подполье избы",
+   "description": "Под прогнившими половицами брошенного двора стоит тяжёлый сундук с заржавевшим, но целым нутряным замком. Над головой поскрипывает балка.",
+   "environment_threat": "Шумный взлом может привлечь незваных гостей, а хрупкая балка сверху угрожает обвалом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Тихо вскрыть замок отмычкой и шилом",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_VILLAGE_CHEST_OPENED"
+       ],
+       "narrative": "Язычок замка подался без единого скрежета — внутри оказались добротные припасы и кованые гвозди."
+      },
+      {
+       "probability": 0.2,
+       "gear_wear": 15,
+       "stamina_cost": 10,
+       "narrative": "Замок заел, пришлось повозиться, погнув край шила."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Разбить замок тяжёлым ударом",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH"
+       ],
+       "gear_wear": 20,
+       "narrative": "Замок поддался ударам, но урон по снаряжению оказался ощутимым."
+      },
+      {
+       "probability": 0.5,
+       "injury": "medium",
+       "loot_loss_fraction": 0.25,
+       "narrative": "От грохота осыпалась балка и в кустах зашуршали тени — вы отступили с ушибом и потерей части добычи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Обыскать углы подполья и оставить сундук",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_LINEN_RAGS"
+       ],
+       "narrative": "Вы забрали ветошь и ушли, не поднимая шума."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_02",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_03",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_04",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_05",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_06",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_07",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_08",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_09",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_DV_10",
+   "region_id": "REG_045_DEAD_VILLAGE"
+  },
+  {
+   "id": "EVT_045_SM_01",
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Расколотый столб на Каменной меже",
+   "description": "Высокий межевой камень рассечён древней трещиной; по краям вырезаны знаки Хранителей, от которых тянет холодной сухостью.",
+   "environment_threat": "Знаки границы реагируют на прикосновение, а острые края камня легко рассекают кожу.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Приложить янтарный амулет межи и прочесть знак",
+     "required_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "consume_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "set_flags": [
+        "FLAG_045_MEZHA_CLUE_FOUND"
+       ],
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "narrative": "Янтарь потеплел в ладони, укротив холод камня; вы разобрали знак границы и взяли осколок."
+      },
+      {
+       "probability": 0.15,
+       "exhaustion": true,
+       "set_flags": [
+        "FLAG_045_MEZHA_CLUE_FOUND"
+       ],
+       "narrative": "Знак открылся, но от обратного толчка вас накрыла сильная усталость."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Коснуться знака без оберега",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "set_flags": [
+        "FLAG_045_MEZHA_CLUE_FOUND"
+       ],
+       "injury": "minor",
+       "narrative": "Вы уловили обрывок смысла, но камень обжёг холодом и оставил ссадину."
+      },
+      {
+       "probability": 0.6,
+       "temporary_curse": "CURSE_045_MEZHA_CHILL",
+       "exhaustion": true,
+       "narrative": "Холод межи сковал движения — на вас легло временное проклятие и истощение."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Пройти вдоль гряды, не прикасаясь к столбу",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_LICHEN_MOSS"
+       ],
+       "narrative": "Вы собрали мох с края гряды и продолжили путь."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_02",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_03",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_04",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_05",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_06",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_07",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_08",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_09",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_SM_10",
+   "region_id": "REG_045_STONE_MEZHA"
+  },
+  {
+   "id": "EVT_045_DM_01",
+   "region_id": "REG_045_DROWNED_MILL",
+   "title": "Застрявший в запруде ларец смотрителя",
+   "description": "Под обломками мельничного лотка в бурлящей воде виден край железного ларца. До него не дотянуться с берега, а доски под ногами мокрые.",
+   "environment_threat": "Стремительный поток у лотка и скользкие балки над глубокой водой.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Зацепить ларец костяным крюком-кошкой и вытянуть",
+     "required_items": [
+      "ITM_045_GRAPPLING_HOOK"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON",
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "set_flags": [
+        "FLAG_045_MILL_LEDGER_FOUND"
+       ],
+       "narrative": "Крюк надёжно зацепил скобу — вы вытянули ларец и нашли бумаги смотрителя."
+      },
+      {
+       "probability": 0.2,
+       "gear_wear": 15,
+       "stamina_cost": 12,
+       "narrative": "Ларец вытянут, но костяной крюк испытал сильную нагрузку."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Перебраться по мокрой балке и достать руками",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_WATER_SLIME"
+       ],
+       "poison": "mild",
+       "narrative": "Вы достали улов, но наглотались болотной взвеси."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "loot_loss_fraction": 0.3,
+       "narrative": "Нога соскользнула на мокрой балке — удар о дерево и потеря части добычи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Осмотреть запруду со стороны и идти дальше",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_MILL_TIMBER"
+       ],
+       "narrative": "Вы подобрали сухой обломок бруса у берега и двинулись дальше."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_02",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_03",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_04",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_05",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_06",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_07",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_08",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_09",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_DM_10",
+   "region_id": "REG_045_DROWNED_MILL"
+  },
+  {
+   "id": "EVT_045_SIS_01",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+   "title": "Алтарь у расколотого Идола",
+   "description": "Перед двумя половинами Идола лежит почерневший жертвенный камень. Вокруг стоит мёртвая тишина, а тени тянутся к центру круга.",
+   "environment_threat": "Гнетущая тишина и осквернённая земля святилища несут тяжёлые последствия.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Опереться на рябиновый оберег путника и осмотреть раскол",
+     "required_items": [
+      "ITM_045_ROWAN_WARD"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "set_flags": [
+        "FLAG_045_IDOL_RIFT_TRUTH"
+       ],
+       "loot_gain": [
+        "RES_045_IDOL_SHARD",
+        "RES_045_RITUAL_OCHRE"
+       ],
+       "narrative": "Рябиновый оберег удержал морок на расстоянии, позволив разглядеть следы переплавки на Идоле."
+      },
+      {
+       "probability": 0.25,
+       "injury": "minor",
+       "temporary_curse": "CURSE_045_IDOL_WHISPER",
+       "narrative": "Вы получили осколок, но шёпот капища оставил тревожный след."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Взять осколок с камня без защиты",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_IDOL_SHARD"
+       ],
+       "injury": "heavy",
+       "set_flags": [
+        "FLAG_045_IDOL_RIFT_TRUTH"
+       ],
+       "narrative": "Осколок достался ценой тяжёлого удара и глубокой раны."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "temporary_curse": "CURSE_045_IDOL_WHISPER",
+       "loot_loss_fraction": 0.35,
+       "narrative": "Капище ответило резким толчком — вы едва унесли ноги, потеряв часть добычи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отступить за пределы каменного круга",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "narrative": "Вы вышли из круга, сохранив рассудок и припасы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SIS_02",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_03",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_04",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_05",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_06",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_07",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_08",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_09",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_SIS_10",
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE"
+  },
+  {
+   "id": "EVT_045_RR_01",
+   "region_id": "REG_045_ROOT_RIFT",
+   "title": "Пропасть под сплетением корней",
+   "description": "В глубине разлома открывается отвесный уступ, обвитый толстыми корнями, откуда доносится тёплый гул земли и запах гари.",
+   "environment_threat": "Глубокий спуск и жар из недр быстро выматывают и грозят срывом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Спуститься по закреплённой пеньковой верёвке",
+     "required_items": [
+      "ITM_045_HEMP_ROPE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_RIFT_ORE",
+        "RES_045_ROOT_HEARTWOOD"
+       ],
+       "set_flags": [
+        "FLAG_045_RIFT_DEPTHS_REACHED"
+       ],
+       "narrative": "Верёвка выдержала спуск — внизу вы нашли редкую руду разлома и сердцевину корня."
+      },
+      {
+       "probability": 0.25,
+       "exhaustion": true,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_RIFT_DEPTHS_REACHED"
+       ],
+       "narrative": "Жар и дым вымотали вас на подъёме, оставив ссадину и усталость."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Спуститься по корням без страховки",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_RIFT_ORE"
+       ],
+       "exhaustion": true,
+       "injury": "medium",
+       "narrative": "Вы добрались до руды, но спуск отнял почти все силы и оставил рану."
+      },
+      {
+       "probability": 0.6,
+       "injury": "heavy",
+       "bleeding": true,
+       "loot_loss_fraction": 0.4,
+       "narrative": "Корень поддался — тяжёлое падение, кровотечение и утрата части груза."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Держаться верхнего уступа и не спускаться в провал",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "narrative": "Вы не стали спускаться вглубь разлома, поберёгши силы для возвращения."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_RR_02",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_03",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_04",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_05",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_06",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_07",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_08",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_09",
+   "region_id": "REG_045_ROOT_RIFT"
+  },
+  {
+   "id": "EVT_045_RR_10",
+   "region_id": "REG_045_ROOT_RIFT"
+  }
+ ],
+ "regions": [
+  {
+   "id": "REG_045_BLACKWOODS",
+   "name": "Чернолесье",
+   "tier": 1,
+   "unlock_condition": {
+    "default_unlocked": true,
+    "requires_tutorial_complete": true
+   },
+   "artistic_description": "Густой бор старых елей и почерневших сосен, где кроны смыкаются в плотный свод, а хвоя заглушает каждый шаг. Даже в полдень здесь пахнет сырой смолой и прелым листом, словно лес дышит ровно и настороженно.",
+   "terrain_features": [
+    "буреломные завалы",
+    "мшистые овраги",
+    "узкие звериные тропы",
+    "глухие развилки у корней"
+   ],
+   "unique_inhabitants": [
+    "лесные упыри-следопыты",
+    "одичавшие волчьи стаи",
+    "бродячие сборщики смолы"
+   ],
+   "resources": [
+    "RES_045_DARK_RESIN",
+    "RES_045_DRY_KINDLING",
+    "RES_045_WOLF_SINEW",
+    "RES_045_FOREST_HERBS"
+   ],
+   "secrets": [
+    "Зарубки старых межевиков на смолистых стволах",
+    "Тайник лесничего под выворотнем ели"
+   ],
+   "dangers": [
+    "засады в буреломе",
+    "потеря тропы в сумерках",
+    "ранения о сучья и когти"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_BW_MIRE",
+     "to": "REG_045_ROTTEN_MIRE",
+     "type": "foot_trail",
+     "risk_profile": "moderate"
+    },
+    {
+     "route_id": "RTE_045_BW_MEZHA",
+     "to": "REG_045_STONE_MEZHA",
+     "type": "ridge_path",
+     "risk_profile": "moderate"
+    },
+    {
+     "route_id": "RTE_045_BW_VILLAGE",
+     "to": "REG_045_DEAD_VILLAGE",
+     "type": "overgrown_cart_track",
+     "risk_profile": "high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Сквозь просветы виден рельеф троп и свежие следы; легче распознать звериные лёжки и сухую хворостину.",
+    "night": "В темноте ветви кажутся сгорбленными фигурами, учащаются внезапные атаки из-за стволов и быстрее падает выносливость."
+   },
+   "main_story_link": "Первые следы Чёрного Мора в чаще: смола и кора несут тёмный налёт, а старые зарубки намекают на утраченный порядок Хранителей Межи."
+  },
+  {
+   "id": "REG_045_ROTTEN_MIRE",
+   "name": "Гнилая топь",
+   "tier": 2,
+   "unlock_condition": {
+    "requires_completed_expeditions": 1,
+    "recommended_items": [
+     "ITM_045_BOG_MOSS_PAD",
+     "ITM_045_WORMWOOD_DRAUGHT"
+    ]
+   },
+   "artistic_description": "Тягучая чаща из осоки, почерневшего ольховника и маслянистых окон стоячей воды. Под каждым шагом чавкает ржавая жижа, а над кочками стелется сладковато-тухлый туман.",
+   "terrain_features": [
+    "зыбучие окна",
+    "гнилые гати",
+    "островные кочки с камышом",
+    "топкие протоки"
+   ],
+   "unique_inhabitants": [
+    "болотные пиявочники",
+    "гнилые бродяги",
+    "гадюки-осочницы"
+   ],
+   "resources": [
+    "RES_045_MIRE_AMBER",
+    "RES_045_BITTER_WORMWOOD",
+    "RES_045_BOG_IRON",
+    "RES_045_REED_FIBER"
+   ],
+   "secrets": [
+    "Затопленная ладья с окованным ларцом",
+    "Следы тайных переправ через трясину"
+   ],
+   "dangers": [
+    "болотное отравление",
+    "увязание с потерей части добычи",
+    "провалы в ледяную жижу"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_RM_MILL",
+     "to": "REG_045_DROWNED_MILL",
+     "type": "causeway_ruins",
+     "risk_profile": "high"
+    },
+    {
+     "route_id": "RTE_045_RM_BW",
+     "to": "REG_045_BLACKWOODS",
+     "type": "moss_bank",
+     "risk_profile": "moderate"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Различимы сухие кочки и края зыбучих окон; легче вовремя отступить от гари и пузырей.",
+    "night": "Болотный туман скрывает границу твёрдой земли, усиливается риск отравления и блужданий."
+   },
+   "main_story_link": "Топь впитывает стекающий с возвышенностей Чёрный Мор; в тёмной воде сохранились следы древних ритуалов усмирения."
+  },
+  {
+   "id": "REG_045_ABANDONED_GRAVEYARD",
+   "name": "Заброшенный погост",
+   "tier": 2,
+   "unlock_condition": {
+    "requires_flags": [
+     "FLAG_045_EXPEDITION_INITIATED"
+    ],
+    "requires_completed_expeditions": 1
+   },
+   "artistic_description": "Покосившиеся деревянные кресты, провалившиеся могильные холмы и заросшая кирпичная часовня без крыши. Ветер перебирает сухую полынь и поскрипывает обломанными ставнями склепа.",
+   "terrain_features": [
+    "провалы старых могил",
+    "руины часовни",
+    "ограда из замшелого камня",
+    "заросли полыни и крапивы"
+   ],
+   "unique_inhabitants": [
+    "погостные упыри",
+    "могильные вороны-падальщики",
+    "чёрные копатели"
+   ],
+   "resources": [
+    "RES_045_OLD_IRON",
+    "RES_045_GRAVE_ASH",
+    "RES_045_WAX_STUB",
+    "RES_045_BONE_RELIC"
+   ],
+   "secrets": [
+    "Поминальный список под плитой часовни",
+    "Скрытый ход в старый семейный склеп"
+   ],
+   "dangers": [
+    "провалы грунта и кровотечение",
+    "проклятые реликвии",
+    "ночные вылазки нечисти"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_AG_VILLAGE",
+     "to": "REG_045_DEAD_VILLAGE",
+     "type": "old_procession_path",
+     "risk_profile": "high"
+    },
+    {
+     "route_id": "RTE_045_AG_MEZHA",
+     "to": "REG_045_STONE_MEZHA",
+     "type": "stone_wall_gap",
+     "risk_profile": "high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Видны провалы земли и старые надписи; нечисть чаще прячется в тенях часовни и склепов.",
+    "night": "Над могилами сгущается холодная дымка, возрастает шанс встреч с упырями и получения проклятий."
+   },
+   "main_story_link": "Здесь хоронили жертв ранних вспышек Мора; надписи на плитах связывают погост с клятвами Хранителей Межи."
+  },
+  {
+   "id": "REG_045_DEAD_VILLAGE",
+   "name": "Мёртвая деревня",
+   "tier": 3,
+   "unlock_condition": {
+    "requires_completed_expeditions": 2
+   },
+   "artistic_description": "Пустые срубы с выбитыми окнами, обвалившиеся крыши и одичавшие яблони среди бурьяна. На утоптанной улице всё ещё видны следы поспешного бегства, а в пустых дворах гуляет сквозняк.",
+   "terrain_features": [
+    "полуразрушенные избы",
+    "сухие колодцы и погреба",
+    "заросшие огороды",
+    "старый плетень"
+   ],
+   "unique_inhabitants": [
+    "одичавшие псы",
+    "мародёры-одиночки",
+    "тени покинутых дворов"
+   ],
+   "resources": [
+    "RES_045_SEASONED_TIMBER",
+    "RES_045_FORGED_NAILS",
+    "RES_045_LINEN_RAGS",
+    "RES_045_HOUSEHOLD_STASH"
+   ],
+   "secrets": [
+    "Записка в подполье старостиного двора",
+    "Тайник с припасами под порогом кузницы"
+   ],
+   "dangers": [
+    "обрушение гнилых балок",
+    "засады мародёров",
+    "ранения о ржавое железо"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_DV_MILL",
+     "to": "REG_045_DROWNED_MILL",
+     "type": "mill_lane",
+     "risk_profile": "high"
+    },
+    {
+     "route_id": "RTE_045_DV_SHRINE",
+     "to": "REG_045_SHATTERED_IDOL_SHRINE",
+     "type": "forest_cut",
+     "risk_profile": "very_high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Легко заметить шаткие перекрытия и укрытия в дворах; мародёры реже рискуют выходить на открытое место.",
+    "night": "В пустых избах раздаётся стук и скрип, повышается риск засад и потери припасов."
+   },
+   "main_story_link": "Деревня павшей ветви рода показывает, что случилось с теми, кто нарушил запрет и не укрылся за надёжной печатью."
+  },
+  {
+   "id": "REG_045_STONE_MEZHA",
+   "name": "Каменная межа",
+   "tier": 3,
+   "unlock_condition": {
+    "requires_completed_expeditions": 2
+   },
+   "artistic_description": "Древняя гряда замшелых валунов и вкопанных плит, тянущаяся вдоль каменистого гребня. Поверхность камней изрезана выветренными знаками, а ветер здесь звенит о сухую ковыль-траву.",
+   "terrain_features": [
+    "каменная гряда",
+    "межевые столбы с резьбой",
+    "расселины между плит",
+    "каменистые склоны"
+   ],
+   "unique_inhabitants": [
+    "каменные сторожа",
+    "горные хищники",
+    "странствующие межевики"
+   ],
+   "resources": [
+    "RES_045_BOUNDARY_FLINT",
+    "RES_045_ANCIENT_RUNE_CHIP",
+    "RES_045_LICHEN_MOSS",
+    "RES_045_STRONG_CORD"
+   ],
+   "secrets": [
+    "Знак на центральном межевом камне",
+    "Скрытый лаз под расщелиной границы"
+   ],
+   "dangers": [
+    "срывы на острых камнях",
+    "истощение на открытом ветру",
+    "опасные знаки границы"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_SM_SHRINE",
+     "to": "REG_045_SHATTERED_IDOL_SHRINE",
+     "type": "crest_trail",
+     "risk_profile": "very_high"
+    },
+    {
+     "route_id": "RTE_045_SM_RIFT",
+     "to": "REG_045_ROOT_RIFT",
+     "type": "stone_chasm",
+     "risk_profile": "very_high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Отчётливо видны выемки знаков и трещины в плитняке; проще выбрать надёжную опору на склоне.",
+    "night": "Ледяной ветер усиливает истощение, а знаки на меже начинают откликаться на приближение путника."
+   },
+   "main_story_link": "Каменная межа — физическая граница древнего договора Хранителей Межи, сдерживавшего распространение Мора."
+  },
+  {
+   "id": "REG_045_DROWNED_MILL",
+   "name": "Затопленная мельница",
+   "tier": 3,
+   "unlock_condition": {
+    "requires_completed_expeditions": 2,
+    "recommended_items": [
+     "ITM_045_GRAPPLING_HOOK",
+     "ITM_045_PITCH_TORCH"
+    ]
+   },
+   "artistic_description": "Покосившийся сруб у запруды, наполовину ушедший в тёмную воду. Огромное колесо с обломанными лопастями медленно скрипит в сыром тумане, а внутри слышен плеск под досками.",
+   "terrain_features": [
+    "затопленный первый ярус",
+    "мокрые балки и перекрытия",
+    "шлюзовый лоток",
+    "заводи с тиной"
+   ],
+   "unique_inhabitants": [
+    "водяные упыри",
+    "речные лиходеи",
+    "болотные угри и пиявки"
+   ],
+   "resources": [
+    "RES_045_MILL_TIMBER",
+    "RES_045_HEAVY_IRON",
+    "RES_045_WATER_SLIME",
+    "RES_045_OLD_GEAR_PART"
+   ],
+   "secrets": [
+    "Журнал шлюзового смотрителя в сухом тайнике",
+    "Подводный проход к старому жернову"
+   ],
+   "dangers": [
+    "скользкие настилы и падения",
+    "отравление застоялой водой",
+    "поломка инструментов на сыром железе"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_DM_RIFT",
+     "to": "REG_045_ROOT_RIFT",
+     "type": "sluice_ravine",
+     "risk_profile": "very_high"
+    },
+    {
+     "route_id": "RTE_045_DM_VILLAGE",
+     "to": "REG_045_DEAD_VILLAGE",
+     "type": "mill_lane",
+     "risk_profile": "high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Видны уцелевшие доски мостиков и уровень воды у запруды.",
+    "night": "В сырой темноте легко оступиться в запруду, а засады у шлюзов становятся смертоноснее."
+   },
+   "main_story_link": "Мельница перемалывала не только зерно: в записях смотрителя хранятся сведения о странных грузах до начала Мора."
+  },
+  {
+   "id": "REG_045_SHATTERED_IDOL_SHRINE",
+   "name": "Капище расколотого Идола",
+   "tier": 4,
+   "unlock_condition": {
+    "requires_completed_expeditions": 3,
+    "any_flags": [
+     "FLAG_045_MEZHA_CLUE_FOUND",
+     "FLAG_045_GRAVEYARD_CLUE_FOUND"
+    ]
+   },
+   "artistic_description": "Древний каменный круг среди почерневших деревьев, в центре которого лежит расколотый надвое Идол. От трещин веет тёмной сухой гарью, а тени вокруг плит двигаются с пугающей осмысленностью.",
+   "terrain_features": [
+    "расколотый каменный Идол",
+    "жертвенные плиты",
+    "кольцо обгорелых столбов",
+    "трещины в скальном основании"
+   ],
+   "unique_inhabitants": [
+    "осквернённые стражи",
+    "тени капища",
+    "безумные жрецы-отшельники"
+   ],
+   "resources": [
+    "RES_045_IDOL_SHARD",
+    "RES_045_SOUL_EMBER",
+    "RES_045_RITUAL_OCHRE",
+    "RES_045_ANCIENT_RUNE_CHIP"
+   ],
+   "secrets": [
+    "Истинный смысл раскола Идола",
+    "Скрытый ключ к глубинам под корнями"
+   ],
+   "dangers": [
+    "тяжёлые ранения и проклятия",
+    "непредсказуемые последствия ритуалов",
+    "потеря выносливости и добычи"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_SIS_RIFT",
+     "to": "REG_045_ROOT_RIFT",
+     "type": "ritual_descent",
+     "risk_profile": "extreme"
+    },
+    {
+     "route_id": "RTE_045_SIS_MEZHA",
+     "to": "REG_045_STONE_MEZHA",
+     "type": "crest_trail",
+     "risk_profile": "very_high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "Свет скудно пробивается сквозь чащу, позволяя разглядеть сколы на камне Идола.",
+    "night": "Тени на капище обретают силу, усиливая проклятия и жестокость встреч."
+   },
+   "main_story_link": "Центральный узел тайны: раскол Идола разбудил Чёрный Мор и нарушил древнее равновесие."
+  },
+  {
+   "id": "REG_045_ROOT_RIFT",
+   "name": "Разлом под корнями",
+   "tier": 4,
+   "unlock_condition": {
+    "requires_completed_expeditions": 4,
+    "recommended_items": [
+     "ITM_045_HEMP_ROPE",
+     "ITM_045_LICHEN_TORCH",
+     "ITM_045_ELDER_POULTICE"
+    ]
+   },
+   "artistic_description": "Исполинский подземный провал, куда уходят толстые как брёвна корни древнего леса. В глубине слышен глухой гул земли и тёплое дыхание недр, от которого по коже бежит холодный пот.",
+   "terrain_features": [
+    "сплетения гигантских корней",
+    "глубокие уступы и провалы",
+    "подземные гроты с капелью",
+    "горячие трещины в породе"
+   ],
+   "unique_inhabitants": [
+    "порождения разлома",
+    "слепые подземные твари",
+    "тени древнего обета"
+   ],
+   "resources": [
+    "RES_045_RIFT_ORE",
+    "RES_045_ROOT_HEARTWOOD",
+    "RES_045_SOUL_EMBER",
+    "RES_045_IDOL_SHARD"
+   ],
+   "secrets": [
+    "Древний обет у основания разлома",
+    "Следы последнего пути старосты"
+   ],
+   "dangers": [
+    "смертельно опасные срывы и тяжёлые раны",
+    "истощение и порча снаряжения",
+    "риск досрочного отступления"
+   ],
+   "routes": [
+    {
+     "route_id": "RTE_045_RR_SHRINE",
+     "to": "REG_045_SHATTERED_IDOL_SHRINE",
+     "type": "ritual_ascent",
+     "risk_profile": "extreme"
+    },
+    {
+     "route_id": "RTE_045_RR_MILL",
+     "to": "REG_045_DROWNED_MILL",
+     "type": "sluice_ravine",
+     "risk_profile": "very_high"
+    }
+   ],
+   "day_vs_night": {
+    "day": "В верхних провалах заметен слабый отсвет поверхности, но в глубине царит полумрак.",
+    "night": "Дыхание разлома становится ощутимее, усиливаются истощение и опасность глубоких спусков."
+   },
+   "main_story_link": "Самая глубокая точка походного цикла, где дыхание спящего под корнями существа питает Чёрный Мор."
+  }
+ ],
+ "items": [
+  {
+   "id": "ITM_045_BOG_MOSS_PAD",
+   "name": "Сфагновый компресс",
+   "category": "medicine",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Останавливает кровотечение и перевязывает рану",
+   "linked_events": [
+    "EVT_045_RM_03",
+    "EVT_045_AG_04"
+   ]
+  },
+  {
+   "id": "ITM_045_ELDER_POULTICE",
+   "name": "Бузинная припарка",
+   "category": "medicine",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Снимает ранение и облегчает боль",
+   "linked_events": [
+    "EVT_045_BW_05",
+    "EVT_045_RR_02"
+   ]
+  },
+  {
+   "id": "ITM_045_PINE_BALM",
+   "name": "Хвойный бальзам",
+   "category": "medicine",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Лечит ссадины и восстанавливает силы",
+   "linked_events": [
+    "EVT_045_BW_02",
+    "EVT_045_DV_03"
+   ]
+  },
+  {
+   "id": "ITM_045_WORMWOOD_DRAUGHT",
+   "name": "Полынный противоядный отвар",
+   "category": "antidote",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Снимает болотное отравление и спасает отравленного путника",
+   "linked_events": [
+    "EVT_045_RM_01",
+    "EVT_045_RM_06"
+   ]
+  },
+  {
+   "id": "ITM_045_CHARCOAL_ELIXIR",
+   "name": "Зольный настой от хвори",
+   "category": "antidote",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Нейтрализует тяжёлый яд и озноб",
+   "linked_events": [
+    "EVT_045_RM_08",
+    "EVT_045_DM_04"
+   ]
+  },
+  {
+   "id": "ITM_045_RYE_HARDTACK",
+   "name": "Ржаной сухарь походный",
+   "category": "food",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Снижает истощение и насыщает в пути",
+   "linked_events": [
+    "EVT_045_BW_04",
+    "EVT_045_SM_03"
+   ]
+  },
+  {
+   "id": "ITM_045_SMOKED_JERKY",
+   "name": "Вяленая дичина",
+   "category": "food",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Восстанавливает выносливость; может служить приманкой для зверя",
+   "linked_events": [
+    "EVT_045_BW_07",
+    "EVT_045_DV_05"
+   ]
+  },
+  {
+   "id": "ITM_045_OAT_MASH",
+   "name": "Толокно с мёдом",
+   "category": "food",
+   "consumable": true,
+   "charges": 1,
+   "effect_summary": "Быстро возвращает силы при истощении",
+   "linked_events": [
+    "EVT_045_SM_05",
+    "EVT_045_RR_04"
+   ]
+  },
+  {
+   "id": "ITM_045_SPRING_FLASK",
+   "name": "Фляга ключевой воды",
+   "category": "water",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Утоляет жажду и снижает истощение",
+   "linked_events": [
+    "EVT_045_SM_02",
+    "EVT_045_DV_02"
+   ]
+  },
+  {
+   "id": "ITM_045_HERB_WATER_SKIN",
+   "name": "Бурак с настоем мяты",
+   "category": "water",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Снимает сухость во рту и лёгкий угар",
+   "linked_events": [
+    "EVT_045_RM_05",
+    "EVT_045_DM_02"
+   ]
+  },
+  {
+   "id": "ITM_045_HEMP_ROPE",
+   "name": "Пеньковая верёвка",
+   "category": "rope",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Открывает безопасный спуск в овраг и подъём по уступам",
+   "linked_events": [
+    "EVT_045_BW_03",
+    "EVT_045_RR_01"
+   ]
+  },
+  {
+   "id": "ITM_045_BRAIDED_LINE",
+   "name": "Витой страховочный трос",
+   "category": "rope",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Позволяет достать груз из провала без срыва",
+   "linked_events": [
+    "EVT_045_DM_03",
+    "EVT_045_SM_04"
+   ]
+  },
+  {
+   "id": "ITM_045_PITCH_TORCH",
+   "name": "Смоляной походный факел",
+   "category": "torch",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Освещает тёмные места и проявляет скрытые знаки",
+   "linked_events": [
+    "EVT_045_AG_03",
+    "EVT_045_DV_04"
+   ]
+  },
+  {
+   "id": "ITM_045_LICHEN_TORCH",
+   "name": "Светящийся лишайниковый факел",
+   "category": "torch",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Не гаснет от сырости и сквозняков в разломе и мельнице",
+   "linked_events": [
+    "EVT_045_DM_05",
+    "EVT_045_RR_03"
+   ]
+  },
+  {
+   "id": "ITM_045_ROWAN_WARD",
+   "name": "Рябиновый оберег путника",
+   "category": "ward",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Ослабляет влияние проклятий и нечисти у святынь",
+   "linked_events": [
+    "EVT_045_AG_02",
+    "EVT_045_SIS_01"
+   ]
+  },
+  {
+   "id": "ITM_045_AMBER_TALISMAN",
+   "name": "Янтарный амулет межи",
+   "category": "ward",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Защищает при осмотре древних знаков и капища",
+   "linked_events": [
+    "EVT_045_SM_01",
+    "EVT_045_SIS_03"
+   ]
+  },
+  {
+   "id": "ITM_045_SALT_POUCH",
+   "name": "Мешочек четверговой соли",
+   "category": "ward",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Отпугивает погостных духов и осквернённые следы",
+   "linked_events": [
+    "EVT_045_AG_06",
+    "EVT_045_SIS_05"
+   ]
+  },
+  {
+   "id": "ITM_045_LEATHER_REPAIR_KIT",
+   "name": "Шорный ремкомплект",
+   "category": "repair_kit",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Чинит ремни, сумку и кожаную защиту в походе",
+   "linked_events": [
+    "EVT_045_DV_06",
+    "EVT_045_BW_08"
+   ]
+  },
+  {
+   "id": "ITM_045_SMITH_PATCH_KIT",
+   "name": "Походный кузнечный набор",
+   "category": "repair_kit",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Устраняет повреждение оружия и оковки",
+   "linked_events": [
+    "EVT_045_DM_06",
+    "EVT_045_SM_06"
+   ]
+  },
+  {
+   "id": "ITM_045_LOCKPICK_AWL",
+   "name": "Отмычка и шило взломщика",
+   "category": "special_tool",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Позволяет вскрыть запертый тайник или сундук без шума",
+   "linked_events": [
+    "EVT_045_DV_01",
+    "EVT_045_AG_05"
+   ]
+  },
+  {
+   "id": "ITM_045_GRAPPLING_HOOK",
+   "name": "Костяной крюк-кошка",
+   "category": "special_tool",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Цепляется за балки, уступы и затонувшие обломки",
+   "linked_events": [
+    "EVT_045_RM_04",
+    "EVT_045_DM_01"
+   ]
+  },
+  {
+   "id": "ITM_045_CHISEL_HAMMER",
+   "name": "Зубило и молоток межевика",
+   "category": "special_tool",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Снимает оттиски рун и откалывает фрагменты камня/руды",
+   "linked_events": [
+    "EVT_045_SM_07",
+    "EVT_045_RR_05"
+   ]
+  },
+  {
+   "id": "ITM_045_CHALK_MARKERS",
+   "name": "Мелки разметки пути",
+   "category": "special_tool",
+   "consumable": true,
+   "charges": 3,
+   "effect_summary": "Помечает обратный путь и предотвращает плутание",
+   "linked_events": [
+    "EVT_045_BW_06",
+    "EVT_045_RM_07"
+   ]
+  },
+  {
+   "id": "ITM_045_SIGNAL_WHISTLE",
+   "name": "Костяной свисток тревоги",
+   "category": "special_tool",
+   "consumable": true,
+   "charges": 2,
+   "effect_summary": "Подаёт сигнал или сбивает преследование в зарослях",
+   "linked_events": [
+    "EVT_045_DV_07",
+    "EVT_045_SIS_06"
+   ]
+  },
+  {
+   "id": "ITM_045_PROBE_POLE",
+   "name": "Щуп-шест болотного ходока",
+   "category": "special_tool",
+   "consumable": false,
+   "charges": null,
+   "effect_summary": "Проверяет глубину трясины и скрытые люки под тиной",
+   "linked_events": [
+    "EVT_045_RM_02",
+    "EVT_045_DM_07"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "id": "EXP_045_SHORT",
+   "name": "Короткий поход",
+   "events_range": [
+    3,
+    5
+   ],
+   "allow_camp": false,
+   "allow_early_return": true
+  },
+  {
+   "id": "EXP_045_MEDIUM",
+   "name": "Средний поход",
+   "events_range": [
+    8,
+    12
+   ],
+   "allow_camp": true,
+   "allow_early_return": true
+  },
+  {
+   "id": "EXP_045_LONG",
+   "name": "Длительный поход",
+   "events_range": [
+    15,
+    25
+   ],
+   "allow_camp": true,
+   "allow_early_return": true
+  },
+  {
+   "id": "EXP_045_STORY",
+   "name": "Сюжетная экспедиция",
+   "events_range": [
+    10,
+    25
+   ],
+   "multi_session": true,
+   "allow_camp": true,
+   "allow_early_return": true
+  }
+ ]
+}

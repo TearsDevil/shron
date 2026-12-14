@@ -1,0 +1,4981 @@
+{
+ "events": [
+  {
+   "id": "EVT_045_AG_01",
+   "replaces_event_id": "EVT_045_AG_01",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "mysterious_character",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Старый могильщик с пустой лопатой",
+   "description": "У осыпающегося холма за часовней стоит высокий старик в выгоревшей свитушке, опираясь на черен лопаты с обломанным краем. На его поясе висит медная бирка без имени, а взгляд направлен не на могилу, а на тропу к Каменной меже.",
+   "environment_threat": "Из провала у ног тянет сырой могильной гнилью, а старик говорит так, словно знает каждую вашу прежнюю ошибку у порогов.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG01_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_AG_04"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выслушать старика до конца и не трогать вещи на краю ямы",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_AG01_RESOLVED",
+        "FLAG_045_R1B_GRAVEDIGGER_TRUST"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG01_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GRAVEDIGGER_TRUST"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "mezha_grave_lore",
+         "delta": 1
+        }
+       ],
+       "narrative": "Награды в руках нет, но старик чертит в пыли знак Хранителей Межи и предупреждает: «Не всякая плита на погосте закрывает мертвеца — иные держат то, что пришло из-под корней»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осмотреть свежий выброс земли у холма, пока старик молчит",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG01_RESOLVED",
+        "FLAG_045_R1B_GRAVEDIGGER_WARY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG01_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GRAVEDIGGER_WARY"
+        }
+       ],
+       "narrative": "Вы подняли огарок воска и старый скобель, но могильщик хмуро сплюнул в яму: «Копай глубже — там как раз ждёт тех, кто берёт без спроса»."
+      },
+      {
+       "probability": 0.4,
+       "injury": "minor",
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_AG01_RESOLVED",
+        "FLAG_045_R1B_GRAVEDIGGER_WARY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG01_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GRAVEDIGGER_WARY"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Край ямы осел под сапогом, вы соскользнули на острый обломок ограды и поранили ногу, пока старик безмолвно наблюдал."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Бросить щепоть четверговой соли к краю провала и отойти",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG01_RESOLVED",
+        "FLAG_045_R1B_GRAVEDIGGER_RESPECT"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG01_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GRAVEDIGGER_RESPECT"
+        }
+       ],
+       "narrative": "Соль тихо зашипела на сыром комке; старик слегка склонил голову и оставил вам горсть очищенной могильной золы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_02",
+   "replaces_event_id": "EVT_045_AG_02",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "unexplained_phenomenon",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Колокольный гул без колокольни",
+   "description": "Над развалинами часовни, где давно обрушился звонничный столб, воздух вдруг дрожит от низкого медного гула. Трава вокруг алтарного камня ложится ровным кругом, хотя ветра нет.",
+   "environment_threat": "Гул отдаётся в зубах и сбивает дыхание; те, кто задерживается в круге, слышат в звоне обрывки знакомых голосов.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG02_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_AG_05"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Приложить рябиновый оберег к алтарному камню и прислушаться к ритму",
+     "required_items": [
+      "ITM_045_ROWAN_WARD"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_BONE_RELIC"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG02_RESOLVED",
+        "FLAG_045_R1B_CHIME_LORE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG02_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHIME_LORE"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "idol_crack_echo",
+         "delta": 1
+        }
+       ],
+       "narrative": "Рябиновый оберег смягчил вибрацию, и в звоне проявился отголосок того же раскола, что дрогнул у Межевого Идола перед началом Мора."
+      },
+      {
+       "probability": 0.2,
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1B_AG02_RESOLVED",
+        "FLAG_045_R1B_CHIME_LORE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG02_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHIME_LORE"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        }
+       ],
+       "narrative": "Обратный толчок воздуха сбил вас с ног, но вы успели запомнить направление звона — он ведёт к старому склепу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вбить зубило в трещину у основания алтаря, пытаясь отколоть звонкий камень",
+     "required_items": [
+      "ITM_045_CHISEL_HAMMER"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_GRAVE_ASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG02_RESOLVED",
+        "FLAG_045_R1B_CHIME_PROVOKED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG02_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHIME_PROVOKED"
+        }
+       ],
+       "narrative": "Камень отозвался глухим треском и выдал старый железный скобель, но гул затих резко и тревожно."
+      },
+      {
+       "probability": 0.45,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1B_AG02_RESOLVED",
+        "FLAG_045_R1B_CHIME_PROVOKED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG02_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHIME_PROVOKED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        }
+       ],
+       "narrative": "Звон ударил в грудь словно тяжёлый молот; вы отскочили за стену, с трудом переводя дух и прижимая ушибленный бок."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Переждать гул за замшелой оградой и отметить место в памяти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1B_AG02_RESOLVED",
+        "FLAG_045_R1B_CHIME_LORE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG02_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHIME_LORE"
+        }
+       ],
+       "narrative": "Вы не получили добычи, но поняли: этот звон звучит только тогда, когда в долине сгущается морок."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_04",
+   "replaces_event_id": "EVT_045_AG_04",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "ancient_lore_and_moral_dilemma",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Клятва на поминальной доске Хранителей",
+   "description": "Под рухнувшей балкой часовни уцелела дубовая поминальная доска с выжженными именами стражей межи. Рядом лежит свежая лента с зарубкой — кто-то недавно сверял этот список.",
+   "environment_threat": "Опёршаяся балка держится на гнилом шипе, а строки на доске хранят имена тех, кто не вернулся с Каменной межи.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG04_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Снять оттиск знака углём и оставить доску нетронутой ради памяти ушедших",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_AG04_RESOLVED",
+        "FLAG_045_R1B_HONORED_MEMORIAL"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_HONORED_MEMORIAL"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "warden_history",
+         "delta": 1
+        }
+       ],
+       "narrative": "Без трофеев, зато с ясным пониманием: Хранители Межи ставили эти плиты не для почитания мёртвых, а как метки удержания."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Срезать окованный край доски ради сухого дуба и железа",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG04_RESOLVED",
+        "FLAG_045_R1B_DESECRATED_MEMORIAL"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DESECRATED_MEMORIAL"
+        }
+       ],
+       "narrative": "Вы добыли выдержанное дерево и железо, но надпись оказалась неполной — кто-то выскреб нижнюю строку."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "gear_wear": 8,
+       "set_flags": [
+        "FLAG_045_R1B_AG04_RESOLVED",
+        "FLAG_045_R1B_DESECRATED_MEMORIAL"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DESECRATED_MEMORIAL"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Балка качнулась и задела плечо при отходе, пока вы выковыривали крепёж."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Проверить грунт под доской мелом разметки и уйти",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "consume_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BONE_RELIC"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG04_RESOLVED",
+        "FLAG_045_R1B_HONORED_MEMORIAL"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_HONORED_MEMORIAL"
+        }
+       ],
+       "narrative": "Меловая метка показала старый провал под камнем, где сохранилась костяная резная бирка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_05",
+   "replaces_event_id": "EVT_045_AG_05",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "missing_person_and_deceptive_find",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Свежий фонарь у семейного склепа",
+   "description": "Дверца старого каменного склепа приоткрыта, а на ступени стоит тёплый масляный плошек. Внутри пахнет свежей смолой и сухим хлебом — здесь явно кто-то укрывался, но самого беглеца нигде нет.",
+   "environment_threat": "В глубине склепа слышен тихий шорох, словно кто-то затаился за каменным выступом и ждёт, кто подойдёт ближе.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG05_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Оставить ржаной сухарь на ступени и пойти дальше, не заходя в темноту",
+     "required_items": [
+      "ITM_045_RYE_HARDTACK"
+     ],
+     "consume_items": [
+      "ITM_045_RYE_HARDTACK"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_AG05_RESOLVED",
+        "FLAG_045_R1B_CRYPT_BEFRIENDED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CRYPT_BEFRIENDED"
+        }
+       ],
+       "narrative": "Вы не взяли чужого добра, но в глубине склепа кто-то тихо выдохнул с облегчением — у вас появился тайный должник среди укрывшихся в погосте."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вскрыть малый ящик у стены шилом взломщика и забрать содержимое",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_WAX_STUB",
+        "RES_045_OLD_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG05_RESOLVED",
+        "FLAG_045_R1B_CRYPT_LOOTED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CRYPT_LOOTED"
+        }
+       ],
+       "narrative": "Ящик поддался бесшумно, но вместо золота внутри лежали лишь огарки свечей и записка с чужим именем."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "loot_loss_fraction": 0.15,
+       "set_flags": [
+        "FLAG_045_R1B_AG05_RESOLVED",
+        "FLAG_045_R1B_CRYPT_LOOTED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CRYPT_LOOTED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "В темноте вас ударили наотмашь по руке и выбили часть походной клади, прежде чем скрыться в боковом лазе."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Окликнуть склеп вполголоса и предложить помощь без входа внутрь",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG05_RESOLVED",
+        "FLAG_045_R1B_CRYPT_BEFRIENDED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CRYPT_BEFRIENDED"
+        }
+       ],
+       "narrative": "Из-за плиты высунулась исцарапанная рука и передала вам свёрток с золой — знак того, что беглец не желает вам зла."
+      },
+      {
+       "probability": 0.4,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1B_AG05_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG05_RESOLVED"
+        }
+       ],
+       "narrative": "Склеп затих, словно окаменел — никто не ответил, но по тусклым следам стало ясно, что человек ушёл к Мёртвой деревне."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_06",
+   "replaces_event_id": "EVT_045_AG_06",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "undead_encounter_and_dangerous_pact",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Погостный упырь у перевёрнутой телеги",
+   "description": "Между косыми крестами застряла осиротевшая двуколка с разбитым колесом. На дышле сидит серокожий упырь с длинными пальцами и перебирает обрывок верёвки, не сводя мутных глаз с ваших плеч.",
+   "environment_threat": "Существо не бросается сразу, но тянет к вам обрывок с запахом крови и предлагает обмен, от которого стынет разум.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG06_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Заключить уговор: отдать каплю свежей крови уколом и забрать обережную нить",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "injury": "minor",
+       "loot_gain": [
+        "RES_045_BONE_RELIC",
+        "RES_045_OLD_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG06_RESOLVED",
+        "FLAG_045_R1B_GHOUL_PACT"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GHOUL_PACT"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        },
+        {
+         "type": "apply_status",
+         "status": "temporary_curse"
+        }
+       ],
+       "narrative": "Упырь принял уговор и уполз в бурьян; вы получили ценную кость и оковку, но ощутили холодный след договора."
+      },
+      {
+       "probability": 0.3,
+       "injury": "medium",
+       "loot_loss_fraction": 0.2,
+       "set_flags": [
+        "FLAG_045_R1B_AG06_RESOLVED",
+        "FLAG_045_R1B_GHOUL_PACT"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GHOUL_PACT"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        },
+        {
+         "type": "apply_status",
+         "status": "temporary_curse"
+        }
+       ],
+       "narrative": "Существо сорвало с вас часть добычи и полоснуло по предплечью, прежде чем скрыться среди могил."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осыпать дорогу перед двуколкой четверговой солью и пройти мимо",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG06_RESOLVED",
+        "FLAG_045_R1B_GHOUL_REPELLED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_GHOUL_REPELLED"
+        }
+       ],
+       "narrative": "Упырь зашипел от соли и отпрянул в темноту, оставив на колесе заплывший огарок."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Медленно отступить за каменную ограду, не поворачиваясь спиной",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1B_AG06_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG06_RESOLVED"
+        }
+       ],
+       "narrative": "Вы сохранили силы и не ввязались в нечистый торг, но телега осталась неразобранной."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_07",
+   "replaces_event_id": "EVT_045_AG_07",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "good_deed_unexpected_consequence",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Раненый могильный ворон с медным кольцом",
+   "description": "Под поваленным крестом бьётся крупный чёрный ворон со сломанным крылом. На лапе у него зажато тонкое медное кольцо с резьбой, похожее на метку посланца.",
+   "environment_threat": "Птица клюётся резко, а рядом в траве притаился старый капкан с ржавыми зубьями.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG07_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Наложить сфагновый компресс на крыло и отпустить птицу на волю",
+     "required_items": [
+      "ITM_045_BOG_MOSS_PAD"
+     ],
+     "consume_items": [
+      "ITM_045_BOG_MOSS_PAD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_AG07_RESOLVED",
+        "FLAG_045_R1B_RAVEN_SPARED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG07_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_RAVEN_SPARED"
+        },
+        {
+         "type": "schedule_delayed_echo",
+         "echo_id": "ECHO_045_R1B_RAVEN_GUIDE",
+         "after_expeditions": 2
+        }
+       ],
+       "narrative": "Ворон взлетел не к лесу, а к старой башне у деревни — вы ушли без трофея, но в будущих походах птица может вывести вас к скрытым знакам."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забрать медное кольцо с лапы и оставить птицу в кустах",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG07_RESOLVED",
+        "FLAG_045_R1B_RAVEN_ROBBED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG07_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_RAVEN_ROBBED"
+        }
+       ],
+       "narrative": "Кольцо оказалось в ваших руках, но стая могильных птиц проводила вас хриплым карканьем до самой границы погоста."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG07_RESOLVED",
+        "FLAG_045_R1B_RAVEN_ROBBED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG07_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_RAVEN_ROBBED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Птица глубоко полоснула когтем по пальцам, когда вы снимали кольцо."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Осторожно освободить лапу от петли, не пытаясь удержать птицу",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_GRAVE_ASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG07_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG07_RESOLVED"
+        }
+       ],
+       "narrative": "Ворон скрылся в ветвях, а под крестом осталась горсть сухой золы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_08",
+   "replaces_event_id": "EVT_045_AG_08",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "hero_past_and_changed_place",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Знакомый камень у северной стены",
+   "description": "У обрушенного прясла погоста лежит плоский валун с выщербиной, на котором вы когда-то делили хлеб перед долгой дорогой. Теперь вокруг камня вытоптана свежая тропа, а рядом лежит чья-то сломанная фляга.",
+   "environment_threat": "Прошлое нахлынуло внезапно: память о прежней службе отвлекает от шагов в высокой полыни.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG08_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осветить нишу под валуном смоляным факелом и прочесть старую зарубку",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BONE_RELIC"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG08_RESOLVED",
+        "FLAG_045_R1B_PAST_MEMORY_RECOVERED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG08_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_PAST_MEMORY_RECOVERED"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "hero_past_fragments",
+         "delta": 1
+        }
+       ],
+       "narrative": "В свете факела вы узнали собственный походный знак — тот, кто шёл с вами до беды, оставил здесь весть о судьбе прежнего отряда."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Посидеть у камня в тишине и вспомнить, кто ждал вас на том конце пути",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_AG08_RESOLVED",
+        "FLAG_045_R1B_PAST_MEMORY_RECOVERED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG08_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_PAST_MEMORY_RECOVERED"
+        }
+       ],
+       "narrative": "Награды в руках нет, но в памяти прояснился облик спутника, потерявшегося в первые дни Чёрного Мора."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Быстро осмотреть кусты у валуна и не задерживаться у старых теней",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG08_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG08_RESOLVED"
+        }
+       ],
+       "narrative": "Вы подобрали старую оковку и огарок, но воспоминания так и остались за пеленой."
+      },
+      {
+       "probability": 0.3,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_AG08_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG08_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        }
+       ],
+       "narrative": "Полынь спутывала ноги, и вы вышли к тропе измотанным, ничего не найдя."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_09",
+   "replaces_event_id": "EVT_045_AG_09",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "deceptive_find",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Ларец с позолотой на мокрой плите",
+   "description": "На плоской плите у старого вяза блестит небольшой ларец с медной позолотой и сдвинутой крышкой. Вокруг нет ни следов, ни хозяина, но дно ларца кажется подозрительно глубоким.",
+   "environment_threat": "Под позолотой скрыта тонкая костяная защёлка — при резком рывке она может сработать как пружинный шип.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG09_RESOLVED"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поддеть крышку щуп-шестом издалека, не подставляя руки",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_BONE_RELIC"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG09_RESOLVED"
+        }
+       ],
+       "narrative": "Скрытая защёлка щёлкнула вхолостую; внутри лежал лишь почерневший жетон и костяной оберег."
+      },
+      {
+       "probability": 0.15,
+       "gear_wear": 10,
+       "set_flags": [
+        "FLAG_045_R1B_AG09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG09_RESOLVED"
+        }
+       ],
+       "narrative": "Ларец оказался пустым, а при попытке поднять его вы лишь затупили край шеста о камень."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Открыть ларец руками и сразу заглянуть внутрь",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG09_RESOLVED"
+        }
+       ],
+       "narrative": "Внутри оказался только старый воск — позолота была лишь дешёвой обманкой."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "set_flags": [
+        "FLAG_045_R1B_AG09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG09_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        }
+       ],
+       "narrative": "Пружинный шип пробил рукав и царапнул ладонь — ларец оказался ловушкой мародёров."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Обойти плиту стороной и не испытывать удачу",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 2,
+       "set_flags": [
+        "FLAG_045_R1B_AG09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG09_RESOLVED"
+        }
+       ],
+       "narrative": "Вы оставили подозрительную находку на плите и пошли дальше по погосту."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_AG_10",
+   "replaces_event_id": "EVT_045_AG_10",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "revisited_place_change",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Перекопанный перекрёсток у старых ворот",
+   "description": "На развилке у разрушенных ворот погоста земля недавно перерыта свежими бороздами, а старые столбы сдвинуты в сторону. Кто-то явно искал то, что оставалось здесь с прошлого прохода.",
+   "environment_threat": "В свежих ямах скапливается холодная сырость, а обломанные доски скрывают провалы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_AG10_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сверить свежие борозды с прежними метками и прочесть оставленную записку на бересте",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1B_AG10_RESOLVED",
+        "FLAG_045_R1B_CROSSROADS_READ"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG10_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CROSSROADS_READ"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "mezha_grave_lore",
+         "delta": 1
+        }
+       ],
+       "narrative": "Награды нет, но береста гласит: «Кто искал здесь монету — опоздал; ключ к меже ушёл в Мёртвую деревню»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Проверить дно самой глубокой ямы верёвкой, не сходя на скользкий край",
+     "required_items": [
+      "ITM_045_HEMP_ROPE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_GRAVE_ASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_AG10_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG10_RESOLVED"
+        }
+       ],
+       "narrative": "На верёвке вы подняли старый железный замок и золу из разбитой жаровни."
+      },
+      {
+       "probability": 0.2,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_AG10_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG10_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        }
+       ],
+       "narrative": "Узел зацепился за корень, пришлось долго возиться, вытягивая верёвку."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Пройти вдоль каменной стены, не задерживаясь у свежих ям",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_AG10_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_AG10_RESOLVED"
+        }
+       ],
+       "narrative": "Вы миновали перекопанный участок без происшествий."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_02",
+   "replaces_event_id": "EVT_045_DV_02",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "mysterious_character_and_missing_person",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Смотритель пустого колодца",
+   "description": "На срубе высохшего колодца сидит человек в поношенном кафтане с оловянным свистком на шее. Он не смотрит на вас, а бросает мелкую гальку в тёмную шахту и считает удары.",
+   "environment_threat": "Край сруба подгнил, а человек у колодца знает, кто из жителей деревни ушёл в лес перед падением ворот.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV02_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поделиться флягой ключевой воды и спросить о пропавших жителях",
+     "required_items": [
+      "ITM_045_SPRING_FLASK"
+     ],
+     "consume_items": [
+      "ITM_045_SPRING_FLASK"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV02_RESOLVED",
+        "FLAG_045_R1B_WELL_KEEPER_FRIENDLY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV02_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_WELL_KEEPER_FRIENDLY"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "village_vanish_clues",
+         "delta": 1
+        }
+       ],
+       "narrative": "Материальной награды нет, но смотритель тихо говорит: «В ночь раскола Идола староста вывел людей к старой мельнице, а двое вернулись за ларцом»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Заглянуть в шахту колодца, не разговаривая с незнакомцем",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS",
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV02_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV02_RESOLVED"
+        }
+       ],
+       "narrative": "На нижнем выступе сруба вы нашли связку гвоздей и сухую ветошь."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_DV02_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV02_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Гнилая доска сруба хрустнула — вы удержались, но содрали кожу о железную скобу."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Пройти мимо колодца и не мешать его счёту",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV02_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV02_RESOLVED"
+        }
+       ],
+       "narrative": "Смотритель проводил вас пустым взглядом, продолжая бросать камни в темноту."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_03",
+   "replaces_event_id": "EVT_045_DV_03",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "unexplained_phenomenon_and_revisited_place",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Тёплый порог в промёрзшем дворе",
+   "description": "Среди заиндевевших плетней один порог остаётся сухим и тёплым, словно под ним всё ещё тлеет очаг. На притолоке висит свежий венок из полыни, которого здесь не было раньше.",
+   "environment_threat": "Из-под порога тянет сухим жаром, но ступить на него без оглядки опасно — под досками пустота.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV03_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осторожно приподнять половицу крюком-кошкой и заглянуть под порог",
+     "required_items": [
+      "ITM_045_GRAPPLING_HOOK"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV03_RESOLVED",
+        "FLAG_045_R1B_WARM_THRESHOLD_FOUND"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV03_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_WARM_THRESHOLD_FOUND"
+        }
+       ],
+       "narrative": "Под половицей оказался сухой тайник с домашней утварью и выдержанным брусом."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_DV03_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV03_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        }
+       ],
+       "narrative": "Жар обдал лицо, пока вы выворачивали тяжёлую доску — пришлось отступить и передохнуть."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Смазать обожжённую руку хвойным бальзамом и осмотреть двор",
+     "required_items": [
+      "ITM_045_PINE_BALM"
+     ],
+     "consume_items": [
+      "ITM_045_PINE_BALM"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV03_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV03_RESOLVED"
+        }
+       ],
+       "narrative": "Бальзам снял жжение, а у угла сруба вы нашли горсть кованых гвоздей."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не трогать порог и запомнить примету тёплого двора",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV03_RESOLVED",
+        "FLAG_045_R1B_WARM_THRESHOLD_FOUND"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV03_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_WARM_THRESHOLD_FOUND"
+        }
+       ],
+       "narrative": "Вы не стали рисковать, но отметили: тепло в заброшенной деревне появляется там, где недавно проходил вестник."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_04",
+   "replaces_event_id": "EVT_045_DV_04",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "ancient_lore_and_moral_dilemma",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Послание на стене кузницы",
+   "description": "На закопчённой стене старой кузницы углём выведен знак в виде расколотого круга и три короткие строчки. Рядом лежит ещё не остывший горн с кусками старого железа.",
+   "environment_threat": "Потолочная балка над наковальней держится на одном прогоревшем стропиле.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV04_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осветить надпись смоляным факелом и срисовать узор, не трогая горн",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_DV04_RESOLVED",
+        "FLAG_045_R1B_SMITHY_CLUE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_SMITHY_CLUE"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "idol_crack_echo",
+         "delta": 1
+        }
+       ],
+       "narrative": "Награды нет, но в свете факела вы прочли предупреждение кузнеца: Идол раскололи не ради металла, а чтобы выпустить то, что спало под межой."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забрать куски железа из горна и поспешить к выходу",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS",
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV04_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV04_RESOLVED"
+        }
+       ],
+       "narrative": "Вы собрали годное железо и брус до того, как с потолка посыпалась сухая штукатурка."
+      },
+      {
+       "probability": 0.4,
+       "injury": "medium",
+       "set_flags": [
+        "FLAG_045_R1B_DV04_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV04_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        }
+       ],
+       "narrative": "Обломок стропила рухнул рядом и задел плечо, когда вы забирали железо."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Осмотреть порог кузницы и уйти без лишнего шума",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_DV04_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV04_RESOLVED"
+        }
+       ],
+       "narrative": "Вы не стали задерживаться под шаткими балками."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_05",
+   "replaces_event_id": "EVT_045_DV_05",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "undead_encounter_and_moral_dilemma",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Тень в пустом окне старостиного дома",
+   "description": "В тёмном оконном проёме крайнего дома неподвижно стоит высокая фигура, но в ней нет ни дыхания, ни шагов. На подоконнике лежит свёрток с припасами, словно кто-то выставил его на показ.",
+   "environment_threat": "Из пустого окна тянет ледяным сквозняком, а тень повторяет ваши движения с пугающим запозданием.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV05_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выложить вяленую дичину на низкий плетень у окна и отступить",
+     "required_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "consume_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV05_RESOLVED",
+        "FLAG_045_R1B_WINDOW_SHADOW_PACIFIED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_WINDOW_SHADOW_PACIFIED"
+        }
+       ],
+       "narrative": "Фигура в окне растворилась в темноте, оставив тропу спокойной — без добычи, но и без ночной погони."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Схватить свёрток с подоконника и броситься бежать за угол двора",
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV05_RESOLVED",
+        "FLAG_045_R1B_WINDOW_SHADOW_ANGRY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_WINDOW_SHADOW_ANGRY"
+        }
+       ],
+       "narrative": "Вы унесли свёрток, но за спиной долго слышался глухой стук по ставням."
+      },
+      {
+       "probability": 0.45,
+       "injury": "medium",
+       "loot_loss_fraction": 0.2,
+       "set_flags": [
+        "FLAG_045_R1B_DV05_RESOLVED",
+        "FLAG_045_R1B_WINDOW_SHADOW_ANGRY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV05_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_WINDOW_SHADOW_ANGRY"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        }
+       ],
+       "narrative": "Вы споткнулись в темноте у крыльца, выронив часть припасов и оцарапавшись о гвозди."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Подать сигнал костяным свистком, чтобы сбить тень с толку",
+     "required_items": [
+      "ITM_045_SIGNAL_WHISTLE"
+     ],
+     "consume_items": [
+      "ITM_045_SIGNAL_WHISTLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV05_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV05_RESOLVED"
+        }
+       ],
+       "narrative": "Резкий свист разорвал тишину, и тень в окне пропала; у плетня остались кованые гвозди."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_06",
+   "replaces_event_id": "EVT_045_DV_06",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "dangerous_pact_and_deceptive_find",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Сделка у обгоревшего амбара",
+   "description": "В проёме полусгоревшего амбара сидит бродяга в кожаном фартуке и перебирает связку ключей. Он предлагает указать тайник в подвале за обещание передать ему одну находку из следующей вылазки.",
+   "environment_threat": "Бродяга улыбается слишком ровно, а пол амбара проседает под тяжестью мешков.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV06_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Принять договор и забрать припасы из амбара",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV06_RESOLVED",
+        "FLAG_045_R1B_BARN_DEAL_ACCEPTED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_BARN_DEAL_ACCEPTED"
+        },
+        {
+         "type": "schedule_delayed_echo",
+         "echo_id": "ECHO_045_R1B_BARN_COLLECTOR",
+         "after_expeditions": 2
+        }
+       ],
+       "narrative": "Вы взяли припасы, но бродяга запомнил ваше лицо — спустя пару походов он потребует своё."
+      },
+      {
+       "probability": 0.25,
+       "gear_wear": 10,
+       "loot_gain": [
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV06_RESOLVED",
+        "FLAG_045_R1B_BARN_DEAL_ACCEPTED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_BARN_DEAL_ACCEPTED"
+        }
+       ],
+       "narrative": "Тайник оказался скромнее обещанного, а договор уже вступил в силу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Починить ремни походной клади шорным ремкомплектом и отказаться от сделки",
+     "required_items": [
+      "ITM_045_LEATHER_REPAIR_KIT"
+     ],
+     "consume_items": [
+      "ITM_045_LEATHER_REPAIR_KIT"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV06_RESOLVED",
+        "FLAG_045_R1B_BARN_DEAL_REFUSED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_BARN_DEAL_REFUSED"
+        }
+       ],
+       "narrative": "Вы укрепили снаряжение и ушли, не связав себя чужим долгом."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отклонить предложение и пройти дальше по улице",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV06_RESOLVED",
+        "FLAG_045_R1B_BARN_DEAL_REFUSED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV06_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_BARN_DEAL_REFUSED"
+        }
+       ],
+       "narrative": "Бродяга пожал плечами и не стал удерживать вас."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_07",
+   "replaces_event_id": "EVT_045_DV_07",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "good_deed_unexpected_consequence_and_missing_person",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Ослабевший дозорный в разбитом сарае",
+   "description": "В углу полуразрушенного сарая сидит молодой дозорный с перевязанной головой и пустой флягой. Он бормочет о пропавшем обозе и просит не оставлять его одного в пустой деревне.",
+   "environment_threat": "Из-за угла сарая доносится хриплое рычание, а дозорный едва держится на ногах.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV07_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Перевязать рану бузинной припаркой и помочь дозорному укрыться",
+     "required_items": [
+      "ITM_045_ELDER_POULTICE"
+     ],
+     "consume_items": [
+      "ITM_045_ELDER_POULTICE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1B_DV07_RESOLVED",
+        "FLAG_045_R1B_SCOUT_SAVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV07_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_SCOUT_SAVED"
+        },
+        {
+         "type": "schedule_delayed_echo",
+         "echo_id": "ECHO_045_R1B_SCOUT_TIP",
+         "after_expeditions": 2
+        }
+       ],
+       "narrative": "Спасённый дозорный привлёк внимание ночных тварей своим стоном — вы отбили его с трудом и ушли без добычи, но в будущем он отплатит ценной наводкой."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Дать ему глоток мятного настоя и расспросить о дороге",
+     "required_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "consume_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV07_RESOLVED",
+        "FLAG_045_R1B_SCOUT_GUIDED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV07_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_SCOUT_GUIDED"
+        }
+       ],
+       "narrative": "Окрепнув, дозорный отдал вам чистую ветошь и указал безопасный проход между дворами."
+      },
+      {
+       "probability": 0.25,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_DV07_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV07_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        }
+       ],
+       "narrative": "Дозорный не смог идти дальше, и вам пришлось тащить его до ближайшего укрытия."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Оставить припасы у входа и продолжить путь в одиночку",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_DV07_RESOLVED",
+        "FLAG_045_R1B_SCOUT_LEFT"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV07_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_SCOUT_LEFT"
+        }
+       ],
+       "narrative": "Вы оставили дозорного в сарае и продолжили осмотр деревни."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_08",
+   "replaces_event_id": "EVT_045_DV_08",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "hero_past_and_ancient_lore",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Обломок щита у почерневшего плетня",
+   "description": "В крапиве у сломанного плетня лежит расколотый липовый щит с тёмной оковкой, по форме напоминающий снаряжение тех, кто держал рубеж до прихода Мора.",
+   "environment_threat": "Под щитом затаились колючие ветки и сырой овраг, а воспоминания о прежней присяге жгут грудь.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV08_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осмотреть оковку и прочесть выбитый на ней знак прежнего братства",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_DV08_RESOLVED",
+        "FLAG_045_R1B_SHIELD_PAST_CLUE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV08_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_SHIELD_PAST_CLUE"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "hero_past_fragments",
+         "delta": 1
+        }
+       ],
+       "narrative": "Без добычи, но с тяжёлым открытием: такой же знак носили и те, кто охранял путь к расколотому Идолу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Снять железные накладки походным кузнечным набором и забрать дерево",
+     "required_items": [
+      "ITM_045_SMITH_PATCH_KIT"
+     ],
+     "consume_items": [
+      "ITM_045_SMITH_PATCH_KIT"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS",
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV08_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV08_RESOLVED"
+        }
+       ],
+       "narrative": "Вы аккуратно сняли крепёж и забрали прочную липовую доску."
+      },
+      {
+       "probability": 0.15,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_DV08_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV08_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Ржавый край оковки соскользнул и оцарапал предплечье."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Забрать обломок втихую и не задерживаться в крапиве",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "loot_gain": [
+        "RES_045_SEASONED_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV08_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV08_RESOLVED"
+        }
+       ],
+       "narrative": "Вы вытащили сухую доску из зарослей."
+      },
+      {
+       "probability": 0.4,
+       "injury": "minor",
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1B_DV08_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV08_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Жгучая крапива и колючки оставили болезненные следы на руках."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_09",
+   "replaces_event_id": "EVT_045_DV_09",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "deceptive_find_and_revisited_place",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Запечатанный погреб у старого гумна",
+   "description": "Дверь погреба у гумна прижата тяжёлым бревном, а на косяке висит свежий узел из лыка — кто-то уже приходил сюда после вас и заново привалил вход.",
+   "environment_threat": "Под бревном скопился сырой воздух, а петля узелка затянута с хитрой уловкой.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV09_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поднять бревно витым страховочным тросом, держась в стороне от створок",
+     "required_items": [
+      "ITM_045_BRAIDED_LINE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV09_RESOLVED"
+        }
+       ],
+       "narrative": "Трос позволил безопасно оттянуть бревно; внутри погреба нашлись уцелевшие припасы и холст."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_DV09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV09_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        }
+       ],
+       "narrative": "Бревно заклинило в сырой земле, и вам пришлось потратить немало сил, прежде чем отступить."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Резко сдвинуть бревно плечом и заглянуть в проём",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV09_RESOLVED"
+        }
+       ],
+       "narrative": "Внутри лежали лишь гвозди, а основной тайник кто-то уже вычистил до вас."
+      },
+      {
+       "probability": 0.5,
+       "injury": "medium",
+       "set_flags": [
+        "FLAG_045_R1B_DV09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV09_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        }
+       ],
+       "narrative": "Створка сорвалась с прогнившей петли и ударила по ноге, когда вы потянули бревно."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Оставить узел нетронутым и пойти к краю деревни",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV09_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV09_RESOLVED"
+        }
+       ],
+       "narrative": "Вы не стали трогать чужой знак на погребе."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DV_10",
+   "replaces_event_id": "EVT_045_DV_10",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "revisited_place_change_and_unexplained_phenomenon",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Пустая площадь с чужими следами у колокола",
+   "description": "На заросшей площади деревни, где раньше царила мёртвая тишина, теперь тянется цепочка свежих следов к упавшему колокольному столбу. На столбе висит обрывок ткани, знакомый по прежним встречам.",
+   "environment_threat": "Ткань пахнет холодной гарью, а в пустых окнах вокруг площади словно кто-то следит за каждым шагом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_DV10_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осмотреть обрывок ткани и сопоставить следы с прежними наблюдениями",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_DV10_RESOLVED",
+        "FLAG_045_R1B_VILLAGE_TRACKS_MAPPED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV10_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_VILLAGE_TRACKS_MAPPED"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "village_vanish_clues",
+         "delta": 1
+        }
+       ],
+       "narrative": "Трофеев нет, но следы ясно показывают: кто-то тайно переносил грузы через деревню в сторону Каменной межи."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Собрать уцелевшие доски и крепёж у столба и уйти",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_SEASONED_TIMBER",
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_DV10_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV10_RESOLVED"
+        }
+       ],
+       "narrative": "Вы сняли сухую доску и обрывок холста, не задерживаясь на открытой площади."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "loot_loss_fraction": 0.15,
+       "set_flags": [
+        "FLAG_045_R1B_DV10_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV10_RESOLVED"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        }
+       ],
+       "narrative": "Скрытая яма в бурьяне перехватила ногу — вы вырвались, но потеряли часть клади и ободрали колено."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Пройти краем дворов, не выходя на середину площади",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_DV10_RESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_DV10_RESOLVED"
+        }
+       ],
+       "narrative": "Вы обошли открытое место по краю дворов без потерь."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN03_S1",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "stage_number": 1,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Утренний отпечаток у самого частокола",
+   "description": "Едва вы вышли за ворота убежища, в сыром мху у частокола нашёлся ровный след босой или мягко обутой ступни — словно кто-то стоял у ваших стен ночью. На стволе рядом аккуратно воткнута тонкая берестяная щепка с узелком.",
+   "environment_threat": "Следы не ведут ни в глубь леса, ни назад — они обрываются у самой кромки теней, будто наблюдатель умеет не оставлять обратного пути.",
+   "dialogue_snippets": [
+    {
+     "speaker": "НАБЛЮДАТЕЛЬ (ЗАПИСКА НА БЕРЕСТЕ)",
+     "line": "«Огонь в избе горит ровно. Не все, кто ходит вокруг сруба, пришли за добычей»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Кто бы ни стоял у стены, он знает, когда гаснет свет у порога»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN03_S1_DONE"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1B_CHN03_S2"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Бережно снять берестяную щепку и отнести в убежище для сверки со следами у дома",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S1_DONE",
+        "FLAG_045_R1B_CHN03_CALM_APPROACH"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_CALM_APPROACH"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Вы сохранили берестяной знак нетронутым — теперь в убежище можно сопоставить узел с тем, что происходит вокруг сруба."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пометить округу мелом разметки и проследить линию обхода вокруг тропы",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "consume_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S1_DONE",
+        "FLAG_045_R1B_CHN03_TRACKER_PATH"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_TRACKER_PATH"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Меловые метки показали: наблюдатель обходит ловушки и не трогает дровяной склад у сруба."
+      },
+      {
+       "probability": 0.2,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S1_DONE",
+        "FLAG_045_R1B_CHN03_TRACKER_PATH"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_TRACKER_PATH"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Обход по влажному бурелому вымотал вас, но вы поняли маршрут ночного гостя."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Растоптать чужой след сапогом и насторожить охрану у порога",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S1_DONE",
+        "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Вы дали понять, что чужаку у сруба не рады — но наблюдение из тени не прекратилось."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S1_DONE",
+        "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Острый сучок у частокола задел ногу, когда вы резко развернулись к лесу."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN03_S2",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "stage_number": 2,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Переложенная поленница и тихий отклик в избе",
+   "description": "После возвращения в убежище обнаруживается странность: внутри сруба кто-то поправил задвижку на запасном окне, а снаружи у поленницы сложены сухие ветки с зарубкой, повторяющей узел с первой записки.",
+   "environment_threat": "Кто-то мог бывать у самых стен убежища без шума, но не тронул ни припасов, ни спящих.",
+   "dialogue_snippets": [
+    {
+     "speaker": "СОСЕД ПО СРУБУ",
+     "line": "«Я не трогал окно вчера вечером... Кто-то приходил к стене, когда ты ушёл»."
+    },
+    {
+     "speaker": "НАБЛЮДАТЕЛЬ (ШЁПОТ ЗА ПЕРЕГОРОДКОЙ)",
+     "line": "«В лесу шёл моровой дух — я прикрыл щель, чтобы не тянуло стужей»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN03_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN03_S2_DONE"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN03_S1"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN03_S3"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Оставить у поленницы кусок ржаного сухаря в знак ответной осторожности",
+     "required_items": [
+      "ITM_045_RYE_HARDTACK"
+     ],
+     "consume_items": [
+      "ITM_045_RYE_HARDTACK"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S2_DONE",
+        "FLAG_045_R1B_CHN03_OFFERING_GIVEN"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S2_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_OFFERING_GIVEN"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Сухарь остался на ветке — вы не раскрыли убежище, но дали понять, что замечаете чужую заботу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осмотреть замок и окно шилом взломщика, проверяя на следы взлома",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S2_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S2_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Ни единой царапины от взлома — задвижку прикрыли бережно, а в пазу подоконника лежали сухие травы."
+      },
+      {
+       "probability": 0.2,
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S2_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S2_DONE"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Вы потратили много сил на проверку каждого стыка, но убедились: ключ к замку не подбирали."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Укрепить засов в избе и забрать сухие ветки у поленницы",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S2_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S2_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Вы забрали ветки и заперли окно накрепко."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S2_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S2_DONE"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Закидывая тяжёлый засов, вы прищемили палец."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN03_S3",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "stage_number": 3,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Силуэт у старой ели на границе тени",
+   "description": "В сумерках у старой ели в ста шагах от убежища мелькает невысокая фигура в плаще из мха и бересты. Она не нападает, но медленно поднимает руку, указывая на свежие царапины на коре — след лесного хищника, шёлшего за вами.",
+   "environment_threat": "Незнакомец может оказаться тайным дозорным или ловцом, заманивающим в чащу.",
+   "dialogue_snippets": [
+    {
+     "speaker": "НАБЛЮДАТЕЛЬ",
+     "line": "«Я хожу за твоим срубом с тех пор, как ты принёс первый знак с межи. Тот зверь на ветке — не мой»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Назовись или уйди с тропы — я не люблю, когда за мной считают шаги»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN03_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN03_S3_DONE"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN03_S2"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN03_S4"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Посветить лишайниковым факелом в сторону и спросить, чей это след",
+     "required_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S3_DONE",
+        "FLAG_045_R1B_CHN03_TRUTH_REVEALED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S3_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_TRUTH_REVEALED"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "warden_history",
+         "delta": 1
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "Ровный свет выхватил тёмную метку на стволе: наблюдатель оказался бывшим дозорным межи, следящим за теми, кто не боится ходить вглубь леса."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Попробовать подойти ближе в темноте, чтобы схватить незнакомца за рукав",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S3_DONE",
+        "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S3_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "В руке остался лишь обрывок берестяного плаща и крепкая жила — фигура скользнула в чащу."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S3_DONE",
+        "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S3_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "В темноте вы наскочили на сухую корягу и получили болезненный ушиб, пока тень скрылась."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Остаться на месте и ответить спокойным словом, не делая резких движений",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S3_DONE",
+        "FLAG_045_R1B_CHN03_CALM_APPROACH"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S3_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_CALM_APPROACH"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "Незнакомец задержался ещё на миг и тихо сказал: «Если пойдёшь к Каменной меже — ищи зарубки на тёмных камнях»."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN03_S4",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "stage_number": 4,
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Скрытая зарубка на Каменной меже и след в убежище",
+   "description": "На межевом камне вы находите свежий знак, оставленный наблюдателем, а вернувшись к убежищу, замечаете у ворот предупреждение: кто-то проверил периметр и оставил подсказку о том, кто на самом деле следит за срубом.",
+   "environment_threat": "На камне лежит обломок древнего знака, а в низине у границы чувствуется дыхание Чёрного Мора.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ЗАРУБКА НА КАМНЕ",
+     "line": "«Я не чужак из деревни — я остаток прежнего дозора, что хранил границу до раскола Идола»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Значит, все эти ночи вокруг избы кто-то бережёт вход или выжидает своего часа»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN03_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN03_S4_DONE"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN03_S3"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN03_S5"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Снять оттиск знака с межевого камня зубилом и молотком",
+     "required_items": [
+      "ITM_045_CHISEL_HAMMER"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S4_DONE",
+        "FLAG_045_R1B_CHN03_RUNE_IMPRINT"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S4_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_RUNE_IMPRINT"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы сохранили рунический осколок и кремень — теперь у вас есть весомый знак для разговора с наблюдателем."
+      },
+      {
+       "probability": 0.15,
+       "gear_wear": 8,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S4_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S4_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Твёрдый камень затупил кромку зубила, но смысл зарубки вы запомнили точно."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Проверить янтарным амулетом, нет ли на камне моровой скверны",
+     "required_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "consume_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S4_DONE",
+        "FLAG_045_R1B_CHN03_CLEAN_WATCH"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S4_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_CLEAN_WATCH"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Янтарь остался чистым — наблюдатель не несёт скверны, его следы связаны с прежним дозором."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Осмотреть следы у камня и вернуться к привычному маршруту",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S4_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S4_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы отметили направление следов и продолжили путь."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN03_S5",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "stage_number": 5,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Встреча на лесной тропе перед решающим шагом",
+   "description": "На лесной тропе между убежищем и межой вас снова ждёт тот самый следопыт — на этот раз открыто, без тени за спиной. Он говорит, что уходит на дальний рубеж, и спрашивает, каким он останется для вашего сруба.",
+   "environment_threat": "За спиной слышен треск веток: в чаще рядом бродит кто-то опасный, и вам предстоит решить, кем станет наблюдатель.",
+   "dialogue_snippets": [
+    {
+     "speaker": "СЛЕДОПЫТ МЕЖИ",
+     "line": "«Я могу стать твоими глазами в лесу, могу уйти и не мешать — или ответить ударом, если ждёшь врага»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Слова в лесу дешёвы — покажи, на чьей ты стороне на деле»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN03_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN03_S5_DONE"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN03_S4"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN03_S6"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Предложить союз и прикрыть следопыта от лесной угрозы",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S5_DONE",
+        "FLAG_045_R1B_CHN03_ALLY_CHOICE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_ALLY_CHOICE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы встали плечом к плечу, отводя угрозу от тропы — доверие между вами укрепилось."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Потребовать у него всё, что он собрал вокруг убежища, прежде чем уйти",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS",
+        "RES_045_WOLF_SINEW"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S5_DONE",
+        "FLAG_045_R1B_CHN03_RIVAL_CHOICE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_RIVAL_CHOICE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы забрали его лесные сборы, но следопыт отступил с холодной горечью."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S5_DONE",
+        "FLAG_045_R1B_CHN03_RIVAL_CHOICE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_RIVAL_CHOICE"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "В короткой стычке вы получили ссадину и заставили его отступить."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отпустить без вражды и договориться о тихом нейтралитете у сруба",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_S5_DONE",
+        "FLAG_045_R1B_CHN03_NEUTRAL_CHOICE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_NEUTRAL_CHOICE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_03_SHELTER_TRACKS",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы разошлись без крови, оставив друг другу право самим выбирать дорогу."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN03_S6",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "stage_number": 6,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Развязка у следа у убежища",
+   "description": "Вы снова у знакомого места у края леса, где начинались ночные следы. Всё, что происходило вокруг сруба и в дальней чаще, складывается в окончательный итог этой истории.",
+   "environment_threat": "Последний выбор закрепляет судьбу наблюдателя и меняет дальнейшие вылазки вокруг убежища.",
+   "dialogue_snippets": [
+    {
+     "speaker": "СЛЕДОПЫТ МЕЖИ",
+     "line": "«Теперь ты знаешь, кто ходил у твоего порога. Решай, чем закончится этот путь»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Тайна следов раскрыта — пора поставить точку»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN03_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN03_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN03_S5"
+   ],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Принять следопыта как тайного дозорного убежища",
+     "available_if_any_flags": [
+      "FLAG_045_R1B_CHN03_ALLY_CHOICE",
+      "FLAG_045_R1B_CHN03_CALM_APPROACH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_RESOLVED",
+        "FLAG_045_R1B_CHN03_END_ALLY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_END_ALLY"
+        },
+        {
+         "type": "trigger_ending",
+         "ending_id": "END_045_03_SECRET_WATCHMAN"
+        }
+       ],
+       "narrative": "Наблюдатель становится вашим незримым дозорным на подступах к убежищу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вытеснить незваного гостя с подступов к срубу и держать границу силой",
+     "available_if_any_flags": [
+      "FLAG_045_R1B_CHN03_RIVAL_CHOICE",
+      "FLAG_045_R1B_CHN03_HOSTILE_STANCE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_RESOLVED",
+        "FLAG_045_R1B_CHN03_END_HOSTILE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_END_HOSTILE"
+        },
+        {
+         "type": "trigger_ending",
+         "ending_id": "END_045_03_HOSTILE_INTRUDER"
+        }
+       ],
+       "narrative": "Вы отрезали наблюдателю путь к срубу, но в лесу появился настороженный недруг."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Разойтись по старому закону межи — каждый хранит свою сторону пути",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1B_CHN03_RESOLVED",
+        "FLAG_045_R1B_CHN03_END_ANCIENT_ECHO"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN03_END_ANCIENT_ECHO"
+        },
+        {
+         "type": "trigger_ending",
+         "ending_id": "END_045_03_ANCIENT_PACT_ECHO"
+        }
+       ],
+       "narrative": "Вы сохранили равновесие у порога и узнали отголосок древнего дозора, не связывая себя лишним долгом."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN04_S1",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "stage_number": 1,
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Чужая запись в вашей походной бересте",
+   "description": "На краю заброшенного погоста вы открываете походную бересту и находите ровную строчку о том, что уже бывали здесь вчера и зарыли медный знак — хотя точно помните, что шли в иную сторону.",
+   "environment_threat": "Почерк похож на ваш, но чернила свежие, а земля у плиты действительно тронута.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ЗАПИСЬ НА БЕРЕСТЕ",
+     "line": "«Плита проверена, знак спрятан под полынью. Не верь тому, кто скажет, что ты не приходил»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Я не заходил на погост вчера... Или память меня подводит, или кто-то пишет от моего имени»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN04_S1_DONE"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1B_CHN04_S2"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Записать точное время и место находки, не меняя слов на бересте",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S1_DONE",
+        "FLAG_045_R1B_CHN04_CAREFUL_RECORD"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_CAREFUL_RECORD"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Вы сохранили чужую строчку для сверки — теперь любой новый провал в памяти будет легче отличить от правды."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Проверить плиту под полынью щуп-шестом, не касаясь голыми руками",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_WAX_STUB"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S1_DONE",
+        "FLAG_045_R1B_CHN04_VERIFIED_SIGN"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_VERIFIED_SIGN"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Под полынью действительно лежал огарок с меткой, схожей с вашей — но воспоминания о нём так и не всплыли."
+      },
+      {
+       "probability": 0.2,
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S1_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S1_DONE"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Плита не поддалась, а голову сдавило от странного чувства уже виденного."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Вычеркнуть чужую строчку и пойти дальше, не доверяя сомнительным знакам",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S1_DONE",
+        "FLAG_045_R1B_CHN04_DOUBTED_MEMORY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_DOUBTED_MEMORY"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Вы отбросили запись как наваждение, но сомнение осталось."
+      },
+      {
+       "probability": 0.25,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S1_DONE",
+        "FLAG_045_R1B_CHN04_DOUBTED_MEMORY"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S1_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_DOUBTED_MEMORY"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 2,
+         "min_expedition_offset": 1
+        }
+       ],
+       "narrative": "Резкий рывок по кочкам обернулся ссадиной на лодыжке."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN04_S2",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "stage_number": 2,
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Знакомый двор, в котором вы не бывали",
+   "description": "В Мёртвой деревне вы с удивительной точностью вспоминаете расположение двора и трещину на притолоке, будто заходили сюда не раз. Но в хрониках за вами числится совсем иной маршрут, а полынь на пороге пахнет моровым угаром.",
+   "environment_threat": "Угар от сырого торфа и мха кружит голову, подменяя живую память смутным сном.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Я знаю, что под этой доской лежит старый ключ... Но почему я не помню, когда успел его туда сунуть?»"
+    },
+    {
+     "speaker": "ГОЛОС ИЗ ПАМЯТИ (СМУТНЫЙ)",
+     "line": "«Удержи знак до рассвета — не дай Мору стереть, кем ты был до межи»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN04_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN04_S2_DONE"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN04_S1"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN04_S3"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выпить зольный настой от хвори, чтобы прояснить голову перед осмотром",
+     "required_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "consume_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S2_DONE",
+        "FLAG_045_R1B_CHN04_CLEAR_HEAD"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S2_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_CLEAR_HEAD"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Угар отступил — вы поняли, что часть картин в голове навеяна моровым духом, а не прошлым походом."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Проверить притолоку по «воспоминанию» и забрать то, что там окажется",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S2_DONE",
+        "FLAG_045_R1B_CHN04_FOLLOWED_VISION"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S2_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_FOLLOWED_VISION"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Гвозди нашлись — но почему «память» подсказала это место, остаётся загадкой."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S2_DONE",
+        "FLAG_045_R1B_CHN04_FOLLOWED_VISION"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S2_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_FOLLOWED_VISION"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_minor"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Вместо тайника вы наткнулись на ржавый гвоздь в косяке."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отойти от двора и свериться с трезвыми фактами",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S2_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S2_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 3,
+         "min_expedition_offset": 2
+        }
+       ],
+       "narrative": "Вы не стали полагаться на смутное чувство и продолжили поход."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN04_S3",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "stage_number": 3,
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Знак Хранителей на границе памяти",
+   "description": "На Каменной меже вы видите высеченный на плите символ, который кажется давно знакомым — словно когда-то вы сами присягали у этого камня или видели его у другого Хранителя Межи.",
+   "environment_threat": "Символ отзывается глухим звоном в висках, не раскрывая всей картины разом.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Этот узор на камне... Я видел его в снах после раскола Идола, или это часть чьей-то чужой жизни?»"
+    },
+    {
+     "speaker": "СТАРЫЙ ЗАВЕТ НА ПЛИТЕ",
+     "line": "«Хранящий межу помнит лишь то, что не отдано тени»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN04_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN04_S3_DONE"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN04_S2"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN04_S4"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Приложить янтарный амулет к знаку и записать только видимые линии",
+     "required_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "consume_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S3_DONE",
+        "FLAG_045_R1B_CHN04_WARDEN_THREAD"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S3_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_WARDEN_THREAD"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "warden_history",
+         "delta": 1
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "Амулет унял головокружение; вы получили рунический осколок и нить к прошлому Хранителей Межи."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Сверить знак со старыми зарубками на меже без посторонней помощи",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S3_DONE",
+        "FLAG_045_R1B_CHN04_WARDEN_THREAD"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S3_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_WARDEN_THREAD"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "Вы нашли кремень у основания плиты и подметили сходство с метками Хранителей."
+      },
+      {
+       "probability": 0.3,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S3_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S3_DONE"
+        },
+        {
+         "type": "apply_status",
+         "status": "exhaustion"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "Долгое вглядывание в каменную резьбу утомило вас, не дав готового ответа."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отойти от камня и не связывать чужие знаки со своей судьбой",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S3_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S3_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 4,
+         "min_expedition_offset": 3
+        }
+       ],
+       "narrative": "Вы оставили знак на камне и продолжили путь."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN04_S4",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "stage_number": 4,
+   "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+   "title": "Отголосок расколотого Идола в памяти",
+   "description": "На подступах к капищу расколотого Идола перед глазами мелькает чужой взгляд на те же камни — будто кто-то уже стоял здесь перед расколом или пережил тот же моровой угар.",
+   "environment_threat": "Тёмная гарь от расколотого Идола усиливает путаницу воспоминаний, но не открывает всей правды сразу.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ОТГОЛОСОК В СОЗНАНИИ",
+     "line": "«Когда камень треснул, угар коснулся не только леса — он смешал чужие шаги и чужие имена»."
+    },
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Значит, дело может быть и в Море, и в наследии Хранителей, и в расколе Идола»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN04_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN04_S4_DONE"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN04_S3"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN04_S5"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Положить щепоть четверговой соли на край круга и отступить от трещины",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_RITUAL_OCHRE"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S4_DONE",
+        "FLAG_045_R1B_CHN04_IDOL_ECHO_CONTAINED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S4_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_IDOL_ECHO_CONTAINED"
+        },
+        {
+         "type": "add_clue_counter",
+         "key": "idol_crack_echo",
+         "delta": 1
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Соль сдержала тяжёлый угар; вы подобрали ритуальную охру, но главная тайна мира осталась нераскрытой до срока."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Попытаться удержать видение силой воли и запомнить каждую деталь",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_IDOL_SHARD"
+       ],
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S4_DONE",
+        "FLAG_045_R1B_CHN04_IDOL_ECHO_CONTAINED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S4_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_IDOL_ECHO_CONTAINED"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы удержали взгляд и подняли осколок камня, связав воспоминание с последствиями раскола."
+      },
+      {
+       "probability": 0.35,
+       "injury": "medium",
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S4_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S4_DONE"
+        },
+        {
+         "type": "apply_status",
+         "status": "injury_medium"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Резкая боль в висках заставила вас отшатнуться от плиты."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не задерживаться у капища и уйти вдоль границы",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S4_DONE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S4_DONE"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 5,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы покинули капище, сохранив осторожность."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN04_S5",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "stage_number": 5,
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Сверка записей и свидетельств у старой часовни",
+   "description": "Собрав все заметки и отклики с погоста, деревни и межи, вы раскладываете факты: одни улики указывают на моровую хворь и угар, другие — на наследие Хранителей Межи и отголосок расколотого Идола.",
+   "environment_threat": "Неверный вывод закрепит ложный след в памяти, а точный — поможет отделить правду от наваждения.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Теперь видно, что объяснений несколько — и каждое из них опирается на то, что я видел сам»."
+    },
+    {
+     "speaker": "ТЕнь В ПАМЯТИ",
+     "line": "«Выбирай трезво: что из пережитого твоё, а что лишь след беды вокруг»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN04_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN04_S5_DONE"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN04_S4"
+   ],
+   "linked_events": [
+    "EVT_045_R1B_CHN04_S6"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Связать обрывки памяти с наследием Хранителей Межи и отголоском Идола",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S5_DONE",
+        "FLAG_045_R1B_CHN04_HYPOTHESIS_WARDEN"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_HYPOTHESIS_WARDEN"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы выстроили версию, опирающуюся на метки Хранителей и отголосок расколотого Идола."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Объяснить провалы угаром Чёрного Мора и тяжёлым истощением в пути",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S5_DONE",
+        "FLAG_045_R1B_CHN04_HYPOTHESIS_BLIGHT"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_HYPOTHESIS_BLIGHT"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы остановились на версии морового угара, подменяющего память уставшего путника."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Оставить запись открытой и признать, что часть правды ещё скрыта впереди",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_S5_DONE",
+        "FLAG_045_R1B_CHN04_HYPOTHESIS_OPEN"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_S5_DONE"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_HYPOTHESIS_OPEN"
+        },
+        {
+         "type": "advance_chain_stage",
+         "chain_id": "CHN_045_04_FALSE_MEMORIES",
+         "stage": 6,
+         "min_expedition_offset": 4
+        }
+       ],
+       "narrative": "Вы не стали выдавать догадку за готовый ответ, оставив нить для дальнейших походов."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1B_CHN04_S6",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "stage_number": 6,
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "title": "Итог сверки у старой плиты",
+   "description": "Перед вами снова лежит берестяная тетрадь и старая плита погоста. Вы подводите черту под историей ложных воспоминаний, сохраняя интригу для будущих глав.",
+   "environment_threat": "Выбор концовки закрепляет отношение героя к собственной памяти и будущим зацепкам.",
+   "dialogue_snippets": [
+    {
+     "speaker": "ГЕРОЙ",
+     "line": "«Пусть не всё раскрыто до дна — теперь я знаю, как проверять каждый след»."
+    },
+    {
+     "speaker": "ХРОНИКА ПОХОДА",
+     "line": "«Запись о ложных воспоминаниях завершена без раскрытия тайны раньше срока»."
+    }
+   ],
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1B_CHN04_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1B_CHN04_RESOLVED"
+    ],
+    "min_completed_expeditions": 5
+   },
+   "depends_on_events": [
+    "EVT_045_R1B_CHN04_S5"
+   ],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Закрепить версию связи с Хранителями Межи и отголоском Идола",
+     "available_if_any_flags": [
+      "FLAG_045_R1B_CHN04_HYPOTHESIS_WARDEN",
+      "FLAG_045_R1B_CHN04_WARDEN_THREAD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_RESOLVED",
+        "FLAG_045_R1B_CHN04_END_WARDEN_CLUE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_END_WARDEN_CLUE"
+        },
+        {
+         "type": "trigger_ending",
+         "ending_id": "END_045_04_WARDEN_MEMORY_CLUE"
+        }
+       ],
+       "narrative": "Вы закрепили след, ведущий к прошлому Хранителей Межи и последствиям раскола Идола."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Закрепить версию морового угара и беречь ясность рассудка в пути",
+     "available_if_any_flags": [
+      "FLAG_045_R1B_CHN04_HYPOTHESIS_BLIGHT",
+      "FLAG_045_R1B_CHN04_CLEAR_HEAD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_RESOLVED",
+        "FLAG_045_R1B_CHN04_END_BLIGHT_HAZE"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_END_BLIGHT_HAZE"
+        },
+        {
+         "type": "trigger_ending",
+         "ending_id": "END_045_04_BLIGHT_MEMORY_HAZE"
+        }
+       ],
+       "narrative": "Вы списали наваждения на Чёрный Мор и научились вовремя проверять следы."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Сохранить открытый вопрос и ждать продолжения в следующих походах",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1B_CHN04_RESOLVED",
+        "FLAG_045_R1B_CHN04_END_UNRESOLVED"
+       ],
+       "story_modifiers": [
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_RESOLVED"
+        },
+        {
+         "type": "set_flag",
+         "flag": "FLAG_045_R1B_CHN04_END_UNRESOLVED"
+        },
+        {
+         "type": "trigger_ending",
+         "ending_id": "END_045_04_UNRESOLVED_TRACE"
+        }
+       ],
+       "narrative": "Вы оставили загадку открытой, чтобы вернуться к ней по мере новых находок."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "mapping": [
+  {
+   "old_event_id": "EVT_045_AG_01",
+   "new_event_id": "EVT_045_AG_01",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Старый могильщик с пустой лопатой"
+  },
+  {
+   "old_event_id": "EVT_045_AG_02",
+   "new_event_id": "EVT_045_AG_02",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Колокольный гул без колокольни"
+  },
+  {
+   "old_event_id": "EVT_045_AG_04",
+   "new_event_id": "EVT_045_AG_04",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Клятва на поминальной доске Хранителей"
+  },
+  {
+   "old_event_id": "EVT_045_AG_05",
+   "new_event_id": "EVT_045_AG_05",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Свежий фонарь у семейного склепа"
+  },
+  {
+   "old_event_id": "EVT_045_AG_06",
+   "new_event_id": "EVT_045_AG_06",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Погостный упырь у перевёрнутой телеги"
+  },
+  {
+   "old_event_id": "EVT_045_AG_07",
+   "new_event_id": "EVT_045_AG_07",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Раненый могильный ворон с медным кольцом"
+  },
+  {
+   "old_event_id": "EVT_045_AG_08",
+   "new_event_id": "EVT_045_AG_08",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Знакомый камень у северной стены"
+  },
+  {
+   "old_event_id": "EVT_045_AG_09",
+   "new_event_id": "EVT_045_AG_09",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Ларец с позолотой на мокрой плите"
+  },
+  {
+   "old_event_id": "EVT_045_AG_10",
+   "new_event_id": "EVT_045_AG_10",
+   "region_id": "REG_045_ABANDONED_GRAVEYARD",
+   "new_title": "Перекопанный перекрёсток у старых ворот"
+  },
+  {
+   "old_event_id": "EVT_045_DV_02",
+   "new_event_id": "EVT_045_DV_02",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Смотритель пустого колодца"
+  },
+  {
+   "old_event_id": "EVT_045_DV_03",
+   "new_event_id": "EVT_045_DV_03",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Тёплый порог в промёрзшем дворе"
+  },
+  {
+   "old_event_id": "EVT_045_DV_04",
+   "new_event_id": "EVT_045_DV_04",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Послание на стене кузницы"
+  },
+  {
+   "old_event_id": "EVT_045_DV_05",
+   "new_event_id": "EVT_045_DV_05",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Тень в пустом окне старостиного дома"
+  },
+  {
+   "old_event_id": "EVT_045_DV_06",
+   "new_event_id": "EVT_045_DV_06",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Сделка у обгоревшего амбара"
+  },
+  {
+   "old_event_id": "EVT_045_DV_07",
+   "new_event_id": "EVT_045_DV_07",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Ослабевший дозорный в разбитом сарае"
+  },
+  {
+   "old_event_id": "EVT_045_DV_08",
+   "new_event_id": "EVT_045_DV_08",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Обломок щита у почерневшего плетня"
+  },
+  {
+   "old_event_id": "EVT_045_DV_09",
+   "new_event_id": "EVT_045_DV_09",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Запечатанный погреб у старого гумна"
+  },
+  {
+   "old_event_id": "EVT_045_DV_10",
+   "new_event_id": "EVT_045_DV_10",
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "new_title": "Пустая площадь с чужими следами у колокола"
+  }
+ ],
+ "stories": [
+  {
+   "id": "CHN_045_03_SHELTER_TRACKS",
+   "title": "Таинственные следы у убежища",
+   "synopsis": "Неизвестный наблюдатель оставляет следы и знаки у убежища и в ближайших землях; связка событий у сруба и в походах помогает выяснить, является ли он дозорным, угрозой или частью древнего порядка.",
+   "shelter_and_field_link": "Следы появляются у частокола и поленницы убежища, а их разгадка тянется через Чернолесье и Каменную межу.",
+   "canonical_lore_links": [
+    "Чёрный Мор (моровой угар и осторожность у порогов)",
+    "Хранители Межи (старый дозор и межевые зарубки)",
+    "Расколотый Идол (трещина старого порядка, без преждевременного раскрытия главной тайны)"
+   ],
+   "recurring_npcs": [
+    {
+     "npc_id": "NPC_045_R1B_OBSERVER",
+     "name": "Скрытный следопыт межи",
+     "role": "Наблюдатель у убежища, чьи намерения проясняются постепенно."
+    }
+   ],
+   "stages_count": 6,
+   "stages": [
+    {
+     "stage": 1,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1B_CHN03_S1",
+     "summary": "Обнаружение ночного следа у частокола убежища и берестяной записки.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN03_S1_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN03_S1_DONE"
+     ],
+     "min_expedition_offset": 0,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN03_S1_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1B_CHN03_S2",
+     "summary": "Отклик у поленницы и окна убежища: связь внутреннего уклада сруба и следов снаружи.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN03_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN03_S2_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN03_S2_DONE"
+     ],
+     "min_expedition_offset": 1,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN03_S2_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1B_CHN03_S3",
+     "summary": "Сумеречная встреча у старой ели: первый взгляд на наблюдателя и проверку его мотивов.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN03_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN03_S3_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN03_S3_DONE"
+     ],
+     "min_expedition_offset": 2,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN03_S3_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 4,
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1B_CHN03_S4",
+     "summary": "Зарубка на Каменной меже и проверка связи наблюдателя с прежним дозором.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN03_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN03_S4_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN03_S4_DONE"
+     ],
+     "min_expedition_offset": 3,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN03_S4_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 5,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1B_CHN03_S5",
+     "summary": "Открытый разговор на тропе и выбор отношения к следопыту.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN03_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN03_S5_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN03_S5_DONE"
+     ],
+     "min_expedition_offset": 4,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN03_S5_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 6,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1B_CHN03_S6",
+     "summary": "Итоговый выбор у следа у убежища с закреплением одной из трёх концовок.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN03_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN03_RESOLVED"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN03_RESOLVED"
+     ],
+     "min_expedition_offset": 5,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN03_RESOLVED"
+      }
+     ]
+    }
+   ],
+   "endings": [
+    "END_045_03_SECRET_WATCHMAN",
+    "END_045_03_HOSTILE_INTRUDER",
+    "END_045_03_ANCIENT_PACT_ECHO"
+   ],
+   "has_dead_end": false,
+   "has_infinite_reward_loop": false
+  },
+  {
+   "id": "CHN_045_04_FALSE_MEMORIES",
+   "title": "Ложные воспоминания",
+   "synopsis": "Герой находит следы событий, которых не помнит, и сверяет несколько объяснений — от морового угара до наследия Хранителей Межи и отголоска расколотого Идола — без преждевременного раскрытия главной тайны мира.",
+   "shelter_and_field_link": "Записи в походной бересте сопоставляются с находками на Заброшенном погосте, в Мёртвой деревне, на Каменной меже и у Капища расколотого Идола.",
+   "canonical_lore_links": [
+    "Чёрный Мор (моровой угар и путаница восприятия)",
+    "Хранители Межи (знаки границы и прежняя присяга)",
+    "Расколотый Идол (дальний отклик без раскрытия главной тайны мира)"
+   ],
+   "recurring_npcs": [],
+   "stages_count": 6,
+   "stages": [
+    {
+     "stage": 1,
+     "region_id": "REG_045_ABANDONED_GRAVEYARD",
+     "event_ref": "EVT_045_R1B_CHN04_S1",
+     "summary": "Обнаружение посторонней записи о вчерашнем визите в своей походной бересте.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN04_S1_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN04_S1_DONE"
+     ],
+     "min_expedition_offset": 0,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN04_S1_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 2,
+     "region_id": "REG_045_DEAD_VILLAGE",
+     "event_ref": "EVT_045_R1B_CHN04_S2",
+     "summary": "Знакомое чувство в незнакомом дворе и проверка влияния морового угара.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN04_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN04_S2_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN04_S2_DONE"
+     ],
+     "min_expedition_offset": 1,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN04_S2_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 3,
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1B_CHN04_S3",
+     "summary": "Символ на межевом камне, отзывающийся отголоском прошлого Хранителей Межи.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN04_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN04_S3_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN04_S3_DONE"
+     ],
+     "min_expedition_offset": 2,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN04_S3_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 4,
+     "region_id": "REG_045_SHATTERED_IDOL_SHRINE",
+     "event_ref": "EVT_045_R1B_CHN04_S4",
+     "summary": "Отголосок расколотого Идола без раскрытия главной тайны мира раньше времени.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN04_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN04_S4_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN04_S4_DONE"
+     ],
+     "min_expedition_offset": 3,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN04_S4_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 5,
+     "region_id": "REG_045_ABANDONED_GRAVEYARD",
+     "event_ref": "EVT_045_R1B_CHN04_S5",
+     "summary": "Сравнение конкурирующих объяснений перед финальным решением.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN04_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN04_S5_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN04_S5_DONE"
+     ],
+     "min_expedition_offset": 4,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN04_S5_DONE"
+      }
+     ]
+    },
+    {
+     "stage": 6,
+     "region_id": "REG_045_ABANDONED_GRAVEYARD",
+     "event_ref": "EVT_045_R1B_CHN04_S6",
+     "summary": "Закрепление одной из трёх концовок истории ложных воспоминаний.",
+     "requires_flags": [
+      "FLAG_045_R1B_CHN04_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1B_CHN04_RESOLVED"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1B_CHN04_RESOLVED"
+     ],
+     "min_expedition_offset": 5,
+     "story_modifiers": [
+      {
+       "type": "set_flag",
+       "flag": "FLAG_045_R1B_CHN04_RESOLVED"
+      }
+     ]
+    }
+   ],
+   "endings": [
+    "END_045_04_WARDEN_MEMORY_CLUE",
+    "END_045_04_BLIGHT_MEMORY_HAZE",
+    "END_045_04_UNRESOLVED_TRACE"
+   ],
+   "has_dead_end": false,
+   "has_infinite_reward_loop": false
+  }
+ ],
+ "finals": [
+  {
+   "id": "END_045_03_SECRET_WATCHMAN",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "title": "Незримый дозорный у сруба",
+   "trigger_event": "EVT_045_R1B_CHN03_S6",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1B_CHN03_S5_DONE",
+    "FLAG_045_R1B_CHN03_ALLY_CHOICE"
+   ],
+   "narrative": "Следопыт не уходит в тень врага: он остаётся на дальних подступах к убежищу, присматривая за тропами и предупреждая о скрытых опасностях у сруба.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1B_WATCHMAN_ALLY"
+    ],
+    "expedition_modifiers": [
+     "Снижается шанс внезапных засад на ближних подступах у убежища.",
+     "В лесных и межевых вылазках чаще встречаются метки дозорного."
+    ],
+    "unlock_tags": [
+     "SHELTER_SECRET_WATCHMAN"
+    ]
+   }
+  },
+  {
+   "id": "END_045_03_HOSTILE_INTRUDER",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "title": "Жёсткая граница у порога",
+   "trigger_event": "EVT_045_R1B_CHN03_S6",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1B_CHN03_S5_DONE",
+    "FLAG_045_R1B_CHN03_RIVAL_CHOICE"
+   ],
+   "narrative": "Вы дали отпор наблюдателю и укрепили порог, но в чаще появился настороженный недруг, который больше не предупреждает вас об опасностях.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1B_WATCHMAN_HOSTILE"
+    ],
+    "expedition_modifiers": [
+     "В сумерках у границы возрастает настороженность и риск столкновений.",
+     "Следопыт больше не оставляет предупредительных меток."
+    ],
+    "unlock_tags": [
+     "HOSTILE_PERIMETER_RIVAL"
+    ]
+   }
+  },
+  {
+   "id": "END_045_03_ANCIENT_PACT_ECHO",
+   "chain_id": "CHN_045_03_SHELTER_TRACKS",
+   "title": "Отзвук старого дозора",
+   "trigger_event": "EVT_045_R1B_CHN03_S6",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1B_CHN03_S5_DONE"
+   ],
+   "narrative": "Вы сохранили молчаливый уговор у границы: наблюдатель ушёл вглубь земель, оставив за собой лишь обрывок старого порядка.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1B_WATCHMAN_NEUTRAL"
+    ],
+    "expedition_modifiers": [
+     "Сохраняется нейтральное отношение на границе Чернолесья и Каменной межи."
+    ],
+    "unlock_tags": [
+     "SILENT_BOUNDARY_TRUCE"
+    ]
+   }
+  },
+  {
+   "id": "END_045_04_WARDEN_MEMORY_CLUE",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "title": "Нить к памяти Хранителей Межи",
+   "trigger_event": "EVT_045_R1B_CHN04_S6",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1B_CHN04_S5_DONE",
+    "FLAG_045_R1B_CHN04_HYPOTHESIS_WARDEN"
+   ],
+   "narrative": "Вы сопоставили чужие строчки и знаки на камне с прошлым Хранителей Межи и отголоском расколотого Идола, не раскрывая главной тайны раньше времени.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1B_MEMORY_WARDEN_PATH"
+    ],
+    "expedition_modifiers": [
+     "При осмотре древних знаков на меже и погосте открываются дополнительные наблюдения."
+    ],
+    "unlock_tags": [
+     "WARDEN_MEMORY_THREAD"
+    ]
+   }
+  },
+  {
+   "id": "END_045_04_BLIGHT_MEMORY_HAZE",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "title": "Моровый туман над памятью",
+   "trigger_event": "EVT_045_R1B_CHN04_S6",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1B_CHN04_S5_DONE",
+    "FLAG_045_R1B_CHN04_HYPOTHESIS_BLIGHT"
+   ],
+   "narrative": "Вы связали странные воспоминания с моровым угаром и научились сверять каждое впечатление с фактами.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1B_MEMORY_BLIGHT_PATH"
+    ],
+    "expedition_modifiers": [
+     "Снижается растерянность при встречах с туманом и угаром в заброшенных дворах."
+    ],
+    "unlock_tags": [
+     "BLIGHT_HAZE_AWARENESS"
+    ]
+   }
+  },
+  {
+   "id": "END_045_04_UNRESOLVED_TRACE",
+   "chain_id": "CHN_045_04_FALSE_MEMORIES",
+   "title": "Незакрытая страница хроники",
+   "trigger_event": "EVT_045_R1B_CHN04_S6",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1B_CHN04_S5_DONE"
+   ],
+   "narrative": "Вы не стали выдавать догадку за истину и оставили записку открытой для будущих открытий в мире.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1B_MEMORY_OPEN_TRACE"
+    ],
+    "expedition_modifiers": [
+     "Загадка прошлой памяти остаётся открытой для последующих сюжетных глав."
+    ],
+    "unlock_tags": [
+     "OPEN_CHRONICLE_TRACE"
+    ]
+   }
+  }
+ ]
+}

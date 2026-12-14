@@ -1,0 +1,3312 @@
+{
+ "events": [
+  {
+   "id": "EVT_045_SM_02",
+   "replaces_event_id": "EVT_045_SM_02",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "stone_guardian",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Коленопреклонённый страж у треснувшей плиты",
+   "description": "Поперёк межевого вала стоит каменный истукан без лица, опустившийся на одно колено так глубоко, что гранит врос в дёрн. В его скрещённых ладонях зажат выщербленный бронзовый отвес, а у подножия свежей полосой проступает тёмная сукровица земли.",
+   "environment_threat": "Воздух вокруг истукана плотный и холодный, как перед грозой; при приближении в ушах нарастает низкий каменный скрежет, от которого немеют пальцы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM02_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_SM_05",
+    "EVT_045_SM_09"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Высвободить бронзовый отвес из каменных ладоней зубилом и молотком",
+     "required_items": [
+      "ITM_045_CHISEL_HAMMER"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "gear_wear": 18,
+       "set_flags": [
+        "FLAG_045_R1C_SM02_RESOLVED",
+        "FLAG_045_R1C_GUARDIAN_DISARMED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "encounter_ambush_risk",
+         "scope": "REG_045_STONE_MEZHA",
+         "value": 0.15,
+         "duration": "3_expeditions",
+         "constraints": [
+          "stone_guardians_hostile"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Камень раскололся с сухим пушечным треском. Вы забрали древний скол и кремень, но изуродованный истукан оселся набок, а по всей гряде прокатился долгий глухой гул."
+      },
+      {
+       "probability": 0.55,
+       "injury": "heavy",
+       "stamina_cost": 16,
+       "gear_wear": 25,
+       "set_flags": [
+        "FLAG_045_R1C_SM02_RESOLVED",
+        "FLAG_045_R1C_GUARDIAN_DISARMED"
+       ],
+       "narrative": "Едва зубило вошло в стык ладоней, тяжеленная каменная рука сорвалась вниз, раздробив рукоять инструмента и прижав ваше плечо к валу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Положить к подножию кусок вяленого мяса и принести обет не сходить с межи до темноты",
+     "required_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "consume_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_SM02_RESOLVED",
+        "FLAG_045_R1C_MEZHA_DUSK_OATH"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "omen_clarity_bonus",
+         "scope": "REG_045_STONE_MEZHA",
+         "value": 0.12,
+         "duration": "2_expeditions",
+         "constraints": [
+          "must_return_before_night"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Скрежет стих, а отвес на миг качнулся в неподвижном воздухе, указав направление к уцелевшему броду. Добычи здесь нет, но граница приняла ваш обет."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Свернуть в обход по осыпи, не поднимая глаз на изваяние",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1C_SM02_RESOLVED"
+       ],
+       "narrative": "Вы обошли вал по колючему сланцу, потратив лишние силы и время, но так и не потревожив молчаливого стража."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_03",
+   "replaces_event_id": "EVT_045_SM_03",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "broken_oath",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Позорный столб с медной цепью",
+   "description": "На продуваемом уступе вкопан обгорелый дубовый столб, опоясанный позеленевшей цепью. К цепи прикован истлевший кожаный наруч, а у основания в камне выбиты три перечёркнутых имени Хранителей Межи.",
+   "environment_threat": "Из трещины у подножия тянет сухим пеплом; старый металл обжигает голую кожу ледяным холодом даже в полдень.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM03_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_SM_07"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сбить замок наруча слесарным набором и забрать медную цепь",
+     "required_items": [
+      "ITM_045_SMITH_PATCH_KIT"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM03_RESOLVED",
+        "FLAG_045_R1C_OATHBREAKER_CHAIN_TAKEN"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "warden_npc_trust",
+         "scope": "all_regions",
+         "value": -0.2,
+         "duration": "4_expeditions",
+         "constraints": [
+          "visible_oath_relic"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Цепь упала на камни с глухим звоном. Вместе с металлом вы нашли старый межевой кремень, но с того мига на тропах вам всё чаще мерещится чужой пристальный взгляд."
+      },
+      {
+       "probability": 0.5,
+       "injury": "medium",
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_SM03_RESOLVED",
+        "FLAG_045_R1C_OATHBREAKER_CHAIN_TAKEN"
+       ],
+       "narrative": "Звено лопнуло и хлестнуло по кисти; из расщелины под столбом ударил едкий пепельный вихрь, выжегший глаза и горло."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Стереть мелом перечёркнутые черты на именах и оставить щепоть соли",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS",
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_SM03_RESOLVED",
+        "FLAG_045_R1C_WARDEN_NAMES_HONORED"
+       ],
+       "narrative": "Соль впиталась в тёмную трещину без шипения. Ветер над уступом стих, и на обратной стороне столба вы разглядели уцелевшую схему старых межевых схронов."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Записать имена в походную память и уйти без прикосновения к столбу",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_SM03_RESOLVED",
+        "FLAG_045_R1C_WARDEN_NAMES_KNOWN"
+       ],
+       "narrative": "Вы запомнили все три имени и порядок зарубок. Никакой добычи столб не дал, но чужая вина осталась привязанной к нему."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_04",
+   "replaces_event_id": "EVT_045_SM_04",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "vanished_wardens",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Сторожка без двери над расщелиной",
+   "description": "В нише между двумя базальтовыми глыбами сложена низкая каменная сторожка Хранителей. Внутри на полке аккуратно разложены три медные бляхи с номерами дозоров, но ни единого следа борьбы или костей нет.",
+   "environment_threat": "На каменном пороге слой пыли не тронут годами, однако в глубине ниши воздух пахнет свежей смолой и озоном.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM04_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_SM_08"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Взять одну из медных блях и занять место в дозорной ведомости",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM04_RESOLVED",
+        "FLAG_045_R1C_WARDEN_DUTY_TAKEN"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "mezha_passage_access",
+         "scope": "REG_045_STONE_MEZHA",
+         "value": 1,
+         "duration": "permanent",
+         "constraints": [
+          "bound_to_boundary_patrol"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Едва бляха легла в ладонь, камень порога тихо щёлкнул. Вы получили знак прежнего дозора, но теперь межевые знаки откликаются на каждый ваш шаг."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осмотреть тайник за очагом сторожки с помощью щупа",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_LICHEN_MOSS",
+        "RES_045_STRONG_CORD"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM04_RESOLVED"
+       ],
+       "narrative": "Щуп нащупал пустоту за очажной плитой: внутри лежали сухой мох для растопки и моток пропитанного воском шнура."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "stamina_cost": 11,
+       "set_flags": [
+        "FLAG_045_R1C_SM04_RESOLVED"
+       ],
+       "narrative": "За плитой сработал старый каменный противовес; обломок свода обрушился на спину, едва не заперев вас в нише."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не брать бляхи, переписать маршрут смены караулов со стены и уйти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_SM04_RESOLVED",
+        "FLAG_045_R1C_WARDEN_ROUTE_COPIED"
+       ],
+       "narrative": "Вы срисовали последовательность перевалов, по которым уходили последние дозорные: все тропы обрывались у водосброса Затопленной мельницы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_05",
+   "replaces_event_id": "EVT_045_SM_05",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "shifting_ancient_signs",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Живая резьба на межевом валуне",
+   "description": "На плоском сером валуне высечена карта старых пограничных камней. Пока вы смотрите на неё, тонкая трещина в граните медленно ползёт поперёк русла реки, соединяя знаки, которые раньше были разделены.",
+   "environment_threat": "От камня тянет сухим жаром, а мелкая каменная крошка осыпается сама по себе, складываясь в угловатые символы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM05_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S1"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Приложить к валуну янтарный амулет межи и проследить сдвиг линий",
+     "required_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "consume_items": [
+      "ITM_045_AMBER_TALISMAN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_SM05_RESOLVED",
+        "FLAG_045_R1C_SHIFTING_MAP_DECODED"
+       ],
+       "narrative": "Янтарь помутнел и раскололся в пальцах, но в его вспышке проступили скрытые узлы: старая граница больше не держит то, что шевелится под корнями."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Срубить кусок породы с новой трещиной для изучения в убежище",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1C_SM05_RESOLVED"
+       ],
+       "narrative": "Вам удалось отколоть край плиты с тёплой жилкой руны, но ладони обожгло сухим каменным жаром."
+      },
+      {
+       "probability": 0.6,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1C_SM05_RESOLVED"
+       ],
+       "narrative": "При ударе валун выбросил сноп белых искр и мелкой пыли; резьба сомкнулась, оставив вас с рассечёнными руками и звоном в голове."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Погасить свет, дождаться остановки трещины и отступить в темноту",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_SM05_RESOLVED"
+       ],
+       "narrative": "В полной темноте скрежет прекратился. Вы ушли без находок, запомнив только, что камень теперь указывает на юг."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_06",
+   "replaces_event_id": "EVT_045_SM_06",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "secret_pact_survivors",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Двое у погасшего костра на перевале",
+   "description": "За ветровым щитом из плитняков сидят двое измождённых ходоков — седой перевозчик в прожжённом тулупе и молодой парень с перевязанным предплечьем. Между ними лежит запечатанный свинцом тубус, а руки обоих лежат на рукоятях ножей.",
+   "environment_threat": "Разговор идёт вполголоса, но любая неосторожная фраза может превратить вынужденное перемирие на узком карнизе в поножовщину.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM06_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_DM_06"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Встать на сторону старого перевозчика и помочь ему уйти с тубусом",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT",
+        "RES_045_STRONG_CORD"
+       ],
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1C_SM06_RESOLVED",
+        "FLAG_045_R1C_SIDED_FERRYMAN"
+       ],
+       "narrative": "Молодой парень отступил в сумерки с проклятием, пообещав запомнить ваше лицо. Перевозчик отдал вам часть снастей и шепнул пароль для шлюза на мельнице."
+      },
+      {
+       "probability": 0.25,
+       "injury": "medium",
+       "stamina_cost": 15,
+       "set_flags": [
+        "FLAG_045_R1C_SM06_RESOLVED",
+        "FLAG_045_R1C_SIDED_FERRYMAN"
+       ],
+       "narrative": "Парень полоснул ножом при отступлении, задев ваше бедро, но тубус остался у перевозчика, который спешно скрылся по тропе."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Поддержать раненого парня и заставить перевозчика отдать тубус ему",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS",
+        "RES_045_LINEN_RAGS"
+       ],
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1C_SM06_RESOLVED",
+        "FLAG_045_R1C_SIDED_RUNNER"
+       ],
+       "narrative": "Старик молча бросил тубус на камни и ушёл вниз по осыпи. Парень поделился перевязкой и признался, что в тубусе — списки должников старого мельника."
+      },
+      {
+       "probability": 0.25,
+       "injury": "medium",
+       "stamina_cost": 15,
+       "set_flags": [
+        "FLAG_045_R1C_SM06_RESOLVED",
+        "FLAG_045_R1C_SIDED_RUNNER"
+       ],
+       "narrative": "Перевозчик швырнул в лицо горсть горячей золы из кострища и ушёл, пока вы оттирали глаза."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Потребовать разломить печать тубуса на месте при всех, отказавшись от доли",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1C_SM06_RESOLVED",
+        "FLAG_045_R1C_TUBUS_OPENED_PUBLIC"
+       ],
+       "narrative": "Внутри оказался не клад, а пергамент с именами тех, кого вывезли в разлом до прихода Мора. Оба путника побледнели и разошлись в разные стороны без драки."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_07",
+   "replaces_event_id": "EVT_045_SM_07",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "missing_expedition_traces",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Брошенная связка шестов под карнизом",
+   "description": "Под нависающей скалой лежат три размеченных мерных шеста, сломанный теодолит из латуни и промасленный мешок с сухарями, к которому не притронулись даже вороны. Следы сапог обрываются ровно у гладкой стены без единой расщелины.",
+   "environment_threat": "Над карнизом висит подмытый пласт щебня, а латунь приборов покрыта странным маслянистым налётом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM07_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_DM_08"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Спуститься по витому тросу в расселину под карнизом",
+     "required_items": [
+      "ITM_045_BRAIDED_LINE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_OLD_GEAR_PART",
+        "RES_045_HEAVY_IRON"
+       ],
+       "stamina_cost": 11,
+       "set_flags": [
+        "FLAG_045_R1C_SM07_RESOLVED",
+        "FLAG_045_R1C_SURVEY_LOG_FOUND"
+       ],
+       "narrative": "На уступе внизу вы нашли медный футляр с полевым журналом землемеров и тяжёлые детали лебёдки. Последняя запись гласила: «Стена открывается только на звон воды»."
+      },
+      {
+       "probability": 0.35,
+       "injury": "heavy",
+       "stamina_cost": 16,
+       "set_flags": [
+        "FLAG_045_R1C_SM07_RESOLVED"
+       ],
+       "narrative": "Даже надёжный трос не спас от схода пласта: сверху посыпались острые обломки сланца, рассекая плечо и спину при подъёме."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забрать латунные детали приборов и осмотреть мешок",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM07_RESOLVED"
+       ],
+       "narrative": "Вы сняли латунные винты и кольца, но промасленный мешок внутри оказался набит речным песком вместо еды."
+      },
+      {
+       "probability": 0.5,
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_SM07_RESOLVED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "blight_dizziness",
+         "scope": "all_regions",
+         "value": 0.15,
+         "duration": "2_expeditions",
+         "constraints": [
+          "oily_residue_contact"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Маслянистый налёт с латуни въелся в кожу; к концу перехода в висках застучала тяжёлая, мутная боль."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Поставить на камне знак предупреждения и уйти, не трогая брошенный лагерь",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_SM07_RESOLVED"
+       ],
+       "narrative": "Вы оставили заметную зарубку для следующих путников и прошли мимо, не поддавшись соблазну лёгкой поживы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_08",
+   "replaces_event_id": "EVT_045_SM_08",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "past_decision_consequence",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Засада на узкой межевой полке",
+   "description": "В проходе между двумя скальными зубцами путь перегорожен поваленным сухостоем. Из-за камней поднимаются двое вооружённых мародёров с арбалетом и копьём, требуя сложить весь походный мешок на землю.",
+   "environment_threat": "Узкий гребень не даёт места для манёвра; за спиной обрыв, а впереди натянутая тетива.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM08_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подать условный свист старого дозора, которому научил следопыт",
+     "required_flags": [
+      "FLAG_045_R1B_WATCHMAN_ALLY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM08_RESOLVED"
+       ],
+       "narrative": "Сверху со скалы сорвался камень в шаге от арбалетчика; мародёры в панике бросились прочь, решив, что попали в засаду дозорных, а ваш незримый союзник оставил на тропе межевой кремень."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Броситься в ближний бой под прикрытием завала",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_WOLF_SINEW"
+       ],
+       "stamina_cost": 16,
+       "gear_wear": 20,
+       "set_flags": [
+        "FLAG_045_R1C_SM08_RESOLVED"
+       ],
+       "narrative": "Вы опрокинули сухостой на копейщика и обратили обоих в бегство, но бой на остром камне вымотал до предела и помял снаряжение."
+      },
+      {
+       "probability": 0.6,
+       "injury": "heavy",
+       "loot_loss_fraction": 0.35,
+       "stamina_cost": 18,
+       "set_flags": [
+        "FLAG_045_R1C_SM08_RESOLVED"
+       ],
+       "narrative": "Болт задел плечо, а удар древком сбил с ног; пока вы поднимались, грабители выпотрошили половину походной сумки и исчезли в расщелине."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отдать часть походных запасов в обмен на свободный проход",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_loss_fraction": 0.25,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_SM08_RESOLVED"
+       ],
+       "narrative": "Вы отступили, оставив на камне часть собранного добра. Мародёры не стали преследовать, и вы ушли с полки живым."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_09",
+   "replaces_event_id": "EVT_045_SM_09",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "cursed_tool",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Каменщицкое кайло, вплавленное в базальт",
+   "description": "В центре старого карьера из монолита торчит тяжёлое двустороннее кайло с рукоятью из почерневшего тиса. Камень вокруг лезвия оплавлен ровным стеклянным ободком, а на обухе выбита мера весов Хранителей.",
+   "environment_threat": "Железо кайла тёплое, как живая рука, и при касании отдаёт мелкой дрожью в локоть.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM09_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1C_CHN05_S1"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вырвать кайло из оплавленного камня и взять в походный инструмент",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM09_RESOLVED",
+        "FLAG_045_R1C_CURSED_PICKAXE_TAKEN"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "stone_extraction_bonus",
+         "scope": "all_regions",
+         "value": 0.25,
+         "duration": "permanent",
+         "constraints": [
+          "increases_injury_severity_on_fail"
+         ],
+         "value_status": "PROPOSED"
+        },
+        {
+         "type": "stamina_drain_penalty",
+         "scope": "all_regions",
+         "value": 0.1,
+         "duration": "permanent",
+         "constraints": [
+          "while_carrying_cursed_pickaxe"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Кайло вышло из камня легко, словно его держали изнутри. Оно рубит породу как мягкую глину, но с каждой верстой плечи наливаются свинцовой усталостью."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Обернуть рукоять рябиновым оберегом и разбить оплавленный ободок",
+     "required_items": [
+      "ITM_045_ROWAN_WARD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT",
+        "RES_045_OLD_IRON"
+       ],
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1C_SM09_RESOLVED"
+       ],
+       "narrative": "Рябиновая ветвь почернела, но погасила жар металла: кайло рассыпалось в обычный ложный лом, оставив после себя чистый межевой кремень и полосу железа."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Завалить нишу с кайлом обломками сланца и уйти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1C_SM09_RESOLVED"
+       ],
+       "narrative": "Вы заложили проклятый инструмент камнями, чтобы ни один неосторожный ходок не соблазнился лёгкой находкой."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_SM_10",
+   "replaces_event_id": "EVT_045_SM_10",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "ambiguous_undead_encounter",
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Каменный погонщик на ночной тропе",
+   "description": "В сизом тумане по гребню межи шагает высокая фигура в заиндевевшем плаще, ведя за собой на невидимой привязи нечто низкое и тяжело шаркающее. Из-под капюшона не видно лица — лишь тусклый серый отблеск, словно от мокрого сланца.",
+   "environment_threat": "Трава под ногами путника не приминается, а дыхание в десяти шагах от него превращается в горький иней.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_SM10_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сойти с тропы, опустить взгляд и пропустить шествие мимо",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1C_SM10_RESOLVED"
+       ],
+       "narrative": "Шаркающий силуэт прошёл в двух шагах, обдав могильным холодом. На том месте, где ступал погонщик, остался лежать гладкий чёрный голыш с межевой чертой."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осветить фигуру лишайниковым факелом и окликнуть именем Хранителей",
+     "required_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_SM10_RESOLVED",
+        "FLAG_045_R1C_NIGHT_HERDER_ANSWERED"
+       ],
+       "narrative": "В зеленоватом свете лишайника фигура остановилась, кивнула и уронила скол с руной: «Межа прорвана снизу, смертный. Не ходи к мельнице в новолуние»."
+      },
+      {
+       "probability": 0.35,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1C_SM10_RESOLVED"
+       ],
+       "narrative": "Свет факела рассыпался искрами, а ледяной порыв швырнул вас на острые камни гребня; когда вы подняли голову, тропа была пуста."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Броситься наперерез с оружием, пытаясь отбить ношу путника",
+     "outcomes": [
+      {
+       "probability": 0.25,
+       "loot_gain": [
+        "RES_045_BONE_RELIC"
+       ],
+       "injury": "heavy",
+       "stamina_cost": 18,
+       "set_flags": [
+        "FLAG_045_R1C_SM10_RESOLVED"
+       ],
+       "narrative": "Клинок прошёл сквозь плащ как сквозь ледяную крупу, обморозив руку до кости, но из разорванной привязи выпала древняя костяная реликвия."
+      },
+      {
+       "probability": 0.75,
+       "injury": "heavy",
+       "stamina_cost": 20,
+       "gear_wear": 22,
+       "set_flags": [
+        "FLAG_045_R1C_SM10_RESOLVED"
+       ],
+       "narrative": "Удар не встретил плоти, зато ответный толчок невидимой тяжести отбросил вас с гребня в колючий овраг."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_02",
+   "replaces_event_id": "EVT_045_DM_02",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "mysterious_mill_mechanisms",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Сухой ход верхнего жернова",
+   "description": "На втором ярусе полуразрушенной мельницы тяжёлый верхний жернов медленно проворачивается сам собой, хотя приводной вал внизу давно переломлен и завален илом. Между камнями струится не мука, а тонкая сухая пыль с запахом горелого зерна.",
+   "environment_threat": "Перекрытия под ногами прогнили и ходят волнами в такт поворотам жернова; пыль режет горло и забивает дыхание.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM02_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_DM_05"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Заклинить шестерню старым ломом и заглянуть в проушину жернова",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_OLD_GEAR_PART",
+        "RES_045_HEAVY_IRON"
+       ],
+       "gear_wear": 18,
+       "set_flags": [
+        "FLAG_045_R1C_DM02_RESOLVED"
+       ],
+       "narrative": "Механизм замер с глухим стоном; из-под пяты жернова вы достали бронзовую втулку и литую шестерню тонкой работы."
+      },
+      {
+       "probability": 0.55,
+       "injury": "heavy",
+       "stamina_cost": 16,
+       "gear_wear": 25,
+       "set_flags": [
+        "FLAG_045_R1C_DM02_RESOLVED"
+       ],
+       "narrative": "Зубья шестерни сорвало, и обломок чугуна ударил в грудь; пол под ногами проломился, сбросив вас на нижний настил."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Промыть горло настоем мяты и проследить, куда уходит приводная тяга",
+     "required_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "consume_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_DM02_RESOLVED",
+        "FLAG_045_R1C_MILL_SHAFT_TRACED"
+       ],
+       "narrative": "Сквозь едкую пыль вы разглядели скрытый бронзовый трос, уходящий не в воду, а в каменный колодец под фундаментом мельницы."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Спуститься по приставной лестнице, не задерживаясь на шатком настиле",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_DM02_RESOLVED"
+       ],
+       "narrative": "Вы покинули верхний ярус до того, как скрежет жернова перешёл в угрожающий гул."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_03",
+   "replaces_event_id": "EVT_045_DM_03",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "flooded_chambers",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Затопленный лабаз под шлюзовой аркой",
+   "description": "Чёрная стоячая вода доходит почти до свода кирпичного подвала. В глубине под толщей воды виднеются окованные бочонки и решетчатая дверь кладовой, запертая на массивный засов.",
+   "environment_threat": "Ледяная вода с маслянистой плёнкой мгновенно сводит мышцы, а из глубины периодически поднимаются крупные пузыри болотного газа.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM03_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_DM_07"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подтянуть ближайший бочонок крюком-кошкой на витом тросе",
+     "required_items": [
+      "ITM_045_GRAPPLING_HOOK",
+      "ITM_045_BRAIDED_LINE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_MILL_TIMBER",
+        "RES_045_FORGED_NAILS",
+        "RES_045_WATER_SLIME"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1C_DM03_RESOLVED"
+       ],
+       "narrative": "Крюк зацепил железный обруч; вы выволокли бочонок на ступени и нашли внутри промасленные гвозди, сухую дубовую клёпку и банки с густой слизью."
+      },
+      {
+       "probability": 0.25,
+       "stamina_cost": 14,
+       "gear_wear": 15,
+       "set_flags": [
+        "FLAG_045_R1C_DM03_RESOLVED"
+       ],
+       "narrative": "Бочонок раскололся у самой поверхности, обдав вас ледяной жижей; из пролома поднялся удушливый пузырь газа."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Нырнуть к решетчатой двери в ледяную воду",
+     "outcomes": [
+      {
+       "probability": 0.3,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH",
+        "RES_045_OLD_IRON"
+       ],
+       "stamina_cost": 18,
+       "set_flags": [
+        "FLAG_045_R1C_DM03_RESOLVED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "cold_chill_debuff",
+         "scope": "all_regions",
+         "value": -0.15,
+         "duration": "2_expeditions",
+         "constraints": [
+          "soaked_in_black_water"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Вы вытащили из-за решётки тяжелый жестяной короб, но ледяная вода вытянула всё тепло из тела."
+      },
+      {
+       "probability": 0.7,
+       "injury": "heavy",
+       "stamina_cost": 20,
+       "set_flags": [
+        "FLAG_045_R1C_DM03_RESOLVED"
+       ],
+       "narrative": "В темноте судорога свела ногу, а ржавый прут решётки распорол плечо; вы чудом выбрались на ступени, глотая зловонную воду."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отказаться от погружения и закрыть люк лабаза",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_DM03_RESOLVED"
+       ],
+       "narrative": "Вы не стали рисковать жизнью ради утопленного добра и оставили чёрную воду в покое."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_04",
+   "replaces_event_id": "EVT_045_DM_04",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "strange_pre_blight_cargo",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Опечатанная барка с клеймом столицы",
+   "description": "У сгнившей пристани наполовину вросла в ил плоскодонная барка. На её борту сохранилось выжженное клеймо старой казны, а в трюме рядами стоят глиняные амфоры, залитые чёрным сургучом с печатью Хранителей.",
+   "environment_threat": "Из треснувшей горловины одной из амфор сочится тяжёлый сладковатый пар, от которого темнеет медь и кружится голова.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM04_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_DM_09"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выпить зольный настой от хвори и вскрыть судовую накладную в кормовом рундуке",
+     "required_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "consume_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_RITUAL_OCHRE"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_DM04_RESOLVED",
+        "FLAG_045_R1C_PREBLIGHT_CARGO_LOG"
+       ],
+       "narrative": "Зольный настой удержал рассудок ясным. В накладной значилось, что за месяц до Мора на мельницу свозили реагенты для «удержания нижней печати»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вытащить одну из целых амфор на берег ради содержимого",
+     "outcomes": [
+      {
+       "probability": 0.35,
+       "loot_gain": [
+        "RES_045_DARK_RESIN",
+        "RES_045_MIRE_AMBER"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_DM04_RESOLVED"
+       ],
+       "narrative": "Вам повезло: в амфоре оказалась застывшая техническая смола и крупные куски болотного янтаря для пропитки снастей."
+      },
+      {
+       "probability": 0.65,
+       "injury": "heavy",
+       "stamina_cost": 16,
+       "set_flags": [
+        "FLAG_045_R1C_DM04_RESOLVED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "toxic_fume_sickness",
+         "scope": "all_regions",
+         "value": -0.2,
+         "duration": "3_expeditions",
+         "constraints": [
+          "inhaled_preblight_ampoule"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Глина раскрошилась в руках, и густой бурый пар ударил прямо в лицо, вызвав неукротимый кашель и кровавые слёзы."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Покинуть палубу барки, пока сладковатый пар не накрыл пристань",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_DM04_RESOLVED"
+       ],
+       "narrative": "Вы ушли от опасного груза, запомнив только, что мельница служила перевалочным двором перед самой катастрофой."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_05",
+   "replaces_event_id": "EVT_045_DM_05",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "mysterious_mill_mechanisms",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Счётчик оборотов в коморке мельника",
+   "description": "На стене над столом мельника висит медный циферблат с тремя стрелками, соединённый тягами со шлюзовой заслонкой. Хотя колесо стоит, малая стрелка медленно тикает назад, а под столом лежит свежий моток бечёвки.",
+   "environment_threat": "Каждый щелчок стрелки отзывается глухим ударом где-то глубоко под полом, словно внизу открываются и закрываются заслонки.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM05_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S2"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осветить циферблат лишайниковым факелом и срисовать деления шкалы",
+     "required_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_DM05_RESOLVED",
+        "FLAG_045_R1C_SLUICE_DIAL_COPIED"
+       ],
+       "narrative": "На медном ободе проступили скрытые риски: мельница отсчитывала не помол зерна, а уровень подземных вод над Разломом под корнями."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Снять медный корпус счётчика отмычкой-шилом",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_OLD_GEAR_PART",
+        "RES_045_OLD_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_DM05_RESOLVED"
+       ],
+       "narrative": "Вы аккуратно сняли часовой механизм и забрали точные шестерни, но заслонка внизу с грохотом захлопнулась."
+      },
+      {
+       "probability": 0.45,
+       "injury": "medium",
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_DM05_RESOLVED"
+       ],
+       "narrative": "Сорвавшаяся пружина рассекла ладонь, а из-под половиц хлынул ледяной фонтан мутной воды."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не трогать циферблат и выйти из коморки",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_DM05_RESOLVED"
+       ],
+       "narrative": "Вы оставили старый механизм дотикать свой неведомый срок в одиночестве."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_06",
+   "replaces_event_id": "EVT_045_DM_06",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "secret_pact_survivors",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Ночной обмен у сломанного шлюза",
+   "description": "Под навесом у шлюза двое людей в прорезиненных плащах перегружают из лодки в мешки тёмные слитки. Один из них держит на прицеле фонарь с заслонкой, а второй проверяет клейма на металле.",
+   "environment_threat": "Вода у шлюза бурлит, заглушая шаги, но луч потайного фонаря мгновенно выдаст любого, кто попадёт в его полосу.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM06_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Назвать пароль перевозчика с Каменной межи и предложить помощь с переноской",
+     "required_flags": [
+      "FLAG_045_R1C_SIDED_FERRYMAN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOG_IRON",
+        "RES_045_STRONG_CORD"
+       ],
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1C_DM06_RESOLVED",
+        "FLAG_045_R1C_SMUGGLER_PACT_ACTIVE"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "mill_loot_yield",
+         "scope": "REG_045_DROWNED_MILL",
+         "value": 0.15,
+         "duration": "3_expeditions",
+         "constraints": [
+          "bound_by_smuggler_silence"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Люди опустили оружие. Вы помогли перенести груз в сухой тайник, получили долю болотного железа и связали себя молчаливым обязательством не выдавать их тропу."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Подкрасться в темноте и срезать один из мешков у края помоста",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_DM06_RESOLVED"
+       ],
+       "narrative": "Вы утащили тяжёлый слиток в камыши прежде, чем луч фонаря полоснул по воде."
+      },
+      {
+       "probability": 0.6,
+       "injury": "heavy",
+       "stamina_cost": 16,
+       "loot_loss_fraction": 0.25,
+       "set_flags": [
+        "FLAG_045_R1C_DM06_RESOLVED"
+       ],
+       "narrative": "Доска под сапогом хрустнула; по вам ударили из самопала картечью, и пришлось бросить часть снаряжения, уходя вплавь через заводь."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Раствориться в тумане вдоль запруды, не вмешиваясь в чужой сговор",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_DM06_RESOLVED"
+       ],
+       "narrative": "Вы ушли незамеченным, сохранив свободу от чужих тёмных дел."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_07",
+   "replaces_event_id": "EVT_045_DM_07",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "flooded_chambers",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Колодец с винтовой лестницей",
+   "description": "За замурованной аркой в машинном зале открывается широкий кирпичный колодец. По его стене вниз уходит железная винтовая лестница, обрывающаяся над зеркалом неподвижной чёрной воды в трёх саженях ниже.",
+   "environment_threat": "Ржавые ступени гудят под весом, а снизу поднимается сырой холод, пахнущий мокрым железом и тиной.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM07_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S4"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Закрепить пеньковую верёвку за верхнюю балку и спуститься к самой воде",
+     "required_items": [
+      "ITM_045_HEMP_ROPE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_OLD_GEAR_PART",
+        "RES_045_WATER_SLIME"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1C_DM07_RESOLVED",
+        "FLAG_045_R1C_WELL_SEAL_SEEN"
+       ],
+       "narrative": "В нише у самой кромки воды вы нашли бронзовый вентиль и разглядели под водой каменный свод с символом Разлома."
+      },
+      {
+       "probability": 0.25,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1C_DM07_RESOLVED"
+       ],
+       "narrative": "Прогнившая ступень подломилась; верёвка удержала от падения в колодец, но вы сильно ударились ребром о кирпичный выступ."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Спускаться по ржавой лестнице без страховки",
+     "outcomes": [
+      {
+       "probability": 0.3,
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_DM07_RESOLVED"
+       ],
+       "narrative": "Вы чудом добрались до нижнего пролёта, сняли медную табличку и выбрались обратно."
+      },
+      {
+       "probability": 0.7,
+       "injury": "heavy",
+       "stamina_cost": 18,
+       "gear_wear": 20,
+       "set_flags": [
+        "FLAG_045_R1C_DM07_RESOLVED"
+       ],
+       "narrative": "Две ступени подряд рассыпались в труху; вы рухнули в ледяную воду колодца и с трудом выкарабкались по скользкой кладке."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Бросить вниз камешек, прислушаться к эху и уйти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_DM07_RESOLVED"
+       ],
+       "narrative": "Звук падения пришёл с неестественной задержкой — колодец уходит гораздо глубже русла мельничной речки."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_08",
+   "replaces_event_id": "EVT_045_DM_08",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "missing_expedition_traces",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Лодка без вёсел в зарослях рогоза",
+   "description": "В глухом затоне за мельничным колесом покачивается смолёная плоскодонка. На её банке аккуратно сложены сухой плащ, медный компас со сбитой стрелкой и фляга, наполовину полная мутной воды.",
+   "environment_threat": "Трясина вокруг затона колышется при каждом шаге, а в тине видны глубокие борозды, словно от волочения тяжёлого мешка.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM08_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Прощупать дно у лодки длинным шестом и подтянуть её к берегу",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_LINEN_RAGS",
+        "RES_045_MILL_TIMBER"
+       ],
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1C_DM08_RESOLVED",
+        "FLAG_045_R1C_BOAT_NOTE_FOUND"
+       ],
+       "narrative": "Под плащом оказалась записка пропавшего разведчика: «Вода у мельницы не стоит на месте — её тянет вниз, под корни»."
+      },
+      {
+       "probability": 0.25,
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_DM08_RESOLVED"
+       ],
+       "narrative": "Шест увяз в вязком иле; вытаскивая его, вы опрокинули лодку, и вещи ушли на дно."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Шагнуть в тину по кочкам, чтобы забрать компас и плащ",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_OLD_IRON",
+        "RES_045_LINEN_RAGS"
+       ],
+       "stamina_cost": 13,
+       "set_flags": [
+        "FLAG_045_R1C_DM08_RESOLVED"
+       ],
+       "narrative": "Вы добрались до борта, забрали корпус компаса и ткань, но едва не оставили сапог в засасывающем иле."
+      },
+      {
+       "probability": 0.6,
+       "injury": "medium",
+       "stamina_cost": 16,
+       "gear_wear": 18,
+       "set_flags": [
+        "FLAG_045_R1C_DM08_RESOLVED"
+       ],
+       "narrative": "Кочка ушла из-под ноги; вы провалились по пояс в ледяную трясину и вывихнули лодыжку, выбираясь на берег."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Обойти топкий затон стороной",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_DM08_RESOLVED"
+       ],
+       "narrative": "Вы обошли опасный берег по высокой насыпи, не поддавшись на приманку брошенной лодки."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_09",
+   "replaces_event_id": "EVT_045_DM_09",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "dangerous_encounter",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Топяной упырь у мельничного колеса",
+   "description": "Из-под обрушенных лопастей водяного колеса бесшумно поднимается длиннорукая тварь, облепленная чёрной тиной и обрывками рыбацких сетей. Её белёсые глаза следят за каждым вашим движением, преграждая путь к выходу с плотины.",
+   "environment_threat": "Скользкие от водорослей доски плотины не оставляют опоры, а от твари тянет удушливым болотно-трупным смрадом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM09_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Отпугнуть тварь смоляным факелом и прорваться к каменному берегу",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_WATER_SLIME",
+        "RES_045_BONE_RELIC"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1C_DM09_RESOLVED"
+       ],
+       "narrative": "Огонь и едкий смоляной дым заставили упыря отпрянуть в воду; на досках осталась сорванная с его шеи костяная ладанка."
+      },
+      {
+       "probability": 0.3,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "set_flags": [
+        "FLAG_045_R1C_DM09_RESOLVED"
+       ],
+       "narrative": "Тварь сбила факел в воду, полоснув когтями по предплечью, но яркая вспышка при падении ослепила её и дала вам секунду для отрыва."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вступить в схватку на скользких досках плотины",
+     "outcomes": [
+      {
+       "probability": 0.35,
+       "loot_gain": [
+        "RES_045_BONE_RELIC",
+        "RES_045_REED_FIBER"
+       ],
+       "injury": "minor",
+       "stamina_cost": 18,
+       "gear_wear": 20,
+       "set_flags": [
+        "FLAG_045_R1C_DM09_RESOLVED"
+       ],
+       "narrative": "Вы загнали тварь под заклиненную лопасть колеса, но едва не сорвались в водосброс сами."
+      },
+      {
+       "probability": 0.65,
+       "injury": "heavy",
+       "stamina_cost": 20,
+       "loot_loss_fraction": 0.3,
+       "set_flags": [
+        "FLAG_045_R1C_DM09_RESOLVED"
+       ],
+       "narrative": "Сапог поехал по мокрому дереву; упырь сбил вас в заводь и вцепился в плечо, пока вы не вырвались, бросив часть сумки."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Бросить вяленую дичину в сторону затона и уйти, пока тварь рвёт приманку",
+     "required_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "consume_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_DM09_RESOLVED"
+       ],
+       "narrative": "Упырь ринулся за запахом мяса в камыши, позволив вам без единой царапины уйти с плотины."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_DM_10",
+   "replaces_event_id": "EVT_045_DM_10",
+   "replacement_mode": "in_place_id_preserved",
+   "category": "broken_oath",
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Долговой камень у мельничного порога",
+   "description": "В порог амбара вмурован гладкий речной валун с выбитой чашей для зерна. На дне чаши лежат три почерневшие серебряные монеты и костяная бирка с печатью старого мельника, клявшегося не закрывать ворота в голодный год.",
+   "environment_threat": "Из-под порога тянет ледяным сквозняком, а вода в чаше валуна не замерзает и не испаряется.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_DM10_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Забрать монеты и костяную бирку из каменной чаши",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BONE_RELIC",
+        "RES_045_HOUSEHOLD_STASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_DM10_RESOLVED",
+        "FLAG_045_R1C_MILLER_DEBT_TAKEN"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "shelter_rest_efficiency",
+         "scope": "shelter",
+         "value": -0.1,
+         "duration": "3_expeditions",
+         "constraints": [
+          "unsettled_miller_oath"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Монеты оказались ледяными, как речной галыш. Вы забрали находку, но в ту же ночь в убежище вам приснился стук закрываемых заслонок."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Высыпать в каменную чашу горсть толокна с мёдом",
+     "required_items": [
+      "ITM_045_OAT_MASH"
+     ],
+     "consume_items": [
+      "ITM_045_OAT_MASH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_DM10_RESOLVED",
+        "FLAG_045_R1C_MILLER_OATH_APPEASED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "drowned_mill_hazard_mitigation",
+         "scope": "REG_045_DROWNED_MILL",
+         "value": 0.15,
+         "duration": "3_expeditions",
+         "constraints": [
+          "appeased_threshold_oath"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Вода в чаше помутнела и впитала зерно; тяжёлый сквозняк из-под порога стих, словно старый долг был наконец уплачен."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Переступить порог, не касаясь чаши",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_DM10_RESOLVED"
+       ],
+       "narrative": "Вы оставили чужие клятвы и монеты лежать на старом пороге."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN05_S1",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "stage": 1,
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Медная ладанка в расселине межевого камня",
+   "description": "Под вывороченным корнем рябины на Каменной меже блестит тяжёлая восьмигранная ладанка из потемневшей бронзы. На её крышке нет ни имени, ни знака Хранителей — только гладкое углубление, которое кажется тёплым на ощупь.",
+   "environment_threat": "Рядом с камнем трава выгорела ровным кругом, а в тишине слышно едва уловимое гудение металла.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN05_S1_DONE",
+     "FLAG_045_R1C_CHN05_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1C_CHN05_S2"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Взять ладанку в руки, осмотреть петли и убрать в походный мешок",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S1_DONE",
+        "FLAG_045_R1C_RELIC_HELD_BARE",
+        "FLAG_045_R1C_RELIC_ACQUIRED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "relic_insight_boost",
+         "scope": "all_regions",
+         "value": 0.12,
+         "duration": "until_chain_end",
+         "constraints": [
+          "cursed_relic_bound"
+         ],
+         "value_status": "PROPOSED"
+        },
+        {
+         "type": "relic_creep_stage_1",
+         "scope": "all_regions",
+         "value": -0.05,
+         "duration": "until_chain_end",
+         "constraints": [
+          "stamina_recovery_penalty"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Крышка не поддалась, но металл отозвался в ладони тихим толчком; с этого мига вы острее замечаете скрытые тропы, хотя на душе ложится неясная тяжесть."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Обернуть ладанку ветошью и перевязать суровой нитью, не касаясь голой кожей",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S1_DONE",
+        "FLAG_045_R1C_RELIC_WRAPPED",
+        "FLAG_045_R1C_RELIC_ACQUIRED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "relic_insight_boost",
+         "scope": "all_regions",
+         "value": 0.08,
+         "duration": "until_chain_end",
+         "constraints": [
+          "cursed_relic_contained"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Ткань приглушила тепло металла. Вы унесли находку в убежище, не дав ей сразу вцепиться в ладонь."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN05_S2",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "stage": 2,
+   "region_id": null,
+   "spawn_context": "shelter_between_expeditions",
+   "title": "Иней на столе в тёплом срубе",
+   "description": "Ночью в убежище, несмотря на жарко протопленную печь, вокруг ладанки на столе проступает тонкий узор изморози. При свете лучины на потемневшей бронзе впервые проступают мелкие знаки — клеймо прежнего межевого судьи.",
+   "environment_threat": "Воздух над столом обжигает холодом, а в ушах звучит тихий шелест, словно кто-то перелистывает сухие страницы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN05_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN05_S2_DONE",
+     "FLAG_045_R1C_CHN05_RESOLVED"
+    ],
+    "min_expedition_offset": 1
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN05_S1"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN05_S3"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Посыпать ладанку четверговой солью и срисовать проступившие знаки",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S2_DONE",
+        "FLAG_045_R1C_RELIC_ORIGIN_STUDIED"
+       ],
+       "narrative": "Соль почернела по краям, но изморозь отступила: вы разобрали знак судьи, принимавшего клятвы на границе до прихода Мора."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Прижать ладонь к крышке, позволяя предмету показать своё свойство",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S2_DONE",
+        "FLAG_045_R1C_RELIC_POWER_TAPPED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "relic_curse_stage_2",
+         "scope": "all_regions",
+         "value": -0.1,
+         "duration": "until_chain_end",
+         "constraints": [
+          "nightmare_fatigue_on_rest"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Перед глазами вспыхнула карта подземных ходов под мельницей, но ладонь обожгло ледяным ожогом, а сон до утра ушёл прочь."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Запереть ладанку в железный котелок подальше от спального места",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S2_DONE",
+        "FLAG_045_R1C_RELIC_ISOLATED"
+       ],
+       "narrative": "До рассвета из котелка доносился тихий скрежет, но холод не расползся по срубу."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN05_S3",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "stage": 3,
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Отклик у мельничного водосброса",
+   "description": "На плотине Затопленной мельницы ладанка в сумке внезапно теплеет и начинает тянуть руку к вмурованному в устой камню с полустёртым гербом. Вода в омуте под ногами закручивается против течения.",
+   "environment_threat": "Тяжесть предмета возрастает с каждым шагом; от воды поднимается густой холодный пар.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN05_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN05_S3_DONE",
+     "FLAG_045_R1C_CHN05_RESOLVED"
+    ],
+    "min_expedition_offset": 2
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN05_S2"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN05_S4"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Приложить ладанку к гербовому камню и прочесть открывшуюся надпись",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S3_DONE",
+        "FLAG_045_R1C_RELIC_TRUE_OWNER_KNOWN"
+       ],
+       "narrative": "На камне проявилось имя: ладанка принадлежала последнему межевому судье, который запечатал шлюз ценой собственной жизни и не завершил обряд."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Использовать силу ладанки, чтобы поднять со дна затонувший сундук у устоя",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S3_DONE",
+        "FLAG_045_R1C_RELIC_POWER_TAPPED"
+       ],
+       "applied_modifiers": [
+        {
+         "type": "relic_curse_stage_3",
+         "scope": "all_regions",
+         "value": 0.15,
+         "duration": "until_chain_end",
+         "constraints": [
+          "higher_misfortune_weight"
+         ],
+         "value_status": "PROPOSED"
+        }
+       ],
+       "narrative": "Вода расступилась на миг, выбросив окованный ларец на камни, но металл ладанки впился в кожу, оставив тёмную синюшную прожилку на запястье."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN05_S4",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "stage": 4,
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Встреча на меже с седым паломником",
+   "description": "У разрушенной часовни на границе Каменной межи вас окликает закутанный в серую рясу путник с посохом из обожжённого ясеня. Его взгляд сразу падает на вашу сумку: «Ты несёшь печать судьи, ходок. Она пьёт силу из того, кто не давал клятвы».",
+   "environment_threat": "При приближении паломника ладанка начинает вибрировать так сильно, что звенят пряжки на ремне.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN05_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN05_S4_DONE",
+     "FLAG_045_R1C_CHN05_RESOLVED"
+    ],
+    "min_expedition_offset": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN05_S3"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN05_S5"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Попросить паломника подсказать обряд очищения или способ разбить печать",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S4_DONE",
+        "FLAG_045_R1C_PILGRIM_RITE_LEARNED"
+       ],
+       "narrative": "Старик кивнул: «Очистить её можно только зольным настоем на алтарном камне, а разбить — лишь у кузни межи, но будь готов к отдаче»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Предложить передать ладанку паломнику прямо здесь и снять с себя груз",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S4_DONE",
+        "FLAG_045_R1C_PILGRIM_OFFER_OPEN"
+       ],
+       "narrative": "Паломник замер: «Я приму её у старого пограничного столба на следующем переходе, если ты не передумаешь и не решишь оставить власть себе»."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отказать незнакомцу и сохранить ладанку для собственных походов",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S4_DONE",
+        "FLAG_045_R1C_RELIC_KEPT_SELF"
+       ],
+       "narrative": "Паломник покачал головой и растворился в тумане: «Тогда договори с ней сам у алтаря — иначе она договорится с тобой»."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN05_S5",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "stage": 5,
+   "region_id": null,
+   "spawn_context": "shelter_between_expeditions",
+   "title": "Тёмная прожилка на запястье",
+   "description": "Перед выходом в новый поход вы замечаете, что тёмная жилка от ладони поднялась до локтя. В тишине убежища предмет больше не прячет свой голос — он ясно зовёт к старому алтарному камню на Каменной меже, обещая открыть путь к скрытым кладам.",
+   "environment_threat": "Даже в покое сердце бьётся неровно, а обычная еда кажется пресной, как зола.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN05_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN05_S5_DONE",
+     "FLAG_045_R1C_CHN05_RESOLVED"
+    ],
+    "min_expedition_offset": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN05_S4"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN05_S6"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подготовиться к обряду очищения или возврата прежнему делу судьи",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S5_DONE",
+        "FLAG_045_R1C_PATH_CLEANSE_OR_OWNER"
+       ],
+       "narrative": "Вы собрали в сумку всё нужное для завершения чужого обряда и вышли к межевому алтарю до рассвета."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Принять силу ладанки как свой инструмент и подчинить её воле",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S5_DONE",
+        "FLAG_045_R1C_PATH_EMBRACE_POWER"
+       ],
+       "narrative": "Вы сомкнули пальцы на бронзе, принимая её холод и цену, которую придётся платить в каждом походе."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Решить избавиться от предмета — передать паломнику или разбить на наковальне",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_S5_DONE",
+        "FLAG_045_R1C_PATH_RELEASE_OR_BREAK"
+       ],
+       "narrative": "Вы завернули гудящий металл в толстую кожу и отправились на межу, чтобы навсегда развязать этот узел."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN05_S6",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "stage": 6,
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Судный камень на перекрёстке межи",
+   "description": "На плоском алтарном камне у старого столба ладанка раскаляется докрасна, а в глубине трещины под плитой отзывается низкий гул. Здесь решается судьба печати судьи — и ваша собственная.",
+   "environment_threat": "Камень под ногами дрожит; промедление грозит тем, что проклятие окончательно врастёт в кровь.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN05_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN05_RESOLVED"
+    ],
+    "min_expedition_offset": 5
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN05_S5"
+   ],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Омыть ладанку зольным настоем на алтаре, очистив её от морового осадка",
+     "required_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "consume_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "required_flags": [
+      "FLAG_045_R1C_CHN05_S5_DONE",
+      "FLAG_045_R1C_PILGRIM_RITE_LEARNED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_RESOLVED",
+        "FLAG_045_R1C_RELIC_CLEANSED"
+       ],
+       "triggers_ending": "END_045_05_CLEANSED_WARDEN_SEAL",
+       "narrative": "Чёрная пена сошла с бронзы, тёмная прожилка на руке побледнела, а в ладони осталась чистая межевая печать прежнего судьи."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Скрепить ладанку собственной кровью и сохранить её тёмную силу для походов",
+     "required_flags": [
+      "FLAG_045_R1C_CHN05_S5_DONE",
+      "FLAG_045_R1C_PATH_EMBRACE_POWER"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "injury": "minor",
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_RESOLVED",
+        "FLAG_045_R1C_RELIC_BOUND_CURSED"
+       ],
+       "triggers_ending": "END_045_05_CURSED_BEARER",
+       "narrative": "Бронза впитала каплю крови и затихла; теперь вы чуете тайники сквозь камень, но с каждым походом цена этого дара становится тяжелее."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Передать ладанку седому паломнику или разбить её зубилом на алтаре",
+     "required_flags": [
+      "FLAG_045_R1C_CHN05_S5_DONE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_RESOLVED",
+        "FLAG_045_R1C_RELIC_RELEASED"
+       ],
+       "triggers_ending": "END_045_05_BROKEN_OR_PASSED_ON",
+       "narrative": "Вы разорвали связь с проклятой печатью; тяжесть с плеч спала, но тайные ходы межи снова сомкнулись перед вами."
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "text": "Вложить ладанку в паз могильной плиты истинного владельца — старого судьи",
+     "required_flags": [
+      "FLAG_045_R1C_CHN05_S5_DONE",
+      "FLAG_045_R1C_RELIC_TRUE_OWNER_KNOWN"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1C_CHN05_RESOLVED",
+        "FLAG_045_R1C_RELIC_RETURNED_OWNER"
+       ],
+       "triggers_ending": "END_045_05_RESTORED_TO_JUDGE",
+       "narrative": "Ладанка встала в выемку плиты как влитая; обряд прежнего судьи завершился, а граница утихомирилась на целую версту вокруг."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN06_S1",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "stage": 1,
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Низкий гул в трещине пограничного столба",
+   "description": "Приложив ладонь к расколотому межевому столбу, вы слышите не ветер, а мерный, редкий стук глубоко под скалой — словно внизу бьёт огромный медный маятник. Свежие руны на камне вытянулись стрелами в сторону реки.",
+   "environment_threat": "От трещины поднимается сухой тёплый воздух, пахнущий озоном и прелыми корнями.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN06_S1_DONE",
+     "FLAG_045_R1C_CHN06_RESOLVED"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S2"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Зарисовать углём новые стрелы рун и замерить направление гула",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S1_DONE",
+        "FLAG_045_R1C_RIFT_SIGNS_MAPPED"
+       ],
+       "narrative": "Все изменённые знаки сошлись в одной точке — под плотиной Затопленной мельницы, откуда путь уходит к древним корням."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Подать в трещину короткий сигнал свистком и прислушаться к отклику",
+     "required_items": [
+      "ITM_045_SIGNAL_WHISTLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 7,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S1_DONE",
+        "FLAG_045_R1C_RIFT_ECHO_ANSWERED"
+       ],
+       "narrative": "Через десять ударов сердца из глубины ответил двойной гул — там внизу действительно есть пустоты и старые переходы."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN06_S2",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "stage": 2,
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Шёпот в приводной шахте мельницы",
+   "description": "В сухом колодце под жерновами Затопленной мельницы гул с Каменной межи превращается в отчётливый перезвон. На кирпичной кладке выступили те же угловатые знаки, что и на пограничном камне, но здесь они покрыты влажной серебристой пыльцой.",
+   "environment_threat": "Сквозняк тянет не вверх, а вниз, вглубь шахты, словно под землёй работает гигантский мех.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN06_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN06_S2_DONE",
+     "FLAG_045_R1C_CHN06_RESOLVED"
+    ],
+    "min_expedition_offset": 1
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN06_S1"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S3"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Собрать образец серебристой пыльцы и замерить тягу воздуха",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_WATER_SLIME"
+       ],
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S2_DONE",
+        "FLAG_045_R1C_SHAFT_DRAFT_LOGGED"
+       ],
+       "narrative": "Вы подтвердили: шахта под мельницей сообщается с нижними галереями, ведущих к Разлому под корнями."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пометить безопасный спуск мелом и расчистить завал у нижней арки",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S2_DONE",
+        "FLAG_045_R1C_SHAFT_PASSAGE_MARKED"
+       ],
+       "narrative": "За кирпичной перегородкой открылся узкий водоводный ход, выложенный тёсаным базальтом."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN06_S3",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "stage": 3,
+   "region_id": null,
+   "spawn_context": "shelter_between_expeditions",
+   "title": "Сон о корнях и медных печатях",
+   "description": "После возвращения с мельницы в убежище вам снится один и тот же гул: корни вековых деревьев оплетают треснувший каменный свод, а в глубине пульсирует холодный свет. Проснувшись, вы обнаруживаете, что зарисовки знаков с межи и мельницы складываются в единый чертёж.",
+   "environment_threat": "В ушах ещё долго стоит медный звон, мешая сосредоточиться перед новым выходом.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN06_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN06_S3_DONE",
+     "FLAG_045_R1C_CHN06_RESOLVED"
+    ],
+    "min_expedition_offset": 2
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN06_S2"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S4"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сопоставить чертёж со старыми записями Хранителей и наметить путь к Разлому",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S3_DONE",
+        "FLAG_045_R1C_RIFT_CHART_DRAWN"
+       ],
+       "narrative": "На бумаге проступили три запечатанных створа между Каменной межой, мельницей и Разломом под корнями."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Укрепить двери сруба солью и рябиной, чтобы отсечь ночной зов",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S3_DONE",
+        "FLAG_045_R1C_SHELTER_WARDED_RIFT"
+       ],
+       "narrative": "Звон в голове стих, но вы твёрдо поняли: игнорировать пробуждение под корнями больше нельзя."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN06_S4",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "stage": 4,
+   "region_id": "REG_045_DROWNED_MILL",
+   "spawn_context": "expedition_region",
+   "title": "Нижний затвор под корнями мельницы",
+   "description": "В конце базальтового водовода путь преграждает круглая каменная дверь с тремя концентрическими кольцами рун. Из щели по её краю тянет густым холодным туманом, а гул снизу звучит прямо за плитой.",
+   "environment_threat": "Камень ледяной, но в углублениях рун переливается тёмная маслянистая влага.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN06_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN06_S4_DONE",
+     "FLAG_045_R1C_CHN06_RESOLVED"
+    ],
+    "min_expedition_offset": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN06_S3"
+   ],
+   "linked_events": [
+    "EVT_045_R1C_CHN06_S5"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выставить кольца рун по схеме, срисованной с межевого валуна",
+     "required_flags": [
+      "FLAG_045_R1C_SHIFTING_MAP_DECODED"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S4_DONE",
+        "FLAG_045_R1C_GATE_UNLOCKED_CLEAN"
+       ],
+       "narrative": "Кольца провернулись без скрежета, открыв узкую смотровую галерею над провалом в корнях."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Подобрать положение колец вручную, ориентируясь на звук маятника",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S4_DONE",
+        "FLAG_045_R1C_GATE_FORCED_OPEN"
+       ],
+       "narrative": "С третьей попытки засов отошёл, обдав вас ледяным сквозняком из глубин."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "stamina_cost": 15,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_S4_DONE",
+        "FLAG_045_R1C_GATE_FORCED_OPEN"
+       ],
+       "narrative": "Каменный стопор сорвался и прищемил пальцы, прежде чем створка сдвинулась на ширину плеч."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1C_CHN06_S5",
+   "category": "story_chain_stage",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "stage": 5,
+   "region_id": "REG_045_STONE_MEZHA",
+   "spawn_context": "expedition_region",
+   "title": "Обрыв над Разломом под корнями",
+   "description": "Выйдя по галерее к южному краю Каменной межи, вы оказываетесь над гигантской расселиной, переплетённой исполинскими окаменевшими корнями. Внизу, в непроглядной темноте, медленно ворочается тусклое сизое свечение — источник зова, но окончательная природа Чёрного Мора остаётся сокрытой за нижними печатями.",
+   "environment_threat": "Край расселины осыпается; каждый вздох приносит сладковато-металлический привкус глубинного воздуха.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1C_CHN06_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1C_CHN06_RESOLVED"
+    ],
+    "min_expedition_offset": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1C_CHN06_S4"
+   ],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Закрепить страховочный трос и нанести на корни ориентиры для будущих походов в Разлом",
+     "required_items": [
+      "ITM_045_BRAIDED_LINE"
+     ],
+     "required_flags": [
+      "FLAG_045_R1C_CHN06_S4_DONE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ROOT_HEARTWOOD"
+       ],
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_RESOLVED",
+        "FLAG_045_R1C_RIFT_VANGUARD_READY"
+       ],
+       "triggers_ending": "END_045_06_PREPARED_VANGUARD",
+       "narrative": "Вы закрепили спуск, срезали образец окаменевшей сердцевины корня и разметили безопасный уступ для будущих экспедиций вглубь."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Запечатать смотровую щель камнями и солью, чтобы сдержать дыхание разлома",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "required_flags": [
+      "FLAG_045_R1C_CHN06_S4_DONE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_RESOLVED",
+        "FLAG_045_R1C_RIFT_VENT_SEALED"
+       ],
+       "triggers_ending": "END_045_06_WARDEN_CONTAINMENT",
+       "narrative": "Вы заложили пролом и освятили его четверговой солью; гул над межой притих, выиграв время для подготовки к самым опасным землям."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Вглядеться в глубину расселины без страховки и запомнить ритм пульсации",
+     "required_flags": [
+      "FLAG_045_R1C_CHN06_S4_DONE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1C_CHN06_RESOLVED",
+        "FLAG_045_R1C_RIFT_RESONANCE_ECHO"
+       ],
+       "triggers_ending": "END_045_06_RESONANCE_LISTENER",
+       "narrative": "Вы уловили такт глубинного маятника; теперь вы заранее чувствуете выбросы угара на дальних рубежах, хотя тайна Мора всё ещё ждёт впереди."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "mapping": [
+  {
+   "old_event_id": "EVT_045_SM_02",
+   "new_event_id": "EVT_045_SM_02",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Коленопреклонённый страж у треснувшей плиты"
+  },
+  {
+   "old_event_id": "EVT_045_SM_03",
+   "new_event_id": "EVT_045_SM_03",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Позорный столб с медной цепью"
+  },
+  {
+   "old_event_id": "EVT_045_SM_04",
+   "new_event_id": "EVT_045_SM_04",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Сторожка без двери над расщелиной"
+  },
+  {
+   "old_event_id": "EVT_045_SM_05",
+   "new_event_id": "EVT_045_SM_05",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Живая резьба на межевом валуне"
+  },
+  {
+   "old_event_id": "EVT_045_SM_06",
+   "new_event_id": "EVT_045_SM_06",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Двое у погасшего костра на перевале"
+  },
+  {
+   "old_event_id": "EVT_045_SM_07",
+   "new_event_id": "EVT_045_SM_07",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Брошенная связка шестов под карнизом"
+  },
+  {
+   "old_event_id": "EVT_045_SM_08",
+   "new_event_id": "EVT_045_SM_08",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Засада на узкой межевой полке"
+  },
+  {
+   "old_event_id": "EVT_045_SM_09",
+   "new_event_id": "EVT_045_SM_09",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Каменщицкое кайло, вплавленное в базальт"
+  },
+  {
+   "old_event_id": "EVT_045_SM_10",
+   "new_event_id": "EVT_045_SM_10",
+   "region_id": "REG_045_STONE_MEZHA",
+   "new_title": "Каменный погонщик на ночной тропе"
+  },
+  {
+   "old_event_id": "EVT_045_DM_02",
+   "new_event_id": "EVT_045_DM_02",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Сухой ход верхнего жернова"
+  },
+  {
+   "old_event_id": "EVT_045_DM_03",
+   "new_event_id": "EVT_045_DM_03",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Затопленный лабаз под шлюзовой аркой"
+  },
+  {
+   "old_event_id": "EVT_045_DM_04",
+   "new_event_id": "EVT_045_DM_04",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Опечатанная барка с клеймом столицы"
+  },
+  {
+   "old_event_id": "EVT_045_DM_05",
+   "new_event_id": "EVT_045_DM_05",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Счётчик оборотов в коморке мельника"
+  },
+  {
+   "old_event_id": "EVT_045_DM_06",
+   "new_event_id": "EVT_045_DM_06",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Ночной обмен у сломанного шлюза"
+  },
+  {
+   "old_event_id": "EVT_045_DM_07",
+   "new_event_id": "EVT_045_DM_07",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Колодец с винтовой лестницей"
+  },
+  {
+   "old_event_id": "EVT_045_DM_08",
+   "new_event_id": "EVT_045_DM_08",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Лодка без вёсел в зарослях рогоза"
+  },
+  {
+   "old_event_id": "EVT_045_DM_09",
+   "new_event_id": "EVT_045_DM_09",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Топяной упырь у мельничного колеса"
+  },
+  {
+   "old_event_id": "EVT_045_DM_10",
+   "new_event_id": "EVT_045_DM_10",
+   "region_id": "REG_045_DROWNED_MILL",
+   "new_title": "Долговой камень у мельничного порога"
+  }
+ ],
+ "stories": [
+  {
+   "id": "CHN_045_05_CURSED_RELIC",
+   "title": "Проклятый предмет",
+   "synopsis": "Герой находит на Каменной меже древнюю бронзовую ладанку судьи, свойства и проклятие которой раскрываются поэтапно от похода к походу и ведут к выбору между очищением, принятием силы, передачей, уничтожением или возвратом истинному владельцу.",
+   "relative_expedition_counter_field": "min_expedition_offset",
+   "shelter_and_field_link": "Сцены в убежище (этапы 2 и 5) используют spawn_context = 'shelter_between_expeditions' без привязки к региону экспедиции, а полевые сцены разворачиваются на Каменной меже и Затопленной мельнице.",
+   "canonical_lore_links": [
+    "Хранители Межи (межевые судьи и печати клятв)",
+    "Чёрный Мор (моровой осадок на древних реликвиях)"
+   ],
+   "stages_count": 6,
+   "stages": [
+    {
+     "stage": 1,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1C_CHN05_S1",
+     "summary": "Обнаружение бронзовой ладанки на Каменной меже без полного раскрытия её свойств.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN05_S1_DONE",
+      "FLAG_045_R1C_CHN05_RESOLVED"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1C_CHN05_S2",
+     "summary": "Проявление инея и клейма межевого судьи в убежище между походами.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN05_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN05_S2_DONE",
+      "FLAG_045_R1C_CHN05_RESOLVED"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1C_CHN05_S3",
+     "summary": "Отклик ладанки у водосброса Затопленной мельницы и раскрытие имени судьи.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN05_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN05_S3_DONE",
+      "FLAG_045_R1C_CHN05_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1C_CHN05_S4",
+     "summary": "Встреча с седым паломником на меже: выбор пути очищения, передачи или удержания силы.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN05_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN05_S4_DONE",
+      "FLAG_045_R1C_CHN05_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 5,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1C_CHN05_S5",
+     "summary": "Усиление проклятия в убежище и окончательное определение намерений героя.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN05_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN05_S5_DONE",
+      "FLAG_045_R1C_CHN05_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 6,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1C_CHN05_S6",
+     "summary": "Развязка у судного камня с четырьмя достижимыми концовками и одноразовыми наградами.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN05_S5_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN05_RESOLVED"
+     ],
+     "min_expedition_offset": 5
+    }
+   ],
+   "endings": [
+    "END_045_05_CLEANSED_WARDEN_SEAL",
+    "END_045_05_CURSED_BEARER",
+    "END_045_05_BROKEN_OR_PASSED_ON",
+    "END_045_05_RESTORED_TO_JUDGE"
+   ]
+  },
+  {
+   "id": "CHN_045_06_RIFT_CALL",
+   "title": "Зов из подземного разлома",
+   "synopsis": "Необъяснимый глубинный гул и меняющиеся древние знаки ведут героя через Каменную межу и Затопленную мельницу к краю Разлома под корнями, подготавливая к дальним опасным территориям без преждевременного раскрытия природы Чёрного Мора.",
+   "relative_expedition_counter_field": "min_expedition_offset",
+   "shelter_and_field_link": "Сцена 3 проходит в убежище (spawn_context = 'shelter_between_expeditions'), остальные этапы связывают Каменную межу, Затопленную мельницу и подступы к Разлому.",
+   "canonical_lore_links": [
+    "Разлом под корнями (подземные затворы и глубинный резонанс)",
+    "Хранители Межи (старые водоводные и межевые печати)"
+   ],
+   "stages_count": 5,
+   "stages": [
+    {
+     "stage": 1,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1C_CHN06_S1",
+     "summary": "Фиксация подземного гула и сдвига древних знаков на Каменной меже.",
+     "requires_flags": [],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN06_S1_DONE",
+      "FLAG_045_R1C_CHN06_RESOLVED"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1C_CHN06_S2",
+     "summary": "Обнаружение отклика и тяги воздуха в приводной шахте Затопленной мельницы.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN06_S1_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN06_S2_DONE",
+      "FLAG_045_R1C_CHN06_RESOLVED"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "spawn_context": "shelter_between_expeditions",
+     "region_id": null,
+     "event_ref": "EVT_045_R1C_CHN06_S3",
+     "summary": "Сведение зарисовок в единый чертёж во время ночёвки в убежище.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN06_S2_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN06_S3_DONE",
+      "FLAG_045_R1C_CHN06_RESOLVED"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1C_CHN06_S4",
+     "summary": "Открытие нижнего рунного затвора в базальтовом водоводе мельницы.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN06_S3_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN06_S4_DONE",
+      "FLAG_045_R1C_CHN06_RESOLVED"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 5,
+     "spawn_context": "expedition_region",
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1C_CHN06_S5",
+     "summary": "Выход на уступ над Разломом под корнями и выбор стратегии дальнейшего освоения.",
+     "requires_flags": [
+      "FLAG_045_R1C_CHN06_S4_DONE"
+     ],
+     "forbidden_flags": [
+      "FLAG_045_R1C_CHN06_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    }
+   ],
+   "endings": [
+    "END_045_06_PREPARED_VANGUARD",
+    "END_045_06_WARDEN_CONTAINMENT",
+    "END_045_06_RESONANCE_LISTENER"
+   ]
+  }
+ ],
+ "finals": [
+  {
+   "id": "END_045_05_CLEANSED_WARDEN_SEAL",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "title": "Очищенная печать судьи",
+   "trigger_event": "EVT_045_R1C_CHN05_S6",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1C_CHN05_S5_DONE",
+    "FLAG_045_R1C_PILGRIM_RITE_LEARNED",
+    "FLAG_045_R1C_RELIC_CLEANSED"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN05_REWARD_CLAIMED",
+   "narrative": "Зольный настой смыл тёмный осадок с бронзы; ладанка утратила хищный голод, превратившись в чистый знак старого пограничного правосудия.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN05_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "ward_curse_resistance",
+      "scope": "all_regions",
+      "value": 0.15,
+      "duration": "permanent",
+      "constraints": [
+       "unique_story_boon"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "CLEANSED_JUDGE_SEAL"
+    ]
+   }
+  },
+  {
+   "id": "END_045_05_CURSED_BEARER",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "title": "Носитель холодной печати",
+   "trigger_event": "EVT_045_R1C_CHN05_S6",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1C_CHN05_S5_DONE",
+    "FLAG_045_R1C_PATH_EMBRACE_POWER",
+    "FLAG_045_R1C_RELIC_BOUND_CURSED"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN05_REWARD_CLAIMED",
+   "narrative": "Вы приняли тяжесть проклятого предмета как плату за чутье к скрытым тайникам; отныне бронза греет ладонь в опасных землях, но вытягивает силы на привалах.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN05_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "hidden_cache_discovery",
+      "scope": "all_regions",
+      "value": 0.25,
+      "duration": "permanent",
+      "constraints": [
+       "while_carrying_bound_relic"
+      ],
+      "value_status": "PROPOSED"
+     },
+     {
+      "type": "stamina_recovery_penalty",
+      "scope": "all_regions",
+      "value": -0.15,
+      "duration": "permanent",
+      "constraints": [
+       "while_carrying_bound_relic"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "BOUND_CURSED_RELIC_BEARER"
+    ]
+   }
+  },
+  {
+   "id": "END_045_05_BROKEN_OR_PASSED_ON",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "title": "Развязанный узел",
+   "trigger_event": "EVT_045_R1C_CHN05_S6",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1C_CHN05_S5_DONE",
+    "FLAG_045_R1C_RELIC_RELEASED"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN05_REWARD_CLAIMED",
+   "narrative": "Вы отпустили проклятый предмет, не дав ему пустить корни в собственную судьбу; тёмная прожилка на запястье исчезла без следа.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN05_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "stamina_recovery_bonus",
+      "scope": "shelter",
+      "value": 0.1,
+      "duration": "3_expeditions",
+      "constraints": [
+       "freed_from_relic_burden"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "RELEASED_RELIC_PATH"
+    ]
+   }
+  },
+  {
+   "id": "END_045_05_RESTORED_TO_JUDGE",
+   "chain_id": "CHN_045_05_CURSED_RELIC",
+   "title": "Завершённый обряд судьи",
+   "trigger_event": "EVT_045_R1C_CHN05_S6",
+   "trigger_choice": "c4",
+   "required_flags": [
+    "FLAG_045_R1C_CHN05_S5_DONE",
+    "FLAG_045_R1C_RELIC_TRUE_OWNER_KNOWN",
+    "FLAG_045_R1C_RELIC_RETURNED_OWNER"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN05_REWARD_CLAIMED",
+   "narrative": "Возвращённая на надгробную плиту ладанка сомкнула старый межевой контур, успокоив беспокойные знаки на границе.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN05_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "mezha_anomaly_reduction",
+      "scope": "REG_045_STONE_MEZHA",
+      "value": -0.2,
+      "duration": "permanent",
+      "constraints": [
+       "restored_judge_boundary"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "RESTORED_BOUNDARY_JUDGE"
+    ]
+   }
+  },
+  {
+   "id": "END_045_06_PREPARED_VANGUARD",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "title": "Размеченный спуск к корням",
+   "trigger_event": "EVT_045_R1C_CHN06_S5",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1C_CHN06_S4_DONE",
+    "FLAG_045_R1C_RIFT_VANGUARD_READY"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN06_REWARD_CLAIMED",
+   "narrative": "Вы закрепили тросы и метки над расселиной; следующие походы к Разлому под корнями начнутся с подготовленного плацдарма.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN06_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "expedition_entry_stamina_save",
+      "scope": "REG_045_ROOT_RIFT",
+      "value": 0.15,
+      "duration": "permanent",
+      "constraints": [
+       "prepared_vanguard_route"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "RIFT_VANGUARD_MARKED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_06_WARDEN_CONTAINMENT",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "title": "Соляной затвор над провалом",
+   "trigger_event": "EVT_045_R1C_CHN06_S5",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1C_CHN06_S4_DONE",
+    "FLAG_045_R1C_RIFT_VENT_SEALED"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN06_REWARD_CLAIMED",
+   "narrative": "Запечатав смотровую щель по завету Хранителей, вы приглушили дыхание подземного разлома и обезопасили прилегающие тропы межи.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN06_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "blight_leak_hazard_reduction",
+      "scope": "REG_045_STONE_MEZHA",
+      "value": -0.15,
+      "duration": "4_expeditions",
+      "constraints": [
+       "sealed_rift_vent"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "RIFT_VENT_CONTAINED"
+    ]
+   }
+  },
+  {
+   "id": "END_045_06_RESONANCE_LISTENER",
+   "chain_id": "CHN_045_06_RIFT_CALL",
+   "title": "Слушатель глубинного маятника",
+   "trigger_event": "EVT_045_R1C_CHN06_S5",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1C_CHN06_S4_DONE",
+    "FLAG_045_R1C_RIFT_RESONANCE_ECHO"
+   ],
+   "one_time_reward_guard_flag": "FLAG_045_R1C_CHN06_REWARD_CLAIMED",
+   "narrative": "Вы запомнили ритм подземного гула; тайна Чёрного Мора осталась за нижними печатями, но вы научились предугадывать подземные сдвиги.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1C_CHN06_REWARD_CLAIMED"
+    ],
+    "modifiers": [
+     {
+      "type": "hazard_early_warning",
+      "scope": "REG_045_ROOT_RIFT",
+      "value": 0.12,
+      "duration": "permanent",
+      "constraints": [
+       "attuned_to_rift_pulse"
+      ],
+      "value_status": "PROPOSED"
+     }
+    ],
+    "unlock_tags": [
+     "RIFT_PULSE_ATTUNED"
+    ]
+   }
+  }
+ ]
+}

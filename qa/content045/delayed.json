@@ -1,0 +1,47 @@
+{
+ "schema_version": "0.4.5",
+ "content_pack": "SHR-CONTENT-045",
+ "effects": [
+  {
+   "id": "DLY_045_SAVED_GUIDE_GIFT",
+   "delay_expeditions": 2,
+   "name": "Благодарность спасённого путника",
+   "trigger_flag": "FLAG_045_SAVED_MIRE_TRAVELER",
+   "outcome": {
+    "loot_gain": [
+     "RES_045_MIRE_AMBER",
+     "RES_045_BITTER_WORMWOOD"
+    ],
+    "set_flags": [
+     "FLAG_045_GUIDE_RETURNED"
+    ]
+   }
+  },
+  {
+   "id": "DLY_045_UNHELPED_GUILT",
+   "delay_expeditions": 2,
+   "name": "Тревога у болотной гати",
+   "trigger_flag": "FLAG_045_LEFT_TRAVELER",
+   "outcome": {
+    "stamina_cost": 8,
+    "set_flags": [
+     "FLAG_045_MIRE_UNEASE"
+    ]
+   }
+  },
+  {
+   "id": "DLY_045_SHRINE_AFTERMATH",
+   "delay_expeditions": 3,
+   "name": "Отклик расколотого Идола",
+   "trigger_flag": "FLAG_045_IDOL_RIFT_TRUTH",
+   "outcome": {
+    "set_flags": [
+     "FLAG_045_RIFT_AWAKENED_ECHO"
+    ],
+    "loot_gain": [
+     "RES_045_SOUL_EMBER"
+    ]
+   }
+  }
+ ]
+}
