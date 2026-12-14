@@ -3,7 +3,7 @@ import {flushSync} from "react-dom";
 import React,{useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
-import { art,feet,LivingWorldStage,type Point } from "../game/LivingWorldStage";
+import { art,placement,LivingWorldStage,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
 type Story = {
@@ -93,7 +93,7 @@ export function MobileShell030() {
           let travelled=0;
           const frames=path.map(([x,y],i)=>{
             if(i)travelled+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
-            return {...feet([x,y]),offset:travelled/length};
+            return {...placement([x,y]),offset:travelled/length};
           });
           walk(true);
           motion.current=hero.current.animate(frames,{duration:length*3.5,fill:"forwards"});
@@ -112,6 +112,10 @@ export function MobileShell030() {
         const snapshot=await gameApi.getSnapshot(token);
         if(ticket!==seq.current)return;
         if(before===store().snapshot)useGameStore.setState({snapshot});
+        if(next.arrived==="bed"){
+          const me=snapshot.me;
+          store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
+        }
         const modal=({door:"MAP",bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "door"];
         if(modal && !pending.current)store().setActiveModal(modal);
       }
@@ -131,10 +135,15 @@ export function MobileShell030() {
     const id=window.setTimeout(()=>void sync(),state.recover*1000+100);
     return ()=>clearTimeout(id);
   },[packing,state?.recover]);
+  useEffect(()=>{
+    if(!state?.done || state.edge || !house.hearth?.refresh)return;
+    const timer=window.setTimeout(()=>{if(!document.hidden)void sync()},house.hearth.refresh*1000+100);
+    return ()=>clearTimeout(timer);
+  },[house.hearth,state?.done,state?.edge]);
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
   return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
-    {state && !choice && !state.edge && <LivingWorldStage broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+    {state && !choice && !state.edge && <LivingWorldStage fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
       <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>
@@ -178,7 +187,7 @@ export function MobileShell030() {
         {state.alarm && <small>Пепельный звон · на погосте опаснее</small>}
         {!!state.tracks?.length && <details><summary>Сюжетные следы</summary>{state.tracks.map(t=><small key={t}>{t}</small>)}</details>}
         {!!state.poison && <small>Яд · ещё походов {state.poison}. Действия дороже на 1.</small>}
-        <button disabled={busy} onClick={()=>command("rest")}>У печи · +1 сила за 10 с</button>
+        <button disabled={busy} onClick={()=>command("rest")}>Отдохнуть{house.hearth?.seconds?" в тепле":""}</button>
         {state.recover>0 && <small>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</small>}
         <button onClick={()=>store().setActiveModal("BAG")}>Сменить снаряжение</button>
         {areas.map(([id,title],i)=><button key={id} className="destination" disabled={busy||i>=house.season_chapter||state.recover>0||player.stamina<7}

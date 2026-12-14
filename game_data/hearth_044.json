@@ -1,0 +1,6 @@
+{
+  "burn_seconds": 1800,
+  "ember_seconds": 300,
+  "fires_before_repair": 8,
+  "bonus_percent": 20
+}

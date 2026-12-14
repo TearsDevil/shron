@@ -48,10 +48,7 @@ export const StoveModal: React.FC = () => {
               ))}
             </>
           ) : (
-            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
-              В печи ровно гудит огонь. Озноб снят, в избе сухо и тепло. На втором ярусе подвала
-              откроется коптильня и очаг для сытных похлёбок.
-            </p>
+            <Community stove/>
           )}
         </div>
       </div>

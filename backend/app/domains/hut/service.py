@@ -79,6 +79,10 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
     online_set = set(str(x) for x in online_ids)
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
     x, y = char.pos_x, char.pos_y
+    if char.room_location == "izba":
+        from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as izba
+        if not izba.is_point_walkable((x*540, y*960)):
+            x, y = 185/540, 765/960
     if char.room_location == "cellar_1":
         from app.domains.world.navigation_030 import DEFAULT_CELLAR_1_NAVMESH as cellar
         if not cellar.is_point_walkable((x*540, y*960)):
@@ -294,6 +298,8 @@ class HutService:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
         server_phase, server_day, countdown = compute_msk_cycle()
+        import time as clock
+        from app.domains.hut.hearth import public
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         snapshot = game_data_manager.current
@@ -313,6 +319,7 @@ class HutService:
                 "shared_storage": dict(hut.shared_storage or {}),
                 "peddler_stock": dict(hut.peddler_stock or {}),
                 "world_flags": dict(hut.world_flags or {}),
+                "hearth": public(hut.world_flags or {}, int(clock.time())),
                 "max_players": snapshot.balance.hut.max_players,
             },
             "rooms": [
