@@ -128,7 +128,7 @@ export const useGameStore = create<GameStore>((set, get) => {
             activity:({bed:"Отдохнул",bench:"У верстака",stove:"У печи",chest:"У ларя",door:"У двери"} as Record<string,string>)[m.action]}),m.ms);
         }else if(msg.type==="ACTIVITY"){
           const m=msg.payload as {id:string;action:string};
-          const activity=({ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
+          const activity=({craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
           patch(m.id,r=>({...r,activity}));
           window.setTimeout(()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
         }else if(msg.type!=="PONG")void refresh();

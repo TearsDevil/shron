@@ -258,4 +258,6 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.biography_log = [*char.biography_log, {"ts": "chapter_1", "text": "Последний очаг. Первая ночь позади."}]
     save(char, st, body.revision + 1, pos)
     await db.commit()
+    if st.chapter_completed:
+        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
     return {**view(char), "route": route}

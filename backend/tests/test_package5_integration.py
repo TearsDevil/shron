@@ -273,6 +273,9 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
     assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[385,620]
 
 
+    path=result.json()["route"]
+    import math
+    await asyncio.sleep(sum(math.dist(x,y) for x,y in zip(path,path[1:]))*.0035+.01)
     deposit={"code":"dry_branch","revision":house["world_flags"]["community_rev"]}
     house=(await client.post("/hut/community",headers=headers,json=deposit)).json()["snapshot"]["hut"]
     for code,phase in [("fuel","prepared"), ("ignite","burning")]:

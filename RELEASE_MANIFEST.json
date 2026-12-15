@@ -1,7 +1,7 @@
 {
-  "version": "0.5.0",
-  "rollback": "6ebdc3c26bb75b399b7c8a85e096ef6a595f353e",
-  "rollback_deploy": "dep-dcgdnk8473hc739vfl0g",
+  "version": "0.5.1",
+  "rollback": "e8707788ec0a41426f960a04381c2344e2ee484c",
+  "rollback_deploy": "dep-dcgdpuss728c73cmscs0",
   "revision": "0003_last_hearth",
-  "changes": "Живой мир"
+  "changes": "Живая община"
 }

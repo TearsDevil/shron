@@ -132,6 +132,21 @@ try {
   }
   await page.locator(".home").waitFor();
   await shot("hut");
+  await page.locator(".talk-key").click();
+  const chat=page.locator(".hut-talk");
+  const line="У печи <img src=x onerror=alert()> "+process.argv[2];
+  await chat.locator("input").fill(line);
+  await chat.getByText("Послать").click();
+  await chat.getByText(line,{exact:true}).waitFor();
+  assert.equal(await chat.locator("img").count(),0);
+  assert.ok(await chat.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await chat.getByText("Свернуть").click();
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator(".talk-key").click();
+  await chat.getByText(line,{exact:true}).waitFor();
+  assert.equal(await chat.getByText(line,{exact:true}).count(),1);
+  await chat.getByText("Свернуть").click();
+  console.log("051: mobile chat text, reload and deduplication",process.argv[2]);
   const resting=page.waitForResponse(r=>r.url().endsWith("/v030/command"));
   await page.locator(".fixture.bed").click();
   assert.equal((await (await resting).json()).arrived,"bed");

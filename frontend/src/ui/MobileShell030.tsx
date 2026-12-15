@@ -128,6 +128,10 @@ export function MobileShell030() {
           await motion.current.finished.catch(()=>undefined);
         }
       }
+      if(next.done && path && path.length>1 && matchMedia("(prefers-reduced-motion: reduce)").matches){
+        const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
+        await new Promise(resolve=>setTimeout(resolve,Math.ceil(length*3.5)));
+      }
       if(ticket!==seq.current)return;
       flushSync(()=>{walk(false);apply(next);if(next.edge || next.room!=="izba")prepare(false)});
       motion.current?.cancel();motion.current=undefined;
