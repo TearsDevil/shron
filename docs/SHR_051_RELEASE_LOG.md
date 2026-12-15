@@ -1,3 +1,13 @@
 # Установки
 
 Старт · 0.5.3 «Один очаг», d97d681106f9c1dc91ad0d3766a473e93721a5e9, dep-dcgjcd5bedkc73bjalsg. Новых установок пока нет.
+
+Схрон 0.5.4 «Свет в окне». 7ae9da7a5fb4e3c9fbbaea2a95ab8fb2c6898847 · Render dep-dcgrn7gu01pc73eofmug · live 2026-12-15T22:15:26Z.
+
+[CI 49660174830](https://github.com/TearsDevil/shron/actions/runs/49660174830) · [Снимки Chromium](https://github.com/TearsDevil/shron/actions/runs/49660174830/artifacts/16937361789) · [Проверка production](https://github.com/TearsDevil/shron/actions/runs/49660832113).
+
+46 серверных тестов, сборка, PostgreSQL и сценарии 320×568, 390×844, 402×874, звук, чат, переходы, пара сессий. Проверена копия шести таблиц. Схема 0003_last_hearth без миграций. Для отката 0.5.3 d97d681106f9c1dc91ad0d3766a473e93721a5e9, dep-dcgjcd5bedkc73bjalsg.
+
+Частичный этап. Использована опубликованная иллюстрация shron-welcome.jpg. Права на распространение D1–D6 не подтверждены. Холодный старт до выдачи HTML и физический iPhone не проверены. Дополнительная проверка в #19.
+
+Проверено на 8cf46ceb81942b237baf2d592e42f08ece621b0d. [Тесты 49661433471](https://github.com/TearsDevil/shron/actions/runs/49661433471) прошли полностью, включая 402 после ожидания подтверждения выбора и 10 клиентов. [Production](https://github.com/TearsDevil/shron/actions/runs/49661433508) подтверждён. Повторный деплой не требуется.
