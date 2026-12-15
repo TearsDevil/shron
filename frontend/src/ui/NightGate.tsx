@@ -14,7 +14,7 @@ export function NightGate({error,retry}:{error:string|null;retry:()=>Promise<voi
     };
   },[]);
   return <main className="night-gate">
-    <div className="forest" aria-hidden="true"><i/><b/></div>
+    <div className="gate-forest" aria-hidden="true"><i/><b/></div>
     <div className="mist" aria-hidden="true"/>
     <div className="brand"><small>ПОСЛЕДНИЙ ОЧАГ</small><h1>СХРОН</h1></div>
     <div className="threshold">

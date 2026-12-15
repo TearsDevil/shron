@@ -1,8 +1,8 @@
 .night-gate{isolation:isolate;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--headroom) + 5vh) 16px calc(var(--footroom) + 8vh);text-align:center;font:17px/1.4 Georgia,serif;color:#ffebc2;background:#0a0b11}
-.night-gate:after,.forest,.mist,.forest i,.forest b{position:absolute;pointer-events:none;z-index:-1;display:block}
-.forest{height:100%;width:max(104vw,176vh);left:50%;top:0;transform:translateX(-50%);background:url(/assets/shron-welcome.jpg) center/100% 100%;animation:drift 16s ease-in-out infinite alternate}
-.forest i{left:59%;top:68%;width:17vh;height:17vh;transform:translate(-50%,-50%);background:radial-gradient(#ffb63699,transparent 68%);animation:lantern 2s ease-in-out infinite alternate}
-.forest b{left:45%;bottom:18%;width:3px;height:3px;background:#ffc56c;box-shadow:53px 14px #ffc166,-27px 10px #fc6,16px -42px #fe9,83px -15px #ec8;animation:embers 5s linear infinite}
+.night-gate:after,.gate-forest,.mist,.gate-forest i,.gate-forest b{position:absolute;pointer-events:none;z-index:-1;display:block}
+.gate-forest{height:100%;width:max(104vw,176vh);left:50%;top:0;transform:translateX(-50%);background:url(/assets/shron-welcome.jpg) center/100% 100%;animation:drift 16s ease-in-out infinite alternate}
+.gate-forest i{left:59%;top:68%;width:17vh;height:17vh;transform:translate(-50%,-50%);background:radial-gradient(#ffb63699,transparent 68%);animation:lantern 2s ease-in-out infinite alternate}
+.gate-forest b{left:45%;bottom:18%;width:3px;height:3px;background:#ffc56c;box-shadow:53px 14px #ffc166,-27px 10px #fc6,16px -42px #fe9,83px -15px #ec8;animation:embers 5s linear infinite}
 .night-gate:after{content:"";inset:0;background:linear-gradient(#080a12ef,#10162966 32%,transparent 58%,#0f0b09ef 88%,#100d0c)}
 .mist{bottom:7%;height:32%;width:140%;background:radial-gradient(ellipse,#c4d8eb55,transparent 68%);animation:veil 8s ease-in-out infinite alternate}
 .brand{text-shadow:0 3px 6px #080603}
