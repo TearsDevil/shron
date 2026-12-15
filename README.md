@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **0.5.0** — «Живой мир». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
+Релиз **0.5.1** — «Живая община». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
@@ -47,7 +47,7 @@ docker compose up --build -d
 
 Проверь припасы через «Вылазка» → «В дорогу». В том же окне ищи доступные истории и подсказки. Для передышки постройте общую лавку за три сухих сука. После осады посмотри летопись избы. [Передача 0.5.0](docs/HANDOFF_050.md).
 
-## Render 0.5.0
+## Render 0.5.1
 
 Сервис `shron-game` собирается из корневого Dockerfile. При старте образ применяет
 `alembic upgrade head` к настроенной базе PostgreSQL и запускает FastAPI.
@@ -62,4 +62,6 @@ docker compose up --build -d
 
 Правила вылазок и события хранятся в `game_data/survival_042.json`. Община объединяет подготовку к осаде, развитие этажей и общие запасы. Карта доступна у двери.
 
-Для отката приложения выберите в Render деплой 0.4.8 `dep-dcgdnk8473hc739vfl0g`. Схема БД не менялась.
+Для отката приложения выберите в Render деплой 0.5.0 `dep-dcgdpuss728c73cmscs0` с защитой истории по инструкции в [контракте](docs/MULTIPLAYER_CONTRACT.md). Схема БД не менялась.
+
+[Живая община · версия 0.5.1](docs/HANDOFF_051.md)
