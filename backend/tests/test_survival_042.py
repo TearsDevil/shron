@@ -165,6 +165,13 @@ async def test_solo_breach_and_repair(test_client,monkeypatch):
         assert (await resolve_siege_wave_for_hut(db,solo.id,21))["skipped"]
     res=await client.post("/hut/community",headers={"Authorization":"Bearer "+auth["access_token"]},
                           json={"revision":0,"code":"reinforce"})
+    assert res.status_code==409
+    headers={"Authorization":"Bearer "+auth["access_token"]}
+    current=(await client.get("/hut/snapshot",headers=headers)).json()["hut"]
+    assert current["door_hp"]==0 and current["shared_storage"]["dry_branch"]==1
+    assert current["world_flags"]["community_rev"]==1
+    res=await client.post("/hut/community",headers=headers,
+                          json={"revision":current["world_flags"]["community_rev"],"code":"reinforce"})
     assert res.status_code==200,res.text
     assert res.json()["snapshot"]["hut"]["door_hp"]==15
 
