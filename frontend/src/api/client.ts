@@ -17,7 +17,7 @@ type CraftResult = {
 };
 const base = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "/api" : "")).replace(/\/$/, "");
 
-export async function request<T>(path: string, token?: string, body?: object, signal?:AbortSignal): Promise<T> {
+export async function request<T>(path: string, token?: string, body?: object, signal?:AbortSignal, received?:()=>void): Promise<T> {
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body) headers.set("Content-Type", "application/json");
@@ -32,6 +32,7 @@ export async function request<T>(path: string, token?: string, body?: object, si
     const failure = await response.json().catch(() => null);
     throw new Error(typeof failure?.detail === "string" ? failure.detail : `Ошибка сервера (${response.status})`);
   }
+  received?.();
   const result=await response.json() as T;
   const effects:Record<string,string>={"/crafting/craft":"craft-complete","/crafting/equip":"ui-equip",
     "/crafting/maintain":"item-repair","/crafting/use":"combat-heal","/night/raid":"story-siege-horn",
@@ -45,13 +46,13 @@ function onboarding<T>(action: string, token: string, body = {}) {
 }
 
 export const gameApi = {
-  authTelegram: () => {
+  authTelegram: (signal?: AbortSignal, received?: () => void) => {
     const init_data = telegramWebApp()?.initData;
     if (!init_data && !import.meta.env.DEV) {
       throw new Error("Откройте игру кнопкой «Играть» в @ShronGameBot.");
     }
     return request<{ access_token: string; snapshot: HutSnapshot }>(
-      "/auth/telegram", undefined, init_data ? { init_data } : { dev_tg_id: 100001 },
+      "/auth/telegram", undefined, init_data ? { init_data } : { dev_tg_id: 100001 }, signal, received,
     );
   },
   getSnapshot: (token: string) => request<HutSnapshot>("/hut/snapshot", token),

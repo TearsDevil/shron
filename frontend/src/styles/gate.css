@@ -1,0 +1,27 @@
+.night-gate{isolation:isolate;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--headroom) + 5vh) 16px calc(var(--footroom) + 8vh);text-align:center;font:17px/1.4 Georgia,serif;color:#ffebc2;background:#0a0b11}
+.night-gate:after,.gate-forest,.mist,.gate-forest i,.gate-forest b{position:absolute;pointer-events:none;z-index:-1;display:block}
+.gate-forest{height:100%;width:max(104vw,176vh);left:50%;top:0;transform:translateX(-50%);background:url(/assets/shron-welcome.jpg) center/100% 100%;animation:drift 16s ease-in-out infinite alternate}
+.gate-forest i{left:59%;top:68%;width:17vh;height:17vh;transform:translate(-50%,-50%);background:radial-gradient(#ffb63699,transparent 68%);animation:lantern 2s ease-in-out infinite alternate}
+.gate-forest b{left:45%;bottom:18%;width:3px;height:3px;background:#ffc56c;box-shadow:53px 14px #ffc166,-27px 10px #fc6,16px -42px #fe9,83px -15px #ec8;animation:embers 5s linear infinite}
+.night-gate:after{content:"";inset:0;background:linear-gradient(#080a12ef,#10162966 32%,transparent 58%,#0f0b09ef 88%,#100d0c)}
+.mist{bottom:7%;height:32%;width:140%;background:radial-gradient(ellipse,#c4d8eb55,transparent 68%);animation:veil 8s ease-in-out infinite alternate}
+.brand{text-shadow:0 3px 6px #080603}
+.brand small{font:12px Georgia;letter-spacing:.32em}
+.brand h1{font:700 clamp(42px,14vw,76px)/1.2 Georgia;margin:0;letter-spacing:.13em;padding-left:.13em}
+.threshold{width:min(86vw,360px)}
+.threshold [role=progressbar]{height:5px;background:#25170c;border-block:1px solid #aa8048;margin-bottom:16px;overflow:hidden}
+.threshold i{display:block;width:46%;height:100%;background:linear-gradient(90deg,transparent,#ffc66b,transparent);animation:trail 1.6s ease-in-out infinite alternate}
+.carved,.hearth footer button.primary,.oak-modal button.iron-btn{clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);background:linear-gradient(#ac75392b,#140c07aa),var(--timber) center/cover;color:#ffebbf;border:1px solid #bb8b51;box-shadow:inset 0 0 0 3px #241308,inset 0 0 0 4px #987340;text-shadow:0 1px 2px black;min-height:44px}
+.carved{font:bold 16px Georgia;margin-top:14px;padding:8px 23px}
+.link-status,.tma-shell .tactile-toast{pointer-events:none;text-align:center;background:linear-gradient(90deg,transparent,#22160bf5 12% 88%,transparent);border:0;border-radius:0;color:#ffe5b4;text-shadow:0 1px 3px black}
+.link-status{position:absolute;top:calc(var(--headroom) + 90px);inset-inline:0;padding:9px;z-index:47;font:14px Georgia}
+.goods .socket{clip-path:polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%);outline:1px solid currentColor;outline-offset:-3px}
+.vitals .gauge{border-radius:1px 8px 8px 1px;height:18px}
+.vitals .gauge b{line-height:16px;font-size:12px}
+.vitals .gauge i{border-radius:inherit;transition:width .24s}
+@keyframes drift{to{transform:translateX(-50%) scale(1.035)}}
+@keyframes lantern{to{opacity:.4}}
+@keyframes veil{from{transform:translateX(-16%)}to{transform:translateX(15%)}}
+@keyframes embers{0%,100%{opacity:0}35%{opacity:1}100%{transform:translate(26px,-17vh)}}
+@keyframes trail{from{transform:translateX(-30%)}to{transform:translateX(145%)}}
+@media(prefers-reduced-motion:reduce){.night-gate *{animation:none!important}.vitals .gauge i{transition:none}.threshold i{margin:auto}}

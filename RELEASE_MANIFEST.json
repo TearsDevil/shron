@@ -1,7 +1,7 @@
 {
-  "version": "0.5.3",
-  "rollback": "5731672a54465d4f9f8d4be144454878c3fb58f8",
-  "rollback_deploy": "dep-dcgjabqfngtc73ehk6og",
+  "version": "0.5.4",
+  "rollback": "d97d681106f9c1dc91ad0d3766a473e93721a5e9",
+  "rollback_deploy": "dep-dcgjcd5bedkc73bjalsg",
   "revision": "0003_last_hearth",
-  "changes": "Один очаг"
+  "changes": "Свет в окне"
 }

@@ -1,3 +1,4 @@
+import { NightGate, LinkStatus } from "./ui/NightGate";
 import {readable} from "./ui/Artwork";
 import { CommunityModal } from "./ui/Community";
 import React, { useEffect } from "react";
@@ -20,29 +21,11 @@ export const App: React.FC = () => {
     void initGame();
     return () => disposeGame();
   }, [initGame, disposeGame]);
-  if (isLoading) {
-    return (
-      <div className="tma-shell" style={{ display: "grid", placeItems: "center", padding: 20 }}>
-        <div className="birch-card">Зажигаем лучину в избе...</div>
-      </div>
-    );
-  }
-  if (error || !snapshot) {
-    return (
-      <div className="tma-shell" style={{ display: "grid", placeItems: "center", padding: 20 }}>
-        <div className="birch-card">
-          <h2 className="modal-title">Не удалось открыть избу</h2>
-          <p style={{ fontSize: 13 }}>{error || "Нет связи с сервером"}</p>
-          <button type="button" className="iron-btn" onClick={() => void initGame()}>
-            Попробовать снова
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading || error || !snapshot) return <NightGate error={error} retry={initGame}/>;
   return (
     <div className="tma-shell">
       <MobileShell030 />
+      <LinkStatus/>
       {activeModal === "COMMUNITY" && <CommunityModal />}
       {activeModal === "STOVE" && <StoveModal />}
       {activeModal === "MAP" && <MapModal />}
