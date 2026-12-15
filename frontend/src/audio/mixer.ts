@@ -1,0 +1,150 @@
+type Channel = "music"|"ambient"|"effects";
+export type Levels = Record<Channel,number>;
+const defaults:Levels={music:18,ambient:22,effects:35};
+const storageKey="shron.audio.v1";
+const levels={...defaults};
+try {
+  const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
+  for(const key of Object.keys(levels) as Channel[]){
+    if(Number.isFinite(saved?.[key]))levels[key]=Math.max(0,Math.min(100,saved[key]));
+  }
+} catch { /* Private sessions can disable storage. */ }
+
+type Voice={media:HTMLAudioElement;bus:GainNode;name:string};
+let context:AudioContext|undefined;
+const loops:Partial<Record<"music"|"ambient",Voice>>={};
+const retiring=new Set<Voice>();
+const effects=new Set<Voice>();
+const last=new Map<string,number>();
+let score="",bed="",hidden=false;
+const url=(name:string)=>"/assets/046/"+name+".mp3";
+export const volume=()=>({...levels});
+
+function ramp(node:GainNode,value:number,seconds=.25){
+  const now=node.context.currentTime;
+  node.gain.cancelScheduledValues(now);
+  node.gain.setValueAtTime(node.gain.value,now);
+  node.gain.linearRampToValueAtTime(value,now+seconds);
+}
+
+function voice(name:string,loop:boolean):Voice {
+  const media=new Audio();
+  media.loop=loop;
+  media.preload="none";
+  const bus=context!.createGain();
+  bus.gain.value=0;
+  context!.createMediaElementSource(media).connect(bus).connect(context!.destination);
+  media.src=url(name);
+  return {name,bus,media};
+}
+
+function release(v:Voice){
+  v.media.onended=null;
+  v.media.onerror=null;
+  v.media.pause();
+  v.media.removeAttribute("src");
+  v.media.load();
+  v.bus.disconnect();
+  retiring.delete(v);
+  effects.delete(v);
+}
+
+function sync(channel:"music"|"ambient",name:string){
+  if(!context||hidden)return;
+  let v=loops[channel];
+  if(v && (v.name!==name||!levels[channel])){
+    delete loops[channel];
+    const old=v;
+    retiring.add(old);
+    ramp(old.bus,0,.35);
+    window.setTimeout(()=>{if(retiring.has(old))release(old)},400);
+    v=undefined;
+  }
+  if(!levels[channel]||!name)return;
+  if(!v){
+    v=voice(name,true);
+    loops[channel]=v;
+  }
+  if(v.media.paused)void v.media.play().catch(()=>{ /* Retry on next touch. */ });
+  ramp(v.bus,levels[channel]/100,.55);
+}
+
+function refresh(){
+  sync("music",score);
+  sync("ambient",bed);
+}
+
+export function scene(music:string,ambience:string){
+  score=music;
+  bed=ambience;
+  refresh();
+}
+
+export function adjust(channel:Channel,value:number){
+  if(!Number.isFinite(value))return;
+  levels[channel]=Math.max(0,Math.min(100,value));
+  try{localStorage.setItem(storageKey,JSON.stringify(levels))}catch{}
+  if(channel==="effects")for(const v of effects)ramp(v.bus,levels.effects/100,.04);
+  refresh();
+}
+
+export function cue(name:string){
+  if(!context||hidden||!levels.effects||effects.size>=3)return;
+  const now=performance.now();
+  if(now-(last.get(name)??-1000)<160)return;
+  last.set(name,now);
+  const v=voice(name,false);
+  effects.add(v);
+  v.bus.gain.value=levels.effects/100;
+  const end=()=>{if(effects.has(v))release(v)};
+  v.media.onended=end;
+  v.media.onerror=end;
+  void v.media.play().catch(end);
+  window.setTimeout(end,12000);
+}
+
+export function listen(){
+  hidden=document.hidden;
+  function wake(){
+    if(hidden)return;
+    try {
+      context??=new AudioContext();
+      if(context.state!=="running")void context.resume().catch(()=>{});
+      refresh();
+    }catch{ /* Audio failure must not block input. */ }
+  }
+  function pause(){
+    hidden=true;
+    for(const v of Object.values(loops))v.media.pause();
+    for(const v of [...effects,...retiring])release(v);
+    void context?.suspend().catch(()=>{});
+  }
+  function visibility(){
+    if(document.hidden){pause();return}
+    hidden=false;
+    if(context)wake();
+  }
+  function click(e:MouseEvent){
+    if(e.target instanceof Element && e.target.closest("button:not(:disabled)"))cue("ui-click");
+  }
+  document.addEventListener("pointerdown",wake,true);
+  document.addEventListener("keydown",wake,true);
+  document.addEventListener("click",click,true);
+  document.addEventListener("visibilitychange",visibility);
+  window.addEventListener("pagehide",pause);
+  window.addEventListener("pageshow",visibility);
+  return ()=>{
+    document.removeEventListener("pointerdown",wake,true);
+    document.removeEventListener("keydown",wake,true);
+    document.removeEventListener("click",click,true);
+    document.removeEventListener("visibilitychange",visibility);
+    window.removeEventListener("pagehide",pause);
+    window.removeEventListener("pageshow",visibility);
+    pause();
+    for(const v of Object.values(loops))release(v);
+    delete loops.music;
+    delete loops.ambient;
+    void context?.close().catch(()=>{});
+    context=undefined;
+  }
+}

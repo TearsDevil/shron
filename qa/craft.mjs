@@ -22,6 +22,25 @@ try {
   const page = await browser.newPage({ viewport: { width: Number(process.argv[2]), height: process.argv[2]==="320"?568:process.argv[2]==="402"?874:844 }, isMobile: true, hasTouch: true });
   await page.emulateMedia({reducedMotion:process.argv[2]==="402"?"no-preference":"reduce"});
   const errors = [];
+  const sounds=[];
+  // Small generated PCM fixture only for browser transport and lifecycle tests.
+  const pcm=Buffer.alloc(44+16000);
+  pcm.write("RIFF",0);pcm.writeUInt32LE(pcm.length-8,4);
+  pcm.write("WAVEfmt ",8);pcm.writeUInt32LE(16,16);
+  pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(1,22);
+  pcm.writeUInt32LE(8000,24);pcm.writeUInt32LE(16000,28);
+  pcm.writeUInt16LE(2,32);pcm.writeUInt16LE(16,34);
+  pcm.write("data",36);pcm.writeUInt32LE(16000,40);
+  for(let i=0;i<8000;i++)pcm.writeInt16LE(Math.round(500*Math.sin(2*Math.PI*220*i/8000)),44+2*i);
+  await page.route("**/assets/046/*.mp3",async route=>{
+    sounds.push(route.request().url());
+    await route.fulfill({contentType:"audio/wav",body:pcm});
+  });
+  await page.addInitScript(()=>{
+    const Native=window.Audio;
+    window.testVoices=[];
+    window.Audio=class extends Native{constructor(){super();window.testVoices.push(this)}};
+  });
   const frames = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("websocket", (ws) => ws.on("framereceived", ({ payload }) => frames.push(JSON.parse(payload).type)));
@@ -53,12 +72,28 @@ try {
   page.setDefaultTimeout(8000);
   page.on("response", r=>{if(r.status()>=400 && r.url().includes("assets/"))errors.push(r.url())});
   await page.goto(url,{waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:"Травница"}).waitFor();
+  assert.equal(sounds.length,0);
+  await page.getByRole("button",{name:"Настроить звук"}).click();
+  await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused&&v.currentTime>0).length===2);
+  await page.getByRole("slider",{name:"Музыка"}).press("Home");
+  await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused).length===1);
+  await page.evaluate(()=>{
+    Object.defineProperty(document,"hidden",{configurable:true,value:true});
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  assert.ok(await page.evaluate(()=>window.testVoices.every(v=>v.paused)));
+  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))});
+  await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused));
+  await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
   await page.getByText("Начать историю").click();
   await page.getByText("«Где я?»").waitFor();await shot("story");await page.getByText("«Где я?»").click();
   await page.reload({waitUntil:"domcontentloaded"});
   await page.getByText(/Хорошо. Подойду/).waitFor();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shron.audio.v1")).music),0);
+  console.log("Audio lifecycle passed",process.argv[2]);
   for(let i=0;i<35;i++){
     if(await page.locator(".home").count())break;
     if(await page.locator(".forest").count()){
