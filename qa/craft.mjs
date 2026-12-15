@@ -23,19 +23,7 @@ try {
   await page.emulateMedia({reducedMotion:process.argv[2]==="402"?"no-preference":"reduce"});
   const errors = [];
   const sounds=[];
-  // Small generated PCM fixture only for browser transport and lifecycle tests.
-  const pcm=Buffer.alloc(44+16000);
-  pcm.write("RIFF",0);pcm.writeUInt32LE(pcm.length-8,4);
-  pcm.write("WAVEfmt ",8);pcm.writeUInt32LE(16,16);
-  pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(1,22);
-  pcm.writeUInt32LE(8000,24);pcm.writeUInt32LE(16000,28);
-  pcm.writeUInt16LE(2,32);pcm.writeUInt16LE(16,34);
-  pcm.write("data",36);pcm.writeUInt32LE(16000,40);
-  for(let i=0;i<8000;i++)pcm.writeInt16LE(Math.round(500*Math.sin(2*Math.PI*220*i/8000)),44+2*i);
-  await page.route("**/assets/046/*.mp3",async route=>{
-    sounds.push(route.request().url());
-    await route.fulfill({contentType:"audio/wav",body:pcm});
-  });
+  page.on("request",req=>{if(req.url().includes("/assets/046/"))sounds.push(req.url())});
   await page.addInitScript(()=>{
     const Native=window.Audio;
     window.testVoices=[];
@@ -93,7 +81,9 @@ try {
   await page.reload({waitUntil:"domcontentloaded"});
   await page.getByText(/Хорошо. Подойду/).waitFor();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shron.audio.v1")).music),0);
-  console.log("Audio lifecycle passed",process.argv[2]);
+  assert.ok(sounds.some(url=>url.endsWith("09-prologue.mp3")));
+  assert.ok(sounds.some(url=>url.endsWith("ui-click.mp3")));
+  console.log("Production MP3 lifecycle passed",process.argv[2]);
   for(let i=0;i<35;i++){
     if(await page.locator(".home").count())break;
     if(await page.locator(".forest").count()){

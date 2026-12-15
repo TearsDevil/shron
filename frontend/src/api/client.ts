@@ -28,6 +28,7 @@ export async function request<T>(path: string, token?: string, body?: object, si
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) {
+    if(body && response.status===409)cue("ui-error");
     const failure = await response.json().catch(() => null);
     throw new Error(typeof failure?.detail === "string" ? failure.detail : `Ошибка сервера (${response.status})`);
   }

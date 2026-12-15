@@ -90,11 +90,19 @@ export function MobileShell030() {
       const next=await request<Story>("/v030/command",token,{revision:state.revision,action,name,goal,origin,motive},controller.signal);
       if(ticket!==seq.current || next.revision<state.revision)return;
       if(next.revision===state.revision+1){
-        if(next.arrived==="door")cue("door-open");
+        if(next.edge?.gear?.some((i,n)=>!i.now && state.edge?.gear?.[n]?.now))cue("item-break");
+        else if(next.edge?.sick && !state.edge?.sick)cue("combat-poison");
+        else if(next.edge?.curse && !state.edge?.curse)cue("story-curse");
+        else if(next.edge?.complete && !state.edge?.complete)cue("story-quest-complete");
+        else if(next.done && !state.done)cue("chapter-complete");
+        else if(next.arrived==="door")cue("door-open");
         else if(next.arrived==="chest")cue("chest-open");
         else if(next.arrived==="bed")cue("combat-heal");
         else if(action==="strike")cue(next.edge?.enemy?"combat-sword-hit":"combat-monster-death");
-        else if(action.startsWith("use:"))cue("item-drink");
+        else if(action.startsWith("use:")){
+          const used=state.edge?.supplies?.find(i=>"use:"+i.id===action);
+          cue(/рыба|Паёк/.test(used?.name||"")?"item-eat":used?.name==="Повязка"?"combat-heal":"item-drink");
+        }
         else if(action==="mend")cue("item-repair");
         else if(!state.edge && next.edge)cue("story-quest-start");
         else if(state.edge && !next.edge)cue(next.recover?"combat-player-hurt":next.lastUnits?"loot-common":"transition-yav");
@@ -160,6 +168,15 @@ export function MobileShell030() {
   },[house.hearth,state?.done,state?.edge]);
   const panel=useGameStore(s=>s.activeModal);
   useEffect(listen,[]);
+  const prior=useRef(panel);
+  useEffect(()=>{
+    if(panel!==prior.current){
+      if(panel==="BAG")cue("ui-inventory");
+      if(panel==="CHRONICLE")cue("book-open");
+      if(panel==="NONE")cue("ui-close");
+      prior.current=panel;
+    }
+  },[panel]);
   useEffect(()=>{
     const trip=state?.edge, night=phase==="NIGHT";
     const danger=trip?.scene==="ancient_sanctum" || trip?.title==="Разлом под корнями";
@@ -168,8 +185,9 @@ export function MobileShell030() {
       "Капище расколотого Идола":"nav-presence","Разлом под корнями":"nav-dungeon"};
     if(panel==="CHRONICLE")scene("12-chronicle","tavern");
     else if(panel==="WORKBENCH")scene("01-yav","forge");
-    else if(trip?.enemy || state?.stage===8&&!state.done)scene("06-combat","night");
+    else if(trip?.enemy || (state?.stage===8&&!state.done))scene("06-combat","night");
     else if(trip)scene(danger?"05-nav":trip.event?"12-chronicle":"01-yav",place[trip.title||""]||"forest");
+    else if(panel==="COMMUNITY"&&night)scene("06-combat","night");
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",state.room==="cellar_1"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase]);

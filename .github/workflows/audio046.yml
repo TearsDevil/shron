@@ -1,0 +1,16 @@
+name: MP3 integrity
+on:
+  pull_request:
+    branches: [main]
+    paths: ['frontend/public/assets/046/**', 'qa/audio046.py', 'docs/046/manifest.json']
+permissions:
+  contents: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install imageio-ffmpeg==0.6.0 && python qa/audio046.py
