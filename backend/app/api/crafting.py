@@ -142,7 +142,7 @@ async def use_supply(body: UseRequest, user_id: uuid.UUID = Depends(get_current_
     char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
     item = next((i for i in char.items if i.id == body.item_id), None)
     raw = dict(char.narrative or {})
-    if (not item or item.category != ItemCategory.CONSUMABLE or item.quantity != 1
+    if (raw.get("edge") or not item or item.category != ItemCategory.CONSUMABLE or item.quantity != 1
             or char.status != CharacterStatus.IDLE or char.onboarding_step < 5):
         raise HTTPException(409, "Припас недоступен")
     old = (char.hp, char.stamina, raw.get("poison"), raw.get("fever"))

@@ -286,3 +286,49 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
     replies=await asyncio.gather(*(client.post("/v030/command",headers=headers,json=body) for _ in range(2)))
     assert all(r.json()["revision"]==4 for r in replies)
     assert sum(r.json().get("arrived")=="bed" for r in replies)==1
+
+
+@pytest.mark.asyncio
+async def test_road_resume_and_duplicates(test_client,monkeypatch):
+    from app.domains.world import expedition
+    from app.models.game import Item,ItemCategory
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    auth=(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json()
+    headers={"Authorization":"Bearer "+auth["access_token"]}
+    async with sessions() as db:
+        char=await db.get(Character,uuid.UUID(auth["snapshot"]["me"]["id"]))
+        char.onboarding_step=5
+        char.hp=40
+        char.stamina=80
+        db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,category=ItemCategory.CONSUMABLE,
+                    template_code="field_wrap",quantity=1,genetics={"stats":{"heal":12}}))
+        await db.commit()
+
+    async def post(rev,action):
+        return await client.post("/v030/command",headers=headers,json={"revision":rev,"action":action})
+
+    async def twice(rev,action):
+        a,b=await asyncio.gather(post(rev,action),post(rev,action))
+        assert a.status_code==b.status_code==200,(a.text,b.text)
+        assert a.json()["revision"]==b.json()["revision"]==rev+1
+        return a.json()
+
+    assert (await post(0,"depart:road:7:0")).status_code==409
+    state=await twice(0,"depart:road:0:0")
+    item=state["edge"]["supplies"][0]["id"]
+    state=await twice(1,"use:"+item)
+    assert state["edge"]["hp"]==52 and not state["edge"]["supplies"]
+    assert (await post(2,"use:"+item)).status_code==409
+    assert (await post(2,"path:7")).status_code==409
+    monkeypatch.setattr(expedition.random,"random",lambda:0.99)
+    state=await twice(2,"path:0")
+    restored=(await client.get("/v030/snapshot",headers=headers)).json()
+    assert restored["edge"]==state["edge"]
+    assert "probability" not in str(restored["edge"])
+    assert (await post(3,"forged")).status_code==409
+    choice=next(c for c in state["edge"]["event"]["choices"] if not c["supplies"])
+    state=await twice(3,choice["id"])
+    assert state["edge"]["solved"]==1
+    state=await twice(4,"home")
+    assert not state["edge"] and state["roads"]["completed"]==0
