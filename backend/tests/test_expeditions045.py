@@ -88,3 +88,26 @@ async def test_camp_gate_and_fight(monkeypatch):
     while edge["foe"]:
         await x.advance(None,char,{},edge,"strike")
     assert edge["encounter"]=="pending"
+
+
+def test_long_campaign_and_equipment_gates():
+    from app.models.game import ItemCategory
+    raw = {}
+    hero = SimpleNamespace(stamina=80)
+    edge = dict(solved=3,limit=3,bag={})
+    for count in range(1,101):
+        x.settle(hero,raw,edge,False)
+        assert raw["road_count"]==count
+        assert bool(x.lock(raw,x.regions[-1])) == (count < x.regions[-1]["need"])
+    assert x.lock(raw,x.regions[-2])
+    raw["road_flags"].append("FLAG_045_MEZHA_CLUE_FOUND")
+    assert all(not x.lock(raw,r) for r in x.regions)
+    blade=SimpleNamespace(category=ItemCategory.WEAPON,equipped_slot="weapon",durability=1,template_code="spiked_club")
+    coat=SimpleNamespace(category=ItemCategory.ARMOR,equipped_slot="body",durability=1)
+    assert x.prepared([blade,coat],4)
+    coat.durability=0
+    assert x.prepared([blade,coat],3) and not x.prepared([blade,coat],4)
+    blade.durability=0
+    assert not x.prepared([blade,coat],3)
+    x.settle(hero,raw,edge,True)
+    assert raw["road_count"]==100

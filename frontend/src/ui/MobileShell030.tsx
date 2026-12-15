@@ -235,7 +235,7 @@ export function MobileShell030() {
         <h2>Снаряжение</h2>
         <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> {i.durability}/{i.max_durability} </span>)} </p>
         <div className="loot">{["dry_branch","bast"].map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
-        {player.inventory.some(i=>i.category==="CONSUMABLE") && <details><summary>Припасы · использовать в сумке</summary>
+        {player.inventory.some(i=>i.category==="CONSUMABLE"&&i.quantity===1&&["field_wrap","tonic","antivenom","trail_ration","dried_catch"].includes(i.template_code)) && <details><summary>Припасы · использовать в сумке</summary>
           {player.inventory.filter(i=>i.category==="CONSUMABLE").map(i=><Goods key={i.id} code={i.template_code} name={i.name}/>)}</details>}
         <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>
         {state.fever && <small>Лихорадка · расход сил на действия +25%</small>}
@@ -269,6 +269,12 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
  const [mode,select]=useState(0);
  const [region,pick]=useState(0);
  const r=roads.regions[region], f=roads.formats[mode];
+ const me=useGameStore(s=>s.snapshot!.me);
+ const gear=me.inventory.filter(i=>i.equipped_slot);
+ const supplies=me.inventory.filter(i=>i.category==="CONSUMABLE");
+ const weapon=gear.some(i=>i.category==="WEAPON"&&i.durability>0&&i.template_code!=="knotted_cudgel");
+ const armor=gear.some(i=>i.category==="ARMOR"&&i.durability>0);
+ const needed=r.tier>=3&&!weapon?"Надень исправное оружие лучше дубины":r.tier>=4&&!armor?"Надень исправную броню":"";
  return <div className="roads">
    {!!roads.home.length && <h2>У очага</h2>}
    {roads.home.map(tale=><details key={tale.title} className="tale"><summary>{tale.title}</summary>
@@ -283,8 +289,14 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    <label>Начало пути<select aria-label="Начало пути" value={region} onChange={ev=>pick(Number(ev.target.value))}>
      {roads.regions.map((place,i)=><option key={i} value={i}>{place.name} · {place.tier}</option>)}</select></label>
    <p>{r.enemy} · пройдено маршрутов {roads.completed}</p>
-   {r.lock?<p>{r.lock}</p>:<>
-     {r.tier>=3 && <p>Нужно оружие лучше дубины{r.tier===4?" и броня":""}.</p>}
+   <details className="tale"><summary>В дорогу</summary>
+     <p>Здоровье {me.hp}/{me.max_hp} · силы {me.stamina}/{me.max_stamina}</p>
+     {!gear.length&&<p>Снаряжение не надето.</p>}
+     {gear.map(i=><p key={i.id}>{i.name} · {i.durability}/{i.max_durability}</p>)}
+     <p>{supplies.map(i=>i.name+" ×"+i.quantity).join(", ")||"Расходников нет"}</p>
+   </details>
+   {r.lock?<p>{r.lock}</p>:needed?<p>{needed} · открой сумку в избе</p>:<>
+
      <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
      <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
    </>}
