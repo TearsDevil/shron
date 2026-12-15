@@ -963,5 +963,41 @@
   "D1 JPEG under PNG extensions. D2 756x1344, not declared 768x1376.",
   "D5 V2 JSON contains wrapped private use characters. Height 0.2 inconsistent with 4 rows. Measure gutters (nominal 0.2 x 0.25). Duplicate 04,05,06 pairs byte identical.",
   "D6 prototype only. Preserve current sprites."
- ]
+ ],
+ "geometry": {
+  "D3": {
+   "tested": 14,
+   "failures": [
+    [
+     "ip_rest",
+     "col_table_benches"
+    ],
+    [
+     "ip_reinforce_door",
+     "col_table_benches"
+    ]
+   ]
+  },
+  "D4": {
+   "tested": 10,
+   "failures": [
+    [
+     "pt_forge_tend",
+     "outside"
+    ],
+    [
+     "pt_workbench_craft",
+     "outside"
+    ],
+    [
+     "pt_materials_store",
+     "col_materials_desk"
+    ],
+    [
+     "pt_tools_rack",
+     "outside"
+    ]
+   ]
+  }
+ }
 }
