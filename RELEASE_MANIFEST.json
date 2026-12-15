@@ -1,7 +1,7 @@
 {
-  "version": "0.4.7",
-  "rollback": "f1de11652ba87f09b98efc4922ed87b31a6687a9",
-  "rollback_deploy": "dep-dcgdh1k9v7es7396epl0",
+  "version": "0.4.8",
+  "rollback": "d446031b329a87e67e14bd844a141eb29d466ab0",
+  "rollback_deploy": "dep-dcgdkutbedkc73b2f9g0",
   "revision": "0003_last_hearth",
-  "changes": "Нити судьбы"
+  "changes": "Жизнь общины"
 }
