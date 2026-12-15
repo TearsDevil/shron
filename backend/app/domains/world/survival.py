@@ -202,6 +202,9 @@ def warning(choice, hp=None):
 
 
 def present(char, edge):
+    if "region" in edge:
+        from app.domains.world import expedition
+        return expedition.present(char,edge)
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
@@ -251,12 +254,17 @@ async def finish(db, char, raw, edge, defeated=False):
         raw["journeys"] = raw.get("journeys", 0) + 1
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
     notes = after_trip(raw, edge) if edge["visited"] else []
+    title = areas[edge["area"]]
+    if "region" in edge:
+        from app.domains.world import expedition
+        title = expedition.regions[edge["region"]]["name"]
+        notes += expedition.settle(char,raw,edge,defeated)
     for code, item in edge["bag"].items():
         await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
     summary = ", ".join(f"{x['name']} ×{x['qty']}" for x in edge["bag"].values()) or "без добычи"
     prefix = "Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение."
     raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))
-    char.biography_log = [*char.biography_log, {"ts":str(now),"text":areas[edge["area"]] + ". " + raw["receipt"]}]
+    char.biography_log = [*char.biography_log, {"ts":str(now),"text":title + ". " + raw["receipt"]}]
 
 
 async def inventory(db, char):
@@ -400,6 +408,10 @@ async def advance(db, char, action):
         if action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             area = action.removeprefix("depart:")
+            road = area.startswith("road:")
+            if road:
+                route = area
+                area = "overgrown_edge"
             check(area in list(areas)[:house.season_chapter], "Открой соответствующий этаж")
             flags = set(raw.get("trail_flags", []))
             pending = dict(raw.get("pending", {}))
@@ -420,8 +432,14 @@ async def advance(db, char, action):
                 edge.update(fever=raw["fever"], notice="Лихорадка · расход сил на действия +25%")
             if raw.get("alarm") and area == "burnt_graveyard":
                 edge.update(alarm=raw["alarm"], notice="Звон привлёк тени · повышенный риск")
-            check(pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
+            if road:
+                from app.domains.world import expedition
+                expedition.start(raw,edge,route,await inventory(db,char))
+            check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             raw["edge"] = edge
+    elif "region" in edge:
+        from app.domains.world import expedition
+        await expedition.advance(db,char,raw,edge,action)
     elif action == "home":
         await finish(db,char,raw,edge)
     elif action == "retreat" and edge.get("event"):

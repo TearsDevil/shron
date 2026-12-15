@@ -6,7 +6,9 @@ import { useGameStore } from "../store/useGameStore";
 import { art,placement,LivingWorldStage,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
+type Roads={completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:{name:string;tier:number;enemy:string;lock:string}[]};
 type Story = {
+  roads?:Roads;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
@@ -116,7 +118,8 @@ export function MobileShell030() {
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
         }
-        const modal=({door:"MAP",bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "door"];
+        if(next.arrived==="door"){prepare(true);return}
+        const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "bench"];
         if(modal && !pending.current)store().setActiveModal(modal);
       }
     }catch(e){
@@ -177,6 +180,7 @@ export function MobileShell030() {
       </section>
     : state.done && packing ? <section className="story-panel prep">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
+        {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0||player.stamina<3} send={command}/>}
         <h2>Снаряжение</h2>
         <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> {i.durability}/{i.max_durability} </span>)} </p>
         <div className="loot">{["dry_branch","bast"].map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
@@ -190,6 +194,7 @@ export function MobileShell030() {
         <button disabled={busy} onClick={()=>command("rest")}>Отдохнуть{house.hearth?.seconds?" в тепле":""}</button>
         {state.recover>0 && <small>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</small>}
         <button onClick={()=>store().setActiveModal("BAG")}>Сменить снаряжение</button>
+        <h2>Ближние тропы</h2>
         {areas.map(([id,title],i)=><button key={id} className="destination" disabled={busy||i>=house.season_chapter||state.recover>0||player.stamina<7}
           onClick={()=>command("depart:"+id)}><img src={"/assets/042/"+signs[i]+".webp"} alt=""/> {title} · {["звери","яд","износ","раны"][i]}
           {i>=house.season_chapter?" · нужен ярус "+(i+1):player.stamina<7?" · мало сил":""}</button>)}
@@ -209,7 +214,26 @@ export function MobileShell030() {
 
 const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]];
 const signs=["tracks","marsh","ashes","idol"];
-type Edge={phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
+function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action:string)=>void}){
+ const [mode,select]=useState(0);
+ const [region,pick]=useState(0);
+ const r=roads.regions[region], f=roads.formats[mode];
+ return <div className="roads">
+   <h2>За пределами тропы</h2>
+   <div className="road-options">{roads.formats.map((item,i)=>
+     <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
+   <label>Начало пути<select aria-label="Начало пути" value={region} onChange={ev=>pick(Number(ev.target.value))}>
+     {roads.regions.map((place,i)=><option key={i} value={i}>{place.name} · {place.tier}</option>)}</select></label>
+   <p>{r.enemy} · пройдено маршрутов {roads.completed}</p>
+   {r.lock?<p>{r.lock}</p>:<>
+     {r.tier>=3 && <p>Нужно оружие лучше дубины{r.tier===4?" и броня":""}.</p>}
+     <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
+     <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
+   </>}
+ </div>
+}
+type Edge={road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
+ supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
   visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
   bag:Record<string,{name:string;qty:number}>;
   event?:{description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;supplies?:Record<string,number>}[]}}
@@ -220,20 +244,33 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
    const reason=cost>e.energy?"Не хватает сил":missing?"Нет припасов":"";
    return <button key={id} disabled={busy||!!reason} onClick={()=>send(id)}>{label}{cost>0?" · "+cost:""}
-     {Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
+     {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
  }
  return <section className="story-panel forest" key={e.event?.title||e.visited.length}>
+   {e.road && <div className="road-hud">
+     <small>Пройдено {e.solved}/{e.limit} · Здоровье {e.hp} · Силы {e.energy}</small>
+     <small>Ран {e.wounds}{e.bleed?" · Кровотечение":""}{e.curse?" · Проклятие на "+e.curse+" шага":""}</small>
+     <details><summary>Снаряжение и припасы · {e.supplies?.length}</summary>
+       {e.gear?.map((i,n)=><p key={n}>{i.name} · {i.now}/{i.maximum}</p>)}
+       {e.gear?.some(i=>i.now<i.maximum) && btn("mend","Подлатать · железная полоса",0,"",{iron_strip:1})}
+       {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
+     </details>
+   </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
    {e.notice && <p>{e.notice}</p>}
-   {e.enemy>0?<><h2>Шишига · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
+   {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      {e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
        <details><summary>Осмотреться</summary><p>{e.event.description}</p></details></> : <p>{e.event.description}</p>}
      {e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies))}</>:
-     e.area ? <>{e.exhausted?<p>{e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</p>:btn("explore","Идти по следу",3)}</>
+     e.road ? <>
+       {e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?
+         e.paths.map(p=>btn(p.id,"Идти · "+p.name,e.step)):<p>Дальше прохода нет. Возвращайся с добычей.</p>}
+       {e.camp && !e.complete && btn("camp","Привал · сухой сук",0,"",{dry_branch:1})}
+     </> : e.area ? <>{e.exhausted?<p>{e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</p>:btn("explore","Идти по следу",3)}</>
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
        {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
-   {e.event && btn("retreat","Отступить")}
+   {(e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
    <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
     {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
    {btn("home","Вернуться домой")}

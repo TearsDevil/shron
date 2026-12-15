@@ -1,7 +1,7 @@
 {
-  "version": "0.4.4",
-  "rollback": "9222b5773888bb181f159c41eb6f907d3f932b27",
-  "rollback_deploy": "dep-dcfo46vb9u1s73cd6920",
+  "version": "0.4.5",
+  "rollback": "3bf5fd31ca35b5a8beec8ca0c6350fc287f19b11",
+  "rollback_deploy": "dep-dcg71q3l550s73e25bag",
   "revision": "0003_last_hearth",
-  "changes": "Живое убежище"
+  "changes": "За пределами тропы"
 }

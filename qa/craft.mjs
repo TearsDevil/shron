@@ -117,16 +117,30 @@ try {
   await page.getByText(/Ты обошёл/).waitFor();
   await page.getByText("Вернуться домой").click();
   await page.locator(".home").waitFor();
+  await page.locator(".home .map").click();
+  await page.locator(".depart-road").click();
+  await page.getByText(/Идти · Чернолесье/).click();
+  await page.getByText("Отступить").waitFor();
+  await shot("road");
+  const resumed=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
+  await page.reload({waitUntil:"domcontentloaded"});
+  assert.equal((await (await resumed).json()).edge.road,true);
+  await page.getByText("Отступить").click();
+  await page.getByText(/Отступление ·/).waitFor();
+  await page.getByText("Вернуться домой").click();
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
   await shot("bag");
   await page.locator(".wax-close").click();
-  for(const selector of [".home .book",".fixture.chest",".fixture.stove",".fixture.door"]){
+  for(const selector of [".home .book",".fixture.chest",".fixture.stove"]){
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
     if(selector===".fixture.chest")await shot("chest");
     await page.locator(".wax-close").click();
   }
+  await page.locator(".fixture.door").click();
+  await page.locator(".depart-road").waitFor();
+  await page.locator(".prep .dismiss").click();
   await page.locator(".hatch_stand").click();
   await page.locator(".stairs").waitFor();
   await shot("cellar");

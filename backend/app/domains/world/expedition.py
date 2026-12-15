@@ -1,0 +1,325 @@
+"""Long routes inside the existing edge transaction. No independent wallet or commit."""
+from collections import Counter
+import json
+import random
+
+from app.core.config import settings
+from app.domains.crafting import mastery
+from app.models.game import ItemCategory
+from app.domains.world import survival as core
+
+cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
+regions = cfg["regions"]
+formats = cfg["formats"]
+events = {e["id"]: e for e in cfg["events"]}
+kit = cfg["kit"]
+supplies = {"field_wrap":"Повязка", "tonic":"Настой", "antivenom":"Противоядие",
+            "trail_ration":"Паёк", "dried_catch":"Вяленая рыба"}
+
+
+def allowed(obj, flags):
+    return (all(k in flags for k in obj.get("required_flags", []))
+            and not any(k in flags for k in obj.get("forbidden_flags", []))
+            and (not obj.get("available_if_any_flags") or any(k in flags for k in obj["available_if_any_flags"])))
+
+
+def lock(raw, r):
+    if raw.get("road_count", 0) < r["need"]:
+        return f"Заверши походов · {r['need']}"
+    if r["any"] and not set(r["any"]).intersection(raw.get("road_flags", [])):
+        return "Найди след Хранителей на меже или погосте"
+    return ""
+
+
+def plan(raw):
+    return dict(formats=formats, completed=raw.get("road_count",0),
+                regions=[dict(name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"])
+                         for r in regions])
+
+
+def equipped(items):
+    return [i for i in items if i.equipped_slot and i.durability > 0]
+
+
+def prepared(items, tier):
+    gear = equipped(items)
+    weapon = any(i.category == ItemCategory.WEAPON and i.template_code != "knotted_cudgel" for i in gear)
+    armor = any(i.category == ItemCategory.ARMOR for i in gear)
+    return tier < 3 or (weapon and (tier == 3 or armor))
+
+
+def resources(items):
+    result = Counter()
+    for i in items:
+        if i.category == ItemCategory.RESOURCE and i.quantity > 0:
+            result[i.template_code] += i.quantity
+    return result
+
+
+def refresh(items, edge):
+    edge["stock"] = dict(resources(items))
+    edge["gear"] = [dict(name=(i.genetics or {}).get("custom_name") or "Снаряжение",
+                         now=i.durability, maximum=i.max_durability) for i in items if i.equipped_slot]
+    edge["supplies"] = [dict(id=str(i.id), name=supplies[i.template_code]) for i in items
+                        if i.template_code in supplies and i.category == ItemCategory.CONSUMABLE and i.quantity == 1]
+    edge["routes"] = [n for n,r in enumerate(regions) if prepared(items,r["tier"])]
+
+
+def price(choice):
+    result = Counter()
+    for key in choice.get("required_items", []):
+        tool = kit[key]
+        result[tool["material"]] += tool["amount"]
+    return result
+
+
+def options(raw, edge, event):
+    flags = raw.get("road_flags", [])
+    for c in event["choices"]:
+        if allowed(c,flags):
+            yield c
+
+
+def pool(raw, edge, n):
+    flags = raw.get("road_flags", [])
+    for event in events.values():
+        spawn = event["spawn_conditions"]
+        if event["region_id"] != regions[n]["id"] or event["id"] in edge["visited"]:
+            continue
+        if edge["phase"] not in spawn["time_of_day"] or not allowed(spawn,flags):
+            continue
+        if raw.get("road_count",0) < spawn.get("min_completed_expeditions",0):
+            continue
+        if any(price(c) <= Counter(edge["stock"]) for c in options(raw,edge,event)):
+            yield event
+
+
+def destinations(raw, edge):
+    if edge.get("stop") or edge["solved"] >= edge["limit"]:
+        return []
+    here = edge["region"]
+    candidates = [n for n in edge["routes"] if not lock(raw,regions[n]) and next(pool(raw,edge,n),None)]
+    if not edge["visited"] or (here in candidates and len(edge["visited"]) % 3):
+        return [here] if here in candidates else []
+    return candidates
+
+
+def start(raw, edge, code, items):
+    pairs = {f"road:{r}:{f}": (r,f) for r in range(len(regions)) for f in range(len(formats))}
+    core.check(code in pairs, "Маршрут не найден")
+    n,f = pairs[code]
+    r = regions[n]
+    core.check(not lock(raw,r), lock(raw,r))
+    core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0,
+                bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
+    refresh(items,edge)
+    capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
+    core.check(capacity >= edge["limit"], "Мало открытых троп. Выбери более короткий путь")
+    core.check(n in destinations(raw,edge), "Сейчас здесь тихо. Выбери другую область")
+
+
+def step_cost(edge):
+    return 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
+
+
+def present(char, edge):
+    raw = char.narrative
+    r = regions[edge["region"]]
+    visible = {k:edge[k] for k in ("area","visited","bag","notice","sick","stock","gear","supplies",
+                                    "wounds","bleed","curse","limit","solved","phase")}
+    visible.update(road=True,title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
+                   step=step_cost(edge),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
+                   paths=[],complete=edge["solved"] >= edge["limit"])
+    if edge.get("foe"):
+        visible.update(enemy=edge["foe"], enemyName=r["enemy"])
+    elif edge.get("encounter"):
+        event = events[edge["encounter"]]
+        choices = []
+        for c in options(raw,edge,event):
+            costs = price(c)
+            tools = [kit[i]["name"] for i in c.get("required_items", [])]
+            needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
+            hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
+            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs))
+        visible["event"] = dict(title=event["title"],description=event["description"],
+                                sign=event["environment_threat"],choices=choices)
+    else:
+        visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]
+    return visible
+
+
+async def spend(db, items, costs):
+    core.check(costs <= resources(items), "Не хватает припасов")
+    for k,left in costs.items():
+        for item in items:
+            if item.category != ItemCategory.RESOURCE or item.template_code != k or not item.quantity:
+                continue
+            take = min(left,item.quantity)
+            item.quantity -= take
+            left -= take
+            if item.quantity == 0:
+                await db.delete(item)
+            if not left:
+                break
+
+
+def wear(items, extra=0):
+    for i in equipped(items):
+        i.durability = max(0,i.durability-1-extra)
+
+
+async def use(db, char, raw, edge, items, action):
+    if action == "camp":
+        core.check(formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3
+                   and not edge.get("foe") and not edge.get("encounter"), "Здесь нельзя разбить лагерь")
+        await spend(db,items,Counter(dry_branch=1))
+        edge["camps"] += 1
+        char.stamina = min(char.max_stamina,char.stamina+25)
+        edge["notice"] = "Передышка у костра"
+    elif action == "mend":
+        piece = next((i for i in items if i.equipped_slot and i.durability < i.max_durability),None)
+        core.check(piece is not None, "Починка не нужна")
+        await spend(db,items,Counter(iron_strip=1))
+        piece.durability = min(piece.max_durability,piece.durability+8)
+        edge["notice"] = "Снаряжение подлатано"
+    else:
+        item = next((i for i in items if "use:"+str(i.id)==action and i.category==ItemCategory.CONSUMABLE
+                     and i.quantity==1 and i.template_code in supplies),None)
+        core.check(item is not None,"Припас недоступен")
+        code = item.template_code
+        if code == "antivenom":
+            core.check(edge["sick"],"Отравления нет")
+            edge.update(sick=False,poison=0)
+            raw.pop("poison",None)
+        elif code in ("field_wrap","tonic"):
+            core.check(char.hp<char.max_hp or edge["bleed"] or (code=="tonic" and edge.get("fever")), "Лечение не нужно")
+            char.hp = min(char.max_hp,char.hp+round(mastery.stats(item)["heal"]))
+            edge.update(bleed=False,wounds=max(0,edge["wounds"]-1))
+            if code=="tonic":
+                edge.pop("fever",None)
+                raw.pop("fever",None)
+        else:
+            core.check(char.stamina<char.max_stamina,"Силы полны")
+            char.stamina = min(char.max_stamina,char.stamina+round(mastery.stats(item)["energy"]))
+        items.remove(item)
+        await db.delete(item)
+        edge["notice"] = supplies[code]
+
+
+async def resolve(db,char,raw,edge,items,action):
+    event = events[edge["encounter"]]
+    choice = next((c for c in options(raw,edge,event) if c["id"] == action),None)
+    core.check(choice, "Такого решения нет")
+    await spend(db,items,price(choice))
+    outcomes = choice["outcomes"]
+    outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
+    _,armor,ward,thrift = mastery.benefits(equipped(items))
+    notes = [outcome["narrative"]]
+    if outcome.get("loot_loss_fraction"):
+        notes.append(f"Утеряно · {core.lose(edge['bag'],outcome['loot_loss_fraction'])}")
+    for code in outcome.get("loot_gain",[]):
+        notes.append(core.add_material(edge,cfg["loot"][code],1))
+    if outcome.get("loot_gain"):
+        professions = {mastery.rules["recipes"][i.template_code][0] for i in equipped(items)
+                       if i.template_code in mastery.rules["recipes"] and i.template_code!="smith_hammer"}
+        for job in professions:
+            mastery.train(char,job,mastery.rules["trip_xp"])
+    wear(items,outcome.get("gear_wear",0))
+    exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
+    effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
+    if effort:
+        notes.append(f"Силы −{min(char.stamina,effort)}")
+        char.stamina = max(0,char.stamina-effort)
+    if outcome.get("injury"):
+        loss = max(1,round(cfg["wounds"][outcome["injury"]]*(1-armor)))
+        edge["wounds"] += 1
+        char.hp -= loss
+        notes.append(f"Рана −{loss}")
+    if outcome.get("poison"):
+        edge.update(poison=2,sick=True)
+    if outcome.get("bleeding"):
+        edge["bleed"]=True
+    if outcome.get("temporary_curse") and random.random() >= ward:
+        edge["curse"]=3
+    flags = set(raw.get("road_flags",[]))
+    flags.update(outcome.get("set_flags",[]))
+    flags.update(m["flag"] for m in outcome.get("story_modifiers",[]) if m["type"]=="set_flag")
+    raw["road_flags"] = sorted(flags)
+    edge["solved"] += 1
+    edge.update(encounter=None,notice=" · ".join(notes))
+    if outcome.get("force_early_return_recommended"):
+        edge["stop"] = True
+        edge["notice"] += " · Тропа закрылась. Пора домой."
+
+
+def settle(char,raw,edge,defeated):
+    flags = set(raw.get("road_flags",[]))
+    notes = []
+    if not defeated and edge["solved"] >= edge["limit"]:
+        raw["road_count"] = raw.get("road_count",0)+1
+        flags.add("FLAG_045_EXPEDITION_INITIATED")
+        notes.append("Маршрут пройден")
+    if edge["solved"] and not defeated:
+        turn = raw["road_turn"] = raw.get("road_turn",0)+1
+        due = raw.setdefault("road_due",{})
+        for d in cfg["delays"]:
+            if d["trigger_flag"] in flags:
+                due.setdefault(d["id"],turn+d["delay_expeditions"])
+            if due.get(d["id"]) == turn:
+                result = d["outcome"]
+                flags.update(result["set_flags"])
+                notes.append(d["name"])
+                for key in result.get("loot_gain",[]):
+                    core.add_material(edge,cfg["loot"][key],1)
+                char.stamina=max(0,char.stamina-result.get("stamina_cost",0))
+    raw["road_flags"]=sorted(flags)
+    return notes
+
+
+async def advance(db,char,raw,edge,action):
+    items = await core.inventory(db,char)
+    refresh(items,edge)
+    if action == "home":
+        # No active event is resolved by returning.
+        if edge.get("foe"):
+            core.lose(edge["bag"],.25)
+        await core.finish(db,char,raw,edge)
+        return
+    if action in ("camp","mend") or action.startswith("use:"):
+        await use(db,char,raw,edge,items,action)
+    elif action=="retreat" and (edge.get("encounter") or edge.get("foe")):
+        lost = core.lose(edge["bag"],.25) if edge.get("foe") else 0
+        edge.update(foe=0,encounter=None,notice=f"Отступление · потеряно сырья {lost}")
+    elif edge.get("foe"):
+        core.check(action=="strike" and char.stamina>=2,"Для удара нужны силы")
+        attack,armor,_,_ = mastery.benefits(equipped(items))
+        char.stamina-=2
+        damage = random.randint(4,7)+round(attack*45)
+        edge["foe"]=max(0,edge["foe"]-damage)
+        wear(items)
+        if edge["foe"]:
+            hit = round((regions[edge["region"]]["tier"]*3+2)*(1-armor))
+            char.hp-=hit
+            edge["notice"]=f"Удар {damage} · ранение −{hit}"
+        else:
+            edge["notice"]="Путь свободен"
+    elif edge.get("encounter"):
+        await resolve(db,char,raw,edge,items,action)
+    else:
+        n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
+        core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
+        char.stamina-=step_cost(edge)
+        edge["curse"]=max(0,edge["curse"]-1)
+        if edge["bleed"]:
+            char.hp-=2
+        event = random.choice(list(pool(raw,edge,n)))
+        edge["visited"].append(event["id"])
+        edge.update(region=n,encounter=event["id"],notice="")
+        tier=regions[n]["tier"]
+        if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0):
+            edge.update(foe=6+4*tier,notice="Засада на тропе")
+    if char.hp<=0:
+        await core.finish(db,char,raw,edge,True)
+    else:
+        refresh(items,edge)

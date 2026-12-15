@@ -64,3 +64,17 @@
 .hearth-scene[data-fire=prepared] button.fixture.stove:after{background:#ffce74}
 .hearth .story-error button{background:#261b11;color:#ffebc8;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.hearth-scene *{animation:none!important}}
+
+.roads{border-bottom:1px solid #886039;padding-block:4px 14px;margin-bottom:12px}
+.roads .road-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.hearth .roads button{margin:0;min-height:44px;padding:6px;font-size:15px}
+.roads button[aria-pressed=true],.hearth .roads .depart-road{background:linear-gradient(#80582d,#492810);border-color:#ffcb80;color:#fff3da}
+.hearth .roads .depart-road{width:100%;margin-top:10px}
+.hearth .roads p,.road-hud p{margin:5px 0;line-height:1.35}
+.hearth .road-hud small,.hearth .roads small{display:block;font-size:14px;color:#f4deb5;letter-spacing:0}
+.road-hud summary{padding:9px 0;color:#ffcf84;cursor:pointer}
+
+.hearth .forest .road-hud{border-bottom:1px solid #8b623f;margin-bottom:8px}
+.hearth .forest .road-hud details[open]{padding-bottom:8px}
+.hearth .forest .road-hud button{min-height:44px}
+.hearth .roads .road-options button{overflow-wrap:anywhere}

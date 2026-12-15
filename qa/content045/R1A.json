@@ -1,0 +1,3120 @@
+{
+ "events": [
+  {
+   "id": "EVT_045_R1A_BW_01",
+   "replaces_event_id": "EVT_045_BW_01",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Истекающая чёрной живицей сосна",
+   "description": "Старая сосна на изломе просеки рассечена косым топором, а из трещины густо сочится тёмная смола, пахнущая жжёной хвоей и дегтем. В мокрой земле у корней отпечатались узкие следы волока.",
+   "environment_threat": "Тягучая смола обжигает кожу при неосторожном прикосновении, а свежий волок уводит в плотный ельник, где легко нарваться на чью-то засаду.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1A_BW_04"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Срезать наплыв живицы зубилом и молотком, не сходя с тропы",
+     "required_items": [
+      "ITM_045_CHISEL_HAMMER"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_DARK_RESIN",
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_BW_RESIN_HARVESTED"
+       ],
+       "narrative": "Аккуратные удары отделили чистый пласт густой смолы и сухой щепы, не задев живой луб дерева."
+      },
+      {
+       "probability": 0.15,
+       "gear_wear": 8,
+       "loot_gain": [
+        "RES_045_DARK_RESIN"
+       ],
+       "narrative": "Живица намертво прихватила лезвие зубила — смолу вы собрали, но инструмент придётся отчищать."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пройти по следу волока в глубь ельника, чтобы найти того, кто рубил ствол",
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_DARK_RESIN"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_BW_SAPPER_TRACKS"
+       ],
+       "narrative": "Под поваленной елью вы нашли брошенный короб смолокура с мотком жил и запасом живицы."
+      },
+      {
+       "probability": 0.45,
+       "injury": "minor",
+       "stamina_cost": 12,
+       "set_flags": [
+        "FLAG_045_R1A_BW_SAPPER_TRACKS"
+       ],
+       "narrative": "След оборвался у ловчей петли на зверя — вы вовремя отдёрнули ногу, но ободрали голень о сучья."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Набрать лишь сухой коры у комля и уйти до сгущения теней",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "stamina_cost": 3,
+       "narrative": "Вы срезали верхнюю сухую кору и вернулись на натоптанную колею."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_02",
+   "replaces_event_id": "EVT_045_BW_02",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Волчья лежка под выворотнем",
+   "description": "Огромный выворотень ели поднял стену корней и глины, образовав сухой навес. Из-под навеса тянет псиной и сырой костью, а на примятой хвое блестит клок серой шерсти.",
+   "environment_threat": "Зверь ушёл на охоту совсем недавно: если стая вернётся в сумерках, в тесном буреломе не развернуться.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Отбросить в сторону кусок вяленой дичины и быстро осмотреть логово",
+     "required_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "consume_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_FOREST_HERBS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_BW_DEN_CLEARED"
+       ],
+       "narrative": "Пока вернувшийся переярок жадно рвал приманку в стороне, вы вытащили из-под корней обрывки охотничьей перевязи и жилы."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 10,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "narrative": "Волк быстро расправился с мясом и зарычал из темноты — вы ушли с добычей, но бегом."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Отпугнуть зверя горящим смоляным факелом и обшарить корни",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_DRY_KINDLING"
+       ],
+       "narrative": "Треск искр и едкий дым удержали пару жёлтых глаз на расстоянии, пока вы собирали всё ценное."
+      },
+      {
+       "probability": 0.25,
+       "injury": "minor",
+       "stamina_cost": 8,
+       "narrative": "Один из волков кинулся сбоку на отсвет пламени, полоснув клыком по рукаву."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Полезть под корни вслепую, пока в чаще тихо",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "stamina_cost": 12,
+       "narrative": "Вы успели вытянуть старую поясную сумку с жилами до того, как в кустах раздался глухой рык."
+      },
+      {
+       "probability": 0.6,
+       "injury": "medium",
+       "bleeding": true,
+       "loot_loss_fraction": 0.2,
+       "narrative": "Хозяин логова оказался внутри — в тесноте под корнями вы едва отбились, потеряв кровь и часть поклажи."
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "text": "Тихо обойти выворотень с подветренной стороны",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "narrative": "Ветер унёс ваш запах в сторону, и стая вас не почуяла."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_04",
+   "replaces_event_id": "EVT_045_BW_04",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Межевой дуб с зарубкой Хранителей",
+   "description": "В развилке трёх троп стоит старый дуб с выжженным в коре знаком Хранителей Межи — рассечённым кругом. В дупло у корней кто-то недавно заложил свежий пучок чабреца и обрывок холстины.",
+   "environment_threat": "Вокруг дуба слишком тихо: даже сойки облетают крону стороной, а трава у корней примята тяжёлыми сапогами.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1A_BW_08"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Обновить межевую метку мелком и забрать только верхний пучок трав",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "consume_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_WARDEN_MARK_HONORED"
+       ],
+       "narrative": "Подведённый мелом знак Хранителей словно успокоил место; под травой оказалась берестяная памятка о безопасных тропах."
+      },
+      {
+       "probability": 0.1,
+       "stamina_cost": 6,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_WARDEN_MARK_HONORED"
+       ],
+       "narrative": "Крошка мела осыпалась в сырую кору, но знак читается ясно, а травы сохранили свежесть."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Выгрести всё содержимое дупла до самого дна",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS",
+        "RES_045_DARK_RESIN"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_WARDEN_STASH_LOOTED"
+       ],
+       "narrative": "Помимо трав вы вытащили запечатанный берестяной туесок с чёрной смолой."
+      },
+      {
+       "probability": 0.55,
+       "injury": "minor",
+       "temporary_curse": "CURSE_045_MEZHA_CHILL",
+       "set_flags": [
+        "FLAG_045_R1A_WARDEN_STASH_LOOTED"
+       ],
+       "narrative": "Пальцы наткнулись на ржавый шип внутри дупла, а по руке пробежал ледяной озноб нарушенной межи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Запомнить направление зарубки и не трогать приношение",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1A_WARDEN_SIGN_NOTED"
+       ],
+       "narrative": "Зарубка указывает строго на северную гряду — вы отметили ориентир в памяти и пошли дальше."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_05",
+   "replaces_event_id": "EVT_045_BW_05",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Завал из смолистого валежника",
+   "description": "Поперёк узкой лесной балки рухнули три вековые ели, переплетя сухие сучья в колючую стену. Сквозь просвет виднеется поляна с кустами зверобоя и старым кострищем.",
+   "environment_threat": "Сухие сучья пружинят под весом и ломаются с громким треском, разносящимся по всему лесу.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подрезать заклинившие сучья и перетянуть бревно пеньковой верёвкой",
+     "required_items": [
+      "ITM_045_HEMP_ROPE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS",
+        "RES_045_DRY_KINDLING"
+       ],
+       "narrative": "Закрепив верёвку за верхний ствол, вы аккуратно перебрались на поляну, собрали травы и наломали сухой растопки."
+      },
+      {
+       "probability": 0.15,
+       "gear_wear": 10,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS"
+       ],
+       "narrative": "Острый сук разлохматил прядь верёвки, но переправа выдержала."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пролезть напролом сквозь нижние ветви",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "loot_gain": [
+        "RES_045_FOREST_HERBS"
+       ],
+       "gear_wear": 16,
+       "stamina_cost": 12,
+       "narrative": "Вы продрались сквозь колючий хворост, порвав верхнюю одежду о сухие сучья."
+      },
+      {
+       "probability": 0.5,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "narrative": "Пружинящая еловая лапа хлестнула по плечу, а нога застряла между стволами."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Наломать растопки с края завала и обойти балку по верху",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "stamina_cost": 6,
+       "narrative": "Вы взяли сухие нижние ветви и обошли завал по длинному склону."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_06",
+   "replaces_event_id": "EVT_045_BW_06",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Бродячий углежог у дымящейся кучи",
+   "description": "На вырубке тлеет присыпанный дёрном угольный костёр. Рядом сидит закопчённый старик в прожжённом фартуке, помешивая палкой золу; у его ног лежат связка лучины и берестяной короб.",
+   "environment_threat": "Углежог косится на ваш пояс и держит под рукой тяжёлый кованый крюк для ворошения углей.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Угостить старика ржаным сухарём и расспросить о лесе",
+     "required_items": [
+      "ITM_045_RYE_HARDTACK"
+     ],
+     "consume_items": [
+      "ITM_045_RYE_HARDTACK"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_DARK_RESIN",
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHARCOAL_BURNER_FRIEND"
+       ],
+       "narrative": "Старик размочил сухарь в кружке, повеселел и отсыпал вам смолы с растопкой, предупредив о волчьих переходах у ручья."
+      },
+      {
+       "probability": 0.1,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "narrative": "Углежог молча принял хлеб и кивнул на связку растопки у костра."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Попросить поделиться смолой за так, ссылаясь на нужду общины",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING"
+       ],
+       "stamina_cost": 6,
+       "narrative": "Старик поворчал, но швырнул вам пучок смолистой лучины — лишь бы ушли скорее."
+      },
+      {
+       "probability": 0.55,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1A_CHARCOAL_BURNER_WARY"
+       ],
+       "narrative": "Углежог перехватил железный крюк поудобнее и велел убираться с вырубки подобру-поздорову."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Поприветствовать кивком и пройти мимо вырубки",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Вы не стали тревожить старика и продолжили путь вдоль просеки."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_07",
+   "replaces_event_id": "EVT_045_BW_07",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Капкан в папоротнике у звериного водопоя",
+   "description": "У лесного ручья папоротник примят копытами, а в сыром мху тускло поблёскивает железная дуга старого охотничьего капкана. Рядом валяется перегрызенный сыромятный ремень.",
+   "environment_threat": "В густом папоротнике может прятаться второй настороженный капкан, а на запах ржавчины и крови заглядывают лесные падальщики.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Прощупать мох шестом и снять уцелевшие жильные растяжки",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_OLD_IRON"
+       ],
+       "narrative": "Шест с треском спустил скрытый в траве второй капкан; вы безопасно собрали прочные жилы и железную скобу."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 7,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "narrative": "Пружина капкана вырвала кончик шеста из рук, но вы не пострадали и забрали жилы."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осторожно расклинить дуги капкана палкой и забрать ремень",
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "stamina_cost": 8,
+       "narrative": "Тугая пружина поддалась со скрипом — вы вытянули крепкую жильную бечёвку."
+      },
+      {
+       "probability": 0.45,
+       "injury": "medium",
+       "bleeding": true,
+       "narrative": "Палка хрустнула, и ржавые зубья впились в ладонь — рана глубокая и грязная."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Отметить опасное место сломанной веткой и отойти от ручья",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "narrative": "Вы оставили заметную вешку для следующих ходоков и обошли водопой стороной."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_08",
+   "replaces_event_id": "EVT_045_BW_08",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Шёпот в кронах после заката",
+   "description": "С наступлением темноты ветер в верхушках сосен складывается в тягучий, почти человеческий стон. От стволов к тропе тянется чёрный липкий налёт — след Чёрного Мора, проступивший сквозь кору.",
+   "environment_threat": "Тёмный налёт кружит голову, а ночные тени в чаще сбивают с направления.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Сжать рябиновый оберег путника и пройти сквозь полосу налёта",
+     "required_items": [
+      "ITM_045_ROWAN_WARD"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_DARK_RESIN",
+        "RES_045_FOREST_HERBS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_BLACK_BLIGHT_OBSERVED"
+       ],
+       "narrative": "Рябиновые бусины словно отсекли липкий морок; у корней вы нашли потемневшие целебные коренья и смолу."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1A_BLACK_BLIGHT_OBSERVED"
+       ],
+       "narrative": "Оберег уберёг разум, но ночной переход вытянул много сил."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Зажечь светящийся лишайниковый факел и держать его у лица",
+     "required_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_LICHEN_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_DARK_RESIN"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_BLACK_BLIGHT_OBSERVED"
+       ],
+       "narrative": "Ровный зеленоватый свет рассеял мороку и высветил тропу без единого сбоя."
+      },
+      {
+       "probability": 0.2,
+       "exhaustion": true,
+       "narrative": "Свет вывел вас из чащи, но тяжёлый воздух оставил гул в висках."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Прикрыть рот рукавом и бежать вперёд не оглядываясь",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "stamina_cost": 16,
+       "narrative": "Вы вырвались на открытый пригорок, задыхаясь от бега."
+      },
+      {
+       "probability": 0.55,
+       "temporary_curse": "CURSE_045_IDOL_WHISPER",
+       "loot_loss_fraction": 0.2,
+       "narrative": "В темноте вы сбились с тропы, споткнулись о корни и долго не могли избавиться от навязчивого шёпота."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_09",
+   "replaces_event_id": "EVT_045_BW_09",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Схрон беглого дозорного под мшистым камнем",
+   "description": "Под нависшим валуном виднеется аккуратно уложенная кладка из плоских камней, прикрытая пластом живого мха. Рядом на сосне вырезан перевёрнутый треугольник.",
+   "environment_threat": "Тайник явно ставил опытный ходок: кладка может быть подпёрта так, чтобы обрушить камень на чужую руку.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поддеть замковый камень отмычкой и шилом, проверяя распорку",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_DARK_RESIN",
+        "RES_045_DRY_KINDLING"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_WATCHMAN_CACHE_FOUND"
+       ],
+       "narrative": "Шило вовремя нащупало деревянный клин-сторожок; вы сняли верхний камень и забрали запас смолы и жил."
+      },
+      {
+       "probability": 0.15,
+       "gear_wear": 10,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "narrative": "Камень сдвинулся с перекосом и поцарапал инструмент, но тайник открылся."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Разобрать камни голыми руками",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_DRY_KINDLING",
+        "RES_045_DARK_RESIN"
+       ],
+       "stamina_cost": 10,
+       "narrative": "Вы аккуратно вынули камни по одному и достали промасленный свёрток."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "narrative": "Подпёртый валун осел и прищемил пальцы — вы еле высвободили руку."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не трогать чужой схрон и уйти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Вы оставили кладку нетронутой — в лесу чужие тайники часто имеют хозяев."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_BW_10",
+   "replaces_event_id": "EVT_045_BW_10",
+   "category": "regional_exploration",
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Лосиный брод с порванной упряжью",
+   "description": "На отмели лесного ручья застрял обломок старой волокуши с разбухшими ремнями и берестяным коробом. Вода здесь прозрачная, но дно выстлано скользкими валунами.",
+   "environment_threat": "Течение ледяное и быстрое, а под обломком волокуши скопился колючий плавник.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подтянуть короб на берег костяным крюком-кошкой",
+     "required_items": [
+      "ITM_045_GRAPPLING_HOOK"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_FOREST_HERBS"
+       ],
+       "narrative": "Крюк зацепил ременную петлю с первого броска — вы выволокли короб на сухой берег, не замочив ног."
+      },
+      {
+       "probability": 0.1,
+       "stamina_cost": 6,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "narrative": "Короб развалился у самой кромки, но крепкие ремни упряжи остались у вас."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Зайти в ледяную воду по колено и разобрать завал руками",
+     "outcomes": [
+      {
+       "probability": 0.55,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW",
+        "RES_045_DRY_KINDLING"
+       ],
+       "stamina_cost": 14,
+       "narrative": "Ледяная вода свела икры, но вы вытащили упряжь и просушенное дерево из верхнего ящика."
+      },
+      {
+       "probability": 0.45,
+       "injury": "minor",
+       "exhaustion": true,
+       "narrative": "Сапог соскользнул с обросшего тиной валуна — вы ударились коленом и насквозь промокли."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Перейти ручей выше по течению по сухому бревну",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "narrative": "Вы перебрались на другой берег сухим, оставив старую волокушу ручью."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_02",
+   "replaces_event_id": "EVT_045_RM_02",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Пузырящееся окно с ржавой рудой",
+   "description": "На краю рыжей кочки вода покрыта радужной плёнкой, а со дна лениво поднимаются крупные пузыри с кислым запахом болотного газа. В толще торфа виднеются бурые желваки болотной руды.",
+   "environment_threat": "Берег кочки подмыт снизу и может обвалиться в трясину, а газ вызывает резкую тошноту.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выщупать твёрдый уступ щупом-шестом и вывернуть желваки руды",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_BOG_IRON",
+        "RES_045_MIRE_AMBER"
+       ],
+       "narrative": "Опираясь на шест, вы нашли плотную перемычку торфа и вывернули два тяжёлых куска болотной руды с вкраплением янтаря."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 9,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "narrative": "Шест глубоко ушёл в ил, но вы удержали равновесие и вытянули руду."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Встать на колени у самой кромки и выгрести руду руками",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "poison": "mild",
+       "narrative": "Вы достали руду, но надышались тяжёлыми испарениями из лопнувших пузырей."
+      },
+      {
+       "probability": 0.55,
+       "poison": "medium",
+       "loot_loss_fraction": 0.25,
+       "narrative": "Край кочки ушёл из-под колен — вы по пояс провалились в вонючую жижу и упустили часть поклажи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Обойти кочку по высокой осоке",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "narrative": "Вы выбрали плотный кочкарник и обошли опасное окно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_03",
+   "replaces_event_id": "EVT_045_RM_03",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Гнездо гадюк в зарослях горькой полыни",
+   "description": "На сухом торфяном бугре густо разрослась серебристая болотная полынь — лучшее сырьё для противоядий. В корнях между кочками слышится сухое, предупреждающее шипение.",
+   "environment_threat": "В траве не видно, сколько змей греется на бугре; один неверный шаг — и укус неизбежен.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Окурить бугор дымом смоляного факела и срезать полынь",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD",
+        "RES_045_REED_FIBER"
+       ],
+       "narrative": "Густой смоляной дым заставил гадюк уползти в норы; вы спокойно нарезали охапку горькой полыни."
+      },
+      {
+       "probability": 0.1,
+       "stamina_cost": 7,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "narrative": "Ветер сдувал дым в сторону, но полынь вы всё же собрали."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Рвать траву быстрыми рывками, не задерживаясь на бугре",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "stamina_cost": 10,
+       "narrative": "Вы успели вырвать несколько стеблей и отскочить, когда из-под кочки метнулась серая лента."
+      },
+      {
+       "probability": 0.55,
+       "poison": "medium",
+       "injury": "minor",
+       "narrative": "Гадюка ударила в щиколотку выше голенища — ногу мигом обожгло жгучей болью."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Срезать только камыш у подножия бугра и уйти",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_REED_FIBER"
+       ],
+       "stamina_cost": 4,
+       "narrative": "Вы набрали крепкого болотного тростника у воды, не тревожа змеиное гнездо."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_04",
+   "replaces_event_id": "EVT_045_RM_04",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Полузатопленная долблёнка в камышах",
+   "description": "Среди плотной стены сухого камыша чернеет нос старой долблёной лодки, вросшей в торф. Внутри под слоем ряски лежит окованный обручами бочонок, а на борту висит моток тростниковой бечёвки.",
+   "environment_threat": "Подход к лодке затянут коварной ряской, под которой скрыта глубокая протока с пиявками.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Зацепить бочонок костяным крюком-кошкой с твёрдой кочки",
+     "required_items": [
+      "ITM_045_GRAPPLING_HOOK"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_MIRE_AMBER",
+        "RES_045_REED_FIBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_SUNKEN_BOAT_LOOTED"
+       ],
+       "narrative": "Крюк пробил подгнившую крышку бочонка — внутри оказались куски чистого болотного янтаря, спрятанные от лишних глаз."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 10,
+       "loot_gain": [
+        "RES_045_REED_FIBER"
+       ],
+       "narrative": "Бочонок оказался пуст, но вы стащили с борта прочную бечёвку."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пробраться к лодке вброд по камышам",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_MIRE_AMBER"
+       ],
+       "stamina_cost": 15,
+       "narrative": "Вода дошла до пояса, но вы добрались до долблёнки и вынули янтарь."
+      },
+      {
+       "probability": 0.55,
+       "bleeding": true,
+       "injury": "minor",
+       "stamina_cost": 12,
+       "narrative": "В протоке на ноги налипли крупные болотные пиявки; выбравшись на кочку, вы долго не могли унять кровь."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Нарезать сухого камыша у края зарослей и продолжить путь",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_REED_FIBER"
+       ],
+       "stamina_cost": 4,
+       "narrative": "Вы взяли связку сухого стебля и не полезли в глубокую протоку."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_05",
+   "replaces_event_id": "EVT_045_RM_05",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Блуждающие огоньки над старой гатью",
+   "description": "С наступлением сумерек над провалившимися брёвнами гати зажглись бледно-синие язычки болотного газа. Они кажутся то фонарями встречного отряда, то вешками тропы, уводящими в сторону от кочек.",
+   "environment_threat": "Пойдёшь за огоньками — сойдёшь с подгнивших лаг прямо в бездонное окно трясины.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Посыпать настил четверговой солью и идти только по солёной дорожке",
+     "required_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "consume_items": [
+      "ITM_045_SALT_POUCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_MIRE_AMBER",
+        "RES_045_BOG_IRON"
+       ],
+       "narrative": "Белые крупицы чётко обозначили твёрдые брёвна гати; у покосившейся сваи вы подобрали вымытый янтарь и руду."
+      },
+      {
+       "probability": 0.1,
+       "stamina_cost": 8,
+       "narrative": "Соль помогла не сбиться с настила, хотя идти в темноте пришлось медленно."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Довериться дальнему огоньку, похожему на костёр стоянки",
+     "outcomes": [
+      {
+       "probability": 0.35,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "stamina_cost": 14,
+       "narrative": "Огонёк вывел на сухой островок с полынью, но обратный путь на гать отнял все силы."
+      },
+      {
+       "probability": 0.65,
+       "poison": "mild",
+       "loot_loss_fraction": 0.25,
+       "stamina_cost": 16,
+       "narrative": "Брёвна кончились внезапно — вы увязли по грудь в холодной жиже и еле выбрались, потеряв часть вещей."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Переждать на сухом пригорке, пока огоньки не погаснут",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 7,
+       "narrative": "Вы присели на кочку и переждали самый густой туман, сохранив верное направление."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_06",
+   "replaces_event_id": "EVT_045_RM_06",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Застрявший обозный передок в торфянике",
+   "description": "Из чёрного торфа торчит окованное колесо и оглобля старой телеги. Рядом в грязи белеют ребра увязшей лошади, а под перекошенным кузовом видна промасленная сума.",
+   "environment_threat": "Тяжёлый кузов держится на честном слове в вязкой тине: стоит потянуть не за тот край, и он уйдёт глубже вместе с вами.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Обвязать ось витым страховочным тросом и вытянуть суму с берега",
+     "required_items": [
+      "ITM_045_BRAIDED_LINE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_BOG_IRON",
+        "RES_045_OLD_IRON",
+        "RES_045_MIRE_AMBER"
+       ],
+       "narrative": "Трос выдержал рывок — вы выволокли суму с кузнечным ломом, рудой и янтарной подвеской."
+      },
+      {
+       "probability": 0.15,
+       "gear_wear": 10,
+       "loot_gain": [
+        "RES_045_OLD_IRON"
+       ],
+       "narrative": "Трос сильно натёрся об оковку колеса, но железо вы достали."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забраться на колесо и вырезать суму ножом",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "gear_wear": 14,
+       "narrative": "Колесо накренилось, но вы успели срезать ремень и отпрыгнуть на кочку."
+      },
+      {
+       "probability": 0.55,
+       "injury": "medium",
+       "stamina_cost": 14,
+       "narrative": "Гнилая спица лопнула под сапогом — вы больно ударились рёбрами о ступицу и увязли в грязи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Обойти старый обоз стороной",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "narrative": "Вы не стали рисковать у зыбкого торфяника и продолжили путь."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_07",
+   "replaces_event_id": "EVT_045_RM_07",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Капище на сваях посреди трясины",
+   "description": "На четырёх почерневших сваях над стоячей водой возвышается покосившийся деревянный настил с вырезанным ликом болотного духа. У подножия сваи лежат свежие кости мелкого зверя и пучок травы.",
+   "environment_threat": "Кто-то из местных бродяг до сих пор задабривает это место; осквернение настила может обернуться бедой в топи.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Оставить на настиле зольную лепёшку или траву и взять только полынь у свай",
+     "required_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "consume_items": [
+      "ITM_045_HERB_WATER_SKIN"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD",
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_MIRE_SHRINE_APPEASED"
+       ],
+       "narrative": "Плеснув мятного настоя на край настила в знак уважения, вы спокойно срезали густую полынь у свай и нашли в тине кусок янтаря."
+      },
+      {
+       "probability": 0.1,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "narrative": "Туман над водой чуть рассеялся, позволив без помех собрать траву."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Сорвать с лика янтарные вставки и забрать приношения",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_MIRE_AMBER",
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "temporary_curse": "CURSE_045_IDOL_WHISPER",
+       "narrative": "Вы выковыряли янтарь, но за спиной в воде тяжело плеснуло, а в ушах поселился холодный звон."
+      },
+      {
+       "probability": 0.6,
+       "poison": "medium",
+       "temporary_curse": "CURSE_045_MEZHA_CHILL",
+       "narrative": "Подгнившая свая хрустнула — вы рухнули в гнилую воду у капища, наглотавшись жижи."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Склонить голову и пройти мимо свай",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 4,
+       "narrative": "Вы не стали тревожить старое болотное святилище."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_08",
+   "replaces_event_id": "EVT_045_RM_08",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Ольховый омут со сладковатым угаром",
+   "description": "Среди кривых ольх вода стала густой и чёрной, словно дёготь. Над поверхностью висит тяжелый сладковато-гнилой дух, от которого першит в горле и слезятся глаза, а по краю омута блестят крупные куски руды.",
+   "environment_threat": "Без защиты от угара у этого омута можно потерять сознание за считаные вдохи.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Выпить глоток зольного настоя от хвори и собрать руду с края",
+     "required_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "consume_items": [
+      "ITM_045_CHARCOAL_ELIXIR"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_BOG_IRON",
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_MIASMA_POOL_CLEARED"
+       ],
+       "narrative": "Зольный настой перебил удушливую сладость — вы без головокружения собрали чистую болотную руду и коренья."
+      },
+      {
+       "probability": 0.1,
+       "stamina_cost": 8,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "narrative": "Настой удержал на ногах, но тяжёлый воздух всё же утомил."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Задержать дыхание и броситься к желвакам руды",
+     "outcomes": [
+      {
+       "probability": 0.4,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "poison": "mild",
+       "narrative": "Вы успели схватить кусок руды, но на обратном рывке вдохнули ядовитый туман."
+      },
+      {
+       "probability": 0.6,
+       "poison": "medium",
+       "exhaustion": true,
+       "narrative": "В глазах потемнело на полпути — вы еле выползли из ольховника, задыхаясь от угара."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Немедленно отступить на ветер",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "narrative": "Вы быстро вышли из низины на продуваемый склон."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_09",
+   "replaces_event_id": "EVT_045_RM_09",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Шалаш сгинувшего травника на кочке",
+   "description": "На высоком сухом бугре стоит перекошенный шалаш из камышовых снопов. Внутри на рогоже разложены связки сушёной полыни и костяная игла, а полог шалаша разорван изнутри.",
+   "environment_threat": "Травник ушёл в спешке — рядом в осоке могут оставаться те, от кого он бежал.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осмотреть рогожу и забрать уцелевшие связки трав и бечёвку",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD",
+        "RES_045_REED_FIBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_HERBALIST_HUT_SEARCHED"
+       ],
+       "narrative": "Под рогожей нашёлся берестяной ярлык с пометой знахарки Улиты и хорошо просушенные пучки полыни."
+      },
+      {
+       "probability": 0.3,
+       "injury": "minor",
+       "loot_gain": [
+        "RES_045_BITTER_WORMWOOD"
+       ],
+       "narrative": "В связках запуталась костяная игла — вы укололи палец, но траву забрали."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Разобрать шалаш на сухой тростник и осмотреть землю под ним",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "loot_gain": [
+        "RES_045_REED_FIBER",
+        "RES_045_MIRE_AMBER"
+       ],
+       "stamina_cost": 10,
+       "narrative": "В ямке под очагом лежал узелок с болотным янтарём."
+      },
+      {
+       "probability": 0.5,
+       "injury": "medium",
+       "stamina_cost": 12,
+       "narrative": "На шум снопов из камыша выскочил болотный пиявочник — вы отбились, но получили рану."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Прикрыть полог шалаша и не задерживаться на бугре",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 3,
+       "narrative": "Вы оставили шалаш нетронутым и спустились к тропе."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_RM_10",
+   "replaces_event_id": "EVT_045_RM_10",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Каменный брод через торфяную протоку",
+   "description": "Поперёк широкой чёрной протоки уложены плоские валуны, покрытые скользким зелёным налётом. На середине брода между камнями застрял кожаный мешок, набухший от воды.",
+   "environment_threat": "Оступишься с валуна — уйдёшь в ледяную торфяную яму с течением.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Перейти брод, опираясь на щуп-шест, и подцепить мешок",
+     "required_items": [
+      "ITM_045_PROBE_POLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_BOG_IRON",
+        "RES_045_MIRE_AMBER"
+       ],
+       "narrative": "Шест дал надёжную третью опору на скользких камнях; внутри мешка оказались куски руды и крупный самородок янтаря."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 8,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "narrative": "Шест скользнул по илу, но вы устояли и вытащили мешок."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Перепрыгнуть по камням налегке и схватить мешок на ходу",
+     "outcomes": [
+      {
+       "probability": 0.45,
+       "loot_gain": [
+        "RES_045_BOG_IRON"
+       ],
+       "stamina_cost": 12,
+       "narrative": "Вы удержали равновесие на самом краю валуна и перескочили на тот берег."
+      },
+      {
+       "probability": 0.55,
+       "injury": "minor",
+       "loot_loss_fraction": 0.2,
+       "stamina_cost": 14,
+       "narrative": "Сапог съехал со слизистого камня — вы больно ударились голенью и выронили часть поклажи в воду."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Искать узкий перешеек выше по протоке",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 7,
+       "narrative": "Вы потратили лишнее время на обход, но перешли протоку по сухому."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN01_S2",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_01_SAVED_RETURN",
+   "stage": 2,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Зарубка с перевязанным узлом на тракте",
+   "description": "Спустя две экспедиции после встречи у болотной гати вы замечаете на приметной сосне в Чернолесье свежую зарубку, обмотанную полоской серого холста — точно такого, какой был на рукаве того путника. Под корнем лежит берестяная трубка с углём и запиской.",
+   "environment_threat": "У корней видны следы двух пар сапог: одна шла прихрамывая, вторая — тяжёлым шагом преследователя.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_SAVED_MIRE_TRAVELER"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN01_S2_DONE"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [
+    "EVT_045_RM_01"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN01_S3"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Записка на бересте (почерк ходока Еремея)",
+     "line": "«Кто отваром у гати поднял — знай: зовут меня Еремей. Не ходи к Старой просеке с пустыми руками, меня ищут люди с Каменной межи за то, что я унёс с переплавки. Жду у сухого дуба после заката, коли не побрезгуешь»."
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Взять записку, обновить знак мелком и идти на встречу к сухому дубу",
+     "required_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "consume_items": [
+      "ITM_045_CHALK_MARKERS"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S2_DONE",
+        "FLAG_045_R1A_EREMEI_TRUST_HIGH",
+        "FLAG_045_R1A_EREMEI_SIGNAL_SET"
+       ],
+       "narrative": "Вы оставили ответный знак мелком и забрали спрятанный под корой самородок янтаря."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забрать записку и осторожно проследить, куда ушли вторые следы",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S2_DONE",
+        "FLAG_045_R1A_PURSUERS_SPOTTED"
+       ],
+       "narrative": "Тяжёлые следы вели в обход просеки — вы поняли, что Еремея стерегут на подходе к дубу."
+      },
+      {
+       "probability": 0.3,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S2_DONE"
+       ],
+       "narrative": "След затерялся в хвое, но предупреждение Еремея осталось при вас."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Спрятать записку обратно и не ввязываться в чужие счёты",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S2_DONE",
+        "FLAG_045_R1A_EREMEI_DISTANCED"
+       ],
+       "narrative": "Вы вернули бересту под корень, решив не рисковать из-за чужой тайны."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN01_S3",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_01_SAVED_RETURN",
+   "stage": 3,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Разговор у расщеплённого дуба",
+   "description": "В сумерках из-за ствола расщеплённого дуба выходит худощавый мужчина в перетянутой ремнём куртке — тот самый путник из топи. В одной руке он держит суковатую палку, а другую прячет за полой.",
+   "environment_threat": "Еремей напряжён как тетива и прислушивается к каждому хрусту в кустах.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN01_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN01_S3_DONE"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN01_S2"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN01_S4"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Ходок Еремей",
+     "line": "«Жив, стало быть... Твой отвар тогда вытянул меня с того света. Я раньше межевые камни чистил, пока не увидел, как лихие люди у Каменной межи клеймо Хранителей сбивают и осколки Идола в переплавку тащат»."
+    },
+    {
+     "speaker": "Ходок Еремей",
+     "line": "«Я унёс их долговую бирку и тайный ключ от запруды, да вот хвост за мной тянется. Поможешь вынести закладку из Затопленной мельницы — поделим по совести. Или забирай свою плату сейчас и разойдёмся»."
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поделиться вяленой дичиной и согласиться прикрыть Еремея у мельницы",
+     "required_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "consume_items": [
+      "ITM_045_SMOKED_JERKY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S3_DONE",
+        "FLAG_045_R1A_EREMEI_PARTNER",
+        "FLAG_045_R1A_EREMEI_TRUST_HIGH"
+       ],
+       "narrative": "Еремей жадно откусил мясо, выдохнул и впервые прямо посмотрел вам в глаза: «Жду у шлюза Затопленной мельницы через поход»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Потребовать сперва показать бирку и расспросить о преследователях",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S3_DONE",
+        "FLAG_045_R1A_EREMEI_PARTNER",
+        "FLAG_045_R1A_LEDGER_SEEN"
+       ],
+       "narrative": "Еремей показал медную бирку с клеймом межи и рассказал о троих наёмниках у Затопленной мельницы."
+      },
+      {
+       "probability": 0.25,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S3_DONE",
+        "FLAG_045_R1A_EREMEI_WARY"
+       ],
+       "narrative": "Еремей нахмурился от недоверия, но всё же назначил встречу у мельничного лотка."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Потребовать расплату прямо сейчас за спасение у гати и закрыть долг",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_MIRE_AMBER",
+        "RES_045_WOLF_SINEW"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S3_DONE",
+        "FLAG_045_R1A_DEBT_DEMANDED_EARLY"
+       ],
+       "narrative": "Еремей молча выложил на пень мешочек с янтарём и жилами: «Что ж, спасение оплачено. Больше мы друг другу ничего не должны»."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN01_S4",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_01_SAVED_RETURN",
+   "stage": 4,
+   "region_id": "REG_045_DROWNED_MILL",
+   "title": "Засада у мельничного шлюза",
+   "description": "В тумане у Затопленной мельницы скрип колеса обрывается. На мокрых мостках двое людей в стёганых куртках прижали Еремея к срубу шлюза, требуя отдать медную бирку, пока третий шарит багром под колесом.",
+   "environment_threat": "Мостки скользкие от тины, а у разбойников в руках короткие рогатины и кованые крюки.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN01_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN01_S4_DONE"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN01_S3"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN01_S5"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Старший наёмник",
+     "line": "«Клади бирку на сруб, хромой, или пойдёшь кормить сомов под жерновом!»"
+    },
+    {
+     "speaker": "Ходок Еремей",
+     "line": "«Не отдам! Она с Каменной межи, не ваша!»"
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подать резкий сигнал костяным свистком тревоги из тумана, имитируя отряд общины",
+     "required_items": [
+      "ITM_045_SIGNAL_WHISTLE"
+     ],
+     "consume_items": [
+      "ITM_045_SIGNAL_WHISTLE"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON",
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S4_DONE",
+        "FLAG_045_R1A_EREMEI_RESCUED_CLEAN"
+       ],
+       "narrative": "Пронзительный свист разорвал туман; приняв его за облаву Хранителей, наёмники бросили багор и скрылись в камышах."
+      },
+      {
+       "probability": 0.1,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S4_DONE",
+        "FLAG_045_R1A_EREMEI_RESCUED_CLEAN"
+       ],
+       "narrative": "Наёмники замешкались, но отступили в туман, не приняв боя."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Ворваться на мостки и отбить Еремея в схватке",
+     "outcomes": [
+      {
+       "probability": 0.5,
+       "injury": "minor",
+       "loot_gain": [
+        "RES_045_HEAVY_IRON"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S4_DONE",
+        "FLAG_045_R1A_EREMEI_RESCUED_WOUNDED"
+       ],
+       "narrative": "Вы сбили одного противника в воду и оттеснили остальных, но оба получили ссадины."
+      },
+      {
+       "probability": 0.5,
+       "injury": "medium",
+       "bleeding": true,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S4_DONE",
+        "FLAG_045_R1A_EREMEI_RESCUED_WOUNDED"
+       ],
+       "narrative": "Бой на скользких досках вышел тяжёлым — нападавшие ушли, оставив вас и Еремея истекать кровью."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Переждать стычку в укрытии и выйти к Еремею, когда наёмники уйдут с биркой",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S4_DONE",
+        "FLAG_045_R1A_EREMEI_BETRAYED_SILENTLY"
+       ],
+       "narrative": "Наёмники отняли бирку, избили Еремея и ушли; когда вы вышли из-за сруба, он всё понял по вашему сухому плащу."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN01_S5",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_01_SAVED_RETURN",
+   "stage": 5,
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Тайник под расколотой плитой Каменной межи",
+   "description": "Через ещё один поход Еремей приводит вас к мшистому уступу Каменной межи, где под плоской плитой скрыта старая межевая казна. Но с перевала уже доносится перекличка дозора: лихие люди вернулись за следом.",
+   "environment_threat": "Времени в обрез: нужно либо быстро делить находку и уходить разными тропами, либо удержать рубеж вдвоём.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN01_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN01_S5_DONE"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN01_S4"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN01_S6"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Ходок Еремей",
+     "line": "«Вот он, тайник старых Хранителей. Если уйдём в общину вместе — я буду ходить в разведку на ваш схрон и таскать вести с межи. А хочешь — бери свою долю сейчас, и наши тропы разойдутся без обиды»."
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Перевязать Еремея сфагновым компрессом и предложить ему постоянное место в нашем схроне",
+     "required_items": [
+      "ITM_045_BOG_MOSS_PAD"
+     ],
+     "consume_items": [
+      "ITM_045_BOG_MOSS_PAD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S5_DONE",
+        "FLAG_045_R1A_CHN01_PATH_ALLY"
+       ],
+       "narrative": "Сфагновый компресс унял боль и кровь; Еремей кивнул: «Теперь мой путь — к вашему очагу»."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Забрать большую часть казны в уплату за все риски и разойтись на перевале",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_BOUNDARY_FLINT",
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S5_DONE",
+        "FLAG_045_R1A_CHN01_PATH_DEBT"
+       ],
+       "narrative": "Вы забрали основную долю межевого схрона; Еремей оставил себе лишь малый узелок и молча свернул на северную тропу."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Оставить Еремею бирку и часть припасов, чтобы он ушёл своей дорогой и увёл погоню",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_S5_DONE",
+        "FLAG_045_R1A_CHN01_PATH_PARTING"
+       ],
+       "narrative": "Вы пожали друг другу руки на ветру — каждый пошёл своей тропой, сохранив честное слово."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN01_S6",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_01_SAVED_RETURN",
+   "stage": 6,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Итог тропы ходока Еремея",
+   "description": "На знакомой развилке Чернолесья, откуда начинается путь домой, ветер приносит запах дыма очага. Здесь окончательно складывается судьба вашего союза со спасённым ходоком.",
+   "environment_threat": "Лес запоминает, как поступают с теми, кого вытащили из трясины.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN01_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN01_RESOLVED"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN01_S5"
+   ],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Встретить Еремея у пограничной вешки и закрепить союз для будущих походов",
+     "required_flags": [
+      "FLAG_045_R1A_CHN01_PATH_ALLY"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "triggers_ending": "END_045_01_ALLY",
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_RESOLVED",
+        "FLAG_045_GUIDE_RETURNED",
+        "FLAG_045_R1A_EREMEI_ALLY_ACTIVE"
+       ],
+       "narrative": "Еремей стал вашим постоянным проводником по межевым тропам: в будущих экспедициях его метки будут заранее предупреждать об угрозах в Чернолесье и Гнилой топи."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пересчитать добытую долю и закрыть счёт с путником навсегда",
+     "required_flags": [
+      "FLAG_045_R1A_CHN01_PATH_DEBT"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "triggers_ending": "END_045_01_DEBT_COLLECTED",
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_RESOLVED",
+        "FLAG_045_R1A_EREMEI_DEBT_CLOSED"
+       ],
+       "narrative": "Вы вернулись с богатой добычей, но Еремей исчез из этих краёв, а люди с Каменной межи теперь чаще высматривают ваш след."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Снять ответную метку с сосны и отпустить ходока с миром",
+     "required_flags": [
+      "FLAG_045_R1A_CHN01_PATH_PARTING"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "triggers_ending": "END_045_01_PARTING_WAYS",
+       "set_flags": [
+        "FLAG_045_R1A_CHN01_RESOLVED",
+        "FLAG_045_R1A_EREMEI_FREE"
+       ],
+       "narrative": "Еремей ушёл в дальние земли, оставив вам тайный условный знак Хранителей и спокойную совесть."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN02_S1",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "stage": 1,
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Опрокинутый возок купца Гордея",
+   "description": "На въезде в Мёртвую деревню в колее застрял перекошенный одноконный возок с обрубленными постромками. На борту выжжено клеймо купца Гордея, который неделю назад ушёл с обозом соли и оберегов да так и не вернулся. В грязи валяется рассыпанная соль и сорванный медный замок.",
+   "environment_threat": "Кровь на оглобле уже потемнела, но вороньё вокруг затихло — неподалёку кто-то разбирает следы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN02_S1_DONE"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_045_R1A_CHN02_S2"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вскрыть потайной ящик под сиденьем возка отмычкой и шилом",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.9,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS",
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S1_DONE",
+        "FLAG_045_R1A_GORDEI_LEDGER_FOUND"
+       ],
+       "narrative": "Под двойным дном сиденья лежала потрёпанная товарная книжка Гордея с пометами о тайной сделке у Затопленной мельницы."
+      },
+      {
+       "probability": 0.1,
+       "gear_wear": 8,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S1_DONE",
+        "FLAG_045_R1A_GORDEI_LEDGER_FOUND"
+       ],
+       "narrative": "Крышка поддалась со скрипом — товарная книжка оказалась у вас."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осмотреть следы колёс и волока, уходящие в сторону Чернолесья",
+     "outcomes": [
+      {
+       "probability": 0.75,
+       "loot_gain": [
+        "RES_045_LINEN_RAGS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S1_DONE",
+        "FLAG_045_R1A_CART_TRACKS_READ"
+       ],
+       "narrative": "Тяжёлый груз переложили на волокушу и потащили по старой просеке; по отпечаткам сапог видно, что людей было четверо."
+      },
+      {
+       "probability": 0.25,
+       "stamina_cost": 10,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S1_DONE",
+        "FLAG_045_R1A_CART_TRACKS_READ"
+       ],
+       "narrative": "Вы долго разбирали затоптанные следы под дождём, но поняли направление ухода."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Подобрать рассыпанные гвозди и запомнить место стоянки",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_FORGED_NAILS"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S1_DONE",
+        "FLAG_045_R1A_GORDEI_CURSORY_CHECK"
+       ],
+       "narrative": "Вы взяли горсть кованых гвоздей из грязи и двинулись дальше по улице деревни."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN02_S2",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "stage": 2,
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Перепуганная ключница Мавра в погребе",
+   "description": "Из-за покосившейся двери каменного погреба в Мёртвой деревне выглядывает старуха в закопчённом платке — бывшая ключница постоялого двора Мавра. Она видела, как на тракте остановили обоз Гордея, и дрожит от страха.",
+   "environment_threat": "Мавра готова захлопнуть засов при любом резком движении, а её громкий крик разнесётся по всей деревне.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN02_S1_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN02_S2_DONE"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN02_S1"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN02_S3"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Ключница Мавра",
+     "line": "«Уходите! Не было тут никакого купца! Я ничего не видела, а в погребе у меня одна пустая кадка!»"
+    },
+    {
+     "speaker": "Ключница Мавра (понизив голос)",
+     "line": "«Люди в волчьих шкурах велели молчать... Сказали, Гордей сам им товар сбыл и в бега подался, да только зачем тогда его за шиворот к мельнице волокли?»"
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подать Мавре флягу ключевой воды и спокойно расспросить, кто увёл купца",
+     "required_items": [
+      "ITM_045_SPRING_FLASK"
+     ],
+     "consume_items": [
+      "ITM_045_SPRING_FLASK"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_HOUSEHOLD_STASH"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S2_DONE",
+        "FLAG_045_R1A_MAVRA_TESTIMONY",
+        "FLAG_045_R1A_BANDIT_LEADER_KNOWN"
+       ],
+       "narrative": "Сделав глоток чистой воды, Мавра назвала главаря — одноглазого Коршуна — и отдала оброненный Гордеем латунный жетон от тайника."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Припугнуть старуху, что укрывательство разбойников выйдет ей боком",
+     "outcomes": [
+      {
+       "probability": 0.6,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S2_DONE",
+        "FLAG_045_R1A_MAVRA_TESTIMONY"
+       ],
+       "narrative": "Испугавшись, Мавра выпалила, что обоз погнали к Затопленной мельнице, и захлопнула дверь."
+      },
+      {
+       "probability": 0.4,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S2_DONE",
+        "FLAG_045_R1A_MAVRA_SILENT"
+       ],
+       "narrative": "Старуха намертво задвинула засов изнутри и замолчала."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Оставить старуху в покое и идти по следу к Затопленной мельнице",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S2_DONE"
+       ],
+       "narrative": "Вы кивнули погребной двери и свернули на дорогу к мельнице."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN02_S3",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "stage": 3,
+   "region_id": "REG_045_DROWNED_MILL",
+   "title": "Перевалочный костёр в овинном сарае мельницы",
+   "description": "Спустя две экспедиции в покосившемся сарае у Затопленной мельницы вы находите свежий, ещё тёплый очаг, обложенный камнем. На балке висит простреленный мешок с клеймом Гордея, а на полу видны капли воска и отпечаток тяжёлого сундука.",
+   "environment_threat": "Разбойники ушли совсем недавно: один из них может оставаться в дозоре на чердаке мельницы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN02_S2_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN02_S3_DONE"
+    ],
+    "min_completed_expeditions": 2
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN02_S2"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN02_S4"
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Осмотреть тёмный чердак сарая при свете смоляного факела",
+     "required_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "consume_items": [
+      "ITM_045_PITCH_TORCH"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON",
+        "RES_045_OLD_GEAR_PART"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S3_DONE",
+        "FLAG_045_R1A_SMUGGLER_MAP_FOUND"
+       ],
+       "narrative": "В стропилах чердака вы спугнули лазутчика — убегая, он выронил угольный чертёж с крестом у Каменной межи."
+      },
+      {
+       "probability": 0.15,
+       "stamina_cost": 9,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S3_DONE",
+        "FLAG_045_R1A_SMUGGLER_MAP_FOUND"
+       ],
+       "narrative": "Чердак оказался пуст, но в щели между досками нашлась записка о дележе товара."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Раскопать золу очага и осмотреть след от сундука",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "loot_gain": [
+        "RES_045_MILL_TIMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S3_DONE",
+        "FLAG_045_R1A_ASH_CLUE_FOUND"
+       ],
+       "narrative": "В золе уцелел обгоревший край расписки: Гордей вез не только соль, но и янтарные обереги для Хранителей."
+      },
+      {
+       "probability": 0.35,
+       "injury": "minor",
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S3_DONE"
+       ],
+       "narrative": "Под пеплом таился горячий уголь — вы обожгли пальцы, но разглядели направление волока к меже."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не задерживаться в сарае и уйти по свежему следу волокуши",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 5,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S3_DONE"
+       ],
+       "narrative": "Вы вышли из сарая и двинулись по следу в сторону гряды."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN02_S4",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "stage": 4,
+   "region_id": "REG_045_BLACKWOODS",
+   "title": "Встреча с раненым возницей Прохором в овраге",
+   "description": "В глубоком еловом овраге Чернолесья под валежником стонет коренастый мужчина с перевязанным плечом — возница купца Гордея, Прохор. Рядом валяется сломанный кнут и пустая фляга.",
+   "environment_threat": "Прохор потерял много крови и бредит; если не помочь ему сейчас, он не дотянет до утра.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN02_S3_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN02_S4_DONE"
+    ],
+    "min_completed_expeditions": 3
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN02_S3"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN02_S5"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Возница Прохор",
+     "line": "«Воды... Хозяина они живым увели к Каменной меже, он им код от окованного ларца не сказал... Сундук с янтарём и солью зарыли в расселине у межевого столба, а Коршун с двумя молодцами туда к ночи пойдёт»."
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Наложить бузинную припарку на плечо Прохора и укрыть его в сухом лапнике",
+     "required_items": [
+      "ITM_045_ELDER_POULTICE"
+     ],
+     "consume_items": [
+      "ITM_045_ELDER_POULTICE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_WOLF_SINEW"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S4_DONE",
+        "FLAG_045_R1A_PROKHOR_SAVED",
+        "FLAG_045_R1A_CACHE_LOCATION_EXACT"
+       ],
+       "narrative": "Припарка сняла жар; Прохор подробно описал приметный камень над тайником и отдал вам свой запасной моток жил."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вытянуть Прохора из оврага без снадобий и довести до безопасной тропы",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "stamina_cost": 16,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S4_DONE",
+        "FLAG_045_R1A_PROKHOR_SAVED"
+       ],
+       "narrative": "Вы вытащили раненого наверх и оставили у приметной вешки для дозора общины."
+      },
+      {
+       "probability": 0.3,
+       "stamina_cost": 18,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S4_DONE",
+        "FLAG_045_R1A_PROKHOR_WEAK"
+       ],
+       "narrative": "Подъём отнял почти все силы, но Прохор успел указать направление на межевой столб."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Забрать его сломанный кнут и спешить к тайнику одному, пока Коршун не опередил",
+     "outcomes": [
+      {
+       "probability": 1,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S4_DONE",
+        "FLAG_045_R1A_PROKHOR_ABANDONED"
+       ],
+       "narrative": "Вы оставили возницу в овраге и торопливо поднялись на тропу к Каменной меже."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN02_S5",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "stage": 5,
+   "region_id": "REG_045_STONE_MEZHA",
+   "title": "Торг у расселины Каменной межи",
+   "description": "Под рассечённым межевым столбом горит прикрытый костерок. Одноглазый Коршун и двое его людей уже откопали край окованного сундука Гордея, но сбить тяжёлый нутряной замок не могут. Связанный купец сидит у камня бледный, но живой.",
+   "environment_threat": "Трое вооружённых разбойников стоят спиной к обрыву; открытый бой в одиночку смертельно опасен, но Коршун жаден и готов говорить.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN02_S4_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN02_S5_DONE"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN02_S4"
+   ],
+   "linked_events": [
+    "EVT_045_R1A_CHN02_S6"
+   ],
+   "dialogue": [
+    {
+     "speaker": "Одноглазый Коршун",
+     "line": "«Гляди-ка, ищейка из схрона пожаловала! Сундук этот без ключа не взять, а купец упёрся. Есть у тебя чем замок отворить — поделим добро пополам, а толстяка забирай себе»."
+    },
+    {
+     "speaker": "Купец Гордей",
+     "line": "«Не верь ему! Вскроешь замок — он и тебя, и меня в расселину столкнёт!»"
+    }
+   ],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подкрасться со стороны обрыва, вскрыть сундук отмычкой и отбить Гордея в суматохе",
+     "required_items": [
+      "ITM_045_LOCKPICK_AWL"
+     ],
+     "outcomes": [
+      {
+       "probability": 0.8,
+       "loot_gain": [
+        "RES_045_ANCIENT_RUNE_CHIP",
+        "RES_045_BOUNDARY_FLINT",
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S5_DONE",
+        "FLAG_045_R1A_CHN02_PATH_CACHE"
+       ],
+       "narrative": "Пока Коршун вглядывался в темноту, вы бесшумно отперли сундук, выхватили запечатанный ларец Хранителей и вывели Гордея из-под удара."
+      },
+      {
+       "probability": 0.2,
+       "injury": "minor",
+       "loot_gain": [
+        "RES_045_BOUNDARY_FLINT",
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S5_DONE",
+        "FLAG_045_R1A_CHN02_PATH_CACHE"
+       ],
+       "narrative": "Разбойники заметили вас в последний миг, но вы ушли с Гордеем и большей частью товара, отделавшись ссадиной."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Заключить сделку с Коршуном: вскрыть сундук в обмен на долю добычи и жизнь купца",
+     "outcomes": [
+      {
+       "probability": 1,
+       "loot_gain": [
+        "RES_045_HEAVY_IRON",
+        "RES_045_MIRE_AMBER"
+       ],
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S5_DONE",
+        "FLAG_045_R1A_CHN02_PATH_PACT"
+       ],
+       "narrative": "Коршун забрал соль и обереги, бросил вам мешочек с янтарём и железом и отпустил избитого Гордея, пригрозив не соваться на тракт."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Не рисковать жизнью у обрыва и отступить, когда разбойники уводят купца вглубь гряды",
+     "outcomes": [
+      {
+       "probability": 1,
+       "stamina_cost": 8,
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_S5_DONE",
+        "FLAG_045_R1A_CHN02_PATH_COLD"
+       ],
+       "narrative": "К утру на расселине остались лишь перекопанная земля и обломки пустого сундука — след Гордея остыл."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_045_R1A_CHN02_S6",
+   "category": "story_chain",
+   "story_chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "stage": 6,
+   "region_id": "REG_045_DEAD_VILLAGE",
+   "title": "Вести о купце Гордее на старом тракте",
+   "description": "Спустя пару дней после событий у Каменной межи вы снова проходите мимо опрокинутого возка в Мёртвой деревне. Следствие по исчезновению обоза подошло к концу, и теперь весь тракт живёт по новым правилам.",
+   "environment_threat": "Торговые пути вокруг схрона меняются в зависимости от того, кому достался груз Гордея.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_045_R1A_CHN02_S5_DONE"
+    ],
+    "forbidden_flags": [
+     "FLAG_045_R1A_CHN02_RESOLVED"
+    ],
+    "min_completed_expeditions": 4
+   },
+   "depends_on_events": [
+    "EVT_045_R1A_CHN02_S5"
+   ],
+   "linked_events": [],
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Передать спасённый товарный ларец и закрепить торговый договор с Гордеем",
+     "required_flags": [
+      "FLAG_045_R1A_CHN02_PATH_CACHE"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "triggers_ending": "END_045_02_CACHE_FOUND",
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_RESOLVED",
+        "FLAG_045_R1A_GORDEI_SAVED_ALLY"
+       ],
+       "narrative": "Спасённый Гордей восстановил обоз и открыл для вашего схрона доступ к редким межевым оберегам и припасам."
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Принять условный знак людей Коршуна на перекрёстке тракта",
+     "required_flags": [
+      "FLAG_045_R1A_CHN02_PATH_PACT"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "triggers_ending": "END_045_02_AMBUSHER_PACT",
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_RESOLVED",
+        "FLAG_045_R1A_CORSHUN_TRUCE"
+       ],
+       "narrative": "Разбойники Коршуна больше не трогают ваши обозы на тракте, но купец Гордей закрыл для общины все честные лавки."
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "text": "Снять старое клеймо с разбитого возка и признать дело закрытым",
+     "required_flags": [
+      "FLAG_045_R1A_CHN02_PATH_COLD"
+     ],
+     "outcomes": [
+      {
+       "probability": 1,
+       "triggers_ending": "END_045_02_COLD_TRAIL",
+       "set_flags": [
+        "FLAG_045_R1A_CHN02_RESOLVED",
+        "FLAG_045_R1A_ROAD_UNSAFE"
+       ],
+       "narrative": "Купец сгинул без вести, а на дорогах между Мёртвой деревней и Каменной межой участились засады лихих людей."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "mapping": [
+  {
+   "old_event_id": "EVT_045_BW_01",
+   "new_event_id": "EVT_045_R1A_BW_01",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Истекающая чёрной живицей сосна"
+  },
+  {
+   "old_event_id": "EVT_045_BW_02",
+   "new_event_id": "EVT_045_R1A_BW_02",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Волчья лежка под выворотнем"
+  },
+  {
+   "old_event_id": "EVT_045_BW_04",
+   "new_event_id": "EVT_045_R1A_BW_04",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Межевой дуб с зарубкой Хранителей"
+  },
+  {
+   "old_event_id": "EVT_045_BW_05",
+   "new_event_id": "EVT_045_R1A_BW_05",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Завал из смолистого валежника"
+  },
+  {
+   "old_event_id": "EVT_045_BW_06",
+   "new_event_id": "EVT_045_R1A_BW_06",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Бродячий углежог у дымящейся кучи"
+  },
+  {
+   "old_event_id": "EVT_045_BW_07",
+   "new_event_id": "EVT_045_R1A_BW_07",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Капкан в папоротнике у звериного водопоя"
+  },
+  {
+   "old_event_id": "EVT_045_BW_08",
+   "new_event_id": "EVT_045_R1A_BW_08",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Шёпот в кронах после заката"
+  },
+  {
+   "old_event_id": "EVT_045_BW_09",
+   "new_event_id": "EVT_045_R1A_BW_09",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Схрон беглого дозорного под мшистым камнем"
+  },
+  {
+   "old_event_id": "EVT_045_BW_10",
+   "new_event_id": "EVT_045_R1A_BW_10",
+   "region_id": "REG_045_BLACKWOODS",
+   "new_title": "Лосиный брод с порванной упряжью"
+  },
+  {
+   "old_event_id": "EVT_045_RM_02",
+   "new_event_id": "EVT_045_R1A_RM_02",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Пузырящееся окно с ржавой рудой"
+  },
+  {
+   "old_event_id": "EVT_045_RM_03",
+   "new_event_id": "EVT_045_R1A_RM_03",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Гнездо гадюк в зарослях горькой полыни"
+  },
+  {
+   "old_event_id": "EVT_045_RM_04",
+   "new_event_id": "EVT_045_R1A_RM_04",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Полузатопленная долблёнка в камышах"
+  },
+  {
+   "old_event_id": "EVT_045_RM_05",
+   "new_event_id": "EVT_045_R1A_RM_05",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Блуждающие огоньки над старой гатью"
+  },
+  {
+   "old_event_id": "EVT_045_RM_06",
+   "new_event_id": "EVT_045_R1A_RM_06",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Застрявший обозный передок в торфянике"
+  },
+  {
+   "old_event_id": "EVT_045_RM_07",
+   "new_event_id": "EVT_045_R1A_RM_07",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Капище на сваях посреди трясины"
+  },
+  {
+   "old_event_id": "EVT_045_RM_08",
+   "new_event_id": "EVT_045_R1A_RM_08",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Ольховый омут со сладковатым угаром"
+  },
+  {
+   "old_event_id": "EVT_045_RM_09",
+   "new_event_id": "EVT_045_R1A_RM_09",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Шалаш сгинувшего травника на кочке"
+  },
+  {
+   "old_event_id": "EVT_045_RM_10",
+   "new_event_id": "EVT_045_R1A_RM_10",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "new_title": "Каменный брод через торфяную протоку"
+  }
+ ],
+ "stories": [
+  {
+   "id": "CHN_045_01_SAVED_RETURN",
+   "title": "Возвращение спасённого путника",
+   "synopsis": "Спасённый у болотной гати ходок Еремей выходит на связь спустя несколько походов: он хранит тайну разграбленного межевого столба и просит помощи против наёмников с Каменной межи.",
+   "canonical_lore_links": [
+    "Чёрный Мор (болотный угар и скверна в низинах)",
+    "Хранители Межи (старые зарубки и межевая бирка)",
+    "Расколотый Идол (попытка переплавки осколков святыни)"
+   ],
+   "recurring_npcs": [
+    {
+     "npc_id": "NPC_045_R1A_EREMEI",
+     "name": "Ходок Еремей",
+     "role": "Бывший межевой следопыт, спасённый игроком в Гнилой топи."
+    }
+   ],
+   "stages_count": 6,
+   "stages": [
+    {
+     "stage": 1,
+     "region_id": "REG_045_ROTTEN_MIRE",
+     "event_ref": "EVT_045_RM_01",
+     "preserved_from_base_pack": true,
+     "summary": "Встреча с отравленным путником у топкой гати; спасение полынным отваром открывает продолжение истории.",
+     "requires_flags": [],
+     "sets_flags": [
+      "FLAG_045_SAVED_MIRE_TRAVELER"
+     ],
+     "min_expedition_offset": 0
+    },
+    {
+     "stage": 2,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1A_CHN01_S2",
+     "summary": "Через 2 экспедиции в Чернолесье появляется свежая зарубка с перевязанным холстом и берестяной запиской Еремея.",
+     "requires_flags": [
+      "FLAG_045_SAVED_MIRE_TRAVELER"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN01_S2_DONE"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 3,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1A_CHN01_S3",
+     "summary": "Ночная встреча у расщеплённого дуба: Еремей раскрывает историю медной бирки Хранителей и просит прикрыть его у мельницы.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN01_S2_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN01_S3_DONE"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1A_CHN01_S4",
+     "summary": "Засада наёмников у мельничного шлюза: игрок решает, выручить ли Еремея хитростью, боем или остаться в тени.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN01_S3_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN01_S4_DONE"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 5,
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1A_CHN01_S5",
+     "summary": "Вскрытие межевого тайника под расколотой плитой на Каменной меже и выбор судьбы союза.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN01_S4_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN01_S5_DONE"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 6,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1A_CHN01_S6",
+     "summary": "Финальная сцена на развилке Чернолесья и закрепление одной из трёх развязок.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN01_S5_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN01_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    }
+   ],
+   "endings": [
+    "END_045_01_ALLY",
+    "END_045_01_DEBT_COLLECTED",
+    "END_045_01_PARTING_WAYS"
+   ],
+   "has_dead_end": false,
+   "has_infinite_reward_loop": false
+  },
+  {
+   "id": "CHN_045_02_MERCHANT_VANISH",
+   "title": "Исчезновение торговца",
+   "synopsis": "Расследование пропажи купца Гордея, чей обоз с солью и межевыми оберегами был остановлен на въезде в Мёртвую деревню шайкой одноглазого Коршуна.",
+   "canonical_lore_links": [
+    "Хранители Межи (перевозка янтарных оберегов и соли для защиты рубежей)",
+    "Расколотый Идол (охота лихих людей за межевыми ценностями)"
+   ],
+   "recurring_npcs": [
+    {
+     "npc_id": "NPC_045_R1A_GORDEI",
+     "name": "Купец Гордей",
+     "role": "Обозный торговец, снабжавший окраины солью и оберегами."
+    },
+    {
+     "npc_id": "NPC_045_R1A_MAVRA",
+     "name": "Ключница Мавра",
+     "role": "Свидетельница нападения, прячущаяся в погребе Мёртвой деревни."
+    },
+    {
+     "npc_id": "NPC_045_R1A_PROKHOR",
+     "name": "Возница Прохор",
+     "role": "Раненый возница Гордея, укрывшийся в еловом овраге."
+    },
+    {
+     "npc_id": "NPC_045_R1A_KORSHUN",
+     "name": "Одноглазый Коршун",
+     "role": "Главарь разбойников, перехвативших обоз."
+    }
+   ],
+   "stages_count": 6,
+   "stages": [
+    {
+     "stage": 1,
+     "region_id": "REG_045_DEAD_VILLAGE",
+     "event_ref": "EVT_045_R1A_CHN02_S1",
+     "summary": "Осмотр опрокинутого возка купца Гордея на въезде в Мёртвую деревню и поиск товарной книжки.",
+     "requires_flags": [],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN02_S1_DONE"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 2,
+     "region_id": "REG_045_DEAD_VILLAGE",
+     "event_ref": "EVT_045_R1A_CHN02_S2",
+     "summary": "Разговор с перепуганной ключницей Маврой в погребе о том, кто увёл купца.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN02_S1_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN02_S2_DONE"
+     ],
+     "min_expedition_offset": 1
+    },
+    {
+     "stage": 3,
+     "region_id": "REG_045_DROWNED_MILL",
+     "event_ref": "EVT_045_R1A_CHN02_S3",
+     "summary": "Следы привала разбойников в овинном сарае Затопленной мельницы спустя два похода.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN02_S2_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN02_S3_DONE"
+     ],
+     "min_expedition_offset": 2
+    },
+    {
+     "stage": 4,
+     "region_id": "REG_045_BLACKWOODS",
+     "event_ref": "EVT_045_R1A_CHN02_S4",
+     "summary": "Встреча с раненым возницей Прохором в еловом овраге Чернолесья и получение координат тайника.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN02_S3_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN02_S4_DONE"
+     ],
+     "min_expedition_offset": 3
+    },
+    {
+     "stage": 5,
+     "region_id": "REG_045_STONE_MEZHA",
+     "event_ref": "EVT_045_R1A_CHN02_S5",
+     "summary": "Ночная развязка у расселины Каменной межи: спасение Гордея с сундуком, сделка с Коршуном или отступление.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN02_S4_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN02_S5_DONE"
+     ],
+     "min_expedition_offset": 4
+    },
+    {
+     "stage": 6,
+     "region_id": "REG_045_DEAD_VILLAGE",
+     "event_ref": "EVT_045_R1A_CHN02_S6",
+     "summary": "Возвращение на старый тракт и закрепление последствий расследования для будущих походов.",
+     "requires_flags": [
+      "FLAG_045_R1A_CHN02_S5_DONE"
+     ],
+     "sets_flags": [
+      "FLAG_045_R1A_CHN02_RESOLVED"
+     ],
+     "min_expedition_offset": 4
+    }
+   ],
+   "endings": [
+    "END_045_02_CACHE_FOUND",
+    "END_045_02_AMBUSHER_PACT",
+    "END_045_02_COLD_TRAIL"
+   ],
+   "has_dead_end": false,
+   "has_infinite_reward_loop": false
+  }
+ ],
+ "finals": [
+  {
+   "id": "END_045_01_ALLY",
+   "chain_id": "CHN_045_01_SAVED_RETURN",
+   "title": "Верный проводник межи",
+   "trigger_event": "EVT_045_R1A_CHN01_S6",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_SAVED_MIRE_TRAVELER",
+    "FLAG_045_R1A_CHN01_PATH_ALLY"
+   ],
+   "narrative": "Ходок Еремей становится постоянным союзником вашего схрона. Вылеченный и принятый без попрёков, он регулярно выходит в разведку впереди отряда, обновляет межевые вешки и оставляет закладки на опасных тропах.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_GUIDE_RETURNED",
+     "FLAG_045_R1A_EREMEI_ALLY_ACTIVE"
+    ],
+    "expedition_modifiers": [
+     "В Чернолесье и Гнилой топи снижается шанс внезапных засад и плутания ночью.",
+     "Открываются дополнительные безопасные обходы в событиях Каменной межи."
+    ],
+    "unlock_tags": [
+     "ALLY_SCOUT_EREMEI"
+    ]
+   }
+  },
+  {
+   "id": "END_045_01_DEBT_COLLECTED",
+   "chain_id": "CHN_045_01_SAVED_RETURN",
+   "title": "Долг оплачен сполна",
+   "trigger_event": "EVT_045_R1A_CHN01_S6",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_SAVED_MIRE_TRAVELER",
+    "FLAG_045_R1A_CHN01_PATH_DEBT"
+   ],
+   "narrative": "Вы забрали львиную долю межевого тайника в уплату за спасение у болотной гати. Еремей ушёл на север без единого слова благодарности, а наёмники с Каменной межи теперь считают вас новым держателем пропавшей бирки.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1A_EREMEI_DEBT_CLOSED",
+     "FLAG_045_R1A_MEZHA_BOUNTY_RISK"
+    ],
+    "expedition_modifiers": [
+     "Повышается риск встреч с враждебными следопытами на Каменной меже.",
+     "Еремей больше не появляется в случайных встречах."
+    ],
+    "unlock_tags": [
+     "MEZHA_RELIC_HOLDER"
+    ]
+   }
+  },
+  {
+   "id": "END_045_01_PARTING_WAYS",
+   "chain_id": "CHN_045_01_SAVED_RETURN",
+   "title": "Расходящиеся тропы",
+   "trigger_event": "EVT_045_R1A_CHN01_S6",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_SAVED_MIRE_TRAVELER",
+    "FLAG_045_R1A_CHN01_PATH_PARTING"
+   ],
+   "narrative": "Вы поделили находку поровну и отпустили Еремея с миром, позволив ему увести преследователей в сторону. На прощание он обучил вас старому знаку Хранителей Межи, который отводит чужой взгляд от стоянок.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1A_EREMEI_FREE",
+     "FLAG_045_R1A_WARDEN_CAMP_SIGN"
+    ],
+    "expedition_modifiers": [
+     "На привалах в длительных экспедициях снижается вероятность ночного нападения.",
+     "Сохраняется нейтрально-уважительное отношение межевых ходоков."
+    ],
+    "unlock_tags": [
+     "WARDEN_SIGN_KNOWLEDGE"
+    ]
+   }
+  },
+  {
+   "id": "END_045_02_CACHE_FOUND",
+   "chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "title": "Спасённый обоз и слово купца",
+   "trigger_event": "EVT_045_R1A_CHN02_S6",
+   "trigger_choice": "c1",
+   "required_flags": [
+    "FLAG_045_R1A_CHN02_PATH_CACHE"
+   ],
+   "narrative": "Купец Гордей вернулся живым, а запечатанный ларец с межевыми оберегами и солью остался в надёжных руках. Благодарный торговец наладил снабжение вашего схрона редкими походными снадобьями и амулетами.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1A_GORDEI_SAVED_ALLY"
+    ],
+    "expedition_modifiers": [
+     "В лавке/обмене схрона появляются янтарные амулеты межи и мешочки четверговой соли.",
+     "В Мёртвой деревне снижается угроза разбойничьих засад."
+    ],
+    "unlock_tags": [
+     "MERCHANT_GORDEI_SUPPLY"
+    ]
+   }
+  },
+  {
+   "id": "END_045_02_AMBUSHER_PACT",
+   "chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "title": "Худой мир с Коршуном",
+   "trigger_event": "EVT_045_R1A_CHN02_S6",
+   "trigger_choice": "c2",
+   "required_flags": [
+    "FLAG_045_R1A_CHN02_PATH_PACT"
+   ],
+   "narrative": "Вы вскрыли сундук для разбойников и разделили добычу на Каменной меже. Гордей выжил, но проклял ваш порог за сговор с грабителями; зато люди Коршуна теперь пропускают ваши отряды по тракту без боя.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1A_CORSHUN_TRUCE",
+     "FLAG_045_R1A_MERCHANTS_HOSTILE"
+    ],
+    "expedition_modifiers": [
+     "Разбойники в Мёртвой деревне и у Затопленной мельницы не нападают первыми.",
+     "Мирные торговцы отказываются вести дела с вашим схроном."
+    ],
+    "unlock_tags": [
+     "OUTLAW_TRUCE_MARK"
+    ]
+   }
+  },
+  {
+   "id": "END_045_02_COLD_TRAIL",
+   "chain_id": "CHN_045_02_MERCHANT_VANISH",
+   "title": "Остывший след на тракте",
+   "trigger_event": "EVT_045_R1A_CHN02_S6",
+   "trigger_choice": "c3",
+   "required_flags": [
+    "FLAG_045_R1A_CHN02_PATH_COLD"
+   ],
+   "narrative": "Ни купца, ни его товара больше не видели на окраине. Опрокинутый возок у Мёртвой деревни так и остался гнить в колее, а безнаказанная шайка Коршуна обложила данью все дороги к Каменной меже.",
+   "world_consequences": {
+    "set_flags": [
+     "FLAG_045_R1A_ROAD_UNSAFE"
+    ],
+    "expedition_modifiers": [
+     "Возрастает шанс грабительских засад при переходах через Мёртвую деревню.",
+     "Повышается расход выносливости при обходе главных дорог."
+    ],
+    "unlock_tags": [
+     "UNCHECKED_BANDITRY"
+    ]
+   }
+  }
+ ]
+}

@@ -64,6 +64,9 @@ def view(char):
     if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
         result["position"]=[185,765]
     if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
+        if not trip:
+            from app.domains.world.expedition import plan
+            result["roads"] = plan(raw)
         result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
         result["position"]=raw.get("position", [185,765])
         if result["room"]=="izba" and not hut.is_point_walkable(tuple(result["position"])):
