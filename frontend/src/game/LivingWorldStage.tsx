@@ -58,10 +58,36 @@ export function LivingWorldStage({fire,broken,others,room,flags,preset,target,po
       <img style={{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
     </>}
     <div className="dusk"/>
-    {done && others.map(r=><div className="traveller neighbor" key={r.id} style={placement([r.pos_x*540,r.pos_y*960])}><small>{r.name}</small><img alt="" src={art+"characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></div>)}
+    {done && others.map(r=><Neighbor key={r.id} r={r}/>)}
     <div className="traveller" ref={hero} style={placement(position)}>
       <img data-walking={walking} src={art+"characters/"+look+
         (walking?"_walk_"+frame:frame?"_idle_1":"_0")+".png"} alt=""/>
     </div>
+  </div>
+}
+
+function Neighbor({r}:{r:ResidentPublic}){
+  const ref=React.useRef<HTMLDivElement>(null);
+  const [frame,setFrame]=React.useState(0);
+  const walk=r.walk;
+  React.useLayoutEffect(()=>{
+    if(!walk||!ref.current||!walk.ms||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const {path,ms}=walk;
+    let distance=0;
+    const frames=path.map(([x,y],i)=>{
+      if(i)distance+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
+      return {...placement([x,y]),offset:distance};
+    });
+    if(!distance)return;
+    frames.forEach(f=>f.offset/=distance);
+    const motion=ref.current.animate(frames,{duration:ms,fill:"forwards"});
+    const timer=window.setInterval(()=>setFrame(f=>1-f),170);
+    return ()=>{clearInterval(timer);motion.cancel()};
+  },[walk]);
+  const preset=r.appearance?.preset||"preset_m_hunter_0";
+  const left=walk&&walk.path[0][0]>walk.path[walk.path.length-1][0];
+  return <div className="traveller neighbor" ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
+    <small>{r.name}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
+    <img style={{transform:left?"scaleX(-1)":undefined}} alt="" src={art+"characters/"+(walk?preset.slice(0,-2)+"_walk_"+frame:preset)+".png"}/>
   </div>
 }

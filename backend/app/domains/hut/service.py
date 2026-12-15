@@ -76,6 +76,7 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "genetics": genetics,
     }
 def serialize_character_public(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    from app.ws.manager import ws_manager
     online_set = set(str(x) for x in online_ids)
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
     x, y = char.pos_x, char.pos_y
@@ -101,7 +102,10 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
         },
         "customization_completed": bool(char.customization_completed),
         "is_online": str(char.id) in online_set,
-        "in_home":bool((char.narrative or {}).get("resident") or char.onboarding_step>=5) and not (char.narrative or {}).get("edge"),
+        "away": ws_manager.away(char.hut_id,char.id),
+        "on_road": bool((char.narrative or {}).get("edge")) or char.status.value=="EXPEDITION",
+        "motion_rev": (char.narrative or {}).get("revision",0),
+        "in_home":char.status.value not in ("EXPEDITION","TUNNEL_NIGHT","RAID") and bool((char.narrative or {}).get("resident") or char.onboarding_step>=5) and not (char.narrative or {}).get("edge"),
         "room_location": char.room_location,
         "pos_x": x,
         "pos_y": y,
@@ -318,7 +322,7 @@ class HutService:
                 "tunnel_level": hut.tunnel_level,
                 "shared_storage": dict(hut.shared_storage or {}),
                 "peddler_stock": dict(hut.peddler_stock or {}),
-                "world_flags": dict(hut.world_flags or {}),
+                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k != "_talk"},
                 "hearth": public(hut.world_flags or {}, int(clock.time())),
                 "max_players": snapshot.balance.hut.max_players,
             },

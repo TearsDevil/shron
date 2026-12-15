@@ -29,9 +29,12 @@ async def _with_hut_sync(
     db: AsyncSession,
     user_id: uuid.UUID,
     payload: dict[str, Any],
+    activity: str | None = None,
 ) -> dict[str, Any]:
     char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one()
     online_ids = await ws_manager.get_online_char_ids(char.hut_id)
+    if activity:
+        await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",{"id":str(char.id),"action":activity},exclude_char_id=char.id)
     await ws_manager.broadcast_hut(
         hut_id=char.hut_id,
         event_type="PLAYER_STATE_CHANGED",
@@ -61,7 +64,7 @@ async def craft_on_workbench(
         working_part_item_id=body.working_part_item_id,
         catalyst_item_id=body.catalyst_item_id,
     )
-    return await _with_hut_sync(db, user_id, res)
+    return await _with_hut_sync(db, user_id, res, "craft")
 @router.post("/salvage")
 async def salvage_item(
     body: SalvageRequest,
@@ -126,7 +129,7 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
         if not mat.quantity:
             await db.delete(mat)
     await db.commit()
-    return await _with_hut_sync(db,user_id,{"ok":True})
+    return await _with_hut_sync(db,user_id,{"ok":True},"repair")
 
 
 class UseRequest(BaseModel):
@@ -160,4 +163,4 @@ async def use_supply(body: UseRequest, user_id: uuid.UUID = Depends(get_current_
     char.narrative = raw
     await db.delete(item)
     await db.commit()
-    return await _with_hut_sync(db, user_id, {"ok": True})
+    return await _with_hut_sync(db, user_id, {"ok": True}, "heal" if item.template_code in ("field_wrap","tonic","antivenom") else "eat")

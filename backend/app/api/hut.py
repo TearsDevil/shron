@@ -233,4 +233,5 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     house.shared_storage=stock
     house.world_flags={**flags,"community_rev":body.revision+1,"community_note":note}
     await db.commit()
+    await ws_manager.broadcast_hut(hut_id,"ACTIVITY",{"id":key,"action":body.code},exclude_char_id=char.id)
     return await sync_hut(db,user_id,{"note":note})

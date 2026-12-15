@@ -1,6 +1,8 @@
 from app.domains.world import survival
 from app.domains.world.edge import advance, present
 import json
+import math
+import time
 import uuid
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
@@ -116,6 +118,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     key = str(body.revision)
     space = st.prologue_space
     active = current["edge"]
+    if current["done"] and (char.narrative or {}).get("arrive_at",0) > time.time():
+        raise HTTPException(409,"Сначала закончи путь")
     if current["done"] and ((active and active.get("area")) or
                             (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:"))))):
         await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action)
@@ -137,11 +141,23 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         if not route:
             raise HTTPException(409,"Туда не пройти")
         room = current["room"]
+        if action == "down":
+            unlocked = await db.scalar(select(HutRoom.is_unlocked).where(
+                HutRoom.hut_id==char.hut_id,HutRoom.room_code=="cellar_1"))
+            if not unlocked:
+                raise HTTPException(409,"Люк заперт")
+        ms = round(sum(math.dist(a,b) for a,b in zip(route,route[1:])) * 3.5)
+        char.narrative = {**(char.narrative or {}), "arrive_at":time.time()+ms/1000}
+        async def moved():
+            await ws_manager.broadcast_hut(char.hut_id,"WALK",{
+                "id":str(char.id), "rev":body.revision+1, "path":route, "ms":ms,
+                "from":current["room"], "room":room, "end":goal, "action":action,
+            },exclude_char_id=char.id)
         if action=="bed":
             char.narrative={**(char.narrative or {}),"position":goal,"resident":True}
             char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
             await survival.advance(db, char, "rest")
-            await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+            await moved()
             return {**view(char),"route":route,"arrived":"bed"}
         if action=="down":
             room,goal="cellar_1",cellar.waypoints["wp_stairs"]
@@ -151,7 +167,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
         char.room_location=room
         await db.commit()
-        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+        await moved()
         return {**view(char),"route":route,"arrived":action}
     if "presets" in current:
         preset = next((p for p in presets if p["id"] == action), None)
@@ -242,4 +258,6 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.biography_log = [*char.biography_log, {"ts": "chapter_1", "text": "Последний очаг. Первая ночь позади."}]
     save(char, st, body.revision + 1, pos)
     await db.commit()
+    if st.chapter_completed:
+        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
     return {**view(char), "route": route}

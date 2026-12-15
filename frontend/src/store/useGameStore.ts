@@ -50,6 +50,12 @@ let reconnectTimer: number | null = null;
 let toastTimer: number | null = null;
 let heartbeat: number | undefined;
 let lifecycle = 0;
+export type Letter={id:string;seq:number;at:number;sender:string;name:string;text:string};
+export const useLetters=create<{lines:Letter[]}>(()=>({lines:[]}));
+export function receive(lines:Letter[]){
+  const byId=new Map([...useLetters.getState().lines,...lines].map(m=>[m.id,m]));
+  useLetters.setState({lines:Array.from(byId.values()).sort((a,b)=>a.seq-b.seq).slice(-50)});
+}
 function buildWsUrl(hutId: string): string {
   const apiEnv = import.meta.env.VITE_API_URL as string | undefined;
   if (apiEnv && apiEnv.startsWith("http")) {
@@ -72,12 +78,42 @@ export const useGameStore = create<GameStore>((set, get) => {
     }
     const ws = new WebSocket(buildWsUrl(hutId), ["shron", token]);
     wsInstance = ws;
+    const ping=()=>{
+      if(wsInstance===ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:"PING",hidden:document.hidden}));
+    };
+    document.addEventListener("visibilitychange",ping);
+    ws.addEventListener("close",()=>document.removeEventListener("visibilitychange",ping));
     ws.onopen = () => {
       if (wsInstance !== ws) return;
       set({ wsConnected: true });
-      heartbeat = window.setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "PING" }));
-      }, 15000);
+      ping();
+      heartbeat=window.setInterval(ping,15000);
+    };
+    let busy=false, again=false;
+    const refresh=async()=>{
+      if(busy){again=true;return}
+      busy=true;
+      try{
+        do{
+          again=false;
+          const prior=get().snapshot;
+          const fresh=await gameApi.getSnapshot(token);
+          if(wsInstance!==ws)return;
+          if(prior!==get().snapshot){again=true;continue}
+          fresh.residents=fresh.residents.map(r=>{
+            const old=prior?.residents.find(x=>x.id===r.id);
+            if(!old||!r.is_online||!r.in_home)return r;
+            if(old.walk && old.walk.rev===(r.motion_rev??0))return old;
+            return {...r,activity:old.activity};
+          });
+          set({snapshot:fresh});
+        }while(again)
+      }catch{if(wsInstance===ws)ws.close()}
+      finally{busy=false}
+    };
+    const patch=(id:string,fn:(r:HutSnapshot["residents"][number])=>HutSnapshot["residents"][number])=>{
+      const snapshot=get().snapshot;
+      if(wsInstance===ws && snapshot)set({snapshot:{...snapshot,residents:snapshot.residents.map(r=>r.id===id?fn(r):r)}});
     };
     ws.onmessage = (ev) => {
       try {
@@ -85,12 +121,26 @@ export const useGameStore = create<GameStore>((set, get) => {
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
         if (msg.type === "HUT_SNAPSHOT") {
           set({ snapshot: msg.payload as HutSnapshot });
-        } else if (msg.type !== "PONG") {
-          const prior=get().snapshot;
-          void gameApi.getSnapshot(token).then((snapshot) => {
-            if (wsInstance === ws && prior===get().snapshot) set({ snapshot });
-          }).catch(() => {});
+        } else if(msg.type==="LETTERS")receive((msg.payload as {lines:Letter[]}).lines);
+        else if(msg.type==="LETTER")receive([msg.payload as Letter]);
+        else if(msg.type==="PRESENCE"){
+          const m=msg.payload as {id:string;away:boolean};
+          patch(m.id,r=>({...r,away:m.away}));
         }
+        else if(msg.type==="WALK"){
+          const m=msg.payload as {id:string;from:string;room:string;end:[number,number];path:[number,number][];rev:number;ms:number;action:string};
+          if(!get().snapshot?.residents.some(r=>r.id===m.id&&r.is_online&&r.in_home)){void refresh();return}
+          patch(m.id,r=>(r.motion_rev??-1)>=m.rev?r:{...r,activity:undefined,motion_rev:m.rev,room_location:m.from,walk:m});
+          if(m.action==="bed")window.setTimeout(()=>patch(m.id,r=>r.motion_rev===m.rev?{...r,activity:undefined}:r),m.ms+4000);
+          window.setTimeout(()=>patch(m.id,r=>r.walk?.rev!==m.rev?r:{...r,walk:undefined,
+            room_location:m.room,pos_x:m.end[0]/540,pos_y:m.end[1]/960,
+            activity:({bed:"Отдохнул",bench:"У верстака",stove:"У печи",chest:"У ларя",door:"У двери"} as Record<string,string>)[m.action]}),m.ms);
+        }else if(msg.type==="ACTIVITY"){
+          const m=msg.payload as {id:string;action:string};
+          const activity=({craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
+          patch(m.id,r=>({...r,activity}));
+          window.setTimeout(()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
+        }else if(msg.type!=="PONG")void refresh();
       } catch {
         // Игнорируем некорректные фреймы
       }
@@ -99,6 +149,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (wsInstance === ws) {
         wsInstance = null;
         window.clearInterval(heartbeat);
+        const current=get().snapshot;
+        if(current)set({snapshot:{...current,residents:current.residents.map(r=>({...r,is_online:false,walk:undefined}))}});
         set({ wsConnected: false });
         reconnectTimer = window.setTimeout(() => connectWs(hutId, token), 2500);
       }
@@ -115,6 +167,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     chroniclePopup: null,
     wsConnected: false,
     initGame: async () => {
+      useLetters.setState({lines:[]});
       const current = ++lifecycle;
       openTelegramFullscreen();
       set({ isLoading: true, error: null });
