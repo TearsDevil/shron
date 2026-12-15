@@ -105,7 +105,12 @@ try {
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
   await page.getByText("Начать историю").click();
-  await page.getByText("«Где я?»").waitFor();await shot("story");await page.getByText("«Где я?»").click();
+  await page.getByText("«Где я?»").waitFor();await shot("story");
+  // Reload only after the server has acknowledged the choice.
+  const answer=page.waitForResponse(r=>r.url().endsWith("/v030/command") && r.request().method()==="POST");
+  await page.getByText("«Где я?»").click();
+  assert.equal((await answer).status(),200);
+  await page.getByText(/Хорошо. Подойду/).waitFor();
   await page.reload({waitUntil:"domcontentloaded"});
   await page.getByText(/Хорошо. Подойду/).waitFor();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shron.audio.v1")).music),0);
