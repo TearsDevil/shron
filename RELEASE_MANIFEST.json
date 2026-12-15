@@ -1,7 +1,7 @@
 {
-  "version": "0.5.1",
-  "rollback": "e8707788ec0a41426f960a04381c2344e2ee484c",
-  "rollback_deploy": "dep-dcgdpuss728c73cmscs0",
+  "version": "0.5.2",
+  "rollback": "ede925967a85730420bf3863da8a34a2596101f6",
+  "rollback_deploy": "dep-dcgiutg473hc73agps60",
   "revision": "0003_last_hearth",
-  "changes": "Живая община"
+  "changes": "Ожившие тени"
 }

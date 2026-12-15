@@ -201,7 +201,7 @@ export function MobileShell030() {
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
   return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
-    {state && !choice && !state.edge && <LivingWorldStage fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+    {state && !choice && !state.edge && <LivingWorldStage chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}

@@ -131,6 +131,9 @@ try {
     await page.waitForFunction(()=>!document.querySelector(".story-panel button:disabled,footer button:disabled"));
   }
   await page.locator(".home").waitFor();
+  await page.locator(".layered .fixture .prop").first().waitFor();
+  assert.equal(await page.locator(".layered .prop").count(),5);
+  await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
   await shot("hut");
   await page.locator(".talk-key").click();
   const chat=page.locator(".hut-talk");
@@ -201,7 +204,7 @@ try {
   for(const selector of [".home .book",".fixture.chest",".fixture.stove"]){
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
-    if(selector===".fixture.chest")await shot("chest");
+    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await shot("chest");}
     await page.locator(".wax-close").click();
   }
   await page.locator(".fixture.door").click();

@@ -1,6 +1,8 @@
-# Схрон · 0.5.1
+# Схрон · 0.5.2
 
-[Передача](docs/HANDOFF_051.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
+[Передача](docs/HANDOFF_052.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
+
+[Возобновить после перерыва](docs/RESUME.md)
 
 ## Проверка и эксплуатация
 Для скриптов Python укажите PYTHONPATH, равный абсолютному пути backend проверяемой версии.

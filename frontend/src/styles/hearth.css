@@ -101,3 +101,12 @@
 
 .hearth .roads .tale summary{padding:11px 4px;color:#f9cc84}
 .hearth .roads .tale button{display:block;width:100%;margin:6px 0;text-align:left;padding:10px}
+
+.layered .fixture .prop,.layered .splinters{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(.82) drop-shadow(1px 5px 4px #150c07aa)}
+.layered.night .fixture .prop{filter:brightness(.65) saturate(.68) drop-shadow(1px 5px 4px #080613cc)}
+.layered .fixture.stove .flames{left:23%;top:43%;width:33%;height:27%;background:radial-gradient(ellipse,#ffb84096,transparent 70%);mix-blend-mode:screen}
+.layered .warm-pool{position:absolute;z-index:2;pointer-events:none;inset:35% 32% 19% -16%;background:radial-gradient(ellipse,#ff952846,transparent 68%);mix-blend-mode:screen}
+.layered[data-fire=dying] .warm-pool{opacity:.28}
+.hearth-scene.layered button.fixture:after{top:77%;width:5px;height:5px;background:#ffd584}
+.layered .fixture:focus-visible{outline:2px solid #ffdc97}
+.layered .fixture:active .prop{filter:brightness(1.14)}
