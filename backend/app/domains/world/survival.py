@@ -405,7 +405,11 @@ async def advance(db, char, action):
         rest(char, raw, now, warmth(flags, raw, now))
         if flags.get("stove044", {}).get("until", 0) > now:
             char.has_chill = False
-        if action != "rest":
+        if action.startswith("tale:"):
+            from app.domains.world import expedition
+            check(not recovery(raw) and char.status==CharacterStatus.IDLE,"Сначала восстановись")
+            await expedition.shelter(db,char,raw,action)
+        elif action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             area = action.removeprefix("depart:")
             road = area.startswith("road:")

@@ -8,7 +8,7 @@ import { useGameStore } from "../store/useGameStore";
 import { art,placement,LivingWorldStage,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
-type Roads={completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:{name:string;tier:number;enemy:string;lock:string}[]};
+type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:{name:string;tier:number;enemy:string;lock:string}[]};
 type Story = {
   roads?:Roads;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
@@ -90,7 +90,9 @@ export function MobileShell030() {
       const next=await request<Story>("/v030/command",token,{revision:state.revision,action,name,goal,origin,motive},controller.signal);
       if(ticket!==seq.current || next.revision<state.revision)return;
       if(next.revision===state.revision+1){
-        if(next.edge?.gear?.some((i,n)=>!i.now && state.edge?.gear?.[n]?.now))cue("item-break");
+        if((next.roads?.finished?.length||0)>(state.roads?.finished?.length||0)&&!state.edge)cue("chapter-complete");
+        else if(action.startsWith("tale:"))cue("story-consequence");
+        else if(next.edge?.gear?.some((i,n)=>!i.now && state.edge?.gear?.[n]?.now))cue("item-break");
         else if(next.edge?.sick && !state.edge?.sick)cue("combat-poison");
         else if(next.edge?.curse && !state.edge?.curse)cue("story-curse");
         else if(next.edge?.complete && !state.edge?.complete)cue("story-quest-complete");
@@ -229,7 +231,7 @@ export function MobileShell030() {
       </section>
     : state.done && packing ? <section className="story-panel prep">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
-        {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0||player.stamina<3} send={command}/>}
+        {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
         <h2>Снаряжение</h2>
         <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> {i.durability}/{i.max_durability} </span>)} </p>
         <div className="loot">{["dry_branch","bast"].map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
@@ -268,6 +270,13 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
  const [region,pick]=useState(0);
  const r=roads.regions[region], f=roads.formats[mode];
  return <div className="roads">
+   {!!roads.home.length && <h2>У очага</h2>}
+   {roads.home.map(tale=><details key={tale.title} className="tale"><summary>{tale.title}</summary>
+     <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
+   </details>)}
+   {roads.last && <p role="status">{roads.last}</p>}
+   {!!(roads.hints.length+roads.finished.length) && <details className="tale"><summary>Нити судьбы · завершено {roads.finished.length}/12</summary>
+   {roads.hints.map(h=><p key={h}>{h}</p>)}{roads.finished.map(h=><p key={h}>✓ {h}</p>)}</details>}
    <h2>За пределами тропы</h2>
    <div className="road-options">{roads.formats.map((item,i)=>
      <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>

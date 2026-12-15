@@ -117,7 +117,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     space = st.prologue_space
     active = current["edge"]
     if current["done"] and ((active and active.get("area")) or
-                            (not active and (action in ("rest","depart") or action.startswith("depart:")))):
+                            (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:"))))):
         await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action)
         if not active or not (char.narrative or {}).get("edge"):
             await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)

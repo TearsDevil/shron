@@ -87,39 +87,54 @@ function normalize(input) {
   return {regions,items,routes,events,chains,endings,aliases,report:{choices,guarded,questItems:[...questItems],warnings,retained:base.filter(e=>!replaced.has(e.id)).map(e=>e.id)}};
 }
 
-function explore({chains,events,endings}){
-  // Structural upper bound. Assume regular supplies, time and location are available.
+function explore({chains,events,endings,items}){
+  // Assume access to normal materials. Carry quest inventory strictly across outcomes.
   // Never set a flag just because a stage describes it.
+  const normal=new Set(items.map(i=>i.id));
   const results=[];
   for(const chain of chains){
     let states=[new Set()], found=new Set();
-    const stops=[];
+    const stops=[],gaps={};
     for(const s of chain.stages){
       const e=events.find(x=>x.id===s.event_ref),next=new Map();
+      if(e.region_id!==s.region_id)throw Error("Stage location "+e.id);
+      const offset=e.spawn_conditions.min_expedition_offset??s.min_expedition_offset;
+      if(!Number.isInteger(offset)||offset<0||offset!==s.min_expedition_offset)throw Error("Stage offset "+e.id);
+      if((e.spawn_context==="shelter_between_expeditions")!==(e.region_id==null))throw Error("Room "+e.id);
       for(const flags of states){
+        // Refusing or failing the rescue must not start the return-of-the-traveller chain.
+        if(chain.id==="CHN_045_01_SAVED_RETURN"&&s.stage===2&&!flags.has("FLAG_045_SAVED_MIRE_TRAVELER"))continue;
         const allowed=g=>(g.required_flags||g.requires_flags||[]).every(k=>flags.has(k))&&
           !(g.forbidden_flags||[]).some(k=>flags.has(k))&&
           (!g.available_if_any_flags?.length||g.available_if_any_flags.some(k=>flags.has(k)));
-        if(!allowed(s))continue;
+        let progressed=false;
+        const eligible=allowed(s)&&allowed(e.spawn_conditions);
+        if(!eligible){gaps[e.id]=(gaps[e.id]||0)+1;continue}
         for(const c of e.choices.filter(allowed)){
+          if((c.required_items||[]).some(key=>!normal.has(key)&&!flags.has(key)))continue;
           const finals=endings.filter(f=>f.chain_id===chain.id&&f.trigger_event===e.id&&f.trigger_choice===c.id);
           for(const o of c.outcomes){
             if(o.probability<=0)continue;
             const target=o.triggers_ending||o.ending_id;
             for(const f of finals)if((!target||target===f.id)&&allowed(f)&&(f.assert_after||[]).every(k=>o.set_flags?.includes(k)))found.add(f.id);
-            const x=new Set([...flags,...(o.set_flags||[])]);
+            if(finals.length&&!finals.some(f=>f.id===target&&allowed(f)))continue;
+            progressed=true;
+            const x=new Set([...flags,...(o.set_flags||[]),...(o.grant_items||[])]);
+            for(const id of c.consume_items||[])x.delete(id);
             next.set([...x].sort().join("|"),x);
           }
         }
+        if(!progressed)gaps[e.id]=(gaps[e.id]||0)+1;
       }
       states=[...next.values()];
       if(!states.length){stops.push(e.id);break}
     }
     const missing=endings.filter(f=>f.chain_id===chain.id&&!found.has(f.id)).map(f=>f.id);
-    results.push({chain:chain.id,reached:found.size,missing,stops});
+    results.push({chain:chain.id,reached:found.size,missing,stops,gaps});
   }
   return results;
 }
+
 
 const read=name=>JSON.parse(fs.readFileSync(new URL(name+".json",import.meta.url),"utf8"));
 const input=read("base");
@@ -129,6 +144,6 @@ assert.deepEqual(result.report,read("report"));
 assert.deepEqual(result.report.warnings,[]);
 const coverage=explore(result);
 assert.equal(coverage.reduce((n,row)=>n+row.reached,0),39);
-assert.ok(coverage.every(row=>!row.missing.length&&!row.stops.length));
+assert.ok(coverage.every(row=>!row.missing.length&&!row.stops.length&&!Object.keys(row.gaps).length));
 console.log(JSON.stringify({report:result.report,coverage},null,2));
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(result,null,2),{flag:"wx"});

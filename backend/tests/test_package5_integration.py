@@ -342,3 +342,30 @@ async def test_road_resume_and_duplicates(test_client,monkeypatch):
     assert (await post(12,"path:0")).status_code==409
     state=await twice(12,"home")
     assert state["roads"]["completed"]==1 and not state["roads"]["regions"][1]["lock"]
+
+
+@pytest.mark.asyncio
+async def test_shelter_choice_atomic(test_client,monkeypatch):
+    from app.domains.hut import service
+    from app.models.game import HutPhase
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    auth=(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json()
+    headers={"Authorization":"Bearer "+auth["access_token"]}
+    async with sessions() as db:
+        char=await db.get(Character,uuid.UUID(auth["snapshot"]["me"]["id"]))
+        char.onboarding_step=5
+        char.narrative={"resident":True,"revision":9,"road_turn":4}
+        await db.commit()
+    monkeypatch.setattr(service,"compute_msk_cycle",lambda:(HutPhase.DAY,1))
+    async def snapshot():
+        return (await client.get("/v030/snapshot",headers=headers)).json()
+    home=(await snapshot())["roads"]["home"]
+    assert home and "probability" not in str(home)
+    action=home[0]["choices"][0]["id"]
+    async def send(rev):
+        return await client.post("/v030/command",headers=headers,json={"revision":rev,"action":action})
+    results=await asyncio.gather(send(9),send(9))
+    assert all(r.status_code==200 and r.json()["revision"]==10 for r in results)
+    assert (await send(10)).status_code==409
+    assert (await snapshot())["roads"]["last"]
