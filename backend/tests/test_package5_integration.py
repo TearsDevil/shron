@@ -369,3 +369,38 @@ async def test_shelter_choice_atomic(test_client,monkeypatch):
     assert all(r.status_code==200 and r.json()["revision"]==10 for r in results)
     assert (await send(10)).status_code==409
     assert (await snapshot())["roads"]["last"]
+
+
+@pytest.mark.asyncio
+async def test_atomic_final_and_isolation(test_client,monkeypatch):
+    from app.domains.hut import service
+    from app.domains.world import saga
+    from app.models.game import HutPhase
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    auths=[(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json() for _ in range(2)]
+    chain=list(saga.chains.values())[-1]
+    scene=saga.scenes[chain["stages"][-1]["event_ref"]]
+    ending=next(f for f in saga.endings.values() if f["trigger_event"]==scene["id"])
+    params={"revision":44,"resident":True,"road_turn":20,"road_flags":ending["required_flags"],
+            "fate":{"progress":{chain["id"]:[len(chain["stages"])-1,0]}}}
+    async with sessions() as db:
+        for a in auths:
+            hero=await db.get(Character,uuid.UUID(a["snapshot"]["me"]["id"]))
+            hero.onboarding_step=5
+            hero.narrative=params
+        await db.commit()
+    phase=HutPhase.DAY if "day" in scene["spawn_conditions"]["time_of_day"] else HutPhase.NIGHT
+    monkeypatch.setattr(service,"compute_msk_cycle",lambda:(phase,1))
+    headers=[{"Authorization":"Bearer "+a["access_token"]} for a in auths]
+    action="tale:"+scene["id"]+":"+ending["trigger_choice"]
+    async def send(revision):
+        return await client.post("/v030/command",headers=headers[0],json=dict(action=action,revision=revision))
+    replies=await asyncio.gather(send(44),send(44))
+    assert all(r.status_code==200 and r.json()["roads"]["finished"]==[ending["title"]] for r in replies)
+    assert (await send(45)).status_code==409
+    assert not (await client.get("/v030/snapshot",headers=headers[1])).json()["roads"]["finished"]
+    async with sessions() as db:
+        hero=await db.get(Character,uuid.UUID(auths[0]["snapshot"]["me"]["id"]))
+        assert len(hero.narrative["fate"]["effects"])==len(ending["mods"])
+        assert sum(ending["title"] in e.get("text","") for e in hero.biography_log)==1

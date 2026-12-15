@@ -274,7 +274,7 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    {roads.home.map(tale=><details key={tale.title} className="tale"><summary>{tale.title}</summary>
      <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
    </details>)}
-   {roads.last && <p role="status">{roads.last}</p>}
+   {roads.last && <details className="tale" key={roads.last} open={!!roads.last.includes(" · ")}><summary>Последняя запись</summary><p>{roads.last}</p></details>}
    {!!(roads.hints.length+roads.finished.length) && <details className="tale"><summary>Нити судьбы · завершено {roads.finished.length}/12</summary>
    {roads.hints.map(h=><p key={h}>{h}</p>)}{roads.finished.map(h=><p key={h}>✓ {h}</p>)}</details>}
    <h2>За пределами тропы</h2>

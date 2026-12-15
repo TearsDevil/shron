@@ -57,3 +57,16 @@ def test_modifiers_are_bounded_and_expire():
     assert not list(saga.offer({},None,"day"))
     assert not list(saga.offer({"road_turn":50,"road_flags":["FLAG_045_LEFT_TRAVELER"]},"REG_045_BLACKWOODS","day")) or all(
         e["id"]!="EVT_045_R1A_CHN01_S2" for e in saga.offer({"road_turn":50,"road_flags":["FLAG_045_LEFT_TRAVELER"]},"REG_045_BLACKWOODS","day"))
+
+
+def test_pending_scene_old_reader_and_resume():
+    key="EVT_045_R1B_CHN03_S1"
+    edge={"encounter":key,"visited":[key],"foe":9}
+    x.store_scene(edge)
+    assert not edge.get("encounter") and edge["foe"]==9
+    resumed=json.loads(json.dumps(edge))
+    x.restore_scene(resumed)
+    assert resumed["encounter"]==key and resumed["foe"]==9
+    edge["visited"].append("other")
+    x.restore_scene(edge)
+    assert not edge.get("encounter")

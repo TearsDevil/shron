@@ -141,6 +141,18 @@ def start(raw, edge, code, items):
     core.check(n in destinations(raw,edge), "Сейчас здесь тихо. Выбери другую область")
 
 
+def store_scene(edge):
+    # A 0.4.6 client can always retreat. Never write a new ID into its event lookup.
+    if edge.get("encounter") in saga.scenes:
+        edge["scene047"] = edge.pop("encounter")
+
+
+def restore_scene(edge):
+    key=edge.pop("scene047",None)
+    if key and key in saga.scenes and not edge.get("encounter") and edge["visited"][-1:]==[key]:
+        edge["encounter"]=key
+
+
 def step_cost(edge):
     return 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
 
