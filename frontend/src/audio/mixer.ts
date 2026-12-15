@@ -1,3 +1,5 @@
+import {trims} from "./trims";
+
 type Channel = "music"|"ambient"|"effects";
 export type Levels = Record<Channel,number>;
 const defaults:Levels={music:18,ambient:22,effects:35};
@@ -12,6 +14,7 @@ try {
 
 type Voice={media:HTMLAudioElement;bus:GainNode;name:string};
 let context:AudioContext|undefined;
+let limiter:DynamicsCompressorNode|undefined;
 const loops:Partial<Record<"music"|"ambient",Voice>>={};
 const retiring=new Set<Voice>();
 const effects=new Set<Voice>();
@@ -33,12 +36,43 @@ function voice(name:string,loop:boolean):Voice {
   media.preload="none";
   const bus=context!.createGain();
   bus.gain.value=0;
-  context!.createMediaElementSource(media).connect(bus).connect(context!.destination);
+  const ctx=context!;
+  if(!limiter){
+    limiter=ctx.createDynamicsCompressor();
+    limiter.threshold.value=-8;
+    limiter.ratio.value=14;
+    limiter.knee.value=5;
+    limiter.attack.value=.003;
+    limiter.release.value=.18;
+    limiter.connect(ctx.destination);
+  }
+  const trim=ctx.createGain();
+  trim.gain.value=trims[name]??1;
+  const envelope=ctx.createGain();
+  envelope.gain.value=0;
+  ctx.createMediaElementSource(media).connect(trim).connect(envelope).connect(bus).connect(limiter);
+  // Smooth abrupt waveform boundaries separately from channel volume and scene fades.
+  const shape=()=>{
+    if(!Number.isFinite(media.duration)||media.paused)return;
+    const now=ctx.currentTime, remaining=media.duration-media.currentTime;
+    const fade=loop ? .12 : .012;
+    if(remaining<=0)return;
+    const g=envelope.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(0,now);
+    g.linearRampToValueAtTime(1,now+Math.min(remaining/3,fade));
+    g.setValueAtTime(1,now+Math.max(remaining*2/3,remaining-fade));
+    g.linearRampToValueAtTime(0,now+remaining);
+  };
+  media.onplaying=shape;
+  media.onseeked=shape;
   media.src=url(name);
   return {name,bus,media};
 }
 
 function release(v:Voice){
+  v.media.onplaying=null;
+  v.media.onseeked=null;
   v.media.onended=null;
   v.media.onerror=null;
   v.media.pause();
@@ -145,6 +179,7 @@ export function listen(){
     delete loops.music;
     delete loops.ambient;
     void context?.close().catch(()=>{});
+    limiter=undefined;
     context=undefined;
   }
 }

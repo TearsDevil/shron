@@ -25,6 +25,18 @@ try {
   const sounds=[];
   page.on("request",req=>{if(req.url().includes("/assets/046/"))sounds.push(req.url())});
   await page.addInitScript(()=>{
+    const make=AudioContext.prototype.createDynamicsCompressor;
+    AudioContext.prototype.createDynamicsCompressor=function(){
+      const node=make.call(this);
+      const probe=this.createAnalyser();
+      node.connect(probe);
+      window.outputLevel=()=>{
+        const pcm=new Float32Array(probe.fftSize);
+        probe.getFloatTimeDomainData(pcm);
+        return pcm.reduce((n,v)=>Math.max(n,Math.abs(v)),0);
+      };
+      return node;
+    };
     const Native=window.Audio;
     window.testVoices=[];
     window.Audio=class extends Native{constructor(){super();window.testVoices.push(this)}};
@@ -64,6 +76,7 @@ try {
   assert.equal(sounds.length,0);
   await page.getByRole("button",{name:"Настроить звук"}).click();
   await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused&&v.currentTime>0).length===2);
+  await page.waitForFunction(()=>window.outputLevel?.()>.0001);
   await page.getByRole("slider",{name:"Музыка"}).press("Home");
   await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused).length===1);
   await page.evaluate(()=>{
@@ -73,6 +86,11 @@ try {
   assert.ok(await page.evaluate(()=>window.testVoices.every(v=>v.paused)));
   await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))});
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused));
+  await page.evaluate(()=>{
+    const track=window.testVoices.find(v=>v.loop&&!v.paused);
+    track.currentTime=track.duration-.35;
+  });
+  await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");

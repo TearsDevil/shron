@@ -1,7 +1,7 @@
 {
-  "version": "0.4.5",
-  "rollback": "3bf5fd31ca35b5a8beec8ca0c6350fc287f19b11",
-  "rollback_deploy": "dep-dcg71q3l550s73e25bag",
+  "version": "0.4.6",
+  "rollback": "fd759b2319acd1934a83fa658ca0a990ab3e31c4",
+  "rollback_deploy": "dep-dcgdbcq9lscs73ceaoi0",
   "revision": "0003_last_hearth",
-  "changes": "За пределами тропы"
+  "changes": "Голоса Чернолесья"
 }
