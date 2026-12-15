@@ -42,6 +42,9 @@ export interface InventoryItem {
 }
 export interface ResidentPublic {
   in_home?:boolean;
+  motion_rev?:number;
+  walk?:{path:[number,number][];ms:number;rev:number};
+  activity?:string;
   id: string;
   name: string;
   appearance?: { preset?: string };

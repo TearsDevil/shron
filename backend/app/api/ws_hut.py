@@ -1,5 +1,9 @@
 from __future__ import annotations
 import uuid
+import asyncio
+import time
+from app.api.talk import history
+from app.models.game import Hut
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
@@ -38,18 +42,27 @@ async def hut_websocket_endpoint(
         online_ids = await ws_manager.get_online_char_ids(hut_id)
         async with AsyncSessionLocal() as db:
             snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
+            lines = history(await db.get(Hut, hut_id))
             me_public = serialize_character_public(
                 (await db.execute(select(Character).where(Character.id == char_id))).scalar_one(),
                 online_ids,
             )
         await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
+        await ws_manager.send_personal(hut_id, char_id, "LETTERS", {"lines":lines}, session_id=active_sid)
         await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         while True:
-            msg = await websocket.receive_json()
+            raw = await asyncio.wait_for(websocket.receive_text(), timeout=40)
+            if len(raw)>256 or time.time() >= claims["exp"]:
+                await websocket.close(code=4401)
+                break
+            import json
+            msg = json.loads(raw)
             ws_manager.touch(hut_id, char_id, active_sid)
             msg_type = msg.get("type") if isinstance(msg, dict) else None
             if msg_type == "PING":
                 await ws_manager.send_personal(hut_id, char_id, "PONG", {"ts": active_sid}, session_id=active_sid)
+    except (TimeoutError, ValueError, KeyError):
+        await websocket.close(code=4408)
     except WebSocketDisconnect:
         pass
     finally:
