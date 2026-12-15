@@ -17,6 +17,8 @@ interface GameStore {
   snapshot: HutSnapshot | null;
   craftingBook: CraftingBook | null;
   isLoading: boolean;
+  restoring: boolean;
+  reconnecting: boolean;
   error: string | null;
   activeModal: ModalKind;
   toast: string | null;
@@ -46,6 +48,7 @@ interface GameStore {
   toggleEquip: (itemId: string, equip: boolean) => Promise<void>;
 }
 let wsInstance: WebSocket | null = null;
+let pending: AbortController | undefined;
 let reconnectTimer: number | null = null;
 let toastTimer: number | null = null;
 let heartbeat: number | undefined;
@@ -85,7 +88,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     ws.addEventListener("close",()=>document.removeEventListener("visibilitychange",ping));
     ws.onopen = () => {
       if (wsInstance !== ws) return;
-      set({ wsConnected: true });
+      set({ wsConnected: true, reconnecting:false });
       ping();
       heartbeat=window.setInterval(ping,15000);
     };
@@ -151,7 +154,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         window.clearInterval(heartbeat);
         const current=get().snapshot;
         if(current)set({snapshot:{...current,residents:current.residents.map(r=>({...r,is_online:false,walk:undefined}))}});
-        set({ wsConnected: false });
+        set({ wsConnected: false, reconnecting:true });
         reconnectTimer = window.setTimeout(() => connectWs(hutId, token), 2500);
       }
     };
@@ -160,6 +163,8 @@ export const useGameStore = create<GameStore>((set, get) => {
     token: null,
     snapshot: null,
     craftingBook: null,
+    restoring:false,
+    reconnecting:false,
     isLoading: true,
     error: null,
     activeModal: "NONE",
@@ -169,10 +174,15 @@ export const useGameStore = create<GameStore>((set, get) => {
     initGame: async () => {
       useLetters.setState({lines:[]});
       const current = ++lifecycle;
-      openTelegramFullscreen();
-      set({ isLoading: true, error: null });
+      pending?.abort();
+      const attempt = pending = new AbortController();
+      const timeout = window.setTimeout(() => attempt.abort(), 35000);
+      set({ isLoading: true, restoring:false, error: null });
       try {
-        const auth = await gameApi.authTelegram();
+        openTelegramFullscreen();
+        const auth = await gameApi.authTelegram(attempt.signal, () => {
+          if (current === lifecycle) set({restoring:true});
+        });
         if (current !== lifecycle) return;
         set({
           token: auth.access_token,
@@ -184,12 +194,16 @@ export const useGameStore = create<GameStore>((set, get) => {
         if (current !== lifecycle) return;
         set({
           isLoading: false,
-          error: err instanceof Error ? err.message : "Не удалось войти в избу",
+          error: attempt.signal.aborted ? "Сервер долго не отвечает" : "Проверьте связь и откройте игру из @ShronGameBot",
         });
+      } finally {
+        window.clearTimeout(timeout);
+        if (pending===attempt) pending=undefined;
       }
     },
     disposeGame: () => {
       lifecycle++;
+      pending?.abort();
       window.clearInterval(heartbeat);
       if (reconnectTimer !== null) {
         window.clearTimeout(reconnectTimer);

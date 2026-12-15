@@ -9,3 +9,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 import "./styles/living.css";
 import "./styles/survival.css";
+
+import "./styles/gate.css";

@@ -71,8 +71,15 @@ try {
 
   page.setDefaultTimeout(8000);
   page.on("response", r=>{if(r.status()>=400 && r.url().includes("assets/"))errors.push(r.url())});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route("**/auth/telegram",async route=>{await gate;await route.continue()});
   await page.goto(url,{waitUntil:"domcontentloaded"});
+  await page.locator(".night-gate [role=progressbar]").waitFor();
+  await shot("gate");
+  release();
   await page.getByRole("button",{name:"Травница"}).waitFor();
+  await page.unroute("**/auth/telegram");
   assert.equal(sounds.length,0);
   await page.getByRole("button",{name:"Настроить звук"}).click();
   await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused&&v.currentTime>0).length===2);
