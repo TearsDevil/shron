@@ -164,6 +164,9 @@ try {
   assert.ok(await page.getByRole('heading',{name:/Общая лавка/}).isVisible());
   await shot("council");
   await page.locator(".council button").nth(1).click();
+  await page.getByText(/Получить сухой сук/).click();
+  await page.getByText(/По одному в день/).waitFor();
+  await page.getByText("Последние операции").click();
   await shot("stock");
   assert.doesNotMatch(await page.locator(".community").innerText(),/[a-z]+_[a-z]+|rags/);
   await page.locator(".wax-close").click();

@@ -82,14 +82,28 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
  return <div>
   <small role="status">{note||hut.world_flags.community_note}</small>
   {repair ? <>
+   <h3>Общее дело · укрепить дверь</h3>
+   <p>{hut.door_hp===hut.door_max_hp?"Дверь укреплена полностью.":"До полной прочности нужно сучьев · "+Math.ceil((hut.door_max_hp-hut.door_hp)/15)} Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
    {hut.door_hp<hut.door_max_hp && <button className="iron-btn" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
-    {needBranch?"Внеси сук в запасы":"Укрепить дверь · +15 за сук"}</button>}
+    {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</button>}
    <h3>Общая лавка · {hut.world_flags.bench_parts||0}/3</h3>
    <p>Каждый житель сможет раз в сутки восстановить до 15 сил в избе. Новый день в полночь по Москве.</p>
    {(hut.world_flags.bench_parts||0)<3 ?
     <button className="birch-choice" disabled={busy||!materials.some(i=>i.template_code==="dry_branch")} onClick={()=>act("build_bench")}>Отдать сухой сук из сумки</button> :
     <button className="birch-choice" disabled={busy||me.stamina>=me.max_stamina} onClick={()=>act("rest_bench")}>Передохнуть</button>}
   </> : <>
+   {hut.allowance && <details>
+     <summary>Получить сухой сук · свободно {hut.allowance.available}</summary>
+     <p>По одному в день. Для печи и двери оставляем {hut.allowance.reserve}.</p>
+     {hut.allowance.reason?<small>{hut.allowance.reason}</small>:
+       <button className="birch-choice" disabled={busy} onClick={()=>act("take_branch")}>Взять один в сумку</button>}
+   </details>}
+   <details><summary>Последние операции</summary>
+    {!hut.world_flags.ledger053?.length && <p>Новых записей пока нет.</p>}
+    {hut.world_flags.ledger053?.map(({line,delta},i)=><div key={i}>
+      <small>{line}</small><div className="stock">{Object.entries(delta).map(([k,n])=>
+        <span key={k}><Goods code={k}/> {n>0?"+":""}{n}</span>)}</div></div>)}
+   </details>
    <details><summary>Внести в ларь</summary>
     {!materials.length && <p>В сумке нет материалов.</p>}
     {materials.map(i=><button key={i.id} className="birch-choice" disabled={busy} onClick={()=>act(i.template_code)}>

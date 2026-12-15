@@ -166,7 +166,17 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     now = datetime.now(timezone(timedelta(hours=3)))
     key = str(char.id)
     tally = dict(flags.get("gifts", {}))
-    if body.code == "rest_bench":
+    if body.code == "take_branch":
+        from app.domains.hut.stores import allowance
+        issue = allowance(flags, stock, char, now)
+        if issue["reason"]:
+            raise HTTPException(409, issue["reason"])
+        stock["dry_branch"] -= 1
+        flags["issued053"] = {k: v for k, v in flags.get("issued053", {}).items() if v == issue["day"]}
+        flags["issued053"][key] = issue["day"]
+        await grant_item_to_character(db, char.id, hut_id, "dry_branch", "RESOURCE", 1, "Сухой сук")
+        note = "Выдан сухой сук · 1"
+    elif body.code == "rest_bench":
         if flags.get("bench_parts", 0) < 3 or char.stamina >= char.max_stamina:
             raise HTTPException(409, "Нужна готовая лавка и усталость")
         if (char.narrative or {}).get("room", "izba") != "izba":
@@ -193,8 +203,12 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         if house.door_hp>=house.door_max_hp or stock.get("dry_branch",0)<1:
             raise HTTPException(409,"Для ремонта нужен сухой сук и повреждённая дверь")
         stock["dry_branch"]-=1
-        house.door_hp=min(house.door_max_hp,house.door_hp+15)
-        note="Укреплена дверь"
+        gain = min(15, house.door_max_hp - house.door_hp)
+        house.door_hp += gain
+        repairs = dict(flags.get("repairs053", {}))
+        repairs[key] = repairs.get(key, 0) + gain
+        flags["repairs053"] = repairs
+        note = f"Укреплена дверь · +{gain}"
     elif body.code=="unlock":
         rooms={r.room_code:r for r in (await db.scalars(select(HutRoom).where(HutRoom.hut_id==hut_id).with_for_update())).all()}
         floor=next((f for f in floors if not rooms[f["id"]].is_unlocked),None)
@@ -230,6 +244,11 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     if body.code != "rest_bench":
         line = f"{now:%d.%m %H:%M} · {char.name} · {note}"
         flags["chronicle"] = [line, *flags.get("chronicle", [])[:11]]
+    changes = {k: v - house.shared_storage.get(k, 0) for k, v in stock.items()
+               if v != house.shared_storage.get(k, 0)}
+    if changes:
+        entry = {"line": line, "delta": changes}
+        flags["ledger053"] = [entry, *flags.get("ledger053", [])[:19]]
     house.shared_storage=stock
     house.world_flags={**flags,"community_rev":body.revision+1,"community_note":note}
     await db.commit()
