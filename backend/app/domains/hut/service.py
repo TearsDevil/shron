@@ -304,6 +304,7 @@ class HutService:
         server_phase, server_day, countdown = compute_msk_cycle()
         import time as clock
         from app.domains.hut.hearth import public
+        from app.domains.hut.stores import allowance
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         snapshot = game_data_manager.current
@@ -322,7 +323,8 @@ class HutService:
                 "tunnel_level": hut.tunnel_level,
                 "shared_storage": dict(hut.shared_storage or {}),
                 "peddler_stock": dict(hut.peddler_stock or {}),
-                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k != "_talk"},
+                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053")},
+                "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
                 "hearth": public(hut.world_flags or {}, int(clock.time())),
                 "max_players": snapshot.balance.hut.max_players,
             },
