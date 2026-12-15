@@ -42,6 +42,8 @@ export interface InventoryItem {
 }
 export interface ResidentPublic {
   in_home?:boolean;
+  away?:boolean;
+  on_road?:boolean;
   motion_rev?:number;
   walk?:{path:[number,number][];ms:number;rev:number};
   activity?:string;

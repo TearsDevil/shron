@@ -61,6 +61,9 @@ export function Talk(){
     {open&&createPortal(<div className="hut-talk" role="dialog" aria-label="Чат общины" ref={box}>
       <section><div className="talk-row"><strong>Разговор у огня</strong><button onClick={()=>toggle(false)}>Свернуть</button></div>
       <small role="status">{wsConnected?status||"На связи":"Восстанавливаем связь…"}</small>
+      <details className="hut-roster"><summary>Жители · {snapshot!.residents.filter(r=>r.is_online&&!r.away).length} на связи</summary>
+        {snapshot!.residents.map(r=><div key={r.id}>{r.name} · {!wsConnected?"связь потеряна":!r.is_online?"офлайн":r.away?"отошёл":r.on_road?"в походе":!r.in_home?"вне избы":r.walk?"идёт":r.activity||(r.room_location==="izba"?"в избе":"в клети")}</div>)}
+      </details>
       <div className="talk-log" ref={log} role="log">
         {!visible.length&&<p>Здесь слышат только свои. Договоритесь, кто принесёт дрова.</p>}
         {visible.map(m=><article key={m.id}><strong>{m.sender===me?"Вы":m.name}</strong> · {new Date(m.at).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}

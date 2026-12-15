@@ -241,6 +241,49 @@ try {
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });
   assert.equal(guest.status(), 401);
   assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0003_last_hearth");
+  if(process.argv[2]==="390" && process.env.GITHUB_ACTIONS==="true"){
+    const {execFileSync}=await import("node:child_process");
+    const {fileURLToPath}=await import("node:url");
+    const ids=execFileSync("python",["../qa/peers051.py"],{
+      cwd:fileURLToPath(new URL("../backend/",import.meta.url)),
+      env:{...process.env,PYTHONPATH:"."},encoding:"utf8"
+    }).trim().split("\n").pop().split(" ").map(Number);
+    async function openPeer(id){
+      const peer=await page.context().newPage();
+      peer.setDefaultTimeout(12000);
+      peer.on("pageerror",error=>errors.push(error.message));
+      await peer.route("https://telegram.org/**",route=>route.fulfill({contentType:"application/javascript",body:""}));
+      await peer.route("https://fonts.googleapis.com/**",route=>route.fulfill({body:""}));
+      await peer.addInitScript(initData=>{window.Telegram={WebApp:{initData,platform:"ios",ready(){},expand(){},
+        isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},
+        disableVerticalSwipes(){},requestFullscreen(){}}}},initData(id));
+      await peer.goto(url,{waitUntil:"domcontentloaded"});
+      await peer.locator(".home").waitFor();
+      return peer;
+    }
+    const a=await openPeer(ids[0]),b=await openPeer(ids[1]);
+    await b.locator(".neighbor small").filter({hasText:"Родан"}).waitFor();
+    await a.locator(".fixture.stove").click();
+    await b.waitForFunction(()=>Math.abs(parseFloat(document.querySelector(".neighbor").style.left)-165/5.4)<.1);
+    await a.getByText(/Уложить растопку/).click();
+    await a.getByText("Высечь искру").click();
+    await b.locator(".hearth-scene[data-fire=burning]").waitFor();
+    await a.locator(".wax-close").click();
+    await a.locator(".hatch_stand").click();
+    await a.locator(".stairs").waitFor();
+    await b.locator(".neighbor").waitFor({state:"detached"});
+    for(const p of [a,b])await p.locator(".talk-key").click();
+    for(const [from,to,line] of [[a,b,"Печь горит"],[b,a,"Несу дрова"]]){
+      await from.locator(".hut-talk input").fill(line);
+      await from.getByText("Послать").click();
+      await to.getByText(line,{exact:true}).waitFor();
+    }
+    await a.reload({waitUntil:"domcontentloaded"});
+    await a.locator(".talk-key").click();
+    await a.getByText("Несу дрова",{exact:true}).waitFor();
+    assert.equal(await a.getByText("Печь горит",{exact:true}).count(),1);
+    console.log("051 TWO PLAYERS: signed sessions, movement, fire, cellar, two-way chat, reconnect");
+  }
   assert.deepEqual(errors, []);
   console.log("Mobile Chromium: single scene, fullscreen request, signed initData, WebSocket, stove; storage revision verified");
 } finally {

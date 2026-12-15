@@ -78,12 +78,16 @@ export const useGameStore = create<GameStore>((set, get) => {
     }
     const ws = new WebSocket(buildWsUrl(hutId), ["shron", token]);
     wsInstance = ws;
+    const ping=()=>{
+      if(wsInstance===ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:"PING",hidden:document.hidden}));
+    };
+    document.addEventListener("visibilitychange",ping);
+    ws.addEventListener("close",()=>document.removeEventListener("visibilitychange",ping));
     ws.onopen = () => {
       if (wsInstance !== ws) return;
       set({ wsConnected: true });
-      heartbeat = window.setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "PING" }));
-      }, 15000);
+      ping();
+      heartbeat=window.setInterval(ping,15000);
     };
     let busy=false, again=false;
     const refresh=async()=>{
@@ -119,6 +123,10 @@ export const useGameStore = create<GameStore>((set, get) => {
           set({ snapshot: msg.payload as HutSnapshot });
         } else if(msg.type==="LETTERS")receive((msg.payload as {lines:Letter[]}).lines);
         else if(msg.type==="LETTER")receive([msg.payload as Letter]);
+        else if(msg.type==="PRESENCE"){
+          const m=msg.payload as {id:string;away:boolean};
+          patch(m.id,r=>({...r,away:m.away}));
+        }
         else if(msg.type==="WALK"){
           const m=msg.payload as {id:string;from:string;room:string;end:[number,number];path:[number,number][];rev:number;ms:number;action:string};
           if(!get().snapshot?.residents.some(r=>r.id===m.id&&r.is_online&&r.in_home)){void refresh();return}

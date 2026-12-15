@@ -60,13 +60,22 @@ async def hut_websocket_endpoint(
             ws_manager.touch(hut_id, char_id, active_sid)
             msg_type = msg.get("type") if isinstance(msg, dict) else None
             if msg_type == "PING":
+                if ws_manager.visibility(hut_id, char_id, active_sid, msg.get("hidden") is True):
+                    await ws_manager.broadcast_hut(hut_id,"PRESENCE",{
+                        "id":str(char_id),"away":ws_manager.away(hut_id,char_id)
+                    },exclude_char_id=char_id)
                 await ws_manager.send_personal(hut_id, char_id, "PONG", {"ts": active_sid}, session_id=active_sid)
     except (TimeoutError, ValueError, KeyError):
         await websocket.close(code=4408)
     except WebSocketDisconnect:
         pass
     finally:
+        before = ws_manager.away(hut_id,char_id)
         went_offline = await ws_manager.disconnect(hut_id, char_id, active_sid)
+        if not went_offline and before != ws_manager.away(hut_id,char_id):
+            await ws_manager.broadcast_hut(hut_id,"PRESENCE",{
+                "id":str(char_id),"away":ws_manager.away(hut_id,char_id)
+            },exclude_char_id=char_id)
         if went_offline:
             await ws_manager.broadcast_hut(
                 hut_id,

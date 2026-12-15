@@ -55,9 +55,13 @@
 
 .hearth-scene .traveller{transform-origin:50% 100%}
 .hearth-scene .neighbor small{display:block;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe0a5;background:#1c120bda;padding:2px 5px;border-radius:4px}
-.hearth header .talk-key{min-width:44px;min-height:44px;padding:3px}
+.hearth header .talk-key{position:absolute;right:10px;top:calc(100% - 10px);min-width:44px;min-height:44px;padding:3px}
+.hearth header{pointer-events:none}
+.hearth header button,.hearth header .sound-settings{pointer-events:auto}
 .hut-talk{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;background:#10090788;color:#f4dfb9}
 .hut-talk section{display:flex;flex-direction:column;box-sizing:border-box;width:min(100%,480px);height:min(82%,560px);padding:14px 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(155deg,#362618,#160f0a);border-top:2px solid #997446;gap:6px}
+.hut-roster{max-height:35%;overflow:auto;touch-action:pan-y;overflow-wrap:anywhere}
+.hut-roster summary{padding:5px 0}
 .talk-log{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;overflow-wrap:anywhere}
 .talk-log article{padding:10px 0;border-bottom:1px solid #ac86563d}
 .talk-log p{margin:5px 0}

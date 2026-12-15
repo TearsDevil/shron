@@ -13,6 +13,7 @@ class SocketSessionEntry:
     hut_id: uuid.UUID
     char_id: uuid.UUID
     websocket: WebSocket
+    away: bool = False
     last_activity: float = field(default_factory=time.monotonic)
 class HutConnectionManager:
     """
@@ -43,6 +44,17 @@ class HutConnectionManager:
         )
         logger.info("WS подключен: hut=%s char=%s sid=%s", hut_key, char_key, sid)
         return sid
+    def away(self, hut_id, char_id):
+        tabs = self._sessions.get(str(hut_id), {}).get(str(char_id), {})
+        return bool(tabs) and all(t.away for t in tabs.values())
+
+    def visibility(self, hut_id, char_id, sid, hidden):
+        before = self.away(hut_id, char_id)
+        tab = self._sessions.get(str(hut_id), {}).get(str(char_id), {}).get(sid)
+        if tab:
+            tab.away = hidden
+        return before != self.away(hut_id, char_id)
+
     def touch(self, hut_id: uuid.UUID, char_id: uuid.UUID, session_id: str) -> None:
         entry = self._sessions.get(str(hut_id), {}).get(str(char_id), {}).get(session_id)
         if entry is not None:

@@ -76,6 +76,7 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "genetics": genetics,
     }
 def serialize_character_public(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    from app.ws.manager import ws_manager
     online_set = set(str(x) for x in online_ids)
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
     x, y = char.pos_x, char.pos_y
@@ -101,6 +102,8 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
         },
         "customization_completed": bool(char.customization_completed),
         "is_online": str(char.id) in online_set,
+        "away": ws_manager.away(char.hut_id,char.id),
+        "on_road": bool((char.narrative or {}).get("edge")) or char.status.value=="EXPEDITION",
         "motion_rev": (char.narrative or {}).get("revision",0),
         "in_home":char.status.value not in ("EXPEDITION","TUNNEL_NIGHT","RAID") and bool((char.narrative or {}).get("resident") or char.onboarding_step>=5) and not (char.narrative or {}).get("edge"),
         "room_location": char.room_location,
