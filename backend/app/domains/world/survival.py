@@ -204,7 +204,9 @@ def warning(choice, hp=None):
 def present(char, edge):
     if "region" in edge:
         from app.domains.world import expedition
-        return expedition.present(char,edge)
+        visible = dict(edge)
+        expedition.restore_scene(visible)
+        return expedition.present(char,visible)
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
@@ -405,7 +407,11 @@ async def advance(db, char, action):
         rest(char, raw, now, warmth(flags, raw, now))
         if flags.get("stove044", {}).get("until", 0) > now:
             char.has_chill = False
-        if action != "rest":
+        if action.startswith("tale:"):
+            from app.domains.world import expedition
+            check(not recovery(raw) and char.status==CharacterStatus.IDLE,"Сначала восстановись")
+            await expedition.shelter(db,char,raw,action)
+        elif action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             area = action.removeprefix("depart:")
             road = area.startswith("road:")
@@ -439,7 +445,10 @@ async def advance(db, char, action):
             raw["edge"] = edge
     elif "region" in edge:
         from app.domains.world import expedition
+        expedition.restore_scene(edge)
         await expedition.advance(db,char,raw,edge,action)
+        if raw.get("edge"):
+            expedition.store_scene(edge)
     elif action == "home":
         await finish(db,char,raw,edge)
     elif action == "retreat" and edge.get("event"):

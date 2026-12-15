@@ -1,7 +1,7 @@
 {
-  "version": "0.4.6",
-  "rollback": "fd759b2319acd1934a83fa658ca0a990ab3e31c4",
-  "rollback_deploy": "dep-dcgdbcq9lscs73ceaoi0",
+  "version": "0.4.7",
+  "rollback": "f1de11652ba87f09b98efc4922ed87b31a6687a9",
+  "rollback_deploy": "dep-dcgdh1k9v7es7396epl0",
   "revision": "0003_last_hearth",
-  "changes": "Голоса Чернолесья"
+  "changes": "Нити судьбы"
 }

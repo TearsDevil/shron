@@ -1,0 +1,48 @@
+name: Read production after 046 merge
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/verify-base046.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'feature/0.4.7-fate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check published version, database, bot and static content
+        run: |
+          python -u - <<'PY'
+          import json, time, urllib.request
+          def get(path):
+              with urllib.request.urlopen("https://shron-game.onrender.com"+path,timeout=25) as r:
+                  assert r.status==200
+                  print(path, r.status)
+                  return r.read()
+          for attempt in range(31):
+              try:
+                  health=json.loads(get("/health"))
+                  print(health.get("version"),health.get("balance_version"))
+                  assert health["status"]=="ok" and health["version"]==health["balance_version"]=="0.4.6"
+                  ready=json.loads(get("/ready"))
+                  assert ready["status"]=="ok" and ready["database_revision"]=="0003_last_hearth"
+                  bot=json.loads(get("/api/telegram/launch"))
+                  print(bot.get("bot_username"), bot.get("menu_ready"), bot.get("welcome_ready"))
+                  assert bot["enabled"] and bot["bot_username"].lower()=="shrongamebot" and bot["menu_ready"] and bot["welcome_ready"]
+                  assert b"<svg" in get("/assets/044/bedding.svg")
+                  assert b"/assets/" in get("/")
+                  assert get("/assets/043/smith.webp")[:4]==b"RIFF"
+                  for name in ("ui-click","night","09-prologue"):
+                      req=urllib.request.Request("https://shron-game.onrender.com/assets/046/"+name+".mp3",headers={"Range":"bytes=0-63"})
+                      with urllib.request.urlopen(req,timeout=25) as response:
+                          prefix=response.read(8)
+                          assert response.status in (200,206) and (prefix[:3]==b"ID3" or prefix[:1]==b"\xff")
+                          print(name,response.status)
+                  print("Production verified", "0003_last_hearth")
+                  break
+              except Exception as error:
+                  print(type(error).__name__)
+                  if attempt==30:raise
+                  time.sleep(20)
+          PY

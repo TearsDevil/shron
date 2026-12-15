@@ -6,7 +6,7 @@ import random
 from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
-from app.domains.world import survival as core
+from app.domains.world import survival as core, saga
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -32,7 +32,21 @@ def lock(raw, r):
 
 
 def plan(raw):
-    return dict(formats=formats, completed=raw.get("road_count",0),
+    from app.domains.hut.service import compute_msk_cycle
+    phase=compute_msk_cycle()[0].value.lower()
+    at_home=[]
+    if raw.get("room","izba")=="izba" and not core.recovery(raw):
+        for event in saga.offer(raw,None,phase):
+            choices=[]
+            for c in saga.choices(raw,event):
+                needs=[f"{core.materials[k]['name']} ×{n}" for k,n in price(c).items()]
+                choices.append(dict(id="tale:"+event["id"]+":"+c["id"],
+                                    label=" · ".join([c["text"],*needs])))
+            at_home.append(dict(title=event["title"],text=event["description"],choices=choices))
+    fate=saga.journal(raw)
+    return dict(home=at_home,hints=saga.hints(raw,regions),last=fate.get("last"),
+                finished=[saga.endings[k]["title"] for k in fate.get("complete",{}).values()],
+                formats=formats, completed=raw.get("road_count",0),
                 regions=[dict(name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"])
                          for r in regions])
 
@@ -68,12 +82,17 @@ def refresh(items, edge):
 def price(choice):
     result = Counter()
     for key in choice.get("required_items", []):
+        if key in saga.quest_items:
+            continue
         tool = kit[key]
         result[tool["material"]] += tool["amount"]
     return result
 
 
 def options(raw, edge, event):
+    if event["id"] in saga.scenes:
+        yield from saga.choices(raw,event)
+        return
     flags = raw.get("road_flags", [])
     for c in event["choices"]:
         if allowed(c,flags):
@@ -82,6 +101,9 @@ def options(raw, edge, event):
 
 def pool(raw, edge, n):
     flags = raw.get("road_flags", [])
+    for scene in saga.offer(raw,regions[n]["id"],edge["phase"]):
+        if scene["id"] not in edge["visited"] and any(price(c)<=Counter(edge["stock"]) for c in saga.choices(raw,scene)):
+            yield scene
     for event in events.values():
         spawn = event["spawn_conditions"]
         if event["region_id"] != regions[n]["id"] or event["id"] in edge["visited"]:
@@ -119,6 +141,18 @@ def start(raw, edge, code, items):
     core.check(n in destinations(raw,edge), "Сейчас здесь тихо. Выбери другую область")
 
 
+def store_scene(edge):
+    # A 0.4.6 client can always retreat. Never write a new ID into its event lookup.
+    if edge.get("encounter") in saga.scenes:
+        edge["scene047"] = edge.pop("encounter")
+
+
+def restore_scene(edge):
+    key=edge.pop("scene047",None)
+    if key and key in saga.scenes and not edge.get("encounter") and edge["visited"][-1:]==[key]:
+        edge["encounter"]=key
+
+
 def step_cost(edge):
     return 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
 
@@ -134,11 +168,13 @@ def present(char, edge):
     if edge.get("foe"):
         visible.update(enemy=edge["foe"], enemyName=r["enemy"])
     elif edge.get("encounter"):
-        event = events[edge["encounter"]]
+        event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
+        if event["id"] in saga.scenes:
+            visible["chapter"]=saga.source[event["id"]][0]["title"]
         choices = []
         for c in options(raw,edge,event):
             costs = price(c)
-            tools = [kit[i]["name"] for i in c.get("required_items", [])]
+            tools = [kit[i]["name"] for i in c.get("required_items", []) if i in kit]
             needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
             hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs))
@@ -175,7 +211,7 @@ async def use(db, char, raw, edge, items, action):
                    and not edge.get("foe") and not edge.get("encounter"), "Здесь нельзя разбить лагерь")
         await spend(db,items,Counter(dry_branch=1))
         edge["camps"] += 1
-        char.stamina = min(char.max_stamina,char.stamina+25)
+        char.stamina = min(char.max_stamina,char.stamina+round(25*(1+saga.bonus(raw,regions[edge["region"]]["id"],"camp"))))
         edge["notice"] = "Передышка у костра"
     elif action == "mend":
         piece = next((i for i in items if i.equipped_slot and i.durability < i.max_durability),None)
@@ -194,7 +230,7 @@ async def use(db, char, raw, edge, items, action):
             raw.pop("poison",None)
         elif code in ("field_wrap","tonic"):
             core.check(char.hp<char.max_hp or edge["bleed"] or (code=="tonic" and edge.get("fever")), "Лечение не нужно")
-            char.hp = min(char.max_hp,char.hp+round(mastery.stats(item)["heal"]))
+            char.hp = min(char.max_hp,char.hp+round(mastery.stats(item)["heal"]*(1+saga.bonus(raw,regions[edge["region"]]["id"],"heal"))))
             edge.update(bleed=False,wounds=max(0,edge["wounds"]-1))
             if code=="tonic":
                 edge.pop("fever",None)
@@ -208,7 +244,7 @@ async def use(db, char, raw, edge, items, action):
 
 
 async def resolve(db,char,raw,edge,items,action):
-    event = events[edge["encounter"]]
+    event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
     choice = next((c for c in options(raw,edge,event) if c["id"] == action),None)
     core.check(choice, "Такого решения нет")
     await spend(db,items,price(choice))
@@ -216,6 +252,15 @@ async def resolve(db,char,raw,edge,items,action):
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
     _,armor,ward,thrift = mastery.benefits(equipped(items))
     notes = [outcome["narrative"]]
+    region=event["region_id"]
+    if event["id"] in saga.scenes:
+        note=saga.apply(raw,event,choice,outcome)
+        notes.append(note)
+        record(char,note,outcome)
+    elif "FLAG_045_SAVED_MIRE_TRAVELER" in outcome.get("set_flags",[]):
+        raw.setdefault("rescue_turn",raw.get("road_turn",0))
+    if outcome.get("loot_gain") and random.random()<saga.bonus(raw,region,"find"):
+        notes.append(core.add_material(edge,"bog_amber",1))
     if outcome.get("loot_loss_fraction"):
         notes.append(f"Утеряно · {core.lose(edge['bag'],outcome['loot_loss_fraction'])}")
     for code in outcome.get("loot_gain",[]):
@@ -228,6 +273,7 @@ async def resolve(db,char,raw,edge,items,action):
     wear(items,outcome.get("gear_wear",0))
     exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
     effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
+    effort = round(effort*(1+saga.bonus(raw,region,"effort")))
     if effort:
         notes.append(f"Силы −{min(char.stamina,effort)}")
         char.stamina = max(0,char.stamina-effort)
@@ -240,7 +286,7 @@ async def resolve(db,char,raw,edge,items,action):
         edge.update(poison=2,sick=True)
     if outcome.get("bleeding"):
         edge["bleed"]=True
-    if outcome.get("temporary_curse") and random.random() >= ward:
+    if outcome.get("temporary_curse") and random.random() >= max(0,ward+saga.bonus(raw,region,"ward")):
         edge["curse"]=3
     flags = set(raw.get("road_flags",[]))
     flags.update(outcome.get("set_flags",[]))
@@ -313,13 +359,39 @@ async def advance(db,char,raw,edge,action):
         edge["curse"]=max(0,edge["curse"]-1)
         if edge["bleed"]:
             char.hp-=2
-        event = random.choice(list(pool(raw,edge,n)))
+        candidates=list(pool(raw,edge,n))
+        story=next((ev for ev in candidates if ev["id"] in saga.scenes),None)
+        event = story or random.choice(candidates)
         edge["visited"].append(event["id"])
         edge.update(region=n,encounter=event["id"],notice="")
         tier=regions[n]["tier"]
-        if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0):
+        if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0) + saga.bonus(raw,regions[n]["id"],"ambush"):
             edge.update(foe=6+4*tier,notice="Засада на тропе")
     if char.hp<=0:
         await core.finish(db,char,raw,edge,True)
     else:
         refresh(items,edge)
+
+
+def record(char,note,outcome):
+    import time
+    char.biography_log=[*(char.biography_log or []),{"ts":str(int(time.time())),"text":note+" · "+outcome["narrative"]}]
+
+
+async def shelter(db,char,raw,action):
+    from app.domains.hut.service import compute_msk_cycle
+    phase=compute_msk_cycle()[0].value.lower()
+    selected=next(((event,c) for event in saga.offer(raw,None,phase) for c in saga.choices(raw,event)
+                   if action=="tale:"+event["id"]+":"+c["id"]),None)
+    core.check(selected,"Этот разговор уже закончился")
+    event,choice=selected
+    items=await core.inventory(db,char)
+    await spend(db,items,price(choice))
+    outcome=random.choices(choice["outcomes"],weights=[o["probability"] for o in choice["outcomes"]])[0]
+    note=saga.apply(raw,event,choice,outcome)
+    char.stamina=max(0,char.stamina-outcome.get("stamina_cost",0))
+    for key in outcome.get("loot_gain",[]):
+        code=cfg["loot"][key]
+        await core.grant_item_to_character(db,char.id,char.hut_id,code,"RESOURCE",1,core.materials[code]["name"])
+    raw["fate"]["last"]=note+" · "+outcome["narrative"]
+    record(char,note,outcome)
