@@ -1,3 +1,5 @@
+import {listen,scene,cue} from "../audio/mixer";
+import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
 import {flushSync} from "react-dom";
 import React,{useEffect,useRef,useState} from "react";
@@ -87,6 +89,27 @@ export function MobileShell030() {
     try{
       const next=await request<Story>("/v030/command",token,{revision:state.revision,action,name,goal,origin,motive},controller.signal);
       if(ticket!==seq.current || next.revision<state.revision)return;
+      if(next.revision===state.revision+1){
+        if(next.edge?.gear?.some((i,n)=>!i.now && state.edge?.gear?.[n]?.now))cue("item-break");
+        else if(next.edge?.sick && !state.edge?.sick)cue("combat-poison");
+        else if(next.edge?.curse && !state.edge?.curse)cue("story-curse");
+        else if(next.edge?.complete && !state.edge?.complete)cue("story-quest-complete");
+        else if(next.done && !state.done)cue("chapter-complete");
+        else if(next.arrived==="door")cue("door-open");
+        else if(next.arrived==="chest")cue("chest-open");
+        else if(next.arrived==="bed")cue("combat-heal");
+        else if(action==="strike")cue(next.edge?.enemy?"combat-sword-hit":"combat-monster-death");
+        else if(action.startsWith("use:")){
+          const used=state.edge?.supplies?.find(i=>"use:"+i.id===action);
+          cue(/рыба|Паёк/.test(used?.name||"")?"item-eat":used?.name==="Повязка"?"combat-heal":"item-drink");
+        }
+        else if(action==="mend")cue("item-repair");
+        else if(!state.edge && next.edge)cue("story-quest-start");
+        else if(state.edge && !next.edge)cue(next.recover?"combat-player-hurt":next.lastUnits?"loot-common":"transition-yav");
+        else if(next.edge?.enemy)cue("story-danger");
+        else if(state.dialogue || state.edge?.event)cue("dialogue-choice");
+        else if(next.stage===8 && state.stage!==8)cue("story-siege-horn");
+      }
       channel.current?.postMessage(next.revision);
       const path=next.route;
       if(hero.current && path && path.length>1 && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -143,12 +166,38 @@ export function MobileShell030() {
     const timer=window.setTimeout(()=>{if(!document.hidden)void sync()},house.hearth.refresh*1000+100);
     return ()=>clearTimeout(timer);
   },[house.hearth,state?.done,state?.edge]);
+  const panel=useGameStore(s=>s.activeModal);
+  useEffect(listen,[]);
+  const prior=useRef(panel);
+  useEffect(()=>{
+    if(panel!==prior.current){
+      if(panel==="BAG")cue("ui-inventory");
+      if(panel==="CHRONICLE")cue("book-open");
+      if(panel==="NONE")cue("ui-close");
+      prior.current=panel;
+    }
+  },[panel]);
+  useEffect(()=>{
+    const trip=state?.edge, night=phase==="NIGHT";
+    const danger=trip?.scene==="ancient_sanctum" || trip?.title==="Разлом под корнями";
+    const place:Record<string,string>={"Чернолесье":"forest","Гнилая топь":"pond","Заброшенный погост":"nav-forest",
+      "Мёртвая деревня":"rain","Каменная межа":"mine","Затопленная мельница":"mill",
+      "Капище расколотого Идола":"nav-presence","Разлом под корнями":"nav-dungeon"};
+    if(panel==="CHRONICLE")scene("12-chronicle","tavern");
+    else if(panel==="WORKBENCH")scene("01-yav","forge");
+    else if(trip?.enemy || (state?.stage===8&&!state.done))scene("06-combat","night");
+    else if(trip)scene(danger?"05-nav":trip.event?"12-chronicle":"01-yav",place[trip.title||""]||"forest");
+    else if(panel==="COMMUNITY"&&night)scene("06-combat","night");
+    else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
+    else scene(night?"05-nav":"01-yav",state.room==="cellar_1"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
+  },[state,panel,house.hearth?.state,phase]);
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
   return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
     {state && !choice && !state.edge && <LivingWorldStage fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     <header>
+      <SoundSettings/>
       <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>
         <h2>{state?.edge?.title || (state?.edge?"Заросшая опушка":packing?"Перед дорогой":state?.title)}</h2>
         {(state?.done || state?.edge) && <small className="vitals">

@@ -1,3 +1,4 @@
+import {cue} from "../audio/mixer";
 import type { CraftingBook, HutSnapshot, NightDuty, TraitCode, TunnelAction } from "../types/game";
 import { telegramWebApp } from "../telegram";
 
@@ -27,10 +28,16 @@ export async function request<T>(path: string, token?: string, body?: object, si
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) {
+    if(body && response.status===409)cue("ui-error");
     const failure = await response.json().catch(() => null);
     throw new Error(typeof failure?.detail === "string" ? failure.detail : `Ошибка сервера (${response.status})`);
   }
-  return response.json() as Promise<T>;
+  const result=await response.json() as T;
+  const effects:Record<string,string>={"/crafting/craft":"craft-complete","/crafting/equip":"ui-equip",
+    "/crafting/maintain":"item-repair","/crafting/use":"combat-heal","/night/raid":"story-siege-horn",
+    "/hut/peddler/trade":"coins-receive"};
+  if(body && effects[path])cue(effects[path]);
+  return result;
 }
 
 function onboarding<T>(action: string, token: string, body = {}) {
