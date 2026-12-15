@@ -343,6 +343,34 @@ async def test_road_resume_and_duplicates(test_client,monkeypatch):
     state=await twice(12,"home")
     assert state["roads"]["completed"]==1 and not state["roads"]["regions"][1]["lock"]
 
+    # Same returning traveller. Force one night in this test database only.
+    from app.domains.combat.service import resolve_siege_wave_for_hut
+    from app.models.game import Hut, HutPhase, NightDuty
+    hero_id=uuid.UUID(auth["snapshot"]["me"]["id"])
+    async with sessions() as db:
+        hero=await db.get(Character,hero_id)
+        hut=await db.get(Hut,hero.hut_id)
+        hut_id=hut.id
+        before=(hut.phase,hut.day_number)
+        hut.phase=HutPhase.NIGHT
+        hut.day_number+=50
+        hero.night_duty=NightDuty.DOOR_TRAPS
+        await db.commit()
+    async with sessions() as db:
+        first=await resolve_siege_wave_for_hut(db,hut_id,3)
+        assert first["wave_hour_msk"]==3
+    async with sessions() as db:
+        assert (await resolve_siege_wave_for_hut(db,hut_id,3))["skipped"]
+        hut=await db.get(Hut,hut_id)
+        assert "03:00" in hut.world_flags["chronicle"][0]
+        assert len(hut.world_flags["chronicle"])<=12
+        hero=await db.get(Character,hero_id)
+        assert hero.narrative["road_count"]==1 and not hero.narrative["edge"]
+        hut.phase,hut.day_number=before
+        await db.commit()
+    resumed=(await client.get("/v030/snapshot",headers=headers)).json()
+    assert resumed["roads"]["completed"]==1 and resumed["revision"]==state["revision"]
+
 
 @pytest.mark.asyncio
 async def test_shelter_choice_atomic(test_client,monkeypatch):

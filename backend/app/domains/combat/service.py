@@ -240,6 +240,11 @@ async def resolve_siege_wave_for_hut(
                     if plundered
                     else "Дверь выбита. Оставшиеся запасы уцелели."
                 )
+        report = f"Ночь {hut.day_number} · {wave_hour_msk:02d}:00 · защита {total_defense}, натиск {effective_threat} · дверь {hut.door_hp}/{hut.door_max_hp}"
+        if plundered:
+            report += f" · потеряно из ларя {sum(plundered.values())}"
+        hut.world_flags = {**world_flags, "community_rev": world_flags.get("community_rev", 0) + 1,
+                           "chronicle": [report, *world_flags.get("chronicle", [])[:11]]}
         for resident in chars:
             resident.biography_log=[*resident.biography_log,{"ts":f"{hut.day_number}/{wave_hour_msk}",
                 "text":f"Дозор {wave_hour_msk:02d}:00 · защита {total_defense}, натиск {effective_threat}, дверь {hut.door_hp}."}]

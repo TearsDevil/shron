@@ -1,7 +1,7 @@
 import React,{useState} from "react";
 import {adjust,volume,type Levels} from "./mixer";
 
-const labels:Record<keyof Levels,string>={music:"Музыка",ambient:"Окружение",effects:"Эффекты"};
+const labels:Record<keyof Levels,string>={music:"Музыка",ambient:"Окружение",effects:"Эффекты",ui:"Интерфейс"};
 export function SoundSettings(){
   const [open,show]=useState(false);
   const [values,set]=useState(volume);

@@ -1,12 +1,13 @@
 import {trims} from "./trims";
 
-type Channel = "music"|"ambient"|"effects";
+type Channel = "music"|"ambient"|"effects"|"ui";
 export type Levels = Record<Channel,number>;
-const defaults:Levels={music:18,ambient:22,effects:35};
+const defaults:Levels={music:18,ambient:22,effects:35,ui:25};
 const storageKey="shron.audio.v1";
 const levels={...defaults};
 try {
   const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
+  if(saved?.ui===undefined && Number.isFinite(saved?.effects))levels.ui=Math.min(25,Math.max(0,saved.effects));
   for(const key of Object.keys(levels) as Channel[]){
     if(Number.isFinite(saved?.[key]))levels[key]=Math.max(0,Math.min(100,saved[key]));
   }
@@ -118,18 +119,20 @@ export function adjust(channel:Channel,value:number){
   if(!Number.isFinite(value))return;
   levels[channel]=Math.max(0,Math.min(100,value));
   try{localStorage.setItem(storageKey,JSON.stringify(levels))}catch{}
-  if(channel==="effects")for(const v of effects)ramp(v.bus,levels.effects/100,.04);
+  for(const v of effects)if(effectChannel(v.name)===channel)ramp(v.bus,levels[channel]/100,.04);
   refresh();
 }
 
+function effectChannel(name:string){return /^ui[-_]/.test(name)?"ui":"effects"}
 export function cue(name:string){
-  if(!context||hidden||!levels.effects||effects.size>=3)return;
+  const level=levels[effectChannel(name)];
+  if(!context||hidden||!level||effects.size>=3)return;
   const now=performance.now();
   if(now-(last.get(name)??-1000)<160)return;
   last.set(name,now);
   const v=voice(name,false);
   effects.add(v);
-  v.bus.gain.value=levels.effects/100;
+  v.bus.gain.value=level/100;
   const end=()=>{if(effects.has(v))release(v)};
   v.media.onended=end;
   v.media.onerror=end;

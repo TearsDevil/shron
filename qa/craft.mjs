@@ -77,6 +77,9 @@ try {
   await page.getByRole("button",{name:"Настроить звук"}).click();
   await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused&&v.currentTime>0).length===2);
   await page.waitForFunction(()=>window.outputLevel?.()>.0001);
+  assert.equal(await page.getByRole("slider").count(),4);
+  await page.getByRole("slider",{name:"Интерфейс"}).press("ArrowLeft");
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shron.audio.v1")).ui),24);
   await page.getByRole("slider",{name:"Музыка"}).press("Home");
   await page.waitForFunction(()=>window.testVoices.filter(v=>v.loop&&!v.paused).length===1);
   await page.evaluate(()=>{
@@ -147,6 +150,8 @@ try {
   assert.doesNotMatch(await page.locator(".community").innerText(),/[a-z]+_[a-z]+|rags/);
   await page.locator(".wax-close").click();
   await page.locator(".home .map").click();
+  await page.getByText("В дорогу",{exact:true}).click();
+  await page.getByText("В дорогу",{exact:true}).click();
   await shot("prep");
   await page.locator(".destination").first().click();
   await page.getByText(/Идти по следу/).click();
