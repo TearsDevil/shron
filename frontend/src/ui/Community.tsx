@@ -22,10 +22,13 @@ export function CommunityModal(){
       <button className="iron-btn" key={i} aria-pressed={tab===i} onClick={()=>pick(i)}>{label}</button>)}</div>
     {tab===0 && <>
       <p>Волны осады ночью в 03, 13 и 21 час по Москве.</p>
-      {residents.map(r=><p className="resident" key={r.id}><span>{r.is_online?"● ":"○ "}{r.name}</span>
+      {residents.map(r=><p className="resident" key={r.id}><span>{r.is_online?"● ":"○ "}{r.name} · вклад {hut.world_flags.gifts?.[r.id]||0}</span>
         <b>{r.in_home?duties[r.night_duty]:r.status==="EXPEDITION"?"Разведка":"Вне избы"}</b></p>)}
       <small>Открыто · {rooms.filter(r=>r.is_unlocked).map(r=>r.name).join(", ")}</small>
       <Community repair/>
+      <details><summary>Летопись избы</summary>
+       {(hut.world_flags.chronicle||["Пока записей нет."]).map((line,i)=><p key={i}>{line}</p>)}
+      </details>
     </>}
     {tab===1 && <><Stock/><Community/></>}
    </div>
@@ -81,6 +84,11 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
   {repair ? <>
    {hut.door_hp<hut.door_max_hp && <button className="iron-btn" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
     {needBranch?"Внеси сук в запасы":"Укрепить дверь · +15 за сук"}</button>}
+   <h3>Общая лавка · {hut.world_flags.bench_parts||0}/3</h3>
+   <p>Каждый житель сможет раз в сутки восстановить до 15 сил в избе. Новый день в полночь по Москве.</p>
+   {(hut.world_flags.bench_parts||0)<3 ?
+    <button className="birch-choice" disabled={busy||!materials.some(i=>i.template_code==="dry_branch")} onClick={()=>act("build_bench")}>Отдать сухой сук из сумки</button> :
+    <button className="birch-choice" disabled={busy||me.stamina>=me.max_stamina} onClick={()=>act("rest_bench")}>Передохнуть</button>}
   </> : <>
    <details><summary>Внести в ларь</summary>
     {!materials.length && <p>В сумке нет материалов.</p>}

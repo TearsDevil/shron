@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **0.4.7** — «Нити судьбы». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
+Релиз **0.4.8** — «Жизнь общины». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
@@ -43,7 +43,7 @@ docker compose up --build -d
 
 Коснись экрана, чтобы запустить музыку. Кнопка ♫ открывает три уровня громкости. Для тишины сдвинь их на ноль. [Аудио и проверки](docs/HANDOFF_046.md).
 
-## Render 0.4.7
+## Render 0.4.8
 
 Сервис `shron-game` собирается из корневого Dockerfile. При старте образ применяет
 `alembic upgrade head` к настроенной базе PostgreSQL и запускает FastAPI.
@@ -58,4 +58,4 @@ docker compose up --build -d
 
 Правила вылазок и события хранятся в `game_data/survival_042.json`. Община объединяет подготовку к осаде, развитие этажей и общие запасы. Карта доступна у двери.
 
-Для отката приложения выберите в Render деплой 0.4.6 `dep-dcgdh1k9v7es7396epl0`. Схема БД не менялась.
+Для отката приложения выберите в Render деплой 0.4.7 `dep-dcgdkutbedkc73b2f9g0`. Схема БД не менялась.

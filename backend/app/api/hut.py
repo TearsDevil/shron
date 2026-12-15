@@ -154,13 +154,31 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
     house=await db.scalar(select(Hut).where(Hut.id==hut_id).with_for_update())
     char=await load_character(db,user_id,lock=True)
+    if not house or char.hut_id != hut_id:
+        raise HTTPException(409,"Состав избы изменился")
     if char.onboarding_step<5 or (char.narrative or {}).get("edge"):
         raise HTTPException(409,"Вернитесь в общую избу")
     flags=dict(house.world_flags)
     if body.revision!=flags.get("community_rev",0):
         raise HTTPException(409,"Запасы изменились. Проверьте ларь.")
     stock=dict(house.shared_storage)
-    if body.code in {"fuel", "ignite", "mend_stove"}:
+    from datetime import datetime, timezone, timedelta
+    now = datetime.now(timezone(timedelta(hours=3)))
+    key = str(char.id)
+    tally = dict(flags.get("gifts", {}))
+    if body.code == "rest_bench":
+        if flags.get("bench_parts", 0) < 3 or char.stamina >= char.max_stamina:
+            raise HTTPException(409, "Нужна готовая лавка и усталость")
+        if (char.narrative or {}).get("room", "izba") != "izba":
+            raise HTTPException(409, "Лавка стоит в избе")
+        today = now.date().isoformat()
+        if (char.narrative or {}).get("bench_day") == today:
+            raise HTTPException(409, "Сегодня уже отдыхали на лавке")
+        char.narrative = {**(char.narrative or {}), "bench_day": today}
+        gain = min(15, char.max_stamina - char.stamina)
+        char.stamina += gain
+        note = f"Передышка · +{gain} сил"
+    elif body.code in {"fuel", "ignite", "mend_stove"}:
         import time
         from app.domains.hut.hearth import change
         if (char.narrative or {}).get("room", "izba") != "izba":
@@ -191,15 +209,27 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         house.season_chapter=max(house.season_chapter,floor["floor"])
         note="Открыт этаж · "+floor["name"]
     else:
-        item=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.template_code==body.code,
+        bench = body.code == "build_bench"
+        if bench and flags.get("bench_parts", 0) >= 3:
+            raise HTTPException(409, "Лавка уже готова")
+        material = "dry_branch" if bench else body.code
+        item=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.template_code==material,
                               Item.category==ItemCategory.RESOURCE,Item.quantity>0).limit(1).with_for_update())
         if not item:
             raise HTTPException(409,"В сумке нет материала")
-        stock[body.code]=stock.get(body.code,0)+1
+        if bench:
+            flags["bench_parts"] = flags.get("bench_parts", 0) + 1
+        else:
+            stock[material] = stock.get(material, 0) + 1
+        tally[key] = tally.get(key, 0) + 1
+        flags["gifts"] = tally
         item.quantity-=1
         if item.quantity==0:
             await db.delete(item)
-        note=char.name+" пополняет общий ларь"
+        note = ("Общая лавка готова" if flags["bench_parts"] == 3 else "Сук для лавки") if bench else "Вклад в ларь"
+    if body.code != "rest_bench":
+        line = f"{now:%d.%m %H:%M} · {char.name} · {note}"
+        flags["chronicle"] = [line, *flags.get("chronicle", [])[:11]]
     house.shared_storage=stock
     house.world_flags={**flags,"community_rev":body.revision+1,"community_note":note}
     await db.commit()
