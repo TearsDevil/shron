@@ -249,7 +249,7 @@ try {
       env:{...process.env,PYTHONPATH:"."},encoding:"utf8"
     }).trim().split("\n").pop().split(" ").map(Number);
     async function openPeer(id){
-      const peer=await page.context().newPage();
+      const peer=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
       peer.setDefaultTimeout(12000);
       peer.on("pageerror",error=>errors.push(error.message));
       await peer.route("https://telegram.org/**",route=>route.fulfill({contentType:"application/javascript",body:""}));

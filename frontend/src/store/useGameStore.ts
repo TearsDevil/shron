@@ -130,7 +130,8 @@ export const useGameStore = create<GameStore>((set, get) => {
         else if(msg.type==="WALK"){
           const m=msg.payload as {id:string;from:string;room:string;end:[number,number];path:[number,number][];rev:number;ms:number;action:string};
           if(!get().snapshot?.residents.some(r=>r.id===m.id&&r.is_online&&r.in_home)){void refresh();return}
-          patch(m.id,r=>(r.motion_rev??-1)>=m.rev?r:{...r,motion_rev:m.rev,room_location:m.from,walk:m});
+          patch(m.id,r=>(r.motion_rev??-1)>=m.rev?r:{...r,activity:undefined,motion_rev:m.rev,room_location:m.from,walk:m});
+          if(m.action==="bed")window.setTimeout(()=>patch(m.id,r=>r.motion_rev===m.rev?{...r,activity:undefined}:r),m.ms+4000);
           window.setTimeout(()=>patch(m.id,r=>r.walk?.rev!==m.rev?r:{...r,walk:undefined,
             room_location:m.room,pos_x:m.end[0]/540,pos_y:m.end[1]/960,
             activity:({bed:"Отдохнул",bench:"У верстака",stove:"У печи",chest:"У ларя",door:"У двери"} as Record<string,string>)[m.action]}),m.ms);

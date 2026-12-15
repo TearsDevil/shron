@@ -1,5 +1,6 @@
 from __future__ import annotations
 import uuid
+import json
 import asyncio
 import time
 from app.api.talk import history
@@ -51,11 +52,13 @@ async def hut_websocket_endpoint(
         await ws_manager.send_personal(hut_id, char_id, "LETTERS", {"lines":lines}, session_id=active_sid)
         await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         while True:
-            raw = await asyncio.wait_for(websocket.receive_text(), timeout=40)
+            event = await asyncio.wait_for(websocket.receive(), timeout=40)
+            if event["type"] == "websocket.disconnect":
+                break
+            raw = event.get("text") or ""
             if len(raw)>256 or time.time() >= claims["exp"]:
                 await websocket.close(code=4401)
                 break
-            import json
             msg = json.loads(raw)
             ws_manager.touch(hut_id, char_id, active_sid)
             msg_type = msg.get("type") if isinstance(msg, dict) else None

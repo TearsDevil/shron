@@ -121,7 +121,8 @@ class HutConnectionManager:
             try:
                 await entry.websocket.send_json(message)
             except Exception:
-                await self.disconnect(entry.hut_id, entry.char_id, entry.session_id)
+                if await self.disconnect(entry.hut_id, entry.char_id, entry.session_id):
+                    await self.broadcast_hut(entry.hut_id,"PLAYER_OFFLINE",{"char_id":str(entry.char_id)})
     async def broadcast_hut(
         self,
         hut_id: uuid.UUID,
