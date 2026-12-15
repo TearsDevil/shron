@@ -140,7 +140,7 @@ try {
   await page.locator(".community").waitFor();
   await page.getByText("Летопись избы",{exact:true}).click();
   await page.getByText("Летопись избы",{exact:true}).click();
-  assert.ok(await page.getByText(/Общая лавка/).isVisible());
+  assert.ok(await page.getByRole('heading',{name:/Общая лавка/}).isVisible());
   await shot("council");
   await page.locator(".council button").nth(1).click();
   await shot("stock");
