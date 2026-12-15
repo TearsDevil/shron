@@ -44,3 +44,47 @@ def test_delayed_once():
     assert raw["road_count"]==5 and edge["bag"]["bog_amber"]["qty"]==1
     x.settle(char,raw,edge,True)
     assert raw["road_count"]==5
+
+
+@pytest.mark.asyncio
+async def test_every_regional_outcome(monkeypatch):
+    # Exercise real spending, rewards, injury and stock for each authored roll.
+    from app.models.game import ItemCategory
+    for event in x.events.values():
+        for choice in event["choices"]:
+            for outcome in choice["outcomes"]:
+                costs=x.price(choice)
+                items=[SimpleNamespace(category=ItemCategory.RESOURCE,template_code=k,quantity=v+1,
+                                       equipped_slot=None) for k,v in costs.items()]
+                edge=dict(encounter=event["id"],solved=0,wounds=0,bag={},curse=0)
+                raw=dict(road_flags=choice.get("required_flags",[])+choice.get("available_if_any_flags",[]))
+                char=SimpleNamespace(hp=100,stamina=100)
+                monkeypatch.setattr(x.random,"choices",lambda *a,**kw:[outcome])
+                await x.resolve(None,char,raw,edge,items,choice["id"])
+                assert edge["solved"]==1 and edge["encounter"] is None
+                assert all(i.quantity==1 for i in items)
+                assert char.hp>0 and char.stamina>=0
+                assert set(edge["bag"]) <= survival.materials.keys()
+
+
+@pytest.mark.asyncio
+async def test_camp_gate_and_fight(monkeypatch):
+    from app.models.game import ItemCategory
+    char=SimpleNamespace(hp=60,stamina=20,max_stamina=100)
+    supplies=[SimpleNamespace(category=ItemCategory.RESOURCE,template_code="dry_branch",quantity=2,equipped_slot=None)]
+    edge=dict(visited=["a","b","c"],mode=1,camps=0,region=0,foe=0)
+    await x.use(None,char,{},edge,supplies,"camp")
+    with pytest.raises(HTTPException):
+        await x.use(None,char,{},edge,supplies,"camp")
+    assert char.stamina==45 and supplies[0].quantity==1
+    async def inventory(*args):
+        return supplies
+    monkeypatch.setattr(survival,"inventory",inventory)
+    edge.update(foe=12,encounter="pending")
+    await x.advance(None,char,{},edge,"strike")
+    assert 0 < edge["foe"] < 12 and char.hp<60
+    with pytest.raises(HTTPException):
+        await x.advance(None,char,{},edge,"c1")
+    while edge["foe"]:
+        await x.advance(None,char,{},edge,"strike")
+    assert edge["encounter"]=="pending"

@@ -332,3 +332,13 @@ async def test_road_resume_and_duplicates(test_client,monkeypatch):
     assert state["edge"]["solved"]==1
     state=await twice(4,"home")
     assert not state["edge"] and state["roads"]["completed"]==0
+
+    state=await twice(5,"depart:road:0:0")
+    for rev in (6,8,10):
+        state=await twice(rev,"path:0")
+        choice=next(c for c in state["edge"]["event"]["choices"] if not c["supplies"])
+        state=await twice(rev+1,choice["id"])
+    assert state["edge"]["complete"] and not state["edge"]["paths"]
+    assert (await post(12,"path:0")).status_code==409
+    state=await twice(12,"home")
+    assert state["roads"]["completed"]==1 and not state["roads"]["regions"][1]["lock"]

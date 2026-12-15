@@ -73,3 +73,8 @@
 .hearth .roads p,.road-hud p{margin:5px 0;line-height:1.35}
 .hearth .road-hud small,.hearth .roads small{display:block;font-size:14px;color:#f4deb5;letter-spacing:0}
 .road-hud summary{padding:9px 0;color:#ffcf84;cursor:pointer}
+
+.hearth .forest .road-hud{border-bottom:1px solid #8b623f;margin-bottom:8px}
+.hearth .forest .road-hud details[open]{padding-bottom:8px}
+.hearth .forest .road-hud button{min-height:44px}
+.hearth .roads .road-options button{overflow-wrap:anywhere}

@@ -214,7 +214,7 @@ async def resolve(db,char,raw,edge,items,action):
     await spend(db,items,price(choice))
     outcomes = choice["outcomes"]
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
-    attack,armor,ward,thrift = mastery.benefits(equipped(items))
+    _,armor,ward,thrift = mastery.benefits(equipped(items))
     notes = [outcome["narrative"]]
     if outcome.get("loot_loss_fraction"):
         notes.append(f"Утеряно · {core.lose(edge['bag'],outcome['loot_loss_fraction'])}")
@@ -226,7 +226,8 @@ async def resolve(db,char,raw,edge,items,action):
         for job in professions:
             mastery.train(char,job,mastery.rules["trip_xp"])
     wear(items,outcome.get("gear_wear",0))
-    effort = round(outcome.get("stamina_cost",0)*(1-thrift)) + 8*int(bool(outcome.get("exhaustion")))
+    exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
+    effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
     if effort:
         notes.append(f"Силы −{min(char.stamina,effort)}")
         char.stamina = max(0,char.stamina-effort)
@@ -280,6 +281,7 @@ async def advance(db,char,raw,edge,action):
     items = await core.inventory(db,char)
     refresh(items,edge)
     if action == "home":
+        # No active event is resolved by returning.
         if edge.get("foe"):
             core.lose(edge["bag"],.25)
         await core.finish(db,char,raw,edge)

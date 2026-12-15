@@ -118,7 +118,8 @@ export function MobileShell030() {
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
         }
-        const modal=({door:"MAP",bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "door"];
+        if(next.arrived==="door"){prepare(true);return}
+        const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "bench"];
         if(modal && !pending.current)store().setActiveModal(modal);
       }
     }catch(e){
