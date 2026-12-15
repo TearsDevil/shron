@@ -1,7 +1,7 @@
 {
-  "version": "0.5.2",
-  "rollback": "ede925967a85730420bf3863da8a34a2596101f6",
-  "rollback_deploy": "dep-dcgiutg473hc73agps60",
+  "version": "0.5.3",
+  "rollback": "5731672a54465d4f9f8d4be144454878c3fb58f8",
+  "rollback_deploy": "dep-dcgjabqfngtc73ehk6og",
   "revision": "0003_last_hearth",
-  "changes": "Ожившие тени"
+  "changes": "Один очаг"
 }

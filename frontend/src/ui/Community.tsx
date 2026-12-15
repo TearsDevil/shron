@@ -85,7 +85,7 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
    <h3>Общее дело · укрепить дверь</h3>
    <p>{hut.door_hp===hut.door_max_hp?"Дверь укреплена полностью.":"До полной прочности нужно сучьев · "+Math.ceil((hut.door_max_hp-hut.door_hp)/15)} Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
    {hut.door_hp<hut.door_max_hp && <button className="iron-btn" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
-    {needBranch?"Внеси сук в запасы":"Укрепить дверь · +{Math.min(15,hut.door_max_hp-hut.door_hp)} за сук"}</button>}
+    {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</button>}
    <h3>Общая лавка · {hut.world_flags.bench_parts||0}/3</h3>
    <p>Каждый житель сможет раз в сутки восстановить до 15 сил в избе. Новый день в полночь по Москве.</p>
    {(hut.world_flags.bench_parts||0)<3 ?
