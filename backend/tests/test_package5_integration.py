@@ -404,3 +404,40 @@ async def test_atomic_final_and_isolation(test_client,monkeypatch):
         hero=await db.get(Character,uuid.UUID(auths[0]["snapshot"]["me"]["id"]))
         assert len(hero.narrative["fate"]["effects"])==len(ending["mods"])
         assert sum(ending["title"] in e.get("text","") for e in hero.biography_log)==1
+
+
+@pytest.mark.asyncio
+async def test_public_bench_personal_cost_and_rest(test_client,monkeypatch):
+    from app.models.game import Item, ItemCategory, Hut
+    client,sessions=test_client
+    monkeypatch.setattr(settings,"app_env","development")
+    players=[(await client.post("/auth/telegram",json={"dev_tg_id":uuid.uuid4().int%2**51})).json() for _ in range(2)]
+    ids=[uuid.UUID(p["snapshot"]["me"]["id"]) for p in players]
+    async with sessions() as db:
+        a,b=[await db.get(Character,i) for i in ids]
+        b.hut_id=a.hut_id
+        for char in (a,b):
+            char.onboarding_step=5
+            char.stamina=1
+        hut=await db.get(Hut,a.hut_id)
+        rev=hut.world_flags.get("community_rev",0)
+        stock=dict(hut.shared_storage)
+        db.add(Item(owner_char_id=a.id,hut_id=a.hut_id,category=ItemCategory.RESOURCE,template_code="dry_branch",quantity=4))
+        await db.commit()
+    async def call(i,code,r):
+        return await client.post("/hut/community",headers={"Authorization":"Bearer "+players[i]["access_token"]},
+                                 json={"code":code,"revision":r})
+    assert (await call(1,"rest_bench",rev)).status_code==409
+    for k in range(3):
+        rs=await asyncio.gather(*(call(0,"build_bench",rev+k) for _ in range(2)))
+        assert sorted(r.status_code for r in rs)==[200,409]
+    assert (await call(0,"build_bench",rev+3)).status_code==409
+    assert (await call(1,"rest_bench",rev+3)).status_code==200
+    assert (await call(1,"rest_bench",rev+4)).status_code==409
+    async with sessions() as db:
+        a,b=[await db.get(Character,i) for i in ids]
+        hut=await db.get(Hut,a.hut_id)
+        assert (a.stamina,b.stamina)==(1,16)
+        assert hut.shared_storage==stock and hut.world_flags["gifts"][str(a.id)]==3
+        assert len(hut.world_flags["chronicle"])<=12
+        assert "bench_day" not in (a.narrative or {})

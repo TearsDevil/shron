@@ -87,7 +87,7 @@ export interface HutState {
   shared_storage: Record<string, number>;
   peddler_stock: Record<string, { name: string; stock: number; price_code: string; price_qty: number }>;
   next_floor?:{name:string;cost:Record<string,number>};
-  world_flags: { community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };
+  world_flags: { bench_parts?:number; gifts?:Record<string,number>; chronicle?:string[]; community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };
 }
 export interface HutSnapshot {
   hut: HutState;
