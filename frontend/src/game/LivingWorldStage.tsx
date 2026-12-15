@@ -10,12 +10,12 @@ export const placement = ([x,y]:Point) => ({
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
 type Props = {
-  fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
+  chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; label?:string;
 };
 
-export function LivingWorldStage({fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
+export function LivingWorldStage({chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const titles:Record<string,string>={bed:"Отдохнуть на лежанке",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
@@ -27,12 +27,18 @@ export function LivingWorldStage({fire,broken,others,room,flags,preset,target,po
     const interval=window.setInterval(()=>change(i=>1-i),walking?180:1150);
     return ()=>clearInterval(interval);
   },[walking,look]);
-  // The supplied room backgrounds already contain the furniture.
+  const layered=done&&!cellar;
+  const stove=["burning","dying","prepared","damaged"].includes(fire||"")?fire:"cold";
+  const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
   const object = (id:string, x:number,y:number,width:number,height:number) =>
-    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),width:width/5.4+"%",height:height/9.6+"%"}}
-      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}></button>;
-  return <div data-fire={done?fire:undefined} className={["hearth-scene",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={art+"rooms/"+room+"/bg_clean.png"} alt=""/>
+    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:layered?(id==="hatch_stand"?1:y):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
+      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}>{layered&&layers[id]&&<>
+        <img className="prop" alt="" src={"/assets/052/"+layers[id]+".png"}/>
+        {id==="stove"&&lit&&<span className="flames"/>}
+        {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
+      </>}</button>;
+  return <div data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+    <img className="layer" src={layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
       <img className="tools" alt="" src="/assets/041/tools.webp"/>
       <img className="lamp" alt="" src="/assets/041/lantern.webp"/>
@@ -42,19 +48,24 @@ export function LivingWorldStage({fire,broken,others,room,flags,preset,target,po
       {object("workbench",151,710,200,124)}
       {object("stairs",300,310,105,156)}
     </> : <>
-      {broken && done && <img className="breach" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
-      {done && <img className="bedding" src="/assets/044/bedding.svg" alt=""/>}
-      {object("bed",87,844,155,102)}
+      {layered ? <>
+        {object("bed",97,852,215,161)}
+        {object("door",468,570,144,192)}
+        {object("stove",100,577,195,260)}
+        {object("chest",248,574,139,104)}
+        {object("hatch_stand",290,727,153,132)}
+      </> : <>
       {object("door",478,583,91,198)}
       {object("stove",107,550,106,107)}
       {object("chest",246,567,106,88)}
-      {object("hatch_stand",303,684,167,66)}
+      {object("hatch_stand",303,684,167,66)}</>}
       {object("south_east",396,810,120,74)}
       {target==="south_east" && <img className="wood" alt="" src="/assets/041/raw_firewood.webp"/>}
-      {lit && <img className="flames" src={art+"effects/fire_0.png"} alt=""/>}
+      {!layered && lit && <img className="flames" src={art+"effects/fire_0.png"} alt=""/>}
       {lit && <div className="sparks" aria-hidden="true"><i/><i/><i/></div>}
-      <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>
-      {lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
+      {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
+      {layered && lit && <span className="warm-pool"/>}
+      {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
       <img style={{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
     </>}
     <div className="dusk"/>

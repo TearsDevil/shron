@@ -1,6 +1,6 @@
 # Схрон — Slavic Survival Idle RPG (Telegram Mini App)
 
-Релиз **0.5.1** — «Живая община». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
+Релиз **0.5.2** — «Ожившие тени». Вход через @ShronGameBot. Прогресс хранится в PostgreSQL.
 - `game_data/` — конфиги баланса (`balance_formulas.yaml`), материалов и генов (`materials_genes.json`), рецептов и загадок (`recipes_riddles.json`), стартового онбординга (`onboarding_starter.json`) и загрузчик с атомарным Hot-Reload.
 - `backend/` — каркас FastAPI + SQLAlchemy 2.0 + Alembic миграции + Redis locks + Event Bus + проверка `Telegram initData` + WebSocket-менеджер комнат + бот-уведомления.
 - `frontend/` — клиент на React + TypeScript + Vite + PixiJS v8 + `@telegram-apps/sdk` с интерактивным экраном избы, циклом День/Ночь, снятием «Озноба», вылазкой на Опушку, отпиранием люка и сборкой Суковатой дубины.
