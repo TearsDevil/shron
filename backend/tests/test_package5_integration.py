@@ -469,3 +469,116 @@ async def test_public_bench_personal_cost_and_rest(test_client,monkeypatch):
         assert hut.shared_storage==stock and hut.world_flags["gifts"][str(a.id)]==3
         assert len(hut.world_flags["chronicle"])<=12
         assert "bench_day" not in (a.narrative or {})
+
+
+async def test_living_room_051(test_client, monkeypatch):
+    """Ten independent ASGI WebSockets and a stranger, using the test database only."""
+    from app.domains.hut.service import _allocate_hut_with_lock
+    from app.domains.hut.hearth import COST
+    from app.models.game import HutRoom, Hut
+    from app.ws.manager import ws_manager
+
+    client, sessions = test_client
+    monkeypatch.setattr(settings, "app_env", "development")
+    monkeypatch.setattr("app.api.ws_hut.AsyncSessionLocal", sessions)
+    players = [(await client.post("/auth/telegram", json={"dev_tg_id": uuid.uuid4().int % 2**51})).json()
+               for _ in range(11)]
+    ids = [uuid.UUID(p["snapshot"]["me"]["id"]) for p in players]
+    async with sessions() as db:
+        hut = await _allocate_hut_with_lock(db, 0)
+        hid = hut.id
+        hut.shared_storage = {"dry_branch": COST}
+        for uid in ids[:10]:
+            c = await db.get(Character, uid)
+            c.hut_id, c.onboarding_step = hid, 5
+            c.narrative = {"resident": True, "position": [185,765], "revision": 0}
+            c.pos_x,c.pos_y = 185/540,765/960
+        room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == hid, HutRoom.room_code=="cellar_1"))
+        room.is_unlocked = True
+        await db.commit()
+
+    def auth(i):
+        return {"Authorization":"Bearer "+players[i]["access_token"]}
+
+    async def post(i, path, **payload):
+        return await client.post(path, headers=auth(i), json=payload)
+
+    tasks = []
+    async def connect(i):
+        inbound, outbound = asyncio.Queue(), asyncio.Queue()
+        await inbound.put({"type":"websocket.connect"})
+        scope = dict(type="websocket", path=f"/ws/hut/{hid}", headers=[], query_string=b"",
+                     scheme="ws", subprotocols=["shron",players[i]["access_token"]])
+        task = asyncio.create_task(app(scope, inbound.get, outbound.put))
+        tasks.append((task,inbound))
+        async def read(kind):
+            async with asyncio.timeout(4):
+                while True:
+                    event = await outbound.get()
+                    if event["type"] != "websocket.send":
+                        assert event["type"] == kind
+                        return event
+                    msg = json.loads(event["text"])
+                    if msg["type"] == kind:
+                        return msg["payload"]
+        return read
+
+    path = f"/hut/{hid}/talk"
+    try:
+        stranger = await connect(10)
+        assert (await stranger("websocket.close"))["code"] == 4403
+        assert (await post(10,path,id=str(uuid.uuid4()),text="test")).status_code == 403
+        readers = []
+        for i in range(10):
+            read = await connect(i)
+            await read("websocket.accept")
+            snap = await read("HUT_SNAPSHOT")
+            assert sum(r["is_online"] for r in snap["residents"]) == i+1
+            assert (await read("LETTERS"))["lines"] == []
+            readers.append(read)
+        a,b = readers[:2]
+        assert (await post(0,"/v030/command",action="walk",revision=0,goal=[0,0])).status_code==409
+        move = await post(0,"/v030/command",action="stove",revision=0)
+        assert move.status_code==200
+        delta = await b("WALK")
+        assert delta["id"]==str(ids[0]) and delta["path"]==move.json()["route"]
+        assert 0<delta["ms"]<3000 and len(json.dumps(delta).encode())<512
+        assert (await post(0,"/v030/command",action="down",revision=1)).status_code==409
+        await asyncio.sleep(delta["ms"]/1000)
+        race = await asyncio.gather(*(post(i,"/hut/community",code="fuel",revision=0) for i in (0,1)))
+        assert sorted(r.status_code for r in race)==[200,409]
+        assert (await post(0,"/hut/community",code="ignite",revision=1)).status_code==200
+        event = await b("ACTIVITY")
+        if event["action"]=="fuel":
+            event=await b("ACTIVITY")
+        assert event["action"]=="ignite"
+        assert (await post(0,"/v030/command",action="down",revision=1)).status_code==200
+        assert (await b("WALK"))["room"]=="cellar_1"
+        key=str(uuid.uuid4())
+        assert (await post(0,path,id=key,text="Привет",sender=str(ids[1]))).status_code==422
+        for _ in range(2):
+            assert (await post(0,path,id=key,text="Привет")).status_code==200
+        assert (await b("LETTER"))["sender"]==str(ids[0])
+        assert (await post(0,path,id=str(uuid.uuid4()),text="Привет")).status_code==429
+        assert (await post(1,path,id=str(uuid.uuid4()),text="Слышу")).status_code==200
+        await a("LETTER")
+        assert (await a("LETTER"))["sender"]==str(ids[1])
+        assert (await post(1,path,kind="report",id=key)).status_code==200
+        task,q=tasks[1]
+        await q.put({"type":"websocket.disconnect","code":1000})
+        await task
+        assert (await b("PLAYER_OFFLINE"))["char_id"]==str(ids[0])
+        back=await connect(0)
+        await back("websocket.accept")
+        snap=await back("HUT_SNAPSHOT")
+        assert len(set(await ws_manager.get_online_char_ids(hid)))==10
+        assert snap["me"]["room_location"]=="cellar_1"
+        assert "_talk" not in snap["hut"]["world_flags"]
+        assert [m["text"] for m in (await back("LETTERS"))["lines"]]==["Привет","Слышу"]
+        async with sessions() as db:
+            assert (await db.get(Hut,hid)).shared_storage["dry_branch"]==0
+    finally:
+        for task,q in tasks:
+            if not task.done():
+                await q.put({"type":"websocket.disconnect","code":1000})
+        await asyncio.gather(*(task for task,q in tasks))
