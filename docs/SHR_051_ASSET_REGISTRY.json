@@ -1,5 +1,5 @@
 {
- "stage": "headers + selected contracts",
+ "stage": "0.5.10 live",
  "folders": [
   {
    "name": "D6_COMPOSITE_CHARACTERS",
@@ -1261,5 +1261,15 @@
    "idol.jpg": "97737b3837c517d3b92c957ab327200006be62245ae06035c90054aac502bce6",
    "rift.jpg": "b1af5b6ca98f78e5354ef19d308c60237c66063f37f0ade481af17620006a924"
   }
+ },
+ "releaseSummary": {
+  "production": "5c9187bc510c65f2ec32f8fb6a31caa2bd9d9f1f",
+  "derivedFiles": 50,
+  "sourcesPublished": false,
+  "unverified": [
+   "D3 V2 navigation",
+   "D6 skeletal animation",
+   "physical iPhone"
+  ]
  }
 }
