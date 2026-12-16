@@ -186,6 +186,9 @@ try {
   await page.getByText("Летопись избы",{exact:true}).click();
   await page.getByText("Летопись избы",{exact:true}).click();
   assert.ok(await page.getByRole('heading',{name:/Общая лавка/}).isVisible());
+  await page.locator(".kin button").first().click();
+  await page.locator(".kin-detail").waitFor();
+  await page.locator(".kin img").evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
   await shot("council");
   await page.locator(".council button").nth(1).click();
   await page.getByText(/Получить сухой сук/).click();
@@ -354,6 +357,14 @@ try {
     const count=async n=>b.waitForFunction(n=>document.querySelectorAll(".neighbor").length===n,n);
     // A is in the cellar. B should see the eight remaining residents.
     await count(8);
+    await b.getByText("Свернуть",{exact:true}).click();
+    await b.locator(".home .hut").click();
+    await b.waitForFunction(()=>document.querySelectorAll(".kin button").length===10);
+    assert.equal(await b.locator(".kin-face[data-online=true]").count(),10);
+    await b.locator(".kin button").first().click();
+    await b.locator(".kin-detail").waitFor();
+    await b.screenshot({path:new URL("../docs/044/screens/390-kin.png",import.meta.url).pathname});
+    await b.locator(".wax-close").click();
     const names=await b.locator(".neighbor small").allTextContents();
     assert.equal(new Set(names).size,8);
     clients[0].socket.close();

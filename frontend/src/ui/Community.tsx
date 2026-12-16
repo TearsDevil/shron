@@ -1,14 +1,30 @@
 import {useState} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
-import type {HutSnapshot} from "../types/game";
+import type {HutSnapshot,ResidentPublic} from "../types/game";
 import {duties,HutPhaseActions} from "./HutPhaseActions";
 import {Goods,Gauge} from "./Artwork";
+
+function whereabouts(r:ResidentPublic){
+ if(r.status==="INFIRMARY")return "В лазарете";
+ if(r.status==="RAID")return "В рейде";
+ if(r.status==="TUNNEL_NIGHT")return "В подкопе";
+ if(r.on_road||r.status==="EXPEDITION")return "На вылазке";
+ if(!r.in_home)return "Вне избы";
+ if(r.away)return "Отошёл";
+ if(r.activity)return r.activity;
+ if(r.status==="CRAFTING"||r.room_location==="cellar_1")return "Мастерская";
+ return "В избе";
+}
 
 export function CommunityModal(){
  const {hut,rooms,residents}=useGameStore(s=>s.snapshot!);
  const close=()=>useGameStore.getState().setActiveModal("NONE");
  const [tab,pick]=useState(0);
+ const [chosen,choose]=useState("");
+ const active=residents.find(r=>r.id===chosen);
+ const here=residents.filter(r=>r.in_home&&r.is_online&&!r.away).length;
+ const aid=residents.filter(r=>r.has_chill||r.status==="INFIRMARY").length;
  return <div className="modal-backdrop" onClick={close}>
   <div className="oak-modal community" role="dialog" aria-label="Община" onClick={e=>e.stopPropagation()}>
    <button className="wax-close" aria-label="Закрыть" onClick={close}>✕</button>
@@ -21,9 +37,21 @@ export function CommunityModal(){
     <div className="council">{["Изба","Запасы",hut.phase==="DAY"?"Обмен":"Дозор"].map((label,i)=>
       <button className="iron-btn" key={i} aria-pressed={tab===i} onClick={()=>pick(i)}>{label}</button>)}</div>
     {tab===0 && <>
-      <p>Волны осады ночью в 03, 13 и 21 час по Москве.</p>
-      {residents.map(r=><p className="resident" key={r.id}><span>{r.is_online?"● ":"○ "}{r.name} · вклад {hut.world_flags.gifts?.[r.id]||0}</span>
-        <b>{r.in_home?duties[r.night_duty]:r.status==="EXPEDITION"?"Разведка":"Вне избы"}</b></p>)}
+      <p className="attendance">В убежище на связи · {here}{aid>0&&<strong>Нужна помощь · {aid}</strong>}</p>
+      <div className="kin">
+        {residents.map(r=>{
+          const icon=r.on_road||!r.in_home?"journey":r.room_location==="cellar_1"||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
+          return <button key={r.id} type="button" aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
+            <span className="kin-face" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}><img alt="" src={"/assets/0.3.0/characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></span>
+            <span><b>{r.name}</b><small>{whereabouts(r)}</small>
+              {(r.has_chill||r.status==="INFIRMARY")&&<em>{r.has_chill?"Озноб":"Лечение"}</em>}
+            </span>
+            <img className="kin-sign" src={"/assets/058/"+icon+".png"} alt=""/>
+          </button>
+        })}
+      </div>
+      {active&&<p className="kin-detail" role="status">{active.name} · {active.is_online?"на связи":"не в сети"} · {whereabouts(active)}<br/>Ночью · {duties[active.night_duty]} · Вклад {hut.world_flags.gifts?.[active.id]||0}</p>}
+      <p>Ночная осада · 03, 13 и 21 ч по Москве</p>
       <small>Открыто · {rooms.filter(r=>r.is_unlocked).map(r=>r.name).join(", ")}</small>
       <Community repair/>
       <details><summary>Летопись избы</summary>

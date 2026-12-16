@@ -98,8 +98,8 @@ function Neighbor({r}:{r:ResidentPublic}){
   },[walk]);
   const preset=r.appearance?.preset||"preset_m_hunter_0";
   const left=walk&&walk.path[0][0]>walk.path[walk.path.length-1][0];
-  return <div className="traveller neighbor" ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
-    <small>{r.name}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
+  return <div className="traveller neighbor" data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
+    <small>{r.name}{r.has_chill?" · озноб":""}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
     <img style={{transform:left?"scaleX(-1)":undefined}} alt="" src={art+"characters/"+(walk?preset.slice(0,-2)+"_walk_"+frame:preset)+".png"}/>
   </div>
 }
