@@ -155,13 +155,15 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
         (170., 790.), (112., 720.),
     ],
     obstacles=[
-        # D3, 540 × 960. Closed hatch is flush with the floor. Only the
-        # elder's footprint (not the full sprite) blocks the central aisle.
+        # D3, 540 × 960. Closed hatch is flush with the floor. The chest
+        # and the elder block only their footprints, leaving a route between.
+        [(211., 648.), (278., 628.), (304., 654.), (304., 676.), (240., 696.), (211., 680.)],
         [(343., 631.), (392., 631.), (392., 664.), (343., 664.)],
         [(110., 715.), (156., 767.), (215., 857.), (90., 862.)],
     ],
     waypoints={
-        "wp_aisle": (321., 681.),
+        "wp_aisle": (321., 690.),
+        "wp_north": (321., 618.),
         "wp_stove": (165.0, 675.0),
         "wp_chest": (177., 618.),
         "wp_bed": (218., 789.),
@@ -173,7 +175,9 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
     },
     edges=[
         ("wp_stove", "wp_chest"),
-        ("wp_aisle", "wp_chest"),
+        ("wp_aisle", "wp_north"),
+        ("wp_north", "wp_chest"),
+        ("wp_north", "wp_window"),
         ("wp_aisle", "wp_door"),
         ("wp_aisle", "wp_hatch_stand"),
         ("wp_south_west", "wp_bed"),

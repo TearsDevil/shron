@@ -58,8 +58,8 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
         {object("bed",97,852,208,161)}
         {object("door",448,612,119,210)}
         {object("stove",91,632,182,262)}
-        {object("chest",261,604,108,104)}
-        {object("hatch_stand",290,781,152,99)}
+        {object("chest",261,696,108,104)}
+        {object("hatch_stand",290,798,152,99)}
       </> : <>
       {object("door",478,583,91,198)}
       {object("stove",107,550,106,107)}
