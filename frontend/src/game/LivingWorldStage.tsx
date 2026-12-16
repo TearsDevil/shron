@@ -10,12 +10,12 @@ export const placement = ([x,y]:Point) => ({
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
 type Props = {
-  chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
+  descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; label?:string;
 };
 
-export function LivingWorldStage({chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
+export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const titles:Record<string,string>={bed:"Отдохнуть на лежанке",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
@@ -28,9 +28,11 @@ export function LivingWorldStage({chestOpen,fire,broken,others,room,flags,preset
     return ()=>clearInterval(interval);
   },[walking,look]);
   const layered=done&&!cellar;
+
   const stove=["burning","dying","prepared","damaged"].includes(fire||"")?fire:"cold";
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
   const roomArt = (id:string) => {
+    if(id==="hatch_stand")return "/assets/0511/"+(descending&&walking?"descent":"closed")+".webp";
     if(cellar) return "/assets/056/"+id+".png";
     return (id==="chest"?"/assets/056/":"/assets/052/")+layers[id]+".png";
   };
@@ -50,11 +52,14 @@ export function LivingWorldStage({chestOpen,fire,broken,others,room,flags,preset
       {object("workbench",120.5,786,181,178)}
     </> : <>
       {layered ? <>
-        {object("bed",97,852,215,161)}
-        {object("door",468,570,144,192)}
-        {object("stove",100,577,195,260)}
-        {object("chest",248,574,139,104)}
-        {object("hatch_stand",290,727,153,132)}
+        <img className="rafters" src="/assets/0511/rafters.webp" alt=""/>
+        <img className="wall-herbs" src="/assets/0511/herbs.webp" alt=""/>
+        <img className="woodpile" src="/assets/0511/woodpile.webp" alt=""/>
+        {object("bed",97,852,208,161)}
+        {object("door",448,612,119,210)}
+        {object("stove",91,632,182,262)}
+        {object("chest",261,696,108,104)}
+        {object("hatch_stand",290,798,152,99)}
       </> : <>
       {object("door",478,583,91,198)}
       {object("stove",107,550,106,107)}
@@ -67,7 +72,7 @@ export function LivingWorldStage({chestOpen,fire,broken,others,room,flags,preset
       {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
       {layered && lit && <span className="warm-pool"/>}
       {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
-      <img style={{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
+      <img style={{zIndex:layered?659:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
     </>}
     <div className="dusk"/>
     {done && others.map(r=><Neighbor key={r.id} r={r}/>)}

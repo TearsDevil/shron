@@ -1,5 +1,5 @@
 {
- "stage": "headers + selected contracts",
+ "stage": "0.5.10 live",
  "folders": [
   {
    "name": "D6_COMPOSITE_CHARACTERS",
@@ -1260,6 +1260,26 @@
    "mill.jpg": "4bf18c29eff979eab8ada98dc1a0647ddf8bde374b081474b94d6067cc1a1802",
    "idol.jpg": "97737b3837c517d3b92c957ab327200006be62245ae06035c90054aac502bce6",
    "rift.jpg": "b1af5b6ca98f78e5354ef19d308c60237c66063f37f0ade481af17620006a924"
+  }
+ },
+ "releaseSummary": {
+  "production": "5c9187bc510c65f2ec32f8fb6a31caa2bd9d9f1f",
+  "derivedFiles": 50,
+  "sourcesPublished": false,
+  "unverified": [
+   "D3 V2 navigation",
+   "D6 skeletal animation",
+   "physical iPhone"
+  ]
+ },
+ "atlas0511": {
+  "pipeline": "tools/atlas0511.cjs",
+  "sha256": {
+   "closed.webp": "44e342e50c2c33624af59ba8c6a43e9a0d2ff6a2eca128bc0cd35dee906e6631",
+   "descent.webp": "cb595a4ebcefcdb68f8fc44a531cdaa3a1e59bbfc059b1f832399d3dc10b45c3",
+   "herbs.webp": "d19a26bfe510e23c823ad369802edda0a99b02d5548a8f9b22a8402cb1511f38",
+   "rafters.webp": "1a70f0d69ecce909820aa2ce8a5663b921c36aeb9ae6e79fde8bef665af6effb",
+   "woodpile.webp": "7e7f89563f920cbfaf51a985351381e48ffdf6002285a9135856873e52f38489"
   }
  }
 }

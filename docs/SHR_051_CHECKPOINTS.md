@@ -31,3 +31,16 @@
 0.5.8 «Люди у очага» · #26 · 63a5acf4277fbdfb417714bab583c32f63be3095 · Render dep-dch2mg0m7kps73bd3jn0 live 16.12.2026 06:11 UTC. Значки D6, список по макету C, состояние и вклад жителей. [CI](https://github.com/TearsDevil/shron/actions/runs/49732062870) · 46 тестов, сборка, восстановление, 320/390/402, звук. Все 10 подключений видны в общине, 8 соседей в избе у девятого, десятый в подвале. Выход и возврат без дубликатов. [Снимки](https://github.com/TearsDevil/shron/actions/runs/49732062870/artifacts/16968517544). [Production](https://github.com/TearsDevil/shron/actions/runs/49732507712) · SHA, ready, бот, 4/4 SHA-256. Без физического iPhone. Ходьба D6 остаётся прототипом.
 
 0.5.9 «Ремесло и починка» · #28 · 8487a547ceb3c838c65fdc2fa44e16058587f9d1 · Render dep-dch2psivcj2c739n4p10 live 2026-12-16T06:18:57.022283Z. Вкладка ремонта, подбор рецепта, доступность, материалы, качество. Исправлен тест, закрывавший готовый рецепт. [CI](https://github.com/TearsDevil/shron/actions/runs/49733117978) · 46 тестов, сборка, восстановление, Chromium 320/390/402, изготовление дубины, звук, 10 клиентов. [Снимки](https://github.com/TearsDevil/shron/actions/runs/49733117978/artifacts/16969581334). [Production](https://github.com/TearsDevil/shron/actions/runs/49733557262) · SHA, ready, бот, 5/5 SHA-256. На физических устройствах не проверено.
+
+## Проверенные кандидаты
+
+* 0.5.5 · PR #20 · 05ca80919c9ed1b86f60b3cde6efef062520ce91
+* 0.5.6 · PR #22 · d6f6489b3c8c83ee7966f604fb63a719ae0ca47c
+* 0.5.7 · PR #24 · 3ac31677f6bdb0a6c0f2b8c5f09cfec33850c2d4
+* 0.5.8 · PR #26 · 14a1a1ee85f0931d4feb73e06437f67a8b12269f
+* 0.5.9 · PR #28 · 9b14232e2399d32713d3fc1d0cd225f0daeac1e0
+* 0.5.10 · PR #30 · 9a714813f462eb72e9384d15407a6e6dbb4eaaf6
+
+0.5.10 «Карта восьми дорог» · #30 · 5c9187bc510c65f2ec32f8fb6a31caa2bd9d9f1f · Render dep-dch2scs0916s739p9olg live 16.12.2026 06:24:49 UTC. Выбор восьми направлений, опасность, припасы, снаряжение, ход путешествия и добыча.
+
+[CI](https://github.com/TearsDevil/shron/actions/runs/49733876465) · 46 тестов, сборка, PostgreSQL, 320×568, 390×844 и 402×874. Проверены потеря сети на заставке, вход после восстановления с ограничением скорости, выбор 8 регионов, возврат в поход, отступление, звук и 10 подключений. [Снимки экранов](https://github.com/TearsDevil/shron/actions/runs/49733876465/artifacts/16969591309) · [Production](https://github.com/TearsDevil/shron/actions/runs/49734349502) · совпали SHA, версия баланса и приложения, готовность БД и Telegram, проверены 9/9 SHA-256 и выборка аудио. Всего с 0.5.5 опубликовано 50 производных с разными контрольными суммами. Физический iPhone не проверен.
