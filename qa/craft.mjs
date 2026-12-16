@@ -76,6 +76,18 @@ try {
   await page.route("**/auth/telegram",async route=>{await gate;await route.continue()});
   await page.goto(url,{waitUntil:"domcontentloaded"});
   await page.locator(".night-gate [role=progressbar]").waitFor();
+  await page.locator(".night-gate .brand img").evaluate(img=>img.decode());
+  await page.evaluate(async()=>{
+    for(const selector of [".gate-forest",".gate-forest span",".night-gate .mist",".threshold [role=progressbar]",".threshold i"]){
+      const bg=getComputedStyle(document.querySelector(selector)).backgroundImage;
+      const src=bg.match(/url\(["']?([^"')]+)/)?.[1];
+      if(!src?.includes("/assets/055/"))throw Error(selector+" missing");
+      const img=new Image();img.src=src;await img.decode();
+    }
+    const title=document.querySelector(".night-gate .brand").getBoundingClientRect();
+    const status=document.querySelector(".threshold").getBoundingClientRect();
+    if(title.bottom>status.top || status.bottom>innerHeight || status.left<0 || status.right>innerWidth) throw Error("gate overlap");
+  });
   await shot("gate");
   release();
   await page.getByRole("button",{name:"Травница"}).waitFor();
