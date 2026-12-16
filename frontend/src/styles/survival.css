@@ -119,7 +119,7 @@
 .inspect-item .socket img{width:52px;height:52px}
 .inspect-item .goods{font-size:16px}
 .inspect-item .comparison{color:#ffdfae}
-.oak-modal .coffer-tray .stock{background:#362116;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px;padding:6px;box-shadow:inset 0 0 0 2px #794d28}
+.oak-modal .coffer-tray .stock{background:#362116;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:4px;padding:6px;box-shadow:inset 0 0 0 2px #794d28}
 .coffer-tray .stock>span{background:#21140c;color:#ffe0ac;padding:5px;box-shadow:inset 0 0 5px #000;overflow-wrap:anywhere}
 @media(max-height:650px){.pack-art img,.coffer-art{height:100px}.oak-modal.carry{padding:9px}.kit button{padding:1px}}
 
