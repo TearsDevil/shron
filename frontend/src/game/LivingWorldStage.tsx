@@ -9,6 +9,39 @@ export const placement = ([x,y]:Point) => ({
 });
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
+// A single loading and movement path for the local player and other residents.
+function Figure({preset,moving}:{preset:string;moving:boolean}){
+  const [failed,fail]=React.useState(false);
+  if(failed)return <img alt="" src={art+"characters/"+preset+".png"}/>;
+  return <span className="facing" aria-hidden="true"><span className="foot-anchor">
+    <img className="poses" data-walking={moving} src={"/assets/0512/"+preset+".webp"} alt="" onError={()=>fail(true)}/>
+  </span></span>;
+}
+
+export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
+  const poses=node.querySelector<HTMLElement>(".facing");
+  let total=0;
+  const frames=path.map(([x,y],i)=>{
+    if(i)total+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
+    return {...placement([x,y]),offset:total};
+  });
+  if(!total||duration<=0)return;
+  let sign=poses?.dataset.face==="left"?-1:1;
+  const turns=frames.map((frame,i)=>{
+    frame.offset/=total;
+    const dx=(path[i+1]?.[0]??path[i][0])-path[i][0];
+    if(Math.abs(dx)>3)sign=dx<0?-1:1;
+    return {offset:frame.offset,transform:"scaleX("+sign+")",easing:"steps(1,end)"};
+  });
+  const travel=node.animate(frames,{duration,fill:"forwards"});
+  if(poses){
+    const turn=poses.animate(turns,{duration});
+    poses.dataset.face=sign===1?"right":"left";
+    travel.addEventListener("cancel",()=>turn.cancel(),{once:true});
+  }
+  return travel;
+}
+
 type Props = {
   descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
@@ -19,14 +52,6 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const titles:Record<string,string>={bed:"Отдохнуть на лежанке",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
-  const look = (preset || "preset_m_wanderer_0").slice(0,-2);
-  const [frame,change]=React.useState(0);
-  React.useEffect(()=>{
-    change(0);
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const interval=window.setInterval(()=>change(i=>1-i),walking?180:1150);
-    return ()=>clearInterval(interval);
-  },[walking,look]);
   const layered=done&&!cellar;
 
   const stove=["burning","dying","prepared","damaged"].includes(fire||"")?fire:"cold";
@@ -77,34 +102,22 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
     <div className="dusk"/>
     {done && others.map(r=><Neighbor key={r.id} r={r}/>)}
     <div className="traveller" ref={hero} style={placement(position)}>
-      <img data-walking={walking} src={art+"characters/"+look+
-        (walking?"_walk_"+frame:frame?"_idle_1":"_0")+".png"} alt=""/>
+      <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking}/>
     </div>
   </div>
 }
 
 function Neighbor({r}:{r:ResidentPublic}){
   const ref=React.useRef<HTMLDivElement>(null);
-  const [frame,setFrame]=React.useState(0);
   const walk=r.walk;
   React.useLayoutEffect(()=>{
     if(!walk||!ref.current||!walk.ms||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const {path,ms}=walk;
-    let distance=0;
-    const frames=path.map(([x,y],i)=>{
-      if(i)distance+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
-      return {...placement([x,y]),offset:distance};
-    });
-    if(!distance)return;
-    frames.forEach(f=>f.offset/=distance);
-    const motion=ref.current.animate(frames,{duration:ms,fill:"forwards"});
-    const timer=window.setInterval(()=>setFrame(f=>1-f),170);
-    return ()=>{clearInterval(timer);motion.cancel()};
+    const motion=followRoute(ref.current,walk.path,walk.ms);
+    return ()=>motion?.cancel();
   },[walk]);
   const preset=r.appearance?.preset||"preset_m_hunter_0";
-  const left=walk&&walk.path[0][0]>walk.path[walk.path.length-1][0];
   return <div className="traveller neighbor" data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
     <small>{r.name}{r.has_chill?" · озноб":""}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
-    <img style={{transform:left?"scaleX(-1)":undefined}} alt="" src={art+"characters/"+(walk?preset.slice(0,-2)+"_walk_"+frame:preset)+".png"}/>
+    <Figure key={preset} preset={preset} moving={!!walk}/>
   </div>
 }

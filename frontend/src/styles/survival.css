@@ -1,6 +1,6 @@
 /* 0.4.2 */
 .hearth .traveller:not(.neighbor) {filter:none}
-.hearth .traveller:not(.neighbor) img {animation:none;opacity:1}
+.hearth .traveller:not(.neighbor) img:not(.poses) {animation:none;opacity:1}
 .breach,.shelf,.sconce {position:absolute;pointer-events:none}
 .breach {width:18%;height:23%;left:81%;top:39%;filter:brightness(.76)}
 .shelf {width:13%;left:2%;top:43%}

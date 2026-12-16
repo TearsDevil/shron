@@ -192,6 +192,19 @@ try {
       return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }),"occlusion "+id);
   }
+  const figure=page.locator(".traveller:not(.neighbor) .poses");
+  await figure.evaluate(img=>img.decode());
+  assert.equal(await figure.evaluate(img=>img.naturalWidth),464);
+  assert.equal(await figure.evaluate(img=>getComputedStyle(img).animationName),process.argv[2]==="402"?"resident-rest":"none");
+  if(process.argv[2]==="390"){
+    await page.evaluate(async names=>{
+      for(const name of names){
+        const i=new Image();i.src="/assets/0512/"+name+".webp";
+        await i.decode();if(i.width!==464||i.height!==155)throw Error(name);
+      }
+    },["preset_m_hunter_0","preset_m_wanderer_0","preset_m_guardsman_0","preset_m_fisherman_0","preset_f_herbalist_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_scout_0"]);
+    console.log("D6: all eight pose strips decoded");
+  }
   await shot("hut");
   await page.locator(".talk-key").click();
   const chat=page.locator(".hut-talk");
@@ -282,6 +295,7 @@ try {
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button").count(),8);
   await page.locator(".dressed").evaluate(img=>img.decode());
+  assert.equal(await page.locator(".dressed").evaluate(img=>img.naturalWidth),464);
   await shot("gear");
   await page.locator(".kit button").first().click();
   assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
@@ -292,7 +306,11 @@ try {
     if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());await shot("chest");}
     await page.locator(".wax-close").click();
   }
+  const spriteURL=await figure.getAttribute("src");
   await page.locator(".fixture.door").click();
+  await page.locator(".prep").waitFor();
+  assert.equal(await figure.getAttribute("src"),spriteURL);
+  if(process.argv[2]==="402")assert.equal(await figure.locator("xpath=../..").getAttribute("data-face"),"right");
   await page.locator(".depart-road").waitFor();
   await page.locator(".prep .dismiss").click();
   await page.locator(".hatch_stand").click();
@@ -410,6 +428,8 @@ try {
     const count=async n=>b.waitForFunction(n=>document.querySelectorAll(".neighbor").length===n,n);
     // A is in the cellar. B should see the eight remaining residents.
     await count(8);
+    assert.equal(await b.locator(".neighbor .poses").count(),8);
+    await b.locator(".neighbor .poses").evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
     await b.getByText("Свернуть",{exact:true}).click();
     await b.locator(".home .hut").click();
     await b.waitForFunction(()=>document.querySelectorAll(".kin button").length===10);
