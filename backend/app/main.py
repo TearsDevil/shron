@@ -89,6 +89,17 @@ async def ready() -> dict[str, str]:
     return {"status": "ok", "database_revision": revision}
 
 
+@app.middleware("http")
+async def client_cache_policy(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path in ("/", "/index.html", "/health"):
+        response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/health", tags=["system"])
 async def health_check() -> dict[str, str]:
     snapshot = game_data_manager.current
