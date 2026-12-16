@@ -1,0 +1,66 @@
+name: Read production after 0510 merge
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/verify-base0510.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'qa/verify-0510-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check published version, database, bot and static content
+        run: |
+          python -u - <<'PY'
+          import os, json, time, urllib.request
+          def get(path):
+              with urllib.request.urlopen("https://shron-game.onrender.com"+path,timeout=25) as r:
+                  assert r.status==200
+                  print(path, r.status)
+                  return r.read()
+          for attempt in range(31):
+              try:
+                  health=json.loads(get("/health"))
+                  print(health.get("version"),health.get("balance_version"))
+                  assert health["status"]=="ok" and health["version"]==health["balance_version"]=="0.5.10"
+                  print(health.get("commit"))
+                  assert health["commit"]=="5c9187bc510c65f2ec32f8fb6a31caa2bd9d9f1f"
+                  ready=json.loads(get("/ready"))
+                  assert ready["status"]=="ok" and ready["database_revision"]=="0003_last_hearth"
+                  bot=json.loads(get("/api/telegram/launch"))
+                  print(bot.get("bot_username"), bot.get("menu_ready"), bot.get("welcome_ready"))
+                  assert bot["enabled"] and bot["bot_username"].lower()=="shrongamebot" and bot["menu_ready"] and bot["welcome_ready"]
+                  assert b"<svg" in get("/assets/044/bedding.svg")
+                  import re
+                  index=get("/")
+                  bundle=re.search(rb'src="(/assets/[^"]+\.js)"',index)
+                  import hashlib
+                  assert b"/assets/055/forest.jpg" in index
+                  hashes={"forest.jpg":"1e0637fb8b756f495e20eec841112aeae176251e1a288b9e1c7b73b594c77aa5","mire.jpg":"6b489b0b19f186eca91807d1352603a2bb916cac6e90d2026824227543fe3bd6","crosses.jpg":"a0e6ceb7d05736bdbb292579c9b30cd053c6ef9039482f8a01576e2d3f2e6867","stones.jpg":"172faba890c3cf77b0265e32241af33c0438098bb211f45771c14f0318110988","parchment.jpg":"7a01a222602b19adad94b5ccc0c3736c9d163a18bd59c3332d55a6188959d380","village.jpg":"f68f3a43c958a467eaafd1558bc8cab2c75f60b4e4f1583d253596a9ce0c64eb","mill.jpg":"4bf18c29eff979eab8ada98dc1a0647ddf8bde374b081474b94d6067cc1a1802","idol.jpg":"97737b3837c517d3b92c957ab327200006be62245ae06035c90054aac502bce6","rift.jpg":"b1af5b6ca98f78e5354ef19d308c60237c66063f37f0ade481af17620006a924"}
+                  assert len(hashes)==9
+                  for name,digest in hashes.items():
+                      assert hashlib.sha256(get("/assets/0510/"+name)).hexdigest()==digest, name
+                  assert bundle
+                  code=get(bundle[1].decode())
+                  assert b"night-gate" in code and b"talk-key" in code and b"LETTERS" in code
+                  assert get("/assets/043/smith.webp")[:4]==b"RIFF"
+                  for name in ("ui-click","night","09-prologue"):
+                      req=urllib.request.Request("https://shron-game.onrender.com/assets/046/"+name+".mp3",headers={"Range":"bytes=0-63"})
+                      with urllib.request.urlopen(req,timeout=25) as response:
+                          prefix=response.read(8)
+                          assert response.status in (200,206) and (prefix[:3]==b"ID3" or prefix[:1]==b"\xff")
+                          print(name,response.status)
+                  assert b"/assets/052/" in code and b"take_branch" in code
+                  assert get("/assets/052/day.jpg")[:2]==b"\xff\xd8"
+                  assert get("/assets/052/burning.png")[1:4]==b"PNG"
+                  with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+                      print("Production 0.5.10", health["commit"], ready["database_revision"],file=out)
+                  print("Production verified", "0003_last_hearth")
+                  break
+              except Exception as error:
+                  print(type(error).__name__)
+                  if attempt==30:raise
+                  time.sleep(20)
+          PY
