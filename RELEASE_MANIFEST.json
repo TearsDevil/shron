@@ -1,8 +1,8 @@
 {
   "version": "0.5.15",
-  "rollback": "6b764964597ca4699a6348ba06de2d6313517a8c",
-  "rollback_deploy": "dep-dch9veuc6qcc73c1jka0",
+  "rollback": "31e5f672dc25a3ea2f721380323d6be52de635a7",
+  "rollback_deploy": "dep-dchfocgm7kps73avc8h0",
   "revision": "0003_last_hearth",
   "requires": "0.5.14",
-  "changes": "Сумка, общий ларь и сравнение экипировки. Перед выпуском уточнить фактический откат на 0.5.14."
+  "changes": "Сумка, общий ларь и сравнение экипировки. Без миграций."
 }

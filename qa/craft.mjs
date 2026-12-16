@@ -611,6 +611,20 @@ async function inventoryFixtures(page,shot){
   await compare.waitFor();
   for(const v of ["+23","+15","+4"])assert.ok((await compare.innerText()).includes(v));
   await shot("compare");
+  const scaleCheck=await page.locator(".inspect-item .iron-btn").first().evaluate(button=>{
+    const probe=button.cloneNode(false);
+    probe.textContent="Проверить прочность и сравнить с надетым снаряжением";
+    button.after(probe);
+    try {
+      const style=getComputedStyle(probe);
+      return style.borderImageSource.includes("/055/button.png") &&
+        style.borderImageRepeat.includes("round") && style.borderImageWidth.includes("14px") &&
+        probe.clientHeight>=44 && probe.scrollWidth<=probe.clientWidth+1 &&
+        probe.scrollHeight<=probe.clientHeight+1 &&
+        getComputedStyle(button.closest(".oak-modal")).backgroundColor==="rgb(32, 21, 15)";
+    } finally {probe.remove()}
+  });
+  assert.ok(scaleCheck,"D1 dark surface and long button must fit with fixed edges");
   await cells.nth(2).click();
   await compare.getByText(/Сломанные вещи/).waitFor();
   await shot("broken");
