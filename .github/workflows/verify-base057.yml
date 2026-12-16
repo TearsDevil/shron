@@ -1,0 +1,66 @@
+name: Read production after 057 merge
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/verify-base057.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'qa/verify-057-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check published version, database, bot and static content
+        run: |
+          python -u - <<'PY'
+          import os, json, time, urllib.request
+          def get(path):
+              with urllib.request.urlopen("https://shron-game.onrender.com"+path,timeout=25) as r:
+                  assert r.status==200
+                  print(path, r.status)
+                  return r.read()
+          for attempt in range(31):
+              try:
+                  health=json.loads(get("/health"))
+                  print(health.get("version"),health.get("balance_version"))
+                  assert health["status"]=="ok" and health["version"]==health["balance_version"]=="0.5.7"
+                  print(health.get("commit"))
+                  assert health["commit"]=="2461519cd2b49f4e89aef75b32af5c31d3556732"
+                  ready=json.loads(get("/ready"))
+                  assert ready["status"]=="ok" and ready["database_revision"]=="0003_last_hearth"
+                  bot=json.loads(get("/api/telegram/launch"))
+                  print(bot.get("bot_username"), bot.get("menu_ready"), bot.get("welcome_ready"))
+                  assert bot["enabled"] and bot["bot_username"].lower()=="shrongamebot" and bot["menu_ready"] and bot["welcome_ready"]
+                  assert b"<svg" in get("/assets/044/bedding.svg")
+                  import re
+                  index=get("/")
+                  bundle=re.search(rb'src="(/assets/[^"]+\.js)"',index)
+                  import hashlib
+                  assert b"/assets/055/forest.jpg" in index
+                  hashes={"coffer.png":"bfd48f9ca3136cb93a76d019bc92c1f93af228df654bcd98e2db6d57f8b7b0c5","marsh_ore.png":"cfe7fd19b5ab8ec84d37f500187dc01694cad6e7d2233df5a27c1d92bda30033","pack.png":"507e493596b733c41ae9ce3bb22fc2de969fc881c206c44c83c05a2a6e0cb5b5","raw_firewood.png":"490fd42bf3720c84b31d58b1813af54cccd3292e1a2a4f0dcd4fe1d85bcd60ea","rawhide_strap.png":"fdba7b5448b6f501745ea7f090e7c70e3ddef1ae1c156b6f2f7aa6fe401cf2eb"}
+                  assert len(hashes)==5
+                  for name,digest in hashes.items():
+                      assert hashlib.sha256(get("/assets/057/"+name)).hexdigest()==digest, name
+                  assert bundle
+                  code=get(bundle[1].decode())
+                  assert b"night-gate" in code and b"talk-key" in code and b"LETTERS" in code
+                  assert get("/assets/043/smith.webp")[:4]==b"RIFF"
+                  for name in ("ui-click","night","09-prologue"):
+                      req=urllib.request.Request("https://shron-game.onrender.com/assets/046/"+name+".mp3",headers={"Range":"bytes=0-63"})
+                      with urllib.request.urlopen(req,timeout=25) as response:
+                          prefix=response.read(8)
+                          assert response.status in (200,206) and (prefix[:3]==b"ID3" or prefix[:1]==b"\xff")
+                          print(name,response.status)
+                  assert b"/assets/052/" in code and b"take_branch" in code
+                  assert get("/assets/052/day.jpg")[:2]==b"\xff\xd8"
+                  assert get("/assets/052/burning.png")[1:4]==b"PNG"
+                  with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+                      print("Production 0.5.7", health["commit"], ready["database_revision"],file=out)
+                  print("Production verified", "0003_last_hearth")
+                  break
+              except Exception as error:
+                  print(type(error).__name__)
+                  if attempt==30:raise
+                  time.sleep(20)
+          PY
