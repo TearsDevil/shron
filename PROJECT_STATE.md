@@ -1,6 +1,8 @@
-# Схрон · 0.5.13
+# Схрон · 0.5.14
 
-[Передача](docs/SHR_051_HANDOFF.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
+Production 0.5.14 · 17.12.2026 00:03 МСК · [PR 38](https://github.com/TearsDevil/shron/pull/38) · SHA 31e5f672dc25a3ea2f721380323d6be52de635a7 · Render dep-dchfocgm7kps73avc8h0. PR 39 (0.5.15) не установлен.
+
+[Передача](docs/SHR_054_HANDOFF.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
 
 [Возобновить после перерыва](docs/RESUME.md)
 
