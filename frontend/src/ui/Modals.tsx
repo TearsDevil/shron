@@ -263,10 +263,9 @@ export const ChestModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title">Общий ларь</h2>
-          <img className="coffer-art" alt="" src="/assets/057/coffer.png"/>
-          <div className="coffer-tray"><Stock/></div>
-          {me.onboarding_step>=5 && <Community/>}
+          <header className="chest-head"><img className="coffer-art" alt="" src="/assets/057/coffer.png"/>
+            <h2 className="modal-title">Общий ларь</h2></header>
+          {me.onboarding_step>=5?<Community chest/>:<Stock/>}
           {me.onboarding_step === 4 ? (
             <>
               <p style={{ fontSize: 12.5, lineHeight: 1.4 }}>
@@ -290,7 +289,7 @@ export const ChestModal: React.FC = () => {
             </>
           ) : (
             <p style={{ margin: 0, fontSize: 12.5 }}>
-              Запасы принадлежат всей общине.
+              Журнал и развитие избы — в общине.
             </p>
           )}
         </div>

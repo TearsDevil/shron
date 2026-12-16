@@ -1,9 +1,9 @@
-import {useState} from "react";
+import {useState,useRef} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
 import type {HutSnapshot,ResidentPublic} from "../types/game";
 import {duties,HutPhaseActions} from "./HutPhaseActions";
-import {Goods,Gauge} from "./Artwork";
+import {Goods,Gauge,itemName} from "./Artwork";
 
 function whereabouts(r:ResidentPublic){
  if(r.status==="INFIRMARY")return "В лазарете";
@@ -71,25 +71,62 @@ export function Stock(){
  return <div className="stock">{!available.length && <small>Ларь пуст</small>}{available.map(([k,n])=><span key={k}><Goods code={k}/> ×{n}</span>)}</div>
 }
 
-export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boolean}){
+export function Community({repair=false,stove=false,chest=false}:{repair?:boolean;stove?:boolean;chest?:boolean}){
  const {hut,me}=useGameStore(s=>s.snapshot!);
  const [busy,wait]=useState(false);
  const [note,show]=useState("");
  const floor=hut.next_floor;
+ const [mode,change]=useState(0);
+ const [chosen,pick]=useState("");
+ const pending=useRef(false);
  async function act(code:string){
+   if(pending.current)return;
+   pending.current=true;
    const token=useGameStore.getState().token!;
    wait(true);
    try{
      const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0});
-     useGameStore.setState({snapshot:res.snapshot});show(res.result.note)
+     useGameStore.setState({snapshot:res.snapshot});show(res.result.note);if(chest)pick("")
    }catch(e){
      show((e as Error).message);
      const snapshot=await gameApi.getSnapshot(token).catch(()=>null);
      if(snapshot)useGameStore.setState({snapshot});
-   }finally{wait(false)}
+   }finally{pending.current=false;wait(false)}
  }
  const materials=me.inventory.filter(i=>i.category==="RESOURCE" && i.quantity>0);
  const needBranch=(hut.shared_storage.dry_branch||0)<1;
+ if(chest){
+   const bag=new Map<string,number>();
+   for(const i of materials)bag.set(i.template_code,(bag.get(i.template_code)||0)+i.quantity);
+   const entries=mode===2?[...bag]:Object.entries(hut.shared_storage).filter(([,n])=>n>0);
+   const current=entries.find(([k])=>k===chosen);
+   const issue=hut.allowance;
+   return <div className="coffer-tray">
+     <nav className="chest-tabs" aria-label="Общий ларь">{["Запасы","Получить","Внести"].map((title,i)=>
+       <button type="button" key={title} disabled={busy} aria-pressed={mode===i}
+        onClick={()=>{change(i);pick("");show("")}}>{title}</button>)}</nav>
+     {mode===1?<div className="transfer-details">
+       <strong><Goods code="dry_branch"/> · в ларе {hut.shared_storage.dry_branch||0}</strong>
+       {issue?<><p>В день выдаётся один сук. Для печи и двери оставляем {issue.reserve}.</p>
+       <p>Можно выдать · {issue.available}</p>
+       {issue.reason?<small>{issue.reason}</small>:
+       <button type="button" className="iron-btn" disabled={busy||issue.available<1} onClick={()=>act("take_branch")}>Взять один в сумку</button>}</>:<p>Выдача пока недоступна</p>}
+     </div>:<>
+       {mode===2&&<p>Выбери материал из своей сумки</p>}
+       <div className="stock">
+         {!entries.length&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
+         {entries.map(([k,n])=><button type="button" className="pack-tile" key={k} disabled={busy}
+           aria-label={itemName(k)+" ×"+n} aria-pressed={k===chosen} onClick={()=>pick(chosen===k?"":k)}>
+           <Goods code={k}/><b>×{n}</b></button>)}
+       </div>
+       {current&&<div className="transfer-details">
+         <strong>{itemName(current[0])} · {current[1]} шт.</strong>
+         {mode===2&&<button type="button" className="iron-btn" disabled={busy} onClick={()=>act(current[0])}>Внести в ларь · 1 шт.</button>}
+       </div>}
+     </>}
+     <div role="status">{note}</div>
+   </div>
+ }
  if(stove){
    const fire=hut.hearth;
    if(!fire)return <p>Сверяем состояние печи…</p>;

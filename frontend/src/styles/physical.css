@@ -78,3 +78,10 @@
   .oak-modal .pack-grid,.oak-modal .coffer-tray .stock{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
   .pack-art img,.chest-head .coffer-art{height:44px;width:52px}
 }
+
+.tma-shell .chest-head .modal-title{flex:1;margin:0;border:0}
+.oak-modal .coffer-tray .stock>small{grid-column:1/-1;text-align:center;padding:14px}
+.coffer-tray [role=status]:not(:empty){padding:8px 0;color:#ffd083}
+.coffer-tray .transfer-details{margin:8px 0}
+.coffer-tray .transfer-details p{margin:8px 0}
+.chest-tabs{margin-bottom:9px}
