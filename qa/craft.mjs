@@ -105,7 +105,12 @@ try {
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
   await page.getByText("Начать историю").click();
-  await page.getByText("«Где я?»").waitFor();await shot("story");await page.getByText("«Где я?»").click();
+  await page.getByText("«Где я?»").waitFor();await shot("story");
+  // Reload only after the server has acknowledged the choice.
+  const answer=page.waitForResponse(r=>r.url().endsWith("/v030/command") && r.request().method()==="POST");
+  await page.getByText("«Где я?»").click();
+  assert.equal((await answer).status(),200);
+  await page.getByText(/Хорошо. Подойду/).waitFor();
   await page.reload({waitUntil:"domcontentloaded"});
   await page.getByText(/Хорошо. Подойду/).waitFor();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shron.audio.v1")).music),0);
@@ -295,6 +300,38 @@ try {
     await a.locator(".talk-key").click();
     await a.getByText("Несу дрова",{exact:true}).waitFor();
     assert.equal(await a.getByText("Печь горит",{exact:true}).count(),1);
+    assert.equal(ids.length,10);
+    const clients=[];
+    for(const id of ids.slice(2)){
+      const res=await fetch(url+"/auth/telegram",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init_data:initData(id)})});
+      assert.equal(res.status,200);
+      const {snapshot,access_token}=await res.json();
+      const connect=()=>new Promise((resolve,reject)=>{
+        const socket=new WebSocket("ws://127.0.0.1:58000/ws/hut/"+snapshot.hut.id,["shron",access_token]);
+        const timer=setTimeout(()=>reject(Error("missing snapshot")),10000);
+        socket.onerror=()=>reject(Error("peer connection"));
+        socket.onmessage=event=>{
+          if(JSON.parse(event.data).type==="HUT_SNAPSHOT"){
+            clearTimeout(timer);
+            resolve(socket);
+          }
+        };
+      });
+      clients.push({connect,socket:await connect()});
+    }
+    const count=async n=>b.waitForFunction(n=>document.querySelectorAll(".neighbor").length===n,n);
+    // A is in the cellar. B should see the eight remaining residents.
+    await count(8);
+    const names=await b.locator(".neighbor small").allTextContents();
+    assert.equal(new Set(names).size,8);
+    clients[0].socket.close();
+    await count(7);
+    clients[0].socket=await clients[0].connect();
+    await count(8);
+    assert.deepEqual((await b.locator(".neighbor small").allTextContents()).sort(),names.sort());
+    for(const {socket} of clients)socket.close();
+    await count(0);
+    console.log("TEN authenticated clients: cellar separation, leave, rejoin and cleanup passed");
     console.log("051 TWO PLAYERS: signed sessions, movement, fire, cellar, two-way chat, reconnect");
   }
   assert.deepEqual(errors, []);

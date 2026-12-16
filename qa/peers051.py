@@ -1,4 +1,4 @@
-"""Create two disposable players in the CI loopback database only."""
+"""Create ten disposable players in the CI loopback database only."""
 import asyncio
 import os
 from urllib.parse import urlsplit
@@ -19,15 +19,16 @@ async def main():
         raise SystemExit("Only disposable CI PostgreSQL")
     await game_data_manager.reload("peer QA")
     ids = [1000000000+randbelow(500000000), 1500000000+randbelow(500000000)]
+    ids.extend(2000000000+i*10000000+randbelow(10000000) for i in range(8))
     async with AsyncSessionLocal() as db:
         assert not await db.scalar(select(User.id).where(User.tg_id.in_(ids)))
         chars = [(await HutService.get_or_create_player_session(db, uid, None, name))[1]
-                 for uid,name in zip(ids,["Родан","Веста"])]
+                 for uid,name in zip(ids,["Родан","Веста","Агафья","Степан","Иван","Марья","Егор","Дарья","Кузьма","Пётр"])]
         house = await _allocate_hut_with_lock(db,0)
         house.shared_storage = {"dry_branch":COST+2}
         room = await db.scalar(select(HutRoom).where(HutRoom.hut_id==house.id,HutRoom.room_code=="cellar_1"))
         room.is_unlocked = True
-        for char, x in zip(chars,[185,415]):
+        for char, x in zip(chars,[185,415,210,230,250,270,290,310,330,350]):
             char.onboarding_step = 5
             char.customization_completed = True
             char.hut_id = house.id
@@ -48,7 +49,7 @@ async def main():
                 assert error.status_code == 409, error
                 return error.detail
 
-    pair = await asyncio.gather(*(take(uid, 0) for uid in players))
+    pair = await asyncio.gather(*(take(uid, 0) for uid in players[:2]))
     assert sum(isinstance(x, dict) for x in pair) == 1, pair
     i = next(i for i, x in enumerate(pair) if isinstance(x, dict))
     snap = pair[i]

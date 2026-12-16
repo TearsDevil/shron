@@ -962,6 +962,214 @@
  "notes": [
   "D1 JPEG under PNG extensions. D2 756x1344, not declared 768x1376.",
   "D5 V2 JSON contains wrapped private use characters. Height 0.2 inconsistent with 4 rows. Measure gutters (nominal 0.2 x 0.25). Duplicate 04,05,06 pairs byte identical.",
-  "D6 prototype only. Preserve current sprites."
+  "D6 prototype only. Preserve current sprites.",
+  "D6 contact sheet has a torch in frames 2-4 and 6-8 only. Do not animate it as a continuous loop."
+ ],
+ "geometry": {
+  "D3": {
+   "tested": 14,
+   "failures": [
+    [
+     "ip_rest",
+     "col_table_benches"
+    ],
+    [
+     "ip_reinforce_door",
+     "col_table_benches"
+    ]
+   ]
+  },
+  "D4": {
+   "tested": 10,
+   "failures": [
+    [
+     "pt_forge_tend",
+     "outside"
+    ],
+    [
+     "pt_workbench_craft",
+     "outside"
+    ],
+    [
+     "pt_materials_store",
+     "col_materials_desk"
+    ],
+    [
+     "pt_tools_rack",
+     "outside"
+    ]
+   ]
+  }
+ },
+ "navigationVsArt": {
+  "D3": {
+   "anchors": {
+    "tested": 8,
+    "failures": [
+     [
+      "wp_stove",
+      "col_sleeping_bunks"
+     ],
+     [
+      "wp_bed",
+      "col_sleeping_bunks",
+      "outside"
+     ],
+     [
+      "wp_window",
+      "col_table_benches"
+     ],
+     [
+      "wp_door",
+      "col_table_benches"
+     ],
+     [
+      "wp_south_west",
+      "col_sleeping_bunks",
+      "outside"
+     ],
+     [
+      "wp_hatch_stand",
+      "col_table_benches"
+     ]
+    ]
+   },
+   "routes": [
+    [
+     "wp_stove",
+     "wp_chest",
+     4,
+     [
+      "col_sleeping_bunks"
+     ]
+    ],
+    [
+     "wp_south_west",
+     "wp_bed",
+     42,
+     [
+      "col_sleeping_bunks",
+      "outside"
+     ]
+    ],
+    [
+     "wp_window",
+     "wp_door",
+     56,
+     [
+      "col_table_benches"
+     ]
+    ],
+    [
+     "wp_stove",
+     "wp_south_west",
+     94,
+     [
+      "col_sleeping_bunks",
+      "outside"
+     ]
+    ],
+    [
+     "wp_south_west",
+     "wp_hatch_stand",
+     99,
+     [
+      "col_sleeping_bunks",
+      "outside",
+      "col_table_benches"
+     ]
+    ],
+    [
+     "wp_hatch_stand",
+     "wp_south_east",
+     19,
+     [
+      "col_table_benches"
+     ]
+    ],
+    [
+     "wp_south_east",
+     "wp_door",
+     68,
+     [
+      "col_table_benches"
+     ]
+    ]
+   ]
+  },
+  "D4": {
+   "anchors": {
+    "tested": 4,
+    "failures": []
+   },
+   "routes": [
+    [
+     "wp_stairs",
+     "wp_workbench",
+     0,
+     []
+    ],
+    [
+     "wp_stairs",
+     "wp_rune_door",
+     0,
+     []
+    ],
+    [
+     "wp_workbench",
+     "wp_center",
+     0,
+     []
+    ],
+    [
+     "wp_rune_door",
+     "wp_center",
+     0,
+     []
+    ]
+   ]
+  }
+ },
+ "equippedSlotsByRecipe": {
+  "MAIN_HAND": [
+   "knotted_cudgel",
+   "bone_fishing_rod",
+   "spiked_club",
+   "marsh_crusher",
+   "iron_pick_axe",
+   "polearm_pike",
+   "iron_cleaver",
+   "ember_brand",
+   "hunter_spear"
+  ],
+  "BOOTS": [
+   "bast_lapti",
+   "marsh_boots"
+  ],
+  "OFF_HAND": [
+   "hearth_torch",
+   "bark_buckler"
+  ],
+  "TRAP": [
+   "forest_snare"
+  ],
+  "BELT": [
+   "whetstone_strap",
+   "smith_hammer"
+  ],
+  "BACK": [
+   "rawhide_satchel"
+  ],
+  "NECK": [
+   "amber_ward_talisman",
+   "bark_sign"
+  ],
+  "BODY": [
+   "hide_coat"
+  ]
+ },
+ "publishedIn054": [
+  "shron-welcome.jpg (existing)",
+  "041/oak.webp (existing)"
  ]
 }
