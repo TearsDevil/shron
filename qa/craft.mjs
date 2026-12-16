@@ -56,11 +56,21 @@ try {
       requestFullscreen() { window.fullscreenRequested++; },
     } };
   }, initData(Number(process.argv[2]) + Number(process.env.TEST_OFFSET || 980000)));
+  const metric=await page.context().newCDPSession(page);
+  await metric.send("Performance.enable");
   const shot=async name=>{
     await page.waitForTimeout(200);
     await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
     const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".hearth,.story-panel,.oak-modal,.home")].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className));
     assert.deepEqual(overflow,[]);
+    if(["gate","hut","gear","prep","bench","road"].includes(name)){
+      const stats=await page.evaluate(()=>{
+        const imgs=[...new Map([...document.images].map(i=>[i.src,i])).values()];
+        return [imgs.length, Math.round(imgs.reduce((sum,i)=>sum+i.naturalWidth*i.naturalHeight*4,0)/1024)];
+      });
+      const heap=(await metric.send("Performance.getMetrics")).metrics.find(m=>m.name==="JSHeapUsedSize");
+      console.log("Scene metrics",process.argv[2],name,"img count / RGBA KiB / JS heap KiB",...stats,Math.round((heap?.value||0)/1024));
+    }
     await page.screenshot({timeout:30000,animations:"disabled",path:new URL("../docs/044/screens/"+process.argv[2]+"-"+name+".png",import.meta.url).pathname});
   };
 
@@ -89,8 +99,22 @@ try {
     if(title.bottom>status.top || status.bottom>innerHeight || status.left<0 || status.right>innerWidth) throw Error("gate overlap");
   });
   await shot("gate");
+  if(process.argv[2]==="320"){
+    await page.context().setOffline(true);
+    await page.getByText("Нет сети",{exact:true}).waitFor();
+    await page.context().setOffline(false);
+    await page.locator(".night-gate [role=progressbar]").waitFor();
+  }
+  if(process.argv[2]==="320"){
+    await metric.send("Network.enable");
+    await metric.send("Network.emulateNetworkConditions",{offline:false,latency:220,downloadThroughput:192000,uploadThroughput:96000});
+  }
   release();
   await page.getByRole("button",{name:"Травница"}).waitFor();
+  if(process.argv[2]==="320"){
+    await metric.send("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    console.log("Offline gate and throttled sign-in passed");
+  }
   await page.unroute("**/auth/telegram");
   assert.equal(sounds.length,0);
   await page.getByRole("button",{name:"Настроить звук"}).click();
@@ -200,6 +224,16 @@ try {
   await page.locator(".home .map").click();
   await page.getByText("В дорогу",{exact:true}).click();
   await page.getByText("В дорогу",{exact:true}).click();
+  const places=page.locator(".region-map button");
+  await places.first().waitFor();
+  assert.equal(await places.count(),8);
+  await page.locator(".region-map img").evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
+  for(let i=7;i>=0;i--){
+    await places.nth(i).click();
+    assert.equal(await page.locator(".danger-band strong").textContent(),await places.nth(i).locator("span").textContent());
+    assert.equal(await page.locator(".region-map [aria-pressed=true]").count(),1);
+  }
+  await page.locator(".region-map").evaluate(el=>el.scrollIntoView({block:"center"}));
   await shot("prep");
   await page.locator(".destination").first().click();
   await page.getByText(/Идти по следу/).click();
@@ -220,6 +254,7 @@ try {
   await page.locator(".depart-road").click();
   await page.getByText(/Идти · Чернолесье/).click();
   await page.getByText("Отступить").waitFor();
+  await page.locator(".trip-progress").waitFor();
   await shot("road");
   const resumed=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
   await page.reload({waitUntil:"domcontentloaded"});
