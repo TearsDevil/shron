@@ -282,8 +282,9 @@ try {
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
   await shot("bench");
   await page.locator('.guild button[aria-label="Плотник"]').click();
-  const club=page.locator(".practice details").nth(1);
-  await club.locator("summary").click();
+  await page.locator(".patterns button").first().click();
+  const club=page.locator(".practice .pattern[open]");
+  await club.locator("summary").waitFor();
   const fill=club.locator("button");
   assert.ok(await fill.isEnabled(),await club.innerText());
   await fill.click();
