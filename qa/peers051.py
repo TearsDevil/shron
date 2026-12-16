@@ -34,6 +34,11 @@ async def main():
             char.hut_id = house.id
             char.pos_x,char.pos_y = x/540,765/960
             char.narrative = {"resident":True,"position":[x,765],"revision":0}
+        from app.domains.combat.service import grant_item_to_character
+        from app.models.game import Item
+        owner = chars[2].id
+        for code in ("knotted_cudgel","spiked_club"):
+            await grant_item_to_character(db, owner, house.id, code, "WEAPON", 1)
         players = [c.user_id for c in chars]
         await db.commit()
 
@@ -67,6 +72,34 @@ async def main():
     assert fixed["hut"]["world_flags"]["repairs053"][fixed["me"]["id"]] == 15
     assert "изменились" in await take(players[1-i], 2, "reinforce")
     print("053: race, reserve, replay, daily limit, return and ledger passed", file=__import__("sys").stderr)
+    assert "нет материала" in await take(players[2], 3, "bog_amber")
+    from app.domains.crafting.service import CraftingService
+
+    async def equipment():
+        async with AsyncSessionLocal() as db:
+            rows = await db.scalars(select(Item).where(Item.owner_char_id == owner))
+            return {row.id:(row.template_code,row.quantity,row.equipped_slot) for row in rows}
+
+    async def equip(uid, key, wear=True):
+        async with AsyncSessionLocal() as db:
+            try:
+                result = await CraftingService.toggle_equip_item(db,uid,key,wear)
+                return result["equipped_slot"]
+            except HTTPException as error:
+                return error.status_code
+
+    before = await equipment()
+    first,second = [next(k for k,v in before.items() if v[0]==code) for code in ("knotted_cudgel","spiked_club")]
+    assert await equip(players[3],first)==404
+    assert await equip(players[2],first)=="MAIN_HAND"
+    assert await equip(players[2],first)=="MAIN_HAND"
+    assert await equip(players[3],first,False)==404
+    assert (await equipment())[first][2]=="MAIN_HAND"
+    await asyncio.gather(equip(players[2],first),equip(players[2],second))
+    after = await equipment()
+    assert sum(v[2]=="MAIN_HAND" for v in after.values())==1
+    assert {k:v[:2] for k,v in after.items()}=={k:v[:2] for k,v in before.items()}
+    print("057: owner, shortage, concurrent equip, replay and quantities passed",file=__import__("sys").stderr)
     print(*ids)
 
 

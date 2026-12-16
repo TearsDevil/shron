@@ -140,20 +140,49 @@ export const BagModal: React.FC = () => {
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const toggleEquip = useGameStore((s) => s.toggleEquip);
   const salvageItem = useGameStore((s) => s.salvageItem);
+  const [selected,select]=useState<string|null>(null);
+  const inspection=React.useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected]);
+  const [gear,wear]=useState(false);
+  const [busy,lock]=useState(false);
+  const [slot,filter]=useState("");
+  const catalog=useGameStore(s=>s.craftingBook?.catalog);
+  async function perform(action:()=>Promise<void>){
+    if(busy)return;
+    lock(true);
+    try{await action()}finally{lock(false)}
+  }
   if (!snapshot) return null;
   const items = snapshot.me.inventory;
+  const slots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь"};
+  const slotOf=(i:typeof items[number])=>i.equipped_slot||catalog?.find(r=>r.code===i.template_code)?.slot;
+  const visible=gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):items;
+  const current=visible.find(i=>i.id===selected);
+  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
+    onClick={()=>select(selected===item.id?null:item.id)}>
+    <Goods code={item.template_code} name={item.name} rarity={item.rarity}/>
+    {item.quantity>1&&<b>×{item.quantity}</b>}{item.equipped_slot&&<em>✓</em>}
+    {item.max_durability>0&&<meter aria-label="Прочность" max={item.max_durability} value={item.durability}/>}
+  </button>;
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
-      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="oak-modal carry" onClick={(e) => e.stopPropagation()}>
         <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title glyph bag"> Заплечный мешок ({items.length})</h2>
-          {items.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13 }}>В мешке пусто.</p>
-          ) : (
-            items.map((item) => {
+          <nav className="carry-tabs">{["Сумка","Снаряжение"].map((label,index)=><button key={label} type="button" aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");select(null)}}>{label}</button>)}</nav>
+          {gear ? <div className="kit">
+            <img className="dressed" src={"/assets/0.3.0/characters/"+(snapshot.me.appearance?.preset||"preset_m_wanderer_0")+".png"} alt={snapshot.me.name}/>
+            {Object.entries(slots).map(([id,name])=>{
+              const item=items.find(i=>i.equipped_slot===id);
+              return <button key={id} type="button" aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(item?.id||null)}}>
+                {item&&<Goods code={item.template_code} name={item.name}/>}<span>{name}</span>
+              </button>
+            })}
+          </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt="Открытый заплечный мешок"/></div>}
+          {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
+          {current && [current].map((item) => {
               const title = <Goods code={item.template_code} name={item.genetics.custom_name} rarity={item.rarity}/>;
               const equippable = item.category === "TOOL" || item.category === "WEAPON" || item.category === "ARMOR";
               const salvageable =
@@ -161,7 +190,7 @@ export const BagModal: React.FC = () => {
                 !item.equipped_slot;
               return (
                 <div
-                  key={item.id}
+                  key={item.id} ref={inspection} className="inspect-item"
                   style={{
                     padding: "8px 10px",
                     marginBottom: 6,
@@ -191,14 +220,14 @@ export const BagModal: React.FC = () => {
                     </div>
                   )}
                   {(equippable || salvageable) && (
-                    <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                    <div style={{ display: "flex", flexWrap:"wrap", gap: 6, marginTop: 6 }}>
                       {equippable && item.durability<item.max_durability && <Maintain item_id={item.id}/>}
                       {equippable && (
                         <button
                           type="button"
                           className="iron-btn"
                           style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
-                          onClick={() => void toggleEquip(item.id, !item.equipped_slot)}
+                          disabled={busy} onClick={() => void perform(()=>toggleEquip(item.id, !item.equipped_slot))}
                         >
                           {item.equipped_slot ? "Снять" : "Надеть"}
                         </button>
@@ -208,7 +237,7 @@ export const BagModal: React.FC = () => {
                           type="button"
                           className="iron-btn"
                           style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
-                          onClick={() => void salvageItem(item.id)}
+                          disabled={busy} onClick={() => void perform(()=>salvageItem(item.id))}
                         >
                           На утиль
                         </button>
@@ -217,8 +246,8 @@ export const BagModal: React.FC = () => {
                   )}
                 </div>
               );
-            })
-          )}
+            })}
+          <div className="pack-grid">{visible.map(tile)}</div>
         </div>
       </div>
     </div>
@@ -231,7 +260,6 @@ export const ChestModal: React.FC = () => {
   const contributeCommunity = useGameStore((s) => s.contributeCommunity);
   if (!snapshot) return null;
   const { hut, me } = snapshot;
-  const storageEntries = Object.entries(hut.shared_storage ?? {});
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
       <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
@@ -239,12 +267,13 @@ export const ChestModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <h2 className="modal-title glyph chest"> Общий ларь общины</h2>
+          <h2 className="modal-title">Общий ларь</h2>
+          <img className="coffer-art" alt="" src="/assets/057/coffer.png"/>
           <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
             Дверь · <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
           </p>
 
-          <Stock/>
+          <div className="coffer-tray"><Stock/></div>
           {me.onboarding_step>=5 && <Community/>}
           {me.onboarding_step === 4 ? (
             <>

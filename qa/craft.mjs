@@ -226,12 +226,22 @@ try {
   await page.getByText("Вернуться домой").click();
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
+  await page.locator(".pack-art img").evaluate(img=>img.decode());
   await shot("bag");
+  await page.locator(".pack-tile").first().click();
+  await page.locator(".inspect-item").waitFor();
+  await shot("inspect");
+  await page.locator(".carry-tabs button").last().click();
+  assert.equal(await page.locator(".kit button").count(),8);
+  await page.locator(".dressed").evaluate(img=>img.decode());
+  await shot("gear");
+  await page.locator(".kit button").first().click();
+  assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
   await page.locator(".wax-close").click();
   for(const selector of [".home .book",".fixture.chest",".fixture.stove"]){
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
-    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await shot("chest");}
+    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());await shot("chest");}
     await page.locator(".wax-close").click();
   }
   await page.locator(".fixture.door").click();
