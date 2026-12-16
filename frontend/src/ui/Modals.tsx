@@ -1,5 +1,5 @@
 import {ItemInfo} from "./Practice";
-import { Goods, Gauge, readable } from "./Artwork";
+import { Goods, Gauge, readable, AtlasCell } from "./Artwork";
 import {Community,Stock} from "./Community";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useState } from "react";
@@ -175,14 +175,14 @@ export const BagModal: React.FC = () => {
           <nav className="carry-tabs">{["Сумка","Снаряжение"].map((label,index)=><button key={label} type="button" aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");select(null)}}>{label}</button>)}</nav>
           {gear ? <div className="kit">
             <div className="kit-figure"><img className="dressed" src={"/assets/0512/"+(snapshot.me.appearance?.preset||"preset_m_wanderer_0")+".webp"} alt={snapshot.me.name}/></div>
-            {Object.entries(slots).map(([id,name])=>{
+            {Object.entries(slots).map(([id,name],index)=>{
               const item=items.find(i=>i.equipped_slot===id);
-              return <button key={id} type="button" aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(item?.id||null)}}>
-                {item&&<Goods code={item.template_code} name={item.name}/>}<span>{name}</span>
+              return <button key={id} type="button" aria-label={name+" · "+(item?.name||"пусто")} aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(slot===id?null:item?.id||null)}}>
+                {item?<Goods code={item.template_code} name={item.name}/>:<AtlasCell cell={index}/>}<span>{name}</span>
               </button>
             })}
           </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt=""/><strong>{gridTitle}</strong><small>{items.reduce((n,i)=>n+i.quantity,0)} шт.</small></div>}
-          {gear&&<div className="slot-caption">{gridTitle}</div>}
+          {gear&&<div className="slot-caption">{gridTitle}{slot&&<button onClick={()=>{filter("");select(null)}}>Все вещи</button>}</div>}
           {!!visible.length&&<div className="pack-grid">{visible.map(tile)}</div>}
           {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
           {current && [current].map((item) => {
@@ -206,8 +206,8 @@ export const BagModal: React.FC = () => {
                   <button className="fold-item" onClick={()=>select(null)}>Свернуть описание</button>
                   <ItemInfo item={item} items={items}/>
                   {equippable && item.max_durability > 0 && (
-                    <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 2 }}>
-                      {item.quality_score>0 && <>Качество {item.quality_score} · </>}Прочность <Gauge type="wear" value={item.durability} max={item.max_durability}/>
+                    <div style={{ fontSize: 14, opacity: 1, marginTop: 2 }}>
+                      Качество {item.quality_score} · Прочность <Gauge type="wear" value={item.durability} max={item.max_durability}/>
                     </div>
                   )}
                   {item.genetics.perks && item.genetics.perks.length > 0 && (

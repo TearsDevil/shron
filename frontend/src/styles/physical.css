@@ -85,3 +85,24 @@
 .coffer-tray .transfer-details{margin:8px 0}
 .coffer-tray .transfer-details p{margin:8px 0}
 .chest-tabs{margin-bottom:9px}
+
+.carry .kit{grid-template-columns:25% 1fr 25%;gap:4px;background:radial-gradient(ellipse at center,#995a2d66,#140c0866 65%);padding:4px}
+.carry .kit button{min-width:0;padding:3px;min-height:54px;background:#20140b;border:1px solid #84603b;box-shadow:inset 0 0 8px #000b;font:13px/1.1 Georgia}
+.carry .kit button>.atlas-cell{width:34px;filter:grayscale(.8) brightness(2.3) sepia(.65);opacity:.73}
+.carry .kit button[aria-pressed=true]{border-color:#ffcc73;box-shadow:inset 0 0 16px #b9782566}
+.carry .kit .goods{padding:0;overflow-wrap:anywhere}
+.carry .kit .socket{width:34px;height:34px}
+.carry .kit-figure{align-self:center}
+.slot-caption{display:flex;align-items:center;justify-content:space-between;color:#ffe1a8;padding:4px 0}
+.slot-caption button{min-height:44px;color:inherit;background:none;border:0;text-decoration:underline;font:14px Georgia}
+.compare-gear{margin-top:7px}
+.compare-gear table{width:100%;border-collapse:collapse;font:13px/1.3 Georgia;font-variant-numeric:tabular-nums}
+.compare-gear :is(th,td){border-bottom:1px solid #68472e;padding:6px 2px;text-align:right}
+.compare-gear th:first-child{text-align:left;font-weight:400}
+.compare-gear td[data-change="1"]{color:#ffdb7d}
+.compare-gear td[data-change="-1"]{color:#ff9c83}
+@media(max-height:650px){
+  .carry .kit{gap:2px;padding:0}
+  .carry .kit button{min-height:48px;font-size:12px}
+  .carry .kit button>.atlas-cell{width:28px}
+}

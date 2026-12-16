@@ -7,7 +7,7 @@ import "../styles/practice.css";
 
 type Pattern=CraftingBook["catalog"][number];
 const labels:Record<string,string>={heal:"Здоровье",energy:"Силы",armor:"Защита",craft:"Качество",
-  dmg_max:"Урон до",morok_resist_pct:"Заслон ночью, %",stamina_save_pct:"Экономия сил, %",
+  dmg_min:"Урон от",speed_bonus:"Скорость",trap_damage:"Урон силка",block_chance_pct:"Блок, %",chill_resist_pct:"Защита от холода, %",fire_damage_pct:"Огонь, %",dmg_max:"Урон до",morok_resist_pct:"Заслон ночью, %",stamina_save_pct:"Экономия сил, %",
   trap_yield_bonus:"Силки",fishing_power:"Ловля",mining_power:"Добыча",carry_weight:"Поклажа",
   wear_reduction_pct:"Стойкость, %",antidote:"Снимает яд",fever:"Снимает жар"};
 export function measures(stats:Record<string,number>={}){
@@ -81,6 +81,29 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
   </div>
 }
 
+function Compare({worn,next}:{worn:InventoryItem;next:InventoryItem}){
+  const values=(i:InventoryItem)=>i.max_durability>0 && !i.durability?{}:i.genetics.stats||{};
+  const a:Record<string,number>=values(worn),b:Record<string,number>=values(next);
+  const rows:[string,number,number][]=[["Качество",worn.quality_score,next.quality_score]];
+  if(worn.max_durability&&next.max_durability)rows.push(["Прочность",worn.durability,next.durability]);
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+    if(labels[k])rows.push([labels[k],a[k]??0,b[k]??0]);
+  }
+  const fmt=(x:number)=>Number(x.toFixed(2));
+  return <section className="compare-gear">
+    <strong>Сейчас · {worn.name}</strong>
+    <small>Прочность надетого · {worn.durability} / {worn.max_durability}</small>
+    {(!worn.durability||!next.durability)&&<small>Сломанные вещи не дают бонусов</small>}
+    <table><thead><tr><th>Параметр</th><th>Сейчас</th><th>Выбор</th><th>±</th></tr></thead>
+      <tbody>{rows.map(([key,old,value])=>{
+        const delta=fmt(value-old);
+        return <tr key={key}><th>{key}</th><td>{fmt(old)}</td><td>{fmt(value)}</td>
+        <td data-change={Math.sign(delta)}>{delta>0?"+":""}{delta}</td></tr>
+      })}</tbody>
+    </table>
+  </section>
+}
+
 export function ItemInfo({item,items}:{item:InventoryItem;items:InventoryItem[]}){
   const book=useGameStore(s=>s.craftingBook);
   const [busy,set]=useState(false);
@@ -100,8 +123,8 @@ export function ItemInfo({item,items}:{item:InventoryItem;items:InventoryItem[]}
     }catch(e){s.showToast((e as Error).message)}
     finally{window.dispatchEvent(new Event("workshop-sync"));set(false)}
   }
-  return <div className="comparison"><small>{measures(item.genetics.stats||r.stats)}</small>
-    {worn && <small>Надето · {worn.name} · {measures(worn.genetics.stats||book?.catalog.find(p=>p.code===worn.template_code)?.stats)}</small>}
+  return <div className="comparison"><small>{!item.genetics.stats&&r.slot?"По рецепту · ":""}{measures(item.genetics.stats||r.stats)}</small>
+    {worn && <Compare worn={worn} next={item}/>} 
     {r.slot && item.durability<item.max_durability && <small>Починка · {r.cost.join(" + ")}</small>}
     {item.category==="CONSUMABLE" && <button disabled={busy} className="iron-btn" onClick={consume}>Использовать</button>}
   </div>
