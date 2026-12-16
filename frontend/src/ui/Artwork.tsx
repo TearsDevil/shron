@@ -19,19 +19,30 @@ const aliases: Record<string,string> = {
   ...Object.fromEntries(Object.entries(names).map(([key,name])=>[name,key]))
 };
 
+// D5: 80 px per tile, four columns, 5 px transparent inset.
+const cells:Record<string,number>={smith_hammer:8,field_wrap:9,antivenom:10,tonic:11,hide_coat:12,
+  iron_cleaver:13,hunter_spear:14,whetstone_strap:15,dried_catch:16,wild_game:17,bone_hook:18,wolf_sinew:19};
+export function AtlasCell({cell}:{cell:number}){
+  return <span className="atlas-cell" aria-hidden="true"><img src="/assets/0515/d5.png" alt=""
+    style={{left:-(cell%4)*100+"%",top:-Math.floor(cell/4)*100+"%"}}
+    onError={e=>{e.currentTarget.hidden=true}}/></span>;
+}
+export function itemName(code:string,name?:string){
+  return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||(/[а-яё]/i.test(code)?code:"Находка");
+}
 export function Goods({code,name,rarity}:{code:string;name?:string;rarity?:string}) {
   const key = aliases[code] || code;
-  const label=name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[key]||translations[code]||(/[а-яё]/i.test(code)?code:"Находка");
+  const label=itemName(code,name);
   const src=provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
   return <span className="goods" title={label}>
-    {src && <span className={"socket rarity-"+(rarity || "COMMON")}>
+    {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(rarity || "COMMON")}><AtlasCell cell={cells[key]}/></span>:src && <span className={"socket rarity-"+(rarity || "COMMON")}>
       <img key={src} src={src} alt="" onError={e=>{e.currentTarget.hidden=true}}/>
     </span>}
-    <span>{label}</span>
+    <span className="goods-label">{label}</span>
   </span>;
 }
 

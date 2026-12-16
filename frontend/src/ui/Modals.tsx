@@ -158,15 +158,16 @@ export const BagModal: React.FC = () => {
   const slotOf=(i:typeof items[number])=>i.equipped_slot||catalog?.find(r=>r.code===i.template_code)?.slot;
   const visible=gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):items;
   const current=visible.find(i=>i.id===selected);
+  const gridTitle=gear?(slot?slots[slot]:"Всё снаряжение"):"В сумке";
   const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
     onClick={()=>select(selected===item.id?null:item.id)}>
     <Goods code={item.template_code} name={item.name} rarity={item.rarity}/>
-    {item.quantity>1&&<b>×{item.quantity}</b>}{item.equipped_slot&&<em>✓</em>}
-    {item.max_durability>0&&<meter aria-label="Прочность" max={item.max_durability} value={item.durability}/>}
+    <b>×{item.quantity}</b>{item.equipped_slot&&<em>✓</em>}
+    {["WEAPON","ARMOR","TOOL"].includes(item.category)&&item.max_durability>0&&<meter aria-label="Прочность" max={item.max_durability} value={item.durability}/>}
   </button>;
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
-      <div className="oak-modal carry" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="Сумка и снаряжение" className="oak-modal carry" onClick={(e) => e.stopPropagation()}>
         <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
@@ -180,10 +181,12 @@ export const BagModal: React.FC = () => {
                 {item&&<Goods code={item.template_code} name={item.name}/>}<span>{name}</span>
               </button>
             })}
-          </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt="Открытый заплечный мешок"/></div>}
+          </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt=""/><strong>{gridTitle}</strong><small>{items.reduce((n,i)=>n+i.quantity,0)} шт.</small></div>}
+          {gear&&<div className="slot-caption">{gridTitle}</div>}
+          {!!visible.length&&<div className="pack-grid">{visible.map(tile)}</div>}
           {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
           {current && [current].map((item) => {
-              const title = <Goods code={item.template_code} name={item.genetics.custom_name} rarity={item.rarity}/>;
+              const title = <Goods code={item.template_code} name={item.genetics.custom_name||item.name} rarity={item.rarity}/>;
               const equippable = item.category === "TOOL" || item.category === "WEAPON" || item.category === "ARMOR";
               const salvageable =
                 (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
@@ -191,14 +194,6 @@ export const BagModal: React.FC = () => {
               return (
                 <div
                   key={item.id} ref={inspection} className="inspect-item"
-                  style={{
-                    padding: "8px 10px",
-                    marginBottom: 6,
-                    borderRadius: 6,
-                    background: "rgba(29, 21, 16, 0.92)",
-                    color: "#e7d5b4",
-                    border: "1px solid #6f5a44",
-                  }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                     <strong className={`rarity-${item.rarity}`}>
@@ -208,6 +203,7 @@ export const BagModal: React.FC = () => {
                       <span style={{ fontSize: 11, color: "#e6a145" }}>[Надето]</span>
                     )}
                   </div>
+                  <button className="fold-item" onClick={()=>select(null)}>Свернуть описание</button>
                   <ItemInfo item={item} items={items}/>
                   {equippable && item.max_durability > 0 && (
                     <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 2 }}>
@@ -247,7 +243,7 @@ export const BagModal: React.FC = () => {
                 </div>
               );
             })}
-          <div className="pack-grid">{visible.map(tile)}</div>
+
         </div>
       </div>
     </div>

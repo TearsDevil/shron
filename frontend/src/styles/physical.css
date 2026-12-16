@@ -33,3 +33,48 @@
   .tma-shell .oak-modal .birch-card{padding:7px}
   .tma-shell .oak-modal .council{gap:3px}
 }
+
+.atlas-cell{position:relative;display:block;overflow:hidden;width:90%;aspect-ratio:1}
+.tma-shell .atlas-cell img{position:absolute;width:400%;height:500%;max-width:none;max-height:none;object-fit:fill;pointer-events:none}
+.carry-tabs,.chest-tabs{display:flex;gap:4px;align-items:stretch}
+.carry-tabs{padding-right:30px}
+.carry-tabs button,.chest-tabs button{
+  flex:1;min-width:0;border:0;border-bottom:2px solid #704627;background:#150d0999;
+  padding:6px 2px;color:#d7bd92;font:bold 14px Georgia;min-height:44px;overflow-wrap:anywhere
+}
+.carry-tabs button[aria-pressed=true],.chest-tabs button[aria-pressed=true]{
+  color:#ffe0a1;border-color:#c18a47;background:linear-gradient(transparent,#84472577)
+}
+.pack-art,.chest-head{display:flex;align-items:center;gap:10px;margin:6px 0;color:#ffdc9c}
+.pack-art small{margin-left:auto;font:14px Georgia}
+.pack-art img,.chest-head .coffer-art{width:64px;height:54px;margin:0;object-fit:contain}
+.oak-modal .pack-grid,.oak-modal .coffer-tray .stock{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start;
+  background:linear-gradient(#140b0799,#07050388),var(--timber) center/cover;
+  box-shadow:inset 0 0 9px #090503;border:1px solid #76502d;padding:6px;margin:5px 0;
+  overflow:auto;overscroll-behavior:contain;max-height:42dvh;scrollbar-width:thin
+}
+.tma-shell .pack-grid .pack-tile,.tma-shell .coffer-tray .stock .pack-tile{
+  min-width:0;width:100%;aspect-ratio:1;min-height:44px;border:0;
+  display:grid;place-items:center;position:relative;background:#180c06 url(/assets/055/slot.png) center/contain no-repeat;
+  color:#ffe6b9;padding:0;overflow:hidden;font:12px Georgia
+}
+.pack-tile .goods{position:absolute;inset:6% 6% 13%;display:grid;place-items:center;gap:0}
+.oak-modal .pack-tile .goods .socket{display:grid;width:100%;height:100%;background:none;box-shadow:none}
+.oak-modal .pack-tile .socket>img{width:78%;height:78%;position:absolute;object-fit:contain}
+.pack-tile .goods:has(.socket img:not([hidden])) .goods-label{display:none}
+.oak-modal .pack-tile .goods:not(:has(img:not([hidden]))){padding:0;display:grid;align-content:center;inset:4px 4px 16px}
+.oak-modal .pack-tile .goods:not(:has(img:not([hidden]))) .socket{display:none}
+.pack-tile .goods-label{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.08;font-size:11px}
+.pack-tile b,.pack-tile em{padding:1px 3px;line-height:1;right:3px;color:#fff2cb}
+.pack-tile em{left:3px;right:auto;top:3px;color:#ffd277}
+.pack-tile meter{left:9%;bottom:1px;accent-color:#e7a950}
+.pack-tile[aria-pressed=true]{outline:2px solid #ffc46c;outline-offset:-3px}
+.inspect-item,.transfer-details{padding:10px;margin:8px 0 0;background:#150e0add;color:#f8dfb2;border-block:1px solid #8f663e;overflow-wrap:anywhere}
+.inspect-item strong,.inspect-item .goods-label{min-width:0}
+.inspect-item .fold-item{display:block;background:none;border:0;color:#e1b479;font:14px Georgia;min-height:44px;margin-left:auto}
+.inspect-item .comparison small{display:block;font-size:14px}
+@media(max-width:359px){
+  .oak-modal .pack-grid,.oak-modal .coffer-tray .stock{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .pack-art img,.chest-head .coffer-art{height:44px;width:52px}
+}
