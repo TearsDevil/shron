@@ -160,6 +160,13 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
+  await page.getByText("Клиент 0.5.14 · Сервер 0.5.14").waitFor();
+  for(const path of ["/","/health","/assets/0513/stride.png"]){
+    const res=await page.request.get(url+path);
+    assert.equal(res.status(),200);
+    assert.equal(res.headers()["cache-control"],path.startsWith("/assets")?"no-cache":"no-store");
+  }
+  await shot("versions");
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -343,6 +350,8 @@ try {
     if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
       await stock.waitFor();
       assert.ok(await stock.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length===1&&el.scrollWidth<=el.clientWidth+1));
+      assert.doesNotMatch(await stock.innerText(),/×0\b|Дверь/);
+      assert.equal(await page.locator(".coffer-tray .socket img[hidden]").count(),0);
       await shot("chest");}
     await page.locator(".wax-close").click();
   }
@@ -378,6 +387,7 @@ try {
   await shot("repair");
   await page.locator(".stations button").first().click();
   await page.locator('.guild button[aria-label="Знахарь"]').click();
+  assert.ok(await page.locator(".patterns button").filter({hasText:"Основа ·"}).count()>=3);
   await page.locator(".patterns button").last().click();
   await page.locator(".pattern[open] .ingredients .goods").first().waitFor();
   assert.equal(await page.locator(".patterns button[aria-pressed=true]").count(),1);

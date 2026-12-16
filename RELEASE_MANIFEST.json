@@ -1,7 +1,7 @@
 {
-  "version": "0.5.13",
-  "rollback": "852db8af2d4b0226f38a64bc9f9bacd6c79678bf",
-  "rollback_deploy": "dep-dch99f9ksfps738uktj0",
+  "version": "0.5.14",
+  "rollback": "6b764964597ca4699a6348ba06de2d6313517a8c",
+  "rollback_deploy": "dep-dch9veuc6qcc73c1jka0",
   "revision": "0003_last_hearth",
-  "changes": "D6 · опора и перенос веса"
+  "changes": "Диагностика, изба D3, предметы и репетиция истории"
 }
