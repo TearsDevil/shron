@@ -1,7 +1,7 @@
 {
-  "version": "0.5.6",
-  "rollback": "f6248a57965b4579756addc3f8e3684566c6d882",
-  "rollback_deploy": "dep-dch2ejom7kps73bc8kng",
+  "version": "0.5.7",
+  "rollback": "9fc0a402a28b2b8ae881def5c13fabd79b827b9b",
+  "rollback_deploy": "dep-dch2hks0916s739o71ig",
   "revision": "0003_last_hearth",
-  "changes": "Каменная мастерская · D3/D4"
+  "changes": "Походная сумка и снаряжение · D5"
 }
