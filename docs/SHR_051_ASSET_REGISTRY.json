@@ -1,5 +1,5 @@
 {
- "stage": "0.5.10 live",
+ "stage": "0.5.12 live",
  "folders": [
   {
    "name": "D6_COMPOSITE_CHARACTERS",
@@ -1263,12 +1263,11 @@
   }
  },
  "releaseSummary": {
-  "production": "5c9187bc510c65f2ec32f8fb6a31caa2bd9d9f1f",
-  "derivedFiles": 50,
+  "production": "852db8af2d4b0226f38a64bc9f9bacd6c79678bf",
+  "derivedFiles": 63,
   "sourcesPublished": false,
   "unverified": [
-   "D3 V2 navigation",
-   "D6 skeletal animation",
+   "full D6 skeletal animation",
    "physical iPhone"
   ]
  },
