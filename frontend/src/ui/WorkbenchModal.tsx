@@ -20,7 +20,7 @@ export const WorkbenchModal: React.FC = () => {
     null
   );
   const resources = useMemo(
-    () => (snapshot?.me.inventory ?? []).filter((i) => i.category === "RESOURCE"),
+    () => (snapshot?.me.inventory ?? []).filter((i) => i.category === "RESOURCE" && i.quantity > 0),
     [snapshot]
   );
   if (!snapshot) return null;

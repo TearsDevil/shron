@@ -216,7 +216,7 @@ export function MobileShell030() {
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
-        {Object.keys(state.items).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
+        {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
     : choice ? <section className="story-panel create">
@@ -235,7 +235,7 @@ export function MobileShell030() {
         {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
         <h2>Снаряжение</h2>
         <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> {i.durability}/{i.max_durability} </span>)} </p>
-        <div className="loot">{["dry_branch","bast"].map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
+        <div className="loot">{["dry_branch","bast"].filter(code=>player.inventory.some(i=>i.template_code===code&&i.quantity>0)).map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
         {player.inventory.some(i=>i.category==="CONSUMABLE"&&i.quantity===1&&["field_wrap","tonic","antivenom","trail_ration","dried_catch"].includes(i.template_code)) && <details><summary>Припасы · использовать в сумке</summary>
           {player.inventory.filter(i=>i.category==="CONSUMABLE").map(i=><Goods key={i.id} code={i.template_code} name={i.name}/>)}</details>}
         <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>

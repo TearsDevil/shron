@@ -153,7 +153,7 @@ export const BagModal: React.FC = () => {
     try{await action()}finally{lock(false)}
   }
   if (!snapshot) return null;
-  const items = snapshot.me.inventory;
+  const items = snapshot.me.inventory.filter(item=>item.quantity>0);
   const slots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь"};
   const slotOf=(i:typeof items[number])=>i.equipped_slot||catalog?.find(r=>r.code===i.template_code)?.slot;
   const visible=gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):items;
@@ -269,10 +269,6 @@ export const ChestModal: React.FC = () => {
         <div className="birch-card">
           <h2 className="modal-title">Общий ларь</h2>
           <img className="coffer-art" alt="" src="/assets/057/coffer.png"/>
-          <p style={{ margin: "0 0 8px", fontSize: 12.5 }}>
-            Дверь · <strong>{hut.door_hp}/{hut.door_max_hp}</strong>
-          </p>
-
           <div className="coffer-tray"><Stock/></div>
           {me.onboarding_step>=5 && <Community/>}
           {me.onboarding_step === 4 ? (
@@ -298,7 +294,7 @@ export const ChestModal: React.FC = () => {
             </>
           ) : (
             <p style={{ margin: 0, fontSize: 12.5 }}>
-              Ремонт двери доступен в общине.
+              Запасы принадлежат всей общине.
             </p>
           )}
         </div>

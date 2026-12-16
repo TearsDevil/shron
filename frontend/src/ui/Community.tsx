@@ -31,8 +31,8 @@ export function CommunityModal(){
    <div className="birch-card">
     <h2 className="modal-title">Община · {residents.length}/{hut.max_players}</h2>
     <div className="defense"><img alt="" src={"/assets/042/"+(hut.door_hp?"door":"broken")+".webp"}/>
-     <div>{hut.door_hp?"Дубовая дверь":"Дверь выбита"} <Gauge value={hut.door_hp} max={hut.door_max_hp} type="wear"/>
-     <p>{!hut.door_hp?"При прорыве пропадёт часть общих запасов.":hut.door_hp<hut.door_max_hp?"Нужен сухой сук для ремонта.":"Засов крепок."}</p></div>
+     <div>{hut.door_hp===0?"Дверь выбита":hut.door_hp<hut.door_max_hp?"Дверь повреждена":"Дверь цела"} <Gauge value={hut.door_hp} max={hut.door_max_hp} type="wear"/>
+     <p>{!hut.door_hp?"При прорыве пропадёт часть общих запасов.":hut.door_hp<hut.door_max_hp?"Один сухой сук возвращает до 15 прочности.":"Засов крепок."}</p></div>
     </div>
     <div className="council">{["Изба","Запасы",hut.phase==="DAY"?"Обмен":"Дозор"].map((label,i)=>
       <button className="iron-btn" key={i} aria-pressed={tab===i} onClick={()=>pick(i)}>{label}</button>)}</div>
@@ -67,7 +67,8 @@ export function CommunityModal(){
 
 export function Stock(){
  const stock=useGameStore(s=>s.snapshot!.hut.shared_storage);
- return <div className="stock">{Object.entries(stock).map(([k,n])=><span key={k}><Goods code={k}/> ×{n}</span>)}</div>
+ const available=Object.entries(stock).filter(([,n])=>n>0);
+ return <div className="stock">{!available.length && <small>Ларь пуст</small>}{available.map(([k,n])=><span key={k}><Goods code={k}/> ×{n}</span>)}</div>
 }
 
 export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boolean}){
@@ -87,8 +88,8 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
      if(snapshot)useGameStore.setState({snapshot});
    }finally{wait(false)}
  }
- const materials=me.inventory.filter(i=>i.category==="RESOURCE");
- const needBranch=!hut.shared_storage.dry_branch;
+ const materials=me.inventory.filter(i=>i.category==="RESOURCE" && i.quantity>0);
+ const needBranch=(hut.shared_storage.dry_branch||0)<1;
  if(stove){
    const fire=hut.hearth;
    if(!fire)return <p>Сверяем состояние печи…</p>;
@@ -108,10 +109,10 @@ export function Community({repair=false,stove=false}:{repair?:boolean;stove?:boo
    </div>
  }
  return <div>
-  <small role="status">{note||hut.world_flags.community_note}</small>
+  <small role="status">{note||(!repair && hut.world_flags.community_note?"Последнее действие · "+hut.world_flags.community_note:"")}</small>
   {repair ? <>
-   <h3>Общее дело · укрепить дверь</h3>
-   <p>{hut.door_hp===hut.door_max_hp?"Дверь укреплена полностью.":"До полной прочности нужно сучьев · "+Math.ceil((hut.door_max_hp-hut.door_hp)/15)} Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
+   <h3>Ремонт двери</h3>
+   <p>{hut.door_hp===hut.door_max_hp?"Ремонт не требуется.":"До полной прочности нужно сучьев · "+Math.ceil((hut.door_max_hp-hut.door_hp)/15)} Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
    {hut.door_hp<hut.door_max_hp && <button className="iron-btn" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
     {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</button>}
    <h3>Общая лавка · {hut.world_flags.bench_parts||0}/3</h3>

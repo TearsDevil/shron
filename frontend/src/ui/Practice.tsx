@@ -57,6 +57,7 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
         const available=find(r).every((item,i)=>!r.slots[i]||item);
         return <button key={key} type="button" aria-pressed={selected===r} onClick={()=>select(key)}>
           <Goods code={r.code} name={r.name}/>
+          {recipes.some(other=>other!==r && other.code===r.code) && <small>Основа · {r.parts[0]}</small>}
           <small>{r.need>job.rank?"Ранг "+r.need:r.level>bench?"Верстак "+r.level:available?"Всё есть":"Нужны материалы"}</small>
         </button>
       })}
