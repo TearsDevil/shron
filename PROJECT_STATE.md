@@ -1,4 +1,4 @@
-# Схрон · 0.5.4
+# Схрон · 0.5.5
 
 [Передача](docs/SHR_051_HANDOFF.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
 

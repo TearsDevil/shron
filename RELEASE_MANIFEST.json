@@ -1,7 +1,7 @@
 {
-  "version": "0.5.4",
-  "rollback": "d97d681106f9c1dc91ad0d3766a473e93721a5e9",
-  "rollback_deploy": "dep-dcgjcd5bedkc73bjalsg",
+  "version": "0.5.5",
+  "rollback": "7ae9da7a5fb4e3c9fbbaea2a95ab8fb2c6898847",
+  "rollback_deploy": "dep-dcgrn7gu01pc73eofmug",
   "revision": "0003_last_hearth",
-  "changes": "Свет в окне"
+  "changes": "Лесная изба · D1 и D2"
 }
