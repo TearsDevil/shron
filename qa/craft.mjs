@@ -239,6 +239,16 @@ try {
   await page.locator(".prep .dismiss").click();
   await page.locator(".hatch_stand").click();
   await page.locator(".stairs").waitFor();
+  const workshop=page.locator(".workshop img[src^='/assets/056/']");
+  assert.equal(await workshop.count(),4);
+  await workshop.evaluateAll(list=>Promise.all(list.map(img=>img.decode())));
+  for(const id of ["stairs","workbench"]){
+    const button=page.locator(".workshop .fixture."+id);
+    assert(await button.evaluate(el=>{
+      const b=el.getBoundingClientRect();
+      return b.width>=44 && b.height>=44 && el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),id+" blocked");
+  }
   await shot("cellar");
   assert.ok(await page.locator(".traveller:not(.neighbor)").evaluate(el=>el.offsetTop/el.parentElement.offsetHeight>.8));
   await page.reload({waitUntil:"domcontentloaded"});

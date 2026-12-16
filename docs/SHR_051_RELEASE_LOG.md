@@ -11,3 +11,8 @@
 Частичный этап. Использована опубликованная иллюстрация shron-welcome.jpg. Права на распространение D1–D6 не подтверждены. Холодный старт до выдачи HTML и физический iPhone не проверены. Дополнительная проверка в #19.
 
 Проверено на 8cf46ceb81942b237baf2d592e42f08ece621b0d. [Тесты 49661433471](https://github.com/TearsDevil/shron/actions/runs/49661433471) прошли полностью, включая 402 после ожидания подтверждения выбора и 10 клиентов. [Production](https://github.com/TearsDevil/shron/actions/runs/49661433508) подтверждён. Повторный деплой не требуется.
+
+
+0.5.5 «Лесная изба» · #20 · f6248a57965b4579756addc3f8e3684566c6d882 · Render dep-dch2ejom7kps73bc8kng live 16.12.2026 05:54 UTC. 20 производных D1/D2, авторизация и восстановление, заставка, интерфейс и восемь предметов.
+
+[CI](https://github.com/TearsDevil/shron/actions/runs/49729716987) · 46 тестов, сборка, миграции на тестовой базе, Chromium 320/390/402, звук, восстановление и 10 клиентов. [Снимки](https://github.com/TearsDevil/shron/actions/runs/49729716987/artifacts/16966924667). [Production](https://github.com/TearsDevil/shron/actions/runs/49730392262) · SHA, health, ready, 0003_last_hearth, Telegram, 20/20 SHA-256. Первый сценарий не получил локальный файл без checkout. Исправлена передача эталонов, без повторной установки. Физический iPhone не проверен.

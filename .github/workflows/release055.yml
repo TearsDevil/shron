@@ -1,9 +1,6 @@
 name: Read production after 055 merge
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/release055.yml']
 permissions:
   contents: read
 jobs:
@@ -38,8 +35,7 @@ jobs:
                   bundle=re.search(rb'src="(/assets/[^"]+\.js)"',index)
                   import hashlib
                   assert b"/assets/055/forest.jpg" in index
-                  with open("qa/atlas055.json") as file:
-                      hashes=json.load(file)
+                  hashes={"bast.png":"ccbc846b9d59e1a37fb488d4d683ef1d473307bfb227591e74a9abda0b7e1c3c","bog_amber.png":"1e873ff155af166a992efb7a8101b1703c1113721d1611b1bee098da565bf7df","button.png":"1db0d38f4cf29cb77189e1cbe3a80df6fd89bbf37e20373c53a96f799ca7a64e","crest.png":"427fb61b4acf2ca5d8bf75bfb7dd71c9b5e74dcd71ce3d7cdd02bb8dde53a982","dry_branch.png":"52db4cedf644c942768fbbb3cdcbf3fb0442b2e219d27405b825144c3f22feb0","ember.jpg":"7efda4a7e9cfcb852d992f8e356979dcad7c9791b26adf733f92e5a743e08e5a","energy.jpg":"ace57dd0ad880cd5bf193353a5be8e5bd37867288d4fe21886049aece9c90bc0","forest.jpg":"48b7e6ff702f59fad788100780fc294b73cfbf3751e3d0626d52989ea6dfe5f7","health.jpg":"b65eb691f070c2242dde938b18b32dcaacc3855ec3f3b1c0182baf2d04d6b406","knotted_cudgel.png":"9acca84708dee3c2412fb2a0e38fb72e2d7a94ed8ee7671ec6630951619b219b","loading.png":"ab42ba5fe442716f44a2ec073995395a1fa0111e5bbedf51c94b4038fcb688bf","marsh_bone.png":"6149917ed1785dfa7640e2446025187cfc0dd0c4d55eb67b4f3e63b6b9b5e98d","meter.png":"a89894757976f413a3e318c4f73fd49d18e811c4441941189c89d64c16f7c94d","mist.jpg":"3d109832ef3653d06dd4a3ba57eab5bc42a6a90c0702ca688be7253250dbb4ae","panel.png":"811f6bcb03f477a6c62a79bca7c050f185626dab19c628f92608877eb1e0658f","rusty_nails.png":"95c25a91d768d8f1394420002472c1a88d1b6aae26829fcbf634ae0516e65d57","slot.png":"0352f0c9935fa764fbdb693d741d94c2735d297dda0443e449c0d89993b16d9c","smoke.jpg":"eed365f23f46e1a8a2b8862b025f613fb25eabd16d579eae061c1e58ea16a1a6","starosta_key.png":"c974955c4cbf15c9d80b718aae493432d9b8f72235604a8a1b96e64870875d5b","wolf_fang.png":"7526437570a4c9685df3f06253391a9938161d832685f6d28c66346d065201ed"}
                   assert len(hashes)==20
                   for name,digest in hashes.items():
                       assert hashlib.sha256(get("/assets/055/"+name)).hexdigest()==digest, name

@@ -30,23 +30,24 @@ export function LivingWorldStage({chestOpen,fire,broken,others,room,flags,preset
   const layered=done&&!cellar;
   const stove=["burning","dying","prepared","damaged"].includes(fire||"")?fire:"cold";
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
+  const roomArt = (id:string) => {
+    if(cellar) return "/assets/056/"+id+".png";
+    return (id==="chest"?"/assets/056/":"/assets/052/")+layers[id]+".png";
+  };
   const object = (id:string, x:number,y:number,width:number,height:number) =>
-    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:layered?(id==="hatch_stand"?1:y):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
-      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}>{layered&&layers[id]&&<>
-        <img className="prop" alt="" src={"/assets/052/"+layers[id]+".png"}/>
+    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:(layered||cellar)?(id==="hatch_stand"?1:y):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
+      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
+        <img className="prop" alt="" src={roomArt(id)}/>
         {id==="stove"&&lit&&<span className="flames"/>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
   return <div data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
+    <img className="layer" src={cellar?"/assets/056/vault.jpg":layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
-      <img className="tools" alt="" src="/assets/041/tools.webp"/>
-      <img className="lamp" alt="" src="/assets/041/lantern.webp"/>
-      <img className="shelf" src="/assets/042/shelf.webp" alt=""/>
-      <img className="sconce" src="/assets/042/sconce.webp" alt=""/>
-      <span className="lamp-light"/>
-      {object("workbench",151,710,200,124)}
-      {object("stairs",300,310,105,156)}
+      <img className="vault-arch" alt="" src="/assets/056/arch.png"/>
+      <span className="forge-light" aria-hidden="true"/>
+      {object("stairs",243,735,228,203)}
+      {object("workbench",120.5,786,181,178)}
     </> : <>
       {layered ? <>
         {object("bed",97,852,215,161)}
