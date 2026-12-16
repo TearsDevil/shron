@@ -182,6 +182,16 @@ try {
   await page.locator(".layered .fixture .prop").first().waitFor();
   assert.equal(await page.locator(".layered .prop").count(),5);
   await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+  await page.locator(".layered img[src^='/assets/0511/']").evaluateAll(async imgs=>{
+    if(imgs.length!==4)throw Error("D3 missing layers "+imgs.length);
+    await Promise.all(imgs.map(i=>i.decode()));
+  });
+  for(const id of ["stove","door","chest","bed","hatch_stand"]){
+    assert(await page.locator(".layered .fixture."+id).evaluate(el=>{
+      const b=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),"occlusion "+id);
+  }
   await shot("hut");
   await page.locator(".talk-key").click();
   const chat=page.locator(".hut-talk");

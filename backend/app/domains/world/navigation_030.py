@@ -67,6 +67,13 @@ class RoomNavMesh:
     edges: list[tuple[str, str]]
 
     def is_point_walkable(self, pt: Point) -> bool:
+        # segment_clear rejects edge contact, so accepting a point on the
+        # boundary would leave a restored player unable to take a first step.
+        if not all(math.isfinite(v) for v in pt):
+            return False
+        for poly in [self.walkable_polygon, *self.obstacles]:
+            if any(_on_segment(poly[i-1], pt, vertex) for i, vertex in enumerate(poly)):
+                return False
         if not point_in_polygon(pt, self.walkable_polygon):
             return False
         for obs in self.obstacles:
@@ -148,10 +155,13 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
         (170., 790.), (112., 720.),
     ],
     obstacles=[
-        [(181., 627.), (317., 604.), (432., 665.), (268., 704.)],
+        # D3, 540 × 960. Closed hatch is flush with the floor. Only the
+        # elder's footprint (not the full sprite) blocks the central aisle.
+        [(343., 631.), (392., 631.), (392., 664.), (343., 664.)],
         [(110., 715.), (156., 767.), (215., 857.), (90., 862.)],
     ],
     waypoints={
+        "wp_aisle": (321., 681.),
         "wp_stove": (165.0, 675.0),
         "wp_chest": (177., 618.),
         "wp_bed": (218., 789.),
@@ -163,6 +173,9 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
     },
     edges=[
         ("wp_stove", "wp_chest"),
+        ("wp_aisle", "wp_chest"),
+        ("wp_aisle", "wp_door"),
+        ("wp_aisle", "wp_hatch_stand"),
         ("wp_south_west", "wp_bed"),
         ("wp_window", "wp_door"),
         ("wp_stove", "wp_south_west"),

@@ -1,0 +1,31 @@
+from itertools import product
+from app.domains.world.navigation_030 import (
+    DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar,
+    FLOOR_TRANSITIONS,
+)
+
+
+def test_furniture_and_thresholds():
+    assert hut.is_point_walkable((290, 735))
+    assert not hut.is_point_walkable((367, 650))
+    assert not hut.segment_clear((280, 645), (425, 645))
+    assert hut.find_path((280, 645), (425, 645))
+    for x in range(180, 231, 10):
+        assert not hut.is_point_walkable((x, x+620))
+    for (room, _), transition in FLOOR_TRANSITIONS.items():
+        assert (hut if room == "izba" else cellar).is_point_walkable(transition.stand_point)
+
+
+def test_all_routes_and_recovery_grid():
+    for mesh in (hut, cellar):
+        for a,b in mesh.edges:
+            assert mesh.segment_clear(mesh.waypoints[a],mesh.waypoints[b])
+        for start,end in product(mesh.waypoints.values(), repeat=2):
+            path = mesh.find_path(start,end)
+            assert path and path[0] == start and path[-1] == end
+            assert all(mesh.segment_clear(a,b) for a,b in zip(path,path[1:]))
+        points = [(x,y) for x in range(90,501,10) for y in range(600,901,10)
+                  if mesh.is_point_walkable((x,y))]
+        assert len(points) >= (740 if mesh is hut else 340)
+        for start in points:
+            assert mesh.find_path(start,next(iter(mesh.waypoints.values()))), start
