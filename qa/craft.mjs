@@ -317,7 +317,10 @@ try {
   for(const selector of [".home .book",".fixture.chest",".fixture.stove"]){
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
-    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());await shot("chest");}
+    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
+      await stock.waitFor();
+      assert.ok(await stock.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length===1&&el.scrollWidth<=el.clientWidth+1));
+      await shot("chest");}
     await page.locator(".wax-close").click();
   }
   const spriteURL=await figure.getAttribute("src");
