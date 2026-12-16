@@ -16,14 +16,14 @@ let atlas:HTMLImageElement|undefined;
 // Artist-specific hem contours, kept in source pixels. Preserve the walking stick,
 // apron, basket, bow and other signature details above the new pair of legs.
 const cuts:Record<string,[number,number,string]>={
-  wanderer:[52,44,"M0 0H116V155H76V98L65 107L48 113L36 106L19 131H0Z"],
-  fisherman:[52,44,"M0 0H116V155H76V98L65 107L48 113L36 106L19 131H0Z"],
-  guardsman:[58,44,"M0 0H116V131L84 125L47 105L26 110H0Z"],
-  hunter:[55,43,"M0 0H116V155H85L79 108L57 110L27 107H0Z"],
+  wanderer:[52,44,"M0 0H116V155H79V96L69 107L51 111L38 104L29 111L24 129L17 131H0Z"],
+  fisherman:[52,44,"M0 0H116V155H79V96L69 107L51 111L38 104L29 111L24 129L17 131H0Z"],
+  guardsman:[58,44,"M0 0H116V131L81 128L62 114L58 108L45 106L26 111H0Z"],
+  hunter:[55,43,"M0 0H116V155H84L75 100L63 106L50 103L27 106H0Z"],
   craftsman:[61,44,"M0 0H116V124L70 128L60 135H0Z"],
-  fisher:[60,37,"M0 0H116V116L74 112L56 119L42 115L32 134H0Z"],
+  fisher:[60,37,"M0 0H116V116L77 113L66 111L58 116L42 115L42 132H0Z"],
   herbalist:[51,36,"M0 0H116V137L55 142L33 140H0Z"],
-  scout:[57,37,"M0 0H116V145L86 129L44 100L28 102H0Z"]
+  scout:[57,37,"M0 0H116V145L99 133L82 124L68 114L54 105L28 102H0Z"]
 };
 export function Stride({preset}:{preset:string}){
   const ref=React.useRef<HTMLCanvasElement>(null);
@@ -72,11 +72,16 @@ export function Stride({preset}:{preset:string}){
         }
         ctx.save();
         if(side===1)ctx.globalAlpha=.93;
-        link(0,10*side,hip,kx,ky,16);
+        link(0,7*side,hip,kx,ky,16);
         link(1,kx,ky,x,y,12);
         piece(2,x-6,y-(row?4:11),19,row?13:20);
         ctx.restore();
       }
+      ctx.save();
+      ctx.globalCompositeOperation="source-atop";
+      ctx.fillStyle=row?"rgba(31,20,15,.38)":"rgba(22,17,12,.30)";
+      ctx.fillRect(-58,0,116,155);
+      ctx.restore();
       ctx.save();
       ctx.translate(0,bob);
       ctx.rotate(.012*breath+.022*sway);
