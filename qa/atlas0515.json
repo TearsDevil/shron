@@ -1,0 +1,220 @@
+{
+  "asset": "/assets/0515/d5.png",
+  "sha256": "36ed27fd96922e6f81b4b3b679f0072be2169ff1ef6ccf23409938122847c035",
+  "columns": 4,
+  "rows": 5,
+  "cell": 80,
+  "sourceSpace": [
+    600,
+    600
+  ],
+  "sources": {
+    "slots": "D5_EQUIPMENT_SILHOUETTES_ATLAS",
+    "tools": "D5_ITEMS_04_TOOLS_TRAVEL",
+    "cloth": "D5_ITEMS_05_ARMOR_CLOTHING",
+    "arms": "D5_ITEMS_03_WEAPONS",
+    "food": "D5_ITEMS_02_FOOD_MEDICINE"
+  },
+  "cells": [
+    {
+      "id": "MAIN_HAND",
+      "source": "slots",
+      "rect": [
+        150,
+        210,
+        298,
+        383
+      ]
+    },
+    {
+      "id": "OFF_HAND",
+      "source": "slots",
+      "rect": [
+        300,
+        210,
+        449,
+        383
+      ]
+    },
+    {
+      "id": "BODY",
+      "source": "slots",
+      "rect": [
+        150,
+        0,
+        300,
+        190
+      ]
+    },
+    {
+      "id": "BACK",
+      "source": "slots",
+      "rect": [
+        150,
+        410,
+        300,
+        590
+      ]
+    },
+    {
+      "id": "NECK",
+      "source": "slots",
+      "rect": [
+        460,
+        210,
+        600,
+        390
+      ]
+    },
+    {
+      "id": "BELT",
+      "source": "slots",
+      "rect": [
+        0,
+        410,
+        150,
+        590
+      ]
+    },
+    {
+      "id": "TRAP",
+      "source": "tools",
+      "rect": [
+        245,
+        165,
+        362,
+        290
+      ]
+    },
+    {
+      "id": "BOOTS",
+      "source": "slots",
+      "rect": [
+        0,
+        210,
+        149,
+        390
+      ]
+    },
+    {
+      "id": "smith_hammer",
+      "source": "tools",
+      "rect": [
+        240,
+        20,
+        360,
+        155
+      ]
+    },
+    {
+      "id": "field_wrap",
+      "source": "food",
+      "rect": [
+        240,
+        156,
+        356,
+        291
+      ]
+    },
+    {
+      "id": "antivenom",
+      "source": "food",
+      "rect": [
+        130,
+        159,
+        230,
+        295
+      ]
+    },
+    {
+      "id": "tonic",
+      "source": "food",
+      "rect": [
+        480,
+        446,
+        590,
+        585
+      ]
+    },
+    {
+      "id": "hide_coat",
+      "source": "cloth",
+      "rect": [
+        11,
+        165,
+        128,
+        294
+      ]
+    },
+    {
+      "id": "iron_cleaver",
+      "source": "arms",
+      "rect": [
+        122,
+        8,
+        237,
+        142
+      ]
+    },
+    {
+      "id": "hunter_spear",
+      "source": "arms",
+      "rect": [
+        485,
+        12,
+        598,
+        147
+      ]
+    },
+    {
+      "id": "whetstone_strap",
+      "source": "tools",
+      "rect": [
+        245,
+        453,
+        359,
+        574
+      ]
+    },
+    {
+      "id": "dried_catch",
+      "source": "food",
+      "rect": [
+        8,
+        307,
+        128,
+        446
+      ]
+    },
+    {
+      "id": "wild_game",
+      "source": "food",
+      "rect": [
+        130,
+        20,
+        240,
+        139
+      ]
+    },
+    {
+      "id": "bone_hook",
+      "source": "tools",
+      "rect": [
+        364,
+        166,
+        474,
+        289
+      ]
+    },
+    {
+      "id": "wolf_sinew",
+      "source": "tools",
+      "rect": [
+        246,
+        311,
+        357,
+        437
+      ]
+    }
+  ]
+}

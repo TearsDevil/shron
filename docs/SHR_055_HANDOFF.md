@@ -18,3 +18,6 @@ SHR-OWNER-AUDIT-001 · экипировка. Восемь слотов из reci
 
 ## F · 0.5.15, мобильные проверки D5
 До — [67 файлов 0.5.14](https://github.com/TearsDevil/shron/actions/runs/49874560644/artifacts/17036895028). Сравнить bag, inspect, gear, chest, council, stock, bench в тех же разрешениях с craft-mobile текущего PR. Дополнительные кадры empty, full, fallback, broken, compare, slots, receive, deposit. Состояния инвентаря подменяются в Chromium только после штатного маршрута на loopback. Результаты по точному SHA закрепить в PR. В RELEASE_MANIFEST пока последний подтверждённый production, перед выпуском заменить на реальный SHA и deploy 0.5.14.
+
+## F · Реестр D5 и контроль прозрачных границ
+В PR 39 базовая ветка для CI — main. До выпуска 38 не объединять. В qa/atlas0515.json записаны источники и координаты. Проверяются SHA-256, непрозрачное содержимое и прозрачные края всех двадцати ячеек.

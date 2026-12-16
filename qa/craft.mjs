@@ -576,7 +576,29 @@ async function inventoryFixtures(page,shot){
     const first=list[0].getBoundingClientRect();
     return list.every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&Math.abs(r.width-first.width)<1&&Math.abs(r.height-first.height)<1});
   }));
-  await page.locator(".atlas-cell img").first().evaluate(i=>i.decode());
+  const sprite=await page.request.get(url+"/assets/0515/d5.png");
+  assert.equal(sprite.status(),200);
+  const {createHash}=await import("node:crypto");
+  const {readFileSync}=await import("node:fs");
+  const manifest=JSON.parse(readFileSync(new URL("./atlas0515.json",import.meta.url)));
+  assert.equal(createHash("sha256").update(await sprite.body()).digest("hex"),manifest.sha256);
+  assert.ok(await page.locator(".atlas-cell img").first().evaluate(async img=>{
+    await img.decode();
+    const canvas=document.createElement("canvas");canvas.width=320;canvas.height=400;
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+    for(let y=0;y<400;y+=80)for(let x=0;x<320;x+=80){
+      const px=ctx.getImageData(x,y,80,80).data;
+      let opaque=0;
+      for(let i=0;i<6400;i++){
+        if(px[4*i+3]<32)continue;
+        if(i%80<2||i%80>=78||i<160||i>=6240)return false;
+        opaque++;
+      }
+      if(opaque<100)return false;
+    }
+    return true;
+  }));
+
   await shot("full");
   await cells.nth(3).click();
   await page.locator(".inspect-item").getByText(long,{exact:true}).waitFor();
