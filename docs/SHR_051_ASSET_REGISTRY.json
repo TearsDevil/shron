@@ -1225,5 +1225,15 @@
    "raw_firewood.png": "490fd42bf3720c84b31d58b1813af54cccd3292e1a2a4f0dcd4fe1d85bcd60ea",
    "rawhide_strap.png": "fdba7b5448b6f501745ea7f090e7c70e3ddef1ae1c156b6f2f7aa6fe401cf2eb"
   }
+ },
+ "atlas058": {
+  "pipeline": "tools/atlas058.swift",
+  "path": "frontend/public/assets/058/",
+  "sha256": {
+   "hearth.png": "6442663f70c56a6ef796d70aaabd4d1fd1472e9cc62de46c539dc795a0948e30",
+   "journey.png": "bbe01a2a3eede5285b21b26bcbc2376515ee1ea9c2a1645a230d2a0929feb0bf",
+   "watch.png": "6ecb6161e626f472e0aff02b9a9212c1691ebf3a3e2ee2d26d25d74b102e6866",
+   "work.png": "473feeb99dd15341a4dc06727ff25ff2d87747c54c4915fec3b39a39ebdd1887"
+  }
  }
 }

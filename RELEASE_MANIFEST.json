@@ -1,7 +1,7 @@
 {
-  "version": "0.5.7",
-  "rollback": "9fc0a402a28b2b8ae881def5c13fabd79b827b9b",
-  "rollback_deploy": "dep-dch2hks0916s739o71ig",
+  "version": "0.5.8",
+  "rollback": "2461519cd2b49f4e89aef75b32af5c31d3556732",
+  "rollback_deploy": "dep-dch2k0lg1s2s73b4gr6g",
   "revision": "0003_last_hearth",
-  "changes": "Походная сумка и снаряжение · D5"
+  "changes": "Люди у очага"
 }
