@@ -167,6 +167,12 @@ try {
     assert.equal(res.headers()["cache-control"],path.startsWith("/assets")?"no-cache":"no-store");
   }
   await shot("versions");
+  await page.route("**/health",r=>r.fulfill({json:{version:"0.5.15"}}));
+  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+  await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
+  await page.unroute("**/health");
+  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+  await page.getByText("Клиент 0.5.14 · Сервер 0.5.14").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -209,6 +215,9 @@ try {
     await page.waitForFunction(()=>!document.querySelector(".story-panel button:disabled,footer button:disabled"));
   }
   await page.locator(".home").waitFor();
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator(".home").waitFor();
+  assert.equal(await page.locator(".create").count(),0);
   await page.locator(".layered .fixture .prop").first().waitFor();
   assert.equal(await page.locator(".layered .prop").count(),5);
   await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
@@ -387,7 +396,6 @@ try {
   await shot("repair");
   await page.locator(".stations button").first().click();
   await page.locator('.guild button[aria-label="Знахарь"]').click();
-  assert.ok(await page.locator(".patterns button").filter({hasText:"Основа ·"}).count()>=3);
   await page.locator(".patterns button").last().click();
   await page.locator(".pattern[open] .ingredients .goods").first().waitFor();
   assert.equal(await page.locator(".patterns button[aria-pressed=true]").count(),1);
@@ -395,6 +403,8 @@ try {
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
   await shot("bench");
   await page.locator('.guild button[aria-label="Плотник"]').click();
+  assert.ok(await page.locator(".patterns button").filter({hasText:"Основа ·"}).count()>=3);
+  await shot("variants");
   await page.locator(".patterns button").first().click();
   const club=page.locator(".practice .pattern[open]");
   await club.locator("summary").waitFor();
@@ -406,6 +416,8 @@ try {
   const crafted=await result;
   assert.equal(crafted.status(),200);
   assert.equal((await crafted.json()).result.item.template_code,"knotted_cudgel");
+  const stale=await page.request.fetch(crafted.request());
+  assert.equal(stale.status(),409,"stale inventory version must not produce another item");
   await page.locator(".wax-close").click();
   await page.locator(".stairs").click();
   await page.locator(".hatch_stand").waitFor();
