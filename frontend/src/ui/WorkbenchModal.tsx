@@ -11,6 +11,7 @@ export const WorkbenchModal: React.FC = () => {
   const firstCraft = useGameStore((s) => s.firstCraft);
   const craftItem = useGameStore((s) => s.craftItem);
   const transcribeRiddle = useGameStore((s) => s.transcribeRiddle);
+  const [repair,showRepair]=useState(false);
   const [baseId, setBaseId] = useState<string | null>(null);
   const [bindingId, setBindingId] = useState<string | null>(null);
   const [workingId, setWorkingId] = useState<string | null>(null);
@@ -61,6 +62,7 @@ export const WorkbenchModal: React.FC = () => {
     code===([baseItem,bindingItem,workingItem][i]?.template_code??null)));
   const job=craftingBook?.jobs.find(j=>j.id===current?.job);
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
+  const damaged=snapshot.me.inventory.filter(i=>i.durability<i.max_durability && craftingBook?.catalog.some(r=>r.code===i.template_code&&r.cost?.length));
   const firstRiddle = craftingBook?.riddles?.[0];
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
@@ -74,13 +76,22 @@ export const WorkbenchModal: React.FC = () => {
         <div className="birch-card" style={{ marginBottom: 10 }}>
           <h2 className="modal-title glyph bench">Верстак (Ур. {wbLevel})</h2>
           {wbLevel<3 && <Maintain level={wbLevel}/>}
-          {!isStep3Tutorial && craftingBook && <Practice book={craftingBook} resources={resources} bench={wbLevel}
+          {!isStep3Tutorial && <div className="stations">
+            <button aria-pressed={!repair} onClick={()=>showRepair(false)}><img src="/assets/056/workbench.png" alt=""/>Сборка</button>
+            <button aria-pressed={repair} onClick={()=>showRepair(true)}><img src="/assets/059/anvil.png" alt=""/>Починка · {damaged.length}</button>
+          </div>}
+          {repair && <div className="mending">{!damaged.length?"Нет вещей для починки":damaged.map(i=><div key={i.id}>
+            <Goods code={i.template_code} name={i.name}/> · {i.durability}/{i.max_durability}
+            <small>{craftingBook?.catalog.find(r=>r.code===i.template_code)?.cost.join(" · ")}</small>
+            <Maintain item_id={i.id}/>
+          </div>)}</div>}
+          {!repair && !isStep3Tutorial && craftingBook && <Practice book={craftingBook} resources={resources} bench={wbLevel}
             pick={ids=>{
               setBaseId(ids[0]);setBindingId(ids[1]||null);setWorkingId(ids[2]||null);setCatalystId(null);
               setPickingSlot(null);
               requestAnimationFrame(()=>document.querySelector(".wb-grid")?.scrollIntoView({block:"center"}));
             }}/>}
-          {firstRiddle ? (
+          {repair ? null : firstRiddle ? (
             <details><summary>Береста</summary>
             <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
               <strong>Береста: {firstRiddle.title}</strong>
@@ -102,7 +113,7 @@ export const WorkbenchModal: React.FC = () => {
             </p>
           )}
         </div>
-        {isStep3Tutorial ? (
+        {repair ? null : isStep3Tutorial ? (
           <div className="birch-card">
             <p style={{ margin: "0 0 8px", fontSize: 13 }}>
               У тебя есть <strong>Сухой сук</strong> и <strong>Лыко</strong> — как раз то, о чём
@@ -191,7 +202,7 @@ export const WorkbenchModal: React.FC = () => {
               </div>
             )}
             {baseId && <p>{current ? <>
-              {current.name} · {job?.name} {current.need} · верстак {current.level}<br/>
+              <Goods code={current.code} name={current.name}/> · {job?.name} {current.need} · верстак {current.level}<br/>
               Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high} · {forecast(current,!!catalystItem)}
               </> : "Пробная сборка · возможна потеря сырья"}</p>}
             <button

@@ -1235,5 +1235,16 @@
    "watch.png": "6ecb6161e626f472e0aff02b9a9212c1691ebf3a3e2ee2d26d25d74b102e6866",
    "work.png": "473feeb99dd15341a4dc06727ff25ff2d87747c54c4915fec3b39a39ebdd1887"
   }
+ },
+ "atlas059": {
+  "pipeline": "tools/atlas059.swift",
+  "path": "frontend/public/assets/059/",
+  "sha256": {
+   "anvil.png": "151c1d5af4022d0189bdd596f2d48e33cc556c0b6c50e4248803cabc57ca311e",
+   "forge.png": "ba0c8ad746025f4c8d573ddd351a24257dedbf52a90c2aa22356e1048d0c7cc3",
+   "fresh_fish.png": "6c05181698faf026523d6f36c60dbde2f1d89d206cac13c76a4a4d645da19705",
+   "tanner.png": "72d26bef671b69471353cf2de586b61c581eb6589bcda76b5620b2218c946e93",
+   "trail_ration.png": "80e298033e9ac325dcd2979eeca1e35cff98613ec2222ccc8eab714fbf27a697"
+  }
  }
 }

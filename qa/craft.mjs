@@ -269,8 +269,15 @@ try {
   await page.locator(".wb-grid").waitFor();
   await page.locator(".guild button").first().waitFor();
   assert.equal(await page.locator(".guild button").count(),7);
+  await page.locator(".stations button").last().click();
+  await page.locator(".mending").waitFor();
+  assert.equal(await page.locator(".wb-grid").count(),0);
+  await shot("repair");
+  await page.locator(".stations button").first().click();
   await page.locator('.guild button[aria-label="Знахарь"]').click();
-  await page.locator(".practice details:nth-of-type(2) summary").first().click();
+  await page.locator(".patterns button").last().click();
+  await page.locator(".pattern[open] .ingredients .goods").first().waitFor();
+  assert.equal(await page.locator(".patterns button[aria-pressed=true]").count(),1);
   await page.locator(".guild").evaluate(el=>el.scrollIntoView({block:"start"}));
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
   await shot("bench");

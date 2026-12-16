@@ -1,0 +1,66 @@
+name: Read production after 059 merge
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release059.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check published version, database, bot and static content
+        run: |
+          python -u - <<'PY'
+          import os, json, time, urllib.request
+          def get(path):
+              with urllib.request.urlopen("https://shron-game.onrender.com"+path,timeout=25) as r:
+                  assert r.status==200
+                  print(path, r.status)
+                  return r.read()
+          for attempt in range(31):
+              try:
+                  health=json.loads(get("/health"))
+                  print(health.get("version"),health.get("balance_version"))
+                  assert health["status"]=="ok" and health["version"]==health["balance_version"]=="0.5.9"
+                  print(health.get("commit"))
+                  assert health["commit"]==os.environ["GITHUB_SHA"]
+                  ready=json.loads(get("/ready"))
+                  assert ready["status"]=="ok" and ready["database_revision"]=="0003_last_hearth"
+                  bot=json.loads(get("/api/telegram/launch"))
+                  print(bot.get("bot_username"), bot.get("menu_ready"), bot.get("welcome_ready"))
+                  assert bot["enabled"] and bot["bot_username"].lower()=="shrongamebot" and bot["menu_ready"] and bot["welcome_ready"]
+                  assert b"<svg" in get("/assets/044/bedding.svg")
+                  import re
+                  index=get("/")
+                  bundle=re.search(rb'src="(/assets/[^"]+\.js)"',index)
+                  import hashlib
+                  assert b"/assets/055/forest.jpg" in index
+                  hashes={"anvil.png":"151c1d5af4022d0189bdd596f2d48e33cc556c0b6c50e4248803cabc57ca311e","forge.png":"ba0c8ad746025f4c8d573ddd351a24257dedbf52a90c2aa22356e1048d0c7cc3","fresh_fish.png":"6c05181698faf026523d6f36c60dbde2f1d89d206cac13c76a4a4d645da19705","tanner.png":"72d26bef671b69471353cf2de586b61c581eb6589bcda76b5620b2218c946e93","trail_ration.png":"80e298033e9ac325dcd2979eeca1e35cff98613ec2222ccc8eab714fbf27a697"}
+                  assert len(hashes)==5
+                  for name,digest in hashes.items():
+                      assert hashlib.sha256(get("/assets/059/"+name)).hexdigest()==digest, name
+                  assert bundle
+                  code=get(bundle[1].decode())
+                  assert b"night-gate" in code and b"talk-key" in code and b"LETTERS" in code
+                  assert get("/assets/043/smith.webp")[:4]==b"RIFF"
+                  for name in ("ui-click","night","09-prologue"):
+                      req=urllib.request.Request("https://shron-game.onrender.com/assets/046/"+name+".mp3",headers={"Range":"bytes=0-63"})
+                      with urllib.request.urlopen(req,timeout=25) as response:
+                          prefix=response.read(8)
+                          assert response.status in (200,206) and (prefix[:3]==b"ID3" or prefix[:1]==b"\xff")
+                          print(name,response.status)
+                  assert b"/assets/052/" in code and b"take_branch" in code
+                  assert get("/assets/052/day.jpg")[:2]==b"\xff\xd8"
+                  assert get("/assets/052/burning.png")[1:4]==b"PNG"
+                  with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+                      print("Production 0.5.9", health["commit"], ready["database_revision"],file=out)
+                  print("Production verified", "0003_last_hearth")
+                  break
+              except Exception as error:
+                  print(type(error).__name__)
+                  if attempt==30:raise
+                  time.sleep(20)
+          PY

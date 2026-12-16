@@ -8,3 +8,17 @@
 .practice small,.comparison small{display:block;font-size:12px}
 .practice summary{cursor:pointer;padding:6px 0;border-bottom:1px solid #96724f65}
 .practice .goods{vertical-align:middle}
+
+.stations,.patterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
+.stations button,.patterns button{min-width:0;overflow-wrap:anywhere;color:#eddbb2;background:#24140d url(/assets/055/panel.png) center/100% 100%;border:none;padding:10px;font:14px Georgia;text-shadow:0 1px 3px #000}
+.stations button[aria-pressed=true],.patterns button[aria-pressed=true]{outline:2px solid #b5782e;outline-offset:-3px;color:#ffdd82}
+.stations img{display:block;margin:auto;width:62px;height:56px;object-fit:contain}
+.patterns{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.patterns button{flex:0 0 45%;scroll-snap-align:start}
+.patterns .goods{display:flex;flex-direction:column}
+.patterns small,.mending small{display:block;margin:4px 0}
+.pattern .ingredients{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.ingredients>span{background:#3b281a;color:#ffe7b9;padding:4px 6px}
+.ingredients>span[data-missing=true]{background:#632f22;color:#ffe9d3}
+.mentor .craft-station{object-fit:contain;margin-left:auto}
+@media(max-width:390px){.practice .guild{grid-template-columns:repeat(4,minmax(0,1fr))}.guild img{height:41px}}
