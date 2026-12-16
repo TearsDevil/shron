@@ -94,6 +94,12 @@ try {
       const heap=(await metric.send("Performance.getMetrics")).metrics.find(m=>m.name==="JSHeapUsedSize");
       console.log("Scene metrics",process.argv[2],name,"img count / RGBA KiB / JS heap KiB",...stats,Math.round((heap?.value||0)/1024));
     }
+    if(process.env.GITHUB_ACTIONS==="true"&&
+      (process.argv[2]==="390"?["full","gear","chest","compare"]:["full"]).includes(name)){
+      // Small review thumbnails of the synthetic CI session, never a real player.
+      const proof=await page.screenshot({type:"jpeg",quality:40,scale:"css"});
+      console.log("D5-PREVIEW-"+process.argv[2]+"-"+name+" "+proof.toString("base64"));
+    }
     await page.screenshot({timeout:30000,animations:"disabled",path:new URL("../docs/044/screens/"+process.argv[2]+"-"+name+".png",import.meta.url).pathname});
   };
 
@@ -160,19 +166,19 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.14 · Сервер 0.5.14").waitFor();
+  await page.getByText("Клиент 0.5.15 · Сервер 0.5.15").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
     assert.equal(res.headers()["cache-control"],path.startsWith("/assets")?"no-cache":"no-store");
   }
   await shot("versions");
-  await page.route("**/health",r=>r.fulfill({json:{version:"0.5.15"}}));
+  await page.route("**/health",r=>r.fulfill({json:{version:"0.5.16"}}));
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.14 · Сервер 0.5.14").waitFor();
+  await page.getByText("Клиент 0.5.15 · Сервер 0.5.15").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -358,10 +364,19 @@ try {
     await page.locator(".oak-modal").waitFor();
     if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
       await stock.waitFor();
-      assert.ok(await stock.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length===1&&el.scrollWidth<=el.clientWidth+1));
+      assert.ok(await stock.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length>=4&&el.scrollWidth<=el.clientWidth+1));
       assert.doesNotMatch(await stock.innerText(),/×0\b|Дверь/);
       assert.equal(await page.locator(".coffer-tray .socket img[hidden]").count(),0);
-      await shot("chest");}
+      await shot("chest");
+      await page.locator(".chest-tabs button").nth(1).click();
+      await page.locator(".transfer-details").waitFor();
+      await shot("receive");
+      await page.locator(".chest-tabs button").nth(2).click();
+      if(await stock.locator("button").count()){
+        await stock.locator("button").first().click();
+        await page.getByText("Внести в ларь · 1 шт.").waitFor();
+      }
+      await shot("deposit");}
     await page.locator(".wax-close").click();
   }
   const spriteURL=await figure.getAttribute("src");
@@ -512,9 +527,70 @@ try {
     console.log("TEN authenticated clients: cellar separation, leave, rejoin and cleanup passed");
     console.log("051 TWO PLAYERS: signed sessions, movement, fire, cellar, two-way chat, reconnect");
   }
+  await inventoryFixtures(page,shot);
   assert.deepEqual(errors, []);
   console.log("Mobile Chromium: single scene, fullscreen request, signed initData, WebSocket, stove; storage revision verified");
   }
 } finally {
   await browser.close();
+}
+
+async function inventoryFixtures(page,shot){
+  // At the end of the real route, render synthetic edge cases on loopback only.
+  assert.equal(new URL(page.url()).hostname,"127.0.0.1");
+  let inventory=[];
+  await page.routeWebSocket("**/ws/**",()=>{});
+  for(const path of ["**/auth/telegram","**/hut/snapshot"]){
+    await page.route(path,async route=>{
+      const response=await route.fetch(),json=await response.json();
+      (json.snapshot||json).me.inventory=inventory;
+      await route.fulfill({response,json});
+    });
+  }
+  const open=async()=>{
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.locator(".home .bag").click();
+    await page.locator(".pack-art").waitFor();
+  };
+  await open();
+  await page.getByText("В мешке пусто").waitFor();
+  await shot("empty");
+  const club={name:"Суковатая дубина",template_code:"knotted_cudgel",category:"WEAPON",quantity:1,
+    durability:15,max_durability:35,quality_score:35,rarity:"COMMON",genetics:{stats:{dmg_max:8}}};
+  const long="Старинная перевязь хранителя последнего очага из затопленного поселения";
+  const codes=["smith_hammer","field_wrap","antivenom","tonic","hide_coat","iron_cleaver","hunter_spear",
+    "whetstone_strap","dried_catch","wild_game","bone_hook","wolf_sinew","bog_amber","raw_firewood","dry_branch","bast"];
+  inventory=[
+    {...club,id:"a",equipped_slot:"MAIN_HAND"},
+    {...club,id:"b",quality_score:58,durability:30,genetics:{stats:{dmg_max:12}}},
+    {...club,id:"c",durability:0},
+    ...["unknown_055",...codes,...codes].map((code,i)=>({id:"m"+i,category:"RESOURCE",template_code:code,name:i?code:long,
+      quantity:i+1,durability:0,max_durability:0,quality_score:0,rarity:"COMMON",genetics:{}})),
+    {...club,id:"zero",quantity:0}
+  ];
+  await open();
+  const cells=page.locator(".pack-grid .pack-tile");
+  assert.equal(await cells.count(),inventory.length-1);
+  assert.equal(await cells.locator("meter").count(),3);
+  assert.ok(await cells.evaluateAll(list=>{
+    const first=list[0].getBoundingClientRect();
+    return list.every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&Math.abs(r.width-first.width)<1&&Math.abs(r.height-first.height)<1});
+  }));
+  await page.locator(".atlas-cell img").first().evaluate(i=>i.decode());
+  await shot("full");
+  await cells.nth(3).click();
+  await page.locator(".inspect-item").getByText(long,{exact:true}).waitFor();
+  await shot("fallback");
+  await cells.nth(1).click();
+  const compare=page.locator(".compare-gear");
+  await compare.waitFor();
+  for(const v of ["+23","+15","+4"])assert.ok((await compare.innerText()).includes(v));
+  await shot("compare");
+  await cells.nth(2).click();
+  await compare.getByText(/Сломанные вещи/).waitFor();
+  await shot("broken");
+  await page.locator(".carry-tabs button").last().click();
+  assert.equal(await page.locator(".kit button>.atlas-cell").count(),7);
+  await shot("slots");
+  console.log("D5 passed",process.argv[2],"empty, full, duplicates, wear, fallback, comparison and slots");
 }

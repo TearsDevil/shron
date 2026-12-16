@@ -1,3 +1,5 @@
+[Кандидат 0.5.15, зависит от PR 38](docs/SHR_055_HANDOFF.md). Рабочую версию сверять отдельно.
+
 # Схрон · 0.5.13
 
 [Передача](docs/SHR_051_HANDOFF.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
