@@ -195,7 +195,21 @@ try {
   const figure=page.locator(".traveller:not(.neighbor) .poses");
   await figure.evaluate(img=>img.decode());
   assert.equal(await figure.evaluate(img=>img.naturalWidth),464);
-  assert.equal(await figure.evaluate(img=>getComputedStyle(img).animationName),process.argv[2]==="402"?"resident-rest":"none");
+  const rig=page.locator(".traveller:not(.neighbor) .stride[data-ready=true]");
+  if(process.argv[2]==="402"){
+    await rig.waitFor();
+    const pixels=()=>rig.evaluate(c=>c.toDataURL());
+    const before=await pixels();
+    await page.waitForFunction(data=>document.querySelector(".traveller:not(.neighbor) .stride")?.toDataURL()!==data,before);
+    assert.ok(await rig.evaluate(c=>c.getContext('2d').getImageData(0,302,232,6).data.some(v=>v>128)));
+    assert.equal(await figure.isVisible(),false);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await figure.waitFor();
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await rig.waitFor();
+    console.log("D6 live, soles, reduced motion and resume OK");
+  }else assert.equal(await rig.count(),0);
+  assert.equal(await figure.evaluate(img=>getComputedStyle(img).animationName),"none");
   if(process.argv[2]==="390"){
     await page.evaluate(async names=>{
       for(const name of names){
@@ -359,7 +373,7 @@ try {
   await page.locator(".wax-close").click();
   await page.locator(".stairs").click();
   await page.locator(".hatch_stand").waitFor();
-  assert.equal(await page.locator("canvas").count(),0);
+  assert.equal(await page.locator("canvas:not(.stride)").count(),0);
   assert.ok(await page.evaluate(() => window.fullscreenRequested > 0));
   assert.ok(frames.includes("HUT_SNAPSHOT"), JSON.stringify(frames));
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });

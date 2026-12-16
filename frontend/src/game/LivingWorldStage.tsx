@@ -1,3 +1,4 @@
+import {Stride,routes} from "./Stride";
 import type {ResidentPublic} from "../types/game";
 import React from "react";
 
@@ -14,6 +15,7 @@ function Figure({preset,moving}:{preset:string;moving:boolean}){
   const [failed,fail]=React.useState(false);
   if(failed)return <img alt="" src={art+"characters/"+preset+".png"}/>;
   return <span className="facing" aria-hidden="true"><span className="foot-anchor">
+    <Stride preset={preset}/>
     <img className="poses" data-walking={moving} src={"/assets/0512/"+preset+".webp"} alt="" onError={()=>fail(true)}/>
   </span></span>;
 }
@@ -34,6 +36,14 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
     return {offset:frame.offset,transform:"scaleX("+sign+")",easing:"steps(1,end)"};
   });
   const travel=node.animate(frames,{duration,fill:"forwards"});
+  const segments=path.slice(1).map(([x,y],i)=>{
+    const dx=Math.abs(x-path[i][0]);
+    return {offset:frames[i+1].offset,horizontal:dx/(Math.hypot(dx,y-path[i][1])||1)};
+  });
+  routes.set(node,{travel,length:total,duration,segments});
+  const release=()=>{if(routes.get(node)?.travel===travel)routes.delete(node)};
+  travel.addEventListener("cancel",release,{once:true});
+  travel.addEventListener("finish",release,{once:true});
   if(poses){
     const turn=poses.animate(turns,{duration});
     poses.dataset.face=sign===1?"right":"left";

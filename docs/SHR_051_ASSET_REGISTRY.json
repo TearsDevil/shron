@@ -1,1297 +1,1304 @@
 {
- "stage": "0.5.12 live",
- "folders": [
-  {
-   "name": "D6_COMPOSITE_CHARACTERS",
-   "files": [
+  "stage": "0.5.12 live",
+  "folders": [
+    {
+      "name": "D6_COMPOSITE_CHARACTERS",
+      "files": [
+        [
+          "SHR_051_PENDING_DOC_UPDATES.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:52:44.794Z"
+        ],
+        [
+          "D6_ACTION_STATES_PREVIEW.png",
+          "image/png",
+          "2026-12-15T21:52:28.442Z"
+        ],
+        [
+          "D6_COMPOSITE_INTEGRATION_TEST.jpg",
+          "image/jpeg",
+          "2026-12-15T21:52:28.430Z"
+        ],
+        [
+          "D6_WALK_CONTACT_SHEET.png",
+          "image/png",
+          "2026-12-15T21:52:28.311Z"
+        ],
+        [
+          "D6_DIRECTION_TEST.png",
+          "image/png",
+          "2026-12-15T21:52:28.134Z"
+        ],
+        [
+          "D6_TEST_OUTFIT_LAYERS_ATLAS.png",
+          "image/png",
+          "2026-12-15T21:52:27.869Z"
+        ],
+        [
+          "D6_BEARD_ATLAS.png",
+          "image/png",
+          "2026-12-15T21:51:59.341Z"
+        ],
+        [
+          "D6_FACE_DETAILS_ATLAS.png",
+          "image/png",
+          "2026-12-15T21:51:59.321Z"
+        ],
+        [
+          "D6_FEMALE_FACES_ATLAS.png",
+          "image/png",
+          "2026-12-15T21:51:59.146Z"
+        ],
+        [
+          "D6_HAIR_ATLAS.png",
+          "image/png",
+          "2026-12-15T21:51:58.821Z"
+        ],
+        [
+          "D6_MALE_FACES_ATLAS.png",
+          "image/png",
+          "2026-12-15T21:51:58.807Z"
+        ],
+        [
+          "D6_DIRECTION_REFERENCE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:51:13.732Z"
+        ],
+        [
+          "D6_BEARD_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:51:13.552Z"
+        ],
+        [
+          "D6_FACE_DETAILS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:51:11.279Z"
+        ],
+        [
+          "D6_MALE_FACES_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:51:11.149Z"
+        ],
+        [
+          "D6_HAIR_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:51:05.716Z"
+        ],
+        [
+          "D6_FEMALE_FACES_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:51:05.371Z"
+        ],
+        [
+          "D6_MALE_PORTRAIT_BASE.png",
+          "image/png",
+          "2026-12-15T21:49:34.686Z"
+        ],
+        [
+          "D6_FEMALE_PORTRAIT_BASE.png",
+          "image/png",
+          "2026-12-15T21:49:34.597Z"
+        ],
+        [
+          "D6_CHARACTER_PROPORTIONS_REFERENCE.png",
+          "image/png",
+          "2026-12-15T21:49:33.987Z"
+        ],
+        [
+          "D6_FEMALE_BODY_BASE.png",
+          "image/png",
+          "2026-12-15T21:49:13.303Z"
+        ],
+        [
+          "D6_MALE_BODY_BASE.png",
+          "image/png",
+          "2026-12-15T21:49:13.262Z"
+        ]
+      ]
+    },
+    {
+      "name": "D5_PHYSICAL_INVENTORY",
+      "files": [
+        [
+          "D5_HANDOFF.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:45:51.911Z"
+        ],
+        [
+          "D5_UI_CONTRACT.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:45:50.568Z"
+        ],
+        [
+          "D5_LAYER_MANIFEST.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:45:25.557Z"
+        ],
+        [
+          "D5_INTERACTION_SPEC.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:45:23.873Z"
+        ],
+        [
+          "D5_ITEM_ATLAS_MANIFEST.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:45:21.620Z"
+        ],
+        [
+          "D5_RESPONSIVE_LAYOUT.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:45:09.783Z"
+        ],
+        [
+          "D5_ITEM_COMPARE_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:44:33.137Z"
+        ],
+        [
+          "D5_SMALL_SCREEN_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:44:32.187Z"
+        ],
+        [
+          "D5_ITEM_INSPECT_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:44:31.595Z"
+        ],
+        [
+          "D5_EQUIPMENT_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:44:31.519Z"
+        ],
+        [
+          "D5_TRANSFER_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:43:43.351Z"
+        ],
+        [
+          "D5_CHEST_OPEN_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:43:43.208Z"
+        ],
+        [
+          "D5_BACKPACK_FULL_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:43:42.842Z"
+        ],
+        [
+          "D5_BACKPACK_EMPTY_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:43:42.627Z"
+        ],
+        [
+          "D5_RESPONSIVE_LAYOUT.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:41:31.352Z"
+        ],
+        [
+          "D5_INTERACTION_SPEC.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:41:30.109Z"
+        ],
+        [
+          "D5_LAYER_MANIFEST.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:41:27.347Z"
+        ],
+        [
+          "D5_UI_CONTRACT.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:41:04.502Z"
+        ],
+        [
+          "D5_ITEM_ATLAS_MANIFEST.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:40:46.141Z"
+        ],
+        [
+          "D5_HANDOFF.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:40:38.338Z"
+        ],
+        [
+          "D5_ITEM_STATE_MARKERS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:13.737Z"
+        ],
+        [
+          "D5_ITEMS_06_RELICS_RUNES.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:13.579Z"
+        ],
+        [
+          "D5_ITEM_INSPECT_CARD.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:13.401Z"
+        ],
+        [
+          "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:13.311Z"
+        ],
+        [
+          "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:13.232Z"
+        ],
+        [
+          "D5_ITEM_STATES_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:12.362Z"
+        ],
+        [
+          "D5_ITEM_INSPECT_CARD.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:11.982Z"
+        ],
+        [
+          "D5_ITEMS_06_RELICS_RUNES.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:11.710Z"
+        ],
+        [
+          "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:11.555Z"
+        ],
+        [
+          "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
+          "image/jpeg",
+          "2026-12-15T21:40:11.427Z"
+        ],
+        [
+          "D5_EQUIPMENT_COMPARE_PANEL.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:18.189Z"
+        ],
+        [
+          "D5_ITEMS_02_FOOD_MEDICINE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:17.706Z"
+        ],
+        [
+          "D5_ITEMS_03_WEAPONS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:17.550Z"
+        ],
+        [
+          "D5_ITEMS_01_MATERIALS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:16.980Z"
+        ],
+        [
+          "D5_CHARACTER_STAGE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:16.716Z"
+        ],
+        [
+          "D5_EQUIPMENT_SLOTS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:16.399Z"
+        ],
+        [
+          "D5_EQUIPMENT_BASE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:16.248Z"
+        ],
+        [
+          "D5_EQUIPMENT_SILHOUETTES_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:37:16.247Z"
+        ],
+        [
+          "D5_TRANSFER_VFX.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:24.410Z"
+        ],
+        [
+          "D5_CHEST_FOREGROUND.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:24.216Z"
+        ],
+        [
+          "D5_CHEST_DIVIDERS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.882Z"
+        ],
+        [
+          "D5_CHEST_LID.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.757Z"
+        ],
+        [
+          "D5_BACKPACK_FLAP.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.661Z"
+        ],
+        [
+          "D5_BACKPACK_FOREGROUND.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.562Z"
+        ],
+        [
+          "D5_CHEST_BASE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.481Z"
+        ],
+        [
+          "D5_BACKPACK_POCKETS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.398Z"
+        ],
+        [
+          "D5_BACKPACK_CAPACITY_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:23.014Z"
+        ],
+        [
+          "D5_BACKPACK_BASE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:36:22.436Z"
+        ]
+      ]
+    },
+    {
+      "name": "D4_LIVING_WORKSHOP",
+      "files": [
+        [
+          "D4_HANDOFF.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:32:01.426Z"
+        ],
+        [
+          "D4_SCENE_CONTRACT.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:31:50.015Z"
+        ],
+        [
+          "D4_OBJECT_MANIFEST.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:31:27.140Z"
+        ],
+        [
+          "D4_INTERACTION_POINTS.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:31:15.920Z"
+        ],
+        [
+          "D4_COLLISION_MAP.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:31:13.971Z"
+        ],
+        [
+          "D4_ANIMATION_SPEC.json",
+          "application/vnd.google-apps.document",
+          "2026-12-15T21:31:13.364Z"
+        ],
+        [
+          "D4_MATERIALS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:31.383Z"
+        ],
+        [
+          "D4_STORAGE_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:31.203Z"
+        ],
+        [
+          "D4_TOOLS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:30.648Z"
+        ],
+        [
+          "D4_LEATHERWORK_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:30.553Z"
+        ],
+        [
+          "D4_GRINDSTONE_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:30.354Z"
+        ],
+        [
+          "D4_ANVIL_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:30.164Z"
+        ],
+        [
+          "D4_FORGE_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:29.997Z"
+        ],
+        [
+          "D4_WORKBENCH_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:29.765Z"
+        ],
+        [
+          "D4_FLOOR.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:29.515Z"
+        ],
+        [
+          "D4_ROOM_BASE.jpg",
+          "image/jpeg",
+          "2026-12-15T21:30:29.385Z"
+        ],
+        [
+          "D4_OCCLUSION_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:18:00.132Z"
+        ],
+        [
+          "D4_ACTIVE_FORGE_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:18:00.103Z"
+        ],
+        [
+          "D4_COLLISION_DEBUG_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:59.933Z"
+        ],
+        [
+          "D4_NIGHT_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:59.654Z"
+        ],
+        [
+          "D4_POPULATED_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:59.406Z"
+        ],
+        [
+          "D4_FOREGROUND.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:59.222Z"
+        ],
+        [
+          "D4_EMPTY_ROOM_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:59.113Z"
+        ],
+        [
+          "D4_LIGHTING_VFX.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:58.855Z"
+        ],
+        [
+          "D4_STAIRS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T21:17:58.670Z"
+        ]
+      ]
+    },
+    {
+      "name": "D4_LIVING_WORKSHOP",
+      "files": []
+    },
+    {
+      "name": "D3_LIVING_CABIN",
+      "files": [
+        [
+          "D3_SCENE_CONTRACT.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T20:06:29.632Z"
+        ],
+        [
+          "D3_HANDOFF.md",
+          "application/vnd.google-apps.document",
+          "2026-12-15T20:06:15.649Z"
+        ],
+        [
+          "D3_OBJECT_MANIFEST_V2.json",
+          "application/json",
+          "2026-12-15T20:06:07.970Z"
+        ],
+        [
+          "D3_ANIMATION_SPEC_V2.json",
+          "application/json",
+          "2026-12-15T20:06:07.870Z"
+        ],
+        [
+          "D3_INTERACTION_POINTS_V2.json",
+          "application/json",
+          "2026-12-15T20:06:07.821Z"
+        ],
+        [
+          "D3_COLLISION_MAP_V2.json",
+          "application/json",
+          "2026-12-15T20:06:07.553Z"
+        ],
+        [
+          "D3_OCCLUSION_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T20:05:31.619Z"
+        ],
+        [
+          "D3_COLLISION_DEBUG_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T20:05:31.615Z"
+        ],
+        [
+          "D3_POPULATED_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T20:05:31.246Z"
+        ],
+        [
+          "D3_EMPTY_ROOM_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T20:05:31.222Z"
+        ],
+        [
+          "D3_FOREGROUND.jpg",
+          "image/jpeg",
+          "2026-12-15T20:05:00.656Z"
+        ],
+        [
+          "D3_INTERACTION_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T20:04:59.704Z"
+        ],
+        [
+          "D3_STAIRS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T20:04:58.915Z"
+        ],
+        [
+          "D3_STORAGE_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T20:04:58.813Z"
+        ],
+        [
+          "D3_INTERACTION_POINTS.json",
+          "application/json",
+          "2026-12-15T19:07:19.532Z"
+        ],
+        [
+          "D3_ANIMATION_SPEC.json",
+          "application/json",
+          "2026-12-15T19:07:18.814Z"
+        ],
+        [
+          "D3_COLLISION_MAP.json",
+          "application/json",
+          "2026-12-15T19:07:18.571Z"
+        ],
+        [
+          "D3_OBJECT_MANIFEST.json",
+          "application/json",
+          "2026-12-15T19:07:18.483Z"
+        ]
+      ]
+    },
+    {
+      "name": "D2_LIVE_LOADING_SPLASH",
+      "files": [
+        [
+          "D2_LAYERS_MANIFEST",
+          "application/vnd.google-apps.document",
+          "2026-12-15T18:59:27.679Z"
+        ],
+        [
+          "D2_HANDOFF",
+          "application/vnd.google-apps.document",
+          "2026-12-15T18:59:21.980Z"
+        ],
+        [
+          "D2_LOAD_UI_EMBLEM_BAR.jpg",
+          "image/jpeg",
+          "2026-12-15T18:59:04.481Z"
+        ],
+        [
+          "D2_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T18:59:02.452Z"
+        ],
+        [
+          "D2_LOAD_VFX_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T18:01:31.292Z"
+        ],
+        [
+          "D2_LOAD_FG_TREES.jpg",
+          "image/jpeg",
+          "2026-12-15T18:01:31.247Z"
+        ],
+        [
+          "D2_LOAD_BG_SKY_FOREST.jpg",
+          "image/jpeg",
+          "2026-12-15T18:00:55.907Z"
+        ],
+        [
+          "D2_LOAD_BG_CABIN.jpg",
+          "image/jpeg",
+          "2026-12-15T18:00:55.728Z"
+        ]
+      ]
+    },
+    {
+      "name": "D2_ITEMS_RESOURCES_ATLAS",
+      "files": [
+        [
+          "D2_3_PROVISIONS_TOOLS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T18:00:12.818Z"
+        ],
+        [
+          "D2_4_CRAFT_RELICS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T18:00:11.539Z"
+        ],
+        [
+          "D2_2_GEAR_TOOLS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T17:59:42.843Z"
+        ],
+        [
+          "D2_1_CORE_ITEMS_ATLAS.jpg",
+          "image/jpeg",
+          "2026-12-15T17:59:42.155Z"
+        ]
+      ]
+    },
+    {
+      "name": "D1_UI_ATLAS",
+      "files": [
+        [
+          "D1_COMPONENT_CONTRACT",
+          "application/vnd.google-apps.document",
+          "2026-12-15T17:12:42.618Z"
+        ],
+        [
+          "D1_HANDOFF",
+          "application/vnd.google-apps.document",
+          "2026-12-15T17:12:29.940Z"
+        ],
+        [
+          "D1_PREVIEW.jpg",
+          "image/jpeg",
+          "2026-12-15T17:11:59.587Z"
+        ],
+        [
+          "D1_ATLAS_MANIFEST.json",
+          "application/json",
+          "2026-12-15T17:11:59.312Z"
+        ],
+        [
+          "D1_4_5_ICONS_ATLAS.png",
+          "image/jpeg",
+          "2026-12-15T17:11:16.592Z"
+        ],
+        [
+          "D1_6_PANELS_ATLAS.png",
+          "image/jpeg",
+          "2026-12-15T17:11:15.378Z"
+        ],
+        [
+          "D1_3_HUD_BARS_ATLAS.png",
+          "image/jpeg",
+          "2026-12-15T17:11:15.011Z"
+        ],
+        [
+          "D1_1_BUTTONS_ATLAS.png",
+          "image/jpeg",
+          "2026-12-15T17:11:14.743Z"
+        ],
+        [
+          "D1_2_SLOTS_ATLAS.png",
+          "image/jpeg",
+          "2026-12-15T17:11:14.645Z"
+        ]
+      ]
+    }
+  ],
+  "screens": [
+    "SHR_051_SCREEN_11_COMMUNITY.jpg",
+    "SHR_051_SCREEN_12_NOTIFICATIONS.jpg",
+    "SHR_051_SCREEN_10_EXPEDITION_EVENT.png",
+    "SHR_051_SCREEN_09_EXPEDITION_PREP.png",
+    "SHR_051_SCREEN_06_CHEST.png",
+    "SHR_051_SCREEN_07_CRAFTING.png",
+    "SHR_051_SCREEN_08_WORLD_MAP.png",
+    "SHR_051_SCREEN_05_EQUIPMENT.png",
+    "SHR_051_SCREEN_03_WORKSHOP.png",
+    "SHR_051_SCREEN_04_BACKPACK.png",
+    "SHR_051_SCREEN_02_HEARTH.png",
+    "SHR_051_SCREEN_01_LOADING.png"
+  ],
+  "headers": [
+    "file",
+    "format",
+    "width",
+    "height",
+    "alphaChannel",
+    "modifiedUTC"
+  ],
+  "probes": [
     [
-     "SHR_051_PENDING_DOC_UPDATES.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:52:44.794Z"
+      "D6_WALK_CONTACT_SHEET.png",
+      "png",
+      1344,
+      756,
+      true,
+      "2026-12-15T21:52:28.311Z"
     ],
     [
-     "D6_ACTION_STATES_PREVIEW.png",
-     "image/png",
-     "2026-12-15T21:52:28.442Z"
+      "D6_DIRECTION_TEST.png",
+      "png",
+      1344,
+      756,
+      true,
+      "2026-12-15T21:52:28.134Z"
     ],
     [
-     "D6_COMPOSITE_INTEGRATION_TEST.jpg",
-     "image/jpeg",
-     "2026-12-15T21:52:28.430Z"
+      "D6_DIRECTION_REFERENCE.jpg",
+      "jpeg",
+      1344,
+      756,
+      false,
+      "2026-12-15T21:51:13.732Z"
     ],
     [
-     "D6_WALK_CONTACT_SHEET.png",
-     "image/png",
-     "2026-12-15T21:52:28.311Z"
+      "D5_ITEMS_06_RELICS_RUNES.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:40:13.579Z"
     ],
     [
-     "D6_DIRECTION_TEST.png",
-     "image/png",
-     "2026-12-15T21:52:28.134Z"
+      "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:40:13.311Z"
     ],
     [
-     "D6_TEST_OUTFIT_LAYERS_ATLAS.png",
-     "image/png",
-     "2026-12-15T21:52:27.869Z"
+      "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:40:13.232Z"
     ],
     [
-     "D6_BEARD_ATLAS.png",
-     "image/png",
-     "2026-12-15T21:51:59.341Z"
+      "D5_ITEMS_06_RELICS_RUNES.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:40:11.710Z"
     ],
     [
-     "D6_FACE_DETAILS_ATLAS.png",
-     "image/png",
-     "2026-12-15T21:51:59.321Z"
+      "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:40:11.555Z"
     ],
     [
-     "D6_FEMALE_FACES_ATLAS.png",
-     "image/png",
-     "2026-12-15T21:51:59.146Z"
+      "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:40:11.427Z"
     ],
     [
-     "D6_HAIR_ATLAS.png",
-     "image/png",
-     "2026-12-15T21:51:58.821Z"
+      "D5_ITEMS_02_FOOD_MEDICINE.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:37:17.706Z"
     ],
     [
-     "D6_MALE_FACES_ATLAS.png",
-     "image/png",
-     "2026-12-15T21:51:58.807Z"
+      "D5_ITEMS_03_WEAPONS.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:37:17.550Z"
     ],
     [
-     "D6_DIRECTION_REFERENCE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:51:13.732Z"
+      "D5_ITEMS_01_MATERIALS.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:37:16.980Z"
     ],
     [
-     "D6_BEARD_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:51:13.552Z"
+      "D2_LOAD_UI_EMBLEM_BAR.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T18:59:04.481Z"
     ],
     [
-     "D6_FACE_DETAILS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:51:11.279Z"
+      "D2_LOAD_VFX_ATLAS.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T18:01:31.292Z"
     ],
     [
-     "D6_MALE_FACES_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:51:11.149Z"
+      "D2_LOAD_FG_TREES.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T18:01:31.247Z"
     ],
     [
-     "D6_HAIR_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:51:05.716Z"
+      "D2_LOAD_BG_SKY_FOREST.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T18:00:55.907Z"
     ],
     [
-     "D6_FEMALE_FACES_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:51:05.371Z"
+      "D2_LOAD_BG_CABIN.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T18:00:55.728Z"
     ],
     [
-     "D6_MALE_PORTRAIT_BASE.png",
-     "image/png",
-     "2026-12-15T21:49:34.686Z"
+      "D1_PREVIEW.jpg",
+      "jpeg",
+      1344,
+      756,
+      false,
+      "2026-12-15T17:11:59.587Z"
     ],
     [
-     "D6_FEMALE_PORTRAIT_BASE.png",
-     "image/png",
-     "2026-12-15T21:49:34.597Z"
+      "D1_4_5_ICONS_ATLAS.png",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T17:11:16.592Z"
     ],
     [
-     "D6_CHARACTER_PROPORTIONS_REFERENCE.png",
-     "image/png",
-     "2026-12-15T21:49:33.987Z"
+      "D1_6_PANELS_ATLAS.png",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T17:11:15.378Z"
     ],
     [
-     "D6_FEMALE_BODY_BASE.png",
-     "image/png",
-     "2026-12-15T21:49:13.303Z"
+      "D1_3_HUD_BARS_ATLAS.png",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T17:11:15.011Z"
     ],
     [
-     "D6_MALE_BODY_BASE.png",
-     "image/png",
-     "2026-12-15T21:49:13.262Z"
+      "D1_1_BUTTONS_ATLAS.png",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T17:11:14.743Z"
+    ],
+    [
+      "D1_2_SLOTS_ATLAS.png",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T17:11:14.645Z"
+    ],
+    [
+      "D4_WORKBENCH_ATLAS.jpg",
+      "jpeg",
+      1024,
+      1024,
+      false,
+      "2026-12-15T21:30:29.765Z"
+    ],
+    [
+      "D4_FLOOR.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T21:30:29.515Z"
+    ],
+    [
+      "D4_ROOM_BASE.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T21:30:29.385Z"
+    ],
+    [
+      "D4_FOREGROUND.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T21:17:59.222Z"
+    ],
+    [
+      "D3_FOREGROUND.jpg",
+      "jpeg",
+      756,
+      1344,
+      false,
+      "2026-12-15T20:05:00.656Z"
     ]
-   ]
+  ],
+  "notes": [
+    "D1 JPEG under PNG extensions. D2 756x1344, not declared 768x1376.",
+    "D5 V2 JSON contains wrapped private use characters. Height 0.2 inconsistent with 4 rows. Measure gutters (nominal 0.2 x 0.25). Duplicate 04,05,06 pairs byte identical.",
+    "D6 prototype only. Preserve current sprites.",
+    "D6 contact sheet has a torch in frames 2-4 and 6-8 only. Do not animate it as a continuous loop."
+  ],
+  "geometry": {
+    "D3": {
+      "tested": 14,
+      "failures": [
+        [
+          "ip_rest",
+          "col_table_benches"
+        ],
+        [
+          "ip_reinforce_door",
+          "col_table_benches"
+        ]
+      ]
+    },
+    "D4": {
+      "tested": 10,
+      "failures": [
+        [
+          "pt_forge_tend",
+          "outside"
+        ],
+        [
+          "pt_workbench_craft",
+          "outside"
+        ],
+        [
+          "pt_materials_store",
+          "col_materials_desk"
+        ],
+        [
+          "pt_tools_rack",
+          "outside"
+        ]
+      ]
+    }
   },
-  {
-   "name": "D5_PHYSICAL_INVENTORY",
-   "files": [
-    [
-     "D5_HANDOFF.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:45:51.911Z"
-    ],
-    [
-     "D5_UI_CONTRACT.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:45:50.568Z"
-    ],
-    [
-     "D5_LAYER_MANIFEST.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:45:25.557Z"
-    ],
-    [
-     "D5_INTERACTION_SPEC.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:45:23.873Z"
-    ],
-    [
-     "D5_ITEM_ATLAS_MANIFEST.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:45:21.620Z"
-    ],
-    [
-     "D5_RESPONSIVE_LAYOUT.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:45:09.783Z"
-    ],
-    [
-     "D5_ITEM_COMPARE_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:44:33.137Z"
-    ],
-    [
-     "D5_SMALL_SCREEN_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:44:32.187Z"
-    ],
-    [
-     "D5_ITEM_INSPECT_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:44:31.595Z"
-    ],
-    [
-     "D5_EQUIPMENT_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:44:31.519Z"
-    ],
-    [
-     "D5_TRANSFER_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:43:43.351Z"
-    ],
-    [
-     "D5_CHEST_OPEN_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:43:43.208Z"
-    ],
-    [
-     "D5_BACKPACK_FULL_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:43:42.842Z"
-    ],
-    [
-     "D5_BACKPACK_EMPTY_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:43:42.627Z"
-    ],
-    [
-     "D5_RESPONSIVE_LAYOUT.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:41:31.352Z"
-    ],
-    [
-     "D5_INTERACTION_SPEC.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:41:30.109Z"
-    ],
-    [
-     "D5_LAYER_MANIFEST.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:41:27.347Z"
-    ],
-    [
-     "D5_UI_CONTRACT.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:41:04.502Z"
-    ],
-    [
-     "D5_ITEM_ATLAS_MANIFEST.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:40:46.141Z"
-    ],
-    [
-     "D5_HANDOFF.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:40:38.338Z"
-    ],
-    [
-     "D5_ITEM_STATE_MARKERS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:13.737Z"
-    ],
-    [
-     "D5_ITEMS_06_RELICS_RUNES.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:13.579Z"
-    ],
-    [
-     "D5_ITEM_INSPECT_CARD.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:13.401Z"
-    ],
-    [
-     "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:13.311Z"
-    ],
-    [
-     "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:13.232Z"
-    ],
-    [
-     "D5_ITEM_STATES_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:12.362Z"
-    ],
-    [
-     "D5_ITEM_INSPECT_CARD.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:11.982Z"
-    ],
-    [
-     "D5_ITEMS_06_RELICS_RUNES.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:11.710Z"
-    ],
-    [
-     "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:11.555Z"
-    ],
-    [
-     "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
-     "image/jpeg",
-     "2026-12-15T21:40:11.427Z"
-    ],
-    [
-     "D5_EQUIPMENT_COMPARE_PANEL.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:18.189Z"
-    ],
-    [
-     "D5_ITEMS_02_FOOD_MEDICINE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:17.706Z"
-    ],
-    [
-     "D5_ITEMS_03_WEAPONS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:17.550Z"
-    ],
-    [
-     "D5_ITEMS_01_MATERIALS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:16.980Z"
-    ],
-    [
-     "D5_CHARACTER_STAGE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:16.716Z"
-    ],
-    [
-     "D5_EQUIPMENT_SLOTS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:16.399Z"
-    ],
-    [
-     "D5_EQUIPMENT_BASE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:16.248Z"
-    ],
-    [
-     "D5_EQUIPMENT_SILHOUETTES_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:37:16.247Z"
-    ],
-    [
-     "D5_TRANSFER_VFX.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:24.410Z"
-    ],
-    [
-     "D5_CHEST_FOREGROUND.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:24.216Z"
-    ],
-    [
-     "D5_CHEST_DIVIDERS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.882Z"
-    ],
-    [
-     "D5_CHEST_LID.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.757Z"
-    ],
-    [
-     "D5_BACKPACK_FLAP.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.661Z"
-    ],
-    [
-     "D5_BACKPACK_FOREGROUND.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.562Z"
-    ],
-    [
-     "D5_CHEST_BASE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.481Z"
-    ],
-    [
-     "D5_BACKPACK_POCKETS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.398Z"
-    ],
-    [
-     "D5_BACKPACK_CAPACITY_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:23.014Z"
-    ],
-    [
-     "D5_BACKPACK_BASE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:36:22.436Z"
-    ]
-   ]
+  "navigationVsArt": {
+    "D3": {
+      "anchors": {
+        "tested": 8,
+        "failures": [
+          [
+            "wp_stove",
+            "col_sleeping_bunks"
+          ],
+          [
+            "wp_bed",
+            "col_sleeping_bunks",
+            "outside"
+          ],
+          [
+            "wp_window",
+            "col_table_benches"
+          ],
+          [
+            "wp_door",
+            "col_table_benches"
+          ],
+          [
+            "wp_south_west",
+            "col_sleeping_bunks",
+            "outside"
+          ],
+          [
+            "wp_hatch_stand",
+            "col_table_benches"
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "wp_stove",
+          "wp_chest",
+          4,
+          [
+            "col_sleeping_bunks"
+          ]
+        ],
+        [
+          "wp_south_west",
+          "wp_bed",
+          42,
+          [
+            "col_sleeping_bunks",
+            "outside"
+          ]
+        ],
+        [
+          "wp_window",
+          "wp_door",
+          56,
+          [
+            "col_table_benches"
+          ]
+        ],
+        [
+          "wp_stove",
+          "wp_south_west",
+          94,
+          [
+            "col_sleeping_bunks",
+            "outside"
+          ]
+        ],
+        [
+          "wp_south_west",
+          "wp_hatch_stand",
+          99,
+          [
+            "col_sleeping_bunks",
+            "outside",
+            "col_table_benches"
+          ]
+        ],
+        [
+          "wp_hatch_stand",
+          "wp_south_east",
+          19,
+          [
+            "col_table_benches"
+          ]
+        ],
+        [
+          "wp_south_east",
+          "wp_door",
+          68,
+          [
+            "col_table_benches"
+          ]
+        ]
+      ]
+    },
+    "D4": {
+      "anchors": {
+        "tested": 4,
+        "failures": []
+      },
+      "routes": [
+        [
+          "wp_stairs",
+          "wp_workbench",
+          0,
+          []
+        ],
+        [
+          "wp_stairs",
+          "wp_rune_door",
+          0,
+          []
+        ],
+        [
+          "wp_workbench",
+          "wp_center",
+          0,
+          []
+        ],
+        [
+          "wp_rune_door",
+          "wp_center",
+          0,
+          []
+        ]
+      ]
+    }
   },
-  {
-   "name": "D4_LIVING_WORKSHOP",
-   "files": [
-    [
-     "D4_HANDOFF.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:32:01.426Z"
+  "equippedSlotsByRecipe": {
+    "MAIN_HAND": [
+      "knotted_cudgel",
+      "bone_fishing_rod",
+      "spiked_club",
+      "marsh_crusher",
+      "iron_pick_axe",
+      "polearm_pike",
+      "iron_cleaver",
+      "ember_brand",
+      "hunter_spear"
     ],
-    [
-     "D4_SCENE_CONTRACT.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:31:50.015Z"
+    "BOOTS": [
+      "bast_lapti",
+      "marsh_boots"
     ],
-    [
-     "D4_OBJECT_MANIFEST.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:31:27.140Z"
+    "OFF_HAND": [
+      "hearth_torch",
+      "bark_buckler"
     ],
-    [
-     "D4_INTERACTION_POINTS.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:31:15.920Z"
+    "TRAP": [
+      "forest_snare"
     ],
-    [
-     "D4_COLLISION_MAP.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:31:13.971Z"
+    "BELT": [
+      "whetstone_strap",
+      "smith_hammer"
     ],
-    [
-     "D4_ANIMATION_SPEC.json",
-     "application/vnd.google-apps.document",
-     "2026-12-15T21:31:13.364Z"
+    "BACK": [
+      "rawhide_satchel"
     ],
-    [
-     "D4_MATERIALS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:31.383Z"
+    "NECK": [
+      "amber_ward_talisman",
+      "bark_sign"
     ],
-    [
-     "D4_STORAGE_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:31.203Z"
-    ],
-    [
-     "D4_TOOLS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:30.648Z"
-    ],
-    [
-     "D4_LEATHERWORK_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:30.553Z"
-    ],
-    [
-     "D4_GRINDSTONE_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:30.354Z"
-    ],
-    [
-     "D4_ANVIL_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:30.164Z"
-    ],
-    [
-     "D4_FORGE_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:29.997Z"
-    ],
-    [
-     "D4_WORKBENCH_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:29.765Z"
-    ],
-    [
-     "D4_FLOOR.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:29.515Z"
-    ],
-    [
-     "D4_ROOM_BASE.jpg",
-     "image/jpeg",
-     "2026-12-15T21:30:29.385Z"
-    ],
-    [
-     "D4_OCCLUSION_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:18:00.132Z"
-    ],
-    [
-     "D4_ACTIVE_FORGE_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:18:00.103Z"
-    ],
-    [
-     "D4_COLLISION_DEBUG_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:59.933Z"
-    ],
-    [
-     "D4_NIGHT_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:59.654Z"
-    ],
-    [
-     "D4_POPULATED_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:59.406Z"
-    ],
-    [
-     "D4_FOREGROUND.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:59.222Z"
-    ],
-    [
-     "D4_EMPTY_ROOM_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:59.113Z"
-    ],
-    [
-     "D4_LIGHTING_VFX.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:58.855Z"
-    ],
-    [
-     "D4_STAIRS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T21:17:58.670Z"
+    "BODY": [
+      "hide_coat"
     ]
-   ]
   },
-  {
-   "name": "D4_LIVING_WORKSHOP",
-   "files": []
+  "publishedIn054": [
+    "shron-welcome.jpg (existing)",
+    "041/oak.webp (existing)"
+  ],
+  "atlas055": {
+    "pipeline": "tools/atlas055.swift",
+    "path": "frontend/public/assets/055/",
+    "sha256": {
+      "bast.png": "ccbc846b9d59e1a37fb488d4d683ef1d473307bfb227591e74a9abda0b7e1c3c",
+      "bog_amber.png": "1e873ff155af166a992efb7a8101b1703c1113721d1611b1bee098da565bf7df",
+      "button.png": "1db0d38f4cf29cb77189e1cbe3a80df6fd89bbf37e20373c53a96f799ca7a64e",
+      "crest.png": "427fb61b4acf2ca5d8bf75bfb7dd71c9b5e74dcd71ce3d7cdd02bb8dde53a982",
+      "dry_branch.png": "52db4cedf644c942768fbbb3cdcbf3fb0442b2e219d27405b825144c3f22feb0",
+      "ember.jpg": "7efda4a7e9cfcb852d992f8e356979dcad7c9791b26adf733f92e5a743e08e5a",
+      "energy.jpg": "ace57dd0ad880cd5bf193353a5be8e5bd37867288d4fe21886049aece9c90bc0",
+      "forest.jpg": "48b7e6ff702f59fad788100780fc294b73cfbf3751e3d0626d52989ea6dfe5f7",
+      "health.jpg": "b65eb691f070c2242dde938b18b32dcaacc3855ec3f3b1c0182baf2d04d6b406",
+      "knotted_cudgel.png": "9acca84708dee3c2412fb2a0e38fb72e2d7a94ed8ee7671ec6630951619b219b",
+      "loading.png": "ab42ba5fe442716f44a2ec073995395a1fa0111e5bbedf51c94b4038fcb688bf",
+      "marsh_bone.png": "6149917ed1785dfa7640e2446025187cfc0dd0c4d55eb67b4f3e63b6b9b5e98d",
+      "meter.png": "a89894757976f413a3e318c4f73fd49d18e811c4441941189c89d64c16f7c94d",
+      "mist.jpg": "3d109832ef3653d06dd4a3ba57eab5bc42a6a90c0702ca688be7253250dbb4ae",
+      "panel.png": "811f6bcb03f477a6c62a79bca7c050f185626dab19c628f92608877eb1e0658f",
+      "rusty_nails.png": "95c25a91d768d8f1394420002472c1a88d1b6aae26829fcbf634ae0516e65d57",
+      "slot.png": "0352f0c9935fa764fbdb693d741d94c2735d297dda0443e449c0d89993b16d9c",
+      "smoke.jpg": "eed365f23f46e1a8a2b8862b025f613fb25eabd16d579eae061c1e58ea16a1a6",
+      "starosta_key.png": "c974955c4cbf15c9d80b718aae493432d9b8f72235604a8a1b96e64870875d5b",
+      "wolf_fang.png": "7526437570a4c9685df3f06253391a9938161d832685f6d28c66346d065201ed"
+    }
   },
-  {
-   "name": "D3_LIVING_CABIN",
-   "files": [
-    [
-     "D3_SCENE_CONTRACT.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T20:06:29.632Z"
+  "atlas056": {
+    "pipeline": "tools/atlas056.swift",
+    "path": "frontend/public/assets/056/",
+    "sha256": {
+      "vault.jpg": "af2d8ae0882af3348fbc678f9b1d772e9bd3b367e91eae1b884319834a705600",
+      "arch.png": "cdc78393e076d0eaa4f49cce48ed2648a45a348f062a7b4c6a408c895aabf8f2",
+      "stairs.png": "5805e155112ae4ff33c9c49765c2b34a72d847cef35645040798c85bf359be77",
+      "workbench.png": "ea05d535de9e90a5bec31d62f881863e1a627b09303fc1dabe50744716653b91",
+      "marker.png": "58915c7de27a70b36e1cc568035e7065279c11ca396f5e5c3c323a1bf83c9e45",
+      "chest.png": "640cfc436f7b351ee3e729c256707d24019b00bd5dad3cae0b9cbfd16de95677",
+      "open.png": "56f373a59d953972e8d6da97109ba9d08d9c7e8a250f70ca40a350bbd9ffd33c"
+    },
+    "excluded": [
+      "check.jpg"
     ],
-    [
-     "D3_HANDOFF.md",
-     "application/vnd.google-apps.document",
-     "2026-12-15T20:06:15.649Z"
-    ],
-    [
-     "D3_OBJECT_MANIFEST_V2.json",
-     "application/json",
-     "2026-12-15T20:06:07.970Z"
-    ],
-    [
-     "D3_ANIMATION_SPEC_V2.json",
-     "application/json",
-     "2026-12-15T20:06:07.870Z"
-    ],
-    [
-     "D3_INTERACTION_POINTS_V2.json",
-     "application/json",
-     "2026-12-15T20:06:07.821Z"
-    ],
-    [
-     "D3_COLLISION_MAP_V2.json",
-     "application/json",
-     "2026-12-15T20:06:07.553Z"
-    ],
-    [
-     "D3_OCCLUSION_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T20:05:31.619Z"
-    ],
-    [
-     "D3_COLLISION_DEBUG_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T20:05:31.615Z"
-    ],
-    [
-     "D3_POPULATED_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T20:05:31.246Z"
-    ],
-    [
-     "D3_EMPTY_ROOM_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T20:05:31.222Z"
-    ],
-    [
-     "D3_FOREGROUND.jpg",
-     "image/jpeg",
-     "2026-12-15T20:05:00.656Z"
-    ],
-    [
-     "D3_INTERACTION_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T20:04:59.704Z"
-    ],
-    [
-     "D3_STAIRS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T20:04:58.915Z"
-    ],
-    [
-     "D3_STORAGE_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T20:04:58.813Z"
-    ],
-    [
-     "D3_INTERACTION_POINTS.json",
-     "application/json",
-     "2026-12-15T19:07:19.532Z"
-    ],
-    [
-     "D3_ANIMATION_SPEC.json",
-     "application/json",
-     "2026-12-15T19:07:18.814Z"
-    ],
-    [
-     "D3_COLLISION_MAP.json",
-     "application/json",
-     "2026-12-15T19:07:18.571Z"
-    ],
-    [
-     "D3_OBJECT_MANIFEST.json",
-     "application/json",
-     "2026-12-15T19:07:18.483Z"
-    ]
-   ]
+    "fallback": "D3: retain 052 geometry"
   },
-  {
-   "name": "D2_LIVE_LOADING_SPLASH",
-   "files": [
-    [
-     "D2_LAYERS_MANIFEST",
-     "application/vnd.google-apps.document",
-     "2026-12-15T18:59:27.679Z"
-    ],
-    [
-     "D2_HANDOFF",
-     "application/vnd.google-apps.document",
-     "2026-12-15T18:59:21.980Z"
-    ],
-    [
-     "D2_LOAD_UI_EMBLEM_BAR.jpg",
-     "image/jpeg",
-     "2026-12-15T18:59:04.481Z"
-    ],
-    [
-     "D2_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T18:59:02.452Z"
-    ],
-    [
-     "D2_LOAD_VFX_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T18:01:31.292Z"
-    ],
-    [
-     "D2_LOAD_FG_TREES.jpg",
-     "image/jpeg",
-     "2026-12-15T18:01:31.247Z"
-    ],
-    [
-     "D2_LOAD_BG_SKY_FOREST.jpg",
-     "image/jpeg",
-     "2026-12-15T18:00:55.907Z"
-    ],
-    [
-     "D2_LOAD_BG_CABIN.jpg",
-     "image/jpeg",
-     "2026-12-15T18:00:55.728Z"
-    ]
-   ]
+  "atlas057": {
+    "pipeline": "tools/atlas057.swift",
+    "path": "frontend/public/assets/057/",
+    "sha256": {
+      "coffer.png": "bfd48f9ca3136cb93a76d019bc92c1f93af228df654bcd98e2db6d57f8b7b0c5",
+      "marsh_ore.png": "cfe7fd19b5ab8ec84d37f500187dc01694cad6e7d2233df5a27c1d92bda30033",
+      "pack.png": "507e493596b733c41ae9ce3bb22fc2de969fc881c206c44c83c05a2a6e0cb5b5",
+      "raw_firewood.png": "490fd42bf3720c84b31d58b1813af54cccd3292e1a2a4f0dcd4fe1d85bcd60ea",
+      "rawhide_strap.png": "fdba7b5448b6f501745ea7f090e7c70e3ddef1ae1c156b6f2f7aa6fe401cf2eb"
+    }
   },
-  {
-   "name": "D2_ITEMS_RESOURCES_ATLAS",
-   "files": [
-    [
-     "D2_3_PROVISIONS_TOOLS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T18:00:12.818Z"
-    ],
-    [
-     "D2_4_CRAFT_RELICS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T18:00:11.539Z"
-    ],
-    [
-     "D2_2_GEAR_TOOLS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T17:59:42.843Z"
-    ],
-    [
-     "D2_1_CORE_ITEMS_ATLAS.jpg",
-     "image/jpeg",
-     "2026-12-15T17:59:42.155Z"
-    ]
-   ]
+  "atlas058": {
+    "pipeline": "tools/atlas058.swift",
+    "path": "frontend/public/assets/058/",
+    "sha256": {
+      "hearth.png": "6442663f70c56a6ef796d70aaabd4d1fd1472e9cc62de46c539dc795a0948e30",
+      "journey.png": "bbe01a2a3eede5285b21b26bcbc2376515ee1ea9c2a1645a230d2a0929feb0bf",
+      "watch.png": "6ecb6161e626f472e0aff02b9a9212c1691ebf3a3e2ee2d26d25d74b102e6866",
+      "work.png": "473feeb99dd15341a4dc06727ff25ff2d87747c54c4915fec3b39a39ebdd1887"
+    }
   },
-  {
-   "name": "D1_UI_ATLAS",
-   "files": [
-    [
-     "D1_COMPONENT_CONTRACT",
-     "application/vnd.google-apps.document",
-     "2026-12-15T17:12:42.618Z"
-    ],
-    [
-     "D1_HANDOFF",
-     "application/vnd.google-apps.document",
-     "2026-12-15T17:12:29.940Z"
-    ],
-    [
-     "D1_PREVIEW.jpg",
-     "image/jpeg",
-     "2026-12-15T17:11:59.587Z"
-    ],
-    [
-     "D1_ATLAS_MANIFEST.json",
-     "application/json",
-     "2026-12-15T17:11:59.312Z"
-    ],
-    [
-     "D1_4_5_ICONS_ATLAS.png",
-     "image/jpeg",
-     "2026-12-15T17:11:16.592Z"
-    ],
-    [
-     "D1_6_PANELS_ATLAS.png",
-     "image/jpeg",
-     "2026-12-15T17:11:15.378Z"
-    ],
-    [
-     "D1_3_HUD_BARS_ATLAS.png",
-     "image/jpeg",
-     "2026-12-15T17:11:15.011Z"
-    ],
-    [
-     "D1_1_BUTTONS_ATLAS.png",
-     "image/jpeg",
-     "2026-12-15T17:11:14.743Z"
-    ],
-    [
-     "D1_2_SLOTS_ATLAS.png",
-     "image/jpeg",
-     "2026-12-15T17:11:14.645Z"
-    ]
-   ]
-  }
- ],
- "screens": [
-  "SHR_051_SCREEN_11_COMMUNITY.jpg",
-  "SHR_051_SCREEN_12_NOTIFICATIONS.jpg",
-  "SHR_051_SCREEN_10_EXPEDITION_EVENT.png",
-  "SHR_051_SCREEN_09_EXPEDITION_PREP.png",
-  "SHR_051_SCREEN_06_CHEST.png",
-  "SHR_051_SCREEN_07_CRAFTING.png",
-  "SHR_051_SCREEN_08_WORLD_MAP.png",
-  "SHR_051_SCREEN_05_EQUIPMENT.png",
-  "SHR_051_SCREEN_03_WORKSHOP.png",
-  "SHR_051_SCREEN_04_BACKPACK.png",
-  "SHR_051_SCREEN_02_HEARTH.png",
-  "SHR_051_SCREEN_01_LOADING.png"
- ],
- "headers": [
-  "file",
-  "format",
-  "width",
-  "height",
-  "alphaChannel",
-  "modifiedUTC"
- ],
- "probes": [
-  [
-   "D6_WALK_CONTACT_SHEET.png",
-   "png",
-   1344,
-   756,
-   true,
-   "2026-12-15T21:52:28.311Z"
-  ],
-  [
-   "D6_DIRECTION_TEST.png",
-   "png",
-   1344,
-   756,
-   true,
-   "2026-12-15T21:52:28.134Z"
-  ],
-  [
-   "D6_DIRECTION_REFERENCE.jpg",
-   "jpeg",
-   1344,
-   756,
-   false,
-   "2026-12-15T21:51:13.732Z"
-  ],
-  [
-   "D5_ITEMS_06_RELICS_RUNES.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:40:13.579Z"
-  ],
-  [
-   "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:40:13.311Z"
-  ],
-  [
-   "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:40:13.232Z"
-  ],
-  [
-   "D5_ITEMS_06_RELICS_RUNES.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:40:11.710Z"
-  ],
-  [
-   "D5_ITEMS_05_ARMOR_CLOTHING.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:40:11.555Z"
-  ],
-  [
-   "D5_ITEMS_04_TOOLS_TRAVEL.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:40:11.427Z"
-  ],
-  [
-   "D5_ITEMS_02_FOOD_MEDICINE.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:37:17.706Z"
-  ],
-  [
-   "D5_ITEMS_03_WEAPONS.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:37:17.550Z"
-  ],
-  [
-   "D5_ITEMS_01_MATERIALS.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:37:16.980Z"
-  ],
-  [
-   "D2_LOAD_UI_EMBLEM_BAR.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T18:59:04.481Z"
-  ],
-  [
-   "D2_LOAD_VFX_ATLAS.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T18:01:31.292Z"
-  ],
-  [
-   "D2_LOAD_FG_TREES.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T18:01:31.247Z"
-  ],
-  [
-   "D2_LOAD_BG_SKY_FOREST.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T18:00:55.907Z"
-  ],
-  [
-   "D2_LOAD_BG_CABIN.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T18:00:55.728Z"
-  ],
-  [
-   "D1_PREVIEW.jpg",
-   "jpeg",
-   1344,
-   756,
-   false,
-   "2026-12-15T17:11:59.587Z"
-  ],
-  [
-   "D1_4_5_ICONS_ATLAS.png",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T17:11:16.592Z"
-  ],
-  [
-   "D1_6_PANELS_ATLAS.png",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T17:11:15.378Z"
-  ],
-  [
-   "D1_3_HUD_BARS_ATLAS.png",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T17:11:15.011Z"
-  ],
-  [
-   "D1_1_BUTTONS_ATLAS.png",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T17:11:14.743Z"
-  ],
-  [
-   "D1_2_SLOTS_ATLAS.png",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T17:11:14.645Z"
-  ],
-  [
-   "D4_WORKBENCH_ATLAS.jpg",
-   "jpeg",
-   1024,
-   1024,
-   false,
-   "2026-12-15T21:30:29.765Z"
-  ],
-  [
-   "D4_FLOOR.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T21:30:29.515Z"
-  ],
-  [
-   "D4_ROOM_BASE.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T21:30:29.385Z"
-  ],
-  [
-   "D4_FOREGROUND.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T21:17:59.222Z"
-  ],
-  [
-   "D3_FOREGROUND.jpg",
-   "jpeg",
-   756,
-   1344,
-   false,
-   "2026-12-15T20:05:00.656Z"
-  ]
- ],
- "notes": [
-  "D1 JPEG under PNG extensions. D2 756x1344, not declared 768x1376.",
-  "D5 V2 JSON contains wrapped private use characters. Height 0.2 inconsistent with 4 rows. Measure gutters (nominal 0.2 x 0.25). Duplicate 04,05,06 pairs byte identical.",
-  "D6 prototype only. Preserve current sprites.",
-  "D6 contact sheet has a torch in frames 2-4 and 6-8 only. Do not animate it as a continuous loop."
- ],
- "geometry": {
-  "D3": {
-   "tested": 14,
-   "failures": [
-    [
-     "ip_rest",
-     "col_table_benches"
-    ],
-    [
-     "ip_reinforce_door",
-     "col_table_benches"
-    ]
-   ]
+  "atlas059": {
+    "pipeline": "tools/atlas059.swift",
+    "path": "frontend/public/assets/059/",
+    "sha256": {
+      "anvil.png": "151c1d5af4022d0189bdd596f2d48e33cc556c0b6c50e4248803cabc57ca311e",
+      "forge.png": "ba0c8ad746025f4c8d573ddd351a24257dedbf52a90c2aa22356e1048d0c7cc3",
+      "fresh_fish.png": "6c05181698faf026523d6f36c60dbde2f1d89d206cac13c76a4a4d645da19705",
+      "tanner.png": "72d26bef671b69471353cf2de586b61c581eb6589bcda76b5620b2218c946e93",
+      "trail_ration.png": "80e298033e9ac325dcd2979eeca1e35cff98613ec2222ccc8eab714fbf27a697"
+    }
   },
-  "D4": {
-   "tested": 10,
-   "failures": [
-    [
-     "pt_forge_tend",
-     "outside"
-    ],
-    [
-     "pt_workbench_craft",
-     "outside"
-    ],
-    [
-     "pt_materials_store",
-     "col_materials_desk"
-    ],
-    [
-     "pt_tools_rack",
-     "outside"
-    ]
-   ]
-  }
- },
- "navigationVsArt": {
-  "D3": {
-   "anchors": {
-    "tested": 8,
-    "failures": [
-     [
-      "wp_stove",
-      "col_sleeping_bunks"
-     ],
-     [
-      "wp_bed",
-      "col_sleeping_bunks",
-      "outside"
-     ],
-     [
-      "wp_window",
-      "col_table_benches"
-     ],
-     [
-      "wp_door",
-      "col_table_benches"
-     ],
-     [
-      "wp_south_west",
-      "col_sleeping_bunks",
-      "outside"
-     ],
-     [
-      "wp_hatch_stand",
-      "col_table_benches"
-     ]
-    ]
-   },
-   "routes": [
-    [
-     "wp_stove",
-     "wp_chest",
-     4,
-     [
-      "col_sleeping_bunks"
-     ]
-    ],
-    [
-     "wp_south_west",
-     "wp_bed",
-     42,
-     [
-      "col_sleeping_bunks",
-      "outside"
-     ]
-    ],
-    [
-     "wp_window",
-     "wp_door",
-     56,
-     [
-      "col_table_benches"
-     ]
-    ],
-    [
-     "wp_stove",
-     "wp_south_west",
-     94,
-     [
-      "col_sleeping_bunks",
-      "outside"
-     ]
-    ],
-    [
-     "wp_south_west",
-     "wp_hatch_stand",
-     99,
-     [
-      "col_sleeping_bunks",
-      "outside",
-      "col_table_benches"
-     ]
-    ],
-    [
-     "wp_hatch_stand",
-     "wp_south_east",
-     19,
-     [
-      "col_table_benches"
-     ]
-    ],
-    [
-     "wp_south_east",
-     "wp_door",
-     68,
-     [
-      "col_table_benches"
-     ]
-    ]
-   ]
+  "atlas0510": {
+    "pipeline": "tools/atlas0510.swift",
+    "path": "frontend/public/assets/0510/",
+    "sha256": {
+      "forest.jpg": "1e0637fb8b756f495e20eec841112aeae176251e1a288b9e1c7b73b594c77aa5",
+      "mire.jpg": "6b489b0b19f186eca91807d1352603a2bb916cac6e90d2026824227543fe3bd6",
+      "crosses.jpg": "a0e6ceb7d05736bdbb292579c9b30cd053c6ef9039482f8a01576e2d3f2e6867",
+      "stones.jpg": "172faba890c3cf77b0265e32241af33c0438098bb211f45771c14f0318110988",
+      "parchment.jpg": "7a01a222602b19adad94b5ccc0c3736c9d163a18bd59c3332d55a6188959d380",
+      "village.jpg": "f68f3a43c958a467eaafd1558bc8cab2c75f60b4e4f1583d253596a9ce0c64eb",
+      "mill.jpg": "4bf18c29eff979eab8ada98dc1a0647ddf8bde374b081474b94d6067cc1a1802",
+      "idol.jpg": "97737b3837c517d3b92c957ab327200006be62245ae06035c90054aac502bce6",
+      "rift.jpg": "b1af5b6ca98f78e5354ef19d308c60237c66063f37f0ade481af17620006a924"
+    }
   },
-  "D4": {
-   "anchors": {
-    "tested": 4,
-    "failures": []
-   },
-   "routes": [
-    [
-     "wp_stairs",
-     "wp_workbench",
-     0,
-     []
-    ],
-    [
-     "wp_stairs",
-     "wp_rune_door",
-     0,
-     []
-    ],
-    [
-     "wp_workbench",
-     "wp_center",
-     0,
-     []
-    ],
-    [
-     "wp_rune_door",
-     "wp_center",
-     0,
-     []
+  "releaseSummary": {
+    "production": "852db8af2d4b0226f38a64bc9f9bacd6c79678bf",
+    "derivedFiles": 63,
+    "sourcesPublished": false,
+    "unverified": [
+      "full D6 skeletal animation",
+      "physical iPhone"
     ]
-   ]
-  }
- },
- "equippedSlotsByRecipe": {
-  "MAIN_HAND": [
-   "knotted_cudgel",
-   "bone_fishing_rod",
-   "spiked_club",
-   "marsh_crusher",
-   "iron_pick_axe",
-   "polearm_pike",
-   "iron_cleaver",
-   "ember_brand",
-   "hunter_spear"
-  ],
-  "BOOTS": [
-   "bast_lapti",
-   "marsh_boots"
-  ],
-  "OFF_HAND": [
-   "hearth_torch",
-   "bark_buckler"
-  ],
-  "TRAP": [
-   "forest_snare"
-  ],
-  "BELT": [
-   "whetstone_strap",
-   "smith_hammer"
-  ],
-  "BACK": [
-   "rawhide_satchel"
-  ],
-  "NECK": [
-   "amber_ward_talisman",
-   "bark_sign"
-  ],
-  "BODY": [
-   "hide_coat"
-  ]
- },
- "publishedIn054": [
-  "shron-welcome.jpg (existing)",
-  "041/oak.webp (existing)"
- ],
- "atlas055": {
-  "pipeline": "tools/atlas055.swift",
-  "path": "frontend/public/assets/055/",
-  "sha256": {
-   "bast.png": "ccbc846b9d59e1a37fb488d4d683ef1d473307bfb227591e74a9abda0b7e1c3c",
-   "bog_amber.png": "1e873ff155af166a992efb7a8101b1703c1113721d1611b1bee098da565bf7df",
-   "button.png": "1db0d38f4cf29cb77189e1cbe3a80df6fd89bbf37e20373c53a96f799ca7a64e",
-   "crest.png": "427fb61b4acf2ca5d8bf75bfb7dd71c9b5e74dcd71ce3d7cdd02bb8dde53a982",
-   "dry_branch.png": "52db4cedf644c942768fbbb3cdcbf3fb0442b2e219d27405b825144c3f22feb0",
-   "ember.jpg": "7efda4a7e9cfcb852d992f8e356979dcad7c9791b26adf733f92e5a743e08e5a",
-   "energy.jpg": "ace57dd0ad880cd5bf193353a5be8e5bd37867288d4fe21886049aece9c90bc0",
-   "forest.jpg": "48b7e6ff702f59fad788100780fc294b73cfbf3751e3d0626d52989ea6dfe5f7",
-   "health.jpg": "b65eb691f070c2242dde938b18b32dcaacc3855ec3f3b1c0182baf2d04d6b406",
-   "knotted_cudgel.png": "9acca84708dee3c2412fb2a0e38fb72e2d7a94ed8ee7671ec6630951619b219b",
-   "loading.png": "ab42ba5fe442716f44a2ec073995395a1fa0111e5bbedf51c94b4038fcb688bf",
-   "marsh_bone.png": "6149917ed1785dfa7640e2446025187cfc0dd0c4d55eb67b4f3e63b6b9b5e98d",
-   "meter.png": "a89894757976f413a3e318c4f73fd49d18e811c4441941189c89d64c16f7c94d",
-   "mist.jpg": "3d109832ef3653d06dd4a3ba57eab5bc42a6a90c0702ca688be7253250dbb4ae",
-   "panel.png": "811f6bcb03f477a6c62a79bca7c050f185626dab19c628f92608877eb1e0658f",
-   "rusty_nails.png": "95c25a91d768d8f1394420002472c1a88d1b6aae26829fcbf634ae0516e65d57",
-   "slot.png": "0352f0c9935fa764fbdb693d741d94c2735d297dda0443e449c0d89993b16d9c",
-   "smoke.jpg": "eed365f23f46e1a8a2b8862b025f613fb25eabd16d579eae061c1e58ea16a1a6",
-   "starosta_key.png": "c974955c4cbf15c9d80b718aae493432d9b8f72235604a8a1b96e64870875d5b",
-   "wolf_fang.png": "7526437570a4c9685df3f06253391a9938161d832685f6d28c66346d065201ed"
-  }
- },
- "atlas056": {
-  "pipeline": "tools/atlas056.swift",
-  "path": "frontend/public/assets/056/",
-  "sha256": {
-   "vault.jpg": "af2d8ae0882af3348fbc678f9b1d772e9bd3b367e91eae1b884319834a705600",
-   "arch.png": "cdc78393e076d0eaa4f49cce48ed2648a45a348f062a7b4c6a408c895aabf8f2",
-   "stairs.png": "5805e155112ae4ff33c9c49765c2b34a72d847cef35645040798c85bf359be77",
-   "workbench.png": "ea05d535de9e90a5bec31d62f881863e1a627b09303fc1dabe50744716653b91",
-   "marker.png": "58915c7de27a70b36e1cc568035e7065279c11ca396f5e5c3c323a1bf83c9e45",
-   "chest.png": "640cfc436f7b351ee3e729c256707d24019b00bd5dad3cae0b9cbfd16de95677",
-   "open.png": "56f373a59d953972e8d6da97109ba9d08d9c7e8a250f70ca40a350bbd9ffd33c"
   },
-  "excluded": [
-   "check.jpg"
-  ],
-  "fallback": "D3: retain 052 geometry"
- },
- "atlas057": {
-  "pipeline": "tools/atlas057.swift",
-  "path": "frontend/public/assets/057/",
-  "sha256": {
-   "coffer.png": "bfd48f9ca3136cb93a76d019bc92c1f93af228df654bcd98e2db6d57f8b7b0c5",
-   "marsh_ore.png": "cfe7fd19b5ab8ec84d37f500187dc01694cad6e7d2233df5a27c1d92bda30033",
-   "pack.png": "507e493596b733c41ae9ce3bb22fc2de969fc881c206c44c83c05a2a6e0cb5b5",
-   "raw_firewood.png": "490fd42bf3720c84b31d58b1813af54cccd3292e1a2a4f0dcd4fe1d85bcd60ea",
-   "rawhide_strap.png": "fdba7b5448b6f501745ea7f090e7c70e3ddef1ae1c156b6f2f7aa6fe401cf2eb"
+  "atlas0511": {
+    "pipeline": "tools/atlas0511.cjs",
+    "sha256": {
+      "closed.webp": "44e342e50c2c33624af59ba8c6a43e9a0d2ff6a2eca128bc0cd35dee906e6631",
+      "descent.webp": "cb595a4ebcefcdb68f8fc44a531cdaa3a1e59bbfc059b1f832399d3dc10b45c3",
+      "herbs.webp": "d19a26bfe510e23c823ad369802edda0a99b02d5548a8f9b22a8402cb1511f38",
+      "rafters.webp": "1a70f0d69ecce909820aa2ce8a5663b921c36aeb9ae6e79fde8bef665af6effb",
+      "woodpile.webp": "7e7f89563f920cbfaf51a985351381e48ffdf6002285a9135856873e52f38489"
+    }
+  },
+  "atlas0512": {
+    "pipeline": "tools/atlas0512.cjs",
+    "sha256": {
+      "preset_f_craftsman_0.webp": "68fba6721a4d63b2e36633122862b12609f382b5f76ed0c523077c1487f5f4e0",
+      "preset_f_fisher_0.webp": "c2c71eb93fac578a83ddc518ac90e7fa266c40a06f1a453e8d3caf8973eda468",
+      "preset_f_herbalist_0.webp": "e4afa76034456f360bd02f1a06c571c076c922a56c592e4935062dfa262dcf8c",
+      "preset_f_scout_0.webp": "0e887a1abdf8db9d981ad596ec7c80d7a41ca7390c8ed505396f893c623bf8ed",
+      "preset_m_fisherman_0.webp": "9ed7017bb4ddef8ed7a3701d2cc5824c916aa704d36a0e94336887fc5b13262a",
+      "preset_m_guardsman_0.webp": "cb981c40c41033be6d2dbab19556922b713020e0c188103b422a6623195dabe1",
+      "preset_m_hunter_0.webp": "fccc2b036d7258e2bf186517b275d4e31d4670a5ed7ed2a4f15b1720d626baf2",
+      "preset_m_wanderer_0.webp": "352fb63981c365650b9caeef6d6c1fcb7be1149910938a48b1a7fbf69ec9d3c8"
+    }
+  },
+  "atlas0513": {
+    "hashes": {
+      "stride.png": "48735c42129e5171e6aac8a39ba0d2734fe82bfa118055eaa98ee604d8398dc7"
+    },
+    "source": "D6 V2 clothing, male and female. SE and mirror only",
+    "recipe": "tools/rig0513.swift"
   }
- },
- "atlas058": {
-  "pipeline": "tools/atlas058.swift",
-  "path": "frontend/public/assets/058/",
-  "sha256": {
-   "hearth.png": "6442663f70c56a6ef796d70aaabd4d1fd1472e9cc62de46c539dc795a0948e30",
-   "journey.png": "bbe01a2a3eede5285b21b26bcbc2376515ee1ea9c2a1645a230d2a0929feb0bf",
-   "watch.png": "6ecb6161e626f472e0aff02b9a9212c1691ebf3a3e2ee2d26d25d74b102e6866",
-   "work.png": "473feeb99dd15341a4dc06727ff25ff2d87747c54c4915fec3b39a39ebdd1887"
-  }
- },
- "atlas059": {
-  "pipeline": "tools/atlas059.swift",
-  "path": "frontend/public/assets/059/",
-  "sha256": {
-   "anvil.png": "151c1d5af4022d0189bdd596f2d48e33cc556c0b6c50e4248803cabc57ca311e",
-   "forge.png": "ba0c8ad746025f4c8d573ddd351a24257dedbf52a90c2aa22356e1048d0c7cc3",
-   "fresh_fish.png": "6c05181698faf026523d6f36c60dbde2f1d89d206cac13c76a4a4d645da19705",
-   "tanner.png": "72d26bef671b69471353cf2de586b61c581eb6589bcda76b5620b2218c946e93",
-   "trail_ration.png": "80e298033e9ac325dcd2979eeca1e35cff98613ec2222ccc8eab714fbf27a697"
-  }
- },
- "atlas0510": {
-  "pipeline": "tools/atlas0510.swift",
-  "path": "frontend/public/assets/0510/",
-  "sha256": {
-   "forest.jpg": "1e0637fb8b756f495e20eec841112aeae176251e1a288b9e1c7b73b594c77aa5",
-   "mire.jpg": "6b489b0b19f186eca91807d1352603a2bb916cac6e90d2026824227543fe3bd6",
-   "crosses.jpg": "a0e6ceb7d05736bdbb292579c9b30cd053c6ef9039482f8a01576e2d3f2e6867",
-   "stones.jpg": "172faba890c3cf77b0265e32241af33c0438098bb211f45771c14f0318110988",
-   "parchment.jpg": "7a01a222602b19adad94b5ccc0c3736c9d163a18bd59c3332d55a6188959d380",
-   "village.jpg": "f68f3a43c958a467eaafd1558bc8cab2c75f60b4e4f1583d253596a9ce0c64eb",
-   "mill.jpg": "4bf18c29eff979eab8ada98dc1a0647ddf8bde374b081474b94d6067cc1a1802",
-   "idol.jpg": "97737b3837c517d3b92c957ab327200006be62245ae06035c90054aac502bce6",
-   "rift.jpg": "b1af5b6ca98f78e5354ef19d308c60237c66063f37f0ade481af17620006a924"
-  }
- },
- "releaseSummary": {
-  "production": "852db8af2d4b0226f38a64bc9f9bacd6c79678bf",
-  "derivedFiles": 63,
-  "sourcesPublished": false,
-  "unverified": [
-   "full D6 skeletal animation",
-   "physical iPhone"
-  ]
- },
- "atlas0511": {
-  "pipeline": "tools/atlas0511.cjs",
-  "sha256": {
-   "closed.webp": "44e342e50c2c33624af59ba8c6a43e9a0d2ff6a2eca128bc0cd35dee906e6631",
-   "descent.webp": "cb595a4ebcefcdb68f8fc44a531cdaa3a1e59bbfc059b1f832399d3dc10b45c3",
-   "herbs.webp": "d19a26bfe510e23c823ad369802edda0a99b02d5548a8f9b22a8402cb1511f38",
-   "rafters.webp": "1a70f0d69ecce909820aa2ce8a5663b921c36aeb9ae6e79fde8bef665af6effb",
-   "woodpile.webp": "7e7f89563f920cbfaf51a985351381e48ffdf6002285a9135856873e52f38489"
-  }
- },
- "atlas0512": {
-  "pipeline": "tools/atlas0512.cjs",
-  "sha256": {
-   "preset_f_craftsman_0.webp": "68fba6721a4d63b2e36633122862b12609f382b5f76ed0c523077c1487f5f4e0",
-   "preset_f_fisher_0.webp": "c2c71eb93fac578a83ddc518ac90e7fa266c40a06f1a453e8d3caf8973eda468",
-   "preset_f_herbalist_0.webp": "e4afa76034456f360bd02f1a06c571c076c922a56c592e4935062dfa262dcf8c",
-   "preset_f_scout_0.webp": "0e887a1abdf8db9d981ad596ec7c80d7a41ca7390c8ed505396f893c623bf8ed",
-   "preset_m_fisherman_0.webp": "9ed7017bb4ddef8ed7a3701d2cc5824c916aa704d36a0e94336887fc5b13262a",
-   "preset_m_guardsman_0.webp": "cb981c40c41033be6d2dbab19556922b713020e0c188103b422a6623195dabe1",
-   "preset_m_hunter_0.webp": "fccc2b036d7258e2bf186517b275d4e31d4670a5ed7ed2a4f15b1720d626baf2",
-   "preset_m_wanderer_0.webp": "352fb63981c365650b9caeef6d6c1fcb7be1149910938a48b1a7fbf69ec9d3c8"
-  }
- }
 }
