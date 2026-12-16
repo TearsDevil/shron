@@ -1,7 +1,7 @@
 {
-  "version": "0.5.8",
-  "rollback": "2461519cd2b49f4e89aef75b32af5c31d3556732",
-  "rollback_deploy": "dep-dch2k0lg1s2s73b4gr6g",
+  "version": "0.5.9",
+  "rollback": "63a5acf4277fbdfb417714bab583c32f63be3095",
+  "rollback_deploy": "dep-dch2mg0m7kps73bd3jn0",
   "revision": "0003_last_hearth",
-  "changes": "Люди у очага"
+  "changes": "Ремесло и починка"
 }

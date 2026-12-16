@@ -22,6 +22,9 @@ export function forecast(r:Pattern,amber=false){
 }
 export function Practice({book,resources,bench,pick}:{book:CraftingBook;resources:InventoryItem[];bench:number;pick:(ids:string[])=>void}){
   const [id,choose]=useState("carpenter");
+  const [pattern,select]=useState("");
+  const recipes=book.catalog.filter(r=>r.job===id);
+  const selected=recipes.find(r=>r.code+":"+r.slots.join(",")===pattern)||recipes[0];
   const job=book.jobs.find(j=>j.id===id)!;
   const herbs=["herbalist","seer","fisher"].includes(id);
   const guide=herbs?(id==="seer"?"seer":"herbalist"):"smith";
@@ -35,30 +38,43 @@ export function Practice({book,resources,bench,pick}:{book:CraftingBook;resource
   }
   return <div className="practice">
     <div className="guild">{book.jobs.map(j=><button key={j.id} type="button" aria-label={j.name}
-      aria-pressed={j.id===id} onClick={()=>choose(j.id)}>
+      aria-pressed={j.id===id} onClick={()=>{choose(j.id);select("")}}>
       <img alt="" src={"/assets/043/"+j.id+".webp"}/></button>)}</div>
     <div className="mentor" style={{backgroundImage:"linear-gradient(90deg,#130f0ae6,#130f0a88),url(/assets/043/"+(herbs?"herbs":"forge")+".webp)"}}>
       <img src={"/assets/043/master_"+guide+".webp"} alt=""/>
       <div><strong>{job.name} · {job.rank}</strong> {job.target && <small>{job.xp}/{job.target}</small>}
       <small>{job.next}</small></div>
-      {["carpenter","tanner"].includes(id)&&<img style={{width:34,height:34,marginLeft:"auto"}} alt="" src={"/assets/043/"+(id==="carpenter"?"adze":"knife")+".webp"}/>}
+      {["smith","tanner"].includes(id)&&<img className="craft-station" alt="" src={"/assets/059/"+(id==="smith"?"forge":"tanner")+".png"}/>}
+      {id==="carpenter"&&<img style={{width:34,height:34,marginLeft:"auto"}} alt="" src="/assets/043/adze.webp"/>}
     </div>
     <details><summary>Как стать мастером</summary>
       <small>Изделие даёт 4 опыта. Если найдёшь добычу, получишь 2 опыта за каждое ремесло надетых вещей, кроме молота. За действие в пути вещи теряют прочность. Сломанные не помогают.</small>
       <small>Молот на поясе повышает качество и изнашивается при работе. Ниже трети прочности бонус уменьшается вдвое.</small>
     </details>
-    {book.catalog.filter(r=>r.job===id).map(r=>{
+    <div className="patterns">
+      {recipes.map(r=>{
+        const key=r.code+":"+r.slots.join(",");
+        const available=find(r).every((item,i)=>!r.slots[i]||item);
+        return <button key={key} type="button" aria-pressed={selected===r} onClick={()=>select(key)}>
+          <Goods code={r.code} name={r.name}/>
+          <small>{r.need>job.rank?"Ранг "+r.need:r.level>bench?"Верстак "+r.level:available?"Всё есть":"Нужны материалы"}</small>
+        </button>
+      })}
+    </div>
+    {selected && [selected].map(r=>{
       const ids=find(r);
       const lock=job.rank<r.need?job.name+" "+r.need:bench<r.level?"Верстак "+r.level:"";
-      return <details key={r.code+r.slots[0]}><summary><Goods code={r.code} name={r.name}/> · {lock||r.parts[0]}</summary>
-        <small>{r.parts.map((m,n)=>ids[n]?m:"Нет · "+m).join(" + ")}</small>
+      return <details className="pattern" key={r.code+r.slots.join(",")} open><summary><Goods code={r.code} name={r.name}/> {lock}</summary>
+        <div className="ingredients">{r.slots.map((code,n)=>code&&<span key={n} data-missing={!ids[n]}>
+          <Goods code={code} name={r.parts[r.slots.slice(0,n).filter(Boolean).length]}/>{ids[n]?" ✓":" · нет"}
+        </span>)}</div>
         {r.slots.includes("rawhide_strap") && <small>Сыромятный ремень · опушка</small>}
         {r.slots.some(k=>k==="iron_strip"||k==="forged_spike") && <small>За металлом · на погост</small>}
         {r.slots.includes("marsh_bone") && <small>Кость Болотника · Древнее капище</small>}
         {r.code==="dried_catch" && <small>За рыбой · в Гнилую топь с удочкой</small>}
         {r.code==="trail_ration" && <small>За дичью · на опушку с силком</small>}
         <small>Качество {r.low}–{r.high} · {forecast(r)}</small>
-        <button className="iron-btn" disabled={!!lock||r.parts.some((_,n)=>!ids[n])}
+        <button className="iron-btn" disabled={!!lock||r.slots.some((code,n)=>code&&!ids[n])}
           onClick={()=>pick(ids)}>Разложить материалы</button></details>
     })}
   </div>
