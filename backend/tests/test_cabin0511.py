@@ -27,6 +27,15 @@ def test_all_routes_and_recovery_grid():
             assert all(mesh.segment_clear(a,b) for a,b in zip(path,path[1:]))
         points = [(x,y) for x in range(90,501,10) for y in range(600,901,10)
                   if mesh.is_point_walkable((x,y))]
-        assert len(points) == (706 if mesh is hut else 353)
+        assert len(points) == (634 if mesh is hut else 353)
         for start in points:
             assert mesh.find_path(start,next(iter(mesh.waypoints.values()))), start
+
+
+def test_plinth_and_chest_clearance():
+    for pt in ((177, 618), (150, 610), (180, 649), (210, 664), (307, 670)):
+        assert not hut.is_point_walkable(pt)
+    for pt in ((185, 765), (285, 735), (165, 675)):
+        assert hut.is_point_walkable(pt)
+        assert hut.find_path(pt, hut.waypoints["wp_chest"])
+    assert not hut.segment_clear((165, 675), (321, 690))

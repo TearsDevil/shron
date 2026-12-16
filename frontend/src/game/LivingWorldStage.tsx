@@ -92,7 +92,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
         <img className="woodpile" src="/assets/0511/woodpile.webp" alt=""/>
         {object("bed",97,852,208,161)}
         {object("door",448,612,119,210)}
-        {object("stove",91,632,182,262)}
+        {object("stove",91,674,182,262)}
         {object("chest",261,696,108,104)}
         {object("hatch_stand",290,798,152,99)}
       </> : <>

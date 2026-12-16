@@ -157,15 +157,19 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
     obstacles=[
         # D3, 540 × 960. Closed hatch is flush with the floor. The chest
         # and the elder block only their footprints, leaving a route between.
-        [(211., 648.), (278., 628.), (304., 654.), (304., 676.), (240., 696.), (211., 680.)],
+        # The stove sits against the wall. Keep the boot centre clear
+        # of the plinth, including its right return and the rear gap.
+        [(5., 560.), (196., 560.), (196., 646.), (144., 666.), (5., 645.)],
+        [(193., 642.), (277., 616.), (315., 642.), (315., 686.), (240., 708.), (193., 686.)],
         [(343., 631.), (392., 631.), (392., 664.), (343., 664.)],
         [(110., 715.), (156., 767.), (215., 857.), (90., 862.)],
     ],
     waypoints={
         "wp_aisle": (321., 690.),
         "wp_north": (321., 618.),
+        "wp_rear": (201., 611.),
         "wp_stove": (165.0, 675.0),
-        "wp_chest": (177., 618.),
+        "wp_chest": (247., 723.),
         "wp_bed": (218., 789.),
         "wp_window": (429., 622.),
         "wp_door": (440.0, 675.0),
@@ -174,9 +178,10 @@ DEFAULT_IZBA_NAVMESH = RoomNavMesh(
         "wp_hatch_stand": (285.0, 735.0),
     },
     edges=[
-        ("wp_stove", "wp_chest"),
+        ("wp_chest", "wp_south_west"),
         ("wp_aisle", "wp_north"),
-        ("wp_north", "wp_chest"),
+        ("wp_north", "wp_rear"),
+        ("wp_hatch_stand", "wp_chest"),
         ("wp_north", "wp_window"),
         ("wp_aisle", "wp_door"),
         ("wp_aisle", "wp_hatch_stand"),
