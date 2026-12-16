@@ -11,3 +11,5 @@ import "./styles/living.css";
 import "./styles/survival.css";
 
 import "./styles/gate.css";
+
+import "./styles/physical.css";
