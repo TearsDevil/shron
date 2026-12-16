@@ -173,7 +173,7 @@ export const BagModal: React.FC = () => {
         <div className="birch-card">
           <nav className="carry-tabs">{["Сумка","Снаряжение"].map((label,index)=><button key={label} type="button" aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");select(null)}}>{label}</button>)}</nav>
           {gear ? <div className="kit">
-            <img className="dressed" src={"/assets/0.3.0/characters/"+(snapshot.me.appearance?.preset||"preset_m_wanderer_0")+".png"} alt={snapshot.me.name}/>
+            <div className="kit-figure"><img className="dressed" src={"/assets/0512/"+(snapshot.me.appearance?.preset||"preset_m_wanderer_0")+".webp"} alt={snapshot.me.name}/></div>
             {Object.entries(slots).map(([id,name])=>{
               const item=items.find(i=>i.equipped_slot===id);
               return <button key={id} type="button" aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(item?.id||null)}}>

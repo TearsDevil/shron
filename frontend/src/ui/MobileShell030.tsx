@@ -6,7 +6,7 @@ import {flushSync} from "react-dom";
 import React,{useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
-import { art,placement,LivingWorldStage,type Point } from "../game/LivingWorldStage";
+import { art,followRoute,LivingWorldStage,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:{name:string;tier:number;enemy:string;lock:string}[]};
@@ -119,14 +119,9 @@ export function MobileShell030() {
       if(hero.current && path && path.length>1 && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches){
         const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
         if(length>1){
-          let travelled=0;
-          const frames=path.map(([x,y],i)=>{
-            if(i)travelled+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
-            return {...placement([x,y]),offset:travelled/length};
-          });
           descend(action==="down");walk(true);
-          motion.current=hero.current.animate(frames,{duration:length*3.5,fill:"forwards"});
-          await motion.current.finished.catch(()=>undefined);
+          motion.current=followRoute(hero.current,path,length*3.5);
+          await motion.current?.finished.catch(()=>undefined);
         }
       }
       if(next.done && path && path.length>1 && matchMedia("(prefers-reduced-motion: reduce)").matches){

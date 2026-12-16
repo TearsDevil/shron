@@ -148,3 +148,15 @@
 .layered .fixture.hatch_stand .prop[src$="descent.webp"]{height:165%;top:-65%}
 .layered .fixture.stove:before,.layered .fixture.chest:before,.layered .fixture.door:before{content:"";position:absolute;inset:79% 0 -2%;background:radial-gradient(ellipse,#110b06aa,transparent 70%);pointer-events:none}
 .layered .fixture.hatch_stand:active .prop{filter:brightness(1.2)}
+
+.hearth-scene .facing,.hearth-scene .foot-anchor{position:absolute;inset:0;pointer-events:none}
+.hearth-scene .facing[data-face=left]{transform:scaleX(-1)}
+.hearth-scene .foot-anchor{inset:-4.73% -10.41667% 0;overflow:hidden}
+.hearth .traveller .poses{width:400%;height:100%;max-width:none;animation:resident-rest 2.4s steps(1,end) infinite}
+.hearth .traveller .poses[data-walking=true]{animation:resident-stride .44s steps(1,end) infinite}
+@keyframes resident-rest{0%,100%{transform:translateX(0)}50%{transform:translateX(-25%)}}
+@keyframes resident-stride{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-75%)}}
+@media(prefers-reduced-motion:reduce){.hearth .traveller .poses{animation:none!important}}
+
+.kit .kit-figure{grid-area:1/2/5/3;align-self:center;justify-self:center;width:min(100%,158px);aspect-ratio:116/155;overflow:hidden;filter:drop-shadow(0 3px 5px black)}
+.kit .kit-figure .dressed{display:block;width:400%;height:100%;max-width:none;object-fit:fill;filter:none}

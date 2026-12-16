@@ -1,7 +1,7 @@
 {
-  "version": "0.5.11",
-  "rollback": "5c9187bc510c65f2ec32f8fb6a31caa2bd9d9f1f",
-  "rollback_deploy": "dep-dch2scs0916s739p9olg",
+  "version": "0.5.12",
+  "rollback": "263e4d5d75f5504e756e49cf3310e8cc9de039f8",
+  "rollback_deploy": "dep-dch3vqvlot8c739sdagg",
   "revision": "0003_last_hearth",
-  "changes": "Изба · проходы и перекрытия D3"
+  "changes": "Шаги у очага · восемь образов"
 }
