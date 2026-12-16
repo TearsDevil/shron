@@ -95,7 +95,7 @@ try {
       console.log("Scene metrics",process.argv[2],name,"img count / RGBA KiB / JS heap KiB",...stats,Math.round((heap?.value||0)/1024));
     }
     if(process.env.GITHUB_ACTIONS==="true"&&
-      (process.argv[2]==="390"?["full","gear","chest","compare"]:["full"]).includes(name)){
+      (process.argv[2]==="390"?["full","gear","stocked","compare"]:["full"]).includes(name)){
       // Small review thumbnails of the synthetic CI session, never a real player.
       const proof=await page.screenshot({type:"jpeg",quality:40,scale:"css"});
       console.log("D5-PREVIEW-"+process.argv[2]+"-"+name+" "+proof.toString("base64"));
@@ -543,7 +543,10 @@ async function inventoryFixtures(page,shot){
   for(const path of ["**/auth/telegram","**/hut/snapshot"]){
     await page.route(path,async route=>{
       const response=await route.fetch(),json=await response.json();
-      (json.snapshot||json).me.inventory=inventory;
+      const snap=json.snapshot||json;
+      snap.me.inventory=inventory;
+      snap.hut.shared_storage={dry_branch:2,bast:12,wolf_sinew:3,bog_amber:4,rawhide_strap:5,wolf_fang:6,rusty_nail:7,marsh_bone:8,bog_oak:0};
+      snap.hut.allowance={available:0,reserve:2,reason:"Весь запас в резерве"};
       await route.fulfill({response,json});
     });
   }
@@ -614,5 +617,17 @@ async function inventoryFixtures(page,shot){
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button>.atlas-cell").count(),7);
   await shot("slots");
+  await page.locator(".wax-close").click();
+  await page.locator(".fixture.chest").click();
+  const tiles=page.locator(".coffer-tray .stock button");
+  await tiles.first().waitFor();
+  assert.equal(await tiles.count(),8);
+  await tiles.first().click();
+  assert.equal(await page.locator(".transfer-details button").count(),0);
+  await shot("stocked");
+  await page.locator(".chest-tabs button").nth(1).click();
+  await page.getByText("Весь запас в резерве").waitFor();
+  assert.equal(await page.locator(".transfer-details button").count(),0);
+  await shot("reserved");
   console.log("D5 passed",process.argv[2],"empty, full, duplicates, wear, fallback, comparison and slots");
 }
