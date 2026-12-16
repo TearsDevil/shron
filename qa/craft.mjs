@@ -14,9 +14,21 @@ function initData(id) {
   ).digest("hex"));
   return parts.toString();
 }
+// Manual rehearsal uses a disposable local stack. Never accept remote URLs,
+ // production credentials or a real Telegram identity.
+const rehearsal=process.argv.includes("--rehearse");
+if(rehearsal){
+  assert.equal(process.env.BOT_TOKEN,botToken);
+  const db=new URL(process.env.DATABASE_URL||"");
+  assert.equal(db.hostname,"127.0.0.1");
+  assert.equal(db.pathname,"/shron_rehearsal");
+  assert.ok(process.env.CHROME);
+  assert.ok(!process.env.GITHUB_ACTIONS);
+  delete process.env.TEST_OFFSET;
+}
 const browser = await chromium.launch({
-  executablePath: await chromiumBinary.executablePath(), headless: true,
-  args: [...chromiumBinary.args, "--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
+  executablePath: await chromiumBinary.executablePath(), headless: !rehearsal,
+  args: rehearsal?[]:[...chromiumBinary.args, "--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
 });
 try {
   const page = await browser.newPage({ viewport: { width: Number(process.argv[2]), height: process.argv[2]==="320"?568:process.argv[2]==="402"?874:844 }, isMobile: true, hasTouch: true });
@@ -56,6 +68,17 @@ try {
       requestFullscreen() { window.fullscreenRequested++; },
     } };
   }, initData(Number(process.argv[2]) + Number(process.env.TEST_OFFSET || 980000)));
+  if(rehearsal){
+    await page.route("**/*",route=>{
+      if(new URL(route.request().url()).origin===url)return route.continue();
+      return route.fulfill({body:""});
+    });
+    const closed=page.waitForEvent("close",{timeout:0});
+    await page.goto(url,{waitUntil:"domcontentloaded"});
+    console.log("Учебная изба · закройте окно для выхода");
+    await closed;
+    process.exitCode=0;
+  } else {
   const metric=await page.context().newCDPSession(page);
   await metric.send("Performance.enable");
   const shot=async name=>{
@@ -469,6 +492,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log("Mobile Chromium: single scene, fullscreen request, signed initData, WebSocket, stove; storage revision verified");
+  }
 } finally {
   await browser.close();
 }
