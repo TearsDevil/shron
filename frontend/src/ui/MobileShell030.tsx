@@ -270,6 +270,10 @@ export function MobileShell030() {
 
 const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]];
 const signs=["tracks","marsh","ashes","idol"];
+const cartography:Record<string,string>={
+ "Чернолесье":"forest","Гнилая топь":"mire","Заброшенный погост":"crosses","Каменная межа":"stones",
+ "Мёртвая деревня":"village","Затопленная мельница":"mill","Капище расколотого Идола":"idol","Разлом под корнями":"rift"
+};
 function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action:string)=>void}){
  const [mode,select]=useState(0);
  const [region,pick]=useState(0);
@@ -288,17 +292,30 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    {roads.last && <details className="tale" key={roads.last} open={!!roads.last.includes(" · ")}><summary>Последняя запись</summary><p>{roads.last}</p></details>}
    {!!(roads.hints.length+roads.finished.length) && <details className="tale"><summary>Нити судьбы · завершено {roads.finished.length}/12</summary>
    {roads.hints.map(h=><p key={h}>{h}</p>)}{roads.finished.map(h=><p key={h}>✓ {h}</p>)}</details>}
-   <h2>За пределами тропы</h2>
+   <h2>Куда идём?</h2>
+   <div className="region-map" role="group" aria-label="Начало пути">
+     {roads.regions.map((place,i)=>{
+       const key=cartography[place.name]||"parchment";
+       const scene=key==="idol"&&!place.lock?"stones":key;
+       return <button type="button" key={place.name} aria-pressed={region===i} onClick={()=>pick(i)}>
+         <img alt="" src={"/assets/0510/"+scene+".jpg"}/>
+         <span>{place.name}</span>
+         {place.lock&&<small>Закрыто</small>}
+       </button>
+     })}
+   </div>
+   <div className="danger-band" role="status">
+     <strong>{r.name}</strong> · Опасность {r.tier}
+     <span aria-hidden="true">{roads.regions.slice(0,r.tier).map((_,i)=><i key={i}/>)}</span>
+     <small>{r.enemy} · Пройдено маршрутов {roads.completed}</small>
+   </div>
    <div className="road-options">{roads.formats.map((item,i)=>
      <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
-   <label>Начало пути<select aria-label="Начало пути" value={region} onChange={ev=>pick(Number(ev.target.value))}>
-     {roads.regions.map((place,i)=><option key={i} value={i}>{place.name} · {place.tier}</option>)}</select></label>
-   <p>{r.enemy} · пройдено маршрутов {roads.completed}</p>
    <details className="tale"><summary>В дорогу</summary>
      <p>Здоровье {me.hp}/{me.max_hp} · силы {me.stamina}/{me.max_stamina}</p>
      {!gear.length&&<p>Снаряжение не надето.</p>}
-     {gear.map(i=><p key={i.id}>{i.name} · {i.durability}/{i.max_durability}</p>)}
-     <p>{supplies.map(i=>i.name+" ×"+i.quantity).join(", ")||"Расходников нет"}</p>
+     {gear.map(i=><p key={i.id}><Goods code={i.template_code} name={i.name}/> <Gauge value={i.durability} max={i.max_durability} type="wear"/></p>)}
+     {!supplies.length?"Расходников нет":supplies.map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> ×{i.quantity} </span>)}
    </details>
    {r.lock?<p>{r.lock}</p>:needed?<p>{needed} · открой сумку в избе</p>:<>
 
@@ -324,20 +341,22 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
  }
  return <section className="story-panel forest" key={e.event?.title||e.visited.length}>
    {e.road && <div className="road-hud">
-     <small>Пройдено {e.solved}/{e.limit} · Здоровье {e.hp} · Силы {e.energy}</small>
+     <div className="route-heading"><strong>{e.title}</strong><span>{e.solved||0} из {e.limit}</span></div>
+     {!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}
+     <small>Здоровье {e.hp} · Силы {e.energy}</small>
      <small>Ран {e.wounds}{e.bleed?" · Кровотечение":""}{e.curse?" · Проклятие на "+e.curse+" шага":""}</small>
      <details><summary>Снаряжение и припасы · {e.supplies?.length}</summary>
-       {e.gear?.map((i,n)=><p key={n}>{i.name} · {i.now}/{i.maximum}</p>)}
+       {e.gear?.map((i,n)=><p key={n}>{i.name} <Gauge value={i.now} max={i.maximum} type="wear"/></p>)}
        {e.gear?.some(i=>i.now<i.maximum) && btn("mend","Подлатать · железная полоса",0,"",{iron_strip:1})}
        {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
      </details>
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
-   {e.notice && <p>{e.notice}</p>}
+   {e.notice && <p role="status" className="road-notice">{e.notice}</p>}
    {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      {e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
        <details><summary>Осмотреться</summary><p>{e.event.description}</p></details></> : <p>{e.event.description}</p>}
-     {e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies))}</>:
+     <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies))}</div></>:
      e.road ? <>
        {e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?
          e.paths.map(p=>btn(p.id,"Идти · "+p.name,e.step)):<p>Дальше прохода нет. Возвращайся с добычей.</p>}
@@ -346,6 +365,7 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
        {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
    {(e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
+   {!!Object.keys(e.bag).length&&<strong>Несём домой</strong>}
    <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
     {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
    {btn("home","Вернуться домой")}

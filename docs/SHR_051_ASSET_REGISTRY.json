@@ -1246,5 +1246,20 @@
    "tanner.png": "72d26bef671b69471353cf2de586b61c581eb6589bcda76b5620b2218c946e93",
    "trail_ration.png": "80e298033e9ac325dcd2979eeca1e35cff98613ec2222ccc8eab714fbf27a697"
   }
+ },
+ "atlas0510": {
+  "pipeline": "tools/atlas0510.swift",
+  "path": "frontend/public/assets/0510/",
+  "sha256": {
+   "forest.jpg": "1e0637fb8b756f495e20eec841112aeae176251e1a288b9e1c7b73b594c77aa5",
+   "mire.jpg": "6b489b0b19f186eca91807d1352603a2bb916cac6e90d2026824227543fe3bd6",
+   "crosses.jpg": "a0e6ceb7d05736bdbb292579c9b30cd053c6ef9039482f8a01576e2d3f2e6867",
+   "stones.jpg": "172faba890c3cf77b0265e32241af33c0438098bb211f45771c14f0318110988",
+   "parchment.jpg": "7a01a222602b19adad94b5ccc0c3736c9d163a18bd59c3332d55a6188959d380",
+   "village.jpg": "f68f3a43c958a467eaafd1558bc8cab2c75f60b4e4f1583d253596a9ce0c64eb",
+   "mill.jpg": "4bf18c29eff979eab8ada98dc1a0647ddf8bde374b081474b94d6067cc1a1802",
+   "idol.jpg": "97737b3837c517d3b92c957ab327200006be62245ae06035c90054aac502bce6",
+   "rift.jpg": "b1af5b6ca98f78e5354ef19d308c60237c66063f37f0ade481af17620006a924"
+  }
  }
 }
