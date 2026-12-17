@@ -49,11 +49,11 @@ try{
   let recording;
   if(shots&&width===390&&process.env.SHRON_RECORD_COMBAT==="1"){
    const session=await page.context().newCDPSession(page);
-   recording={session,path:mkdtempSync(join(tmpdir(),"shron-r1-video-")),frames:[]};
+   recording={session,path:mkdtempSync(join(tmpdir(),"shron-r1-video-")),frames:[],capture:true};
    session.on("Page.screencastFrame",({data,metadata,sessionId})=>{
     void session.send("Page.screencastFrameAck",{sessionId}).catch(()=>{});
     const {frames,path}=recording;
-    if(frames.length>=610)return;
+    if(!recording.capture||frames.length>=610)return;
     const name=join(path,`frame-${frames.length}.jpg`);
     writeFileSync(name,Buffer.from(data,"base64"));
     frames.push({name,t:metadata.timestamp??Date.now()/1000});
@@ -88,6 +88,18 @@ try{
   await action("use").click();
   const tonic=page.getByLabel("Взятые припасы").getByRole("button",{name:/Знахарский настой/});
   const useRevision=state.revision;
+  await page.evaluate(()=>{
+   window.__r1Visual=[];
+   let seen;
+   const observer=new MutationObserver(()=>{
+    const el=document.querySelector(".combat-reaction");
+    if(el&&el!==seen){
+     seen=el;
+     if(el.dataset.side==="hero" && ["heal","damage"].includes(el.dataset.event))window.__r1Visual.push(el.dataset.event);
+    }
+   });
+   observer.observe(document.body,{childList:true,subtree:true});
+  });
   state=await command("use",tonic);
   const retry=await api.post(url+"/command",{headers,data:{revision:useRevision,action:"use",itemId:items.tonic.id}});
   assert.equal(retry.status(),200);
@@ -98,9 +110,11 @@ try{
   assert.deepEqual(hp.map(x=>x.type),["heal","damage"]);
   await effect("heal","hero").waitFor();
   await capture("05-использование-настоя");
-  await effect("damage","hero").waitFor();
+  await page.waitForFunction(()=>window.__r1Visual.length>=2);
+  assert.deepEqual(await page.evaluate(()=>window.__r1Visual),["heal","damage"]);
   await page.locator(".combat-reaction").waitFor({state:"hidden"});
   if(recording){
+   recording.capture=false;
    await recording.session.send("Page.stopScreencast");
    const {frames,path}=recording;
    const concat=join(path,"frames.txt");
