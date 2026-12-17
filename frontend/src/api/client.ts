@@ -1,5 +1,5 @@
 import {cue} from "../audio/mixer";
-import type { CraftingBook, HutSnapshot, NightDuty, TraitCode, TunnelAction } from "../types/game";
+import type { CraftingBook, HutSnapshot, InventoryItem, NightDuty, TraitCode, TunnelAction } from "../types/game";
 import { telegramWebApp } from "../telegram";
 
 type Mutation<T> = { result: T; snapshot: HutSnapshot };
@@ -10,10 +10,11 @@ type CraftRequest = {
   working_part_item_id: string | null;
   catalyst_item_id: string | null;
 };
-type CraftResult = {
+export type CraftResult = {
   outcome: "SUCCESS" | "FAILED";
   message?: string;
   quality_breakdown?: { total_q: number };
+  item?: InventoryItem;
 };
 const base = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "/api" : "")).replace(/\/$/, "");
 

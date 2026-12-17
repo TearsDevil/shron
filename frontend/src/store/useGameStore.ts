@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { gameApi } from "../api/client";
+import { gameApi, type CraftResult } from "../api/client";
 import { openTelegramFullscreen } from "../telegram";
 import type {
   CraftingBook,
@@ -42,7 +42,7 @@ interface GameStore {
     binding_item_id: string | null;
     working_part_item_id: string | null;
     catalyst_item_id: string | null;
-  }) => Promise<void>;
+  }) => Promise<CraftResult | null>;
   salvageItem: (itemId: string) => Promise<void>;
   transcribeRiddle: (recipeCode: string) => Promise<void>;
   toggleEquip: (itemId: string, equip: boolean) => Promise<void>;
@@ -338,18 +338,20 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
     craftItem: async (payload) => {
       const token = get().token;
-      if (!token) return;
+      if (!token) return null;
       try {
         const res = await gameApi.craftItem(token, {...payload,version:get().craftingBook?.inventory_version || ""});
         set({ snapshot: res.snapshot });
-        void get().loadCraftingBook();
+        await get().loadCraftingBook();
         get().showToast(res.result.outcome === "SUCCESS"
           ? `Качество Q: ${res.result.quality_breakdown?.total_q ?? "—"}`
           : res.result.message ?? "Сборка не удалась");
+        return res.result;
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Сборка не удалась");
         window.dispatchEvent(new Event("workshop-sync"));
-        void get().loadCraftingBook();
+        await get().loadCraftingBook();
+        return null;
       }
     },
     salvageItem: async (itemId) => {
