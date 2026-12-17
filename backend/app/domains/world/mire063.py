@@ -97,7 +97,10 @@ def allowed(s, *, draining=False, torch=False):
     if episode == "order":
         return (*(() if "hidden_order" in optional else ("examine_order",)), "discover", "home")
     if episode == "sluice":
-        return ("prepare_boss", "home") if s.get("discovered") else ("home",)
+        return (("prepare_boss",) +
+                (("hail_keeper",) if "ferryman_name" in optional and not any(
+                    e["id"] == "hail_keeper" for e in s.get("choicesLog", ())) else ()) +
+                ("home",)) if s.get("discovered") else ("home",)
     return ()
 
 

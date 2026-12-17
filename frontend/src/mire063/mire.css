@@ -54,3 +54,27 @@
 .mire-clue[aria-expanded=true]{outline:1px solid #d7b17a}
 .mire-clue-detail:not([hidden]){margin-top:5px;padding:5px 8px;border-left:2px solid #a98b61;background:#231b14bb;font-size:13px}
 .mire-clue-detail p{margin:3px 0}
+.mire-cover{animation:mire-arrival .36s ease-out both}
+.mire-signal{position:absolute;inset:42px 10px auto auto;z-index:6;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:min(220px,74vw);padding:3px 8px;color:#ffe4a9;
+ font:700 13px/1.15 system-ui,sans-serif;background:linear-gradient(115deg,#492f20,#252018);border:1px solid #af8d5a;box-shadow:0 3px 14px #14130ab3;
+ animation:mire-reveal .28s ease-out both}
+.mire-signal img{width:28px;height:28px;object-fit:contain}
+.mire-signal small{display:block;color:#ecd1a3;font-size:11px}
+.mire-shell[data-view=battle] .mire-signal{inset:35px 9px auto;justify-self:center;max-width:max-content}
+.mire-signal[data-signal=victory],.mire-signal[data-signal=trophy]{border-color:#e4bb74}
+.mire-clue[data-revealed=true],.mire-ledger[data-fresh=true]>summary{animation:mire-fresh .8s ease-out}
+.mire-clue:not(.found)>img{opacity:.55;filter:grayscale(.85)}
+.mire-knowledge{color:#f7d998}
+.mire-epilogue{display:grid;grid-template-columns:52px 1fr;align-items:start;gap:9px;padding:8px;
+ border:1px solid #856344;background:linear-gradient(95deg,#412d23,#221c17);color:#e9d8b8}
+.mire-epilogue img{width:52px;height:60px;object-fit:cover;object-position:top;border:1px solid #9a764c}
+.mire-epilogue h2{font-size:16px;line-height:1.15;margin:1px 0}
+.mire-epilogue small{color:#cfad77;font:700 10px/1.1 system-ui,sans-serif}
+.mire-epilogue p{margin:3px 0 0;font-size:13px;line-height:1.24}
+.mire-combat-knowledge{font-size:12px;color:#f1d397}
+.mire-combat-knowledge p{margin:4px 0}
+@keyframes mire-arrival{from{filter:brightness(.7)}to{filter:brightness(1)}}
+@keyframes mire-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mire-fresh{from{box-shadow:0 0 0 2px #e6bd77}to{box-shadow:0 0 0 0 #e6bd7700}}
+@media(prefers-reduced-motion:reduce){.mire-cover,.mire-signal,.mire-clue[data-revealed=true],.mire-ledger[data-fresh=true]>summary{animation:none}}
+@media(prefers-reduced-motion:no-preference){.mire-goal[data-fresh=true]{animation:mire-fresh .8s ease-out}}

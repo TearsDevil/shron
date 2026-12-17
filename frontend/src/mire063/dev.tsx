@@ -5,7 +5,7 @@ import {Stage} from "../combat061/Stage";
 import {enemyFrame} from "../combat061/enemyArt063";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
 import type {Battle,ActionId,EnemyArtId,TurnEvent} from "../combat061/api";
-import {ApiFailure,enabled,session,readMire,sendMire,type Mire,type CommandOptions,type Choice} from "./api";
+import {ApiFailure,enabled,session,readMire,sendMire,type Mire,type CommandOptions,type Choice,type Evidence} from "./api";
 import "../combat061/combat.css";
 import "./mire.css";
 
@@ -15,6 +15,36 @@ const episodic:Record<string,string>={alarm:"Тревога Борислава",
 const clues:Record<string,string>={clue_starosta_pile_found:"Ремень со сваи",patrol_track:"След дозора",sluice_marks:"Метки шлюза",ferryman_name:"Имя смотрителя",hidden_order:"Оборванная приписка",silt_path:"Тропа под илом"};
 const mandatory=["clue_starosta_pile_found","patrol_track","sluice_marks"];
 const symbols:Record<string,string>={attack:"⚔",heavy:"✦",guard:"⛨",dodge:"➳",use:"✚",retreat:"⇠"};
+const evidenceArt:Record<string,string>={
+ clue_starosta_pile_found:"/assets/060/mire-strap-art022.webp",patrol_track:"/assets/042/tracks.webp",
+ sluice_marks:"/assets/042/palisade.webp",hidden_order:"/assets/055/marsh_bone.png",
+ ferryman_name:"/assets/055/crest.png",silt_path:"/assets/042/tracks.webp",
+};
+const icon=(id:string)=>evidenceArt[id]??"/assets/055/starosta_key.png";
+type StoryPulse={revision:number;clue?:string;title:string;icon:string;kind:string;chronicle:boolean;goal:boolean};
+function storyPulse(last:Mire,next:Mire):StoryPulse|undefined{
+ const update=(kind:string,title:string,icon:string,clue?:string)=>({kind,title,icon,clue,revision:next.revision,
+  chronicle:next.chronicle.length>last.chronicle.length,goal:next.objective!==last.objective});
+ const trophy=local("gatekeeper-trophy"), keeper=local("gatekeeper-portrait");
+ if(next.trophy?.status==="granted"&&last.trophy?.status!=="granted")return update("trophy","Трофей получен",trophy);
+ if(next.status==="decision"&&last.status!=="decision")return update("victory","Гатейник повержен",keeper);
+ if(next.decision&&next.decision!==last.decision)return update("decision","Решение принято",keeper);
+ if(next.bossDiscovered&&!last.bossDiscovered)return update("arrival","Гатейник найден",keeper);
+ if(next.status==="combat"&&last.status==="combat"&&next.bossPhase&&next.bossPhase.number!==last.bossPhase?.number)
+   return update("phase",next.bossPhase.label,keeper);
+ if(next.status==="prepare"&&last.status!=="prepare"&&next.activeEnemy)
+   return update("arrival","Противник замечен",enemyFrame(enemyArt(next.activeEnemy),"warning").url);
+ const prior=new Set([...last.clues,...last.optional]);
+ const clue=[...next.clues,...next.optional].find(id=>!prior.has(id));
+ if(clue)return update("evidence",next.clues.includes(clue)?"Новая улика":"Новое знание",icon(clue),clue);
+ if(next.chronicle.length>last.chronicle.length)return update("chronicle","Новая запись в летописи","/assets/055/crest.png");
+ if(next.objective!==last.objective)return update("goal","Цель обновлена","/assets/042/tracks.webp");
+}
+function StorySignal({pulse}:{pulse:StoryPulse}){
+ return <aside key={pulse.revision} className="mire-signal" data-signal={pulse.kind} role="status">
+   <img src={pulse.icon} alt=""/><span>{pulse.title}{pulse.clue&&<small>{clues[pulse.clue]}</small>}</span>
+ </aside>;
+}
 const actions:ActionId[]=["attack","heavy","guard","dodge","use","retreat"];
 function eventText(event:TurnEvent){
  const n=event.amount??0;
@@ -62,6 +92,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction}:{story:Mire
     <Meter label="Силы" value={battle.player.stamina} max={battle.player.maxStamina} tone="energy"/></div>
    {!!battle.player.effects?.length&&<div className="combat-condition">{battle.player.effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
    <div className="mire-reactions" role="status">{reaction?eventText(reaction):battle.lastEvent??story.note}</div>
+   {story.knowledge&&<details className="mire-combat-knowledge"><summary>Знание болота</summary><p>{story.knowledge}</p></details>}
    {pouch&&<div className="combat-supply-drawer" aria-label="Взятые припасы">{supplies.map(item=><button key={item.id} type="button"
     disabled={blocked||!item.enabled} onClick={()=>send("use",{itemId:item.id})}><ItemMark code={item.code} fallback="✚"/><span>{item.name} ×{item.selected}{item.reason&&<small>{item.reason}</small>}</span></button>)}</div>}
    <div className="combat-actions" aria-label="Действия" aria-busy={blocked}>{actions.map(id=>{
@@ -76,10 +107,10 @@ function Combat({story,battle,blocked,send,command,pending,reaction}:{story:Mire
   </section>
  </>;
 }
-function Journal({story}:{story:Mire}){
+function Journal({story,pulse}:{story:Mire;pulse?:StoryPulse}){
  const [opened,open]=useState<string>();
  const found=new Set([...story.clues,...story.optional]);
- const cards=story.evidence??[...mandatory,...story.optional].map(id=>({
+ const cards:Evidence[]=story.evidence??[...mandatory,...story.optional].map(id=>({
   id,name:clues[id]??"Свидетельство",found:found.has(id),text:"",
   icon:id==="clue_starosta_pile_found"?"/assets/060/mire-strap-art022.webp":id==="patrol_track"?"/assets/042/tracks.webp":undefined
  }));
@@ -87,19 +118,20 @@ function Journal({story}:{story:Mire}){
  return <section className="mire-journal" aria-label="Журнал расследования">
   <h2>Улики</h2>
   <div className="mire-evidence">{cards.map(clue=>clue.found?<button key={clue.id} type="button" className="mire-clue found" data-clue={clue.id}
-    aria-expanded={clue.id===opened} aria-controls="mire-clue-detail" onClick={()=>open(previous=>previous===clue.id?undefined:clue.id)}>
-    {clue.icon?<img src={clue.icon} alt=""/>:<span aria-hidden="true">◆</span>}<b>{clue.name}</b>
-   </button>:<div key={clue.id} className="mire-clue" data-clue={clue.id}><span aria-hidden="true">◇</span><b>Неизвестно</b></div>)}</div>
-  <div id="mire-clue-detail" className="mire-clue-detail" hidden={!detail}><b>{detail?.name}</b><p>{detail?.text}</p></div>
+    data-revealed={pulse?.clue===clue.id||undefined} aria-expanded={clue.id===opened} aria-controls="mire-clue-detail" onClick={()=>open(previous=>previous===clue.id?undefined:clue.id)}>
+    <img src={clue.icon??icon(clue.id)} alt=""/><b>{clue.name}</b>
+   </button>:<div key={clue.id} className="mire-clue" data-clue={clue.id}><img src="/assets/055/starosta_key.png" alt=""/><b>Неизвестно</b></div>)}</div>
+  <div id="mire-clue-detail" className="mire-clue-detail" hidden={!detail}><b>{detail?.name}</b><p>{detail?.text}</p>{detail?.benefit&&<p className="mire-knowledge">{detail.benefit}</p>}</div>
   {!!story.visited.length&&<details className="mire-ledger"><summary>Открытые эпизоды · {story.visited.length}</summary>
    <ul>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(item=><li key={item.id}>{item.title}{item.id===story.episode&&!["complete","report","pending"].includes(story.status)?" · сейчас":""}</li>)}</ul></details>}
-  {!!story.chronicle.length&&<details className="mire-ledger"><summary>Летопись</summary><ol>{story.chronicle.map((line,i)=><li key={i}>{line}</li>)}</ol></details>}
+  {!!story.chronicle.length&&<details className="mire-ledger" data-fresh={pulse?.chronicle||undefined}><summary>Летопись</summary><ol>{story.chronicle.map((line,i)=><li key={i}>{line}</li>)}</ol></details>}
  </section>;
 }
 function App(){
  const [story,show]=useState<Mire>(),[picked,pick]=useState<string[]>([]),[busy,wait]=useState(false);
  const [error,fail]=useState(""),[resync,requireSync]=useState(false),[attempt,animate]=useState<ActionId>(),[pending,pend]=useState<ActionId>();
  const [events,queue]=useState<TurnEvent[]>([]);
+ const [pulse,setPulse]=useState<StoryPulse>();
  const token=useRef(""),current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
  const root=useRef<HTMLElement>(null);
  const reaction=events[0];
@@ -131,6 +163,10 @@ function App(){
     animate(action as ActionId);
    }else{queue([]);animate(undefined);}
    if(next.status!=="prepare"||last?.status!=="prepare"||next.activeEnemy!==last.activeEnemy)pick([]);
+   if(action&&last&&next.commandApplied===true&&next.revision===last.revision+1){
+    const changed=storyPulse(last,next);
+    if(changed)setPulse(changed);
+   }else if(!last||next.revision!==last.revision)setPulse(undefined);
    current.current=next;show(next);requireSync(false);
   }catch(cause){
    if(!live.current)return;
@@ -154,6 +190,11 @@ function App(){
   const timer=window.setTimeout(()=>queue(old=>old[0]?.id===reaction.id?old.slice(1):old),480);
   return ()=>window.clearTimeout(timer);
  },[reaction]);
+ useEffect(()=>{
+  if(!pulse)return;
+  const timer=window.setTimeout(()=>setPulse(undefined),2300);
+  return ()=>window.clearTimeout(timer);
+ },[pulse]);
  const blocked=busy||resync||!!reaction;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);
  const combat=story?.status==="combat"&&story.combat,prepare=story?.status==="prepare"&&story.combat;
@@ -164,10 +205,11 @@ function App(){
  const fight=story?.choices.find(c=>c.id==="fight");
  return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision}>
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
+  {pulse&&<StorySignal pulse={pulse}/>}
   {(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&!error&&<p className="mire-loading" role="status">Сверяем записи у гати…</p>}
   {story&&combat?<Combat story={story} battle={combat} blocked={blocked} send={send} command={attempt} pending={pending} reaction={reaction}/>:
-  story&&prepare?<div className="mire-preparing"><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
+  story&&prepare?<div className="mire-preparing"><section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}><small>СЕЙЧАС</small><h2>{story.objective}</h2></section><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);
      if(n<0)return idx<0?values:values.filter((_,i)=>i!==idx);
@@ -175,23 +217,27 @@ function App(){
      return supply?.enabled&&values.length<3&&values.filter(x=>x===id).length<supply.quantity?[...values,id]:values;
     })} start={()=>send("fight",{itemIds:picked})}
     story={{enemyName:prepare.enemy.name,portrait:art==="gatekeeper"?local("gatekeeper-portrait"):enemyFrame(art,"warning").url,
-      note:prepare.enemy.tacticHint,startLabel:fight?.label??"Начать бой",canStart:!!fight}}/>
+      note:story.knowledge??prepare.enemy.tacticHint,startLabel:fight?.label??"Начать бой",canStart:!!fight}}/>
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
    </div>:
   story&&<div className="mire-book">
-   <header className="mire-cover" style={{"--mire-cover":`url("${cover}")`} as CSSProperties}>
+   <header key={story.episode+":"+story.status} className="mire-cover" style={{"--mire-cover":`url("${cover}")`} as CSSProperties}>
     {isDiscovery&&<img src={local("gatekeeper-portrait")} alt="Гатейник"/>}
     {story.activeEnemy&&["aftermath","decision"].includes(story.status)&&<img src={enemyFrame(art,"defeated").url} alt=""/>}
     <div><small>ГНИЛАЯ ТОПЬ</small><h1>{story.status==="decision"?"После победы":story.status==="aftermath"?"Противник повержен":story.status==="complete"?"Гать пройдена":title}</h1>
      {story.episodeData?.text&&!["locked","report","pending","complete","decision","aftermath","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
    </header>
-   <section className="mire-goal" aria-label="Текущая цель"><small>СЕЙЧАС</small><h2>{story.objective}</h2>{story.note&&<p role="status">{story.note}</p>}</section>
+   <section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}><small>СЕЙЧАС</small><h2>{story.objective}</h2>{story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}</section>
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&<a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>}
+   {story.decisionLabel&&<aside className="mire-epilogue" aria-label="Судьба переправы">
+    <img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>
+    <div><small>{story.epilogue?"БОРИСЛАВ · ПОСЛЕДСТВИЯ":"ТВОЁ РЕШЕНИЕ"}</small><h2>{story.decisionLabel}</h2>
+    {story.epilogue&&<p>{story.epilogue}</p>}</div></aside>}
    {story.trophy&&<section className="mire-trophy" aria-label="Сюжетная награда"><img src={local("gatekeeper-trophy")} alt=""/><div>
     <small>ТРОФЕЙ</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
    <ChoiceButtons choices={story.choices} busy={blocked} send={send}/>
-   <Journal story={story}/>
+   <Journal story={story} pulse={pulse}/>
   </div>}
  </main>;
 }

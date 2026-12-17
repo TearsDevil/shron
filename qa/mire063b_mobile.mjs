@@ -115,6 +115,7 @@ async function scenario(width,height){
  try{
   let s=await select("investigate");await shot("01-investigation");
   s=await select("follow");s=await select("read_tracks");
+  await page.locator('.mire-signal[data-signal="evidence"]').getByText("Новая улика").waitFor();
   const card=page.locator('button[data-clue="patrol_track"]');
   await card.click();await shot("02-clue",card);
   s=await select("inspect_patrol");
@@ -122,6 +123,8 @@ async function scenario(width,height){
    s=await select("listen_mavka");await shot("03-mavka");
    s=await select("cancel");
   }
+  s=await select("bypass_mavka");
+  await page.locator('.mire-signal[data-signal="evidence"]').getByText("Новое знание").waitFor();
   s=await select("approach_bolotnik");s=await fight();
   await page.locator(".combat-stage[data-render=pixi]").waitFor();await shot("04-bolotnik");
   if(width===390){
@@ -152,7 +155,10 @@ async function scenario(width,height){
   }
   s=await battleLoop(s);assert.equal(s.status,"aftermath",JSON.stringify(s));
   s=await select("proceed");s=await select("read_marks");s=await select("examine_order");
-  s=await select("discover");assert.ok(s.bossDiscovered);await shot("05-gatekeeper");
+  s=await select("discover");assert.ok(s.bossDiscovered);
+  await page.locator('.mire-signal[data-signal="arrival"]').getByText("Гатейник найден").waitFor();
+  await shot("05-gatekeeper");
+  s=await select("hail_keeper");assert.match(s.note,/трижды стучали/);
   s=await select("home");
   if(width===390){
    fixture("rest");fixture("low");
@@ -180,10 +186,17 @@ async function scenario(width,height){
   }
   s=await fight();s=await battleLoop(s,{boss:true});
   assert.equal(s.status,"decision",JSON.stringify(s));assert.equal(s.trophy.status,"earned");
+  await page.locator('.mire-signal[data-signal="victory"]').waitFor();
+  await page.getByRole("region",{name:"Текущая цель"}).getByText(/Реши судьбу переправы/).waitFor();
   await shot("08-victory");await shot("09-decision",page.locator('[data-choice="secret"]'));
   s=await select(width===390?"secret":width===402?"burn":"restore");
+  await page.locator('.mire-signal[data-signal="decision"]').waitFor();
+  await page.getByRole("region",{name:"Текущая цель"}).getByText(/Вернись в избу к Бориславу/).waitFor();
   s=await select("home");s=await select("report");
   assert.equal(s.status,"complete");assert.equal(s.trophy.status,"granted");assert.ok(s.readyForNext);
+  await page.locator('.mire-signal[data-signal="trophy"]').waitFor();
+  await page.getByRole("region",{name:"Текущая цель"}).getByText(/новая область пока не открыта/).waitFor();
+  await page.getByRole("complementary",{name:"Судьба переправы"}).getByText(s.epilogue,{exact:true}).waitFor();
   await shot("10-trophy",page.getByRole("region",{name:"Сюжетная награда"}));
   const log=page.getByText("Летопись",{exact:true});
   await log.click();await shot("11-chronicle",log);

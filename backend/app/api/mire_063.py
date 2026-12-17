@@ -175,6 +175,14 @@ def display(char, s, items, *, draining, applied=False):
             response["evidence"].append(dict(id=key,found=True,**info))
         elif key in story.REQUIRED:
             response["evidence"].append(dict(id=key,found=False,name="Неизвестное свидетельство",text=""))
+    if s.get("activeEnemy") == story.BOSS and "silt_path" in s["optional"] and combat:
+        phase = combat["enemy"].get("phase") or {}
+        if sstatus == "prepare":
+            response["knowledge"] = "Тропа под илом: запомни, как настил проседает после широкого замаха."
+        elif sstatus == "combat" and phase.get("number") == 3:
+            response["knowledge"] = ("Тропа под илом: настил под ним просел. Можно нанести сильный удар."
+                                     if combat["enemy"]["intent"]["id"] == "brace" else
+                                     "Тропа под илом: дождись, пока после замаха он потеряет опору.")
     if s.get("discovered"):
         response["bossDiscovered"] = True
     if combat:

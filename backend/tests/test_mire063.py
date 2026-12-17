@@ -260,3 +260,48 @@ async def test_display_goal_matches_server_actions(status, episode, at_hut, drai
     if status in {"pending","complete"}:
         assert view["epilogue"] == story.content()["decisions"][decision]["note"]
         assert view["decisionLabel"] == story.content()["decisions"][decision]["label"]
+
+
+async def test_optional_knowledge_adds_a_line_not_a_gate(isolated):
+    c,ss=isolated
+    id,h=await player(c,ss)
+    async with ss() as db:
+        char=await db.get(Character,id)
+        state=story.initial()
+        state.update(status="investigation",episode="sluice",atHut=False,discovered=True,
+                     clues=list(story.REQUIRED),defeated=["bog_wraith"],optional=["silt_path","ferryman_name"])
+        char.status=CharacterStatus.EXPEDITION
+        char.narrative={**char.narrative,story.KEY:state}
+        await db.commit()
+    v=await get(c,h)
+    assert {choice["id"] for choice in v["choices"]} == {"prepare_boss","home","hail_keeper"}
+    v=await run(c,h,v,"hail_keeper")
+    assert "трижды стучали" in v["note"]
+    assert not any(choice["id"]=="hail_keeper" for choice in v["choices"])
+    assert "Еремей" in v["chronicle"][-1]
+    v=await run(c,h,v,"prepare_boss")
+    assert "проседает" in v["knowledge"]
+    assert "fight" in {choice["id"] for choice in v["choices"]}
+
+
+@pytest.mark.parametrize("decision,relation",[("restore","building"),("burn","protective"),("secret","discreet")])
+async def test_each_outcome_persists_borislav_epilogue(isolated,decision,relation):
+    c,ss=isolated
+    id,h=await player(c,ss)
+    async with ss() as db:
+        char=await db.get(Character,id)
+        state=story.initial()
+        state.update(status="decision",episode="sluice",atHut=False,discovered=True,
+                     rewardStatus="earned",clues=list(story.REQUIRED),defeated=[story.BOSS],
+                     optional=["hidden_order"] if decision=="secret" else [])
+        char.narrative={**char.narrative,story.KEY:state}
+        await db.commit()
+    v=await run(c,h,await get(c,h),decision)
+    v=await run(c,h,v,"home")
+    await run(c,h,v,"report")
+    v=await get(c,h)
+    chosen=story.content()["decisions"][decision]
+    assert v["status"]=="complete" and v["decision"]==decision and v["communityStance"]==relation
+    assert v["decisionLabel"]==chosen["label"] and v["epilogue"]==chosen["note"]
+    assert v["chronicle"].count(chosen["chronicle"])==1
+    assert (await items_by_code(ss,id))[story.TROPHY["code"]]==1
