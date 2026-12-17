@@ -68,3 +68,48 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58064/ready
           CHROME="$(which google-chrome)" node qa/mire064_live_smoke.mjs
+  natural-real-clock:
+    if: github.head_ref == 'release/0.6.4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: shron_release064_natural_ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      APP_ENV: production
+      MIRE063_MODE: "on"
+      ENABLE_MIRE063_LIVE: "true"
+      BOT_TOKEN: 123456:LOCAL_TEST_BOT
+      SECRET_KEY: release-064-only-local-github-natural-no-other-use
+      DATABASE_URL: postgresql+asyncpg://postgres:test@127.0.0.1:5432/shron_release064_natural_ci
+      SHRON_MIRE_WIDTH: "390"
+      SHRON_RELEASE_IDLE_BUDGET: "3600"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and start disposable game
+        run: |
+          (cd frontend && npm ci && npm run build)
+          (cd backend && pip install . && alembic upgrade head)
+          npm install --no-save playwright-core
+      - name: Ordinary hero, real elapsed time, no save manipulations
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58064 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58064/ready
+          CHROME="$(which google-chrome)" node qa/mire064_natural.mjs
