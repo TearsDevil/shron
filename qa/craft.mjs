@@ -166,7 +166,7 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.17 · Сервер 0.5.17").waitFor();
+  await page.getByText("Клиент 0.5.18 · Сервер 0.5.18").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
@@ -178,7 +178,7 @@ try {
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.17 · Сервер 0.5.17").waitFor();
+  await page.getByText("Клиент 0.5.18 · Сервер 0.5.18").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -237,6 +237,12 @@ try {
       return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }),"occlusion "+id);
   }
+  const wallShelf=page.locator(".layered .wall-shelves");
+  assert.ok(await wallShelf.evaluate(el=>{
+    const shelf=el.getBoundingClientRect(), scene=el.parentElement.getBoundingClientRect();
+    const relativeY=(shelf.top-scene.top)/scene.height;
+    return relativeY>=.40 && relativeY<=.44 && shelf.left-scene.left<scene.width*.06;
+  }),"shelf should be below hanging herbs and on the left wall");
   const fixtures=await page.locator(".layered .stove,.layered .woodpile,.layered .chest").evaluateAll(nodes=>
     Object.fromEntries(nodes.map(el=>[el.classList.contains("woodpile")?"logs":el.classList.contains("stove")?"stove":"chest",
       [parseFloat(el.style.left),parseFloat(el.style.top)]])));
@@ -314,13 +320,38 @@ try {
   const places=page.locator(".region-map button");
   await places.first().waitFor();
   assert.equal(await places.count(),8);
+  assert.equal(await page.locator(".region-map [data-stop=main]").count(),5);
+  assert.equal(await page.locator(".region-map [data-stop=branch]").count(),3);
+  assert.equal(await page.locator(".region-map .main-road").count(),5);
   await page.locator(".region-map img").evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
   for(let i=7;i>=0;i--){
     await places.nth(i).click();
     assert.equal(await page.locator(".danger-band strong").textContent(),await places.nth(i).locator("span").textContent());
     assert.equal(await page.locator(".region-map [aria-pressed=true]").count(),1);
+    assert.equal(await page.locator(".map-finds li").count(),3);
+    assert.match(await page.locator(".region-detail").innerText(),/Опасность [1-4]\/4/);
   }
-  await page.locator(".region-map").evaluate(el=>el.scrollIntoView({block:"center"}));
+
+  await page.locator(".region-stop").filter({hasText:"Капище расколотого Идола"}).click();
+  assert.match(await page.locator(".map-unlocks").innerText(),/0\/3.*След Хранителей|0\/3[\s\S]*след Хранителей/);
+  assert.match(await page.locator(".map-unlocks").innerText(),/Исправная броня/);
+  assert.equal(await page.locator(".depart-road").count(),0);
+  if(process.env.MAP_SHOTS)await shot("map-locked");
+  await page.waitForFunction(()=>{
+    const rect=document.querySelector(".map-finds").getBoundingClientRect();
+    const panel=document.querySelector(".prep").getBoundingClientRect();
+    return rect.top>=panel.top && rect.bottom<=panel.bottom;
+  });
+  await page.getByRole("button",{name:"К карте",exact:true}).click();
+  await page.waitForFunction(()=>{
+    const heading=Array.from(document.querySelectorAll(".roads h2")).find(el=>el.textContent==="Карта долины");
+    return heading===document.activeElement && heading.getBoundingClientRect().top>=document.querySelector(".prep").getBoundingClientRect().top;
+  });
+  await page.locator(".region-stop").filter({hasText:"Чернолесье"}).click();
+  assert.match(await page.locator(".map-finds").innerText(),/Сухой сук/);
+  assert.match(await page.locator(".depart-road").innerText(),/Чернолесье/);
+  if(process.env.MAP_SHOTS)await shot("map-finds");
+  await page.getByRole("button",{name:"К карте",exact:true}).click();
   await shot("prep");
   await page.locator(".destination").first().click();
   await page.getByText(/Идти по следу/).click();
@@ -383,6 +414,17 @@ try {
       }
       await shot("deposit");}
     await page.locator(".wax-close").click();
+    if(selector===".fixture.stove"){
+      const foreground=await page.locator(".layered").evaluate(scene=>{
+        const hero=scene.querySelector(".traveller:not(.neighbor)"), stove=scene.querySelector(".fixture.stove");
+        return {foot:Math.round(parseFloat(hero.style.top)*9.6), order:Number(getComputedStyle(hero).zIndex),
+          plinth:Number(getComputedStyle(stove).zIndex), anchor:Math.round(parseFloat(stove.style.top)*9.6)};
+      });
+      assert.equal(foreground.foot,651);
+      assert.ok(foreground.order>foreground.plinth && foreground.plinth<foreground.anchor,
+        "hero in front of stove must not be hidden by art padding: "+JSON.stringify(foreground));
+      await shot("stove-front");
+    }
   }
   const spriteURL=await figure.getAttribute("src");
   await page.locator(".fixture.door").click();

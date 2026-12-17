@@ -16,6 +16,28 @@ kit = cfg["kit"]
 supplies = {"field_wrap":"Повязка", "tonic":"Настой", "antivenom":"Противоядие",
             "trail_ration":"Паёк", "dried_catch":"Вяленая рыба"}
 
+# A suggested story itinerary, not an additional gate. The stable region
+# array indices still identify routes in saved expeditions and commands.
+map_notes = {
+    "REG_045_BLACKWOODS": (1, True, "Первая разведка. Собери растопку и сырьё для простых рецептов.", ("dry_branch", "wolf_sinew", "raw_firewood")),
+    "REG_045_ROTTEN_MIRE": (2, True, "Поищи болотные материалы. Здесь можно встретить путника, чья судьба отзовётся позже.", ("bog_amber", "iron_strip", "bast")),
+    "REG_045_ABANDONED_GRAVEYARD": (2, False, "Поищи след Хранителей для дороги к Капищу и материалы для ремесла.", ("ash_dust", "bone_splinters", "scrap_metal")),
+    "REG_045_DEAD_VILLAGE": (3, False, "Обыщи покинутые дворы ради припасов для шитья и ремонта.", ("rags", "rusty_nails", "hazel_rod")),
+    "REG_045_STONE_MEZHA": (3, True, "Исследуй старые межевые знаки. Здесь есть ещё один след Хранителей для дороги к Капищу.", ("forged_spike", "bog_amber", "scrap_metal")),
+    "REG_045_DROWNED_MILL": (3, False, "Поищи металл и крепкую древесину в затопленных развалинах.", ("iron_strip", "bog_oak", "scrap_metal")),
+    "REG_045_SHATTERED_IDOL_SHRINE": (4, True, "Разберись, что случилось с Межевым Идолом и как это связано с разломом.", ("eternal_ember", "bog_amber", "ash_dust")),
+    "REG_045_ROOT_RIFT": (5, True, "Проверь, что скрывается под корнями. Здесь встречаются материалы для дальнейшего ремесла.", ("forged_spike", "bog_oak", "eternal_ember")),
+}
+
+
+def regional_loot(region_id):
+    return {cfg["loot"][code] for event in events.values() if event["region_id"] == region_id
+            for choice in event["choices"] for outcome in choice["outcomes"] if outcome["probability"] > 0
+            for code in outcome.get("loot_gain", [])}
+
+
+map_loot = {region["id"]: regional_loot(region["id"]) for region in regions}
+
 
 def allowed(obj, flags):
     return (all(k in flags for k in obj.get("required_flags", []))
@@ -44,11 +66,21 @@ def plan(raw):
                                     label=" · ".join([c["text"],*needs])))
             at_home.append(dict(title=event["title"],text=event["description"],choices=choices))
     fate=saga.journal(raw)
-    return dict(home=at_home,hints=saga.hints(raw,regions),last=fate.get("last"),
+    hints = saga.hint_entries(raw, regions)
+    completed = raw.get("road_count", 0)
+    mapped = []
+    for r in regions:
+        step, main, purpose, spotlight = map_notes[r["id"]]
+        mapped.append(dict(name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"],
+                           countNeeded=r["need"], clueRequired=bool(r["any"]),
+                           clueFound=bool(set(r["any"]).intersection(raw.get("road_flags", []))),
+                           step=step, main=main, purpose=purpose,
+                           loot=[{"code": code, "name": core.materials[code]["name"]} for code in spotlight
+                                 if code in map_loot[r["id"]]],
+                           hints=[label for region_id, label in hints if region_id == r["id"]]))
+    return dict(home=at_home,hints=[label for _,label in hints],last=fate.get("last"),
                 finished=[saga.endings[k]["title"] for k in fate.get("complete",{}).values()],
-                formats=formats, completed=raw.get("road_count",0),
-                regions=[dict(name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"])
-                         for r in regions])
+                formats=formats, completed=completed, regions=mapped)
 
 
 def equipped(items):

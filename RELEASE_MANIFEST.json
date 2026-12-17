@@ -1,8 +1,8 @@
 {
-  "version": "0.5.17",
-  "rollback": "cf693c0dc321ab7275dc34d7b400a4b8b787d024",
-  "rollback_deploy": "dep-dchomkqvcj2c73cojudg",
+  "version": "0.5.18",
+  "rollback": "840e21103a9e3d6698979e39b770d41372e39dcf",
+  "rollback_deploy": "dep-dchqhv6q1p3s73dg7t50",
   "revision": "0003_last_hearth",
-  "requires": "0.5.16",
-  "changes": "Расстановка печи, дров и ларя; предварительная загрузка клети. Без миграций и изменений баланса."
+  "requires": "0.5.17",
+  "changes": "Карта восьми дорог и исправления избы: подход к печи, столкновения и высота полок. Без миграций, изменений маршрутов и баланса."
 }

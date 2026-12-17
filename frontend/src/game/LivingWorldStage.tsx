@@ -101,8 +101,8 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
     if(cellar) return cellarArt[id as "stairs"|"workbench"];
     return (id==="chest"?"/assets/056/":"/assets/052/")+layers[id]+".png";
   };
-  const object = (id:string, x:number,y:number,width:number,height:number) =>
-    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:(layered||cellar)?(id==="hatch_stand"?1:y):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
+  const object = (id:string, x:number,y:number,width:number,height:number,depth=y) =>
+    (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:(layered||cellar)?(id==="hatch_stand"?1:depth):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
       aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
         <img className="prop" alt="" src={roomArt(id)}/>
         {id==="stove"&&lit&&<span className="flames"/>}
@@ -118,11 +118,13 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
     </> : <>
       {layered ? <>
         <img className="rafters" src="/assets/0511/rafters.webp" alt=""/>
-        <img className="wall-herbs" src="/assets/0511/herbs.webp" alt=""/>
+        <img className="wall-shelves" src="/assets/0511/herbs.webp" alt=""/>
         <img className="woodpile" style={{...feet([258,627]),zIndex:628}} src="/assets/0511/woodpile.webp" alt=""/>
         {object("bed",97,852,208,161)}
         {object("door",448,612,119,210)}
-        {object("stove",171,658,182,262)}
+        {/* The PNG includes lower transparent padding; sort by the plinth,
+             not the art anchor, so a hero on the floor in front stays visible. */}
+        {object("stove",171,658,182,262,628)}
         {object("chest",329,651,108,104)}
         {object("hatch_stand",290,798,152,99)}
       </> : <>

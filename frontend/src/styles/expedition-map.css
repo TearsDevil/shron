@@ -1,0 +1,28 @@
+.hearth .roads .map-intro{font-size:13px;color:#edce9c}
+.hearth .roads .map-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;color:#edce9c;font-size:13px;margin:6px 0}
+.hearth .roads .region-map{list-style:none;padding:9px 8px;margin:0;display:grid;gap:7px;isolation:isolate;border:1px solid #765236;border-radius:4px;background:linear-gradient(#1b130cd9,#22170ce8),url(/assets/0510/parchment.jpg) center/cover}
+.region-map>li{position:relative;display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.region-map>li:not(:last-child)::after{content:"";position:absolute;z-index:-1;top:24px;bottom:-32px;left:25%;border-left:2px solid #bc925f;pointer-events:none}
+.region-map .side-roads{position:relative;display:grid;gap:4px;padding-left:9px;border-left:1px dashed #bb9061}
+.region-map .side-roads::before{content:"";position:absolute;left:-13px;top:21px;width:13px;border-top:1px dashed #bb9061}
+.hearth .roads .region-map .region-stop{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:1px 5px;width:100%;margin:0;padding:4px;text-align:left;background:#25190f;border:1px solid #84623e;border-radius:4px;box-shadow:none;color:#f7e4c2;text-shadow:none;font:bold 13px/1.12 Georgia,serif;overflow-wrap:anywhere}
+.hearth .roads .region-map .region-stop[aria-pressed=true]{border-color:#ffcf80;background:#53351b;box-shadow:inset 0 0 0 1px #ffcf80;color:#fff4db}
+.hearth .roads .region-map .region-stop:focus-visible{outline:2px solid #fff4db;outline-offset:1px}
+.region-map .region-stop img{grid-row:span 2;width:36px;height:34px;border-radius:2px;object-fit:cover}
+.hearth .roads .region-map .region-stop small{color:#d8b484;font:11px/1.1 system-ui,sans-serif}
+.region-detail{margin:8px 0;padding:9px 10px;background:#1a110cdd;border:1px solid #745335;border-radius:4px}
+.region-detail .region-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.region-detail .region-title>div{min-width:0;overflow-wrap:anywhere}
+.hearth .roads .region-detail .back-to-map{flex:none;width:auto;padding-inline:7px;font:13px Georgia,serif}
+.region-detail .map-finds em{font-size:12px;font-style:normal;color:#d4a875}
+.region-detail .map-finds ul,.region-detail .map-unlocks{list-style:none;padding:0;margin:5px 0}
+.region-detail .map-finds ul{display:flex;flex-wrap:wrap;gap:4px 8px}
+.region-detail .map-finds li{max-width:100%;padding:2px 6px;background:#352317;border:1px solid #775638;border-radius:4px}
+.region-detail .map-finds .goods{gap:4px}
+.region-detail .map-finds .goods>span:last-child{clip-path:none;position:static;width:auto;height:auto;white-space:normal;font-size:13px}
+.region-detail .map-hints{margin-block:8px}
+.region-detail .map-unlocks li{font-size:13px;line-height:1.55;padding-left:17px;position:relative}
+.region-detail .map-unlocks li::before{content:"◇";position:absolute;left:1px;color:#e3aa70}
+.region-detail .map-unlocks li[data-met=true]::before{content:"✓";color:#adc688}
+.route-blocked{color:#f3be91}
+@media(max-width:365px){.hearth .roads .region-map .region-stop{grid-template-columns:23px minmax(0,1fr);font-size:12px}.region-map .region-stop img{width:23px;height:28px}.hearth .roads .region-map .region-stop small{font-size:10px}}

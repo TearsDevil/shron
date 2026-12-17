@@ -121,18 +121,11 @@
 .workshop[data-fire] button.fixture.stairs:after{left:73%;top:71%}
 .hearth-scene.layered button.fixture.chest .prop{object-fit:contain;object-position:center bottom}
 
-.hearth .roads .region-map{clear:both;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px;background:#bea276 url(/assets/0510/parchment.jpg) center/cover;box-shadow:inset 0 0 12px #331a08}
-.hearth .roads .region-map button{display:flex;align-items:center;flex-direction:column;background:#ebcf9cdf;color:#29180c;border:1px solid #5d3d24;border-radius:1px;font:bold 12px/1.12 Georgia;padding:0 0 4px;overflow-wrap:anywhere;text-shadow:none;box-shadow:none}
-.hearth .roads .region-map button[aria-pressed=true]{outline:2px solid #ffc366;background:#522d15;color:#ffe7b9}
-.region-map img{display:block;width:100%;height:43px;object-fit:cover;margin-bottom:3px}
-.region-map span{padding:0 2px}
-.hearth .region-map button small{font:12px Georgia;color:inherit}
 .danger-band{padding:9px 0;font-size:15px}
 .danger-band i{display:inline-block;width:7px;height:7px;margin:0 3px;transform:rotate(45deg);background:#e09c50}
 .trip-progress{width:100%;height:7px;accent-color:#de9e51}
 .hearth .forest .road-notice{border-left:3px solid #b37e41;background:#150e0abf;padding:7px 10px}
 .hearth .trail-choices button{display:block;min-height:48px;text-align:left;color:#ffe0af;background:#29170f url(/assets/055/panel.png) center/100% 100%;border:none;padding:13px 10%;font:16px/1.3 Georgia;text-shadow:0 2px 3px #000}
-@media(max-width:365px){.hearth .roads .region-map{grid-template-columns:repeat(2,minmax(0,1fr));max-height:182px;overflow-y:auto}}
 
 .route-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#ffe2aa;font:17px Georgia}
 .route-heading span{flex:none;font-size:14px}
@@ -140,11 +133,11 @@
 .hearth .forest .loot .goods>span:last-child{clip-path:none;position:static;width:auto;height:auto}
 .hearth .trail-choices button:active{filter:brightness(1.2)}
 
-.layered :is(.rafters,.wall-herbs,.woodpile){position:absolute;pointer-events:none;filter:brightness(.87) drop-shadow(0 3px 3px #0a06049c)}
+.layered :is(.rafters,.wall-shelves,.woodpile){position:absolute;pointer-events:none;filter:brightness(.87) drop-shadow(0 3px 3px #0a06049c)}
 .layered .rafters{inset:0 0 auto;width:100%;height:76.04%;z-index:910}
-.layered .wall-herbs{left:13.7%;top:26.46%;width:20.37%;height:13.85%;z-index:300}
+.layered .wall-shelves{left:3.7%;top:42%;width:16.5%;height:11.6%;z-index:300}
 .layered .woodpile{transform:translate(-50%,-100%);width:10%;height:7.25%}
-.layered.night :is(.rafters,.wall-herbs,.woodpile){filter:brightness(.58) saturate(.67)}
+.layered.night :is(.rafters,.wall-shelves,.woodpile){filter:brightness(.58) saturate(.67)}
 .layered .elder{top:68.65%}
 .layered .fixture.hatch_stand .prop[src$="descent.webp"]{height:165%;top:-65%}
 .layered .fixture.stove:before,.layered .fixture.chest:before,.layered .fixture.door:before{content:"";position:absolute;inset:79% 0 -2%;background:radial-gradient(ellipse,#110b06aa,transparent 70%);pointer-events:none}

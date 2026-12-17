@@ -18,6 +18,34 @@ def test_links_and_choices():
                 assert not o.get("injury") or o["injury"] in x.cfg["wounds"]
 
 
+def test_map_previews_tell_existing_rules_without_mutating_save():
+    from copy import deepcopy
+    raw = {"road_count": 4, "road_flags": ["FLAG_045_SAVED_MIRE_TRAVELER"],
+           "rescue_turn": 1, "edge": {"region": 7, "mode": 1, "encounter": "pending"}}
+    original = deepcopy(raw)
+    mapped = x.plan(raw)["regions"]
+    assert raw == original
+    assert [r["name"] for r in mapped] == [r["name"] for r in x.regions]
+    assert sorted(r["step"] for r in mapped if r["main"]) == list(range(1, 6))
+    assert {r["step"] for r in mapped if not r["main"]} == {2, 3}
+    for actual, preview in zip(x.regions, mapped):
+        assert preview["lock"] == x.lock(raw, actual)
+        assert preview["countNeeded"] == actual["need"]
+        assert preview["purpose"] and len(preview["loot"]) == 3
+        assert {it["code"] for it in preview["loot"]} <= x.regional_loot(actual["id"])
+        assert all(it["name"] == survival.materials[it["code"]]["name"] for it in preview["loot"])
+    assert mapped[6]["clueRequired"] and not mapped[6]["clueFound"] and mapped[6]["lock"]
+    assert not mapped[7]["lock"]
+    raw["road_flags"].append("FLAG_045_MEZHA_CLUE_FOUND")
+    assert x.plan(raw)["regions"][6]["clueFound"]
+    assert not x.plan(raw)["regions"][6]["lock"]
+    assert x.saga.hints(raw,x.regions) == x.plan(raw)["hints"]
+    for region_id, hint in x.saga.hint_entries(raw, x.regions):
+        targets = [i for i, r in enumerate(x.regions) if r["id"] == region_id]
+        if targets:
+            assert hint in mapped[targets[0]]["hints"]
+
+
 @pytest.mark.parametrize("phase",["day","night"])
 def test_starter_routes(phase):
     raw={}
@@ -111,3 +139,34 @@ def test_long_campaign_and_equipment_gates():
     assert not x.prepared([blade,coat],3)
     x.settle(hero,raw,edge,True)
     assert raw["road_count"]==100
+
+
+def test_advanced_hero_can_start_original_shrine_route_only_with_working_armor():
+    from app.models.game import ItemCategory
+
+    # An existing hero has four completed routes and the clue from the Stone Boundary.
+    raw = {"road_count": 4, "road_flags": ["FLAG_045_MEZHA_CLUE_FOUND"]}
+    index = 6  # Same command index as before the new map.
+    shrine = x.plan(raw)["regions"][index]
+    assert x.regions[index]["id"] == "REG_045_SHATTERED_IDOL_SHRINE"
+    assert shrine["tier"] == 4 and shrine["clueRequired"] and shrine["clueFound"] and not shrine["lock"]
+
+    blade = SimpleNamespace(category=ItemCategory.WEAPON, equipped_slot="weapon",
+                            durability=3, max_durability=10, template_code="spiked_club", genetics={})
+    coat = SimpleNamespace(category=ItemCategory.ARMOR, equipped_slot="body",
+                           durability=3, max_durability=10, template_code="hide_coat", genetics={})
+    supplies = [SimpleNamespace(category=ItemCategory.RESOURCE, template_code=code,
+                                quantity=3, equipped_slot=None)
+                for code in sorted({item["material"] for item in x.kit.values()})]
+
+    edge = {"phase": "night", "visited": []}
+    x.start(raw, edge, "road:6:0", [blade, coat, *supplies])
+    assert edge["region"] == index and edge["mode"] == 0
+    assert x.destinations(raw, edge) == [index]
+
+    coat.durability = 0
+    for gear in ([blade], [blade, coat]):
+        blocked = {"phase": "night", "visited": []}
+        with pytest.raises(HTTPException, match="броня"):
+            x.start(raw, blocked, "road:6:0", [*gear, *supplies])
+        assert blocked == {"phase": "night", "visited": []}
