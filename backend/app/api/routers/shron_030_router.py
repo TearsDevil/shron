@@ -1,5 +1,6 @@
 from app.domains.world import mire060, survival
 from app.domains.world.edge import advance, present
+from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
 import json
 import math
 import time
@@ -65,7 +66,7 @@ def view(char):
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
     if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
         result["position"]=[185,765]
-    if st.chapter_completed or (char.onboarding_step >= 5 and (not raw or raw.get("resident"))):
+    if st.chapter_completed or (char.onboarding_step >= 5 and (not (raw.keys() - {COMBAT_TEST_KEY}) or raw.get("resident"))):
         if not trip:
             from app.domains.world.expedition import plan
             result["roads"] = plan(raw)

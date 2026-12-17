@@ -19,6 +19,7 @@ from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.hut import router as hut_router
 from app.api.crafting import router as crafting_router
+from app.api.combat_061 import router as combat_061_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
 from app.bot.telegram import router as telegram_router, run_telegram
@@ -72,6 +73,7 @@ app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(hut_router)
 app.include_router(crafting_router)
+app.include_router(combat_061_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
 app.include_router(telegram_router)
