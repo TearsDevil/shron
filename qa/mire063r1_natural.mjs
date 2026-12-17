@@ -259,6 +259,24 @@ async function scenario(width,height){
   s=await select("approach_bolotnik");s=await fight();
   await page.locator(".combat-stage[data-render=pixi]").waitFor();await shot("04-bolotnik");
   if(width===390){
+   const initial=(await read("/v063/mire"));
+   // A concurrent hut read, old-shell refresh and attempted hut action may run
+   // while this story tab is active; none is allowed to advance a turn.
+   const oldTab=await page.context().newPage();
+   try{
+    await oldTab.goto(origin);
+    await oldTab.locator(".tma-shell").waitFor();
+    await Promise.all([read("/hut/snapshot"),read("/v030/snapshot")]);
+    const old=await read("/v030/snapshot");
+    const denied=await api.post("/v030/command",{headers,data:{revision:old.revision,action:"depart:overgrown_edge"}});
+    assert.equal(denied.status(),409);
+    const stable=await read("/v063/mire");
+    assert.equal(stable.viewerId,expected.id);
+    assert.deepEqual(stable.combat,initial.combat);
+    assert.equal(await page.locator(".mire-shell").getAttribute("data-revision"),String(initial.revision));
+   }finally{await oldTab.close();}
+  }
+  if(width===390){
    // Commit a real turn, lose only the reply; reload from server, not client memory.
    let committed=false;
    const fault=async route=>{

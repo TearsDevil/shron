@@ -141,7 +141,7 @@ try {
     await metric.send("Network.emulateNetworkConditions",{offline:false,latency:220,downloadThroughput:192000,uploadThroughput:96000});
   }
   release();
-  await page.getByRole("button",{name:"Травница"}).waitFor();
+  await page.getByRole("button",{name:"Женщина",exact:true}).waitFor();
   if(process.argv[2]==="320"){
     await metric.send("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     console.log("Offline gate and throttled sign-in passed");
@@ -182,8 +182,9 @@ try {
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
-  await page.getByRole("button",{name:"Травница"}).click();
+  await page.getByRole("button",{name:"Женщина",exact:true}).click();
   await shot("create");
+  for(let i=0;i<2;i++)await page.getByRole("button",{name:"Продолжить",exact:true}).click();
   await page.getByText("Начать историю").click();
   await page.getByText("«Где я?»").waitFor();await shot("story");
   // Reload only after the server has acknowledged the choice.
@@ -617,11 +618,73 @@ try {
   await page.locator(".kit button").first().click();
   assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
   await page.locator(".wax-close").click();
+  if(process.env.SHRON_COMBINED_QA==="1"){
+    const {execFileSync}=await import("node:child_process");
+    const {fileURLToPath}=await import("node:url");
+    execFileSync("python",[fileURLToPath(new URL("./combined060_seed.py",import.meta.url)),process.argv[2]]);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await firstRoad.waitFor();
+  }
   for(const selector of [".fixture.chest",".fixture.stove"]){
+    const testLate=selector===".fixture.chest" && process.env.SHRON_COMBINED_QA==="1";
+    const hutPattern="**/hut/snapshot";
+    let releaseLate, captureLate, stale;
+    const holdLate=new Promise(resolve=>{releaseLate=resolve});
+    const capturedLate=new Promise(resolve=>{captureLate=resolve});
+    const delayLate=async route=>{
+      if(stale)return route.continue();
+      const response=await route.fetch();
+      stale=await response.json();
+      captureLate();
+      await holdLate;
+      await route.fulfill({response,headers:{...response.headers(),"x-shron-qa":"old-snapshot"}});
+    };
+    if(testLate)await page.route(hutPattern,delayLate);
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
     if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
       await stock.waitFor();
+      if(testLate){
+        try {
+          await Promise.race([capturedLate,new Promise((_,reject)=>setTimeout(()=>reject(new Error("no background hut snapshot")),3000))]);
+          assert.equal(await page.locator("main.hearth").getAttribute("aria-busy"),"false");
+          await page.getByRole("button",{name:"Внести",exact:true}).click();
+          const selectable=stock.getByRole("button",{name:"Зола ×1",exact:true});
+          await selectable.waitFor();
+          const codeBefore=(await selectable.getAttribute("aria-label")).replace(/ ×\d+$/,"");
+          await selectable.click();
+          const request=page.waitForResponse(r=>r.url().endsWith("/hut/community")&&r.request().method()==="POST");
+          await page.getByRole("button",{name:"Внести в ларь · 1 шт.",exact:true}).click();
+          const response=await request;
+          assert.equal(response.status(),200);
+          const key=response.request().postDataJSON().code;
+          assert.equal(key,"ash_dust");
+          const live=(await response.json()).snapshot;
+          const count=s=>s.me.inventory.filter(i=>i.template_code===key).reduce((n,i)=>n+i.quantity,0);
+          assert.equal(count(live),count(stale)-1);
+          assert.equal(live.hut.shared_storage[key],(stale.hut.shared_storage[key]||0)+1);
+          const rendered=()=>stock.locator("button").evaluateAll(items=>items.map(el=>el.getAttribute("aria-label")));
+          const expected=count(live)?codeBefore+" ×"+count(live):null;
+          const applied=()=>page.waitForFunction(([label,qty])=>{
+            const values=[...document.querySelectorAll(".coffer-tray .stock button")].map(el=>el.getAttribute("aria-label"));
+            return qty ? values.includes(qty) : !values.some(value=>value?.startsWith(label+" ×"));
+          },[codeBefore,expected],{timeout:1500});
+          await applied();
+          const arrived=page.waitForResponse(r=>r.url().endsWith("/hut/snapshot")&&r.headers()["x-shron-qa"]==="old-snapshot",{timeout:2500});
+          releaseLate();
+          await (await arrived).finished();
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+          const after=await rendered();
+          assert.equal(after.includes(codeBefore+" ×"+count(stale)),false,"late server snapshot rolled back the deposited item");
+          if(expected)assert.ok(after.includes(expected));
+          await shot("late-snapshot");
+          await page.getByRole("button",{name:"Запасы",exact:true}).click();
+          console.log("Combined late /hut/snapshot arrived after real item transfer without rolling it back",process.argv[2]);
+        } finally {
+          releaseLate();
+          await page.unroute(hutPattern,delayLate);
+        }
+      }
       assert.ok(await stock.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length>=4&&el.scrollWidth<=el.clientWidth+1));
       assert.doesNotMatch(await stock.innerText(),/×0\b|Дверь/);
       assert.equal(await page.locator(".coffer-tray .socket img[hidden]").count(),0);
