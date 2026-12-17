@@ -71,7 +71,11 @@ def matrix():
         if seed is None:
             assert REPORTED in common, "independent regression no longer reproduces on legacy rules"
         else:
+            assert not common, (seed, common)
             universal_across_seeds &= common
+            for kit in SERVICEABLE:
+                for move in ("attack", "guard"):
+                    assert blind(start(kit, seed), (move,))[0] != "victory", (seed, kit, move)
         for kit in KITS:
             values = []
             for hp, wraps in ((90,0),(76,0),(76,2)):
