@@ -166,19 +166,19 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.15 · Сервер 0.5.15").waitFor();
+  await page.getByText("Клиент 0.5.16 · Сервер 0.5.16").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
     assert.equal(res.headers()["cache-control"],path.startsWith("/assets")?"no-cache":"no-store");
   }
   await shot("versions");
-  await page.route("**/health",r=>r.fulfill({json:{version:"0.5.16"}}));
+  await page.route("**/health",r=>r.fulfill({json:{version:"0.5.17"}}));
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.15 · Сервер 0.5.15").waitFor();
+  await page.getByText("Клиент 0.5.16 · Сервер 0.5.16").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");

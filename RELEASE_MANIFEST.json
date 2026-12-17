@@ -1,8 +1,8 @@
 {
-  "version": "0.5.15",
-  "rollback": "31e5f672dc25a3ea2f721380323d6be52de635a7",
-  "rollback_deploy": "dep-dchfocgm7kps73avc8h0",
+  "version": "0.5.16",
+  "rollback": "947b11eec29d23d40df3e285dd3168fd410afc6d",
+  "rollback_deploy": "dep-dchnromq1p3s73d7nmmg",
   "revision": "0003_last_hearth",
-  "requires": "0.5.14",
-  "changes": "Сумка, общий ларь и сравнение экипировки. Без миграций."
+  "requires": "0.5.15",
+  "changes": "Новый интерфейс верстака. Без миграций и изменений баланса."
 }
