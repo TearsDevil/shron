@@ -38,3 +38,17 @@
 .community .duty-card-text small{margin-top:4px;color:#f1d6b1;font:11px/1.28 system-ui,sans-serif;letter-spacing:0}
 .community .duty-mark{margin-top:4px;color:#ffdc91;font:700 11px/1.2 system-ui,sans-serif}
 @media(max-width:365px){.community .duty-card img{width:18px;height:23px}.community .duty-card{padding-inline:5px;gap:4px}}
+
+/* Council marks hang from one rail instead of three identical panels. */
+.community .council{grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #a87b4c77}
+.community .council .council-marker{display:grid;place-items:center;gap:3px;min-width:0;min-height:56px;margin:0;padding:4px 2px 6px;background:none;border:0;border-bottom:2px solid transparent;color:#ead4ae;font:bold 14px/1.1 Georgia;text-shadow:0 2px 3px #201005}
+.community .council .council-marker img{width:32px;height:29px;object-fit:contain;filter:drop-shadow(0 3px 4px #1c130d)}
+.community .council .council-marker[aria-pressed=true]{border-bottom-color:#ffd185;background:radial-gradient(ellipse at 50% 70%,#a56a3259,transparent 71%);color:#ffe7b0}
+.community .hut-project{border:0;border-radius:0;border-bottom:1px solid #a87b4c72;background:linear-gradient(112deg,#58361a51,#23171124 70%);padding:6px 4px 10px}
+.community .hut-project-heading>img{width:51px;height:55px}
+.community .hut-project-heading>div{min-width:84px}
+.community .hut-project .hut-fold{border:0;border-radius:0;background:none;margin-bottom:0}
+.community .hut-project .hut-fold>summary,.community .hut-residents+.hut-fold>summary{background:none;border-radius:0;border-top:1px solid #a87b4c5c}
+.community .hut-residents+.hut-fold{border:0;background:none}
+.community .hut-project .hut-fold-body{padding-top:2px}
+.tma-shell .oak-modal.community .chronicle-hut-pages summary{color:#302016}

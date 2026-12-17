@@ -12,6 +12,7 @@ import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
+import "../styles/expedition-art.css";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
@@ -274,7 +275,7 @@ export function MobileShell030() {
         <input maxLength={32} aria-label="Имя" placeholder="Имя" value={name} onChange={e=>rename(e.target.value)}/>
         <button className="primary" disabled={busy || !name.trim()} onClick={()=>command(choice.id)}>Начать историю</button>
       </section>
-    : state.done && packing ? <section className="story-panel prep expedition-panel">
+    : state.done && packing ? <section className="story-panel prep expedition-panel journey-book">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
         {(state.fever || state.alarm || state.poison>0 || state.recover>0) && <aside className="expedition-warning" aria-label="Перед выходом" role="status">
           {state.fever && <p>Лихорадка · расход сил на действия +25%</p>}
@@ -341,6 +342,12 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
  const hints=roads.hints.length;
  const hintLabel=hints===1?"след":hints>=2&&hints<=4?"следа":"следов";
  return <div className="roads">
+   <ExpeditionMap regions={roads.regions} region={region} completed={roads.completed} gear={{weapon,armor}} pick={pick}>
+   <div className="road-options" role="group" aria-label="Длина пути">{roads.formats.map((item,i)=>
+     <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
+   <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
+   <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
+   </ExpeditionMap>
    {!!(roads.home.length+roads.hints.length+roads.finished.length+Number(!!roads.last)) && <div className="expedition-notes" role="group" aria-label="Путевые записи">
      {roads.last && <ExpeditionFold key={roads.last} title="Последняя запись" preview={roads.last.split(" · ")[0]}>
        <p>{roads.last}</p>
@@ -353,12 +360,6 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
        <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
      </ExpeditionFold>)}
    </div>}
-   <ExpeditionMap regions={roads.regions} region={region} completed={roads.completed} gear={{weapon,armor}} pick={pick}>
-   <div className="road-options">{roads.formats.map((item,i)=>
-     <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
-   <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
-   <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
-   </ExpeditionMap>
  </div>
 }
 type Edge={road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
@@ -372,11 +373,13 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
  function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}){
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
    const reason=cost>e.energy?"Не хватает сил":missing?"Нет припасов":"";
-   return <button key={id} disabled={busy||!!reason} onClick={()=>send(id)}>{label}{cost>0?" · "+cost:""}
+   return <button key={id} className="journey-choice" data-journey-action={id.startsWith("path:")?"path":id==="home"?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
+     disabled={busy||!!reason} onClick={()=>send(id)}>{label}{cost>0?" · "+cost:""}
      {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
  }
- return <section className="story-panel forest expedition-panel" key={e.event?.title||e.visited.length}>
+ return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} key={e.event?.title||e.visited.length}>
+   {(e.road||e.area)&&<div className="journey-landscape" aria-hidden="true"/>}
    {e.road && <div className="road-hud">
      <div className="route-heading"><strong>{e.title}</strong><span>{e.solved||0} из {e.limit}</span></div>
      {!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}

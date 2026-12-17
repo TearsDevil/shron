@@ -1,7 +1,7 @@
-# Схрон · выпуск 0.5.19
+# Схрон · выпуск 0.5.20
 
-[Контрольная точка 0.5.19](docs/SHRON_0519.md) · [PR 43: первая дорога и интерфейс](https://github.com/TearsDevil/shron/pull/43). Установленную версию, SHA и время смотреть в PR и /health.
-Точка отката приложения: 0.5.18, `8abd4690b74d8a7afd935663bed3db3bb3b0285a`, Render `dep-dchqqueq1p3s73dh6otg`.
+[Контрольная точка 0.5.20](docs/SHRON_0520.md) · [Запись об установке](https://github.com/TearsDevil/shron/pull/44#issuecomment-7805243195). Установленный коммит: `1218f302e7015ffc90e8a5f1be66a0f88eb624de`. Версию и SHA сверять в Render и /health.
+Точка отката приложения: 0.5.19, `de92dd318433378c08dfcccadbb70043a52ab234`, Render `dep-dchsbo2vcj2c73d3g8j0`.
 
 [Передача](docs/WORKBENCH_NEXT.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
 

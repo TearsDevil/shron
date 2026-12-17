@@ -13,6 +13,14 @@ const art:Record<string,string>={
  "Мёртвая деревня":"village","Затопленная мельница":"mill","Капище расколотого Идола":"idol","Разлом под корнями":"rift",
 };
 
+const landscape:Record<string,string>={
+ "Чернолесье":"forest_camp","Гнилая топь":"rotting_marsh","Заброшенный погост":"burnt_graveyard",
+ "Мёртвая деревня":"abandoned_well","Капище расколотого Идола":"ancient_sanctum",
+};
+
+const mapArt=(name:string)=>"/assets/0510/"+(art[name]||"parchment")+".jpg";
+const regionArt=(name:string)=>landscape[name]?"/assets/042/bg_"+landscape[name]+".webp":mapArt(name);
+
 type Gear = {weapon:boolean;armor:boolean};
 
 export function gearNeed(place:Region,gear:Gear) {
@@ -47,7 +55,7 @@ export function ExpeditionMap({regions,region,completed,gear,pick,children}:{
  const missing=gearNeed(selected,gear);
  const routeStatus=(place:Region)=>place.lock?"Закрыто":gearNeed(place,gear)?"Нужно снаряжение":"Доступно";
  const destination=(place:Region,i:number)=><button type="button" key={place.name} className="region-stop"
-   data-stop={place.main?"main":"branch"} aria-pressed={i===region} onClick={event=>{
+   data-stop={place.main?"main":"branch"} data-locked={!!place.lock} aria-pressed={i===region} onClick={event=>{
      pick(i);
      const keyboard=event.detail===0;
      requestAnimationFrame(()=>{
@@ -55,12 +63,12 @@ export function ExpeditionMap({regions,region,completed,gear,pick,children}:{
        if(keyboard) details.current?.focus({preventScroll:true});
      });
    }}>
-   <img alt="" src={"/assets/0510/"+(art[place.name]||"parchment")+".jpg"} width="48" height="38"/>
+   <img alt="" src={mapArt(place.name)} width="150" height="96" decoding="async"/>
    <span>{place.name}</span><small>{i===next?(gearNeed(place,gear)?"Цель · ":"Совет · "):""}{place.tier}/4 · {routeStatus(place)}</small>
  </button>;
  return <>
    <h2 ref={mapHeading} tabIndex={-1}>Карта долины</h2>
-   <p className="map-intro">Сюжетная дорога подсказывает следующий шаг. По открытым тропам можно идти в любом порядке.</p>
+   <p className="map-intro">Иди по сюжетной дороге или выбери любую открытую тропу.</p>
    <div className="map-key"><b>Сюжетная дорога</b><span>Боковые тропы</span></div>
    <ol className="region-map" aria-label="Маршруты долины">
      {steps.map(step=>{
@@ -74,6 +82,9 @@ export function ExpeditionMap({regions,region,completed,gear,pick,children}:{
      })}
    </ol>
    <div className="danger-band region-detail" ref={details} tabIndex={-1} aria-live="polite">
+     <div className="region-plate" aria-hidden="true">
+       <img alt="" src={regionArt(selected.name)} width="320" height="90" decoding="async"/>
+     </div>
      <div className="region-title">
        <div><strong>{selected.name}</strong> · Опасность {selected.tier}/4
          <small>{selected.enemy} · Зачтено маршрутов: {completed}</small></div>

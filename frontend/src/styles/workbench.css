@@ -54,3 +54,101 @@
   .workbench-modal .bench-header{min-height:53px}
   .workbench-modal .patterns button{flex-basis:44%}
 }
+
+/* A forge alcove, leather recipe slips and a timber work surface. Stay scoped
+   to this modal: the shared bag and community item treatment is unchanged. */
+.tma-shell .oak-modal.workbench-modal{
+  background:linear-gradient(180deg,#20140eee,#130e0a 43%),var(--timber) center/cover;
+  border:solid transparent 7px;border-image:url(/assets/055/panel.png) 48 55 48 55 fill / 17px round;
+  border-radius:0;padding:5px;
+}
+.workbench-modal .bench-header{
+  min-height:59px;gap:7px;isolation:isolate;
+  background:linear-gradient(90deg,#18100bc4,#180f0a94 55%,#180f0a70),url(/assets/056/vault.jpg) center 61%/cover;
+  box-shadow:inset 0 -12px 14px #150c07a8;
+}
+.workbench-modal .bench-header>img{width:63px;height:53px;filter:drop-shadow(0 3px 4px #0e0805)}
+.workbench-modal .bench-header h2 span{border-inline-start:1px solid #b58050;padding-inline-start:6px;margin-inline-start:4px}
+.workbench-modal .bench-modes{
+  gap:4px;padding:2px 0;border-bottom:1px solid #79502e;
+}
+.workbench-modal .bench-modes button{
+  display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;border-bottom:2px solid transparent;
+  border-radius:0;box-shadow:none;padding:2px;color:#dac19a;
+}
+.workbench-modal .bench-modes button[aria-pressed=true]{
+  outline:none;border-color:#ffc47a;color:#ffe9b6;background:linear-gradient(transparent,#7d4d296d);
+}
+.workbench-modal .bench-modes button img{width:26px;height:25px;margin:0;object-fit:contain}
+.workbench-modal .bench-practice .guild{
+  margin:3px 0 0;padding:0 1px 3px;align-items:center;gap:2px;
+  background:linear-gradient(transparent 46%,#9a62304c 46%,#110905ab 68%,transparent 68%);
+}
+.workbench-modal .bench-practice .guild button{
+  border-radius:46%;min-width:0;min-height:44px;background:radial-gradient(ellipse,#614327,#29190e 70%);
+  border:1px solid #8b623e;box-shadow:inset 0 0 5px #180d07;
+}
+.workbench-modal .bench-practice .guild button[aria-pressed=true]{
+  border-color:#ffca7e;box-shadow:inset 0 0 7px #c18b4d,inset 0 0 0 2px #603c24;
+}
+.workbench-modal .bench-practice .guild img{height:30px;width:auto;max-width:100%;aspect-ratio:auto}
+.workbench-modal .bench-trade{font-size:13px;border-bottom:1px dashed #9a6f4766}
+.workbench-modal .patterns{
+  align-items:stretch;gap:4px;margin:5px 0 7px;padding:3px 3px 5px;scrollbar-width:thin;
+}
+.workbench-modal .patterns button{
+  flex:0 0 clamp(98px,34%,146px);min-height:81px;display:grid;align-content:start;justify-items:center;gap:3px;
+  padding:4px 3px 5px;background:linear-gradient(#493021,#261a13);
+  border:1px solid #795435;border-radius:4px 4px 10px 10px;box-shadow:inset 0 1px #bc8e5855,0 2px #100905;
+  text-shadow:0 1px #130a03;color:#e8c99e;font-size:12px;
+}
+.workbench-modal .patterns button[aria-pressed=true]{
+  outline:none;border-color:#e4a95c;background:radial-gradient(ellipse at 50% 33%,#83502a,#3a261c 77%);
+  box-shadow:inset 0 0 0 1px #ffc87a54,0 2px #100905;color:#fff0c9;
+}
+.workbench-modal .patterns .socket,
+.workbench-modal .bench-product .socket,
+.workbench-modal .ingredients .socket{
+  width:40px;height:40px;border-radius:50%;clip-path:none;outline:0;box-shadow:none;
+  background:radial-gradient(ellipse,#d09c5361,#44261955 58%,transparent 70%);
+}
+.workbench-modal .patterns .goods{gap:0;max-width:100%;text-align:center}
+.workbench-modal .patterns .goods img:not(.atlas-cell img),
+.workbench-modal .bench-product .goods img:not(.atlas-cell img),
+.workbench-modal .ingredients .goods img:not(.atlas-cell img){object-fit:contain;filter:drop-shadow(0 2px 2px #130b04)}
+.workbench-modal .patterns .recipe-base{color:#d7ac81;margin:0;font-size:11px}
+.workbench-modal .patterns .recipe-availability{margin:0;color:#f1bea6;font-size:10px}
+.workbench-modal .patterns .recipe-availability[data-ready=true]{color:#e8d8a4}
+.workbench-modal .bench-plan{
+  padding:6px 7px 7px;border-radius:5px;border-color:#876344;
+  background:radial-gradient(ellipse at 45% 21%,#67472d7a,transparent 71%),
+    linear-gradient(#1b130cd9,#1c130edb),var(--timber) center/cover;
+}
+.workbench-modal .bench-product{display:grid;gap:0;padding:0;background:transparent;border:0}
+.workbench-modal .bench-product .goods{align-items:center;gap:7px;min-height:45px}
+.workbench-modal .bench-product .socket{width:51px;height:48px}
+.workbench-modal .bench-product .socket>img{width:44px;height:44px}
+.workbench-modal .bench-forecast{padding:1px 0 3px;border-bottom:1px solid #96704e77;color:#efcea2;font-size:11px}
+.workbench-modal .bench-plan .ingredients{gap:4px;margin:5px 0}
+.workbench-modal .bench-plan .ingredients li{
+  padding:1px 2px 3px;background:radial-gradient(ellipse at 50% 27%,#7452308d,transparent 71%);
+  border:0;border-bottom:2px solid #9a7e4f80;
+}
+.workbench-modal .bench-plan .ingredients li[data-missing=true]{border-bottom-color:#b56b50;background:radial-gradient(ellipse at 50% 27%,#80432c8c,transparent 71%)}
+.workbench-modal .bench-plan .ingredients .socket{width:36px;height:35px}
+.workbench-modal .bench-plan .ingredients .socket>img{width:30px;height:30px}
+.workbench-modal .ingredients .goods-label{font-size:12px;line-height:1.15}
+.workbench-modal .ingredients li small{font-size:10px}
+.workbench-modal .bench-missing{margin:3px 0;font-size:11px}
+.workbench-modal .bench-extra{border-color:#80614185}
+.workbench-modal .bench-extra summary{padding-inline:6px}
+.workbench-modal button:focus-visible{outline:2px solid #ffda92;outline-offset:-2px}
+/* Override the shared texture frame (loaded after section styles) in these two rails. */
+.tma-shell .workbench-modal :is(.bench-modes,.patterns) button{border-image:none}
+@media(max-width:350px){
+  .workbench-modal .bench-header{min-height:53px}
+  .workbench-modal .bench-header>img{width:53px;height:44px}
+  .workbench-modal .patterns button{gap:2px;min-height:76px;padding-block:2px}
+  .workbench-modal .patterns .socket{width:36px;height:35px}
+  .workbench-modal .bench-plan{padding-block:5px}
+}
