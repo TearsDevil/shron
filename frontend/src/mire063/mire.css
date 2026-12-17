@@ -83,3 +83,6 @@
 .mire-shell .combat-hud{padding-bottom:calc(7px + var(--mire-safe-bottom))}
 .mire-shell .mire-book,.mire-shell .mire-preparing{padding-bottom:calc(12px + var(--mire-safe-bottom))}
 .mire-shell[data-view=battle] .mire-sync{top:calc(35px + var(--mire-safe-top))}
+/* A signal is a small journal row rather than an overlay on Telegram's header.
+   Inside battle only the HUD reports phase/reaction, never over the arena. */
+.mire-shell .mire-signal{position:relative;inset:auto;z-index:auto;justify-self:auto;margin:4px 9px 0 auto;min-height:33px;width:max-content}

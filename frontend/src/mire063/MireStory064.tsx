@@ -72,7 +72,7 @@ function Meter({label,value,max,tone}:{label:string;value:number;max:number;tone
 function ChoiceButtons({choices,busy,send}:{choices:Choice[];busy:boolean;send:(action:string)=>void}){
  return <div className="mire063-actions">{choices.map(c=><button key={c.id} type="button" data-choice={c.id} disabled={busy} onClick={()=>send(c.id)}>{c.label}</button>)}</div>;
 }
-function Combat({story,battle,blocked,send,command,pending,reaction}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent}){
+function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse}){
  const [pouch,open]=useState(false);
  const supplies=battle.supplies?.filter(i=>i.selected>0)??[];
  const art=enemyArt(story.activeEnemy??battle.enemy.id);
@@ -94,7 +94,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction}:{story:Mire
    <div className="combat-vitals"><Meter label="Здоровье" value={battle.player.hp} max={battle.player.maxHp} tone="hero"/>
     <Meter label="Силы" value={battle.player.stamina} max={battle.player.maxStamina} tone="energy"/></div>
    {!!battle.player.effects?.length&&<div className="combat-condition">{battle.player.effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
-   <div className="mire-reactions" role="status">{reaction?eventText(reaction):battle.lastEvent??story.note}</div>
+   <div className="mire-reactions" role="status">{reaction?eventText(reaction):pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note}</div>
    {story.knowledge&&<details className="mire-combat-knowledge"><summary>Знание болота</summary><p>{story.knowledge}</p></details>}
    {pouch&&<div className="combat-supply-drawer" aria-label="Взятые припасы">{supplies.map(item=><button key={item.id} type="button"
     disabled={blocked||!item.enabled} onClick={()=>send("use",{itemId:item.id})}><ItemMark code={item.code} fallback="✚"/><span>{item.name} ×{item.selected}{item.reason&&<small>{item.reason}</small>}</span></button>)}</div>}
@@ -213,11 +213,11 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const fight=story?.choices.find(c=>c.id==="fight");
  return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision}>
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
-  {pulse&&<StorySignal pulse={pulse}/>}
+  {pulse&&!combat&&<StorySignal pulse={pulse}/>}
   {(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status">Сверяем записи у гати…</p>}
-  {story&&combat?<Combat story={story} battle={combat} blocked={blocked} send={send} command={attempt} pending={pending} reaction={reaction}/>:
+  {story&&combat?<Combat story={story} battle={combat} blocked={blocked} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
   story&&prepare?<div className="mire-preparing"><section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}><small>СЕЙЧАС</small><h2>{story.objective}</h2></section><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);
