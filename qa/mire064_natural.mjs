@@ -117,8 +117,8 @@ async function scenario(width,height){
   if(!c)return 0;
   let points=0;
   for(const o of c.outcomes??c.possible_outcomes??[]){
-   const pr=o.probability??o.weight??1;
-   points+=pr*((o.loot_gain??[]).reduce((n,k)=>n+(wanted[cards.loot[k]??k]??1),0)
+   const pr=o.probability??o.chance??o.weight??1;
+   points+=pr*((o.loot_gain??[]).reduce((n,k)=>n+(wanted[k]??wanted[cards.loot[k]??k]??1),0)
        -(o.hp_loss??o.hp_damage??0)*.15-(o.force_early_return_recommended?4:0));
   }
   return points-.03*(choice.stamina_cost??0);
@@ -145,15 +145,17 @@ async function scenario(width,height){
  }
  assert.ok(main.roads.completed>0,"A normal expedition must be credited");
  // Gathering is done via real choices and stock, not seeded loot.
- for(let i=0;i<20;i++){
+ const gatheringStock=m=>Object.fromEntries(["dry_branch","bast","rawhide_strap"].map(k=>[k,quant(m,k)]));
+ for(let i=0;i<25;i++){
    const m=await hut();
+   console.log("REAL STOCK",JSON.stringify({trip:metrics.trips,...gatheringStock(m)}));
    if(quant(m,"rawhide_strap")&&quant(m,"dry_branch")>=3&&quant(m,"bast")>=11)break;
    await collect("depart:overgrown_edge",{rawhide_strap:!quant(m,"rawhide_strap")?140:2,
       dry_branch:quant(m,"dry_branch")<3?18:1,bast:quant(m,"bast")<11?23:2,hazel_rod:2,bog_amber:7},8);
  }
  let m=await hut();
  metrics.chosenMaterials=Object.fromEntries(["dry_branch","bast","rawhide_strap","hazel_rod","bog_amber","rusty_nails","wolf_sinew"].map(k=>[k,quant(m,k)]));
- assert.ok(quant(m,"dry_branch")>=2&&quant(m,"bast")>=11&&quant(m,"rawhide_strap"),JSON.stringify(metrics));
+ assert.ok(quant(m,"dry_branch")>=3&&quant(m,"bast")>=11&&quant(m,"rawhide_strap"),JSON.stringify(metrics));
  const craft=async code=>{
    const m=await hut(), book=await read("/crafting/book"), slots=recipe[code].slots;
    const find=k=>{const x=m.inventory.find(i=>i.template_code===k);assert.ok(x,"Missing "+k);return x.id};

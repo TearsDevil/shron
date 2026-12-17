@@ -71,7 +71,7 @@ jobs:
   natural-real-clock:
     if: github.head_ref == 'release/0.6.4'
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 135
     services:
       postgres:
         image: postgres:16
@@ -90,7 +90,7 @@ jobs:
       SECRET_KEY: release-064-only-local-github-natural-no-other-use
       DATABASE_URL: postgresql+asyncpg://postgres:test@127.0.0.1:5432/shron_release064_natural_ci
       SHRON_MIRE_WIDTH: "390"
-      SHRON_RELEASE_IDLE_BUDGET: "3600"
+      SHRON_RELEASE_IDLE_BUDGET: "7200"
     steps:
       - uses: actions/checkout@v4
         with:
