@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 const chromiumBinary = process.env.CHROME ? {args:[], executablePath:()=>process.env.CHROME} : (await import("@sparticuz/chromium")).default;
 
 const url = "http://127.0.0.1:58000";
+const {version} = JSON.parse(readFileSync(new URL("../RELEASE_MANIFEST.json",import.meta.url),"utf8"));
 const botToken = "123456:LOCAL_TEST_BOT";
 function initData(id) {
   const parts = new URLSearchParams({ auth_date: Math.floor(Date.now()/1000).toString(),
@@ -166,7 +168,7 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.20 · Сервер 0.5.20").waitFor();
+  await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
@@ -178,7 +180,7 @@ try {
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.20 · Сервер 0.5.20").waitFor();
+  await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
