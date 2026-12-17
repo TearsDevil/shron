@@ -253,12 +253,13 @@ async def test_display_goal_matches_server_actions(status, episode, at_hut, drai
     from types import SimpleNamespace
     from app.models.game import CharacterGender
 
-    char = SimpleNamespace(narrative={}, gender=CharacterGender.MALE, hp=100,
+    char = SimpleNamespace(id="test-hero", narrative={}, gender=CharacterGender.MALE, hp=100,
                            max_hp=100, stamina=100, max_stamina=100)
     s = story.initial()
     s.update(status=status, episode=episode, atHut=at_hut, decision=decision,
              activeEnemy=story.BOSS, defeated=["bog_wraith"], discovered=True)
     view = mire_063.display(char,s,[],draining=drain)
+    assert view["viewerId"] == "test-hero"
     assert fragment in view["objective"]
     assert {choice["id"] for choice in view["choices"]} == actions
     assert (view["status"] == "paused") == (status == "available" and drain)
