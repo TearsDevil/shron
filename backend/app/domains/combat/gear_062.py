@@ -25,7 +25,7 @@ ARMOR = {
 DOCTYPE = {
     "pressure": {"id": "pressure", "label": "Натиск", "note": "Сильный замах опасен. Быстрая рубка полезна вне защиты.",
                  "pattern": ("strike", "heavy", "brace"), "hp": 110, "strike": 15, "heavy": 29},
-    "bulwark": {"id": "bulwark", "label": "Заслон", "note": "Колющий удар проходит заслон. На сильный неколющий удар по щиту отвечает контратакой.",
+    "bulwark": {"id": "bulwark", "label": "Заслон", "note": "Копьё проходит заслон. Против щита жди открытого хода или уклонись от замаха, чтобы открыть бок.",
                 "pattern": ("brace", "strike", "brace", "heavy"), "hp": 126, "strike": 19, "heavy": 26},
 }
 

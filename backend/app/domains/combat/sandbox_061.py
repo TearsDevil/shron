@@ -102,6 +102,17 @@ def view(state):
             "lastEvent": state["lastEvent"], "reward": deepcopy(state["reward"]),
             "turnEvents": deepcopy(state.get("turnEvents", [])), "enemyProfiles": gear_062.doctrines()}
     if is_062:
+        if state["status"] == "active":
+            openings = state.get("opening", False)
+            payload["enemy"]["tacticHint"] = (
+                ("Щит смещён: бей сбоку сильным ударом." if gear_062.effective(state["loadout"], state["condition"])[2] == "blunt" else "Щит смещён: открыт бок.") if openings else
+                "Под щитом береги силы. Сильный неколющий удар вызовет ответ." if profile["id"] == "bulwark" and state["intent"] == "brace" else
+                ("Уклонись: щит откроет бок." if state.get("flankPrepared") else "Уклонись от замаха; брешь даёт предварительная защита.") if profile["id"] == "bulwark" and state["intent"] == "heavy" else
+                "Страж открыт после движения." if state["intent"] == "strike" else
+                "Прикройся или уклонись." if state["intent"] == "heavy" else
+                "Сильный удар пробивает защиту."
+            )
+            payload["enemy"]["opening"] = bool(openings)
         payload["loadout"] = gear_062.show(state["loadout"], state["condition"])
         payload["enemy"]["profile"] = profile
     return payload
@@ -168,6 +179,9 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         armor = condition_bonus(stats["armor"], condition["armor"])
         damage_type = "blunt"
     old_effect = state.get("effect")
+    flank = bool(is_062 and profile == "bulwark" and state.get("opening") and intent == "brace")
+    nxt["opening"] = bool(is_062 and profile == "bulwark" and state.get("flankPrepared") and intent == "heavy" and action == "dodge")
+    nxt["flankPrepared"] = bool(is_062 and profile == "bulwark" and intent == "brace" and action == "guard")
     nxt["effect"] = {"heavy": "exposed", "guard": "covered"}.get(action)
     enrage = state["enemyHp"] <= (enemy_stats["hp"] if enemy_stats else ENEMY_HP) * .4
     _set_meter(nxt,"stamina",nxt["stamina"]-action_cost(state,action),"stamina","player",source=action)
@@ -176,7 +190,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     action_note = ""
     if action == "attack":
         dealt = 11 + power
-        if intent == "brace":
+        if flank and damage_type != "blunt":
+            dealt += 4 if damage_type == "slash" else 2
+            action_note = "Ты ударил в открытый бок"
+        elif intent == "brace":
             before_brace = dealt
             dealt = dealt - 2 if is_062 and damage_type == "pierce" and profile == "bulwark" else dealt // 2
             if is_062 and profile == "bulwark" and damage_type == "blunt":
@@ -188,7 +205,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     elif action == "heavy":
         # The long wind-up is a poor trade against a telegraphed heavy strike.
         dealt = (31 if intent == "brace" else 17 if intent == "strike" else 12) + power
-        if intent == "brace":
+        if flank:
+            dealt = {"pierce": 33, "slash": 25, "blunt": 28}[damage_type] + power
+            action_note = "Ты ударил в открытый бок"
+        elif intent == "brace":
             if is_062:
                 if profile == "bulwark":
                     dealt = {"pierce": 33, "slash": 21, "blunt": 20}[damage_type] + power
@@ -231,7 +251,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         _set_meter(nxt,"poison",nxt["poison"]-1,"poison","player",source="tick")
     if intent == "brace":
         pose = "hurt" if action == "heavy" else "defend"
-        if is_062 and profile == "bulwark" and action == "heavy" and damage_type != "pierce":
+        if is_062 and profile == "bulwark" and action == "heavy" and damage_type != "pierce" and not flank:
             received = max(1, 34 - armor - (4 if old_effect == "covered" else 0))
             _set_meter(nxt,"hp",max(0,nxt["hp"]-received),"damage","player",source="recoil")
             _armor_hit(nxt, stats, condition, 9, is_062=True, source="recoil")
@@ -248,7 +268,9 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             raw -= 4
         if action == "dodge":
             _record(nxt, "dodge", "player", amount=raw, source="enemy")
-            action_note = "Ты ушёл из-под удара"
+            action_note = "Ты ушёл из-под удара и открыл бок стража" if nxt["opening"] else "Ты ушёл из-под удара"
+            if nxt["opening"]:
+                _record(nxt, "opening", "enemy", source="flank", after=1)
         else:
             if action == "guard":
                 before_guard = raw

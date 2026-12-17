@@ -39,3 +39,19 @@ def test_actual_recoil_poison_per_element_wear_and_terminal_frames():
     defeat = combat.advance({**start(), "hp":1}, "guard")
     assert defeat["turnEvents"][-1]["type"]=="defeat"
     assert [e["amount"] for e in defeat["turnEvents"] if e["type"]=="damage"]==[1]
+
+
+def test_bulwark_two_turn_setup_opens_one_safe_heavy():
+    from app.domains.combat import gear_062, sandbox_061 as battle
+    base = battle.advance(battle.initial(), "start", gear_062.build_loadout([]), enemy_profile="bulwark")
+    # Brace, strike, brace; no flask or rare gear.
+    for move in ("guard", "guard", "guard"):
+        base = battle.advance(base, move)
+    assert base["intent"] == "heavy" and base["flankPrepared"]
+    opened = battle.advance(base, "dodge")
+    assert battle.view(opened)["enemy"]["opening"]
+    assert any(event["type"] == "opening" for event in opened["turnEvents"])
+    hit = battle.advance(opened, "heavy")
+    assert not battle.view(hit)["enemy"]["opening"]
+    assert hit["enemyHp"] < opened["enemyHp"]
+    assert all(event.get("source") != "recoil" for event in hit["turnEvents"])
