@@ -1,23 +1,23 @@
-"""Test-only, transactional story combat; does not share pilot or expedition saves."""
+"""Transactional story combat; isolated pilot state and opt-in Telegram release."""
 from collections import Counter
 from copy import deepcopy
-import ipaddress
-import re
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.combat_061 import owned
-from app.api.hut import Database, UserId, load_character
-from app.core.config import settings
+from app.api.hut import Database, load_character
+from app.domains.auth.telegram import bearer_claims, session_user
+from app.ws.manager import ws_manager
 from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative.repository_030 import restore
 from app.domains.world import mire063 as story, mire060, survival
-from app.models.game import CharacterStatus, Item, ItemCategory
+from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v063/mire", include_in_schema=False)
 
@@ -30,27 +30,21 @@ class Command(BaseModel):
     itemId: uuid.UUID | None = None
 
 
-def sandbox(db):
-    # Inspect the real binding, not a trusted-looking configured URL.
-    url = db.get_bind().url
-    try:
-        local = ipaddress.ip_address(url.host or "").is_loopback
-    except ValueError:
-        local = False
-    if (settings.app_env.lower() not in {"development", "test"} or
-            not local or url.query or url.drivername != "postgresql+asyncpg" or
-            not re.fullmatch(r"shron_mire063(?:_[a-z0-9_]+)?", url.database or "")):
+def actor(db, authorization):
+    scope = story.binding_scope(db.get_bind().url)
+    if scope is None:
         raise HTTPException(404, "Не найдено")
+    claims = bearer_claims(authorization)
+    if scope == "live" and claims.get("auth") != "telegram":
+        raise HTTPException(401, "Открой игру заново через Telegram")
+    return session_user(claims), scope
 
 
-def mode_for(saved):
-    if settings.mire063_mode == "on":
-        return False
-    if story.unfinished(saved):
-        return True  # off must not strand an isolated, already-started attempt
-    if settings.mire063_mode == "drain":
-        return True
-    raise HTTPException(404, "Не найдено")
+def mode_for(saved, scope):
+    mode = story.runtime_mode(saved, scope)
+    if mode is None:
+        raise HTTPException(404, "Не найдено")
+    return mode == "drain"
 
 
 def complete_old(char, raw):
@@ -59,7 +53,8 @@ def complete_old(char, raw):
 
 def here(char, raw):
     return (not raw.get("edge") and char.status in {CharacterStatus.IDLE, CharacterStatus.INFIRMARY}
-            and raw.get("room", char.room_location or "izba") == "izba")
+            and raw.get("room", char.room_location or "izba") == "izba"
+            and raw.get("arrive_at", 0) <= time.time())
 
 
 def story_loadout(char, items):
@@ -196,12 +191,12 @@ def display(char, s, items, *, draining, applied=False):
 
 
 @router.get("")
-async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
-    sandbox(db)
+async def snapshot(db: AsyncSession = Database, authorization: str | None = Header(default=None)):
+    user_id, scope = actor(db, authorization)
     char = await load_character(db,user_id)
     raw = char.narrative or {}
     saved = raw.get(story.KEY)
-    draining = mode_for(saved)
+    draining = mode_for(saved, scope)
     state = deepcopy(saved) if saved else story.initial()
     if not saved and not complete_old(char,raw):
         state.update(status="locked",clues=[])
@@ -308,12 +303,21 @@ async def reward(db,char,s,items,action):
 
 
 @router.post("/command")
-async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database):
-    sandbox(db)
+async def command(body: Command, db: AsyncSession = Database, authorization: str | None = Header(default=None)):
+    user_id, scope = actor(db, authorization)
+    # A new loot or trophy row references the hut. Keep the existing hut →
+    # character → items lock order rather than acquiring FK locks backwards.
+    hut = None
+    if body.action in {"home", "report", "claim"}:
+        hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
+        if hut_id is not None:
+            hut = await db.get(Hut,hut_id,with_for_update=True)
     char = await load_character(db,user_id,lock=True)
+    if body.action in {"home", "report", "claim"}:
+        require(hut is not None and hut.id == char.hut_id,"Состав избы изменился")
     raw = dict(char.narrative or {})
     saved = raw.get(story.KEY)
-    draining = mode_for(saved)
+    draining = mode_for(saved, scope)
     require(saved or complete_old(char,raw),"Сначала заверши маршрут старой гати и поговори с Бориславом")
     s = deepcopy(saved) if saved else story.initial()
     items = await owned(db,char.id,lock=True)
@@ -324,6 +328,7 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
     before = set(s["chronicle"])
     action = body.action
     if s["status"] == "combat":
+        require(not s["atHut"] and (s.get("battle") or {}).get("status") == "active","Нет активной схватки")
         await combat_step(db,char,s,body,items)
     else:
         require(action in story.allowed(s,draining=draining,torch=mire060.usable_torch(items)),
@@ -332,6 +337,7 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
         if action in {"investigate","resume","report","claim"}:
             require(here(char,raw),"Сначала вернись в избу и заверши текущее дело")
         if action in {"investigate","resume"}:
+            require(complete_old(char,raw),"Сначала закончи действующий маршрут старой гати")
             require(not survival.recovery(raw),"Рана заживает. Отдохни у печи.")
             # A finished recovery uses the same floor and cooldown as other outings.
             survival.rest(char,raw,int(time.time()))
@@ -365,4 +371,6 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
     raw[story.KEY] = s
     char.narrative = raw
     await db.commit()
+    if action in {"investigate","resume","home"}:
+        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
     return display(char,s,await owned(db,char.id),draining=draining,applied=True)

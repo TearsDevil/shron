@@ -1,6 +1,8 @@
 """Versioned personal investigation; the 0.6.0 route remains unchanged."""
 from functools import lru_cache
+import ipaddress
 import json
+import re
 
 from app.core.config import settings
 from app.domains.world import mire060
@@ -56,6 +58,57 @@ def away(raw):
 
 def unfinished(saved):
     return bool(saved and (not saved.get("atHut", True) or saved.get("status") in {"report", "pending"}))
+
+
+def binding_scope(url):
+    """Runtime route policy; validate the real SQLAlchemy session binding."""
+    env = settings.app_env.strip().lower()
+    if getattr(url, "drivername", None) != "postgresql+asyncpg":
+        return None
+    if env in {"development", "test"}:
+        try:
+            loopback = ipaddress.ip_address(url.host or "").is_loopback
+        except ValueError:
+            return None
+        if loopback and not url.query and re.fullmatch(r"shron_mire063(?:_[a-z0-9_]+)?", url.database or ""):
+            return "isolated"
+    elif env == "production":
+        # Shared/public build must not run story with the signing key committed
+        # as a dev default or without the standard Telegram verification key.
+        key = settings.secret_key or ""
+        if (settings.bot_token and len(key.strip()) >= 32 and
+                key != type(settings).model_fields["secret_key"].default):
+            return "live"
+    return None
+
+
+def runtime_mode(saved, scope):
+    if scope is None:
+        return None
+    opted_in = scope == "isolated" or settings.enable_mire063_live
+    if opted_in and settings.mire063_mode == "on":
+        return "on"
+    # An emergency stop never strands a locked-in character or an earned
+    # trophy. It does not expose a new start to accounts without such a save.
+    if unfinished(saved) or (scope == "live" and saved):
+        # Keep production GET and stale-command recovery available for the
+        # owner's save, including a home/claim reply lost after commit.
+        return "drain"
+    if scope == "isolated" and settings.mire063_mode == "drain":
+        return "drain"
+    return None
+
+
+def entry_flags(raw, flags, biography, scope):
+    if scope is None or raw.get("edge"):
+        return None
+    saved = raw.get(KEY)
+    mode = runtime_mode(saved, scope)
+    if mode == "on" and (saved or supported(raw, flags, biography)):
+        return {"canOpen": True, "mustResume": away(raw)}
+    if mode == "drain" and unfinished(saved):
+        return {"canOpen": True, "mustResume": away(raw)}
+    return None
 
 
 def allowed(s, *, draining=False, torch=False):

@@ -37,7 +37,7 @@ async def auth_telegram(
         username=identity["username"],
         first_name=identity["first_name"],
     )
-    token = issue_session_token(user_id=user_id, tg_id=identity["tg_id"])
+    token = issue_session_token(user_id=user_id, tg_id=identity["tg_id"], telegram_verified=bool(body.init_data))
     online_ids = await ws_manager.get_online_char_ids(char.hut_id)
     snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
     return {"access_token": token, "snapshot": snapshot}

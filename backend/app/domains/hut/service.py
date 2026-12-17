@@ -356,6 +356,9 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import mire063
+        if mire063.away(char.narrative or {}):
+            raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         valid_choices = {"DARING", "FOLKSY", "CAUTIOUS", "SEER"}
         if choice not in valid_choices:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Некорректный вариант выбора")
@@ -396,6 +399,9 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import mire063
+        if mire063.away(char.narrative or {}):
+            raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.onboarding_step != 1 or char.has_chill:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Сначала снимите «Озноб» у печи")
         if char.status != CharacterStatus.IDLE:
@@ -417,6 +423,9 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import mire063
+        if mire063.away(char.narrative or {}):
+            raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.status != CharacterStatus.EXPEDITION or char.onboarding_step != 1:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Активная вылазка не найдена")
         now = datetime.now(timezone.utc)
@@ -471,6 +480,9 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import mire063
+        if mire063.away(char.narrative or {}):
+            raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         cellar = (
             await db.execute(
                 select(HutRoom).where(HutRoom.hut_id == char.hut_id, HutRoom.room_code == "cellar_1").with_for_update()
@@ -509,6 +521,9 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import mire063
+        if mire063.away(char.narrative or {}):
+            raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.onboarding_step < 4:
             raise HTTPException(409, "Сначала смастерите дубину")
         nails = next(

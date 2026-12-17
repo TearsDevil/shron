@@ -14,12 +14,14 @@ def _sign_payload(payload_bytes: bytes) -> str:
     secret = getattr(settings, "secret_key", None) or settings.admin_reload_token
     sig = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).digest()
     return base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
-def issue_session_token(user_id: uuid.UUID, tg_id: int) -> str:
+def issue_session_token(user_id: uuid.UUID, tg_id: int, *, telegram_verified: bool = False) -> str:
     body = {
         "sub": str(user_id),
         "tg": tg_id,
         "exp": int(time.time()) + TOKEN_TTL_SECONDS,
     }
+    if telegram_verified:
+        body["auth"] = "telegram"
     raw = json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8")
     encoded_body = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
     return f"{encoded_body}.{_sign_payload(raw)}"
@@ -79,14 +81,17 @@ def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
         "username": user_obj.get("username"),
         "first_name": user_obj.get("first_name") or "Выживший",
     }
-async def get_current_user_id(
-    authorization: str | None = Header(default=None),
-) -> uuid.UUID:
+def bearer_claims(authorization: str | None) -> dict[str, Any]:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется Bearer-токен")
     token = authorization.removeprefix("Bearer ").strip()
-    claims = decode_session_token(token)
+    return decode_session_token(token)
+
+def session_user(claims: dict[str, Any]) -> uuid.UUID:
     try:
         return uuid.UUID(str(claims["sub"]))
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный идентификатор пользователя") from exc
+
+async def get_current_user_id(authorization: str | None = Header(default=None)) -> uuid.UUID:
+    return session_user(bearer_claims(authorization))

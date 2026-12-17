@@ -28,6 +28,9 @@ async def set_character_night_duty(
     char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
     if not char:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+    from app.domains.world import mire063
+    if mire063.away(char.narrative or {}):
+        raise HTTPException(409,"Сначала вернись из расследования на старой гати")
     if char.status == CharacterStatus.INFIRMARY and duty != "SLEEP":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -156,13 +159,14 @@ async def resolve_siege_wave_for_hut(
             chronicle_lines.append(
                 f"Диверсия через подкоп дала плоды: {saboteur_name} ослабил натиск на {int(sabotage_pct * 100)}%."
             )
+        from app.domains.world import mire063
         total_defense = 0
         door_repaired = 0
         medics_count = 0
         guards: list[Character] = []
         for c in chars:
             raw=c.narrative or {}
-            if raw.get("edge"):
+            if raw.get("edge") or mire063.away(raw):
                 continue
             if raw.get("defense") and c.onboarding_step>=5:
                 total_defense+=raw["defense"]
@@ -311,7 +315,10 @@ async def run_cooperative_raid(
         ).scalars().all()
         if len(chars) != len(unique_ids):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Часть участников не найдена в избе")
+        from app.domains.world import mire063
         for c in chars:
+            if mire063.away(c.narrative or {}):
+                raise HTTPException(409,"Участник расследует события на старой гати")
             if (c.narrative or {}).get("edge") or c.status != CharacterStatus.IDLE or c.hp <= 15:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,

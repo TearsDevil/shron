@@ -42,6 +42,9 @@ async def execute_night_tunnel_sortie(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала отоприте люк в Сырую клеть",
             )
+        from app.domains.world import mire063
+        if mire063.away(char.narrative or {}):
+            raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if (char.narrative or {}).get("edge") or char.status != CharacterStatus.IDLE or char.hp <= 20:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

@@ -14,6 +14,7 @@ from app.domains.auth.telegram import get_current_user_id
 from app.domains.crafting.service import CraftingService
 from app.domains.combat.service import grant_item_to_character
 from app.domains.hut.service import HutService, compute_msk_cycle, serialize_character_public
+from app.domains.world import mire063
 from app.models.game import Character, Hut, HutPhase, HutRoom, Item, ItemCategory
 from app.ws.manager import ws_manager
 
@@ -115,7 +116,8 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     hut = await db.scalar(select(Hut).where(Hut.id == current.hut_id).with_for_update())
     char = await load_character(db, user_id, lock=True)
     phase, day, _ = compute_msk_cycle()
-    if (char.narrative or {}).get("edge"):
+    raw = char.narrative or {}
+    if raw.get("edge") or mire063.away(raw):
         raise HTTPException(409,"Сначала вернись из вылазки")
     if phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
         raise HTTPException(409, "Коробейник торгует днём после обучения")
@@ -156,7 +158,8 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     char=await load_character(db,user_id,lock=True)
     if not house or char.hut_id != hut_id:
         raise HTTPException(409,"Состав избы изменился")
-    if char.onboarding_step<5 or (char.narrative or {}).get("edge"):
+    raw = char.narrative or {}
+    if char.onboarding_step<5 or raw.get("edge") or mire063.away(raw):
         raise HTTPException(409,"Вернитесь в общую избу")
     flags=dict(house.world_flags)
     if body.revision!=flags.get("community_rev",0):

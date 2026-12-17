@@ -28,6 +28,7 @@ from app.core.config import settings
 from app.core.database import engine
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
+from app.domains.world import mire063
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -38,6 +39,7 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
     await game_data_manager.reload(trigger="startup")
     if settings.game_data_auto_watch:
         await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
@@ -74,16 +76,27 @@ app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(hut_router)
 app.include_router(crafting_router)
-app.include_router(combat_061_router)
 if settings.app_env.lower() in {"development","test"}:
-    app.include_router(mire_063_router)
+    app.include_router(combat_061_router)
+app.include_router(mire_063_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
 app.include_router(telegram_router)
 
 
+def mire_readiness() -> dict[str, str | bool]:
+    scope = mire063.binding_scope(engine.url)
+    # Render may use /health rather than /ready; protect both deployment probes.
+    if settings.enable_mire063_live and settings.mire063_mode in {"on","drain"} and scope != "live":
+        raise HTTPException(503, "Конфигурация выпуска «Хозяин Гнилой Топи» не готова")
+    enabled = scope == "live" and settings.enable_mire063_live and settings.mire063_mode == "on"
+    return {"mire_story_enabled": enabled,
+            "mire_story_mode": settings.mire063_mode if scope == "live" and settings.enable_mire063_live else "off"}
+
+
 @app.get("/ready", tags=["system"])
 async def ready() -> dict[str, str]:
+    mire_readiness()
     try:
         async with engine.connect() as connection:
             revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
@@ -106,7 +119,7 @@ async def client_cache_policy(request, call_next):
 
 
 @app.get("/health", tags=["system"])
-async def health_check() -> dict[str, str]:
+async def health_check() -> dict[str, str | bool]:
     snapshot = game_data_manager.current
     return {
         "status": "ok",
@@ -114,6 +127,7 @@ async def health_check() -> dict[str, str]:
         "commit": os.getenv("RENDER_GIT_COMMIT", ""),
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
+        **mire_readiness(),
     }
 
 

@@ -52,7 +52,7 @@ steps = [
 ]
 
 
-def view(char):
+def view(char, mire_scope=None):
     raw = char.narrative or {}
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
@@ -76,6 +76,9 @@ def view(char):
         mire = mire060.state(raw, st.server_flags, result["trust"])
         if mire:
             result["mire"] = mire
+        mire_story = mire063.entry_flags(raw, st.server_flags, char.biography_log or [], mire_scope)
+        if mire_story:
+            result["mireStory"] = mire_story
         result["position"]=raw.get("position", [185,765])
         if result["room"]=="izba" and not shared_hut.is_point_walkable(tuple(result["position"])):
             result["position"]=[185,765]
@@ -108,7 +111,7 @@ def view(char):
 
 @router.get("/snapshot")
 async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
-    return view(await load_character(db, user_id))
+    return view(await load_character(db, user_id), mire063.binding_scope(db.get_bind().url))
 
 
 @router.post("/command")
@@ -124,7 +127,9 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         raise HTTPException(409, "Состав избы изменился")
     if mire063.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись из расследования на старой гати")
-    current = view(char)
+    def projection():
+        return view(char, mire063.binding_scope(db.get_bind().url))
+    current = projection()
     if body.revision != current["revision"]:
         return current
     st = restore(char)
@@ -142,12 +147,12 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                                story_flags=st.server_flags, mire_house=house)
         if not active or not (char.narrative or {}).get("edge"):
             await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)
-        return view(char)
+        return projection()
     if active or (action=="depart" and current.get("action")=="depart"):
         await advance(db,char,action,not current["done"])
         if action in {"home","depart"}:
             await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
-        return view(char)
+        return projection()
     if current["done"]:
         nav = shared_hut if current["room"] == "izba" else cellar
         targets = {"izba":{"bed":"bed","bed_open":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
@@ -175,7 +180,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
             await survival.advance(db, char, "rest")
             await moved()
-            return {**view(char),"route":route,"arrived":"bed"}
+            return {**projection(),"route":route,"arrived":"bed"}
         if action=="down":
             room,goal="cellar_1",cellar.waypoints["wp_stairs"]
         elif action=="up":
@@ -185,7 +190,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.room_location=room
         await db.commit()
         await moved()
-        return {**view(char),"route":route,"arrived":action}
+        return {**projection(),"route":route,"arrived":action}
     if "presets" in current:
         preset = next((p for p in presets if p["id"] == action), None)
         if not preset or not body.name.strip().isprintable() or not body.name.strip():
@@ -277,4 +282,4 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     await db.commit()
     if st.chapter_completed:
         await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
-    return {**view(char), "route": route}
+    return {**projection(), "route": route}

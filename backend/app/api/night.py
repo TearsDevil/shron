@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.admin import verify_admin_token
-from app.api.hut import sync_hut
+from app.api.hut import load_character, sync_hut
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
 from app.domains.combat.service import run_cooperative_raid, set_character_night_duty
@@ -54,6 +54,10 @@ async def set_raid_ready(
 ) -> dict[str, Any]:
     char = await _get_char_for_user(db, user_id)
     hut = await db.scalar(select(Hut).where(Hut.id == char.hut_id).with_for_update())
+    char = await load_character(db,user_id,lock=True)
+    from app.domains.world import mire063
+    if not hut or char.hut_id != hut.id or mire063.away(char.narrative or {}):
+        raise HTTPException(409, "Сначала вернись в избу")
     if hut.phase != HutPhase.NIGHT or char.onboarding_step < 5:
         raise HTTPException(409, "Рейд доступен ночью после обучения")
     flags = dict(hut.world_flags)
