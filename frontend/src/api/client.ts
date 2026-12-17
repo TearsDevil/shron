@@ -56,7 +56,7 @@ export const gameApi = {
       "/auth/telegram", undefined, init_data ? { init_data } : { dev_tg_id: 100001 }, signal, received,
     );
   },
-  getSnapshot: (token: string) => request<HutSnapshot>("/hut/snapshot", token),
+  getSnapshot: (token: string, signal?:AbortSignal) => request<HutSnapshot>("/hut/snapshot", token, undefined, signal),
   moveCharacter: (token: string, room_location: string, pos_x: number, pos_y: number) =>
     request<{ room_location: string; pos_x: number; pos_y: number }>("/hut/move", token, {
       room_location, pos_x, pos_y,

@@ -16,6 +16,10 @@ import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
 
+// These commands change space/position only. Their confirmed story response
+// is enough to show the next panel; real rest, return and grants still sync.
+const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up"]);
+
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
   roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
@@ -66,9 +70,24 @@ export function MobileShell030() {
   const motion=useRef<Animation>();
   const channel=useRef<BroadcastChannel>();
   const pending=useRef(false);
+  const sideRead=useRef<AbortController>();
+  function refreshCabin(ticket:number){
+    sideRead.current?.abort();
+    const controller=sideRead.current=new AbortController();
+    const before=store().snapshot;
+    const timeout=window.setTimeout(()=>controller.abort(),2500);
+    void gameApi.getSnapshot(token,controller.signal).then(snapshot=>{
+      if(!controller.signal.aborted && ticket===seq.current && before===store().snapshot)
+        useGameStore.setState({snapshot});
+    }).catch(()=>{/* The movement was committed; keep the last authoritative hut snapshot. */}).finally(()=>{
+      clearTimeout(timeout);
+      if(sideRead.current===controller)sideRead.current=undefined;
+    });
+  }
   const apply=(s:Story)=>set(old=>old && old.revision>s.revision?old:s);
   async function sync(){
     if(gate.current){pending.current=true;return}
+    sideRead.current?.abort();
     const ticket=++seq.current;
     try {
       const latest=await request<Story>("/v030/snapshot",token);
@@ -97,7 +116,7 @@ export function MobileShell030() {
     window.addEventListener("workshop-sync",changed);
     document.addEventListener("visibilitychange",wake);
     return ()=>{
-      seq.current++;motion.current?.cancel();bus?.close();
+      seq.current++;sideRead.current?.abort();motion.current?.cancel();bus?.close();
       window.removeEventListener("workshop-sync",changed);
       window.removeEventListener("online",wake);
       document.removeEventListener("visibilitychange",wake);
@@ -106,6 +125,7 @@ export function MobileShell030() {
   async function command(action?:string,goal?:Point){
     if(!state || !action || gate.current)return;
     gate.current=true;
+    sideRead.current?.abort();
     const ticket=++seq.current;
     wait(true);fail("");
     const controller=new AbortController();
@@ -158,15 +178,24 @@ export function MobileShell030() {
         store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. добычи":"Вернулся без добычи");
       }
       if(next.done && !next.edge){
+        if(next.arrived===action && cabinNavigation.has(action)){
+          if(action==="door")prepare(true);
+          else if(!pending.current){
+            if(action==="bed_open"){showBedRestResult("");showBed(true)}
+            const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[action as "bench"];
+            if(modal)store().setActiveModal(modal);
+          }
+          if(action!=="walk" && !pending.current)refreshCabin(ticket);
+          return;
+        }
         const before=store().snapshot;
-        const snapshot=await gameApi.getSnapshot(token);
+        const snapshot=await gameApi.getSnapshot(token,controller.signal);
         if(ticket!==seq.current)return;
         if(before===store().snapshot)useGameStore.setState({snapshot});
         if(next.arrived==="bed"){
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
         }
-        if(next.arrived==="bed_open" && !pending.current){showBedRestResult("");showBed(true);return}
         if(action==="rest" && bedOpen){
           const hp=snapshot.me.hp-player.hp, stamina=snapshot.me.stamina-player.stamina;
           if(hp>0 || stamina>0)cue("combat-heal");
@@ -175,9 +204,6 @@ export function MobileShell030() {
             :snapshot.me.hp>=snapshot.me.max_hp && snapshot.me.stamina>=snapshot.me.max_stamina
               ?"Здоровье и силы уже полные.":"Нужно ещё немного времени.");
         }
-        if(next.arrived==="door"){prepare(true);return}
-        const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "bench"];
-        if(modal && !pending.current)store().setActiveModal(modal);
       }
     }catch(e){
       if(ticket===seq.current){
@@ -235,7 +261,7 @@ export function MobileShell030() {
   }
   const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
     !state.edge && state.flags.includes("first_night_survived"));
-  return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
+  return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
     {state && !choice && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
