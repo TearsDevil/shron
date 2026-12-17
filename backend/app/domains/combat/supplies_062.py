@@ -41,4 +41,7 @@ def apply(state, code):
     key = "hp" if effect == "heal" else "stamina"
     restored = min(amount, state["loadout"][key] - state[key])
     state[key] += restored
+    if code == "field_wrap":
+        state["effect"] = "covered"
+        return f"Повязка: +{restored} здоровья, защита на следующий ход"
     return ("Восстановлено здоровья: " if effect == "heal" else "Восстановлено сил: ") + str(restored)

@@ -46,7 +46,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile}:{ba
     {battle.supplies?.map(item=>{
      const count=picked.filter(id=>id===item.id).length;
      return <div className="prep-supply" key={item.id}><ItemMark code={item.code} fallback="✚"/>
-     <div><strong>{item.name}</strong><small>{item.reason??`В сумке: ${item.quantity}${item.effect?" · "+supplyEffect[item.effect]:""}`}</small></div>
+     <div><strong>{item.name}</strong><small>{item.reason??`В сумке: ${item.quantity}${item.effect?" · "+(item.code==="field_wrap"?"лечит и защищает на ход":supplyEffect[item.effect]):""}`}</small></div>
      <div className="prep-counter"><button type="button" aria-label={`Убрать: ${item.name}`} disabled={busy||count===0} onClick={()=>choose(item.id,-1)}>−</button>
      <output>{count}</output><button type="button" aria-label={`Взять: ${item.name}`} disabled={busy||!item.enabled||count>=item.quantity||picked.length>=3} onClick={()=>choose(item.id,1)}>+</button></div></div>
     })}

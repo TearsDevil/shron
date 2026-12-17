@@ -164,3 +164,24 @@ async def test_legacy_active_bout_still_has_training_toniks(test_client, monkeyp
     advance = await client.post(PATH+"/command", headers=headers, json={"revision":2,"action":"tonic"})
     assert advance.status_code == 200, advance.text
     assert advance.json()["player"]["tonics"] == 1
+
+
+def test_bulwark_counters_blunt_heavy_but_not_piercing_and_bandage_fades():
+    def opened(code):
+        weapon = profile_item(code, "WEAPON", "MAIN_HAND")
+        return combat.advance(combat.initial(), "start", gear.build_loadout([weapon]), enemy_profile="bulwark")
+
+    blunt, pierce = opened("marsh_crusher"), opened("hunter_spear")
+    after_club = combat.advance(blunt, "heavy")
+    after_spear = combat.advance(pierce, "heavy")
+    assert after_club["hp"] < blunt["hp"]
+    assert "контратак" in gear.DOCTYPE["bulwark"]["note"]
+    assert after_spear["hp"] == pierce["hp"] and after_spear["enemyHp"] < after_club["enemyHp"]
+
+    novice = combat.advance(combat.initial(), "start", gear.build_loadout([]))
+    bruised = combat.advance(novice, "attack")
+    wrapped = combat.advance(bruised, "use", consumable="field_wrap")
+    assert combat.view(wrapped)["player"]["effects"] == [
+        {"id": "covered", "label": "Прикрыт на следующий ход", "turnsRemaining": 1}
+    ]
+    assert not combat.view(combat.advance(wrapped, "attack"))["player"]["effects"]

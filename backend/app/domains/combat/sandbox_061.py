@@ -148,6 +148,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         dealt = 11 + power
         if intent == "brace":
             dealt = dealt - 2 if is_062 and damage_type == "pierce" and profile == "bulwark" else dealt // 2
+            if is_062 and profile == "bulwark" and damage_type == "blunt":
+                dealt = max(1, dealt - 2)
             action_note = "Гатейник прикрылся"
         elif is_062 and damage_type == "slash" and profile == "pressure":
             dealt += 3
@@ -187,6 +189,12 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         nxt["poison"] -= 1
     if intent == "brace":
         pose = "hurt" if action == "heavy" else "defend"
+        if is_062 and profile == "bulwark" and action == "heavy" and damage_type != "pierce":
+            received = max(1, 34 - armor - (4 if old_effect == "covered" else 0))
+            nxt["hp"] = max(0, nxt["hp"] - received)
+            if condition["armor"] is not None:
+                condition["armor"] = max(0, condition["armor"] - 9)
+            pose, action_note = "attack", "Гатейник ответил из-за щита; тяжёлый удар лучше оставить на открытый ход"
     else:
         raw = (enemy_stats[intent] if enemy_stats else 29 if intent == "heavy" else 15) + (4 if enrage else 0)
         if is_062 and action == "attack" and not enrage and stats["initiative"] >= 8 and intent == "strike":
