@@ -147,6 +147,7 @@
    ],
    "spawn_conditions": {
     "time_of_day": [
+     "day",
      "dusk",
      "night"
     ],

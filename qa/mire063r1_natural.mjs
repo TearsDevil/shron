@@ -118,13 +118,6 @@ async function scenario(width,height){
  async function collect(which,wanted,steps=9){
   await waitAndRest();
   main=await command(main,which);metrics.trips++;
-  if(which==="depart:overgrown_edge"&&wanted.rawhide_strap>=100&&main.edge?.phase==="day"){
-   await finish();metrics.retries++;
-   metrics.stalls.push("Дневная опушка: источник сыромяти нужен ночью.");
-   const msk=Math.floor(Date.now()/1000)+Number(readFileSync(idleClock,"utf8"))+10800;
-   advanceIdle(86400-msk%86400+5,"wait-for-night");
-   return;
-  }
   for(let n=0;n<steps&&main.edge&&!main.edge.complete;n++){
    const e=main.edge;
    const stock=e.event?await hut():null;

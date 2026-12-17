@@ -25,12 +25,3 @@ def now():
 # authorization, cooldown outside these world modules and timers stay real.
 for module in (survival, mire_063, mire060):
     patch.object(module, "time", SimpleNamespace(time=now)).start()
-
-# Departures use the calendar's day/night phase. Advance that same calendar
-# only when the scenario elects to wait for an actual new phase at home.
-from datetime import datetime, timezone
-from app.domains.hut import service as hut_service
-
-cycle = hut_service.compute_msk_cycle
-patch.object(hut_service, "compute_msk_cycle",
-             lambda instant=None: cycle(instant or datetime.fromtimestamp(now(), timezone.utc))).start()
