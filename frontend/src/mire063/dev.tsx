@@ -162,7 +162,7 @@ function App(){
  const cover=story?.episodeData?.scene??"/assets/042/bg_rotting_marsh.webp";
  const isDiscovery=story?.episode==="sluice"&&story.status==="investigation"&&story.bossDiscovered;
  const fight=story?.choices.find(c=>c.id==="fight");
- return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status}>
+ return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision}>
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
   {(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&!error&&<p className="mire-loading" role="status">Сверяем записи у гати…</p>}
