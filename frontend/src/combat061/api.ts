@@ -1,13 +1,20 @@
 export type Pose="idle"|"warning"|"attack"|"hurt"|"defend"|"defeated";
-export type ActionId="start"|"attack"|"heavy"|"guard"|"dodge"|"tonic"|"retreat";
+export type ActionId="start"|"attack"|"heavy"|"guard"|"dodge"|"tonic"|"retreat"|"use";
 export type Action={id:ActionId;label:string;cost:number;enabled:boolean;reason?:string};
+export type Gear={code:string;name:string;condition?:number|null};
+export type Supply={id:string;code:string;name:string;quantity:number;selected:number;effect?:"heal"|"stamina"|"antidote";enabled:boolean;reason?:string};
+export type EnemyProfile={id:"pressure"|"bulwark";label:string;note:string};
+export type CommandOptions={enemyProfile?:EnemyProfile["id"];itemIds?:string[];itemId?:string};
 export type Battle={
  revision:number;status:"ready"|"active"|"victory"|"defeat"|"retreated";round:number;
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;tonics:number;
-   effects?:{id:"exposed"|"covered";label:string;turnsRemaining:number}[];
+   effects?:{id:"exposed"|"covered"|"poisoned";label:string;turnsRemaining:number}[];
    condition?:{weapon:number|null;armor:number|null};
  };
- enemy:{name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
+ enemy:{profile?:EnemyProfile;name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
+ loadout?:{profile:"quick"|"balanced"|"heavy";damageType:"blunt"|"slash"|"pierce";attack:number;defense:number;weight:number;initiative:number;weapon?:Gear|null;armor?:Gear[]};
+ enemyProfiles?:EnemyProfile[];
+ supplies?:Supply[];inventoryEnabled?:boolean;
  actions:Action[];lastEvent:string|null;reward:null|{code:string;name:string;quantity:number};
 };
 
@@ -52,5 +59,5 @@ export async function pilotSession(signal:AbortSignal){
  return result.access_token;
 }
 export const readBattle=(token:string,signal:AbortSignal)=>request<Battle>("/v061/combat",signal,token);
-export const sendBattle=(token:string,signal:AbortSignal,revision:number,action:ActionId)=>
- request<Battle>("/v061/combat/command",signal,token,{revision,action});
+export const sendBattle=(token:string,signal:AbortSignal,revision:number,action:ActionId,options:CommandOptions={})=>
+ request<Battle>("/v061/combat/command",signal,token,{revision,action,...options});

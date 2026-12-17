@@ -1,6 +1,8 @@
 import {createRoot} from "react-dom/client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {ApiFailure,enabled,pilotSession,readBattle,sendBattle,type Action,type ActionId,type Battle} from "./api";
+import {ApiFailure,enabled,pilotSession,readBattle,sendBattle,type Action,type ActionId,type Battle,type CommandOptions,type EnemyProfile} from "./api";
+import {Prep,ItemMark} from "./Prep";
+import {GEAR_ART_062} from "./gearArt062";
 import {Stage} from "./Stage";
 import "./combat.css";
 
@@ -11,16 +13,18 @@ const paths:Record<Exclude<ActionId,"start">,string>={
  heavy:"M5 20 17 8M12 5l4-3 6 6-3 4zM3 22l3-3",
  guard:"M12 3 21 7v5c0 4-4 7-9 9-5-2-9-5-9-9V7zM8 12l3 3 5-6",
  dodge:"M2 14h12M9 8l6 6-6 6M15 5h5m-2 0 2 2-2 2",
+ use:"M9 3h6m-5 0v7l-4 7a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-7V3M8 15h8",
  tonic:"M9 3h6m-5 0v7l-4 7a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-7V3M8 15h8",
  retreat:"M12 3h7v18h-7M14 12H3m0 0 5-5m-5 5 5 5",
 };
 const artIcons:Partial<Record<Exclude<ActionId,"start">,string>>={attack:"blade",guard:"shield",tonic:"tonic"};
-function Icon({name}:{name:Exclude<ActionId,"start">}){
- const image=artIcons[name];
- const [ready,setReady]=useState(false);
+function Icon({name,code,legacy=true}:{name:Exclude<ActionId,"start">;code?:string;legacy?:boolean}){
+ const image=code?GEAR_ART_062[code]:legacy&&artIcons[name]?"/src/combat061/art/item-"+artIcons[name]+".webp":undefined;
+ const [loaded,setLoaded]=useState<string>();
+ const ready=!!image&&image===loaded;
  return <span className="combat-action-icon" aria-hidden="true">
    {!ready&&<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>}
-   {image&&<img src={"/src/combat061/art/item-"+image+".webp"} alt="" hidden={!ready} onLoad={()=>setReady(true)} onError={()=>setReady(false)}/>}
+   {image&&<img src={image} alt="" hidden={!ready} onLoad={()=>setLoaded(image)} onError={()=>setLoaded(undefined)}/>}
  </span>
 }
 function Meter({label,value,max,tone}:{label:string;value:number;max:number;tone:string}){
@@ -32,6 +36,11 @@ type Drift={stamp:number;enemy:number;hero:number};
 function BattleApp(){
  const [snapshot,show]=useState<Battle>();
  const [damage,showDamage]=useState<Drift>();
+ const [picked,pick]=useState<string[]>([]);
+ const [enemyProfile,chooseProfile]=useState<EnemyProfile["id"]>("pressure");
+ const [preparing,openPrep]=useState(false);
+ const [suppliesOpen,openSupplies]=useState(false);
+ const [heroAction,setHeroAction]=useState<ActionId>();
  const [busy,wait]=useState(false);
  const [notice,report]=useState("");
  const [locked,lock]=useState(false);
@@ -40,17 +49,19 @@ function BattleApp(){
  const token=useRef("");
  const inFlight=useRef<AbortController>();
  const live=useRef(true);
- function apply(next:Battle,animate:boolean){
+ function apply(next:Battle,action?:ActionId){
    const old=current.current;
    if(old&&next.revision<old.revision)return;
    current.current=next;
    show(next);
-   if(old && next.revision>old.revision && animate){
+   if(old && old.status==="active" && next.revision>old.revision && action){
+     setHeroAction(action);
      const enemy=old.enemy.hp-next.enemy.hp,hero=old.player.hp-next.player.hp;
      showDamage(enemy||hero?{stamp:next.revision,enemy,hero}:undefined);
-   }else if(!animate)showDamage(undefined);
+   }else{showDamage(undefined);setHeroAction(undefined);}
+   if(next.status==="active")pick([]);
  }
- const perform=useCallback(async(action?:ActionId)=>{
+ const perform=useCallback(async(action?:ActionId,options:CommandOptions={})=>{
    if(inFlight.current||!live.current)return;
    const ctrl=new AbortController();
    inFlight.current=ctrl;
@@ -59,7 +70,7 @@ function BattleApp(){
    try{
      if(!token.current)token.current=await pilotSession(ctrl.signal);
      let next:Battle;
-     if(action&&current.current)next=await sendBattle(token.current,ctrl.signal,current.current.revision,action);
+     if(action&&current.current)next=await sendBattle(token.current,ctrl.signal,current.current.revision,action,options);
      else{
        try{next=await readBattle(token.current,ctrl.signal)}
        catch(error){
@@ -68,7 +79,7 @@ function BattleApp(){
          next=await readBattle(token.current,ctrl.signal);
        }
      }
-     if(live.current){apply(next,!!action);requireSync(false)}
+     if(live.current){apply(next,action);if(next.status==="active")openPrep(false);openSupplies(false);requireSync(false)}
    }catch(error){
      if(!live.current)return;
      if(error instanceof ApiFailure&&error.status===404){
@@ -95,23 +106,38 @@ function BattleApp(){
  const active=snapshot?.status==="active";
  const terminal=snapshot?.status==="victory"?"Победа":snapshot?.status==="defeat"?"Поражение":snapshot?.status==="retreated"?"Ты отошёл":null;
  const start=snapshot?.actions.find(a=>a.id==="start");
+ const blocked=busy||needsSync;
+ const ready=snapshot?.status==="ready"||(!active&&!!snapshot&&preparing);
+ const supplies=snapshot?.supplies?.filter(item=>item.selected>0)??[];
+ const useItems=active&&!!snapshot?.inventoryEnabled;
+ const choose=(id:string,n:number)=>pick(list=>{
+  if(n<0){const index=list.lastIndexOf(id);return index>=0?list.filter((_,i)=>i!==index):list;}
+  const item=snapshot?.supplies?.find(item=>item.id===id);
+  return item?.enabled&&list.length<3&&list.filter(entry=>entry===id).length<item.quantity?[...list,id]:list;
+ });
  const actions=new Map(snapshot?.actions.map(a=>[a.id,a]));
  const button=(id:typeof ordered[number])=>{
+   if(id==="tonic"&&useItems)return <button key={id} type="button" className="combat-action" data-action="use"
+    disabled={blocked||!supplies.length} aria-expanded={suppliesOpen} onClick={()=>openSupplies(value=>!value)}>
+    <Icon name="use"/><span>Припасы</span><small>{supplies.length?"Осталось: "+supplies.reduce((sum,item)=>sum+item.selected,0):"Нет припасов"}</small></button>;
    const action:Action|undefined=actions.get(id);
    const disabled=busy||needsSync||!active||!action?.enabled;
    return <button key={id} type="button" className="combat-action" data-action={id} disabled={disabled}
      onClick={()=>void perform(id)}>
-     <Icon name={id}/>
+     <Icon name={id} code={id==="attack"?snapshot?.loadout?.weapon?.code:undefined} legacy={!snapshot?.loadout||id==="tonic"}/>
      <span>{action?.label||fallbackLabels[id]}</span>
      {active&&action?.enabled&&action.cost>0&&<small>{action.cost} сил</small>}
      {active&&action?.reason&&<small>{action.reason}</small>}
      {active&&id==="tonic"&&!action?.reason&&<small>Осталось: {snapshot?.player.tonics??0}</small>}
    </button>
  };
- return <main className="combat-shell" aria-label="Учебная тактическая арена">
+ return <main className="combat-shell" data-view={ready?"prep":"battle"} aria-label="Учебная тактическая арена">
    <header className="combat-mast"><span>СХРОН · ПИЛОТ</span><span>{active?`Раунд ${snapshot.round}`:"Учебная арена"}</span></header>
-   <div className="combat-theater">
-    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active}/>
+   {ready&&snapshot?<><Prep battle={snapshot} picked={picked} choose={choose} busy={blocked} profile={enemyProfile} chooseProfile={chooseProfile}
+    start={()=>void perform("start",{...(snapshot.inventoryEnabled?{itemIds:picked}:{}),...(snapshot.enemyProfiles?.length?{enemyProfile}:{})})}/>
+    {(notice||needsSync)&&<div className="prep-sync"><p role="alert">{notice}</p>{needsSync&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}</div>}</>:
+   <><div className="combat-theater">
+    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={!!damage&&damage.hero>0}/>
     <div className="combat-enemy"><h1>{snapshot?.enemy.name??"Страж у ворот"}</h1>
      {snapshot&&<Meter label="Здоровье стража" value={snapshot.enemy.hp} max={snapshot.enemy.maxHp} tone="enemy"/>}</div>
     {active&&<aside key={snapshot.enemy.intent.id} className="combat-intent" data-intent={snapshot.enemy.intent.id}>
@@ -137,11 +163,20 @@ function BattleApp(){
         {snapshot.player.condition?.weapon!=null&&<span>Оружие {snapshot.player.condition.weapon}%</span>}
         {snapshot.player.condition?.armor!=null&&<span>Броня {snapshot.player.condition.armor}%</span>}
       </div>}
+    {damage&&<div className="combat-hit-report" aria-label="Итог хода">
+      {damage.enemy>0&&<span>Страж: −{damage.enemy} здоровья</span>}
+      {damage.hero!==0&&<span>Герой: {damage.hero>0?"−":"+"}{Math.abs(damage.hero)} здоровья</span>}
+    </div>}
     <div className="combat-feedback" role={notice?"alert":"status"}>{notice||snapshot?.lastEvent||(busy?"Связываемся с ареной…":"Выбери действие, когда страж объявит намерение.")}</div>
     {(needsSync||(!snapshot&&!locked&&!busy))&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}
-    {start&&snapshot?.status!=="active"&&!needsSync&&<button type="button" className="combat-start" disabled={busy||!start.enabled} onClick={()=>void perform("start")}>{start.label}</button>}
-    {snapshot&&<div className="combat-actions" aria-label="Действия" aria-busy={busy}>{ordered.map(button)}</div>}
-   </section>
+    {start&&snapshot?.status!=="active"&&!needsSync&&<button type="button" className="combat-start" disabled={busy||!start.enabled} onClick={()=>openPrep(true)}>Подготовиться снова</button>}
+    {active&&suppliesOpen&&<div className="combat-supply-drawer" aria-label="Взятые припасы">
+     {supplies.map(item=><button type="button" key={item.id} disabled={blocked||!item.enabled} onClick={()=>void perform("use",{itemId:item.id})}>
+      <ItemMark code={item.code} fallback="✚"/><span>{item.name} ×{item.selected}{item.reason&&<small>{item.reason}</small>}</span>
+     </button>)}
+    </div>}
+    {active&&<div className="combat-actions" aria-label="Действия" aria-busy={busy}>{ordered.map(button)}</div>}
+   </section></>}
  </main>
 }
 

@@ -1,0 +1,59 @@
+import {useState} from "react";
+import type {Battle, EnemyProfile, Gear} from "./api";
+import {GEAR_ART_062} from "./gearArt062";
+
+export const heroSheet="/assets/0512/preset_m_guardsman_0.webp";
+export const profileNames={quick:"Быстрый",balanced:"Сбалансированный",heavy:"Тяжёлый"};
+const supplyEffect={heal:"Восстанавливает здоровье",stamina:"Восстанавливает силы",antidote:"Снимает отравление"};
+export const damageNames={blunt:"Дробящий",slash:"Рубящий",pierce:"Колющий"};
+
+export function ItemMark({code,fallback}:{code?:string;fallback:string}){
+ const url=code?GEAR_ART_062[code]:undefined;
+ const [failed,setFailed]=useState<string>();
+ return <span className="prep-mark" aria-hidden="true">{url&&failed!==url?<img src={url} alt="" onError={()=>setFailed(url)}/>:fallback}</span>;
+}
+function GearSlot({gear,label,condition,fallback}:{gear?:Gear|null;label:string;condition?:number|null;fallback:string}){
+ const wear=gear?.condition??condition;
+ return <div className="prep-worn"><ItemMark code={gear?.code} fallback={fallback}/><div>
+  <small>{label}</small><strong>{gear?.name??"Не надето"}</strong>{wear!=null&&<span>Состояние {wear}%</span>}
+ </div></div>;
+}
+export function Prep({battle,picked,choose,start,busy,profile,chooseProfile}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void}){
+ const load=battle.loadout, action=battle.actions.find(a=>a.id==="start");
+ return <section className="combat-prep" aria-label="Подготовка к бою">
+  <header className="prep-landmark">
+   <img src="/src/combat061/art/gatekeeper-warning.webp" alt=""/>
+   <div><small>ПЕРЕД БОЕМ</small><h1>{battle.enemy.name}</h1>
+   <p><b>Опасность высокая.</b> Следи за замахом стража. Перед сильным ударом приготовься защищаться или уходить с линии удара.</p></div>
+  </header>
+  {!!battle.enemyProfiles?.length&&<fieldset className="prep-enemy-modes"><legend>Манера боя стража</legend>
+   {battle.enemyProfiles.map(mode=><label key={mode.id}><input type="radio" name="enemy-profile" value={mode.id} checked={profile===mode.id}
+    onChange={()=>chooseProfile(mode.id)} disabled={busy}/><span><b>{mode.label}</b><small>{mode.note}</small></span></label>)}
+  </fieldset>}
+  <section className="prep-kit" aria-label="Снаряжение героя">
+   <div className="prep-section-title"><h2>Снаряжение героя</h2>{load&&<span>{profileNames[load.profile]}</span>}</div>
+   <div className="prep-kit-body"><span className="prep-hero" aria-hidden="true"/>
+    <div><GearSlot gear={load?.weapon} label="Оружие" condition={battle.player.condition?.weapon} fallback="⚔"/>
+    {load?.armor?.length?load.armor.map((armor,i)=><GearSlot key={`${armor.code}-${i}`} gear={armor} label="Броня" fallback="◇"/>):
+    <GearSlot label="Броня" condition={battle.player.condition?.armor} fallback="◇"/>}</div>
+   </div>
+   {load&&<p className="prep-attributes">Урон: {damageNames[load.damageType].toLocaleLowerCase("ru")} · атака {load.attack} · защита {load.defense}<br/>Вес {load.weight} · инициатива {load.initiative}</p>}
+  </section>
+  <section className="prep-supplies" aria-label="Расходники">
+   <div className="prep-section-title"><h2>Взять в бой</h2>{battle.inventoryEnabled&&<span>{picked.length} / 3</span>}</div>
+   {battle.inventoryEnabled ? <>
+    {!battle.supplies?.length&&<p>В сумке нет пригодных для боя припасов.</p>}
+    {battle.supplies?.map(item=>{
+     const count=picked.filter(id=>id===item.id).length;
+     return <div className="prep-supply" key={item.id}><ItemMark code={item.code} fallback="✚"/>
+     <div><strong>{item.name}</strong><small>{item.reason??`В сумке: ${item.quantity}${item.effect?" · "+supplyEffect[item.effect]:""}`}</small></div>
+     <div className="prep-counter"><button type="button" aria-label={`Убрать: ${item.name}`} disabled={busy||count===0} onClick={()=>choose(item.id,-1)}>−</button>
+     <output>{count}</output><button type="button" aria-label={`Взять: ${item.name}`} disabled={busy||!item.enabled||count>=item.quantity||picked.length>=3} onClick={()=>choose(item.id,1)}>+</button></div></div>
+    })}
+    {!!battle.supplies?.length&&<p>Припасы расходуются только при применении. Выбор нельзя изменить посреди боя.</p>}
+   </>:<p>Доступ к сумке в этом режиме выключен.</p>}
+  </section>
+  <div className="prep-footer"><button type="button" className="combat-start" disabled={busy||!action?.enabled} onClick={start}>{action?.label??"Начать бой"}</button>
+   {action?.reason&&<small>{action.reason}</small>}</div>
+ </section>;
+}

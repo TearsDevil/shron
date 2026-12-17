@@ -74,3 +74,68 @@ button{font:inherit}
 .combat-condition span{border-bottom:1px solid #6d6249}
 .combat-condition span[data-effect=exposed]{color:#ffb39e;border-color:#97664f}
 .combat-condition span[data-effect=covered]{color:#c4dda0;border-color:#818c4e}
+.combat-shell[data-view="prep"]{display:block;background:radial-gradient(ellipse at 60% 0,#36372a,#151913 61%)}
+.combat-shell[data-view="prep"] .combat-mast{position:sticky;top:0;z-index:3}
+.combat-prep{display:grid;gap:12px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.prep-landmark{isolation:isolate;position:relative;min-height:174px;display:grid;align-content:end;overflow:hidden;padding:18px 14px 13px;background:linear-gradient(90deg,#181d13fa,#181d1370),url(/src/combat061/art/arena.webp) center 44%/cover}
+.prep-landmark img{position:absolute;height:106%;width:61%;right:-2%;bottom:-12%;z-index:-1;object-fit:contain;object-position:bottom right;opacity:.85}
+.prep-landmark:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#161b13e6);z-index:-1;pointer-events:none}
+.prep-landmark div{max-width:71%;text-shadow:0 2px 6px #101510}
+.prep-landmark h1,.prep-section-title h2,.prep-landmark p,.prep-kit p,.prep-supplies p{margin:0}
+.prep-landmark h1{font-size:clamp(23px,7vw,34px);line-height:1.04}
+.prep-landmark small{font:700 10px/1.1 system-ui,sans-serif;letter-spacing:.13em;color:#e0bb86}
+.prep-landmark p{margin-top:5px;font-size:13px;color:#dfdaba;line-height:1.22}
+.prep-landmark b{color:#ffd39e}
+.prep-kit,.prep-supplies,.prep-enemy-modes,.prep-footer,.prep-sync{margin:0 12px}
+.prep-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 0 5px;border-bottom:1px solid #6b6746}
+.prep-section-title h2,.prep-enemy-modes legend{font-size:17px;line-height:1.1;color:#f5ddb1}
+.prep-section-title span{font:700 11px/1.1 system-ui,sans-serif;color:#d4be8b}
+.prep-kit-body{display:grid;grid-template-columns:63px 1fr;gap:10px;align-items:center;margin-top:3px}
+.prep-hero,.combat-hero-fallback{display:block;aspect-ratio:116/155;background:url(/assets/0512/preset_m_guardsman_0.webp) 0 center/400% 100% no-repeat;filter:drop-shadow(0 3px 4px #12170d)}
+.prep-worn,.prep-supply{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:7px;min-height:42px}
+.prep-worn+.prep-worn,.prep-supply+.prep-supply{border-top:1px solid #68644065}
+.prep-worn strong,.prep-worn small,.prep-worn span:not(.prep-mark),.prep-supply strong,.prep-supply small{display:block}
+.prep-mark{display:grid;place-items:center;min-width:32px;height:33px;color:#c69f62;font-size:20px}
+.prep-mark img{width:34px;height:33px;object-fit:contain}
+.prep-worn strong,.prep-supply strong{font-size:14px;line-height:1.15}
+.prep-worn small,.prep-worn span:not(.prep-mark),.prep-supply small,.prep-attributes,.prep-supplies p,.prep-enemy-modes small{font:11px/1.22 system-ui,sans-serif;color:#d0c3a2}
+.prep-supplies p{margin-top:5px}
+.prep-supply{grid-template-columns:34px minmax(0,1fr) auto;min-height:45px}
+.prep-counter{display:flex;align-items:center;gap:4px}
+.prep-counter button{width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(ellipse,#50422a 52%,transparent 62%);color:#ffe0ab;font-size:20px;cursor:pointer}
+.prep-counter button:disabled{opacity:.42;cursor:not-allowed}
+.prep-counter output{min-width:12px;text-align:center;color:#e6c997}
+.prep-enemy-modes{padding:5px 0 0;border:0;border-top:1px solid #6b6746}
+.prep-enemy-modes legend{padding-right:7px}
+.prep-enemy-modes label{display:flex;align-items:center;gap:7px;min-height:44px;padding:3px 4px;color:#d7c7a6}
+.prep-enemy-modes label:has(input:checked){color:#ffe5b6;background:linear-gradient(90deg,#5b4b2d8a,transparent)}
+.prep-enemy-modes input{accent-color:#e6b870}
+.prep-enemy-modes small{display:block}
+.prep-footer .combat-start,.prep-sync button{width:100%}
+.prep-footer small,.prep-sync p{color:#efbd9a}
+.combat-stage[data-active=true] .combat-hero-fallback{position:absolute;width:min(34%,118px);left:3%;bottom:3%}
+.combat-stage[data-active=true] .fallback-beast{position:absolute;width:71%;height:88%;left:33%;bottom:3%}
+.combat-stage[data-active=true] .fallback-beast{object-position:center bottom}
+.combat-stage[data-hero-action=attack] .combat-hero-fallback,.combat-stage[data-hero-action=heavy] .combat-hero-fallback{animation:combat-hero-lunge .4s ease-out}
+.combat-stage[data-hero-action=guard] .combat-hero-fallback{animation:combat-hero-guard .4s ease-out}
+.combat-stage[data-hero-action=dodge] .combat-hero-fallback{animation:combat-hero-dodge .38s ease-out}
+.combat-stage[data-hero-action=tonic] .combat-hero-fallback,.combat-stage[data-hero-action=use] .combat-hero-fallback{animation:combat-hero-use .4s ease-out}
+@keyframes combat-hero-lunge{35%{translate:37% 0}}
+@keyframes combat-hero-guard{35%{rotate:-9deg}}
+@keyframes combat-hero-dodge{35%{translate:-24% 0}}
+@keyframes combat-hero-use{35%{filter:drop-shadow(0 0 10px #9dcc9a)}}
+.combat-hit-report{display:flex;flex-wrap:wrap;gap:2px 9px;color:#e5b08e;font:700 10px/1.15 system-ui,sans-serif}
+.combat-supply-drawer{display:flex;gap:4px;overflow:auto}
+.combat-supply-drawer button{display:flex;align-items:center;gap:4px;padding:3px 6px;min-height:44px;border:1px solid #756147;background:#352d1b;color:#fbe2b9;border-radius:3px 8px;cursor:pointer;text-align:left}
+.combat-supply-drawer button small{display:block;font-size:10px}
+.combat-supply-drawer button:disabled{opacity:.55;cursor:not-allowed}
+.combat-supply-drawer .prep-mark{min-width:25px;height:24px}
+.combat-supply-drawer .prep-mark img{width:24px;height:24px}
+.combat-impact[data-side=enemy]{left:69%}
+.combat-impact[data-side=hero]{left:20%;bottom:39%}
+@media(min-height:720px){.prep-landmark{min-height:228px}.combat-prep{gap:15px}}
+@media(prefers-reduced-motion:reduce){.combat-stage .combat-hero-fallback{animation:none!important}}
+.combat-condition span[data-effect=poisoned]{color:#e1c097;border-color:#a4756e}
+/* The readout lives above the actors, not across the player's feet. */
+.combat-intent{top:64px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);white-space:normal;width:max-content}
+@media(min-height:720px){.combat-intent{top:78px}}
