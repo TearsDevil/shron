@@ -330,12 +330,12 @@ try {
   assert.match(await page.locator(".map-unlocks").innerText(),/0\/3.*След Хранителей|0\/3[\s\S]*след Хранителей/);
   assert.match(await page.locator(".map-unlocks").innerText(),/Исправная броня/);
   assert.equal(await page.locator(".depart-road").count(),0);
+  if(process.env.MAP_SHOTS)await shot("map-locked");
   await page.waitForFunction(()=>{
     const rect=document.querySelector(".map-finds").getBoundingClientRect();
     const panel=document.querySelector(".prep").getBoundingClientRect();
     return rect.top>=panel.top && rect.bottom<=panel.bottom;
   });
-  if(process.env.MAP_SHOTS)await shot("map-locked");
   await page.getByRole("button",{name:"К карте",exact:true}).click();
   await page.waitForFunction(()=>{
     const heading=Array.from(document.querySelectorAll(".roads h2")).find(el=>el.textContent==="Карта долины");
@@ -533,7 +533,10 @@ try {
     const a=await openPeer(ids[0]),b=await openPeer(ids[1]);
     await b.locator(".neighbor small").filter({hasText:"Родан"}).waitFor();
     await a.locator(".fixture.stove").click();
-    await b.waitForFunction(()=>Math.abs(parseFloat(document.querySelector(".neighbor").style.left)-165/5.4)<.1);
+    await b.waitForFunction(()=>{
+      const rod=[...document.querySelectorAll(".neighbor")].find(el=>el.querySelector("small")?.textContent==="Родан");
+      return rod && Math.abs(parseFloat(rod.style.left)-187/5.4)<.1 && Math.abs(parseFloat(rod.style.top)-651/9.6)<.1;
+    });
     await a.getByText(/Уложить растопку/).click();
     await a.getByText("Высечь искру").click();
     await b.locator(".hearth-scene[data-fire=burning]").waitFor();

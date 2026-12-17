@@ -29,6 +29,13 @@ export function recommendedRegion(regions:Region[],completed:number) {
  return available.at(-1) ?? 0;
 }
 
+function scrollWithinPanel(target:HTMLElement|null){
+ if(!target)return;
+ const scroller=target.closest(".story-panel");
+ if(scroller) scroller.scrollTop+=target.getBoundingClientRect().top-scroller.getBoundingClientRect().top-6;
+ else target.scrollIntoView({block:"start",behavior:"instant"});
+}
+
 export function ExpeditionMap({regions,region,completed,gear,pick,children}:{
  regions:Region[];region:number;completed:number;gear:Gear;pick:(i:number)=>void;children:ReactNode;
 }){
@@ -44,7 +51,7 @@ export function ExpeditionMap({regions,region,completed,gear,pick,children}:{
      pick(i);
      const keyboard=event.detail===0;
      requestAnimationFrame(()=>{
-       details.current?.scrollIntoView({block:"start",behavior:"instant"});
+       scrollWithinPanel(details.current);
        if(keyboard) details.current?.focus({preventScroll:true});
      });
    }}>
@@ -71,7 +78,7 @@ export function ExpeditionMap({regions,region,completed,gear,pick,children}:{
        <div><strong>{selected.name}</strong> · Опасность {selected.tier}/4
          <small>{selected.enemy} · Зачтено маршрутов: {completed}</small></div>
        <button type="button" className="back-to-map" onClick={()=>{
-         mapHeading.current?.scrollIntoView({block:"start",behavior:"instant"});
+         scrollWithinPanel(mapHeading.current);
          mapHeading.current?.focus({preventScroll:true});
        }}>К карте</button>
      </div>

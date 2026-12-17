@@ -12,7 +12,8 @@
 .hearth .roads .region-map .region-stop small{color:#d8b484;font:11px/1.1 system-ui,sans-serif}
 .region-detail{margin:8px 0;padding:9px 10px;background:#1a110cdd;border:1px solid #745335;border-radius:4px}
 .region-detail .region-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.hearth .roads .region-detail .back-to-map{flex:none;padding-inline:7px;font:13px Georgia,serif}
+.region-detail .region-title>div{min-width:0;overflow-wrap:anywhere}
+.hearth .roads .region-detail .back-to-map{flex:none;width:auto;padding-inline:7px;font:13px Georgia,serif}
 .region-detail .map-finds em{font-size:12px;font-style:normal;color:#d4a875}
 .region-detail .map-finds ul,.region-detail .map-unlocks{list-style:none;padding:0;margin:5px 0}
 .region-detail .map-finds ul{display:flex;flex-wrap:wrap;gap:4px 8px}
