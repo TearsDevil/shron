@@ -6,13 +6,13 @@ import {heroSheet} from "./Prep";
 
 const arena="/src/combat061/art/arena.webp";
 const boss=(pose:Pose)=>"/src/combat061/art/gatekeeper-"+pose+".webp";
-type P={pose:Pose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean};
+type P={pose:Pose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
 const poses:Pose[]=["idle","warning","attack","hurt","defend","defeated"];
 
-export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
+export function Stage({pose,revision,active,heroAction,heroDamaged,heroHealed,reactionId}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({pose,revision,active,heroAction,heroDamaged});
- latest.current={pose,revision,active,heroAction,heroDamaged};
+ const latest=useRef<P>({pose,revision,active,heroAction,heroDamaged,heroHealed,reactionId});
+ latest.current={pose,revision,active,heroAction,heroDamaged,heroHealed,reactionId};
  const [painted,markPainted]=useState(false);
  const [failed,markFailed]=useState<string[]>([]);
  const fallbackPose=failed.includes(boss(pose))?"idle":pose;
@@ -56,7 +56,8 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
      void load(boss("idle"));
      const idleWarm=window.setTimeout(()=>{if(!closed&&latest.current.active)for(const current of poses)void load(boss(current));},600);
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-     let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0;
+     let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0, reacted=0;
+     let previousEvent:string|undefined;
      const tick=()=>{
        const current=latest.current;
        const url=boss(current.pose);
@@ -73,6 +74,7 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
        if(!w||!h)return;
        const now=performance.now();
        if(previous!==current.revision){entered=now;previous=current.revision;}
+       if(previousEvent!==current.reactionId){previousEvent=current.reactionId;reacted=now;}
        if(landscape.texture!==Texture.EMPTY){
          landscape.position.set(w/2,h/2);
          landscape.scale.set(Math.max(w/landscape.texture.width,h/landscape.texture.height));
@@ -80,16 +82,18 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
        const heroTime=now-entered;
        const wind=reduce.matches?0:Math.max(0,1-heroTime/420);
        const push=wind*Math.sin(wind*Math.PI);
+       const responseTime=now-reacted;
+       const response=reduce.matches||!current.reactionId?0:Math.max(0,1-responseTime/340);
        const attacking=current.heroAction==="attack"||current.heroAction==="heavy";
        const using=current.heroAction==="tonic"||current.heroAction==="use";
        if(heroFrames.length){
          const frame=!reduce.matches&&wind>0?(attacking?3:current.heroAction==="dodge"?2:current.heroAction==="guard"||using?1:0):0;
          hero.texture=heroFrames[frame];
          hero.visible=current.active||current.pose==="defeated";
-         hero.position.set(w*.21+(attacking?push*w*.23:current.heroAction==="dodge"?-push*w*.17:0)+(current.heroDamaged?Math.sin(heroTime*.12)*wind*7:0),h*.99);
+         hero.position.set(w*.21+(attacking?push*w*.23:current.heroAction==="dodge"?-push*w*.17:0)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.99);
          hero.scale.set(Math.min(w*.46/hero.texture.width,h*.62/hero.texture.height)*(1+push*(attacking?.1:0)));
          hero.rotation=current.heroAction==="guard"?-push*.14:using?push*.08:0;
-         hero.tint=push>0&&using?0xc1ebc4:push>0&&current.heroDamaged?0xffb7a0:0xffffff;
+         hero.tint=response>0&&current.heroHealed?0xc1ebc4:response>0&&current.heroDamaged?0xffb7a0:0xffffff;
        }
        if(creature.texture===Texture.EMPTY)return;
        const elapsed=now-entered,t=Math.max(0,1-elapsed/390);

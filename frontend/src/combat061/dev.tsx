@@ -126,13 +126,13 @@ function BattleApp(){
  useEffect(()=>{
    if(!reaction)return;
    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-   const timer=window.setTimeout(()=>setQueue(previous=>previous[0]?.id===reaction.id?previous.slice(1):previous),reaction.type==="wear"||reaction.type==="stamina"?280:reduced?490:485);
+   const timer=window.setTimeout(()=>setQueue(previous=>previous[0]?.id===reaction.id?previous.slice(1):previous),["wear","stamina","item_debit"].includes(reaction.type)?135:reduced?365:400);
    return ()=>window.clearTimeout(timer);
  },[reaction]);
  const active=snapshot?.status==="active";
  const terminal=snapshot?.status==="victory"?"Победа":snapshot?.status==="defeat"?"Поражение":snapshot?.status==="retreated"?"Ты отошёл":null;
  const start=snapshot?.actions.find(a=>a.id==="start");
- const blocked=busy||needsSync;
+ const blocked=busy||needsSync||!!reaction;
  const ready=snapshot?.status==="ready"||(!active&&!!snapshot&&preparing);
  const supplies=snapshot?.supplies?.filter(item=>item.selected>0)??[];
  const useItems=active&&!!snapshot?.inventoryEnabled;
@@ -147,7 +147,7 @@ function BattleApp(){
     disabled={blocked||!supplies.length} aria-expanded={suppliesOpen} onClick={()=>openSupplies(value=>!value)}>
     <Icon name="use"/><span>Припасы</span><small>{supplies.length?"Осталось: "+supplies.reduce((sum,item)=>sum+item.selected,0):"Нет припасов"}</small></button>;
    const action:Action|undefined=actions.get(id);
-   const disabled=busy||needsSync||!active||!action?.enabled;
+   const disabled=blocked||!active||!action?.enabled;
    return <button key={id} type="button" className="combat-action" data-action={id} disabled={disabled}
      onClick={()=>void perform(id)}>
      <Icon name={id} code={id==="attack"?snapshot?.loadout?.weapon?.code:undefined} legacy={!snapshot?.loadout||id==="tonic"}/>
@@ -163,7 +163,7 @@ function BattleApp(){
     start={()=>void perform("start",{...(snapshot.inventoryEnabled?{itemIds:picked}:{}),...(snapshot.enemyProfiles?.length?{enemyProfile}:{})})}/>
     {(notice||needsSync)&&<div className="prep-sync"><p role="alert">{notice}</p>{needsSync&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}</div>}</>:
    <><div className="combat-theater">
-    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"}/>
+    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"} reactionId={reaction?.id}/>
     <div className="combat-enemy"><h1>{snapshot?.enemy.name??"Страж у ворот"}</h1>
      <svg className="boss-crest" viewBox="0 0 70 38" aria-hidden="true">
       <path d="M33 14C15 18 5 11 7 2l5 7 7 2L18 3l6 7 9 4m4 0C55 18 65 11 63 2l-5 7-7 2 1-8-6 7-9 4" fill="none" stroke="#bba383" strokeWidth="2"/>
@@ -194,9 +194,9 @@ function BattleApp(){
         {snapshot.player.condition?.armor!=null&&<span>Броня {snapshot.player.condition.armor}%</span>}
       </div>}
     <div className="combat-hit-report" aria-live="polite" aria-atomic="true">{reaction&&eventLabel(reaction)}</div>
-    <div className="combat-feedback" role={notice?"alert":"status"}>{notice||snapshot?.lastEvent||(busy?"Связываемся с ареной…":"Выбери действие, когда страж объявит намерение.")}</div>
+    <div className="combat-feedback" role={notice?"alert":"status"}>{notice||(reaction?null:snapshot?.lastEvent||(busy?"Связываемся с ареной…":"Выбери действие, когда страж объявит намерение."))}</div>
     {(needsSync||(!snapshot&&!locked&&!busy))&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}
-    {start&&snapshot?.status!=="active"&&!needsSync&&<button type="button" className="combat-start" disabled={busy||!start.enabled} onClick={()=>openPrep(true)}>Подготовиться снова</button>}
+    {start&&snapshot?.status!=="active"&&!needsSync&&<button type="button" className="combat-start" disabled={blocked||!start.enabled} onClick={()=>openPrep(true)}>Подготовиться снова</button>}
     {active&&suppliesOpen&&<div className="combat-supply-drawer" aria-label="Взятые припасы">
      {supplies.map(item=><button type="button" key={item.id} disabled={blocked||!item.enabled} onClick={()=>void perform("use",{itemId:item.id})}>
       <ItemMark code={item.code} fallback="✚"/><span>{item.name} ×{item.selected}{item.reason&&<small>{item.reason}</small>}</span>

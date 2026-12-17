@@ -106,7 +106,7 @@ def view(state):
             openings = state.get("opening", False)
             payload["enemy"]["tacticHint"] = (
                 ("Щит смещён: бей сбоку сильным ударом." if gear_062.effective(state["loadout"], state["condition"])[2] == "blunt" else "Щит смещён: открыт бок.") if openings else
-                "Под щитом береги силы. Сильный неколющий удар вызовет ответ." if profile["id"] == "bulwark" and state["intent"] == "brace" else
+                "Под щитом береги силы. Сильный неколющий удар вызовет контратаку." if profile["id"] == "bulwark" and state["intent"] == "brace" else
                 ("Уклонись: щит откроет бок." if state.get("flankPrepared") else "Уклонись от замаха; брешь даёт предварительная защита.") if profile["id"] == "bulwark" and state["intent"] == "heavy" else
                 "Страж открыт после движения." if state["intent"] == "strike" else
                 "Прикройся или уклонись." if state["intent"] == "heavy" else
