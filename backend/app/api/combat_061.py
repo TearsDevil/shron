@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
-from app.domains.combat import sandbox_061 as combat
+from app.domains.combat import gear_062, sandbox_061 as combat
 from app.models.game import Item
 
 
@@ -26,12 +26,17 @@ class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
     revision: int = Field(ge=0, strict=True)
     action: Literal["start", "attack", "heavy", "guard", "dodge", "tonic", "retreat"]
+    enemyProfile: Literal["pressure", "bulwark"] | None = None
 
 
 @router.get("")
 async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     char = await load_character(db, user_id)
-    return combat.view((char.narrative or {}).get(combat.KEY) or combat.initial())
+    state = (char.narrative or {}).get(combat.KEY)
+    if not state:
+        items = (await db.scalars(select(Item).where(Item.owner_char_id == char.id))).all()
+        state = combat.initial(gear_062.build_loadout(items))
+    return combat.view(state)
 
 
 @router.post("/command")
@@ -45,12 +50,14 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return combat.view(current)
     if body.revision != current["revision"]:
         raise HTTPException(409, "Сверь состояние боя")
+    if body.enemyProfile is not None and body.action != "start":
+        raise HTTPException(409, "Выбирай манеру боя до старта")
     loadout = None
     if body.action == "start" and combat.reason(current, "start") is None:
         items = (await db.scalars(select(Item).where(Item.owner_char_id == char.id))).all()
-        loadout = combat.training_loadout(items)
+        loadout = gear_062.build_loadout(items)
     try:
-        nxt = combat.advance(current, body.action, loadout)
+        nxt = combat.advance(current, body.action, loadout, body.enemyProfile or "pressure")
     except combat.InvalidAction as error:
         raise HTTPException(409, str(error)) from error
     char.narrative = {**raw, combat.KEY: nxt}
