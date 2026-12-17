@@ -141,7 +141,7 @@ try {
     await metric.send("Network.emulateNetworkConditions",{offline:false,latency:220,downloadThroughput:192000,uploadThroughput:96000});
   }
   release();
-  await page.getByRole("button",{name:"Травница"}).waitFor();
+  await page.getByRole("button",{name:"Женщина",exact:true}).waitFor();
   if(process.argv[2]==="320"){
     await metric.send("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     console.log("Offline gate and throttled sign-in passed");
@@ -182,7 +182,7 @@ try {
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
-  await page.getByRole("button",{name:"Травница"}).click();
+  await page.getByRole("button",{name:"Женщина",exact:true}).click();
   await shot("create");
   await page.getByText("Начать историю").click();
   await page.getByText("«Где я?»").waitFor();await shot("story");

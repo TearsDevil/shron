@@ -53,7 +53,7 @@ try {
   page.setDefaultTimeout(8000);
   page.on("response", r=>{if(r.status()>=400 && r.url().includes("assets/"))errors.push(r.url())});
   await page.goto(url,{waitUntil:"domcontentloaded"});
-  await page.getByRole("button",{name:"Травница"}).click();
+  await page.getByRole("button",{name:"Женщина",exact:true}).click();
   await shot("create");
   await page.getByText("Начать историю").click();
   await page.getByText("«Где я?»").waitFor();await shot("story");await page.getByText("«Где я?»").click();
