@@ -183,6 +183,7 @@ def display(char, s, items, *, draining, applied=False):
         response["bossPhase"] = combat["enemy"].get("phase")
     if s["rewardStatus"] != "none":
         response["trophy"] = {**story.TROPHY,"status":s["rewardStatus"]}
+    response["viewerId"] = str(char.id)
     return response
 
 

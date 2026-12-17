@@ -1,14 +1,15 @@
+import {localMireHandoff,mire063Preview} from "./bridge";
 import type {Battle} from "../combat061/api";
 
 const path="/v063/mire";
 const loopback=["localhost","127.0.0.1","[::1]"];
-export const enabled=import.meta.env.DEV&&import.meta.env.VITE_SHRON_MIRE063==="1"&&loopback.includes(location.hostname);
+export const enabled=mire063Preview;
 const statuses=["locked","available","investigation","prepare","combat","aftermath","return","decision","report","pending","complete","paused"] as const;
 export type StoryStatus=typeof statuses[number];
 export type Choice={id:string;label:string};
 type Evidence={id:string;name:string;text?:string;icon?:string;found:boolean};
 export type Mire={
- revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
+ viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;
  recoverySeconds?:number;atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
  combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];
@@ -38,6 +39,13 @@ async function request<T>(path:string,signal:AbortSignal,token?:string,body?:obj
 }
 
 export async function session(signal:AbortSignal){
+ const fromIzba=localMireHandoff();
+ if(fromIzba){
+   const current=await request<Mire>(path,signal,fromIzba.token);
+   if(current.viewerId!==fromIzba.viewerId)throw new Error("Сеанс другого героя. Вернись в избу.");
+   return fromIzba.token;
+ }
+
  try{await request<Mire>(path,signal);throw new Error("Сервер не потребовал авторизацию.");}
  catch(error){if(!(error instanceof ApiFailure)||![401,403].includes(error.status))throw error;}
  const tg=(window as Window&{Telegram?:{WebApp?:{initData?:string}}}).Telegram?.WebApp?.initData;
