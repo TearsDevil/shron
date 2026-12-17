@@ -105,7 +105,8 @@
 .layered .fixture .prop,.layered .splinters{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(.82) drop-shadow(1px 5px 4px #150c07aa)}
 .layered.night .fixture .prop{filter:brightness(.65) saturate(.68) drop-shadow(1px 5px 4px #080613cc)}
 .layered .fixture.stove .flames{left:23%;top:43%;width:33%;height:27%;background:radial-gradient(ellipse,#ffb84096,transparent 70%);mix-blend-mode:screen}
-.layered .warm-pool{position:absolute;z-index:2;pointer-events:none;inset:35% 32% 19% -16%;background:radial-gradient(ellipse,#ff952846,transparent 68%);mix-blend-mode:screen}
+.layered .sparks{left:27%;top:53%;z-index:660}
+.layered .warm-pool{position:absolute;z-index:2;pointer-events:none;inset:33% 27% 14% -7%;background:radial-gradient(ellipse,#ff952846,transparent 68%);mix-blend-mode:screen}
 .layered[data-fire=dying] .warm-pool{opacity:.28}
 .hearth-scene.layered button.fixture:after{top:77%;width:5px;height:5px;background:#ffd584}
 .layered .fixture:focus-visible{outline:2px solid #ffdc97}
@@ -142,7 +143,7 @@
 .layered :is(.rafters,.wall-herbs,.woodpile){position:absolute;pointer-events:none;filter:brightness(.87) drop-shadow(0 3px 3px #0a06049c)}
 .layered .rafters{inset:0 0 auto;width:100%;height:76.04%;z-index:910}
 .layered .wall-herbs{left:13.7%;top:26.46%;width:20.37%;height:13.85%;z-index:300}
-.layered .woodpile{left:27.22%;top:54.17%;width:12.04%;height:8.75%;z-index:604}
+.layered .woodpile{transform:translate(-50%,-100%);width:10%;height:7.25%}
 .layered.night :is(.rafters,.wall-herbs,.woodpile){filter:brightness(.58) saturate(.67)}
 .layered .elder{top:68.65%}
 .layered .fixture.hatch_stand .prop[src$="descent.webp"]{height:165%;top:-65%}
@@ -166,3 +167,12 @@
 /* D3 contact follows the opaque brick base (the PNG includes lower padding). */
 .layered .fixture.stove:before{inset:75% -6% 4% 3%;background:radial-gradient(ellipse,#0c0705ee 22%,transparent 70%);transform:rotate(5deg)}
 .layered .fixture.chest:before{inset:70% -7% -7%;transform:rotate(-9deg);background:radial-gradient(ellipse,#0c0705ee 14%,transparent 70%)}
+
+
+.workshop.hearth-scene{background:radial-gradient(ellipse at 38% 70%,#2d1f13,#080706 78%)}
+.cellar-passage{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;
+  text-align:center;background:radial-gradient(ellipse at 50% 49%,#3d2918,#100b08 58%,#070605);padding:24px;
+  color:#f3dfbd;letter-spacing:.025em;box-shadow:inset 0 0 4rem #050403}
+.cellar-passage span{display:block;width:46px;height:29px;
+  background:linear-gradient(180deg,#d59549,#916130 60%,#573a22);
+  clip-path:polygon(5% 90%,5% 75%,28% 75%,28% 54%,51% 54%,51% 33%,74% 33%,74% 12%,96% 12%,96% 90%)}

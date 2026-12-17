@@ -39,3 +39,23 @@ def test_plinth_and_chest_clearance():
         assert hut.is_point_walkable(pt)
         assert hut.find_path(pt, hut.waypoints["wp_chest"])
     assert not hut.segment_clear((165, 675), (321, 690))
+
+
+def test_shared_cabin_corner_clearance_and_saved_positions():
+    from app.domains.world.navigation_030 import LIVING_IZBA_NAVMESH as shared
+
+    assert shared.is_point_walkable((261, 666))  # old centre chest is gone
+    for point in [(213, 612), (260, 622), (329, 637), (406, 641)]:
+        assert not shared.is_point_walkable(point)
+    assert hut.waypoints["wp_stove"] == (165., 675.)
+    assert hut.waypoints["wp_chest"] == (247., 723.)
+    assert not shared.segment_clear((230, 635), (276, 621))
+    for a,b in shared.edges:
+        assert shared.segment_clear(shared.waypoints[a], shared.waypoints[b]), (a,b)
+    for start,end in product(shared.waypoints.values(), repeat=2):
+        path = shared.find_path(start,end)
+        assert path and path[0] == start and path[-1] == end
+        assert all(shared.segment_clear(a,b) for a,b in zip(path,path[1:]))
+    for x,y in product(range(90,501,10),range(600,901,10)):
+        if shared.is_point_walkable((x,y)):
+            assert shared.find_path((x,y),shared.waypoints["wp_aisle"]), (x,y)

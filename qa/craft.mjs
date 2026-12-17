@@ -166,19 +166,19 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.16 · Сервер 0.5.16").waitFor();
+  await page.getByText("Клиент 0.5.17 · Сервер 0.5.17").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
     assert.equal(res.headers()["cache-control"],path.startsWith("/assets")?"no-cache":"no-store");
   }
   await shot("versions");
-  await page.route("**/health",r=>r.fulfill({json:{version:"0.5.17"}}));
+  await page.route("**/health",r=>r.fulfill({json:{version:"9.9.9"}}));
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.16 · Сервер 0.5.16").waitFor();
+  await page.getByText("Клиент 0.5.17 · Сервер 0.5.17").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -237,6 +237,11 @@ try {
       return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }),"occlusion "+id);
   }
+  const fixtures=await page.locator(".layered .stove,.layered .woodpile,.layered .chest").evaluateAll(nodes=>
+    Object.fromEntries(nodes.map(el=>[el.classList.contains("woodpile")?"logs":el.classList.contains("stove")?"stove":"chest",
+      [parseFloat(el.style.left),parseFloat(el.style.top)]])));
+  assert.ok(fixtures.stove[0]<fixtures.logs[0] && fixtures.logs[0]<fixtures.chest[0]);
+  assert.ok(fixtures.chest[0]>59 && fixtures.chest[1]<69 && fixtures.logs[1]>62);
   const figure=page.locator(".traveller:not(.neighbor) .poses");
   await figure.evaluate(img=>img.decode());
   assert.equal(await figure.evaluate(img=>img.naturalWidth),464);
@@ -386,8 +391,25 @@ try {
   if(process.argv[2]==="402")assert.equal(await figure.locator("xpath=../..").getAttribute("data-face"),"right");
   await page.locator(".depart-road").waitFor();
   await page.locator(".prep .dismiss").click();
+  let unblockVault;
+  if(process.argv[2]==="390"){
+    const vaultGate=new Promise(resolve=>{unblockVault=resolve});
+    await page.route("**/assets/056/vault.jpg",async route=>{await vaultGate;await route.continue()});
+    const preload=page.waitForRequest("**/assets/056/vault.jpg");
+    await page.reload({waitUntil:"domcontentloaded"});
+    await preload;  // already loading, without touching the hatch
+    await page.locator(".hatch_stand").waitFor();
+    assert.equal(await page.locator(".cellar-passage").count(),0);
+  }
   await page.locator(".hatch_stand").click();
   await page.locator(".stairs").waitFor();
+  if(unblockVault){
+    await page.getByRole("status").filter({hasText:"Спускаешься в Сырую клеть"}).waitFor();
+    await page.screenshot({path:new URL("../docs/044/screens/390-downloading.png",import.meta.url).pathname});
+    unblockVault();
+    await page.locator(".cellar-passage").waitFor({state:"detached"});
+    console.log("Cellar background requested upstairs; descent mask clears after asset load");
+  }
   const workshop=page.locator(".workshop img[src^='/assets/056/']");
   assert.equal(await workshop.count(),4);
   await workshop.evaluateAll(list=>Promise.all(list.map(img=>img.decode())));
@@ -445,6 +467,18 @@ try {
   await page.locator(".wax-close").click();
   await page.locator(".stairs").click();
   await page.locator(".hatch_stand").waitFor();
+  if(process.argv[2]==="390"){
+    await page.evaluate(()=>{
+      window.seenRoomMask=false;
+      new MutationObserver(()=>{if(document.querySelector(".cellar-passage"))window.seenRoomMask=true})
+        .observe(document.body,{childList:true,subtree:true});
+    });
+    await page.locator(".hatch_stand").click();
+    await page.locator(".stairs").waitFor();
+    assert.equal(await page.evaluate(()=>window.seenRoomMask),false,"warm return must not show loading mask");
+    await page.locator(".stairs").click();
+    await page.locator(".hatch_stand").waitFor();
+  }
   assert.equal(await page.locator("canvas:not(.stride)").count(),0);
   assert.ok(await page.evaluate(() => window.fullscreenRequested > 0));
   assert.ok(frames.includes("HUT_SNAPSHOT"), JSON.stringify(frames));

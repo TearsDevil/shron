@@ -268,9 +268,11 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
         assert state["done"] and state["revision"]==rev+1
 
     assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[40,50]})).status_code==409
-    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[385,620]})
+    assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[385,620]})).status_code==409
+    goal=[435,620]  # route around the shared-room furniture to the door-side wall
+    result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":goal})
     assert result.status_code==200 and len(result.json()["route"])>=3
-    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==[385,620]
+    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==goal
 
 
     path=result.json()["route"]

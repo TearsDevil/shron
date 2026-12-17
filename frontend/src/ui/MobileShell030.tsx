@@ -6,7 +6,7 @@ import {flushSync} from "react-dom";
 import React,{useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
-import { art,followRoute,LivingWorldStage,type Point } from "../game/LivingWorldStage";
+import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:{name:string;tier:number;enemy:string;lock:string}[]};
@@ -35,6 +35,9 @@ export function MobileShell030() {
   const [journal,read] = useState(false);
   const [busy,wait] = useState(false);
   const [descending,descend]=useState(false);
+  const [cellarReady,setCellarReady]=useState(false);
+  const warmCellar=Boolean(state && (state.done || state.stage>=3 || state.room==="cellar_1"));
+  useEffect(()=>warmCellar?warmCellarArt(()=>setCellarReady(true)):undefined,[warmCellar]);
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
@@ -119,7 +122,7 @@ export function MobileShell030() {
       if(hero.current && path && path.length>1 && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches){
         const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
         if(length>1){
-          descend(action==="down");walk(true);
+          descend(action==="down" || action==="descended_to_cellar_1");walk(true);
           motion.current=followRoute(hero.current,path,length*3.5);
           await motion.current?.finished.catch(()=>undefined);
         }
@@ -199,6 +202,10 @@ export function MobileShell030() {
   return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
     {state && !choice && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
+    {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
+      <span aria-hidden="true" />
+      <p>Спускаешься в Сырую клеть…</p>
+    </div>}
     <header>
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
       <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>

@@ -3,6 +3,36 @@ import type {ResidentPublic} from "../types/game";
 import React from "react";
 
 export const art = "/assets/0.3.0/";
+export const cellarArt = {
+  backdrop:"/assets/056/vault.jpg", arch:"/assets/056/arch.png",
+  stairs:"/assets/056/stairs.png", workbench:"/assets/056/workbench.png",
+} as const;
+
+// Backdrop is queued first. An unavailable asset must not hold up the room.
+export function warmCellarArt(ready:()=>void){
+  const images:HTMLImageElement[]=[];
+  let active=true;
+  const finish=()=>{if(active){active=false;window.clearTimeout(timeout);ready()}};
+  const timeout=window.setTimeout(finish,6000);
+  void Promise.all(Object.values(cellarArt).map(src=>new Promise<void>(resolve=>{
+    const img=new Image();
+    images.push(img);
+    img.onload=()=>{
+      if(typeof img.decode==="function") {
+        try {void img.decode().then(()=>resolve(),()=>resolve());}
+        catch {resolve();}
+      } else resolve();
+    };
+    img.onerror=()=>resolve();
+    img.src=src;
+  }))).then(finish);
+  return ()=>{
+    active=false;
+    window.clearTimeout(timeout);
+    images.forEach(img=>{img.onload=null;img.onerror=null});
+  };
+}
+
 export type Point = [number,number];
 export const placement = ([x,y]:Point) => ({
   ...feet([x,y] as Point), zIndex:Math.round(y),
@@ -68,7 +98,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
   const roomArt = (id:string) => {
     if(id==="hatch_stand")return "/assets/0511/"+(descending&&walking?"descent":"closed")+".webp";
-    if(cellar) return "/assets/056/"+id+".png";
+    if(cellar) return cellarArt[id as "stairs"|"workbench"];
     return (id==="chest"?"/assets/056/":"/assets/052/")+layers[id]+".png";
   };
   const object = (id:string, x:number,y:number,width:number,height:number) =>
@@ -79,9 +109,9 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
   return <div data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={cellar?"/assets/056/vault.jpg":layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
+    <img className="layer" src={cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
-      <img className="vault-arch" alt="" src="/assets/056/arch.png"/>
+      <img className="vault-arch" alt="" src={cellarArt.arch}/>
       <span className="forge-light" aria-hidden="true"/>
       {object("stairs",243,735,228,203)}
       {object("workbench",120.5,786,181,178)}
@@ -89,11 +119,11 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {layered ? <>
         <img className="rafters" src="/assets/0511/rafters.webp" alt=""/>
         <img className="wall-herbs" src="/assets/0511/herbs.webp" alt=""/>
-        <img className="woodpile" src="/assets/0511/woodpile.webp" alt=""/>
+        <img className="woodpile" style={{...feet([258,627]),zIndex:628}} src="/assets/0511/woodpile.webp" alt=""/>
         {object("bed",97,852,208,161)}
         {object("door",448,612,119,210)}
-        {object("stove",91,674,182,262)}
-        {object("chest",261,696,108,104)}
+        {object("stove",171,658,182,262)}
+        {object("chest",329,651,108,104)}
         {object("hatch_stand",290,798,152,99)}
       </> : <>
       {object("door",478,583,91,198)}
@@ -107,7 +137,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
       {layered && lit && <span className="warm-pool"/>}
       {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
-      <img style={{zIndex:layered?659:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
+      <img style={layered?{...feet([404,659]),zIndex:659}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
     </>}
     <div className="dusk"/>
     {done && others.map(r=><Neighbor key={r.id} r={r}/>)}
