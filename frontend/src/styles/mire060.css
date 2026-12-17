@@ -1,0 +1,29 @@
+.mire-dialog{width:min(440px,calc(100% - 24px));max-width:none;box-sizing:border-box;max-height:calc(100dvh - 28px);padding:0 12px 12px;color:#ffe7bd;background:radial-gradient(ellipse at 18% 0,#6a4b2b,#21150e 68%);border:2px solid #aa8558;border-radius:20px 20px 6px 6px;box-shadow:0 18px 50px #090603;overflow:auto;touch-action:pan-y;font:16px/1.4 Georgia,serif}
+.mire-dialog::backdrop{background:#100906d5}
+.mire-dialog .mire-dialog-title{display:flex;position:relative;min-height:84px;gap:8px;align-items:center;padding-right:42px;border-bottom:1px solid #9a764c}
+.mire-dialog-title img{width:63px;height:68px;object-fit:contain;filter:drop-shadow(0 3px 4px #160c08)}
+.mire-dialog-title h2,.mire-prep h2{margin:0;color:#ffe9bc;font:700 22px/1.15 Georgia,serif}
+.mire-dialog-title small,.mire-prep>small{font:700 10px/1.2 system-ui;letter-spacing:.13em;color:#e3be83}
+.mire-dialog-title .wax-close{top:5px;right:0;min-height:44px;min-width:44px;border:1px solid #bf905c;border-radius:50%;background:#602a20;color:inherit}
+.mire-caption{display:block;color:#ffdc95;margin-top:8px}
+.mire-actions{display:grid;gap:5px}
+.mire-actions button,.hearth .mire-prep .mire-start{min-height:44px;padding:8px 10px;color:#ffedc5;border:0;border-bottom:1px solid #c49862;background:linear-gradient(100deg,#754c2a8c,#372416);font:700 15px/1.2 Georgia}
+.mire-actions button:focus-visible,.hearth .mire-prep .mire-start:focus-visible{outline:2px solid #ffe4a8}
+.mire-actions button:disabled,.hearth .mire-prep .mire-start:disabled{opacity:.6}
+.mire-clue{display:flex;align-items:center;gap:6px;color:#ebc789;margin:0 0 8px}
+.mire-clue-icon{width:30px;height:30px;object-fit:contain;flex:none}
+.mire-clue-preview{font:700 13px/1.2 Georgia,serif}
+.hearth .mire-npc{position:absolute;z-index:4;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px);left:12px;display:flex;gap:5px;align-items:center;min-height:44px;padding:0 12px 0 4px;border:1px solid #ad8a5d;border-radius:23px;background:linear-gradient(115deg,#5b3e22,#2c1b13);color:#ffe7ac;font:bold 14px Georgia;box-shadow:0 3px 12px #160b06b0}
+.mire-npc img{width:34px;height:34px;object-fit:contain}
+.hearth .mire-prep{clear:both;margin:7px 0 14px;padding:0 8px 10px;border-bottom:1px solid #aa8051;background:#25190de8;color:#f8deb4}
+.mire-prep-art{display:block;width:100%;height:clamp(54px,20vw,108px);object-fit:cover;object-position:center 42%;border-radius:18px 18px 0 0;margin-bottom:6px}
+.hearth .mire-prep p{margin:5px 0 8px}
+.mire-prep ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;list-style:none;padding:0;margin:5px 0 10px}
+.mire-prep li{display:flex;align-items:center;min-height:36px;gap:5px;border-bottom:1px solid #ab7d4a66}
+.mire-prep li small{display:block;color:#eed0a6;font:11px/1.2 system-ui}
+.mire-prep li .goods-label{display:none}
+.mire-prep li[data-ready=false] .goods{filter:saturate(.4) brightness(.8)}
+.hearth .mire-prep .mire-start{width:100%;background:#624323}
+.hearth .journey-scene .journey-landscape.mire-pile{height:clamp(150px,49vw,235px);overflow:hidden;background:#27271d}
+.mire-pile img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 50%}
+.hearth .journey-scene .journey-landscape.mire-pile::after{background:linear-gradient(0deg,#1d120d6e,transparent 23%)}

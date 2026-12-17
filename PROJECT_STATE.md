@@ -1,7 +1,8 @@
-# Схрон · выпуск 0.5.20
+# Схрон · выпуск 0.5.21
 
-[Контрольная точка 0.5.20](docs/SHRON_0520.md) · [Запись об установке](https://github.com/TearsDevil/shron/pull/44#issuecomment-7805243195). Установленный коммит: `1218f302e7015ffc90e8a5f1be66a0f88eb624de`. Версию и SHA сверять в Render и /health.
-Точка отката приложения: 0.5.19, `de92dd318433378c08dfcccadbb70043a52ab234`, Render `dep-dchsbo2vcj2c73d3g8j0`.
+[Установленный выпуск](https://github.com/TearsDevil/shron/pull/45#issuecomment-7807254592): 0.5.21, `3eaf5f24954945c2eeee0804b1334c7c7877058e`, Render `dep-dchu22ou01pc73c9tdg0`. Для кандидата 0.6.0 это точка отката **приложения**, не данных. Для установленной 0.5.21 остаётся предыдущий артефакт 0.5.20 (`1218f302e7015ffc90e8a5f1be66a0f88eb624de`, `dep-dchst11ksfps73acgobg`).
+
+[Кандидат 0.6.0: первая дорога Акта II](docs/SHRON_060_HANDOFF.md). В том же кандидате интегрирован принятый пакет SHR-ART-022: сцена гати и иконка улики. Не устанавливать без отдельной приёмки маршрута руководителем и согласования владельцем.
 
 [Передача](docs/WORKBENCH_NEXT.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
 

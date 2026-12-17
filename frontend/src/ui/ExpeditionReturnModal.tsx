@@ -9,6 +9,10 @@ export type ReturnSummary={
   defeated:boolean;
   lostOnReturn:number;
   credited:boolean;
+  injured?:boolean;
+  mireOutcome?:string;
+  transactionId?:string;
+  community?:{code:string;quantity:number};
 };
 
 export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
@@ -26,8 +30,11 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
     close.current?.focus();
     return ()=>{if(node.open)node.close(); if(previous instanceof HTMLElement&&previous.isConnected)previous.focus()};
   },[]);
-  const injury=summary.defeated;
-  const badge=injury?"Ранение":summary.loot.length?"Добыча доставлена":"Возврат без добычи";
+  const injury=summary.defeated||summary.injured;
+  const badge=summary.mireOutcome?({
+    A_FULL:"Добыта весть и сырьё", B_PARTIAL:"Ранение и часть добычи",
+    C_RETREAT:"Отступление с гати", D_DEFEAT:"Поражение в трясине",
+  } as Record<string,string>)[summary.mireOutcome]:injury?"Ранение":summary.loot.length?"Добыча доставлена":"Возврат без добычи";
   async function openBag(){
     if(loading)return;
     setLoading(true);setFailed(false);
@@ -43,9 +50,10 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
             <Goods code={item.code} name={item.name}/><b>×{item.quantity}</b>
           </li>)}</ul>:<p>Ничего не принесено.</p>}
         </section>
+        {summary.community&&<section><h3>В общий ларь</h3><Goods code={summary.community.code}/> ×{summary.community.quantity}</section>}
         {(summary.lostOnReturn>0||injury)&&<section><h3>Потери при возвращении</h3>
           {summary.lostOnReturn>0&&<p>Утеряно сырья: {summary.lostOnReturn} ед.</p>}
-          {injury&&<p>Ты ранен. Отдохни у печи перед следующим выходом.</p>}
+          {injury&&<p>{summary.defeated?"Ты ранен. Отдохни у печи перед следующим выходом.":"Ты ранен. Проверь прочность снаряжения перед следующим выходом."}</p>}
         </section>}
         {failed&&<p role="status">Не удалось обновить рюкзак. Попробуй ещё раз.</p>}
       </div>

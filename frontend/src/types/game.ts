@@ -69,7 +69,7 @@ export interface CharacterSelf extends ResidentPublic {
   skills: Record<string, { level: number; exp: number }>;
   traits: Record<TraitCode, number>;
   unlocked_recipes: string[];
-  biography_log: Array<{ ts: string; text: string }>;
+  biography_log: Array<{ ts: string; text: string; clueId?: string }>;
   inventory: InventoryItem[];
 }
 export interface HutRoomState {

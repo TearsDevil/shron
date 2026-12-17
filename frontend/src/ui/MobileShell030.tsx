@@ -1,4 +1,6 @@
 import {Talk} from "./Talk";
+import {MireConversation,MirePreparation,mireOutcomes,type Mire} from "./MireQuest";
+import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {BedRestModal} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
 import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
@@ -16,7 +18,7 @@ import "../styles/expedition-art.css";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
-  roads?:Roads; returnSummary?:ReturnSummary;
+  roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
@@ -29,6 +31,7 @@ export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
   const [state,set] = useState<Story>();
+  const [mireTalk,showMireTalk]=useState(false);
   const [returned,showReturned]=useState<ReturnSummary>();
   const [bedOpen,showBed]=useState(false);
   const [bedRestResult,showBedRestResult]=useState("");
@@ -252,6 +255,15 @@ export function MobileShell030() {
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
     </header>
 
+    {state?.mire && !packing && !returned && panel==="NONE" &&
+      <button className="mire-npc" type="button" onClick={()=>showMireTalk(true)}>
+       <img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>Борислав
+      </button>}
+    {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
+      mire={state.mire} busy={busy} send={command} close={()=>showMireTalk(false)}
+      pack={()=>{showMireTalk(false);prepare(true)}}
+      receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
+      community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}/>}
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned}
       onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
@@ -283,6 +295,7 @@ export function MobileShell030() {
           {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
           {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
         </aside>}
+        {state.mire?.stage==="prepare" && <MirePreparation player={player} busy={busy} recover={state.recover} send={command}/>}
         {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
         <ExpeditionFold title="В дорогу" preview="Снаряжение и припасы">
           <p>Здоровье {player.hp}/{player.max_hp} · силы {player.stamina}/{player.max_stamina}</p>
@@ -362,55 +375,61 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    </div>}
  </div>
 }
-type Edge={road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
+type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
   visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
   bag:Record<string,{name:string;qty:number}>;
-  event?:{description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;supplies?:Record<string,number>}[]}}
+  event?:{id?:string;clueId?:string;description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;unavailable?:string;supplies?:Record<string,number>}[]}}
 function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean}){
+ const art=mireEncounterArt(e.event?.id);
  const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
- function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}){
+ function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable=""){
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
-   const reason=cost>e.energy?"Не хватает сил":missing?"Нет припасов":"";
-   return <button key={id} className="journey-choice" data-journey-action={id.startsWith("path:")?"path":id==="home"?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
+   const reason=unavailable||(cost>e.energy?"Не хватает сил":missing?"Нет припасов":"");
+   return <button key={id} className="journey-choice" data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":id==="home"?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
      disabled={busy||!!reason} onClick={()=>send(id)}>{label}{cost>0?" · "+cost:""}
      {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
  }
- return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} key={e.event?.title||e.visited.length}>
-   {(e.road||e.area)&&<div className="journey-landscape" aria-hidden="true"/>}
-   {e.road && <div className="road-hud">
-     <div className="route-heading"><strong>{e.title}</strong><span>{e.solved||0} из {e.limit}</span></div>
-     {!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}
-     <small>Здоровье {e.hp} · Силы {e.energy}</small>
-     <small>Ран {e.wounds}{e.bleed?" · Кровотечение":""}{e.curse?" · Проклятие на "+e.curse+" шага":""}</small>
-     <ExpeditionFold title="Снаряжение и припасы" preview={`Снаряжение: ${e.gear?.length??0} · Расходники: ${e.supplies?.length??0}`}>
+ const gearFold=<ExpeditionFold title="Снаряжение и припасы" preview={`Снаряжение: ${e.gear?.length??0} · Расходники: ${e.supplies?.length??0}`}>
        {e.gear?.map((i,n)=><p key={n}>{i.name} <Gauge value={i.now} max={i.maximum} type="wear"/></p>)}
        {e.gear?.some(i=>i.now<i.maximum) && btn("mend","Подлатать · железная полоса",0,"",{iron_strip:1})}
        {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
-     </ExpeditionFold>
+     </ExpeditionFold>;
+ return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} key={e.event?.title||e.visited.length}>
+   {(e.road||e.area)&&<div className={"journey-landscape"+(art?" mire-pile":"")} aria-hidden="true">
+     {art&&<img src={art} width={768} height={1024} alt=""/>}
+   </div>}
+   {e.road && !e.mire && <div className="road-hud">
+     <div className="route-heading"><strong>{e.title}</strong><span>{e.mire?"Старая гать":`${e.solved||0} из ${e.limit}`}</span></div>
+     {!e.mire&&!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}
+     <small>Здоровье {e.hp} · Силы {e.energy}</small>
+     <small>Ран {e.wounds}{e.bleed?" · Кровотечение":""}{e.curse?" · Проклятие на "+e.curse+" шага":""}</small>
+     {gearFold}
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
    {e.notice && <p role="status" className="road-notice">{e.notice}</p>}
    {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
-     {e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
+     {e.mire ? <p className="expedition-scene-text">{e.event.description}</p> : e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
        <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
        : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>
        : <p className="expedition-scene-text">{e.event.description}</p>}
-     <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies))}</div></>:
+     {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
+     <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies,c.unavailable))}</div></>:
      e.road ? <>
-       {e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?
+       {e.mire==="return"?<h2>{mireOutcomes[e.mireOutcome||""]||"Путь домой"}</h2>:e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?
          e.paths.map(p=>btn(p.id,"Идти · "+p.name,e.step)):<p>Дальше прохода нет. Возвращайся с добычей.</p>}
        {e.camp && !e.complete && btn("camp","Привал · сухой сук",0,"",{dry_branch:1})}
      </> : e.area ? <>{e.exhausted?<p>{e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</p>:btn("explore","Идти по следу",3)}</>
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
        {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
-   {(e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
+   {e.mire && <div className="mire-gear">{gearFold}</div>}
+   {!e.mire && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
    {!!Object.keys(e.bag).length&&<strong>Несём домой</strong>}
    <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
     {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
-   {btn("home","Вернуться домой")}
+   {btn(e.mire?"mire:return":"home","Вернуться домой")}
  </section>
 }
