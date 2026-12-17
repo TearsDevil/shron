@@ -248,7 +248,6 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",state.room==="cellar_1"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase]);
-  const creating=Boolean(state?.presets?.length);
   const talk=state?.dialogue;
   async function openReturnBackpack(){
     const snapshot=await gameApi.getSnapshot(token);
@@ -258,8 +257,11 @@ export function MobileShell030() {
   }
   const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
     !state.edge && state.flags.includes("first_night_survived"));
-  return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":creating?" arrival":"")}>
-    {state && !creating && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+  if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
+    intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
+    confirm={(id,draft)=>void command(id,undefined,draft)}/>;
+  return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
+    {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
       <span aria-hidden="true" />
@@ -299,8 +301,6 @@ export function MobileShell030() {
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
-    : state.presets?.length ? <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
-        intro={state.intro} initialName={player.name} busy={busy} confirm={(id,draft)=>void command(id,undefined,draft)}/>
     : state.done && packing ? <section className="story-panel prep expedition-panel journey-book">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
         {(state.fever || state.alarm || state.poison>0 || state.recover>0) && <aside className="expedition-warning" aria-label="Перед выходом" role="status">

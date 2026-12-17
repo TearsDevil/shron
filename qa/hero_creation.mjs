@@ -26,32 +26,87 @@ try{
   await page.goto(url,{waitUntil:"domcontentloaded"});
   const picker=page.locator(".hero-creation");
   await picker.waitFor();
+  let writes=0;
+  let releaseCommit,markStarted;
+  const started=new Promise(resolve=>{markStarted=resolve;});
+  const holdCommit=new Promise(resolve=>{releaseCommit=resolve;});
+  await page.route("**/v030/command",async route=>{
+    if(route.request().method()==="POST"){writes++;markStarted();await holdCommit;}
+    await route.continue();
+  });
+  const button=(name)=>picker.getByRole("button",{name,exact:true});
+  const next=button("Продолжить");
+  const name=picker.getByRole("textbox",{name:"Имя"});
+  await page.evaluate(()=>{
+    document.documentElement.style.setProperty("--tg-safe-area-inset-top","32px");
+    document.documentElement.style.setProperty("--tg-safe-area-inset-bottom","24px");
+  });
+  async function checkCta(locator,expectedHeight){
+    const bounds=await locator.boundingBox();
+    assert(bounds && bounds.height>=44 && bounds.y>=0 && bounds.y+bounds.height<=expectedHeight-24+1);
+    assert(await picker.evaluate(e=>e.scrollWidth<=e.clientWidth));
+  }
+  async function shot(step){
+    if(process.env.SCREEN_DIR)await page.screenshot({path:`${process.env.SCREEN_DIR}/hero-${width}-${step}.png`,animations:"disabled"});
+  }
+  const height=width===320?568:width===402?874:844;
+  assert.equal(await page.getByRole("button",{name:"Летопись",exact:true}).count(),0);
+  assert.equal(await page.getByText("Пробуждение",{exact:true}).count(),0);
+  await name.fill("    ");assert(await next.isDisabled());
+  await name.fill("");await name.focus();
+  // Chromium CDP emulates the screen-keyboard VisualViewport shrink, not an actual iOS keyboard.
+  await page.evaluate(()=>{
+    const vv=window.visualViewport;
+    Object.defineProperty(vv,"height",{configurable:true,value:294});
+    vv.dispatchEvent(new Event("resize"));
+  });
+  await page.waitForFunction(()=>document.querySelector(".hero-creation").getBoundingClientRect().height<=295);
+  await checkCta(next,294);
+  await page.keyboard.insertText("Я".repeat(60));
+  assert.equal((await name.inputValue()).length,32);
+  await name.fill("Ива");
+  await shot("keyboard");
+  await page.evaluate(()=>{
+    const vv=window.visualViewport;delete vv.height;vv.dispatchEvent(new Event("resize"));
+  });
+  await page.waitForFunction(()=>document.querySelector(".hero-creation").getBoundingClientRect().height>500);
   assert.equal(await picker.getByRole("group",{name:"Внешность",exact:true}).count(),0);
-  await picker.getByRole("combobox",{name:"Происхождение"}).selectOption("fisherman");
-  await picker.getByText(/Семейная лодка/).waitFor();
-  await picker.getByRole("button",{name:"Женщина",exact:true}).click();
+  await button("Женщина").click();
   const looks=picker.getByRole("group",{name:"Внешность",exact:true});
   assert.equal(await looks.getByRole("button").count(),2);
-  await looks.getByRole("button",{name:"С косой"}).click();
-  assert.match(await picker.locator("img.portrait").getAttribute("src"),/portrait_f_craftsman/);
-  assert.equal(await picker.getByRole("combobox",{name:"Происхождение"}).inputValue(),"fisherman");
-  assert.equal(await picker.getByRole("combobox",{name:"Происхождение"}).locator("option").count(),6);
-  await picker.getByRole("combobox",{name:"Цель"}).selectOption("Защитить общину");
-  await picker.getByRole("textbox",{name:"Имя"}).fill("Ива");
-  assert(await picker.evaluate(e=>e.scrollWidth<=e.clientWidth));
-  if(process.env.SCREEN_DIR){
-    await picker.evaluate(e=>e.scrollTop=0);
-    await page.locator("img.portrait").evaluate(e=>e.decode());
-    await page.screenshot({path:`${process.env.SCREEN_DIR}/hero-${width}.png`,animations:"disabled"});
-    const portrait=await picker.locator("img.portrait").boundingBox();
-    assert(portrait && portrait.width>70 && portrait.width===portrait.height);
-    await picker.evaluate(e=>e.scrollTop=e.scrollHeight);
-    await page.screenshot({path:`${process.env.SCREEN_DIR}/hero-${width}-finish.png`,animations:"disabled"});
-  }
+  await button("С косой").click();
+  const portrait=picker.locator("img.portrait");
+  assert.match(await portrait.getAttribute("src"),/portrait_f_craftsman/);
+  const rect=await portrait.boundingBox();
+  assert(rect && rect.width>=117 && Math.abs(rect.width-rect.height)<1);
+  await checkCta(next,height);await shot("appearance");
+  await next.click();
+  const backgrounds=picker.getByRole("group",{name:"Происхождение",exact:true});
+  assert.equal(await backgrounds.getByRole("button").count(),6);
+  await backgrounds.locator("[data-origin=fisherman]").click();
+  await picker.getByText(/Семейная лодка/).waitFor();
+  await checkCta(next,height);await shot("origin");
+  await next.click();
+  await button("Защитить общину").click();
+  await button("Назад").click();
+  assert.equal(await backgrounds.locator("[data-origin=fisherman]").getAttribute("aria-pressed"),"true");
+  await button("Назад").click();
+  assert.equal(await name.inputValue(),"Ива");
+  assert.equal(await button("С косой").getAttribute("aria-pressed"),"true");
+  await next.click();await next.click();
+  assert.equal(await button("Защитить общину").getAttribute("aria-pressed"),"true");
+  await checkCta(button("Начать историю"),height);await shot("confirm");
+  assert.equal(writes,0);
   const command=page.waitForResponse(r=>r.url().endsWith("/v030/command")&&r.request().method()==="POST");
   await picker.getByRole("button",{name:"Начать историю"}).click();
+  await started;
+  // Try a second gesture while the first creation is deliberately held.
+  await picker.getByRole("button",{name:"Начать историю"}).evaluate(el=>el.click());
+  assert.equal(writes,1);
+  releaseCommit();
   const commit=await command;
   assert.equal(commit.status(),200);
+  assert.equal(writes,1);
   assert.equal(commit.request().postDataJSON().action,"preset_f_craftsman_0");
   assert.equal(commit.request().postDataJSON().origin,"fisherman");
   assert.equal(commit.request().postDataJSON().name,"Ива");

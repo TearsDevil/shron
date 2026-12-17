@@ -55,6 +55,7 @@ try {
   await page.goto(url,{waitUntil:"domcontentloaded"});
   await page.getByRole("button",{name:"Женщина",exact:true}).click();
   await shot("create");
+  for(let i=0;i<2;i++)await page.getByRole("button",{name:"Продолжить",exact:true}).click();
   await page.getByText("Начать историю").click();
   await page.getByText("«Где я?»").waitFor();await shot("story");await page.getByText("«Где я?»").click();
   await page.reload({waitUntil:"domcontentloaded"});
