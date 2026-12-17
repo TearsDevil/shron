@@ -1,6 +1,7 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {ActionId,Pose} from "./api";
 
+import {bossGeometry} from "./arenaGeometry";
 import {heroSheet} from "./Prep";
 
 const arena="/src/combat061/art/arena.webp";
@@ -14,7 +15,9 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
  latest.current={pose,revision,active,heroAction,heroDamaged};
  const [painted,markPainted]=useState(false);
  const [failed,markFailed]=useState<string[]>([]);
- const sprite=failed.includes(boss(pose))?boss("idle"):boss(pose);
+ const fallbackPose=failed.includes(boss(pose))?"idle":pose;
+ const sprite=boss(fallbackPose);
+ const [gx,gy]=bossGeometry[fallbackPose].ground;
  useEffect(()=>{
    const holder=host.current;
    if(!holder)return;
@@ -53,16 +56,16 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
      void load(boss("idle"));
      const idleWarm=window.setTimeout(()=>{if(!closed&&latest.current.active)for(const current of poses)void load(boss(current));},600);
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-     let assigned="", previous=-1, entered=0, sequence=0;
+     let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0;
      const tick=()=>{
        const current=latest.current;
        const url=boss(current.pose);
        if(assigned!==url){
          assigned=url;
          const ticket=++sequence;
-         void load(url).then(async next=>next??await load(boss("idle"))).then(texture=>{
+         void load(url).then(async next=>next?[next,current.pose] as const:[await load(boss("idle")),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
-           if(texture){creature.texture=texture;markPainted(true)}
+           if(texture){creature.texture=texture;rendered=shownPose;markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false)}
          });
        }
@@ -83,21 +86,27 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
          const frame=!reduce.matches&&wind>0?(attacking?3:current.heroAction==="dodge"?2:current.heroAction==="guard"||using?1:0):0;
          hero.texture=heroFrames[frame];
          hero.visible=current.active||current.pose==="defeated";
-         hero.position.set(w*.21+(attacking?push*w*.23:current.heroAction==="dodge"?-push*w*.17:0)+(current.heroDamaged?Math.sin(heroTime*.12)*wind*7:0),h*.97);
-         hero.scale.set(Math.min(w*.38/hero.texture.width,h*.68/hero.texture.height)*(1+push*(attacking?.1:0)));
+         hero.position.set(w*.21+(attacking?push*w*.23:current.heroAction==="dodge"?-push*w*.17:0)+(current.heroDamaged?Math.sin(heroTime*.12)*wind*7:0),h*.99);
+         hero.scale.set(Math.min(w*.46/hero.texture.width,h*.62/hero.texture.height)*(1+push*(attacking?.1:0)));
          hero.rotation=current.heroAction==="guard"?-push*.14:using?push*.08:0;
          hero.tint=push>0&&using?0xc1ebc4:push>0&&current.heroDamaged?0xffb7a0:0xffffff;
        }
        if(creature.texture===Texture.EMPTY)return;
        const elapsed=now-entered,t=Math.max(0,1-elapsed/390);
-       const move=reduce.matches?0:current.pose==="attack"?-t*Math.sin(t*Math.PI)*w*.15:
-         current.pose==="hurt"?Math.sin(elapsed*.12)*t*9:0;
+       const move=reduce.matches||!current.heroAction?0:rendered==="attack"?-t*Math.sin(t*Math.PI)*w*.15:
+         rendered==="hurt"?Math.sin(elapsed*.12)*t*9:0;
        const pulse=reduce.matches||!current.active||["attack","hurt","defeated"].includes(current.pose)?0:
          Math.sin(elapsed/(current.pose==="warning"?142:650))*.012;
-       const scale=Math.min(w*.71/creature.texture.width,h*.88/creature.texture.height);
-       creature.position.set(w*.68+move,h*.97);
+       const {ground,bounds}=bossGeometry[rendered];
+       const scale=Math.min(w*.68/512,h*.61/512);
+       const onGround=rendered==="defeated"?h*.88:h*.81;
+       // Constrain the actual occupied pixels, not the transparent square.
+       const minX=5+(ground[0]-bounds[0])*scale,maxX=w-5-(bounds[2]-ground[0])*scale;
+       const x=Math.max(minX,Math.min(maxX,w*.68+move));
+       creature.anchor.set(ground[0]/512,ground[1]/512);
+       creature.position.set(x,onGround);
        creature.scale.set(scale*(1+pulse));
-       creature.alpha=current.pose==="defeated"?.8:1;
+       creature.alpha=rendered==="defeated"?.92:1;
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
@@ -114,7 +123,7 @@ export function Stage({pose,revision,active,heroAction,heroDamaged}:P){
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" src={sprite} alt="" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
+     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512} as CSSProperties} src={sprite} alt="" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
      {(active||pose==="defeated")&&<span key={revision} className="combat-hero-fallback"/>}
    </div>}
  </div>

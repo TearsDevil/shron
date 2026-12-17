@@ -16,7 +16,7 @@ export type Battle={
    effects?:{id:"exposed"|"covered"|"poisoned"|"opening";label:string;turnsRemaining:number}[];
    condition?:{weapon:number|null;armor:number|null};
  };
- enemy:{tacticHint?:string;profile?:EnemyProfile;name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
+ enemy:{tacticHint?:string;opening?:boolean;profile?:EnemyProfile;name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
  loadout?:{profile:"quick"|"balanced"|"heavy";damageType:"blunt"|"slash"|"pierce";attack:number;defense:number;weight:number;initiative:number;weapon?:Gear|null;armor?:Gear[]};
  enemyProfiles?:EnemyProfile[];
  supplies?:Supply[];inventoryEnabled?:boolean;
