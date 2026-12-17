@@ -103,7 +103,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     raw = char.narrative or {}
     current = raw.get(combat.KEY) or combat.initial()
     if body.revision < current["revision"]:
-        return await display(db, char.id, current)
+        return {**(await display(db, char.id, current)), "commandApplied": False}
     if body.revision != current["revision"]:
         raise HTTPException(409, "Сверь состояние боя")
     if body.action != "start" and (body.enemyProfile is not None or body.itemIds):
@@ -137,7 +137,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
 
     try:
         nxt = combat.advance(current, body.action, loadout, body.enemyProfile or "pressure",
-                             consumable=item.template_code if item else None)
+                             consumable=item.template_code if item else None,
+                             debit={"before": item.quantity, "after": item.quantity - 1} if item else None)
     except combat.InvalidAction as error:
         raise HTTPException(409, str(error)) from error
     if body.action == "start":
@@ -150,4 +151,4 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     char_id = char.id
     char.narrative = {**raw, combat.KEY: nxt}
     await db.commit()
-    return await display(db, char_id, nxt)
+    return {**(await display(db, char_id, nxt)), "commandApplied": True}

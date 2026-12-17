@@ -144,10 +144,11 @@ async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolatio
         rev = state["revision"]
         first, retry = await asyncio.gather(*(cmd(client, headers, rev, action) for _ in range(2)))
         assert first.status_code == retry.status_code == 200, (first.text, retry.text)
-        assert first.json() == retry.json()
-        assert first.json()["revision"] == rev + 1
-        assert first.json() == await read(client, headers)
-        return first.json()
+        applied, replayed = first.json(), retry.json()
+        assert sorted([applied.pop("commandApplied"), replayed.pop("commandApplied")]) == [False, True]
+        assert applied == replayed == await read(client, headers)
+        assert applied["revision"] == rev + 1
+        return applied
 
     state = await raced(await read(client, headers), "start")
     assert state["player"]["condition"] == {"weapon": 90, "armor": None}
@@ -163,7 +164,9 @@ async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolatio
         if run == 0:
             won = state
             retry = await cmd(client, headers, 0, "start")
-            assert retry.json() == won
+            prior = retry.json()
+            assert prior.pop("commandApplied") is False
+            assert prior == won
             state = await raced(state, "start")
 
     state = await raced(state, "start")

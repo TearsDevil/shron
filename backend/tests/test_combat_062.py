@@ -133,9 +133,15 @@ async def test_real_owned_stack_only_and_concurrent_consume(test_client, monkeyp
     assert (await read(client, headers))["revision"] == 2
     first,replay = await asyncio.gather(*(post(2,"use",itemId=str(mine)) for _ in range(2)))
     assert first.status_code == replay.status_code == 200, (first.text,replay.text)
-    result = first.json()
-    assert result == replay.json() == await read(client, headers)
+    result, retried = first.json(), replay.json()
+    assert sorted([result.pop("commandApplied"), retried.pop("commandApplied")]) == [False, True]
+    assert result == retried == await read(client, headers)
     assert result["revision"] == 3 and result["supplies"][0]["selected"] == 1
+    events = result["turnEvents"]
+    assert [(e["type"],e["amount"],e["before"],e["after"]) for e in events[:3]] == [
+        ("item_debit", 1, 2, 1), ("heal", 13, 77, 90), ("damage", 29, 90, 61),
+    ]
+    assert [e["id"] for e in events] == [f"3:{i}" for i in range(len(events))]
     assert await quantity(mine) == 1 and await quantity(foreign) == 2
     # Guard/attacks from the ordinary arena never spend a second unit.
     retreat = await post(3,"retreat")
