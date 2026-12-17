@@ -124,6 +124,8 @@ def display(char, s, items, *, draining, applied=False):
                  "atHut","activeEnemy","rewardStatus","decision","chronicle","attempt","readyForNext","communityStance")}
     response.update(status=sstatus, objective=episode.get("objective",""),
                     note=s["note"], choices=choices, commandApplied=applied)
+    if s["atHut"] and survival.recovery(char.narrative or {}):
+        response["recoverySeconds"] = survival.recovery(char.narrative or {})
     if sstatus == "locked":
         response.update(objective="Вернись со старой гати и отчитайся Бориславу.", choices=[])
     elif sstatus == "paused":
@@ -221,12 +223,15 @@ async def combat_step(db,char,s,body,items):
 
 
 async def home(db,char,s,raw):
+    defeated = (s.get("battle") or {}).get("status") == "defeat"
     story.change(s,"home")
     char.room_location = "izba"
-    char.status = CharacterStatus.INFIRMARY if char.hp<=1 else CharacterStatus.IDLE
+    char.status = CharacterStatus.IDLE
     # Continue through the existing heat/rest/health mechanic back in the izba.
     now = int(time.time())
     raw.update(room="izba",rest=now,rest_s=0,rest_h=0)
+    if defeated:
+        raw["recover_until"] = now + survival.rules["recovery_seconds"]
     # Existing verified drop templates, each paid once. Not a random clue source.
     config = story.drop_names()
     for key, code in s.get("loot",{}).items():
@@ -282,6 +287,9 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
         if action in {"investigate","resume","report","claim"}:
             require(here(char,raw),"Сначала вернись в избу и заверши текущее дело")
         if action in {"investigate","resume"}:
+            require(not survival.recovery(raw),"Рана заживает. Отдохни у печи.")
+            # A finished recovery uses the same floor and cooldown as other outings.
+            survival.rest(char,raw,int(time.time()))
             require(char.status == CharacterStatus.IDLE and char.hp>1,"Сначала восстановись у печи")
             char.status = CharacterStatus.EXPEDITION
         if action == "fight":

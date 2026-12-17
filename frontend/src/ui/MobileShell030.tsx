@@ -16,6 +16,10 @@ import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
 
+// The separate story client is never surfaced by a production build.
+const mire063Preview=import.meta.env.DEV&&import.meta.env.VITE_SHRON_MIRE063==="1"&&
+  ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
   roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
@@ -295,6 +299,7 @@ export function MobileShell030() {
           {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
           {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
         </aside>}
+        {mire063Preview&&state.mire?.stage==="goal"&&<a className="story-action" href="/mire063.html">Хозяин мёртвой гати</a>}
         {state.mire?.stage==="prepare" && <MirePreparation player={player} busy={busy} recover={state.recover} send={command}/>}
         {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
         <ExpeditionFold title="В дорогу" preview="Снаряжение и припасы">

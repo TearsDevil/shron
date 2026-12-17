@@ -83,7 +83,6 @@ def allowed(s, *, draining=False, torch=False):
     if s["atHut"]:
         return ("resume",)
     fought, optional = s["defeated"], s["optional"]
-    acted = {e["id"] for e in s["choicesLog"]}
     if episode == "alarm":
         return ("follow", "home")
     if episode == "tracks":
@@ -93,7 +92,7 @@ def allowed(s, *, draining=False, torch=False):
                 *(("use_torch",) if torch and "silt_path" not in optional else ()), "home")
     if episode == "backwater":
         return (("read_marks",) if "bog_wraith" in fought else ("approach_bolotnik",)) + (
-            ("listen_mavka", "bypass_mavka") if "mavka" not in fought and "bypass_mavka" not in acted else ()) + (
+            ("listen_mavka", "bypass_mavka") if "mavka" not in fought and "ferryman_name" not in optional else ()) + (
             ("probe_silt",) if "pilot_leech" not in fought else ()) + ("home",)
     if episode == "order":
         return (*(() if "hidden_order" in optional else ("examine_order",)), "discover", "home")

@@ -10,7 +10,7 @@ type Evidence={id:string;name:string;text?:string;icon?:string;found:boolean};
 export type Mire={
  revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;
- atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
+ recoverySeconds?:number;atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
  combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];
  episodeData?:{title:string;text:string;scene?:string};evidence?:Evidence[];episodes?:{id:string;title:string}[];
 };

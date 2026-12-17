@@ -123,7 +123,7 @@ function App(){
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
     const distinct=new Set<string>();
     queue(previous=>[...previous,...(next.combat?.turnEvents??[]).filter(event=>{
-     if(distinct.has(event.id))return false;distinct.add(event.id);return true;
+     if(distinct.has(event.id)||!["damage","heal","block","dodge","opening","poison"].includes(event.type))return false;distinct.add(event.id);return true;
     })]);
     animate(action as ActionId);
    }else{queue([]);animate(undefined);}
@@ -151,7 +151,7 @@ function App(){
   const timer=window.setTimeout(()=>queue(old=>old[0]?.id===reaction.id?old.slice(1):old),480);
   return ()=>window.clearTimeout(timer);
  },[reaction]);
- const blocked=busy||resync;
+ const blocked=busy||resync||!!reaction;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);
  const combat=story?.status==="combat"&&story.combat,prepare=story?.status==="prepare"&&story.combat;
  const title=story?.episodeData?.title??(story?.episode?episodic[story.episode]:"Хозяин мёртвой гати");
@@ -183,7 +183,8 @@ function App(){
      {story.episodeData?.text&&!["locked","report","pending","complete","decision","aftermath","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
    </header>
    <section className="mire-goal" aria-label="Текущая цель"><small>СЕЙЧАС</small><h2>{story.objective}</h2>{story.note&&<p role="status">{story.note}</p>}</section>
-   {story.status==="locked"&&<a className="mire-backlink" href="/">Вернуться к Бориславу</a>}
+   {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
+   {story.atHut&&<a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>}
    {story.trophy&&<section className="mire-trophy" aria-label="Сюжетная награда"><img src={local("gatekeeper-trophy")} alt=""/><div>
     <small>ТРОФЕЙ</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
    <ChoiceButtons choices={story.choices} busy={blocked} send={send}/>
