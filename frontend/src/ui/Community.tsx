@@ -71,6 +71,12 @@ export function Stock(){
  return <div className="stock">{!available.length && <small>Ларь пуст</small>}{available.map(([k,n])=><span key={k}><Goods code={k}/> ×{n}</span>)}</div>
 }
 
+const chestTabs=[
+  ["Запасы","M3 11h18v9H3z M3 11V8l3-4h12l3 4v3 M9 11v4h6v-4"],
+  ["Получить","M3 15v5h18v-5M8 9l4-4 4 4m-4-4v11"],
+  ["Внести","M3 15v5h18v-5M8 10l4 4 4-4m-4-5v9"],
+] as const;
+
 export function Community({repair=false,stove=false,chest=false}:{repair?:boolean;stove?:boolean;chest?:boolean}){
  const {hut,me}=useGameStore(s=>s.snapshot!);
  const [busy,wait]=useState(false);
@@ -102,9 +108,12 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    const current=entries.find(([k])=>k===chosen);
    const issue=hut.allowance;
    return <div className="coffer-tray">
-     <nav className="chest-tabs" aria-label="Общий ларь">{["Запасы","Получить","Внести"].map((title,i)=>
+     <nav className="chest-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
        <button type="button" key={title} disabled={busy} aria-pressed={mode===i}
-        onClick={()=>{change(i);pick("");show("")}}>{title}</button>)}</nav>
+        onClick={()=>{change(i);pick("");show("")}}>
+         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon}/></svg>
+         <span>{title}</span>
+       </button>)}</nav>
      {mode===1?<div className="transfer-details">
        <strong><Goods code="dry_branch"/> · в ларе {hut.shared_storage.dry_branch||0}</strong>
        {issue?<><p>В день выдаётся один сук. Для печи и двери оставляем {issue.reserve}.</p>

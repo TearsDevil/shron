@@ -169,3 +169,10 @@
 .cellar-passage span{display:block;width:46px;height:29px;
   background:linear-gradient(180deg,#d59549,#916130 60%,#573a22);
   clip-path:polygon(5% 90%,5% 75%,28% 75%,28% 54%,51% 54%,51% 33%,74% 33%,74% 12%,96% 12%,96% 90%)}
+
+
+.hearth .home .first-road{flex:1.55;border:1px solid #d6a467;border-radius:6px;padding:3px 4px;background:linear-gradient(#62401ff2,#342114f5);color:#fff3dc;line-height:1.18}
+.hearth .home .first-road:before{height:clamp(20px,4dvh,34px)}
+.hearth .home .first-road strong,.hearth .home .first-road small{display:block}
+.hearth .home .first-road strong{font-size:clamp(11px,3.4vw,14px)}
+.hearth .home .first-road small{color:#eac48b;font-size:clamp(10px,2.7vw,12px);letter-spacing:0}

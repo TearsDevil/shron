@@ -166,7 +166,7 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.18 · Сервер 0.5.18").waitFor();
+  await page.getByText("Клиент 0.5.19 · Сервер 0.5.19").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
@@ -178,7 +178,7 @@ try {
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.18 · Сервер 0.5.18").waitFor();
+  await page.getByText("Клиент 0.5.19 · Сервер 0.5.19").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -224,6 +224,60 @@ try {
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".home").waitFor();
   assert.equal(await page.locator(".create").count(),0);
+  const firstRoad=page.getByRole("button",{name:/Разведать Чернолесье/});
+  await firstRoad.waitFor();
+  const reportPattern="**/v030/snapshot";
+  const sampleJournal=async route=>{
+    const response=await route.fetch();
+    const snapshot=await response.json();
+    snapshot.roads.last="Таинственные следы у убежища · Первая запись";
+    snapshot.roads.hints=["Таинственные следы у убежища · Каменная межа",
+      "Ложные воспоминания · Мёртвая деревня",
+      "Предательство союзника · Затопленная мельница · ночью"];
+    await route.fulfill({response,json:snapshot});
+  };
+  await page.route(reportPattern,sampleJournal);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await firstRoad.click();
+  const journalEntry=page.locator(".expedition-notes details").filter({hasText:"Последняя запись"});
+  const fate=page.locator(".expedition-notes details").filter({hasText:"Нити судьбы"});
+  await journalEntry.locator("summary").waitFor();
+  assert.equal(await journalEntry.evaluate(el=>el.open),false);
+  assert.match(await journalEntry.locator("summary").innerText(),/Таинственные следы/);
+  assert.equal(await fate.evaluate(el=>el.open),false);
+  assert.match(await fate.locator("summary").innerText(),/0\/12 · 3 следа/);
+  assert.equal(await fate.getByText(/Предательство союзника/).isVisible(),false);
+  await fate.locator("summary").focus();
+  await fate.locator("summary").press("Enter");
+  await fate.getByText(/Предательство союзника/).waitFor();
+  assert.equal(await fate.evaluate(el=>el.open),true);
+  await fate.locator("summary").press("Enter");
+  assert.equal(await fate.evaluate(el=>el.open),false);
+  assert.equal(await page.locator(".region-stop>span").evaluateAll(nodes=>nodes.some(node=>{
+    const text=node.firstChild;
+    const first=node.textContent.split(" ")[0];
+    const range=document.createRange();range.setStart(text,0);range.setEnd(text,first.length);
+    return range.getClientRects().length>1;
+  })),false,"No arbitrary wrapping inside the first word of a map location");
+  if(process.env.EXPEDITION_STYLE_SHOT)await shot("expedition-notes");
+  await page.unroute(reportPattern,sampleJournal);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await firstRoad.waitFor();
+  const openingActions=[];
+  const recordOpening=request=>{
+    if(request.url().endsWith("/v030/command"))openingActions.push(request.postDataJSON().action);
+  };
+  page.on("request",recordOpening);
+  await firstRoad.click();
+  await page.locator(".prep").waitFor();
+  assert.match(await page.locator(".region-stop[aria-pressed=true]").innerText(),/Чернолесье/);
+  assert.match(await page.locator(".depart-road").innerText(),/Чернолесье/);
+  assert.deepEqual(openingActions,[]);
+  assert.equal(await page.locator(".forest").count(),0);
+  page.off("request",recordOpening);
+  await page.locator(".prep .dismiss").click();
+  await firstRoad.waitFor();
+  if(process.env.FIRST_ROAD_SHOT)await shot("first-road");
   await page.locator(".layered .fixture .prop").first().waitFor();
   assert.equal(await page.locator(".layered .prop").count(),5);
   await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
@@ -373,13 +427,41 @@ try {
   await page.getByText(/Идти · Чернолесье/).click();
   await page.getByText("Отступить").waitFor();
   await page.locator(".trip-progress").waitFor();
+  const tripGear=page.locator(".road-hud details").filter({hasText:"Снаряжение и припасы"});
+  assert.equal(await tripGear.evaluate(el=>el.open),false);
+  await tripGear.locator("summary").click();
+  assert.equal(await tripGear.evaluate(el=>el.open),true);
+  await tripGear.locator("summary").click();
+  assert.equal(await tripGear.evaluate(el=>el.open),false);
+  assert.ok(await page.getByText("Отступить",{exact:true}).isVisible());
+  if(process.env.EXPEDITION_STYLE_SHOT)await shot("expedition-event");
   await shot("road");
   const resumed=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
   await page.reload({waitUntil:"domcontentloaded"});
   assert.equal((await (await resumed).json()).edge.road,true);
+  await page.locator(".forest").waitFor();
+  assert.equal(await firstRoad.count(),0);
   await page.getByText("Отступить").click();
   await page.getByText(/Отступление ·/).waitFor();
   await page.getByText("Вернуться домой").click();
+  await firstRoad.waitFor(); // Retreat did not qualify; the next goal survives reload.
+  const snapshotPattern="**/v030/snapshot";
+  const progressed=async route=>{
+    const response=await route.fetch();
+    const snapshot=await response.json();
+    assert.equal(snapshot.roads.completed,0);
+    // The existing server settlement tests cover actual credit. Here verify the
+    // real client switches its CTA upon receiving that first credited count.
+    snapshot.roads.completed=1;
+    await route.fulfill({response,json:snapshot});
+  };
+  await page.route(snapshotPattern,progressed);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:"Вылазка",exact:true}).waitFor();
+  assert.equal(await firstRoad.count(),0);
+  await page.unroute(snapshotPattern,progressed);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await firstRoad.waitFor();
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
   await page.locator(".pack-art img").evaluate(img=>img.decode());
@@ -633,7 +715,7 @@ async function inventoryFixtures(page,shot){
       const response=await route.fetch(),json=await response.json();
       const snap=json.snapshot||json;
       snap.me.inventory=inventory;
-      snap.hut.shared_storage={dry_branch:2,bast:12,wolf_sinew:3,bog_amber:4,rawhide_strap:5,wolf_fang:6,rusty_nail:7,marsh_bone:8,bog_oak:0};
+      snap.hut.shared_storage={dry_branch:2,bast:12,wolf_sinew:3,bog_amber:4,rawhide_strap:5,wolf_fang:6,rusty_nail:7,marsh_bone:8,ash_dust:2,rags:3,marsh_slime:4,bog_oak:0};
       snap.hut.allowance={available:0,reserve:2,reason:"Весь запас в резерве"};
       await route.fulfill({response,json});
     });
@@ -650,7 +732,7 @@ async function inventoryFixtures(page,shot){
     durability:15,max_durability:35,quality_score:35,rarity:"COMMON",genetics:{stats:{dmg_max:8}}};
   const long="Старинная перевязь хранителя последнего очага из затопленного поселения";
   const codes=["smith_hammer","field_wrap","antivenom","tonic","hide_coat","iron_cleaver","hunter_spear",
-    "whetstone_strap","dried_catch","wild_game","bone_hook","wolf_sinew","bog_amber","raw_firewood","dry_branch","bast"];
+    "whetstone_strap","dried_catch","wild_game","bone_hook","wolf_sinew","bog_amber","raw_firewood","dry_branch","bast","ash_dust","rags","marsh_slime","marsh_crusher","ember_brand","riddle_night_ward"];
   inventory=[
     {...club,id:"a",equipped_slot:"MAIN_HAND"},
     {...club,id:"b",quality_score:58,durability:30,genetics:{stats:{dmg_max:12}}},
@@ -723,13 +805,36 @@ async function inventoryFixtures(page,shot){
   await page.locator(".fixture.chest").click();
   const tiles=page.locator(".coffer-tray .stock button");
   await tiles.first().waitFor();
-  assert.equal(await tiles.count(),8);
+  assert.equal(await tiles.count(),11);
+  const tabs=page.locator(".chest-tabs button");
+  assert.deepEqual(await tabs.allTextContents(),["Запасы","Получить","Внести"]);
+  assert.equal(await tabs.locator('svg[aria-hidden="true"]').count(),3);
+  assert.ok(await tabs.evaluateAll(items=>{
+    const rect=items[0].getBoundingClientRect();
+    return items.every(el=>{const r=el.getBoundingClientRect();return r.height>=44 && Math.abs(r.width-rect.width)<1 &&
+      el.scrollWidth<=el.clientWidth+1;});
+  }));
+  assert.equal(await tabs.nth(0).getAttribute("aria-pressed"),"true");
+  assert.notEqual(await tabs.nth(0).evaluate(el=>getComputedStyle(el).backgroundImage),
+    await tabs.nth(1).evaluate(el=>getComputedStyle(el).backgroundImage));
+  for (const [label,code] of [["Зола","ash_dust"],["Ветошь","rags"],["Болотная слизь","marsh_slime"]]){
+    const cell=tiles.filter({has:page.locator('[title="'+label+'"]')});
+    const icon=cell.locator("img");
+    assert.equal(await icon.getAttribute("src"),"/assets/0519/"+code+".svg");
+    assert.ok(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0 && !img.hidden}));
+  }
   await tiles.first().click();
   assert.equal(await page.locator(".transfer-details button").count(),0);
   await shot("stocked");
   await page.locator(".chest-tabs button").nth(1).click();
   await page.getByText("Весь запас в резерве").waitFor();
+  assert.equal(await tabs.nth(1).getAttribute("aria-pressed"),"true");
+  assert.equal(await tabs.nth(0).getAttribute("aria-pressed"),"false");
   assert.equal(await page.locator(".transfer-details button").count(),0);
   await shot("reserved");
+  await tabs.nth(2).click();
+  assert.equal(await tabs.nth(2).getAttribute("aria-pressed"),"true");
+  await page.getByText("Выбери материал из своей сумки").waitFor();
+  await shot("chest-contribute");
   console.log("D5 passed",process.argv[2],"empty, full, duplicates, wear, fallback, comparison and slots");
 }

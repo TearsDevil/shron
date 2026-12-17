@@ -36,13 +36,13 @@
 
 .atlas-cell{position:relative;display:block;overflow:hidden;width:90%;aspect-ratio:1}
 .tma-shell .atlas-cell img{position:absolute;width:400%;height:500%;max-width:none;max-height:none;object-fit:fill;pointer-events:none}
-.carry-tabs,.chest-tabs{display:flex;gap:4px;align-items:stretch}
+.carry-tabs{display:flex;gap:4px;align-items:stretch}
 .carry-tabs{padding-right:30px}
-.carry-tabs button,.chest-tabs button{
+.carry-tabs button{
   flex:1;min-width:0;border:0;border-bottom:2px solid #704627;background:#150d0999;
   padding:6px 2px;color:#d7bd92;font:bold 14px Georgia;min-height:44px;overflow-wrap:anywhere
 }
-.carry-tabs button[aria-pressed=true],.chest-tabs button[aria-pressed=true]{
+.carry-tabs button[aria-pressed=true]{
   color:#ffe0a1;border-color:#c18a47;background:linear-gradient(transparent,#84472577)
 }
 .pack-art,.chest-head{display:flex;align-items:center;gap:10px;margin:6px 0;color:#ffdc9c}
@@ -84,7 +84,21 @@
 .coffer-tray [role=status]:not(:empty){padding:8px 0;color:#ffd083}
 .coffer-tray .transfer-details{margin:8px 0}
 .coffer-tray .transfer-details p{margin:8px 0}
-.chest-tabs{margin-bottom:9px}
+.chest-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:9px;align-items:stretch}
+.oak-modal .chest-tabs button{
+  display:grid;place-items:center;place-content:center;gap:2px;min-width:0;min-height:53px;padding:4px 2px;
+  color:#e7cca3;border:1px solid #795434;border-block-end:3px solid #49301f;border-radius:4px;
+  background:linear-gradient(#412c1eaa,#20120ce8),var(--timber) center/cover;
+  box-shadow:inset 0 0 6px #100905;font:bold 13px/1.1 Georgia;text-align:center;overflow-wrap:anywhere
+}
+.oak-modal .chest-tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.oak-modal .chest-tabs button[aria-pressed=true]{
+  color:#fff1ca;border-color:#dfa461;border-block-end-color:#ffd08c;
+  background:linear-gradient(#9b5b28a8,#5a2c15e8),var(--timber) center/cover;
+  box-shadow:inset 0 0 0 1px #ffcf8877,0 1px 5px #090503;filter:none
+}
+.oak-modal .chest-tabs button:focus-visible{outline:2px solid #ffdc97;outline-offset:1px}
+.oak-modal .chest-tabs button:disabled{opacity:.62}
 
 .carry .kit{grid-template-columns:25% 1fr 25%;gap:4px;background:radial-gradient(ellipse at center,#995a2d66,#140c0866 65%);padding:4px}
 .carry .kit button{min-width:0;padding:3px;min-height:54px;background:#20140b;border:1px solid #84603b;box-shadow:inset 0 0 8px #000b;font:13px/1.1 Georgia}

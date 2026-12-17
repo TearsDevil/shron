@@ -9,13 +9,14 @@ const forestArt = new Set(["knotted_cudgel","wolf_fang","rusty_nails","bog_amber
 // Only standalone, inspected silhouettes. The remaining 043 crops
 // include neighbouring objects or truncated edges.
 const craftArt = new Set(["marsh_boots"]);
+const fieldIcons = new Set(["ash_dust","rags","marsh_slime","marsh_crusher","ember_brand","riddle_night_ward"]);
 export function readable(text:string){
   return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi,code=>translations[code]||"находка")
     .replace(/\brags\b/g,"Ветошь").replace(/\b(DARING|FOLKSY|CAUTIOUS|SEER)\b/g,key=>
        ({DARING:"Смелость",FOLKSY:"Общительность",CAUTIOUS:"Осторожность",SEER:"Чутьё"} as Record<string,string>)[key]);
 }
 const aliases: Record<string,string> = {
-  riddle_cudgel:"riddle_knotted_cudgel",Ключ:"starosta_key", Дрова:"raw_firewood", Хворост:"hazel_rod", Лучина:"wood_chips",
+  riddle_cudgel:"riddle_knotted_cudgel",rusty_nail:"rusty_nails",Ключ:"starosta_key", Дрова:"raw_firewood", Хворост:"hazel_rod", Лучина:"wood_chips",
   ...Object.fromEntries(Object.entries(names).map(([key,name])=>[name,key]))
 };
 
@@ -37,6 +38,7 @@ export function Goods({code,name,rarity}:{code:string;name?:string;rarity?:strin
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":
+    fieldIcons.has(key)?"/assets/0519/"+key+".svg":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
   return <span className="goods" title={label}>
     {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(rarity || "COMMON")}><AtlasCell cell={cells[key]}/></span>:src && <span className={"socket rarity-"+(rarity || "COMMON")}>
