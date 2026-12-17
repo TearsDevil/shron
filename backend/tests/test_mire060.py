@@ -227,8 +227,16 @@ async def test_mire_many_failed_attempts_cannot_farm_borislav_rewards(test_clien
 
     initial_standing = await standing()
     initial_trust = view["trust"]
+    async def contribution_log():
+        async with sessions() as db:
+            hero = await db.get(Character, hero_id)
+            hut = await db.get(Hut, hero.hut_id)
+            flags = hut.world_flags or {}
+            return flags.get("chronicle", []), flags.get("ledger053", [])
+
     initial_stock = await community(sessions, hero_id)
     initial_items = await items_by_code(sessions, hero_id)
+    initial_lines, initial_ledger = await contribution_log()
     transactions = set()
     for attempt, (action, outcome, reply) in enumerate((
         ("mire:retreat", "C_RETREAT", "mire:debrief:ask"),
@@ -268,6 +276,7 @@ async def test_mire_many_failed_attempts_cannot_farm_borislav_rewards(test_clien
         assert view["trust"] == initial_trust
         assert await standing() == initial_standing
         assert await community(sessions, hero_id) == initial_stock
+        assert await contribution_log() == (initial_lines, initial_ledger)
         assert await items_by_code(sessions, hero_id) == initial_items
 
     # A legitimate clear still gives its debrief reward and one contribution.
@@ -292,6 +301,10 @@ async def test_mire_many_failed_attempts_cannot_farm_borislav_rewards(test_clien
     stock, gifts, rev = initial_stock
     assert await community(sessions, hero_id) == (stock + Counter({"bog_oak": 1}), gifts + 1, rev + 1)
     assert await items_by_code(sessions, hero_id) == initial_items + Counter({"bog_oak": 1})
+    lines, ledger = await contribution_log()
+    assert lines[0].endswith(" · вклад с осевшей гати")
+    assert lines[1:] == initial_lines[:11]
+    assert ledger == [{"line": lines[0], "delta": {"bog_oak": 1}}, *initial_ledger[:19]]
     confirmed = await ok(client, headers, view, "mire:debrief:ask")
     assert view["trust"] == initial_trust
     assert confirmed["trust"] == initial_trust + 1
@@ -301,3 +314,4 @@ async def test_mire_many_failed_attempts_cannot_farm_borislav_rewards(test_clien
     stale_return = await command(client, headers, return_revision, "mire:return")
     assert stale_return.json()["returnSummary"] == view["returnSummary"]
     assert await community(sessions, hero_id) == (stock + Counter({"bog_oak": 1}), gifts + 1, rev + 1)
+    assert await contribution_log() == (lines, ledger)
