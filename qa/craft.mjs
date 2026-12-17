@@ -508,7 +508,10 @@ try {
     const a=await openPeer(ids[0]),b=await openPeer(ids[1]);
     await b.locator(".neighbor small").filter({hasText:"Родан"}).waitFor();
     await a.locator(".fixture.stove").click();
-    await b.waitForFunction(()=>Math.abs(parseFloat(document.querySelector(".neighbor").style.left)-165/5.4)<.1);
+    await b.waitForFunction(()=>{
+      const rod=[...document.querySelectorAll(".neighbor")].find(el=>el.querySelector("small")?.textContent==="Родан");
+      return rod && Math.abs(parseFloat(rod.style.left)-187/5.4)<.1 && Math.abs(parseFloat(rod.style.top)-651/9.6)<.1;
+    });
     await a.getByText(/Уложить растопку/).click();
     await a.getByText("Высечь искру").click();
     await b.locator(".hearth-scene[data-fire=burning]").waitFor();
