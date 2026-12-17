@@ -210,3 +210,94 @@ async def test_mire_settlement_and_debrief_are_idempotent(test_client, monkeypat
     assert snap.status_code == 200, snap.text
     clue_entries = [entry for entry in snap.json()["me"]["biography_log"] if entry.get("clueId") == clue_id]
     assert len(clue_entries) == bool(donated)
+
+
+@pytest.mark.asyncio
+async def test_mire_many_failed_attempts_cannot_farm_borislav_rewards(test_client, monkeypatch):
+    client, sessions = test_client
+    monkeypatch.setattr(settings, "app_env", "development")
+    hero_id, headers = await make_hero(client, sessions)
+    view = await game_view(client, headers)
+    view = await ok(client, headers, view, "mire:brief:cautious")
+
+    async def standing():
+        async with sessions() as db:
+            hero = await db.get(Character, hero_id)
+            return dict(hero.traits or {}), hero.narrative.get("trust_delta", 0)
+
+    initial_standing = await standing()
+    initial_trust = view["trust"]
+    initial_stock = await community(sessions, hero_id)
+    initial_items = await items_by_code(sessions, hero_id)
+    transactions = set()
+    for attempt, (action, outcome, reply) in enumerate((
+        ("mire:retreat", "C_RETREAT", "mire:debrief:ask"),
+        ("mire:force", "D_DEFEAT", "mire:debrief"),
+        ("mire:retreat", "C_RETREAT", "mire:debrief"),
+        ("mire:force", "D_DEFEAT", "mire:debrief:ask"),
+    ), start=1):
+        # Simulate the passage of recovery time and refill stamina on the
+        # disposable fixture. Never alter traits, trust or the quest record.
+        async with sessions() as db:
+            hero = await db.get(Character, hero_id)
+            hero.hp = 1 if outcome == "D_DEFEAT" else hero.max_hp
+            hero.stamina = hero.max_stamina
+            hero.narrative = {**hero.narrative, "recover_until": 0}
+            await db.commit()
+        view = await ok(client, headers, view, "depart:mire")
+        view = await ok(client, headers, view, "mire:approach")
+        view = await ok(client, headers, view, action)
+        if outcome == "C_RETREAT":
+            view = await ok(client, headers, view, "mire:return")
+        assert view["mire"]["outcome"] == outcome
+        assert view["mire"]["attempt"] == attempt
+        receipt = view["returnSummary"]
+        transaction = receipt["transactionId"]
+        assert transaction not in transactions
+        transactions.add(transaction)
+        assert not receipt.get("community")
+        debrief_revision = view["revision"]
+        one, replay = await asyncio.gather(
+            command(client, headers, debrief_revision, reply),
+            command(client, headers, debrief_revision, reply),
+        )
+        assert one.status_code == replay.status_code == 200
+        assert one.json()["revision"] == replay.json()["revision"] == debrief_revision + 1
+        view = await game_view(client, headers)
+        assert view["mire"]["stage"] == "prepare"
+        assert view["trust"] == initial_trust
+        assert await standing() == initial_standing
+        assert await community(sessions, hero_id) == initial_stock
+        assert await items_by_code(sessions, hero_id) == initial_items
+
+    # A legitimate clear still gives its debrief reward and one contribution.
+    # An unarmed, rested hero gets B after forcing the pile.
+    async with sessions() as db:
+        hero = await db.get(Character, hero_id)
+        hero.hp, hero.stamina = hero.max_hp, hero.max_stamina
+        hero.narrative = {**hero.narrative, "recover_until": 0}
+        await db.commit()
+    view = await ok(client, headers, view, "depart:mire")
+    view = await ok(client, headers, view, "mire:approach")
+    view = await ok(client, headers, view, "mire:force")
+    return_revision = view["revision"]
+    a, b = await asyncio.gather(*(
+        command(client, headers, return_revision, "mire:return") for _ in range(2)
+    ))
+    assert a.status_code == b.status_code == 200
+    view = a.json()
+    assert view["mire"]["outcome"] == "B_PARTIAL"
+    assert b.json()["returnSummary"] == view["returnSummary"]
+    assert view["returnSummary"]["community"] == {"code": "bog_oak", "quantity": 1}
+    stock, gifts, rev = initial_stock
+    assert await community(sessions, hero_id) == (stock + Counter({"bog_oak": 1}), gifts + 1, rev + 1)
+    assert await items_by_code(sessions, hero_id) == initial_items + Counter({"bog_oak": 1})
+    confirmed = await ok(client, headers, view, "mire:debrief:ask")
+    assert view["trust"] == initial_trust
+    assert confirmed["trust"] == initial_trust + 1
+    assert confirmed["mire"]["stage"] == "goal"
+    initial_traits, initial_delta = initial_standing
+    assert await standing() == ({**initial_traits, "SEER": initial_traits.get("SEER", 0) + 1}, initial_delta + 1)
+    stale_return = await command(client, headers, return_revision, "mire:return")
+    assert stale_return.json()["returnSummary"] == view["returnSummary"]
+    assert await community(sessions, hero_id) == (stock + Counter({"bog_oak": 1}), gifts + 1, rev + 1)

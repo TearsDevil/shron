@@ -10,6 +10,7 @@ REGION_ID = "REG_045_ROTTEN_MIRE"
 INDEX = next(i for i, region in enumerate(road.regions) if region["id"] == REGION_ID)
 REGION = road.regions[INDEX]
 PILE = "EVT_060_MIRE_BOUNDARY_PILE"
+SUCCESS_OUTCOMES = {"A_FULL", "B_PARTIAL"}
 CLUE_ID = "clue_starosta_pile_found"
 BRIEF = "На сапоге болотная слизь. Проверь осевшую гать: на свае должны быть межевая зарубка и старый ремень старосты."
 OUTCOMES = {
@@ -74,11 +75,13 @@ def at_home(char, raw, action):
     elif action in {"mire:debrief", "mire:debrief:ask"}:
         core.check(data.get("state") == "debrief", "Нет нового итога для Борислава")
         outcome = data["outcome"]
-        trait = ("SEER" if data.get("clue") else "CAUTIOUS") if action.endswith(":ask") else "FOLKSY"
-        boost(char, raw, trait, 2 if outcome == "A_FULL" else 1)
-        if outcome in {"A_FULL", "B_PARTIAL"}:
+        if outcome in SUCCESS_OUTCOMES:
+            trait = ("SEER" if data.get("clue") else "CAUTIOUS") if action.endswith(":ask") else "FOLKSY"
+            boost(char, raw, trait, 2 if outcome == "A_FULL" else 1)
             data.update(state="goal")
         else:
+            # Retryable outcomes only give advice. Rewarding each debrief
+            # would let the player level traits and trust by retreating.
             data.update(state="prepare", reply="У печи можно восстановиться. Подготовь обувь, свет и перевязку, затем возвращайся к гати.")
         raw[KEY] = data
     else:
@@ -203,7 +206,7 @@ async def advance(db, char, raw, edge, action, house):
 def settle(char, raw, edge, defeated, house):
     data = raw[KEY]
     outcome = "D_DEFEAT" if defeated else edge.get("mire_result", "C_RETREAT")
-    success = outcome in {"A_FULL", "B_PARTIAL"}
+    success = outcome in SUCCESS_OUTCOMES
     core.check(data.get("state") == "active", "Итог похода уже записан")
     data.update(state="debrief", outcome=outcome, clue=bool(data.get("clue") or success))
     if defeated:
