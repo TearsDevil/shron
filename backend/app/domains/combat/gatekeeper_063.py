@@ -1,4 +1,5 @@
 """Deterministic solo Gatekeeper phases, never offered as an arena doctrine."""
+from secrets import randbits
 from typing import NamedTuple
 
 ID = "story_gatekeeper"
@@ -20,6 +21,7 @@ PHASES = {
 }
 TELEGRAPH = {
     (1, "strike"): ("Скупой укол", "Короткий выпад. Можно ответить быстрым ударом."),
+    (1, "brace"): ("Прикрывается древком", "Он не ударит. Восстанови силы или нанеси лёгкий удар."),
     (1, "heavy"): ("Проверяет прочность настила", "Сильный замах: уклонись или прикройся."),
     (2, "brace"): ("Выставляет щит для ответа", "Тяжёлый удар по щиту вызовет ответ. Выжди или коли."),
     (2, "strike"): ("Опускает край щита", "Пока щит опущен, удар не вызовет контратаку."),
@@ -42,3 +44,58 @@ def telegraph(state: dict) -> tuple[str, str]:
     label, hint = TELEGRAPH[n, state["intent"]] if state["status"] in {"ready", "active"} else (
         "Бой завершён", "")
     return label, hint
+
+# A phrase contains a safe guard/recovery turn and at most one heavy. The
+# phase-three heavy is always followed by its announced opening. All phrases
+# end on a non-heavy, so concatenation cannot create repeated heavy attacks.
+PHRASES = {
+    1: (
+        ("strike", "heavy", "brace", "strike"),
+        ("heavy", "strike", "brace"),
+        ("strike", "brace", "heavy", "strike"),
+        ("brace", "strike", "heavy", "strike"),
+    ),
+    2: (
+        ("brace", "strike", "heavy", "strike"),
+        ("strike", "heavy", "brace"),
+        ("heavy", "strike", "brace", "strike"),
+        ("brace", "heavy", "strike"),
+    ),
+    3: (
+        ("heavy", "brace", "strike"),
+        ("strike", "heavy", "brace"),
+        ("strike", "strike", "heavy", "brace"),
+    ),
+}
+AI_KEY = "gatekeeperAI1"
+_MASK = (1 << 64) - 1
+
+
+def next_intent(state: dict, phase: int, *, previous: str | None) -> str:
+    """Pick only the *next* turn's intent from persisted phrase/rng state.
+
+    Does not receive or inspect the triggering command, hero equipment, HP,
+    stamina or current effects. Only the boss's phase and previous intent
+    constrain a new phrase. The current action always uses state['intent'].
+    """
+    ai = state[AI_KEY]
+    step = ai["step"] + 1
+    phrases = PHRASES[phase]
+    if ai["phase"] != phase or step >= len(phrases[ai["phrase"]]):
+        allowed = [i for i, p in enumerate(phrases)
+                   if previous != "heavy" or p[0] != "heavy"]
+        if ai["phase"] == phase and ai["phrase"] in allowed and len(allowed) > 1:
+            allowed.remove(ai["phrase"])
+        rng = (ai["rng"] * 6364136223846793005 + 1442695040888963407) & _MASK
+        ai.update(phase=phase, rng=rng, phrase=allowed[(rng >> 32) % len(allowed)])
+        step = 0
+    ai["step"] = step
+    return phrases[ai["phrase"]][step]
+
+
+def seed_new_attempt(state: dict, seed: int | None = None) -> None:
+    # Production players never send a seed. Tests pass one directly to the
+    # engine, not through an endpoint.
+    state[AI_KEY] = {"rng": randbits(64) if seed is None else seed & _MASK,
+                     "phase": 0, "phrase": 0, "step": -1}
+    state["intent"] = next_intent(state, 1, previous=None)

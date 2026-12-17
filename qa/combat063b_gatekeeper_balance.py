@@ -1,4 +1,4 @@
-"""Deterministic, local Gatekeeper policy matrix; no persistence or network."""
+"""Original 063-B baseline matrix for legacy in-flight saves; see the R1 matrix for new attempts."""
 from itertools import product
 
 from combat062_balance import KITS, MOVES, item
@@ -16,8 +16,9 @@ ADAPTIVE = tuple(product(("attack", "heavy"), ("attack", "guard"), ("attack", "h
 
 
 def run(kit, policy, health=90, bandages=0):
-    state = battle.advance(battle.initial(), "start", gear.build_loadout(KITS[kit]), boss.ID)
-    state["hp"] = health
+    state = battle.advance(battle.initial(), "start", gear.build_loadout(KITS[kit]), boss.ID, enemy_seed=0)
+    state.pop(boss.AI_KEY)
+    state.update(hp=health, intent="strike", pose="idle")
     phases = []
     used = rounds = 0
     for _ in range(boss.TURN_LIMIT):

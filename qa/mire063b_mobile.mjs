@@ -103,8 +103,10 @@ async function scenario(width,height){
    if(boss&&!lose&&!phases.has(e.phase.number)){
     phases.add(e.phase.number);await shot("boss-phase-"+e.phase.number);
    }
+   const intent=e.intent.id;
    let id=lose?"heavy":e.opening?"heavy":
-    ({strike:boss?"heavy":"attack",heavy:"dodge",brace:"attack"}[e.intent.id]);
+    ({strike:boss?"heavy":"attack",heavy:"dodge",brace:"attack"}[intent]);
+   if(boss&&!lose&&intent!=="heavy"&&s.combat.player.stamina<12)id="guard";
    if(!s.combat.actions.some(a=>a.id===id&&a.enabled))id=lose?"attack":"guard";
    if(!s.combat.actions.some(a=>a.id===id&&a.enabled))id="guard";
    s=await act(id);

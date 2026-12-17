@@ -74,10 +74,13 @@ async def win(c,h,v,phases=None):
         foe=v["combat"]["enemy"]
         if phases is not None:
             phases.add(foe["phase"]["number"])
+        intent = foe["intent"]["id"]
         if foe.get("opening"):
             ideal="heavy"
+        elif phases is not None and intent == "brace":
+            ideal="guard"
         else:
-            ideal={"strike":"attack","heavy":"dodge","brace":"attack"}[foe["intent"]["id"]]
+            ideal={"strike":"attack","heavy":"dodge","brace":"attack"}[intent]
         if not any(a["id"]==ideal and a["enabled"] for a in v["combat"]["actions"]):
             ideal="guard"
         v=await run(c,h,v,ideal)
@@ -101,7 +104,9 @@ async def test_legacy_outcomes_do_not_reissue_060(isolated,old,stage,ready):
     assert await community(ss,id)==before
 
 
-async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated):
+async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, monkeypatch):
+    # This route verifies idempotence; the R1 matrix separately exercises 8 seeds.
+    monkeypatch.setattr(battle.gatekeeper_063, "randbits", lambda bits: 42)
     c,ss=isolated
     id,h=await player(c,ss)
     old=await game_view(c,h)

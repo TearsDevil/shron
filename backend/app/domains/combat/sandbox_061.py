@@ -168,7 +168,7 @@ def _armor_hit(state, stats, condition, amount, *, is_062, source):
         _movement(state, "wear", "item", before, condition["armor"], source=source, slot="armor")
 
 
-def advance(state, action, loadout=None, enemy_profile="pressure", consumable=None, debit=None):
+def advance(state, action, loadout=None, enemy_profile="pressure", consumable=None, debit=None, *, enemy_seed=None):
     """Return one new state. A failed action never mutates its input."""
     why = supplies_062.reason(state, consumable) if action == "use" else reason(state, action)
     if why:
@@ -181,6 +181,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         fresh = initial(loadout, enemy_profile)
         fresh.update(revision=nxt["revision"], status="active", round=1,
                      rewardEarned=nxt["rewardEarned"], lastEvent=(f"Противник: {name}. Следи за намерением." if name else "Гатейник преградил путь. Следи за его замахом."))
+        if fresh["enemyProfile"] == gatekeeper_063.ID:
+            gatekeeper_063.seed_new_attempt(fresh, enemy_seed)
+            if fresh["intent"] == "heavy":
+                fresh["pose"] = "warning"
         return fresh
     if action == "retreat":
         notice = "Ты отступил. Награды за этот бой нет."
@@ -305,7 +309,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         _set_meter(nxt,"poison",nxt["poison"]-1,"poison","player",source="tick")
     if intent == "brace":
         pose = ("hurt" if dealt else "idle") if story_open else ("hurt" if action == "heavy" else "defend")
-        if story and braced and action == "heavy":
+        if story and phase_num == 2 and braced and action == "heavy":
             received = max(1, 23 - armor - (4 if old_effect == "covered" else 0))
             _set_meter(nxt, "hp", max(0, nxt["hp"]-received), "damage", "player", source="recoil")
             _armor_hit(nxt, stats, condition, 9, is_062=True, source="recoil")
@@ -377,7 +381,11 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         step = state.get("phaseStep", 0) + 1 if new_phase == phase_num else 0
         nxt["phaseStep"] = step
         phase = gatekeeper_063.PHASES[new_phase]
-        nxt["intent"] = phase.pattern[step % len(phase.pattern)]
+        # Old in-flight saves have no AI marker and keep the prior schedule.
+        if gatekeeper_063.AI_KEY in nxt:
+            nxt["intent"] = gatekeeper_063.next_intent(nxt, new_phase, previous=intent)
+        else:
+            nxt["intent"] = phase.pattern[step % len(phase.pattern)]
         if nxt["opening"]:
             _record(nxt, "opening", "enemy", source="recovery", after=1)
     recovery = 18 if action == "guard" else 5
