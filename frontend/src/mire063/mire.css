@@ -50,3 +50,7 @@
 .mire-preparing .prep-footer{bottom:auto;position:relative}
 @media(min-height:700px){.mire-cover{min-height:242px}.mire-book{gap:12px;padding-inline:13px}}
 @media(max-width:350px){.mire-shell .combat-action .combat-action-icon{font-size:17px}}
+.mire-clue.found{cursor:pointer}
+.mire-clue[aria-expanded=true]{outline:1px solid #d7b17a}
+.mire-clue-detail:not([hidden]){margin-top:5px;padding:5px 8px;border-left:2px solid #a98b61;background:#231b14bb;font-size:13px}
+.mire-clue-detail p{margin:3px 0}

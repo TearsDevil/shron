@@ -56,7 +56,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
     {!!battle.supplies?.length&&<p>Припасы расходуются только при применении. Выбор нельзя изменить посреди боя.</p>}
    </>:<p>Доступ к сумке в этом режиме выключен.</p>}
   </section></div>
-  <div className="prep-footer"><button type="button" className="combat-start" disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true">⚔</span>{story?.startLabel??action?.label??"Начать бой"}</button>
+  <div className="prep-footer"><button type="button" className="combat-start" data-choice={story?"fight":undefined} disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true">⚔</span>{story?.startLabel??action?.label??"Начать бой"}</button>
    {action?.reason&&<small>{action.reason}</small>}</div>
  </section>;
 }

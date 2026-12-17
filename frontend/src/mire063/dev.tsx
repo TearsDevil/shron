@@ -77,17 +77,20 @@ function Combat({story,battle,blocked,send,command,pending,reaction}:{story:Mire
  </>;
 }
 function Journal({story}:{story:Mire}){
+ const [opened,open]=useState<string>();
  const found=new Set([...story.clues,...story.optional]);
  const cards=story.evidence??[...mandatory,...story.optional].map(id=>({
   id,name:clues[id]??"Свидетельство",found:found.has(id),text:"",
   icon:id==="clue_starosta_pile_found"?"/assets/060/mire-strap-art022.webp":id==="patrol_track"?"/assets/042/tracks.webp":undefined
  }));
+ const detail=cards.find(card=>card.found&&card.id===opened);
  return <section className="mire-journal" aria-label="Журнал расследования">
   <h2>Улики</h2>
-  <div className="mire-evidence">{cards.map(clue=>clue.found?<details key={clue.id} className="mire-clue found" data-clue={clue.id}>
-    <summary>{clue.icon?<img src={clue.icon} alt=""/>:<span aria-hidden="true">◆</span>}<b>{clue.name}</b></summary>
-    {clue.text&&<p>{clue.text}</p>}
-   </details>:<div key={clue.id} className="mire-clue" data-clue={clue.id}><span aria-hidden="true">◇</span><b>Неизвестно</b></div>)}</div>
+  <div className="mire-evidence">{cards.map(clue=>clue.found?<button key={clue.id} type="button" className="mire-clue found" data-clue={clue.id}
+    aria-expanded={clue.id===opened} aria-controls="mire-clue-detail" onClick={()=>open(previous=>previous===clue.id?undefined:clue.id)}>
+    {clue.icon?<img src={clue.icon} alt=""/>:<span aria-hidden="true">◆</span>}<b>{clue.name}</b>
+   </button>:<div key={clue.id} className="mire-clue" data-clue={clue.id}><span aria-hidden="true">◇</span><b>Неизвестно</b></div>)}</div>
+  <div id="mire-clue-detail" className="mire-clue-detail" hidden={!detail}><b>{detail?.name}</b><p>{detail?.text}</p></div>
   {!!story.visited.length&&<details className="mire-ledger"><summary>Открытые эпизоды · {story.visited.length}</summary>
    <ul>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(item=><li key={item.id}>{item.title}{item.id===story.episode&&!["complete","report","pending"].includes(story.status)?" · сейчас":""}</li>)}</ul></details>}
   {!!story.chronicle.length&&<details className="mire-ledger"><summary>Летопись</summary><ol>{story.chronicle.map((line,i)=><li key={i}>{line}</li>)}</ol></details>}
