@@ -6,6 +6,8 @@ from app.domains.world import expedition as road, survival as core
 from app.models.game import CharacterStatus, ItemCategory
 
 KEY = "mire060"
+# This branch is a standby build, never the normal release.
+DEPARTURES_PAUSED = True
 REGION_ID = "REG_045_ROTTEN_MIRE"
 INDEX = next(i for i, region in enumerate(road.regions) if region["id"] == REGION_ID)
 REGION = road.regions[INDEX]

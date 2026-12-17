@@ -26,6 +26,7 @@ from app.core.config import settings
 from app.core.database import engine
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
+from app.domains.world import mire060
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -101,7 +102,7 @@ async def client_cache_policy(request, call_next):
 
 
 @app.get("/health", tags=["system"])
-async def health_check() -> dict[str, str]:
+async def health_check() -> dict[str, str | bool]:
     snapshot = game_data_manager.current
     return {
         "status": "ok",
@@ -109,6 +110,7 @@ async def health_check() -> dict[str, str]:
         "commit": os.getenv("RENDER_GIT_COMMIT", ""),
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
+        "mire_departures_paused": mire060.DEPARTURES_PAUSED,
     }
 
 

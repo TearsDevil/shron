@@ -447,6 +447,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
             mire = area == "mire"
             if mire:
                 from app.domains.world import mire060
+                check(not mire060.DEPARTURES_PAUSED, "Новые походы в Гнилую Топь временно закрыты")
                 check(mire060.eligible(raw, story_flags), "Сначала заверши первую дорогу")
                 area = f"road:{mire060.INDEX}:0"
             road = area.startswith("road:")
