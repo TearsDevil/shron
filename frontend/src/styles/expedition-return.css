@@ -1,0 +1,23 @@
+.return-dialog{width:min(420px,calc(100% - 24px));max-height:calc(100dvh - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px) - var(--tg-safe-area-inset-bottom,0px) - 24px);padding:0;border:1px solid #aa7f4e;border-radius:8px;color:#f5dfb9;background:#24170d url(/assets/055/panel.png) center/100% 100%;box-shadow:0 12px 50px #090503;overflow:hidden;font-family:Georgia,serif}
+.return-dialog::backdrop{background:#090604c9}
+.return-dialog.return-injured{border-color:#b76852}
+.return-card{display:flex;flex-direction:column;max-height:inherit;min-width:0}
+.return-heading{padding:10px 12px 8px;text-align:center;border-bottom:1px solid #745335}
+.return-heading span{display:inline-block;font:600 12px/1.2 system-ui,sans-serif;color:#ffdd9b;border:1px solid #9a6f42;border-radius:4px;padding:4px 8px}
+.return-injured .return-heading span{color:#ffd2bd;border-color:#b76852}
+.return-heading h2{margin:5px 0;font-size:clamp(20px,6.4vw,27px);line-height:1.15}
+.return-heading p,.return-scroll p{margin:4px 0;line-height:1.4}
+.return-scroll{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:8px 12px;min-height:0}
+.return-scroll section{margin:0 0 8px;padding:8px;border:1px solid #614427;border-radius:5px;background:#1a110ce8}
+.return-scroll h3{margin:0 0 5px;font-size:16px}
+.return-loot{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.return-loot li{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid #745335;border-radius:3px;padding:4px}
+.return-loot .goods{min-width:0;gap:3px}
+.return-loot .goods-label{white-space:normal;overflow-wrap:break-word}
+.return-loot .socket{flex:none}
+.return-loot li>b{flex:none;color:#ffd691}
+.return-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:7px;padding:8px;border-top:1px solid #745335;background:#1b100ae6}
+.return-actions button{min-width:0;min-height:44px;font:700 14px/1.2 Georgia,serif;color:#f6dfa9;border:1px solid #ab7941;border-radius:5px;background:#513217;padding:4px}
+.return-actions button:last-child{background:#281a10}
+.return-actions button:focus-visible{outline:2px solid #ffd58a;outline-offset:-3px}
+@media(max-width:365px){.return-loot{grid-template-columns:1fr}}

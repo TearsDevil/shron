@@ -1,8 +1,8 @@
 {
-  "version": "0.5.19",
-  "rollback": "8abd4690b74d8a7afd935663bed3db3bb3b0285a",
-  "rollback_deploy": "dep-dchqqueq1p3s73dh6otg",
+  "version": "0.5.20",
+  "rollback": "de92dd318433378c08dfcccadbb70043a52ab234",
+  "rollback_deploy": "dep-dchsbo2vcj2c73d3g8j0",
   "revision": "0003_last_hearth",
-  "requires": "0.5.18",
-  "changes": "Первая дорога, читаемые разделы карты и похода, вкладки общего ларя и иконки предметов. Правила и схема сохранений без изменений."
+  "requires": "0.5.19",
+  "changes": "Подтверждённый итог возвращения из похода, без изменения выдачи, потерь и сохранённых маршрутов."
 }

@@ -1,4 +1,5 @@
 import {Talk} from "./Talk";
+import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
 import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
 import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
@@ -13,7 +14,7 @@ import "../styles/expedition-panels.css";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
-  roads?:Roads;
+  roads?:Roads; returnSummary?:ReturnSummary;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
@@ -26,6 +27,15 @@ export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
   const [state,set] = useState<Story>();
+  const [returned,showReturned]=useState<ReturnSummary>();
+  const lastState=useRef<Story>();
+  useEffect(()=>{
+    const previous=lastState.current;
+    lastState.current=state;
+    const summary=state?.returnSummary;
+    if(previous?.done && previous.edge && !state?.edge && summary && summary.revision>previous.revision)
+      showReturned(summary);
+  },[state]);
   const [error,fail] = useState("");
   const [name,rename] = useState(player.name.slice(0,32));
   const [origin,background]=useState("hunter");
@@ -136,7 +146,7 @@ export function MobileShell030() {
       if(ticket!==seq.current)return;
       flushSync(()=>{walk(false);apply(next);if(next.edge || next.room!=="izba")prepare(false)});
       motion.current?.cancel();motion.current=undefined;
-      if(state.edge && !next.edge && next.receipt){
+      if(state.edge && !next.edge && next.receipt && !(next.returnSummary && next.returnSummary.revision>state.revision)){
         const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
         store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. добычи":"Вернулся без добычи");
       }
@@ -201,6 +211,12 @@ export function MobileShell030() {
   },[state,panel,house.hearth?.state,phase]);
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
+  async function openReturnBackpack(){
+    const snapshot=await gameApi.getSnapshot(token);
+    useGameStore.setState({snapshot});
+    showReturned(undefined);
+    store().setActiveModal("BAG");
+  }
   const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
     !state.edge && state.flags.includes("first_night_survived"));
   return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
@@ -223,6 +239,8 @@ export function MobileShell030() {
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
     </header>
 
+    {returned && !state?.edge && <ExpeditionReturnModal summary={returned}
+      onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
     {error && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?

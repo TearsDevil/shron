@@ -236,7 +236,7 @@ def lose(bag, ratio):
     return lost
 
 
-async def finish(db, char, raw, edge, defeated=False):
+async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0):
     now = int(time.time())
     if defeated:
         # Keep at least one unit when more than one was gathered.
@@ -246,6 +246,7 @@ async def finish(db, char, raw, edge, defeated=False):
             if item["category"] == "RESOURCE" and left:
                 take = min(left, item["qty"])
                 left -= take
+                lost_on_return += take
                 item["qty"] -= take
                 if not item["qty"]:
                     del edge["bag"][code]
@@ -257,12 +258,22 @@ async def finish(db, char, raw, edge, defeated=False):
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
     notes = after_trip(raw, edge) if edge["visited"] else []
     title = areas[edge["area"]]
+    roads_before = raw.get("road_count", 0)
     if "region" in edge:
         from app.domains.world import expedition
         title = expedition.regions[edge["region"]]["name"]
         notes += expedition.settle(char,raw,edge,defeated)
+    granted = []
     for code, item in edge["bag"].items():
         await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
+        if item["qty"] > 0:
+            granted.append({"code": code, "name": item["name"], "quantity": item["qty"]})
+    # This optional receipt and grants are persisted by the same transaction in advance.
+    raw["return_summary"] = {
+        "revision": raw.get("revision", 0) + 1, "location": title, "loot": granted,
+        "defeated": defeated, "lostOnReturn": lost_on_return,
+        "credited": raw.get("road_count", 0) > roads_before,
+    }
     summary = ", ".join(f"{x['name']} ×{x['qty']}" for x in edge["bag"].values()) or "без добычи"
     prefix = "Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение."
     raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))

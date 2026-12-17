@@ -166,7 +166,7 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.19 · Сервер 0.5.19").waitFor();
+  await page.getByText("Клиент 0.5.20 · Сервер 0.5.20").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
@@ -178,7 +178,7 @@ try {
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.19 · Сервер 0.5.19").waitFor();
+  await page.getByText("Клиент 0.5.20 · Сервер 0.5.20").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -421,6 +421,20 @@ try {
   await page.getByText("Отступить").click();
   await page.getByText(/Ты обошёл/).waitFor();
   await page.getByText("Вернуться домой").click();
+  const returnDialog=page.getByRole("dialog",{name:"Вернулся в схрон"});
+  await returnDialog.waitFor();
+  await returnDialog.getByText("Ничего не принесено.").waitFor();
+  assert.ok(await returnDialog.evaluate(dialog=>{
+    const d=dialog.getBoundingClientRect();
+    const h=dialog.querySelector("h2").getBoundingClientRect();
+    const a=dialog.querySelector(".return-actions").getBoundingClientRect();
+    return d.top>=0 && d.bottom<=innerHeight+1 && h.bottom<a.top
+      && [...dialog.querySelectorAll("button")].every(button=>button.getBoundingClientRect().height>=44);
+  }));
+
+  await shot("return-empty");
+  await returnDialog.getByRole("button",{name:"Закрыть",exact:true}).click();
+  await returnDialog.waitFor({state:"detached"});
   await page.locator(".home").waitFor();
   await page.locator(".home .map").click();
   await page.locator(".depart-road").click();
@@ -444,6 +458,11 @@ try {
   await page.getByText("Отступить").click();
   await page.getByText(/Отступление ·/).waitFor();
   await page.getByText("Вернуться домой").click();
+  await returnDialog.waitFor();
+  await returnDialog.getByRole("button",{name:"Открыть рюкзак",exact:true}).click();
+  await returnDialog.waitFor({state:"detached"});
+  await page.locator(".pack-art").waitFor();
+  await page.locator(".wax-close").click();
   await firstRoad.waitFor(); // Retreat did not qualify; the next goal survives reload.
   const snapshotPattern="**/v030/snapshot";
   const progressed=async route=>{
