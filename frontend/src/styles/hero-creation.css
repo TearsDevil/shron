@@ -45,3 +45,8 @@
 .hero-creation[data-compact=yes] .hero-steps>span{padding-block:3px}
 .hero-creation[data-compact=yes] .hero-preview .portrait{width:94px}
 .hero-form{touch-action:pan-y}
+.hero-head{position:relative;z-index:2}
+.hero-head .music-key{flex:0 0 44px;width:44px}
+.hero-head .sound-settings{position:absolute;inset:auto 12px auto;top:100%;padding:10px 12px;color:#ffe9c3;
+ background:#25180dfb;border:1px solid #9a7954;box-shadow:0 14px 28px #100905c9;touch-action:pan-y}
+.hero-head .sound-settings input{display:block;min-height:44px;accent-color:#e4ba80;padding:0;border:0;background:transparent;touch-action:pan-y}

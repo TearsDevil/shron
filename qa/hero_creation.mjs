@@ -52,6 +52,10 @@ try{
   const height=width===320?568:width===402?874:844;
   assert.equal(await page.getByRole("button",{name:"Летопись",exact:true}).count(),0);
   assert.equal(await page.getByText("Пробуждение",{exact:true}).count(),0);
+  await button("Настроить звук").click();
+  assert.equal(await picker.getByRole("slider").count(),4);
+  await button("Готово").click();
+  assert.equal(await picker.getByRole("slider").count(),0);
   await name.fill("    ");assert(await next.isDisabled());
   await name.fill("");await name.focus();
   // Chromium CDP emulates the screen-keyboard VisualViewport shrink, not an actual iOS keyboard.
