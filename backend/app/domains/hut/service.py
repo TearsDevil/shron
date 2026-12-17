@@ -81,7 +81,8 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
     x, y = char.pos_x, char.pos_y
     if char.room_location == "izba":
-        from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as izba
+        from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH, LIVING_IZBA_NAVMESH
+        izba = LIVING_IZBA_NAVMESH if char.onboarding_step >= 5 else DEFAULT_IZBA_NAVMESH
         if not izba.is_point_walkable((x*540, y*960)):
             x, y = 185/540, 765/960
     if char.room_location == "cellar_1":

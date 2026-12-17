@@ -1,8 +1,8 @@
 {
-  "version": "0.5.16",
-  "rollback": "947b11eec29d23d40df3e285dd3168fd410afc6d",
-  "rollback_deploy": "dep-dchnromq1p3s73d7nmmg",
+  "version": "0.5.17",
+  "rollback": "cf693c0dc321ab7275dc34d7b400a4b8b787d024",
+  "rollback_deploy": "dep-dchomkqvcj2c73cojudg",
   "revision": "0003_last_hearth",
-  "requires": "0.5.15",
-  "changes": "Новый интерфейс верстака. Без миграций и изменений баланса."
+  "requires": "0.5.16",
+  "changes": "Расстановка печи, дров и ларя; предварительная загрузка клети. Без миграций и изменений баланса."
 }

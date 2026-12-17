@@ -14,7 +14,7 @@ from app.core.config import settings
 from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
-from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar
+from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
 from app.models.game import CharacterGender, HutRoom, Item, ItemCategory
 
 router = APIRouter(prefix="/v030", tags=["Последний очаг"])
@@ -71,7 +71,7 @@ def view(char):
             result["roads"] = plan(raw)
         result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
         result["position"]=raw.get("position", [185,765])
-        if result["room"]=="izba" and not hut.is_point_walkable(tuple(result["position"])):
+        if result["room"]=="izba" and not shared_hut.is_point_walkable(tuple(result["position"])):
             result["position"]=[185,765]
         if result["room"]=="cellar_1":
             result["title"]="Сырая клеть · Мастерская"
@@ -132,7 +132,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
         return view(char)
     if current["done"]:
-        nav = hut if current["room"] == "izba" else cellar
+        nav = shared_hut if current["room"] == "izba" else cellar
         targets = {"izba":{"bed":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
                    "cellar_1":{"up":"stairs","bench":"workbench"}}
         target = targets[current["room"]].get(action)
