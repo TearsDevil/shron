@@ -224,3 +224,39 @@ async def test_production_gate_with_isolated_binding(isolated,monkeypatch):
     _,h=await player(c,ss)
     monkeypatch.setattr(settings,"app_env","production")
     assert (await c.get(PATH,headers=h)).status_code==404
+
+
+@pytest.mark.parametrize("status,episode,at_hut,drain,decision,fragment,actions", [
+    ("locked","alarm",True,False,None,"отчитайся",set()),
+    ("available","alarm",True,False,None,"Расспроси",{"investigate"}),
+    ("investigation","alarm",False,False,None,"осмотреть настил",{"follow","home"}),
+    ("investigation","sluice",True,False,None,"Вернись к мёртвому шлюзу",{"resume"}),
+    ("investigation","backwater",False,False,None,"поверженным Болотником",{"read_marks","listen_mavka","bypass_mavka","probe_silt","home"}),
+    ("prepare","sluice",False,False,None,"начни бой",{"fight","home","cancel"}),
+    ("prepare","sluice",False,True,None,"Новые схватки",{"home"}),
+    ("combat","sluice",False,False,None,"намерением",set()),
+    ("aftermath","backwater",False,False,None,"Продолжи",{"proceed","home"}),
+    ("return","sluice",False,False,"burn","к Бориславу",{"home"}),
+    ("return","sluice",False,False,None,"улики не потеряются",{"home"}),
+    ("decision","sluice",False,False,None,"Реши судьбу",{"restore","burn"}),
+    ("report","sluice",True,False,"burn","Расскажи Бориславу",{"report"}),
+    ("pending","sluice",True,False,"burn","одно место",{"claim"}),
+    ("complete","sluice",True,False,"burn","новая область пока не открыта",set()),
+    ("available","alarm",True,True,None,"временно остановлены",set()),
+])
+async def test_display_goal_matches_server_actions(status, episode, at_hut, drain, decision, fragment, actions):
+    from types import SimpleNamespace
+    from app.models.game import CharacterGender
+
+    char = SimpleNamespace(narrative={}, gender=CharacterGender.MALE, hp=100,
+                           max_hp=100, stamina=100, max_stamina=100)
+    s = story.initial()
+    s.update(status=status, episode=episode, atHut=at_hut, decision=decision,
+             activeEnemy=story.BOSS, defeated=["bog_wraith"], discovered=True)
+    view = mire_063.display(char,s,[],draining=drain)
+    assert fragment in view["objective"]
+    assert {choice["id"] for choice in view["choices"]} == actions
+    assert (view["status"] == "paused") == (status == "available" and drain)
+    if status in {"pending","complete"}:
+        assert view["epilogue"] == story.content()["decisions"][decision]["note"]
+        assert view["decisionLabel"] == story.content()["decisions"][decision]["label"]

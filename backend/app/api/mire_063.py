@@ -111,6 +111,40 @@ def combat_public(char, s, items, draining):
     return view
 
 
+def current_goal(status, s, choices, episode, recovery=0):
+    """Describe the next playable step, never a finished episode's old goal."""
+    if status == "investigation":
+        if recovery and s["atHut"]:
+            return "Отдохни у печи. После восстановления вернись к расследованию."
+        if s["atHut"] and "resume" in choices:
+            return ("Вернись к мёртвому шлюзу. Собранные улики сохранены."
+                    if s.get("discovered") else "Вернись к расследованию. Собранные улики сохранены.")
+        if choices == ("home",):
+            return "Вернись в избу: расследование временно приостановлено."
+        if "read_marks" in choices:
+            return "Осмотри метки за поверженным Болотником."
+        return episode.get("objective", "Осмотри место и выбери, что делать дальше.")
+    if status == "prepare":
+        return ("Проверь снаряжение и припасы, затем начни бой или вернись в избу."
+                if "fight" in choices else "Вернись в избу. Новые схватки временно недоступны.")
+    if status == "aftermath":
+        return ("Продолжи расследование или вернись в избу."
+                if "proceed" in choices else "Вернись в избу: новый этап пока недоступен.")
+    if status == "return":
+        return ("Вернись в избу к Бориславу и расскажи о судьбе переправы."
+                if s.get("decision") else "Вернись в избу. Собранные улики не потеряются.")
+    return {
+        "available": "Расспроси Борислава о пропавшем дозоре.",
+        "combat": "Следи за намерением противника и выбери действие.",
+        "decision": "Гатейник повержен. Реши судьбу переправы.",
+        "report": "Расскажи Бориславу о своём решении и получи знак смотрителя.",
+        "pending": "Освободи одно место в сумке и забери у Борислава знак смотрителя.",
+        "complete": "История гати завершена. Герой готов к дальнейшему пути; новая область пока не открыта.",
+        "paused": "Новые походы временно остановлены.",
+        "locked": "Вернись со старой гати и отчитайся Бориславу.",
+    }[status]
+
+
 def display(char, s, items, *, draining, applied=False):
     data = story.content()
     episode = data["episodes"].get(s["episode"], {})
@@ -122,14 +156,16 @@ def display(char, s, items, *, draining, applied=False):
     combat = combat_public(char,s,items,draining)
     response = {k:s.get(k) for k in ("revision","episode","clues","optional","defeated","visited",
                  "atHut","activeEnemy","rewardStatus","decision","chronicle","attempt","readyForNext","communityStance")}
-    response.update(status=sstatus, objective=episode.get("objective",""),
+    recovery = survival.recovery(char.narrative or {}) if s["atHut"] else 0
+    response.update(status=sstatus, objective=current_goal(sstatus,s,names,episode,recovery),
                     note=s["note"], choices=choices, commandApplied=applied)
-    if s["atHut"] and survival.recovery(char.narrative or {}):
-        response["recoverySeconds"] = survival.recovery(char.narrative or {})
-    if sstatus == "locked":
-        response.update(objective="Вернись со старой гати и отчитайся Бориславу.", choices=[])
-    elif sstatus == "paused":
-        response.update(objective="Новые походы временно остановлены.", choices=[])
+    if recovery:
+        response["recoverySeconds"] = recovery
+    decision = data["decisions"].get(s.get("decision"))
+    if decision and sstatus in {"return","report","pending","complete"}:
+        response["decisionLabel"] = decision["label"]
+        if sstatus in {"pending","complete"}:
+            response["epilogue"] = decision["note"]
     response["episodeData"] = {k:episode[k] for k in ("title","text","scene") if k in episode}
     response["episodes"] = [{"id":k,"title":data["episodes"][k]["title"]} for k in s["visited"]]
     response["evidence"] = []
