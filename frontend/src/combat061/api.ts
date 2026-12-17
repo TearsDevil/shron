@@ -5,13 +5,18 @@ export type Gear={code:string;name:string;condition?:number|null};
 export type Supply={id:string;code:string;name:string;quantity:number;selected:number;effect?:"heal"|"stamina"|"antidote";enabled:boolean;reason?:string};
 export type EnemyProfile={id:"pressure"|"bulwark";label:string;note:string};
 export type CommandOptions={enemyProfile?:EnemyProfile["id"];itemIds?:string[];itemId?:string};
+export type TurnEvent={
+ id:string;revision:number;type:"damage"|"heal"|"block"|"dodge"|"poison"|"stamina"|"item_debit"|"wear"|"victory"|"defeat"|"opening";
+ target:"player"|"enemy"|"item";amount?:number;before?:number;after?:number;code?:string;slot?:string;source?:string;
+};
 export type Battle={
+ turnEvents?:TurnEvent[];commandApplied?:boolean;
  revision:number;status:"ready"|"active"|"victory"|"defeat"|"retreated";round:number;
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;tonics:number;
-   effects?:{id:"exposed"|"covered"|"poisoned";label:string;turnsRemaining:number}[];
+   effects?:{id:"exposed"|"covered"|"poisoned"|"opening";label:string;turnsRemaining:number}[];
    condition?:{weapon:number|null;armor:number|null};
  };
- enemy:{profile?:EnemyProfile;name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
+ enemy:{tacticHint?:string;profile?:EnemyProfile;name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
  loadout?:{profile:"quick"|"balanced"|"heavy";damageType:"blunt"|"slash"|"pierce";attack:number;defense:number;weight:number;initiative:number;weapon?:Gear|null;armor?:Gear[]};
  enemyProfiles?:EnemyProfile[];
  supplies?:Supply[];inventoryEnabled?:boolean;

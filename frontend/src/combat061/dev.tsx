@@ -1,6 +1,6 @@
 import {createRoot} from "react-dom/client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {ApiFailure,enabled,pilotSession,readBattle,sendBattle,type Action,type ActionId,type Battle,type CommandOptions,type EnemyProfile} from "./api";
+import {ApiFailure,enabled,pilotSession,readBattle,sendBattle,type Action,type ActionId,type Battle,type CommandOptions,type EnemyProfile,type TurnEvent} from "./api";
 import {Prep,ItemMark} from "./Prep";
 import {GEAR_ART_062} from "./gearArt062";
 import {Stage} from "./Stage";
@@ -32,10 +32,26 @@ function Meter({label,value,max,tone}:{label:string;value:number;max:number;tone
  return <div className="combat-meter" data-tone={tone}><div><span>{label}</span><b>{value}<em> / {max}</em></b></div>
   <progress aria-label={label} max={top} value={n}/></div>
 }
-type Drift={stamp:number;enemy:number;hero:number};
+function eventLabel(e:TurnEvent){
+ const amount=e.amount??0;
+ switch(e.type){
+  case "damage":return `${e.source==="recoil"?"Отдача · ":e.source==="poison"?"Яд · ":""}−${amount} здоровья`;
+  case "heal":return `+${amount} здоровья`;
+  case "block":return amount?`Блок · предотвращено ${amount}`:"Блок";
+  case "dodge":return "Уклонение";
+  case "poison":return "Отравление";
+  case "stamina":return `${(e.after??0)>=(e.before??0)?"+":"−"}${amount} сил`;
+  case "item_debit":return "Припас использован";
+  case "wear":return `${e.slot==="weapon"?"Оружие":"Броня"} · −${amount}%`;
+  case "victory":return "Победа";
+  case "defeat":return "Поражение";
+  case "opening":return "Страж открылся";
+ }
+}
 function BattleApp(){
  const [snapshot,show]=useState<Battle>();
- const [damage,showDamage]=useState<Drift>();
+ const [queue,setQueue]=useState<TurnEvent[]>([]);
+ const reaction=queue[0];
  const [picked,pick]=useState<string[]>([]);
  const [enemyProfile,chooseProfile]=useState<EnemyProfile["id"]>("pressure");
  const [preparing,openPrep]=useState(false);
@@ -54,11 +70,14 @@ function BattleApp(){
    if(old&&next.revision<old.revision)return;
    current.current=next;
    show(next);
-   if(old && old.status==="active" && next.revision>old.revision && action){
+   if(action && old?.status==="active" && next.revision===old.revision+1 && next.commandApplied!==false){
      setHeroAction(action);
-     const enemy=old.enemy.hp-next.enemy.hp,hero=old.player.hp-next.player.hp;
-     showDamage(enemy||hero?{stamp:next.revision,enemy,hero}:undefined);
-   }else{showDamage(undefined);setHeroAction(undefined);}
+     const seen=new Set<string>();
+     setQueue((next.turnEvents??[]).filter(event=>{
+       if(event.revision!==next.revision||seen.has(event.id))return false;
+       seen.add(event.id);return true;
+     }));
+   }else{setQueue([]);setHeroAction(undefined);}
    if(next.status==="active")pick([]);
  }
  const perform=useCallback(async(action?:ActionId,options:CommandOptions={})=>{
@@ -103,6 +122,12 @@ function BattleApp(){
    addEventListener("online",reconnect);
    return()=>{live.current=false;inFlight.current?.abort();inFlight.current=undefined;removeEventListener("online",reconnect)};
  },[perform]);
+ useEffect(()=>{
+   if(!reaction)return;
+   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const timer=window.setTimeout(()=>setQueue(previous=>previous[0]?.id===reaction.id?previous.slice(1):previous),reduced?550:540);
+   return ()=>window.clearTimeout(timer);
+ },[reaction]);
  const active=snapshot?.status==="active";
  const terminal=snapshot?.status==="victory"?"Победа":snapshot?.status==="defeat"?"Поражение":snapshot?.status==="retreated"?"Ты отошёл":null;
  const start=snapshot?.actions.find(a=>a.id==="start");
@@ -137,22 +162,22 @@ function BattleApp(){
     start={()=>void perform("start",{...(snapshot.inventoryEnabled?{itemIds:picked}:{}),...(snapshot.enemyProfiles?.length?{enemyProfile}:{})})}/>
     {(notice||needsSync)&&<div className="prep-sync"><p role="alert">{notice}</p>{needsSync&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}</div>}</>:
    <><div className="combat-theater">
-    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={!!damage&&damage.hero>0}/>
+    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"}/>
     <div className="combat-enemy"><h1>{snapshot?.enemy.name??"Страж у ворот"}</h1>
      {snapshot&&<Meter label="Здоровье стража" value={snapshot.enemy.hp} max={snapshot.enemy.maxHp} tone="enemy"/>}</div>
     {active&&<aside key={snapshot.enemy.intent.id} className="combat-intent" data-intent={snapshot.enemy.intent.id}>
      <span aria-hidden="true">{snapshot.enemy.intent.id==="heavy"?"✦":snapshot.enemy.intent.id==="brace"?"◇":"◆"}</span>
      <div><small>Намерение стража</small><strong>{snapshot.enemy.intent.label}</strong></div>
     </aside>}
-    {damage?.enemy!==0&&damage&&<b key={"e"+damage.stamp} className="combat-impact" data-side="enemy" aria-hidden="true">{damage.enemy>0?"−":"+"}{Math.abs(damage.enemy)}</b>}
-    {damage?.hero!==0&&damage&&<b key={"h"+damage.stamp} className="combat-impact" data-side="hero" aria-hidden="true">{damage.hero>0?"−":"+"}{Math.abs(damage.hero)}</b>}
+    {reaction&&<b key={reaction.id} className="combat-impact combat-reaction" data-event={reaction.type}
+      data-side={reaction.target==="enemy"?"enemy":"hero"} aria-hidden="true">{eventLabel(reaction)}</b>}
     {terminal&&<section className="combat-result">
       <h2>{terminal}</h2>
       {snapshot?.reward&&<p>{snapshot.reward.name} ×{snapshot.reward.quantity}</p>}
     </section>}
    </div>
    <section className="combat-hud" aria-label="Состояние и действия героя">
-    {snapshot&&<div className="combat-vitals" data-hurt={damage&&damage.hero>0?"yes":"no"}>
+    {snapshot&&<div className="combat-vitals" data-hurt={reaction?.type==="damage"&&reaction.target==="player"?"yes":"no"}>
       <Meter label="Здоровье" value={snapshot.player.hp} max={snapshot.player.maxHp} tone="hero"/>
       <Meter label="Силы" value={snapshot.player.stamina} max={snapshot.player.maxStamina} tone="energy"/>
     </div>}
@@ -163,10 +188,7 @@ function BattleApp(){
         {snapshot.player.condition?.weapon!=null&&<span>Оружие {snapshot.player.condition.weapon}%</span>}
         {snapshot.player.condition?.armor!=null&&<span>Броня {snapshot.player.condition.armor}%</span>}
       </div>}
-    {damage&&<div className="combat-hit-report" aria-label="Итог хода">
-      {damage.enemy>0&&<span>Страж: −{damage.enemy} здоровья</span>}
-      {damage.hero!==0&&<span>Герой: {damage.hero>0?"−":"+"}{Math.abs(damage.hero)} здоровья</span>}
-    </div>}
+    <div className="combat-hit-report" aria-live="polite" aria-atomic="true">{reaction&&eventLabel(reaction)}</div>
     <div className="combat-feedback" role={notice?"alert":"status"}>{notice||snapshot?.lastEvent||(busy?"Связываемся с ареной…":"Выбери действие, когда страж объявит намерение.")}</div>
     {(needsSync||(!snapshot&&!locked&&!busy))&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}
     {start&&snapshot?.status!=="active"&&!needsSync&&<button type="button" className="combat-start" disabled={busy||!start.enabled} onClick={()=>openPrep(true)}>Подготовиться снова</button>}
