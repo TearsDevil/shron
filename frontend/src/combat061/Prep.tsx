@@ -19,17 +19,17 @@ function GearSlot({gear,label,condition,fallback}:{gear?:Gear|null;label:string;
   <small>{label}</small><strong>{gear?.name??"Не надето"}</strong>{wear!=null&&<><progress max={100} value={wear} aria-label={`Состояние ${gear?.name??label}`}/><span>Состояние {wear}%</span></>}
  </div></div>;
 }
-export function Prep({battle,picked,choose,start,busy,profile,chooseProfile}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void}){
+export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,story}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void;story?:{enemyName:string;portrait?:string;note?:string;startLabel:string;canStart:boolean}}){
  const load=battle.loadout, action=battle.actions.find(a=>a.id==="start");
  const opponent=battle.enemyProfiles?.find(mode=>mode.id===profile);
  const appearance=opponent?.ordinary&&opponent.id!=="pressure"&&opponent.id!=="bulwark"?opponent.id:"gatekeeper";
  return <section className="combat-prep" aria-label="Подготовка к бою">
   <header className="prep-landmark">
-   <img src={enemyFrame(appearance,"warning").url} alt=""/>
-   <div><small>ПЕРЕД БОЕМ</small><h1>{opponent?.name??"Гатейник"}</h1>
-   <p><b>Опасность высокая.</b> {opponent?.ordinary?opponent.note:"Прочитай замах, прежде чем выбрать ход."}</p></div>
+   <img src={story?.portrait??enemyFrame(appearance,"warning").url} alt=""/>
+   <div><small>ПЕРЕД БОЕМ</small><h1>{story?.enemyName??opponent?.name??"Гатейник"}</h1>
+   <p><b>Опасность высокая.</b> {story?.note??(opponent?.ordinary?opponent.note:"Прочитай замах, прежде чем выбрать ход.")}</p></div>
   </header>
-  {!!battle.enemyProfiles?.length&&<fieldset className="prep-enemy-modes"><legend>Противник и манера боя</legend>
+  {!story&&!!battle.enemyProfiles?.length&&<fieldset className="prep-enemy-modes"><legend>Противник и манера боя</legend>
    {battle.enemyProfiles.map(mode=><label key={mode.id}><input type="radio" name="enemy-profile" value={mode.id} checked={profile===mode.id}
     onChange={()=>chooseProfile(mode.id)} disabled={busy}/><span><b>{mode.label}</b>{!mode.ordinary&&<small>{mode.note}</small>}</span></label>)}
   </fieldset>}
@@ -56,7 +56,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile}:{ba
     {!!battle.supplies?.length&&<p>Припасы расходуются только при применении. Выбор нельзя изменить посреди боя.</p>}
    </>:<p>Доступ к сумке в этом режиме выключен.</p>}
   </section></div>
-  <div className="prep-footer"><button type="button" className="combat-start" disabled={busy||!action?.enabled} onClick={start}><span aria-hidden="true">⚔</span>{action?.label??"Начать бой"}</button>
+  <div className="prep-footer"><button type="button" className="combat-start" disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true">⚔</span>{story?.startLabel??action?.label??"Начать бой"}</button>
    {action?.reason&&<small>{action.reason}</small>}</div>
  </section>;
 }
