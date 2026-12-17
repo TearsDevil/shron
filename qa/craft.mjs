@@ -391,12 +391,23 @@ try {
   // Local fixture matches the broken-door night screen regardless of wall-clock phase.
   // The actual duty mutation still goes through /night/duty and is restored below.
   const councilPatterns=["**/hut/snapshot","**/auth/telegram","**/night/duty"];
+  let previewNight=true;
+  const nightHut=snapshot=>{ snapshot.hut.phase="NIGHT"; snapshot.hut.door_hp=0; };
+  await page.routeWebSocket("**/ws/hut/**",ws=>{
+    const server=ws.connectToServer();
+    server.onMessage(message=>{
+      if(previewNight){
+        const frame=JSON.parse(String(message));
+        if(frame.type==="HUT_SNAPSHOT"){nightHut(frame.payload);ws.send(JSON.stringify(frame));return;}
+      }
+      ws.send(message);
+    });
+  });
   const nightPreview=async route=>{
     const response=await route.fetch();
     const json=await response.json();
     const snapshot=json.snapshot??json;
-    snapshot.hut.phase="NIGHT";
-    snapshot.hut.door_hp=0;
+    nightHut(snapshot);
     await route.fulfill({response,json});
   };
   for(const pattern of councilPatterns)await page.route(pattern,nightPreview);
@@ -440,6 +451,7 @@ try {
   assert.ok(await page.getByRole("button",{name:"Ослабить следующую волну"}).isVisible());
   await page.locator(".community summary").filter({hasText:"Рейд"}).click();
   assert.ok(await page.getByRole("button",{name:/Готов к рейду/}).isVisible());
+  previewNight=false;
   for(const pattern of councilPatterns)await page.unroute(pattern,nightPreview);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".home .map").click();
