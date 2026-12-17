@@ -48,6 +48,33 @@ try {
    await page.getByText("Раунд 3").waitFor();
    await action("retreat").click();
    await page.getByRole("heading",{name:"Ты отошёл"}).waitFor();
+   if(width===390){
+     await page.unroute("**/v061/combat/command");
+     await start.click();
+     await page.locator(".combat-intent strong").waitFor();
+     for(let turn=0;turn<14;turn++){
+       const intent=await page.locator(".combat-intent").getAttribute("data-intent");
+       await page.waitForFunction(()=>!document.querySelector('[data-action="retreat"]')?.disabled);
+       const preferred=intent==="heavy"?"dodge":intent==="brace"?"heavy":"attack";
+       const move=await action(preferred).isEnabled()?preferred:"guard";
+       const [response]=await Promise.all([
+         page.waitForResponse(r=>r.url().endsWith("/v061/combat/command") &&
+           r.request().postDataJSON().action===move),
+         action(move).click(),
+       ]);
+       const state=await response.json();
+       if(state.status!=="active"){
+         assert.equal(state.status,"victory");
+         break;
+       }
+       await page.getByText(`Раунд ${state.round}`,{exact:true}).waitFor();
+     }
+     await page.getByRole("heading",{name:"Победа"}).waitFor();
+     await page.getByText("Знак учебного боя ×1",{exact:true}).waitFor();
+     await page.reload({waitUntil:"domcontentloaded"});
+     await page.getByRole("heading",{name:"Победа"}).waitFor();
+     await page.getByText("Знак учебного боя ×1",{exact:true}).waitFor();
+   }
    assert.deepEqual(failures,[]);
    console.log(width,height,"intent, six actions, lost reply, reload and retreat OK");
    await page.close();

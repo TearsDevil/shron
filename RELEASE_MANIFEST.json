@@ -1,8 +1,9 @@
 {
-  "version": "0.6.0",
-  "rollback": "3eaf5f24954945c2eeee0804b1334c7c7877058e",
-  "rollback_deploy": "dep-dchu22ou01pc73c9tdg0",
+  "version": "0.6.1",
+  "status": "dev_only_candidate_not_deployed",
+  "rollback": "b6092114bfcca4abb96f7e243872b3151e335a22",
+  "rollback_deploy": "dep-dci0plegekts73a7sstg",
   "revision": "0003_last_hearth",
-  "requires": "0.5.21",
-  "changes": "Акт II: Борислав, старая гать Гнилой Топи и четыре исхода. Без миграций, сброса или открытия ярусов."
+  "requires": "0.6.0",
+  "changes": "SHR-DEV-061: локальная арена тактического боя. Production закрыт независимо от флага. Нет миграций, изменений сюжета и рейдов."
 }

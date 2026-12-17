@@ -19,7 +19,7 @@ def require_sandbox():
 
 
 router = APIRouter(prefix="/v061/combat", tags=["Учебный тактический бой"],
-                   dependencies=[Depends(require_sandbox)])
+                   dependencies=[Depends(require_sandbox)], include_in_schema=False)
 
 
 class Command(BaseModel):
