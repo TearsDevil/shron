@@ -200,6 +200,8 @@ export function MobileShell030() {
   },[state,panel,house.hearth?.state,phase]);
   const choice=state?.presets?.[index];
   const talk=state?.dialogue;
+  const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
+    !state.edge && state.flags.includes("first_night_survived"));
   return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
     {state && !choice && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
@@ -259,7 +261,10 @@ export function MobileShell030() {
           onClick={()=>command("depart:"+id)}><img src={"/assets/042/"+signs[i]+".webp"} alt=""/> {title} · {["звери","яд","износ","раны"][i]}
           {i>=house.season_chapter?" · нужен ярус "+(i+1):player.stamina<7?" · мало сил":""}</button>)}
       </section>
-    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>{prepare(true);void command("rest")}}>Вылазка</button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="izba" && <button className={"map"+(firstRoad?" first-road":"")}
+        onClick={()=>{prepare(true);if(!firstRoad)void command("rest")}}>
+        {firstRoad?<><strong>Разведать Чернолесье</strong><small>Поручение Борислава</small></>:"Вылазка"}
+      </button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button></footer>

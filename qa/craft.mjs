@@ -166,7 +166,7 @@ try {
     track.currentTime=track.duration-.35;
   });
   await page.waitForFunction(()=>window.testVoices.some(v=>v.loop&&!v.paused&&v.currentTime>.35&&v.currentTime<4)&&window.outputLevel?.()>.00001);
-  await page.getByText("Клиент 0.5.18 · Сервер 0.5.18").waitFor();
+  await page.getByText("Клиент 0.5.19 · Сервер 0.5.19").waitFor();
   for(const path of ["/","/health","/assets/0513/stride.png"]){
     const res=await page.request.get(url+path);
     assert.equal(res.status(),200);
@@ -178,7 +178,7 @@ try {
   await page.getByText("Перезагрузить игру",{exact:true}).waitFor();
   await page.unroute("**/health");
   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
-  await page.getByText("Клиент 0.5.18 · Сервер 0.5.18").waitFor();
+  await page.getByText("Клиент 0.5.19 · Сервер 0.5.19").waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Травница"}).click();
   await shot("create");
@@ -224,6 +224,23 @@ try {
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".home").waitFor();
   assert.equal(await page.locator(".create").count(),0);
+  const firstRoad=page.getByRole("button",{name:/Разведать Чернолесье/});
+  await firstRoad.waitFor();
+  const openingActions=[];
+  const recordOpening=request=>{
+    if(request.url().endsWith("/v030/command"))openingActions.push(request.postDataJSON().action);
+  };
+  page.on("request",recordOpening);
+  await firstRoad.click();
+  await page.locator(".prep").waitFor();
+  assert.match(await page.locator(".region-stop[aria-pressed=true]").innerText(),/Чернолесье/);
+  assert.match(await page.locator(".depart-road").innerText(),/Чернолесье/);
+  assert.deepEqual(openingActions,[]);
+  assert.equal(await page.locator(".forest").count(),0);
+  page.off("request",recordOpening);
+  await page.locator(".prep .dismiss").click();
+  await firstRoad.waitFor();
+  if(process.env.FIRST_ROAD_SHOT)await shot("first-road");
   await page.locator(".layered .fixture .prop").first().waitFor();
   assert.equal(await page.locator(".layered .prop").count(),5);
   await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
@@ -377,9 +394,29 @@ try {
   const resumed=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
   await page.reload({waitUntil:"domcontentloaded"});
   assert.equal((await (await resumed).json()).edge.road,true);
+  await page.locator(".forest").waitFor();
+  assert.equal(await firstRoad.count(),0);
   await page.getByText("Отступить").click();
   await page.getByText(/Отступление ·/).waitFor();
   await page.getByText("Вернуться домой").click();
+  await firstRoad.waitFor(); // Retreat did not qualify; the next goal survives reload.
+  const snapshotPattern="**/v030/snapshot";
+  const progressed=async route=>{
+    const response=await route.fetch();
+    const snapshot=await response.json();
+    assert.equal(snapshot.roads.completed,0);
+    // The existing server settlement tests cover actual credit. Here verify the
+    // real client switches its CTA upon receiving that first credited count.
+    snapshot.roads.completed=1;
+    await route.fulfill({response,json:snapshot});
+  };
+  await page.route(snapshotPattern,progressed);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:"Вылазка",exact:true}).waitFor();
+  assert.equal(await firstRoad.count(),0);
+  await page.unroute(snapshotPattern,progressed);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await firstRoad.waitFor();
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
   await page.locator(".pack-art img").evaluate(img=>img.decode());
