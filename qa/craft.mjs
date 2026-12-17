@@ -300,8 +300,15 @@ try {
   const fixtures=await page.locator(".layered .stove,.layered .woodpile,.layered .chest").evaluateAll(nodes=>
     Object.fromEntries(nodes.map(el=>[el.classList.contains("woodpile")?"logs":el.classList.contains("stove")?"stove":"chest",
       [parseFloat(el.style.left),parseFloat(el.style.top)]])));
-  assert.ok(fixtures.stove[0]<fixtures.logs[0] && fixtures.logs[0]<fixtures.chest[0]);
-  assert.ok(fixtures.chest[0]>59 && fixtures.chest[1]<69 && fixtures.logs[1]>62);
+  assert.ok(fixtures.logs[0]<fixtures.stove[0] && fixtures.stove[0]<fixtures.chest[0]);
+  assert.ok(fixtures.chest[0]>60 && fixtures.chest[1]<65 && fixtures.logs[1]>65);
+  assert.ok(await page.locator(".layered").evaluate(el=>{
+    const stove=el.querySelector(".fixture.stove").getBoundingClientRect();
+    const logs=el.querySelector(".woodpile").getBoundingClientRect();
+    const bed=el.querySelector(".fixture.bed").getBoundingClientRect();
+    // The stove PNG has a 16 px transparent left inset in its 224 px image.
+    return logs.right<stove.left+stove.width*16/224 && bed.width/el.clientWidth>.44;
+  }),"log pile must not intersect stove artwork, and bed is larger");
   const figure=page.locator(".traveller:not(.neighbor) .poses");
   await figure.evaluate(img=>img.decode());
   assert.equal(await figure.evaluate(img=>img.naturalWidth),464);
@@ -345,9 +352,21 @@ try {
   assert.equal(await chat.getByText(line,{exact:true}).count(),1);
   await chat.getByText("Свернуть").click();
   console.log("051: mobile chat text, reload and deduplication",process.argv[2]);
-  const resting=page.waitForResponse(r=>r.url().endsWith("/v030/command"));
+  const approach=page.waitForResponse(r=>r.url().endsWith("/v030/command"));
   await page.locator(".fixture.bed").click();
-  assert.equal((await (await resting).json()).arrived,"bed");
+  const walk=await approach;
+  assert.equal(walk.request().postDataJSON().action,"bed_open");
+  assert.equal((await walk.json()).arrived,"bed_open");
+  const bed=page.getByRole("dialog",{name:"Лежанка"});
+  await bed.waitFor();
+  assert.ok(await bed.locator("img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+  await shot("bed-rest");
+  const resting=page.waitForResponse(r=>r.url().endsWith("/v030/command")&&r.request().postDataJSON().action==="rest");
+  await bed.getByRole("button",{name:"Отдохнуть",exact:true}).click();
+  assert.equal((await resting).status(),200);
+  await bed.getByRole("status").waitFor();
+  await bed.getByRole("button",{name:"Закрыть"}).click();
+  await bed.waitFor({state:"detached"});
   await page.waitForFunction(()=>!document.querySelector("footer button:disabled"));
   const fire=await page.locator(".hearth-scene").getAttribute("data-fire");
   assert.ok(["cold","prepared","burning","dying","damaged"].includes(fire));
@@ -368,6 +387,61 @@ try {
   await shot("stock");
   assert.doesNotMatch(await page.locator(".community").innerText(),/[a-z]+_[a-z]+|rags/);
   await page.locator(".wax-close").click();
+
+  // Local fixture matches the broken-door night screen regardless of wall-clock phase.
+  // The actual duty mutation still goes through /night/duty and is restored below.
+  const councilPatterns=["**/hut/snapshot","**/auth/telegram","**/night/duty"];
+  const nightPreview=async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    const snapshot=json.snapshot??json;
+    snapshot.hut.phase="NIGHT";
+    snapshot.hut.door_hp=0;
+    await route.fulfill({response,json});
+  };
+  for(const pattern of councilPatterns)await page.route(pattern,nightPreview);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator(".home .hut").click();
+  const projects=page.locator(".hut-projects");
+  await projects.getByRole("heading",{name:"Дверь выбита"}).waitFor();
+  assert.match(await projects.innerText(),/Нужно сучьев · 17/);
+  const doorFold=projects.locator(".hut-fold").filter({hasText:"О двери"});
+  assert.equal(await doorFold.evaluate(el=>el.open),false);
+  await doorFold.locator("summary").click();
+  assert.ok(await doorFold.getByText(/Твой вклад за всё время/).isVisible());
+  await doorFold.locator("summary").click();
+  assert.equal(await doorFold.evaluate(el=>el.open),false);
+  assert.ok(await projects.getByRole("heading",{name:"Общая лавка"}).isVisible());
+  if(process.env.HUT_COMMUNITY_SHOTS)await shot("community-cards");
+  await page.locator(".council button").nth(2).click();
+  const board=page.getByRole("group",{name:"Дежурство"});
+  await board.waitFor();
+  assert.equal(await board.getByRole("button").count(),4);
+  assert.equal(await page.locator(".community select").count(),0);
+  assert.equal(await board.locator('[aria-pressed="true"]').count(),1);
+  const original=await board.locator('[aria-pressed="true"]').getAttribute("data-duty");
+  const target=original==="WATCH_GUARD"?"HEARTH_MEDIC":"WATCH_GUARD";
+  const setDuty=async (duty,key=false)=>{
+    const choice=board.locator('[data-duty="'+duty+'"]');
+    const changed=page.waitForResponse(r=>r.url().endsWith("/night/duty"));
+    if(key)await choice.press("Enter");
+    else await choice.click();
+    const saved=await changed;
+    assert.equal(saved.status(),200);
+    assert.deepEqual(saved.request().postDataJSON(),{duty});
+    assert.equal((await saved.json()).result.night_duty,duty);
+    await board.locator('[data-duty="'+duty+'"][aria-pressed="true"]:enabled').waitFor();
+    assert.equal(await board.locator('[aria-pressed="true"]').count(),1);
+  };
+  await setDuty(target);
+  if(process.env.HUT_COMMUNITY_SHOTS)await shot("community-duty");
+  await setDuty(original,true);
+  await page.locator(".community summary").filter({hasText:"Подкоп"}).click();
+  assert.ok(await page.getByRole("button",{name:"Ослабить следующую волну"}).isVisible());
+  await page.locator(".community summary").filter({hasText:"Рейд"}).click();
+  assert.ok(await page.getByRole("button",{name:/Готов к рейду/}).isVisible());
+  for(const pattern of councilPatterns)await page.unroute(pattern,nightPreview);
+  await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".home .map").click();
   await page.getByText("В дорогу",{exact:true}).click();
   await page.getByText("В дорогу",{exact:true}).click();
@@ -484,9 +558,16 @@ try {
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
   await page.locator(".pack-art img").evaluate(img=>img.decode());
+  const bagTabs=page.locator(".carry-tabs button");
+  assert.equal(await bagTabs.count(),2);
+  assert.equal(await bagTabs.locator("img").count(),2);
+  for(const tab of await bagTabs.all())assert.ok(await tab.evaluate(el=>el.clientHeight>=44&&el.scrollWidth<=el.clientWidth+1));
+
   await shot("bag");
   await page.locator(".pack-tile").first().click();
   await page.locator(".inspect-item").waitFor();
+  assert.ok(await page.getByRole("button",{name:"Свернуть описание"}).locator("svg").isVisible());
+
   await shot("inspect");
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button").count(),8);
@@ -839,7 +920,7 @@ async function inventoryFixtures(page,shot){
   for (const [label,code] of [["Зола","ash_dust"],["Ветошь","rags"],["Болотная слизь","marsh_slime"]]){
     const cell=tiles.filter({has:page.locator('[title="'+label+'"]')});
     const icon=cell.locator("img");
-    assert.equal(await icon.getAttribute("src"),"/assets/0519/"+code+".svg");
+    assert.equal(await icon.getAttribute("src"),code==="ash_dust"?"/assets/0520/ash_dust.webp":"/assets/0519/"+code+".svg");
     assert.ok(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0 && !img.hidden}));
   }
   await tiles.first().click();

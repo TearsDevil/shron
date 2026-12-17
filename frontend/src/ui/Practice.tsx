@@ -107,7 +107,7 @@ export function ItemInfo({item,items}:{item:InventoryItem;items:InventoryItem[]}
   const r=book?.catalog.find(r=>r.code===item.template_code);
   if(!r){
     const uses=Array.from(new Set(book?.catalog.filter(p=>p.slots.includes(item.template_code)).map(p=>p.name)));
-    return uses.length?<details><summary>Для чего</summary>{uses.join(" · ")}</details>:null;
+    return uses.length?<details className="item-use-fold"><summary>Для чего</summary><ul>{uses.map(use=><li key={use}>{use}</li>)}</ul></details>:null;
   }
   const worn=items.find(i=>i.equipped_slot && i.equipped_slot===r.slot && i.id!==item.id);
   async function consume(){

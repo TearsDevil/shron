@@ -135,7 +135,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return view(char)
     if current["done"]:
         nav = shared_hut if current["room"] == "izba" else cellar
-        targets = {"izba":{"bed":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
+        targets = {"izba":{"bed":"bed","bed_open":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
                    "cellar_1":{"up":"stairs","bench":"workbench"}}
         target = targets[current["room"]].get(action)
         goal = body.goal if action=="walk" else nav.waypoints.get("wp_"+str(target))

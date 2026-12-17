@@ -287,10 +287,25 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
         house=next(r.json()["snapshot"]["hut"] for r in replies if r.status_code==200)
         assert house["hearth"]["state"]==phase
         assert house["shared_storage"]["dry_branch"]==old["shared_storage"].get("dry_branch",0)
-    body={"revision":3,"action":"bed"}
+    import time
+    async with sessions() as db:
+        char=await db.get(Character,uuid.UUID(a["snapshot"]["me"]["id"]))
+        char.hp=char.stamina=45
+        char.narrative={**char.narrative,"rest":int(time.time())-70}
+        await db.commit()
+    body={"revision":3,"action":"bed_open"}
     replies=await asyncio.gather(*(client.post("/v030/command",headers=headers,json=body) for _ in range(2)))
     assert all(r.json()["revision"]==4 for r in replies)
-    assert sum(r.json().get("arrived")=="bed" for r in replies)==1
+    walked=next(r.json() for r in replies if r.json().get("arrived")=="bed_open")
+    assert sum(r.json().get("arrived")=="bed_open" for r in replies)==1
+    assert walked["position"]==[218,805]
+    before=(await client.get("/hut/snapshot",headers=headers)).json()["me"]
+    assert before["hp"]==before["stamina"]==45
+    await asyncio.sleep(sum(math.dist(x,y) for x,y in zip(walked["route"],walked["route"][1:]))*.0035+.02)
+    rested=await client.post("/v030/command",headers=headers,json={"revision":4,"action":"rest"})
+    assert rested.status_code==200
+    after=(await client.get("/hut/snapshot",headers=headers)).json()["me"]
+    assert after["hp"]>before["hp"] and after["stamina"]>before["stamina"]
 
 
 @pytest.mark.asyncio

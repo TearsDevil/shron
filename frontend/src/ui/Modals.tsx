@@ -172,7 +172,11 @@ export const BagModal: React.FC = () => {
           ✕
         </button>
         <div className="birch-card">
-          <nav className="carry-tabs">{["Сумка","Снаряжение"].map((label,index)=><button key={label} type="button" aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");select(null)}}>{label}</button>)}</nav>
+          <nav className="carry-tabs" aria-label="Разделы рюкзака">{[
+            ["Сумка","/assets/057/pack.png"], ["Снаряжение","/assets/041/bark_buckler.webp"],
+          ].map(([label,icon],index)=><button key={label} type="button" aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");select(null)}}>
+            <img src={icon} width="26" height="26" alt=""/><span>{label}</span>
+          </button>)}</nav>
           {gear ? <div className="kit">
             <div className="kit-figure"><img className="dressed" src={"/assets/0512/"+(snapshot.me.appearance?.preset||"preset_m_wanderer_0")+".webp"} alt={snapshot.me.name}/></div>
             {Object.entries(slots).map(([id,name],index)=>{
@@ -195,15 +199,17 @@ export const BagModal: React.FC = () => {
                 <div
                   key={item.id} ref={inspection} className="inspect-item"
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                    <strong className={`rarity-${item.rarity}`}>
-                      {title} {item.quantity > 1 ? `×${item.quantity}` : ""}
-                    </strong>
-                    {item.equipped_slot && (
-                      <span style={{ fontSize: 11, color: "#e6a145" }}>[Надето]</span>
-                    )}
+                  <div className="item-note-heading">
+                    <div className="item-note-title">
+                      <strong className={`rarity-${item.rarity}`}>{title} {item.quantity > 1 ? `×${item.quantity}` : ""}</strong>
+                      {item.equipped_slot && <small className="worn-mark">Надето</small>}
+                    </div>
+                    <button className="fold-item" type="button" aria-label="Свернуть описание" title="Свернуть описание" onClick={()=>select(null)}>
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+                    </button>
                   </div>
-                  <button className="fold-item" onClick={()=>select(null)}>Свернуть описание</button>
+                  {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
+                    item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
                   <ItemInfo item={item} items={items}/>
                   {equippable && item.max_durability > 0 && (
                     <div style={{ fontSize: 14, opacity: 1, marginTop: 2 }}>

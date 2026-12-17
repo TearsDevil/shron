@@ -203,17 +203,19 @@ LIVING_IZBA_NAVMESH = RoomNavMesh(
         # 540×960 front plinth edge reaches y≈624 on all stove PNG states.
         # Keep a small clearance at y=628 and sort the stove art at that depth.
         [(87., 575.), (254., 575.), (254., 612.), (217., 628.), (105., 617.)],  # stove
-        [(229., 585.), (278., 585.), (287., 627.), (244., 636.), (225., 619.)],  # logs
-        [(278., 592.), (382., 592.), (385., 630.), (357., 654.), (308., 651.), (278., 633.)],  # chest
+        # Logs sit left of the walkable floor. The coffer is just below the window.
+        [(30., 619.), (90., 619.), (91., 646.), (65., 653.), (27., 649.)],  # logs
+        [(287., 570.), (394., 570.), (394., 594.), (376., 609.), (324., 620.), (287., 608.)],  # chest
         [(384., 593.), (426., 593.), (431., 654.), (386., 667.), (378., 641.)],  # elder
-        DEFAULT_IZBA_NAVMESH.obstacles[-1],  # bed
+        [(75., 717.), (125., 728.), (169., 789.), (180., 832.), (154., 858.), (91., 840.), (65., 757.)],  # bed
     ],
     waypoints={
         **DEFAULT_IZBA_NAVMESH.waypoints,
         "wp_north": (335., 675.),
         "wp_rear": (201., 646.),
         "wp_stove": (187., 651.),
-        "wp_chest": (333., 674.),
+        "wp_chest": (331., 638.),
+        "wp_bed": (218., 805.),
         "wp_window": (406., 683.),
     },
     edges=DEFAULT_IZBA_NAVMESH.edges,

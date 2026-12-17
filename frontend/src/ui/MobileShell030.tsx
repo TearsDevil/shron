@@ -1,4 +1,5 @@
 import {Talk} from "./Talk";
+import {BedRestModal} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
 import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
 import {listen,scene,cue} from "../audio/mixer";
@@ -28,6 +29,8 @@ export function MobileShell030() {
   const player = useGameStore(s=>s.snapshot!.me);
   const [state,set] = useState<Story>();
   const [returned,showReturned]=useState<ReturnSummary>();
+  const [bedOpen,showBed]=useState(false);
+  const [bedRestResult,showBedRestResult]=useState("");
   const lastState=useRef<Story>();
   useEffect(()=>{
     const previous=lastState.current;
@@ -159,6 +162,15 @@ export function MobileShell030() {
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
         }
+        if(next.arrived==="bed_open" && !pending.current){showBedRestResult("");showBed(true);return}
+        if(action==="rest" && bedOpen){
+          const hp=snapshot.me.hp-player.hp, stamina=snapshot.me.stamina-player.stamina;
+          if(hp>0 || stamina>0)cue("combat-heal");
+          showBedRestResult(hp>0 || stamina>0
+            ?[hp>0 && "Здоровье +"+hp, stamina>0 && "Силы +"+stamina].filter(Boolean).join(" · ")
+            :snapshot.me.hp>=snapshot.me.max_hp && snapshot.me.stamina>=snapshot.me.max_stamina
+              ?"Здоровье и силы уже полные.":"Нужно ещё немного времени.");
+        }
         if(next.arrived==="door"){prepare(true);return}
         const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "bench"];
         if(modal && !pending.current)store().setActiveModal(modal);
@@ -241,6 +253,9 @@ export function MobileShell030() {
 
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned}
       onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
+    {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
+      <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
+        busy={busy} result={bedRestResult} onClose={()=>showBed(false)} onRest={()=>void command("rest")}/>}
     {error && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
