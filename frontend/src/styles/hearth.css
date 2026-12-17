@@ -176,3 +176,11 @@
 .hearth .home .first-road strong,.hearth .home .first-road small{display:block}
 .hearth .home .first-road strong{font-size:clamp(11px,3.4vw,14px)}
 .hearth .home .first-road small{color:#eac48b;font-size:clamp(10px,2.7vw,12px);letter-spacing:0}
+
+.tma-shell .bed-rest{max-width:380px}
+.bed-rest .bed-rest-scene{position:relative;display:grid;place-items:center;min-height:110px;
+  background:radial-gradient(ellipse at 50% 70%,#87532c77,transparent 71%),linear-gradient(180deg,#100b0800,#100b08b5)}
+.bed-rest-scene img{width:min(57%,178px);max-height:133px;object-fit:contain;filter:drop-shadow(0 6px 6px #0e0805)}
+.bed-rest .bed-rest-vitals{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
+.bed-rest .bed-rest-result{color:#ffdc95;margin:7px 0 0}
+.bed-rest .iron-btn{width:100%;margin-top:11px}

@@ -102,7 +102,10 @@ async def test_survival_transactions(test_client,monkeypatch):
         next_state=await send(3,"c2")
     assert next_state["edge"]["stock"]["dry_branch"]==1 and next_state["edge"]["sick"]
     assert next_state["edge"]["energy"]==0
-    await send(4,"home")
+    empty = await send(4,"home")
+    assert empty["returnSummary"] == dict(revision=5,location="Заросшая опушка",
+        loot=[],defeated=False,lostOnReturn=0,credited=False)
+    assert (await snapshot())["returnSummary"] == empty["returnSummary"]
     async with sessions() as db:
         c=await db.get(Character,cid)
         c.hp=5
@@ -119,6 +122,10 @@ async def test_survival_transactions(test_client,monkeypatch):
     with patch.object(s.random,"choices",return_value=[{"wound":{"hp_loss":12}}]):
         results=await asyncio.gather(send(6,"c1"),send(6,"c1"))
     assert all(not r["edge"] and r["revision"]==7 and r["recover"] for r in results)
+    receipt=results[0]["returnSummary"]
+    assert results[1]["returnSummary"]==receipt
+    assert receipt["revision"]==7 and receipt["defeated"] and receipt["lostOnReturn"]==3
+    assert {row["code"]:row["quantity"] for row in receipt["loot"]} == {"bast":3, "rune_key":1}
     await send(7,"depart",409)
     async with sessions() as db:
         qty={i.template_code:i.quantity for i in (await db.scalars(select(Item).where(Item.owner_char_id==cid))).all()}

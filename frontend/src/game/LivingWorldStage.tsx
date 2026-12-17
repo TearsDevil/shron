@@ -91,7 +91,7 @@ type Props = {
 export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
-  const titles:Record<string,string>={bed:"Отдохнуть на лежанке",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
+  const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
   const layered=done&&!cellar;
 
   const stove=["burning","dying","prepared","damaged"].includes(fire||"")?fire:"cold";
@@ -103,7 +103,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
   };
   const object = (id:string, x:number,y:number,width:number,height:number,depth=y) =>
     (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:(layered||cellar)?(id==="hatch_stand"?1:depth):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
-      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
+      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
         <img className="prop" alt="" src={roomArt(id)}/>
         {id==="stove"&&lit&&<span className="flames"/>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
@@ -119,13 +119,13 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {layered ? <>
         <img className="rafters" src="/assets/0511/rafters.webp" alt=""/>
         <img className="wall-shelves" src="/assets/0511/herbs.webp" alt=""/>
-        <img className="woodpile" style={{...feet([258,627]),zIndex:628}} src="/assets/0511/woodpile.webp" alt=""/>
-        {object("bed",97,852,208,161)}
+        <img className="woodpile" style={{...feet([57,650]),zIndex:652}} src="/assets/0511/woodpile.webp" alt=""/>
+        {object("bed",107,868,245,184,856)}
         {object("door",448,612,119,210)}
         {/* The PNG includes lower transparent padding; sort by the plinth,
              not the art anchor, so a hero on the floor in front stays visible. */}
         {object("stove",171,658,182,262,628)}
-        {object("chest",329,651,108,104)}
+        {object("chest",341,615,108,104,613)}
         {object("hatch_stand",290,798,152,99)}
       </> : <>
       {object("door",478,583,91,198)}

@@ -9,7 +9,7 @@ const forestArt = new Set(["knotted_cudgel","wolf_fang","rusty_nails","bog_amber
 // Only standalone, inspected silhouettes. The remaining 043 crops
 // include neighbouring objects or truncated edges.
 const craftArt = new Set(["marsh_boots"]);
-const fieldIcons = new Set(["ash_dust","rags","marsh_slime","marsh_crusher","ember_brand","riddle_night_ward"]);
+const fieldIcons = new Set(["rags","marsh_slime","marsh_crusher","ember_brand","riddle_night_ward"]);
 export function readable(text:string){
   return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi,code=>translations[code]||"находка")
     .replace(/\brags\b/g,"Ветошь").replace(/\b(DARING|FOLKSY|CAUTIOUS|SEER)\b/g,key=>
@@ -34,7 +34,7 @@ export function itemName(code:string,name?:string){
 export function Goods({code,name,rarity}:{code:string;name?:string;rarity?:string}) {
   const key = aliases[code] || code;
   const label=itemName(code,name);
-  const src=provisions.has(key)?"/assets/059/"+key+".png":
+  const src=key==="ash_dust"?"/assets/0520/ash_dust.webp":provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":

@@ -360,9 +360,8 @@ async def advance(db,char,raw,edge,action):
     refresh(items,edge)
     if action == "home":
         # No active event is resolved by returning.
-        if edge.get("foe"):
-            core.lose(edge["bag"],.25)
-        await core.finish(db,char,raw,edge)
+        loss = core.lose(edge["bag"],.25) if edge.get("foe") else 0
+        await core.finish(db,char,raw,edge,lost_on_return=loss)
         return
     if action in ("camp","mend") or action.startswith("use:"):
         await use(db,char,raw,edge,items,action)

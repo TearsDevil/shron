@@ -69,6 +69,8 @@ def view(char):
         if not trip:
             from app.domains.world.expedition import plan
             result["roads"] = plan(raw)
+            if raw.get("return_summary"):
+                result["returnSummary"] = raw["return_summary"]
         result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
         result["position"]=raw.get("position", [185,765])
         if result["room"]=="izba" and not shared_hut.is_point_walkable(tuple(result["position"])):
@@ -133,7 +135,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return view(char)
     if current["done"]:
         nav = shared_hut if current["room"] == "izba" else cellar
-        targets = {"izba":{"bed":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
+        targets = {"izba":{"bed":"bed","bed_open":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
                    "cellar_1":{"up":"stairs","bench":"workbench"}}
         target = targets[current["room"]].get(action)
         goal = body.goal if action=="walk" else nav.waypoints.get("wp_"+str(target))
