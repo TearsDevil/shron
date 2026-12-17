@@ -3,7 +3,7 @@ import type {Battle} from "../combat061/api";
 const path="/v063/mire";
 const loopback=["localhost","127.0.0.1","[::1]"];
 export const enabled=import.meta.env.DEV&&import.meta.env.VITE_SHRON_MIRE063==="1"&&loopback.includes(location.hostname);
-const statuses=["locked","available","investigation","prepare","combat","return","decision","report","pending","complete","paused"] as const;
+const statuses=["locked","available","investigation","prepare","combat","aftermath","return","decision","report","pending","complete","paused"] as const;
 export type StoryStatus=typeof statuses[number];
 export type Choice={id:string;label:string};
 type Evidence={id:string;name:string;text?:string;icon?:string;found:boolean};

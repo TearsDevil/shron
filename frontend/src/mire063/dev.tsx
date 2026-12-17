@@ -178,9 +178,9 @@ function App(){
   story&&<div className="mire-book">
    <header className="mire-cover" style={{"--mire-cover":`url("${cover}")`} as CSSProperties}>
     {isDiscovery&&<img src={local("gatekeeper-portrait")} alt="Гатейник"/>}
-    {story.activeEnemy&&story.status==="return"&&<img src={enemyFrame(art,"defeated").url} alt=""/>}
-    <div><small>ГНИЛАЯ ТОПЬ</small><h1>{story.status==="decision"?"После победы":story.status==="complete"?"Гать пройдена":title}</h1>
-     {story.episodeData?.text&&!["locked","report","pending","complete","decision","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
+    {story.activeEnemy&&["aftermath","decision"].includes(story.status)&&<img src={enemyFrame(art,"defeated").url} alt=""/>}
+    <div><small>ГНИЛАЯ ТОПЬ</small><h1>{story.status==="decision"?"После победы":story.status==="aftermath"?"Противник повержен":story.status==="complete"?"Гать пройдена":title}</h1>
+     {story.episodeData?.text&&!["locked","report","pending","complete","decision","aftermath","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
    </header>
    <section className="mire-goal" aria-label="Текущая цель"><small>СЕЙЧАС</small><h2>{story.objective}</h2>{story.note&&<p role="status">{story.note}</p>}</section>
    {story.status==="locked"&&<a className="mire-backlink" href="/">Вернуться к Бориславу</a>}
