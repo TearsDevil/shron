@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
 from app.domains.combat import gear_062, sandbox_061 as combat, supplies_062
+from app.domains.combat.enemies_063 import EnemyProfile
 from app.models.game import Item
 
 
@@ -29,7 +30,7 @@ class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
     revision: int = Field(ge=0, strict=True)
     action: Literal["start", "attack", "heavy", "guard", "dodge", "tonic", "retreat", "use"]
-    enemyProfile: Literal["pressure", "bulwark"] | None = None
+    enemyProfile: EnemyProfile | None = None
     itemIds: list[uuid.UUID] = Field(default_factory=list, max_length=3)
     itemId: uuid.UUID | None = None
 

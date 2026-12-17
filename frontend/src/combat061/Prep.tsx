@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {Battle, EnemyProfile, Gear} from "./api";
+import {enemyFrame} from "./enemyArt063";
 import {GEAR_ART_062} from "./gearArt062";
 
 export const heroSheet="/assets/0512/preset_m_guardsman_0.webp";
@@ -20,15 +21,17 @@ function GearSlot({gear,label,condition,fallback}:{gear?:Gear|null;label:string;
 }
 export function Prep({battle,picked,choose,start,busy,profile,chooseProfile}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void}){
  const load=battle.loadout, action=battle.actions.find(a=>a.id==="start");
+ const opponent=battle.enemyProfiles?.find(mode=>mode.id===profile);
+ const appearance=opponent?.ordinary&&opponent.id!=="pressure"&&opponent.id!=="bulwark"?opponent.id:"gatekeeper";
  return <section className="combat-prep" aria-label="Подготовка к бою">
   <header className="prep-landmark">
-   <img src="/src/combat061/art/gatekeeper-warning.webp" alt=""/>
-   <div><small>ПЕРЕД БОЕМ</small><h1>{battle.enemy.name}</h1>
-   <p><b>Опасность высокая.</b> Прочитай замах, прежде чем выбрать ход.</p></div>
+   <img src={enemyFrame(appearance,"warning").url} alt=""/>
+   <div><small>ПЕРЕД БОЕМ</small><h1>{opponent?.name??"Гатейник"}</h1>
+   <p><b>Опасность высокая.</b> {opponent?.ordinary?opponent.note:"Прочитай замах, прежде чем выбрать ход."}</p></div>
   </header>
-  {!!battle.enemyProfiles?.length&&<fieldset className="prep-enemy-modes"><legend>Манера боя стража</legend>
+  {!!battle.enemyProfiles?.length&&<fieldset className="prep-enemy-modes"><legend>Противник и манера боя</legend>
    {battle.enemyProfiles.map(mode=><label key={mode.id}><input type="radio" name="enemy-profile" value={mode.id} checked={profile===mode.id}
-    onChange={()=>chooseProfile(mode.id)} disabled={busy}/><span><b>{mode.label}</b><small>{mode.note}</small></span></label>)}
+    onChange={()=>chooseProfile(mode.id)} disabled={busy}/><span><b>{mode.label}</b>{!mode.ordinary&&<small>{mode.note}</small>}</span></label>)}
   </fieldset>}
   <div className="prep-chest"><section className="prep-kit" aria-label="Снаряжение героя">
    <div className="prep-section-title"><h2>Снаряжение героя</h2>{load&&<span>{profileNames[load.profile]}</span>}</div>

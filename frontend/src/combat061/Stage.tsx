@@ -1,23 +1,20 @@
 import {useEffect,useRef,useState,type CSSProperties} from "react";
-import type {ActionId,Pose} from "./api";
+import type {ActionId,EnemyArtId,Pose} from "./api";
 
-import {bossGeometry} from "./arenaGeometry";
+import {enemyFrame,uniqueFrames} from "./enemyArt063";
 import {heroSheet} from "./Prep";
 
 const arena="/src/combat061/art/arena.webp";
-const boss=(pose:Pose)=>"/src/combat061/art/gatekeeper-"+pose+".webp";
-type P={pose:Pose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
-const poses:Pose[]=["idle","warning","attack","hurt","defend","defeated"];
+type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
 
-export function Stage({pose,revision,active,heroAction,heroDamaged,heroHealed,reactionId}:P){
+export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged,heroHealed,reactionId}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({pose,revision,active,heroAction,heroDamaged,heroHealed,reactionId});
- latest.current={pose,revision,active,heroAction,heroDamaged,heroHealed,reactionId};
+ const latest=useRef<P>({enemy,pose,warning,revision,active,heroAction,heroDamaged,heroHealed,reactionId});
+ latest.current={enemy,pose,warning,revision,active,heroAction,heroDamaged,heroHealed,reactionId};
  const [painted,markPainted]=useState(false);
  const [failed,markFailed]=useState<string[]>([]);
- const fallbackPose=failed.includes(boss(pose))?"idle":pose;
- const sprite=boss(fallbackPose);
- const [gx,gy]=bossGeometry[fallbackPose].ground;
+ const fallbackPose=failed.includes(enemyFrame(enemy,pose).url)?"idle":pose;
+ const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
  useEffect(()=>{
    const holder=host.current;
    if(!holder)return;
@@ -53,27 +50,32 @@ export function Stage({pose,revision,active,heroAction,heroDamaged,heroHealed,re
        heroFrames=[0,1,2,3].map(i=>new Texture({source:atlas.source,frame:new Rectangle(i*frameWidth,0,frameWidth,atlas.height)}));
      });
      void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
-     void load(boss("idle"));
-     const idleWarm=window.setTimeout(()=>{if(!closed&&latest.current.active)for(const current of poses)void load(boss(current));},600);
+     let warmed:EnemyArtId|undefined;
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
      let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0, reacted=0;
      let previousEvent:string|undefined;
      const tick=()=>{
        const current=latest.current;
-       const url=boss(current.pose);
-       if(assigned!==url){
-         assigned=url;
+       const now=performance.now();
+       if(previous!==current.revision){entered=now;previous=current.revision;}
+       const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":current.pose;
+       const url=enemyFrame(current.enemy,visiblePose).url;
+       const painting=current.enemy+":"+visiblePose;
+       if(assigned!==painting){
+         assigned=painting;
          const ticket=++sequence;
-         void load(url).then(async next=>next?[next,current.pose] as const:[await load(boss("idle")),"idle"] as const).then(([texture,shownPose])=>{
+         void load(url).then(async next=>next?[next,visiblePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
            if(texture){creature.texture=texture;rendered=shownPose;markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false)}
          });
        }
+       if(current.active&&warmed!==current.enemy){
+         warmed=current.enemy;
+         for(const path of uniqueFrames(current.enemy))void load(path);
+       }
        const w=holder.clientWidth,h=holder.clientHeight;
        if(!w||!h)return;
-       const now=performance.now();
-       if(previous!==current.revision){entered=now;previous=current.revision;}
        if(previousEvent!==current.reactionId){previousEvent=current.reactionId;reacted=now;}
        if(landscape.texture!==Texture.EMPTY){
          landscape.position.set(w/2,h/2);
@@ -101,8 +103,8 @@ export function Stage({pose,revision,active,heroAction,heroDamaged,heroHealed,re
          rendered==="hurt"?Math.sin(elapsed*.12)*t*9:0;
        const pulse=reduce.matches||!current.active||["attack","hurt","defeated"].includes(current.pose)?0:
          Math.sin(elapsed/(current.pose==="warning"?142:650))*.012;
-       const {ground,bounds}=bossGeometry[rendered];
-       const scale=Math.min(w*.68/512,h*.61/512);
+       const {ground,bounds,size}=enemyFrame(current.enemy,rendered);
+       const scale=Math.min(w*.68/512,h*.61/512)*size;
        const onGround=rendered==="defeated"?h*.88:h*.81;
        // Constrain the actual occupied pixels, not the transparent square.
        const minX=5+(ground[0]-bounds[0])*scale,maxX=w-5-(bounds[2]-ground[0])*scale;
@@ -114,7 +116,7 @@ export function Stage({pose,revision,active,heroAction,heroDamaged,heroHealed,re
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
-     stop=()=>{window.clearTimeout(idleWarm);app.ticker.remove(tick);app.destroy(true,{children:true});heroFrames.forEach(frame=>frame.destroy(false))};
+     stop=()=>{app.ticker.remove(tick);app.destroy(true,{children:true});heroFrames.forEach(frame=>frame.destroy(false))};
     }catch{if(!closed)markPainted(false)}
    })();
    return()=>{closed=true;stop()};
@@ -127,7 +129,7 @@ export function Stage({pose,revision,active,heroAction,heroDamaged,heroHealed,re
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512} as CSSProperties} src={sprite} alt="" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
+     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
      {(active||pose==="defeated")&&<span key={revision} className="combat-hero-fallback"/>}
    </div>}
  </div>

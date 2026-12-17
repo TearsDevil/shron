@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from app.domains.combat import gear_062, supplies_062
+from app.domains.combat import enemies_063, gear_062, supplies_062
 
 KEY = "_combat061"
 TURN_LIMIT = 30
@@ -42,7 +42,9 @@ def training_loadout(items):
 def initial(loadout=None, enemy_profile="pressure"):
     loadout = dict(loadout or BASE_LOADOUT)
     rules = loadout.get("rules", 61)
-    doctrine = gear_062.DOCTYPE[enemy_profile]
+    if rules != 62:
+        enemy_profile = "pressure"
+    doctrine = enemies_063.PROFILES.get(enemy_profile) or gear_062.DOCTYPE[enemy_profile]
     return {"revision": 0, "status": "ready", "round": 0, "hp": loadout["hp"],
             "stamina": loadout["stamina"], "tonics": TONICS if rules == 61 else 0,
             "enemyHp": doctrine["hp"] if rules == 62 else ENEMY_HP,
@@ -87,20 +89,27 @@ def view(state):
     if state.get("poison", 0) > 0 and state["status"] == "active":
         effects.append({"id": "poisoned", "label": "Отравление", "turnsRemaining": state["poison"]})
     is_062 = state.get("rules", 61) == 62
-    profile = next(p for p in gear_062.doctrines() if p["id"] == state.get("enemyProfile","pressure"))
+    key = state.get("enemyProfile", "pressure")
+    ordinary = enemies_063.PROFILES.get(key) if is_062 else None
+    options = gear_062.doctrines() + enemies_063.choices()
+    profile = next(p for p in options if p["id"] == key)
+    doctrine = ordinary or gear_062.DOCTYPE[key]
+    if state.get("curse", 0) and state["status"] == "active":
+        effects.append({"id":"cursed", "label":"Морок: восстановление сил снижено", "turnsRemaining":state["curse"]})
     payload = {"revision": state["revision"], "status": state["status"], "round": state["round"],
             "player": {"hp": state["hp"], "maxHp": state["loadout"]["hp"],
                        "stamina": state["stamina"], "maxStamina": state["loadout"]["stamina"],
                        "tonics": state["tonics"],
                        "effects": effects,
                        "condition": {key: (state.get("condition") or {}).get(key) for key in ("weapon", "armor")}},
-            "enemy": {"name": "Гатейник", "hp": state["enemyHp"], "maxHp": gear_062.DOCTYPE[profile["id"]]["hp"] if is_062 else ENEMY_HP,
-                      "pose": state["pose"], "intent": {"id": state["intent"], "label": TELEGRAPH[state["intent"]]}},
+            "enemy": {"id": key if ordinary else "gatekeeper", "name": doctrine.get("name","Гатейник"), "hp": state["enemyHp"],
+                      "maxHp": doctrine["hp"] if is_062 else ENEMY_HP,
+                      "pose": state["pose"], "intent": {"id": state["intent"], "label": doctrine.get("labels", {}).get(state["intent"], TELEGRAPH[state["intent"]])}},
             "actions": [{"id": a, "label": NAMES[a], "cost": action_cost(state,a), "enabled": (why := reason(state, a)) is None,
                          **({"reason": why} if why else {})}
                         for a in action_ids(state)],
             "lastEvent": state["lastEvent"], "reward": deepcopy(state["reward"]),
-            "turnEvents": deepcopy(state.get("turnEvents", [])), "enemyProfiles": gear_062.doctrines()}
+            "turnEvents": deepcopy(state.get("turnEvents", [])), "enemyProfiles": options}
     if is_062:
         if state["status"] == "active":
             openings = state.get("opening", False)
@@ -112,6 +121,9 @@ def view(state):
                 "Прикройся или уклонись." if state["intent"] == "heavy" else
                 "Сильный удар пробивает защиту."
             )
+            if ordinary:
+                payload["enemy"]["tacticHint"] = ("Брешь открыта на один ход." if openings else
+                  ordinary["hints"].get(state["intent"], "Бей, когда выбранный риск оправдан."))
             payload["enemy"]["opening"] = bool(openings)
         payload["loadout"] = gear_062.show(state["loadout"], state["condition"])
         payload["enemy"]["profile"] = profile
@@ -155,9 +167,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     nxt["revision"] += 1
     nxt["turnEvents"] = []
     if action == "start":
+        name = enemies_063.PROFILES.get(enemy_profile, {}).get("name")
         fresh = initial(loadout, enemy_profile)
         fresh.update(revision=nxt["revision"], status="active", round=1,
-                     rewardEarned=nxt["rewardEarned"], lastEvent="Гатейник преградил путь. Следи за его замахом.")
+                     rewardEarned=nxt["rewardEarned"], lastEvent=(f"Противник: {name}. Следи за намерением." if name else "Гатейник преградил путь. Следи за его замахом."))
         return fresh
     if action == "retreat":
         notice = "Ты отступил. Награды за этот бой нет."
@@ -171,7 +184,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     condition = nxt.setdefault("condition", {"weapon": None, "armor": None})
     is_062 = state.get("rules", 61) == 62
     profile = state.get("enemyProfile", "pressure")
-    enemy_stats = gear_062.DOCTYPE[profile] if is_062 else None
+    ordinary = enemies_063.PROFILES.get(profile) if is_062 else None
+    name = ordinary["name"] if ordinary else "Гатейник"
+    mechanic = ordinary["mechanic"] if ordinary else None
+    enemy_stats = (ordinary or gear_062.DOCTYPE[profile]) if is_062 else None
     if is_062:
         power, armor, damage_type = gear_062.effective(stats, condition)
     else:
@@ -182,6 +198,11 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     flank = bool(is_062 and profile == "bulwark" and state.get("opening") and intent == "brace")
     nxt["opening"] = bool(is_062 and profile == "bulwark" and state.get("flankPrepared") and intent == "heavy" and action == "dodge")
     nxt["flankPrepared"] = bool(is_062 and profile == "bulwark" and intent == "brace" and action == "guard")
+    breach = bool(mechanic == "recovery" and state.get("opening"))
+    if mechanic == "recovery":
+        nxt["opening"] = intent == "heavy" and action == "dodge"
+    if state.get("curse"):
+        nxt["curse"] = state["curse"] - 1
     nxt["effect"] = {"heavy": "exposed", "guard": "covered"}.get(action)
     enrage = state["enemyHp"] <= (enemy_stats["hp"] if enemy_stats else ENEMY_HP) * .4
     _set_meter(nxt,"stamina",nxt["stamina"]-action_cost(state,action),"stamina","player",source=action)
@@ -193,13 +214,16 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         if flank and damage_type != "blunt":
             dealt += 4 if damage_type == "slash" else 2
             action_note = "Ты ударил в открытый бок"
+        elif intent == "brace" and mechanic == "counter":
+            _record(nxt, "dodge", "enemy", amount=dealt, source="hunter")
+            dealt, action_note = 0, "Ловчий ушёл от удара"
         elif intent == "brace":
             before_brace = dealt
             dealt = dealt - 2 if is_062 and damage_type == "pierce" and profile == "bulwark" else dealt // 2
             if is_062 and profile == "bulwark" and damage_type == "blunt":
                 dealt = max(1, dealt - 2)
             _record(nxt, "block", "enemy", amount=before_brace-dealt, source="brace")
-            action_note = "Гатейник прикрылся"
+            action_note = f"{name}: защита" if ordinary else "Гатейник прикрылся"
         elif is_062 and damage_type == "slash" and profile == "pressure":
             dealt += 3
     elif action == "heavy":
@@ -229,6 +253,9 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         nxt["tonics"] -= 1
         action_note = f"Настой вернул {recovered} здоровья"
 
+    if action in {"attack", "heavy"} and breach:
+        dealt += 9
+        action_note = "Ты попал в брешь после промаха"
     _set_meter(nxt,"enemyHp",max(0,nxt["enemyHp"]-dealt),"damage","enemy",source=action)
     if dealt and condition["weapon"] is not None:
         old_condition = condition["weapon"]
@@ -237,10 +264,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         _movement(nxt,"wear","item",old_condition,condition["weapon"],source=action,slot="weapon",code=weapon.get("code"))
     if not nxt["enemyHp"]:
         nxt.update(status="victory", pose="defeated", effect=None)
-        if not nxt["rewardEarned"]:
+        if not ordinary and not nxt["rewardEarned"]:
             nxt["rewardEarned"] = True
             nxt["reward"] = dict(REWARD)
-        nxt["lastEvent"] = "Гатейник повержен." + (" Получен знак учебного боя." if nxt["reward"] else "")
+        nxt["lastEvent"] = (f"Победа: {name}." if ordinary else "Гатейник повержен.") + (" Получен знак учебного боя." if nxt["reward"] else "")
         _record(nxt,"victory","enemy")
         return nxt
 
@@ -256,6 +283,11 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             _set_meter(nxt,"hp",max(0,nxt["hp"]-received),"damage","player",source="recoil")
             _armor_hit(nxt, stats, condition, 9, is_062=True, source="recoil")
             pose, action_note = "attack", "Гатейник ответил из-за щита; тяжёлый удар лучше оставить на открытый ход"
+        elif mechanic == "counter" and action == "heavy":
+            received = max(1, 23 - armor)
+            _set_meter(nxt, "hp", max(0, nxt["hp"]-received), "damage", "player", source="counter")
+            _armor_hit(nxt, stats, condition, 7, is_062=True, source="counter")
+            pose, action_note = "attack", "Ловчий ответил на медленный удар"
     else:
         raw = (enemy_stats[intent] if enemy_stats else 29 if intent == "heavy" else 15) + (4 if enrage else 0)
         if is_062 and action == "attack" and not enrage and stats["initiative"] >= 8 and intent == "strike":
@@ -268,7 +300,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             raw -= 4
         if action == "dodge":
             _record(nxt, "dodge", "player", amount=raw, source="enemy")
-            action_note = "Ты ушёл из-под удара и открыл бок стража" if nxt["opening"] else "Ты ушёл из-под удара"
+            action_note = ("Ты ушёл из-под удара и открыл брешь" if ordinary else "Ты ушёл из-под удара и открыл бок стража") if nxt["opening"] else "Ты ушёл из-под удара"
             if nxt["opening"]:
                 _record(nxt, "opening", "enemy", source="flank", after=1)
         else:
@@ -282,6 +314,13 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             _armor_hit(nxt, stats, condition, 12 if intent == "heavy" else 7, is_062=is_062, source="enemy")
             if is_062 and profile == "bulwark" and intent == "heavy" and action != "guard":
                 _set_meter(nxt,"poison",2,"poison","player",source="enemy")
+            if mechanic == "poison" and intent == "heavy" and action != "guard":
+                _set_meter(nxt, "poison", 2, "poison", "player", source="enemy")
+            if mechanic == "curse" and intent == "heavy":
+                drain = 4 if action == "guard" else 13
+                _set_meter(nxt, "stamina", max(0, nxt["stamina"] - drain), "stamina", "player", source="curse")
+                if action != "guard":
+                    nxt["curse"] = 1
         if not dealt or (received and intent == "heavy"):
             pose = "attack"
 
@@ -297,10 +336,13 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     nxt["round"] += 1
     intents = enemy_stats["pattern"] if enemy_stats else INTENTS
     nxt["intent"] = intents[(nxt["round"] - 1) % len(intents)]
-    _set_meter(nxt,"stamina",min(stats["stamina"],nxt["stamina"]+(18 if action=="guard" else 5)),
+    recovery = 18 if action == "guard" else 5
+    if state.get("curse"):
+        recovery //= 2
+    _set_meter(nxt,"stamina",min(stats["stamina"],nxt["stamina"]+recovery),
                "stamina","player",source="recover")
     nxt["pose"] = "warning" if action in {"guard", "dodge"} and nxt["intent"] == "heavy" else pose
-    parts = [piece for piece in (action_note, f"Урон Гатейнику: {dealt}" if dealt else "",
+    parts = [piece for piece in (action_note, (f"Нанесено урона: {dealt}" if ordinary else f"Урон Гатейнику: {dealt}") if dealt else "",
                                 f"Получено урона: {received}" if received else "", f"Отравление: {toxic}" if toxic else "") if piece]
-    nxt["lastEvent"] = " · ".join(parts) or "Гатейник выжидает."
+    nxt["lastEvent"] = " · ".join(parts) or f"{name} выжидает."
     return nxt

@@ -186,7 +186,7 @@ button{font:inherit}
 .combat-reaction[data-event=poison]{color:#e3c1f2;border-color:#925c9b}
 @keyframes reaction-life{0%{opacity:.7;translate:0 5px}35%{opacity:1}100%{opacity:1;translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){.combat-reaction{display:block;animation:none!important}}
-.combat-stage[data-active=true] .fallback-beast{width:min(68cqw,61cqh);height:auto;aspect-ratio:1;object-fit:contain;left:68%;top:81%;bottom:auto;transform:translate(calc(-100% * var(--ground-x,.52)),calc(-100% * var(--ground-y,.97)))}
+.combat-stage[data-active=true] .fallback-beast{width:calc(min(68cqw,61cqh) * var(--beast-size,1));height:auto;aspect-ratio:1;object-fit:contain;left:68%;top:81%;bottom:auto;transform:translate(calc(-100% * var(--ground-x,.52)),calc(-100% * var(--ground-y,.97)))}
 .combat-stage[data-active=true][data-pose=defeated] .fallback-beast{top:88%}
 .combat-stage[data-active=true] .combat-hero-fallback{width:min(46cqw,46.4cqh);left:0;bottom:1%}
 .combat-stage-fallback{container-type:size}

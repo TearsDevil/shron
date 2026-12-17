@@ -1,0 +1,262 @@
+{
+  "bog_wraith": {
+    "scale": 0.78,
+    "poses": {
+      "idle": {
+        "bounds": [
+          30,
+          41,
+          452,
+          479
+        ],
+        "ground": [
+          317,
+          476
+        ],
+        "original": "E3_BOLOTNIK_01_IDLE.png",
+        "sha256": "8895341913df3662760c75596268891bd8cb9026fdc90d48bd9b01f20f20e90a",
+        "bytes": 60684
+      },
+      "warning": {
+        "bounds": [
+          56,
+          28,
+          456,
+          482
+        ],
+        "ground": [
+          363,
+          480
+        ],
+        "original": "E3_BOLOTNIK_02_WINDUP.png",
+        "sha256": "1a2d6034c5f0c2dd650c17505f57eeb05c2af2ab86ab08334a927a69391a9f2b",
+        "bytes": 54412
+      },
+      "attack": {
+        "bounds": [
+          20,
+          40,
+          475,
+          477
+        ],
+        "ground": [
+          407,
+          475
+        ],
+        "original": "E3_BOLOTNIK_03_ATTACK.png",
+        "sha256": "cc45bc259cb7a59809492dc6770b18eadf6c656de23991a07b3d429c9c1aef71",
+        "bytes": 62128
+      },
+      "defeated": {
+        "bounds": [
+          29,
+          74,
+          481,
+          468
+        ],
+        "ground": [
+          350,
+          416
+        ],
+        "original": "E3_BOLOTNIK_04_DEFEATED.png",
+        "sha256": "fce305a1c4e82eb7783b74e9cf497d0eafac06195b4e5a7a5379b5bccca35525",
+        "bytes": 48146
+      }
+    }
+  },
+  "mavka": {
+    "scale": 0.72,
+    "poses": {
+      "idle": {
+        "bounds": [
+          174,
+          31,
+          396,
+          494
+        ],
+        "ground": [
+          266,
+          491
+        ],
+        "original": "E3_MAVKA_01_IDLE.png",
+        "sha256": "1c919927f8746b3674a8a195218f495ef0bedf3e0f689a2921fb4d54f13cf410",
+        "bytes": 35938
+      },
+      "warning": {
+        "bounds": [
+          116,
+          31,
+          396,
+          494
+        ],
+        "ground": [
+          264,
+          491
+        ],
+        "original": "E3_MAVKA_02_WINDUP.png",
+        "sha256": "fb44ba738aee5b67920a7ccddeee52ccd5a6fd37c508126d409ed78c97648272",
+        "bytes": 36210
+      },
+      "attack": {
+        "bounds": [
+          49,
+          49,
+          467,
+          479
+        ],
+        "ground": [
+          173,
+          476
+        ],
+        "original": "E3_MAVKA_03_ATTACK.png",
+        "sha256": "97100350554dbcbba9f75a5c1632f8f6ceeee881e87c6b60df0fafe1c83771d5",
+        "bytes": 46358
+      },
+      "defeated": {
+        "bounds": [
+          43,
+          60,
+          472,
+          473
+        ],
+        "ground": [
+          294,
+          471
+        ],
+        "original": "E3_MAVKA_04_DEFEATED.png",
+        "sha256": "352dd6687fa25fe90bac1ef9b92ac2363c80ce0eec198862156b7acc7ad5c157",
+        "bytes": 65448
+      }
+    }
+  },
+  "pilot_leech": {
+    "scale": 0.8,
+    "poses": {
+      "idle": {
+        "bounds": [
+          36,
+          83,
+          485,
+          456
+        ],
+        "ground": [
+          213,
+          453
+        ],
+        "original": "E3_PIYAVOCHNIK_01_IDLE.png",
+        "sha256": "1a7e0124b53492e9d7bfeb40de5bb8fcd7728cbfcfb3758b8144be1f9ed8a948",
+        "bytes": 52994
+      },
+      "warning": {
+        "bounds": [
+          81,
+          83,
+          485,
+          456
+        ],
+        "ground": [
+          215,
+          452
+        ],
+        "original": "E3_PIYAVOCHNIK_02_WINDUP.png",
+        "sha256": "c44fb502e70e3e532fc3483e9301a90552cbd35129648c5d5a3484f4c08fc704",
+        "bytes": 48920
+      },
+      "attack": {
+        "bounds": [
+          17,
+          101,
+          502,
+          427
+        ],
+        "ground": [
+          166,
+          425
+        ],
+        "original": "E3_PIYAVOCHNIK_03_ATTACK.png",
+        "sha256": "0c256e6f6cd66bb067d9a4f787a4da587b867713a9f11e6057d9bbf5455f775e",
+        "bytes": 52060
+      },
+      "defeated": {
+        "bounds": [
+          13,
+          145,
+          500,
+          401
+        ],
+        "ground": [
+          200,
+          399
+        ],
+        "original": "E3_PIYAVOCHNIK_04_DEFEATED.png",
+        "sha256": "176500fb2b529456dd138ce5e5434f57e36edd33e5574a36d91790a7162ebba3",
+        "bytes": 35840
+      }
+    }
+  },
+  "pilot_marsh_hunter": {
+    "scale": 0.77,
+    "poses": {
+      "idle": {
+        "bounds": [
+          58,
+          52,
+          417,
+          474
+        ],
+        "ground": [
+          363,
+          472
+        ],
+        "original": "E3_MARSH_HUNTER_01_IDLE.png",
+        "sha256": "731ca9553f0352d0c702310948b3bd085cdec8f3e4e6ef4efeaaafbf4db874a6",
+        "bytes": 49678
+      },
+      "warning": {
+        "bounds": [
+          110,
+          73,
+          476,
+          474
+        ],
+        "ground": [
+          362,
+          471
+        ],
+        "original": "E3_MARSH_HUNTER_02_WINDUP.png",
+        "sha256": "559e603c8bf5d6368390bc209b7456c5a48bc9564d39b394d278ba4ff144e71f",
+        "bytes": 50112
+      },
+      "attack": {
+        "bounds": [
+          26,
+          61,
+          473,
+          459
+        ],
+        "ground": [
+          121,
+          457
+        ],
+        "original": "E3_MARSH_HUNTER_03_ATTACK.png",
+        "sha256": "abc4bb59b7b2a8e706b91d9da280dad273ab1b57eb248906e1183d4a33812a23",
+        "bytes": 49750
+      },
+      "defeated": {
+        "bounds": [
+          45,
+          158,
+          482,
+          452
+        ],
+        "ground": [
+          347,
+          438
+        ],
+        "original": "E3_MARSH_HUNTER_04_DEFEATED.png",
+        "sha256": "bf5645ec130ab7ff52139d19e3ded74e4865c0996b256bee427479a5452be655",
+        "bytes": 44426
+      }
+    }
+  }
+}

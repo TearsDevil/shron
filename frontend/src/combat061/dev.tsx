@@ -163,16 +163,16 @@ function BattleApp(){
     start={()=>void perform("start",{...(snapshot.inventoryEnabled?{itemIds:picked}:{}),...(snapshot.enemyProfiles?.length?{enemyProfile}:{})})}/>
     {(notice||needsSync)&&<div className="prep-sync"><p role="alert">{notice}</p>{needsSync&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}</div>}</>:
    <><div className="combat-theater">
-    <Stage pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"} reactionId={reaction?.id}/>
+    <Stage enemy={snapshot?.enemy.id??"gatekeeper"} warning={snapshot?.enemy.intent.id==="heavy"||(snapshot?.enemy.id==="bog_wraith"&&snapshot?.enemy.intent.id==="brace")} pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"} reactionId={reaction?.id}/>
     <div className="combat-enemy"><h1>{snapshot?.enemy.name??"Страж у ворот"}</h1>
      <svg className="boss-crest" viewBox="0 0 70 38" aria-hidden="true">
       <path d="M33 14C15 18 5 11 7 2l5 7 7 2L18 3l6 7 9 4m4 0C55 18 65 11 63 2l-5 7-7 2 1-8-6 7-9 4" fill="none" stroke="#bba383" strokeWidth="2"/>
       <path d="m24 15 11-5 11 5 2 9-7 5-3 7h-6l-3-7-7-5zm2 6 7 3-2 3-5-2zm18 0-7 3 2 3 5-2zm-9 6-2 4h4z" fill="#e1cba4" fillRule="evenodd" stroke="#39291d"/>
      </svg>
-     {snapshot&&<Meter label="Здоровье стража" value={snapshot.enemy.hp} max={snapshot.enemy.maxHp} tone="enemy"/>}</div>
+     {snapshot&&<Meter label={snapshot.enemy.id&&snapshot.enemy.id!=="gatekeeper"?"Здоровье противника":"Здоровье стража"} value={snapshot.enemy.hp} max={snapshot.enemy.maxHp} tone="enemy"/>}</div>
     {active&&<aside key={snapshot.enemy.intent.id} className="combat-intent" data-intent={snapshot.enemy.intent.id} data-opening={snapshot.enemy.opening?"yes":undefined}>
      <span className="combat-intent-seal" aria-hidden="true"><Icon name={snapshot.enemy.intent.id==="heavy"?"heavy":snapshot.enemy.intent.id==="brace"?"guard":"attack"} legacy={false}/></span>
-     <div><small>{snapshot.enemy.opening?"Брешь в защите":"Намерение стража"}</small><strong>{snapshot.enemy.intent.label}</strong>{snapshot.enemy.tacticHint&&<small className="combat-tactic">{snapshot.enemy.tacticHint}</small>}</div>
+     <div><small>{snapshot.enemy.opening?"Брешь в защите":snapshot.enemy.id&&snapshot.enemy.id!=="gatekeeper"?"Намерение противника":"Намерение стража"}</small><strong>{snapshot.enemy.intent.label}</strong>{snapshot.enemy.tacticHint&&<small className="combat-tactic">{snapshot.enemy.tacticHint}</small>}</div>
     </aside>}
     {reaction&&<b key={reaction.id} className="combat-impact combat-reaction" data-event={reaction.type}
       data-side={reaction.target==="enemy"?"enemy":"hero"} aria-hidden="true">{eventLabel(reaction)}</b>}
