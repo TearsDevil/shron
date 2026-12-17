@@ -1,4 +1,4 @@
-from app.domains.world import mire060, survival
+from app.domains.world import mire060, mire063, survival
 from app.domains.world.edge import advance, present
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
 import json
@@ -122,6 +122,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     char = await load_character(db, user_id, lock=True)
     if house is not None and char.hut_id != house.id:
         raise HTTPException(409, "Состав избы изменился")
+    if mire063.away(char.narrative or {}):
+        raise HTTPException(409,"Сначала вернись из расследования на старой гати")
     current = view(char)
     if body.revision != current["revision"]:
         return current

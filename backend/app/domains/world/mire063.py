@@ -25,6 +25,13 @@ def content():
     return json.loads((settings.game_data_dir / "mire_story_063.json").read_text())
 
 
+@lru_cache(maxsize=1)
+def drop_names():
+    data = json.loads((settings.game_data_dir / "drops.json").read_text())
+    return {e["template_code"]:e["name"] for table in data["tables"].values()
+            for e in table if e["category"]=="RESOURCE"}
+
+
 def initial():
     return dict(version=1, revision=0, status="available", episode="alarm", atHut=True,
                 clues=[mire060.CLUE_ID], optional=[], defeated=[], visited=[], choicesLog=[],
@@ -59,6 +66,8 @@ def allowed(s, *, draining=False, torch=False):
         return ("claim",)
     if state == "return":
         return ("home",)
+    if state == "aftermath":
+        return ("home",) if draining else ("proceed","home")
     if state == "decision":
         return DECISIONS if "hidden_order" in s["optional"] else DECISIONS[:2]
     if state == "combat":
@@ -150,7 +159,7 @@ def change(s, action):
         visit(s, "sluice")
     elif action in OPENINGS:
         s.update(status="prepare", activeEnemy=OPENINGS[action], battle=None)
-    elif action == "cancel":
+    elif action in {"cancel","proceed"}:
         s.update(status="investigation", activeEnemy=None, battle=None)
     elif action in DECISIONS:
         s.update(status="return", decision=action)
@@ -161,4 +170,4 @@ def change(s, action):
 
 WORDS = {"investigate":"Расспросить Борислава", "resume":"Вернуться к расследованию",
          "fight":"Начать бой", "home":"Вернуться в избу", "cancel":"Пока не вступать в бой",
-         "report":"Рассказать Бориславу", "claim":"Забрать трофей"}
+         "proceed":"Продолжить расследование", "report":"Рассказать Бориславу", "claim":"Забрать трофей"}

@@ -1,0 +1,315 @@
+"""Test-only, transactional story combat; does not share pilot or expedition saves."""
+from collections import Counter
+from copy import deepcopy
+import ipaddress
+import re
+import time
+import uuid
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.combat_061 import owned
+from app.api.hut import Database, UserId, load_character
+from app.core.config import settings
+from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
+from app.domains.combat.service import grant_item_to_character
+from app.domains.narrative.repository_030 import restore
+from app.domains.world import mire063 as story, mire060, survival
+from app.models.game import CharacterStatus, Item, ItemCategory
+
+router = APIRouter(prefix="/v063/mire", include_in_schema=False)
+
+
+class Command(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: int = Field(ge=0, strict=True)
+    action: str = Field(max_length=32, pattern=r"^[a-z_]+$")
+    itemIds: list[uuid.UUID] = Field(default_factory=list, max_length=3)
+    itemId: uuid.UUID | None = None
+
+
+def sandbox(db):
+    # Inspect the real binding, not a trusted-looking configured URL.
+    url = db.get_bind().url
+    try:
+        local = ipaddress.ip_address(url.host or "").is_loopback
+    except ValueError:
+        local = False
+    if (settings.app_env.lower() not in {"development", "test"} or
+            not local or url.query or url.drivername != "postgresql+asyncpg" or
+            not re.fullmatch(r"shron_mire063(?:_[a-z0-9_]+)?", url.database or "")):
+        raise HTTPException(404, "Не найдено")
+
+
+def mode_for(saved):
+    if settings.mire063_mode == "on":
+        return False
+    if story.unfinished(saved):
+        return True  # off must not strand an isolated, already-started attempt
+    if settings.mire063_mode == "drain":
+        return True
+    raise HTTPException(404, "Не найдено")
+
+
+def complete_old(char, raw):
+    return story.supported(raw, restore(char).server_flags, char.biography_log or [])
+
+
+def here(char, raw):
+    return (not raw.get("edge") and char.status in {CharacterStatus.IDLE, CharacterStatus.INFIRMARY}
+            and raw.get("room", char.room_location or "izba") == "izba")
+
+
+def story_loadout(char, items):
+    s = gear.build_loadout(items)
+    # Same costs/gear caps as 0.6.2; actual wounds and fatigue are not reset.
+    return {**s, "hp": char.max_hp, "stamina": min(char.max_stamina, s["stamina"])}
+
+
+def gear_rows(items):
+    active = {}
+    for row in items:
+        if not row.equipped_slot or row.quantity < 1:
+            continue
+        weight = (gear.condition(row)>0, gear.bounded(row.quality_score,100), gear.condition(row), str(row.id))
+        if row.equipped_slot not in active or weight > active[row.equipped_slot][0]:
+            active[row.equipped_slot] = (weight,row)
+    final = {slot:str(row.id) for slot, (_,row) in active.items() if row.category == ItemCategory.ARMOR}
+    main = max((pair for pair in active.values() if pair[1].category == ItemCategory.WEAPON),
+               key=lambda pair:pair[0], default=None)
+    if main:
+        final["weapon"] = str(main[1].id)
+    return final
+
+
+def combat_public(char, s, items, draining):
+    b = s.get("battle")
+    if not b and s["status"] == "prepare":
+        b = battle.initial(story_loadout(char, items), s["activeEnemy"])
+        b.update(hp=max(1,char.hp), stamina=max(0,min(char.stamina,b["loadout"]["stamina"])))
+    if not b:
+        return None
+    view = battle.view(b)
+    view.pop("enemyProfiles", None)
+    view["hero"] = {"model":char.gender.value.lower()}
+    view["inventoryEnabled"] = True
+    selected = b.get("selectedSupplies") or {}
+    view["supplies"] = []
+    for i in items:
+        if not supplies.candidate(i):
+            continue
+        n = min(i.quantity, selected.get(str(i.id),0))
+        if b["status"] == "ready" or b["status"] == "active" and n:
+            row = supplies.describe(i,n)
+            if b["status"] == "active" and (why := supplies.reason(b,i.template_code)):
+                row.update(enabled=False, reason=why)
+            view["supplies"].append(row)
+    if draining and b["status"] == "ready":
+        view["actions"] = []
+    return view
+
+
+def display(char, s, items, *, draining, applied=False):
+    data = story.content()
+    episode = data["episodes"].get(s["episode"], {})
+    names = story.allowed(s, draining=draining, torch=mire060.usable_torch(items))
+    choices = [dict(id=k,label=story.line(s,k).get("label",story.WORDS.get(k,k))) for k in names]
+    sstatus = s["status"]
+    if sstatus in {"available","investigation"} and draining and not choices:
+        sstatus = "paused"
+    combat = combat_public(char,s,items,draining)
+    response = {k:s.get(k) for k in ("revision","episode","clues","optional","defeated","visited",
+                 "atHut","activeEnemy","rewardStatus","decision","chronicle","attempt","readyForNext","communityStance")}
+    response.update(status=sstatus, objective=episode.get("objective",""),
+                    note=s["note"], choices=choices, commandApplied=applied)
+    if sstatus == "locked":
+        response.update(objective="Вернись со старой гати и отчитайся Бориславу.", choices=[])
+    elif sstatus == "paused":
+        response.update(objective="Новые походы временно остановлены.", choices=[])
+    response["episodeData"] = {k:episode[k] for k in ("title","text","scene") if k in episode}
+    response["episodes"] = [{"id":k,"title":data["episodes"][k]["title"]} for k in s["visited"]]
+    response["evidence"] = []
+    for key, info in data["clues"].items():
+        found = key in s["clues"] or key in s["optional"]
+        if found:
+            response["evidence"].append(dict(id=key,found=True,**info))
+        elif key in story.REQUIRED:
+            response["evidence"].append(dict(id=key,found=False,name="Неизвестное свидетельство",text=""))
+    if s.get("discovered"):
+        response["bossDiscovered"] = True
+    if combat:
+        combat["commandApplied"] = applied
+        response["combat"] = combat
+        response["bossPhase"] = combat["enemy"].get("phase")
+    if s["rewardStatus"] != "none":
+        response["trophy"] = {**story.TROPHY,"status":s["rewardStatus"]}
+    return response
+
+
+@router.get("")
+async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    sandbox(db)
+    char = await load_character(db,user_id)
+    raw = char.narrative or {}
+    saved = raw.get(story.KEY)
+    draining = mode_for(saved)
+    state = deepcopy(saved) if saved else story.initial()
+    if not saved and not complete_old(char,raw):
+        state.update(status="locked",clues=[])
+    return display(char,state,await owned(db,char.id),draining=draining)
+
+
+def require(ok, msg):
+    if not ok:
+        raise HTTPException(409,msg)
+
+
+def apply_wear(state, turn, items):
+    lookup = {str(item.id):item for item in items}
+    for e in turn["turnEvents"]:
+        if e["type"] != "wear":
+            continue
+        row = lookup.get(state["gearRows"].get(e["slot"]))
+        if row is not None:
+            # Each server percent corresponds to one fraction of initial max durability.
+            target = (row.max_durability * e["after"] + 99)//100
+            row.durability = min(row.durability,target)
+
+
+async def combat_step(db,char,s,body,items):
+    old = s["battle"]
+    require(body.action in {*battle.ACTIVE,"use"}, "Недопустимое действие в бою")
+    require(not body.itemIds and ((body.action == "use") == bool(body.itemId)), "Выбери один взятый припас")
+    chosen = next((i for i in items if i.id==body.itemId),None) if body.itemId else None
+    if body.itemId:
+        require(chosen and supplies.candidate(chosen) and old["selectedSupplies"].get(str(chosen.id),0)>0,
+                "Припас не взят в бой или закончился")
+    try:
+        nxt = battle.advance(old,body.action,consumable=chosen.template_code if chosen else None,
+                             debit={"before":chosen.quantity,"after":chosen.quantity-1} if chosen else None)
+    except battle.InvalidAction as exc:
+        raise HTTPException(409,str(exc)) from exc
+    apply_wear(s,nxt,items)
+    if chosen:
+        nxt["selectedSupplies"][str(chosen.id)] -= 1
+        chosen.quantity -= 1
+        if not chosen.quantity:
+            await db.delete(chosen)
+    char.hp = min(char.max_hp,max(1,nxt["hp"]))
+    # The battle's recovery cap is ergonomic, not a free gain of real stamina.
+    char.stamina = min(char.max_stamina,nxt["stamina"])
+    s["battle"] = nxt
+    if nxt["status"] == "victory":
+        enemy = s["activeEnemy"]
+        story.remember(s,"defeated",enemy)
+        if enemy == story.BOSS:
+            s.update(status="decision",rewardStatus="earned",note="Гатейник пал. Что делать со старой переправой?")
+            story.remember(s,"chronicle","Последний приказ смолк у мёртвого шлюза.")
+        else:
+            s.setdefault("loot",{})[enemy] = story.VICTORY_LOOT[enemy]
+            if enemy == "mavka":
+                story.remember(s,"optional","ferryman_name")
+            story.remember(s,"chronicle",f"Победа: {battle.view(nxt)['enemy']['name']}.")
+            s.update(status="aftermath",note="Добыча вернётся с тобой. Улики не зависят от трофеев.")
+    elif nxt["status"] in {"defeat","retreated"}:
+        s.update(status="return",note=("Вернись в избу, отдохни и подготовься. Свидетельства сохранены."
+                    if nxt["status"]=="defeat" else "Ты отступил. Свидетельства сохранены."))
+        if nxt["status"] == "defeat":
+            char.has_chill = True
+
+
+async def home(db,char,s,raw):
+    story.change(s,"home")
+    char.room_location = "izba"
+    char.status = CharacterStatus.INFIRMARY if char.hp<=1 else CharacterStatus.IDLE
+    # Continue through the existing heat/rest/health mechanic back in the izba.
+    now = int(time.time())
+    raw.update(room="izba",rest=now,rest_s=0,rest_h=0)
+    # Existing verified drop templates, each paid once. Not a random clue source.
+    config = story.drop_names()
+    for key, code in s.get("loot",{}).items():
+        if key not in s.setdefault("deliveredLoot",[]):
+            await grant_item_to_character(db,char.id,char.hut_id,code,"RESOURCE",1,config[code])
+            s["deliveredLoot"].append(key)
+
+
+async def reward(db,char,s,items,action):
+    if action == "report":
+        data = story.content()["decisions"][s["decision"]]
+        relation = {"restore":"building","burn":"protective","secret":"discreet"}[s["decision"]]
+        s.update(communityStance=relation,readyForNext=True,
+                 note=data.get("note","Борислав запомнил твой выбор."))
+        # Account-private story flag does not alter the original hut ledger or trust.
+        story.remember(s,"chronicle", data.get("chronicle") or s["note"])
+    code = story.TROPHY["code"]
+    prior = next((i for i in items if i.template_code==code and i.quantity>0),None)
+    if not prior and sum(i.quantity>0 and not i.equipped_slot for i in items)>=story.CARRY_LIMIT:
+        s.update(status="pending",rewardStatus="waiting",
+                 note="Сумка заполнена. Борислав держит знак для тебя; освободи одно место.")
+        return
+    if not prior:
+        db.add(Item(id=uuid.uuid5(char.id,code),owner_char_id=char.id,hut_id=char.hut_id,
+                    template_code=code,category=ItemCategory.QUEST,quantity=1,
+                    genetics={"custom_name":story.TROPHY["name"],"storyReward":code}))
+    s.update(status="complete",rewardStatus="granted")
+    story.remember(s,"chronicle",f"Получен трофей: {story.TROPHY['name']}.")
+
+
+@router.post("/command")
+async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database):
+    sandbox(db)
+    char = await load_character(db,user_id,lock=True)
+    raw = dict(char.narrative or {})
+    saved = raw.get(story.KEY)
+    draining = mode_for(saved)
+    require(saved or complete_old(char,raw),"Сначала заверши маршрут старой гати и поговори с Бориславом")
+    s = deepcopy(saved) if saved else story.initial()
+    items = await owned(db,char.id,lock=True)
+    if body.revision < s["revision"]:
+        return display(char,s,items,draining=draining)
+    require(body.revision==s["revision"],"Сверь состояние расследования")
+    require(not raw.get("edge"),"Сначала заверши действующий поход")
+    before = set(s["chronicle"])
+    action = body.action
+    if s["status"] == "combat":
+        await combat_step(db,char,s,body,items)
+    else:
+        require(action in story.allowed(s,draining=draining,torch=mire060.usable_torch(items)),
+                "Действие недоступно на этом этапе")
+        require(not body.itemId and (not body.itemIds or action=="fight"),"Припасы выбирают перед боем")
+        if action in {"investigate","resume","report","claim"}:
+            require(here(char,raw),"Сначала вернись в избу и заверши текущее дело")
+        if action in {"investigate","resume"}:
+            require(char.status == CharacterStatus.IDLE and char.hp>1,"Сначала восстановись у печи")
+            char.status = CharacterStatus.EXPEDITION
+        if action == "fight":
+            require(char.status==CharacterStatus.EXPEDITION and char.hp>1,"Сначала подготовься в избе")
+            allowed_items = {i.id:i for i in items if supplies.candidate(i)}
+            for id, qty in Counter(body.itemIds).items():
+                require(id in allowed_items and allowed_items[id].quantity>=qty,"Припаса нет в сумке")
+            kit = story_loadout(char,items)
+            start = battle.advance(battle.initial(),"start",kit,s["activeEnemy"])
+            start.update(hp=char.hp,stamina=min(char.stamina,kit["stamina"]),
+                         selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})
+            s.update(status="combat",attempt=s["attempt"]+1,battle=start,gearRows=gear_rows(items))
+        elif action == "use_torch":
+            torch = next(i for i in items if i.template_code=="hearth_torch" and i.quantity>0 and i.durability>0)
+            torch.durability = max(0,torch.durability-1)
+            story.change(s,action)
+        elif action == "home":
+            await home(db,char,s,raw)
+        elif action in {"report","claim"}:
+            await reward(db,char,s,items,action)
+        else:
+            story.change(s,action)
+    for entry in s["chronicle"]:
+        if entry not in before:
+            char.biography_log = [*(char.biography_log or []),{"ts":f"mire063:{s['revision']+1}","text":entry}]
+    s["revision"] += 1
+    # Only this namespace and ordinary home rest scalars change. Preserve other JSON.
+    raw[story.KEY] = s
+    char.narrative = raw
+    await db.commit()
+    return display(char,s,await owned(db,char.id),draining=draining,applied=True)

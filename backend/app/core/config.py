@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from typing import Literal
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 
 from pydantic import ValidationInfo, field_validator
@@ -17,6 +18,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     enable_combat_061: bool = False
     enable_combat_062_inventory: bool = False
+    mire063_mode: Literal["off","on","drain"] = "off"
     tz: str = "Europe/Moscow"
     secret_key: str = "skhron_dev_secret_key_change_in_prod"
     admin_reload_token: str = "change_me_super_secret_admin_token"
