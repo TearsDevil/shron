@@ -93,7 +93,7 @@ def view(state):
                        "stamina": state["stamina"], "maxStamina": state["loadout"]["stamina"],
                        "tonics": state["tonics"],
                        "effects": effects,
-                       "condition": deepcopy(state.get("condition") or {"weapon": None, "armor": None})},
+                       "condition": {key: (state.get("condition") or {}).get(key) for key in ("weapon", "armor")}},
             "enemy": {"name": "Гатейник", "hp": state["enemyHp"], "maxHp": gear_062.DOCTYPE[profile["id"]]["hp"] if is_062 else ENEMY_HP,
                       "pose": state["pose"], "intent": {"id": state["intent"], "label": TELEGRAPH[state["intent"]]}},
             "actions": [{"id": a, "label": NAMES[a], "cost": action_cost(state,a), "enabled": (why := reason(state, a)) is None,
@@ -192,8 +192,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         if is_062 and profile == "bulwark" and action == "heavy" and damage_type != "pierce":
             received = max(1, 34 - armor - (4 if old_effect == "covered" else 0))
             nxt["hp"] = max(0, nxt["hp"] - received)
-            if condition["armor"] is not None:
-                condition["armor"] = max(0, condition["armor"] - 9)
+            gear_062.armor_wear(stats, condition, 9)
             pose, action_note = "attack", "Гатейник ответил из-за щита; тяжёлый удар лучше оставить на открытый ход"
     else:
         raw = (enemy_stats[intent] if enemy_stats else 29 if intent == "heavy" else 15) + (4 if enrage else 0)
@@ -213,8 +212,11 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                 action_note = "Ты сдержал удар"
             received = max(1, raw - armor)
             nxt["hp"] = max(0, nxt["hp"] - received)
-            if condition["armor"] is not None:
-                condition["armor"] = max(0, condition["armor"] - (12 if intent == "heavy" else 7))
+            wear = 12 if intent == "heavy" else 7
+            if is_062:
+                gear_062.armor_wear(stats, condition, wear)
+            elif condition["armor"] is not None:
+                condition["armor"] = max(0, condition["armor"] - wear)
             if is_062 and profile == "bulwark" and intent == "heavy" and action != "guard":
                 nxt["poison"] = 2
         if not dealt or (received and intent == "heavy"):

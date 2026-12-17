@@ -70,7 +70,8 @@ def build_loadout(items):
         # Carry-only gear is not treated as protective even if imported stats disagree.
         points = min(5, protection + (bounded(stat.get("armor", 0), 6) // 3)) if protection else 0
         pct = condition(item)
-        armor_rows.append({**projected(item, name), "protection": points, "weight": load})
+        armor_rows.append({**projected(item, name), "slot": item.equipped_slot,
+                           "protection": points, "weight": load})
         defense += points if pct > 0 else 0
         pieces_weight += load
     effective_type = damage_type if not weapon or condition(weapon) else "blunt"
@@ -95,16 +96,57 @@ def build_loadout(items):
             "hp": 90, "stamina": stamina, "costs": costs}
 
 
+def condition_bonus(stat, pct):
+    return stat if pct is None or pct >= 65 else stat // 2 if pct else 0
+
+
+def armor_pieces(loadout, condition_snapshot):
+    # Old combat062 stored only the minimum, initially snapshotted across intact
+    # protective pieces. Reconstruct uniform wear already incurred once and
+    # project it onto each piece's own starting condition. GET does not write it.
+    previous = condition_snapshot.get("armorPieces", {})
+    initial_min = loadout.get("armorCondition")
+    old_min = condition_snapshot.get("armor")
+    legacy_wear = max(0, initial_min - old_min) if initial_min is not None and old_min is not None else 0
+    pieces = []
+    for index, original in enumerate(loadout["armor"]):
+        slot = original.get("slot") or f"{original['code']}:{index}"
+        initial = original["condition"]
+        current = previous.get(slot, max(0, initial - legacy_wear) if original["protection"] else initial)
+        pieces.append({**original, "slot": slot, "initialCondition": initial, "condition": current,
+                       "contribution": condition_bonus(original["protection"], current)})
+    return pieces
+
+
+def armor_wear(loadout, condition_snapshot, amount):
+    pieces = armor_pieces(loadout, condition_snapshot)
+    current = condition_snapshot["armorPieces"] = {}
+    changes = []
+    for piece in pieces:
+        before = piece["condition"]
+        after = max(0, before - amount) if piece["protection"] else before
+        current[piece["slot"]] = after
+        if after != before:
+            changes.append({"slot": piece["slot"], "code": piece["code"], "before": before, "after": after})
+    protective = [current[p["slot"]] for p in pieces if p["protection"]]
+    # Legacy summary indicator; independent protection does not use this minimum.
+    condition_snapshot["armor"] = min((p for p in protective if p > 0), default=0 if protective else None)
+    return changes
+
+
 def effective(loadout, condition_snapshot):
     weapon = condition_snapshot.get("weapon")
-    armor = condition_snapshot.get("armor")
-    scale = lambda stat, pct: stat if pct is None or pct >= 65 else stat // 2 if pct else 0
-    return (scale(loadout["power"], weapon), scale(loadout["armorPoints"], armor),
+    defense = min(10, sum(piece["contribution"] for piece in armor_pieces(loadout, condition_snapshot)))
+    return (condition_bonus(loadout["power"], weapon), defense,
             loadout["damageType"] if weapon is None or weapon > 0 else "blunt")
 
 
 def show(loadout, condition_snapshot):
-    power, armor, damage_type = effective(loadout, condition_snapshot)
-    return {k: loadout[k] for k in ("profile", "weight", "initiative", "weapon", "armor")} | {
-        "damageType": damage_type, "attack": 11 + power, "defense": armor, "costs": loadout["costs"],
+    power, defense, damage_type = effective(loadout, condition_snapshot)
+    weapon=loadout["weapon"]
+    if weapon is not None:
+        weapon = {**weapon, "initialCondition": weapon["condition"], "condition": condition_snapshot.get("weapon")}
+    return {k: loadout[k] for k in ("profile", "weight", "initiative")} | {
+        "weapon": weapon, "armor": armor_pieces(loadout, condition_snapshot),
+        "damageType": damage_type, "attack": 11 + power, "defense": defense, "costs": loadout["costs"],
     }
