@@ -41,8 +41,11 @@ try {
    assert.ok(await prep.getByRole("radio").last().isChecked());
   }
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const go=prep.getByRole("button",{name:"Начать бой",exact:true});
+  const bounds=await go.boundingBox();
+  assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=height+1,"Start stays visible on short screens");
   if(art)await page.screenshot({path:`${art}/Схрон-062-${width}-подготовка.png`,fullPage:true});
-  await prep.getByRole("button",{name:"Начать бой",exact:true}).click();
+  await go.click();
   await page.locator(".combat-intent").waitFor();
   assert.deepEqual(JSON.parse(counts("read")),before,"Selecting and starting must not debit inventory");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

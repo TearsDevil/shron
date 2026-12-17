@@ -2,7 +2,7 @@
 
 В игре [0.6.0](https://github.com/TearsDevil/shron/pull/46), `b6092114bfcca4abb96f7e243872b3151e335a22`, Render `dep-dci0plegekts73a7sstg`. 0.5.21 — условный откат приложения, только после [аварийной остановки](https://github.com/TearsDevil/shron/blob/9af0c73ae09d00c76931517cb84e124035fc16a4/docs/SHRON_060_EMERGENCY.md) и нулевой проверки. Закрытая копия от 19:24 МСК восстановлена во временные таблицы 6/6.
 
-[В разработке: SHR-DEV-061](docs/SHRON_061_HANDOFF.md). Пилотная арена выключена в production, 0.6.1 не устанавливать до отдельной технической приёмки.
+[В разработке: SHR-DEV-062](docs/SHRON_062_HANDOFF.md) поверх [SHR-DEV-061](docs/SHRON_061_HANDOFF.md). Пилот закрыт в production, 0.6.2 не установлена и ждёт отдельной приёмки.
 
 [Передача](docs/WORKBENCH_NEXT.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
 

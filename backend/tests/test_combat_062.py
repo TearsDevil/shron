@@ -46,7 +46,7 @@ def test_projected_gear_canonical_styles_and_opposing_doctrines():
 
 def test_canonical_antidote_clears_a_temporary_encounter_effect():
     bout = combat.advance(combat.initial(), "start", gear.build_loadout([]), enemy_profile="bulwark")
-    for action in ("heavy", "attack", "heavy", "attack"):
+    for action in ("attack", "guard", "attack", "attack"):
         bout = combat.advance(bout, action)
     assert combat.view(bout)["player"]["effects"][-1] == {
         "id": "poisoned", "label": "Отравление", "turnsRemaining": 2,

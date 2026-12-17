@@ -1,9 +1,10 @@
 {
-  "version": "0.6.1",
+  "version": "0.6.2",
   "status": "dev_only_candidate_not_deployed",
   "rollback": "b6092114bfcca4abb96f7e243872b3151e335a22",
   "rollback_deploy": "dep-dci0plegekts73a7sstg",
   "revision": "0003_last_hearth",
   "requires": "0.6.0",
-  "changes": "SHR-DEV-061: локальная арена тактического боя. Production закрыт независимо от флага. Нет миграций, изменений сюжета и рейдов."
+  "based_on_candidate": "2dbb6dbf7bcc09e4ba992e98d3350f75413e9f84",
+  "changes": "SHR-DEV-062: локальная подготовка и учебный бой. Production закрыт независимо от флага. Нет миграций, изменений сюжета и рейдов."
 }

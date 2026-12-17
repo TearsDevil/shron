@@ -111,6 +111,7 @@ button{font:inherit}
 .prep-enemy-modes label:has(input:checked){color:#ffe5b6;background:linear-gradient(90deg,#5b4b2d8a,transparent)}
 .prep-enemy-modes input{accent-color:#e6b870}
 .prep-enemy-modes small{display:block}
+.prep-footer{position:sticky;bottom:0;z-index:2;padding:5px 0 max(6px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#171b13 23%)}
 .prep-footer .combat-start,.prep-sync button{width:100%}
 .prep-footer small,.prep-sync p{color:#efbd9a}
 .combat-stage[data-active=true] .combat-hero-fallback{position:absolute;width:min(34%,118px);left:3%;bottom:3%}
@@ -133,7 +134,7 @@ button{font:inherit}
 .combat-supply-drawer .prep-mark img{width:24px;height:24px}
 .combat-impact[data-side=enemy]{left:69%}
 .combat-impact[data-side=hero]{left:20%;bottom:39%}
-@media(min-height:720px){.prep-landmark{min-height:228px}.combat-prep{gap:15px}}
+@media(min-height:720px){.prep-landmark{min-height:200px}.combat-prep{gap:12px}}
 @media(prefers-reduced-motion:reduce){.combat-stage .combat-hero-fallback{animation:none!important}}
 .combat-condition span[data-effect=poisoned]{color:#e1c097;border-color:#a4756e}
 /* The readout lives above the actors, not across the player's feet. */
