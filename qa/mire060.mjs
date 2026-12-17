@@ -61,12 +61,18 @@ try {
  assert.equal((await read()).edge.mire,"pile");
  await page.reload({waitUntil:"domcontentloaded"});
  await page.getByRole("heading",{name:"Осевшая гать и межевая свая"}).waitFor();
- assert.ok(await page.locator(".mire-pile").evaluate(async el=>{
-   const url=getComputedStyle(el).backgroundImage.match(/url\("(.*)"\)/)?.[1];
-   if(!url)return false;
-   const img=new Image();img.src=url;await img.decode();
-   return img.naturalWidth>0&&el.getBoundingClientRect().height>=90;
- }));
+ const clueId="clue_starosta_pile_found";
+ assert.equal((await read()).edge.event.id,"EVT_060_MIRE_BOUNDARY_PILE");
+ assert.equal((await read()).edge.event.clueId,clueId);
+ const checkArt=async (locator,name,w,h)=>{
+   assert.equal(await locator.getAttribute("src"),`/assets/060/${name}-art022.webp`);
+   assert.deepEqual(await locator.evaluate(async img=>{
+     await img.decode();return [img.naturalWidth,img.naturalHeight];
+   }),[w,h]);
+ };
+ await checkArt(forest.locator(".mire-pile img"),"mire-pile",768,1024);
+ assert.ok((await forest.locator(".mire-pile").boundingBox())?.height>=150);
+ await checkArt(forest.locator(".mire-clue-preview img"),"mire-strap",192,192);
  assert.equal(await forest.locator(".trail-choices button").count(),4);
  assert.ok(await forest.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await page.screenshot({path:`${path}/${width}-mire-pile.png`});
@@ -92,6 +98,8 @@ try {
  assert.deepEqual((await replay.json()).returnSummary,done.returnSummary);
  await page.reload({waitUntil:"domcontentloaded"});
  await borislav.click();
+ if(width===320)assert.equal(await npc.locator(".mire-clue-icon").count(),0);
+ else await checkArt(npc.locator(".mire-clue-icon"),"mire-strap",192,192);
  await click("Посмотреть итог похода");
  const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
  await receipt.waitFor();
@@ -112,6 +120,11 @@ try {
  }else{
    await npc.getByText(/Укрепи сруб/).waitFor();
    assert.equal((await read()).mire.stage,"goal");
+   await npc.getByRole("button",{name:"Закрыть",exact:true}).click();
+   await click("Летопись");
+   const chronicle=page.getByRole("dialog",{name:"Летопись"});
+   await checkArt(chronicle.locator(".mire-clue-icon"),"mire-strap",192,192);
+   await page.screenshot({path:`${path}/${width}-mire-chronicle.png`});
  }
  assert.deepEqual(errors,[]);
  console.log("Mire mobile",width,height,done.mire.outcome,"reload, lost return response, replay and debrief verified");

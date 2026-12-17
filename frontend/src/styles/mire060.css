@@ -11,7 +11,8 @@
 .mire-actions button:focus-visible,.hearth .mire-prep .mire-start:focus-visible{outline:2px solid #ffe4a8}
 .mire-actions button:disabled,.hearth .mire-prep .mire-start:disabled{opacity:.6}
 .mire-clue{display:flex;align-items:center;gap:6px;color:#ebc789;margin:0 0 8px}
-.mire-clue img{width:28px;height:28px;object-fit:contain}
+.mire-clue-icon{width:30px;height:30px;object-fit:contain;flex:none}
+.mire-clue-preview{font:700 13px/1.2 Georgia,serif}
 .hearth .mire-npc{position:absolute;z-index:4;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px);left:12px;display:flex;gap:5px;align-items:center;min-height:44px;padding:0 12px 0 4px;border:1px solid #ad8a5d;border-radius:23px;background:linear-gradient(115deg,#5b3e22,#2c1b13);color:#ffe7ac;font:bold 14px Georgia;box-shadow:0 3px 12px #160b06b0}
 .mire-npc img{width:34px;height:34px;object-fit:contain}
 .hearth .mire-prep{clear:both;margin:7px 0 14px;padding:0 8px 10px;border-bottom:1px solid #aa8051;background:#25190de8;color:#f8deb4}
@@ -23,4 +24,6 @@
 .mire-prep li .goods-label{display:none}
 .mire-prep li[data-ready=false] .goods{filter:saturate(.4) brightness(.8)}
 .hearth .mire-prep .mire-start{width:100%;background:#624323}
-.hearth .journey-scene .journey-landscape.mire-pile{height:clamp(90px,31vw,150px);background-image:url(/assets/060/mire-pile.webp);background-position:center 51%}
+.hearth .journey-scene .journey-landscape.mire-pile{height:clamp(150px,49vw,235px);overflow:hidden;background:#27271d}
+.mire-pile img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 50%}
+.hearth .journey-scene .journey-landscape.mire-pile::after{background:linear-gradient(0deg,#1d120d6e,transparent 23%)}

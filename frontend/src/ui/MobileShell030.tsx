@@ -1,5 +1,6 @@
 import {Talk} from "./Talk";
 import {MireConversation,MirePreparation,mireOutcomes,type Mire} from "./MireQuest";
+import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {BedRestModal} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
 import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
@@ -378,8 +379,9 @@ type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;en
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
   visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
   bag:Record<string,{name:string;qty:number}>;
-  event?:{description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;unavailable?:string;supplies?:Record<string,number>}[]}}
+  event?:{id?:string;clueId?:string;description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;unavailable?:string;supplies?:Record<string,number>}[]}}
 function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean}){
+ const art=mireEncounterArt(e.event?.id);
  const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
  function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable=""){
@@ -397,7 +399,9 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
      </ExpeditionFold>;
  return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} key={e.event?.title||e.visited.length}>
-   {(e.road||e.area)&&<div className={"journey-landscape"+(e.mire==="pile"?" mire-pile":"")} aria-hidden="true"/>}
+   {(e.road||e.area)&&<div className={"journey-landscape"+(art?" mire-pile":"")} aria-hidden="true">
+     {art&&<img src={art} width={768} height={1024} alt=""/>}
+   </div>}
    {e.road && !e.mire && <div className="road-hud">
      <div className="route-heading"><strong>{e.title}</strong><span>{e.mire?"Старая гать":`${e.solved||0} из ${e.limit}`}</span></div>
      {!e.mire&&!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}
@@ -412,6 +416,7 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
        <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
        : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>
        : <p className="expedition-scene-text">{e.event.description}</p>}
+     {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies,c.unavailable))}</div></>:
      e.road ? <>
        {e.mire==="return"?<h2>{mireOutcomes[e.mireOutcome||""]||"Путь домой"}</h2>:e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?

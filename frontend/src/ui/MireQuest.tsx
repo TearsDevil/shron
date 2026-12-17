@@ -2,10 +2,11 @@ import {useEffect,useRef} from "react";
 import {Goods} from "./Artwork";
 import type {CharacterSelf} from "../types/game";
 import type {ReturnSummary} from "./ExpeditionReturnModal";
+import {MireClueIcon} from "./MireArt";
 import "../styles/mire060.css";
 
 export type Mire={stage:"brief"|"prepare"|"debrief"|"goal";text:string;attempt:number;known:boolean;clue:boolean;
-  outcome?:string;label?:string;receipt?:ReturnSummary};
+  clueId?:string;outcome?:string;label?:string;receipt?:ReturnSummary};
 export const mireOutcomes:Record<string,string>={
   A_FULL:"Добыта весть и сырьё",B_PARTIAL:"Ранение и часть добычи",
   C_RETREAT:"Отступление с гати",D_DEFEAT:"Поражение в трясине",
@@ -23,7 +24,7 @@ export function MireConversation({mire,busy,send,close,pack,receipt,community}:{
     <button className="wax-close" autoFocus aria-label="Закрыть" onClick={close}>✕</button></div>
    {mire.label&&<strong className="mire-caption">{mire.label}</strong>}
    <p>{mire.text}</p>
-   {mire.clue&&<div className="mire-clue"><img src="/assets/060/mire-strap.webp" alt=""/> Ремень с межевой сваи</div>}
+   {mire.clue&&<div className="mire-clue"><MireClueIcon id={mire.clueId}/>Обрывок ремня старосты</div>}
    {mire.stage==="brief"?<div className="mire-actions">
      <button disabled={busy} onClick={()=>send("mire:brief:cautious")}>Что искать на гати?</button>
      <button disabled={busy} onClick={()=>send("mire:brief:daring")}>Я выдержу. Где искать?</button>

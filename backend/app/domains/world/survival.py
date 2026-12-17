@@ -280,14 +280,19 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         "defeated": defeated, "lostOnReturn": lost_on_return,
         "credited": raw.get("road_count", 0) > roads_before,
     }
+    clue_id = None
     if edge.get("mire"):
         mire060.save_receipt(char, raw)
         if raw["mire060"].get("clue") and raw["mire060"]["outcome"] in {"A_FULL", "B_PARTIAL"}:
             notes.append("Чёрный Мор · снят ремень старосты с межевой сваи")
+            clue_id = mire060.CLUE_ID
     summary = ", ".join(f"{x['name']} ×{x['qty']}" for x in edge["bag"].values()) or "без добычи"
     prefix = "Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение."
     raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))
-    char.biography_log = [*char.biography_log, {"ts":str(now),"text":title + ". " + raw["receipt"]}]
+    entry = {"ts": str(now), "text": title + ". " + raw["receipt"]}
+    if clue_id:
+        entry["clueId"] = clue_id
+    char.biography_log = [*char.biography_log, entry]
 
 
 async def inventory(db, char):

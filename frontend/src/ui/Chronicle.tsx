@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {Goods,readable} from "./Artwork";
 import type {TraitCode} from "../types/game";
+import {MireClueIcon} from "./MireArt";
 import "../styles/chronicle.css";
 
 const paths={
@@ -37,7 +38,7 @@ function gameDate(ts:string){
  return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short",timeZone:"Europe/Moscow"}).format(d);
 }
 
-type Entry={text:string;ts?:string};
+type Entry={text:string;ts?:string;clueId?:string};
 function Timeline({entries,shared=false}:{entries:Entry[];shared?:boolean}){
  if(!entries.length)return <p className="chronicle-empty">Первая страница ещё чиста.</p>;
  return <ol className="chronicle-timeline">{entries.map((entry,i)=>{
@@ -45,7 +46,7 @@ function Timeline({entries,shared=false}:{entries:Entry[];shared?:boolean}){
    const date=entry.ts?gameDate(entry.ts):"";
    const reveal=title!==text||text.length>62;
    return <li key={i}>
-    <span className="chronicle-mark" data-kind={kind}><Sigil kind={kind}/></span>
+    <span className="chronicle-mark" data-kind={kind}>{entry.clueId?<MireClueIcon id={entry.clueId}/>:<Sigil kind={kind}/>}</span>
     {reveal?<details className="chronicle-entry">
       <summary><span><strong>{title}</strong>{date&&<small>{date}</small>}</span><i aria-hidden="true"/></summary>
       <p>{text}</p>

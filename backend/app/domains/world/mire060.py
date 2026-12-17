@@ -10,6 +10,7 @@ REGION_ID = "REG_045_ROTTEN_MIRE"
 INDEX = next(i for i, region in enumerate(road.regions) if region["id"] == REGION_ID)
 REGION = road.regions[INDEX]
 PILE = "EVT_060_MIRE_BOUNDARY_PILE"
+CLUE_ID = "clue_starosta_pile_found"
 BRIEF = "На сапоге болотная слизь. Проверь осевшую гать: на свае должны быть межевая зарубка и старый ремень старосты."
 OUTCOMES = {
     "A_FULL": ("Добыта весть и сырьё", "Жив, с дубом и с вестью. Значит, свая ещё держится. Пора готовить погреб под общие припасы."),
@@ -40,6 +41,8 @@ def state(raw, flags, trust):
     stage = data.get("state", "brief")
     result = {"stage": stage, "attempt": data.get("attempt", 0), "known": bool(data.get("known")),
               "clue": bool(data.get("clue"))}
+    if result["clue"]:
+        result["clueId"] = CLUE_ID
     if stage == "brief":
         result["text"] = BRIEF
     elif stage == "debrief":
@@ -105,6 +108,7 @@ def present(char, edge):
         visible["paths"] = [{"id": "mire:approach", "name": "Старая гать"}]
     elif edge["mire"] == "pile":
         visible["event"] = {
+            "id": PILE, "clueId": CLUE_ID,
             "title": "Осевшая гать и межевая свая",
             "description": "Чёрная вода пузырится под накренившейся сваей. В старой зарубке зажат ремень старосты. Тянет сладковатым угаром.",
             "choices": [dict(id=k, label=v, stamina_cost=0 if k=="mire:retreat" else cost(edge),

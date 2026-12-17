@@ -134,6 +134,10 @@ async def test_mire_settlement_and_debrief_are_idempotent(test_client, monkeypat
     assert phase(state["edge"]["mire"]) == "approach"
     state = await ok(client, headers, state, "mire:approach")
     assert phase(state["edge"]["mire"]) == "pile"
+    clue_id = "clue_starosta_pile_found"
+    assert state["edge"]["event"]["id"] == "EVT_060_MIRE_BOUNDARY_PILE"
+    assert state["edge"]["event"]["clueId"] == clue_id
+    assert (await game_view(client, headers))["edge"]["event"] == state["edge"]["event"]
 
     before = await items_by_code(sessions, hero_id)
     stock_before, gifts_before, community_before = await community(sessions, hero_id)
@@ -182,6 +186,8 @@ async def test_mire_settlement_and_debrief_are_idempotent(test_client, monkeypat
     counts = await items_by_code(sessions, hero_id)
     assert counts == before + granted, (outcome, before, granted, counts)
     shared = await community(sessions, hero_id)
+    assert finished["mire"]["clue"] is bool(donated)
+    assert finished["mire"].get("clueId") == (clue_id if donated else None)
     if donated:
         assert summary["community"] == {"code": donated, "quantity": 1}
         assert shared == (stock_before + Counter({donated: 1}), gifts_before + 1, community_before + 1)
@@ -199,3 +205,8 @@ async def test_mire_settlement_and_debrief_are_idempotent(test_client, monkeypat
     assert stale.json()["returnSummary"] == summary
     assert await items_by_code(sessions, hero_id) == counts
     assert await community(sessions, hero_id) == shared
+
+    snap = await client.get("/hut/snapshot", headers=headers)
+    assert snap.status_code == 200, snap.text
+    clue_entries = [entry for entry in snap.json()["me"]["biography_log"] if entry.get("clueId") == clue_id]
+    assert len(clue_entries) == bool(donated)
