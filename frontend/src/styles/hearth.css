@@ -133,11 +133,11 @@
 .hearth .forest .loot .goods>span:last-child{clip-path:none;position:static;width:auto;height:auto}
 .hearth .trail-choices button:active{filter:brightness(1.2)}
 
-.layered :is(.rafters,.wall-herbs,.woodpile){position:absolute;pointer-events:none;filter:brightness(.87) drop-shadow(0 3px 3px #0a06049c)}
+.layered :is(.rafters,.wall-shelves,.woodpile){position:absolute;pointer-events:none;filter:brightness(.87) drop-shadow(0 3px 3px #0a06049c)}
 .layered .rafters{inset:0 0 auto;width:100%;height:76.04%;z-index:910}
-.layered .wall-herbs{left:13.7%;top:26.46%;width:20.37%;height:13.85%;z-index:300}
+.layered .wall-shelves{left:3.7%;top:42%;width:16.5%;height:11.6%;z-index:300}
 .layered .woodpile{transform:translate(-50%,-100%);width:10%;height:7.25%}
-.layered.night :is(.rafters,.wall-herbs,.woodpile){filter:brightness(.58) saturate(.67)}
+.layered.night :is(.rafters,.wall-shelves,.woodpile){filter:brightness(.58) saturate(.67)}
 .layered .elder{top:68.65%}
 .layered .fixture.hatch_stand .prop[src$="descent.webp"]{height:165%;top:-65%}
 .layered .fixture.stove:before,.layered .fixture.chest:before,.layered .fixture.door:before{content:"";position:absolute;inset:79% 0 -2%;background:radial-gradient(ellipse,#110b06aa,transparent 70%);pointer-events:none}

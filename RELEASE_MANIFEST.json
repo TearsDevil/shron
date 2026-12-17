@@ -1,9 +1,8 @@
 {
   "version": "0.5.18",
-  "status": "draft_pending_0517_production",
-  "rollback": null,
-  "rollback_deploy": null,
+  "rollback": "840e21103a9e3d6698979e39b770d41372e39dcf",
+  "rollback_deploy": "dep-dchqhv6q1p3s73dg7t50",
   "revision": "0003_last_hearth",
   "requires": "0.5.17",
-  "changes": "Сюжетная дорога и боковые тропы, видимая добыча и требования. Без миграций, изменений маршрутов и баланса."
+  "changes": "Карта восьми дорог и исправления избы: подход к печи, столкновения и высота полок. Без миграций, изменений маршрутов и баланса."
 }

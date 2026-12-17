@@ -1,6 +1,7 @@
-# Схрон · 0.5.16
+# Схрон · выпуск 0.5.18
 
-Production 0.5.16 · 17.12.2026 10:13 МСК · [PR 40](https://github.com/TearsDevil/shron/pull/40) · SHA cf693c0dc321ab7275dc34d7b400a4b8b787d024 · Render dep-dchomkqvcj2c73cojudg.
+[Контрольная точка 0.5.18](docs/SHRON_0518.md) · [PR 42: карта и изба](https://github.com/TearsDevil/shron/pull/42). Точный deployed SHA и время смотреть в PR и /health.
+Точка отката приложения: 0.5.17, `840e21103a9e3d6698979e39b770d41372e39dcf`, Render `dep-dchqhv6q1p3s73dg7t50`.
 
 [Передача](docs/WORKBENCH_NEXT.md) · [Контракт](docs/MULTIPLAYER_CONTRACT.md) · [Проверка исходной версии](docs/AUDIT_050.md). Один процесс, PostgreSQL 0003_last_hearth. Версию на сервере сверять с Render и /health перед работой.
 

@@ -237,6 +237,12 @@ try {
       return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }),"occlusion "+id);
   }
+  const wallShelf=page.locator(".layered .wall-shelves");
+  assert.ok(await wallShelf.evaluate(el=>{
+    const shelf=el.getBoundingClientRect(), scene=el.parentElement.getBoundingClientRect();
+    const relativeY=(shelf.top-scene.top)/scene.height;
+    return relativeY>=.40 && relativeY<=.44 && shelf.left-scene.left<scene.width*.06;
+  }),"shelf should be below hanging herbs and on the left wall");
   const fixtures=await page.locator(".layered .stove,.layered .woodpile,.layered .chest").evaluateAll(nodes=>
     Object.fromEntries(nodes.map(el=>[el.classList.contains("woodpile")?"logs":el.classList.contains("stove")?"stove":"chest",
       [parseFloat(el.style.left),parseFloat(el.style.top)]])));
@@ -408,6 +414,17 @@ try {
       }
       await shot("deposit");}
     await page.locator(".wax-close").click();
+    if(selector===".fixture.stove"){
+      const foreground=await page.locator(".layered").evaluate(scene=>{
+        const hero=scene.querySelector(".traveller:not(.neighbor)"), stove=scene.querySelector(".fixture.stove");
+        return {foot:Math.round(parseFloat(hero.style.top)*9.6), order:Number(getComputedStyle(hero).zIndex),
+          plinth:Number(getComputedStyle(stove).zIndex), anchor:Math.round(parseFloat(stove.style.top)*9.6)};
+      });
+      assert.equal(foreground.foot,651);
+      assert.ok(foreground.order>foreground.plinth && foreground.plinth<foreground.anchor,
+        "hero in front of stove must not be hidden by art padding: "+JSON.stringify(foreground));
+      await shot("stove-front");
+    }
   }
   const spriteURL=await figure.getAttribute("src");
   await page.locator(".fixture.door").click();

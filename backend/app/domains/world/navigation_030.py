@@ -200,6 +200,8 @@ LIVING_IZBA_NAVMESH = RoomNavMesh(
     room_id="izba",
     walkable_polygon=DEFAULT_IZBA_NAVMESH.walkable_polygon,
     obstacles=[
+        # 540×960 front plinth edge reaches y≈624 on all stove PNG states.
+        # Keep a small clearance at y=628 and sort the stove art at that depth.
         [(87., 575.), (254., 575.), (254., 612.), (217., 628.), (105., 617.)],  # stove
         [(229., 585.), (278., 585.), (287., 627.), (244., 636.), (225., 619.)],  # logs
         [(278., 592.), (382., 592.), (385., 630.), (357., 654.), (308., 651.), (278., 633.)],  # chest
