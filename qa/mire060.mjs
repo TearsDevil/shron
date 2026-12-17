@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {execFileSync} from "node:child_process";
+import {mkdirSync} from "node:fs";
+import {chromium,request} from "playwright-core";
+
+const width=Number(process.argv[2]||390);
+const height={320:568,390:844,402:874}[width];
+assert.ok(height);
+const root="http://127.0.0.1:58000";
+const bot="123456:LOCAL_TEST_BOT";
+assert.equal(process.env.BOT_TOKEN,bot);
+const db=new URL(process.env.DATABASE_URL);
+assert.ok(["localhost","127.0.0.1"].includes(db.hostname));
+assert.equal(db.pathname,"/craft_test");
+function sign(id){
+  const init=new URLSearchParams({auth_date:Math.floor(Date.now()/1000).toString(),
+    user:JSON.stringify({id,first_name:"Ратибор Тестовый"})});
+  const secret=createHmac("sha256","WebAppData").update(bot).digest();
+  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
+  return init.toString();
+}
+const binary=process.env.CHROME?{args:[],executablePath:async()=>process.env.CHROME}:(await import("@sparticuz/chromium")).default;
+const browser=await chromium.launch({executablePath:await binary.executablePath(),headless:true,
+  args:[...binary.args,"--no-sandbox","--disable-dev-shm-usage"]});
+const api=await request.newContext({baseURL:root});
+const path="docs/044/screens";
+mkdirSync(path,{recursive:true});
+try {
+ const id=97006000+width+Number(process.env.TEST_OFFSET||0);
+ const initData=sign(id);
+ const login=await api.post("/auth/telegram",{data:{init_data:initData}});
+ assert.ok(login.ok(),await login.text());
+ const body=await login.json();
+ const headers={Authorization:"Bearer "+body.access_token};
+ const read=async()=>await (await api.get("/v030/snapshot",{headers})).json();
+ execFileSync("python",["qa/mire060_seed.py",body.snapshot.me.id,"100"],{stdio:"pipe"});
+ const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true});
+ page.setDefaultTimeout(12000);
+ const errors=[];
+ page.on("pageerror",err=>errors.push(err.message));
+ page.on("response",r=>{if(r.status()>=400&&r.url().includes("/assets/"))errors.push(r.url())});
+ await page.route("https://telegram.org/**",r=>r.fulfill({body:""}));
+ await page.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:""}));
+ await page.addInitScript((initData)=>{window.Telegram={WebApp:{initData,platform:"ios",ready(){},expand(){},
+   isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},
+   disableVerticalSwipes(){},requestFullscreen(){}}};},initData);
+ await page.goto(root);
+ const borislav=page.getByRole("button",{name:"Борислав",exact:true});
+ const npc=page.getByRole("dialog",{name:"Борислав"});
+ const click=async name=>await page.getByRole("button",{name,exact:true}).click();
+ await borislav.click();
+ await npc.getByText(/На сапоге болотная слизь/).waitFor();
+ await click("Что искать на гати?");
+ await click("Собраться в Топь");
+ await page.getByRole("region",{name:"Подготовка к старой гати"}).waitFor();
+ await click("Выйти к старой гати");
+ const forest=page.locator(".journey-scene");
+ await forest.getByRole("button",{name:/Идти · Старая гать/}).click();
+ await page.getByRole("heading",{name:"Осевшая гать и межевая свая"}).waitFor();
+ assert.equal((await read()).edge.mire,"pile");
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.getByRole("heading",{name:"Осевшая гать и межевая свая"}).waitFor();
+ assert.ok(await page.locator(".mire-pile").evaluate(async el=>{
+   const url=getComputedStyle(el).backgroundImage.match(/url\("(.*)"\)/)?.[1];
+   if(!url)return false;
+   const img=new Image();img.src=url;await img.decode();
+   return img.naturalWidth>0&&el.getBoundingClientRect().height>=90;
+ }));
+ assert.equal(await forest.locator(".trail-choices button").count(),4);
+ assert.ok(await forest.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await page.screenshot({path:`${path}/${width}-mire-pile.png`});
+ assert.ok(await forest.getByRole("button",{name:/Подсветить тину/}).isDisabled());
+ if(width===320)await forest.locator(".trail-choices button").last().click();
+ else await forest.getByRole("button",{name:/Срубить и осмотреть сваю/}).click();
+ await page.getByRole("heading",{name:width===320?"Отступление с гати":"Добыта весть и сырьё"}).waitFor();
+ const pre=await read();
+ let dropped=false;
+ await page.route("**/v030/command",async route=>{
+   if(route.request().postDataJSON().action!=="mire:return")return route.continue();
+   const committed=await route.fetch();
+   assert.ok(committed.ok(),await committed.text());
+   dropped=true;await route.abort("connectionreset");
+ });
+ await click("Вернуться домой");
+ await page.waitForFunction(()=>!!document.querySelector(".mire-npc")||!!document.querySelector(".return-dialog"));
+ assert.ok(dropped);
+ const done=await read();
+ assert.equal(done.revision,pre.revision+1);
+ assert.equal(done.mire.outcome,width===320?"C_RETREAT":"A_FULL");
+ const replay=await api.post("/v030/command",{headers,data:{revision:pre.revision,action:"mire:return"}});
+ assert.deepEqual((await replay.json()).returnSummary,done.returnSummary);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await borislav.click();
+ await click("Посмотреть итог похода");
+ const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
+ await receipt.waitFor();
+ if(width!==320)await receipt.getByText("В общий ларь").waitFor();
+ else await receipt.getByText("Ничего не принесено.").waitFor();
+ await page.screenshot({path:`${path}/${width}-mire-return.png`});
+ await receipt.getByRole("button",{name:"Закрыть",exact:true}).click();
+ await borislav.click();
+ await click("Расспросить о знаке");
+ if(width===320){
+   await click("Собраться в Топь");
+   await click("Выйти к старой гати");
+   assert.equal((await read()).edge.mire,"approach");
+ }else{
+   await npc.getByText(/Укрепи сруб/).waitFor();
+   assert.equal((await read()).mire.stage,"goal");
+ }
+ assert.deepEqual(errors,[]);
+ console.log("Mire mobile",width,height,done.mire.outcome,"reload, lost return response, replay and debrief verified");
+}finally{await api.dispose();await browser.close()}

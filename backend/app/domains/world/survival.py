@@ -205,6 +205,9 @@ def present(char, edge):
     if "region" in edge:
         from app.domains.world import expedition
         visible = dict(edge)
+        if edge.get("mire"):
+            from app.domains.world import mire060
+            return mire060.present(char, visible)
         expedition.restore_scene(visible)
         return expedition.present(char,visible)
     event = catalog.get(edge.get("event"))
@@ -236,7 +239,7 @@ def lose(bag, ratio):
     return lost
 
 
-async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0):
+async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_house=None):
     now = int(time.time())
     if defeated:
         # Keep at least one unit when more than one was gathered.
@@ -263,6 +266,9 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0):
         from app.domains.world import expedition
         title = expedition.regions[edge["region"]]["name"]
         notes += expedition.settle(char,raw,edge,defeated)
+        if edge.get("mire"):
+            from app.domains.world import mire060
+            notes.append(mire060.settle(char, raw, edge, defeated, mire_house))
     granted = []
     for code, item in edge["bag"].items():
         await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
@@ -274,6 +280,10 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0):
         "defeated": defeated, "lostOnReturn": lost_on_return,
         "credited": raw.get("road_count", 0) > roads_before,
     }
+    if edge.get("mire"):
+        mire060.save_receipt(char, raw)
+        if raw["mire060"].get("clue") and raw["mire060"]["outcome"] in {"A_FULL", "B_PARTIAL"}:
+            notes.append("Чёрный Мор · снят ремень старосты с межевой сваи")
     summary = ", ".join(f"{x['name']} ×{x['qty']}" for x in edge["bag"].values()) or "без добычи"
     prefix = "Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение."
     raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))
@@ -405,7 +415,7 @@ async def resolve(db, char, raw, edge, choice):
         await finish(db,char,raw,edge,True)
 
 
-async def advance(db, char, action):
+async def advance(db, char, action, *, story_flags=(), mire_house=None):
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     now = int(time.time())
@@ -418,13 +428,22 @@ async def advance(db, char, action):
         rest(char, raw, now, warmth(flags, raw, now))
         if flags.get("stove044", {}).get("until", 0) > now:
             char.has_chill = False
-        if action.startswith("tale:"):
+        if action.startswith("mire:"):
+            from app.domains.world import mire060
+            check(mire060.eligible(raw, story_flags), "Сначала заверши первую дорогу")
+            mire060.at_home(char, raw, action)
+        elif action.startswith("tale:"):
             from app.domains.world import expedition
             check(not recovery(raw) and char.status==CharacterStatus.IDLE,"Сначала восстановись")
             await expedition.shelter(db,char,raw,action)
         elif action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             area = action.removeprefix("depart:")
+            mire = area == "mire"
+            if mire:
+                from app.domains.world import mire060
+                check(mire060.eligible(raw, story_flags), "Сначала заверши первую дорогу")
+                area = f"road:{mire060.INDEX}:0"
             road = area.startswith("road:")
             if road:
                 route = area
@@ -451,9 +470,15 @@ async def advance(db, char, action):
                 edge.update(alarm=raw["alarm"], notice="Звон привлёк тени · повышенный риск")
             if road:
                 from app.domains.world import expedition
-                expedition.start(raw,edge,route,await inventory(db,char))
+                if mire:
+                    mire060.start(raw, edge, await inventory(db, char), warm=not char.has_chill)
+                else:
+                    expedition.start(raw,edge,route,await inventory(db,char))
             check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             raw["edge"] = edge
+    elif edge.get("mire"):
+        from app.domains.world import mire060
+        await mire060.advance(db, char, raw, edge, action, mire_house)
     elif "region" in edge:
         from app.domains.world import expedition
         expedition.restore_scene(edge)

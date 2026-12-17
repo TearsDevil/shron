@@ -61,6 +61,7 @@ jobs:
           BOT_TOKEN=123456:LOCAL_TEST_BOT python -m uvicorn app.main:app --port 58000 &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58000/ready
           for width in 320 390 402; do CHROME=$(which google-chrome) node qa/craft.mjs "$width"; done
+          for width in 320 390 402; do BOT_TOKEN=123456:LOCAL_TEST_BOT CHROME=$(which google-chrome) node qa/mire060.mjs "$width"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

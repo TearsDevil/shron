@@ -1,4 +1,4 @@
-from app.domains.world import survival
+from app.domains.world import mire060, survival
 from app.domains.world.edge import advance, present
 import json
 import math
@@ -15,7 +15,7 @@ from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
-from app.models.game import CharacterGender, HutRoom, Item, ItemCategory
+from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
 router = APIRouter(prefix="/v030", tags=["Последний очаг"])
 engine = StoryEngine030(json.loads((settings.game_data_dir / "prologue_030.json").read_text()))
@@ -72,6 +72,9 @@ def view(char):
             if raw.get("return_summary"):
                 result["returnSummary"] = raw["return_summary"]
         result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
+        mire = mire060.state(raw, st.server_flags, result["trust"])
+        if mire:
+            result["mire"] = mire
         result["position"]=raw.get("position", [185,765])
         if result["room"]=="izba" and not shared_hut.is_point_walkable(tuple(result["position"])):
             result["position"]=[185,765]
@@ -109,7 +112,15 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
 
 @router.post("/command")
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    # Same lock order as shared-stock actions and scheduled night combat: hut, character, items.
+    house = None
+    if body.action in {"home", "mire:return"}:
+        hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
+        if hut_id is not None:
+            house = await db.get(Hut, hut_id, with_for_update=True)
     char = await load_character(db, user_id, lock=True)
+    if house is not None and char.hut_id != house.id:
+        raise HTTPException(409, "Состав избы изменился")
     current = view(char)
     if body.revision != current["revision"]:
         return current
@@ -123,8 +134,9 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     if current["done"] and (char.narrative or {}).get("arrive_at",0) > time.time():
         raise HTTPException(409,"Сначала закончи путь")
     if current["done"] and ((active and active.get("area")) or
-                            (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:"))))):
-        await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action)
+                            (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:","mire:"))))):
+        await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action,
+                               story_flags=st.server_flags, mire_house=house)
         if not active or not (char.narrative or {}).get("edge"):
             await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)
         return view(char)

@@ -1,8 +1,8 @@
 {
-  "version": "0.5.21",
-  "rollback": "1218f302e7015ffc90e8a5f1be66a0f88eb624de",
-  "rollback_deploy": "dep-dchst11ksfps73acgobg",
+  "version": "0.6.0",
+  "rollback": "3eaf5f24954945c2eeee0804b1334c7c7877058e",
+  "rollback_deploy": "dep-dchu22ou01pc73c9tdg0",
   "revision": "0003_last_hearth",
-  "requires": "0.5.20",
-  "changes": "Иллюстрированные походы и карта; книга летописи и летопись избы; изображения и новая раскладка верстака. Без изменений механики и схемы БД."
+  "requires": "0.5.21",
+  "changes": "Акт II: Борислав, старая гать Гнилой Топи и четыре исхода. Без миграций, сброса или открытия ярусов."
 }
