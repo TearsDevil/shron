@@ -18,6 +18,34 @@ def test_links_and_choices():
                 assert not o.get("injury") or o["injury"] in x.cfg["wounds"]
 
 
+def test_map_previews_tell_existing_rules_without_mutating_save():
+    from copy import deepcopy
+    raw = {"road_count": 4, "road_flags": ["FLAG_045_SAVED_MIRE_TRAVELER"],
+           "rescue_turn": 1, "edge": {"region": 7, "mode": 1, "encounter": "pending"}}
+    original = deepcopy(raw)
+    mapped = x.plan(raw)["regions"]
+    assert raw == original
+    assert [r["name"] for r in mapped] == [r["name"] for r in x.regions]
+    assert sorted(r["step"] for r in mapped if r["main"]) == list(range(1, 6))
+    assert {r["step"] for r in mapped if not r["main"]} == {2, 3}
+    for actual, preview in zip(x.regions, mapped):
+        assert preview["lock"] == x.lock(raw, actual)
+        assert preview["countNeeded"] == actual["need"]
+        assert preview["purpose"] and len(preview["loot"]) == 3
+        assert {it["code"] for it in preview["loot"]} <= x.regional_loot(actual["id"])
+        assert all(it["name"] == survival.materials[it["code"]]["name"] for it in preview["loot"])
+    assert mapped[6]["clueRequired"] and not mapped[6]["clueFound"] and mapped[6]["lock"]
+    assert not mapped[7]["lock"]
+    raw["road_flags"].append("FLAG_045_MEZHA_CLUE_FOUND")
+    assert x.plan(raw)["regions"][6]["clueFound"]
+    assert not x.plan(raw)["regions"][6]["lock"]
+    assert x.saga.hints(raw,x.regions) == x.plan(raw)["hints"]
+    for region_id, hint in x.saga.hint_entries(raw, x.regions):
+        targets = [i for i, r in enumerate(x.regions) if r["id"] == region_id]
+        if targets:
+            assert hint in mapped[targets[0]]["hints"]
+
+
 @pytest.mark.parametrize("phase",["day","night"])
 def test_starter_routes(phase):
     raw={}

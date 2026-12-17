@@ -127,7 +127,7 @@ def offer(raw,where,phase):
             yield e
 
 
-def hints(raw,regions):
+def hint_entries(raw,regions):
     result=[]
     names={r["id"]:r["name"] for r in regions}
     for c in chains.values():
@@ -141,6 +141,10 @@ def hints(raw,regions):
         wait=max(0,turn-raw.get("road_turn",0))
         phase=spawn["time_of_day"]
         when="ночью" if "day" not in phase else "днём" if "night" not in phase else ""
-        result.append(" · ".join(filter(None,[c["title"],names.get(e["region_id"],"У очага"),when,
-                     f"осталось походов {wait}" if wait else ""])))
+        result.append((e["region_id"], " · ".join(filter(None,[c["title"],names.get(e["region_id"],"У очага"),when,
+                     f"осталось походов {wait}" if wait else ""]))))
     return result
+
+
+def hints(raw,regions):
+    return [label for _,label in hint_entries(raw,regions)]

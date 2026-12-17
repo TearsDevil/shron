@@ -1,4 +1,5 @@
 import {Talk} from "./Talk";
+import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
 import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
@@ -9,7 +10,7 @@ import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 
-type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:{name:string;tier:number;enemy:string;lock:string}[]};
+type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
   roads?:Roads;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
@@ -273,20 +274,15 @@ export function MobileShell030() {
 
 const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]];
 const signs=["tracks","marsh","ashes","idol"];
-const cartography:Record<string,string>={
- "Чернолесье":"forest","Гнилая топь":"mire","Заброшенный погост":"crosses","Каменная межа":"stones",
- "Мёртвая деревня":"village","Затопленная мельница":"mill","Капище расколотого Идола":"idol","Разлом под корнями":"rift"
-};
 function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action:string)=>void}){
  const [mode,select]=useState(0);
- const [region,pick]=useState(0);
+ const [region,pick]=useState(()=>recommendedRegion(roads.regions,roads.completed));
  const r=roads.regions[region], f=roads.formats[mode];
  const me=useGameStore(s=>s.snapshot!.me);
  const gear=me.inventory.filter(i=>i.equipped_slot);
  const supplies=me.inventory.filter(i=>i.category==="CONSUMABLE");
  const weapon=gear.some(i=>i.category==="WEAPON"&&i.durability>0&&i.template_code!=="knotted_cudgel");
  const armor=gear.some(i=>i.category==="ARMOR"&&i.durability>0);
- const needed=r.tier>=3&&!weapon?"Надень исправное оружие лучше дубины":r.tier>=4&&!armor?"Надень исправную броню":"";
  return <div className="roads">
    {!!roads.home.length && <h2>У очага</h2>}
    {roads.home.map(tale=><details key={tale.title} className="tale"><summary>{tale.title}</summary>
@@ -295,23 +291,7 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    {roads.last && <details className="tale" key={roads.last} open={!!roads.last.includes(" · ")}><summary>Последняя запись</summary><p>{roads.last}</p></details>}
    {!!(roads.hints.length+roads.finished.length) && <details className="tale"><summary>Нити судьбы · завершено {roads.finished.length}/12</summary>
    {roads.hints.map(h=><p key={h}>{h}</p>)}{roads.finished.map(h=><p key={h}>✓ {h}</p>)}</details>}
-   <h2>Куда идём?</h2>
-   <div className="region-map" role="group" aria-label="Начало пути">
-     {roads.regions.map((place,i)=>{
-       const key=cartography[place.name]||"parchment";
-       const scene=key==="idol"&&!place.lock?"stones":key;
-       return <button type="button" key={place.name} aria-pressed={region===i} onClick={()=>pick(i)}>
-         <img alt="" src={"/assets/0510/"+scene+".jpg"}/>
-         <span>{place.name}</span>
-         {place.lock&&<small>Закрыто</small>}
-       </button>
-     })}
-   </div>
-   <div className="danger-band" role="status">
-     <strong>{r.name}</strong> · Опасность {r.tier}
-     <span aria-hidden="true">{roads.regions.slice(0,r.tier).map((_,i)=><i key={i}/>)}</span>
-     <small>{r.enemy} · Пройдено маршрутов {roads.completed}</small>
-   </div>
+   <ExpeditionMap regions={roads.regions} region={region} completed={roads.completed} gear={{weapon,armor}} pick={pick}>
    <div className="road-options">{roads.formats.map((item,i)=>
      <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
    <details className="tale"><summary>В дорогу</summary>
@@ -320,11 +300,9 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
      {gear.map(i=><p key={i.id}><Goods code={i.template_code} name={i.name}/> <Gauge value={i.durability} max={i.max_durability} type="wear"/></p>)}
      {!supplies.length?"Расходников нет":supplies.map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> ×{i.quantity} </span>)}
    </details>
-   {r.lock?<p>{r.lock}</p>:needed?<p>{needed} · открой сумку в избе</p>:<>
-
-     <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
-     <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
-   </>}
+   <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
+   <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
+   </ExpeditionMap>
  </div>
 }
 type Edge={road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];

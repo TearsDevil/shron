@@ -1,8 +1,9 @@
 {
-  "version": "0.5.17",
-  "rollback": "cf693c0dc321ab7275dc34d7b400a4b8b787d024",
-  "rollback_deploy": "dep-dchomkqvcj2c73cojudg",
+  "version": "0.5.18",
+  "status": "draft_pending_0517_production",
+  "rollback": null,
+  "rollback_deploy": null,
   "revision": "0003_last_hearth",
-  "requires": "0.5.16",
-  "changes": "Расстановка печи, дров и ларя; предварительная загрузка клети. Без миграций и изменений баланса."
+  "requires": "0.5.17",
+  "changes": "Сюжетная дорога и боковые тропы, видимая добыча и требования. Без миграций, изменений маршрутов и баланса."
 }
