@@ -42,14 +42,15 @@ async function scenario(width,height){
   assert.equal(r.status(),200,action+" "+await r.text());metrics.commands++;return r.json();
  };
 
- const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const page=await ctx.newPage();
  page.setDefaultTimeout(17000);
  const errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  page.on("response",r=>{if(r.status()>=400&&(/\.(webp|png|jpg)(\?|$)/i.test(r.url())))errors.push(r.url());});
- await page.route("https://telegram.org/**",r=>r.fulfill({body:""}));
- await page.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:""}));
- await page.addInitScript(data=>{if(location.pathname==="/mire063.html")return;window.Telegram={WebApp:{initData:data,platform:"ios",ready(){},expand(){},
+ await ctx.route("https://telegram.org/**",r=>r.fulfill({body:""}));
+ await ctx.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:""}));
+ await ctx.addInitScript(data=>{if(location.pathname==="/mire063.html")return;window.Telegram={WebApp:{initData:data,platform:"ios",ready(){},expand(){},
   isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},
   disableVerticalSwipes(){},requestFullscreen(){}}};},initData);
 
@@ -359,7 +360,7 @@ async function scenario(width,height){
    metrics.activeElapsedSeconds=Math.round((performance.now()-started)/1000);
    if(out)writeFileSync(join(out,width+"-natural-metrics.json"),JSON.stringify(metrics,null,2));
    console.log("NATURAL",JSON.stringify(metrics));
-   await page.close();
+   await ctx.close();
  }
 }
 try{
