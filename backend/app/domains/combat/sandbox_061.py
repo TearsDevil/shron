@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from app.domains.combat import gear_062
+from app.domains.combat import gear_062, supplies_062
 
 KEY = "_combat061"
 TURN_LIMIT = 30
@@ -11,7 +11,7 @@ TONICS = 2
 REWARD = {"code": "combat061_training_mark", "name": "Знак учебного боя", "quantity": 1}
 ACTION_IDS = ("start", "attack", "heavy", "guard", "dodge", "tonic", "retreat")
 ACTIVE = ACTION_IDS[1:]
-COST = {"start": 0, "attack": 7, "heavy": 22, "guard": 0, "dodge": 12, "tonic": 0, "retreat": 0}
+COST = {"start": 0, "attack": 7, "heavy": 22, "guard": 0, "dodge": 12, "tonic": 0, "retreat": 0, "use": 0}
 NAMES = {"start": "Начать бой", "attack": "Удар", "heavy": "Сильный удар",
          "guard": "Защита", "dodge": "Уклонение", "tonic": "Выпить настой", "retreat": "Отступить"}
 INTENTS = ("strike", "heavy", "brace")
@@ -48,7 +48,7 @@ def initial(loadout=None, enemy_profile="pressure"):
             "enemyHp": doctrine["hp"] if rules == 62 else ENEMY_HP,
             "intent": doctrine["pattern"][0] if rules == 62 else "strike", "pose": "idle",
             "lastEvent": None, "rewardEarned": False, "rules": rules, "enemyProfile": enemy_profile,
-            "reward": None, "loadout": loadout, "effect": None,
+            "reward": None, "loadout": loadout, "effect": None, "poison": 0, "selectedSupplies": {},
             "condition": {"weapon": loadout.get("weaponCondition"), "armor": loadout.get("armorCondition")}}
 
 
@@ -83,13 +83,16 @@ def condition_bonus(base, percent):
 
 def view(state):
     effect = state.get("effect")
+    effects = [{"id": effect, "label": EFFECTS[effect], "turnsRemaining": 1}] if effect else []
+    if state.get("poison", 0) > 0 and state["status"] == "active":
+        effects.append({"id": "poisoned", "label": "Отравление", "turnsRemaining": state["poison"]})
     is_062 = state.get("rules", 61) == 62
     profile = next(p for p in gear_062.doctrines() if p["id"] == state.get("enemyProfile","pressure"))
     payload = {"revision": state["revision"], "status": state["status"], "round": state["round"],
             "player": {"hp": state["hp"], "maxHp": state["loadout"]["hp"],
                        "stamina": state["stamina"], "maxStamina": state["loadout"]["stamina"],
                        "tonics": state["tonics"],
-                       "effects": [{"id": effect, "label": EFFECTS[effect], "turnsRemaining": 1}] if effect else [],
+                       "effects": effects,
                        "condition": deepcopy(state.get("condition") or {"weapon": None, "armor": None})},
             "enemy": {"name": "Гатейник", "hp": state["enemyHp"], "maxHp": gear_062.DOCTYPE[profile["id"]]["hp"] if is_062 else ENEMY_HP,
                       "pose": state["pose"], "intent": {"id": state["intent"], "label": TELEGRAPH[state["intent"]]}},
@@ -103,9 +106,9 @@ def view(state):
     return payload
 
 
-def advance(state, action, loadout=None, enemy_profile="pressure"):
+def advance(state, action, loadout=None, enemy_profile="pressure", consumable=None):
     """Return one new state. A failed action never mutates its input."""
-    why = reason(state, action)
+    why = supplies_062.reason(state, consumable) if action == "use" else reason(state, action)
     if why:
         raise InvalidAction(why)
     nxt = deepcopy(state)
@@ -116,7 +119,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure"):
                      rewardEarned=nxt["rewardEarned"], lastEvent="Гатейник преградил путь. Следи за его замахом.")
         return fresh
     if action == "retreat":
-        nxt.update(status="retreated", pose="idle", effect=None, lastEvent="Ты отступил. Награды за этот бой нет.")
+        notice = "Ты отступил. Награды за этот бой нет."
+        if state.get("rules") == 62:
+            notice += " Использованные припасы не возвращаются."
+        nxt.update(status="retreated", pose="idle", effect=None, lastEvent=notice)
         return nxt
 
     intent = state["intent"]
@@ -155,6 +161,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure"):
                 else:
                     dealt = {"pierce": 26, "slash": 23, "blunt": 31}[damage_type] + power
             action_note = "Ты пробил защиту"
+    elif action == "use":
+        action_note = supplies_062.apply(nxt, consumable)
     elif action == "tonic":
         recovered = min(28, stats["hp"] - nxt["hp"])
         nxt["hp"] += recovered
@@ -173,6 +181,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure"):
         return nxt
 
     pose = "hurt" if dealt else "idle"
+    toxic = 2 if is_062 and nxt.get("poison", 0) else 0
+    if toxic:
+        nxt["hp"] = max(0, nxt["hp"] - toxic)
+        nxt["poison"] -= 1
     if intent == "brace":
         pose = "hurt" if action == "heavy" else "defend"
     else:
@@ -195,11 +207,15 @@ def advance(state, action, loadout=None, enemy_profile="pressure"):
             nxt["hp"] = max(0, nxt["hp"] - received)
             if condition["armor"] is not None:
                 condition["armor"] = max(0, condition["armor"] - (12 if intent == "heavy" else 7))
+            if is_062 and profile == "bulwark" and intent == "heavy" and action != "guard":
+                nxt["poison"] = 2
         if not dealt or (received and intent == "heavy"):
             pose = "attack"
 
     if not nxt["hp"]:
-        nxt.update(status="defeat", pose="attack", effect=None, lastEvent="Ты проиграл. Герой и настоящие припасы не пострадали.")
+        notice = ("Ты проиграл. Герой и снаряжение не пострадали; использованные припасы не возвращаются."
+                  if is_062 else "Ты проиграл. Герой и настоящие припасы не пострадали.")
+        nxt.update(status="defeat", pose="attack", effect=None, lastEvent=notice)
         return nxt
     if nxt["round"] >= TURN_LIMIT:
         nxt.update(status="retreated", pose="idle", effect=None, lastEvent="Учебный бой завершён по лимиту ходов.")
@@ -210,6 +226,6 @@ def advance(state, action, loadout=None, enemy_profile="pressure"):
     nxt["stamina"] = min(stats["stamina"], nxt["stamina"] + (18 if action == "guard" else 5))
     nxt["pose"] = "warning" if action in {"guard", "dodge"} and nxt["intent"] == "heavy" else pose
     parts = [piece for piece in (action_note, f"Урон Гатейнику: {dealt}" if dealt else "",
-                                f"Получено урона: {received}" if received else "") if piece]
+                                f"Получено урона: {received}" if received else "", f"Отравление: {toxic}" if toxic else "") if piece]
     nxt["lastEvent"] = " · ".join(parts) or "Гатейник выжидает."
     return nxt

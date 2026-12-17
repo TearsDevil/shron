@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     enable_combat_061: bool = False
+    enable_combat_062_inventory: bool = False
     tz: str = "Europe/Moscow"
     secret_key: str = "skhron_dev_secret_key_change_in_prod"
     admin_reload_token: str = "change_me_super_secret_admin_token"

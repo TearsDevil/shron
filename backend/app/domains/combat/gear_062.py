@@ -49,7 +49,7 @@ def projected(item, fallback):
 
 def build_loadout(items):
     def item_quality(item):
-        return (bounded(item.quality_score, 100), condition(item), str(item.id))
+        return (condition(item) > 0, bounded(item.quality_score, 100), condition(item), str(item.id))
     equipped = {}
     for item in items:
         if not item.equipped_slot or item.quantity < 1:
@@ -86,7 +86,8 @@ def build_loadout(items):
     elif profile == "heavy":
         costs.update(attack=8, heavy=25, dodge=17)
     protective = [r for r in armor_rows if r["protection"]]
-    armor_condition = min((r["condition"] for r in protective), default=None)
+    armor_condition = min((r["condition"] for r in protective if r["condition"] > 0),
+                          default=0 if protective else None)
     return {"rules": 62, "profile": profile, "damageType": effective_type, "power": min(8, power),
             "armorPoints": min(10, defense), "weight": pieces_weight, "initiative": initiative,
             "weapon": projected(weapon, weap_name) if weapon else None, "armor": armor_rows,
