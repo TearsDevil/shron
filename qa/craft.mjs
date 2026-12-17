@@ -509,7 +509,7 @@ try {
     await b.locator(".neighbor small").filter({hasText:"Родан"}).waitFor();
     await a.locator(".fixture.stove").click();
     await b.waitForFunction(()=>{
-      const rod=[...document.querySelectorAll(".neighbor")].find(el=>el.querySelector("small")?.textContent==="Родан");
+      const rod=[...document.querySelectorAll(".neighbor")].find(el=>el.querySelector("small")?.textContent?.split(" · ",1)[0]==="Родан");
       return rod && Math.abs(parseFloat(rod.style.left)-187/5.4)<.1 && Math.abs(parseFloat(rod.style.top)-651/9.6)<.1;
     });
     await a.getByText(/Уложить растопку/).click();
