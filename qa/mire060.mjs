@@ -103,7 +103,11 @@ try {
  await click("Расспросить о знаке");
  if(width===320){
    await click("Собраться в Топь");
+   const retryTrip=page.waitForResponse(r=>r.url().endsWith("/v030/command")&&
+     r.request().postDataJSON().action==="depart:mire");
    await click("Выйти к старой гати");
+   assert.equal((await retryTrip).status(),200);
+   await forest.getByRole("button",{name:/Идти · Старая гать/}).waitFor();
    assert.equal((await read()).edge.mire,"approach");
  }else{
    await npc.getByText(/Укрепи сруб/).waitFor();
