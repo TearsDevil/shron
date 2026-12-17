@@ -1,0 +1,70 @@
+name: Shron 0.6.4 release checks
+on:
+  pull_request:
+    branches: [main]
+    paths: ['backend/**','frontend/**','game_data/**','qa/**','.github/workflows/shron-release-064.yml']
+permissions:
+  contents: read
+concurrency:
+  group: release-064-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  release:
+    if: github.head_ref == 'release/0.6.4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: shron_mire063_releaseqa
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:test@127.0.0.1:5432/shron_mire063_releaseqa
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:test@127.0.0.1:5432/shron_mire063_releaseqa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Production client and TypeScript
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          test ! -f dist/mire063.html
+          test ! -f dist/combat061.html
+      - name: Server and PostgreSQL on isolated schema
+        run: |
+          cd backend
+          pip install .
+          alembic upgrade head
+          pytest -q -rs
+      - name: Signed production smoke across three mobile sizes
+        env:
+          APP_ENV: production
+          MIRE063_MODE: "on"
+          ENABLE_MIRE063_LIVE: "true"
+          # These are disposable credentials; the demo bot does not exist.
+          BOT_TOKEN: 123456:LOCAL_TEST_BOT
+          SECRET_KEY: release-064-only-local-github-smoke-no-other-use
+          DATABASE_URL: postgresql+asyncpg://postgres:test@127.0.0.1:5432/shron_release064_tech_ci
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U postgres shron_release064_tech_ci
+          (cd backend && alembic upgrade head)
+          npm install --no-save playwright-core
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58064 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58064/ready
+          CHROME="$(which google-chrome)" node qa/mire064_live_smoke.mjs
