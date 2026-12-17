@@ -9,6 +9,7 @@ import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
+import "../styles/expedition-panels.css";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
@@ -240,22 +241,31 @@ export function MobileShell030() {
         <input maxLength={32} aria-label="Имя" placeholder="Имя" value={name} onChange={e=>rename(e.target.value)}/>
         <button className="primary" disabled={busy || !name.trim()} onClick={()=>command(choice.id)}>Начать историю</button>
       </section>
-    : state.done && packing ? <section className="story-panel prep">
+    : state.done && packing ? <section className="story-panel prep expedition-panel">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
+        {(state.fever || state.alarm || state.poison>0 || state.recover>0) && <aside className="expedition-warning" aria-label="Перед выходом" role="status">
+          {state.fever && <p>Лихорадка · расход сил на действия +25%</p>}
+          {state.alarm && <p>Пепельный звон · на погосте опаснее</p>}
+          {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
+          {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
+        </aside>}
         {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
-        <h2>Снаряжение</h2>
-        <p>{player.inventory.filter(i=>i.equipped_slot).map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> {i.durability}/{i.max_durability} </span>)} </p>
-        <div className="loot">{["dry_branch","bast"].filter(code=>player.inventory.some(i=>i.template_code===code&&i.quantity>0)).map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
-        {player.inventory.some(i=>i.category==="CONSUMABLE"&&i.quantity===1&&["field_wrap","tonic","antivenom","trail_ration","dried_catch"].includes(i.template_code)) && <details><summary>Припасы · использовать в сумке</summary>
-          {player.inventory.filter(i=>i.category==="CONSUMABLE").map(i=><Goods key={i.id} code={i.template_code} name={i.name}/>)}</details>}
-        <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>
-        {state.fever && <small>Лихорадка · расход сил на действия +25%</small>}
-        {state.alarm && <small>Пепельный звон · на погосте опаснее</small>}
-        {!!state.tracks?.length && <details><summary>Сюжетные следы</summary>{state.tracks.map(t=><small key={t}>{t}</small>)}</details>}
-        {!!state.poison && <small>Яд · ещё походов {state.poison}. Действия дороже на 1.</small>}
-        <button disabled={busy} onClick={()=>command("rest")}>Отдохнуть{house.hearth?.seconds?" в тепле":""}</button>
-        {state.recover>0 && <small>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</small>}
-        <button onClick={()=>store().setActiveModal("BAG")}>Сменить снаряжение</button>
+        <ExpeditionFold title="В дорогу" preview="Снаряжение и припасы">
+          <p>Здоровье {player.hp}/{player.max_hp} · силы {player.stamina}/{player.max_stamina}</p>
+          {!player.inventory.some(i=>i.equipped_slot) && <p>Снаряжение не надето.</p>}
+          {player.inventory.filter(i=>i.equipped_slot).map(i=><p key={i.id}><Goods code={i.template_code} name={i.name}/> <Gauge value={i.durability} max={i.max_durability} type="wear"/></p>)}
+          <div className="loot">{["dry_branch","bast"].filter(code=>player.inventory.some(i=>i.template_code===code&&i.quantity>0)).map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
+          {player.inventory.some(i=>i.category==="CONSUMABLE")?<><p>Расходники · использовать в сумке</p>
+            <div className="loot">{player.inventory.filter(i=>i.category==="CONSUMABLE").map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> ×{i.quantity}</span>)}</div></>:<p>Расходников нет.</p>}
+          <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>
+        </ExpeditionFold>
+        {!!state.tracks?.length && <ExpeditionFold title="Сюжетные следы" preview={`Записей: ${state.tracks.length}`}>
+          <ul>{state.tracks.map(t=><li key={t}>{t}</li>)}</ul>
+        </ExpeditionFold>}
+        <div className="prep-actions">
+          <button disabled={busy} onClick={()=>command("rest")}>Отдохнуть{house.hearth?.seconds?" в тепле":""}</button>
+          <button onClick={()=>store().setActiveModal("BAG")}>Сменить снаряжение</button>
+        </div>
         <h2>Ближние тропы</h2>
         {areas.map(([id,title],i)=><button key={id} className="destination" disabled={busy||i>=house.season_chapter||state.recover>0||player.stamina<7}
           onClick={()=>command("depart:"+id)}><img src={"/assets/042/"+signs[i]+".webp"} alt=""/> {title} · {["звери","яд","износ","раны"][i]}
@@ -279,32 +289,38 @@ export function MobileShell030() {
 
 const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]];
 const signs=["tracks","marsh","ashes","idol"];
+function ExpeditionFold({title,preview,children,expanded=false}:{
+ title:string;preview?:string;children:React.ReactNode;expanded?:boolean;
+}){
+ return <details className="expedition-fold" open={expanded||undefined}>
+   <summary><span className="fold-label"><strong>{title}</strong>{preview&&<small>{preview}</small>}</span><span className="fold-chevron" aria-hidden="true"/></summary>
+   <div className="fold-content">{children}</div>
+ </details>
+}
 function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action:string)=>void}){
  const [mode,select]=useState(0);
  const [region,pick]=useState(()=>recommendedRegion(roads.regions,roads.completed));
  const r=roads.regions[region], f=roads.formats[mode];
  const me=useGameStore(s=>s.snapshot!.me);
  const gear=me.inventory.filter(i=>i.equipped_slot);
- const supplies=me.inventory.filter(i=>i.category==="CONSUMABLE");
  const weapon=gear.some(i=>i.category==="WEAPON"&&i.durability>0&&i.template_code!=="knotted_cudgel");
  const armor=gear.some(i=>i.category==="ARMOR"&&i.durability>0);
  return <div className="roads">
-   {!!roads.home.length && <h2>У очага</h2>}
-   {roads.home.map(tale=><details key={tale.title} className="tale"><summary>{tale.title}</summary>
-     <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
-   </details>)}
-   {roads.last && <details className="tale" key={roads.last} open={!!roads.last.includes(" · ")}><summary>Последняя запись</summary><p>{roads.last}</p></details>}
-   {!!(roads.hints.length+roads.finished.length) && <details className="tale"><summary>Нити судьбы · завершено {roads.finished.length}/12</summary>
-   {roads.hints.map(h=><p key={h}>{h}</p>)}{roads.finished.map(h=><p key={h}>✓ {h}</p>)}</details>}
+   {!!(roads.home.length+roads.hints.length+roads.finished.length+Number(!!roads.last)) && <div className="expedition-notes" role="group" aria-label="Путевые записи">
+     {roads.last && <ExpeditionFold key={roads.last} title="Последняя запись" preview={roads.last.split(" · ")[0]}>
+       <p>{roads.last}</p>
+     </ExpeditionFold>}
+     {!!(roads.hints.length+roads.finished.length) && <ExpeditionFold title="Нити судьбы" preview={`Следов: ${roads.hints.length} · ${roads.finished.length}/12`}>
+       {!!roads.hints.length&&<ul className="expedition-story-list" aria-label="Следы">{roads.hints.map(h=><li key={h}>{h}</li>)}</ul>}
+       {!!roads.finished.length&&<ul className="expedition-story-list" aria-label="Завершено">{roads.finished.map(h=><li key={h}>✓ {h}</li>)}</ul>}
+     </ExpeditionFold>}
+     {roads.home.map(tale=><ExpeditionFold key={tale.title} title={tale.title} preview="История у очага">
+       <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
+     </ExpeditionFold>)}
+   </div>}
    <ExpeditionMap regions={roads.regions} region={region} completed={roads.completed} gear={{weapon,armor}} pick={pick}>
    <div className="road-options">{roads.formats.map((item,i)=>
      <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
-   <details className="tale"><summary>В дорогу</summary>
-     <p>Здоровье {me.hp}/{me.max_hp} · силы {me.stamina}/{me.max_stamina}</p>
-     {!gear.length&&<p>Снаряжение не надето.</p>}
-     {gear.map(i=><p key={i.id}><Goods code={i.template_code} name={i.name}/> <Gauge value={i.durability} max={i.max_durability} type="wear"/></p>)}
-     {!supplies.length?"Расходников нет":supplies.map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> ×{i.quantity} </span>)}
-   </details>
    <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
    <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
    </ExpeditionMap>
@@ -325,23 +341,26 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
      {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
  }
- return <section className="story-panel forest" key={e.event?.title||e.visited.length}>
+ return <section className="story-panel forest expedition-panel" key={e.event?.title||e.visited.length}>
    {e.road && <div className="road-hud">
      <div className="route-heading"><strong>{e.title}</strong><span>{e.solved||0} из {e.limit}</span></div>
      {!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}
      <small>Здоровье {e.hp} · Силы {e.energy}</small>
      <small>Ран {e.wounds}{e.bleed?" · Кровотечение":""}{e.curse?" · Проклятие на "+e.curse+" шага":""}</small>
-     <details><summary>Снаряжение и припасы · {e.supplies?.length}</summary>
+     <ExpeditionFold title="Снаряжение и припасы" preview={`Снаряжение: ${e.gear?.length??0} · Расходники: ${e.supplies?.length??0}`}>
        {e.gear?.map((i,n)=><p key={n}>{i.name} <Gauge value={i.now} max={i.maximum} type="wear"/></p>)}
        {e.gear?.some(i=>i.now<i.maximum) && btn("mend","Подлатать · железная полоса",0,"",{iron_strip:1})}
        {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
-     </details>
+       {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
+     </ExpeditionFold>
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
    {e.notice && <p role="status" className="road-notice">{e.notice}</p>}
    {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      {e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
-       <details><summary>Осмотреться</summary><p>{e.event.description}</p></details></> : <p>{e.event.description}</p>}
+       <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
+       : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>
+       : <p className="expedition-scene-text">{e.event.description}</p>}
      <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies))}</div></>:
      e.road ? <>
        {e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?

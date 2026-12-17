@@ -1,0 +1,25 @@
+/* Expedition folds are controls, not inline disclosure text over the scenery. */
+.hearth .expedition-panel .expedition-fold{min-width:0;margin:6px 0;border:1px solid #8a653d;border-radius:6px;background:#1a110cec;color:#f5e1c0}
+.hearth .expedition-panel .expedition-fold > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 10px;cursor:pointer;background:linear-gradient(115deg,#533418d9,#302013e8);border-radius:5px;color:#ffe7bd;line-height:1.2}
+.expedition-fold > summary::-webkit-details-marker{display:none}
+.hearth .expedition-panel .expedition-fold > summary:focus-visible{outline:2px solid #ffdc97;outline-offset:-2px}
+.expedition-fold .fold-label{display:block;min-width:0}
+.hearth .expedition-panel .expedition-fold .fold-label small{display:block;margin-top:3px;color:#e5c597;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px/1.25 system-ui,sans-serif;letter-spacing:0}
+.expedition-fold .fold-chevron{flex:none;width:9px;height:9px;margin:0 3px 4px 1px;border-right:2px solid #ffda92;border-bottom:2px solid #ffda92;transform:rotate(45deg)}
+.expedition-fold[open] .fold-chevron{margin-block:4px 0;transform:rotate(225deg)}
+.hearth .expedition-panel .expedition-fold[open]>summary{box-shadow:inset 0 -1px #8a653d;border-radius:5px 5px 0 0}
+.hearth .expedition-panel .fold-content{padding:9px 10px;color:#fae8c9;overflow-wrap:break-word}
+.hearth .expedition-panel .fold-content p{margin:4px 0;line-height:1.5}
+.expedition-panel .fold-content ul{padding-inline-start:18px;margin:4px 0;line-height:1.4}
+.expedition-story-list li + li{margin-top:7px}
+.hearth .expedition-panel .fold-content button{display:block;width:100%;margin-top:6px;min-height:44px;text-align:left;overflow-wrap:break-word}
+.expedition-notes{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:5px 10px}
+.hearth .expedition-panel .expedition-notes .expedition-fold{margin:0}
+.expedition-notes .expedition-fold:is([open],:only-child){grid-column:1/-1}
+.hearth .expedition-panel .expedition-notes .fold-label strong{font-size:14px}
+.hearth .expedition-panel .expedition-warning{clear:both;margin:7px 0;padding:5px 9px;border-left:3px solid #c69356;background:#402418e8;color:#ffe2b7}
+.hearth .expedition-panel .expedition-warning p{margin:4px 0;font-size:14px;line-height:1.35}
+.hearth .expedition-panel .prep-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.hearth .expedition-panel .prep-actions button{margin:0;min-height:44px;padding-inline:5px;line-height:1.2;overflow-wrap:break-word}
+.hearth .forest .expedition-scene-text{padding:9px 10px;background:#21150eed;border:1px solid #755131;border-radius:5px;line-height:1.5;color:#f9e7c8}
+.hearth .expedition-panel .fold-content .loot{flex-wrap:wrap}
