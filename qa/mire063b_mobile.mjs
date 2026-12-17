@@ -170,6 +170,7 @@ async function scenario(width,height){
    s=await select("home");assert.equal(s.atHut,true);
    assert.equal(s.bossDiscovered,true);assert.equal(s.clues.length,3);
    await page.reload();await page.locator('[data-status="investigation"]').waitFor();
+   await shot("06-recovery");
   }
   fixture("rest");
   s=await select("resume");s=await select("prepare_boss");await shot("07-preparation");

@@ -31,6 +31,10 @@ async def main():
                 assert s.get("discovered")
                 char.hp = 19
                 char.stamina = char.max_stamina
+                # Explicit defeat fixture starts now; do not heal the fixture
+                # with the previous setup’s simulated elapsed rest.
+                raw.update(rest=int(time.time()),rest_s=0,rest_h=0)
+                char.narrative=raw
             else:
                 # QA-only stabilization between encounters; never alters any
                 # evidence, outcome, skills, story state, round, or winner.
