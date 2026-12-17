@@ -1,3 +1,4 @@
+import {heroIdentity,heroPose} from "./heroArt063";
 import {createRoot} from "react-dom/client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {ApiFailure,enabled,pilotSession,readBattle,sendBattle,type Action,type ActionId,type Battle,type CommandOptions,type EnemyProfile,type TurnEvent} from "./api";
@@ -57,6 +58,7 @@ function BattleApp(){
  const [preparing,openPrep]=useState(false);
  const [suppliesOpen,openSupplies]=useState(false);
  const [heroAction,setHeroAction]=useState<ActionId>();
+ const [pending,setPending]=useState<ActionId>();
  const [busy,wait]=useState(false);
  const [notice,report]=useState("");
  const [locked,lock]=useState(false);
@@ -85,7 +87,7 @@ function BattleApp(){
    if(inFlight.current||!live.current)return;
    const ctrl=new AbortController();
    inFlight.current=ctrl;
-   wait(true);report("");
+   wait(true);report("");setPending(action);
    const timer=window.setTimeout(()=>ctrl.abort(),10000);
    try{
      if(!token.current)token.current=await pilotSession(ctrl.signal);
@@ -113,7 +115,7 @@ function BattleApp(){
    }finally{
      window.clearTimeout(timer);
      if(inFlight.current===ctrl)inFlight.current=undefined;
-     if(live.current)wait(false);
+     if(live.current){wait(false);setPending(undefined)};
    }
  },[]);
  useEffect(()=>{
@@ -163,7 +165,7 @@ function BattleApp(){
     start={()=>void perform("start",{...(snapshot.inventoryEnabled?{itemIds:picked}:{}),...(snapshot.enemyProfiles?.length?{enemyProfile}:{})})}/>
     {(notice||needsSync)&&<div className="prep-sync"><p role="alert">{notice}</p>{needsSync&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}</div>}</>:
    <><div className="combat-theater">
-    <Stage enemy={snapshot?.enemy.id??"gatekeeper"} warning={snapshot?.enemy.intent.id==="heavy"||(snapshot?.enemy.id==="bog_wraith"&&snapshot?.enemy.intent.id==="brace")} pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"} reactionId={reaction?.id}/>
+    <Stage hero={heroIdentity(snapshot)} heroPose={heroPose(snapshot?.status,heroAction,pending,reaction)} enemy={snapshot?.enemy.id??"gatekeeper"} warning={snapshot?.enemy.intent.id==="heavy"||(snapshot?.enemy.id==="bog_wraith"&&snapshot?.enemy.intent.id==="brace")} pose={snapshot?.enemy.pose??"idle"} revision={snapshot?.revision??0} active={active} heroAction={heroAction} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"} reactionId={reaction?.id}/>
     <div className="combat-enemy"><h1>{snapshot?.enemy.name??"Страж у ворот"}</h1>
      <svg className="boss-crest" viewBox="0 0 70 38" aria-hidden="true">
       <path d="M33 14C15 18 5 11 7 2l5 7 7 2L18 3l6 7 9 4m4 0C55 18 65 11 63 2l-5 7-7 2 1-8-6 7-9 4" fill="none" stroke="#bba383" strokeWidth="2"/>
@@ -174,8 +176,6 @@ function BattleApp(){
      <span className="combat-intent-seal" aria-hidden="true"><Icon name={snapshot.enemy.intent.id==="heavy"?"heavy":snapshot.enemy.intent.id==="brace"?"guard":"attack"} legacy={false}/></span>
      <div><small>{snapshot.enemy.opening?"Брешь в защите":snapshot.enemy.id&&snapshot.enemy.id!=="gatekeeper"?"Намерение противника":"Намерение стража"}</small><strong>{snapshot.enemy.intent.label}</strong>{snapshot.enemy.tacticHint&&<small className="combat-tactic">{snapshot.enemy.tacticHint}</small>}</div>
     </aside>}
-    {reaction&&<b key={reaction.id} className="combat-impact combat-reaction" data-event={reaction.type}
-      data-side={reaction.target==="enemy"?"enemy":"hero"} aria-hidden="true">{eventLabel(reaction)}</b>}
     {terminal&&<section className="combat-result">
       <h2>{terminal}</h2>
       {snapshot?.reward&&<p>{snapshot.reward.name} ×{snapshot.reward.quantity}</p>}
@@ -194,7 +194,9 @@ function BattleApp(){
         {snapshot.player.condition?.armor!=null&&<span>Броня {snapshot.player.condition.armor}%</span>}
       </div>}
     <div className="combat-hit-report" aria-live="polite" aria-atomic="true">{reaction&&eventLabel(reaction)}</div>
-    <div className="combat-feedback" role={notice?"alert":"status"}>{notice||(reaction?null:snapshot?.lastEvent||(busy?"Связываемся с ареной…":"Выбери действие, когда страж объявит намерение."))}</div>
+    <div className="combat-reaction-rail">    {reaction&&<b key={reaction.id} className="combat-impact combat-reaction" data-event={reaction.type}
+      data-side={reaction.target==="enemy"?"enemy":"hero"} aria-hidden="true">{eventLabel(reaction)}</b>}
+    <div className="combat-feedback" role={notice?"alert":"status"}>{notice||(reaction?null:snapshot?.lastEvent||(busy?"Связываемся с ареной…":"Выбери действие по намерению противника."))}</div></div>
     {(needsSync||(!snapshot&&!locked&&!busy))&&<button type="button" className="combat-resync" onClick={()=>void perform()} disabled={busy}>Сверить бой</button>}
     {start&&snapshot?.status!=="active"&&!needsSync&&<button type="button" className="combat-start" disabled={blocked||!start.enabled} onClick={()=>openPrep(true)}>Подготовиться снова</button>}
     {active&&suppliesOpen&&<div className="combat-supply-drawer" aria-label="Взятые припасы">

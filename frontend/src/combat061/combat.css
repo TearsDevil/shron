@@ -91,7 +91,7 @@ button{font:inherit}
 .prep-section-title h2,.prep-enemy-modes legend{font-size:17px;line-height:1.1;color:#f5ddb1}
 .prep-section-title span{font:700 11px/1.1 system-ui,sans-serif;color:#d4be8b}
 .prep-kit-body{display:grid;grid-template-columns:63px 1fr;gap:10px;align-items:center;margin-top:3px}
-.prep-hero,.combat-hero-fallback{display:block;aspect-ratio:116/155;background:url(/assets/0512/preset_m_guardsman_0.webp) 0 center/400% 100% no-repeat;filter:drop-shadow(0 3px 4px #12170d)}
+.prep-hero,.combat-hero-fallback{display:block;aspect-ratio:116/155;object-fit:contain;filter:drop-shadow(0 3px 4px #12170d)}
 .prep-worn,.prep-supply{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:7px;min-height:42px}
 .prep-worn+.prep-worn,.prep-supply+.prep-supply{border-top:1px solid #68644065}
 .prep-worn strong,.prep-worn small,.prep-worn span:not(.prep-mark),.prep-supply strong,.prep-supply small{display:block}
@@ -180,15 +180,19 @@ button{font:inherit}
 .combat-supply-drawer{position:absolute;z-index:3;bottom:calc(100% + 46px);left:0;right:0;padding:5px;overflow:auto;background:#30271df5;border:3px ridge #7b6c54}
 .combat-hit-report{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
 .combat-reaction{font-size:clamp(13px,4vw,19px);line-height:1.1;padding:4px 7px;border:1px solid #866e4f;background:#201711e6;border-radius:5px;max-width:46%;text-align:center;animation:reaction-life .48s ease both;overflow-wrap:anywhere}
-.combat-reaction[data-side=hero]{top:auto;bottom:28%;left:9%}
-.combat-reaction[data-side=enemy]{left:auto;right:7%;top:47%}
+.combat-reaction-rail{position:relative;min-height:24px}
+.combat-reaction-rail .combat-feedback{min-height:24px;padding-block:4px}
+.combat-reaction-rail .combat-reaction{top:0;bottom:auto;max-width:100%;min-height:22px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.combat-reaction-rail .combat-reaction[data-side=hero]{left:2px;right:auto}
+.combat-reaction-rail .combat-reaction[data-side=enemy]{right:2px;left:auto}
+.prep-hero{width:100%;max-height:100px}
 .combat-reaction[data-event=heal],.combat-reaction[data-event=block],.combat-reaction[data-event=dodge]{color:#dcf0bc;border-color:#829b6b}
 .combat-reaction[data-event=poison]{color:#e3c1f2;border-color:#925c9b}
-@keyframes reaction-life{0%{opacity:.7;translate:0 5px}35%{opacity:1}100%{opacity:1;translate:0 -6px}}
+@keyframes reaction-life{0%{opacity:.7;translate:0 2px}35%{opacity:1}100%{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.combat-reaction{display:block;animation:none!important}}
 .combat-stage[data-active=true] .fallback-beast{width:calc(min(68cqw,61cqh) * var(--beast-size,1));height:auto;aspect-ratio:1;object-fit:contain;left:68%;top:81%;bottom:auto;transform:translate(calc(-100% * var(--ground-x,.52)),calc(-100% * var(--ground-y,.97)))}
 .combat-stage[data-active=true][data-pose=defeated] .fallback-beast{top:88%}
-.combat-stage[data-active=true] .combat-hero-fallback{width:min(46cqw,46.4cqh);left:0;bottom:1%}
+.combat-stage[data-active=true] .combat-hero-fallback{width:min(28cqw,30cqh);left:8%;bottom:4%}
 .combat-stage-fallback{container-type:size}
 .combat-meter[data-tone=energy] progress{--fill:#64897a}
 @media(min-height:700px){.combat-hud{padding-inline:11px}.combat-action .combat-action-icon{width:51px;height:51px}.combat-action span:not(.combat-action-icon){font-size:11px}.combat-intent{top:71px}}

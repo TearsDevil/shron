@@ -2,17 +2,18 @@ import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {ActionId,EnemyArtId,Pose} from "./api";
 
 import {enemyFrame,uniqueFrames} from "./enemyArt063";
-import {heroSheet} from "./Prep";
+import {heroFrame,type HeroIdentity,type HeroPose} from "./heroArt063";
 
 const arena="/src/combat061/art/arena.webp";
-type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
+type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
 
-export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged,heroHealed,reactionId}:P){
+export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({enemy,pose,warning,revision,active,heroAction,heroDamaged,heroHealed,reactionId});
- latest.current={enemy,pose,warning,revision,active,heroAction,heroDamaged,heroHealed,reactionId};
+ const latest=useRef<P>({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId});
+ latest.current={enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId};
  const [painted,markPainted]=useState(false);
  const [failed,markFailed]=useState<string[]>([]);
+ const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackPose=failed.includes(enemyFrame(enemy,pose).url)?"idle":pose;
  const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
  useEffect(()=>{
@@ -22,7 +23,7 @@ export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged
    let stop=()=>{};
    void (async()=>{
     try{
-     const {Application,Assets,Rectangle,Sprite,Texture}=await import("pixi.js");
+     const {Application,Assets,Sprite,Texture}=await import("pixi.js");
      if(closed)return;
      const app=new Application();
      await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,
@@ -36,7 +37,7 @@ export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged
      creature.anchor.set(.5,1);
      hero.anchor.set(.5,1);
      app.stage.addChild(landscape,creature,hero);
-     let heroFrames:InstanceType<typeof Texture>[]=[];
+     let heroUrl="", heroTicket=0;
 
      type T=typeof Texture.EMPTY;
      const assets=new Map<string,Promise<T|null>>();
@@ -44,11 +45,6 @@ export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged
        if(!assets.has(path))assets.set(path,Assets.load<T>(path).catch(()=>null));
        return assets.get(path)!;
      };
-     void load(heroSheet).then(atlas=>{
-       if(closed||!atlas)return;
-       const frameWidth=atlas.width/4;
-       heroFrames=[0,1,2,3].map(i=>new Texture({source:atlas.source,frame:new Rectangle(i*frameWidth,0,frameWidth,atlas.height)}));
-     });
      void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
      let warmed:EnemyArtId|undefined;
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
@@ -88,12 +84,25 @@ export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged
        const response=reduce.matches||!current.reactionId?0:Math.max(0,1-responseTime/340);
        const attacking=current.heroAction==="attack"||current.heroAction==="heavy";
        const using=current.heroAction==="tonic"||current.heroAction==="use";
-       if(heroFrames.length){
-         const frame=!reduce.matches&&wind>0?(attacking?3:current.heroAction==="dodge"?2:current.heroAction==="guard"||using?1:0):0;
-         hero.texture=heroFrames[frame];
-         hero.visible=current.active||current.pose==="defeated";
-         hero.position.set(w*.21+(attacking?push*w*.23:current.heroAction==="dodge"?-push*w*.17:0)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.99);
-         hero.scale.set(Math.min(w*.46/hero.texture.width,h*.62/hero.texture.height)*(1+push*(attacking?.1:0)));
+       const heroArtwork=heroFrame(current.hero,"right",current.reactionId||heroTime<440||current.heroPose==="defeated"||current.heroPose==="windup"?current.heroPose:"idle");
+       if(heroUrl!==heroArtwork.url){
+         heroUrl=heroArtwork.url;
+         const ticket=++heroTicket;
+         hero.texture=Texture.EMPTY;
+         void load(heroUrl).then(async next=>next?{texture:next,art:heroArtwork}:{
+           texture:await load(heroFrame({model:"neutral",weapon:null,shield:null},"right","idle").url),
+           art:heroFrame({model:"neutral",weapon:null,shield:null},"right","idle")
+         }).then(({texture,art})=>{
+           if(!closed&&ticket===heroTicket&&texture){
+             hero.texture=texture;
+             hero.anchor.set(art.ground[0]/art.width,art.ground[1]/art.height);
+           }
+         });
+       }
+       hero.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
+       if(hero.visible){
+         hero.position.set(w*.21+(attacking?push*w*.16:current.heroAction==="dodge"?-push*w*.12:0)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.96);
+         hero.scale.set(Math.min(w*.36/hero.texture.width,h*.55/hero.texture.height)*heroArtwork.scale*(1+push*(attacking?.08:0)));
          hero.rotation=current.heroAction==="guard"?-push*.14:using?push*.08:0;
          hero.tint=response>0&&current.heroHealed?0xc1ebc4:response>0&&current.heroDamaged?0xffb7a0:0xffffff;
        }
@@ -116,12 +125,12 @@ export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
-     stop=()=>{app.ticker.remove(tick);app.destroy(true,{children:true});heroFrames.forEach(frame=>frame.destroy(false))};
+     stop=()=>{app.ticker.remove(tick);app.destroy(true,{children:true})};
     }catch{if(!closed)markPainted(false)}
    })();
    return()=>{closed=true;stop()};
  },[]);
- return <div className="combat-stage" data-render={painted?"pixi":"fallback"} data-pose={pose} data-active={active||pose==="defeated"} data-hero-action={heroAction} aria-hidden="true">
+ return <div className="combat-stage" data-render={painted?"pixi":"fallback"} data-pose={pose} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {!painted&&<div className="combat-stage-fallback">
      {failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
@@ -130,7 +139,7 @@ export function Stage({enemy,pose,warning,revision,active,heroAction,heroDamaged
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
      </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
-     {(active||pose==="defeated")&&<span key={revision} className="combat-hero-fallback"/>}
+     {(active||pose==="defeated"||heroPose==="defeated")&&<img key={revision} className="combat-hero-fallback" src={heroFallback.url} alt=""/>}
    </div>}
  </div>
 }

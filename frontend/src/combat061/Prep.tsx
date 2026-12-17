@@ -1,9 +1,9 @@
 import {useState} from "react";
 import type {Battle, EnemyProfile, Gear} from "./api";
+import {heroFrame,heroIdentity} from "./heroArt063";
 import {enemyFrame} from "./enemyArt063";
 import {GEAR_ART_062} from "./gearArt062";
 
-export const heroSheet="/assets/0512/preset_m_guardsman_0.webp";
 export const profileNames={quick:"Быстрый",balanced:"Сбалансированный",heavy:"Тяжёлый"};
 const supplyEffect={heal:"Восстанавливает здоровье",stamina:"Восстанавливает силы",antidote:"Снимает отравление"};
 export const damageNames={blunt:"Дробящий",slash:"Рубящий",pierce:"Колющий"};
@@ -35,7 +35,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile}:{ba
   </fieldset>}
   <div className="prep-chest"><section className="prep-kit" aria-label="Снаряжение героя">
    <div className="prep-section-title"><h2>Снаряжение героя</h2>{load&&<span>{profileNames[load.profile]}</span>}</div>
-   <div className="prep-kit-body"><span className="prep-hero" aria-hidden="true"/>
+   <div className="prep-kit-body"><img className="prep-hero" src={heroFrame(heroIdentity(battle),"right","idle").url} alt=""/>
     <div><GearSlot gear={load?.weapon} label="Оружие" condition={battle.player.condition?.weapon} fallback="⚔"/>
     {load?.armor?.length?load.armor.map((armor,i)=><GearSlot key={`${armor.code}-${i}`} gear={armor} label="Броня" fallback="◇"/>):
     <GearSlot label="Броня" condition={battle.player.condition?.armor} fallback="◇"/>}</div>

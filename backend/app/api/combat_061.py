@@ -60,11 +60,12 @@ async def owned(db, char_id, *, ids=None, lock=False):
     return (await db.scalars(query)).all()
 
 
-async def display(db, char_id, state, *, items=None):
+async def display(db, char, state, *, items=None):
+    char_id = char.id
     result = combat.view(state)
     active = state["status"] == "active"
     enabled = inventory_enabled(db) and (not active or state.get("rules") == 62)
-    result.update(inventoryEnabled=enabled, supplies=[])
+    result.update(inventoryEnabled=enabled, supplies=[], hero={"model": char.gender.value.lower()})
     if not active:
         items = items if items is not None else await owned(db, char_id)
         planned = combat.initial(gear_062.build_loadout(items))
@@ -92,8 +93,8 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     state = (char.narrative or {}).get(combat.KEY)
     if not state:
         items = await owned(db, char.id)
-        return await display(db, char.id, combat.initial(gear_062.build_loadout(items)), items=items)
-    return await display(db, char.id, state)
+        return await display(db, char, combat.initial(gear_062.build_loadout(items)), items=items)
+    return await display(db, char, state)
 
 
 @router.post("/command")
@@ -104,7 +105,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     raw = char.narrative or {}
     current = raw.get(combat.KEY) or combat.initial()
     if body.revision < current["revision"]:
-        return {**(await display(db, char.id, current)), "commandApplied": False}
+        return {**(await display(db, char, current)), "commandApplied": False}
     if body.revision != current["revision"]:
         raise HTTPException(409, "Сверь состояние боя")
     if body.action != "start" and (body.enemyProfile is not None or body.itemIds):
@@ -149,7 +150,6 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         item.quantity -= 1
         if item.quantity == 0:
             await db.delete(item)
-    char_id = char.id
     char.narrative = {**raw, combat.KEY: nxt}
     await db.commit()
-    return {**(await display(db, char_id, nxt)), "commandApplied": True}
+    return {**(await display(db, char, nxt)), "commandApplied": True}

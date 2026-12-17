@@ -11,14 +11,14 @@ export type TurnEvent={
  target:"player"|"enemy"|"item";amount?:number;before?:number;after?:number;code?:string;slot?:string;source?:string;
 };
 export type Battle={
- turnEvents?:TurnEvent[];commandApplied?:boolean;
+ turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female"};
  revision:number;status:"ready"|"active"|"victory"|"defeat"|"retreated";round:number;
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;tonics:number;
    effects?:{id:"exposed"|"covered"|"poisoned"|"opening"|"cursed";label:string;turnsRemaining:number}[];
    condition?:{weapon:number|null;armor:number|null};
  };
  enemy:{id?:EnemyArtId;tacticHint?:string;opening?:boolean;profile?:EnemyProfile;name:string;hp:number;maxHp:number;pose:Pose;intent:{id:"strike"|"heavy"|"brace";label:string}};
- loadout?:{profile:"quick"|"balanced"|"heavy";damageType:"blunt"|"slash"|"pierce";attack:number;defense:number;weight:number;initiative:number;weapon?:Gear|null;armor?:Gear[]};
+ loadout?:{profile:"quick"|"balanced"|"heavy";damageType:"blunt"|"slash"|"pierce";attack:number;defense:number;weight:number;initiative:number;weapon?:Gear|null;shield?:Gear|null;armor?:Gear[]};
  enemyProfiles?:EnemyProfile[];
  supplies?:Supply[];inventoryEnabled?:boolean;
  actions:Action[];lastEvent:string|null;reward:null|{code:string;name:string;quantity:number};

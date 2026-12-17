@@ -146,7 +146,9 @@ def show(loadout, condition_snapshot):
     weapon=loadout["weapon"]
     if weapon is not None:
         weapon = {**weapon, "initialCondition": weapon["condition"], "condition": condition_snapshot.get("weapon")}
+    armor=armor_pieces(loadout, condition_snapshot)
+    shield=next((piece for piece in armor if piece.get("slot")=="OFF_HAND" and piece.get("code")=="bark_buckler"), None)
     return {k: loadout[k] for k in ("profile", "weight", "initiative")} | {
-        "weapon": weapon, "armor": armor_pieces(loadout, condition_snapshot),
+        "weapon": weapon, "armor": armor, "shield": shield,
         "damageType": damage_type, "attack": 11 + power, "defense": defense, "costs": loadout["costs"],
     }
