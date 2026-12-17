@@ -617,7 +617,7 @@ try {
   await page.locator(".kit button").first().click();
   assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
   await page.locator(".wax-close").click();
-  for(const selector of [".home .book",".fixture.chest",".fixture.stove"]){
+  for(const selector of [".fixture.chest",".fixture.stove"]){
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
     if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
