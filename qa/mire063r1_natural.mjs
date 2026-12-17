@@ -266,7 +266,7 @@ async function scenario(width,height){
    const oldTab=await page.context().newPage();
    try{
     await oldTab.goto(origin);
-    await oldTab.locator(".tma-shell").waitFor();
+    await oldTab.locator(".tma-shell.hearth").waitFor();
     await Promise.all([read("/hut/snapshot"),read("/v030/snapshot")]);
     const old=await read("/v030/snapshot");
     const denied=await api.post("/v030/command",{headers,data:{revision:old.revision,action:"depart:overgrown_edge"}});
