@@ -1,0 +1,164 @@
+"""Versioned personal investigation; the 0.6.0 route remains unchanged."""
+from functools import lru_cache
+import json
+
+from app.core.config import settings
+from app.domains.world import mire060
+
+KEY = "mire_boss063"
+REGION_ID = mire060.REGION_ID
+BOSS = "story_gatekeeper"
+TROPHY = {"code": "mire_gatekeeper_sign", "name": "Знак смотрителя гати"}
+REQUIRED = {mire060.CLUE_ID, "patrol_track", "sluice_marks"}
+OPENINGS = {"approach_bolotnik": "bog_wraith", "track_hunter": "pilot_marsh_hunter",
+            "probe_silt": "pilot_leech", "listen_mavka": "mavka", "prepare_boss": BOSS}
+VICTORY_LOOT = {"bog_wraith": "bog_oak", "mavka": "bast", "pilot_leech": "marsh_slime",
+                "pilot_marsh_hunter": "bast"}
+DECISIONS = ("restore", "burn", "secret")
+CARRY_LIMIT = 24  # only for claiming this new unique trophy, not a global inventory change
+EPISODES = ("alarm", "tracks", "patrol", "backwater", "order", "sluice")
+BUSY = {"prepare", "combat", "return", "decision", "report", "pending"}
+
+
+@lru_cache(maxsize=1)
+def content():
+    return json.loads((settings.game_data_dir / "mire_story_063.json").read_text())
+
+
+def initial():
+    return dict(version=1, revision=0, status="available", episode="alarm", atHut=True,
+                clues=[mire060.CLUE_ID], optional=[], defeated=[], visited=[], choicesLog=[],
+                chronicle=[], attempt=0, battle=None, activeEnemy=None, rewardStatus="none",
+                note="", decision=None, readyForNext=False)
+
+
+def supported(raw, flags, biography):
+    state = raw.get(mire060.KEY) or {}
+    receipt = state.get("receipt") or {}
+    # Never upgrade a C/D or a pending debrief into a completed old route.
+    known = state.get("clue") or any(
+        isinstance(e, dict) and e.get("clueId") == mire060.CLUE_ID for e in biography)
+    return (mire060.eligible(raw, flags) and state.get("state") == "goal"
+            and (state.get("outcome") or receipt.get("mireOutcome")) in mire060.SUCCESS_OUTCOMES
+            and bool(known))
+
+
+def away(raw):
+    return bool((saved := raw.get(KEY)) and not saved.get("atHut", True))
+
+
+def unfinished(saved):
+    return bool(saved and (not saved.get("atHut", True) or saved.get("status") in {"report", "pending"}))
+
+
+def allowed(s, *, draining=False, torch=False):
+    state, episode = s["status"], s["episode"]
+    if state == "report":
+        return ("report",)
+    if state == "pending":
+        return ("claim",)
+    if state == "return":
+        return ("home",)
+    if state == "decision":
+        return DECISIONS if "hidden_order" in s["optional"] else DECISIONS[:2]
+    if state == "combat":
+        return ()  # battle.actions reports the independently validated combat options
+    if draining:
+        return () if s["atHut"] else ("home",)
+    if state == "available":
+        return ("investigate",)
+    if state == "prepare":
+        return ("fight", "home", "cancel")
+    if state != "investigation":
+        return ()
+    if s["atHut"]:
+        return ("resume",)
+    fought, optional = s["defeated"], s["optional"]
+    acted = {e["id"] for e in s["choicesLog"]}
+    if episode == "alarm":
+        return ("follow", "home")
+    if episode == "tracks":
+        return ("read_tracks", "home")
+    if episode == "patrol":
+        return ("inspect_patrol", *(() if "pilot_marsh_hunter" in fought else ("track_hunter",)),
+                *(("use_torch",) if torch and "silt_path" not in optional else ()), "home")
+    if episode == "backwater":
+        return (("read_marks",) if "bog_wraith" in fought else ("approach_bolotnik",)) + (
+            ("listen_mavka", "bypass_mavka") if "mavka" not in fought and "bypass_mavka" not in acted else ()) + (
+            ("probe_silt",) if "pilot_leech" not in fought else ()) + ("home",)
+    if episode == "order":
+        return (*(() if "hidden_order" in optional else ("examine_order",)), "discover", "home")
+    if episode == "sluice":
+        return ("prepare_boss", "home") if s.get("discovered") else ("home",)
+    return ()
+
+
+def remember(s, field, value):
+    if value not in s[field]:
+        s[field].append(value)
+
+
+def visit(s, step):
+    s["episode"] = step
+    remember(s, "visited", step)
+
+
+def line(s, key):
+    doc = content()
+    return (doc.get("decisions", {}).get(key)
+            or doc.get("episodes", {}).get(s["episode"], {}).get("choices", {}).get(key)
+            or doc.get("common", {}).get(key) or {})
+
+
+def record(s, action):
+    data = line(s, action)
+    s["choicesLog"] = [*s["choicesLog"][-39:], {"id": action, "episode": s["episode"]}]
+    if data.get("chronicle"):
+        remember(s, "chronicle", data["chronicle"])
+    if data.get("note"):
+        s["note"] = data["note"]
+
+
+def change(s, action):
+    """Apply an already-validated story selection; persistence is caller-owned."""
+    record(s, action)
+    if action == "investigate":
+        s.update(status="investigation", atHut=False)
+        visit(s, "alarm")
+    elif action == "resume":
+        s["atHut"] = False
+    elif action == "follow":
+        visit(s, "tracks")
+    elif action == "read_tracks":
+        remember(s, "clues", "patrol_track")
+        visit(s, "patrol")
+    elif action == "inspect_patrol":
+        visit(s, "backwater")
+    elif action == "use_torch":
+        remember(s, "optional", "silt_path")
+    elif action == "bypass_mavka":
+        remember(s, "optional", "ferryman_name")
+    elif action == "read_marks":
+        remember(s, "clues", "sluice_marks")
+        visit(s, "order")
+    elif action == "examine_order":
+        remember(s, "optional", "hidden_order")
+    elif action == "discover":
+        if not (REQUIRED <= set(s["clues"]) and "bog_wraith" in s["defeated"]):
+            raise ValueError("Не хватает обязательных свидетельств")
+        s["discovered"] = True
+        visit(s, "sluice")
+    elif action in OPENINGS:
+        s.update(status="prepare", activeEnemy=OPENINGS[action], battle=None)
+    elif action == "cancel":
+        s.update(status="investigation", activeEnemy=None, battle=None)
+    elif action in DECISIONS:
+        s.update(status="return", decision=action)
+    elif action == "home":
+        s.update(atHut=True, activeEnemy=None, battle=None,
+                 status="report" if s.get("decision") and s["rewardStatus"] == "earned" else "investigation")
+
+
+WORDS = {"investigate":"Расспросить Борислава", "resume":"Вернуться к расследованию",
+         "fight":"Начать бой", "home":"Вернуться в избу", "cancel":"Пока не вступать в бой",
+         "report":"Рассказать Бориславу", "claim":"Забрать трофей"}
