@@ -209,6 +209,7 @@ function BattleApp(){
  </main>
 }
 
+document.body.classList.add("combat-demo");
 createRoot(document.getElementById("combat061")!).render(enabled?<BattleApp/>:<main className="combat-off">
  <h1>Учебная арена выключена</h1><p>Этот экран доступен только на локальном тестовом сервере.</p>
 </main>);

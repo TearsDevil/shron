@@ -9,7 +9,7 @@ import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
 import {flushSync} from "react-dom";
-import React,{useEffect,useRef,useState} from "react";
+import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
@@ -21,10 +21,12 @@ import "../styles/expedition-art.css";
 // is enough to show the next panel; real rest, return and grants still sync.
 const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up"]);
 
-import {handoffMire,mire063Preview} from "../mire063/bridge";
+import type {Mire as MireProgress} from "../mire063/api";
+const MireStory064=lazy(()=>import("../mire063/MireStory064"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
+  mireStory?:{canOpen:boolean;mustResume:boolean};
   roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
@@ -39,6 +41,7 @@ export function MobileShell030() {
   const player = useGameStore(s=>s.snapshot!.me);
   const [state,set] = useState<Story>();
   const [mireTalk,showMireTalk]=useState(false);
+  const [mireScreen,showMireScreen]=useState<"open"|"returned">();
   const [returned,showReturned]=useState<ReturnSummary>();
   const [bedOpen,showBed]=useState(false);
   const [bedRestResult,showBedRestResult]=useState("");
@@ -250,6 +253,20 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",state.room==="cellar_1"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase]);
+  const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
+  const openMire=forceMire||mireScreen==="open";
+  useEffect(()=>{
+    if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
+  },[mireScreen,state?.mireStory?.mustResume]);
+  useEffect(()=>{
+    if(openMire){
+      store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);prepare(false);showBed(false);
+    }
+  },[openMire]);
+  const enterMire=()=>{if(!busy&&state?.mireStory?.canOpen)showMireScreen("open");};
+  const leaveMire=()=>{
+    showMireScreen("returned");void sync();channel.current?.postMessage("sync");
+  };
   const talk=state?.dialogue;
   async function openReturnBackpack(){
     const snapshot=await gameApi.getSnapshot(token);
@@ -262,6 +279,12 @@ export function MobileShell030() {
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
+  if(openMire)return <Suspense fallback={<main className="tma-shell" role="status">Открываем журнал Гнилой Топи…</main>}>
+    <MireStory064 key={player.id} viewerId={player.id} onClose={leaveMire} canCloseWhileLoading={!forceMire} transport={{
+      read:signal=>request<MireProgress>("/v063/mire",token,undefined,signal),
+      send:(revision,action,options,signal)=>request<MireProgress>("/v063/mire/command",token,{revision,action,...options},signal),
+    }}/>
+  </Suspense>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
@@ -290,7 +313,8 @@ export function MobileShell030() {
       mire={state.mire} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);prepare(true)}}
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
-      community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}/>}
+      community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
+      investigate={state.mireStory?.canOpen?enterMire:undefined}/>}
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned}
       onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
@@ -311,7 +335,7 @@ export function MobileShell030() {
           {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
           {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
         </aside>}
-        {mire063Preview&&state.mire?.stage==="goal"&&<a className="story-action" href="/mire063.html" onClick={e=>{if(!handoffMire(token,player.id)){e.preventDefault();fail("Не удалось передать сеанс расследованию. Открой игру снова.");}}}>Хозяин мёртвой гати</a>}
+        {state.mireStory?.canOpen&&<button type="button" className="story-action" onClick={enterMire} disabled={busy}>Хозяин мёртвой гати</button>}
         {state.mire?.stage==="prepare" && <MirePreparation player={player} busy={busy} recover={state.recover} send={command}/>}
         {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
         <ExpeditionFold title="В дорогу" preview="Снаряжение и припасы">

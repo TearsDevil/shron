@@ -1,5 +1,6 @@
 import type {ActionId,Battle,TurnEvent} from "./api";
 import neutral from "./art/hero-neutral.svg?url";
+import buckler from "./art/gear062/bark_buckler.webp?url";
 
 type Model = "male"|"female"|"neutral";
 export type HeroPose = "idle"|"windup"|"strike"|"guard"|"dodge"|"consume"|"hurt"|"heal"|"defeated";
@@ -30,4 +31,21 @@ export function heroPose(status:Battle["status"]|undefined, action:ActionId|unde
    case "tonic":case "use":return "consume";
    default:return "idle";
  }
+}
+
+type HeldLayer={code:string;url:string;x:number;y:number;scale:number;angle:number};
+// Exact existing, transparent item cutouts only. Coordinates use the neutral
+// right-facing 160×240 image, never mirror an item into an invented hand.
+const heldWeapons:Record<string,Omit<HeldLayer,"code">>={
+ knotted_cudgel:{url:"/assets/043/knotted_cudgel.webp",x:125,y:151,scale:.76,angle:.63},
+ spiked_club:{url:"/assets/043/spiked_club.webp",x:125,y:151,scale:.76,angle:.63},
+ iron_cleaver:{url:"/assets/043/iron_cleaver.webp",x:125,y:151,scale:.72,angle:.49},
+};
+export function heldWeapon(identity:HeroIdentity,frame:HeroFrame):HeldLayer|undefined{
+ const code=identity.weapon;
+ return frame===placeholder&&code&&Object.hasOwn(heldWeapons,code)?{code,...heldWeapons[code]}:undefined;
+}
+export function heldShield(identity:HeroIdentity,frame:HeroFrame):HeldLayer|undefined{
+ return frame===placeholder&&identity.shield==="bark_buckler"
+  ?{code:"bark_buckler",url:buckler,x:97,y:133,scale:.33,angle:.08}:undefined;
 }

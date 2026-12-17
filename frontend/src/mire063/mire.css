@@ -7,8 +7,8 @@
 .mire-sync{position:relative;z-index:5;padding:7px 12px;background:#302218;border-bottom:1px solid #bd8e53}
 .mire-sync p{margin:0;font-size:13px}
 .mire-shell[data-view=battle] .mire-sync{position:absolute;inset:35px 5px auto}
-.mire-sync button,.mire-backlink,.mire-actions button{min-height:44px;color:#ffe6b3;cursor:pointer;border:2px ridge #8e795a;background:linear-gradient(100deg,#3b2c21,#241e17);border-radius:3px 7px;font-weight:700}
-.mire-sync button:disabled,.mire-actions button:disabled{opacity:.6}
+.mire-sync button,.mire-backlink,.mire063-actions button{min-height:44px;color:#ffe6b3;cursor:pointer;border:2px ridge #8e795a;background:linear-gradient(100deg,#3b2c21,#241e17);border-radius:3px 7px;font-weight:700}
+.mire-sync button:disabled,.mire063-actions button:disabled{opacity:.6}
 .mire-book,.mire-preparing{padding:7px 9px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
 .mire-cover{position:relative;display:grid;align-items:end;isolation:isolate;min-height:191px;padding:14px 12px;border:2px ridge #7a6e52;overflow:hidden;
  background:linear-gradient(0deg,#131b14ef,#17231a21 88%),var(--mire-cover) center 45%/cover no-repeat}
@@ -23,20 +23,20 @@
  border-image:url(/src/combat061/art/r1/d1-wood-board.webp) 35 fill / 12px stretch;background-color:#302216}
 .mire-goal{border-image:none;border:1px solid #7e6348;border-left:3px solid #bfa16d;background:linear-gradient(115deg,#3f2c20,#2d251d 80%)}
 .mire-goal h2{font-size:17px}
-.mire-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,127px),1fr));gap:4px}
-.mire-actions:empty{display:none}
-.mire-actions button,.mire-backlink{padding:6px 8px;line-height:1.18;text-align:center}
-.mire-actions button:first-child{background:linear-gradient(100deg,#5b3c27,#3a2a20)}
+.mire063-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,127px),1fr));gap:4px}
+.mire063-actions:empty{display:none}
+.mire063-actions button,.mire-backlink{padding:6px 8px;line-height:1.18;text-align:center}
+.mire063-actions button:first-child{background:linear-gradient(100deg,#5b3c27,#3a2a20)}
 .mire-backlink{display:grid;place-items:center}
 .mire-journal h2{font-size:18px;margin-bottom:5px}
 .mire-evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:start}
-.mire-clue{min-height:67px;border:1px solid #655b48;border-radius:4px;background:radial-gradient(#37322b,#252019);color:#bdad91;font-size:12px;text-align:center;padding:3px 4px}
-.mire-clue.found{border-color:#ad8859;color:#f5dbad;background:radial-gradient(#4c3929,#28251a)}
-.mire-clue>summary{list-style:none;cursor:pointer;min-height:65px}
-.mire-clue>summary::-webkit-details-marker{display:none}
-.mire-clue img,.mire-clue span{display:block;width:33px;height:33px;object-fit:contain;margin:0 auto 2px}
-.mire-clue span{font-size:19px;line-height:33px;color:#c59e67}
-.mire-clue p{margin:4px 0 2px;font-size:12px;text-align:left;line-height:1.25}
+.mire063-clue{min-height:67px;border:1px solid #655b48;border-radius:4px;background:radial-gradient(#37322b,#252019);color:#bdad91;font-size:12px;text-align:center;padding:3px 4px}
+.mire063-clue.found{border-color:#ad8859;color:#f5dbad;background:radial-gradient(#4c3929,#28251a)}
+.mire063-clue>summary{list-style:none;cursor:pointer;min-height:65px}
+.mire063-clue>summary::-webkit-details-marker{display:none}
+.mire063-clue img,.mire063-clue span{display:block;width:33px;height:33px;object-fit:contain;margin:0 auto 2px}
+.mire063-clue span{font-size:19px;line-height:33px;color:#c59e67}
+.mire063-clue p{margin:4px 0 2px;font-size:12px;text-align:left;line-height:1.25}
 .mire-ledger{margin-top:6px;border-top:1px solid #7a6448}
 .mire-ledger summary{display:list-item;min-height:44px;padding-block:10px;cursor:pointer;color:#ebd0a7}
 .mire-ledger ul,.mire-ledger ol{margin:0;padding-left:20px;font-size:13px}
@@ -50,10 +50,10 @@
 .mire-preparing .prep-footer{bottom:auto;position:relative}
 @media(min-height:700px){.mire-cover{min-height:242px}.mire-book{gap:12px;padding-inline:13px}}
 @media(max-width:350px){.mire-shell .combat-action .combat-action-icon{font-size:17px}}
-.mire-clue.found{cursor:pointer}
-.mire-clue[aria-expanded=true]{outline:1px solid #d7b17a}
-.mire-clue-detail:not([hidden]){margin-top:5px;padding:5px 8px;border-left:2px solid #a98b61;background:#231b14bb;font-size:13px}
-.mire-clue-detail p{margin:3px 0}
+.mire063-clue.found{cursor:pointer}
+.mire063-clue[aria-expanded=true]{outline:1px solid #d7b17a}
+.mire063-clue-detail:not([hidden]){margin-top:5px;padding:5px 8px;border-left:2px solid #a98b61;background:#231b14bb;font-size:13px}
+.mire063-clue-detail p{margin:3px 0}
 .mire-cover{animation:mire-arrival .36s ease-out both}
 .mire-signal{position:absolute;inset:42px 10px auto auto;z-index:6;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:min(220px,74vw);padding:3px 8px;color:#ffe4a9;
  font:700 13px/1.15 system-ui,sans-serif;background:linear-gradient(115deg,#492f20,#252018);border:1px solid #af8d5a;box-shadow:0 3px 14px #14130ab3;
@@ -62,8 +62,8 @@
 .mire-signal small{display:block;color:#ecd1a3;font-size:11px}
 .mire-shell[data-view=battle] .mire-signal{inset:35px 9px auto;justify-self:center;max-width:max-content}
 .mire-signal[data-signal=victory],.mire-signal[data-signal=trophy]{border-color:#e4bb74}
-.mire-clue[data-revealed=true],.mire-ledger[data-fresh=true]>summary{animation:mire-fresh .8s ease-out}
-.mire-clue:not(.found)>img{opacity:.55;filter:grayscale(.85)}
+.mire063-clue[data-revealed=true],.mire-ledger[data-fresh=true]>summary{animation:mire-fresh .8s ease-out}
+.mire063-clue:not(.found)>img{opacity:.55;filter:grayscale(.85)}
 .mire-knowledge{color:#f7d998}
 .mire-epilogue{display:grid;grid-template-columns:52px 1fr;align-items:start;gap:9px;padding:8px;
  border:1px solid #856344;background:linear-gradient(95deg,#412d23,#221c17);color:#e9d8b8}
@@ -76,5 +76,10 @@
 @keyframes mire-arrival{from{filter:brightness(.7)}to{filter:brightness(1)}}
 @keyframes mire-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes mire-fresh{from{box-shadow:0 0 0 2px #e6bd77}to{box-shadow:0 0 0 0 #e6bd7700}}
-@media(prefers-reduced-motion:reduce){.mire-cover,.mire-signal,.mire-clue[data-revealed=true],.mire-ledger[data-fresh=true]>summary{animation:none}}
+@media(prefers-reduced-motion:reduce){.mire-cover,.mire-signal,.mire063-clue[data-revealed=true],.mire-ledger[data-fresh=true]>summary{animation:none}}
 @media(prefers-reduced-motion:no-preference){.mire-goal[data-fresh=true]{animation:mire-fresh .8s ease-out}}
+.mire-shell{--mire-safe-top:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));--mire-safe-bottom:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px));height:var(--tg-viewport-stable-height,100dvh)}
+.mire-shell .combat-mast{padding-top:calc(8px + var(--mire-safe-top))}
+.mire-shell .combat-hud{padding-bottom:calc(7px + var(--mire-safe-bottom))}
+.mire-shell .mire-book,.mire-shell .mire-preparing{padding-bottom:calc(12px + var(--mire-safe-bottom))}
+.mire-shell[data-view=battle] .mire-sync{top:calc(35px + var(--mire-safe-top))}
