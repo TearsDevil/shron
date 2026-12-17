@@ -617,6 +617,13 @@ try {
   await page.locator(".kit button").first().click();
   assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
   await page.locator(".wax-close").click();
+  if(process.env.SHRON_COMBINED_QA==="1"){
+    const {execFileSync}=await import("node:child_process");
+    const {fileURLToPath}=await import("node:url");
+    execFileSync("python",[fileURLToPath(new URL("./combined060_seed.py",import.meta.url)),process.argv[2]]);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await firstRoad.waitFor();
+  }
   for(const selector of [".fixture.chest",".fixture.stove"]){
     const testLate=selector===".fixture.chest" && process.env.SHRON_COMBINED_QA==="1";
     const hutPattern="**/hut/snapshot";
@@ -641,7 +648,7 @@ try {
           await Promise.race([capturedLate,new Promise((_,reject)=>setTimeout(()=>reject(new Error("no background hut snapshot")),3000))]);
           assert.equal(await page.locator("main.hearth").getAttribute("aria-busy"),"false");
           await page.getByRole("button",{name:"Внести",exact:true}).click();
-          const selectable=stock.locator("button").first();
+          const selectable=stock.getByRole("button",{name:"Зола ×1",exact:true});
           await selectable.waitFor();
           const codeBefore=(await selectable.getAttribute("aria-label")).replace(/ ×\d+$/,"");
           await selectable.click();
@@ -650,6 +657,7 @@ try {
           const response=await request;
           assert.equal(response.status(),200);
           const key=response.request().postDataJSON().code;
+          assert.equal(key,"ash_dust");
           const live=(await response.json()).snapshot;
           const count=s=>s.me.inventory.filter(i=>i.template_code===key).reduce((n,i)=>n+i.quantity,0);
           assert.equal(count(live),count(stale)-1);
