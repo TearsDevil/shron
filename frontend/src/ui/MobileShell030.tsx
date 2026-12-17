@@ -1,3 +1,4 @@
+import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {Talk} from "./Talk";
 import {MireConversation,MirePreparation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
@@ -16,13 +17,17 @@ import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
 
+// These commands change space/position only. Their confirmed story response
+// is enough to show the next panel; real rest, return and grants still sync.
+const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up"]);
+
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
   roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
-  lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:{id:string;name:string;strengths:string[]}[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
+  lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
-  presets?:{id:string; label:string; portrait:string; avatar:string}[];
+  presets?:HeroPreset[];
   dialogue?:{speaker:string; narration?:string; text:string; choices:{id:string;label:string}[]};
   journal:{label?:string;title?:string}[]; items:Record<string,number>;
 };
@@ -44,13 +49,9 @@ export function MobileShell030() {
       showReturned(summary);
   },[state]);
   const [error,fail] = useState("");
-  const [name,rename] = useState(player.name.slice(0,32));
-  const [origin,background]=useState("hunter");
-  const [motive,motivate]=useState("Вернуть близких");
   const residents=useGameStore(s=>s.snapshot!.residents);
   const phase=useGameStore(s=>s.snapshot!.hut.phase);
   const store=useGameStore.getState;
-  const [index,select] = useState(0);
   const [journal,read] = useState(false);
   const [busy,wait] = useState(false);
   const [descending,descend]=useState(false);
@@ -66,9 +67,24 @@ export function MobileShell030() {
   const motion=useRef<Animation>();
   const channel=useRef<BroadcastChannel>();
   const pending=useRef(false);
+  const sideRead=useRef<AbortController>();
+  function refreshCabin(ticket:number){
+    sideRead.current?.abort();
+    const controller=sideRead.current=new AbortController();
+    const before=store().snapshot;
+    const timeout=window.setTimeout(()=>controller.abort(),2500);
+    void gameApi.getSnapshot(token,controller.signal).then(snapshot=>{
+      if(!controller.signal.aborted && ticket===seq.current && before===store().snapshot)
+        useGameStore.setState({snapshot});
+    }).catch(()=>{/* The movement was committed; keep the last authoritative hut snapshot. */}).finally(()=>{
+      clearTimeout(timeout);
+      if(sideRead.current===controller)sideRead.current=undefined;
+    });
+  }
   const apply=(s:Story)=>set(old=>old && old.revision>s.revision?old:s);
   async function sync(){
     if(gate.current){pending.current=true;return}
+    sideRead.current?.abort();
     const ticket=++seq.current;
     try {
       const latest=await request<Story>("/v030/snapshot",token);
@@ -97,21 +113,22 @@ export function MobileShell030() {
     window.addEventListener("workshop-sync",changed);
     document.addEventListener("visibilitychange",wake);
     return ()=>{
-      seq.current++;motion.current?.cancel();bus?.close();
+      seq.current++;sideRead.current?.abort();motion.current?.cancel();bus?.close();
       window.removeEventListener("workshop-sync",changed);
       window.removeEventListener("online",wake);
       document.removeEventListener("visibilitychange",wake);
     }
   },[token,player.id]);
-  async function command(action?:string,goal?:Point){
+  async function command(action?:string,goal?:Point,draft?:HeroDraft){
     if(!state || !action || gate.current)return;
     gate.current=true;
+    sideRead.current?.abort();
     const ticket=++seq.current;
     wait(true);fail("");
     const controller=new AbortController();
     const timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
-      const next=await request<Story>("/v030/command",token,{revision:state.revision,action,name,goal,origin,motive},controller.signal);
+      const next=await request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft},controller.signal);
       if(ticket!==seq.current || next.revision<state.revision)return;
       if(next.revision===state.revision+1){
         if((next.roads?.finished?.length||0)>(state.roads?.finished?.length||0)&&!state.edge)cue("chapter-complete");
@@ -158,15 +175,24 @@ export function MobileShell030() {
         store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. добычи":"Вернулся без добычи");
       }
       if(next.done && !next.edge){
+        if(next.arrived===action && cabinNavigation.has(action)){
+          if(action==="door")prepare(true);
+          else if(!pending.current){
+            if(action==="bed_open"){showBedRestResult("");showBed(true)}
+            const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[action as "bench"];
+            if(modal)store().setActiveModal(modal);
+          }
+          if(action!=="walk" && !pending.current)refreshCabin(ticket);
+          return;
+        }
         const before=store().snapshot;
-        const snapshot=await gameApi.getSnapshot(token);
+        const snapshot=await gameApi.getSnapshot(token,controller.signal);
         if(ticket!==seq.current)return;
         if(before===store().snapshot)useGameStore.setState({snapshot});
         if(next.arrived==="bed"){
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
         }
-        if(next.arrived==="bed_open" && !pending.current){showBedRestResult("");showBed(true);return}
         if(action==="rest" && bedOpen){
           const hp=snapshot.me.hp-player.hp, stamina=snapshot.me.stamina-player.stamina;
           if(hp>0 || stamina>0)cue("combat-heal");
@@ -175,9 +201,6 @@ export function MobileShell030() {
             :snapshot.me.hp>=snapshot.me.max_hp && snapshot.me.stamina>=snapshot.me.max_stamina
               ?"Здоровье и силы уже полные.":"Нужно ещё немного времени.");
         }
-        if(next.arrived==="door"){prepare(true);return}
-        const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[next.arrived as "bench"];
-        if(modal && !pending.current)store().setActiveModal(modal);
       }
     }catch(e){
       if(ticket===seq.current){
@@ -225,7 +248,7 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",state.room==="cellar_1"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase]);
-  const choice=state?.presets?.[index];
+  const creating=Boolean(state?.presets?.length);
   const talk=state?.dialogue;
   async function openReturnBackpack(){
     const snapshot=await gameApi.getSnapshot(token);
@@ -235,8 +258,8 @@ export function MobileShell030() {
   }
   const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
     !state.edge && state.flags.includes("first_night_survived"));
-  return <main style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":choice?" arrival":"")}>
-    {state && !choice && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+  return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":creating?" arrival":"")}>
+    {state && !creating && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
       <span aria-hidden="true" />
@@ -276,17 +299,8 @@ export function MobileShell030() {
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
-    : choice ? <section className="story-panel create">
-        <details><summary>До пробуждения</summary><p>{state.intro}</p></details><img className="portrait" src={art+"portraits/"+choice.portrait+".png"} alt=""/>
-        <h2>{choice.label}</h2>
-        <div className="looks">{state.presets!.map((p,i)=><button key={p.id} aria-label={p.label} aria-pressed={index===i} onClick={()=>select(i)}>
-          <img src={art+"avatars/"+p.avatar+".png"} alt=""/></button>)}</div>
-        <select aria-label="Прошлое" value={origin} onChange={e=>background(e.target.value)}>{state.origins?.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select>
-        <small>{state.origins?.find(o=>o.id===origin)?.strengths[0]}</small>
-        <select aria-label="Цель" value={motive} onChange={e=>motivate(e.target.value)}>{["Вернуть близких","Раскрыть тайну Мора","Защитить общину"].map(m=><option key={m}>{m}</option>)}</select>
-        <input maxLength={32} aria-label="Имя" placeholder="Имя" value={name} onChange={e=>rename(e.target.value)}/>
-        <button className="primary" disabled={busy || !name.trim()} onClick={()=>command(choice.id)}>Начать историю</button>
-      </section>
+    : state.presets?.length ? <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
+        intro={state.intro} initialName={player.name} busy={busy} confirm={(id,draft)=>void command(id,undefined,draft)}/>
     : state.done && packing ? <section className="story-panel prep expedition-panel journey-book">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
         {(state.fever || state.alarm || state.poison>0 || state.recover>0) && <aside className="expedition-warning" aria-label="Перед выходом" role="status">
