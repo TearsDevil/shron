@@ -245,7 +245,7 @@ try {
   assert.equal(await journalEntry.evaluate(el=>el.open),false);
   assert.match(await journalEntry.locator("summary").innerText(),/Таинственные следы/);
   assert.equal(await fate.evaluate(el=>el.open),false);
-  assert.match(await fate.locator("summary").innerText(),/Следов: 3 · 0\/12/);
+  assert.match(await fate.locator("summary").innerText(),/0\/12 · 3 следа/);
   assert.equal(await fate.getByText(/Предательство союзника/).isVisible(),false);
   await fate.locator("summary").focus();
   await fate.locator("summary").press("Enter");

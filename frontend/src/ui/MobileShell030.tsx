@@ -305,12 +305,14 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
  const gear=me.inventory.filter(i=>i.equipped_slot);
  const weapon=gear.some(i=>i.category==="WEAPON"&&i.durability>0&&i.template_code!=="knotted_cudgel");
  const armor=gear.some(i=>i.category==="ARMOR"&&i.durability>0);
+ const hints=roads.hints.length;
+ const hintLabel=hints===1?"след":hints>=2&&hints<=4?"следа":"следов";
  return <div className="roads">
    {!!(roads.home.length+roads.hints.length+roads.finished.length+Number(!!roads.last)) && <div className="expedition-notes" role="group" aria-label="Путевые записи">
      {roads.last && <ExpeditionFold key={roads.last} title="Последняя запись" preview={roads.last.split(" · ")[0]}>
        <p>{roads.last}</p>
      </ExpeditionFold>}
-     {!!(roads.hints.length+roads.finished.length) && <ExpeditionFold title="Нити судьбы" preview={`Следов: ${roads.hints.length} · ${roads.finished.length}/12`}>
+     {!!(roads.hints.length+roads.finished.length) && <ExpeditionFold title="Нити судьбы" preview={`${roads.finished.length}/12 · ${hints} ${hintLabel}`}>
        {!!roads.hints.length&&<ul className="expedition-story-list" aria-label="Следы">{roads.hints.map(h=><li key={h}>{h}</li>)}</ul>}
        {!!roads.finished.length&&<ul className="expedition-story-list" aria-label="Завершено">{roads.finished.map(h=><li key={h}>✓ {h}</li>)}</ul>}
      </ExpeditionFold>}
