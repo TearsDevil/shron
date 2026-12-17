@@ -92,8 +92,12 @@ export const WorkbenchModal: React.FC = () => {
           <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2></div>
         </header>
         {!isStep3Tutorial&&<div className="stations bench-modes">
-          <button type="button" disabled={busy} aria-pressed={!repair} onClick={()=>showRepair(false)}>Рецепты</button>
-          <button type="button" disabled={busy} aria-pressed={repair} onClick={()=>showRepair(true)}>Починка · {damaged.length}</button>
+          <button type="button" disabled={busy} aria-pressed={!repair} onClick={()=>showRepair(false)}>
+            <img src="/assets/041/book.webp" alt=""/>Рецепты
+          </button>
+          <button type="button" disabled={busy} aria-pressed={repair} onClick={()=>showRepair(true)}>
+            <img src="/assets/059/anvil.png" alt=""/>Починка · {damaged.length}
+          </button>
         </div>}
         {receipt&&!repair&&<div className="bench-receipt" ref={receiptRef}>
           <div role="status"><strong>{receipt.text}</strong>

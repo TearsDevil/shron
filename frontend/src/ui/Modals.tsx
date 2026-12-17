@@ -1,5 +1,5 @@
 import {ItemInfo} from "./Practice";
-import { Goods, Gauge, readable, AtlasCell } from "./Artwork";
+import { Goods, Gauge, AtlasCell } from "./Artwork";
 import {Community,Stock} from "./Community";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useState } from "react";
@@ -304,71 +304,4 @@ export const ChestModal: React.FC = () => {
   );
 };
 /* 5. Береста: книга загадок, характер и летопись выжившего */
-export const ChronicleBookModal: React.FC = () => {
-  const snapshot = useGameStore((s) => s.snapshot);
-  const craftingBook = useGameStore((s) => s.craftingBook);
-  const setActiveModal = useGameStore((s) => s.setActiveModal);
-  if (!snapshot) return null;
-  const { me } = snapshot;
-  const traitNames: Record<TraitCode, string> = {
-    DARING: "Лихой",
-    FOLKSY: "Свой в доску",
-    CAUTIOUS: "Осторожный",
-    SEER: "Ведун",
-  };
-  return (
-    <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
-      <div
-        className="oak-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
-          ✕
-        </button>
-        <div className="birch-card" style={{ marginBottom: 8 }}>
-          <h2 className="modal-title glyph book"> Летопись</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12 }}>
-            {(Object.keys(traitNames) as TraitCode[]).map((code) => (
-              <div key={code}>
-                {traitNames[code]}: <strong>{me.traits?.[code] ?? 0}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
-        {!!craftingBook?.unlocked_recipes.length && (
-          <div className="birch-card" style={{ marginBottom: 8 }}>
-            <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
-              Разгаданные чертежи:
-            </div>
-            {craftingBook.unlocked_recipes.map((r) => (
-              <div key={r.recipe_code} style={{ fontSize: 12, marginBottom: 2 }}>
-                {r.name}
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="birch-card">
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Последние события</div>
-          {me.biography_log.length === 0 ? (
-            <div style={{ fontSize: 12 }}>Первая страница ещё чиста.</div>
-          ) : (
-            me.biography_log.slice(-40).reverse().map((entry, idx) => (
-              <p
-                key={`${entry.ts}-${idx}`}
-                style={{
-                  margin: "0 0 6px",
-                  fontSize: 12,
-                  lineHeight: 1.4,
-                  borderBottom: "1px dashed #9e7b52",
-                  paddingBottom: 4,
-                }}
-              >
-                {readable(entry.text)}
-              </p>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
+export {ChronicleBookModal} from "./Chronicle";

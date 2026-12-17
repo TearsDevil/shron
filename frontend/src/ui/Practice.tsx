@@ -44,24 +44,26 @@ export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;re
   const ids=selected?resolve(selected):[];
   const blockers=selected?status(selected,ids):[];
   return <div className="practice bench-practice">
-    <div className="guild" aria-label="Ремёсла">{book.jobs.map(j=><button key={j.id} type="button" aria-label={j.name}
+    <div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><button key={j.id} type="button" aria-label={j.name}
       disabled={busy} aria-pressed={j.id===activeJob.id} onClick={()=>{choose(j.id);select("")}}>
       <img alt="" src={"/assets/043/"+j.id+".webp"}/></button>)}</div>
     <div className="bench-trade"><strong>{activeJob.name} · {activeJob.rank}</strong>
       {!!activeJob.target&&<small>Опыт {activeJob.xp}/{activeJob.target}</small>}</div>
-    <div className="patterns" aria-label="Рецепты">
+    <div className="patterns" role="group" aria-label="Рецепты">
       {recipes.map(r=>{
         const [reason]=status(r,resolve(r));
         return <button key={key(r)} type="button" disabled={busy} aria-pressed={selected===r} onClick={()=>select(key(r))}>
           <Goods code={r.code} name={r.name}/>
-          {recipes.some(other=>other!==r&&other.code===r.code)&&<small>Основа · {r.parts[0]}</small>}
-          <small>{reason||"Можно собрать"}</small>
+          {recipes.some(other=>other!==r&&other.code===r.code)&&<small className="recipe-base">Основа · {r.parts[0]}</small>}
+          <small className="recipe-availability" data-ready={!reason}>{reason||"Можно собрать"}</small>
         </button>
       })}
     </div>
     {selected?<section className="pattern bench-plan" aria-label="Выбранный рецепт">
-      <header className="bench-product"><Goods code={selected.code} name={selected.name}/>
-        <small>Прогноз качества {selected.low}–{selected.high} · {forecast(selected)}</small></header>
+      <header className="bench-product">
+        <Goods code={selected.code} name={selected.name}/>
+        <small className="bench-forecast">Прогноз качества {selected.low}–{selected.high}{forecast(selected)?" · "+forecast(selected):""}</small>
+      </header>
       <ul className="ingredients" aria-label="Материалы">{selected.slots.map((code,i)=>code&&
         <li key={i} data-missing={!ids[i]}>
           <Goods code={code} name={selected.parts[selected.slots.slice(0,i).filter(Boolean).length]}/>

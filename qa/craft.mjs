@@ -371,9 +371,32 @@ try {
   const fire=await page.locator(".hearth-scene").getAttribute("data-fire");
   assert.ok(["cold","prepared","burning","dying","damaged"].includes(fire));
   assert.equal(await page.locator(".flames").count(),["burning","dying"].includes(fire)?1:0);
+  await page.locator(".home .book").click();
+  const personalChronicle=page.getByRole("dialog",{name:"Летопись",exact:true});
+  await personalChronicle.waitFor();
+  assert.ok(await personalChronicle.locator(".chronicle-cover img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+  assert.ok(await personalChronicle.locator(".chronicle-pages").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.ok(await personalChronicle.locator(".chronicle-timeline li").count()>0);
+  const event=personalChronicle.locator("details.chronicle-entry").first();
+  if(await event.count()){
+    await event.locator("summary").click();
+    assert.ok(await event.locator("p").isVisible());
+    await event.locator("summary").click();
+    assert.equal(await event.locator("p").isVisible(),false);
+  }
+  await personalChronicle.getByRole("button",{name:"Характер"}).click();
+  await personalChronicle.getByText("Ведун",{exact:true}).waitFor();
+  await personalChronicle.getByRole("button",{name:"Чертежи"}).click();
+  await personalChronicle.getByRole("region",{name:"Чертежи"}).waitFor();
+  await personalChronicle.getByRole("button",{name:"Записи"}).click();
+  await shot("chronicle");
+  await personalChronicle.getByRole("button",{name:"Закрыть"}).click();
+  await personalChronicle.waitFor({state:"detached"});
   await page.locator(".home .hut").click();
   await page.locator(".community").waitFor();
   await page.getByText("Летопись избы",{exact:true}).click();
+  assert.equal(await page.locator(".chronicle-hut").evaluate(el=>el.open),true);
+  assert.ok(await page.locator(".chronicle-hut summary img").first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
   await page.getByText("Летопись избы",{exact:true}).click();
   assert.ok(await page.getByRole('heading',{name:/Общая лавка/}).isVisible());
   await page.locator(".kin button").first().click();
@@ -464,6 +487,9 @@ try {
   assert.equal(await page.locator(".region-map [data-stop=branch]").count(),3);
   assert.equal(await page.locator(".region-map .main-road").count(),5);
   await page.locator(".region-map img").evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
+  assert.ok(await page.locator(".region-map .region-stop img").first().evaluate(img=>
+    img.getBoundingClientRect().width>=img.parentElement.clientWidth-2));
+  assert.ok(await page.locator(".region-plate img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
   for(let i=7;i>=0;i--){
     await places.nth(i).click();
     assert.equal(await page.locator(".danger-band strong").textContent(),await places.nth(i).locator("span").textContent());
@@ -683,6 +709,7 @@ try {
   await shot("variants");
   await page.locator(".patterns button").first().click();
   const club=modal.getByRole("region",{name:"Выбранный рецепт"});
+  assert.ok(await modal.locator(".bench-product img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
   await club.getByText(/Прогноз качества/).waitFor();
   const craft=club.getByRole("button",{name:"Смастерить предмет"});
   assert.ok(await craft.isEnabled(),await club.innerText());

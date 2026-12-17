@@ -1,0 +1,118 @@
+/* Route art is the control surface; the text is its caption, not a stack of cards. */
+.hearth .journey-book{background-image:linear-gradient(#1b110bea,#20150de8),var(--timber)}
+.hearth .journey-book .map-intro{max-width:38ch;color:#edd1a5;line-height:1.45}
+.hearth .journey-book .map-key{color:#f1d8ae;margin-block:8px 5px}
+.hearth .journey-book .region-map{
+  padding:10px 8px;gap:8px;border:0;border-block:1px solid #977042;border-radius:0;
+  background:linear-gradient(130deg,#24180ccc,#281d12a0),url(/assets/0510/parchment.jpg) center/cover
+}
+.journey-book .region-map>li:not(:last-child)::after{border-left:2px solid #ba9566;top:31px;bottom:-38px}
+.journey-book .region-map .side-roads{border-color:#b08b65}
+.hearth .journey-book .roads .region-map .region-stop{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+  align-content:start;isolation:isolate;min-height:77px;gap:2px;padding:31px 7px 6px;
+  overflow:hidden;border:0;border-bottom:1px solid #886d4b;border-radius:23px 23px 4px 4px;
+  background:#211608;color:#fff4d7
+}
+.journey-book .region-map .region-stop::after{
+  position:absolute;z-index:-1;inset:0;content:"";pointer-events:none;
+  background:linear-gradient(180deg,transparent 11%,#20150725 32%,#201507e8 61%,#211608 92%)
+}
+.journey-book .region-map .region-stop img{
+  position:absolute;z-index:-2;grid-area:auto;inset:0;width:100%;height:100%;
+  border-radius:0;object-fit:cover;object-position:center 25%
+}
+.journey-book .region-map .region-stop[data-locked=true] img{filter:saturate(.64)}
+.journey-book .region-map .region-stop>span{
+  grid-area:auto;word-break:normal;overflow-wrap:normal;hyphens:auto;
+  font:700 clamp(12px,3.35vw,15px)/1.13 Georgia,serif;text-shadow:0 2px 3px #090603
+}
+.hearth .journey-book .roads .region-map .region-stop small{
+  grid-area:auto;color:#fad7a3;font:11px/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #070403
+}
+.hearth .journey-book .roads .region-map .region-stop[aria-pressed=true]{
+  outline:none;border-color:#ffc47a;box-shadow:inset 0 0 0 1px #ffc47a
+}
+.journey-book .region-map .region-stop[aria-pressed=true]::before{
+  content:"";position:absolute;z-index:1;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #ffd18b
+}
+.hearth .journey-book .roads .region-map .region-stop:focus-visible{
+  outline:2px solid #ffebc1;outline-offset:1px
+}
+.hearth .journey-book .region-detail{
+  border-inline:0;border-top:0;border-radius:0;background:#191108b3;padding:0 8px 8px;
+  margin-block:8px 10px
+}
+.journey-book .region-plate{
+  position:relative;height:clamp(54px,19vw,108px);width:calc(100% + 16px);margin:0 -8px 6px;
+  overflow:hidden;border-radius:22px 22px 0 0;border-bottom:1px solid #ad7948
+}
+.journey-book .region-plate img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%
+}
+.journey-book .region-plate::after,.journey-scene .journey-landscape::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,#1d120de0,transparent 36%),linear-gradient(90deg,#1b11045c,transparent 24%,transparent 77%,#1b11045c)
+}
+.hearth .journey-book .region-title>div{line-height:1.32}
+.hearth .journey-book .region-title strong{color:#ffebc7;font-size:clamp(16px,4.2vw,20px)}
+.hearth .journey-book .roads .region-title .back-to-map{
+  border:0;border-bottom:1px solid #bd945d;border-radius:0;padding:5px 6px;
+  color:#ffe0a9;background:#19110894
+}
+.hearth .journey-book .map-finds ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 7px}
+.hearth .journey-book .map-finds li{border:0;border-radius:0;background:none;padding:2px 0;text-align:center}
+.hearth .journey-book .map-finds .goods{display:flex;flex-direction:column;justify-content:center;line-height:1.12;gap:3px}
+.hearth .journey-book .map-finds .socket{height:30px;width:30px}
+.hearth .journey-book .map-finds .socket>img{height:23px;width:23px}
+.hearth .journey-book .roads .road-options{gap:2px 7px;margin-block:3px 7px}
+.hearth .journey-book .roads .road-options button{
+  margin:0;padding:6px;border:0;border-bottom:1px solid #96704a;border-radius:0;color:#ffe1b2;
+  background:transparent;min-height:44px;font:700 clamp(12px,3.8vw,14px)/1.2 Georgia,serif
+}
+.hearth .journey-book .roads .road-options button::before{content:"◇";margin-right:5px;color:#c7a576}
+.hearth .journey-book .roads .road-options button[aria-pressed=true]{
+  border-color:#ffd390;color:#fff1cf;background:linear-gradient(0deg,#8251247f,#3c251511)
+}
+.hearth .journey-book .roads .road-options button[aria-pressed=true]::before{content:"◆";color:#ffd08c}
+.hearth .journey-book .roads .depart-road{
+  color:#fff0cc;background:linear-gradient(0deg,#291a10d9,#643e1d88),url(/assets/041/answer.webp) center/100% 100%;
+  border:1px solid #c69a62;border-radius:5px;min-height:46px;font-weight:700
+}
+.hearth :is(.journey-book,.journey-scene) .expedition-fold{
+  border:0;border-block:1px solid #88653d;border-radius:0;background:#26190e7a
+}
+.hearth :is(.journey-book,.journey-scene) .expedition-fold>summary{
+  border-radius:0;background:linear-gradient(100deg,#52361d99,#2c1e111a);box-shadow:none
+}
+.hearth .journey-scene .journey-landscape{
+  position:relative;height:clamp(60px,23vw,124px);margin:0 0 8px;border-radius:20px 20px 0 0;
+  background:var(--landscape,url(/assets/041/forest.webp)) center 39%/cover no-repeat;
+  border-bottom:1px solid #ad7948
+}
+.hearth .journey-scene .trail-choices{border-block:1px solid #947249}
+.hearth .journey-scene .trail-choices .journey-choice,
+.hearth .journey-scene>.journey-choice[data-journey-action=path]{
+  position:relative;display:block;margin:0;padding:9px 5px 9px 24px;min-height:44px;
+  color:#fff0d0;background:linear-gradient(90deg,#55371b84,#26180d1a 70%);
+  border:0;border-radius:0;text-align:left;text-shadow:0 1px 2px #100905;
+  font:16px/1.28 Georgia,serif
+}
+.hearth .journey-scene .trail-choices .journey-choice::before,
+.hearth .journey-scene>.journey-choice[data-journey-action=path]::before{
+  content:"᛫";position:absolute;left:8px;color:#deb27a;pointer-events:none
+}
+.hearth .journey-scene .trail-choices .journey-choice+.journey-choice{
+  border-top:1px dashed #846643
+}
+.hearth .journey-scene .journey-choice:focus-visible,.hearth .journey-book .road-options button:focus-visible{
+  outline:2px solid #ffe3b1;outline-offset:-2px
+}
+.hearth .journey-book .prep-actions button,.hearth .journey-book>button.destination{
+  background:linear-gradient(90deg,#51371e70,#2b1d0f0d);border:0;border-bottom:1px solid #8a6743;
+  box-shadow:none;border-radius:0;color:#ffe1b4
+}
+.hearth .journey-book .prep-actions button:focus-visible,.hearth .journey-book>button.destination:focus-visible{
+  outline:2px solid #ffe3b1;outline-offset:-2px
+}

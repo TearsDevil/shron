@@ -5,6 +5,7 @@ import type {HutSnapshot,ResidentPublic} from "../types/game";
 import {duties,HutPhaseActions} from "./HutPhaseActions";
 import {Goods,Gauge,itemName} from "./Artwork";
 import {HutFold} from "./HutPanels";
+import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
 
 function whereabouts(r:ResidentPublic){
@@ -34,8 +35,11 @@ export function CommunityModal(){
    <button className="wax-close" aria-label="Закрыть" onClick={close}>✕</button>
    <div className="birch-card">
     <h2 className="modal-title">Община · {residents.length}/{hut.max_players}</h2>
-    <div className="council">{["Изба","Запасы",hut.phase==="DAY"?"Обмен":"Дозор"].map((label,i)=>
-      <button className="iron-btn" key={i} aria-pressed={tab===i} onClick={()=>pick(i)}>{label}</button>)}</div>
+    <div className="council" aria-label="Разделы общины">{[
+      ["Изба","/assets/058/hearth.png"],["Запасы","/assets/041/chest.webp"],
+      [hut.phase==="DAY"?"Обмен":"Дозор","/assets/058/watch.png"],
+    ].map(([label,art],i)=><button type="button" className="council-marker" key={i} aria-pressed={tab===i}
+      onClick={()=>pick(i)}><img src={art} alt=""/><span>{label}</span></button>)}</div>
     {tab===0 && <>
       <Community repair/>
       <section className="hut-residents">
@@ -59,9 +63,7 @@ export function CommunityModal(){
         <p>Ночная осада · 03, 13 и 21 ч по Москве</p>
         <p>Открыто · {open.map(r=>r.name).join(", ")||"Нет открытых ярусов"}</p>
       </HutFold>
-      <HutFold title="Летопись избы" badge={String(chronicle.length)}>
-        {!chronicle.length?<p>Пока записей нет.</p>:<ul>{chronicle.map((line,i)=><li key={i}>{line}</li>)}</ul>}
-      </HutFold>
+      <HutChronicle lines={chronicle}/>
     </>}
     {tab===1 && <><Stock/><Community/></>}
    </div>
