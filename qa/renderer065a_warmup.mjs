@@ -67,3 +67,16 @@ test("only explicit 4G preloads WebGL, without delaying base JS or bypassing dat
     assert.deepEqual(calls,expected);
   }
 });
+
+test("no connection hint defers after a slow navigation and keeps a measured fast link warm",()=>{
+ assert.equal(battleRendererWarmPolicy({},180),"confirmed");
+ assert.equal(battleRendererWarmPolicy({},40),"prepare");
+ assert.equal(battleRendererWarmPolicy({saveData:true},40),"none");
+ assert.equal(battleRendererWarmPolicy({effectiveType:"3g"},40),"confirmed");
+ assert.equal(battleRendererWarmPolicy({effectiveType:"4g"},180),"prepare");
+ const {api,run}=simulate(), seen=[];
+ const load=()=>{seen.push("base");return Promise.resolve();};
+ const fast=()=>{seen.push("webgl");return Promise.resolve();};
+ prewarmBattleRenderer({},api,()=>true,load,fast,40); run();
+ assert.deepEqual(seen,["base","webgl"]);
+});
