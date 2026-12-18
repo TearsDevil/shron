@@ -39,9 +39,11 @@ export const ridgePolicy=(battle,losing=false)=>{
 
 export async function waitForRidgeActions(page, state){
  const terminal = state.step === "complete";
- if(terminal) assert.deepEqual(state.choices, [], "Completed Ridge has no actions");
+ assert.ok(Array.isArray(state.choices),"Ridge choices must be a server list");
+ if(terminal) assert.ok(state.choices.every(c=>["craft_cloak","craft_mallet","craft_marker","store_findings"].includes(c.id)),
+   "Completed Ridge may expose only optional inventory actions");
  const panel = page.locator(".ridge-actions[aria-busy=false]");
- await panel.waitFor({state:terminal?"hidden":"visible"});
+ await panel.waitFor({state:terminal&&state.choices.length===0?"hidden":"visible"});
 }
 
 export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,syncMain,metrics,heartbeat}){
