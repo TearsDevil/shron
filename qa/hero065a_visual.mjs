@@ -129,6 +129,10 @@ async function scenario(width,height){
    const e=s.combat.enemy;
    if(boss&&!lose&&!phases.has(e.phase.number)){
     phases.add(e.phase.number);await shot("boss-phase-"+e.phase.number);
+    if(width===402&&e.phase.number===3){
+      assert.deepEqual([...phases],[1,2,3]);
+      return act("retreat"); // This kit exercises the recovery path, not the trophy path.
+    }
    }
    const intent=e.intent.id;
    if(boss&&!lose&&intent==="brace"&&!seen.has("heal")&&s.combat.player.hp<85&&s.combat.supplies?.some(x=>x.selected>0&&x.enabled)){
@@ -229,6 +233,16 @@ async function scenario(width,height){
   }
   s=await fight(true);s=await battleLoop(s,{boss:true});
   assert.ok(seen.has("heal"),"Expected confirmation of an actual used bandage");
+  if(width===402){
+    assert.equal(s.status,"return");
+    assert.equal(s.rewardStatus,"none");
+    await shot("08-retreat");
+    s=await select("home");assert.equal(s.atHut,true);assert.equal(s.bossDiscovered,true);
+    assert.equal(s.clues.length,3);
+    assert.deepEqual(errors,[]);
+    console.log("065A VISUAL 402×874 signed built client, shield/cleaver, all three phases, safe retreat; no trophy");
+    return;
+  }
   assert.equal(s.status,"decision",JSON.stringify(s));assert.equal(s.trophy.status,"earned");
   await page.locator('.mire-signal[data-signal="victory"]').waitFor();
   await page.getByRole("region",{name:"Текущая цель"}).getByText(/Реши судьбу переправы/).waitFor();
