@@ -1,0 +1,72 @@
+{
+  "craftsman-F": {
+    "png_bytes": 2086240,
+    "png_sha256": "973e929abf786277efdc3b3fe4dd3f8dd91f922433f638e72108395436f2858d",
+    "transparent_percent": 55.4,
+    "webp_bytes": 26678,
+    "webp_sha256": "fc174a344da1a1fe542871b71b510c951a0c20a37f174fc759c81b833a0db35a"
+  },
+  "craftsman-M": {
+    "png_bytes": 2119298,
+    "png_sha256": "fdf7ef37b9ee1e7c4032c8c9a9dc991a3de61d43f84d2b28a71060f328c34dc2",
+    "transparent_percent": 51.9,
+    "webp_bytes": 25726,
+    "webp_sha256": "0cde1a8f7a6012da3d0f6b69e98fbe3c3e9704b50b140984acb82736f1c46723"
+  },
+  "herbalist-F": {
+    "png_bytes": 2134117,
+    "png_sha256": "9dfbc829d92c8fcd4d296751aac61920fec139369b17a3780b5d54ed968ecb23",
+    "transparent_percent": 53.6,
+    "webp_bytes": 25286,
+    "webp_sha256": "17afa050aa4e82b329f79eb1092cc3e6fdd5d77f10ce5f17f4e02d05ba4158d7"
+  },
+  "herbalist-M": {
+    "png_bytes": 2243155,
+    "png_sha256": "01d30a735ed984deda9dbb79d3917808675dd4b63de6c1478e71dfc5a0c821c6",
+    "transparent_percent": 47.6,
+    "webp_bytes": 29664,
+    "webp_sha256": "dfcd9873f5d81887a352756cf8c00a2381a3e2933ba05f74e3e210d6d6b8f032"
+  },
+  "hunter-F": {
+    "png_bytes": 2227145,
+    "png_sha256": "a4f576f2f097dad97bafd6c1299ef2a38c7c4573cca5bb8b0627d345f9f2b7e5",
+    "transparent_percent": 49.3,
+    "webp_bytes": 31828,
+    "webp_sha256": "066ed50645d028db54068952e1a85bbd59eb2d5a21196f1b03e19c87c074ab4b"
+  },
+  "hunter-M": {
+    "png_bytes": 2248364,
+    "png_sha256": "7b6f573838446080844ec31fb222a150693a353b8d3d530adf6d77c224a7b4d8",
+    "transparent_percent": 47.0,
+    "webp_bytes": 32886,
+    "webp_sha256": "e56bbf3e71207f7188a6a752c527b6374d9daf6d40cebb0dc2290333f3b012f4"
+  },
+  "rogue_guardsman-F": {
+    "png_bytes": 2411002,
+    "png_sha256": "02b91de1d0b4337d4111bde6219b1b15c42025ee74b9dd21336e6c9d97fe9d77",
+    "transparent_percent": 49.1,
+    "webp_bytes": 39356,
+    "webp_sha256": "00ebc6f6d2340185e55ca1c34713e4c5b138b12d784c4129f30e5ca38b0712a4"
+  },
+  "rogue_guardsman-M": {
+    "png_bytes": 2142550,
+    "png_sha256": "daf42b8dfc047680d53d72d153040296b985266848f2ca9e5cba0961a9655caf",
+    "transparent_percent": 49.0,
+    "webp_bytes": 28332,
+    "webp_sha256": "1baca4b55ba917a13187a7cbf5ed1eeb5c34d79c07fb4c4874b95f1e53511943"
+  },
+  "wanderer-F": {
+    "png_bytes": 2240677,
+    "png_sha256": "f18d375ea5b80aba858aa2740dd58dec1108fa01404abe445eced4599096388f",
+    "transparent_percent": 46.4,
+    "webp_bytes": 31666,
+    "webp_sha256": "bfe2353372e1cfbe6343a768afe84f9108ce2ddd7460566ca3b83bd1ea121d16"
+  },
+  "wanderer-M": {
+    "png_bytes": 2729338,
+    "png_sha256": "b106f9c8b65276ac6fe18743817c27cc41d150c17de9a9bf2b4bdc184dfbf357",
+    "transparent_percent": 41.8,
+    "webp_bytes": 31450,
+    "webp_sha256": "6cfd14e61416dfd104b1dafe0d1bed43d3353b5f2cb7e3ce2eedfce4f2a5c1fa"
+  }
+}
