@@ -1,0 +1,50 @@
+"""Only build-proven content-addressed JS/WebP get an immutable lease."""
+import json
+import re
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
+
+# Vite appends its content hash, not a public directory's version label.
+_HASHED = re.compile(r"assets/[A-Za-z0-9._-]+-[A-Za-z0-9_-]{8}\.(?:js|webp)")
+
+
+def _hashed_build_assets(dist: Path) -> frozenset[str]:
+    try:
+        manifest = json.loads((dist / ".vite" / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return frozenset()
+    if not isinstance(manifest, dict):
+        return frozenset()
+    files: set[str] = set()
+    for entry in manifest.values():
+        if not isinstance(entry, dict):
+            continue
+        main = entry.get("file")
+        assets = entry.get("assets")
+        for path in [main, *(assets if isinstance(assets, list) else [])]:
+            if isinstance(path, str) and _HASHED.fullmatch(path):
+                files.add(path.removeprefix("assets/"))
+    return frozenset(files)
+
+
+class BuildAssets(StaticFiles):
+    def __init__(self, dist: Path):
+        super().__init__(directory=dist / "assets")
+        self.immutable_paths = _hashed_build_assets(dist)
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if path in self.immutable_paths and response.status_code in {200, 206, 304}:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+async def client_cache_policy(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path in ("/", "/index.html", "/health"):
+        response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/assets/"):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response

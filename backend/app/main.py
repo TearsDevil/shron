@@ -12,7 +12,6 @@ from typing import AsyncIterator
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 
 from app.api.routers.shron_030_router import router as story_router
 from app.api.admin import router as admin_router
@@ -25,6 +24,7 @@ from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
+from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
@@ -107,15 +107,7 @@ async def ready() -> dict[str, str]:
     return {"status": "ok", "database_revision": revision}
 
 
-@app.middleware("http")
-async def client_cache_policy(request, call_next):
-    response = await call_next(request)
-    path = request.url.path
-    if path in ("/", "/index.html", "/health"):
-        response.headers["Cache-Control"] = "no-store"
-    elif path.startswith("/assets/"):
-        response.headers["Cache-Control"] = "no-cache"
-    return response
+app.middleware("http")(client_cache_policy)
 
 
 @app.get("/health", tags=["system"])
@@ -141,7 +133,7 @@ static_dist = next(
     None,
 )
 if static_dist is not None:
-    app.mount("/assets", StaticFiles(directory=str(static_dist / "assets")), name="assets")
+    app.mount("/assets", BuildAssets(static_dist), name="assets")
 
     @app.get("/")
     async def serve_index() -> FileResponse:

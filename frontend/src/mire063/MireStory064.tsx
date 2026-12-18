@@ -103,12 +103,25 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{stor
  const supplies=battle.supplies?.filter(i=>i.selected>0)??[];
  const art=enemyArt(story.activeEnemy??battle.enemy.id);
  const artPose=battle.enemy.pose;
+ const musicStarted=useRef(false);
+ const startMusic=()=>{
+  if(musicStarted.current)return;
+  musicStarted.current=true;
+  scene("06-combat","pond");
+ };
+ useEffect(()=>{
+  if(musicStarted.current)return;
+  scene("06-combat","pond",{deferMusic:true});
+  // Graphics are optional: music still starts when WebGL stays unavailable.
+  const deadline=window.setTimeout(startMusic,5000);
+  return ()=>window.clearTimeout(deadline);
+ },[]);
  useEffect(()=>{open(false)},[story.revision]);
  return <>
   <div className="combat-theater">
    <Stage enemy={art} pose={artPose} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
     hero={heroIdentity(battle)} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
-    heroAction={command} reactionId={reaction?.id} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"}/>
+    heroAction={command} onVisualReady={startMusic} reactionId={reaction?.id} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"}/>
    <div className="combat-enemy"><h1>{battle.enemy.name}</h1><Meter label="Здоровье противника" value={battle.enemy.hp} max={battle.enemy.maxHp} tone="enemy"/></div>
    <aside className="combat-intent" data-intent={battle.enemy.intent.id} data-opening={battle.enemy.opening?"yes":undefined}>
     <span className="combat-intent-seal" aria-hidden="true">{battle.enemy.intent.id==="heavy"?"✦":battle.enemy.intent.id==="brace"?"⛨":"◆"}</span>
@@ -229,9 +242,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   return ()=>window.clearTimeout(timer);
  },[pulse]);
  useEffect(()=>{
-  if(!story)return;
-  if(story.status==="combat")scene("06-combat","pond");
-  else scene("12-chronicle","pond");
+  if(story&&story.status!=="combat")scene("12-chronicle","pond");
  },[story?.status]);
  const mayWarmCombat=story?.status==="prepare"&&!!story.combat&&story.choices.some(c=>c.id==="fight");
  useEffect(()=>mayWarmCombat ? prewarmBattleRenderer() : undefined,[mayWarmCombat]);

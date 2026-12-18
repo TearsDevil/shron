@@ -8,12 +8,12 @@ import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
 import arena from "./art/arena.webp?url";
-type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
+type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void};
 
-export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId}:P){
+export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId});
- latest.current={enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId};
+ const latest=useRef<P>({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
+ latest.current={enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
  const [painted,markPainted]=useState(false);
  const [held,setHeld]=useState<string>();
  const [shieldHeld,setShieldHeld]=useState<string>();
@@ -64,8 +64,13 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        if(!assets.has(path))assets.set(path,Assets.load<T>(path).catch(()=>null));
        return assets.get(path)!;
      };
-     void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
-     let warmed:EnemyArtId|undefined;
+     let arenaRequested=false;
+     let warmed:EnemyArtId|undefined, warmTimer:number|undefined, visualSent=false;
+     let coreFrame=0;
+     const optionalWarm=()=>{
+       const link=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+       return !document.hidden&&!link?.saveData&&!/^(slow-)?[23]g$/.test(link?.effectiveType??"");
+     };
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
      let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0, reacted=0;
      let previousEvent:string|undefined;
@@ -86,10 +91,6 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
            if(texture){creature.texture=texture;rendered=shownPose;markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false)}
          });
-       }
-       if(current.active&&warmed!==current.enemy){
-         warmed=current.enemy;
-         for(const path of uniqueFrames(current.enemy))if(current.enemy!=="pilot_marsh_hunter"||path!==enemyFrame(current.enemy,"warning").url)void load(path);
        }
        const w=holder.clientWidth,h=holder.clientHeight;
        if(!w||!h)return;
@@ -165,6 +166,26 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          }
        }
        if(creature.texture===Texture.EMPTY)return;
+       // The current opponent, hero and actual gear outrank scenery and
+       // subsequent poses. Fallback layout remains usable while these load.
+       const essential=!!actor.visible&&(!heldArt||weapon.visible)&&(!shieldArt||shield.visible);
+       if(essential&&!visualSent){
+         visualSent=true;
+         coreFrame=window.requestAnimationFrame(()=>{if(!closed)latest.current.onVisualReady?.()});
+       }
+       if(essential&&!arenaRequested){
+         arenaRequested=true;
+         void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
+       }
+       if(essential&&current.active&&warmed!==current.enemy&&optionalWarm()){
+         warmed=current.enemy;
+         const enemy=warmed;
+         window.clearTimeout(warmTimer);
+         warmTimer=window.setTimeout(()=>{
+           if(closed||latest.current.enemy!==enemy||!optionalWarm())return;
+           for(const path of uniqueFrames(enemy))if(enemy!=="pilot_marsh_hunter"||path!==enemyFrame(enemy,"warning").url)void load(path);
+         },900);
+       }
        const elapsed=now-entered,t=Math.max(0,1-elapsed/390);
        const move=reduce.matches||!current.heroAction?0:rendered==="attack"?-t*Math.sin(t*Math.PI)*w*.15:
          rendered==="hurt"?Math.sin(elapsed*.12)*t*9:0;
@@ -187,7 +208,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
-     stop=()=>{app.ticker.remove(tick);app.destroy(true,{children:true})};
+     stop=()=>{window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);app.destroy(true,{children:true})};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false)}}
    })();
    return()=>{closed=true;stop()};
@@ -200,7 +221,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
+     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" decoding="async" fetchPriority="high" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
      {(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
