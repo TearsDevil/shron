@@ -50,6 +50,8 @@
 .hero-head .sound-settings{position:absolute;inset:auto 12px auto;top:100%;padding:10px 12px;color:#ffe9c3;
  background:#25180dfb;border:1px solid #9a7954;box-shadow:0 14px 28px #100905c9;touch-action:pan-y}
 .hero-head .sound-settings input{display:block;min-height:44px;accent-color:#e4ba80;padding:0;border:0;background:transparent;touch-action:pan-y}
-.hero-origin-art{display:grid;justify-items:center;gap:3px;margin:8px 0}
-.hero-origin-art img{display:block;width:clamp(86px,25dvmin,112px);height:auto;aspect-ratio:1;object-fit:cover;border:1px solid #a68e66;border-radius:4px}
-.hero-origin-art figcaption{font-size:12px;color:#e6c692}
+.hero-origin-art{display:grid;justify-items:center;gap:3px;margin:0}
+.hero-origin-art img{display:block;width:clamp(72px,23vw,112px);height:auto;aspect-ratio:1;object-fit:contain;
+ border:1px solid #a68e66;border-radius:4px;background:radial-gradient(ellipse at center,#644c35,#271c15)}
+.hero-origin-art figcaption{font-size:10px;color:#e6c692}
+.hero-biography:has(.hero-origin-art){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}

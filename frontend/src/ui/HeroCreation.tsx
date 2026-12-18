@@ -107,11 +107,14 @@ export function HeroCreation({presets, origins, initialName, intro, busy, confir
           {origins.map(o=><button key={o.id} type="button" data-origin={o.id}
             aria-pressed={o.id===origin?.id} onClick={()=>setOrigin(o.id)}>{o.name}</button>)}
         </div>
-        {originPortrait&&failedOrigin!==originPortrait&&<figure className="hero-origin-art">
-          <img src={originPortrait} alt="" width={112} height={112} onError={()=>setFailedOrigin(originPortrait)}/>
-          <figcaption>Иллюстрация происхождения</figcaption>
-        </figure>}
-        {bio&&<div className="hero-biography" aria-live="polite"><p>{bio.story}</p><p><b>Особенность:</b> {bio.feature}</p></div>}
+        {bio&&<div className="hero-biography" aria-live="polite">
+          {originPortrait&&failedOrigin!==originPortrait&&<figure className="hero-origin-art">
+            <img key={originPortrait} src={originPortrait} alt="" width={112} height={112}
+              decoding="async" onError={()=>setFailedOrigin(originPortrait)}/>
+            <figcaption>Иллюстрация</figcaption>
+          </figure>}
+          <div><p>{bio.story}</p><p><b>Особенность:</b> {bio.feature}</p></div>
+        </div>}
         {starter&&<p className="hero-starter">{starter}</p>}
         <p className="hero-caption">Любую профессию можно освоить практикой.</p>
       </fieldset>}

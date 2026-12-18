@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import { chromium } from "playwright-core";
 const bin=process.env.CHROME ? {args:[],executablePath:()=>process.env.CHROME} : (await import("@sparticuz/chromium")).default;
 const url=process.env.SHRON_HERO_BASE_URL || "http://127.0.0.1:58000";
 const width=Number(process.argv[2]||390);
+const e7=(process.env.SHRON_EXPECT_E7 ?? String(Number(JSON.parse(readFileSync(new URL("../frontend/src/art/origin-portraits/approved.json",import.meta.url),"utf8")).length>0)))==="1";
+const base=new URL(url);
+assert.equal(base.hostname,"127.0.0.1","Synthetic signed saves may only be written locally");
 const botToken="123456:LOCAL_TEST_BOT";
 const userBase=Number(process.env.TEST_OFFSET||99700000);
 function initData(id) {
@@ -16,6 +20,8 @@ function initData(id) {
 const browser=await chromium.launch({executablePath:await bin.executablePath(),args:[...bin.args,"--no-sandbox","--enable-unsafe-swiftshader"]});
 try{
   const page=await browser.newPage({viewport:{width,height:width===320?568:width===402?874:844},isMobile:true,hasTouch:true});
+  const portraitResource=/\/(?:art\/origin-portraits\/)?(?:hunter|rogue_guardsman|herbalist|craftsman|wanderer)-[MF](?:-[^/?.]+)?\.webp(\?|$)/;
+  const e7Requests=[];page.on("request",r=>{if(portraitResource.test(r.url()))e7Requests.push(r.url())});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.route("https://telegram.org/**",route=>route.fulfill({contentType:"application/javascript",body:"/* test shim */"}));
   await page.route("https://fonts.googleapis.com/**",route=>route.fulfill({body:""}));
@@ -84,11 +90,50 @@ try{
   const rect=await portrait.boundingBox();
   assert(rect && rect.width>=117 && Math.abs(rect.width-rect.height)<1);
   await checkCta(next,height);await shot("appearance");
+  assert.equal(e7Requests.length,0,"origin art never fetched on the appearance step");
   await next.click();
   const backgrounds=picker.getByRole("group",{name:"Происхождение",exact:true});
   assert.equal(await backgrounds.getByRole("button").count(),6);
+  const originArt=picker.locator(".hero-origin-art img");
+  async function checkArt(origin,sex) {
+    await originArt.waitFor();
+    assert.match(await originArt.getAttribute("src"),new RegExp(`/${origin}-${sex}(?:-|\\.webp)`));
+    await originArt.evaluate(img=>img.decode());
+  }
+  if(e7){
+    await checkArt("hunter","F");
+    assert.equal(e7Requests.length,1,"only the active portrait is fetched on entering origin step");
+    await shot("origin-hunter-f");
+    for(const id of ["rogue_guardsman","herbalist","craftsman","wanderer"]){
+      await backgrounds.locator(`[data-origin=${id}]`).click();
+      await checkArt(id,"F");
+    }
+    await button("Назад").click();
+    await button("Мужчина").click();
+    await next.click();
+    for(const id of ["hunter","rogue_guardsman","herbalist","craftsman","wanderer"]){
+      await backgrounds.locator(`[data-origin=${id}]`).click();
+      await checkArt(id,"M");
+    }
+    await backgrounds.locator("[data-origin=hunter]").click();
+    await checkArt("hunter","M");
+    await shot("origin-hunter-m");
+    await button("Назад").click();
+    await button("Женщина").click();
+    await button("С косой").click();
+    await next.click();
+    assert.equal(new Set(e7Requests.map(u=>u.split("?")[0])).size,10);
+  } else {
+    assert.equal(await originArt.count(),0);
+    await shot("origin-hunter-f");
+    await button("Назад").click();await button("Мужчина").click();await next.click();
+    await shot("origin-hunter-m");
+    await button("Назад").click();await button("Женщина").click();
+    await button("С косой").click();await next.click();
+  }
   await backgrounds.locator("[data-origin=fisherman]").click();
   await picker.getByText(/Семейная лодка/).waitFor();
+  assert.equal(await originArt.count(),0,"No other origin or sex is substituted for fisherman");
   await checkCta(next,height);await shot("origin");
   await next.click();
   await button("Защитить общину").click();
@@ -143,6 +188,7 @@ try{
     window.Telegram={WebApp:{initData,platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},
       setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}}};
   },initData(userBase+width+1000));
+  const legacyArtRequests=[];restored.on("request",r=>{if(portraitResource.test(r.url()))legacyArtRequests.push(r.url())});
   const restoredStory=restored.waitForResponse(r=>r.url().endsWith("/v030/snapshot")&&r.ok());
   await restored.goto(url,{waitUntil:"domcontentloaded"});
   const reopened=await (await restoredStory).json();
@@ -150,6 +196,7 @@ try{
   assert.equal(reopened.name,legacyName);
   await restored.getByText("«Где я?»").waitFor();
   assert.equal(await restored.locator(".hero-creation").count(),0);
+  assert.deepEqual(legacyArtRequests,[],"Existing character launches do not download E7");
   await restored.close();
   assert.deepEqual(errors,[]);
   console.log(width,"hero selections independent, all origin IDs remain, tutorial reload and historical ID verified");
