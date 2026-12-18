@@ -26,6 +26,7 @@ const dataFor=id=>{
 };
 try{
  for(const [w,h,mode] of [[320,568,"home"],[390,844,"home"],[402,874,"home"],[390,844,"warning"],[390,844,"return"],[390,844,"witness"]]){
+  if(process.env.SHRON_VOICES_SCENARIO && mode!==process.env.SHRON_VOICES_SCENARIO)continue;
   const init=dataFor(1720721000+w+(mode==="warning"?1000:mode==="return"?2000:0)+10000*Math.floor(Math.random()*10**5));
   const auth=await api.post("/auth/telegram",{data:{init_data:init}});
   assert.equal(auth.status(),200,await auth.text());
@@ -76,7 +77,16 @@ try{
   }
   await go();
   await dialog.waitFor();
-  if(mode==="warning")assert.match(await dialog.innerText(),/Чужак на моей гати/);
+  if(mode==="warning"){
+   assert.match(await dialog.innerText(),/Чужак на моей гати/);
+   const game=await api.get("/v063/mire",{headers:{Authorization:"Bearer "+login.access_token}});
+   assert.equal(game.status(),200,await game.text());
+   const prep=await game.json();
+   assert.equal(prep.status,"prepare");
+   assert.equal(prep.activeEnemy,"story_gatekeeper");
+   assert.equal(prep.combat.enemy.id,"story_gatekeeper");
+   await page.locator('.mire-shell[data-status="prepare"] .mire-preparing').waitFor();
+  }
   assert.equal(await dialog.evaluate(el=>el.matches(":modal")),true);
   const rect=await dialog.boundingBox();
   assert.ok(rect.x>=0 && rect.x+rect.width<=w+1 && rect.y>=0 && rect.y+rect.height<=h+1);
@@ -120,6 +130,14 @@ try{
    assert.equal(state.scenes.find(s=>s.id===scene).selected,"keep_private");
   }
   await dialog.getByRole("button",{name:"Закрыть"}).click();
+  if(mode==="warning"){
+   await page.locator('.mire-shell[data-status="prepare"] .mire-preparing').waitFor();
+   await page.screenshot({path:folder+"/390-gatekeeper-preparation.png"});
+   await page.getByRole("button",{name:"Начать бой",exact:true}).click();
+   await page.locator('.mire-shell[data-view="battle"] .combat-enemy').waitFor();
+   assert.match(await page.locator(".combat-enemy").innerText(),/Гатейник/);
+   await page.screenshot({path:folder+"/390-gatekeeper-active.png"});
+  }
   if(mode==="home"&&w===390){
    await page.getByRole("dialog",{name:"Борислав"}).getByRole("button",{name:"Закрыть"}).click();
    await page.locator(".fixture.hatch_stand").click();
