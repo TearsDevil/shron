@@ -14,3 +14,6 @@
 .treasures074 .repair-grid074>div,.treasures074 .bench-plan,.treasures074 .bench-receipt{background:#291d14;border:1px solid #765633;border-radius:7px;padding:.55rem}
 .treasures074 .ingredients li[data-missing=true]{outline:1px solid #aa664b}
 .treasures074 .pack-tile:focus-visible,.treasures074 button:focus-visible{outline:2px solid #f1ce7c;outline-offset:-2px}
+
+.treasures074 .pack-grid.stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}
+.treasures074 .pack-tile{position:relative}

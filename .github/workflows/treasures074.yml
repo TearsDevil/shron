@@ -1,0 +1,64 @@
+name: Treasures 074 mobile proof
+on:
+  push:
+    branches: [feature/074-treasures]
+permissions:
+  contents: read
+concurrency:
+  group: treasures074-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: craft_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    env:
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/craft_test
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/craft_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd frontend && npm ci && npm run build
+      - name: Check signed browser flows against isolated local database
+        shell: bash
+        run: |
+          cd backend && pip install . && alembic upgrade head && cd ..
+          npm install --no-save playwright-core
+          mkdir -p docs/044/screens
+          BOT_TOKEN=123456:LOCAL_TEST_BOT python -m uvicorn app.main:app --host 127.0.0.1 --port 58000 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58000/ready
+          for width in 320 390 402; do CHROME=$(command -v google-chrome) node qa/craft.mjs "$width"; done
+      - name: Assemble a short walkthrough from actual Chromium screenshots
+        continue-on-error: true
+        run: |
+          cd docs/044/screens
+          printf "file '%s'\nduration 1.15\n" 390-bag.png 390-inspect.png 390-gear.png 390-chest.png 390-deposit.png 390-bench.png 390-repair.png 390-bench-made.png > treasures074-frames.txt
+          printf "file '%s'\n" 390-bench-made.png >> treasures074-frames.txt
+          ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i treasures074-frames.txt -vf 'format=yuv420p' -r 24 -movflags +faststart treasures074-walkthrough-390.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: treasures074-browser-evidence
+          retention-days: 7
+          path: docs/044/screens
