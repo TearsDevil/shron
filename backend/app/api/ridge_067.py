@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.combat_061 import owned
 from app.api.hut import Database, UserId, load_character
-from app.api.mire_063 import here, require
+from app.api.mire_063 import gear_rows, here, require
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.world import mire063, ridge067 as ch, ridge_weather067 as weather, survival
@@ -120,6 +120,14 @@ def worn(items):
     return style, bool(loadout.get("weight", 0)>=9), windproof
 
 
+def tracked_weapon(items, item_id):
+    """Only the physical weapon selected through the existing canonical kit gate."""
+    if not item_id:
+        return None
+    return next((row for row in items if str(row.id)==item_id and row.category==ItemCategory.WEAPON
+                 and row.equipped_slot and row.quantity>0),None)
+
+
 def view(s, items, *, applied=False):
     _, burdened, windproof = worn(items)
     wx = s["weather"] or weather.initial_weather()
@@ -200,8 +208,14 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         if action in RIDGE_SUPPLIES:
             bit=available_supply(items,action)
             require(bit is not None,"Припас закончился или не взят")
+        previous=s["battle"]
+        slot=previous.get("weaponItemId")
+        weapon=tracked_weapon(items,slot)
+        if slot and previous.get("weaponCondition") is not None:
+            current=max(0,weapon.durability) if weapon is not None else 0
+            previous={**previous,"weaponCondition":min(previous["weaponCondition"],current)}
         try:
-            s["battle"] = fight.advance(s["battle"],action)
+            s["battle"] = fight.advance(previous,action)
         except ValueError as exc:
             raise HTTPException(409,str(exc)) from exc
         if bit is not None:
@@ -209,6 +223,10 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if bit.quantity==0:
                 await db.delete(bit)
         b=s["battle"]
+        if weapon is not None and b.get("weaponCondition") is not None:
+            # Validated under the same character/item locks as the authoritative
+            # revision and the consumable. A repeated POST never gets this far.
+            weapon.durability=min(weapon.durability,b["weaponCondition"])
         char.hp=min(char.max_hp,max(1,b["hp"]))
         char.stamina=min(char.max_stamina,b["stamina"])
         if b["status"]=="victory":
@@ -279,8 +297,13 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if action=="prepare_boss":
                 route=s.get("battleApproach",route)
             cold_cost=2 if env["heat"]==0 else 0
+            slot=gear_rows(items).get("weapon")
+            equipped=tracked_weapon(items,slot)
             s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
-                                   seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items))
+                                   seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items),
+                                   weapon_condition=max(0,equipped.durability) if equipped is not None else None)
+            if equipped is not None:
+                s["battle"]["weaponItemId"]=slot
             s["battle"]["maxHp"]=char.max_hp
             ch.change(s,"battle")
         elif action=="check_marks":

@@ -158,3 +158,41 @@ async def test_supply_is_charged_once_for_same_revision(isolated):
     assert (await items_by_code(ss,id))["field_wrap"]==1
     current=await get(c,h)
     assert current["battle"]["revision"]==v["battle"]["revision"]+1
+
+
+async def test_weapon_break_debits_physical_row_once_and_leaves_combat_playable(isolated):
+    c,ss=isolated
+    id,h,_=await prepare(c,ss,"restore")
+    async with ss() as db:
+        character=await db.get(Character,id)
+        for row in (await db.scalars(select(Item).where(Item.owner_char_id==id))).all():
+            if row.category==ItemCategory.WEAPON:
+                row.equipped_slot=None
+        weapon=Item(owner_char_id=id,hut_id=character.hut_id,template_code="knotted_cudgel",
+                    quantity=1,category=ItemCategory.WEAPON,equipped_slot="MAIN_HAND",
+                    durability=2,max_durability=20,quality_score=60)
+        db.add(weapon)
+        await db.flush()
+        weapon_id=weapon.id
+        await db.commit()
+    v=await get(c,h)
+    for act in ("talk","read_signal_track","depart","ridge_high","face"):
+        v=await go(c,h,v,act)
+    assert v["battle"]["player"]["weaponCondition"]==2
+    responses=await asyncio.gather(post(c,h,v,"attack"),post(c,h,v,"attack"))
+    assert [r.status_code for r in responses]==[200,200]
+    assert sum(r.json()["applied"] for r in responses)==1
+    v=await get(c,h)
+    assert v["battle"]["player"]["weaponCondition"]==1
+    async with ss() as db:
+        assert (await db.get(Item,weapon_id)).durability==1
+    v=await go(c,h,v,"attack")
+    assert v["battle"]["player"]["weaponCondition"]==0
+    v=await go(c,h,v,"guard")
+    assert v["battle"]["player"]["weaponCondition"]==0
+    v=await go(c,h,v,"retreat")
+    v=await go(c,h,v,"home")
+    assert v["step"]=="paused" and v["clues"]
+    async with ss() as db:
+        worn=await db.get(Item,weapon_id)
+        assert worn and worn.durability==0 and worn.quantity==1

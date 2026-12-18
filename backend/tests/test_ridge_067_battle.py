@@ -118,6 +118,35 @@ class DryRidgeBattleTests(unittest.TestCase):
         del state["supplies"]
         self.assertNotIn("field_wrap", {a["id"] for a in battle.view(state)["actions"]})
 
+    def test_prepared_blind_cycle_regression_and_legacy_rules(self):
+        wins = {True: 0, False: 0}
+        cycle = ("heavy", "heavy", "tonic", "cover")
+        for corrected in wins:
+            for seed in range(12):
+                state = battle.start(battle.BOSS, hp=100, seed=seed, route="shelter", style="heavy",
+                                     supplies={"field_wrap": 1, "tonic": 2})
+                if not corrected:
+                    del state["readableGuard"]
+                while state["status"] == "active":
+                    enabled = {a["id"] for a in battle.view(state)["actions"] if a["enabled"]}
+                    step = cycle[state["revision"] % len(cycle)]
+                    state = battle.advance(state, step if step in enabled else "guard")
+                wins[corrected] += state["status"] == "victory"
+        self.assertEqual(wins[False], 12)
+        self.assertLess(wins[True], 12)
+
+    def test_weapon_break_and_charge_survive_serialization(self):
+        state = battle.start("slope_wolf", hp=68, seed=3, style="heavy", weapon_condition=1)
+        after = battle.advance(state, "heavy")
+        self.assertEqual(state["weaponCondition"], 1)
+        self.assertEqual(battle.view(after)["player"]["weaponCondition"], 0)
+        restored = json.loads(json.dumps(after))
+        unarmed = battle.advance(restored, "attack")
+        self.assertEqual(unarmed["weaponCondition"], 0)
+        self.assertEqual(restored["enemyHp"] - unarmed["enemyHp"], 12)
+        with self.assertRaises(ValueError):
+            battle.start("slope_wolf", hp=68, weapon_condition=-1)
+
 
 if __name__ == "__main__":
     unittest.main()

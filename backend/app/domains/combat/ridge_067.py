@@ -43,18 +43,20 @@ _ROUTES = ("main", "shelter", "ledge")
 _MAX_TURNS = 30
 
 
-def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None):
+def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None):
     if foe_id not in PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
         raise ValueError("Неизвестный боевой профиль, маршрут или стиль")
     if type(hp) is not int or hp <= 0 or type(stamina) is not int or stamina <= 0 or type(seed) is not int:
         raise ValueError("Недопустимое начальное состояние боя")
+    if weapon_condition is not None and (type(weapon_condition) is not int or weapon_condition < 0):
+        raise ValueError("Недопустимая прочность оружия")
     kit = {} if supplies is None else supplies
     if not isinstance(kit, dict) or any(k not in _HEALS or type(n) is not int or n < 0 for k, n in kit.items()) or sum(kit.values()) > 3:
         raise ValueError("Недопустимый набор припасов")
     max_hp = PROFILES[foe_id][1]
     return {"foe": foe_id, "enemyHp": max_hp, "hp": hp, "maxHp": hp, "stamina": stamina, "maxStamina": stamina,
             "status": "active", "revision": 0, "phase": 1, "phaseTurn": 0, "seed": seed % 12,
-            "route": route, "style": style, "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
+            "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True, "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
 
 
 def _intent(state):
@@ -87,6 +89,8 @@ def view(state):
     intent_id = _intent(state)
     label, tip, _, _ = _INTENTS[intent_id]
     phase = state["phase"]
+    if foe == BOSS and state.get("readableGuard") and not state["opening"] and intent_id != "rest":
+        tip += " Усиленный удар сейчас встретит стойку. Дождись передышки или открой брешь."
     if intent_id in _DODGE_INTENTS:
         tip += " Можно уклониться, если хватит сил."
     labels = {**_LABELS, **{key: label for key, (label, _) in _HEALS.items()
@@ -95,7 +99,8 @@ def view(state):
             "enemy": {"id": foe, "name": name, "hp": state["enemyHp"], "maxHp": hp,
                       "phase": {"number": phase, "label": _PHASES[phase-1][0]} if foe == BOSS else None,
                       "intent": {"id": intent_id, "label": label, "tip": tip}},
-            "player": {k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
+            "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
+                       "weaponCondition": state.get("weaponCondition")},
             "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
@@ -119,11 +124,19 @@ def advance(state, action):
     )
     reaction = reaction or (action == "dodge" and intent_id in _DODGE_INTENTS)
     # A powerful move against a visibly braced guard is a bad trade; good openings work unarmed.
-    hit = ((12 if action == "attack" else 21) + {"quick": 0, "balanced": 1, "heavy": 2}[state["style"]]) if attack else 0
+    condition = state.get("weaponCondition")
+    # Keep pre-069 saved fights identical when condition is unknown.
+    bonus = {"quick": 0, "balanced": 1, "heavy": 2}[state["style"]] if condition != 0 else 0
+    hit = ((12 if action == "attack" else 21) + bonus) if attack else 0
+    wear = min(condition, 1 if action == "attack" else 2) if attack and condition else 0
+    if wear:
+        next_["weaponCondition"] = condition - wear
     if attack and state["opening"]:
         hit += 11
     elif attack and intent_id == "brace":
         hit //= 3
+    if foe == BOSS and state.get("readableGuard") and action == "heavy" and not state["opening"] and intent_id != "rest":
+        hit = min(hit, 9)
     if attack and intent_id == "rest":
         hit += 5
     if reaction and action in ("flank", "lure"):
@@ -164,6 +177,8 @@ def advance(state, action):
         next_.update(status="defeat", lastEvent="Слишком долгий бой. Пришлось оставить тропу.")
     else:
         notes = ([f"+{healed} здоровья"] if healed else []) + ([f"Противнику −{hit}"] if hit else []) + ([f"Тебе −{incoming}"] if incoming else []) + (["Есть брешь"] if reaction else [])
+        if wear and next_["weaponCondition"] == 0:
+            notes.append("Оружие сломано; можно продолжить без него")
         if next_["phase"] != phase:
             notes.append(_PHASES[next_["phase"]-1][0])
         next_["lastEvent"] = " · ".join(notes) if notes else "Ты переждал опасность."
