@@ -1,5 +1,8 @@
 import type {ActionId,Battle,TurnEvent} from "./api";
 import neutral from "./art/hero-neutral.svg?url";
+import type {RigLayer} from "./heroLayers";
+import crusher from "./art/gear062/marsh_crusher.webp?url";
+import spear from "./art/gear062/hunter_spear.webp?url";
 import buckler from "./art/gear062/bark_buckler.webp?url";
 
 type Model = "male"|"female"|"neutral";
@@ -33,12 +36,14 @@ export function heroPose(status:Battle["status"]|undefined, action:ActionId|unde
  }
 }
 
-type HeldLayer={code:string;url:string;x:number;y:number;scale:number;angle:number};
+type HeldLayer=RigLayer & {code:string};
 // Exact existing, transparent item cutouts only. Coordinates use the neutral
 // right-facing 160×240 image, never mirror an item into an invented hand.
 const heldWeapons:Record<string,Omit<HeldLayer,"code">>={
  knotted_cudgel:{url:"/assets/043/knotted_cudgel.webp",x:125,y:151,scale:.76,angle:.63},
  spiked_club:{url:"/assets/043/spiked_club.webp",x:125,y:151,scale:.76,angle:.63},
+ hunter_spear:{url:spear,x:126,y:153,scale:.80,angle:.34},
+ marsh_crusher:{url:crusher,x:126,y:153,scale:.67,angle:.48},
  iron_cleaver:{url:"/assets/043/iron_cleaver.webp",x:125,y:151,scale:.72,angle:.49},
 };
 export function heldWeapon(identity:HeroIdentity,frame:HeroFrame):HeldLayer|undefined{
