@@ -20,7 +20,7 @@ function initData(id) {
 const browser=await chromium.launch({executablePath:await bin.executablePath(),args:[...bin.args,"--no-sandbox","--enable-unsafe-swiftshader"]});
 try{
   const page=await browser.newPage({viewport:{width,height:width===320?568:width===402?874:844},isMobile:true,hasTouch:true});
-  const portraitResource=/\/(?:art\/origin-portraits\/)?(?:hunter|rogue_guardsman|herbalist|craftsman|wanderer)-[MF](?:-[^/?.]+)?\.webp(\?|$)/;
+  const portraitResource=/\/(?:art\/origin-portraits\/)?(?:hunter|rogue_guardsman|herbalist|craftsman|wanderer|fisherman)-[MF](?:-[^/?.]+)?\.webp(\?|$)/;
   const e7Requests=[];page.on("request",r=>{if(portraitResource.test(r.url()))e7Requests.push(r.url())});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.route("https://telegram.org/**",route=>route.fulfill({contentType:"application/javascript",body:"/* test shim */"}));
@@ -94,6 +94,8 @@ try{
   await next.click();
   const backgrounds=picker.getByRole("group",{name:"Происхождение",exact:true});
   assert.equal(await backgrounds.getByRole("button").count(),6);
+  const salmon=JSON.parse(readFileSync(new URL("../frontend/src/art/origin-portraits/approved.json",import.meta.url),"utf8"));
+  const fishermen=e7&&salmon.includes("fisherman-M")&&salmon.includes("fisherman-F")?["fisherman"]:[];
   const originArt=picker.locator(".hero-origin-art img");
   async function checkArt(origin,sex) {
     await originArt.waitFor();
@@ -104,14 +106,14 @@ try{
     await checkArt("hunter","F");
     assert.equal(e7Requests.length,1,"only the active portrait is fetched on entering origin step");
     await shot("origin-hunter-f");
-    for(const id of ["rogue_guardsman","herbalist","craftsman","wanderer"]){
+    for(const id of ["rogue_guardsman","herbalist","craftsman","wanderer",...fishermen]){
       await backgrounds.locator(`[data-origin=${id}]`).click();
       await checkArt(id,"F");
     }
     await button("Назад").click();
     await button("Мужчина").click();
     await next.click();
-    for(const id of ["hunter","rogue_guardsman","herbalist","craftsman","wanderer"]){
+    for(const id of ["hunter","rogue_guardsman","herbalist","craftsman","wanderer",...fishermen]){
       await backgrounds.locator(`[data-origin=${id}]`).click();
       await checkArt(id,"M");
     }
@@ -122,7 +124,7 @@ try{
     await button("Женщина").click();
     await button("С косой").click();
     await next.click();
-    assert.equal(new Set(e7Requests.map(u=>u.split("?")[0])).size,10);
+    assert.equal(new Set(e7Requests.map(u=>u.split("?")[0])).size,10+fishermen.length*2);
   } else {
     assert.equal(await originArt.count(),0);
     await shot("origin-hunter-f");
@@ -133,7 +135,8 @@ try{
   }
   await backgrounds.locator("[data-origin=fisherman]").click();
   await picker.getByText(/Семейная лодка/).waitFor();
-  assert.equal(await originArt.count(),0,"No other origin or sex is substituted for fisherman");
+  if(fishermen.length)await checkArt("fisherman","F");
+  else assert.equal(await originArt.count(),0,"No other origin or sex is substituted for fisherman");
   await checkCta(next,height);await shot("origin");
   await next.click();
   await button("Защитить общину").click();
