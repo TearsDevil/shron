@@ -22,7 +22,7 @@ export function heroIdentity(battle?:Battle):HeroIdentity{
 }
 export function selectApprovedHeroFrame(sets:readonly HeroArtSet[], hero:HeroIdentity,direction:HeroArtSet["direction"],pose:HeroPose):HeroFrame|undefined{
  if(!hero.weapon||!hero.shield||!(hero.model==="male"||hero.model==="female"))return;
- const validFrame=(frame:HeroFrame|undefined):frame is HeroFrame=>!!frame?.url&&
+ const validFrame=(frame:HeroFrame|undefined):frame is HeroFrame=>!!frame?.url&&Array.isArray(frame.ground)&&frame.ground.length===2&&
   [frame.width,frame.height,frame.ground[0],frame.ground[1],frame.scale].every(Number.isFinite)&&
   frame.width>0&&frame.height>0&&frame.scale>0&&frame.ground[0]>=0&&frame.ground[0]<=frame.width&&frame.ground[1]>=0&&frame.ground[1]<=frame.height;
  const exact=sets.filter(a=>a.model===hero.model&&a.direction===direction&&a.weapon===hero.weapon&&a.shield===hero.shield);

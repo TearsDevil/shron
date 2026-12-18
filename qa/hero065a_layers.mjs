@@ -37,6 +37,10 @@ try{
    assert.equal(selectApprovedHeroFrame([mock],identity,"left",pose),undefined);
    assert.equal(selectApprovedHeroFrame([mock,mock],identity,"right",pose),undefined);
    assert.equal(selectApprovedHeroFrame([{...mock,poses:{...mock.poses,windup:undefined}}],identity,"right",pose),undefined);
+   for(const bad of [{ground:undefined},{ground:[250,700]},{scale:NaN}]){
+     const invalid={...mock.poses.windup,...bad};
+     assert.equal(selectApprovedHeroFrame([{...mock,poses:{...mock.poses,windup:invalid}}],identity,"right",pose),undefined);
+   }
   }
  }
  const event={id:"8:0",revision:8,type:"damage",target:"player"};
