@@ -2,6 +2,21 @@ import assert from "node:assert/strict";
 
 const PATH="/v067/ridge";
 export const RIDGE_TROPHY="ridge_cracked_clapper";
+export const ridgeRecipes=Object.freeze({
+ craft_cloak:["ridge_wind_cloak","ridge_watch_felt","bast"],
+ craft_mallet:["ridge_signal_mallet","hazel_rod","ridge_bell_bronze"],
+ craft_marker:["ridge_trail_marker","ridge_slate","bast"],
+});
+export const nextRidgeRecipe=choices=>Object.keys(ridgeRecipes)
+ .find(id=>(choices??[]).some(c=>c.id===id&&c.enabled!==false));
+export function assertRidgeRecipeReceipt(action,before,after){
+ const [product,...materials]=ridgeRecipes[action];
+ assert.equal((after[product]??0)-(before[product]??0),1,`Missing crafted item: ${product}`);
+ for(const code of materials){
+  assert.equal((before[code]??0)-(after[code]??0),1,`Wrong material debit: ${code}`);
+ }
+}
+
 export const ridgePolicy=(battle,losing=false)=>{
  const id=battle.enemy.intent.id;
  const legal=(x)=>battle.actions.some(a=>a.id===x&&a.enabled!==false);
@@ -118,9 +133,11 @@ export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,s
   for(const k of ["ridge_slate","ridge_watch_felt","ridge_bell_bronze"]){
     assert.ok(findings[k]>0,`Ridge finding ${k} was not earned and delivered`);
   }
-  if(can("craft_cloak"))await act("craft_cloak");
-  if(can("craft_marker"))await act("craft_marker");
-  assert.ok(q.crafted.length>0,"A real new recipe must be crafted from found loot");
+  const recipe=nextRidgeRecipe(state.choices);
+  assert.ok(recipe,`No available Ridge recipe: ${JSON.stringify({choices:state.choices,stock:findings})}`);
+  const before=await stock();
+  await act(recipe);
+  assertRidgeRecipeReceipt(recipe,before,await stock());
   await shot("16-ridge-natural-craft");
   await syncMain();
   await waitAndRest(80,60,"к Звонарю");

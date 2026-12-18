@@ -117,6 +117,7 @@ jobs:
           ridge_pid=$!
           trap 'kill "$ridge_pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58077/ready
+          node --test qa/ridge070_natural_contract.mjs
           for width in 320 390 402; do CHROME=$(command -v google-chrome) node qa/ridge067_mobile.mjs "$width"; done
       - uses: actions/upload-artifact@v4
         if: always()
@@ -128,7 +129,7 @@ jobs:
     # marker do not start a long run. Remove the marker after its first run.
     if: github.event_name == 'pull_request' && github.head_ref == 'feature/067-dry-ridge' && contains(github.event.pull_request.title, '[NATURAL]')
     runs-on: ubuntu-latest
-    timeout-minutes: 145
+    timeout-minutes: 205
     services:
       postgres:
         image: postgres:16
@@ -148,7 +149,9 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://postgres:local-test@127.0.0.1:5432/shron_mire063_ridge067
       SHRON_NATURAL_RIDGE: "1"
       SHRON_MIRE_WIDTH: "390"
-      SHRON_RELEASE_IDLE_BUDGET: "7200"
+      # Prior run used 6940 s before the first Zvonar attempt. Leave room
+      # for real recovery and a second ascent; no game timers are changed.
+      SHRON_RELEASE_IDLE_BUDGET: "10800"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,7 +168,7 @@ jobs:
           (cd backend && pip install . && alembic upgrade head)
           npm install --no-save playwright-core
       - name: First and second chapters from actual game actions
-        timeout-minutes: 132
+        timeout-minutes: 195
         run: |
           mkdir -p "$RUNNER_TEMP/ridge-natural"
           python -m uvicorn app.main:app --host 127.0.0.1 --port 58064 &
