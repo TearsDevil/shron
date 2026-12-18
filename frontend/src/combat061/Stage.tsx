@@ -5,6 +5,7 @@ import {enemyFrame,uniqueFrames} from "./enemyArt063";
 import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from "./heroArt063";
 
 import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
+import {loadBattleRenderer} from "./rendererWarmup";
 
 import arena from "./art/arena.webp?url";
 type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
@@ -30,7 +31,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
    let stop=()=>{};
    void (async()=>{
     try{
-     const {Application,Assets,Container,Graphics,Sprite,Texture}=await import("pixi.js");
+     const {Application,Assets,Container,Graphics,Sprite,Texture}=await loadBattleRenderer();
      if(closed)return;
      const app=new Application();
      try{await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,

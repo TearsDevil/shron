@@ -2,6 +2,7 @@ import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {Prep,ItemMark} from "../combat061/Prep";
 import {Stage} from "../combat061/Stage";
+import {prewarmBattleRenderer} from "../combat061/rendererWarmup";
 import {GEAR_ART_062} from "../combat061/gearArt062";
 import {enemyFrame} from "../combat061/enemyArt063";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
@@ -232,6 +233,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   if(story.status==="combat")scene("06-combat","pond");
   else scene("12-chronicle","pond");
  },[story?.status]);
+ const mayWarmCombat=story?.status==="prepare"&&!!story.combat&&story.choices.some(c=>c.id==="fight");
+ useEffect(()=>mayWarmCombat ? prewarmBattleRenderer() : undefined,[mayWarmCombat]);
  // Visual feedback never holds input once the authoritative request finished.
  const blocked=busy||resync;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);
