@@ -20,7 +20,8 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
  const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackWeapon=heldWeapon(identity,heroFallback), fallbackShield=heldShield(identity,heroFallback);
  const staticPose=currentEnemyPose(pose,active,!!heroAction);
- const fallbackPose=failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
+ const fallbackPose:Pose=enemy==="pilot_marsh_hunter"&&staticPose==="warning"||failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
+ const telegraph=enemy==="pilot_marsh_hunter"&&active&&warning&&!heroAction;
  const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
  useEffect(()=>{
    const holder=host.current;
@@ -68,12 +69,13 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        if(previous!==current.revision){entered=now;previous=current.revision;}
        const authenticatedPose=currentEnemyPose(current.pose,current.active,!!current.heroAction);
        const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
-       const url=enemyFrame(current.enemy,visiblePose).url;
-       const painting=current.enemy+":"+visiblePose;
+       const stablePose:Pose=current.enemy==="pilot_marsh_hunter"&&visiblePose==="warning"?"idle":visiblePose;
+       const url=enemyFrame(current.enemy,stablePose).url;
+       const painting=current.enemy+":"+stablePose;
        if(assigned!==painting){
          assigned=painting;
          const ticket=++sequence;
-         void load(url).then(async next=>next?[next,visiblePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
+         void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
            if(texture){creature.texture=texture;rendered=shownPose;markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false)}
@@ -81,7 +83,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        }
        if(current.active&&warmed!==current.enemy){
          warmed=current.enemy;
-         for(const path of uniqueFrames(current.enemy))void load(path);
+         for(const path of uniqueFrames(current.enemy))if(current.enemy!=="pilot_marsh_hunter"||path!==enemyFrame(current.enemy,"warning").url)void load(path);
        }
        const w=holder.clientWidth,h=holder.clientHeight;
        if(!w||!h)return;
@@ -169,6 +171,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        creature.position.set(x,onGround);
        creature.scale.set(scale*(1+pulse));
        creature.alpha=rendered==="defeated"?.92:1;
+       creature.tint=current.enemy==="pilot_marsh_hunter"&&current.active&&current.warning&&!current.heroAction?0xffd3a0:0xffffff;
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
@@ -177,7 +180,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
    })();
    return()=>{closed=true;stop()};
  },[]);
- return <div className="combat-stage" data-render={painted?"pixi":"fallback"} data-pose={pose} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
+ return <div className="combat-stage" data-render={painted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {!painted&&<div className="combat-stage-fallback">
      {failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">

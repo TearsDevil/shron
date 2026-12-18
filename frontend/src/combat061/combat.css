@@ -238,3 +238,5 @@ body.combat-demo{margin:0;background:#111510}
 .combat-hero-body{width:100%;height:100%;object-fit:contain}
 .combat-held-fallback{position:absolute;height:32%;width:auto;left:77%;top:37%;transform:translateX(-50%) rotate(var(--held-angle));transform-origin:50% 82%}
 .combat-held-shield{position:absolute;width:33%;height:auto;left:45%;top:44%}
+
+.combat-stage[data-telegraph=true] .fallback-beast{filter:drop-shadow(0 0 .45rem #d5a066)}
