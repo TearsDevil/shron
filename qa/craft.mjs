@@ -604,6 +604,17 @@ try {
   assert.equal(await bagTabs.locator("img").count(),2);
   for(const tab of await bagTabs.all())assert.ok(await tab.evaluate(el=>el.clientHeight>=44&&el.scrollWidth<=el.clientWidth+1));
 
+  const sort074=page.getByLabel("Сортировка");
+  await sort074.selectOption("quantity");
+  const quantities074=await page.locator(".pack-grid .pack-tile > b").allTextContents();
+  assert.ok(quantities074.map(s=>Number(s.slice(1))).every((n,i,a)=>i===0||n<=a[i-1]));
+  await sort074.selectOption("original");
+  const cat074=page.getByLabel("Категория");
+  if(await cat074.locator("option[value='RESOURCE']").count()){
+    await cat074.selectOption("RESOURCE");
+    assert.ok(await page.locator(".pack-grid .pack-tile").count()>0);
+    await cat074.selectOption("");
+  }
   await shot("bag");
   await page.locator(".pack-tile").first().click();
   await page.locator(".inspect-item").waitFor();
@@ -782,6 +793,7 @@ try {
   await page.locator(".stations button").last().click();
   await page.locator(".mending").waitFor();
   assert.equal(await page.locator(".wb-grid").count(),0);
+  assert.equal(await page.locator(".repair-grid074").count(),1);
   await shot("repair");
   await page.locator(".stations button").first().click();
   await page.locator('.guild button[aria-label="Знахарь"]').click();
@@ -790,6 +802,7 @@ try {
   assert.equal(await page.locator(".patterns button[aria-pressed=true]").count(),1);
   await page.locator(".guild").evaluate(el=>el.scrollIntoView({block:"start"}));
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
+  await page.locator(".bench-plan .ingredients li small").filter({hasText:/в сумке · нужно/}).first().waitFor();
   await shot("bench");
   await page.locator('.guild button[aria-label="Плотник"]').click();
   assert.ok(await page.locator(".patterns button").filter({hasText:"Основа ·"}).count()>=3);
@@ -1026,9 +1039,11 @@ async function inventoryFixtures(page,shot){
   await shot("broken");
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button>.atlas-cell").count(),7);
+  assert.equal(await page.locator(".kit-silhouette").count(),1);
   await shot("slots");
   await page.locator(".wax-close").click();
   await page.locator(".fixture.chest").click();
+  assert.equal(await page.locator(".coffer-tray .stock").evaluate(el=>getComputedStyle(el).display),"grid");
   const tiles=page.locator(".coffer-tray .stock button");
   await tiles.first().waitFor();
   assert.equal(await tiles.count(),11);
