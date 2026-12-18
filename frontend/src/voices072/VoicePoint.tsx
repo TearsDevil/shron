@@ -104,7 +104,7 @@ function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismiss,open
   };
  },[opener]);
  return createPortal(<dialog ref={ref} className="voices072-dialog" aria-labelledby={title} aria-describedby={description}
-   onCancel={e=>{e.preventDefault();onDismiss();}} aria-busy={sending}>
+   onCancel={e=>{e.preventDefault();e.stopPropagation();onDismiss();}} onClick={e=>e.stopPropagation()} aria-busy={sending}>
   <div className="voices072-sheet">
    <div className="voices072-hero">
     {speaker==="Борислав" ? <img src={portrait} alt="" width="240" height="240" decoding="async" /> :
