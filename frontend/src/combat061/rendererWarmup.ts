@@ -3,6 +3,12 @@ type IdleScheduler = Pick<Window,"setTimeout"|"clearTimeout"> &
   Partial<Pick<Window,"requestIdleCallback"|"cancelIdleCallback">>;
 
 export const loadBattleRenderer = () => import("./battlePixi");
+export function battleRendererWarmPolicy(link:Link|undefined=(navigator as Navigator&{connection?:Link}).connection)
+ :"prepare"|"confirmed"|"none" {
+ if(link?.saveData||/^(slow-)?2g$/.test(link?.effectiveType??""))return "none";
+ return link?.effectiveType==="3g"?"confirmed":"prepare";
+}
+
 
 // Downloads only the lazy renderer, not textures or unpublished hero art.
 // Do not construct a Pixi Application until the actual battle view mounts.

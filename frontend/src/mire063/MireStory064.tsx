@@ -2,7 +2,7 @@ import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {Prep,ItemMark} from "../combat061/Prep";
 import {Stage} from "../combat061/Stage";
-import {prewarmBattleRenderer} from "../combat061/rendererWarmup";
+import {battleRendererWarmPolicy,loadBattleRenderer,prewarmBattleRenderer} from "../combat061/rendererWarmup";
 import {GEAR_ART_062} from "../combat061/gearArt062";
 import {enemyFrame} from "../combat061/enemyArt063";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
@@ -174,7 +174,7 @@ function Journal({story,pulse}:{story:Mire;pulse?:StoryPulse}){
 }
 export type StoryTransport={
  read:(signal:AbortSignal)=>Promise<Mire>;
- send:(revision:number,action:string,options:CommandOptions,signal:AbortSignal)=>Promise<Mire>;
+ send:(revision:number,action:string,options:CommandOptions,signal:AbortSignal,received?:()=>void)=>Promise<Mire>;
 };
 export default function MireStory064({transport,viewerId,onClose,canCloseWhileLoading=false}:{
  transport:StoryTransport;viewerId?:string;onClose?:()=>void;canCloseWhileLoading?:boolean;
@@ -195,7 +195,12 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   const last=current.current;
   if(action&&last?.status==="combat")pend(action as ActionId);
   try{
-   const next=action&&last?await transport.send(last.revision,action,opts,controller.signal):await transport.read(controller.signal);
+   // On 3G the authoritative fight response outranks speculative renderer JS.
+   // Starting the import does not delay body parsing, state updates or actions.
+   const warmAfterHeaders=action==="fight"&&last?.status==="prepare"&&battleRendererWarmPolicy()==="confirmed"
+     ?()=>{if(live.current&&running.current===controller&&!controller.signal.aborted&&!document.hidden)void loadBattleRenderer().catch(()=>{});}
+     :undefined;
+   const next=action&&last?await transport.send(last.revision,action,opts,controller.signal,warmAfterHeaders):await transport.read(controller.signal);
    if(viewerId&&next.viewerId!==viewerId)throw new Error("Сеанс другого героя. Открой игру снова.");
    if(!live.current||running.current!==controller||last&&next.revision<last.revision)return;
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
@@ -245,7 +250,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   if(story&&story.status!=="combat")scene("12-chronicle","pond");
  },[story?.status]);
  const mayWarmCombat=story?.status==="prepare"&&!!story.combat&&story.choices.some(c=>c.id==="fight");
- useEffect(()=>mayWarmCombat ? prewarmBattleRenderer() : undefined,[mayWarmCombat]);
+ useEffect(()=>mayWarmCombat&&battleRendererWarmPolicy()==="prepare" ? prewarmBattleRenderer() : undefined,[mayWarmCombat]);
  // Visual feedback never holds input once the authoritative request finished.
  const blocked=busy||resync;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);

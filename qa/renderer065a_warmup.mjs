@@ -7,7 +7,7 @@ const require=createRequire(new URL("../frontend/package.json",import.meta.url))
 const ts=require("typescript");
 const src=readFileSync(new URL("../frontend/src/combat061/rendererWarmup.ts",import.meta.url),"utf8");
 const {outputText}=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
-const {prewarmBattleRenderer}=await import("data:text/javascript;base64,"+Buffer.from(outputText).toString("base64"));
+const {prewarmBattleRenderer,battleRendererWarmPolicy}=await import("data:text/javascript;base64,"+Buffer.from(outputText).toString("base64"));
 
 const simulate=(idle=true)=>{
   const pending=new Map(),api={setTimeout:cb=>(pending.set(1,cb),1),clearTimeout:id=>pending.delete(id)};
@@ -40,4 +40,13 @@ test("request respects save-data and 2G; leaving prep cancels idle and fallback"
     cancel(); run(); assert.equal(count,0);
     prewarmBattleRenderer({},api,()=>true,load);run();assert.equal(count,1);
   }
+});
+
+test("only 3G defers the speculative download until authoritative headers",()=>{
+ assert.equal(battleRendererWarmPolicy({effectiveType:"3g"}),"confirmed");
+ assert.equal(battleRendererWarmPolicy({effectiveType:"4g"}),"prepare");
+ assert.equal(battleRendererWarmPolicy({}),"prepare");
+ for(const link of [{saveData:true,effectiveType:"3g"},{saveData:true,effectiveType:"4g"},{effectiveType:"2g"},{effectiveType:"slow-2g"}]){
+  assert.equal(battleRendererWarmPolicy(link),"none");
+ }
 });
