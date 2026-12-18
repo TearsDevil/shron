@@ -27,9 +27,18 @@ try{
  await page.addInitScript(s=>{window.Telegram={WebApp:{initData:s,platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}}};},initData.toString());
  await page.goto(origin);
  await page.getByRole("button",{name:"Борислав",exact:true}).click();
+ const openedAt=performance.now();
  await page.getByRole("button",{name:"Дорога на Сухой Кряж",exact:true}).click();
  const pane=page.locator(".ridge-journey");
  await pane.waitFor();
+ const wholeCard=async selector=>{
+  const target=pane.locator(selector);
+  await target.waitFor();
+  assert.equal(await target.evaluate(el=>{
+   const view=el.getBoundingClientRect(), frame=el.closest(".ridge-frame").getBoundingClientRect();
+   return view.bottom<=frame.bottom+1&&view.top>=frame.top-1;
+  }),true,`${w}×${h}: ${selector} must be inside the full card (outer panel may scroll)`);
+ };
  const out=process.env.SHRON_RIDGE_SHOTS;
  if(out)mkdirSync(out,{recursive:true});
  const shot=async n=>{if(out)await page.screenshot({path:`${out}/${w}-${n}.png`,animations:"disabled"});};
@@ -38,15 +47,17 @@ try{
   await pane.locator(`[data-ridge-action=${id}]`).click();
   const r=await response;assert.equal(r.status(),200,await r.text());return r.json();
  };
- await pane.getByRole("button",{name:/Сверить список|Взять зарисовку|Запомнить интервалы/}).waitFor();await shot("briefing");
+ await pane.getByRole("button",{name:/Сверить список|Взять зарисовку|Запомнить интервалы/}).waitFor();await wholeCard(".ridge-map");
+ console.log(w, "signed first interactive Ridge view (local CI, not iPhone)", Math.round(performance.now()-openedAt), "ms");
+ await shot("briefing");
  await act("talk");await act("read_signal_track");await act("depart");
- await pane.locator(".ridge-weather").waitFor();await shot("ascent");
+ await pane.locator(".ridge-weather").waitFor();await wholeCard(".ridge-map");await shot("ascent");
  if(decision==="restore")await act("ridge_high");
  else {await act("ridge_low");await act("ridge_low");}
  await act("avoid");await act("check_marks");await act("avoid");await act("trace_tracks");await act("avoid");await act("read_ledger");await act("avoid");await act("inspect_tower");
  await act("prepare_boss");
  const combat=await pane.getAttribute("data-combat"); assert.equal(combat,"true");
- await pane.getByText("Глухой Звонарь",{exact:true}).waitFor();await shot("boss");
+ await pane.getByText("Глухой Звонарь",{exact:true}).waitFor();await wholeCard(".ridge-intent");await shot("boss");
  const state=page.waitForResponse(r=>r.url().endsWith("/v067/ridge")&&r.ok());
  await page.reload({waitUntil:"domcontentloaded"});
  assert.equal((await (await state).json()).step,"battle");
