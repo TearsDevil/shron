@@ -67,7 +67,7 @@ export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;re
       <ul className="ingredients" aria-label="Материалы">{selected.slots.map((code,i)=>code&&
         <li key={i} data-missing={!ids[i]}>
           <Goods code={code} name={selected.parts[selected.slots.slice(0,i).filter(Boolean).length]}/>
-          <small>{ids[i]?"Есть":"Не хватает"}</small>
+          <small>{ids[i]?"✓":"−"} {resources.filter(item=>item.template_code===code).reduce((n,item)=>n+item.quantity,0)} в сумке · нужно {selected.slots.filter(part=>part===code).length}</small>
         </li>)}</ul>
       {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
       <button type="button" className="iron-btn bench-submit" disabled={busy||blockers.length>0}

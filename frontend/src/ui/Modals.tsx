@@ -1,3 +1,4 @@
+import "../styles/treasures074.css";
 import {ItemInfo} from "./Practice";
 import { Goods, Gauge, AtlasCell } from "./Artwork";
 import {Community,Stock} from "./Community";
@@ -145,21 +146,28 @@ export const BagModal: React.FC = () => {
   useEffect(()=>{if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected]);
   const [gear,wear]=useState(false);
   const [busy,lock]=useState(false);
+  const pending=React.useRef(false);
+  const [category,setCategory]=useState("");
+  const [sort,setSort]=useState("name");
   const [slot,filter]=useState("");
   const catalog=useGameStore(s=>s.craftingBook?.catalog);
   async function perform(action:()=>Promise<void>){
-    if(busy)return;
+    if(pending.current)return;
+    pending.current=true;
     lock(true);
-    try{await action()}finally{lock(false)}
+    try{await action()}finally{pending.current=false;lock(false)}
   }
   if (!snapshot) return null;
   const items = snapshot.me.inventory.filter(item=>item.quantity>0);
   const slots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь"};
   const slotOf=(i:typeof items[number])=>i.equipped_slot||catalog?.find(r=>r.code===i.template_code)?.slot;
-  const visible=gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):items;
+  const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы"};
+  const visible=(gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):
+    items.filter(i=>!category||i.category===category)).sort((a,b)=>
+    (sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id));
   const current=visible.find(i=>i.id===selected);
   const gridTitle=gear?(slot?slots[slot]:"Всё снаряжение"):"В сумке";
-  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
+  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" data-equipped={!!item.equipped_slot} data-trophy={["mire_gatekeeper_sign","ridge_cracked_clapper"].includes(item.template_code)} data-broken={item.max_durability>0&&item.durability===0&&["WEAPON","ARMOR","TOOL"].includes(item.category)} aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
     onClick={()=>select(selected===item.id?null:item.id)}>
     <Goods code={item.template_code} name={item.name} rarity={item.rarity}/>
     <b>×{item.quantity}</b>{item.equipped_slot&&<em>✓</em>}
@@ -167,7 +175,7 @@ export const BagModal: React.FC = () => {
   </button>;
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
-      <div role="dialog" aria-label="Сумка и снаряжение" className="oak-modal carry" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="Сумка и снаряжение" className="oak-modal carry treasures074" onClick={(e) => e.stopPropagation()}>
         <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
@@ -178,7 +186,7 @@ export const BagModal: React.FC = () => {
             <img src={icon} width="26" height="26" alt=""/><span>{label}</span>
           </button>)}</nav>
           {gear ? <div className="kit">
-            <div className="kit-figure"><img className="dressed" src={"/assets/0512/"+(snapshot.me.appearance?.preset||"preset_m_wanderer_0")+".webp"} alt={snapshot.me.name}/></div>
+            <div className="kit-figure"><span className="kit-silhouette" aria-label="Силуэт экипировки"/></div>
             {Object.entries(slots).map(([id,name],index)=>{
               const item=items.find(i=>i.equipped_slot===id);
               return <button key={id} type="button" aria-label={name+" · "+(item?.name||"пусто")} aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(slot===id?null:item?.id||null)}}>
@@ -187,11 +195,20 @@ export const BagModal: React.FC = () => {
             })}
           </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt=""/><strong>{gridTitle}</strong><small>{items.reduce((n,i)=>n+i.quantity,0)} шт.</small></div>}
           {gear&&<div className="slot-caption">{gridTitle}{slot&&<button onClick={()=>{filter("");select(null)}}>Все вещи</button>}</div>}
+          {!gear&&<div className="pack-controls074">
+            <label>Категория <select value={category} onChange={e=>{setCategory(e.target.value);select(null)}}>
+              <option value="">Все вещи</option>
+              {Array.from(new Set(items.map(i=>i.category))).map(c=><option key={c} value={c}>{categories[c]??"Особое · "+c}</option>)}
+            </select></label>
+            <label>Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
+              <option value="name">По названию</option><option value="quantity">По количеству</option>
+            </select></label>
+          </div>}
           {!!visible.length&&<div className="pack-grid">{visible.map(tile)}</div>}
           {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
           {current && [current].map((item) => {
               const title = <Goods code={item.template_code} name={item.genetics.custom_name||item.name} rarity={item.rarity}/>;
-              const equippable = item.category === "TOOL" || item.category === "WEAPON" || item.category === "ARMOR";
+              const equippable = Boolean(slotOf(item)) || (!catalog && ["TOOL","ARMOR","WEAPON"].includes(item.category));
               const salvageable =
                 (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
                 !item.equipped_slot;
@@ -229,7 +246,7 @@ export const BagModal: React.FC = () => {
                           type="button"
                           className="iron-btn"
                           style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
-                          disabled={busy} onClick={() => void perform(()=>toggleEquip(item.id, !item.equipped_slot))}
+                          disabled={busy||(!item.equipped_slot&&item.max_durability>0&&!item.durability)} onClick={() => void perform(()=>toggleEquip(item.id, !item.equipped_slot))}
                         >
                           {item.equipped_slot ? "Снять" : "Надеть"}
                         </button>
