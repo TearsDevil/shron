@@ -8,8 +8,10 @@ const THRESHOLD_MS = 120;
 const navigationDelay = ():number|undefined => {
  const timing = globalThis.performance?.getEntriesByType("navigation")[0] as PerformanceNavigationTiming|undefined;
  // HTML is no-store. Only same-origin navigation with a real transfer is evidence.
- if(timing && timing.transferSize>0 && timing.requestStart>0 && timing.responseStart>=timing.requestStart){
-  return timing.responseStart-timing.requestStart;
+ if(timing && timing.transferSize>0 && timing.requestStart>0 && timing.responseEnd>=timing.fetchStart){
+  // Include delivery of the small HTML, including engines that account for
+  // network delay after the first response byte. No app-resource loading.
+  return timing.responseEnd-timing.fetchStart;
  }
 };
 const effectiveType = (link:Link|undefined,observedMs:number|undefined) =>
