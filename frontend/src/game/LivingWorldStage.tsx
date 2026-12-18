@@ -85,12 +85,13 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
 type Props = {
   descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
-  others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; label?:string;
+  others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
 };
 
-export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,label}:Props) {
+export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
+  const [lidReady,setLidReady]=React.useState(false);
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
   const layered=done&&!cellar;
 
@@ -99,12 +100,16 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
   const roomArt = (id:string) => {
     if(id==="hatch_stand")return "/assets/0511/"+(descending&&walking?"descent":"closed")+".webp";
     if(cellar) return cellarArt[id as "stairs"|"workbench"];
-    return (id==="chest"?"/assets/056/":"/assets/052/")+layers[id]+".png";
+    if(id==="chest")return "/assets/071/e2-chest-"+(chestOpen?"open":"closed")+".webp";
+    return "/assets/052/"+layers[id]+".png";
   };
   const object = (id:string, x:number,y:number,width:number,height:number,depth=y) =>
     (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:(layered||cellar)?(id==="hatch_stand"?1:depth):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
       aria-label={done?titles[id]:label} aria-expanded={id==="chest"&&done?chestOpen:undefined} onClick={e=>{e.stopPropagation();if(done&&id==="chest"&&chestOpen)return;done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
-        <img className="prop" alt="" src={roomArt(id)}/>
+        {id==="chest"&&layered ? <div className="lid-states">
+          <img className="prop" alt="" src="/assets/071/e2-chest-closed.webp"/>
+          <img className="prop lid-open" alt="" src="/assets/071/e2-chest-open.webp" fetchPriority="low" onLoad={e=>{void e.currentTarget.decode().then(()=>setLidReady(true),()=>{})}} data-open={chestOpen&&lidReady}/>
+        </div> : <img className="prop" alt="" src={roomArt(id)}/>}
         {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={art+"effects/fire_0.png"} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
@@ -141,10 +146,10 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
       {layered && meetElder
         ? <button type="button" className="elder elder-interact mire-npc" style={{...feet([61,673]),zIndex:673}}
-            aria-label="Борислав" aria-haspopup="dialog"
+            aria-label="Борислав" aria-description={elderQuest?"Есть сюжетное действие":undefined} aria-haspopup="dialog"
             onClick={e=>{e.stopPropagation();meetElder()}}>
             <img src={art+"characters/elder_idle_0.png"} alt=""/>
-            <span aria-hidden="true">◆ Борислав</span>
+            <span aria-hidden="true">{elderQuest?"◆ ":""}Борислав</span>
           </button>
         : <img style={layered?{...feet([61,673]),zIndex:673}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>}
     </>}

@@ -104,8 +104,8 @@
 
 .layered .fixture .prop,.layered .splinters{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(.82) drop-shadow(1px 5px 4px #150c07aa)}
 .layered.night .fixture .prop{filter:brightness(.65) saturate(.68) drop-shadow(1px 5px 4px #080613cc)}
-.layered .stove-mouth{position:absolute;left:30%;top:51%;width:19%;height:15%;pointer-events:none;overflow:hidden;clip-path:inset(4% 3% 0 round 36% 36% 6% 6%);background:radial-gradient(ellipse at bottom,#ff9c4a65,transparent 74%)}
-.layered .stove-mouth img{position:absolute;left:12%;bottom:-6%;width:76%;height:100%;object-fit:contain;object-position:center bottom;animation:fire .45s infinite alternate}
+.layered .stove-mouth{position:absolute;left:24%;top:51%;width:23%;height:15%;pointer-events:none;overflow:hidden;clip-path:inset(4% 3% 0 round 36% 36% 6% 6%);background:radial-gradient(ellipse at bottom,#ff9c4a65,transparent 74%)}
+.layered .stove-mouth img{position:absolute;left:6%;bottom:-4%;width:88%;height:112%;object-fit:contain;object-position:center bottom;animation:fire .45s infinite alternate}
 .layered[data-fire=dying] .stove-mouth img{transform:translateY(18%) scale(.62);transform-origin:bottom;opacity:.65}
 @media(prefers-reduced-motion:reduce){.layered .stove-mouth img,.layered .warm-pool{animation:none}}
 .layered .sparks{left:27%;top:53%;z-index:660}
@@ -113,6 +113,10 @@
 .layered[data-fire=dying] .warm-pool{opacity:.28}
 .hearth-scene.layered button.fixture:after{top:77%;width:5px;height:5px;background:#ffd584}
 .layered .fixture:focus-visible{outline:2px solid #ffdc97}
+.layered .fixture.chest .lid-states{position:absolute;inset:0;pointer-events:none}
+.layered .fixture.chest .lid-open{opacity:0}
+.layered .fixture.chest .lid-open[data-open=true]{opacity:1}
+.layered .fixture.chest:has(.lid-open[data-open=true]) .prop:not(.lid-open){opacity:0}
 .layered .fixture:active .prop{filter:brightness(1.14)}
 
 /* Room coordinates use the same 540 by 960 plane as placement(). */
