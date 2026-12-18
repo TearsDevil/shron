@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     enable_mire063_live: bool = False
     enable_ridge067: bool = False
     enable_voices072: bool = False
+    enable_voices072_live: bool = False
     mire063_mode: Literal["off","on","drain"] = "off"
     tz: str = "Europe/Moscow"
     secret_key: str = "skhron_dev_secret_key_change_in_prod"
