@@ -73,6 +73,25 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58064/ready
           CHROME="$(which google-chrome)" node qa/mire064_live_smoke.mjs
+      - name: Signed mobile battle, graphics and reactions
+        if: github.head_ref == 'feature/065-a-live-hero'
+        env:
+          APP_ENV: production
+          MIRE063_MODE: "on"
+          ENABLE_MIRE063_LIVE: "true"
+          BOT_TOKEN: 123456:LOCAL_TEST_BOT
+          SECRET_KEY: disposable-local-hero065a-workflow-only
+          DATABASE_URL: postgresql+asyncpg://postgres:test@127.0.0.1:5432/shron_mire063_hero065a
+          SHRON_HERO065A_VISUAL: "1"
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U postgres shron_mire063_hero065a
+          (cd backend && alembic upgrade head)
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58065 &
+          hero_pid=$!
+          trap 'kill "$hero_pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58065/ready
+          export CHROME="$(which google-chrome)"
+          for width in 320 390 402; do SHRON_MIRE_WIDTH="$width" node qa/hero065a_visual.mjs; done
   natural-real-clock:
     if: github.head_ref == 'release/0.6.4'
     runs-on: ubuntu-latest
