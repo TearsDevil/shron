@@ -4,7 +4,7 @@ import type {ActionId,EnemyArtId,Pose} from "./api";
 import {enemyFrame,uniqueFrames} from "./enemyArt063";
 import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from "./heroArt063";
 
-import {rigPoses} from "./heroLayers";
+import {currentEnemyPose,rigPoses} from "./heroLayers";
 
 import arena from "./art/arena.webp?url";
 type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
@@ -19,7 +19,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
  const [failed,markFailed]=useState<string[]>([]);
  const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackWeapon=heldWeapon(identity,heroFallback), fallbackShield=heldShield(identity,heroFallback);
- const staticPose=active&&!heroAction&&["attack","hurt"].includes(pose)?"idle":pose;
+ const staticPose=currentEnemyPose(pose,active,!!heroAction);
  const fallbackPose=failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
  const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
  useEffect(()=>{
@@ -66,7 +66,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        const current=latest.current;
        const now=performance.now();
        if(previous!==current.revision){entered=now;previous=current.revision;}
-       const authenticatedPose=current.active&&!current.heroAction&&["attack","hurt"].includes(current.pose)?"idle":current.pose;
+       const authenticatedPose=currentEnemyPose(current.pose,current.active,!!current.heroAction);
        const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
        const url=enemyFrame(current.enemy,visiblePose).url;
        const painting=current.enemy+":"+visiblePose;

@@ -1,3 +1,4 @@
+import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {Prep,ItemMark} from "../combat061/Prep";
 import {Stage} from "../combat061/Stage";
@@ -184,10 +185,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    if(viewerId&&next.viewerId!==viewerId)throw new Error("Сеанс другого героя. Открой игру снова.");
    if(!live.current||running.current!==controller||last&&next.revision<last.revision)return;
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
-    const distinct=new Set<string>();
-    queue(previous=>[...previous,...(next.combat?.turnEvents??[]).filter(event=>{
-     if(event.revision!==next.combat?.revision||distinct.has(event.id)||!["damage","heal","block","dodge","opening","poison"].includes(event.type))return false;distinct.add(event.id);return true;
-    })]);
+    const turn=currentTurnEvents(next.combat);
+    queue(previous=>[...previous,...turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type))]);
     animate(action as ActionId);
    }else{queue([]);animate(undefined);}
    if(next.status!=="prepare"||last?.status!=="prepare"||next.activeEnemy!==last.activeEnemy)pick([]);

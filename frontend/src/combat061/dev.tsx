@@ -1,3 +1,4 @@
+import {currentTurnEvents} from "./heroLayers";
 import {heroIdentity,heroPose} from "./heroArt063";
 import {createRoot} from "react-dom/client";
 import {useCallback,useEffect,useRef,useState} from "react";
@@ -74,11 +75,7 @@ function BattleApp(){
    show(next);
    if(action && old?.status==="active" && next.revision===old.revision+1 && next.commandApplied!==false){
      setHeroAction(action);
-     const seen=new Set<string>();
-     const events=(next.turnEvents??[]).filter(event=>{
-       if(event.revision!==next.revision||seen.has(event.id))return false;
-       seen.add(event.id);return true;
-     });
+     const events=currentTurnEvents(next);
      setQueue(previous=>[...previous,...events]);
    }else{setQueue([]);setHeroAction(undefined);}
    if(next.status==="active")pick([]);

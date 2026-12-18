@@ -1,3 +1,4 @@
+import type {Battle,Pose,TurnEvent} from "./api";
 // Each plate is authored against a canvas whose coordinates refer to the exact source art.
 export type RigLayer={url:string;code?:string;x:number;y:number;scale:number;angle:number};
 export type RigPose={x:number;angle:number;weapon:number;shield:number};
@@ -12,3 +13,15 @@ export const rigPoses={
  heal:{x:0,angle:.015,weapon:0,shield:.04},
  defeated:{x:-.04,angle:-.46,weapon:-.12,shield:.09},
 } as const satisfies Record<string,RigPose>;
+
+export function currentTurnEvents(battle:Battle|undefined):TurnEvent[]{
+ const seen=new Set<string>();
+ const current=battle?.revision;
+ return (battle?.turnEvents??[]).filter(event=>{
+   if(event.revision!==current||seen.has(event.id))return false;
+   seen.add(event.id);return true;
+ });
+}
+export function currentEnemyPose(pose:Pose,active:boolean,confirmed:boolean):Pose{
+ return active&&!confirmed&&["attack","hurt"].includes(pose)?"idle":pose;
+}
