@@ -674,7 +674,7 @@ try {
     if(testLate)await page.route(hutPattern,delayLate);
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
-    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
+    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"], .chest img.lid-open[data-open=true]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
       await stock.waitFor();
       if(testLate){
         try {
