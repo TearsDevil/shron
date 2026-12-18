@@ -49,7 +49,9 @@ try{
  assert.equal(done.applied,true);
  assert.equal(done.revision,report.revision+1);
  await waitForRidgeActions(page,done);
- await pane.getByText("Расколотое било",{exact:true}).waitFor();
+ const reward = pane.locator(".ridge-reward");
+ await reward.waitFor({timeout:5000});
+ assert.match(await reward.innerText(), /Расколотое било/);
  assert.equal(await count(),1);
  const replay=await api.post(path+"/command",{headers,data:{action:"report",revision:report.revision}});
  assert.equal(replay.status(),200,await replay.text());
