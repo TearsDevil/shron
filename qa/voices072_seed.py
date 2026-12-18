@@ -9,7 +9,7 @@ async def main():
  url=os.environ["DATABASE_URL"]
  parsed=make_url(url)
  if not (parsed.drivername=="postgresql+asyncpg" and parsed.host=="127.0.0.1" and not parsed.query
-         and parsed.database in {"shron_voices072","shron_mire063_ridge067"}
+         and parsed.database=="shron_mire063_ridge067"
          and os.environ.get("APP_ENV")=="development"
          and os.environ.get("ENABLE_VOICES072")=="true"
          and os.environ.get("BOT_TOKEN")=="123456:LOCAL_TEST_BOT"):

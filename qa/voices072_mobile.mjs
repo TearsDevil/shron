@@ -10,7 +10,7 @@ assert.ok(origin.protocol==="http:" && origin.hostname==="127.0.0.1" && origin.p
 const bot="123456:LOCAL_TEST_BOT";
 const db=new URL(process.env.DATABASE_URL);
 assert.ok(db.protocol==="postgresql+asyncpg:" && db.hostname==="127.0.0.1" && !db.search && !db.hash &&
-  ["/shron_voices072","/shron_mire063_ridge067"].includes(db.pathname));
+  db.pathname==="/shron_mire063_ridge067");
 assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_VOICES072,"true");
 assert.equal(process.env.BOT_TOKEN,bot);
