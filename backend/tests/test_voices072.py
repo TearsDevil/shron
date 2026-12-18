@@ -56,6 +56,7 @@ async def test_disposable_dialogues_revision_eligibility_and_no_economy(test_cli
     client, sessions = test_client
     monkeypatch.setattr(settings,"app_env","development")
     char_id,headers=await make_hero(client,sessions)
+    monkeypatch.setattr(settings,"enable_voices072",False)
     assert (await client.get(PATH,headers=headers)).status_code==404
     monkeypatch.setattr(settings,"enable_voices072",True)
     payload=(await client.get(PATH,headers=headers)).json()
