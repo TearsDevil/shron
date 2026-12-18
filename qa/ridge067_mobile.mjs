@@ -39,11 +39,11 @@ try{
   const r=await response;assert.equal(r.status(),200,await r.text());return r.json();
  };
  await pane.getByRole("button",{name:/Сверить список|Взять зарисовку|Запомнить интервалы/}).waitFor();await shot("briefing");
- await act("talk");await act("depart");
+ await act("talk");await act("read_signal_track");await act("depart");
  await pane.locator(".ridge-weather").waitFor();await shot("ascent");
  if(decision==="restore")await act("ridge_high");
  else {await act("ridge_low");await act("ridge_low");}
- await act("avoid");await act("check_marks");await act("avoid");await act("trace_tracks");await act("avoid");await act("read_ledger");
+ await act("avoid");await act("check_marks");await act("avoid");await act("trace_tracks");await act("avoid");await act("read_ledger");await act("avoid");await act("inspect_tower");
  await act("prepare_boss");
  const combat=await pane.getAttribute("data-combat"); assert.equal(combat,"true");
  await pane.getByText("Глухой Звонарь",{exact:true}).waitFor();await shot("boss");

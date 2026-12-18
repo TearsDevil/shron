@@ -17,7 +17,7 @@ from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 from app.ws.manager import ws_manager
 
 router = APIRouter(prefix="/v067/ridge", include_in_schema=False)
-HOME_STEPS = {"briefing", "supply", "paused", "report", "complete"}
+HOME_STEPS = {"briefing", "tracks", "supply", "paused", "report", "complete"}
 LOOT = {"take_slate": ("ridge_slate","Сланцевая пластина"),
         "take_felt": ("ridge_watch_felt","Войлок дозорных"),
         "take_bronze": ("ridge_bell_bronze","Звонарная бронза")}
@@ -111,8 +111,14 @@ def view(s, items, *, applied=False):
     title,body = ch.SCENES[s["step"]]
     if s["step"]=="briefing":
         title,body,*_=ch.BRANCHES[s["firstDecision"]]
+    elif s["step"]=="tracks":
+        body=ch.TRACKS[s["firstDecision"]]
+    elif s["step"]=="tower_prep":
+        body={"shelter":"За камнем. Звон слабее, но обходить дальше.",
+              "ledge":"На уступе. Боковой обход ближе, полотно ветра открыто."}.get(s.get("battleApproach"),body)
     clues = [ch.CLUES.get(k,k) for k in s["clues"]]
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
+            "objective":ch.GOALS[s["step"]],"visited":s["visited"],"approach":s.get("approach"),
             "choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             "battle":fight.view(s["battle"]) if s["battle"] else None,
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
@@ -201,6 +207,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             require(s["away"] and char.status==CharacterStatus.EXPEDITION,"Начни поход в избе")
         if action=="talk":
             ch.remember(s,"clues",ch.BRANCHES[s["firstDecision"]][3])
+            ch.change(s,"tracks")
+        elif action=="read_signal_track":
             ch.change(s,"supply")
         elif action in {"depart","resume"}:
             require(not survival.recovery(raw),"Сначала отдохни у печи")
@@ -221,7 +229,13 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif action in {"avoid","quiet_signal"}:
             ch.remember(s,"settled",s["encounter"])
             s["encounter"]=None
-            remember_log(s,"Переждал шум в укрытии. На тропе снова спокойно.")
+            if action=="avoid":
+                s["weather"]=weather.detour(wx,windproof=windproof)
+                lost=wx["heat"]-s["weather"]["heat"]
+                remember_log(s,"Переждал шум. Обход отнял одно тепло." if lost else
+                               "Прошёл под камнями, шум не поднялся.")
+            else:
+                remember_log(s,"Молоточек отвёл дозорного от входа.")
         elif action in {"face","prepare_boss"}:
             require(char.hp>1 and char.stamina>0,"Не хватает сил. Можно вернуться через укрытие.")
             require(action=="face" or ch.CLUES.keys() <= set(s["clues"]),"Сначала найди подлинный сигнал")
@@ -229,6 +243,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             s["battleReturn"]=s["step"]
             env=weather.weather_hud(wx,burdened=burdened,windproof=windproof)
             route="ledge" if s.get("approach")=="high" else "shelter" if s.get("approach")=="low" else "main"
+            if action=="prepare_boss":
+                route=s.get("battleApproach",route)
             cold_cost=2 if env["heat"]==0 else 0
             s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
                                    seed=(char.id.int+s["revision"])%12,style=style)
@@ -242,6 +258,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif action=="read_ledger":
             ch.remember(s,"clues","watch_ledger")
             after(s,"tower","lost_watchman")
+        elif action=="inspect_tower":
+            s["battleApproach"]="ledge" if s.get("approach")=="high" else "shelter"
+            ch.change(s,"tower_prep")
+        elif action in {"prepare_shelter","prepare_ledge"}:
+            s["battleApproach"]="shelter" if action=="prepare_shelter" else "ledge"
         elif action in LOOT:
             if action not in s.setdefault("gathered",[]):
                 s["gathered"].append(action)

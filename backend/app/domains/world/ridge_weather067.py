@@ -102,3 +102,11 @@ def weather_hud(state: Mapping[str, Any], *, burdened: bool = False,
         hint = "Гребень короче; за камнями идти тише и теплее."
     return {key: state[key] for key in ("heat", "sheltered", "visibility", "noise", "route", "pace")} | {
         "maxHeat": MAX_HEAT, "wind": wind, "windLabel": WIND_LABELS[wind], "hint": hint}
+
+
+def detour(state: Mapping[str, Any], *, windproof: bool = False) -> dict[str, Any]:
+    """Bypass a threat without a roll or a forced encounter. Cost shown before selection."""
+    exposed = state["visibility"] != "concealed" and not state["sheltered"]
+    cost = int(exposed and not windproof)
+    return {**state, "heat": max(0, state["heat"] - cost), "sheltered": True,
+            "noise": "quiet", "visibility": "concealed"}

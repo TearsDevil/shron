@@ -65,7 +65,7 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
     id,h,old=await prepare(c,ss,branch,pending=pending)
     v=await get(c,h)
     assert v["step"]=="briefing" and v["title"]==ridge067.BRANCHES[branch][0]
-    for action in ("talk","depart",route):
+    for action in ("talk","read_signal_track","depart",route):
         v=await go(c,h,v,action)
     if route=="ridge_low":
         v=await go(c,h,v,route)
@@ -73,7 +73,7 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
     assert (await c.get("/v030/snapshot",headers=h)).json()["ridgeStory"]["mustResume"]
     assert (await c.post("/v030/command",headers=h,json={"revision":0,"action":"depart:overgrown_edge"})).status_code==409
     assert (await post(c,h,v,"prepare_boss")).status_code==409
-    for action in ("avoid","take_slate","check_marks","avoid","take_felt","trace_tracks","avoid","take_bronze","read_ledger"):
+    for action in ("avoid","take_slate","check_marks","avoid","take_felt","trace_tracks","avoid","take_bronze","read_ledger","avoid","inspect_tower"):
         if action=="take_felt":
             v=await go(c,h,v,"home")
             v=await go(c,h,v,"craft_marker")
