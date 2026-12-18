@@ -124,6 +124,9 @@ async def health_check() -> dict[str, str | bool]:
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
         **mire_readiness(),
+        "ridge_story_live": settings.enable_ridge067_live,
+        "ridge_story_mode": settings.ridge067_mode if settings.enable_ridge067_live else "off",
+        "voices_live": settings.enable_voices072_live,
     }
 
 

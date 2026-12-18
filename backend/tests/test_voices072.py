@@ -27,6 +27,27 @@ def test_scope_only_named_dev_disposable_postgres():
         assert voices.isolated(make_url(url), enabled=enabled, environment=env) is allowed
 
 
+def test_live_voice_opt_in_never_reuses_qa_admission():
+    remote = make_url("postgresql+asyncpg://service@db.example.invalid/postgres?ssl=require")
+    def allowed(url=remote, enabled=True, binding_scope="live", bot_token="123456:UNIT_TEST_PLACEHOLDER"):
+        return voices.live(url, enabled=enabled, binding_scope=binding_scope, bot_token=bot_token)
+    assert allowed()
+    assert not allowed(enabled=False)
+    assert not allowed(binding_scope="isolated")
+    assert not allowed(binding_scope=None)
+    assert not allowed(bot_token="")
+    assert not allowed(bot_token="123456:LOCAL_TEST_BOT")
+    for dsn in (
+        "postgresql+asyncpg://service@127.0.0.1/postgres",
+        "postgresql+asyncpg://service@[::ffff:127.0.0.1]/postgres",
+        "postgresql+asyncpg://service@localhost./postgres",
+        "postgresql+asyncpg://service@db.example.invalid/shron_voices072",
+        "sqlite+aiosqlite:///prod.db",
+    ):
+        assert not allowed(make_url(dsn))
+    assert not voices.isolated(remote, enabled=True, environment="production")
+
+
 def test_finite_optional_note_replay_and_conflict():
     initial = voices.saved({"unknown_old_field":7})
     conditions = dict.fromkeys(voices.SCENES, True)
@@ -161,9 +182,10 @@ def test_gatekeeper_voice_only_in_canonical_preparation():
     state=voices.saved({})
     available={"gatekeeper_warning":True}
     canonical=mire063.initial()
-    canonical.update(status="prepare",atHut=False,discovered=True)
+    canonical.update(status="prepare",atHut=False,discovered=True,activeEnemy=mire063.BOSS)
     for saved, speaker in [
         (canonical,"Гатейник"),
+        ({**canonical,"activeEnemy":None},"Герой"),
         ({**canonical,"status":"investigation"},"Герой"),
         ({**canonical,"status":"combat"},"Герой"),
         ({**canonical,"atHut":True},"Герой"),

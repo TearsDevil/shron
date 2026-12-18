@@ -39,9 +39,11 @@ export const ridgePolicy=(battle,losing=false)=>{
 
 export async function waitForRidgeActions(page, state){
  const terminal = state.step === "complete";
- if(terminal) assert.deepEqual(state.choices, [], "Completed Ridge has no actions");
+ assert.ok(Array.isArray(state.choices),"Ridge choices must be a server list");
+ if(terminal) assert.ok(state.choices.every(c=>["craft_cloak","craft_mallet","craft_marker","store_findings"].includes(c.id)),
+   "Completed Ridge may expose only optional inventory actions");
  const panel = page.locator(".ridge-actions[aria-busy=false]");
- await panel.waitFor({state:terminal?"hidden":"visible"});
+ await panel.waitFor({state:terminal&&state.choices.length===0?"hidden":"visible"});
 }
 
 export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,syncMain,metrics,heartbeat}){
@@ -187,6 +189,17 @@ export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,s
              replay:{applied:receipt.applied,revision:receipt.revision,reward:receipt.reward},trophyQuantity:1};
   assert.equal((await at()).step,"complete");
   await shot("19-ridge-trophy");
+  heartbeat("ridge:complete:trophy-verified");
+  await page.reload({waitUntil:"domcontentloaded"});
+  const afterReload=await at();
+  assert.equal(afterReload.step,"complete");
+  assert.equal(afterReload.revision,state.revision);
+  const persisted=await stock();
+  assert.equal(persisted[RIDGE_TROPHY],1);
+  assert.equal(persisted.mire_gatekeeper_sign,1,"First-chapter trophy survives Ridge and reload");
+  q.reloaded={step:afterReload.step,revision:afterReload.revision,
+    mireTrophies:persisted.mire_gatekeeper_sign,ridgeTrophies:persisted[RIDGE_TROPHY]};
+  heartbeat("ridge:complete:reloaded");
   q.status="passed";
  }catch(error){
   q.status="blocked";q.error=error.message;

@@ -1,0 +1,169 @@
+name: SHR-DEV-076 Release short proof
+on:
+  push:
+    branches: [release/0.7.4]
+permissions:
+  contents: read
+concurrency:
+  group: proof076-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: craft_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    env:
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/craft_test
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/craft_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build integrated client and install recorder
+        env:
+          VITE_SHRON_VOICES072: "1"
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+          cd frontend && npm ci && npm run build
+      - name: Check signed browser flows against isolated local database
+        shell: bash
+        env:
+          SHRON_TREASURES_RECORD: "1"
+        run: |
+          cd backend && pip install . && alembic upgrade head && cd ..
+          npm install --no-save playwright-core
+          mkdir -p docs/044/screens
+          BOT_TOKEN=123456:LOCAL_TEST_BOT python -m uvicorn app.main:app --host 127.0.0.1 --port 58000 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58000/ready
+          for width in 320 390 402; do CHROME=$(command -v google-chrome) node qa/craft.mjs "$width"; done
+      - name: Verify the continuous recording is present
+        run: test -s docs/044/screens/treasures074-recording-390.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated075-inventory
+          retention-days: 7
+          path: docs/044/screens
+
+  voices_and_ridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: voices-local-ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: test
+      MIRE063_MODE: "on"
+      ENABLE_VOICES072: "true"
+      BOT_TOKEN: "123456:LOCAL_TEST_BOT"
+      DATABASE_URL: "postgresql+asyncpg://postgres:voices-local-ci@127.0.0.1:5432/shron_mire063_ridge067"
+      SHRON_TEST_DATABASE_URL: "postgresql+asyncpg://postgres:voices-local-ci@127.0.0.1:5432/shron_mire063_ridge067"
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Existing schema and targeted server checks
+        working-directory: backend
+        run: |
+          pip install .
+          alembic upgrade head
+          pytest -o addopts= -q -r s --junitxml=/tmp/voices072.xml tests/test_voices072.py tests/test_ridge067_integration.py tests/test_ridge076_mode.py tests/test_mire063.py tests/test_mire060.py tests/test_ridge_067_battle.py
+          python -c 'import xml.etree.ElementTree as E; s=E.parse("/tmp/voices072.xml").find("testsuite").attrib; assert int(s["tests"]) >= 30 and int(s["skipped"]) == 0, s'
+      - name: Build intended client
+        working-directory: frontend
+        env:
+          VITE_SHRON_VOICES072: "1"
+        run: npm ci && npm run build
+      - name: Install recording encoder
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Signed mobile browser scenarios on disposable data
+        env:
+          APP_ENV: development
+          ENABLE_RIDGE067: "true"
+          VITE_SHRON_VOICES072: "1"
+          SHRON_VOICES_SHOTS: artifacts/voices072
+          SHRON_VOICES_RECORD: "1"
+          SHRON_INTEGRATED075: "1"
+          SECRET_KEY: voices-072-local-ci-only
+          WEBAPP_URL: http://127.0.0.1
+        run: |
+          npm install --no-save playwright-core
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58672 > /tmp/voices-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          if ! curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58672/ready; then
+            tail -50 /tmp/voices-api.log; exit 1
+          fi
+          CHROME="$(command -v google-chrome)" node qa/voices072_mobile.mjs
+          if test -f artifacts/voices072/frames/0000.jpg; then
+            ffmpeg -y -hide_banner -loglevel error -framerate 10 -i artifacts/voices072/frames/%04d.jpg -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/voices072/voices075-capture.mp4
+            rm -r artifacts/voices072/frames
+          fi
+      - name: Targeted second chapter terminal receipt and replay
+        env:
+          APP_ENV: development
+          ENABLE_RIDGE067: "true"
+          SECRET_KEY: ridge-075-local-ci-only
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58077 > /tmp/ridge-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          if ! curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58077/ready; then
+            tail -50 /tmp/ridge-api.log; exit 1
+          fi
+          node --test qa/ridge070_natural_contract.mjs
+          CHROME="$(command -v google-chrome)" SHRON_RIDGE_SHOTS=artifacts/voices072 node qa/ridge067_mobile.mjs 390
+          for width in 320 390 402; do
+            CHROME="$(command -v google-chrome)" SHRON_RIDGE_PROOF_SHOTS=artifacts/voices072 node qa/ridge074_terminal.mjs "$width"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated075-voices-ridge
+          path: artifacts/voices072
+          retention-days: 3
+  natural_preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate the dormant natural-run configuration without database or browser
+        run: node --test qa/ridge071_natural_preflight.mjs qa/ridge070_natural_contract.mjs

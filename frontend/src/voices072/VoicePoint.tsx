@@ -12,15 +12,19 @@ type Voices={revision:number;notices?:Notice[];applied?:boolean;scenes:Scene[];q
 const endpoint="/v072/voices";
 const voiceArt="/assets/073/voices/";
 const portrait="/assets/0.3.0/portraits/portrait_elder_borislav.png";
-const enabled=import.meta.env.VITE_SHRON_VOICES072==="1";
+const enableLocal=import.meta.env.VITE_SHRON_VOICES072==="1";
 const allowed=new Set(["localhost","127.0.0.1","[::1]"]);
 export type VoiceId="meet_borislav"|"first_workbench"|"first_expedition"|"gatekeeper_warning"|"gatekeeper_return"|"ridge_witness_note";
 
 export function VoicePoint({token,ids,version=0,where="inline",notices=false}:{
   token:string;ids:readonly VoiceId[];version?:number;where?:"inline"|"mire";notices?:boolean;
 }){
-  if(!enabled || !allowed.has(location.hostname))return null;
-  return <LocalVoicePoint token={token} ids={ids} version={version} where={where} notices={notices}/>;
+  // Built Render images do not receive Vite runtime variables. On HTTPS
+  // the authenticated server owns availability; disabled servers return 404.
+  const enabled=allowed.has(location.hostname)?enableLocal:
+    import.meta.env.PROD&&location.protocol==="https:";
+  if(!enabled||!token)return null;
+  return <LocalVoicePoint key={token} token={token} ids={ids} version={version} where={where} notices={notices}/>;
 }
 
 function LocalVoicePoint({token,ids,version,where,notices}:{

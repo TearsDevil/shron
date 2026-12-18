@@ -37,6 +37,26 @@ def isolated(url, *, enabled, environment):
         return False
 
 
+def live(url, *, enabled, binding_scope, bot_token):
+    # The ordinary authenticated story transport is not a QA entry point.
+    if not enabled or binding_scope != "live" or not bot_token or bot_token == "123456:LOCAL_TEST_BOT":
+        return False
+    if url is None or url.drivername != "postgresql+asyncpg" or not url.host:
+        return False
+    if url.database in {"shron_voices072", "shron_mire063_ridge067"}:
+        return False
+    if url.host.rstrip(".").lower() == "localhost":
+        return False
+    try:
+        # Remote production Postgres is expected. Refuse numeric loopback
+        # and unspecified addresses even with production-labelled variables.
+        address = ip_address(url.host)
+        address = getattr(address, "ipv4_mapped", None) or address
+        return not (address.is_loopback or address.is_unspecified)
+    except ValueError:
+        return True
+
+
 def canonical(character, *, ridge_enabled=False):
     raw = character.narrative or {}
     story = restore(character)
@@ -97,6 +117,7 @@ def gatekeeper_prepared(raw):
     saved = raw.get(mire063.KEY)
     return bool(isinstance(saved, dict) and saved.get("status") == "prepare"
                 and saved.get("atHut") is False and saved.get("discovered") is True
+                and saved.get("activeEnemy") == mire063.BOSS
                 and mire063.BOSS not in (saved.get("defeated") or ()))
 
 
