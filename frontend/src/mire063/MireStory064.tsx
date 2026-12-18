@@ -186,7 +186,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
     const distinct=new Set<string>();
     queue(previous=>[...previous,...(next.combat?.turnEvents??[]).filter(event=>{
-     if(distinct.has(event.id)||!["damage","heal","block","dodge","opening","poison"].includes(event.type))return false;distinct.add(event.id);return true;
+     if(event.revision!==next.combat?.revision||distinct.has(event.id)||!["damage","heal","block","dodge","opening","poison"].includes(event.type))return false;distinct.add(event.id);return true;
     })]);
     animate(action as ActionId);
    }else{queue([]);animate(undefined);}

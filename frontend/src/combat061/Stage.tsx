@@ -4,6 +4,8 @@ import type {ActionId,EnemyArtId,Pose} from "./api";
 import {enemyFrame,uniqueFrames} from "./enemyArt063";
 import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from "./heroArt063";
 
+import {rigPoses} from "./heroLayers";
+
 import arena from "./art/arena.webp?url";
 type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
 
@@ -17,7 +19,8 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
  const [failed,markFailed]=useState<string[]>([]);
  const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackWeapon=heldWeapon(identity,heroFallback), fallbackShield=heldShield(identity,heroFallback);
- const fallbackPose=failed.includes(enemyFrame(enemy,pose).url)?"idle":pose;
+ const staticPose=active&&!heroAction&&["attack","hurt"].includes(pose)?"idle":pose;
+ const fallbackPose=failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
  const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
  useEffect(()=>{
    const holder=host.current;
@@ -29,12 +32,13 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      const {Application,Assets,Container,Sprite,Texture}=await import("pixi.js");
      if(closed)return;
      const app=new Application();
-     await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,
-       resolution:Math.min(window.devicePixelRatio||1,2),preference:"webgl",powerPreference:"low-power"});
+     try{await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,
+       resolution:Math.min(window.devicePixelRatio||1,2),preference:"webgl",powerPreference:"low-power"});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}throw error;}
      if(closed){app.destroy(true,{children:true});return;}
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
      holder.appendChild(canvas);
+     stop=()=>app.destroy(true,{children:true});
      const landscape=new Sprite(Texture.EMPTY), creature=new Sprite(Texture.EMPTY),hero=new Sprite(Texture.EMPTY);
      landscape.anchor.set(.5);
      creature.anchor.set(.5,1);
@@ -44,6 +48,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      shield.anchor.set(.5);
      actor.addChild(hero,weapon,shield);
      app.stage.addChild(landscape,creature,actor);
+     let rigArt=heroFallback;
      let heroUrl="", heroTicket=0,weaponUrl="",weaponTicket=0,shieldUrl="",shieldTicket=0;
 
      type T=typeof Texture.EMPTY;
@@ -61,7 +66,8 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        const current=latest.current;
        const now=performance.now();
        if(previous!==current.revision){entered=now;previous=current.revision;}
-       const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":current.pose;
+       const authenticatedPose=current.active&&!current.heroAction&&["attack","hurt"].includes(current.pose)?"idle":current.pose;
+       const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
        const url=enemyFrame(current.enemy,visiblePose).url;
        const painting=current.enemy+":"+visiblePose;
        if(assigned!==painting){
@@ -90,8 +96,11 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        const responseTime=now-reacted;
        const response=reduce.matches||!current.reactionId?0:Math.max(0,1-responseTime/340);
        const attacking=current.heroAction==="attack"||current.heroAction==="heavy";
-       const using=current.heroAction==="tonic"||current.heroAction==="use";
-       const heroArtwork=heroFrame(current.hero,"right",current.reactionId||heroTime<440||current.heroPose==="defeated"||current.heroPose==="windup"?current.heroPose:"idle");
+       const selectedPose=current.reactionId||heroTime<440||current.heroPose==="defeated"||current.heroPose==="windup"?current.heroPose:"idle";
+       const poseRig=rigPoses[selectedPose];
+       const motion=reduce.matches?0:selectedPose==="defeated"?1:selectedPose==="windup"?.72:
+         selectedPose==="hurt"||selectedPose==="heal"?response:push*2.4;
+       const heroArtwork=heroFrame(current.hero,"right",selectedPose);
        if(heroUrl!==heroArtwork.url){
          heroUrl=heroArtwork.url;
          const ticket=++heroTicket;
@@ -102,11 +111,12 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          }).then(({texture,art})=>{
            if(!closed&&ticket===heroTicket&&texture){
              hero.texture=texture;
+             rigArt=art;
              hero.anchor.set(art.ground[0]/art.width,art.ground[1]/art.height);
            }
          });
        }
-       const heldArt=heldWeapon(current.hero,heroArtwork);
+       const heldArt=heldWeapon(current.hero,rigArt);
        if(weaponUrl!==(heldArt?.url??"")){
          weaponUrl=heldArt?.url??"";
          weapon.texture=Texture.EMPTY;setHeld(undefined);
@@ -115,7 +125,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
            if(!closed&&t===weaponTicket&&texture){weapon.texture=texture;setHeld(heldArt.code)}
          });
        }
-       const shieldArt=heldShield(current.hero,heroArtwork);
+       const shieldArt=heldShield(current.hero,rigArt);
        if(shieldUrl!==(shieldArt?.url??"")){
          shieldUrl=shieldArt?.url??"";
          shield.texture=Texture.EMPTY;setShieldHeld(undefined);
@@ -126,21 +136,21 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        }
        actor.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
        if(actor.visible){
-         actor.position.set(w*.21+(attacking?push*w*.16:current.heroAction==="dodge"?-push*w*.12:0)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.96);
-         actor.scale.set(Math.min(w*.36/hero.texture.width,h*.55/hero.texture.height)*heroArtwork.scale*(1+push*(attacking?.08:0)));
-         actor.rotation=current.heroAction==="guard"?-push*.14:using?push*.08:0;
+         actor.position.set(w*.21+(motion*w*poseRig.x)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.96);
+         actor.scale.set(Math.min(w*.36/hero.texture.width,h*.55/hero.texture.height)*rigArt.scale*(1+push*(attacking?.08:0)));
+         actor.rotation=motion*poseRig.angle;
          hero.tint=response>0&&current.heroHealed?0xc1ebc4:response>0&&current.heroDamaged?0xffb7a0:0xffffff;
          weapon.visible=!!heldArt&&weapon.texture!==Texture.EMPTY;
          if(heldArt&&weapon.visible){
-           weapon.position.set(heldArt.x-heroArtwork.ground[0],heldArt.y-heroArtwork.ground[1]);
+           weapon.position.set(heldArt.x-rigArt.ground[0],heldArt.y-rigArt.ground[1]);
            weapon.scale.set(heldArt.scale);
-           weapon.rotation=heldArt.angle+(attacking?push*.48:0);
+           weapon.rotation=heldArt.angle+motion*poseRig.weapon;
          }
          shield.visible=!!shieldArt&&shield.texture!==Texture.EMPTY;
          if(shieldArt&&shield.visible){
-           shield.position.set(shieldArt.x-heroArtwork.ground[0],shieldArt.y-heroArtwork.ground[1]);
+           shield.position.set(shieldArt.x-rigArt.ground[0],shieldArt.y-rigArt.ground[1]);
            shield.scale.set(shieldArt.scale);
-           shield.rotation=shieldArt.angle;
+           shield.rotation=shieldArt.angle+motion*poseRig.shield;
          }
        }
        if(creature.texture===Texture.EMPTY)return;
@@ -163,7 +173,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
      stop=()=>{app.ticker.remove(tick);app.destroy(true,{children:true})};
-    }catch{if(!closed)markPainted(false)}
+    }catch{if(!closed){stop();stop=()=>{};markPainted(false)}}
    })();
    return()=>{closed=true;stop()};
  },[]);
