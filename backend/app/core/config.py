@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     enable_combat_061: bool = False
     enable_combat_062_inventory: bool = False
     enable_mire063_live: bool = False
+    enable_ridge067: bool = False
     mire063_mode: Literal["off","on","drain"] = "off"
     tz: str = "Europe/Moscow"
     secret_key: str = "skhron_dev_secret_key_change_in_prod"
