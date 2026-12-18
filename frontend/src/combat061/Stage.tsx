@@ -4,7 +4,7 @@ import type {ActionId,EnemyArtId,Pose} from "./api";
 import {enemyFrame,uniqueFrames} from "./enemyArt063";
 import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from "./heroArt063";
 
-import {currentEnemyPose,rigPoses} from "./heroLayers";
+import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 
 import arena from "./art/arena.webp?url";
 type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string};
@@ -50,7 +50,9 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      const creatureShade=new Graphics().ellipse(0,0,27,5).fill({color:0x10140e,alpha:.44});
      const heroShade=new Graphics().ellipse(0,0,24,6).fill({color:0x11130d,alpha:.49});
      creatureShade.visible=false;heroShade.visible=false;
-     actor.addChild(hero,weapon,shield);
+     const rig=Object.fromEntries(rigLayerOrder.map(slot=>[slot,new Container()]));
+     actor.addChild(...rigLayerOrder.map(slot=>rig[slot]));
+     rig.body.addChild(hero);rig.weapon.addChild(weapon);rig.shield.addChild(shield);
      app.stage.addChild(landscape,creatureShade,heroShade,creature,actor);
      let rigArt=heroFallback;
      let heroUrl="", heroTicket=0,weaponUrl="",weaponTicket=0,shieldUrl="",shieldTicket=0;
