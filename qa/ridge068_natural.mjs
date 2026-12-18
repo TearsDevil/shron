@@ -5,7 +5,7 @@ export const RIDGE_TROPHY="ridge_cracked_clapper";
 export const ridgePolicy=(battle,losing=false)=>{
  const id=battle.enemy.intent.id;
  const legal=(x)=>battle.actions.some(a=>a.id===x&&a.enabled!==false);
- if(losing)return ["attack","heavy","guard","cover"].find(legal);
+ if(losing)return ["guard","cover"].find(legal); // Refuse attacking at all, deliberately ignore windows.
  if (battle.player.hp <= Math.round((battle.player.maxHp??100)*.36)){
   const aid=battle.actions.find(a=>/^use_?(field_wrap|tonic)$|^(field_wrap|tonic)$/.test(a.id)&&a.enabled!==false);
   if(aid)return aid.id;
