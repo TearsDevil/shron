@@ -596,6 +596,25 @@ try {
   await page.unroute(snapshotPattern,progressed);
   await page.reload({waitUntil:"domcontentloaded"});
   await firstRoad.waitFor();
+  if(process.env.GITHUB_ACTIONS==="true"&&process.env.SHRON_TREASURES_RECORD==="1"&&process.argv[2]==="390"){
+    try{
+      const fs=await import("node:fs");
+      const dir=fs.mkdtempSync(process.env.RUNNER_TEMP+"/shron-treasures-");
+      const frames=[];
+      let last=0;
+      metric.on("Page.screencastFrame",({data,sessionId,metadata})=>{
+        void metric.send("Page.screencastFrameAck",{sessionId}).catch(()=>{});
+        const t=metadata.timestamp||Date.now()/1000;
+        if(frames.length>=400||t-last<0.11)return;
+        last=t;
+        const path=dir+"/"+frames.length+".jpg";
+        fs.writeFileSync(path,Buffer.from(data,"base64"));
+        frames.push({path,t});
+      });
+      await metric.send("Page.startScreencast",{format:"jpeg",quality:65,maxWidth:390,maxHeight:844,everyNthFrame:2});
+      page.treasuresRecorder={fs,dir,frames};
+    }catch(e){console.warn("Optional recording unavailable:",e.message)}
+  }
   await page.locator(".home .bag").click();
   await page.locator(".oak-modal .goods").first().waitFor();
   await page.locator(".pack-art img").evaluate(img=>img.decode());
@@ -623,8 +642,10 @@ try {
   await shot("inspect");
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button").count(),8);
-  await page.locator(".dressed").evaluate(img=>img.decode());
-  assert.equal(await page.locator(".dressed").evaluate(img=>img.naturalWidth),464);
+  assert.ok(await page.locator(".kit-silhouette").evaluate(el=>{
+    const size=el.getBoundingClientRect();
+    return size.width>50&&size.height>=135&&getComputedStyle(el).clipPath.startsWith("polygon(");
+  }));
   await shot("gear");
   await page.locator(".kit button").first().click();
   assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
@@ -825,6 +846,19 @@ try {
   const receipt=modal.locator(".bench-receipt");
   await receipt.getByText("Готово · в рюкзаке").waitFor();
   await shot("bench-made");
+  if(page.treasuresRecorder){
+    const {fs,dir,frames}=page.treasuresRecorder;
+    try{
+      await metric.send("Page.stopScreencast");
+      if(frames.length>4){
+        const durations=frames.map(({path,t},i)=>"file '"+path+"'\nduration "+Math.min(.7,Math.max(.05,(frames[i+1]?.t??(t+1))-t))+"\n").join("")+"file '"+frames.at(-1).path+"'\n";
+        fs.writeFileSync(dir+"/frames.txt",durations);
+        const {execFileSync}=await import("node:child_process");
+        execFileSync("ffmpeg",["-y","-hide_banner","-loglevel","error","-f","concat","-safe","0","-i",dir+"/frames.txt","-vf","scale=390:844,format=yuv420p","-r","24","-movflags","+faststart",new URL("../docs/044/screens/treasures074-recording-390.mp4",import.meta.url).pathname],{timeout:30000});
+      }
+    }catch(e){console.warn("Optional recording export unavailable:",e.message)}
+    finally{fs.rmSync(dir,{recursive:true,force:true})}
+  }
   await receipt.getByRole("button",{name:"Открыть рюкзак"}).click();
   await page.locator(".pack-grid").waitFor();
   await page.locator(".wax-close").click();

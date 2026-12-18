@@ -40,6 +40,8 @@ jobs:
       - run: cd frontend && npm ci && npm run build
       - name: Check signed browser flows against isolated local database
         shell: bash
+        env:
+          SHRON_TREASURES_RECORD: "1"
         run: |
           cd backend && pip install . && alembic upgrade head && cd ..
           npm install --no-save playwright-core
