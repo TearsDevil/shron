@@ -11,16 +11,27 @@ export type HeroIdentity = {model:Model;weapon:string|null;shield:string|null};
 export type HeroFrame = {
  url:string;width:number;height:number;ground:[number,number];scale:number;
 };
-export type HeroArtSet = HeroIdentity & {direction:"right"|"left";poses:Partial<Record<HeroPose,HeroFrame>>};
+export const REQUIRED_E6_POSES=["idle","windup","strike","guard","dodge","consume","hurt","defeated"] as const;
+export type HeroArtSet = {model:"male"|"female";weapon:string;shield:string;direction:"right"|"left";
+ poses:Record<(typeof REQUIRED_E6_POSES)[number],HeroFrame> & Partial<Record<HeroPose,HeroFrame>>};
 // Do not add a drawing unless the model, weapon, shield and viewing direction match.
 const approved:readonly HeroArtSet[]=[];
 const placeholder:HeroFrame={url:neutral,width:160,height:240,ground:[78,228],scale:.83};
 export function heroIdentity(battle?:Battle):HeroIdentity{
  return {model:battle?.hero?.model??"neutral",weapon:battle?.loadout?.weapon?.code??null,shield:battle?.loadout?.shield?.code??null};
 }
+export function selectApprovedHeroFrame(sets:readonly HeroArtSet[], hero:HeroIdentity,direction:HeroArtSet["direction"],pose:HeroPose):HeroFrame|undefined{
+ if(!hero.weapon||!hero.shield||!(hero.model==="male"||hero.model==="female"))return;
+ const validFrame=(frame:HeroFrame|undefined):frame is HeroFrame=>!!frame?.url&&
+  [frame.width,frame.height,frame.ground[0],frame.ground[1],frame.scale].every(Number.isFinite)&&
+  frame.width>0&&frame.height>0&&frame.scale>0&&frame.ground[0]>=0&&frame.ground[0]<=frame.width&&frame.ground[1]>=0&&frame.ground[1]<=frame.height;
+ const exact=sets.filter(a=>a.model===hero.model&&a.direction===direction&&a.weapon===hero.weapon&&a.shield===hero.shield);
+ if(exact.length!==1||!REQUIRED_E6_POSES.every(key=>validFrame(exact[0].poses[key])))return;
+ const frame=exact[0].poses[pose];
+ return validFrame(frame)?frame:exact[0].poses.idle;
+}
 export function heroFrame(hero:HeroIdentity,direction:HeroArtSet["direction"],pose:HeroPose):HeroFrame{
- const set=approved.find(a=>a.model===hero.model&&a.direction===direction&&a.weapon===hero.weapon&&a.shield===hero.shield);
- return set?.poses[pose]??set?.poses.idle??placeholder;
+ return selectApprovedHeroFrame(approved,hero,direction,pose)??placeholder;
 }
 export function heroPose(status:Battle["status"]|undefined, action:ActionId|undefined, pending:ActionId|undefined, event:TurnEvent|undefined):HeroPose{
  if(event?.target==="player"&&event.type==="damage")return "hurt";

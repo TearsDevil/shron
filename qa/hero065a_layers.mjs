@@ -9,7 +9,7 @@ const {createServer}=await import(pathToFileURL(requireVite.resolve("vite").repl
 const vite=await createServer({root,optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true,ws:false}});
 try{
  const {rigPoses,currentTurnEvents,currentEnemyPose}=await vite.ssrLoadModule("/src/combat061/heroLayers.ts");
- const {heroFrame,heroIdentity,heldWeapon,heldShield}=await vite.ssrLoadModule("/src/combat061/heroArt063.ts");
+ const {heroFrame,heroIdentity,heldWeapon,heldShield,REQUIRED_E6_POSES,selectApprovedHeroFrame}=await vite.ssrLoadModule("/src/combat061/heroArt063.ts");
  const neutral=heroFrame({model:"neutral",weapon:null,shield:null},"right","idle").url;
  for(const model of ["male","female"]){
   for(const pose of Object.keys(rigPoses)){
@@ -24,6 +24,21 @@ try{
  const unavailable={model:"male",weapon:"iron_pick_axe",shield:"round_shield"};
  const frame=heroFrame(unavailable,"right","strike");
  assert.equal(frame.url,neutral);assert.equal(heldWeapon(unavailable,frame),undefined);assert.equal(heldShield(unavailable,frame),undefined);
+ for(const model of ["male","female"]){
+  const identity={model,weapon:"QA-axe-not-a-game-id",shield:"QA-shield-not-a-game-id"};
+  const mock={...identity,direction:"right",poses:Object.fromEntries(REQUIRED_E6_POSES.map(p=>[p,
+   {url:`QA-only-${model}-${p}`,width:512,height:512,ground:[250,480],scale:1}]))};
+  for(const pose of REQUIRED_E6_POSES){
+   assert.equal(selectApprovedHeroFrame([mock],identity,"right",pose)?.url,`QA-only-${model}-${pose}`);
+   assert.equal(heroFrame(identity,"right",pose).url,neutral);
+   assert.equal(selectApprovedHeroFrame([mock],{...identity,model:model==="male"?"female":"male"},"right",pose),undefined);
+   for(const tweak of [{model:"neutral"},{weapon:null},{weapon:"iron_pick_axe"},{shield:null},{shield:"bark_buckler"}])
+     assert.equal(selectApprovedHeroFrame([mock],{...identity,...tweak},"right",pose),undefined);
+   assert.equal(selectApprovedHeroFrame([mock],identity,"left",pose),undefined);
+   assert.equal(selectApprovedHeroFrame([mock,mock],identity,"right",pose),undefined);
+   assert.equal(selectApprovedHeroFrame([{...mock,poses:{...mock.poses,windup:undefined}}],identity,"right",pose),undefined);
+  }
+ }
  const event={id:"8:0",revision:8,type:"damage",target:"player"};
  assert.deepEqual(currentTurnEvents({revision:8,turnEvents:[event,event,{...event,id:"7:0",revision:7}]}),[event]);
  assert.deepEqual(currentTurnEvents(undefined),[]);
