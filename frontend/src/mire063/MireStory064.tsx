@@ -186,7 +186,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    if(!live.current||running.current!==controller||last&&next.revision<last.revision)return;
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
     const turn=currentTurnEvents(next.combat);
-    queue(previous=>[...previous,...turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type))]);
+    queue(turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type)).slice(0,3));
     animate(action as ActionId);
    }else{queue([]);animate(undefined);}
    if(next.status!=="prepare"||last?.status!=="prepare"||next.activeEnemy!==last.activeEnemy)pick([]);
@@ -232,7 +232,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   if(story.status==="combat")scene("06-combat","pond");
   else scene("12-chronicle","pond");
  },[story?.status]);
- const blocked=busy||resync||!!reaction;
+ // Visual feedback never holds input once the authoritative request finished.
+ const blocked=busy||resync;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);
  const combat=story?.status==="combat"&&story.combat,prepare=story?.status==="prepare"&&story.combat;
  const title=story?.episodeData?.title??(story?.episode?episodic[story.episode]:"Хозяин мёртвой гати");

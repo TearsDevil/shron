@@ -30,7 +30,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
    let stop=()=>{};
    void (async()=>{
     try{
-     const {Application,Assets,Container,Sprite,Texture}=await import("pixi.js");
+     const {Application,Assets,Container,Graphics,Sprite,Texture}=await import("pixi.js");
      if(closed)return;
      const app=new Application();
      try{await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,
@@ -47,8 +47,11 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      const actor=new Container(), weapon=new Sprite(Texture.EMPTY), shield=new Sprite(Texture.EMPTY);
      weapon.anchor.set(.5,.82);
      shield.anchor.set(.5);
+     const creatureShade=new Graphics().ellipse(0,0,27,5).fill({color:0x10140e,alpha:.44});
+     const heroShade=new Graphics().ellipse(0,0,24,6).fill({color:0x11130d,alpha:.49});
+     creatureShade.visible=false;heroShade.visible=false;
      actor.addChild(hero,weapon,shield);
-     app.stage.addChild(landscape,creature,actor);
+     app.stage.addChild(landscape,creatureShade,heroShade,creature,actor);
      let rigArt=heroFallback;
      let heroUrl="", heroTicket=0,weaponUrl="",weaponTicket=0,shieldUrl="",shieldTicket=0;
 
@@ -98,7 +101,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        const responseTime=now-reacted;
        const response=reduce.matches||!current.reactionId?0:Math.max(0,1-responseTime/340);
        const attacking=current.heroAction==="attack"||current.heroAction==="heavy";
-       const selectedPose=current.reactionId||heroTime<440||current.heroPose==="defeated"||current.heroPose==="windup"?current.heroPose:"idle";
+       const selectedPose=(current.reactionId&&responseTime<440)||heroTime<440||current.heroPose==="defeated"||current.heroPose==="windup"?current.heroPose:"idle";
        const poseRig=rigPoses[selectedPose];
        const motion=reduce.matches?0:selectedPose==="defeated"?1:selectedPose==="windup"?.72:
          selectedPose==="hurt"||selectedPose==="heal"?response:push*2.4;
@@ -106,7 +109,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        if(heroUrl!==heroArtwork.url){
          heroUrl=heroArtwork.url;
          const ticket=++heroTicket;
-         hero.texture=Texture.EMPTY;
+         // Keep the last usable pose while the new frame decodes.
          void load(heroUrl).then(async next=>next?{texture:next,art:heroArtwork}:{
            texture:await load(heroFrame({model:"neutral",weapon:null,shield:null},"right","idle").url),
            art:heroFrame({model:"neutral",weapon:null,shield:null},"right","idle")
@@ -137,10 +140,13 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          });
        }
        actor.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
+       heroShade.visible=actor.visible;
        if(actor.visible){
          actor.position.set(w*.21+(motion*w*poseRig.x)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.96);
          actor.scale.set(Math.min(w*.36/hero.texture.width,h*.55/hero.texture.height)*rigArt.scale*(1+push*(attacking?.08:0)));
          actor.rotation=motion*poseRig.angle;
+         heroShade.position.set(actor.x,actor.y);
+         heroShade.scale.set(Math.max(.55,Math.min(1,w/390)));
          hero.tint=response>0&&current.heroHealed?0xc1ebc4:response>0&&current.heroDamaged?0xffb7a0:0xffffff;
          weapon.visible=!!heldArt&&weapon.texture!==Texture.EMPTY;
          if(heldArt&&weapon.visible){
@@ -169,6 +175,9 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        const x=Math.max(minX,Math.min(maxX,w*.68+move));
        creature.anchor.set(ground[0]/512,ground[1]/512);
        creature.position.set(x,onGround);
+       creatureShade.visible=true;
+       creatureShade.position.set(x,onGround);
+       creatureShade.scale.set(Math.max(.48,Math.min(1.25,w/390)));
        creature.scale.set(scale*(1+pulse));
        creature.alpha=rendered==="defeated"?.92:1;
        creature.tint=current.enemy==="pilot_marsh_hunter"&&current.active&&current.warning&&!current.heroAction?0xffd3a0:0xffffff;
