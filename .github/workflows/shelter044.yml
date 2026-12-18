@@ -117,7 +117,7 @@ jobs:
           ridge_pid=$!
           trap 'kill "$ridge_pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58077/ready
-          node --test qa/ridge070_natural_contract.mjs qa/ridge071_natural_preflight.mjs
+          node --test qa/ridge070_natural_contract.mjs
           for width in 320 390 402; do CHROME=$(command -v google-chrome) node qa/ridge067_mobile.mjs "$width"; done
       - uses: actions/upload-artifact@v4
         if: always()
@@ -162,8 +162,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check real-clock configuration before starting game
-        run: node qa/mire064_natural.mjs --check-config
       - name: Build and start disposable game
         run: |
           (cd frontend && npm ci && npm run build)

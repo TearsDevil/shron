@@ -9,7 +9,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from app.models.game import Character, HutRoom, Item, ItemCategory, User
+from app.models.game import Character, Hut, HutRoom, Item, ItemCategory, User
 
 async def main():
     target = os.environ["DATABASE_URL"]
@@ -30,6 +30,10 @@ async def main():
                 assert cellar is not None
                 cellar.is_unlocked = True
                 char.hp, char.stamina = 60, 50
+            if "--hearth071-fire" in sys.argv[2:]:
+                hut = await db.get(Hut, char.hut_id)
+                assert hut is not None
+                hut.world_flags = {**hut.world_flags, "stove044": {"until": int(time.time()) + 900, "fires": 1}}
             char.customization_completed=True
             char.appearance={**char.appearance,"preset":"preset_f_herbalist_0"}
             char.narrative={"version":"0.3.0","resident":True,"room":"izba","road_count":2,"rest":int(time.time()),

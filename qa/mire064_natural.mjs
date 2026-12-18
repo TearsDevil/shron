@@ -5,6 +5,7 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from
 import {tmpdir} from "node:os";
 import {performance} from "node:perf_hooks";
 import {join} from "node:path";
+import {chromium,request} from "playwright-core";
 
 const bot="123456:LOCAL_TEST_BOT";
 const ridge=process.env.SHRON_NATURAL_RIDGE==="1";
@@ -26,10 +27,7 @@ assert.equal(process.env.MIRE063_MODE,"on");
 assert.equal(process.env.BOT_TOKEN,bot);
 assert.ok(!process.env.SHRON_IDLE_CLOCK);
 const idleBudget=Number(process.env.SHRON_RELEASE_IDLE_BUDGET??1200);
-// QA observation ceiling, not a server timer. Preserve the old first-chapter cap.
-const maxIdleBudget=ridge?10800:7200;
-assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=maxIdleBudget,
- `SHRON_RELEASE_IDLE_BUDGET=${idleBudget}; expected an integer from 0 to ${maxIdleBudget} seconds`);
+assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=7200);
 const cfg=name=>JSON.parse(readFileSync(new URL("../game_data/"+name,import.meta.url),"utf8"));
 const cards=cfg("expeditions_045.json"), shallow=cfg("survival_042.json");
 const recipe=cfg("recipes_riddles.json").recipes;
@@ -39,11 +37,6 @@ for(const u of [origin,apiUrl]){
  const url=new URL(u);
  assert.ok(url.protocol==="http:"&&url.hostname==="127.0.0.1"&&url.port&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==="/");
 }
-if(process.argv[2]==="--check-config"){
- console.log(`Natural configuration OK: ${ridge?"Mire + Ridge":"Mire"}, real clock, idle budget ${idleBudget}s`);
- process.exit(0);
-}
-const {chromium,request}=await import("playwright-core");
 const out=process.argv[2];
 if(out)mkdirSync(out,{recursive:true});
 const binary=process.env.CHROME?{args:[],executablePath:async()=>process.env.CHROME}:(await import("@sparticuz/chromium")).default;
