@@ -15,7 +15,7 @@ jobs:
           POSTGRES_PASSWORD: local-test
           POSTGRES_DB: shron_mire063_ridge067
         ports: ['5432:5432']
-        options: --health-cmd 'pg_isready -U postgres -d shron_mire063_ridge067' --health-interval 3s --health-timeout 3s --health-retries 10
+        options: --health-cmd "pg_isready -U postgres -d shron_mire063_ridge067" --health-interval 3s --health-timeout 3s --health-retries 10
     env:
       GAME_DATA_DIR: ${{ github.workspace }}/game_data
       PYTHONPATH: ${{ github.workspace }}/backend
