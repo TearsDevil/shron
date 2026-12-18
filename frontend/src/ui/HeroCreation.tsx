@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {originPortraitPreview} from "../art/origin-portrait-preview";
 import {SoundSettings} from "../audio/Settings";
 import "../styles/hero-creation.css";
 
@@ -36,10 +37,12 @@ export function HeroCreation({presets, origins, initialName, intro, busy, confir
   const [motive,setMotive]=useState(motives[0]);
   const [name,setName]=useState(initialName.slice(0,32));
   const [failed,setFailed]=useState<string>();
+  const [failedOrigin,setFailedOrigin]=useState<string>();
   const options=visible.filter(p=>p.gender===gender);
   const look=options.find(p=>p.id===lookId)??options[0];
   const origin=origins.find(o=>o.id===originId)??origins[0];
   const bio=origin&&originsCopy[origin.id];
+  const originPortrait=originPortraitPreview(origin?.id,gender);
   const modifiers=origin?.stat_modifiers;
   const starter=modifiers?.stamina ? `Запас сил на старте: +${modifiers.stamina}.` :
     modifiers?.crafting ? `Начальный навык ремесла: +${modifiers.crafting} ур.` : null;
@@ -104,6 +107,10 @@ export function HeroCreation({presets, origins, initialName, intro, busy, confir
           {origins.map(o=><button key={o.id} type="button" data-origin={o.id}
             aria-pressed={o.id===origin?.id} onClick={()=>setOrigin(o.id)}>{o.name}</button>)}
         </div>
+        {originPortrait&&failedOrigin!==originPortrait&&<figure className="hero-origin-art">
+          <img src={originPortrait} alt="" width={112} height={112} onError={()=>setFailedOrigin(originPortrait)}/>
+          <figcaption>Иллюстрация происхождения</figcaption>
+        </figure>}
         {bio&&<div className="hero-biography" aria-live="polite"><p>{bio.story}</p><p><b>Особенность:</b> {bio.feature}</p></div>}
         {starter&&<p className="hero-starter">{starter}</p>}
         <p className="hero-caption">Любую профессию можно освоить практикой.</p>
