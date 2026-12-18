@@ -9,7 +9,7 @@ from sqlalchemy.engine import make_url
 
 from app.core.config import settings
 from app.domains.world import mire063, ridge067
-from app.models.game import Character, Item, ItemCategory
+from app.models.game import Character, HutRoom, Item, ItemCategory
 from .test_mire060 import make_hero, items_by_code
 from .test_package5_integration import test_client
 
@@ -168,6 +168,15 @@ async def test_weapon_break_debits_physical_row_once_and_leaves_combat_playable(
         for row in (await db.scalars(select(Item).where(Item.owner_char_id==id))).all():
             if row.category==ItemCategory.WEAPON:
                 row.equipped_slot=None
+        room=await db.scalar(select(HutRoom).where(HutRoom.hut_id==character.hut_id,HutRoom.room_code=="cellar_1"))
+        room.is_unlocked=True
+        for code in ("dry_branch","bast"):
+            mat=await db.scalar(select(Item).where(Item.owner_char_id==id,Item.template_code==code))
+            if mat:
+                mat.quantity=2
+            else:
+                db.add(Item(owner_char_id=id,hut_id=character.hut_id,template_code=code,
+                            category=ItemCategory.RESOURCE,quantity=2))
         weapon=Item(owner_char_id=id,hut_id=character.hut_id,template_code="knotted_cudgel",
                     quantity=1,category=ItemCategory.WEAPON,equipped_slot="MAIN_HAND",
                     durability=2,max_durability=20,quality_score=60)
@@ -188,6 +197,10 @@ async def test_weapon_break_debits_physical_row_once_and_leaves_combat_playable(
         assert (await db.get(Item,weapon_id)).durability==1
     v=await go(c,h,v,"attack")
     assert v["battle"]["player"]["weaponCondition"]==0
+    before=await items_by_code(ss,id)
+    blocked=await c.post("/crafting/maintain",headers=h,json={"item_id":str(weapon_id)})
+    assert blocked.status_code==409
+    assert await items_by_code(ss,id)==before
     v=await go(c,h,v,"guard")
     assert v["battle"]["player"]["weaponCondition"]==0
     v=await go(c,h,v,"retreat")
@@ -196,6 +209,15 @@ async def test_weapon_break_debits_physical_row_once_and_leaves_combat_playable(
     async with ss() as db:
         worn=await db.get(Item,weapon_id)
         assert worn and worn.durability==0 and worn.quantity==1
+
+
+    replies=await asyncio.gather(*[c.post("/crafting/maintain",headers=h,json={"item_id":str(weapon_id)}) for _ in range(2)])
+    assert sorted(r.status_code for r in replies)==[200,409]
+    after=await items_by_code(ss,id)
+    assert all(after[code]==before[code]-1 for code in ("dry_branch","bast"))
+    async with ss() as db:
+        fixed=await db.get(Item,weapon_id)
+        assert fixed.durability==fixed.max_durability==20
 
 
 async def test_real_boss_defeat_keeps_clues_and_requires_normal_recovery(isolated):
