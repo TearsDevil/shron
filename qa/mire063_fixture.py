@@ -16,7 +16,15 @@ async def main():
     mode, tg = sys.argv[1], int(sys.argv[2])
     target = os.environ["DATABASE_URL"]
     url = urlparse(target)
-    assert os.environ.get("APP_ENV")=="development" and os.environ.get("MIRE063_MODE")=="on"
+    visual = os.environ.get("SHRON_HERO065A_VISUAL") == "1"
+    assert os.environ.get("MIRE063_MODE")=="on"
+    if visual:
+        assert os.environ.get("APP_ENV") == "production"
+        assert os.environ.get("BOT_TOKEN") == "123456:LOCAL_TEST_BOT"
+        assert os.environ.get("ENABLE_MIRE063_LIVE") == "true"
+        assert url.path == "/shron_mire063_hero065a"
+    else:
+        assert os.environ.get("APP_ENV") == "development"
     assert url.hostname=="127.0.0.1" and re.fullmatch(r"/shron_mire063(?:_[a-z0-9_]+)?",url.path) and not url.query
     assert tg in {1700630320,1700630390,1700630402}
     engine = create_async_engine(target)
@@ -53,9 +61,17 @@ async def main():
                     for i in items:
                         if i.equipped_slot=="MAIN_HAND":
                             i.equipped_slot=None
+                    code, label = ("hunter_spear", "Копьё межи")
+                    if visual and tg == 1700630320:
+                        code, label = "knotted_cudgel", "Суковатая дубина"
+                    if visual and tg == 1700630402:
+                        code, label = "iron_cleaver", "Железный тесак"
+                        db.add(Item(owner_char_id=char.id, hut_id=char.hut_id, category=ItemCategory.ARMOR,
+                                    template_code="bark_buckler", equipped_slot="OFF_HAND", durability=60,
+                                    max_durability=60, quality_score=60, genetics={"custom_name":"Окованный щиток"}))
                     db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,category=ItemCategory.WEAPON,
-                                template_code="hunter_spear",equipped_slot="MAIN_HAND",durability=60,
-                                max_durability=60,quality_score=60,genetics={"custom_name":"Копьё межи"}))
+                                template_code=code,equipped_slot="MAIN_HAND",durability=60,
+                                max_durability=60,quality_score=60,genetics={"custom_name":label}))
                     db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,category=ItemCategory.ARMOR,
                                 template_code="hide_coat",equipped_slot="BODY",durability=55,
                                 max_durability=55,quality_score=55,genetics={"custom_name":"Куртка ходока"}))

@@ -1,10 +1,11 @@
 {
   "version": "0.6.5",
-  "name": "Тёплая изба",
-  "status": "release_candidate_not_deployed",
+  "name": "Живой герой",
+  "status": "review_candidate_do_not_deploy",
   "rollback": "db3cd49b6d90cd861ebb2571845d5cd23311aded",
   "rollback_deploy": "dep-dci9hucs728c7385alrg",
   "revision": "0003_last_hearth",
   "requires": "0.6.4",
-  "changes": "Живой Борислав в избе, восстановление на лежанке, более лёгкое первое открытие верстака и графический интерфейс Гнилой Топи."
+  "changes": "Боевые слои с проверкой фактических ID, реакции на подтверждённый ход, reduced motion, совместимый реестр будущих портретов. Входящая графика, не прошедшая проверку, не встроена.",
+  "baseline_candidate": "077457aa36359f6af25efcceb4b17581543d19ee"
 }

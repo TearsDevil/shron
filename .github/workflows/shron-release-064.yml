@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   release:
-    if: github.head_ref == 'release/0.6.4' || github.head_ref == 'release/0.6.5'
+    if: github.head_ref == 'release/0.6.4' || github.head_ref == 'release/0.6.5' || github.head_ref == 'feature/065-a-live-hero'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     services:
@@ -44,6 +44,11 @@ jobs:
           npm run build
           test ! -f dist/mire063.html
           test ! -f dist/combat061.html
+      - name: Approved portrait and battle layer contracts
+        if: github.head_ref == 'feature/065-a-live-hero'
+        run: |
+          node qa/hero065a_layers.mjs
+          node --test qa/origin_portraits_065.test.mjs
       - name: Server and PostgreSQL on isolated schema
         run: |
           cd backend
