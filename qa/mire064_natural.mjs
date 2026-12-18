@@ -271,12 +271,13 @@ async function scenario(width,height){
   await page.locator(".combat-stage[data-render=pixi]").waitFor();await shot("04-bolotnik");
   if(width===390){
    const initial=(await read("/v063/mire"));
-   // A concurrent hut read, old-shell refresh and attempted hut action may run
-   // while this story tab is active; none is allowed to advance a turn.
+   // A fresh tab must reopen the active fight without advancing the turn.
+   // Legacy hut reads and attempted departures must not advance that fight either.
    const oldTab=await page.context().newPage();
    try{
     await oldTab.goto(origin);
-    await oldTab.locator(".tma-shell.hearth").waitFor();
+    await oldTab.locator(`.mire-shell[data-status="combat"][data-revision="${initial.revision}"]`).waitFor();
+    await oldTab.locator(".combat-stage[data-render=pixi]").waitFor();
     await Promise.all([read("/hut/snapshot"),read("/v030/snapshot")]);
     const old=await read("/v030/snapshot");
     const denied=await api.post("/v030/command",{headers,data:{revision:old.revision,action:"depart:overgrown_edge"}});
