@@ -1,0 +1,22 @@
+.ridge-journey{min-height:100dvh;height:100dvh;overflow:hidden;background:#151c21;color:#f1e7d0;font:15px/1.35 Georgia,serif;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.ridge-journey header{padding:calc(10px + env(safe-area-inset-top)) 12px 9px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #6f766b;background:#20282b;gap:8px}
+.ridge-journey h1,.ridge-journey h2,.ridge-journey p{margin:0}
+.ridge-journey h1{font-size:clamp(23px,6vw,32px)}.ridge-journey h2{font-size:clamp(18px,5vw,25px)}
+.ridge-body{overflow:auto;overscroll-behavior:contain;padding:8px 10px max(16px,env(safe-area-inset-bottom));display:grid;align-content:start;gap:8px}
+.ridge-journey small{color:#d5c6a9;font:12px/1.3 system-ui}
+.ridge-weather{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;padding:4px 8px;border-block:1px solid #5b686e;color:#ffe9bb}
+.ridge-frame{position:relative;overflow:hidden;border:1px solid #79817c;min-height:165px;border-radius:20px 20px 6px 6px;background:#283840;display:grid;align-content:end}
+.ridge-landscape{position:absolute;inset:0;background:linear-gradient(180deg,#708591,#536272 45%,#34434a);overflow:hidden}
+.ridge-mountain{position:absolute;inset:0;background:#394951;clip-path:polygon(0 70%,13% 48%,24% 53%,47% 20%,57% 45%,70% 31%,81% 58%,100% 34%,100% 100%,0 100%)}
+.ridge-mountain.near{inset:20% -10% -10%;transform:scaleX(-1);background:linear-gradient(155deg,#66747b,#1d282c 58%)}
+.ridge-marker{position:absolute;left:79%;width:14px;height:53%;top:12%;background:#c9c4a4;clip-path:polygon(44% 0,58% 0,58% 12%,100% 13%,100% 23%,58% 24%,58% 100%,44% 100%);opacity:.85}
+.ridge-foe{position:absolute;left:70%;top:13%;width:12%;height:62%;background:#272830;border:1px solid #b5a789;transform:rotate(8deg);border-radius:48% 48% 22% 30%}
+.ridge-deaf_bellringer{width:17%;height:69%;border:2px solid #b0a071;border-radius:55% 55% 12% 12%;transform:rotate(-6deg)}
+.ridge-caption{position:relative;display:grid;gap:4px;padding:20px 9px 8px;background:linear-gradient(transparent,#172126 40%);text-shadow:0 1px 3px #101414}
+.ridge-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ridge-journey button{border:1px solid #9a8b69;color:#fff4dc;background:linear-gradient(#67604b,#3e392e);border-radius:13px 4px;min-height:44px;padding:5px 8px;font:inherit;overflow-wrap:anywhere}
+.ridge-actions button small{display:block;color:#efe2c7;font-size:10px}
+.ridge-journey button:disabled{opacity:.52}
+.ridge-journey button:focus-visible{outline:2px solid #ffd585;outline-offset:1px}
+.ridge-feedback:empty{display:none}.ridge-hint,.ridge-feedback{color:#e4d7ba}.ridge-clues summary{min-height:44px;padding:10px 0}.ridge-reward{color:#ebc473}
+@media(min-height:760px){.ridge-frame{min-height:255px}}

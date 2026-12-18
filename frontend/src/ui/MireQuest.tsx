@@ -12,8 +12,8 @@ export const mireOutcomes:Record<string,string>={
   C_RETREAT:"Отступление с гати",D_DEFEAT:"Поражение в трясине",
 };
 
-export function MireConversation({mire,busy,send,close,pack,receipt,community,investigate}:{
-  mire:Mire;busy:boolean;send:(id:string)=>void;close:()=>void;pack:()=>void;receipt:()=>void;community:()=>void;investigate?:()=>void;
+export function MireConversation({mire,busy,send,close,pack,receipt,community,investigate,ridge}:{
+  mire:Mire;busy:boolean;send:(id:string)=>void;close:()=>void;pack:()=>void;receipt:()=>void;community:()=>void;investigate?:()=>void;ridge?:()=>void;
 }){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return ()=>{if(el?.open)el.close()}},[]);
@@ -33,7 +33,7 @@ export function MireConversation({mire,busy,send,close,pack,receipt,community,in
        {mire.receipt&&<button disabled={busy} onClick={receipt}>Посмотреть итог похода</button>}
        <button disabled={busy} onClick={()=>send("mire:debrief:ask")}>Расспросить о знаке</button>
        <button disabled={busy} onClick={()=>send("mire:debrief")}>Поблагодарить Борислава</button>
-     </div>:<div className="mire-actions"><button disabled={busy} onClick={community}>Открыть общину</button>{investigate&&<button disabled={busy} onClick={investigate}>Хозяин мёртвой гати</button>}</div>}
+     </div>:<div className="mire-actions"><button disabled={busy} onClick={community}>Открыть общину</button>{investigate&&<button disabled={busy} onClick={investigate}>Хозяин мёртвой гати</button>}{ridge&&<button disabled={busy} onClick={ridge}>Дорога на Сухой Кряж</button>}</div>}
   </article>
  </dialog>;
 }

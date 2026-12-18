@@ -9,7 +9,7 @@ import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
 import {flushSync} from "react-dom";
-import React,{useEffect,useRef,useState} from "react";
+import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
@@ -23,8 +23,11 @@ const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open",
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
+const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
+
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
+  ridgeStory?:{canOpen:boolean;mustResume:boolean};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
   roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
@@ -40,6 +43,7 @@ export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
   const [state,set] = useState<Story>();
+  const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
   const [mireScreen,showMireScreen]=useState<"open"|"returned">();
   const [returned,showReturned]=useState<ReturnSummary>();
@@ -256,6 +260,15 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",state.room==="cellar_1"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase]);
+  const forceRidge=!!state?.ridgeStory?.mustResume&&ridgeScreen!=="returned";
+  const openRidge=forceRidge||ridgeScreen==="open";
+  useEffect(()=>{
+    if(ridgeScreen==="returned"&&!state?.ridgeStory?.mustResume)setRidge(undefined);
+  },[ridgeScreen,state?.ridgeStory?.mustResume]);
+  function leaveRidge(){
+    setRidge("returned");void sync();channel.current?.postMessage("sync");
+  }
+  function enterRidge(){if(!busy&&state?.ridgeStory?.canOpen){store().setActiveModal("NONE");showMireTalk(false);setRidge("open");}}
   const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
@@ -284,6 +297,7 @@ export function MobileShell030() {
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
+  if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge}/></Suspense>;
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
@@ -311,7 +325,7 @@ export function MobileShell030() {
       pack={()=>{showMireTalk(false);prepare(true)}}
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
-      investigate={state.mireStory?.canOpen?enterMire:undefined}/>}
+      investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned}
       onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
@@ -332,6 +346,7 @@ export function MobileShell030() {
           {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
           {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
         </aside>}
+        {state.ridgeStory?.canOpen&&<button type="button" className="story-action" onClick={enterRidge} disabled={busy}>Дорога на Сухой Кряж</button>}
         {state.mireStory?.canOpen&&<button type="button" className="story-action" onClick={enterMire} disabled={busy}>Хозяин мёртвой гати</button>}
         {state.mire?.stage==="prepare" && <MirePreparation player={player} busy={busy} recover={state.recover} send={command}/>}
         {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
