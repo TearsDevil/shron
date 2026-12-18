@@ -1,0 +1,56 @@
+name: SHR-DEV-074 PostgreSQL checkpoint
+on:
+  push:
+    branches: [qa/074-checkpoint-proof]
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    env:
+      SHRON_QA_CHECKPOINT: shron-qa074-disposable-postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic relational round-trip in two private local clusters
+        shell: bash
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/initdb ]; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends postgresql-16
+          fi
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          python -m unittest discover -s qa -p 'test_shron074_checkpoint.py'
+          work=$(mktemp -d)
+          source=$(mktemp -d /tmp/shron-qa074-source-XXXXXX)
+          target=$(mktemp -d /tmp/shron-qa074-target-XXXXXX)
+          trap 'pg_ctl -D "$work/source" -m fast stop >/dev/null 2>&1 || true; pg_ctl -D "$work/target" -m fast stop >/dev/null 2>&1 || true' EXIT
+          for name in source target; do
+            sock="${!name}"
+            printf '%s\n' "$SHRON_QA_CHECKPOINT" > "$sock/QA_ONLY"
+            initdb -D "$work/$name" -A trust -U shron_checkpoint_074 >/dev/null
+            pg_ctl -D "$work/$name" -l "$work/$name.log" -o "-h '' -p 5432 -k '$sock'" -w start
+            createdb -h "$sock" -U shron_checkpoint_074 shron_mire063_ridge067
+          done
+          psql -h "$source" -U shron_checkpoint_074 -d shron_mire063_ridge067 -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TABLE alembic_version(version_num text PRIMARY KEY);
+          INSERT INTO alembic_version VALUES ('0003_last_hearth');
+          CREATE TABLE qa_character (id integer PRIMARY KEY, narrative jsonb NOT NULL);
+          CREATE TABLE qa_inventory (id integer PRIMARY KEY, owner integer REFERENCES qa_character, item text NOT NULL, quantity integer CHECK (quantity > 0));
+          INSERT INTO qa_character VALUES (74, '{"step":"complete","revision":68}');
+          INSERT INTO qa_inventory VALUES (1, 74, 'ridge_cracked_clapper', 1);
+          SQL
+          python qa/shron074_checkpoint.py save "$source" "$work/stage" ridge-trophy
+          python qa/shron074_checkpoint.py restore "$target" "$work/stage" ridge-trophy
+          read_back=$(psql -h "$target" -U shron_checkpoint_074 -d shron_mire063_ridge067 -XAt -c "select c.narrative->>'step',i.item,i.quantity from qa_character c join qa_inventory i on c.id=i.owner")
+          test "$read_back" = "complete|ridge_cracked_clapper|1"
+          if python qa/shron074_checkpoint.py restore "$target" "$work/stage" ridge-trophy 2>"$work/second.log"; then exit 1; fi
+          grep -q 'restore target must be an empty expendable database' "$work/second.log"
+          if python qa/shron074_checkpoint.py restore "$target" "$work/stage" ridge-open 2>"$work/wrong-stage.log"; then exit 1; fi
+          grep -q 'manifest format/database/SHA/stage/checksum mismatch' "$work/wrong-stage.log"
+          echo "PostgreSQL relational round-trip and fail-closed guards passed on synthetic QA rows."
