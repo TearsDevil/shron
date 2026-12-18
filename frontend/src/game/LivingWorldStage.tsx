@@ -149,7 +149,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
             aria-label="Борислав" aria-description={elderQuest?"Есть сюжетное действие":undefined} aria-haspopup="dialog"
             onClick={e=>{e.stopPropagation();meetElder()}}>
             <img src={art+"characters/elder_idle_0.png"} alt=""/>
-            <span aria-hidden="true">{elderQuest?"◆ ":""}Борислав</span>
+            <span className={elderQuest&&import.meta.env.VITE_SHRON_VOICES072==="1"?"voices073-npc-marker":undefined} aria-hidden="true">{elderQuest&&import.meta.env.VITE_SHRON_VOICES072!=="1"?"◆ ":""}Борислав</span>
           </button>
         : <img style={layered?{...feet([61,673]),zIndex:673}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>}
     </>}
