@@ -21,6 +21,7 @@ from app.api.hut import router as hut_router
 from app.api.crafting import router as crafting_router
 from app.api.combat_061 import router as combat_061_router
 from app.api.mire_063 import router as mire_063_router
+from app.api.ridge_067 import router as ridge_067_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
 from app.bot.telegram import router as telegram_router, run_telegram
@@ -79,6 +80,7 @@ app.include_router(crafting_router)
 if settings.app_env.lower() in {"development","test"}:
     app.include_router(combat_061_router)
 app.include_router(mire_063_router)
+app.include_router(ridge_067_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
 app.include_router(telegram_router)

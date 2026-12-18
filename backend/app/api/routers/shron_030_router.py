@@ -1,4 +1,4 @@
-from app.domains.world import mire060, mire063, survival
+from app.domains.world import mire060, mire063, ridge067, survival
 from app.domains.world.edge import advance, present
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
 import json
@@ -52,7 +52,7 @@ steps = [
 ]
 
 
-def view(char, mire_scope=None):
+def view(char, mire_scope=None, ridge_enabled=False):
     raw = char.narrative or {}
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
@@ -80,6 +80,9 @@ def view(char, mire_scope=None):
         mire_story = mire063.entry_flags(raw, st.server_flags, char.biography_log or [], mire_scope)
         if mire_story:
             result["mireStory"] = mire_story
+        ridge = ridge067.entry(raw, ridge_enabled)
+        if ridge:
+            result["ridgeStory"] = ridge
         result["position"]=raw.get("position", [185,765])
         if result["room"]=="izba" and not shared_hut.is_point_walkable(tuple(result["position"])):
             result["position"]=[185,765]
@@ -112,7 +115,8 @@ def view(char, mire_scope=None):
 
 @router.get("/snapshot")
 async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
-    return view(await load_character(db, user_id), mire063.binding_scope(db.get_bind().url))
+    url = db.get_bind().url
+    return view(await load_character(db, user_id), mire063.binding_scope(url), ridge067.isolated(url))
 
 
 @router.post("/command")
@@ -128,8 +132,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         raise HTTPException(409, "Состав избы изменился")
     if mire063.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись из расследования на старой гати")
+    if ridge067.away(char.narrative or {}):
+        raise HTTPException(409,"Сначала вернись с Сухого Кряжа")
     def projection():
-        return view(char, mire063.binding_scope(db.get_bind().url))
+        url = db.get_bind().url
+        return view(char, mire063.binding_scope(url), ridge067.isolated(url))
     current = projection()
     if body.revision != current["revision"]:
         return current

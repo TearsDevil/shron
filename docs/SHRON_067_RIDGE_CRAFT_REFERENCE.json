@@ -1,0 +1,14 @@
+{
+  "status": "proposal_only_not_a_game_data_loader",
+  "region": "dry_ridge",
+  "resources": {
+    "ridge_slate": {"name": "Сланцевая пластина", "candidateGroup": "STONE", "craftSlot": "BASE", "source": "Сухой уступ", "cap": 1},
+    "ridge_watch_felt": {"name": "Войлок дозорных", "candidateGroup": "FIBER", "craftSlot": "BASE", "source": "Сухой запас укрытия", "cap": 1},
+    "ridge_bell_bronze": {"name": "Звонарная бронза", "candidateGroup": "METAL", "craftSlot": "WORKING_PART", "source": "Сломанная оснастка дозора", "cap": 1}
+  },
+  "recipes": {
+    "ridge_wind_cloak": {"name": "Ветровая накидка", "base": "ridge_watch_felt", "binding": "bast", "working_part": null, "workbenchLevel": 1, "candidateMastery": ["tanner", 1], "localEffect": "windproof"},
+    "ridge_signal_mallet": {"name": "Сигнальный молоточек", "base": "hazel_rod", "binding": null, "working_part": "ridge_bell_bronze", "workbenchLevel": 1, "candidateMastery": ["smith", 1], "localEffect": "controlled_signal"},
+    "ridge_trail_marker": {"name": "Метка сухой тропы", "base": "ridge_slate", "binding": "bast", "working_part": null, "workbenchLevel": 1, "candidateMastery": ["seer", 1], "localEffect": "known_track_hint"}
+  }
+}

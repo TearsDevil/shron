@@ -52,7 +52,7 @@ def away(raw):
 def initial(decision):
     assert decision in BRANCHES
     return dict(v=1, revision=0, step="briefing", firstDecision=decision, away=False,
-                clues=[], weather=None, visited=[], encounter=None, battle=None,
+                clues=[], settled=[], gathered=[], delivered=[], weather=None, visited=[], encounter=None, battle=None,
                 choice=None, rewardGranted=False, log=[], checkpoint="ascent", favor=None)
 
 
@@ -65,3 +65,83 @@ def entry(raw, enabled):
     if not enabled or raw.get("edge") or not branch(raw):
         return None
     return {"canOpen": True, "mustResume": away(raw)}
+
+
+def row(id, label, note=None):
+    return {"id": id, "label": label, **({"note": note} if note else {})}
+
+
+SCENES = {
+    "briefing": ("Борислав у очага", "Послушай, что стало известно после истории гати."),
+    "supply": ("Готовься к подъёму", "На гребне короче, но открыто ветру. Под камнями дольше, зато можно согреться."),
+    "ascent": ("Первая высота", "Снег чертит направление порывов. Не все отметки на камнях принадлежат дозору."),
+    "markers": ("Подлинные вешки", "На двух камнях насечка продолжает старую отметку дозора. Третья ведёт на обрыв."),
+    "witness": ("Следы пропавших", "За камнями тесно. Два ряда отпечатков показывают: часть людей пережила ночь."),
+    "watch": ("Заброшенный дозор", "В укрытии тетрадь сигнальщика: надорваны страницы, но остался порядок безопасных сигналов."),
+    "tower": ("Звонница", "Под башней меняется безопасная сторона площадки. Лицом к звону стоять нельзя."),
+    "battle": ("На площадке", "Следи за намерением и используй укрытие."),
+    "decision": ("После звона", "На кряжу остались живые. Реши, как помочь, не перечёркивая судьбу переправы."),
+    "return": ("Дорога к очагу", "Свидетельства уже есть. Борислав ждёт доклада."),
+    "paused": ("Передышка в избе", "Знания сохранены. Можно вернуться по отмеченной тропе."),
+    "report": ("У огня", "Расскажи Бориславу, что нашёл и какой путь оставил людям."),
+    "complete": ("Звон умолк", "Тропа отмечена, свидетели не забыты."),
+}
+ENCOUNTERS = [
+    ("slope_wolf", "Волк сторожит край тропы"),
+    ("bell_raven", "Ворон поднимает тревогу"),
+    ("boundary_guard", "Межевой сторож закрывает проход"),
+    ("frost_wanderer", "Странник несёт ледяную пыль"),
+    ("lost_watchman", "Дозорный идёт на звук"),
+]
+CLUES = {
+    "mark_rune": "Парные зарубки на вешках",
+    "bootprints": "Две цепочки следов за укрытием",
+    "watch_ledger": "Записка сигнальщика",
+}
+SUPPLIES = {"slate": "Сланцевая пластина", "felt": "Войлок дозорных", "bronze": "Звонарная бронза"}
+
+
+def remember(s, key, item):
+    if item not in s[key]:
+        s[key].append(item)
+
+
+def change(s, step):
+    s["step"] = step
+    remember(s,"visited",step)
+
+
+def choices(s, weather_actions):
+    step = s["step"]
+    if step == "briefing":
+        return [row("talk", BRANCHES[s["firstDecision"]][2])]
+    if step == "supply":
+        return [row("depart","Выйти на подъём")]
+    if step == "paused":
+        return [row("resume","Вернуться по своим следам")]
+    if step == "report":
+        return [row("report","Рассказать Бориславу и забрать трофей")]
+    if step == "complete" or step == "battle":
+        return []
+    out = [row("home","Вернуться в избу")]
+    if step == "ascent":
+        return weather_actions
+    if step == "markers":
+        out += [row("check_marks","Сверить две подлинные вешки"), row("take_slate","Поднять сланцевую пластину")]
+    elif step == "witness":
+        out += [row("trace_tracks","Проследить отпечатки"), row("take_felt","Осмотреть войлок под стеной")]
+    elif step == "watch":
+        out += [row("read_ledger","Прочесть запись сигнальщика"), row("take_bronze","Поднять обломок бронзы")]
+    elif step == "tower":
+        out += [row("prepare_boss","Выбрать безопасную сторону и подняться")]
+    elif step == "decision":
+        out += [row(key,value[0]) for key,value in DECISIONS.items()]
+    if s.get("encounter") and step not in {"return","decision"}:
+        index = [k for k,_ in ENCOUNTERS].index(s["encounter"])
+        out += [row("face", "Принять бой", ENCOUNTERS[index][1]), row("avoid","Обойти опасность под камнями")]
+    return [c for c in out if c["id"] not in s.get("gathered",())]
+
+
+def notice(s, encounter):
+    if encounter not in s.get("settled",[]):
+        s["encounter"] = encounter
