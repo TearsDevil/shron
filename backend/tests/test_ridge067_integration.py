@@ -241,3 +241,35 @@ async def test_real_boss_defeat_keeps_clues_and_requires_normal_recovery(isolate
     async with ss() as db:
         character=await db.get(Character,id)
         assert character.has_chill and character.narrative[mire063.KEY]==old
+
+
+async def test_live_modes_keep_existing_journey_and_reject_new_runs(isolated, monkeypatch):
+    c, ss = isolated
+    # Acquire auth through the disposable fixture, then apply real production
+    # access checks without introducing any alternate production credentials.
+    monkeypatch.setattr(settings, "secret_key", "offline-integration-only-not-a-real-secret-076")
+    monkeypatch.setattr(settings, "bot_token", "123456:LOCAL_TEST_BOT")
+    hero, h, old = await prepare(c, ss, "restore")
+    _, newcomer, _ = await prepare(c, ss, "burn")
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "enable_ridge067_live", True)
+    monkeypatch.setattr(settings, "ridge067_mode", "off")
+    assert (await c.get(PATH, headers=h)).status_code == 404
+    monkeypatch.setattr(settings, "ridge067_mode", "on")
+    v = await get(c, h)
+    for act in ("talk", "read_signal_track", "depart", "ridge_low", "ridge_low"):
+        v = await go(c, h, v, act)
+    assert v["step"] == "markers"
+    monkeypatch.setattr(settings, "ridge067_mode", "drain")
+    assert (await c.get(PATH, headers=newcomer)).status_code == 404
+    assert (await post(c, newcomer, {"revision": 0}, "talk")).status_code == 404
+    assert (await c.get("/v030/snapshot", headers=h)).json()["ridgeStory"]["mustResume"]
+    v = await go(c, h, v, "home")
+    assert v["step"] == "paused"
+    monkeypatch.setattr(settings, "ridge067_mode", "off")
+    assert await get(c, h) == {**v, "applied": False}
+    v = await go(c, h, v, "resume")
+    assert v["away"] and v["step"] == "markers"
+    async with ss() as db:
+        character = await db.get(Character, hero)
+        assert character.narrative[mire063.KEY] == old
