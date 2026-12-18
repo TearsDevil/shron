@@ -1,0 +1,53 @@
+name: Voices prototype checks
+on:
+  push:
+    branches: [feature/072-voices]
+    paths: ["frontend/**", "backend/**", "qa/*072*", ".github/workflows/voices072.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: voices072-short-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_voices072
+          POSTGRES_PASSWORD: voices-local-ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: test
+      MIRE063_MODE: "on"
+      ENABLE_VOICES072: "true"
+      BOT_TOKEN: "123456:LOCAL_TEST_BOT"
+      DATABASE_URL: "postgresql+asyncpg://postgres:voices-local-ci@127.0.0.1:5432/shron_voices072"
+      SHRON_TEST_DATABASE_URL: "postgresql+asyncpg://postgres:voices-local-ci@127.0.0.1:5432/shron_voices072"
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Existing schema and targeted server checks
+        working-directory: backend
+        run: |
+          pip install .
+          alembic upgrade head
+          pytest -o addopts= -q -r s --junitxml=/tmp/voices072.xml tests/test_voices072.py
+          python -c 'import xml.etree.ElementTree as E; s=E.parse("/tmp/voices072.xml").find("testsuite").attrib; assert int(s["tests"]) >= 3 and int(s["skipped"]) == 0, s'
+      - name: Build intended client
+        working-directory: frontend
+        env:
+          VITE_SHRON_VOICES072: "1"
+        run: npm ci && npm run build

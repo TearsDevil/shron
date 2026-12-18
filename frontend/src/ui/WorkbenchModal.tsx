@@ -1,3 +1,4 @@
+import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
 import { Goods,readable } from "./Artwork";
 import {Maintain} from "./Maintain";
@@ -6,6 +7,7 @@ import { useGameStore } from "../store/useGameStore";
 import "../styles/workbench.css";
 import type { InventoryItem } from "../types/game";
 export const WorkbenchModal: React.FC = () => {
+  const token = useGameStore((s) => s.token);
   const snapshot = useGameStore((s) => s.snapshot);
   const craftingBook = useGameStore((s) => s.craftingBook);
   const bookStatus = useGameStore((s) => s.craftingBookStatus);
@@ -91,7 +93,8 @@ export const WorkbenchModal: React.FC = () => {
         </button>
         <header className="bench-header">
           <img src="/assets/056/workbench.png" alt=""/>
-          <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2></div>
+          <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2>
+            {token && <VoicePoint token={token} ids={["first_workbench"]} />}</div>
         </header>
         {!isStep3Tutorial&&<div className="stations bench-modes">
           <button type="button" disabled={busy} aria-pressed={!repair} onClick={()=>showRepair(false)}>
