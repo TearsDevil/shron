@@ -48,6 +48,7 @@ jobs:
         if: github.head_ref == 'feature/065-a-live-hero'
         run: |
           node qa/hero065a_layers.mjs
+          node --test qa/renderer065a_warmup.mjs
           node --test qa/origin_portraits_065.test.mjs
       - name: Server and PostgreSQL on isolated schema
         run: |

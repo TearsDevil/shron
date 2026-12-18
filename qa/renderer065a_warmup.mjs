@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+
+const require=createRequire(new URL("../frontend/package.json",import.meta.url));
+const ts=require("typescript");
+const src=readFileSync(new URL("../frontend/src/combat061/rendererWarmup.ts",import.meta.url),"utf8");
+const {outputText}=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
+const {prewarmBattleRenderer}=await import("data:text/javascript;base64,"+Buffer.from(outputText).toString("base64"));
+
+const simulate=(idle=true)=>{
+  const pending=new Map(),api={setTimeout:cb=>(pending.set(1,cb),1),clearTimeout:id=>pending.delete(id)};
+  if(idle)Object.assign(api,{requestIdleCallback:api.setTimeout,cancelIdleCallback:api.clearTimeout});
+  return {api,pending,run:()=>{for(const cb of pending.values())cb();pending.clear();}};
+};
+test("prewarm is idle, checks visibility again, and does not create the renderer",()=>{
+  const {api,run}=simulate();
+  let called=0,visible=true;
+  const load=()=>{called++;return Promise.resolve()};
+  prewarmBattleRenderer({effectiveType:"4g"},api,()=>visible,load);
+  assert.equal(called,0);
+  visible=false; run();
+  assert.equal(called,0);
+  visible=true;
+  prewarmBattleRenderer({effectiveType:"4g"},api,()=>visible,load);
+  run();
+  assert.equal(called,1);
+});
+test("request respects save-data and 2G; leaving prep cancels idle and fallback",()=>{
+  for(const idle of [true,false]){
+    const {api,pending,run}=simulate(idle);
+    let count=0; const load=()=>{count++;return Promise.reject(new Error("network"))};
+    for(const mode of [{saveData:true},{effectiveType:"slow-2g"},{effectiveType:"2g"}]){
+      prewarmBattleRenderer(mode,api,()=>true,load);
+      assert.equal(pending.size,0);
+    }
+    const cancel=prewarmBattleRenderer({effectiveType:"3g"},api,()=>true,load);
+    assert.equal(pending.size,1);
+    cancel(); run(); assert.equal(count,0);
+    prewarmBattleRenderer({},api,()=>true,load);run();assert.equal(count,1);
+  }
+});
