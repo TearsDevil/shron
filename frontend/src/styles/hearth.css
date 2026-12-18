@@ -106,8 +106,8 @@
 .layered.night .fixture .prop{filter:brightness(.65) saturate(.68) drop-shadow(1px 5px 4px #080613cc)}
 .layered .stove-mouth{position:absolute;left:24%;top:51%;width:23%;height:15%;pointer-events:none;overflow:hidden;clip-path:inset(4% 3% 0 round 36% 36% 6% 6%);background:radial-gradient(ellipse at bottom,#ff9c4a65,transparent 74%)}
 .layered .stove-mouth img{position:absolute;left:6%;bottom:-4%;width:88%;height:112%;object-fit:contain;object-position:center bottom;animation:fire .45s infinite alternate}
-.layered[data-fire=dying] .stove-mouth img{transform:translateY(18%) scale(.62);transform-origin:bottom;opacity:.65}
-@media(prefers-reduced-motion:reduce){.layered .stove-mouth img,.layered .warm-pool{animation:none}}
+.layered[data-fire=dying] .stove-mouth img{animation:none;transform:translateY(18%) scale(.62);transform-origin:bottom;opacity:.65}
+@media (prefers-reduced-motion:reduce), (prefers-reduced-data:reduce), (update:slow){.layered .stove-mouth img{animation:none}}
 .layered .sparks{left:27%;top:53%;z-index:660}
 .layered .warm-pool{position:absolute;z-index:2;pointer-events:none;inset:33% 27% 14% -7%;background:radial-gradient(ellipse,#ff952846,transparent 68%);mix-blend-mode:screen}
 .layered[data-fire=dying] .warm-pool{opacity:.28}
