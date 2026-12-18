@@ -187,6 +187,17 @@ export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,s
              replay:{applied:receipt.applied,revision:receipt.revision,reward:receipt.reward},trophyQuantity:1};
   assert.equal((await at()).step,"complete");
   await shot("19-ridge-trophy");
+  heartbeat("ridge:complete:trophy-verified");
+  await page.reload({waitUntil:"domcontentloaded"});
+  const afterReload=await at();
+  assert.equal(afterReload.step,"complete");
+  assert.equal(afterReload.revision,state.revision);
+  const persisted=await stock();
+  assert.equal(persisted[RIDGE_TROPHY],1);
+  assert.equal(persisted.mire_gatekeeper_sign,1,"First-chapter trophy survives Ridge and reload");
+  q.reloaded={step:afterReload.step,revision:afterReload.revision,
+    mireTrophies:persisted.mire_gatekeeper_sign,ridgeTrophies:persisted[RIDGE_TROPHY]};
+  heartbeat("ridge:complete:reloaded");
   q.status="passed";
  }catch(error){
   q.status="blocked";q.error=error.message;
