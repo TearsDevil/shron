@@ -7,8 +7,9 @@ import time
 from urllib.parse import urlparse
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from app.models.game import Character, Item, ItemCategory, User
+from app.models.game import Character, HutRoom, Item, ItemCategory, User
 
 async def main():
     target = os.environ["DATABASE_URL"]
@@ -23,6 +24,12 @@ async def main():
             user = await db.get(User,char.user_id)
             assert user.tg_id in {1700641320,1700641390,1700641402} and not char.narrative
             char.onboarding_step=5
+            if "--shelter-fixture" in sys.argv[2:]:
+                cellar = await db.scalar(select(HutRoom).where(
+                    HutRoom.hut_id == char.hut_id, HutRoom.room_code == "cellar_1"))
+                assert cellar is not None
+                cellar.is_unlocked = True
+                char.hp, char.stamina = 60, 50
             char.customization_completed=True
             char.appearance={**char.appearance,"preset":"preset_f_herbalist_0"}
             char.narrative={"version":"0.3.0","resident":True,"room":"izba","road_count":2,"rest":int(time.time()),

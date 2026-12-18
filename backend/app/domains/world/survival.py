@@ -149,6 +149,45 @@ def rest(char, raw, now, extra=0):
     raw["rest"] = now
 
 
+BED_COOLDOWN = 300
+BED_ACTIONS = {"bed_nap", "bed_sleep", "bed_collect"}
+
+
+def bed_rest_state(raw, now=None):
+    now = time.time() if now is None else now
+    until = raw.get("bed_sleep_until") or 0
+    return {"sleepUntil": until, "sleepSeconds": max(0, math.ceil(until - now)),
+            "cooldown": max(0, math.ceil((raw.get("bed_cooldown_until") or 0) - now)),
+            "interrupted": bool(raw.get("bed_interrupted"))}
+
+
+def interrupt_bed_sleep(raw):
+    if raw.pop("bed_sleep_until", None):
+        raw["bed_interrupted"] = True
+
+
+def bed_rest_action(char, raw, now, action):
+    bed = bed_rest_state(raw, now)
+    if action == "bed_collect":
+        check(bed["sleepUntil"] and not bed["sleepSeconds"] and not recovery(raw), "Сон ещё не закончен")
+        char.hp, char.stamina = char.max_hp, char.max_stamina
+        raw.pop("bed_sleep_until", None)
+        raw["bed_cooldown_until"] = now + BED_COOLDOWN
+    else:
+        check(not bed["sleepUntil"], "Сначала закончи сон")
+        check(not bed["cooldown"], "До следующего сна ещё немного времени")
+        check(char.hp < char.max_hp or char.stamina < char.max_stamina, "Здоровье и силы уже полные")
+        raw.pop("bed_interrupted", None)
+        raw["bed_cooldown_until"] = now + BED_COOLDOWN
+        if action == "bed_sleep":
+            raw["bed_sleep_until"] = max(now + BED_COOLDOWN, math.ceil(raw.get("recover_until", 0)))
+        else:
+            char.hp = min(char.max_hp, char.hp + 10)
+            char.stamina = min(char.max_stamina, char.stamina + 20)
+    if char.status == CharacterStatus.INFIRMARY and not recovery(raw) and char.hp >= char.max_hp * .6:
+        char.status = CharacterStatus.IDLE
+
+
 def pool(raw, edge, stamina):
     flags = set(raw.get("trail_flags", []))
     available = []
@@ -433,7 +472,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
         rest(char, raw, now, warmth(flags, raw, now))
         if flags.get("stove044", {}).get("until", 0) > now:
             char.has_chill = False
-        if action.startswith("mire:"):
+        if action in BED_ACTIONS:
+            bed_rest_action(char, raw, now, action)
+        elif action.startswith("mire:"):
             from app.domains.world import mire060
             check(mire060.eligible(raw, story_flags), "Сначала заверши первую дорогу")
             mire060.at_home(char, raw, action)
@@ -480,6 +521,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
                 else:
                     expedition.start(raw,edge,route,await inventory(db,char))
             check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
+            interrupt_bed_sleep(raw)
             raw["edge"] = edge
     elif edge.get("mire"):
         from app.domains.world import mire060

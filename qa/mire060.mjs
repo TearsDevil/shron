@@ -49,7 +49,15 @@ try {
  const borislav=page.getByRole("button",{name:"Борислав",exact:true});
  const npc=page.getByRole("dialog",{name:"Борислав"});
  const click=async name=>await page.getByRole("button",{name,exact:true}).click();
- await borislav.click();
+ await borislav.waitFor();
+ assert.equal(await page.locator("main > button.mire-npc").count(),0);
+ assert.equal(await page.locator(".hearth-scene button.mire-npc").count(),1);
+ assert.ok(await borislav.evaluate(el=>{
+   const pile=el.parentElement.querySelector(".woodpile");
+   return pile && Math.abs(parseFloat(el.style.left)-parseFloat(pile.style.left))<6 &&
+     Math.abs(parseFloat(el.style.top)-parseFloat(pile.style.top))<10;
+ }));
+ await borislav.focus(); await borislav.press("Enter");
  await npc.getByText(/На сапоге болотная слизь/).waitFor();
  await click("Что искать на гати?");
  await click("Собраться в Топь");

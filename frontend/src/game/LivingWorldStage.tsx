@@ -85,10 +85,10 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
 type Props = {
   descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
-  others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; label?:string;
+  others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; label?:string;
 };
 
-export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,label}:Props) {
+export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,label}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
@@ -139,7 +139,14 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
       {layered && lit && <span className="warm-pool"/>}
       {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
-      <img style={layered?{...feet([404,659]),zIndex:659}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>
+      {layered && meetElder
+        ? <button type="button" className="elder elder-interact mire-npc" style={{...feet([61,673]),zIndex:673}}
+            aria-label="Борислав" aria-haspopup="dialog"
+            onClick={e=>{e.stopPropagation();meetElder()}}>
+            <img src={art+"characters/elder_idle_0.png"} alt=""/>
+            <span aria-hidden="true">Борислав</span>
+          </button>
+        : <img style={layered?{...feet([61,673]),zIndex:673}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>}
     </>}
     <div className="dusk"/>
     {done && others.map(r=><Neighbor key={r.id} r={r}/>)}

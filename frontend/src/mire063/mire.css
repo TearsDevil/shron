@@ -86,3 +86,42 @@
 /* A signal is a small journal row rather than an overlay on Telegram's header.
    Inside battle only the HUD reports phase/reaction, never over the arena. */
 .mire-shell .mire-signal{position:relative;inset:auto;z-index:auto;justify-self:auto;margin:4px 9px 0 auto;min-height:33px;width:max-content}
+
+/* The trip opens onto scenery and trail markers, not rectangular form controls. */
+.mire-shell[data-view=prep]{background:radial-gradient(ellipse at 48% 36%,#253325,#141c16 60%,#151711)}
+.mire-book,.mire-preparing{gap:10px}
+.mire-book .mire-cover{min-height:210px;padding:15px 11px 13px;border:0;border-bottom:1px solid #9a8659;border-radius:8px 8px 1px 1px;
+ background:linear-gradient(0deg,#131c15 3%,#142017ba 48%,#16271916 94%),var(--mire-cover) center 38%/cover no-repeat}
+.mire-book .mire-cover:after{inset:0;background:radial-gradient(ellipse at 50% 25%,transparent 32%,#0b170d63 100%)}
+.mire-cover h1{font-size:clamp(24px,6.8vw,34px)}
+.mire-cover p{max-width:55ch;color:#eadcbb;margin-top:6px}
+.mire-shell .mire-goal{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px;align-items:start;padding:6px 4px 6px 1px;
+ border:0;border-bottom:1px solid #a38b5a6b;border-radius:0;background:linear-gradient(90deg,#302b1f5c,transparent 85%);box-shadow:none}
+.mire-shell .mire-goal>img{width:29px;height:29px;object-fit:contain;margin-top:3px;filter:drop-shadow(0 2px 3px #120e08)}
+.mire-shell .mire-goal h2{font-size:16px;color:#fae2a8}
+.mire-shell .mire-goal p{color:#e0cca4}
+.mire-shell .mire063-actions{grid-template-columns:minmax(0,1fr);gap:2px}
+.mire-shell .mire063-actions:empty{display:none}
+.mire-shell .mire063-actions .mire-step{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;text-align:left;align-items:center;gap:9px;
+ min-height:51px;padding:3px 10px 3px 2px;border:0;border-radius:26px 8px 8px 26px;
+ background:linear-gradient(90deg,#40351f92,#51402a66 59%,#2c291c3b 96%);color:#f8e3b5;
+ box-shadow:inset 0 1px #98825b3d,inset 0 -1px #18180f9c;text-wrap:pretty}
+.mire-shell .mire063-actions .mire-step:first-child{background:linear-gradient(90deg,#5b492597,#634a2b79 65%,#30281752 96%);box-shadow:inset 0 1px #a8915c69,inset 0 -1px #15120c87}
+.mire-shell .mire063-actions .mire-step[data-leave=true]{background:linear-gradient(90deg,#293725bd,#25312287 64%,#1e281538);color:#e5dcac}
+.mire-step-mark,.mire-clue-mark{display:grid;place-items:center;aspect-ratio:1;background:radial-gradient(#453927 35%,#292519 65%,transparent 72%);
+ border-radius:50%;position:relative;isolation:isolate}
+.mire-step-mark::after,.mire-clue-mark::after{content:"";position:absolute;inset:0;background:url(/src/combat061/art/r1/d1-iron-ring.webp) center/contain no-repeat;z-index:2;pointer-events:none}
+.mire-step-mark img{width:31px;height:31px;object-fit:contain;filter:drop-shadow(0 2px 2px #11140a)}
+.mire-step>i{width:8px;height:8px;border:solid #c0a56c;border-width:1px 1px 0 0;transform:rotate(45deg);justify-self:end}
+.mire-step[data-leave=true]>i{transform:rotate(-135deg)}
+.mire-shell .mire-evidence{gap:6px;text-align:center;align-items:stretch}
+.mire-shell .mire063-clue{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;min-height:70px;background:none;border:0;border-radius:10px;color:#b8ac8e}
+.mire-shell .mire063-clue.found{background:none;color:#f5ddb0}
+.mire-shell .mire063-clue[aria-expanded=true]{outline:none;background:radial-gradient(ellipse,#7e562b63 10%,transparent 72%)}
+.mire-shell .mire063-clue:focus-visible{outline:2px solid #ffe6aa}
+.mire-shell .mire063-clue .mire-clue-mark{display:grid;width:48px;height:48px;line-height:normal;margin:0 auto}
+.mire-shell .mire-clue-mark img{width:30px;height:30px;margin:0;filter:drop-shadow(0 2px 3px #0d100a)}
+.mire-shell .mire063-clue:not(.found) img{opacity:.35;filter:grayscale(.85)}
+.mire-loading{display:grid;justify-items:center;align-content:center;min-height:120px;color:#f4d9ab;text-align:center}
+.mire-loading img{width:42px;height:42px;object-fit:contain}
+@media(min-height:700px){.mire-book .mire-cover{min-height:240px;padding-inline:14px}}

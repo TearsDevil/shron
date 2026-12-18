@@ -1,11 +1,10 @@
 {
-  "version": "0.6.4",
-  "name": "Хозяин Гнилой Топи",
+  "version": "0.6.5",
+  "name": "Тёплая изба",
   "status": "release_candidate_not_deployed",
-  "rollback": "b6092114bfcca4abb96f7e243872b3151e335a22",
-  "rollback_deploy": "dep-dci0plegekts73a7sstg",
+  "rollback": "db3cd49b6d90cd861ebb2571845d5cd23311aded",
+  "rollback_deploy": "dep-dci9hucs728c7385alrg",
   "revision": "0003_last_hearth",
-  "requires": "0.6.0",
-  "based_on_candidate": "3a20e0288a3b8feb6bf5315836ca81c2f78a3dcf",
-  "changes": "Объединены создание героя, отклик избы и первый личный сюжетный маршрут Гнилой Топи. Откат приложения требует drain и проверки незавершённых сюжетных маршрутов."
+  "requires": "0.6.4",
+  "changes": "Живой Борислав в избе, восстановление на лежанке, более лёгкое первое открытие верстака и графический интерфейс Гнилой Топи."
 }

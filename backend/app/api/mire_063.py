@@ -337,6 +337,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         if action in {"investigate","resume","report","claim"}:
             require(here(char,raw),"Сначала вернись в избу и заверши текущее дело")
         if action in {"investigate","resume"}:
+            survival.interrupt_bed_sleep(raw)
             require(complete_old(char,raw),"Сначала закончи действующий маршрут старой гати")
             require(not survival.recovery(raw),"Рана заживает. Отдохни у печи.")
             # A finished recovery uses the same floor and cooldown as other outings.

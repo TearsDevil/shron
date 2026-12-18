@@ -16,6 +16,7 @@ interface GameStore {
   token: string | null;
   snapshot: HutSnapshot | null;
   craftingBook: CraftingBook | null;
+  craftingBookStatus: "idle" | "loading" | "ready" | "error";
   isLoading: boolean;
   restoring: boolean;
   reconnecting: boolean;
@@ -36,7 +37,7 @@ interface GameStore {
   unlockHatch: () => Promise<void>;
   firstCraft: () => Promise<void>;
   contributeCommunity: (target: "DOOR" | "BUTCHERY") => Promise<void>;
-  loadCraftingBook: () => Promise<void>;
+  loadCraftingBook: (force?: boolean) => Promise<void>;
   craftItem: (payload: {
     base_item_id: string;
     binding_item_id: string | null;
@@ -69,6 +70,11 @@ function buildWsUrl(hutId: string): string {
   return `${proto}//${window.location.host}/ws/hut/${hutId}`;
 }
 export const useGameStore = create<GameStore>((set, get) => {
+  let bookLoad: {token:string;controller:AbortController;promise:Promise<void>} | undefined;
+  let loadedBook: {token:string;key:string;at:number} | undefined;
+  const bookKey=(s:HutSnapshot)=>JSON.stringify([s.hut.id,s.me.onboarding_step,
+    s.rooms.find(r=>r.room_code==="cellar_1")?.stations?.workbench,
+    s.me.inventory.map(i=>JSON.stringify([i.id,i.quantity,i.durability,i.equipped_slot])).sort()]);
   const connectWs = (hutId: string, token: string) => {
     if (wsInstance) {
       wsInstance.onclose = null;
@@ -163,6 +169,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     token: null,
     snapshot: null,
     craftingBook: null,
+    craftingBookStatus: "idle",
     restoring:false,
     reconnecting:false,
     isLoading: true,
@@ -177,7 +184,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       pending?.abort();
       const attempt = pending = new AbortController();
       const timeout = window.setTimeout(() => attempt.abort(), 35000);
-      set({ isLoading: true, restoring:false, error: null });
+      bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
+      set({ isLoading: true, restoring:false, error: null, craftingBook:null, craftingBookStatus:"idle" });
       try {
         openTelegramFullscreen();
         const auth = await gameApi.authTelegram(attempt.signal, () => {
@@ -203,6 +211,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
     disposeGame: () => {
       lifecycle++;
+      bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
       pending?.abort();
       window.clearInterval(heartbeat);
       if (reconnectTimer !== null) {
@@ -326,15 +335,30 @@ export const useGameStore = create<GameStore>((set, get) => {
         get().showToast(err instanceof Error ? err.message : "Не удалось сделать вклад");
       }
     },
-    loadCraftingBook: async () => {
-      const token = get().token;
-      if (!token) return;
-      try {
-        const book = await gameApi.getCraftingBook(token);
-        set({ craftingBook: book });
-      } catch {
-        // Книга обновится при следующем открытии
-      }
+    loadCraftingBook: async (force = false) => {
+      const {token,snapshot}=get();
+      if(!token||!snapshot)return;
+      if(!force && bookLoad?.token===token)return bookLoad.promise;
+      const key=bookKey(snapshot);
+      // Only reuse a brief prefetch from this session and the same authoritative inventory.
+      if(!force && loadedBook?.token===token && loadedBook.key===key &&
+        Date.now()-loadedBook.at<15_000 && get().craftingBookStatus==="ready")return;
+      bookLoad?.controller.abort();
+      const controller=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),10_000);
+      set({craftingBookStatus:"loading"});
+      const promise=gameApi.getCraftingBook(token,controller.signal).then(book=>{
+        if(bookLoad?.controller!==controller||get().token!==token)return;
+        loadedBook={token,key,at:Date.now()};
+        set({craftingBook:book,craftingBookStatus:"ready"});
+      }).catch(()=>{
+        if(bookLoad?.controller===controller && get().token===token)set({craftingBookStatus:"error"});
+      }).finally(()=>{
+        clearTimeout(timeout);
+        if(bookLoad?.controller===controller)bookLoad=undefined;
+      });
+      bookLoad={token,controller,promise};
+      return promise;
     },
     craftItem: async (payload) => {
       const token = get().token;
@@ -342,7 +366,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       try {
         const res = await gameApi.craftItem(token, {...payload,version:get().craftingBook?.inventory_version || ""});
         set({ snapshot: res.snapshot });
-        await get().loadCraftingBook();
+        await get().loadCraftingBook(true);
         get().showToast(res.result.outcome === "SUCCESS"
           ? `Качество Q: ${res.result.quality_breakdown?.total_q ?? "—"}`
           : res.result.message ?? "Сборка не удалась");
@@ -350,7 +374,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Сборка не удалась");
         window.dispatchEvent(new Event("workshop-sync"));
-        await get().loadCraftingBook();
+        await get().loadCraftingBook(true);
         return null;
       }
     },
@@ -371,7 +395,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       try {
         const res = await gameApi.transcribeRiddle(token, recipeCode);
         set({ snapshot: res.snapshot });
-        void get().loadCraftingBook();
+        void get().loadCraftingBook(true);
         get().showToast(res.result.message || "Загадка переписана на бересту!");
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Не удалось переписать");

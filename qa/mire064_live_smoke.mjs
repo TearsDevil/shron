@@ -25,7 +25,8 @@ const browser=await chromium.launch({executablePath:await binary.executablePath(
 const api=await request.newContext({baseURL:origin});
 try{
  const health=await api.get("/health");assert.equal(health.status(),200,await health.text());
- assert.equal((await health.json()).version,"0.6.4");
+ const {version}=JSON.parse(readFileSync(new URL("../RELEASE_MANIFEST.json",import.meta.url),"utf8"));
+ assert.equal((await health.json()).version,version);
  assert.equal((await api.get("/ready")).status(),200);
  assert.equal((await api.get("/v061/combat")).status(),404);
  assert.ok([400,401,403,422].includes((await api.post("/auth/telegram",{data:{dev_tg_id:1700649999}})).status()));

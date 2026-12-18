@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {Prep,ItemMark} from "../combat061/Prep";
 import {Stage} from "../combat061/Stage";
+import {GEAR_ART_062} from "../combat061/gearArt062";
 import {enemyFrame} from "../combat061/enemyArt063";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
 import type {Battle,ActionId,EnemyArtId,TurnEvent} from "../combat061/api";
@@ -69,8 +70,31 @@ function Meter({label,value,max,tone}:{label:string;value:number;max:number;tone
  return <div className="combat-meter" data-tone={tone}><div><span>{label}</span><b>{value} / {max}</b></div>
   <progress aria-label={label} max={Math.max(1,max)} value={Math.max(0,value)}/></div>;
 }
+const trailArt:Record<string,string>={
+ investigate:"/assets/060/mire-strap-art022.webp",resume:"/assets/042/tracks.webp",
+ follow:"/assets/042/tracks.webp",read_tracks:"/assets/042/tracks.webp",inspect_patrol:"/assets/042/marsh.webp",
+ track_hunter:"/assets/042/tracks.webp",use_torch:"/assets/042/candle.webp",
+ read_marks:"/assets/042/palisade.webp",examine_order:"/assets/055/crest.png",
+ discover:"/assets/042/palisade.webp",hail_keeper:"/assets/055/crest.png",
+ home:"/assets/042/door.webp",cancel:"/assets/042/door.webp",burn:"/assets/042/ashes.webp",
+ restore:"/assets/042/logs.webp",secret:"/assets/055/starosta_key.png",
+ claim:trophyArt,report:trophyArt,
+};
+const routeEnemies:Record<string,EnemyArtId>={approach_bolotnik:"bog_wraith",listen_mavka:"mavka",
+ probe_silt:"pilot_leech",prepare_boss:"gatekeeper"};
+const trailActionArt=(id:string)=>routeEnemies[id]?enemyFrame(routeEnemies[id],"idle").url:trailArt[id]??"/assets/042/marsh.webp";
 function ChoiceButtons({choices,busy,send}:{choices:Choice[];busy:boolean;send:(action:string)=>void}){
- return <div className="mire063-actions">{choices.map(c=><button key={c.id} type="button" data-choice={c.id} disabled={busy} onClick={()=>send(c.id)}>{c.label}</button>)}</div>;
+ return <div className="mire063-actions" aria-label="Следующий ход">{choices.map(c=><button key={c.id} type="button"
+  className="mire-step" data-choice={c.id} data-leave={c.id==="home"||c.id==="cancel"||undefined} disabled={busy} onClick={()=>send(c.id)}>
+  <span className="mire-step-mark" aria-hidden="true"><img src={trailActionArt(c.id)} alt="" decoding="async"/></span>
+  <span>{c.label}</span><i aria-hidden="true"/>
+ </button>)}</div>;
+}
+function Goal({story,pulse}:{story:Mire;pulse?:StoryPulse}){
+ return <section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}>
+  <img src="/assets/042/tracks.webp" alt="" decoding="async"/>
+  <div><small>СЕЙЧАС</small><h2>{story.objective}</h2>{story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}</div>
+ </section>;
 }
 function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse}){
  const [pouch,open]=useState(false);
@@ -102,9 +126,12 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{stor
     const action=battle.actions.find(x=>x.id===id);
     const available=id==="use"?supplies.length>0:action?.enabled;
     if(!action&&id!=="use")return null;
+    const equipment=id==="attack"||id==="heavy"?battle.loadout?.weapon?.code:id==="guard"?
+      battle.loadout?.armor?.find(i=>i.code==="bark_buckler")?.code:id==="use"?supplies[0]?.code:undefined;
+    const artwork=equipment&&GEAR_ART_062[equipment];
     return <button key={id} type="button" className="combat-action" data-action={id} disabled={blocked||!available}
       aria-expanded={id==="use"?pouch:undefined} onClick={()=>id==="use"?open(v=>!v):send(id)}>
-      <span className="combat-action-icon" aria-hidden="true">{symbols[id]}</span><span>{id==="use"?"Припасы":action?.label}</span>
+      <span className="combat-action-icon" aria-hidden="true">{artwork?<img src={artwork} alt="" decoding="async"/>:symbols[id]}</span><span>{id==="use"?"Припасы":action?.label}</span>
       {id!=="retreat"&&((action?.cost??0)>0||!!action?.reason)&&<small>{action?.reason??`${action?.cost} сил`}</small>}</button>;
    })}</div>
   </section>
@@ -122,8 +149,8 @@ function Journal({story,pulse}:{story:Mire;pulse?:StoryPulse}){
   <h2>Улики</h2>
   <div className="mire-evidence">{cards.map(clue=>clue.found?<button key={clue.id} type="button" className="mire063-clue found" data-clue={clue.id}
     data-revealed={pulse?.clue===clue.id||undefined} aria-expanded={clue.id===opened} aria-controls="mire063-clue-detail" onClick={()=>open(previous=>previous===clue.id?undefined:clue.id)}>
-    <img src={clue.icon??icon(clue.id)} alt=""/><b>{clue.name}</b>
-   </button>:<div key={clue.id} className="mire063-clue" data-clue={clue.id}><img src="/assets/055/starosta_key.png" alt=""/><b>Неизвестно</b></div>)}</div>
+    <span className="mire-clue-mark"><img src={clue.icon??icon(clue.id)} alt="" decoding="async"/></span><b>{clue.name}</b>
+   </button>:<div key={clue.id} className="mire063-clue" data-clue={clue.id}><span className="mire-clue-mark"><img src="/assets/055/starosta_key.png" alt="" decoding="async"/></span><b>Неизвестно</b></div>)}</div>
   <div id="mire063-clue-detail" className="mire063-clue-detail" hidden={!detail}><b>{detail?.name}</b><p>{detail?.text}</p>{detail?.benefit&&<p className="mire-knowledge">{detail.benefit}</p>}</div>
   {!!story.visited.length&&<details className="mire-ledger"><summary>Открытые эпизоды · {story.visited.length}</summary>
    <ul>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(item=><li key={item.id}>{item.title}{item.id===story.episode&&!["complete","report","pending"].includes(story.status)?" · сейчас":""}</li>)}</ul></details>}
@@ -155,7 +182,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   try{
    const next=action&&last?await transport.send(last.revision,action,opts,controller.signal):await transport.read(controller.signal);
    if(viewerId&&next.viewerId!==viewerId)throw new Error("Сеанс другого героя. Открой игру снова.");
-   if(!live.current||last&&next.revision<last.revision)return;
+   if(!live.current||running.current!==controller||last&&next.revision<last.revision)return;
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
     const distinct=new Set<string>();
     queue(previous=>[...previous,...(next.combat?.turnEvents??[]).filter(event=>{
@@ -170,12 +197,15 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    }else if(!last||next.revision!==last.revision)setPulse(undefined);
    current.current=next;show(next);requireSync(false);
   }catch(cause){
-   if(!live.current)return;
+   if(!live.current||running.current!==controller)return;
    requireSync(true);
    fail(cause instanceof Error&&cause.name!=="AbortError"&&cause.name!=="TypeError"?cause.message:"Ответ не получен. Сверь запись с сервером; ход повторять не нужно.");
   }finally{
-   window.clearTimeout(timer);running.current=undefined;
-   if(live.current){wait(false);pend(undefined);}
+   window.clearTimeout(timer);
+   if(running.current===controller){
+    running.current=undefined;
+    if(live.current){wait(false);pend(undefined);}
+   }
   }
  }
  useEffect(()=>{
@@ -185,7 +215,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   const visible=()=>{if(!document.hidden)void refresh();};
   window.addEventListener("online",online);
   document.addEventListener("visibilitychange",visible);
-  return ()=>{live.current=false;running.current?.abort();window.removeEventListener("online",online);document.removeEventListener("visibilitychange",visible);};
+  return ()=>{live.current=false;running.current?.abort();running.current=undefined;window.removeEventListener("online",online);document.removeEventListener("visibilitychange",visible);};
  },[]);
  useEffect(()=>{root.current?.scrollTo({top:0,behavior:"instant"});},[story?.status,story?.episode]);
  useEffect(()=>{
@@ -216,9 +246,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   {pulse&&!combat&&<StorySignal pulse={pulse}/>}
   {(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
-  {!story&&!error&&<p className="mire-loading" role="status">Сверяем записи у гати…</p>}
+  {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
   {story&&combat?<Combat story={story} battle={combat} blocked={blocked} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
-  story&&prepare?<div className="mire-preparing"><section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}><small>СЕЙЧАС</small><h2>{story.objective}</h2></section><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
+  story&&prepare?<div className="mire-preparing"><Goal story={story} pulse={pulse}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);
      if(n<0)return idx<0?values:values.filter((_,i)=>i!==idx);
@@ -236,7 +266,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <div><small>ГНИЛАЯ ТОПЬ</small><h1>{story.status==="decision"?"После победы":story.status==="aftermath"?"Противник повержен":story.status==="complete"?"Гать пройдена":title}</h1>
      {story.episodeData?.text&&!["locked","report","pending","complete","decision","aftermath","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
    </header>
-   <section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}><small>СЕЙЧАС</small><h2>{story.objective}</h2>{story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}</section>
+   <Goal story={story} pulse={pulse}/>
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:
     <a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>)}

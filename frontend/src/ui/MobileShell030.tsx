@@ -2,14 +2,14 @@ import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./Her
 import {Talk} from "./Talk";
 import {MireConversation,MirePreparation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
-import {BedRestModal} from "./BedRestModal";
+import {BedRestModal,type BedRestState} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
 import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
 import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
 import {flushSync} from "react-dom";
-import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
+import React,{useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
@@ -21,12 +21,12 @@ import "../styles/expedition-art.css";
 // is enough to show the next panel; real rest, return and grants still sync.
 const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up"]);
 
-import type {Mire as MireProgress} from "../mire063/api";
-const MireStory064=lazy(()=>import("../mire063/MireStory064"));
+import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Story = {
   mireStory?:{canOpen:boolean;mustResume:boolean};
+  bedRest?:BedRestState;
   roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
@@ -126,6 +126,7 @@ export function MobileShell030() {
   },[token,player.id]);
   async function command(action?:string,goal?:Point,draft?:HeroDraft){
     if(!state || !action || gate.current)return;
+    if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
     gate.current=true;
     sideRead.current?.abort();
     const ticket=++seq.current;
@@ -198,7 +199,7 @@ export function MobileShell030() {
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
         }
-        if(action==="rest" && bedOpen){
+        if((action==="rest" || action==="bed_nap" || action==="bed_collect") && bedOpen){
           const hp=snapshot.me.hp-player.hp, stamina=snapshot.me.stamina-player.stamina;
           if(hp>0 || stamina>0)cue("combat-heal");
           showBedRestResult(hp>0 || stamina>0
@@ -228,6 +229,8 @@ export function MobileShell030() {
     const timer=window.setTimeout(()=>{if(!document.hidden)void sync()},house.hearth.refresh*1000+100);
     return ()=>clearTimeout(timer);
   },[house.hearth,state?.done,state?.edge]);
+  const cellarWorkbench=Boolean(state?.done && !state.edge && state.room==="cellar_1");
+  useEffect(()=>{if(cellarWorkbench)void store().loadCraftingBook()},[cellarWorkbench,token,store]);
   const panel=useGameStore(s=>s.activeModal);
   useEffect(listen,[]);
   const prior=useRef(panel);
@@ -255,6 +258,8 @@ export function MobileShell030() {
   },[state,panel,house.hearth?.state,phase]);
   const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
   const openMire=forceMire||mireScreen==="open";
+  const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
+  useEffect(()=>canWarmMire?warmMireStory():undefined,[canWarmMire]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
   },[mireScreen,state?.mireStory?.mustResume]);
@@ -279,15 +284,11 @@ export function MobileShell030() {
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
-  if(openMire)return <Suspense fallback={<main className="tma-shell" role="status">Открываем журнал Гнилой Топи…</main>}>
-    <MireStory064 key={player.id} viewerId={player.id} onClose={leaveMire} canCloseWhileLoading={!forceMire} transport={{
-      read:signal=>request<MireProgress>("/v063/mire",token,undefined,signal),
-      send:(revision,action,options,signal)=>request<MireProgress>("/v063/mire/command",token,{revision,action,...options},signal),
-    }}/>
-  </Suspense>;
+  if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
-      interact={()=>void command(state.action)} />}
+      meetElder={state.done&&state.room==="izba"&&state.mire&&!packing&&!returned&&panel==="NONE"&&!bedOpen&&!busy
+        ?()=>showMireTalk(true):undefined} interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
       <span aria-hidden="true" />
       <p>Спускаешься в Сырую клеть…</p>
@@ -305,10 +306,6 @@ export function MobileShell030() {
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
     </header>
 
-    {state?.mire && !packing && !returned && panel==="NONE" &&
-      <button className="mire-npc" type="button" onClick={()=>showMireTalk(true)}>
-       <img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>Борислав
-      </button>}
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
       mire={state.mire} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);prepare(true)}}
@@ -319,7 +316,7 @@ export function MobileShell030() {
       onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
       <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
-        busy={busy} result={bedRestResult} onClose={()=>showBed(false)} onRest={()=>void command("rest")}/>}
+        busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
     {error && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?

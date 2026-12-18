@@ -68,6 +68,7 @@ def view(char, mire_scope=None):
         result["position"]=[185,765]
     if st.chapter_completed or (char.onboarding_step >= 5 and (not (raw.keys() - {COMBAT_TEST_KEY}) or raw.get("resident"))):
         if not trip:
+            result["bedRest"] = survival.bed_rest_state(raw)
             from app.domains.world.expedition import plan
             result["roads"] = plan(raw)
             if raw.get("return_summary"):
@@ -141,6 +142,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     active = current["edge"]
     if current["done"] and (char.narrative or {}).get("arrive_at",0) > time.time():
         raise HTTPException(409,"Сначала закончи путь")
+    if current["done"] and action in survival.BED_ACTIONS:
+        if active or current["room"] != "izba" or math.dist(pos, shared_hut.waypoints["wp_bed"]) > 4:
+            raise HTTPException(409, "Подойди к лежанке в избе")
+        await survival.advance(db, char, action, story_flags=st.server_flags)
+        return projection()
     if current["done"] and ((active and active.get("area")) or
                             (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:","mire:"))))):
         await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action,

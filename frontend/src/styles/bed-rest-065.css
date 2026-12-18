@@ -1,0 +1,5 @@
+.bed-rest .bed-rest-options{margin:8px 0;display:grid;gap:3px}
+.bed-rest .bed-rest-options p{margin:0;color:#f0cca0;font-size:14px}
+.bed-rest .bed-rest-options small{display:block;font:12px/1.25 system-ui,sans-serif;color:#dbbe9a}
+.bed-rest .bed-rest-options .iron-btn{min-height:44px;margin:3px 0 0}
+@media(max-width:350px),(max-height:690px){.bed-rest .bed-rest-scene{min-height:70px}.bed-rest .bed-rest-scene img{max-height:88px}}

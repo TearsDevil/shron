@@ -1,0 +1,6 @@
+/* Small eager suspense UI: usable before the expedition module or art arrive. */
+.mire-entry-loading{display:grid;place-items:center;isolation:isolate;width:min(100%,580px);height:var(--tg-viewport-stable-height,100dvh);margin:auto;padding:16px;color:#ffe2a6;background:radial-gradient(ellipse at 50% 43%,#253824,#101710 72%);text-align:center}
+.mire-entry-loading>div{display:grid;justify-items:center;gap:9px}
+.mire-entry-loading img{width:55px;height:55px;object-fit:contain;filter:drop-shadow(0 3px 6px #0c120a)}
+.mire-entry-loading span{font:700 19px/1.25 Georgia,serif}
+.mire-entry-loading button{min-height:44px;min-width:105px;padding:5px 13px;color:inherit;background:linear-gradient(#4c402d,#251e14);border:1px solid #8e7655;border-radius:24px;font:inherit}

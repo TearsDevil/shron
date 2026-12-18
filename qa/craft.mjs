@@ -728,7 +728,9 @@ try {
     await page.locator(".hatch_stand").waitFor();
     assert.equal(await page.locator(".cellar-passage").count(),0);
   }
+  const prefetch=process.argv[2]==="390" ? page.waitForRequest(r=>r.url().endsWith("/crafting/book")) : undefined;
   await page.locator(".hatch_stand").click();
+  if(prefetch)await prefetch; // workbench book begins loading before it is opened
   await page.locator(".stairs").waitFor();
   if(unblockVault){
     await page.getByRole("status").filter({hasText:"Спускаешься в Сырую клеть"}).waitFor();
@@ -749,10 +751,30 @@ try {
   }
   await shot("cellar");
   assert.ok(await page.locator(".traveller:not(.neighbor)").evaluate(el=>el.offsetTop/el.parentElement.offsetHeight>.8));
-  await page.reload({waitUntil:"domcontentloaded"});
-  await page.locator(".workbench").click();
-  await page.locator(".guild button").first().waitFor();
   const modal=page.getByRole("dialog",{name:/Верстак/});
+  if(process.argv[2]==="390"){
+    let releaseBook,requests=0;
+    const delayedBook=new Promise(resolve=>{releaseBook=resolve});
+    const firstRead=page.waitForRequest(r=>r.url().endsWith("/crafting/book"));
+    const holdBook=async route=>{requests++;await delayedBook;await route.continue()};
+    await page.route("**/crafting/book",holdBook);
+    try{
+      await page.reload({waitUntil:"domcontentloaded"});
+      await firstRead;
+      const started=performance.now();
+      await page.locator(".workshop button.workbench").click();
+      await modal.getByRole("status").getByText("Открываем книгу рецептов…").waitFor();
+      assert.equal(requests,1,"physical bench opening shares the prefetch already in flight");
+      console.log("Workbench shows while its first recipe request is held:",Math.round(performance.now()-started),"ms");
+    }finally{
+      releaseBook();
+      await page.unroute("**/crafting/book",holdBook);
+    }
+  }else{
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.locator(".workbench").click();
+  }
+  await page.locator(".guild button").first().waitFor();
   await modal.getByText("Ручная сборка",{exact:true}).click();
   await modal.locator(".wb-grid").waitFor();
   await modal.getByText("Ручная сборка",{exact:true}).click();

@@ -8,6 +8,8 @@ import type { InventoryItem } from "../types/game";
 export const WorkbenchModal: React.FC = () => {
   const snapshot = useGameStore((s) => s.snapshot);
   const craftingBook = useGameStore((s) => s.craftingBook);
+  const bookStatus = useGameStore((s) => s.craftingBookStatus);
+  const reloadBook = useGameStore((s) => s.loadCraftingBook);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const firstCraft = useGameStore((s) => s.firstCraft);
   const craftItem = useGameStore((s) => s.craftItem);
@@ -111,7 +113,10 @@ export const WorkbenchModal: React.FC = () => {
         </div>)}</div>}
         {!repair&&!isStep3Tutorial&&(craftingBook?
           <Practice book={craftingBook} resources={resources} bench={wbLevel} busy={busy} craft={ids=>void handleCraft(ids)}/>:
-          <p role="status">Книга рецептов пока недоступна. Открой верстак ещё раз.</p>)}
+          <div className="bench-book-status">
+            <p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>
+            {bookStatus==="error"&&<button type="button" onClick={()=>void reloadBook(true)}>Повторить загрузку</button>}
+          </div>)}
         <div className="bench-tools">
           {!isStep3Tutorial&&wbLevel<3&&<details className="bench-extra"><summary>Улучшить верстак</summary><Maintain level={wbLevel}/></details>}
           {repair ? null : firstRiddle ? (
