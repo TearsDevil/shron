@@ -1,4 +1,4 @@
-"""Transactional chapter 2 transport, disabled outside the explicit isolated fixture."""
+"""Transactional chapter 2 transport, production-gated independently of the explicit isolated fixture."""
 import time
 import uuid
 
@@ -105,9 +105,11 @@ class Command(BaseModel):
     action: str = Field(max_length=32, pattern=r"^[a-z_]+$")
 
 
-def scope(db):
-    if not ch.isolated(db.get_bind().url):
+def mode_for(db, raw):
+    mode = ch.runtime_mode(raw, db.get_bind().url)
+    if mode is None:
         raise HTTPException(404,"Не найдено")
+    return mode
 
 
 def worn(items):
@@ -128,7 +130,7 @@ def tracked_weapon(items, item_id):
                  and row.equipped_slot and row.quantity>0),None)
 
 
-def view(s, items, *, applied=False):
+def view(s, items, *, applied=False, mode="on"):
     _, burdened, windproof = worn(items)
     wx = s["weather"] or weather.initial_weather()
     hud = weather.weather_hud(wx,burdened=burdened,windproof=windproof)
@@ -136,6 +138,8 @@ def view(s, items, *, applied=False):
     if any(i.template_code=="ridge_trail_marker" and i.quantity>0 for i in items) and s.get("approach"):
         hud["hint"]+=" Своя метка отмечает знакомую сторону спуска."
     allowed += inventory_choices(s,items)
+    if mode == "drain" and s["step"] == "complete":
+        allowed = []
     for act in allowed:
         if act["id"]=="avoid":
             loss=wx["heat"]-weather.detour(wx,windproof=windproof)["heat"]
@@ -161,12 +165,12 @@ def view(s, items, *, applied=False):
 
 @router.get("")
 async def get_state(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
-    scope(db)
     char = await load_character(db,user_id)
     raw = char.narrative or {}
+    mode = mode_for(db, raw)
     if not ch.branch(raw):
         raise HTTPException(404,"Заверши доклад после Гатейника")
-    return view(ch.copy_state(raw),await owned(db,char.id))
+    return view(ch.copy_state(raw),await owned(db,char.id),mode=mode)
 
 
 def after(s, step, foe=None):
@@ -182,7 +186,6 @@ def remember_log(s, text):
 
 @router.post("/command")
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
-    scope(db)
     # Lock order matches the earlier chapter (hut -> character -> items).
     hut = None
     reserved={"report","home","store_findings",*RECIPES}
@@ -192,14 +195,17 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             hut=await db.get(Hut,hut_id,with_for_update=True)
     char = await load_character(db,user_id,lock=True)
     raw = dict(char.narrative or {})
+    mode = mode_for(db, raw)
     require(ch.branch(raw),"Сначала отчитайся после Гатейника")
     s = ch.copy_state(raw)
     items = await owned(db,char.id,lock=True)
     if body.revision < s["revision"]:
-        return view(s,items)
+        return view(s,items,mode=mode)
     require(body.revision==s["revision"],"Сверь состояние Кряжа")
     require(not raw.get("edge") and not mire063.away(raw),"Сначала заверши действующий поход")
     action = body.action
+    if mode == "drain":
+        require(s["step"] != "complete" and action != "depart","Новые походы на Кряж остановлены")
     if action in reserved:
         require(hut is not None and hut.id==char.hut_id,"Состав избы изменился")
     if s["step"]=="battle":
@@ -368,4 +374,4 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     await db.commit()
     if action in {"depart","resume","home"}:
         await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
-    return view(s,await owned(db,char.id),applied=True)
+    return view(s,await owned(db,char.id),applied=True,mode=mode)

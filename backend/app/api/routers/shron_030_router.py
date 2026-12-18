@@ -52,7 +52,7 @@ steps = [
 ]
 
 
-def view(char, mire_scope=None, ridge_enabled=False):
+def view(char, mire_scope=None, ridge_url=False):
     raw = char.narrative or {}
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
@@ -116,7 +116,7 @@ def view(char, mire_scope=None, ridge_enabled=False):
 @router.get("/snapshot")
 async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     url = db.get_bind().url
-    return view(await load_character(db, user_id), mire063.binding_scope(url), ridge067.isolated(url))
+    return view(await load_character(db, user_id), mire063.binding_scope(url), url)
 
 
 @router.post("/command")
@@ -136,7 +136,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         raise HTTPException(409,"Сначала вернись с Сухого Кряжа")
     def projection():
         url = db.get_bind().url
-        return view(char, mire063.binding_scope(url), ridge067.isolated(url))
+        return view(char, mire063.binding_scope(url), url)
     current = projection()
     if body.revision != current["revision"]:
         return current

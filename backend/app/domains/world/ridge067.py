@@ -25,7 +25,7 @@ CONSEQUENCES = {
 
 
 def isolated(url):
-    """No production activation in this candidate, even with a flag set by mistake."""
+    """QA authorization only; never use this to authorize production routes."""
     if not settings.enable_ridge067 or settings.app_env.strip().lower() not in {"development", "test"}:
         return False
     if url.drivername != "postgresql+asyncpg" or url.database != "shron_mire063_ridge067" or url.query:
@@ -172,3 +172,22 @@ def choices(s, weather_actions):
 def notice(s, encounter):
     if encounter not in s.get("settled",[]):
         s["encounter"] = encounter
+
+
+def runtime_mode(raw, url):
+    if isolated(url):
+        return "on"
+    if mire063.binding_scope(url) != "live":
+        return None
+    if settings.enable_ridge067_live and settings.ridge067_mode == "on":
+        return "on"
+    saved = raw.get(KEY)
+    # Both OFF and DRAIN fail safe for previously departed players, including
+    # paused at home after defeat and completed receipts after a lost response.
+    if isinstance(saved, dict) and (saved.get("away") or saved.get("step") in {"paused", "report", "complete"}):
+        return "drain"
+    return None
+
+
+def entry_flags(raw, url):
+    return entry(raw, runtime_mode(raw, url) is not None)
