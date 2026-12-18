@@ -1,3 +1,7 @@
+## SHR-DEV-067 · Две независимые ветки
+
+[Проверка 0.6.6 перед выпуском](docs/SHRON_067_RELEASE066.md) · [PR №57](https://github.com/TearsDevil/shron/pull/57). Ветка [PR №58](https://github.com/TearsDevil/shron/pull/58) содержит изолированный прототип следующей главы 0.7.0, не устанавливать.
+
 ## SHR-DEV-066 · 0.6.6 «Живой герой»
 
 [Точка продолжения и ограничения](docs/SHRON_066_HANDOFF.md) · [PR №57](https://github.com/TearsDevil/shron/pull/57). В рабочей игре 0.6.5 «Тёплая изба» (PR №56, `077457aa36359f6af25efcceb4b17581543d19ee`). Не устанавливать 0.6.6 без отдельного разрешения.
