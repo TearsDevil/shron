@@ -93,6 +93,7 @@ jobs:
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58065/ready
           export CHROME="$(which google-chrome)"
           for width in 320 390 402; do SHRON_MIRE_WIDTH="$width" node qa/hero065a_visual.mjs; done
+          for width in 320 390 402; do SHRON_HERO_BASE_URL=http://127.0.0.1:58065 node qa/hero_creation.mjs "$width"; done
   natural-real-clock:
     if: github.head_ref == 'release/0.6.4'
     runs-on: ubuntu-latest
