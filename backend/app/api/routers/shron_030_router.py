@@ -52,7 +52,7 @@ steps = [
 ]
 
 
-def view(char, mire_scope=None, ridge_url=False):
+def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
     raw = char.narrative or {}
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
@@ -80,7 +80,8 @@ def view(char, mire_scope=None, ridge_url=False):
         mire_story = mire063.entry_flags(raw, st.server_flags, char.biography_log or [], mire_scope)
         if mire_story:
             result["mireStory"] = mire_story
-        ridge = ridge067.entry(raw, ridge_enabled)
+        ridge = (ridge067.entry_flags(raw, ridge_url) if ridge_url is not None
+                 else ridge067.entry(raw, ridge_enabled))
         if ridge:
             result["ridgeStory"] = ridge
         result["position"]=raw.get("position", [185,765])
