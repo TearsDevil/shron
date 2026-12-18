@@ -30,7 +30,7 @@ async def main():
                          "decision":decision,"defeated":[mire063.BOSS],"rewardStatus":"granted"}}
         if report_fixture:
             state=ridge067.initial(decision)
-            state.update(step="report",revision=67,choice="silent")
+            state.update(step="report",revision=67,choice="silent",bossDefeated=True)
             character.narrative={**character.narrative,ridge067.KEY:state}
         await db.commit()
 asyncio.run(main())
