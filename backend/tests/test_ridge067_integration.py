@@ -1,0 +1,134 @@
+"""No database other than explicit numeric-loopback shron_mire063_ridge067."""
+import asyncio
+import os
+from urllib.parse import urlparse
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.engine import make_url
+
+from app.core.config import settings
+from app.domains.world import mire063, ridge067
+from app.models.game import Character, Item, ItemCategory
+from .test_mire060 import make_hero, items_by_code
+from .test_package5_integration import test_client
+
+PATH = "/v067/ridge"
+pytestmark = pytest.mark.asyncio
+
+
+@pytest.fixture
+def isolated(test_client,monkeypatch):
+    url=urlparse(os.getenv("SHRON_TEST_DATABASE_URL",""))
+    if url.hostname not in {"127.0.0.1","::1"} or url.path!="/shron_mire063_ridge067":
+        pytest.skip("Only the named disposable Ridge DB")
+    monkeypatch.setattr(settings,"app_env","development")
+    monkeypatch.setattr(settings,"enable_ridge067",True)
+    return test_client
+
+
+async def prepare(client,sessions,decision,*,ready=True,pending=False):
+    key,headers=await make_hero(client,sessions)
+    async with sessions() as db:
+        character=await db.get(Character,key)
+        saved=mire063.initial()
+        saved.update(status="pending" if pending else "complete", readyForNext=ready,
+                     decision=decision,defeated=[mire063.BOSS],atHut=True)
+        character.narrative={**character.narrative,mire063.KEY:saved,"old_preserved":1}
+        character.stamina=character.max_stamina
+        character.hp=character.max_hp
+        await db.commit()
+    return key,headers,saved
+
+
+async def get(c,h):
+    r=await c.get(PATH,headers=h)
+    assert r.status_code==200,r.text
+    return r.json()
+
+
+async def post(c,h,v,action):
+    return await c.post(PATH+"/command",headers=h,json={"revision":v["revision"],"action":action})
+
+
+async def go(c,h,v,action):
+    r=await post(c,h,v,action)
+    assert r.status_code==200,(action,v,r.text)
+    new=r.json()
+    assert new["revision"]==v["revision"]+1 and new["applied"]
+    return new
+
+
+@pytest.mark.parametrize("branch,pending,route",[("restore",False,"ridge_high"),("burn",False,"ridge_low"),("secret",True,"ridge_low")])
+async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
+    c,ss=isolated
+    id,h,old=await prepare(c,ss,branch,pending=pending)
+    v=await get(c,h)
+    assert v["step"]=="briefing" and v["title"]==ridge067.BRANCHES[branch][0]
+    for action in ("talk","depart",route):
+        v=await go(c,h,v,action)
+    if route=="ridge_low":
+        v=await go(c,h,v,route)
+    assert v["step"]=="markers"
+    assert (await c.get("/v030/snapshot",headers=h)).json()["ridgeStory"]["mustResume"]
+    assert (await c.post("/v030/command",headers=h,json={"revision":0,"action":"depart:overgrown_edge"})).status_code==409
+    assert (await post(c,h,v,"prepare_boss")).status_code==409
+    for action in ("avoid","take_slate","check_marks","avoid","take_felt","trace_tracks","avoid","take_bronze","read_ledger"):
+        if action=="take_felt":
+            v=await go(c,h,v,"home")
+            v=await go(c,h,v,"craft_marker")
+            assert (await items_by_code(ss,id))["ridge_trail_marker"]==1
+            v=await go(c,h,v,"resume")
+        v=await go(c,h,v,action)
+    # First attempt safely retreats. The same saved clues remain on refresh and after resuming.
+    v=await go(c,h,v,"prepare_boss")
+    assert await get(c,h)=={**v,"applied":False}
+    v=await go(c,h,v,"retreat")
+    clues=v["clues"]
+    v=await go(c,h,v,"home")
+    assert v["step"]=="paused" and v["clues"]==clues
+    v=await go(c,h,v,"craft_cloak")
+    v=await go(c,h,v,"resume")
+    v=await go(c,h,v,"prepare_boss")
+    phases=set()
+    for _ in range(30):
+        if v["step"]!="battle":
+            break
+        combat=v["battle"]
+        phases.add(combat["enemy"]["phase"]["number"])
+        intent=combat["enemy"]["intent"]["id"]
+        tactic={"listen":"flank","swing":"flank","bell":"cover","rampage":"cover","rest":"heavy"}.get(intent,"guard")
+        state=await c.get(PATH,headers=h)
+        assert state.json()["battle"]["enemy"]["intent"]==combat["enemy"]["intent"]
+        if combat["opening"] and combat["player"]["stamina"]>=10:
+            tactic="heavy"
+        if intent=="rest" and combat["player"]["stamina"]<10:
+            tactic="attack" if combat["player"]["stamina"]>=3 else "cover"
+        v=await go(c,h,v,tactic)
+    assert phases=={1,2,3} and v["step"]=="decision",v
+    v=await go(c,h,v,"silent")
+    v=await go(c,h,v,"home")
+    assert v["consequence"]==ridge067.CONSEQUENCES[branch]
+    assert not (await items_by_code(ss,id))[ridge067.TROPHY["code"]]
+    r=await asyncio.gather(post(c,h,v,"report"),post(c,h,v,"report"))
+    assert [a.status_code for a in r]==[200,200]
+    assert sum(a.json()["applied"] for a in r)==1
+    assert (await items_by_code(ss,id))[ridge067.TROPHY["code"]]==1
+    async with ss() as db:
+        char=await db.get(Character,id)
+        assert char.narrative[mire063.KEY]==old
+        assert char.narrative["old_preserved"]==1
+        assert len((await db.scalars(select(Item).where(Item.owner_char_id==id,Item.template_code==ridge067.TROPHY["code"]))).all())==1
+
+
+async def test_flag_production_and_unreported_gate(isolated,monkeypatch):
+    c,ss=isolated
+    _,h,_=await prepare(c,ss,"restore",ready=False)
+    assert (await c.get(PATH,headers=h)).status_code==404
+    _,h,_=await prepare(c,ss,"restore")
+    monkeypatch.setattr(settings,"enable_ridge067",False)
+    assert (await c.get(PATH,headers=h)).status_code==404
+    monkeypatch.setattr(settings,"enable_ridge067",True)
+    monkeypatch.setattr(settings,"app_env","production")
+    assert not ridge067.isolated(make_url(os.environ["SHRON_TEST_DATABASE_URL"]))
+    assert (await c.get(PATH,headers=h)).status_code in {401,404}

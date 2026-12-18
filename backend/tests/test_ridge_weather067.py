@@ -2,7 +2,7 @@ import json
 import unittest
 from itertools import product
 
-from ridge_weather067 import initial_weather, step_weather, weather_choices, weather_hud
+from app.domains.world.ridge_weather067 import initial_weather, step_weather, weather_choices, weather_hud
 
 
 def ids(state, **flags):

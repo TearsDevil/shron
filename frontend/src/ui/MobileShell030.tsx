@@ -297,7 +297,7 @@ export function MobileShell030() {
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
-  if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge}/></Suspense>;
+  if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge}/></Suspense>;
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}

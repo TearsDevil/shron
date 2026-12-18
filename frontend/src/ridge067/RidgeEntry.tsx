@@ -3,10 +3,10 @@ import {request} from "../api/client";
 import "./ridge.css";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean};
-type Battle={enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number};actions:Choice[];lastEvent?:string};
+type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number};actions:Choice[];lastEvent?:string};
 type Ridge={revision:number;away:boolean;step:string;title:string;text:string;clues:string[];note?:string;consequence?:string;reward?:string;weather:{heat:number;maxHeat:number;windLabel:string;hint:string;route?:string};choices:Choice[];battle?:Battle;applied:boolean};
 
-export default function RidgeEntry({token,onClose}:{token:string;onClose:()=>void}){
+export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:()=>void;forced:boolean}){
   const [s,set]=useState<Ridge>();
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
@@ -39,7 +39,7 @@ export default function RidgeEntry({token,onClose}:{token:string;onClose:()=>voi
   const list=b?.actions??s?.choices??[];
   return <main className="ridge-journey" data-combat={!!b}>
     <header><div><small>СХРОН · ГЛАВА II</small><h1>Сухой Кряж</h1></div>
-      {(s&&!s.away)&&<button type="button" onClick={onClose} disabled={busy}>Закрыть</button>}
+      {(s?!s.away:!forced)&&<button type="button" onClick={onClose} disabled={busy}>Закрыть</button>}
     </header>
     <div className="ridge-body">
       {!s&&!error&&<p role="status">Ищем сухую тропу…</p>}
@@ -57,7 +57,7 @@ export default function RidgeEntry({token,onClose}:{token:string;onClose:()=>voi
             {b?<>
               {b.enemy.phase&&<small>Фаза {b.enemy.phase.number} · {b.enemy.phase.label}</small>}
               <p>Противник <b>{b.enemy.hp}</b>/{b.enemy.maxHp} · Герой <b>{b.player.hp}</b>/{b.player.maxHp} · Силы {b.player.stamina}/{b.player.maxStamina}</p>
-              <p><b>{b.enemy.intent.label}</b> · {b.enemy.intent.tip}</p>
+              <p><b>{b.enemy.intent.label}</b> · {b.enemy.intent.tip}{b.opening&&" · Брешь открыта."}</p>
             </>:<p>{s.text}</p>}
           </div>
         </section>
