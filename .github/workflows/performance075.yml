@@ -1,10 +1,7 @@
 name: SHR-DEV-075 Paired performance
 on:
-  workflow_dispatch:
-    inputs:
-      candidate_sha:
-        required: true
-        type: string
+  push:
+    branches: [qa/075-perf]
 permissions:
   contents: read
 jobs:
@@ -42,7 +39,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.candidate_sha }}
+          ref: 5ecefff0dc4ae48fbd22fe13a4c1610e62586014
           path: candidate
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -53,7 +50,7 @@ jobs:
           node-version: "22"
       - name: Build exact versions and benchmark on disposable data
         env:
-          SHA: ${{ inputs.candidate_sha }}
+          SHA: 5ecefff0dc4ae48fbd22fe13a4c1610e62586014
         run: |
           [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
           test "$(git -C candidate rev-parse HEAD)" = "$SHA"
