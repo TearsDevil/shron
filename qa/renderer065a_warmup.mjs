@@ -50,3 +50,20 @@ test("only 3G defers the speculative download until authoritative headers",()=>{
   assert.equal(battleRendererWarmPolicy(link),"none");
  }
 });
+
+test("only explicit 4G preloads WebGL, without delaying base JS or bypassing data saving",()=>{
+  for(const [link,expected] of [
+    [{effectiveType:"4g"},["base","webgl"]],
+    [{effectiveType:"4g",saveData:true},[]],
+    [{effectiveType:"3g"},["base"]],
+    [{},["base"]],
+  ]){
+    const {api,run}=simulate();
+    const calls=[];
+    const never=new Promise(()=>{});
+    prewarmBattleRenderer(link,api,()=>true,()=>{calls.push("base");return never;},()=>{calls.push("webgl");return never;});
+    assert.deepEqual(calls,[]);
+    run();
+    assert.deepEqual(calls,expected);
+  }
+});
