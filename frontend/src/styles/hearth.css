@@ -104,7 +104,10 @@
 
 .layered .fixture .prop,.layered .splinters{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(.82) drop-shadow(1px 5px 4px #150c07aa)}
 .layered.night .fixture .prop{filter:brightness(.65) saturate(.68) drop-shadow(1px 5px 4px #080613cc)}
-.layered .fixture.stove .flames{left:23%;top:43%;width:33%;height:27%;background:radial-gradient(ellipse,#ffb84096,transparent 70%);mix-blend-mode:screen}
+.layered .stove-mouth{position:absolute;left:30%;top:51%;width:19%;height:15%;pointer-events:none;overflow:hidden;clip-path:inset(4% 3% 0 round 36% 36% 6% 6%);background:radial-gradient(ellipse at bottom,#ff9c4a65,transparent 74%)}
+.layered .stove-mouth img{position:absolute;left:12%;bottom:-6%;width:76%;height:100%;object-fit:contain;object-position:center bottom;animation:fire .45s infinite alternate}
+.layered[data-fire=dying] .stove-mouth img{transform:translateY(18%) scale(.62);transform-origin:bottom;opacity:.65}
+@media(prefers-reduced-motion:reduce){.layered .stove-mouth img,.layered .warm-pool{animation:none}}
 .layered .sparks{left:27%;top:53%;z-index:660}
 .layered .warm-pool{position:absolute;z-index:2;pointer-events:none;inset:33% 27% 14% -7%;background:radial-gradient(ellipse,#ff952846,transparent 68%);mix-blend-mode:screen}
 .layered[data-fire=dying] .warm-pool{opacity:.28}
@@ -135,7 +138,7 @@
 
 .layered :is(.rafters,.wall-shelves,.woodpile){position:absolute;pointer-events:none;filter:brightness(.87) drop-shadow(0 3px 3px #0a06049c)}
 .layered .rafters{inset:0 0 auto;width:100%;height:76.04%;z-index:910}
-.layered .wall-shelves{left:3.7%;top:42%;width:16.5%;height:11.6%;z-index:300}
+.layered .wall-shelves{left:3.7%;top:44%;width:16.5%;height:11.6%;z-index:300}
 .layered .woodpile{transform:translate(-50%,-100%);width:10%;height:7.25%}
 .layered.night :is(.rafters,.wall-shelves,.woodpile){filter:brightness(.58) saturate(.67)}
 .layered .elder{top:68.65%}

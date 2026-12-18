@@ -206,7 +206,7 @@ LIVING_IZBA_NAVMESH = RoomNavMesh(
         # Logs sit left of the walkable floor. The coffer is just below the window.
         [(30., 619.), (90., 619.), (91., 646.), (65., 653.), (27., 649.)],  # logs
         [(287., 570.), (394., 570.), (394., 594.), (376., 609.), (324., 620.), (287., 608.)],  # chest
-        [(384., 593.), (426., 593.), (431., 654.), (386., 667.), (378., 641.)],  # elder
+        # Borislav stands by the logs at (61, 673), outside the walkable floor.
         [(75., 717.), (125., 728.), (169., 789.), (180., 832.), (154., 858.), (91., 840.), (65., 757.)],  # bed
     ],
     waypoints={

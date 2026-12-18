@@ -94,7 +94,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
   const layered=done&&!cellar;
 
-  const stove=["burning","dying","prepared","damaged"].includes(fire||"")?fire:"cold";
+  const stove=fire==="prepared" || fire==="damaged" ? fire : "cold";
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
   const roomArt = (id:string) => {
     if(id==="hatch_stand")return "/assets/0511/"+(descending&&walking?"descent":"closed")+".webp";
@@ -103,9 +103,9 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
   };
   const object = (id:string, x:number,y:number,width:number,height:number,depth=y) =>
     (target===id || (done && id!=="south_east")) && <button className={"fixture "+id+(target===id?" focus":"")} style={{...feet([x,y]),zIndex:(layered||cellar)?(id==="hatch_stand"?1:depth):undefined,width:width/5.4+"%",height:height/9.6+"%"}}
-      aria-label={done?titles[id]:label} onClick={e=>{e.stopPropagation();done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
+      aria-label={done?titles[id]:label} aria-expanded={id==="chest"&&done?chestOpen:undefined} onClick={e=>{e.stopPropagation();if(done&&id==="chest"&&chestOpen)return;done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
         <img className="prop" alt="" src={roomArt(id)}/>
-        {id==="stove"&&lit&&<span className="flames"/>}
+        {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={art+"effects/fire_0.png"} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
   return <div data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
@@ -135,7 +135,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {object("south_east",396,810,120,74)}
       {target==="south_east" && <img className="wood" alt="" src="/assets/041/raw_firewood.webp"/>}
       {!layered && lit && <img className="flames" src={art+"effects/fire_0.png"} alt=""/>}
-      {lit && <div className="sparks" aria-hidden="true"><i/><i/><i/></div>}
+      {lit && !layered && <div className="sparks" aria-hidden="true"><i/><i/><i/></div>}
       {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
       {layered && lit && <span className="warm-pool"/>}
       {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
@@ -144,7 +144,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
             aria-label="Борислав" aria-haspopup="dialog"
             onClick={e=>{e.stopPropagation();meetElder()}}>
             <img src={art+"characters/elder_idle_0.png"} alt=""/>
-            <span aria-hidden="true">Борислав</span>
+            <span aria-hidden="true">◆ Борислав</span>
           </button>
         : <img style={layered?{...feet([61,673]),zIndex:673}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>}
     </>}
