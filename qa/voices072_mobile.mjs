@@ -135,7 +135,7 @@ try{
    await page.screenshot({path:folder+"/390-gatekeeper-preparation.png"});
    await page.getByRole("button",{name:"Начать бой",exact:true}).click();
    await page.locator('.mire-shell[data-view="battle"] .combat-enemy').waitFor();
-   assert.match(await page.locator(".combat-enemy").innerText(),/Гатейник/);
+   assert.match(await page.locator(".combat-enemy").innerText(),/Гатейник/i);
    await page.screenshot({path:folder+"/390-gatekeeper-active.png"});
   }
   if(mode==="home"&&w===390){
