@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
 from app.domains.narrative import voices_072 as domain
+from app.domains.world import ridge067
 
 router = APIRouter(prefix="/v072/voices", include_in_schema=False)
 
@@ -28,7 +29,11 @@ def require_scope(db):
 async def read_voices(user_id: UUID = UserId, db: AsyncSession = Database):
     require_scope(db)
     hero = await load_character(db, user_id)
-    return domain.view(domain.saved(hero.narrative or {}), domain.canonical(hero))
+    raw = hero.narrative or {}
+    ridge_enabled = ridge067.isolated(db.get_bind().url)
+    return {**domain.view(domain.saved(raw), domain.canonical(hero, ridge_enabled=ridge_enabled),
+                          boss_nearby=domain.gatekeeper_prepared(raw)),
+            "notices": domain.ridge_notices(raw) if ridge_enabled else []}
 
 
 @router.post("")
@@ -36,12 +41,14 @@ async def choose_voice(body: Command, user_id: UUID = UserId, db: AsyncSession =
     require_scope(db)
     hero = await load_character(db, user_id, lock=True)
     raw = hero.narrative or {}
-    available = domain.canonical(hero)
+    ridge_enabled = ridge067.isolated(db.get_bind().url)
+    available = domain.canonical(hero, ridge_enabled=ridge_enabled)
     try:
-        state, applied = domain.choose(domain.saved(raw), available, body.revision, body.sceneId, body.choiceId, str(body.operationId))
+        state, applied = domain.choose(domain.writable_saved(raw), available, body.revision, body.sceneId, body.choiceId, str(body.operationId))
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     if applied:
         hero.narrative = {**raw, domain.KEY: state}
         await db.commit()
-    return domain.view(state, available, applied=applied)
+    return {**domain.view(state, available, applied=applied, boss_nearby=domain.gatekeeper_prepared(raw)),
+            "notices": domain.ridge_notices(raw) if ridge_enabled else []}

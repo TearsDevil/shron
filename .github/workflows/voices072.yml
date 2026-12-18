@@ -54,6 +54,7 @@ jobs:
       - name: Signed mobile browser scenarios on disposable data
         env:
           APP_ENV: development
+          ENABLE_RIDGE067: "true"
           VITE_SHRON_VOICES072: "1"
           SHRON_VOICES_SHOTS: artifacts/voices072
           SHRON_VOICES_RECORD: "0"

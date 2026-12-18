@@ -1,26 +1,28 @@
 .voices072-points{color:#f4e4c9;font:15px/1.35 Georgia,serif}
 .voices072-mire{position:fixed;inset:auto max(10px,env(safe-area-inset-right)) max(72px,calc(env(safe-area-inset-bottom) + 60px)) auto;z-index:12;display:grid;gap:6px;max-width:min(240px,80vw)}
-.voices072-points .voices072-trigger{min-height:44px;padding:.42rem .74rem;border:1px solid #af834b;border-radius:10px;background:#291d14;color:#ffdf9e;text-align:left}
-.voices072-trigger span{color:#ffd88c}
-.voices072-dialog{position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));padding:0;border:1px solid #d3a26a;border-radius:18px;margin:0 auto;width:min(94vw,540px);max-width:none;max-height:min(85dvh,680px);color:#f7e7ce;background:#1e1714;box-shadow:0 20px 72px #050302cc;font:16px/1.4 Georgia,serif;overflow:hidden}
-.voices072-dialog::backdrop{background:#130d08a8}
-.voices072-sheet{display:flex;flex-direction:column;max-height:inherit}
-.voices072-hero{position:relative;isolation:isolate;min-height:114px;height:clamp(114px,26vh,204px);flex:none;display:flex;align-items:end;background:radial-gradient(ellipse at 65% 5%,#633c25 0%,#211713 72%);overflow:hidden}
-.voices072-hero img{position:absolute;object-fit:contain;object-position:center top;width:min(54%,245px);height:135%;right:4px;bottom:-43%;z-index:-2}
-.voices072-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1e1714 0,transparent 80%),linear-gradient(0deg,#1e1714 0,transparent 55%);z-index:-1}
-.voices072-title{padding:12px 58px 10px 16px;width:85%}
-.voices072-title small{color:#e1ae68;font-size:.83rem}
-.voices072-title h2{margin:3px 0 0;text-wrap:balance;font-size:clamp(20px,5.5vw,30px);line-height:1.13}
-.voices072-dialog button{font:inherit;min-width:44px;min-height:44px;color:#ffe8b9;border:1px solid #986d40;border-radius:9px;background:#3d291d;cursor:pointer}
+.voices072-points .voices072-trigger{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .55rem;border:1px solid #af834b;border-radius:8px;background:#291d14;color:#ffdf9e;text-align:left}
+.voices072-trigger img{flex:none;object-fit:contain;pointer-events:none}
+.elder-interact span.voices073-npc-marker{background:transparent url(/assets/073/voices/npc-marker.webp) center/100% 100% no-repeat;border:0;color:#3a2113;text-shadow:0 1px #ffdf98;font-weight:bold;padding:5px 9px 11px;min-width:66px}
+.voices072-dialog{position:fixed;inset:auto max(6px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));margin:0 auto;padding:0;max-width:none;width:auto;max-height:min(83dvh,690px);border:0;color:#f5e0b8;background:none;font:16px/1.38 Georgia,serif;overscroll-behavior:contain}
+.voices072-dialog::backdrop{background:linear-gradient(#130d0870,#130d08d4)}
+.voices072-sheet{display:flex;flex-direction:column;max-height:inherit;width:min(100%,510px);margin:0 auto;position:relative;padding-inline:3px}
+.voices072-hero{position:relative;isolation:isolate;height:clamp(100px,24dvh,196px);flex:none;display:flex;align-items:end}
+.voices072-hero img{position:absolute;right:8%;width:66%;height:120%;bottom:-25%;object-fit:contain;object-position:center top;mask-image:linear-gradient(#000 76%,transparent 99%);pointer-events:none}
+.voices072-hero .voices072-sigil{position:absolute;right:13%;bottom:10%;color:#dcb67b77;font-size:78px;line-height:1;pointer-events:none}
+.voices072-nameplate{position:relative;z-index:2;margin:0 0 -11px 12px;min-height:40px;max-width:min(66%,245px);min-width:min(145px,55%);padding:11px 28px 8px;background:url(/assets/073/voices/nameplate.webp) center/100% 100% no-repeat;color:#fff1d2;text-shadow:0 2px 2px #1d1008;font-weight:bold;font-size:clamp(15px,4vw,19px);text-align:center;overflow-wrap:anywhere}
+.voices072-dialog button{font:inherit;min-width:44px;min-height:44px;color:#fff0cf;border:1px solid #986d40;border-radius:8px;background:#3d291d;cursor:pointer;overflow-wrap:anywhere}
 .voices072-dialog button:disabled{opacity:.66}
-.voices072-dialog button:focus-visible,.voices072-trigger:focus-visible{outline:3px solid #ffd693;outline-offset:-4px}
-.voices072-close{position:absolute;top:8px;right:8px}
-.voices072-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px}
-.voices072-scroll p{margin:9px 0;overflow-wrap:anywhere}
-.voices072-scroll details{margin-block:10px;color:#e4c99b}
-.voices072-scroll summary{cursor:pointer;min-height:44px;align-content:center}
-.voices072-answer,.voices072-error{border-left:2px solid #c89556;padding-left:10px}
-.voices072-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px}
-.voices072-actions button{flex:1 1 135px;padding:8px 12px}
-@media(max-height:625px){.voices072-hero{height:114px}.voices072-actions{padding-block:8px}}
-.voices072-hero .voices072-sigil{position:absolute;inset:auto 13% 10%;text-align:right;z-index:-1;color:#c39a6466;font-size:88px;line-height:1}
+.voices072-dialog button:focus-visible,.voices072-trigger:focus-visible,.voices072-scroll:focus-visible{outline:3px solid #ffe2a9;outline-offset:-4px}
+.voices072-dialog .voices072-close{position:absolute;top:4px;right:3px;z-index:3;border-radius:50%;background:#25170de8;font-size:19px}
+.voices072-scroll{position:relative;z-index:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 8px 5px;border:13px solid #956642;border-image:url(/assets/073/voices/panel.webp) 23 fill stretch;border-radius:0;background:#f1dcb5;color:#3b2416}
+.voices072-scroll h2{margin:2px 0 6px;font-size:clamp(19px,5.3vw,27px);line-height:1.13;overflow-wrap:anywhere;text-wrap:balance}
+.voices072-scroll p{margin:7px 0;overflow-wrap:anywhere}
+.voices072-scroll details{margin-block:6px;color:#492b14}
+.voices072-scroll summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;line-height:1.1;border-top:1px solid #7a4a3155}
+.voices072-scroll summary img{flex:none}
+.voices072-scroll summary small{display:block;color:#6a4527;margin-top:3px}
+.voices072-answer,.voices072-error{border-left:2px solid #8a532f;padding-left:9px}
+.voices072-actions{display:flex;flex-wrap:wrap;gap:4px;padding:3px 0 0;max-height:32dvh;overflow:auto;overscroll-behavior:contain}
+.voices072-dialog .voices072-actions button{flex:1 1 128px;min-width:0;border:10px solid #986d40;border-image:url(/assets/073/voices/choice.webp) 29 fill stretch;padding:3px 5px;background:#332419;font-weight:600;text-shadow:0 2px 1px #24170c}
+.voices072-dialog .voices072-actions .voices072-next{display:flex;align-items:center;justify-content:center;gap:7px}
+@media(max-height:635px){.voices072-hero{height:101px}.voices072-hero img{height:130%;bottom:-35%}.voices072-scroll{font-size:15px}}

@@ -8,7 +8,7 @@ from sqlalchemy.engine import make_url
 
 from app.core.config import settings
 from app.domains.narrative import voices_072 as voices
-from app.domains.world import mire063
+from app.domains.world import mire063, ridge067
 from app.models.game import Character
 from .test_mire060 import make_hero, items_by_code
 from .test_package5_integration import test_client
@@ -46,6 +46,56 @@ def test_finite_optional_note_replay_and_conflict():
     for scene in ("first_workbench", "first_expedition"):
         restored, _ = voices.choose(restored,conditions,restored["revision"],scene,"listen",str(uuid4()))
     assert voices.view(restored,conditions)["quest"]["status"] == "completed"
+
+
+def test_stale_server_cannot_replace_optional_future_or_damaged_state():
+    for payload in (None, {"version": True}, {"version": 2, "opaque": ["keep"]},
+                    {"version": 1, "revision": 1, "heard": {"meet_borislav": "watch_note"},
+                     "operations": {"op": [-1, "meet_borislav", "watch_note"]}}):
+        raw={voices.KEY: payload}
+        original=json.loads(json.dumps(raw))
+        with pytest.raises(ValueError):
+            voices.writable_saved(raw)
+        assert raw==original
+    assert voices.writable_saved({}) == voices.saved({})
+
+
+def test_read_only_ridge_notices_require_real_local_milestones():
+    s=ridge067.initial("restore")
+    raw={ridge067.KEY:s}
+    assert not voices.ridge_notices(raw)
+    raw[mire063.KEY]={"status":"complete","atHut":True,"readyForNext":True,"decision":"restore","defeated":[mire063.BOSS]}
+    s.update(away=True,step="markers",encounter="slope_wolf")
+    assert not voices.ridge_notices(raw)
+    s["encounter"]=None
+    assert [n["id"] for n in voices.ridge_notices(raw)]==["ch2_marker_true"]
+    s.update(step="ascent",weather={"sheltered":True})
+    assert [n["id"] for n in voices.ridge_notices(raw)]==["ch2_shelter_wall"]
+    s["step"]="tower_prep"
+    assert not voices.ridge_notices(raw)
+    s["clues"]=list(ridge067.CLUES)
+    before=json.loads(json.dumps(raw))
+    assert [n["id"] for n in voices.ridge_notices(raw)]==["ch2_boss_prefight"]
+    assert raw==before
+    s["battle"]={"status":"active"}
+    assert not voices.ridge_notices(raw)
+
+
+def test_witness_stance_hidden_without_authoritative_completion_and_no_old_story_effect():
+    from types import SimpleNamespace
+    old={"status":"complete","atHut":True,"readyForNext":True,"decision":"secret","defeated":[mire063.BOSS]}
+    ridge=ridge067.initial("secret")
+    hero=SimpleNamespace(id=uuid4(),narrative={mire063.KEY:old,ridge067.KEY:ridge},customization_completed=True)
+    assert not voices.canonical(hero,ridge_enabled=True)[voices.WITNESS_SCENE]
+    ridge.update(step="report",away=False,bossDefeated=True,clues=["watch_ledger"])
+    assert not voices.canonical(hero)[voices.WITNESS_SCENE]
+    avail=voices.canonical(hero,ridge_enabled=True)
+    assert avail[voices.WITNESS_SCENE]
+    before=json.loads(json.dumps(hero.narrative))
+    for stance in ("with_consent","keep_private"):
+        state,applied=voices.choose(voices.saved(hero.narrative),avail,0,voices.WITNESS_SCENE,stance,str(uuid4()))
+        assert applied and state["heard"][voices.WITNESS_SCENE]==stance
+        assert hero.narrative==before
 
 
 @pytest.mark.asyncio
@@ -95,3 +145,32 @@ async def test_disposable_dialogues_revision_eligibility_and_no_economy(test_cli
         await db.commit()
     final=(await post("gatekeeper_return","thank",4)).json()
     assert final["revision"]==5 and all(s["status"]=="completed" for s in final["scenes"])
+    async with sessions() as db:
+        hero=await db.get(Character,char_id)
+        future={"version":2,"opaque":{"receipt":"remains"}}
+        hero.narrative={**hero.narrative,voices.KEY:future}
+        await db.commit()
+    assert (await client.get(PATH,headers=headers)).status_code==200
+    assert (await post("meet_borislav","watch_note",0)).status_code==409
+    async with sessions() as db:
+        hero=await db.get(Character,char_id)
+        assert hero.narrative[voices.KEY]==future
+
+
+def test_gatekeeper_voice_only_in_canonical_preparation():
+    state=voices.saved({})
+    available={"gatekeeper_warning":True}
+    canonical=mire063.initial()
+    canonical.update(status="prepare",atHut=False,discovered=True)
+    for saved, speaker in [
+        (canonical,"Гатейник"),
+        ({**canonical,"status":"investigation"},"Герой"),
+        ({**canonical,"status":"combat"},"Герой"),
+        ({**canonical,"atHut":True},"Герой"),
+        ({**canonical,"defeated":[mire063.BOSS]},"Герой"),
+    ]:
+        result=voices.view(state,available,boss_nearby=voices.gatekeeper_prepared({mire063.KEY:saved}))
+        scene=next(scene for scene in result["scenes"] if scene["id"]=="gatekeeper_warning")
+        assert scene["lines"][0]["speaker"]==speaker
+        assert {choice["id"] for choice in scene["choices"]}=={"listen","thank"}
+        assert result["revision"]==0 and not result["applied"]

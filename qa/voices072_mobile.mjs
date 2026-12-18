@@ -25,7 +25,7 @@ const dataFor=id=>{
  return data.toString();
 };
 try{
- for(const [w,h,mode] of [[320,568,"home"],[390,844,"home"],[402,874,"home"],[390,844,"warning"],[390,844,"return"]]){
+ for(const [w,h,mode] of [[320,568,"home"],[390,844,"home"],[402,874,"home"],[390,844,"warning"],[390,844,"return"],[390,844,"witness"]]){
   const init=dataFor(1720721000+w+(mode==="warning"?1000:mode==="return"?2000:0)+10000*Math.floor(Math.random()*10**5));
   const auth=await api.post("/auth/telegram",{data:{init_data:init}});
   assert.equal(auth.status(),200,await auth.text());
@@ -34,9 +34,11 @@ try{
   const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:"reduce"});
   await ctx.route("https://telegram.org/**",r=>r.fulfill({body:""}));
   await ctx.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:""}));
-  let posts=0;
+  let posts=0, movement=0, lastVoiceBody;
+  pageCommandWatch();
+  function pageCommandWatch(){ctx.on("request",r=>{if(r.method()==="POST" && r.url().endsWith("/v030/command"))movement++;});}
   await ctx.route("**/v072/voices",async r=>{
-   if(r.request().method()==="POST"){posts++;await sleep(650);}
+   if(r.request().method()==="POST"){posts++;lastVoiceBody=r.request().postDataJSON();await sleep(650);}
    await r.continue();
   });
   await ctx.addInitScript(initData=>{window.Telegram={WebApp:{initData,platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}}};},init);
@@ -46,13 +48,27 @@ try{
   const elder=page.getByRole("button",{name:"Борислав",exact:true});
   const enter=async scene=>await page.locator(`[data-voice-scene="${scene}"]`).click();
   const advanced=async()=>{const next=dialog.getByRole("button",{name:"Дальше",exact:true});if(await next.count())await next.click();};
+  const scene=mode==="warning"?"gatekeeper_warning":mode==="return"?"gatekeeper_return":mode==="witness"?"ridge_witness_note":"meet_borislav";
+  const go=async()=>{
+   if(mode==="witness"){
+    await page.locator(".home .map").click();
+    await page.getByRole("button",{name:"Дорога на Сухой Кряж",exact:true}).click();
+   }else if(mode!=="warning") await elder.click();
+   await enter(scene);
+  };
   await page.goto(base);
-  if(mode!=="warning") await elder.click();
-  await enter(mode==="warning"?"gatekeeper_warning":mode==="return"?"gatekeeper_return":"meet_borislav");
+  await go();
   await dialog.waitFor();
+  if(mode==="warning")assert.match(await dialog.innerText(),/Чужак на моей гати/);
   assert.equal(await dialog.evaluate(el=>el.matches(":modal")),true);
   const rect=await dialog.boundingBox();
   assert.ok(rect.x>=0 && rect.x+rect.width<=w+1 && rect.y>=0 && rect.y+rect.height<=h+1);
+  if(mode==="home"){
+   const prev=movement;
+   await page.mouse.click(w/2,52);
+   await sleep(150);
+   assert.equal(movement,prev,"click through portrait triggered world movement");
+  }
   await page.screenshot({path:folder+"/"+w+"-"+mode+"-opening.png"});
   if(mode==="home"){
    await page.keyboard.press("Escape");
@@ -69,17 +85,23 @@ try{
   }
   await advanced();
   await page.screenshot({path:folder+"/"+w+"-"+mode+"-response-options.png"});
-  await dialog.locator(mode==="home"?'[data-voice-choice="watch_note"]':'[data-voice-choice="listen"]').click();
+  await dialog.locator(mode==="home"?'[data-voice-choice="watch_note"]':mode==="witness"?'[data-voice-choice="keep_private"]':'[data-voice-choice="listen"]').click();
   assert.equal(await dialog.getAttribute("aria-busy"),"true");
   await dialog.getByRole("button",{name:"Вернуться в игру"}).waitFor();
   assert.equal(posts,1);
   await page.screenshot({path:folder+"/"+w+"-"+mode+"-confirmed.png"});
   if(cdp){await cdp.send("Page.stopScreencast");mkdirSync(folder+"/frames",{recursive:true});frames.forEach((b,i)=>writeFileSync(folder+"/frames/"+String(i).padStart(4,"0")+".jpg",b,"base64"));}
   await page.reload();
-  if(mode!=="warning")await elder.click();
-  await enter(mode==="warning"?"gatekeeper_warning":mode==="return"?"gatekeeper_return":"meet_borislav");
+  await go();
   await dialog.getByRole("button",{name:"Вернуться в игру"}).waitFor();
   assert.equal(posts,1);
+  if(mode==="witness"){
+   const replay=await api.post("/v072/voices",{data:lastVoiceBody,headers:{Authorization:"Bearer "+login.access_token}});
+   const state=await replay.json();
+   assert.equal(replay.status(),200);
+   assert.equal(state.applied,false);
+   assert.equal(state.scenes.find(s=>s.id===scene).selected,"keep_private");
+  }
   await dialog.getByRole("button",{name:"Закрыть"}).click();
   if(mode==="home"&&w===390){
    await page.getByRole("dialog",{name:"Борислав"}).getByRole("button",{name:"Закрыть"}).click();

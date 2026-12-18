@@ -302,6 +302,7 @@ export function MobileShell030() {
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+      elderQuest={import.meta.env.VITE_SHRON_VOICES072==="1" && Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!packing&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">

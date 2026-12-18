@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker,create_async_engine
 from app.models.game import Character,HutRoom
+from app.domains.world import ridge067
 from app.domains.world.mire063 import initial,KEY,BOSS
 async def main():
  url=os.environ["DATABASE_URL"]
@@ -30,6 +31,11 @@ async def main():
    mire=initial()
    if sys.argv[2]=="warning": mire.update(discovered=True,atHut=False,status="prepare")
    elif sys.argv[2]=="return": mire.update(discovered=True,atHut=True,status="complete",defeated=[BOSS])
+   elif sys.argv[2]=="witness":
+    mire.update(discovered=True,atHut=True,status="complete",defeated=[BOSS],decision="restore",readyForNext=True)
+    ridge=ridge067.initial("restore")
+    ridge.update(step="complete",clues=["watch_ledger"],bossDefeated=True)
+    c.narrative={**c.narrative,ridge067.KEY:ridge}
    else: raise ValueError(sys.argv[2])
    c.narrative={**c.narrative,KEY:mire}
   await db.commit()
