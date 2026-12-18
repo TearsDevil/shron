@@ -15,6 +15,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
  const latest=useRef<P>({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
  latest.current={enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
  const [painted,markPainted]=useState(false);
+ const [actorPainted,markActorPainted]=useState(false);
  const [held,setHeld]=useState<string>();
  const [shieldHeld,setShieldHeld]=useState<string>();
  const [failed,markFailed]=useState<string[]>([]);
@@ -65,6 +66,13 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        return assets.get(path)!;
      };
      let arenaRequested=false;
+     const loadArena=()=>{
+       if(closed||arenaRequested)return;
+       arenaRequested=true;
+       void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
+     };
+     // A failed or hung core texture must never suppress unrelated art forever.
+     const arenaDeadline=window.setTimeout(loadArena,8000);
      let warmed:EnemyArtId|undefined, warmTimer:number|undefined, visualSent=false;
      let coreFrame=0;
      const optionalWarm=()=>{
@@ -74,6 +82,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
      let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0, reacted=0;
      let previousEvent:string|undefined;
+     let actorWasPainted=false;
      const tick=()=>{
        const current=latest.current;
        const now=performance.now();
@@ -89,7 +98,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
            if(texture){creature.texture=texture;rendered=shownPose;markPainted(true)}
-           else{creature.texture=Texture.EMPTY;markPainted(false)}
+           else{creature.texture=Texture.EMPTY;markPainted(false);loadArena()}
          });
        }
        const w=holder.clientWidth,h=holder.clientHeight;
@@ -118,11 +127,12 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
            texture:await load(heroFrame({model:"neutral",weapon:null,shield:null},"right","idle").url),
            art:heroFrame({model:"neutral",weapon:null,shield:null},"right","idle")
          }).then(({texture,art})=>{
-           if(!closed&&ticket===heroTicket&&texture){
+           if(closed||ticket!==heroTicket)return;
+           if(texture){
              hero.texture=texture;
              rigArt=art;
              hero.anchor.set(art.ground[0]/art.width,art.ground[1]/art.height);
-           }
+           }else loadArena();
          });
        }
        const heldArt=heldWeapon(current.hero,rigArt);
@@ -131,7 +141,9 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          weapon.texture=Texture.EMPTY;setHeld(undefined);
          const t=++weaponTicket;
          if(heldArt)void load(heldArt.url).then(texture=>{
-           if(!closed&&t===weaponTicket&&texture){weapon.texture=texture;setHeld(heldArt.code)}
+           if(closed||t!==weaponTicket)return;
+           if(texture){weapon.texture=texture;setHeld(heldArt.code)}
+           else loadArena();
          });
        }
        const shieldArt=heldShield(current.hero,rigArt);
@@ -140,11 +152,14 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          shield.texture=Texture.EMPTY;setShieldHeld(undefined);
          const t=++shieldTicket;
          if(shieldArt)void load(shieldArt.url).then(texture=>{
-           if(!closed&&t===shieldTicket&&texture){shield.texture=texture;setShieldHeld(shieldArt.code)}
+           if(closed||t!==shieldTicket)return;
+           if(texture){shield.texture=texture;setShieldHeld(shieldArt.code)}
+           else loadArena();
          });
        }
        actor.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
        heroShade.visible=actor.visible;
+       if(actorWasPainted!==actor.visible){actorWasPainted=actor.visible;markActorPainted(actor.visible)}
        if(actor.visible){
          actor.position.set(w*.21+(motion*w*poseRig.x)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.96);
          actor.scale.set(Math.min(w*.36/hero.texture.width,h*.55/hero.texture.height)*rigArt.scale*(1+push*(attacking?.08:0)));
@@ -173,10 +188,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          visualSent=true;
          coreFrame=window.requestAnimationFrame(()=>{if(!closed)latest.current.onVisualReady?.()});
        }
-       if(essential&&!arenaRequested){
-         arenaRequested=true;
-         void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
-       }
+       if(essential){window.clearTimeout(arenaDeadline);loadArena();}
        if(essential&&current.active&&warmed!==current.enemy&&optionalWarm()){
          warmed=current.enemy;
          const enemy=warmed;
@@ -208,21 +220,21 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
-     stop=()=>{window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);app.destroy(true,{children:true})};
-    }catch{if(!closed){stop();stop=()=>{};markPainted(false)}}
+     stop=()=>{window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);app.destroy(true,{children:true})};
+    }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
    return()=>{closed=true;stop()};
  },[]);
  return <div className="combat-stage" data-render={painted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
-   {!painted&&<div className="combat-stage-fallback">
-     {failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
+   {(!painted||!actorPainted)&&<div className="combat-stage-fallback">
+     {!painted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
        <path d="M37 217 49 150 66 137 65 98 52 68 74 75 82 44 101 65 141 65 163 43 171 78 193 71 179 100 177 131 196 147 207 216 185 217 167 191 152 225 91 225 73 191 59 217Z" fill="#222b24" stroke="#616c58" strokeWidth="3" strokeLinejoin="round"/>
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" decoding="async" fetchPriority="high" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>}
-     {(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
+     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" decoding="async" fetchPriority="high" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
+     {!actorPainted&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
         style={{"--held-angle":`${fallbackWeapon.angle}rad`} as CSSProperties} alt=""/>}
