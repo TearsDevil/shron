@@ -9,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   inventory:
+    if: ${{ !contains(github.event.head_commit.message, '[preflight-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -66,7 +67,7 @@ jobs:
           path: docs/044/screens
 
   voices_and_ridge:
-    if: ${{ !contains(github.event.head_commit.message, '[inventory-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[inventory-only]') && !contains(github.event.head_commit.message, '[preflight-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     services:
@@ -156,3 +157,16 @@ jobs:
           name: integrated075-voices-ridge
           path: artifacts/voices072
           retention-days: 3
+  natural_preflight:
+    if: ${{ contains(github.event.head_commit.message, '[preflight-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate the dormant natural-run configuration without database or browser
+        run: node --test qa/ridge071_natural_preflight.mjs
