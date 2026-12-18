@@ -5,7 +5,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker,create_async_engine
 from app.models.game import Character,HutRoom
 from app.domains.world import ridge067
-from app.domains.world.mire063 import initial,KEY,BOSS
+from app.domains.world.mire063 import initial,KEY,BOSS,REQUIRED,EPISODES
 async def main():
  url=os.environ["DATABASE_URL"]
  parsed=make_url(url)
@@ -29,7 +29,9 @@ async def main():
   room.is_unlocked=True
   if len(sys.argv)>2:
    mire=initial()
-   if sys.argv[2]=="warning": mire.update(discovered=True,atHut=False,status="prepare")
+   if sys.argv[2]=="warning":
+    mire.update(discovered=True, atHut=False, status="prepare", activeEnemy=BOSS, episode="sluice",
+                clues=sorted(REQUIRED), defeated=["bog_wraith"], visited=list(EPISODES))
    elif sys.argv[2]=="return": mire.update(discovered=True,atHut=True,status="complete",defeated=[BOSS])
    elif sys.argv[2]=="witness":
     mire.update(discovered=True,atHut=True,status="complete",defeated=[BOSS],decision="restore",readyForNext=True)
