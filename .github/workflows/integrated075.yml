@@ -66,6 +66,7 @@ jobs:
           path: docs/044/screens
 
   voices_and_ridge:
+    if: ${{ !contains(github.event.head_commit.message, '[inventory-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     services:

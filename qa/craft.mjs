@@ -282,7 +282,16 @@ try {
   await firstRoad.waitFor();
   if(process.env.FIRST_ROAD_SHOT)await shot("first-road");
   await page.locator(".layered .fixture .prop").first().waitFor();
-  assert.equal(await page.locator(".layered .prop").count(),5);
+  const hearthFixtures=page.locator(".layered .fixture");
+  assert.equal(await hearthFixtures.count(),5);
+  assert.equal(await page.locator(".layered .fixture:not(.chest) .prop").count(),4);
+  const chestProps=page.locator(".layered .fixture.chest .prop");
+  assert.equal(await chestProps.count(),2);
+  assert.deepEqual(await chestProps.evaluateAll(images=>images.map(img=>[img.getAttribute("src"),getComputedStyle(img).opacity])),[
+    ["/assets/071/e2-chest-closed.webp","1"],
+    ["/assets/071/e2-chest-open.webp","0"],
+  ]);
+  assert.equal(await page.locator(".layered .fixture.chest").getAttribute("aria-expanded"),"false");
   await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
   await page.locator(".layered img[src^='/assets/0511/']").evaluateAll(async imgs=>{
     if(imgs.length!==4)throw Error("D3 missing layers "+imgs.length);
@@ -298,7 +307,7 @@ try {
   assert.ok(await wallShelf.evaluate(el=>{
     const shelf=el.getBoundingClientRect(), scene=el.parentElement.getBoundingClientRect();
     const relativeY=(shelf.top-scene.top)/scene.height;
-    return relativeY>=.40 && relativeY<=.44 && shelf.left-scene.left<scene.width*.06;
+    return Math.abs(relativeY-.44)<=.006 && shelf.left-scene.left<scene.width*.06;
   }),"shelf should be below hanging herbs and on the left wall");
   const fixtures=await page.locator(".layered .stove,.layered .woodpile,.layered .chest").evaluateAll(nodes=>
     Object.fromEntries(nodes.map(el=>[el.classList.contains("woodpile")?"logs":el.classList.contains("stove")?"stove":"chest",
@@ -674,7 +683,14 @@ try {
     if(testLate)await page.route(hutPattern,delayLate);
     await page.locator(selector).click();
     await page.locator(".oak-modal").waitFor();
-    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"], .chest img.lid-open[data-open=true]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());const stock=page.locator(".coffer-tray .stock");
+    if(selector===".fixture.chest"){await page.locator('.chest img[src$="/open.png"], .chest img.lid-open[data-open=true]').waitFor({state:"attached"});await page.locator(".coffer-art").evaluate(img=>img.decode());
+      const layeredLid=page.locator(".layered .fixture.chest .lid-open");
+      if(await layeredLid.count()){
+        assert.equal(await layeredLid.evaluate(img=>getComputedStyle(img).opacity),"1");
+        assert.equal(await page.locator(".layered .fixture.chest .prop:not(.lid-open)").evaluate(img=>getComputedStyle(img).opacity),"0");
+        assert.equal(await page.locator(".layered .fixture.chest").getAttribute("aria-expanded"),"true");
+      }
+      const stock=page.locator(".coffer-tray .stock");
       await stock.waitFor();
       if(testLate){
         try {
