@@ -160,7 +160,9 @@ export const BagModal: React.FC = () => {
   if (!snapshot) return null;
   const items = snapshot.me.inventory.filter(item=>item.quantity>0);
   const slots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь"};
-  const slotOf=(i:typeof items[number])=>i.equipped_slot||catalog?.find(r=>r.code===i.template_code)?.slot;
+  // Same fallback as CraftingService.toggle_equip_item for legacy equipment.
+  const slotOf=(i:typeof items[number])=>i.equipped_slot||(["TOOL","ARMOR","WEAPON"].includes(i.category)?
+    catalog?.find(r=>r.code===i.template_code)?.slot||"MAIN_HAND":null);
   const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы"};
   const visible=(gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):
     items.filter(i=>!category||i.category===category)).sort((a,b)=>
@@ -208,7 +210,7 @@ export const BagModal: React.FC = () => {
           {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
           {current && [current].map((item) => {
               const title = <Goods code={item.template_code} name={item.genetics.custom_name||item.name} rarity={item.rarity}/>;
-              const equippable = Boolean(slotOf(item)) || (!catalog && ["TOOL","ARMOR","WEAPON"].includes(item.category));
+              const equippable = Boolean(slotOf(item));
               const salvageable =
                 (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&
                 !item.equipped_slot;
@@ -246,7 +248,7 @@ export const BagModal: React.FC = () => {
                           type="button"
                           className="iron-btn"
                           style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
-                          disabled={busy||(!item.equipped_slot&&item.max_durability>0&&!item.durability)} onClick={() => void perform(()=>toggleEquip(item.id, !item.equipped_slot))}
+                          disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={() => void perform(()=>toggleEquip(item.id, !item.equipped_slot))}
                         >
                           {item.equipped_slot ? "Снять" : "Надеть"}
                         </button>
