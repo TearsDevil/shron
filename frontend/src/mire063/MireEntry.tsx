@@ -53,7 +53,7 @@ export function MireEntry({token,viewerId,onClose,forced}:{
    else signal.addEventListener("abort",abort,{once:true});
    try{return await job.result;}finally{signal.removeEventListener("abort",abort);}
   },
-  send:(revision,action,options,signal)=>request<Mire>("/v063/mire/command",token,{revision,action,...options},signal),
+  send:(revision,action,options,signal,received)=>request<Mire>("/v063/mire/command",token,{revision,action,...options},signal,received),
  };
  return <Suspense fallback={<main className="mire-entry-loading" role="status" data-mire-loading>
   <div><img src="/assets/055/crest.png" alt=""/><span>Открываем старую гать…</span>

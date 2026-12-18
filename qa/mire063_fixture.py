@@ -26,7 +26,7 @@ async def main():
     else:
         assert os.environ.get("APP_ENV") == "development"
     assert url.hostname=="127.0.0.1" and re.fullmatch(r"/shron_mire063(?:_[a-z0-9_]+)?",url.path) and not url.query
-    assert tg in {1700630320,1700630390,1700630402}
+    assert tg in {1700630320,1700630390,1700630402} or (visual and tg==1700640320 and os.environ.get("SHRON_FAIL_WEAPON_ART")=="1")
     engine = create_async_engine(target)
     try:
         async with async_sessionmaker(engine)() as db:
@@ -62,7 +62,7 @@ async def main():
                         if i.equipped_slot=="MAIN_HAND":
                             i.equipped_slot=None
                     code, label = ("hunter_spear", "Копьё межи")
-                    if visual and tg == 1700630320:
+                    if visual and tg in {1700630320,1700640320}:
                         code, label = "knotted_cudgel", "Суковатая дубина"
                     if visual and tg == 1700630402:
                         code, label = "iron_cleaver", "Железный тесак"

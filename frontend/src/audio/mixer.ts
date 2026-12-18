@@ -21,6 +21,7 @@ const retiring=new Set<Voice>();
 const effects=new Set<Voice>();
 const last=new Map<string,number>();
 let score="",bed="",hidden=false;
+let playSceneMusic=true;
 const url=(name:string)=>"/assets/046/"+name+".mp3";
 export const volume=()=>({...levels});
 
@@ -105,11 +106,12 @@ function sync(channel:"music"|"ambient",name:string){
 }
 
 function refresh(){
-  sync("music",score);
+  if(playSceneMusic||!levels.music)sync("music",score);
   sync("ambient",bed);
 }
 
-export function scene(music:string,ambience:string){
+export function scene(music:string,ambience:string,options?:{deferMusic?:boolean}){
+  playSceneMusic=!options?.deferMusic;
   score=music;
   bed=ambience;
   refresh();

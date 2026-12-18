@@ -13,6 +13,20 @@
     "webp_bytes": 25726,
     "webp_sha256": "0cde1a8f7a6012da3d0f6b69e98fbe3c3e9704b50b140984acb82736f1c46723"
   },
+  "fisherman-F": {
+    "png_bytes": 1965371,
+    "png_sha256": "fb74a27841ff52c99d20ecc980f307113ad4afc3668174d2d3a073ed5375d959",
+    "transparent_percent": 59.5,
+    "webp_bytes": 30750,
+    "webp_sha256": "5ad036eb2a9d352f25e21b7090607513444246f00740920458ea3daec1447341"
+  },
+  "fisherman-M": {
+    "png_bytes": 2027527,
+    "png_sha256": "9faa6dc98a611cf3503c85368ce645f117b228a41ce1710f03d454ae53e5498e",
+    "transparent_percent": 52.8,
+    "webp_bytes": 37220,
+    "webp_sha256": "0de8cd0a343c7dbce2d1b720ed080b08b6bdc83fe6ac36bad88979eef3da75c4"
+  },
   "herbalist-F": {
     "png_bytes": 2134117,
     "png_sha256": "9dfbc829d92c8fcd4d296751aac61920fec139369b17a3780b5d54ed968ecb23",

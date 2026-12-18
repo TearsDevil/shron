@@ -24,7 +24,8 @@ function sign(id){
  p.set("hash",createHmac("sha256",secret).update([...p].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));return p.toString();
 }
 async function scenario(width,height){
- const id=1700630000+width,initData=sign(id);
+ const failedWeapon=process.env.SHRON_FAIL_WEAPON_ART==="1";
+ const id=1700630000+width+(failedWeapon?10000:0),initData=sign(id);
  const auth=await api.post("/auth/telegram",{data:{init_data:initData}});assert.equal(auth.status(),200,await auth.text());
  const token=(await auth.json()).access_token, headers={Authorization:"Bearer "+token};
  const read=async path=>{const r=await api.get(path,{headers});assert.equal(r.status(),200,await r.text());return r.json()};
@@ -71,6 +72,11 @@ async function scenario(width,height){
  const errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  page.on("response",r=>{if(r.status()>=400&&(/\.(webp|png|jpg)(\?|$)/i.test(r.url())))errors.push(r.url());});
+ let rejectedWeapon=0;
+ if(failedWeapon){
+  assert.equal(width,320);
+  await page.route("**/assets/043/knotted_cudgel.webp",r=>{rejectedWeapon++;return r.abort("failed");});
+ }
  await page.route("https://telegram.org/**",r=>r.fulfill({body:""}));
  await page.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:""}));
  await page.addInitScript(data=>{window.Telegram={WebApp:{initData:data,platform:"ios",ready(){},expand(){},
@@ -96,6 +102,7 @@ async function scenario(width,height){
   return next;
  };
  const select=id=>post(page.locator(`[data-choice="${id}"]`),id);
+ const failureArena=()=>failedWeapon?page.waitForResponse(r=>/\/assets\/arena-[^/]+\.webp/.test(r.url())&&r.ok()):null;
  const fight=async(take=false)=>{
    if(take){
      const supply=page.getByRole("button",{name:/^Взять:.*повязка/i}).first();
@@ -162,10 +169,23 @@ async function scenario(width,height){
   }
   s=await select("bypass_mavka");
   await page.locator('.mire-signal[data-signal="evidence"]').getByText("Новое знание").waitFor();
-  s=await select("approach_bolotnik");s=await fight();
+  s=await select("approach_bolotnik");
+  const arena=failureArena();
+  s=await fight();
   assert.equal(s.combat.hero.model,width===390?"female":"male");
   assert.equal(s.combat.loadout.weapon.code,{320:"knotted_cudgel",390:"hunter_spear",402:"iron_cleaver"}[width]);
   assert.equal(s.combat.loadout.shield?.code??null,width===402?"bark_buckler":null);
+  if(failedWeapon){
+   await arena;
+   assert.ok(rejectedWeapon>0);
+   await page.locator(".combat-stage[data-render=pixi] canvas").waitFor();
+   assert.equal(await page.locator("[data-held-weapon]").count(),0,"do not show a different weapon");
+   const next=await act("guard");
+   assert.equal(next.combat.round,2);
+   assert.deepEqual(errors,[]);
+   console.log("067: arena and authoritative guard survive failed equipped-weapon image");
+   return;
+  }
   console.log("065A loadout",width,s.combat.hero.model,s.combat.loadout.weapon.code,s.combat.loadout.shield?.code??"-");
   await page.locator(".combat-stage[data-render=pixi]").waitFor();await shot("04-bolotnik");
   if(width===390){

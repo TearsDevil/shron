@@ -4,6 +4,6 @@
   "status": "isolated_prototype_do_not_deploy",
   "revision": "0003_last_hearth",
   "requires": "0.6.6",
-  "baseline_candidate": "9ef158c9881c7c9d339f099ebc8134cf870a26cd",
+  "baseline_candidate": "1fc4b02b8da87cdeff488eb84fb6b5f56c0d5162",
   "changes": "Изолированное продолжение после Гатейника. Доступно только для разработки на выделенной loopback-базе, без миграций и изменения старых локаций."
 }

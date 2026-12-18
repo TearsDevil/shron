@@ -8,7 +8,7 @@ from PIL import Image
 
 ORIGINS = {
     "HUNTER": "hunter", "GUARD": "rogue_guardsman", "HERBALIST": "herbalist",
-    "CRAFTSMAN": "craftsman", "WANDERER": "wanderer",
+    "CRAFTSMAN": "craftsman", "WANDERER": "wanderer", "FISHERMAN": "fisherman",
 }
 
 
