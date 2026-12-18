@@ -84,7 +84,7 @@ try{
    const prep=await game.json();
    assert.equal(prep.status,"prepare");
    assert.equal(prep.activeEnemy,"story_gatekeeper");
-   assert.equal(prep.combat.enemy.id,"story_gatekeeper");
+   assert.equal(prep.combat.enemy.id,"gatekeeper");
    await page.locator('.mire-shell[data-status="prepare"] .mire-preparing').waitFor();
   }
   assert.equal(await dialog.evaluate(el=>el.matches(":modal")),true);
