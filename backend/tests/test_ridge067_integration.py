@@ -196,3 +196,26 @@ async def test_weapon_break_debits_physical_row_once_and_leaves_combat_playable(
     async with ss() as db:
         worn=await db.get(Item,weapon_id)
         assert worn and worn.durability==0 and worn.quantity==1
+
+
+async def test_real_boss_defeat_keeps_clues_and_requires_normal_recovery(isolated):
+    c,ss=isolated
+    id,h,old=await prepare(c,ss,"burn")
+    v=await get(c,h)
+    for act in ("talk","read_signal_track","depart","ridge_low","ridge_low","avoid","check_marks",
+                "avoid","trace_tracks","avoid","read_ledger","avoid","inspect_tower","prepare_boss"):
+        v=await go(c,h,v,act)
+    clues=v["clues"]
+    assert v["battle"]["enemy"]["id"]=="deaf_bellringer"
+    for _ in range(30):
+        if v["step"]!="battle":
+            break
+        v=await go(c,h,v,"guard")
+    assert v["step"]=="return" and v["clues"]==clues
+    v=await go(c,h,v,"home")
+    assert v["step"]=="paused" and v["clues"]==clues
+    assert (await post(c,h,v,"resume")).status_code==409
+    assert (await items_by_code(ss,id))[ridge067.TROPHY["code"]]==0
+    async with ss() as db:
+        character=await db.get(Character,id)
+        assert character.has_chill and character.narrative[mire063.KEY]==old
