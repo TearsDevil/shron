@@ -55,3 +55,5 @@ Production 0.6.6 «Живой герой», SHA `1fc4b02b8da87cdeff488eb84fb6b5f
 # HANDOFF.md
 
 Пакет `shron-v0.0.1.zip` подготовлен для аудита, переноса в репозиторий GitHub (`TearsDevil/shron`) и дальнейшего развития по дорожной карте. Секреты и `.env` в архив не включены.
+
+- Ветка 0.7.1: [контрольная точка избы](docs/SHRON_071_HEARTH_HANDOFF.md).
