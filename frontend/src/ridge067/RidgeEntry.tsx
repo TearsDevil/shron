@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from "react";
+import {VoicePoint} from "../voices072/VoicePoint";
 import {request} from "../api/client";
 import "./ridge.css";
 import {RidgeMapPlate,RidgeTerrain,RidgeTrophy} from "./RidgeArt";
@@ -101,6 +102,7 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
         {!b&&<details className="ridge-clues ridge-map-details" onToggle={e=>setMapOpen(e.currentTarget.open)}>
           <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}
         </details>}
+        {!b && <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         <p className="ridge-feedback" aria-live="polite">{b?.lastEvent??s.note}</p>
         <div className="ridge-actions" aria-busy={busy}>{list.map(choice=><button type="button" key={choice.id}

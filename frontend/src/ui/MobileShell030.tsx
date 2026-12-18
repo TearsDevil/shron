@@ -1,4 +1,5 @@
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
+import {VoicePoint} from "../voices072/VoicePoint";
 import {Talk} from "./Talk";
 import {MireConversation,MirePreparation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
@@ -301,6 +302,7 @@ export function MobileShell030() {
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+      elderQuest={import.meta.env.VITE_SHRON_VOICES072==="1" && Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!packing&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
@@ -321,7 +323,7 @@ export function MobileShell030() {
     </header>
 
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
-      mire={state.mire} busy={busy} send={command} close={()=>showMireTalk(false)}
+      mire={state.mire} voices={<VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);prepare(true)}}
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
@@ -340,6 +342,7 @@ export function MobileShell030() {
         <button onClick={()=>read(false)}>Вернуться</button></section>
     : state.done && packing ? <section className="story-panel prep expedition-panel journey-book">
         <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
+        <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         {(state.fever || state.alarm || state.poison>0 || state.recover>0) && <aside className="expedition-warning" aria-label="Перед выходом" role="status">
           {state.fever && <p>Лихорадка · расход сил на действия +25%</p>}
           {state.alarm && <p>Пепельный звон · на погосте опаснее</p>}
@@ -381,6 +384,7 @@ export function MobileShell030() {
     : talk ? <section key={state.revision} className="story-panel">
         <img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>
         <h2>{talk.speaker}</h2><p>{talk.narration}</p><p>{talk.text}</p>
+        <VoicePoint token={token} ids={["meet_borislav"]} version={state.revision}/>
         {talk.choices.map(c=><button key={c.id} disabled={busy} onClick={()=>command(c.id)}>{c.label}</button>)}
       </section>
     : <footer><button className="primary" disabled={busy} onClick={()=>command(state.action)}>{state.label}</button></footer>}
