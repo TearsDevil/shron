@@ -37,6 +37,13 @@ export const ridgePolicy=(battle,losing=false)=>{
  return [defend,"cover","guard","attack"].filter(Boolean).find(legal);
 };
 
+export async function waitForRidgeActions(page, state){
+ const terminal = state.step === "complete";
+ if(terminal) assert.deepEqual(state.choices, [], "Completed Ridge has no actions");
+ const panel = page.locator(".ridge-actions[aria-busy=false]");
+ await panel.waitFor({state:terminal?"hidden":"visible"});
+}
+
 export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,syncMain,metrics,heartbeat}){
  const started=Date.now();
  const q=metrics.ridge={status:"running",steps:[],actions:[],trips:0,defeats:0,retries:0,
@@ -65,7 +72,7 @@ export async function playRidge({page,api,headers,origin,read,shot,waitAndRest,s
   // Direct data remains assertions, never writes. Allow client transitions to
   // finish before choosing the next button even if the previous isn't removed.
   state=next;
-  await page.locator(".ridge-actions[aria-busy=false]").waitFor();
+  await waitForRidgeActions(page, next);
   q.actions.push(action);metrics.commands++;
   if(!q.steps.includes(next.step))q.steps.push(next.step);
   changes(before,await stock());
