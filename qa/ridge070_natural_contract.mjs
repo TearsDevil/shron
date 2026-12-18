@@ -23,9 +23,14 @@ test("terminal report reproduces old timeout and proceeds to receipt with new wa
  }};
  await assert.rejects(page.locator(".ridge-actions[aria-busy=false]").waitFor(),/old timeout/);
  await waitForRidgeActions(page,state);
- await assert.rejects(waitForRidgeActions(page,{...state,choices:[{id:"unexpected"}]}),/Completed Ridge has no actions/);
+ await assert.rejects(waitForRidgeActions(page,{...state,choices:[{id:"unexpected"}]}),/only optional inventory actions/);
 });
 test("nonterminal report still waits for visible actions",async()=>{
  const page={locator(){return {async waitFor(options){assert.deepEqual(options,{state:"visible"})}}}};
  await waitForRidgeActions(page,{step:"report",revision:67,choices:[{id:"report"}]});
+});
+
+test("completed ON route with optional crafting or undelivered findings waits for a visible panel",async()=>{
+ const page={locator(){return {async waitFor(options){assert.deepEqual(options,{state:"visible"})}}}};
+ await waitForRidgeActions(page,{step:"complete",revision:68,choices:[{id:"craft_cloak"},{id:"store_findings"}]});
 });
