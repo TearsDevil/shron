@@ -70,3 +70,14 @@ class WeatherTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_detour_shows_real_warmth_cost_and_quiets_path():
+    from app.domains.world.ridge_weather067 import detour
+    state=step_weather(initial_weather(),"ridge_high")
+    result=detour(state)
+    assert result["heat"]==state["heat"]-1
+    assert result["noise"]=="quiet" and result["visibility"]=="concealed" and result["sheltered"]
+    assert detour(state,windproof=True)["heat"]==state["heat"]
+    assert detour(result)==result
+    assert step_weather(result,"home")["returned"]

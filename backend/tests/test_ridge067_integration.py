@@ -132,3 +132,29 @@ async def test_flag_production_and_unreported_gate(isolated,monkeypatch):
     monkeypatch.setattr(settings,"app_env","production")
     assert not ridge067.isolated(make_url(os.environ["SHRON_TEST_DATABASE_URL"]))
     assert (await c.get(PATH,headers=h)).status_code in {401,404}
+
+
+async def test_supply_is_charged_once_for_same_revision(isolated):
+    c,ss=isolated
+    id,h,_=await prepare(c,ss,"restore")
+    async with ss() as db:
+        char=await db.get(Character,id)
+        db.add(Item(owner_char_id=id,hut_id=char.hut_id,template_code="field_wrap",
+                    quantity=2,category=ItemCategory.CONSUMABLE))
+        await db.commit()
+    v=await get(c,h)
+    for act in ("talk","read_signal_track","depart","ridge_high","face"):
+        v=await go(c,h,v,act)
+    assert (await post(c,h,v,"field_wrap")).status_code==409
+    assert (await items_by_code(ss,id))["field_wrap"]==2
+    for _ in range(5):
+        if v["battle"]["player"]["hp"]<v["battle"]["player"]["maxHp"]:
+            break
+        v=await go(c,h,v,"attack")
+    assert v["battle"]["player"]["hp"]<v["battle"]["player"]["maxHp"]
+    receipts=await asyncio.gather(post(c,h,v,"field_wrap"),post(c,h,v,"field_wrap"))
+    assert [a.status_code for a in receipts]==[200,200]
+    assert sum(a.json()["applied"] for a in receipts)==1
+    assert (await items_by_code(ss,id))["field_wrap"]==1
+    current=await get(c,h)
+    assert current["battle"]["revision"]==v["battle"]["revision"]+1

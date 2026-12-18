@@ -20,3 +20,41 @@
 .ridge-journey button:focus-visible{outline:2px solid #ffd585;outline-offset:1px}
 .ridge-feedback:empty{display:none}.ridge-hint,.ridge-feedback{color:#e4d7ba}.ridge-clues summary{min-height:44px;padding:10px 0}.ridge-reward{color:#ebc473}
 @media(min-height:760px){.ridge-frame{min-height:255px}}
+.ridge-journey{background:radial-gradient(ellipse at 50% 0,#29434a,#0e181d 65%);color:#f6ead0}
+.ridge-journey header{background:#12232bee;border-color:#53676b}
+.ridge-frame{display:flex;flex-direction:column;min-height:0;border-color:#617678;box-shadow:0 12px 24px #0005;border-radius:20px 20px 11px 11px}
+.ridge-landscape{background:linear-gradient(180deg,#1b30363d,#122229b0 60%,#122229),url("/assets/0510/stones.jpg") center 42%/cover}
+.ridge-journey[data-combat=true] .ridge-landscape{background:linear-gradient(180deg,#1124215e,#122229ed),url("/assets/042/bg_night_thicket.webp") center 48%/cover}
+.ridge-map{z-index:1;align-self:center;width:min(100%,360px);height:clamp(124px,28vh,193px);overflow:visible}
+.ridge-map .ridge-trail{fill:none;stroke:#e7ce9e;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 1px 2px #071118)}
+.ridge-map .ridge-shortcut{stroke:#dbe5e4;opacity:.67;stroke-dasharray:3 7}
+.ridge-map .ridge-shortcut.selected{stroke:#fbe2a1;opacity:1;stroke-width:4}
+.ridge-map circle{stroke:#e7ce9e;stroke-width:1.6;fill:#223237}.ridge-map .passed circle{fill:#917848}.ridge-map .current circle{fill:#ffd98e;stroke:#fff2c7;stroke-width:3}
+.ridge-map text{fill:#fff0cd;font:600 10px system-ui;paint-order:stroke;stroke:#111b20;stroke-width:3px;stroke-linejoin:round}
+.ridge-caption{background:linear-gradient(#14222999,#142229ef);padding:8px 11px 10px}
+.ridge-caption>small{font-weight:700;letter-spacing:.04em}
+.ridge-weather{padding:0 2px;gap:4px;justify-content:flex-start;border:0}
+.ridge-weather span{padding:3px 7px;border-radius:12px;background:#1a3037;border:1px solid #576d6e;font:600 11px/1.35 system-ui}
+.ridge-hint{padding:5px 8px;border-left:2px solid #8da6a8;font-size:13px}
+.ridge-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font:600 12px system-ui}
+.ridge-vitals progress{width:100%;height:7px;display:block;margin-top:3px;accent-color:#d98e62}
+.ridge-vitals label:first-child progress{accent-color:#95b392}
+.ridge-intent{display:grid;gap:2px;background:#492f26c7;border-left:3px solid #eac281;padding:5px 8px;font-size:13px}
+.ridge-actions{gap:7px}
+.ridge-actions button{background:linear-gradient(145deg,#34484c,#1c2929 65%);border:1px solid #718487;box-shadow:inset 0 0 0 2px #13242a66;display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:0 6px;border-radius:13px 5px 13px 5px}
+.ridge-actions button i{font:800 15px system-ui;color:#f0d091}
+.ridge-actions button small{grid-column:2;font-size:11px}
+.ridge-reward{display:flex;gap:10px;align-items:center;color:#ffdea0;background:linear-gradient(115deg,#51422c,#252827);border:1px solid #9a8050;padding:8px 10px;border-radius:6px 16px}
+.ridge-reward small{display:block;font-weight:800}.ridge-reward>b{font-size:26px}
+.ridge-art{position:absolute;inset:0 auto auto 0;width:100%;height:clamp(124px,28vh,193px);overflow:hidden;background:#2c3b3e}
+.ridge-art:not(.ridge-arena)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#121c2370,#11242c60 70%,#102126c0);pointer-events:none}
+.ridge-art.ridge-arena{position:relative;height:clamp(96px,24vh,198px)}
+.ridge-terrain{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;filter:brightness(.7)}
+.ridge-sprite{position:absolute;width:var(--sprite-width);height:auto;left:var(--sprite-x);top:var(--sprite-y);transform:translate(calc(-1 * var(--anchor-x)),calc(-1 * var(--anchor-y)));pointer-events:none}
+.ridge-sprite-tower{--sprite-width:94px;--sprite-x:76%;--sprite-y:58%;opacity:.82}
+.ridge-sprite-wall{--sprite-width:106px;--sprite-x:30%;--sprite-y:91%}
+.ridge-sprite-marker{--sprite-width:46px;--sprite-x:54%;--sprite-y:87%}
+.ridge-sprite-wolf{--sprite-width:clamp(124px,42vw,194px);--sprite-x:76%;--sprite-y:90%}
+.ridge-sprite-boss{--sprite-width:clamp(96px,24vh,183px);--sprite-x:69%;--sprite-y:90%}
+.ridge-arena-unknown{position:absolute;top:50%;left:69%;font:700 33px system-ui;color:#f4d293;text-shadow:0 2px 6px #000}
+.ridge-trophy-icon{width:44px;height:44px;object-fit:contain}
