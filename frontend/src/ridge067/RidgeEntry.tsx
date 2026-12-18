@@ -1,11 +1,11 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {request} from "../api/client";
 import "./ridge.css";
-import {RidgeTerrain,RidgeTrophy} from "./RidgeArt";
+import {RidgeMapPlate,RidgeTerrain,RidgeTrophy} from "./RidgeArt";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
-type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number};actions:Choice[];lastEvent?:string};
-type Ridge={revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;weather:{heat:number;maxHeat:number;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
+type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
+type Ridge={revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
 
 const stops=[
   {x:23,y:126,title:"Изба",steps:["briefing","tracks","supply"]},
@@ -34,6 +34,7 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
   const [s,set]=useState<Ridge>();
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
+  const [mapOpen,setMapOpen]=useState(false);
   const lock=useRef(false);
   const revision=useRef(-1);
   const load=useCallback(async(signal?:AbortSignal)=>{
@@ -79,7 +80,7 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
         </div>}
         <section className="ridge-frame">
           <div className="ridge-landscape" aria-hidden="true"/>
-          <RidgeTerrain step={s.step} enemy={b?.enemy} sheltered={s.weather.sheltered}/>
+          <RidgeTerrain step={s.step} enemy={b?.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
           {!b&&<RidgeMap current={routeIndex} route={s.weather.route}/>}
           <div className="ridge-caption">
             {!b&&<small>ТЕКУЩАЯ ЦЕЛЬ · {goal}</small>}
@@ -90,12 +91,16 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
                 <label>Герой {b.player.hp}/{b.player.maxHp}<progress max={b.player.maxHp} value={b.player.hp}/></label>
                 <label>Противник {b.enemy.hp}/{b.enemy.maxHp}<progress max={b.enemy.maxHp} value={b.enemy.hp}/></label>
                 <small>Силы {b.player.stamina}/{b.player.maxStamina}</small>
+                {b.player.weaponCondition!=null&&<small>{b.player.weaponCondition===0?"Оружие сломано · можно драться без него":`Прочность оружия: ${b.player.weaponCondition}`}</small>}
               </div>
               <p className="ridge-intent"><b>⚠ {b.enemy.intent.label}</b><span>{b.enemy.intent.tip}{b.opening&&" · Брешь открыта."}</span></p>
             </>:<p>{s.text}</p>}
           </div>
         </section>
         {s.away&&!b&&<p className="ridge-hint">≋ {s.weather.hint}</p>}
+        {!b&&<details className="ridge-clues ridge-map-details" onToggle={e=>setMapOpen(e.currentTarget.open)}>
+          <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}
+        </details>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         <p className="ridge-feedback" aria-live="polite">{b?.lastEvent??s.note}</p>
         <div className="ridge-actions" aria-busy={busy}>{list.map(choice=><button type="button" key={choice.id}

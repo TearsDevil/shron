@@ -58,3 +58,18 @@
 .ridge-sprite-boss{--sprite-width:clamp(96px,24vh,183px);--sprite-x:69%;--sprite-y:90%}
 .ridge-arena-unknown{position:absolute;top:50%;left:69%;font:700 33px system-ui;color:#f4d293;text-shadow:0 2px 6px #000}
 .ridge-trophy-icon{width:44px;height:44px;object-fit:contain}
+.ridge-sprite-foe{--sprite-width:clamp(94px,21vh,166px);--sprite-x:72%;--sprite-y:90%}
+.ridge-sprite-raven{--sprite-width:clamp(66px,22vw,99px);--sprite-x:70%;--sprite-y:66%}
+.ridge-portrait-p2{position:absolute;right:10px;bottom:8px;width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 3px 4px #101a20)}
+.ridge-fx-wind{position:absolute;inset:auto 0 0;width:100%;height:auto;opacity:.5;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.ridge-fx-wind{animation:ridge-breeze 5s ease-in-out infinite alternate}}
+@keyframes ridge-breeze{from{transform:translateX(-1%);opacity:.28}to{transform:translateX(1%);opacity:.57}}
+.ridge-map-details summary{color:#f1d8ae}
+.ridge-map-plate{margin:0 auto 6px;width:min(78%,240px);text-align:center}
+.ridge-map-plate img{width:100%;height:auto;display:block;border:1px solid #718487;border-radius:8px}
+.ridge-map-plate figcaption{font-size:12px;color:#ddd4ba;margin-top:3px}
+.ridge-map-original{position:relative}
+.ridge-map-original svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ridge-map-marked-trail{fill:none;stroke:#f6d69a;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:3 4}
+.ridge-map-original circle{fill:#243b45;stroke:#ffe8b5;stroke-width:2px;vector-effect:non-scaling-stroke}
+.ridge-map-original circle.current{fill:#ffe3a2;stroke:#fff9da}

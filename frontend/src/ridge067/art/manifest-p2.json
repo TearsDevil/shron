@@ -1,0 +1,336 @@
+{
+  "ridge_boss_defeated": {
+    "source": "ridge_boss_defeated.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "2fe894ef6d4c9c96dff23762a7e000ae07ecdcaad72b0dbac8327cfe885e493b",
+    "sourceAlphaBounds": [
+      87,
+      87,
+      881,
+      950
+    ],
+    "runtimeSize": [
+      768,
+      768
+    ],
+    "runtimeBytes": 85170,
+    "runtimeSHA256": "87ecc877bdcf6eed554eed7ffa7c0e258423401c4ad2da81bb3025698ee42f2f",
+    "runtimeAlphaBounds": [
+      65,
+      65,
+      661,
+      712
+    ],
+    "anchorPx": [
+      478,
+      689
+    ],
+    "sourceAnchor": [
+      638,
+      919
+    ],
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_boss_phase02": {
+    "source": "ridge_boss_phase02.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "aac29ef179d55753870ad91d701ea44b0457a236b7e3e64854a68598e33917e2",
+    "sourceAlphaBounds": [
+      103,
+      50,
+      861,
+      991
+    ],
+    "runtimeSize": [
+      768,
+      768
+    ],
+    "runtimeBytes": 88068,
+    "runtimeSHA256": "3a6f578c597d80029f1c14ec9035d38265d6070a7ee0462293a366a3a1b86edb",
+    "runtimeAlphaBounds": [
+      77,
+      37,
+      646,
+      744
+    ],
+    "anchorPx": [
+      378,
+      742
+    ],
+    "sourceAnchor": [
+      504,
+      989
+    ],
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_boss_phase03": {
+    "source": "ridge_boss_phase03.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "edfe2e25c063bb905c5206161b4cfd4a602580d614b9fb83a4519a8155846527",
+    "sourceAlphaBounds": [
+      160,
+      51,
+      929,
+      991
+    ],
+    "decision": "hold: handedness changes; overhead mallet switches sides anatomically"
+  },
+  "ridge_boss_portrait": {
+    "source": "ridge_boss_portrait.png",
+    "sourceSize": [
+      864,
+      1152
+    ],
+    "sourceSHA256": "efc90aaea216ba41aeee7886cee08051519687a57bb9ca59ae0afeae3d52ed0e",
+    "sourceAlphaBounds": [
+      23,
+      79,
+      864,
+      1152
+    ],
+    "runtimeSize": [
+      384,
+      512
+    ],
+    "runtimeBytes": 44708,
+    "runtimeSHA256": "fd8aa74c4d0dcc7048196829c5b1aee8d44c367b188c224d22a914ffa0402c1a",
+    "runtimeAlphaBounds": [
+      10,
+      35,
+      384,
+      512
+    ],
+    "anchorPx": [
+      194,
+      199
+    ],
+    "sourceAnchor": [
+      437,
+      448
+    ],
+    "decision": "preview pending in-game mobile QA",
+    "framing": "intentional right/bottom portrait crop; only in masked head-and-shoulders frame, not full arena"
+  },
+  "ridge_foe_frost_wanderer": {
+    "source": "ridge_foe_frost_wanderer.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "9a9f76f30ad697da57f0d98011c96de01297462f026d60e632ec3f9ef11a68c5",
+    "sourceAlphaBounds": [
+      204,
+      69,
+      796,
+      970
+    ],
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeBytes": 51414,
+    "runtimeSHA256": "1d2321580bc525ad6f5102e7fba965f98adbaae510b0dd670beda120d8e1d4c8",
+    "runtimeAlphaBounds": [
+      102,
+      34,
+      398,
+      485
+    ],
+    "anchorPx": [
+      279,
+      482
+    ],
+    "sourceAnchor": [
+      558,
+      963
+    ],
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_foe_lost_sentinel": {
+    "source": "ridge_foe_lost_sentinel.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "c045b44fae9475f488aeaca99bfab3d50247d4e8c95c1b6c0b53cfe4f0bd3d73",
+    "sourceAlphaBounds": [
+      220,
+      31,
+      754,
+      995
+    ],
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeBytes": 43920,
+    "runtimeSHA256": "c51493daf731c8119830186eeb8e9f54e286df25d970d478375dfbb5a09962b8",
+    "runtimeAlphaBounds": [
+      110,
+      15,
+      377,
+      498
+    ],
+    "anchorPx": [
+      262,
+      496
+    ],
+    "sourceAnchor": [
+      525,
+      991
+    ],
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_foe_raven": {
+    "source": "ridge_foe_raven.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "c5dc263852f279960190246eabffdfd8d3afb97a9577215e47e4fd446fe14ab7",
+    "sourceAlphaBounds": [
+      134,
+      121,
+      953,
+      950
+    ],
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeBytes": 40742,
+    "runtimeSHA256": "af4b064c0449b9d97d3e7ffd55bc23058c887eebb65818cef88bd09eb9bd4d86",
+    "runtimeAlphaBounds": [
+      67,
+      61,
+      477,
+      475
+    ],
+    "anchorPx": [
+      252,
+      474
+    ],
+    "sourceAnchor": [
+      503,
+      947
+    ],
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_foe_stone_guard": {
+    "source": "ridge_foe_stone_guard.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceSHA256": "facb567d5eee38fd1f35ea0f66a375cc6b66eb4b34d8cda76655827a985ee9f6",
+    "sourceAlphaBounds": [
+      126,
+      106,
+      924,
+      949
+    ],
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeBytes": 53460,
+    "runtimeSHA256": "5ddb81a6bafaa64e824514833e01ef96a796f0b98a133124a474b09866fdaa5c",
+    "runtimeAlphaBounds": [
+      63,
+      53,
+      462,
+      475
+    ],
+    "anchorPx": [
+      257,
+      474
+    ],
+    "sourceAnchor": [
+      514,
+      947
+    ],
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_fx_wind_v2": {
+    "source": "ridge_fx_wind_v2.png",
+    "sourceSize": [
+      1344,
+      756
+    ],
+    "sourceSHA256": "551007d98bb7db1b2455347cb82858ce812cb221583865a7706482c10a6e5e38",
+    "sourceAlphaBounds": [
+      81,
+      179,
+      1253,
+      601
+    ],
+    "runtimeSize": [
+      512,
+      256
+    ],
+    "runtimeBytes": 23934,
+    "runtimeSHA256": "f53bc17efb897c4a146582fcf4f54a53a9f3eca8d6fa181d038daf74112ea8ba",
+    "runtimeAlphaBounds": [
+      101,
+      76,
+      404,
+      181
+    ],
+    "anchorPx": [
+      256,
+      128
+    ],
+    "sourceAnchor": null,
+    "decision": "preview pending in-game mobile QA"
+  },
+  "ridge_map_plate_v2": {
+    "source": "ridge_map_plate_v2.jpg",
+    "sourceSize": [
+      864,
+      1152
+    ],
+    "sourceSHA256": "816acdde006722c09bf0d229fc8a8ad23c4c9acfbf075f2b5e439ffe130e4a04",
+    "sourceAlphaBounds": null,
+    "runtimeSize": [
+      768,
+      1024
+    ],
+    "runtimeBytes": 168046,
+    "runtimeSHA256": "55dee18b2e8f8cfa29306ff14e42aaf7cb4c1773a0cec1ab8be4710ddcf64d40",
+    "runtimeAlphaBounds": null,
+    "anchorPx": null,
+    "sourceAnchor": null,
+    "decision": "preview pending in-game mobile QA",
+    "mapLandmarksNormalized": {
+      "entry": [
+        0.46,
+        0.91
+      ],
+      "split": [
+        0.44,
+        0.72
+      ],
+      "markers": [
+        0.33,
+        0.58
+      ],
+      "watch": [
+        0.74,
+        0.44
+      ],
+      "tower": [
+        0.54,
+        0.18
+      ]
+    }
+  }
+}
