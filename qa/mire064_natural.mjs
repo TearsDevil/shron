@@ -8,9 +8,23 @@ import {join} from "node:path";
 import {chromium,request} from "playwright-core";
 
 const bot="123456:LOCAL_TEST_BOT";
+const ridge=process.env.SHRON_NATURAL_RIDGE==="1";
 const db=new URL(process.env.DATABASE_URL);
-assert.ok(db.hostname==="127.0.0.1"&&!db.search&&/^\/shron_release064(?:_[a-z0-9_]+)?$/.test(db.pathname));
-assert.equal(process.env.APP_ENV,"production");assert.equal(process.env.MIRE063_MODE,"on");assert.equal(process.env.ENABLE_MIRE063_LIVE,"true");assert.equal(process.env.BOT_TOKEN,bot);
+assert.equal(db.protocol,"postgresql+asyncpg:");
+assert.ok(db.hostname==="127.0.0.1"&&!db.search&&!db.hash);
+if(ridge){
+ assert.equal(db.pathname,"/shron_mire063_ridge067");
+ assert.equal(process.env.APP_ENV,"development");
+ assert.equal(process.env.ENABLE_RIDGE067,"true");
+ assert.equal(process.env.SHRON_MIRE_WIDTH,"390","Opt-in E2 runs one mobile viewport");
+ assert.ok(!process.env.SHRON_MIRE_RESTART_SIGNAL);
+}else{
+ assert.ok(/^\/shron_release064(?:_[a-z0-9_]+)?$/.test(db.pathname));
+ assert.equal(process.env.APP_ENV,"production");
+ assert.equal(process.env.ENABLE_MIRE063_LIVE,"true");
+}
+assert.equal(process.env.MIRE063_MODE,"on");
+assert.equal(process.env.BOT_TOKEN,bot);
 assert.ok(!process.env.SHRON_IDLE_CLOCK);
 const idleBudget=Number(process.env.SHRON_RELEASE_IDLE_BUDGET??1200);
 assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=7200);
@@ -19,7 +33,10 @@ const cards=cfg("expeditions_045.json"), shallow=cfg("survival_042.json");
 const recipe=cfg("recipes_riddles.json").recipes;
 const origin=process.env.SHRON_RELEASE_ORIGIN??"http://127.0.0.1:58064";
 const apiUrl=origin;
-for(const u of [origin,apiUrl])assert.equal(new URL(u).hostname,"127.0.0.1");
+for(const u of [origin,apiUrl]){
+ const url=new URL(u);
+ assert.ok(url.protocol==="http:"&&url.hostname==="127.0.0.1"&&url.port&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==="/");
+}
 const out=process.argv[2];
 if(out)mkdirSync(out,{recursive:true});
 const binary=process.env.CHROME?{args:[],executablePath:async()=>process.env.CHROME}:(await import("@sparticuz/chromium")).default;
@@ -35,6 +52,10 @@ async function scenario(width,height){
  const started=performance.now(),metrics={width,height,commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
   reportedLoot:{},crafted:[],turns:[],stalls:[],chosenMaterials:{},timeLog:[]};
  const tally=(key,n)=>metrics.reportedLoot[key]=(metrics.reportedLoot[key]??0)+n;
+ const heartbeat=(point)=>{if(ridge&&out){
+    metrics.currentCheckpoint=point;metrics.wallElapsedSeconds=Math.round((performance.now()-started)/1000);
+    writeFileSync(join(out,width+"-release-natural-metrics.json"),JSON.stringify(metrics,null,2));
+ }};
  const auth=await api.post("/auth/telegram",{data:{init_data:initData}});assert.equal(auth.status(),200,await auth.text());
  const token=(await auth.json()).access_token, headers={Authorization:"Bearer "+token};
  const read=async path=>{const r=await api.get(path,{headers});assert.equal(r.status(),200,await r.text());return r.json()};
@@ -63,6 +84,12 @@ async function scenario(width,height){
  };
  try {
  let main=await read("/v030/snapshot");
+ if(ridge){
+    assert.equal(main.revision,0,"Start E2 proof from an unused new synthetic hero");
+    assert.ok(!main.done&&main.presets?.length,"The new synthetic hero must still need creation");
+    const inaccessible=await api.get("/v067/ridge",{headers});
+    assert.equal(inaccessible.status(),404,"Ridge must be locked before natural first-chapter completion");
+ }
  main=await command(main,"preset_f_herbalist_0",{name:"Ива",origin:"herbalist",motive:"Раскрыть тайну Мора"});
  for(let n=0;n<45&&!main.done;n++){
   if(main.edge){
@@ -75,6 +102,7 @@ async function scenario(width,height){
   }
  }
  assert.ok(main.done&&main.flags.includes("first_night_survived"),JSON.stringify(main));
+ heartbeat("first-night-complete");
  const hut=async()=> (await read("/hut/snapshot")).me;
  const quant=(m,key)=>m.inventory.filter(x=>x.template_code===key).reduce((sum,x)=>sum+x.quantity,0);
  const move=async(path,data)=>{
@@ -95,6 +123,7 @@ async function scenario(width,height){
    const seconds=Math.min(120,need);
    metrics.idleSeconds+=seconds;metrics.timeLog.push({seconds,reason});
    console.log("REAL REST",width,reason,seconds,"cumulative",metrics.idleSeconds);
+   heartbeat("real-wait:"+reason);
    await new Promise(resolve=>setTimeout(resolve,seconds*1000+50));
    main=await command(main,"rest");
   }
@@ -369,8 +398,19 @@ async function scenario(width,height){
   const summary=await read("/hut/snapshot");
   await status("after-boss");
   assert.equal(summary.me.inventory.filter(i=>i.template_code===s.trophy.code).reduce((n,i)=>n+i.quantity,0),1);
+  if(ridge){
+   metrics.mireReceipt={revision:s.revision,decision:s.decision,trophy:s.trophy.code,quantity:1};
+   const {playRidge}=await import("./ridge068_natural.mjs");
+   heartbeat("first-chapter-complete");
+   await playRidge({page,api,headers,origin,read,shot,waitAndRest,metrics,heartbeat,
+      syncMain:async()=>main=await read("/v030/snapshot")});
+  }
   assert.deepEqual(errors,[]);
   console.log(`${width}×${height} real tutorial, first road, Mire, all three Gatekeeper phases, ${s.decision}, unique trophy`);
+ }catch(error){
+   metrics.error=error.message;
+   await shot("natural-last-observed").catch(()=>{});
+   throw error;
  }finally{
    metrics.wallElapsedSeconds=Math.round((performance.now()-started)/1000);
    metrics.activeElapsedSeconds=Math.max(0,metrics.wallElapsedSeconds-metrics.idleSeconds);
