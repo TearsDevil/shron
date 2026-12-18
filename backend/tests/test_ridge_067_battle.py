@@ -83,6 +83,41 @@ class DryRidgeBattleTests(unittest.TestCase):
         next_ = battle.advance(state, "attack")
         self.assertEqual(next_["status"], "defeat")
 
+    def test_supply_budget_caps_and_can_be_rehydrated(self):
+        for kit in ({"tonic": 4}, {"field_wrap": -1}, {"tonic": True}, {"other": 1}):
+            with self.assertRaises(ValueError):
+                battle.start(battle.BOSS, hp=68, supplies=kit)
+        state = battle.start("slope_wolf", hp=68, seed=3, supplies={"field_wrap": 1, "tonic": 1})
+        with self.assertRaises(ValueError):
+            battle.advance(state, "field_wrap")
+        state["hp"] = 30
+        first = battle.advance(json.loads(json.dumps(state)), "field_wrap")
+        self.assertEqual((first["hp"], first["supplies"]["field_wrap"]), (46, 0))
+        self.assertEqual(state["supplies"]["field_wrap"], 1)
+        with self.assertRaises(ValueError):
+            battle.advance(first, "field_wrap")
+        second = battle.advance(first, "tonic")
+        self.assertEqual((second["hp"], second["supplies"]["tonic"]), (53, 0))
+        dead = battle.advance(battle.start(battle.BOSS, hp=1, supplies={"tonic": 1}), "heavy")
+        with self.assertRaises(ValueError):
+            battle.advance(dead, "tonic")
+        restart = battle.start(battle.BOSS, hp=68, supplies={})
+        self.assertEqual((restart["revision"], restart["phase"]), (0, 1))
+        self.assertNotIn("tonic", {a["id"] for a in battle.view(restart)["actions"]})
+
+    def test_dodge_cost_and_no_area_attack_immunity(self):
+        for style, cost in (("quick", 3), ("balanced", 5), ("heavy", 7)):
+            state = battle.start("slope_wolf", hp=68, style=style)
+            after = battle.advance(state, "dodge")
+            self.assertEqual((after["hp"], after["stamina"], after["opening"]), (68, 40-cost, True))
+        state = battle.start(battle.BOSS, hp=68)
+        state["phase"] = 2
+        self.assertEqual(battle.view(state)["enemy"]["intent"]["id"], "bell")
+        self.assertEqual(battle.advance(state, "dodge")["hp"], 45)
+        self.assertEqual(battle.advance(state, "cover")["hp"], 68)
+        del state["supplies"]
+        self.assertNotIn("field_wrap", {a["id"] for a in battle.view(state)["actions"]})
+
 
 if __name__ == "__main__":
     unittest.main()

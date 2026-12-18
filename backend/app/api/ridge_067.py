@@ -79,6 +79,26 @@ async def craft(db,char,action,items):
                 genetics={"custom_name":name,"ridgeCraft":True}))
 
 
+RIDGE_SUPPLIES = ("field_wrap","tonic")
+
+
+def available_supply(items,code):
+    return next((row for row in items if row.template_code==code and row.category==ItemCategory.CONSUMABLE
+                 and not row.equipped_slot and row.quantity>0),None)
+
+
+def supply_pack(items):
+    left=3
+    pack={}
+    for code in RIDGE_SUPPLIES:
+        size=sum(row.quantity for row in items if row.template_code==code and row.category==ItemCategory.CONSUMABLE
+                 and not row.equipped_slot and row.quantity>0)
+        if count:=min(size,left):
+            pack[code]=count
+            left-=count
+    return pack
+
+
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
     revision: int = Field(strict=True,ge=0)
@@ -108,6 +128,11 @@ def view(s, items, *, applied=False):
     if any(i.template_code=="ridge_trail_marker" and i.quantity>0 for i in items) and s.get("approach"):
         hud["hint"]+=" Своя метка отмечает знакомую сторону спуска."
     allowed += inventory_choices(s,items)
+    for act in allowed:
+        if act["id"]=="avoid":
+            loss=wx["heat"]-weather.detour(wx,windproof=windproof)["heat"]
+            act["note"]="Тихий обход; тепло "+("−1" if loss else "не тратится")+"."
+    packed=supply_pack(items) if s["step"] in {"supply","tower_prep","paused"} else None
     title,body = ch.SCENES[s["step"]]
     if s["step"]=="briefing":
         title,body,*_=ch.BRANCHES[s["firstDecision"]]
@@ -119,7 +144,7 @@ def view(s, items, *, applied=False):
     clues = [ch.CLUES.get(k,k) for k in s["clues"]]
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
             "objective":ch.GOALS[s["step"]],"visited":s["visited"],"approach":s.get("approach"),
-            "choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
+            "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             "battle":fight.view(s["battle"]) if s["battle"] else None,
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
             "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
@@ -171,10 +196,18 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         require(hut is not None and hut.id==char.hut_id,"Состав избы изменился")
     if s["step"]=="battle":
         require(s["away"] and char.status==CharacterStatus.EXPEDITION,"Схватка не началась")
+        bit=None
+        if action in RIDGE_SUPPLIES:
+            bit=available_supply(items,action)
+            require(bit is not None,"Припас закончился или не взят")
         try:
             s["battle"] = fight.advance(s["battle"],action)
         except ValueError as exc:
             raise HTTPException(409,str(exc)) from exc
+        if bit is not None:
+            bit.quantity-=1
+            if bit.quantity==0:
+                await db.delete(bit)
         b=s["battle"]
         char.hp=min(char.max_hp,max(1,b["hp"]))
         char.stamina=min(char.max_stamina,b["stamina"])
@@ -247,7 +280,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 route=s.get("battleApproach",route)
             cold_cost=2 if env["heat"]==0 else 0
             s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
-                                   seed=(char.id.int+s["revision"])%12,style=style)
+                                   seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items))
+            s["battle"]["maxHp"]=char.max_hp
             ch.change(s,"battle")
         elif action=="check_marks":
             ch.remember(s,"clues","mark_rune")
