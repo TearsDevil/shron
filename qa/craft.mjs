@@ -601,18 +601,18 @@ try {
       const fs=await import("node:fs");
       const dir=fs.mkdtempSync(process.env.RUNNER_TEMP+"/shron-treasures-");
       const frames=[];
-      let last=0;
+      let last=0, accepting=true;
       metric.on("Page.screencastFrame",({data,sessionId,metadata})=>{
         void metric.send("Page.screencastFrameAck",{sessionId}).catch(()=>{});
         const t=metadata.timestamp||Date.now()/1000;
-        if(frames.length>=400||t-last<0.11)return;
+        if(!accepting||frames.length>=400||t-last<0.11)return;
         last=t;
         const path=dir+"/"+frames.length+".jpg";
         fs.writeFileSync(path,Buffer.from(data,"base64"));
         frames.push({path,t});
       });
       await metric.send("Page.startScreencast",{format:"jpeg",quality:65,maxWidth:390,maxHeight:844,everyNthFrame:2});
-      page.treasuresRecorder={fs,dir,frames};
+      page.treasuresRecorder={fs,dir,frames,stop:()=>{accepting=false}};
     }catch(e){console.warn("Optional recording unavailable:",e.message)}
   }
   await page.locator(".home .bag").click();
@@ -847,7 +847,8 @@ try {
   await receipt.getByText("Готово · в рюкзаке").waitFor();
   await shot("bench-made");
   if(page.treasuresRecorder){
-    const {fs,dir,frames}=page.treasuresRecorder;
+    const {fs,dir,frames,stop}=page.treasuresRecorder;
+    stop();
     try{
       await metric.send("Page.stopScreencast");
       if(frames.length>4){
