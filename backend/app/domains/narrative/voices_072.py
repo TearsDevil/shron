@@ -117,6 +117,7 @@ def gatekeeper_prepared(raw):
     saved = raw.get(mire063.KEY)
     return bool(isinstance(saved, dict) and saved.get("status") == "prepare"
                 and saved.get("atHut") is False and saved.get("discovered") is True
+                and saved.get("activeEnemy") == mire063.BOSS
                 and mire063.BOSS not in (saved.get("defeated") or ()))
 
 

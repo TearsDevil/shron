@@ -182,9 +182,10 @@ def test_gatekeeper_voice_only_in_canonical_preparation():
     state=voices.saved({})
     available={"gatekeeper_warning":True}
     canonical=mire063.initial()
-    canonical.update(status="prepare",atHut=False,discovered=True)
+    canonical.update(status="prepare",atHut=False,discovered=True,activeEnemy=mire063.BOSS)
     for saved, speaker in [
         (canonical,"Гатейник"),
+        ({**canonical,"activeEnemy":None},"Герой"),
         ({**canonical,"status":"investigation"},"Герой"),
         ({**canonical,"status":"combat"},"Герой"),
         ({**canonical,"atHut":True},"Герой"),
