@@ -1,0 +1,454 @@
+{
+  "coordinate_space": "native 832x1248, no translation",
+  "opacity_threshold": 128,
+  "anchors": {
+    "foot": [
+      406,
+      1186
+    ],
+    "grip": [
+      650,
+      785
+    ],
+    "shield": [
+      504,
+      692
+    ]
+  },
+  "layers": {
+    "body": {
+      "file": "E8_MALE_IDLE_BODY.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1744526,
+      "sha256": "7eae0a06c81cc19bfeb3ac543bbcf39a9dfb89ccb6489c7e24b185ae6e3643c9",
+      "opaque_bbox_exclusive": [
+        177,
+        93,
+        681,
+        1165
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 0,
+        "shield": 255
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            470,
+            1155
+          ],
+          "distance": 71.11
+        },
+        "grip": {
+          "xy": [
+            568,
+            821
+          ],
+          "distance": 89.55
+        },
+        "shield": {
+          "xy": [
+            504,
+            692
+          ],
+          "distance": 0.0
+        }
+      }
+    },
+    "hand": {
+      "file": "E8_IDLE_FOREGROUND_HAND.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1598536,
+      "sha256": "c1e04e2a08ea109acbb6a1d2beeb57c98baec24522d5573431b591548fda6d5f",
+      "opaque_bbox_exclusive": [
+        0,
+        508,
+        706,
+        1159
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 255,
+        "shield": 255
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            302,
+            1029
+          ],
+          "distance": 188.32
+        },
+        "grip": {
+          "xy": [
+            650,
+            785
+          ],
+          "distance": 0.0
+        },
+        "shield": {
+          "xy": [
+            504,
+            692
+          ],
+          "distance": 0.0
+        }
+      }
+    },
+    "shield": {
+      "file": "E8_IDLE_SHIELD.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1787586,
+      "sha256": "6da363e28345a42482449b16b35805681f43f3b8a55aaae604070d906ff8d839",
+      "opaque_bbox_exclusive": [
+        83,
+        207,
+        749,
+        1042
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 255,
+        "shield": 255
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            410,
+            1041
+          ],
+          "distance": 145.06
+        },
+        "grip": {
+          "xy": [
+            650,
+            785
+          ],
+          "distance": 0.0
+        },
+        "shield": {
+          "xy": [
+            504,
+            692
+          ],
+          "distance": 0.0
+        }
+      }
+    },
+    "club": {
+      "file": "E8_IDLE_WEAPON_CLUB.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1488657,
+      "sha256": "333b49b5c5be8dafbe56eb46bad10a7ce73c9d1f2d09881e99b40306d95a60fa",
+      "opaque_bbox_exclusive": [
+        116,
+        91,
+        699,
+        1164
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 0,
+        "shield": 255
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            586,
+            1143
+          ],
+          "distance": 185.06
+        },
+        "grip": {
+          "xy": [
+            565,
+            820
+          ],
+          "distance": 91.92
+        },
+        "shield": {
+          "xy": [
+            504,
+            692
+          ],
+          "distance": 0.0
+        }
+      },
+      "hand_overlap_near_grip_area625": 0,
+      "hand_overlap_anywhere": 50339
+    },
+    "spear": {
+      "file": "E8_IDLE_WEAPON_SPEAR.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1433960,
+      "sha256": "99fc4020edb5e1ee24dd888003cb9cbdcbeaf6aa2e2ed9498be4f1fff8b6d0dd",
+      "opaque_bbox_exclusive": [
+        110,
+        83,
+        737,
+        1169
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 0,
+        "shield": 0
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            637,
+            1069
+          ],
+          "distance": 258.94
+        },
+        "grip": {
+          "xy": [
+            560,
+            829
+          ],
+          "distance": 100.18
+        },
+        "shield": {
+          "xy": [
+            484,
+            701
+          ],
+          "distance": 21.93
+        }
+      },
+      "hand_overlap_near_grip_area625": 0,
+      "hand_overlap_anywhere": 21650
+    },
+    "cleaver": {
+      "file": "E8_IDLE_WEAPON_CLEAVER.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1516104,
+      "sha256": "433fe3d89a16b84ec8dfe5142a24b0bb8b5d7c51a8632fca7d08cac67d2b9185",
+      "opaque_bbox_exclusive": [
+        140,
+        95,
+        703,
+        1164
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 0,
+        "shield": 255
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            570,
+            1145
+          ],
+          "distance": 169.05
+        },
+        "grip": {
+          "xy": [
+            580,
+            772
+          ],
+          "distance": 71.2
+        },
+        "shield": {
+          "xy": [
+            504,
+            692
+          ],
+          "distance": 0.0
+        }
+      },
+      "hand_overlap_near_grip_area625": 0,
+      "hand_overlap_anywhere": 66197
+    },
+    "axe": {
+      "file": "E8_IDLE_WEAPON_AXE.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1444385,
+      "sha256": "32cac96d1c38667ec87710bfa3eb0cd00f498682211ca3e963efd52c1fb733ea",
+      "opaque_bbox_exclusive": [
+        328,
+        299,
+        786,
+        827
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 0,
+        "shield": 0
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            377,
+            826
+          ],
+          "distance": 361.17
+        },
+        "grip": {
+          "xy": [
+            462,
+            663
+          ],
+          "distance": 224.12
+        },
+        "shield": {
+          "xy": [
+            462,
+            663
+          ],
+          "distance": 51.04
+        }
+      },
+      "hand_overlap_near_grip_area625": 0,
+      "hand_overlap_anywhere": 22763
+    },
+    "hammer": {
+      "file": "E8_IDLE_WEAPON_HAMMER.png",
+      "format": "PNG",
+      "dimensions": [
+        832,
+        1248
+      ],
+      "mode": "RGBA",
+      "bytes": 1468426,
+      "sha256": "438b226b904423cafaf4ae58dd56e2873f600b4441cefa7d8892e6194c8ad646",
+      "opaque_bbox_exclusive": [
+        132,
+        78,
+        644,
+        1166
+      ],
+      "alpha_at_anchors": {
+        "foot": 0,
+        "grip": 0,
+        "shield": 255
+      },
+      "nearest_opacity_128": {
+        "foot": {
+          "xy": [
+            537,
+            1114
+          ],
+          "distance": 149.48
+        },
+        "grip": {
+          "xy": [
+            552,
+            797
+          ],
+          "distance": 98.73
+        },
+        "shield": {
+          "xy": [
+            504,
+            692
+          ],
+          "distance": 0.0
+        }
+      },
+      "hand_overlap_near_grip_area625": 0,
+      "hand_overlap_anywhere": 40342
+    }
+  },
+  "cases": [
+    {
+      "name": "Без оружия и щита",
+      "layers": [
+        "body"
+      ]
+    },
+    {
+      "name": "Дубина · с кистью",
+      "layers": [
+        "body",
+        "club",
+        "hand"
+      ]
+    },
+    {
+      "name": "Копьё · с кистью",
+      "layers": [
+        "body",
+        "spear",
+        "hand"
+      ]
+    },
+    {
+      "name": "Тесак · с кистью",
+      "layers": [
+        "body",
+        "cleaver",
+        "hand"
+      ]
+    },
+    {
+      "name": "Топор · эксперимент",
+      "layers": [
+        "body",
+        "axe",
+        "hand"
+      ]
+    },
+    {
+      "name": "Молот · эксперимент",
+      "layers": [
+        "body",
+        "hammer",
+        "hand"
+      ]
+    },
+    {
+      "name": "Только щит",
+      "layers": [
+        "body",
+        "shield"
+      ]
+    },
+    {
+      "name": "Копьё + щит + кисть",
+      "layers": [
+        "body",
+        "spear",
+        "shield",
+        "hand"
+      ]
+    }
+  ]
+}
