@@ -130,7 +130,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        <button type="button" className="iron-btn" disabled={busy||issue.available<1} onClick={()=>act("take_branch")}>Взять один в сумку</button>}</>:<p>Выдача пока недоступна</p>}
      </div>:<>
        {mode===2&&<p>Выбери материал из своей сумки</p>}
-       <div className="pack-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
+       <div className="stock pack-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
          {!entries.length&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
          {entries.map(([k,n])=><button type="button" className="pack-tile" key={k} disabled={busy}
            aria-label={itemName(k)+" ×"+n} aria-pressed={k===chosen} onClick={()=>pick(chosen===k?"":k)}>

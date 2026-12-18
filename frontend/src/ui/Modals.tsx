@@ -148,7 +148,7 @@ export const BagModal: React.FC = () => {
   const [busy,lock]=useState(false);
   const pending=React.useRef(false);
   const [category,setCategory]=useState("");
-  const [sort,setSort]=useState("name");
+  const [sort,setSort]=useState("original");
   const [slot,filter]=useState("");
   const catalog=useGameStore(s=>s.craftingBook?.catalog);
   async function perform(action:()=>Promise<void>){
@@ -164,7 +164,7 @@ export const BagModal: React.FC = () => {
   const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы"};
   const visible=(gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):
     items.filter(i=>!category||i.category===category)).sort((a,b)=>
-    (sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id));
+    sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id));
   const current=visible.find(i=>i.id===selected);
   const gridTitle=gear?(slot?slots[slot]:"Всё снаряжение"):"В сумке";
   const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" data-equipped={!!item.equipped_slot} data-trophy={["mire_gatekeeper_sign","ridge_cracked_clapper"].includes(item.template_code)} data-broken={item.max_durability>0&&item.durability===0&&["WEAPON","ARMOR","TOOL"].includes(item.category)} aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
@@ -201,7 +201,7 @@ export const BagModal: React.FC = () => {
               {Array.from(new Set(items.map(i=>i.category))).map(c=><option key={c} value={c}>{categories[c]??"Особое · "+c}</option>)}
             </select></label>
             <label>Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
-              <option value="name">По названию</option><option value="quantity">По количеству</option>
+              <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option>
             </select></label>
           </div>}
           {!!visible.length&&<div className="pack-grid">{visible.map(tile)}</div>}
