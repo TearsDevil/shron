@@ -1,0 +1,94 @@
+name: SHR-DEV-075 Paired performance
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test
+          POSTGRES_DB: shron_mire063_ridge067
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres -d shron_mire063_ridge067" --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      MIRE063_MODE: "on"
+      ENABLE_VOICES072: "true"
+      ENABLE_RIDGE067: "true"
+      SECRET_KEY: shron075-only-disposable-perf-ci
+      BOT_TOKEN: 123456:LOCAL_TEST_BOT
+      DATABASE_URL: postgresql+asyncpg://postgres:local-test@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_PERF_BASELINE: http://127.0.0.1:58073
+      SHRON_PERF_CANDIDATE: http://127.0.0.1:58074
+      SHRON_BENCH_SAMPLES: "4"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: benchmark
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1fc4b02b8da87cdeff488eb84fb6b5f56c0d5162
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build exact versions and benchmark on disposable data
+        env:
+          SHA: ${{ inputs.candidate_sha }}
+        run: |
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git -C candidate rev-parse HEAD)" = "$SHA"
+          for ver in baseline candidate; do
+            (
+              cd "$ver"
+              npm --prefix frontend ci
+              npm --prefix frontend run build
+              python -m venv .venv
+              .venv/bin/pip install ./backend
+            )
+          done
+          (
+            cd candidate/backend
+            GAME_DATA_DIR="$GITHUB_WORKSPACE/candidate/game_data" ../.venv/bin/alembic upgrade head
+          )
+          cd benchmark && npm install --no-package-lock --no-save playwright-core && cd ..
+          (
+            cd baseline
+            export GAME_DATA_DIR="$PWD/game_data" PYTHONPATH="$PWD/backend"
+            exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 58073
+          ) &
+          old=$!
+          (
+            cd candidate
+            export GAME_DATA_DIR="$PWD/game_data" PYTHONPATH="$PWD/backend"
+            exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 58074
+          ) &
+          new=$!
+          trap 'kill "$old" "$new" 2>/dev/null || true' EXIT
+          for port in 58073 58074; do curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$port/ready"; done
+          PATH="$PWD/candidate/.venv/bin:$PATH" GAME_DATA_DIR="$PWD/candidate/game_data" PYTHONPATH="$PWD/candidate/backend" CHROME="$(command -v google-chrome)" node benchmark/qa/shron075_paired_perf.mjs | tee performance075.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance075
+          path: performance075.json
+          retention-days: 7
