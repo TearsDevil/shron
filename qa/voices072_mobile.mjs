@@ -57,6 +57,23 @@ try{
    await enter(scene);
   };
   await page.goto(base);
+  if(process.env.SHRON_INTEGRATED075==="1" && mode==="home"){
+   const chest=page.locator(".fixture.chest");
+   await chest.locator('.prop[src$="e2-chest-closed.webp"]').waitFor();
+   await page.screenshot({path:folder+"/"+w+"-integrated-hearth.png"});
+   await chest.click();
+   const coffer=page.locator(".coffer-tray");
+   await coffer.waitFor();
+   const lid=chest.locator(".lid-open[data-open=true]");
+   // The open prop stays in the scene behind the modal.
+   await lid.waitFor({state:"attached"});
+   await coffer.locator(".stock").waitFor();
+   assert.ok(await coffer.locator(".stock").evaluate(el=>el.scrollWidth<=el.clientWidth+1&&getComputedStyle(el).gridTemplateColumns.split(" ").length>=4));
+   await page.screenshot({path:folder+"/"+w+"-integrated-chest.png"});
+   await page.locator(".oak-modal .wax-close").click();
+   await coffer.waitFor({state:"hidden"});
+   await lid.waitFor({state:"detached"});
+  }
   await go();
   await dialog.waitFor();
   if(mode==="warning")assert.match(await dialog.innerText(),/Чужак на моей гати/);
