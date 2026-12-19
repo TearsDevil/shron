@@ -21,8 +21,9 @@ try {
     initData.set("hash",createHmac("sha256",key).update([...initData].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
     const auth=await api.post("/auth/telegram",{data:{init_data:initData.toString()}});
     assert.equal(auth.status(),200,await auth.text());
-    const {snapshot}=await auth.json();
+    const {snapshot,access_token}=await auth.json();
     execFileSync("python",["qa/ridge067_seed.py",snapshot.me.id,"restore"],{stdio:"pipe"});
+    if(width===320) execFileSync("python",["qa/shron081_event_seed.py",snapshot.me.id,"cellar"],{stdio:"pipe"});
 
     const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
     try {
@@ -67,8 +68,21 @@ try {
         await bag.getByRole("button",{name:"Закрыть",exact:true}).click();
         await bag.waitFor({state:"detached"});
       }
+      if(width===320) {
+        await page.getByRole("button",{name:"Спуститься",exact:true}).click();
+        await page.getByRole("button",{name:"Верстак",exact:true}).click();
+        const bench=page.getByRole("dialog",{name:/^Верстак/});
+        const submit=bench.locator(".inv081-craft-dock").getByRole("button",{name:"Смастерить предмет"});
+        await submit.waitFor();
+        const status=await submit.evaluate(button=>{
+          const rect=button.getBoundingClientRect();
+          return {top:rect.top,bottom:rect.bottom,height:rect.height,hit:button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)),viewport:window.innerHeight};
+        });
+        assert.ok(status.height>=44 && status.top>=0 && status.bottom<=status.viewport && status.hit,"320px craft CTA not touch-visible without scrolling: "+JSON.stringify(status));
+        await bench.getByRole("button",{name:"Закрыть",exact:true}).click();
+      }
       if(width===390) {
-        const headers={Authorization:"Bearer "+(await (await api.post("/auth/telegram",{data:{init_data:initData.toString()}})).json()).access_token};
+        const headers={Authorization:"Bearer "+access_token};
         const read=async pathname=>{
           const response=await api.get(pathname,{headers});
           assert.equal(response.status(),200,await response.text());
