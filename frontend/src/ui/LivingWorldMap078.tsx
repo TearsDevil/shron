@@ -135,6 +135,10 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
      const x=190+(i*39)%425+Math.sin(k+i)*9,y=490+(i*103)%635;
      particles.circle(x,y,1+i%3).fill({color:i%2?0xa9d9c1:0xddc697,alpha:.13+.12*Math.sin(k+i)});
     }
+    for(let i=0;i<5;i++){
+     const y=712+i*54,x=382-i*8+Math.sin(k+i)*9;
+     particles.ellipse(x,y,10+i*3,1.3).fill({color:0xb4ded5,alpha:.13+.08*Math.sin(k*1.6+i)});
+    }
     if(!limited&&k%19<4&&k>12){
      const x=((k%19)*216)-58,y=370+Math.sin(k*2)*10;
      particles.moveTo(x-7,y).lineTo(x,y+3).lineTo(x+7,y).stroke({color:0x0d1d1b,width:2});
@@ -157,7 +161,7 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
    {points.map((p,i)=>{
     const state=i===0?"Здесь":(i===1?mire:ridge).reopen?"Продолжить":(i===1?mire:ridge).open?"Доступно":"Закрыто";
     return <button key={p.art} type="button" className="world078__point" style={{"--x":p.x*100+"%","--y":p.y*100+"%"} as CSSProperties}
-     aria-pressed={i===active} onClick={()=>select(i)}><b>{p.title}</b><span>{(i===1?mire.open:i===2?ridge.open:false)?status[i]?.label??state:state}</span></button>;
+     aria-pressed={i===active} onClick={()=>select(i)}>{privateAssets&&<img aria-hidden="true" alt="" width="15" height="15" src={"/world078-private/world_map_marker_"+(status[i]?.label==="Босс обнаружен"?"danger":state==="Продолжить"?"quest":"available")+".webp"}/>}<b>{p.title}</b><span>{(i===1?mire.open:i===2?ridge.open:false)?status[i]?.label??state:state}</span></button>;
    })}
   </div>
   <div className="world078__detail" aria-live="polite">
