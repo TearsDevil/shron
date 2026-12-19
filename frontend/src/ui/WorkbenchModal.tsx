@@ -1,4 +1,5 @@
 import {ArtMark, inventoryTheme} from "./InventoryArt080";
+import materialLabels from "./labels042.json";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
 import { Goods,readable,Gauge } from "./Artwork";
@@ -116,7 +117,7 @@ export const WorkbenchModal: React.FC = () => {
         </div>}
         {repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
           {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена</div>}
-          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name}/></button>)}</div>}
+          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
             <div className="inv080-repair-art"><Goods code={repairItem.template_code} name={repairItem.name}/>
              <Gauge type="wear" value={repairItem.durability} max={repairItem.max_durability}/>
@@ -125,11 +126,14 @@ export const WorkbenchModal: React.FC = () => {
             <h3>Материалы для починки</h3>
             <ul className="ingredients">{repairCost.map(cost=>{
               const [name,quantity]=cost.split(/\s*×\s*/);
-              const item=resources.find(i=>i.name===name);
+              const code=Object.entries(materialLabels).find(([,label])=>label===name)?.[0];
+              const item=resources.find(i=>code?i.template_code===code:i.name===name);
               const have=item?.quantity??0,need=Number(quantity);
-              return <li key={cost} data-missing={Number.isFinite(need)?have<need:undefined}>
-               {item?<Goods code={item.template_code} name={name}/>:<><ArtMark asset="craft_material_missing"/><strong>{name}</strong></>}
-               <small>{Number.isFinite(need)?have+" / "+need:cost}</small></li>;
+              const known=Number.isFinite(need)&&Boolean(code||item);
+              return <li key={cost} data-missing={known?have<need:undefined}>
+               {code||item?<Goods code={code||item!.template_code} name={name}/>:<strong>{name}</strong>}
+               {known&&have<need&&<ArtMark asset="craft_material_missing"/>}
+               <small>{known?have+" / "+need:Number.isFinite(need)?"Нужно: "+need:cost}</small></li>;
             })}</ul>
             <Maintain item_id={repairItem.id} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code})}/>
           </div>:<p>Нет вещей для починки.</p>}
