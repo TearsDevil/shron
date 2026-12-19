@@ -93,7 +93,7 @@ try {
         execFileSync("python",["qa/shron081_event_seed.py",snapshot.me.id],{stdio:"pipe"});
         await page.reload({waitUntil:"domcontentloaded"});
         const event=page.locator('.event081-panel[data-event-id="PROP_042_EVT_OE_01"]');
-        const travel=page.locator('.forest[data-travel081-mode="turns"] .travel081-stage');
+        const travel=page.locator('.hearth.active-travel081 > .travel081-stage');
         await travel.waitFor();
         await event.waitFor();
         const choose=event.getByRole("button",{name:/^Обойти сруб стороной/});
