@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 const chromiumBinary = process.env.CHROME ? {args:[], executablePath:()=>process.env.CHROME} : (await import("@sparticuz/chromium")).default;
 
 const url = "http://127.0.0.1:58000";
-const {version} = JSON.parse(readFileSync(new URL("../RELEASE_MANIFEST.json",import.meta.url),"utf8"));
+const {version, revision} = JSON.parse(readFileSync(new URL("../RELEASE_MANIFEST.json",import.meta.url),"utf8"));
 const botToken = "123456:LOCAL_TEST_BOT";
 function initData(id) {
   const parts = new URLSearchParams({ auth_date: Math.floor(Date.now()/1000).toString(),
@@ -898,7 +898,7 @@ try {
   assert.ok(frames.includes("HUT_SNAPSHOT"), JSON.stringify(frames));
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });
   assert.equal(guest.status(), 401);
-  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0004_bestiary084");
+  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, revision);
   if(process.argv[2]==="390" && process.env.GITHUB_ACTIONS==="true"){
     const {execFileSync}=await import("node:child_process");
     const {fileURLToPath}=await import("node:url");

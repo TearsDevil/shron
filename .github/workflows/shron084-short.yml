@@ -38,6 +38,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify the release contract
+        run: python qa/release_contract085.py
       - name: Short PostgreSQL tests, migration and WebP
         run: |
           cd backend
