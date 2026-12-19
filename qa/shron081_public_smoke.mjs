@@ -96,7 +96,7 @@ try {
         const travel=page.locator('.hearth.active-travel081 > .travel081-stage');
         await travel.waitFor();
         await event.waitFor();
-        const choose=event.getByRole("button",{name:/^Обойти сруб стороной/});
+        const choose=event.getByRole("button",{name:/Обойти сруб стороной/});
         const [response]=await Promise.all([
           page.waitForResponse(r=>r.request().method()==="POST" && r.url().endsWith("/v030/command") && r.request().postDataJSON().action==="c3"),
           choose.click()
@@ -109,7 +109,7 @@ try {
         assert.equal(await branches(),before,"unreturned expedition loot cannot already be in inventory");
         const [returnResponse]=await Promise.all([
           page.waitForResponse(r=>r.request().method()==="POST" && r.url().endsWith("/v030/command") && r.request().postDataJSON().action==="home"),
-          page.getByRole("button",{name:"Вернуться домой",exact:true}).click()
+          page.locator('.forest button[data-journey-action="home"]').click()
         ]);
         assert.equal(returnResponse.status(),200,await returnResponse.text());
         assert.ok((await returnResponse.json()).returnSummary.loot.some(item=>item.code==="dry_branch" && item.quantity===1));

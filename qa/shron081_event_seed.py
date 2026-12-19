@@ -41,7 +41,7 @@ async def main():
             **character.narrative,
             "edge": {
                 "area":"overgrown_edge", "phase":"day", "visited":[EVENT],
-                "bag":{}, "notice":"", "sick":False, "stock":{}, "event":EVENT,
+                "bag":{}, "notice":"", "sick":False, "stock":survival.stock(await survival.inventory(db, character)), "event":EVENT,
             },
         }
         await db.commit()
