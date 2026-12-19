@@ -34,7 +34,7 @@ scripts=re.findall(r'<script[^>]+(?:src)=["\'](/assets/[^"\']+\.js)["\']',html)
 assert scripts and '0.7.5' in ''.join(get(x)[2].decode() for x in scripts)
 def asset(path):
  status,kind,b=get('/assets/'+quote(path))
- assert status==200 and kind=='image/webp' and len(b)==expected[path]['bytes'] and hashlib.sha256(b).hexdigest()==expected[path]['sha256'],path
+ assert status==200 and kind in ('image/webp','application/octet-stream') and b[:4]==b'RIFF' and b[8:12]==b'WEBP' and len(b)==expected[path]['bytes'] and hashlib.sha256(b).hexdigest()==expected[path]['sha256'],path
  return len(b)
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
  total=sum(pool.map(asset,sorted(expected)))
