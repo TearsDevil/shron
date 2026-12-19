@@ -1,0 +1,109 @@
+name: SHR-RELEASE-083 Candidate checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: shron081-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  release-docker-client:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      ENABLE_RIDGE067: 'true'
+      MIRE063_MODE: 'on'
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the approved asset pack in a stock Docker build
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          python qa/verify_shron083_assets.py --root frontend/public/assets
+          docker build --tag shron083-ci .
+          docker create --name shron083-assets shron083-ci
+          trap 'docker rm shron083-assets >/dev/null' EXIT
+          mkdir -p "$RUNNER_TEMP/shron083-dist"
+          docker cp shron083-assets:/app/frontend_dist/. "$RUNNER_TEMP/shron083-dist"
+          python qa/verify_shron083_assets.py --root "$RUNNER_TEMP/shron083-dist/assets"
+          test ! -f "$RUNNER_TEMP/shron083-dist/mire063.html"
+          test ! -f "$RUNNER_TEMP/shron083-dist/combat061.html"
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: Release image smoke, three mobile viewports
+        run: |
+          npm install --no-save playwright-core
+          (cd backend && pip install .)
+          docker run --detach --rm --name shron083-live --network host \
+            -e APP_ENV -e DATABASE_URL -e ENABLE_RIDGE067 -e MIRE063_MODE -e BOT_TOKEN \
+            -e PORT=58081 shron083-ci
+          trap 'docker logs --tail 100 shron083-live || true; docker stop shron083-live >/dev/null || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58081/ready
+          CHROME="$(command -v google-chrome)" SHRON083_ASSETS=approved node qa/shron081_public_smoke.mjs
+
+  server-regressions:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: test
+      MIRE063_MODE: 'on'
+      ENABLE_VOICES072: 'true'
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Authoritative route, clock, rewards, crafting and storage
+        working-directory: backend
+        run: |
+          pip install .
+          alembic upgrade head
+          pytest -o addopts= -q -rs --junitxml="$RUNNER_TEMP/shron081.xml"             tests/test_craft_043.py tests/test_expeditions045.py tests/test_stores053.py             tests/test_package5_integration.py tests/test_mire060.py tests/test_mire063.py             tests/test_ridge067_integration.py tests/test_ridge076_mode.py             tests/test_ridge_067_battle.py tests/test_ridge_weather067.py tests/test_voices072.py             tests/test_build_assets.py
+          python - "$RUNNER_TEMP/shron081.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          suite = ET.parse(sys.argv[1]).find("testsuite").attrib
+          assert int(suite["tests"]) >= 30 and int(suite["skipped"]) == 0, suite
+          PY

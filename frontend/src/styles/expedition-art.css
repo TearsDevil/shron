@@ -116,3 +116,15 @@
 .hearth .journey-book .prep-actions button:focus-visible,.hearth .journey-book>button.destination:focus-visible{
   outline:2px solid #ffe3b1;outline-offset:-2px
 }
+
+/* Secondary exits share one row, leaving more room for the story choices on short screens. */
+.hearth .forest.event081-active .event082-exits{display:flex;gap:6px;margin-top:8px}
+.hearth .forest.event081-active .event082-exits .journey-choice{
+  min-width:0;flex:1;margin:0;min-height:44px;padding:7px 9px;
+  font-size:clamp(.84rem,3.8vw,.94rem);line-height:1.2;
+}
+.hearth .forest.event081-active .event082-exits .journey-choice::before{display:none}
+@media (max-height:620px){
+  .hearth .forest.event081-active{padding:9px 10px 11px;}
+  .hearth .forest.event081-active .trail-choices .journey-choice{padding-block:7px;}
+}

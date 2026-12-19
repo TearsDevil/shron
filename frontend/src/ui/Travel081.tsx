@@ -1,0 +1,136 @@
+import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
+import {useGameStore} from "../store/useGameStore";
+import "./travel081.css";
+import {sole,travelGround,type TravelLand as Land} from "./travelGround082";
+
+const privateArt=import.meta.env.VITE_TRAVEL081_PRIVATE_ART==="1";
+const names:Record<Land,string>={
+ forest:"forest_edge","swamp-path":"swamp_path","swamp-depths":"swamp_depths",gatekeeper:"gatekeeper_approach",
+ "ridge-foot":"ridge_foot","ridge-wind":"ridge_wind","ridge-tower":"ridge_belltower",
+};
+const stem=(id:string)=>"/assets/travel081-private/"+id+".webp";
+const safe=(value?:string):value is string=>!!value&&/^[a-z0-9_]+$/.test(value);
+export function edgeLand(area?:string,mire?:string,road?:boolean,region?:string):Land|undefined{
+ if(mire==="approach")return "swamp-path";
+ if(mire==="pile"||mire==="return")return "swamp-depths";
+ // The ordinary road uses overgrown_edge as an internal storage bucket for every region.
+ if(road)return region==="REG_045_BLACKWOODS"?"forest":region==="REG_045_ROTTEN_MIRE"?"swamp-path":undefined;
+ return area==="overgrown_edge"?"forest":area==="rotting_marsh"?"swamp-depths":undefined;
+}
+export const mireLand=(episode?:string):Land|undefined=>episode==="sluice"?"gatekeeper":episode==="backwater"||episode==="order"?"swamp-depths":["alarm","tracks","patrol"].includes(episode??"")?"swamp-path":undefined;
+export const ridgeLand=(step?:string):Land|undefined=>step==="ascent"?"ridge-foot":["markers","witness","watch"].includes(step??"")?"ridge-wind":step==="tower"||step==="tower_prep"?"ridge-tower":undefined;
+const eventStems:Record<string,string>={
+ PROP_042_EVT_OE_04:"event_broken_cart",
+ PROP_042_EVT_OE_06:"event_abandoned_camp",
+ PROP_042_EVT_RM_03:"event_broken_crossing",
+ EVT_045_RM_01:"event_lost_traveller",
+};
+export const event081Art=(id?:string)=>privateArt&&id&&eventStems[id]?stem(eventStems[id]):undefined;
+export const ridgeWatchArt=privateArt?stem("event_ridge_watchpost"):undefined;
+const background=(scene?:string)=>safe(scene)?"/assets/042/bg_"+scene+".webp":"/assets/041/forest.webp";
+
+function useVisible(){
+ const [active,set]=useState(()=>!document.hidden);
+ useEffect(()=>{
+  const update=()=>set(!document.hidden);
+  document.addEventListener("visibilitychange",update);
+  return ()=>document.removeEventListener("visibilitychange",update);
+ },[]);
+ return active;
+}
+function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:string}){
+ const key=safe(preset)?preset:fallback||"preset_m_wanderer_0";
+ const [idleFailed,failIdle]=useState(false);
+ const [stepFailed,failStep]=useState(false);
+ const url="/assets/0.3.0/characters/"+key;
+ const pivot=(frame:number):CSSProperties=>{
+  const [x,y]=sole(key,frame);
+  return {"--sole-x":x*100/96+"%","--sole-y":y*100/148+"%"} as CSSProperties;
+ };
+ if(idleFailed)return null;
+ return <span className="travel081-hero" data-walk={move&&!stepFailed||undefined}>
+   <i className="travel082-contact" />
+   <img className="travel081-idle" style={pivot(0)} src={url+".png"} alt="" onError={()=>failIdle(true)} decoding="async" />
+   {move&&!stepFailed&&<><img className="travel081-step-one" style={pivot(1)} src={url.replace(/_0$/,"")+"_walk_0.png"} alt="" onError={()=>failStep(true)} decoding="async"/>
+    <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onError={()=>failStep(true)} decoding="async"/></>}
+ </span>;
+}
+export function JourneyStage({land,scene,preset,move=false,fallback}:{land?:Land;scene?:string;preset?:string;move?:boolean;fallback?:string}){
+ const visible=useVisible();
+ const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+ useEffect(()=>{
+  const q=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const swap=()=>setReduce(q.matches);q.addEventListener("change",swap);
+  return ()=>q.removeEventListener("change",swap);
+ },[]);
+ const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+ const lightweight=connection?.saveData||/2g/.test(connection?.effectiveType??"");
+ const animate=visible&&!reduce&&!lightweight;
+ const [failedSource,failSource]=useState<string>();
+ const [shownSource,showSource]=useState<string>();
+ const privateSource=privateArt&&land?stem("travel_"+names[land]):undefined;
+ const presented=privateSource&&failedSource!==privateSource?privateSource:background(scene);
+ const usingPrivate=presented===privateSource;
+ const place=travelGround(land,scene,usingPrivate);
+ const plane={
+  "--plane-w":place.aspect*100+"cqh","--plane-h":100/place.aspect+"cqw",
+  "--feet-x":place.x*100+"%","--feet-y":place.y*100+"%",
+  "--hero-h":place.height*100+"%",
+ } as CSSProperties;
+ const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
+ return <div className="travel081-stage" data-land={land} data-animate={animate} aria-hidden="true">
+   <div className="travel082-plane" style={plane}>
+   <img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
+    onLoad={()=>showSource(presented)} onError={()=>{if(usingPrivate)failSource(presented);}}/>
+   <i className="travel081-haze"/>
+   {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
+   {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
+   <i className="travel081-dust"/>
+   {shownSource===presented&&<Hero key={preset??fallback} preset={preset} fallback={fallback} move={move&&animate}/>}
+   {!lightweight&&privateArt&&fg&&<img className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
+   </div>
+ </div>;
+}
+export function EventPanel081({id,title,description,sign,children,scene,priority}:{
+ id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;
+}){
+ const primary=priority??event081Art(id);
+ const cut=description.length>230?description.lastIndexOf(" ",210):-1;
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>setFailed(false),[primary]);
+ return <section className="event081-panel" data-event-id={id} aria-label={title||"Событие в пути"}>
+  <figure><img src={!failed&&primary?primary:background(scene)} alt="" width={1152} height={864} decoding="async" onError={()=>setFailed(true)}/></figure>
+  {title&&<h2>{title}</h2>}
+  {cut>0?<><p>{description.slice(0,cut)}…</p><details className="event081-details"><summary>Подробнее</summary><p>{description}</p></details></>:<p>{description}</p>}
+  {sign&&<small className="omen">{sign}</small>}
+  {children}
+ </section>;
+}
+export function ScoutTravel081(){
+ const player=useGameStore(s=>s.snapshot!.me);
+ const claim=useGameStore(s=>s.claimScout);
+ const visible=useVisible();
+ const [now,setNow]=useState(Date.now);
+ const [busy,setBusy]=useState(false);
+ const lock=useRef(false);
+ useEffect(()=>{
+  setNow(Date.now());if(!visible)return;
+  const timer=window.setInterval(()=>setNow(Date.now()),500);
+  return ()=>window.clearInterval(timer);
+ },[visible,player.expedition_ends_at]);
+ const ends=player.expedition_ends_at?Date.parse(player.expedition_ends_at):NaN;
+ const remaining=Number.isFinite(ends)?Math.max(0,Math.ceil((ends-now)/1000)):undefined;
+ const waiting=remaining!==undefined&&remaining>0;
+ return <main className="travel081-scout" data-travel081-mode="timed-scout" aria-busy={busy}>
+  <JourneyStage land="forest" scene="forest_camp" preset={player.appearance?.preset??(player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0")} move={waiting}/>
+  <div className="travel081-scout-head"><small>РАЗВЕДКА</small><h1>Заросшая Опушка</h1>
+   <div aria-label="Состояние персонажа">Здоровье {player.hp}/{player.max_hp} · Силы {player.stamina}/{player.max_stamina}</div></div>
+  <div className="travel081-scout-control">
+   <strong>{waiting?"В пути":remaining===0?"Разведка завершена":"Готов вернуться?"}</strong>
+   {waiting&&<progress aria-label="Разведка в пути"/>}
+   {remaining===0&&<progress aria-label="Разведка завершена" value={1} max={1}/>}
+   {remaining!==undefined&&<p aria-live="off">Осталось {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</p>}
+   <button type="button" disabled={waiting||busy} onClick={async()=>{if(lock.current||waiting)return;lock.current=true;setBusy(true);try{await claim();}finally{lock.current=false;setBusy(false);}}}>Вернуться в избу и забрать трофеи</button>
+  </div>
+ </main>;
+}

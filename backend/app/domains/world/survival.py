@@ -257,7 +257,7 @@ def present(char, edge):
         if event["id"] in stages:
             chain, step = stages[event["id"]]
             visible["chapter"] = f"{chain['title']} · {step['stage']}/{len(chain['stages'])}"
-        visible["event"] = dict(description=event["text"], title=event["title"],
+        visible["event"] = dict(id=event["id"],description=event["text"], title=event["title"],
             sign=" · ".join(event["danger_signs"]),
             choices=[dict(id=c["id"], label=c["label"], stamina_cost=cost(edge,c),
                           risk=warning(c,char.hp), supplies=c["action_cost"].get("supplies", {}))

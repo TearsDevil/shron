@@ -1,3 +1,4 @@
+import { ArtArrow, inventoryTheme } from "./InventoryArt080";
 import {useState,useRef} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
@@ -79,9 +80,9 @@ export function Stock(){
 }
 
 const chestTabs=[
-  ["Запасы","M3 11h18v9H3z M3 11V8l3-4h12l3 4v3 M9 11v4h6v-4"],
+  ["Ларь","M3 11h18v9H3z M3 11V8l3-4h12l3 4v3 M9 11v4h6v-4"],
   ["Получить","M3 15v5h18v-5M8 9l4-4 4 4m-4-4v11"],
-  ["Внести","M3 15v5h18v-5M8 10l4 4 4-4m-4-5v9"],
+  ["Рюкзак","M3 15v5h18v-5M8 10l4 4 4-4m-4-5v9"],
 ] as const;
 
 export function Community({repair=false,stove=false,chest=false}:{repair?:boolean;stove?:boolean;chest?:boolean}){
@@ -114,7 +115,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    const entries=mode===2?[...bag]:Object.entries(hut.shared_storage).filter(([,n])=>n>0);
    const current=entries.find(([k])=>k===chosen);
    const issue=hut.allowance;
-   return <div className="coffer-tray treasures074">
+   return <div className="coffer-tray treasures074 inv080" data-inventory-art={inventoryTheme}>
      <p className="bag-total074">В рюкзаке · {me.inventory.reduce((n,i)=>n+i.quantity,0)} шт.</p>
      <nav className="chest-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
        <button type="button" key={title} disabled={busy} aria-pressed={mode===i}
@@ -127,7 +128,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        {issue?<><p>В день выдаётся один сук. Для печи и двери оставляем {issue.reserve}.</p>
        <p>Можно выдать · {issue.available}</p>
        {issue.reason?<small>{issue.reason}</small>:
-       <button type="button" className="iron-btn" disabled={busy||issue.available<1} onClick={()=>act("take_branch")}>Взять один в сумку</button>}</>:<p>Выдача пока недоступна</p>}
+       <button type="button" className="iron-btn" disabled={busy||issue.available<1} onClick={()=>act("take_branch")}><ArtArrow reverse/> Взять один в сумку</button>}</>:<p>Выдача пока недоступна</p>}
      </div>:<>
        {mode===2&&<p>Выбери материал из своей сумки</p>}
        <div className="stock pack-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
@@ -138,7 +139,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        </div>
        {current&&<div className="transfer-details">
          <strong>{itemName(current[0])} · {current[1]} шт.</strong>
-         {mode===2&&<button type="button" className="iron-btn" disabled={busy} onClick={()=>act(current[0])}>Внести в ларь · 1 шт.</button>}
+         {mode===2&&<button type="button" className="iron-btn" disabled={busy} onClick={()=>act(current[0])}>Внести в ларь · 1 шт. <ArtArrow/></button>}
        </div>}
      </>}
      <div role="status">{note}</div>

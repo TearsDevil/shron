@@ -1,3 +1,5 @@
+import {inventoryTheme} from "../ui/InventoryArt080";
+import {JourneyStage,mireLand} from "../ui/Travel081";
 import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {Prep,ItemMark} from "../combat061/Prep";
@@ -176,8 +178,8 @@ export type StoryTransport={
  read:(signal:AbortSignal)=>Promise<Mire>;
  send:(revision:number,action:string,options:CommandOptions,signal:AbortSignal,received?:()=>void)=>Promise<Mire>;
 };
-export default function MireStory064({transport,viewerId,onClose,canCloseWhileLoading=false}:{
- transport:StoryTransport;viewerId?:string;onClose?:()=>void;canCloseWhileLoading?:boolean;
+export default function MireStory064({transport,viewerId,onClose,canCloseWhileLoading=false,heroPreset}:{
+ transport:StoryTransport;viewerId?:string;onClose?:()=>void;canCloseWhileLoading?:boolean;heroPreset?:string;
 }){
  const close=()=>onClose?.();
  const [story,show]=useState<Mire>(),[picked,pick]=useState<string[]>([]),[busy,wait]=useState(false);
@@ -260,7 +262,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const cover=story?.episodeData?.scene==="/src/combat061/art/arena.webp"?arena:story?.episodeData?.scene??"/assets/042/bg_rotting_marsh.webp";
  const isDiscovery=story?.episode==="sluice"&&story.status==="investigation"&&story.bossDiscovered;
  const fight=story?.choices.find(c=>c.id==="fight");
- return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision}>
+ const landscape=story&&!story.atHut&&!combat&&!prepare?mireLand(story.episode):undefined;
+ return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision} data-travel081-mode={landscape?"story":undefined}>
+  {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy}/>}
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
   {pulse&&!combat&&<StorySignal pulse={pulse}/>}
   {(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
@@ -293,8 +297,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>
     <div><small>{story.epilogue?"БОРИСЛАВ · ПОСЛЕДСТВИЯ":"ТВОЁ РЕШЕНИЕ"}</small><h2>{story.decisionLabel}</h2>
     {story.epilogue&&<p>{story.epilogue}</p>}</div></aside>}
-   {story.trophy&&<section className="mire-trophy" aria-label="Сюжетная награда"><img src={trophyArt} alt=""/><div>
-    <small>ТРОФЕЙ</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
+   {story.trophy&&<section className="mire-trophy inv080 inv080-story-trophy" data-inventory-art={inventoryTheme} data-granted={story.trophy.status==="granted"} aria-label="Сюжетная награда"><img src={trophyArt} alt=""/><div>
+    <small>ТРОФЕЙ{story.trophy.status==="granted"?" · ×1":""}</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
    <ChoiceButtons choices={story.choices} busy={blocked} send={send}/>
    <Journal story={story} pulse={pulse}/>
   </div>}

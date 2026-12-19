@@ -194,7 +194,7 @@ def present(char, edge):
     r = regions[edge["region"]]
     visible = {k:edge[k] for k in ("area","visited","bag","notice","sick","stock","gear","supplies",
                                     "wounds","bleed","curse","limit","solved","phase")}
-    visible.update(road=True,title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
+    visible.update(road=True,regionId=r["id"],title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
                    step=step_cost(edge),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
                    paths=[],complete=edge["solved"] >= edge["limit"])
     if edge.get("foe"):
@@ -210,7 +210,7 @@ def present(char, edge):
             needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
             hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs))
-        visible["event"] = dict(title=event["title"],description=event["description"],
+        visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
     else:
         visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]

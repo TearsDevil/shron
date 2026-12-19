@@ -1,9 +1,9 @@
 {
-  "version": "0.7.4",
-  "name": "Пробуждение Схрона",
-  "status": "release_candidate_requires_verified_ci_natural_backup",
+  "version": "0.7.5",
+  "name": "Живой мир",
+  "status": "integration_candidate_not_for_deploy_without_owner_approval",
   "revision": "0003_last_hearth",
-  "requires": "0.6.6",
-  "baseline_candidate": "1fc4b02b8da87cdeff488eb84fb6b5f56c0d5162",
-  "changes": "Вторая глава, изба, портретные диалоги и ремесло. Новые production-функции по умолчанию выключены; не устанавливать до подтверждённой приёмки и закрытой резервной копии."
+  "requires": "0.7.4",
+  "baseline_candidate": "33c41e327edf1c567af0f839ed6fdc5321cb831f",
+  "changes": "Полноэкранная карта, улучшения предметов и ремесла, живое путешествие и иллюстрации для существующих событий. Не устанавливать без отдельной приёмки."
 }
