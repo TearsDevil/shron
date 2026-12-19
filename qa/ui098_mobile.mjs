@@ -1,0 +1,276 @@
+/** Signed local Chromium smoke. Uses seeded test heroes and real combat HTTP commands. */
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {execFileSync} from "node:child_process";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {chromium,request} from "playwright-core";
+
+const width=Number(process.argv[2]||390), height={320:568,390:844,402:874}[width];
+assert.ok(height);
+const port=Number(process.env.SHRON_UI098_PORT||58197);
+assert.ok(Number.isInteger(port)&&port>1024&&port<65535);
+const origin="http://127.0.0.1:"+port, bot="123456:LOCAL_TEST_BOT";
+const db=new URL(process.env.DATABASE_URL);
+assert.equal(db.hostname,"127.0.0.1");
+assert.equal(db.pathname,"/shron_mire063_ridge067");
+assert.equal(db.search,"");
+assert.equal(process.env.BOT_TOKEN,bot);
+assert.equal(process.env.APP_ENV,"development");
+assert.equal(process.env.ENABLE_RIDGE067,"true");
+const api=await request.newContext({baseURL:origin});
+const focus=process.env.SHRON_UI098_FOCUS;
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish"].includes(focus));
+const output=process.env.SHRON_UI098_PROOF;
+const frames=width===390&&process.env.SHRON_UI098_FRAMES;
+if(output)mkdirSync(output,{recursive:true});
+if(frames)mkdirSync(frames,{recursive:true});
+let browser;
+const errors=[],missing=[],controls=[],watches=[];
+const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
+const fixture=async name=>{
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000}[name])+width,first_name:"Ива"})});
+ const secret=createHmac("sha256","WebAppData").update(bot).digest();
+ init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
+ const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
+ assert.equal(auth.status(),200,await auth.text());
+ const {snapshot,access_token}=await auth.json();
+ execFileSync("python",["qa/ui098_seed.py",snapshot.me.id,String(width),name],{stdio:"pipe"});
+ const headers={Authorization:"Bearer "+access_token};
+ const read=async p=>{const r=await api.get(p,{headers});assert.equal(r.status(),200,await r.text());return r.json();};
+ const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:width===320?"reduce":"no-preference"});
+ const page=await context.newPage();
+ page.setDefaultTimeout(19000);
+ page.on("pageerror",error=>errors.push(error.message));
+ page.on("response",response=>{if(new URL(response.url()).origin===origin&&response.status()>=400&&(/\.(webp|png|jpg|svg)(?:\?|$)/.test(response.url())||response.status()>=500))missing.push(response.status()+" "+response.url());});
+ await page.route("https://telegram.org/**",route=>route.fulfill({body:"",contentType:"application/javascript"}));
+ await page.addInitScript(data=>{
+   const mini={initData:data, platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}};
+   Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
+   window.addEventListener("DOMContentLoaded",()=>{
+     const style=document.documentElement.style;
+     style.setProperty("--tg-safe-area-inset-top","32px");style.setProperty("--tg-content-safe-area-inset-top","12px");style.setProperty("--tg-safe-area-inset-bottom","21px");
+   });
+ },init.toString());
+ const timeline=[];
+ const cdp=frames&&await context.newCDPSession(page);
+ const captureStart=async()=>{
+   if(!cdp)return;
+   cdp.on("Page.screencastFrame",frame=>{
+     const file=name+"-"+String(timeline.length).padStart(6,"0")+".jpg";
+     writeFileSync(frames+"/"+file,Buffer.from(frame.data,"base64"));
+     timeline.push([file,frame.metadata.timestamp??Date.now()/1000]);
+     cdp.send("Page.screencastFrameAck",{sessionId:frame.sessionId}).catch(()=>{});
+   });
+   await cdp.send("Page.startScreencast",{format:"jpeg",quality:75,everyNthFrame:2});
+ };
+ const close=async()=>{if(cdp&&timeline.length){await cdp.send("Page.stopScreencast");writeFileSync(frames+"/"+name+".json",JSON.stringify(timeline));}await context.close();};
+ const hold=async seconds=>{if(cdp)await page.waitForTimeout(seconds);};
+ const shot=async label=>{
+   if(output){
+     await page.evaluate(async()=>await Promise.race([Promise.all([...document.images].filter(im=>{const r=im.getBoundingClientRect();return r.width>0&&r.top<innerHeight&&r.bottom>0;}).map(im=>im.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,350))]));
+     await page.screenshot({path:output+"/"+width+"-"+name+"-"+label+".png",animations:"disabled",timeout:10000});
+   }
+   await hold(1350);
+ };
+ const geometry=async locator=>{
+   const rect=await locator.boundingBox(); assert.ok(rect);
+   const reachable=rect.x>=-1&&rect.x+rect.width<=width+1&&rect.y>=44&&rect.y+rect.height<=height-19;
+   controls.push([name,[rect.x,rect.y,rect.width,rect.height],reachable]);
+   if(process.env.SHRON_UI098_CANDIDATE==="1")assert.ok(reachable&&rect.height>=40,JSON.stringify(rect));
+ };
+ const inspect=async()=>{
+   if(process.env.SHRON_UI098_CANDIDATE!=="1")return;
+   const overlay=page.locator(".battle098");
+   await overlay.waitFor();
+   const intent=overlay.locator(".battle098-intent strong");
+   assert.ok((await intent.innerText()).trim(),"intention visible on HUD");
+   const info=overlay.getByRole("button",{name:"Сведения о бое",exact:true});
+   await geometry(info);
+   await info.click();
+   assert.equal(await info.getAttribute("aria-expanded"),"true");
+   const note=overlay.getByRole("complementary",{name:"Сведения о бое",exact:true});
+   assert.ok((await note.innerText()).includes(await intent.innerText()));
+   assert.ok(await note.locator("ul>li").count()>0);
+   await shot("info");
+   await info.click();
+   await note.waitFor({state:"detached"});
+   if(width===320)assert.equal(await overlay.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches),true);
+ };
+ const motion=async()=>{
+   if(width!==320||process.env.SHRON_UI098_CANDIDATE!=="1")return;
+   assert.deepEqual(await page.locator(".battle098-pulse,.battle098-ridge-actor div,.battle098-ridge-actor img,.battle098-world .ridge-sprite").evaluateAll(els=>[...new Set(els.map(e=>getComputedStyle(e).animationName))].filter(n=>n!=="none")),[]);
+ };
+ const act=async(path, button, id)=>{
+   const [r]=await Promise.all([page.waitForResponse(r=>r.url().endsWith(path+"/command")&&r.request().method()==="POST"&&r.request().postDataJSON().action===id),button.click()]);
+   assert.equal(r.status(),200,await r.text());
+   return r.json();
+ };
+ return {page,context,read,close,captureStart,shot,hold,geometry,act,inspect,motion,headers};
+};
+
+try{
+ browser=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+ if(!focus||focus==="hunt"){
+ const {page,read,close,shot,hold,geometry,act,captureStart,inspect,motion,headers}=await fixture("hunt");
+ const path="/v087/hunt", scene=page.locator("[data-hunt087]"), phase=s=>page.locator(`[data-hunt087=${s}]`);
+ const button=id=>scene.locator(`[data-hunt-action="${id}"]`).first();
+ const action=id=>act(path,button(id),id);
+ try{
+   assert.equal((await api.get(path)).status(),401);
+   await page.goto(origin,{waitUntil:"domcontentloaded"});
+   await page.locator(".home .map").click();
+   const map=page.getByRole("dialog",{name:"Живая карта долины"});
+   await map.getByRole("button",{name:/Гнилая Топь|Болотные земли/}).click();
+   await map.locator("[data-hunt-region=mire]").click();
+   await phase("idle").waitFor();
+   await scene.locator("[data-hunt-enemy=bog_wraith]").click();
+   await scene.getByRole("button",{name:/^Взять: .*повязка/i}).first().click();
+   await action("start");await phase("tracks").waitFor();
+   let battle=await action("cautious");await phase("active").waitFor();
+   const rev=battle.revision;
+   await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
+   assert.equal((await read(path)).revision,rev,"restore combat after app reload");
+   await captureStart();
+   await geometry(button("attack"));await shot("opening");await inspect();
+   let prior,id,turn=0;
+   while(battle.status==="active"){
+     assert.ok(turn++<31);
+     const current=(await read(path)).combat;
+     const intent=current.enemy.intent.id, opening=current.opening||current.enemy.opening;
+     const options=width===320?["attack"]:width===402?["retreat"]:
+       opening||intent==="rest"||intent==="brace"?["heavy","attack","guard"]:intent==="heavy"?["dodge","guard"]:["guard","attack"];
+     id=undefined;
+     for(const key of options)if(await button(key).count()&&await button(key).isEnabled()&&await button(key).isVisible()){id=key;break;}
+     assert.ok(id,"No enabled action");
+     prior=await read(path);battle=await action(id);
+     if(turn===1&&battle.status==="active"){await phase("active").waitFor();await motion();await shot("action");}
+     if(frames&&turn<8)await hold(450);
+   }
+   const expected={320:"defeat",390:"victory",402:"retreated"}[width];
+   assert.equal(battle.status,expected);
+   await phase(expected).waitFor();
+   await shot(expected);
+   await page.reload({waitUntil:"domcontentloaded"});await phase(expected).waitFor();
+   const resumed=await read(path);assert.equal(resumed.revision,battle.revision);
+   const snapshot=(await read("/hut/snapshot")).me;
+   const reply=await api.post(path+"/command",{headers,data:{action:id,revision:prior.revision}});
+   assert.equal(reply.status(),200,await reply.text());assert.equal((await reply.json()).revision,resumed.revision);
+   const later=(await read("/hut/snapshot")).me;
+   assert.deepEqual(later.inventory,snapshot.inventory,"replayed terminal action must not pay or consume twice");
+   if(expected==="victory"){
+     assert.ok(battle.receipt.loot.length>0);
+     assert.equal(battle.trophyProgress.owned,1);
+   }else assert.deepEqual(battle.receipt.loot,[]);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+   await action("dismiss");
+   await page.locator(".home .map").waitFor();
+   watches.push({scene:"hunt",turns:turn,result:expected});
+ }finally{await close();}
+ }
+ if(!focus||focus==="boss"){
+ const {page,read,close,shot,hold,geometry,act,captureStart,inspect,motion}=await fixture("boss");
+ const path="/v067/ridge", pane=page.locator(".ridge-journey");
+ const button=id=>pane.locator(`[data-ridge-action="${id}"]`).first();
+ const action=id=>act(path,button(id),id);
+ try{
+   await page.goto(origin,{waitUntil:"domcontentloaded"});
+   if(!await button("prepare_boss").waitFor({timeout:6500}).then(()=>true,()=>false)){
+     await page.getByRole("button",{name:"Борислав",exact:true}).click();
+     await page.getByRole("button",{name:"Дорога на Сухой Кряж",exact:true}).click();
+   }
+   const ready=await read(path);assert.equal(ready.step,"tower_prep");
+   let scene=await action("prepare_boss");
+   assert.equal(scene.step,"battle");assert.equal(scene.battle.enemy.phase.number,1);
+   await pane.getByText("Глухой Звонарь",{exact:true}).first().waitFor();
+   await captureStart();
+   await geometry(button("guard"));await shot("phase-1");await inspect();
+   const phases=[1];
+   for(let turn=0;turn<17&&scene.step==="battle"&&phases.at(-1)<3;turn++){
+     const {enemy,player,opening,actions}=scene.battle;
+     const allowed=k=>actions.some(a=>a.id===k&&a.enabled!==false);
+     const defenses={listen:"flank",swing:"flank",bell:"lure",rampage:"cover"};
+     const key=(player.hp<30&&allowed("field_wrap"))?"field_wrap":
+        opening||enemy.intent.id==="rest"?["heavy","attack","guard"].find(allowed):
+        [defenses[enemy.intent.id],"cover","guard","attack"].filter(Boolean).find(allowed);
+     assert.ok(key);
+     scene=await action(key);
+     if(scene.step==="battle"&&scene.battle.enemy.phase.number!==phases.at(-1)){
+        phases.push(scene.battle.enemy.phase.number);await shot("phase-"+phases.at(-1));
+     }else if(turn===0&&scene.step==="battle"){await motion();await shot("action");}
+     if(frames&&turn<10)await hold(360);
+     if(width!==390&&turn===1)break;
+   }
+   assert.equal(scene.step,"battle","boss should remain active before the resume check");
+   const revision=scene.revision, hp=scene.battle.enemy.hp;
+   await page.reload({waitUntil:"domcontentloaded"});await button("retreat").waitFor();
+   const resumed=await read(path);
+   assert.equal(resumed.revision,revision);assert.equal(resumed.battle.enemy.hp,hp);
+   let outcome=await action("retreat");assert.equal(outcome.step,"return");
+   await pane.waitFor();await shot("retreat");
+   outcome=await action("home");assert.equal(outcome.away,false);
+   await shot("returned");
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+   watches.push({scene:"boss",phases,result:"retreated"});
+ }finally{await close();}
+ }
+ if((!focus||focus==="gatekeeper")&&width===390){
+ const {page,read,close,shot,hold,geometry,act,captureStart,inspect,motion}=await fixture("gatekeeper");
+ const path="/v063/mire", pane=page.locator(".mire-shell");
+ const button=id=>pane.locator(`[data-action="${id}"]`).first();
+ try{
+   await page.goto(origin,{waitUntil:"domcontentloaded"});
+   const fight=pane.locator('[data-choice="fight"]');
+   await fight.waitFor();
+   let battle=await act(path,fight,"fight");
+   assert.equal(battle.status,"combat");assert.equal(battle.combat.enemy.phase.number,1);
+   await captureStart();
+   await geometry(button("guard"));await shot("phase-1");await inspect();
+   assert.equal((await read(path)).revision,battle.revision);
+   const phases=[1];
+   for(let turn=0;turn<29&&battle.status==="combat";turn++){
+     const {enemy,player,actions}=battle.combat;
+     const allowed=k=>actions.some(a=>a.id===k&&a.enabled!==false);
+     const desired=enemy.opening?"heavy":({strike:"heavy",heavy:"dodge",brace:"attack"}[enemy.intent.id]);
+     const key=(player.stamina<12&&enemy.intent.id!=="heavy"?"guard":desired);
+     const run=[key,"guard","attack"].filter(Boolean).find(allowed);assert.ok(run);
+     battle=await act(path,button(run),run);
+     if(battle.status==="combat"&&battle.combat.enemy.phase.number!==phases.at(-1)){
+        phases.push(battle.combat.enemy.phase.number);await shot("phase-"+phases.at(-1));
+     }else if(turn===0&&battle.status==="combat")await shot("action");
+     if(frames&&turn<8)await hold(310);
+   }
+   assert.equal(battle.status,"decision");
+   assert.deepEqual(phases,[1,2,3]);
+   await shot("victory");
+   await page.reload({waitUntil:"domcontentloaded"});
+   await pane.locator('[data-choice="restore"]').waitFor();
+   assert.equal((await read(path)).revision,battle.revision);
+   watches.push({scene:"gatekeeper",phases,result:"victory"});
+ }finally{await close();}
+ }
+ if((!focus||focus==="skirmish")&&width===320){
+ const {page,read,close,shot,act}=await fixture("skirmish");
+ try{
+   const path="/v030", strike=page.locator('[data-journey-action="strike"]').first();
+   await page.goto(origin,{waitUntil:"domcontentloaded"});
+   await strike.waitFor();
+   const opening=await read(path+"/snapshot");assert.equal(opening.edge.enemy,45);
+   await shot("first");
+   if(process.env.SHRON_UI098_CANDIDATE==="1"){
+     const foe=page.getByRole("group",{name:"Столкновение",exact:true});
+     assert.equal(await foe.getByRole("heading",{name:"Шишига",exact:true}).count(),1);
+     await validateImage(foe.locator("img"));
+   }
+   const next=await act(path,strike,"strike");
+   assert.ok(next.edge.enemy<opening.edge.enemy);
+   await page.reload({waitUntil:"domcontentloaded"});
+   await strike.waitFor();
+   assert.equal((await read(path+"/snapshot")).edge.enemy,next.edge.enemy);
+   await shot("struck");
+   watches.push({scene:"skirmish",result:"real strike and restore"});
+ }finally{await close();}
+ }
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(missing,[]);
+ console.log(JSON.stringify({width,height,controls,watches}));
+}finally{await browser?.close();await api.dispose();}

@@ -1,3 +1,5 @@
+import {TravelIcon} from "./TrailIcon095";
+import {Skirmish098} from "./Skirmish098";
 import {GameButton} from "./GameUi096";
 import {publishChronicle097,type ChronicleProjection097} from "./chronicle097Data";
 import {openWatch093} from "./Community";
@@ -591,8 +593,9 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
  function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable=""){
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
    const reason=unavailable||(cost>e.energy?"Не хватает сил":missing?"Нет припасов":"");
-   return <button key={id} className="journey-choice" data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":id==="home"?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
-     disabled={busy||!!reason} onClick={()=>send(id)}>{label}{cost>0?" · "+cost:""}
+   const battleMark=e.enemy>0?(id==="strike"?"blade":id==="retreat"?"back":id==="home"||id==="mire:return"?"home":undefined):undefined;
+   return <button key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":id==="home"?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
+     disabled={busy||!!reason} onClick={()=>send(id)}>{battleMark?<><TravelIcon name={battleMark}/><span>{label}{cost>0?" · "+cost+" сил":""}</span></>:<>{label}{cost>0?" · "+cost:""}</>}
      {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
  }
@@ -602,7 +605,7 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
        {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
      </ExpeditionFold>;
- return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} data-route-scene={e.scene} key={e.event?.title||e.visited.length}>
+ return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} data-route-scene={e.scene} data-skirmish098={e.enemy>0?"legacy":undefined} key={e.event?.title||e.visited.length}>
    {(e.road||e.area)&&<div className={"journey-landscape"+(art?" mire-pile":"")} aria-hidden="true">
      {art&&<img src={art} width={768} height={1024} alt=""/>}
    </div>}
@@ -615,7 +618,7 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
    {e.notice && <p role="status" className="road-notice">{e.notice}</p>}
-   {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
+   {e.enemy>0?<><Skirmish098 name={e.enemyName} hp={e.enemy}/>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      {e.mire ? <p className="expedition-scene-text">{e.event.description}</p> : e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
        <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
        : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>

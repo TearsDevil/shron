@@ -1,12 +1,64 @@
-.outcome084{isolation:isolate;position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px;min-height:clamp(100px,27vw,154px);padding:12px;border:1px solid #886d47;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 75% 15%,#4f452e,#161513 70%);color:#fff3d4;text-shadow:0 2px 6px #000;margin-top:8px}
-.outcome084[data-compact]{margin:0;min-height:clamp(66px,22vw,99px);border:0;border-bottom:1px solid #745335;border-radius:0}
-.outcome084[data-outcome084="trophy"]{min-height:76px;border-color:#a88b53}
-.outcome084[data-outcome084="defeat"]{border-color:#915f56}
-.outcome084>img,.outcome084::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.outcome084>img{z-index:-2;object-fit:cover;object-position:center 47%}
-.outcome084::after{content:"";z-index:-1;background:linear-gradient(180deg,#100c0905 0%,#100c0915 15%,#0d0a08ed 100%),linear-gradient(90deg,#0d0b0959,transparent)}
-.outcome084-copy{display:grid;min-width:0;align-items:end}
-.outcome084-copy>strong{font:700 clamp(19px,5.5vw,25px)/1.15 Georgia,serif;color:#fff4d8}
-.outcome084-copy>small{font:600 12px/1.35 system-ui;color:#e9d8b8;margin-top:2px;overflow-wrap:anywhere}
-.outcome084-bestiary{min-height:44px;background:#1a1711e8;border:1px solid #bc9a60;border-radius:12px;padding:4px 10px;color:#ffe7b5;font:600 12px/1.2 system-ui}
-.outcome084-bestiary:focus-visible{outline:2px solid #ffd58a;outline-offset:-3px}
+.outcome084{
+ --outcome084-edge:#90724b;--outcome084-accent:#edcb93;
+ position:relative;display:grid;min-width:0;margin-block:8px;
+ border:1px solid var(--outcome084-edge);border-radius:14px 5px 14px 5px;overflow:hidden;
+ background:#211a14;color:#f3e5cf;text-align:start;
+}
+.outcome084[data-outcome084=victory]{--outcome084-edge:#797d52;--outcome084-accent:#e8d6a5}
+.outcome084[data-outcome084=defeat]{--outcome084-edge:#966050;--outcome084-accent:#f0a98e}
+.outcome084[data-outcome084=retreat]{--outcome084-edge:#77786e;--outcome084-accent:#d9cdb5}
+.outcome084[data-outcome084=trophy]{--outcome084-edge:#a67c46;--outcome084-accent:#ffe2a5}
+.outcome084-banner{
+ isolation:isolate;position:relative;display:flex;align-items:end;gap:8px;min-width:0;
+ min-height:clamp(116px,32vw,166px);padding:11px 9px;
+ background:radial-gradient(ellipse at 68% 15%,#5a4b36,#1e1a15 78%);
+}
+.outcome084-banner::after,.outcome084-banner>img{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.outcome084-banner>img{z-index:-2;object-fit:cover;object-position:center 46%}
+.outcome084-banner::after{
+ content:"";z-index:-1;background:linear-gradient(180deg,transparent 11%,#14100b16 32%,#0d0a08ed),linear-gradient(90deg,#140f0b37,transparent);
+}
+.outcome084[data-compact]{margin:0;border-radius:7px 3px 7px 3px}
+.outcome084[data-compact] .outcome084-banner{min-height:76px;padding:7px 8px}
+.outcome084-motif{
+ display:grid;place-items:center;flex:none;width:29px;height:29px;margin-bottom:1px;
+ border:1px solid var(--outcome084-edge);border-radius:50%;background:#15120de0;color:var(--outcome084-accent);
+}
+.outcome084-motif svg{width:17px;height:17px}
+.outcome084[data-outcome084=trophy] .outcome084-icon~.outcome084-copy{align-self:center}
+.outcome084[data-outcome084=trophy] .outcome084-motif:has(+.outcome084-icon){display:none}
+.outcome084-icon{
+ position:relative;display:grid;place-items:center;flex:none;min-width:47px;min-height:47px;align-self:center;
+ background:#20170cef;border:1px solid var(--outcome084-edge);border-radius:12px 4px;
+}
+.outcome084-icon>b{position:absolute;inset:auto 2px 2px auto;background:#1a110b;color:#ffe2a5;padding:2px 3px;border-radius:3px;font:700 11px/1 system-ui}
+.outcome084-copy{display:grid;gap:3px;flex:1;min-width:0;text-shadow:0 2px 4px #0e0a07;overflow-wrap:anywhere}
+.outcome084-copy>strong{font:700 clamp(19px,5.6vw,27px)/1.12 Georgia,serif;color:#fff4d8}
+.outcome084-copy>small{font:600 13px/1.26 system-ui,sans-serif;color:var(--outcome084-accent)}
+.outcome084 .outcome084-bestiary{min-width:44px;min-height:44px;margin:0;padding:4px}
+.outcome084-summary{display:grid;gap:7px;padding:7px 10px}
+.outcome084-note{margin:0;font:14px/1.37 Georgia,serif;color:#f3e5cf;overflow-wrap:anywhere}
+.outcome084-details{font:13px/1.3 system-ui,sans-serif;color:#f3e5cf}
+.outcome084-details summary{display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer;color:#e8c996}
+.outcome084-details summary::before{content:"";width:6px;height:6px;flex:none;margin-inline:2px 4px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
+.outcome084-details[open] summary::before{transform:rotate(135deg)}
+.outcome084-details ul{margin:0;padding-inline-start:18px}
+.outcome084-loot h3{margin:0 0 5px;font:700 17px/1.15 Georgia,serif;color:#efd4a5}
+.outcome084-loot ul{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}
+.outcome084-loot li{display:flex;align-items:center;gap:5px;min-height:35px;padding:3px 6px;border:1px solid #795f45;border-radius:9px 3px;color:#f3e5cf;background:#241b13}
+.outcome084-loot li>b{color:#ffe0a6;font:700 12px/1.15 system-ui,sans-serif;white-space:nowrap}
+.outcome084-loss{margin:0;color:#f0b7a3;font:600 13px/1.3 system-ui,sans-serif}
+.outcome084-stack{display:grid;min-width:0;gap:6px}
+.inv080.outcome084-award{
+ display:grid;grid-template-columns:clamp(57px,20vw,86px) minmax(0,1fr);align-items:center;gap:8px;
+ padding:8px 10px;border:1px solid #826847;border-radius:12px 4px;background:linear-gradient(112deg,#35291b,#211914 78%);color:#e7d4b8;
+}
+.inv080.outcome084-award[data-granted=true]{border-color:#b99154;background:radial-gradient(ellipse at 0% 50%,#654a28,#211914 73%);color:#ffe8b7}
+.outcome084-award>img,.outcome084-award>picture{width:100%;height:auto;max-height:86px;object-fit:contain}
+.outcome084-award h2{margin:2px 0;font:700 clamp(17px,5.2vw,22px)/1.16 Georgia,serif}
+.outcome084-award small{display:block;color:#efd0a0;font:600 12px/1.26 system-ui,sans-serif}
+.outcome084-icon .hunt088-trophy-mark{display:grid;place-items:center;padding:2px}
+.outcome084-icon .hunt088-trophy-mark>span,.outcome084-icon .goods-label{display:none}
+.outcome084-icon .hunt088-trophy-mark img{width:37px;height:37px;object-fit:contain}

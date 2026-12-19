@@ -2,10 +2,10 @@ import {useEffect,useRef,useState} from "react";
 import {actHunt,huntRegions,readHunt,type HuntRegion,type HuntSnapshot} from "./api";
 import {JourneyStage} from "../ui/Travel081";
 import {HuntTrophyMark,HuntTrophyProgress} from "../ui/HuntTrophy088";
-import {GEAR_ART_062} from "../combat061/gearArt062";
-import {Outcome084} from "../ui/Outcome084";
+import {Battle098,RidgeActor098,BattleSupply098,BattleSupplies098,battlePulse,ridgePulses098,type BattleAction098,type Pulse098} from "../combat061/Battle098";
+import {Outcome084,OutcomeLoot084,OutcomeTurn084} from "../ui/Outcome084";
+import {GameButton as OutcomeAction} from "../ui/GameUi096";
 import {useGameStore} from "../store/useGameStore";
-import {sole} from "../ui/travelGround082";
 import {Goods} from "../ui/Artwork";
 import type {ActionId,TurnEvent} from "../combat061/api";
 import {currentTurnEvents} from "../combat061/heroLayers";
@@ -18,47 +18,15 @@ import "./hunt.css";
 import "./hunt095.css";
 import {TravelIcon,type TrailIconName} from "../ui/TrailIcon095";
 
-const poses=new Set(["attack","heavy","guard","dodge","tonic","retreat","use"]);
+const poses=new Set(["attack","heavy","guard","dodge","tonic","retreat","use","field_wrap","cover","flank","lure"]);
 const mireEnemies=new Set(["bog_wraith","mavka","pilot_leech","pilot_marsh_hunter"]);
 const gearSlots=[["MAIN_HAND","Оружие"],["OFF_HAND","Щит / свет"],["BODY","Броня"]] as const;
-function RidgeHero({preset,move,fallback}:{preset?:string;move?:ActionId;fallback:string}){
- const [failed,fail]=useState(false),[loaded,show]=useState(false);
- const key=(!failed&&preset&&/^preset_[fm]_[a-z]+_0$/.test(preset)?preset:fallback);
- const [x,y]=sole(key,0);
- return <div className="hunt087-ridge-hero" data-player-087={key} data-move={move} aria-hidden="true">
-   {loaded&&<i className="travel082-contact"/>}
-   <img key={key} alt="" decoding="async" width="96" height="148"
-    src={"/assets/0.3.0/characters/"+key+".png"} style={{transform:`translate(${-x/96*100}%,${-y/148*100}%)`}}
-    onLoad={()=>show(true)} onError={e=>{show(false);if(key!==fallback)fail(true);else e.currentTarget.hidden=true;}}/>
- </div>;
-}
 const trailPlan:Record<string,{title:string;hint:string;icon:TrailIconName}>={
  cautious:{title:"Осмотр",hint:"Без перевеса",icon:"eye"},
  quick:{title:"Погоня",hint:"Риск внезапной атаки",icon:"road"},
  ambush:{title:"Засада",hint:"Перевес при удаче",icon:"blade"},
  abort:{title:"Назад",hint:"Попытка засчитана",icon:"back"},
 };
-const paths:Record<string,string>={
- attack:"M6 17 20 3l1 4L9 19M5 15l6 6M3 21l4-4",heavy:"M5 20 17 8M12 5l4-3 6 6-3 4zM3 22l3-3",
- guard:"M12 3 21 7v5c0 4-4 7-9 9-5-2-9-5-9-9V7zM8 12l3 3 5-6",dodge:"M2 14h12M9 8l6 6-6 6M15 5h5m-2 0 2 2-2 2",
- use:"M9 3h6m-5 0v7l-4 7a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-7V3M8 15h8",retreat:"M12 3h7v18h-7M14 12H3m0 0 5-5m-5 5 5 5",
- cover:"M2 20 8 9l4 4 4-8 6 15zM4 20h15",flank:"M3 18h4c7 0 6-12 11-12h3m-4-4 4 4-4 4",
- lure:"M6 5H3v7a7 7 0 0 0 14 0V6m-3 3 3-3 3 3",rest:"M17 3a9 9 0 1 0 4 14 10 10 0 0 1-4-14",
-};
-const compactLabels:Record<string,string>={attack:"Удар",heavy:"Сильный",guard:"Защита",dodge:"Уклон",cover:"Укрытие",flank:"Обход",lure:"Приманка",rest:"Передышка",retreat:"Отступить",use:"Припасы",tonic:"Настой"};
-function ActionMark({id,code}:{id:string;code?:string}){
- const image=code?GEAR_ART_062[code]:undefined;
- const [loaded,setLoaded]=useState<string>();
- return <span className="hunt088-action-mark" aria-hidden="true">
-   {(!image||loaded!==image)&&<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round"><path d={paths[id]??paths.guard}/></svg>}
-   {image&&<img src={image} alt="" hidden={loaded!==image} onLoad={()=>setLoaded(image)} onError={()=>setLoaded(undefined)}/>}
- </span>;
-}
-function Stat({name,value,max,tone}:{name:string;value:number;max:number;tone:string}){
- const top=Math.max(1,max),n=Math.max(0,Math.min(value,top));
- return <div className="hunt-stat" data-tone={tone}><span>{name} <b>{value}<em>/{max}</em></b></span><progress aria-label={name} max={top} value={n}/></div>;
-}
-
 export default function Hunt({token,region:selectedRegion,preset,initial,onChange,onClose}:{token:string;region:HuntRegion;preset?:string;initial?:HuntSnapshot;onChange:(state:HuntSnapshot)=>void;onClose:()=>void}){
  const [state,set]=useState(initial);
  const inventory=useGameStore(s=>s.snapshot?.me.inventory);
@@ -71,7 +39,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const [error,setError]=useState("");
  const [drawer,open]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null);
- const [lastMove,showMove]=useState<{action:ActionId;event?:TurnEvent;revision:number}>();
+ const [lastMove,showMove]=useState<{action:ActionId;event?:TurnEvent;pulses:Pulse098[];revision:number}>();
  const outstanding=useRef(false),revision=useRef(initial?.revision??-1),work=useRef<AbortController>();
  const latest=useRef(onChange);latest.current=onChange;
  function sync(snapshot:HuntSnapshot){
@@ -107,7 +75,9 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    sync(next);open(false);
    if(next.applied&&next.combat&&poses.has(action)&&next.revision>state.revision){
     const events=currentTurnEvents(next.combat);
-    showMove({action:action as ActionId,event:events.find(e=>e.target==="player"&&(e.type==="heal"||e.type==="damage")),revision:next.combat.revision});
+    const signals=events.map(battlePulse).filter((e):e is Pulse098=>!!e);
+    showMove({action:action as ActionId,event:events.find(e=>e.target==="player"&&(e.type==="heal"||e.type==="damage")),
+     pulses:signals.length?signals:state.combat?ridgePulses098("hunt:"+next.revision,state.combat,next.combat):[],revision:next.combat.revision});
    }
    if(action==="dismiss"&&next.status==="idle")onClose();
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Команда не подтверждена.");}
@@ -141,6 +111,31 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const closed=state?.acceptingNew===false;
  const landing=()=>status==="idle"||!state?onClose():void send("dismiss");
  const used=(id:string)=>kit.filter(x=>x===id).length;
+ if(state&&battle){
+  const controls:BattleAction098[]=battle.actions.map(a=>{
+   const id=a.id;
+   const code=id==="attack"||id==="heavy"?weaponCode:id==="guard"?battle.loadout?.shield?.code:id==="use"?supplies[0]?.code:undefined;
+   return {...a,enabled:id==="use"?supplies.length>0:a.enabled,art:code,reason:id==="use"&&!supplies.length?"Нет взятых припасов":a.reason};
+  });
+  if(!controls.some(a=>a.id==="use")&&supplies.length)controls.push({id:"use",label:"Припасы",art:supplies[0]?.code});
+  const identity=heroIdentity(battle);
+  return <main className="hunt087" data-hunt087="active" aria-label="Охота" aria-busy={busy}>
+   <Battle098 backdrop={<div className="hunt098-world">
+    {mireStage&&<Stage fullScene enemy={enemyArt} pose={battle.enemy.pose??"idle"} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
+      hero={identity} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
+      reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active/>}
+    {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{id:state.enemyId}:undefined}/>
+      <RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/></>}
+    {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
+   </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
+     enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
+     condition={weaponCondition} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked}
+     error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
+     actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}
+     drawer={drawer&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}
+       reason={item.reason} disabled={locked||!item.enabled} onClick={()=>void send("use",{itemId:item.id})}/>)}</BattleSupplies098>}/>
+  </main>;
+ }
  return <main className="hunt087" data-hunt087={status??"loading"} aria-label="Охота" aria-busy={busy}>
   {!battle&&<JourneyStage land={region==="mire"?"swamp-path":"ridge-foot"} scene={region==="mire"?"rotting_marsh":"night_thicket"} preset={preset} fallback={kitPreset}/>}
   <header className="hunt087-mast"><div><small>ОХОТА · {huntRegions[region]}</small><h1 ref={heading} tabIndex={-1}>{battle?.enemy.name??(status==="tracks"?"Свежие следы":"Охотничья тропа")}</h1></div>
@@ -192,51 +187,19 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     </button>;
    })}</div>
   </section>}
-  {state&&battle&&<>
-   <div className="hunt087-theater combat-theater">
-   {mireStage&&<Stage enemy={enemyArt} pose={battle.enemy.pose??"idle"} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-     hero={heroIdentity(battle)} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action} reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active/>}
-   {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{id:state.enemyId}:undefined}/><RidgeHero key={preset??kitPreset} preset={preset} fallback={kitPreset} move={move?.action}/></>}
-   {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
-   </div>
-   <section className="hunt087-panel hunt087-combat" aria-label="Охотничий бой">
-    <div className="hunt087-vitals">
-     <Stat tone="hero" name="Здоровье" value={battle.player.hp} max={battle.player.maxHp}/>
-     <Stat tone="energy" name="Силы" value={battle.player.stamina} max={battle.player.maxStamina}/>
-     <Stat tone="enemy" name="Противник" value={battle.enemy.hp} max={battle.enemy.maxHp}/>
-    </div>
-    <div className="hunt087-intent"><div><small>Намерение</small><strong>{battle.enemy.intent.label}</strong></div>
-     {tip&&<details><summary>Подсказка</summary><p>{tip}</p></details>}</div>
-    {!!battle.player.effects?.length&&<ul className="hunt087-effects">{battle.player.effects.map(e=><li key={e.id}>{e.label} · {e.turnsRemaining}</li>)}</ul>}
-    {(battle.lastEvent||weaponCondition!=null)&&<div className="hunt088-combat-message">
-      {battle.lastEvent&&<small role="status">{battle.lastEvent}</small>}
-      {weaponCondition!=null&&<small>{weaponCondition===0?"Оружие сломано":`Прочность оружия: ${weaponCondition}`}</small>}
-    </div>}
-    {drawer&&<div className="hunt087-enemies" aria-label="Взятые припасы">{supplies.map(item=><button key={item.id} type="button" disabled={locked||!item.enabled}
-       onClick={()=>void send("use",{itemId:item.id})}><Goods code={item.code} name={item.name}/> ×{item.selected}</button>)}</div>}
-    <div className="hunt087-buttons" aria-label="Действия в бою">{battle.actions.map(a=>{
-      const item=a.id==="attack"||a.id==="heavy"?weaponCode:a.id==="guard"?battle.loadout?.shield?.code:a.id==="use"?supplies[0]?.code:undefined;
-      const title=[a.label,a.cost?`${a.cost} сил`:"",a.reason??""].filter(Boolean).join(" · ");
-      return <button key={a.id} type="button" className="hunt088-combat-action" data-hunt-action={a.id}
-       disabled={locked||(a.id==="use"?!supplies.length:!a.enabled)} title={title} aria-label={title} aria-expanded={a.id==="use"?drawer:undefined}
-       onClick={()=>a.id==="use"?open(v=>!v):void send(a.id)}>
-        <ActionMark id={a.id} code={item}/><span>{compactLabels[a.id]??a.label}</span>{!!a.cost&&<small>{a.cost} сил</small>}
-      </button>;
-    })}
-    {!battle.actions.some(a=>a.id==="use")&&supplies.length>0&&<button type="button" className="hunt088-combat-action" data-hunt-action="use" disabled={locked} aria-expanded={drawer} onClick={()=>open(v=>!v)}><ActionMark id="use" code={supplies[0]?.code}/>Припасы</button>}</div>
-   </section>
-  </>}
-  {state&&(status==="victory"||status==="defeat"||status==="retreated"||status==="found"||status==="lost")&&<section className="hunt087-panel" aria-label="Итог охоты">
-   {status==="found"||status==="lost"?<h2>{status==="found"?"Находка на тропе":"След потерян"}</h2>:<Outcome084 kind={status==="retreated"?"retreat":status} region={region} enemyId={state.enemyId} label={state.enemyName??foe?.name}/>}
-   {state.note&&<p>{state.note}</p>}
-   {trophies.map(item=><div key={item.code} className="hunt088-celebration" data-hunt-rare-trophy={item.code}>
-     <Outcome084 kind="trophy" trophy={{name:item.name}} compact/>
-     <div><HuntTrophyMark code={item.code} name={item.name}/> <b>×{item.quantity}</b></div>
-     {item.guaranteed&&<small>Получен по гарантии</small>}
+  {state&&(status==="victory"||status==="defeat"||status==="retreated"||status==="found"||status==="lost")&&<section className="hunt087-panel outcome084-stack" aria-label="Итог охоты">
+   {status==="found"||status==="lost"?<><h2>{status==="found"?"Находка на тропе":"След потерян"}</h2>
+    {state.note&&<p className="outcome084-note">{state.note}</p>}</>:<Outcome084 kind={status==="retreated"?"retreat":status}
+    region={region} enemyId={state.enemyId} label={state.enemyName??foe?.name} note={state.note}>
+     <OutcomeTurn084 battle={state.combat}/>
+   </Outcome084>}
+   {trophies.map(item=><div key={item.code} data-hunt-rare-trophy={item.code}>
+     <Outcome084 kind="trophy" trophy={{name:item.name,art:<HuntTrophyMark code={item.code} name={item.name}/>,
+       quantity:item.quantity,guaranteed:item.guaranteed}} compact/>
    </div>)}
-   {resources.length>0&&<ul className="hunt087-loot" aria-label="Добыча">{resources.map(item=><li key={item.code}><Goods code={item.code} name={item.name}/> ×{item.quantity}</li>)}</ul>}
-   {typeof state.receipt?.lost==="number"&&state.receipt.lost>0&&<p>Потеряно сырья: {state.receipt.lost} ед.</p>}
-   <button type="button" className="hunt087-primary" data-hunt-action="dismiss" disabled={locked} onClick={landing}>Вернуться в избу</button>
+   <OutcomeLoot084 items={resources}/>
+   {typeof state.receipt?.lost==="number"&&state.receipt.lost>0&&<p className="outcome084-loss">Потеряно сырья: {state.receipt.lost} ед.</p>}
+   <OutcomeAction tone="primary" icon={<TravelIcon name="home"/>} data-hunt-action="dismiss" disabled={locked} onClick={landing}>Вернуться в избу</OutcomeAction>
   </section>}
   </div>
  </main>;

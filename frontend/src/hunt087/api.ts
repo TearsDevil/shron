@@ -7,7 +7,7 @@ export type HuntStatus="idle"|"tracks"|"active"|"victory"|"defeat"|"retreated"|"
 export type HuntEnemy={id:string;name:string;region:HuntRegion;trophyProgress?:TrophyProgress};
 export type HuntSnapshot={
  revision:number;status:HuntStatus;regions:Record<HuntRegion,boolean>;enemies:HuntEnemy[];
- enemyId?:string;enemyName?:string;region?:HuntRegion;combat?:Battle & {kind?:HuntRegion};supplies:Supply[];applied?:boolean;blocked?:string|null;acceptingNew?:boolean;note?:string;remaining?:number;dailyCap?:number;
+ enemyId?:string;enemyName?:string;region?:HuntRegion;combat?:Battle & {kind?:HuntRegion;opening?:boolean};supplies:Supply[];applied?:boolean;blocked?:string|null;acceptingNew?:boolean;note?:string;remaining?:number;dailyCap?:number;
  trophyProgress?:TrophyProgress;
  approaches?:{id:string;label:string;description:string;cost?:number;enabled?:boolean}[];
  receipt?:{loot:{code:string;name:string;quantity:number;kind?:"trophy";rarity?:"rare";guaranteed?:boolean}[];lost?:number};

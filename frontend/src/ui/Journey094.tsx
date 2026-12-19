@@ -3,7 +3,7 @@ import {Goods,Gauge,readable} from "./Artwork";
 import {mireOutcomes} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {EventPanel081} from "./Travel081";
-import leechPortrait from "../combat061/art/e3/pilot_leech-idle.webp";
+import {Skirmish098} from "./Skirmish098";
 import "./journey094.css";
 
 export type JourneyEdge={
@@ -91,8 +91,6 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
    mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,"Идти · "+p.name,"road",e.step,{},undefined,undefined,true)):
    e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):
    places.map((id,i)=>action(id,labels[i],"road",3,{},e.visited.includes(id)?"Уже осмотрено":undefined,undefined,true)):null;
- // Only one ordinary-region encounter has an unambiguous existing creature portrait.
- const portrait=e.enemyName==="болотные пиявочники"?leechPortrait:undefined;
  const mapTitle="Карта текущего пути";
  const kitTitle="Снаряжение и припасы";
  const meter=progress?<><progress className="trip-progress" aria-label="Пройдено решений" value={progress.value} max={progress.max}/><b>{progress.value}/{progress.max}</b></>:
@@ -116,10 +114,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.scene} priority={mireEncounterArt(e.event.id)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
-     {mode==="enemy"&&<div className="travel094-encounter">
-       {portrait?<img alt="" src={portrait} decoding="async"/>:<span className="travel094-medallion"><TravelIcon name="blade"/></span>}
-       <strong>{e.enemyName||"Шишига"}</strong><small aria-label={"Здоровье врага: "+e.enemy}>♥ {e.enemy}</small>
-     </div>}
+     {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
    </div>
    <div className="travel094-deck">
      {found.length>0&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
