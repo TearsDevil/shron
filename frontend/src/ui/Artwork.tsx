@@ -11,6 +11,9 @@ const forestArt = new Set(["knotted_cudgel","wolf_fang","rusty_nails","bog_amber
 // Only standalone, inspected silhouettes. The remaining 043 crops
 // include neighbouring objects or truncated edges.
 const craftArt = new Set(["marsh_boots"]);
+// Opt-in local previews only. No private source bytes in the repository.
+const ridge078 = new Set(["ridge_slate","ridge_trail_marker","ridge_wind_cloak","ridge_signal_mallet","ridge_watch_felt","ridge_bell_bronze"]);
+const privateRidge078 = import.meta.env.VITE_RIDGE078_PRIVATE_ICONS==="1";
 const fieldIcons = new Set(["rags","marsh_slime","marsh_crusher","ember_brand","riddle_night_ward"]);
 export function readable(text:string){
   return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi,code=>translations[code]||"находка")
@@ -36,15 +39,17 @@ export function itemName(code:string,name?:string){
 export function Goods({code,name,rarity}:{code:string;name?:string;rarity?:string}) {
   const key = aliases[code] || code;
   const label=itemName(code,name);
-  const src=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":provisions.has(key)?"/assets/059/"+key+".png":
+  const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":
     fieldIcons.has(key)?"/assets/0519/"+key+".svg":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
+  const privateSrc=privateRidge078&&ridge078.has(key)?"/ridge078-private/"+key+".webp":null;
+  const src=privateSrc??fallback;
   return <span className="goods" title={label}>
     {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(rarity || "COMMON")}><AtlasCell cell={cells[key]}/></span>:src && <span className={"socket rarity-"+(rarity || "COMMON")}>
-      <img key={src} src={src} alt="" onError={e=>{e.currentTarget.hidden=true}}/>
+      <img key={src} src={src} alt="" onError={e=>{const img=e.currentTarget;if(privateSrc&&fallback&&!img.dataset.fallback){img.dataset.fallback="1";img.src=fallback;}else img.hidden=true;}}/>
     </span>}
     <span className="goods-label">{label}</span>
   </span>;
