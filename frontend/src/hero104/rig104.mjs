@@ -24,38 +24,56 @@ export function pose104(clip,t,joints){
   angles.torso=1.2*wave;angles.head=-1.05*wave;angles.nearShoulder=1.45*wave;angles.farShoulder=-1.25*wave;
  }
  if(clip==='walk'){
-  angles.pelvis=0;angles.torso=-4+2.6*wave;angles.head=1.7*wave;
-  angles.nearShoulder=17*wave;angles.farShoulder=-15*wave;angles.nearElbow=-8+3*wave;angles.farElbow=-7-3*wave;
+  // Transfer over the planted side before the opposite knee comes through.
+  const weight=Math.cos(TAU*(phase-.11)), rise=Math.cos(2*TAU*(phase-.18));
+  angles.pelvis=2.6*weight;angles.torso=-4.5-3.8*weight;angles.head=-.7-angles.torso*.55;
+  const swing=Math.cos(TAU*(phase-.035));
+  angles.nearShoulder=20*swing-3;angles.farShoulder=-15*swing-2;
+  angles.nearElbow=-10+6*swing;angles.farElbow=-9-4*swing;
+  angles.nearHand=-3*swing;angles.farHand=3*swing;
   const stride=STRIDE104, plant=.59;
-  root=P(0,8+2*Math.cos(4*Math.PI*phase));
+  root=P(4*weight,8-2.7*rise);
   for(const [side,shift] of [['near',0],['far',.5]]){
    const u=mod(phase+shift,1), swing=u>=plant, q=(u-plant)/(1-plant);
-   // Support advances backward at exactly the virtual camera speed; swing has matching end slopes.
+   // Stance cancels the scene's linear root travel exactly; Hermite swing matches stance velocity.
    const travel=swing ? ((2*q*q*q-3*q*q+1)*(-stride*plant/2)+(-2*q*q*q+3*q*q)*(stride*plant/2)+(2*q*q*q-3*q*q+q)*(-stride*(1-plant))) : stride*(plant/2-u);
-   const lift=swing?13*Math.sin(Math.PI*q)**2:0;
-   foot[side]={target:add(joints[side+'Foot'],P(travel,-lift)),support:!swing,travel,lift};
+   const sin=swing?Math.sin(Math.PI*q):0;
+   const lift=18*sin*sin*(1-.32*(q-.5));
+   const roll=swing?(-.21+.34*q)*sin*sin:0;
+   foot[side]={target:add(joints[side+'Foot'],P(travel,-lift)),support:!swing,travel,lift,roll};
   }
  }
  if(clip==='attack'){
-  root=P(key(phase,[[0,0],[.28,-7],[.49,8],[.64,5],[1,0]]),key(phase,[[0,0],[.28,5],[.49,4],[.64,2],[1,0]]));
-  angles.torso=key(phase,[[0,0],[.28,9],[.49,-13],[.61,-10],[1,0]]);
-  angles.head=-angles.torso*.6;
-  angles.nearShoulder=key(phase,[[0,0],[.3,36],[.49,-78],[.61,-67],[1,0]]);
-  angles.nearElbow=key(phase,[[0,0],[.3,-51],[.49,-12],[.62,-25],[1,0]]);
-  angles.nearHand=key(phase,[[0,0],[.3,-15],[.49,-23],[.67,4],[1,0]]);
-  angles.farShoulder=key(phase,[[0,0],[.3,-13],[.53,18],[1,0]]);
+  // Gather slowly onto the rear leg, hip leads the acceleration, and the arm follows through
+  // past the contact frame. Recover in two beats instead of snapping back to rest.
+  root=P(key(phase,[[0,0],[.30,-12],[.36,-10],[.49,15],[.59,14],[.74,4],[1,0]]),
+         key(phase,[[0,0],[.32,9],[.42,11],[.53,7],[.70,8],[1,0]]));
+  angles.pelvis=key(phase,[[0,0],[.30,6],[.40,-1],[.52,-5],[.66,-3],[1,0]]);
+  angles.torso=key(phase,[[0,0],[.31,9],[.38,4],[.51,-12],[.62,-10],[.78,1],[1,0]]);
+  angles.head=key(phase,[[0,0],[.31,-8],[.49,10],[.65,7],[.83,-2],[1,0]]);
+  angles.nearShoulder=key(phase,[[0,0],[.31,49],[.39,28],[.51,-66],[.60,-77],[.76,-46],[1,0]]);
+  angles.nearElbow=key(phase,[[0,0],[.33,-66],[.39,-59],[.51,-13],[.59,-8],[.74,-32],[1,0]]);
+  angles.nearHand=key(phase,[[0,0],[.31,11],[.39,5],[.51,-11],[.59,-20],[.75,9],[1,0]]);
+  angles.farShoulder=key(phase,[[0,0],[.31,-18],[.50,16],[.60,20],[.78,8],[1,0]]);
+  angles.farElbow=key(phase,[[0,0],[.32,-10],[.55,-13],[.75,-4],[1,0]]);
  }
  if(clip==='hit'){
-  root=P(key(phase,[[0,0],[.18,-10],[.35,-7],[1,0]]),key(phase,[[0,0],[.19,7],[.47,5],[1,0]]));
-  angles.torso=key(phase,[[0,0],[.17,15],[.42,8],[1,0]]);
-  angles.head=key(phase,[[0,0],[.17,11],[.43,-4],[1,0]]);
-  angles.nearShoulder=key(phase,[[0,0],[.17,21],[.44,-8],[1,0]]);angles.farShoulder=-angles.nearShoulder*.65;
+  // Chest recoils before head/arms; hips catch the weight without moving either planted foot.
+  root=P(key(phase,[[0,0],[.14,-3],[.30,-12],[.51,-7],[.76,-1],[1,0]]),
+         key(phase,[[0,0],[.13,3],[.27,10],[.55,7],[.81,2],[1,0]]));
+  angles.pelvis=key(phase,[[0,0],[.25,4],[.49,1],[1,0]]);
+  angles.torso=key(phase,[[0,0],[.14,15],[.30,17],[.53,5],[.72,-2],[1,0]]);
+  angles.head=key(phase,[[0,0],[.12,-4],[.29,12],[.48,2],[.71,-5],[1,0]]);
+  angles.nearShoulder=key(phase,[[0,0],[.28,27],[.51,13],[.73,-7],[1,0]]);
+  angles.nearElbow=key(phase,[[0,0],[.18,-10],[.33,-23],[.59,-14],[1,0]]);
+  angles.farShoulder=key(phase,[[0,0],[.29,-22],[.47,-9],[.69,4],[1,0]]);
  }
  if(clip==='guard'){
-  const u=key(phase,[[0,0],[.22,1],[.8,1],[1,0]]);
-  root=P(-4*u,8*u);angles.torso=7*u;angles.head=-5*u;
-  angles.nearShoulder=-34*u;angles.nearElbow=-52*u;angles.nearHand=10*u;
-  angles.farShoulder=-27*u;angles.farElbow=-33*u;
+  const u=key(phase,[[0,0],[.19,1],[.31,.91],[.76,1],[1,0]]);
+  const arms=key(phase,[[0,0],[.15,.85],[.24,1],[.71,.98],[1,0]]);
+  root=P(-7*u,9*u);angles.pelvis=3*u;angles.torso=5*u;angles.head=-7*u;
+  angles.nearShoulder=-30*arms;angles.nearElbow=-54*arms;angles.nearHand=14*arms;
+  angles.farShoulder=-23*arms;angles.farElbow=-41*arms;angles.farHand=7*arms;
  }
  return {angles,root,foot,phase,scroll:clip==='walk'?STRIDE104*t/CLIPS.walk:0};
 }
@@ -77,7 +95,7 @@ export function rig104(clip,t,joints){
  for(const side of ['far','near']){
   const thigh=side+'Thigh',shin=side+'Shin',foot=side+'Foot', rt=sub(joints[shin],joints[thigh]), rs=sub(joints[foot],joints[shin]);
   const profile=info.foot[side]??{target:joints[foot],support:true,travel:0,lift:0};
-  if(clip==='idle'||(clip!=='walk'&&Math.abs(info.root[0])+Math.abs(info.root[1])<.001)){
+  if(clip==='idle'||(clip!=='walk'&&Math.abs(info.root[0])+Math.abs(info.root[1])+Math.abs(info.angles.pelvis??0)<.00001)){
    contacts[side]={...profile,ankle:map[foot].p,overreach:0};continue;
   }
   // Use the rest pose's actual bend orientation, or bend towards facing right for near-straight artwork.
@@ -85,7 +103,7 @@ export function rig104(clip,t,joints){
   const r=leg104(map[thigh].p,profile.target,len(rt),len(rs),bend);
   map[thigh].a=ang(sub(r.knee,map[thigh].p))-ang(rt);
   map[shin]={p:r.knee,a:ang(sub(r.ankle,r.knee))-ang(rs)};
-  map[foot]={p:r.ankle,a:profile.support?0:-.14*Math.sin(Math.PI*info.phase)**2};
+  map[foot]={p:r.ankle,a:profile.support?0:profile.roll};
   contacts[side]={...profile,ankle:r.ankle,overreach:r.overreach};
  }
  return {...info,map,contacts};
