@@ -24,6 +24,21 @@ export function BattleGlyph({id,code}:{id:string;code?:string}){
    {url&&<img src={url} alt="" hidden={loaded!==url} onLoad={()=>setLoaded(url)} onError={()=>setLoaded(undefined)} decoding="async"/>}
  </span>;
 }
+const STATUS_ART_102 = {
+ poisoned:"02_poison",
+ cursed:"09_curse",
+ exposed:"11_vulnerability",
+} as const;
+function BattleEffect102({id,label,turnsRemaining}:{id:string;label:string;turnsRemaining:number}){
+ const stem=Object.hasOwn(STATUS_ART_102,id)?STATUS_ART_102[id as keyof typeof STATUS_ART_102]:undefined;
+ const url=stem&&import.meta.env.VITE_SHRON_ART102==="1"?"/assets/102-private/combat/"+stem+".webp":undefined;
+ const [loaded,setLoaded]=useState(false);
+ return <span data-effect={id} data-icon={loaded||undefined}>
+  {url&&<img className="battle102-effect-icon" alt="" aria-hidden="true" src={url} width={24} height={24}
+    hidden={!loaded} onLoad={()=>setLoaded(true)} onError={()=>setLoaded(false)} decoding="async"/>}
+  {label} · {turnsRemaining}
+ </span>;
+}
 export type BattleAction098={id:string;label:string;cost?:number;enabled?:boolean;reason?:string;note?:string;art?:string};
 type Vitals={hp:number;maxHp:number;stamina:number;maxStamina:number};
 type Intent={id?:string;label:string;tip?:string};
@@ -109,7 +124,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
    <div className="battle098-signals" aria-live="polite">
     {pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
    </div>
-   {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
+   {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><BattleEffect102 key={e.id} {...e}/>)}</div>}
    <div className="battle100-instruments">
    <div className="battle098-vitals">
     {([["Здоровье",player.hp,player.maxHp,"health","life"],["Силы",player.stamina,player.maxStamina,"energy","energy"]] as const).map(([label,hp,max,kind,icon])=>

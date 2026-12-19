@@ -478,7 +478,7 @@ export function MobileShell030() {
   return <main aria-busy={busy} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
-      <LivingWorldMap token={token} home={closeWorldMap} busy={busy}
+      <LivingWorldMap token={token} night={phase==="NIGHT"} home={closeWorldMap} busy={busy}
         destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}

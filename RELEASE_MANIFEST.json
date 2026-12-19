@@ -1,11 +1,11 @@
 {
-  "version": "0.7.13",
-  "name": "Художественный интерфейс",
+  "version": "0.7.14",
+  "name": "Живая долина",
   "status": "integration_candidate_for_project_lead_acceptance_not_deployed",
   "revision": "0004_bestiary084",
-  "requires": "0.7.12",
-  "baseline_candidate": "ab19d445669fe0510fa91d40446e5144493ced87",
-  "changes": "Принятое художественное оформление всех игровых разделов; рецепты, боевые значки, разные материалы и мобильные зоны нажатия. Без изменений баланса, прогрессии или схемы.",
+  "requires": "0.7.13",
+  "baseline_candidate": "e37706477b206618a02e45dfad7fbedf34517487",
+  "changes": "Изометрические объекты карты и иконки существующих боевых эффектов; новые WebP не опубликованы. Игровая логика, баланс и схема без изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
