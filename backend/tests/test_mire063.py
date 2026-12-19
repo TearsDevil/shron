@@ -142,8 +142,11 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     assert (await post(c,h,v,"win",hp=999)).status_code==422
     v=await win(c,h,v)
     assert v["status"]=="aftermath" and "bog_wraith" in v["defeated"]
-    assert (await bestiary(c,h))["bog_wraith"]["victory"]
-    for choice in ("proceed","read_marks","examine_order","discover","home"):
+    studied_foe = (await bestiary(c,h))["bog_wraith"]
+    assert studied_foe["wins"] == 1 and studied_foe["studied"] and "guide" in studied_foe
+    v=await run(c,h,v,"proceed")
+    assert (await post(c,h,v,"approach_bolotnik")).status_code == 409
+    for choice in ("read_marks","examine_order","discover","home"):
         v=await run(c,h,v,choice)
     assert set(v["clues"])==story.REQUIRED and v["bossDiscovered"]
     async with ss() as db:
@@ -168,7 +171,9 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     v=await win(c,h,v,phases)
     assert v["status"]=="decision",v
     assert phases=={1,2,3} and v["rewardStatus"]=="earned"
-    assert (await bestiary(c,h))[story.BOSS]["trophy"]["owned"] is False
+    observed_boss = (await bestiary(c,h))[story.BOSS]
+    assert observed_boss["wins"] == 1 and observed_boss["studied"] and "guide" in observed_boss
+    assert observed_boss["trophy"]["owned"] is False
     v=await run(c,h,v,"secret")
     v=await run(c,h,v,"home")
     assert v["status"]=="report" and v["rewardStatus"]=="earned"
