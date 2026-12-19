@@ -14,6 +14,7 @@ assert.equal(process.env.BOT_TOKEN,bot);
 const region=w===390?"ridge":"mire";
 const enemy={320:"bog_wraith",390:"slope_wolf",402:"mavka"}[w];
 const path="/v087/hunt";
+const trophyCode={320:"hunt_trophy_marsh_light",390:"hunt_trophy_wolf_pelt",402:"hunt_trophy_mavka_wreath"}[w];
 const api=await request.newContext({baseURL:origin});
 const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:1700870000+w,first_name:"Ива"})});
 const secret=createHmac("sha256","WebAppData").update(bot).digest();
@@ -83,26 +84,42 @@ try{
  await phase("active").waitFor();
  assert.equal((await read(path)).revision,revision);
  if(region==="ridge")assert.ok(await scene.locator("[data-player-087] img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+ const arena=await scene.locator(".hunt087-theater").boundingBox(), buttons=await scene.locator(".hunt088-combat-action").first().boundingBox();
+ assert.ok(arena.height>=h*.31&&arena.width>=w-24,JSON.stringify(arena));
+ assert.ok(buttons.height>=44,JSON.stringify(buttons));
+ assert.ok(await scene.locator("progress").count()>=3);
  await shot("03-resume");
  let previous, id, turns=0;
  while(state.status==="active"){
-  assert.ok(turns++<24,"The actual hunt did not reach a terminal state");
-  const tactics=["heavy","attack","guard","cover","dodge","flank","strike"];
+  assert.ok(turns++<30,"The actual hunt did not reach a terminal state");
   id=undefined;
   const battle=(await read(path)).combat;
   const type=battle?.enemy?.intent?.id;
-  const player=battle?.player??{};
-  const suggested={brace:"flank",pounce:"cover",freeze:"cover",dive:"guard",thrust:"guard",feint:"flank",screech:"cover",heavy:"dodge"}[type];
-  const options=Array.from(new Set([turns%3===0?suggested:undefined,(player.stamina??10)>=10?"heavy":"attack",...tactics].filter(Boolean)));
+  const opening=battle?.opening||battle?.enemy?.opening;
+  const special={bog_wraith:["heavy","dodge"],mavka:["heavy","guard"],slope_wolf:["pounce","dodge"]}[enemy];
+  const defenses={pounce:"cover",circle:"flank",screech:"cover",dive:"guard",brace:"flank",thrust:"guard",freeze:"cover",feint:"flank"};
+  const options=opening||type==="rest"||(type==="brace"&&region==="mire")?["heavy","attack","guard"]:
+    type===special[0]?[special[1],"guard"]:region==="ridge"?[defenses[type],"guard","attack"]:["guard","attack"];
   for(const a of options){
+   if(!a)continue;
    const b=action(a);
    if(await b.count()&&await b.isEnabled()&&await b.isVisible()){id=a;break;}
   }
   assert.ok(id,"No actual combat action was enabled");
   previous=await read(path);state=await act(id);
+  if(turns===1&&state.status==="active")await shot("03b-first-reaction");
  }
  await phase("victory").waitFor();
+ const rare=scene.locator(`[data-hunt-rare-trophy="${trophyCode}"]`);
+ const rewardArt=rare.locator(".hunt088-trophy-mark img");
+ const privateArt=w!==320&&process.env.SHRON_088_PRIVATE==="1";
+ await rewardArt.scrollIntoViewIfNeeded();
+ assert.ok(await rewardArt.evaluate(async e=>{await e.decode();return e.naturalWidth>0}));
+ assert.equal(await rewardArt.getAttribute("src"),privateArt?`/assets/hunt088-private/${trophyCode}.webp`:"/assets/055/crest.png");
  await shot("04-victory");
+ assert.equal((await read(path)).trophyProgress.owned,1);
+ await page.reload();await phase("victory").waitFor();
+ await rare.waitFor();
  assert.ok(state.receipt?.loot?.some(i=>i.quantity>0),"There must be a factual server receipt");
  assert.ok(state.receipt.loot.every(i=>!["mire_gatekeeper_sign","ridge_cracked_clapper"].includes(i.code)));
  const paid=await inventory();
@@ -112,11 +129,17 @@ try{
  const book=(await read("/v084/bestiary")).entries.find(e=>e.id===enemy);
  assert.equal(book.hunt.encounters,1); assert.equal(book.hunt.wins,1); assert.equal(book.hunt.milestone,1);
  assert.equal(book.wins,0);
+ assert.equal(book.huntTrophy.code,trophyCode);
+ assert.equal(book.huntTrophy.owned,1);
+ assert.equal(book.huntTrophy.misses,0);
  const link=scene.getByRole("button",{name:"Открыть бестиарий"});
  await link.click();
  const opened=page.getByRole("dialog",{name:"Бестиарий"});
  await opened.getByRole("heading",{name:book.title,exact:true}).waitFor();
  await opened.getByRole("region",{name:"Прогресс охоты"}).waitFor();
+ const entry=opened.locator("[data-hunt-trophy=owned]");
+ await entry.scrollIntoViewIfNeeded();
+ assert.ok((await entry.innerText()).includes(book.huntTrophy.name));
  await shot("05-bestiary");
  await opened.getByRole("button",{name:"Закрыть бестиарий"}).click();
  for(const row of state.receipt.loot) assert.equal(paid[row.code],(openingBag[row.code]??0)+row.quantity);
@@ -124,6 +147,21 @@ try{
  await act("dismiss");
  await page.locator(".home .map").waitFor();
  await shot("06-home");
+ await page.getByRole("button",{name:"Сумка",exact:true}).click();
+ const bag=page.getByRole("dialog",{name:"Сумка и снаряжение"});
+ const item=bag.getByRole("button",{name:book.huntTrophy.name+" ×1"});
+ await item.scrollIntoViewIfNeeded();
+ assert.equal(await item.getAttribute("data-trophy"),"true");
+ await shot("07-bag");
+ await bag.getByRole("button",{name:"Закрыть",exact:true}).click();
+ await page.locator(".fixture.chest").click();
+ const chest=page.getByRole("navigation",{name:"Общий ларь"});
+ await chest.getByRole("button",{name:"Рюкзак"}).click();
+ const collection=page.getByRole("region",{name:"Личная коллекция"});
+ await collection.scrollIntoViewIfNeeded();
+ assert.ok((await collection.innerText()).includes(book.huntTrophy.name));
+ assert.equal(await collection.getByRole("button").count(),0);
+ await shot("08-chest");
  assert.deepEqual(errors,[]);
  console.log(w,h,region,enemy,turns,"map, prep, tracks, real battle, resume, receipt, replay, bestiary, return");
 }finally{await stopCapture?.();await b.close();await api.dispose();}

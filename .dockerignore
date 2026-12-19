@@ -94,3 +94,6 @@ frontend/dist
 !/frontend/public/assets/outcome084-private/outcome_return_home.webp
 !/frontend/public/assets/outcome084-private/outcome_victory_mire.webp
 !/frontend/public/assets/outcome084-private/outcome_victory_ridge.webp
+
+# Do not include private hunt review artwork in public release builds.
+frontend/public/assets/hunt088-private/

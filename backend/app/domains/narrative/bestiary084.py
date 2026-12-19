@@ -1,8 +1,8 @@
 """Player-private observations, recorded only by live combat commands."""
 from dataclasses import dataclass
 
-from app.domains.combat import enemies_063, gatekeeper_063, ridge_067
-from app.domains.world import mire063, ridge067
+from app.domains.combat import enemies_063, gatekeeper_063, hunt_tactics_088, ridge_067
+from app.domains.world import hunt087, hunt_trophies088, mire063, ridge067
 
 
 @dataclass(frozen=True)
@@ -96,11 +96,13 @@ def observe_hunt(character, profile_id: str, attempt: dict, *, won: bool = False
 
 def hunt_view(profile: Profile, progress: dict) -> dict:
     wins = progress.get("wins", 0)
+    trophy = hunt_trophies088.TROPHIES[profile.id]
+    material = hunt087.REWARDS[profile.id][1]
     notes = (
         (1, "acquaintance", "Первая победа в вылазке записана в бестиарий."),
         (3, "behavior", profile.lore),
-        (5, "tactic", profile.guide),
-        (10, "loot", "В вылазках предусмотрены обычные материалы. Отдельной редкой добычи пока нет."),
+        (5, "tactic", hunt_tactics_088.PROFILES[profile.id][2]),
+        (10, "loot", f"Обычная добыча: {material}. Редкая: {trophy.name}. Шанс за победу: {trophy.chance}%."),
         (25, "mastery", "Знаток вылазок: одержано 25 побед над этим противником."),
     )
     return {

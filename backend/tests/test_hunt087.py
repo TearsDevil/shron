@@ -5,7 +5,8 @@ import pytest
 
 from app.api import hunt_087
 from app.core.config import settings
-from app.domains.world import hunt087, mire063, ridge067
+from app.domains.combat import hunt_tactics_088
+from app.domains.world import hunt087, hunt_trophies088, mire063, ridge067
 from app.models.game import Character, CharacterStatus, Item, ItemCategory
 from .test_mire060 import items_by_code, make_hero
 from .test_package5_integration import test_client
@@ -19,6 +20,7 @@ pytestmark = pytest.mark.asyncio
 def local(isolated, monkeypatch):
     monkeypatch.setattr(settings, "mire063_mode", "on")
     monkeypatch.setattr(hunt_087, "randbelow", lambda _: 99)
+    monkeypatch.setattr(hunt_trophies088, "roll_percent", lambda: 99)
     return isolated
 
 
@@ -59,6 +61,26 @@ async def go(c,h,v,action,**kw):
     return result
 
 
+def hunt_response(v, foe):
+    combat = v["combat"]
+    intent = combat["enemy"]["intent"]["id"]
+    special, counter, _ = hunt_tactics_088.PROFILES[foe]
+    allowed = {a["id"] for a in combat["actions"] if a["enabled"]}
+    if combat.get("opening") or combat["enemy"].get("opening") or intent == "rest" or (
+        intent == "brace" and foe in {"bog_wraith", "mavka", "pilot_leech"}
+    ):
+        choices = ("heavy", "attack", "guard")
+    elif intent == special:
+        choices = (counter, "guard")
+    elif hunt087.REGIONS[foe] == "mire":
+        choices = ("attack", "guard") if foe == "pilot_marsh_hunter" and intent == "strike" else ("guard",)
+    else:
+        choices = ({"pounce":"cover", "circle":"flank", "screech":"cover", "dive":"guard",
+                    "brace":"flank", "thrust":"guard", "freeze":"cover", "feint":"flank"}.get(intent,"guard"),
+                   "guard", "attack")
+    return next(x for x in choices if x in allowed)
+
+
 @pytest.mark.parametrize("foe", list(hunt087.REGIONS))
 async def test_all_nine_real_fights_resume_and_no_story_mutation(local, foe):
     c, ss = local
@@ -79,17 +101,7 @@ async def test_all_nine_real_fights_resume_and_no_story_mutation(local, foe):
         if v["status"]!="active":
             break
         prev=v
-        combat=v["combat"]
-        intent=combat["enemy"]["intent"]["id"]
-        available={a["id"] for a in combat["actions"] if a["enabled"]}
-        if hunt087.REGIONS[foe]=="mire":
-            action=({"heavy":"dodge","brace":"guard" if foe=="pilot_marsh_hunter" else "heavy",
-                     "strike":"heavy" if combat["enemy"].get("opening") else "attack"}.get(intent,"guard"))
-        else:
-            action=("heavy" if combat["opening"] else
-                    {"pounce":"cover","circle":"flank","screech":"cover","dive":"guard","brace":"flank",
-                     "thrust":"guard","freeze":"cover","feint":"flank","rest":"heavy"}.get(intent,"guard"))
-        v=await go(c,h,v,action if action in available else "attack" if "attack" in available else "guard")
+        v=await go(c,h,v,hunt_response(v,foe))
     assert v["status"]=="victory", v
     assert v["receipt"]["loot"]==hunt087.cap_receipt(foe,"victory")
     code=hunt087.REWARDS[foe][0]
@@ -190,6 +202,8 @@ async def test_defeat_preserves_story_and_missing_loot_and_requires_recovery(loc
         prev = v
         v = await go(c,h,v,"attack")
     assert v["status"] == "defeat" and v["receipt"] == {"loot":[]}
+    assert "здоровье закончилось" in v["note"] and "печи" in v["note"]
+    assert v["trophyProgress"]["misses"] == 0
     assert (await items_by_code(ss,who)) == before
     stale = (await send(c,h,prev,"attack")).json()
     assert not stale["applied"] and stale["receipt"] == v["receipt"]

@@ -27,3 +27,26 @@
 .hunt087-ridge-hero img{position:absolute;width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:no-preference){.hunt087-ridge-hero[data-move=attack],.hunt087-ridge-hero[data-move=heavy]{animation:hunt087-ridge-lunge .4s ease-out}}
 @keyframes hunt087-ridge-lunge{35%{translate:9%}}
+/* Compact HUD follows the arena; remaining vertical space belongs to combat. */
+.hunt087[data-hunt087=active] .hunt087-mast{padding-bottom:5px}
+.hunt087[data-hunt087=active] .hunt087-scroll{justify-content:flex-start;gap:4px;padding-top:2px}
+.hunt087[data-hunt087=active] .hunt087-theater{width:min(100%,620px);height:auto;min-height:145px;max-height:none;flex:1 0 40%;border-radius:8px}
+.hunt087[data-hunt087=active] .hunt087-combat{width:min(100%,620px);padding:6px;box-shadow:none}
+.hunt087-vitals{gap:4px}.hunt-stat{font-size:.77rem;padding:3px 4px 2px;background:#1a1b13;border:1px solid #73603d;border-radius:6px;line-height:1.13}
+.hunt-stat span{display:flex;align-items:baseline;gap:2px;color:#f5e6bf}.hunt-stat span b{color:#fff3dd;font-size:.94rem;font-variant-numeric:tabular-nums}.hunt-stat span em{font-size:.75rem;font-style:normal;color:#e5d6b7}
+.hunt-stat progress{display:block;height:8px;border:0;border-radius:8px;overflow:hidden;margin-top:3px;appearance:none;color:#b66557;background:#38322b}
+.hunt-stat[data-tone=energy] progress{color:#82b873}.hunt-stat[data-tone=enemy] progress{color:#cb8661}
+.hunt-stat progress::-webkit-progress-bar{background:#38322b}.hunt-stat progress::-webkit-progress-value{background:currentColor}.hunt-stat progress::-moz-progress-bar{background:currentColor}
+.hunt087-intent{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:4px 0;padding:4px 6px}
+.hunt087-intent>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;font-size:.88rem}.hunt087-intent>div small{font-size:.73rem}
+.hunt087-intent details{max-width:min(55%,25ch);font-size:.74rem}.hunt087-intent summary{cursor:pointer;min-height:28px;display:list-item;padding-top:4px}.hunt087-intent details p{margin:2px 0}
+.hunt088-combat-message{display:flex;gap:3px 9px;justify-content:space-between;flex-wrap:wrap;margin:3px 0;font-size:.77rem;line-height:1.2}
+.hunt087 .hunt087-buttons{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hunt087 .hunt088-combat-action{display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;min-width:0;min-height:47px;padding:3px 1px;color:#fff4d0;background:linear-gradient(#504029,#272316);font-size:.73rem}
+.hunt088-action-mark,.hunt088-action-mark svg,.hunt088-action-mark img{display:block;width:20px;height:20px;object-fit:contain}
+.hunt088-action-mark [hidden]{display:none}
+.hunt088-celebration{margin:7px 0;padding:1px;border:1px solid #d5a856;background:radial-gradient(ellipse at 50% 30%,#715126,#302514 64%);border-radius:8px;overflow:hidden;box-shadow:0 0 12px #cd9a5c55}
+.hunt088-celebration>div{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;color:#ffde94}
+.hunt088-celebration .hunt088-trophy-mark img{width:53px;height:53px}.hunt088-celebration>small{text-align:center;padding:0 6px 6px}
+@media (prefers-reduced-motion:no-preference){.hunt088-celebration{animation:hunt088-reveal .38s ease-out both}}
+@keyframes hunt088-reveal{from{opacity:.7;box-shadow:0 0 0 #fcca8744}to{opacity:1;box-shadow:0 0 12px #cd9a5c55}}

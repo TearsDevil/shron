@@ -1,4 +1,4 @@
-name: SHR-DEV-087 short hunt proof
+name: SHR-DEV-088 short hunt and trophy proof
 on:
   push:
     branches: [integration/0.7.7]
@@ -44,10 +44,12 @@ jobs:
           cd backend
           pip install .
           alembic upgrade head
-          pytest -o addopts= -q --junitxml=/tmp/hunt087.xml tests/test_hunt087.py tests/test_bestiary087_hunts.py tests/test_ridge067_integration.py tests/test_mire063.py
-          python -c 'from xml.etree import ElementTree as E; d=E.parse("/tmp/hunt087.xml").find("testsuite").attrib; assert int(d["tests"]) >= 25 and int(d["skipped"]) == 0, d'
+          pytest -o addopts= -q --junitxml=/tmp/hunt087.xml tests/test_hunt087.py tests/test_hunt_trophies088.py tests/test_hunt088_tactics.py tests/test_bestiary087_hunts.py tests/test_ridge067_integration.py tests/test_mire063.py
+          python -c 'from xml.etree import ElementTree as E; d=E.parse("/tmp/hunt087.xml").find("testsuite").attrib; assert int(d["tests"]) >= 70 and int(d["skipped"]) == 0, d'
       - name: Enumerate track risks, limits and all nine combat profiles
-        run: python qa/hunt087_balance.py
+        run: |
+          python qa/hunt087_balance.py
+          python qa/hunt088_economy.py
       - name: Build with previously approved artwork only
         env:
           VITE_SHRON_VOICES072: '1'
@@ -60,7 +62,7 @@ jobs:
       - name: Full hunt cycle with existing client, three mobile viewports
         run: |
           npm install --no-save playwright-core
-          python -m uvicorn hunt087_app:app --host 127.0.0.1 --port 58087 >/tmp/hunt087-api.log 2>&1 &
+          python -m uvicorn hunt088_app:app --host 127.0.0.1 --port 58087 >/tmp/hunt087-api.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58087/ready

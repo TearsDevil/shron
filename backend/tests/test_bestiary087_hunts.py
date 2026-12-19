@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pytest
 
 from app.domains.narrative import bestiary084 as book
-from app.domains.world import mire063
+from app.domains.combat import hunt_tactics_088
+from app.domains.world import hunt_trophies088, mire063
 
 
 def known(character, foe, owned=None):
@@ -57,9 +58,11 @@ def test_hunt_milestones_are_win_based_and_story_progress_is_unchanged(wins, ach
     if wins >= 3:
         assert notes[1]["text"] == book.PROFILES["bog_wraith"].lore
     if wins >= 5:
-        assert notes[2]["text"] == row["guide"] == book.PROFILES["bog_wraith"].guide
+        assert notes[2]["text"] == hunt_tactics_088.PROFILES["bog_wraith"][2]
+        assert row["guide"] == book.PROFILES["bog_wraith"].guide
     if wins >= 10:
-        assert "редкой добычи пока нет" in notes[3]["text"]
+        trophy = hunt_trophies088.TROPHIES["bog_wraith"]
+        assert trophy.name in notes[3]["text"] and f"{trophy.chance}%" in notes[3]["text"]
     if wins >= 25:
         assert "25 побед" in notes[4]["text"]
 

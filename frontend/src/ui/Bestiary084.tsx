@@ -1,3 +1,4 @@
+import {HuntTrophyMark,HuntTrophyProgress,type TrophyProgress} from "./HuntTrophy088";
 import bog_wraith from "../combat061/art/e3/bog_wraith-idle.webp";
 import mavka from "../combat061/art/e3/mavka-idle.webp";
 import pilot_leech from "../combat061/art/e3/pilot_leech-idle.webp";
@@ -15,7 +16,7 @@ import {Goods} from "./Artwork";
 import "./bestiary084.css";
 
 type Hunt={encounters:number;wins:number;milestone:number|null;nextMilestone:number|null;milestones:number[];notes?:{at:number;kind:string;text:string}[]};
-type Entry={hunt?:Hunt;id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
+type Entry={hunt?:Hunt;huntTrophy?:TrophyProgress;id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
 type State={pending:boolean;error:boolean;entries:Entry[]};
 const initial:State={pending:true,error:false,entries:[]};
 const scrollPrefix="shron084.bestiary.page:";
@@ -130,6 +131,10 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
      <Picture key={page.id} entry={page}/>
      <h4>{page.known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4>
      {page.known?<><p className="b084-progress">Сюжет · встречи: {page.encounters??0} · победы: {page.wins??0}</p>{page.lore&&<p>{page.lore}</p>}{page.guide&&<section className="b087-guide" aria-label="Открытые сведения"><h5>Открытые сведения</h5><p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p></section>}{page.hunt&&<HuntProgress hunt={page.hunt} guide={page.guide}/>}
+      {page.huntTrophy&&<div className="b084-trophy" data-hunt-trophy={page.huntTrophy.owned>0?"owned":"known"}>
+       {page.huntTrophy.owned>0&&<HuntTrophyMark key={page.huntTrophy.code} code={page.huntTrophy.code} name={page.huntTrophy.name}/>}
+       <HuntTrophyProgress progress={page.huntTrophy}/>
+      </div>}
       {page.trophy?.owned&&<div className="b084-trophy" data-owned="true"><span>Полученный трофей</span><Goods code={page.trophy.code} name={page.trophy.name}/></div>}</>:
       <p>Лист пока пуст. Запись появится после знакомства с обитателем.</p>}
     </div>

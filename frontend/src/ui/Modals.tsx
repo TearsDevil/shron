@@ -1,3 +1,4 @@
+import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import {inventoryTheme, inventoryArt, isStoryTrophy} from "./InventoryArt080";
 import "../styles/treasures074.css";
 import {ItemInfo} from "./Practice";
@@ -164,15 +165,16 @@ export const BagModal: React.FC = () => {
   // Same fallback as CraftingService.toggle_equip_item for legacy equipment.
   const slotOf=(i:typeof items[number])=>i.equipped_slot||(["TOOL","ARMOR","WEAPON"].includes(i.category)?
     catalog?.find(r=>r.code===i.template_code)?.slot||"MAIN_HAND":null);
-  const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы",RIDDLE:"Береста",QUEST:"Сюжетные"};
+  const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы",RIDDLE:"Береста",QUEST:"Сюжетные",HUNT_TROPHY:"Трофеи"};
+  const categoryOf=(item:typeof items[number])=>isHuntTrophy(item)?"HUNT_TROPHY":item.category;
   const visible=(gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):
-    items.filter(i=>!category||i.category===category)).sort((a,b)=>
+    items.filter(i=>!category||categoryOf(i)===category)).sort((a,b)=>
     sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id));
   const current=visible.find(i=>i.id===selected);
   const gridTitle=gear?(slot?slots[slot]:"Всё снаряжение"):"В сумке";
-  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" data-equipped={!!item.equipped_slot} data-trophy={isStoryTrophy(item.template_code)} data-broken={item.max_durability>0&&item.durability===0&&["WEAPON","ARMOR","TOOL"].includes(item.category)} aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
+  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" data-equipped={!!item.equipped_slot} data-trophy={isStoryTrophy(item.template_code)||isHuntTrophy(item)} data-broken={item.max_durability>0&&item.durability===0&&["WEAPON","ARMOR","TOOL"].includes(item.category)} aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
     onClick={()=>select(selected===item.id?null:item.id)}>
-    <Goods code={item.template_code} name={item.name} rarity={item.rarity}/>
+    {isHuntTrophy(item)?<HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/>:<Goods code={item.template_code} name={item.name} rarity={item.rarity}/>}
     <b>×{item.quantity}</b>{item.equipped_slot&&<em>✓</em>}
     {["WEAPON","ARMOR","TOOL"].includes(item.category)&&item.max_durability>0&&<meter aria-label="Прочность" max={item.max_durability} value={item.durability}/>}
   </button>;
@@ -200,8 +202,8 @@ export const BagModal: React.FC = () => {
           </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt=""/><strong>{gridTitle}</strong><small>{items.reduce((n,i)=>n+i.quantity,0)} шт.</small></div>}
           {gear&&<div className="slot-caption">{gridTitle}{slot&&<button onClick={()=>{filter("");select(null)}}>Все вещи</button>}</div>}
           {!gear&&<><nav className="inv080-categories" aria-label="Категория предметов">
-            {["",...Array.from(new Set(items.map(i=>i.category)))].map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);select(null)}}>
-              <Goods code={({RESOURCE:"dry_branch",WEAPON:"knotted_cudgel",ARMOR:"bast_lapti",TOOL:"bone_hook",CONSUMABLE:"field_wrap"} as Record<string,string>)[c]||"chest"}/><small>{categories[c]??(c||"Все вещи")}</small>
+            {["",...Array.from(new Set(items.map(categoryOf)))].map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);select(null)}}>
+              <Goods code={({HUNT_TROPHY:"wolf_fang",RESOURCE:"dry_branch",WEAPON:"knotted_cudgel",ARMOR:"bast_lapti",TOOL:"bone_hook",CONSUMABLE:"field_wrap"} as Record<string,string>)[c]||"chest"}/><small>{categories[c]??(c||"Все вещи")}</small>
             </button>)}
           </nav>
           <label className="inv080-sort">Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
@@ -210,7 +212,7 @@ export const BagModal: React.FC = () => {
           {!!visible.length&&<div className="pack-grid">{visible.map(tile)}</div>}
           {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
           {current && [current].map((item) => {
-              const title = <Goods code={item.template_code} name={item.genetics.custom_name||item.name} rarity={item.rarity}/>;
+              const title = isHuntTrophy(item)?<HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/>:<Goods code={item.template_code} name={item.genetics.custom_name||item.name} rarity={item.rarity}/>;
               const equippable = Boolean(slotOf(item));
               const salvageable =
                 (item.category === "WEAPON" || item.category === "ARMOR" || item.category === "TOOL") &&

@@ -1,5 +1,6 @@
 """Deterministic, isolated training battle. No game inventory or quest writes."""
 from __future__ import annotations
+from app.domains.combat import hunt_tactics_088 as hunt
 
 from copy import deepcopy
 from app.domains.combat import enemies_063, gatekeeper_063, gear_062, supplies_062
@@ -137,6 +138,9 @@ def view(state):
             payload["enemy"]["opening"] = bool(openings)
         payload["loadout"] = gear_062.show(state["loadout"], state["condition"])
         payload["enemy"]["profile"] = profile
+    if hunt.live(state, key):
+        payload["enemy"]["tacticHint"] = hunt.hint(key,state["intent"],bool(state.get("opening")))
+        payload["enemy"]["opening"] = bool(state.get("opening"))
     return payload
 
 
@@ -287,6 +291,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     if action in {"attack", "heavy"} and breach:
         dealt += 9
         action_note = "Ты попал в брешь после промаха"
+    if hunt.live(state, profile):
+        dealt, nxt["opening"], hunt_recoil = hunt.rule(profile,intent,action,bool(state.get("opening")),dealt,damage_type)
+    else:
+        hunt_recoil = 0
     _set_meter(nxt,"enemyHp",max(0,nxt["enemyHp"]-dealt),"damage","enemy",source=action)
     if dealt and condition["weapon"] is not None:
         old_condition = condition["weapon"]
@@ -362,6 +370,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         if not dealt or (received and intent == "heavy"):
             pose = "attack"
 
+    if hunt_recoil and nxt["hp"]:
+        _set_meter(nxt,"hp",max(0,nxt["hp"]-max(1,hunt_recoil-armor//2)),"damage","player",source="hunt_counter")
     if not nxt["hp"]:
         notice = ("Ты проиграл. Герой и снаряжение не пострадали; использованные припасы не возвращаются."
                   if is_062 else "Ты проиграл. Герой и настоящие припасы не пострадали.")

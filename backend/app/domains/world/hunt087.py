@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app.domains.combat import enemies_063, ridge_067 as ridge_fight, sandbox_061 as mire_fight
+from app.domains.combat import enemies_063, hunt_tactics_088 as tactics, ridge_067 as ridge_fight, sandbox_061 as mire_fight
 from app.domains.world import mire063, ridge067
 
 KEY = "_hunt087"
@@ -34,17 +34,18 @@ REWARDS = {
     "bog_wraith": ("bog_oak", "Морёный дуб"),
     "mavka": ("bast", "Лыко"),
     "pilot_leech": ("marsh_slime", "Болотная слизь"),
-    "pilot_marsh_hunter": ("bast", "Лыко"),
-    "slope_wolf": ("dry_branch", "Сухой сук"),
-    "bell_raven": ("bast", "Лыко"),
-    "boundary_guard": ("dry_branch", "Сухой сук"),
-    "frost_wanderer": ("bast", "Лыко"),
-    "lost_watchman": ("dry_branch", "Сухой сук"),
+    "pilot_marsh_hunter": ("bone_splinters", "Костяные осколки"),
+    "slope_wolf": ("wolf_sinew", "Волчья жила"),
+    "bell_raven": ("bone_splinters", "Костяные осколки"),
+    "boundary_guard": ("scrap_metal", "Лом"),
+    "frost_wanderer": ("rags", "Ветошь"),
+    "lost_watchman": ("rusty_nails", "Ржавые гвозди"),
 }
 REGIONS = {
     **{foe: "mire" for foe in mire063.VICTORY_LOOT},
     **{foe: "ridge" for foe in ridge_fight.PROFILES if foe != ridge_fight.BOSS},
 }
+TRAIL_FINDS = {"mire": ("bog_oak", "Морёный дуб"), "ridge": ("dry_branch", "Сухой сук")}
 assert set(REGIONS) == set(REWARDS) and len(REGIONS) == 9
 
 
@@ -114,11 +115,16 @@ def combat_initial(foe, approach, result, *, hp, stamina, max_hp, max_stamina,
         battle.update(hp=hp, stamina=combat_stamina)
         if result == "ambush":
             battle["effect"] = "covered"
+        battle[tactics.KEY] = 1
         return battle
     route = "shelter" if approach == "cautious" and result != "forced" else "main"
     battle = ridge_fight.start(foe, hp=hp, stamina=max(1, max_stamina), route=route, style=style,
                               seed=seed, supplies=ridge_kit or {}, weapon_condition=condition)
     battle.update(hp=hp, maxHp=max_hp, stamina=stamina, opening=result == "ambush")
+    battle[tactics.KEY] = 1
+    if mire_loadout:
+        battle["huntDamageType"] = mire_loadout.get("damageType", "blunt")
+        battle["huntArmor"] = min(3, mire_loadout.get("armorPoints", 0))
     return battle
 
 
@@ -129,5 +135,5 @@ def preserve_budget(state):
 def cap_receipt(foe, status):
     if status not in {"victory", "found"}:
         return []
-    code, name = REWARDS[foe]
+    code, name = TRAIL_FINDS[REGIONS[foe]] if status == "found" else REWARDS[foe]
     return [dict(code=code, name=name, quantity=1)]

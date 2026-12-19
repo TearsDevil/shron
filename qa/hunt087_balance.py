@@ -7,7 +7,7 @@ from pathlib import Path
 from collections import Counter
 from types import SimpleNamespace
 
-from app.domains.combat import gear_062, ridge_067, sandbox_061
+from app.domains.combat import gear_062, ridge_067, sandbox_061, hunt_tactics_088
 
 RECIPES = json.loads((Path(__file__).resolve().parents[1] / "game_data/recipes_riddles.json").read_text())["recipes"]
 
@@ -38,6 +38,17 @@ def decision(foe, state, public, *, adaptive):
     if not adaptive:
         return "attack" if "attack" in allowed else "guard"
     intent=public["enemy"]["intent"]["id"]
+    if hunt_tactics_088.live(state, foe):
+        special,counter,_=hunt_tactics_088.PROFILES[foe]
+        opened=bool(state.get("opening"))
+        if opened or intent=="rest" or (intent=="brace" and foe in {"bog_wraith","mavka","pilot_leech"}):
+            return next((a for a in ("heavy","attack") if a in allowed), "guard")
+        if intent==special and counter in allowed:
+            return counter
+        if foe not in RIDGE:
+            if foe=="pilot_marsh_hunter" and intent=="strike" and "attack" in allowed:
+                return "attack"
+            return "guard"
     if foe in RIDGE:
         order=("heavy","attack") if public.get("opening") or intent=="rest" else (RIDGE_DEFENSE[intent],)
     elif intent=="heavy":
