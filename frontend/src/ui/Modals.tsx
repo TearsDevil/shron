@@ -8,6 +8,7 @@ import {Maintain} from "./Maintain";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
+import {EquipmentHero097} from "./EquipmentHero097";
 import "./inventory096.css";
 import type {InventoryItem} from "../types/game";
 import { HutPhaseActions } from "./HutPhaseActions";
@@ -172,6 +173,8 @@ const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryI
 export const BagModal: React.FC = () => {
   const hasSnapshot = useGameStore(s=>Boolean(s.snapshot));
   const inventory=useGameStore(s=>s.snapshot?.me.inventory??emptyItems);
+  const preset=useGameStore(s=>s.snapshot?.me.appearance?.preset);
+  const gender=useGameStore(s=>s.snapshot?.me.gender);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const toggleEquip = useGameStore((s) => s.toggleEquip);
   const salvageItem = useGameStore((s) => s.salvageItem);
@@ -229,18 +232,16 @@ export const BagModal: React.FC = () => {
     className="carry treasures074 inv080 inv080-carry ui096-inventory" data-inventory-art={inventoryTheme}>
     {close=><div className="birch-card">
       <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" предметов"}
-        className="pack-art" art={<img src="/assets/057/pack.png" alt="" width="58" height="52" decoding="async"/>}>
+        className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
         <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
       </GameHeading>
       <nav className="carry-tabs" aria-label="Разделы рюкзака">{[
-        ["Сумка","/assets/057/pack.png"], ["Снаряжение","/assets/041/bark_buckler.webp"],
+        ["Сумка","/assets/057/pack-097.webp"], ["Снаряжение","/assets/041/bark_buckler.webp"],
       ].map(([label,icon],index)=><GameButton key={label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
         <img src={icon} width="26" height="26" alt="" decoding="async"/><span>{label}</span>
       </GameButton>)}</nav>
       {gear?<><div className="kit">
-        <div className="kit-figure"><span className="kit-silhouette" aria-label="Силуэт экипировки">
-          {art&&<img src={art} alt="" decoding="async"/>}
-        </span></div>
+        <EquipmentHero097 key={preset} preset={preset} gender={gender} silhouette={art}/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
           const worn=equippedBySlot.get(id);
           return <GameButton key={id} data-slot={id} data-rarity={worn?.rarity}

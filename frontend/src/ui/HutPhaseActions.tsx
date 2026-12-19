@@ -4,6 +4,7 @@ import { gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import type { HutSnapshot, NightDuty } from "../types/game";
 import { HutFold } from "./HutPanels";
+import { GameButton, GameHeading, GameNotice } from "./GameUi096";
 
 export const duties: Record<NightDuty, string> = {
   DOOR_TRAPS: "Засовы и ловушки",
@@ -58,53 +59,53 @@ export function HutPhaseActions() {
     }
   }
 
-  return <section className="birch-card">
+  return <section className="council097-duty">
     {hut.phase === "DAY" ? <>
-      <h3 className="modal-title">Бродячий Коробейник</h3>
+      <GameHeading title="Бродячий Коробейник" art={<img alt="" src="/assets/042/basket.webp"/>}/>
       {Object.entries(hut.peddler_stock).map(([code, offer]) => (
-        <button className="birch-choice" type="button" key={code} disabled={busy || offer.stock < 1}
+        <GameButton key={code} disabled={busy || offer.stock < 1}
           onClick={() => void perform(() => gameApi.trade(token, code), (result) => result.message)}>
           <Goods code={code} name={offer.name}/> · {offer.price_qty} × {priceNames[offer.price_code] ?? "припасы"}
           {offer.stock > 0 ? ` · Осталось ${offer.stock}` : " · Раскупили"}
-        </button>
+        </GameButton>
       ))}
     </> : <>
-      <h3 className="modal-title">Ночная стража</h3>
+      <GameHeading title="Ночная стража" art={<img alt="" src="/assets/058/watch.png"/>}/>
       <div className="duty-board" role="group" aria-label="Дежурство" aria-busy={busy}>
         {dutyCards.map(({code,image,summary}) => {
           const selected=me.night_duty===code;
-          return <button type="button" className="duty-card" key={code} disabled={busy} aria-pressed={selected}
+          return <GameButton className="duty-card" key={code} disabled={busy} aria-pressed={selected}
             data-duty={code} onClick={()=>{if(!selected)void perform(() => gameApi.nightDuty(token,code), result=>result.duty_label)}}>
             <img src={"/assets/"+image} alt=""/>
             <span className="duty-card-text"><strong>{duties[code]}</strong><small>{summary}</small>
               {selected&&<span className="duty-mark">✓ Назначено</span>}</span>
-          </button>
+          </GameButton>
         })}
       </div>
       {rooms.some((room) => room.room_code === "cellar_1" && room.is_unlocked) && <HutFold title="Подкоп" badge="2 действия">
-        <button className="birch-choice" type="button" disabled={busy}
+        <GameButton disabled={busy}
           onClick={() => void perform(() => gameApi.tunnel(token, "FORAGE_NIGHT"), (result) => result.narrative)}>
           Искать добычу через подкоп
-        </button>
-        <button className="birch-choice" type="button" disabled={busy}
+        </GameButton>
+        <GameButton disabled={busy}
           onClick={() => void perform(() => gameApi.tunnel(token, "SABOTAGE_LEADER"), (result) => result.narrative)}>
           Ослабить следующую волну
-        </button>
+        </GameButton>
       </HutFold>}
       <HutFold title="Рейд" badge={`Готовы: ${participants.length}`}>
-      <button className="birch-choice" type="button" disabled={busy}
+      <GameButton disabled={busy}
         onClick={() => void perform(() => gameApi.raidReady(token, !ready), () => "")}>
         {ready ? "Отозвать готовность" : "Готов к рейду"} · {participants.length}
-      </button>
+      </GameButton>
       {bosses.filter((boss) => rooms.some((room) => room.room_code === boss.room && room.is_unlocked))
-        .map((boss) => <button className="birch-choice" type="button" key={boss.code}
+        .map((boss) => <GameButton key={boss.code}
           disabled={busy || !ready || participants.length < boss.minimum}
           onClick={() => void perform(() => gameApi.raid(token, boss.code, participants),
             (result) => result.chronicle_pages.join("\n"))}>
           {boss.title}
-        </button>)}
+        </GameButton>)}
       </HutFold>
     </>}
-    {feedback && <p role="status" style={{ whiteSpace: "pre-line" }}>{feedback}</p>}
+    {feedback && <GameNotice>{feedback}</GameNotice>}
   </section>;
 }

@@ -255,3 +255,25 @@
 @media(max-width:350px){
   .tma-shell .workbench-modal .bench-header .ui096-heading-art{width:43px;height:40px}
 }
+
+/* 097: the horizontal rail gets more text width, not smaller type.
+   The active recipe and its craft dock remain anchored. */
+.tma-shell .workbench-modal .bench-practice .inv080-recipes{
+ grid-auto-columns:clamp(115px,32vw,145px);
+}
+.tma-shell .workbench-modal .inv080-recipes>button{
+ grid-template-rows:minmax(63px,auto) auto auto;padding-inline:5px;
+}
+.tma-shell .workbench-modal .inv080-recipes>button .goods-label{
+ font-size:clamp(12px,3.55vw,14px);line-height:1.15;text-wrap:balance;
+ overflow-wrap:normal;word-break:normal;hyphens:manual;
+}
+.tma-shell .workbench-modal .inv080-recipes>button :is(.recipe-base,.recipe-availability){
+ font-size:11px;line-height:1.15;text-wrap:pretty;overflow-wrap:normal;word-break:normal;hyphens:manual;
+}
+.tma-shell .workbench-modal .bench-plan .ingredients .goods-label{
+ line-height:1.16;overflow-wrap:normal;word-break:normal;
+}
+@media(max-width:350px){
+ .tma-shell .workbench-modal .inv080-recipes>button{grid-template-rows:minmax(56px,auto) auto auto}
+}

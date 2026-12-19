@@ -1,5 +1,6 @@
 from app.domains.world import hunt087, mire060, mire063, ridge067, survival
 from app.domains.world.edge import advance, present
+from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
 import json
 import math
@@ -95,6 +96,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
             result["title"]=result["edge"].get("title","Заросшая опушка")
         if not raw.get("position") and result["room"]=="izba":
             result["position"]=[185,765]
+        result["chronicleBook"] = public_chronicle(raw, result)
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
         result["position"]=list(cellar.waypoints["wp_stairs"])

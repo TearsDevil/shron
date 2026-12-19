@@ -1,11 +1,11 @@
 {
-  "version": "0.7.10",
-  "name": "Единый стиль Схрона",
+  "version": "0.7.11",
+  "name": "Летопись выжившего",
   "status": "integration_candidate_for_project_lead_acceptance_not_deployed",
   "revision": "0004_bestiary084",
-  "requires": "0.7.9",
-  "baseline_candidate": "62a4e8ef13b84da00e987997701de674a4846dc3",
-  "changes": "Единые игровые компоненты, рюкзак, ларь, экипировка, карточки и верстак. Экономика, правила, характеристики и сохранения не меняются.",
+  "requires": "0.7.10",
+  "baseline_candidate": "668e7243c668818b7600c8c3d52880725e185fa2",
+  "changes": "Иллюстрированная летопись, бестиарий и община. Уточнения отображения экипировки и рецептов; без изменений баланса, прогрессии или схемы.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
