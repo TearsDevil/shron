@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {performance} from "node:perf_hooks";
 import {join} from "node:path";
 
 const bot="123456:LOCAL_TEST_BOT";
 const ridge=process.env.SHRON_NATURAL_RIDGE==="1";
+const accelerated=process.env.SHRON_QA_ACCELERATED_077==="1", natural077=process.env.SHRON_NATURAL_077==="1";
+const clockFile=process.env.SHRON_QA_CLOCK_FILE;
+assert.ok(!natural077||ridge);
+assert.ok(!accelerated||(ridge&&!natural077&&/^\/tmp\/shron-qa077-clock-[A-Za-z0-9]+$/.test(clockFile??"")));
 const db=new URL(process.env.DATABASE_URL);
 assert.equal(db.protocol,"postgresql+asyncpg:");
 assert.ok(db.hostname==="127.0.0.1"&&!db.search&&!db.hash);
@@ -27,7 +31,7 @@ assert.equal(process.env.BOT_TOKEN,bot);
 assert.ok(!process.env.SHRON_IDLE_CLOCK);
 const idleBudget=Number(process.env.SHRON_RELEASE_IDLE_BUDGET??1200);
 // QA observation ceiling, not a server timer. Preserve the old first-chapter cap.
-const maxIdleBudget=ridge?10800:7200;
+const maxIdleBudget=ridge?(natural077||accelerated?14400:10800):7200;
 assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=maxIdleBudget,
  `SHRON_RELEASE_IDLE_BUDGET=${idleBudget}; expected an integer from 0 to ${maxIdleBudget} seconds`);
 const cfg=name=>JSON.parse(readFileSync(new URL("../game_data/"+name,import.meta.url),"utf8"));
@@ -70,6 +74,11 @@ if(out)mkdirSync(out,{recursive:true});
 const binary=process.env.CHROME?{args:[],executablePath:async()=>process.env.CHROME}:(await import("@sparticuz/chromium")).default;
 const browser=await chromium.launch({executablePath:await binary.executablePath(),headless:true,args:[...binary.args,"--no-sandbox","--disable-dev-shm-usage"]});
 const api=await request.newContext({baseURL:apiUrl});
+let offset=0;
+if(accelerated){
+ assert.equal(readFileSync(clockFile,"utf8").trim(),"0");
+ assert.equal((await api.get("/ready")).headers()["x-shron-clock"],"isolated-qa077");
+}
 function sign(id){
  const p=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id,first_name:"Ратибор"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
@@ -77,7 +86,7 @@ function sign(id){
 }
 async function scenario(width,height){
  const id=1700640000+width,initData=sign(id);
- const started=performance.now(),metrics={width,height,commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
+ const started=performance.now(),metrics={width,height,clock:accelerated?"accelerated-qa":"real",commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
   reportedLoot:{},crafted:[],turns:[],stalls:[],chosenMaterials:{},timeLog:[]};
  const tally=(key,n)=>metrics.reportedLoot[key]=(metrics.reportedLoot[key]??0)+n;
  const heartbeat=(point)=>{if(ridge&&out){
@@ -151,8 +160,12 @@ async function scenario(width,height){
    const seconds=Math.min(120,need);
    metrics.idleSeconds+=seconds;metrics.timeLog.push({seconds,reason});
    console.log("REAL REST",width,reason,seconds,"cumulative",metrics.idleSeconds);
-   heartbeat("real-wait:"+reason);
-   await new Promise(resolve=>setTimeout(resolve,seconds*1000+50));
+   heartbeat((accelerated?"qa-virtual-wait:":"real-wait:")+reason);
+   if(accelerated){
+    offset+=seconds+1;
+    writeFileSync(clockFile+".next",String(offset),{mode:0o600});
+    renameSync(clockFile+".next",clockFile);
+   }else await new Promise(resolve=>setTimeout(resolve,seconds*1000+50));
    main=await command(main,"rest");
   }
  }
@@ -431,6 +444,7 @@ async function scenario(width,height){
   if(ridge){
    metrics.mireReceipt={revision:s.revision,decision:s.decision,trophy:s.trophy.code,quantity:1};
    const {playRidge}=await import("./ridge068_natural.mjs");
+   metrics.firstChapter={elapsedSeconds:Math.round((performance.now()-started)/1000),idleSeconds:metrics.idleSeconds,trips:metrics.trips,defeats:metrics.defeats};
    heartbeat("first-chapter-complete");
    await playRidge({page,api,headers,origin,read,shot,waitAndRest,metrics,heartbeat,
       syncMain:async()=>main=await read("/v030/snapshot")});
