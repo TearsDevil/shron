@@ -1,0 +1,286 @@
+"""Authoritative, character-private ordinary hunts."""
+from collections import Counter
+from copy import deepcopy
+from secrets import randbelow
+import time
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException, Response
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.combat_061 import owned
+from app.api.hut import Database, UserId, load_character
+from app.api.mire_063 import apply_wear, gear_rows, here, require, story_loadout
+from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
+from app.domains.combat import ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
+from app.domains.combat.service import grant_item_to_character
+from app.domains.narrative import bestiary084
+from app.domains.world import hunt087 as hunt, mire063, ridge067, survival
+from app.models.game import Character, CharacterStatus, Hut
+from app.ws.manager import ws_manager
+
+router = APIRouter(prefix="/v087/hunt", tags=["Охота"])
+SUPPLY_CAP = 3
+
+
+class Command(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: int = Field(strict=True, ge=0)
+    action: str = Field(max_length=32, pattern=r"^[a-z_]+$")
+    enemyId: str | None = Field(default=None, max_length=40)
+    itemIds: list[UUID] = Field(default_factory=list, max_length=SUPPLY_CAP)
+    itemId: UUID | None = None
+
+
+def candidate(item, region=None):
+    return not item.equipped_slot and supplies_062.candidate(item) and (
+        region != "ridge" or item.template_code in RIDGE_SUPPLIES
+    )
+
+
+def blocked(char, raw):
+    if mire063.away(raw) or ridge067.away(raw) or not here(char, raw):
+        return "Сначала вернись в избу и заверши текущее дело."
+    if survival.recovery(raw):
+        return "Сначала восстановись у печи."
+    if char.hp <= 1:
+        return "Сначала восстанови здоровье."
+    if char.stamina < min(rule.stamina for rule in hunt.APPROACHES.values()):
+        return "Не хватает сил для охоты."
+    if not hunt.remaining(hunt.current(raw), hunt.day()):
+        return "Дневной предел попыток исчерпан."
+    return None
+
+
+def public(char, raw, saved, items, url, *, applied=False):
+    available = hunt.availability(raw, url)
+    status = saved["status"]
+    data = {"revision": saved["revision"], "status": status, "regions": available,
+            "remaining": hunt.remaining(saved, hunt.day()), "dailyCap": hunt.DAILY_CAP,
+            "enemies": [{"id": foe, "name": hunt.label(foe), "region": region}
+                        for foe, region in hunt.REGIONS.items() if available[region]],
+            "supplies": [], "applied": applied, "note": saved.get("note", "")}
+    if status == "idle":
+        data["blocked"] = blocked(char, raw)
+        data["supplies"] = [supplies_062.describe(item) for item in items if candidate(item)]
+        return data
+    region, foe = saved["region"], saved["enemy"]
+    data.update(region=region, enemyId=foe, enemyName=hunt.label(foe))
+    if status == "tracks":
+        data["approaches"] = [
+            dict(id=key, label=rule.label, description=rule.description, cost=rule.stamina,
+                 enabled=char.stamina >= rule.stamina)
+            for key, rule in hunt.APPROACHES.items()
+        ] + [dict(id="abort", label="Вернуться", description="Попытка уже учтена.", cost=0, enabled=True)]
+    if status in hunt.TERMINAL:
+        data["receipt"] = saved.get("receipt", {"loot": []})
+    if (battle := saved.get("battle")) is not None:
+        view = (mire_fight.view if region == "mire" else ridge_fight.view)(battle)
+        # No sandbox rewards, no unrelated enemy options, no hidden server markers.
+        for key in ("enemyProfiles", "reward"):
+            view.pop(key, None)
+        view.update(kind=region, hero={"model": char.gender.value.lower()}, inventoryEnabled=True,
+                    commandApplied=applied, supplies=[])
+        if status != "active":
+            view["actions"] = []
+            view["lastEvent"] = saved.get("note")
+        selected = saved["selected"]
+        for item in items:
+            n = min(item.quantity, selected.get(str(item.id), 0))
+            if status != "active" or not n or not candidate(item, region):
+                continue
+            row = supplies_062.describe(item, n)
+            if region == "mire":
+                why = supplies_062.reason(battle, item.template_code)
+            else:
+                why = "Здоровье уже полное" if battle["hp"] >= battle["maxHp"] else None
+            if why:
+                row.update(enabled=False, reason=why)
+            view["supplies"].append(row)
+        if region == "ridge":
+            view["actions"] = [x for x in view["actions"] if x["id"] not in RIDGE_SUPPLIES]
+        data["combat"] = view
+    return data
+
+
+@router.get("")
+async def state(response: Response, user_id: UUID = UserId, db: AsyncSession = Database):
+    response.headers["Cache-Control"] = "private, no-store"
+    char = await load_character(db, user_id)
+    raw = char.narrative or {}
+    return public(char, raw, hunt.current(raw), await owned(db, char.id), db.get_bind().url)
+
+
+async def finish(db, char, raw, saved, status, note):
+    now = int(time.time())
+    char.status = CharacterStatus.IDLE
+    char.room_location = "izba"
+    raw.update(rest=now, rest_s=0, rest_h=0, room="izba")
+    if status == "defeat":
+        char.has_chill = True
+        raw["recover_until"] = now + survival.rules["recovery_seconds"]
+    loot = hunt.cap_receipt(saved["enemy"], status)
+    for row in loot:
+        await grant_item_to_character(db, char.id, char.hut_id, row["code"], "RESOURCE",
+                                      row["quantity"], row["name"])
+    saved.update(status=status, note=note, receipt={"loot": loot})
+
+
+def selected_items(items, picks, region):
+    by_id = {i.id: i for i in items if candidate(i, region)}
+    for item_id, number in picks.items():
+        require(item_id in by_id and number <= by_id[item_id].quantity,
+                "Припас не подходит для этой охоты или его нет в сумке")
+    return by_id
+
+
+def begin_combat(char, saved, items, approach, result):
+    by_id = selected_items(items, Counter({UUID(k): v for k, v in saved["selected"].items()}), saved["region"])
+    for key, n in saved["selected"].items():
+        item = by_id[UUID(key)]
+        require(item.quantity >= n, "Выбранный припас уже недоступен")
+    kit = Counter()
+    for key, n in saved["selected"].items():
+        kit[by_id[UUID(key)].template_code] += n
+    saved["gearRows"] = gear_rows(items)
+    weapon = tracked_weapon(items, saved["gearRows"].get("weapon"))
+    battle = hunt.combat_initial(saved["enemy"], approach, result, hp=char.hp, stamina=char.stamina,
+        max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items),
+        ridge_kit=kit, style=worn(items)[0], condition=max(0, weapon.durability) if weapon else 0,
+        seed=saved["roll"])
+    char.hp = battle["hp"]
+    saved.update(status="active", battle=battle, note={
+        "forced":"След вывел прямо к противнику. Внезапный удар отнял до 4 здоровья.",
+        "ambush":"Ты занял удобную позицию перед первым обменом ударами.",
+        "contact":"След привёл к противнику.",
+    }[result])
+    bestiary084.observe_hunt(char, saved["enemy"], saved)
+
+
+async def combat_turn(db, char, raw, saved, items, body):
+    battle = saved["battle"]
+    region = saved["region"]
+    row = None
+    if body.action == "use":
+        row = next((i for i in items if i.id == body.itemId and candidate(i, region)), None)
+        require(row is not None and saved["selected"].get(str(row.id), 0) > 0,
+                "Этот припас не взят на охоту или закончился")
+    active = gear_rows(items)
+    if region == "mire":
+        battle = deepcopy(battle)
+        recorded = saved["gearRows"]
+        kit = story_loadout(char, items)
+        # Swapping or repairing outside the hunt cannot bypass the saved condition.
+        for slot in ("weapon", "armor"):
+            old = battle["condition"].get(slot)
+            if old is not None:
+                same = active.get(slot) == recorded.get(slot) if slot == "weapon" else (
+                    {k:v for k,v in active.items() if k != "weapon"} ==
+                    {k:v for k,v in recorded.items() if k != "weapon"}
+                )
+                condition = kit.get(slot + "Condition")
+                battle["condition"][slot] = min(old, condition or 0) if same else 0
+        try:
+            next_ = mire_fight.advance(battle, body.action, consumable=row.template_code if row else None,
+                                       debit={"before":row.quantity,"after":row.quantity-1} if row else None)
+        except mire_fight.InvalidAction as error:
+            raise HTTPException(409, str(error)) from error
+        apply_wear(saved, next_, items)
+    else:
+        weapon = tracked_weapon(items, saved["gearRows"].get("weapon"))
+        battle = {**battle, "weaponCondition":min(battle["weaponCondition"], max(0, weapon.durability) if weapon else 0)}
+        try:
+            next_ = ridge_fight.advance(battle, row.template_code if row else body.action)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        if weapon is not None:
+            weapon.durability = min(weapon.durability, next_["weaponCondition"])
+    if row:
+        saved["selected"][str(row.id)] -= 1
+        row.quantity -= 1
+        if not row.quantity:
+            await db.delete(row)
+    char.hp = max(1, min(char.max_hp, next_["hp"]))
+    char.stamina = max(0, min(char.max_stamina, next_["stamina"]))
+    saved["battle"] = next_
+    status = next_["status"]
+    if status in hunt.TERMINAL:
+        if status == "victory":
+            bestiary084.observe_hunt(char, saved["enemy"], saved, won=True)
+        await finish(db, char, raw, saved, status, {
+            "victory":"Охота завершилась победой. Добыча в сумке.",
+            "defeat":"Охота прервана. Отдохни у печи.",
+            "retreated":"Ты отступил без добычи.",
+        }[status])
+
+
+@router.post("/command")
+async def command(body: Command, response: Response, user_id: UUID = UserId, db: AsyncSession = Database):
+    response.headers["Cache-Control"] = "private, no-store"
+    # All hunt commands use the same lock order as story loot and shared storage.
+    hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
+    house = await db.get(Hut, hut_id, with_for_update=True) if hut_id else None
+    char = await load_character(db, user_id, lock=True)
+    require(house is not None and char.hut_id == house.id, "Состав избы изменился")
+    raw = dict(char.narrative or {})
+    saved = deepcopy(hunt.current(raw))
+    items = await owned(db, char.id, lock=True)
+    url = db.get_bind().url
+    if body.revision < saved["revision"]:
+        return public(char, raw, saved, items, url)
+    require(body.revision == saved["revision"], "Сверь состояние охоты")
+    action, status = body.action, saved["status"]
+    require((action == "use") == (body.itemId is not None) and
+            (action == "start" or not (body.itemIds or body.enemyId)), "Некорректные данные команды")
+    if status in hunt.ACTIVE:
+        require(not (raw.get("edge") or mire063.away(raw) or ridge067.away(raw))
+                and char.status == CharacterStatus.EXPEDITION, "Сначала заверши действующий поход")
+    if action == "start":
+        require(status == "idle" and body.enemyId in hunt.REGIONS, "Выбери доступную цель")
+        region = hunt.REGIONS[body.enemyId]
+        require(hunt.availability(raw, url)[region], "Сначала закончи сюжет этой области")
+        reason = blocked(char, raw)
+        require(reason is None, reason or "Нельзя выйти на охоту")
+        picks = Counter(body.itemIds)
+        selected_items(items, picks, region)
+        stamp = hunt.day()
+        left = hunt.remaining(saved, stamp)
+        require(left > 0, "Дневной предел попыток исчерпан")
+        saved.update(status="tracks", region=region, enemy=body.enemyId, roll=randbelow(100),
+                     selected={str(k):v for k,v in picks.items()}, dailyDay=stamp,
+                     dailyUsed=hunt.DAILY_CAP-left+1, note="Впереди свежий след. Как подойти?")
+        survival.interrupt_bed_sleep(raw)
+        char.status = CharacterStatus.EXPEDITION
+    elif action == "dismiss":
+        require(status in hunt.TERMINAL, "Охота ещё не завершена")
+        saved = {**hunt.preserve_budget(saved), "revision":saved["revision"], "status":"idle"}
+    elif status == "tracks" and action == "abort":
+        await finish(db, char, raw, saved, "retreated", "Ты оставил след. Попытка учтена.")
+    elif status == "tracks" and action in hunt.APPROACHES:
+        cost = hunt.APPROACHES[action].stamina
+        require(char.stamina >= cost, "Не хватает сил для выбранного подхода")
+        char.stamina -= cost
+        result = hunt.trail(action, saved["roll"])
+        if result == "lost":
+            await finish(db, char, raw, saved, "lost", "След потерян. Ты вернулся без добычи.")
+        elif result == "found":
+            await finish(db, char, raw, saved, "found", "Вместо схватки нашёл немного полезного сырья.")
+        else:
+            begin_combat(char, saved, items, action, result)
+    elif status == "active":
+        options = mire_fight.action_ids(saved["battle"]) if saved["region"] == "mire" else tuple(
+            a["id"] for a in ridge_fight.view(saved["battle"])["actions"] if a["id"] not in RIDGE_SUPPLIES
+        )
+        require(action in {*options, "use"}, "Такой ход сейчас недоступен")
+        await combat_turn(db, char, raw, saved, items, body)
+    else:
+        raise HTTPException(409, "Действие недоступно на этом этапе")
+    saved["revision"] += 1
+    raw[hunt.KEY] = saved
+    char.narrative = raw
+    await db.commit()
+    if action == "start" or status in hunt.ACTIVE and saved["status"] in hunt.TERMINAL:
+        await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)
+    return public(char, raw, saved, await owned(db, char.id), url, applied=True)
