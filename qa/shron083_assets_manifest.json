@@ -1,0 +1,182 @@
+{
+  "source_candidate": "2dd59d384a5f2a5aafdca6cf7c9720247aae0489",
+  "scope": "Only the explicitly approved optimized WebP derivatives. Runtime URLs preserve the legacy -private directory names; files here are approved public game assets.",
+  "files": {
+    "inventory080-private/craft_material_missing.webp": {
+      "bytes": 8466,
+      "sha256": "3d8ffc7c588a0d9a6f26b12656f475efe076ca8f5901e5b1a736ffc387d2dcfe"
+    },
+    "inventory080-private/craft_result_frame.webp": {
+      "bytes": 36970,
+      "sha256": "a4687d9b95e21e486c2ddcc9718d3a7c8fccd14c5796f9c951e6cef78412f405"
+    },
+    "inventory080-private/equipment_body_silhouette.webp": {
+      "bytes": 61076,
+      "sha256": "0f2487923cf7787d41a602731fb3247f36b3d7c62144af3e9b73ee34fa94f270"
+    },
+    "inventory080-private/inventory_slot_empty.webp": {
+      "bytes": 5058,
+      "sha256": "ac97460beaccd0321a6abc9b54e4788531a77fe859ef06cc4a675c77fc08e9ec"
+    },
+    "inventory080-private/inventory_slot_equipped.webp": {
+      "bytes": 6026,
+      "sha256": "6529a3472c34d528bbd25584954cd7b70600df00f72803beb03e614f2054f7ae"
+    },
+    "inventory080-private/inventory_slot_selected.webp": {
+      "bytes": 7306,
+      "sha256": "abe7d33af84b51cdd0ce7cf88b77472aad89c6689dc5110767d93bc9bf30a911"
+    },
+    "inventory080-private/inventory_transfer_arrow.webp": {
+      "bytes": 5808,
+      "sha256": "b8a55ad9200c81ea03aca8658d58fd6c471896492f8dfcdb53dd45d04e20b3ba"
+    },
+    "inventory080-private/item_broken_overlay.webp": {
+      "bytes": 17048,
+      "sha256": "e1d3a735539da690d0119d891b4fa0081480fcb62128cc2b6f78687c7d81fe81"
+    },
+    "inventory080-private/item_durability_fill.webp": {
+      "bytes": 4248,
+      "sha256": "8f99038d9acf68a480ec207124bc31a9a35af578917604d54d3ba6738eb8c096"
+    },
+    "inventory080-private/item_durability_track.webp": {
+      "bytes": 5802,
+      "sha256": "ea79ca2a41b0d26e472fd68914788c6ad07b91212ea210c1c722cb14ea641016"
+    },
+    "inventory080-private/item_quantity_badge.webp": {
+      "bytes": 6432,
+      "sha256": "474045bcd04855928b306afb916c02ec00527bd623bbcac818b6f7032f1f6d13"
+    },
+    "inventory080-private/loot_panel_frame.webp": {
+      "bytes": 40570,
+      "sha256": "3c581f4f02f0eca9794f7612ff96e687c6c39809655355d5b55d506fdcab73f6"
+    },
+    "inventory080-private/trophy_highlight_frame.webp": {
+      "bytes": 84188,
+      "sha256": "1a042f00d802293fd407b4ffa2ab8a2cf2496fbd3226182f69ee8e548b5e3d0a"
+    },
+    "ridge078-private/ridge_bell_bronze.webp": {
+      "bytes": 4250,
+      "sha256": "d4952efe73bcb7c6e16898789822298f3464861ad2e48c9b2d01f326d97bb0d3"
+    },
+    "ridge078-private/ridge_signal_mallet.webp": {
+      "bytes": 3758,
+      "sha256": "cf87583e1cdab381014438e6a33509406727084da9fff8350eb2fdfd01298de6"
+    },
+    "ridge078-private/ridge_slate.webp": {
+      "bytes": 3962,
+      "sha256": "3ad01b28c000af0dc8d904ce1d9f332935bcac8f1e4ac9eb0c6a4b8d6000abd1"
+    },
+    "ridge078-private/ridge_trail_marker.webp": {
+      "bytes": 4730,
+      "sha256": "4dcf3a782a469997ddca1c43ecbb641ce1056be39f0301844597f84418e63282"
+    },
+    "ridge078-private/ridge_watch_felt.webp": {
+      "bytes": 4292,
+      "sha256": "a180223e5eb89fd99d26ac68d5f7d17e7c3440ee13b25b96e82f293f2a429f81"
+    },
+    "ridge078-private/ridge_wind_cloak.webp": {
+      "bytes": 4674,
+      "sha256": "d323e6528230bb49ca42d916273dc0edfe14536ba0f7ed49e5139b0f86f866d9"
+    },
+    "travel081-private/event_abandoned_camp.webp": {
+      "bytes": 94800,
+      "sha256": "277f0e56a57eef14b2310f53856a5190c87fdee5361947bf4c484e4e196f8ab1"
+    },
+    "travel081-private/event_broken_cart.webp": {
+      "bytes": 81316,
+      "sha256": "52c794d9b3c242be4bec55606422bae98061d66bdccece7fc1c411ff9f58d466"
+    },
+    "travel081-private/event_broken_crossing.webp": {
+      "bytes": 79204,
+      "sha256": "a493b07107fa6da9a468564f70f5d440e775bb98d0c00d36cf90ce67d87a8104"
+    },
+    "travel081-private/event_lost_traveller.webp": {
+      "bytes": 84580,
+      "sha256": "753e215262603facb91d2d78a9b1530bee3acd0dc21263c79bf673f95ecc9110"
+    },
+    "travel081-private/event_ridge_watchpost.webp": {
+      "bytes": 67494,
+      "sha256": "d3025b21937f66f9c53d12bba2663d531dde384756dd258c76e9b92ddb4ce2c2"
+    },
+    "travel081-private/travel_foreground_branches.webp": {
+      "bytes": 58418,
+      "sha256": "36b96414fc733f1cf41499380c28b4bd6323676534d5e7de16e6627db81ddebb"
+    },
+    "travel081-private/travel_foreground_reeds.webp": {
+      "bytes": 96722,
+      "sha256": "7d012137a135e753133f913296e7eaddf2736c591ff148b52f55488c09162d48"
+    },
+    "travel081-private/travel_foreground_ridge.webp": {
+      "bytes": 36294,
+      "sha256": "7ed9837e8207083e8f585a29e79ea9672a834cd0ef8467e2a8aaca46544e6aad"
+    },
+    "travel081-private/travel_forest_edge.webp": {
+      "bytes": 121040,
+      "sha256": "6b0ac45108f2c967251c3c038ce7ee0fac0bbe139408fd08046ec9494598adce"
+    },
+    "travel081-private/travel_gatekeeper_approach.webp": {
+      "bytes": 82614,
+      "sha256": "87a205730468f4c6f3a5d4e71c4e9f0528e72736d4ecb92b0c2379b106efb568"
+    },
+    "travel081-private/travel_ridge_belltower.webp": {
+      "bytes": 80284,
+      "sha256": "29f66941c3e33a7cc02017caa8eaa4f664af778ad288162188bf6820fea4ddf1"
+    },
+    "travel081-private/travel_ridge_foot.webp": {
+      "bytes": 108286,
+      "sha256": "044f65a22dce6b436482a037b2e8ffc48c52d5ba1d424da6ee505bf8d6fda6f3"
+    },
+    "travel081-private/travel_ridge_wind.webp": {
+      "bytes": 96450,
+      "sha256": "0fc31fb497709e8f234fd7b6df718a2d54b1a2780258dc793e248d52206f84c8"
+    },
+    "travel081-private/travel_swamp_depths.webp": {
+      "bytes": 97554,
+      "sha256": "7bf7094c40b73660f2c7911ae5c5ed06c0eaa9fe71106f6e262f8e76bd687c8e"
+    },
+    "travel081-private/travel_swamp_path.webp": {
+      "bytes": 82078,
+      "sha256": "86fd4e8fa4a35b4545221b53505d11a2020dfe6404a247f852e8f8592bf13f27"
+    },
+    "world078-private/world_map_base.webp": {
+      "bytes": 174726,
+      "sha256": "8e90a84a8ca6fe81867192ab31bdb533e249bb47d68795dbe9efb72d3ab2a16d"
+    },
+    "world078-private/world_map_belltower.webp": {
+      "bytes": 21590,
+      "sha256": "7e85edc9a081e84822b7e1bb44f5bd2722c06cae7b1153f68a8c868856830da4"
+    },
+    "world078-private/world_map_fog_dense.webp": {
+      "bytes": 160640,
+      "sha256": "3633047d63d326edb3250d03ee4593d2eb1f44474592801e3c68654e0228447c"
+    },
+    "world078-private/world_map_fog_low.webp": {
+      "bytes": 77622,
+      "sha256": "8dd9671913d83e20c1ec437f1160b36c54028ac0f979c86fad8d3c8187407ab8"
+    },
+    "world078-private/world_map_marker_available.webp": {
+      "bytes": 10466,
+      "sha256": "db0ca6b5ca62f7862c6429ffa0e409950adf0c3bad23f6c46ccee18a0fa03e06"
+    },
+    "world078-private/world_map_marker_danger.webp": {
+      "bytes": 9372,
+      "sha256": "0903ca07482f4ea163b3b7bcb50c989758876b8c471e82113725bfc6fb1f7591"
+    },
+    "world078-private/world_map_marker_quest.webp": {
+      "bytes": 7806,
+      "sha256": "bd7c34a4b52648b0afb020005a339973a291396710dd193c63160d87c83e5a8f"
+    },
+    "world078-private/world_map_shelter.webp": {
+      "bytes": 59720,
+      "sha256": "05550d92d2d36fdcf8b658a1b4e60b3459672ade786a839149c6f0fda7a88566"
+    },
+    "world078-private/world_map_smoke.webp": {
+      "bytes": 23190,
+      "sha256": "8d6afbb952b1f7fd866cc1b79a447b0747f6786513124c446f02d6cf3319e827"
+    },
+    "world078-private/world_map_swamp_gate.webp": {
+      "bytes": 25482,
+      "sha256": "e195b233922d518ebcc42a937c0fa46d9b1fe74613e463db5309c044a44e1fb7"
+    }
+  }
+}
