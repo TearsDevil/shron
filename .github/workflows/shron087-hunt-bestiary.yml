@@ -1,0 +1,23 @@
+name: SHR-DEV-087 Hunt bestiary contracts
+on:
+  push:
+    branches: [feature/087-hunt-bestiary]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Story and hunt progression are independent
+        working-directory: backend
+        run: |
+          pip install .
+          pytest -o addopts= -q --junitxml=/tmp/hunt087.xml tests/test_bestiary084.py tests/test_bestiary087_hunts.py
+          python -c 'from xml.etree import ElementTree as E; d=E.parse("/tmp/hunt087.xml").find("testsuite").attrib; assert int(d["tests"]) >= 10 and int(d["skipped"]) == 0, d'
