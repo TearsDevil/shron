@@ -1,3 +1,4 @@
+import {useHeroLook099} from "../ui/useHeroLook099";
 import {useEffect,useRef,useState} from "react";
 import {actHunt,huntRegions,readHunt,type HuntRegion,type HuntSnapshot} from "./api";
 import {JourneyStage} from "../ui/Travel081";
@@ -104,6 +105,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const worn=inventory?.find(item=>item.equipped_slot==="MAIN_HAND"&&item.quantity>0);
  const weaponCode=battle?.loadout?.weapon?.code??worn?.template_code;
  const weaponCondition=battle?.player.condition?.weapon??(battle?.player as {weaponCondition?:number|null}|undefined)?.weaponCondition;
+ const look=useHeroLook099(battle,weaponCondition);
  const tip=battle?.enemy.tacticHint??(battle?.enemy.intent as {tip?:string}|undefined)?.tip;
  const prepSupplies=(state?.supplies??[]).filter(item=>region==="mire"||["field_wrap","tonic"].includes(item.code));
  const supplies=battle?.supplies?.filter(item=>item.selected>0)??[];
@@ -122,10 +124,10 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   return <main className="hunt087" data-hunt087="active" aria-label="Охота" aria-busy={busy}>
    <Battle098 backdrop={<div className="hunt098-world">
     {mireStage&&<Stage fullScene enemy={enemyArt} pose={battle.enemy.pose??"idle"} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-      hero={identity} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
+      hero={identity} look={look} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
       reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active/>}
     {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{id:state.enemyId}:undefined}/>
-      <RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/></>}
+      <RidgeActor098 key={move?.revision??"idle"} look={look} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/></>}
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}

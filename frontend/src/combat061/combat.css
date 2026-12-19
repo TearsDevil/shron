@@ -240,3 +240,11 @@ body.combat-demo{margin:0;background:#111510}
 .combat-held-shield{position:absolute;width:33%;height:auto;left:45%;top:44%}
 
 .combat-stage[data-telegraph=true] .fallback-beast{filter:drop-shadow(0 0 .45rem #d5a066)}
+
+/* Approved SVG stays positioned independently of both fallback renderers. */
+.combat-stage svg.combat-hero-rig099{position:absolute;display:block;width:min(30%,35dvh);height:auto;left:21%;top:96%;
+  transform:translate(-50%,-97.3%);pointer-events:none}
+.combat-stage[data-scene-full] svg.combat-hero-rig099{top:65%}
+@media(min-height:660px){.combat-stage[data-scene-full] svg.combat-hero-rig099{top:72%}}
+
+.combat-hero-rig099:not(svg){display:none!important}

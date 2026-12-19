@@ -91,7 +91,9 @@
 .battle098-supply small{display:block}
 .battle098 .battle098-supply .prep-mark{min-width:24px;width:24px;height:24px}
 @media(min-height:660px){.battle098-world .ridge-sprite-boss,.battle098-world .ridge-sprite-foe{--sprite-y:66%}.battle098-world .ridge-sprite-wolf{--sprite-y:69%}.battle098-world .ridge-sprite-raven{--sprite-y:54%}.battle098-ridge-actor{top:71%}.battle098 .battle098-action{font-size:11px;min-height:61px}}
-@media(max-width:350px){.battle098 .battle098-actions[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Six 11px Russian action labels need the width of «Отступить» plus padding on each button.
+   Keep the full label and prevent it from crossing neighboring hit areas on narrow phones. */
+@media(max-width:415px){.battle098 .battle098-actions[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.battle098-ridge-actor img,.battle098-pulse{animation:none!important}}
 .battle098-world .combat-stage[data-scene-full] .fallback-beast{top:59%}
 .battle098-world .combat-stage[data-scene-full] .combat-hero-fallback{top:65%;bottom:auto;left:8%;transform:translateY(-100%)}
@@ -121,3 +123,9 @@
 .ridge-journey .battle098 .battle098-heading{padding:0;background:none;border:0}
 .ridge-journey .battle098 .battle098-heading h1{font:700 clamp(20px,5vw,25px)/1.07 Georgia,serif}
 .ridge-journey .battle098 .battle098-action{overflow-wrap:normal}
+
+.battle098-ridge-actor svg.battle098-ridge-rig099{display:block;position:absolute;left:50%;bottom:0;width:100%;height:auto;
+ transform:translate(-50%,2.7%);pointer-events:none}
+.battle098-ridge-actor[data-rig099=true]{aspect-ratio:384/592}
+
+.battle098-ridge-rig099:not(svg){display:none!important}

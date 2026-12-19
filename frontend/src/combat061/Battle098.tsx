@@ -1,4 +1,7 @@
-import {useId,useState,type ReactNode} from "react";
+import {ApprovedHero099,hasApprovedHero099} from "../hero099/HeroRig099";
+import type {Look099} from "../hero099/rig099";
+import {useVisualRig099} from "../ui/useHeroLook099";
+import {useEffect,useId,useState,type ReactNode} from "react";
 import {GameButton,GameMedallion,GameMeter} from "../ui/GameUi096";
 import {TravelIcon} from "../ui/TrailIcon095";
 import {ItemMark} from "./Prep";
@@ -57,12 +60,25 @@ export function ridgePulses098(key:string,old:{player:Vitals;enemy:{hp:number}},
  }
  return out;
 }
-export function RidgeActor098({identity,action,pulse}:{identity:HeroIdentity;action?:string;pulse?:Pulse098}){
+export function RidgeActor098({identity,action,pulse,look}:{identity:HeroIdentity;action?:string;pulse?:Pulse098;look?:Look099}){
+ const initial=pulse?.kind==="damage"?"hurt":pulse?.kind==="heal"?"heal":action==="cover"?"guard":action==="flank"?"dodge":
+   action==="field_wrap"?"consume":heroPose("active",action as ActionId|undefined,undefined,undefined);
+ const [settled,settle]=useState(false);
+ const hasRig=!!look&&hasApprovedHero099(look,initial);
+ useEffect(()=>{
+  if(!hasRig||initial==="idle")return;
+  const timer=window.setTimeout(()=>settle(true),440);
+  return ()=>window.clearTimeout(timer);
+ },[hasRig,initial]);
+ const pose=settled?"idle":initial;
+ const approved=useVisualRig099(look,pose);
  const sprite=heroFrame(identity,"right",heroPose("active",action as ActionId|undefined,undefined,undefined));
  const mark=(gear:ReturnType<typeof heldWeapon>,slot:string)=>gear&&<img className="battle098-ridge-held" alt="" data-held={gear.code} data-slot={slot}
   src={gear.url} style={{left:`${gear.x/sprite.width*100}%`,top:`${gear.y/sprite.height*100}%`,width:`${gear.scale*44}%`,transform:`translate(-50%,-75%) rotate(${gear.angle}rad)`}}/>;
- return <div className="battle098-ridge-actor" data-move={action} data-reaction={pulse?.kind} aria-hidden="true">
-   <i/><div><img src={sprite.url} alt="" width={sprite.width} height={sprite.height} decoding="async"/>{mark(heldWeapon(identity,sprite),"weapon")}{mark(heldShield(identity,sprite),"shield")}</div>
+ return <div className="battle098-ridge-actor" data-move={action} data-reaction={pulse?.kind} data-rig099={approved.shown||undefined} aria-hidden="true">
+   <i style={approved.shown?{bottom:0}:undefined}/>
+   {!approved.shown&&<div><img src={sprite.url} alt="" width={sprite.width} height={sprite.height} decoding="async"/>{mark(heldWeapon(identity,sprite),"weapon")}{mark(heldShield(identity,sprite),"shield")}</div>}
+   {look&&approved.key&&<ApprovedHero099 key={approved.key} look={look} pose={pose} className="battle098-ridge-rig099" onReady={approved.onReady}/>}
  </div>;
 }
 type P={

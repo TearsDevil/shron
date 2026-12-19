@@ -1,3 +1,4 @@
+import {useHeroLook099} from "../ui/useHeroLook099";
 import {Outcome084,OutcomeAward084,type OutcomeKind} from "../ui/Outcome084";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,ridgeLand,ridgeWatchArt} from "../ui/Travel081";
@@ -79,13 +80,14 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     finally{lock.current=false;setBusy(false);}
   }
   const b=s?.battle;
+  const look=useHeroLook099(undefined,b?.player.weaponCondition);
   if(s&&b){
    const cue=combatCue?.revision===s.revision?combatCue:undefined;
    const body={model:"neutral" as const,weapon:(b.player.weaponCondition??0)>0?weapon?.template_code??null:null,shield:shield?.template_code??null};
    const phase=b.enemy.phase?`Фаза ${b.enemy.phase.number} · ${b.enemy.phase.label}`:undefined;
    return <main className="ridge-journey story-travel094" data-combat={true}>
     <Battle098 backdrop={<><RidgeTerrain step="battle" enemy={b.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
-     <RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/></>}
+     <RidgeActor098 key={cue?.revision??"idle"} identity={body} look={look} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/></>}
      region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
      hook="data-ridge-action" locked={busy} working={busy}

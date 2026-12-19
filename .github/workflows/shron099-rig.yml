@@ -1,0 +1,39 @@
+name: SHR-DEV-099 local rig proof
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: rig099-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: true
+jobs:
+  rig:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'experiment/099-modular-hero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the exact appearance and layer contract
+        run: node --experimental-strip-types --test qa/hero099_contract.mjs
+      - name: Build and verify local-only entry
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          test ! -f dist/hero099.html
+      - name: Exercise local-only intake and rig stand
+        run: |
+          npm install --no-save playwright-core
+          export CHROME="$(command -v google-chrome)"
+          node qa/hero099_intake.mjs
+          (cd frontend && exec ./node_modules/.bin/vite --host 127.0.0.1 --port 5189 --strictPort) > "$RUNNER_TEMP/hero099.log" 2>&1 &
+          vite=$!
+          trap 'kill "$vite" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5189/hero099.html > /dev/null
+          node qa/hero099_stand.mjs
