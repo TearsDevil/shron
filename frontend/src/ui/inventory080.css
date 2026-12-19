@@ -35,7 +35,7 @@
 .inv080 .inv080-sort{display:flex;align-items:center;justify-content:space-between;font-size:.73rem;gap:6px;margin:4px 0;color:var(--inv-muted)}
 .inv080 .inv080-sort select{padding:0 5px;border:1px solid #7d613c;border-radius:8px;background:#2c2317;color:#ffe9bb}
 
-.inv080[data-inventory-art=private]{--inv-selected-slot:url('/assets/inventory080-private/inventory_slot_selected.webp');--inv-equipped-slot:url('/assets/inventory080-private/inventory_slot_equipped.webp');--inv-result:url('/assets/inventory080-private/craft_result_glow.webp')}
+.inv080[data-inventory-art=private]{--inv-selected-slot:url('/assets/inventory080-private/inventory_slot_selected.webp');--inv-equipped-slot:url('/assets/inventory080-private/inventory_slot_equipped.webp');--inv-result:url('/assets/inventory080-private/craft_result_frame.webp')}
 .inv080 .pack-tile[data-equipped=true]{background-image:var(--inv-equipped-slot,none),linear-gradient(145deg,#463723,#292318)}
 .inv080 .pack-tile[aria-pressed=true]{background-image:var(--inv-selected-slot,none),linear-gradient(145deg,#513c21,#292318)}
 .inv080 .kit{display:grid;grid-template-columns:minmax(46px,1fr) minmax(88px,1.7fr) minmax(46px,1fr);grid-template-rows:repeat(4,minmax(45px,auto));gap:4px;padding:.4rem;background:radial-gradient(ellipse,#614a2c72,transparent 70%),#29241b;border:1px solid #735a36;border-radius:12px}
