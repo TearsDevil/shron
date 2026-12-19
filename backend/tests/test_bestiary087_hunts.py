@@ -23,7 +23,7 @@ def test_hunt_start_discloses_only_that_monster_and_duplicate_result_is_idempote
     assert char.bestiary084 == snapshot
     row = known(char, "slope_wolf")
     assert row["hunt"] == {"encounters": 1, "wins": 0, "milestone": None,
-                           "nextMilestone": 1, "milestones": [1, 3, 5, 10, 25]}
+                           "nextMilestone": 1, "milestones": [1, 3, 5, 10, 25], "notes": []}
     assert row["wins"] == 0
     assert not ({"guide", "lore", "trophy"} & row.keys())
     book.observe_hunt(char, "slope_wolf", fight, won=True)
@@ -50,6 +50,18 @@ def test_hunt_milestones_are_win_based_and_story_progress_is_unchanged(wins, ach
     assert row == original and row["wins"] == 1 and row["guide"]
     assert hunt["encounters"] == wins + 1 and hunt["wins"] == wins
     assert (hunt["milestone"], hunt["nextMilestone"]) == (achieved, following)
+    notes = hunt["notes"]
+    assert [n["at"] for n in notes] == [n for n in [1, 3, 5, 10, 25] if n <= wins]
+    assert [n["kind"] for n in notes] == ["acquaintance", "behavior", "tactic", "loot", "mastery"][:len(notes)]
+    assert all(set(n) == {"at", "kind", "text"} and n["text"] for n in notes)
+    if wins >= 3:
+        assert notes[1]["text"] == book.PROFILES["bog_wraith"].lore
+    if wins >= 5:
+        assert notes[2]["text"] == row["guide"] == book.PROFILES["bog_wraith"].guide
+    if wins >= 10:
+        assert "редкой добычи пока нет" in notes[3]["text"]
+    if wins >= 25:
+        assert "25 побед" in notes[4]["text"]
 
 
 def test_story_boss_trophy_facts_unchanged_and_not_hunt_eligible():
