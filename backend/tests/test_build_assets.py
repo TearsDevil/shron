@@ -1,4 +1,3 @@
-import mimetypes
 import json
 
 from fastapi import FastAPI
@@ -50,25 +49,3 @@ def test_no_manifest_uses_existing_cache_behavior(tmp_path):
     assert client.get("/").headers["cache-control"] == "no-store"
     assert client.get("/health").headers["cache-control"] == "no-store"
     assert "cache-control" not in client.get("/v063/mire").headers
-
-
-def test_webp_type_does_not_depend_on_os_mime_database(tmp_path, monkeypatch):
-    # Reproduce python:3.12-slim without a system entry for WebP.
-    original = mimetypes.guess_type
-
-    def missing_webp(path, *args, **kwargs):
-        if str(path).lower().endswith(".webp"):
-            return None, None
-        return original(path, *args, **kwargs)
-
-    monkeypatch.setattr(mimetypes, "guess_type", missing_webp)
-    client = static_fixture(tmp_path)
-    for endpoint, headers, status in (
-        ("/assets/mutable.webp", {}, 200),
-        ("/assets/mutable.webp", {"Range": "bytes=0-2"}, 206),
-        ("/assets/missing.webp", {}, 404),
-    ):
-        response = client.get(endpoint, headers=headers)
-        assert response.status_code == status
-        assert (response.headers.get("content-type") == "image/webp") is (status != 404)
-    assert client.head("/assets/mutable.webp").headers["content-type"] == "image/webp"

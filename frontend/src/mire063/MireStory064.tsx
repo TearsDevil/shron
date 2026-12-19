@@ -1,4 +1,3 @@
-import {Outcome084} from "../ui/Outcome084";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,mireLand} from "../ui/Travel081";
 import {currentTurnEvents} from "../combat061/heroLayers";
@@ -263,9 +262,6 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const cover=story?.episodeData?.scene==="/src/combat061/art/arena.webp"?arena:story?.episodeData?.scene??"/assets/042/bg_rotting_marsh.webp";
  const isDiscovery=story?.episode==="sluice"&&story.status==="investigation"&&story.bossDiscovered;
  const fight=story?.choices.find(c=>c.id==="fight");
- const result=story?.status==="aftermath"||story?.status==="decision"?"victory":
-   story?.status==="return"?(story.combat?.status==="defeat"?"defeat":story.combat?.status==="retreated"?"retreat":undefined):
-   story?.atHut&&["report","pending"].includes(story.status)?"home":undefined;
  const landscape=story&&!story.atHut&&!combat&&!prepare?mireLand(story.episode):undefined;
  return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision} data-travel081-mode={landscape?"story":undefined}>
   {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy}/>}
@@ -293,8 +289,6 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <div><small>ГНИЛАЯ ТОПЬ</small><h1>{story.status==="decision"?"После победы":story.status==="aftermath"?"Противник повержен":story.status==="complete"?"Гать пройдена":title}</h1>
      {story.episodeData?.text&&!["locked","report","pending","complete","decision","aftermath","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
    </header>
-   {result&&<Outcome084 kind={result} region="mire" enemyId={story.activeEnemy} label={story.combat?.enemy.name??undefined}/>}
-   {story.trophy?.status==="granted"&&<Outcome084 kind="trophy" trophy={story.trophy}/>}
    <Goal story={story} pulse={pulse}/>
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:

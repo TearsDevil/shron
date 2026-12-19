@@ -15,7 +15,6 @@ from app.domains.auth.telegram import bearer_claims, session_user
 from app.ws.manager import ws_manager
 from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
 from app.domains.combat.service import grant_item_to_character
-from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
 from app.domains.world import mire063 as story, mire060, ridge067, survival
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -244,7 +243,6 @@ async def combat_step(db,char,s,body,items):
     # The battle's recovery cap is ergonomic, not a free gain of real stamina.
     char.stamina = min(char.max_stamina,nxt["stamina"])
     s["battle"] = nxt
-    bestiary084.observe(char, s["activeEnemy"], nxt, won=nxt["status"] == "victory")
     if nxt["status"] == "victory":
         enemy = s["activeEnemy"]
         story.remember(s,"defeated",enemy)
@@ -357,7 +355,6 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             start.update(hp=char.hp,stamina=min(char.stamina,kit["stamina"]),
                          selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})
             s.update(status="combat",attempt=s["attempt"]+1,battle=start,gearRows=gear_rows(items))
-            bestiary084.observe(char, s["activeEnemy"], start)
         elif action == "use_torch":
             torch = next(i for i in items if i.template_code=="hearth_torch" and i.quantity>0 and i.durability>0)
             torch.durability = max(0,torch.durability-1)

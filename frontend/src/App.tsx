@@ -1,6 +1,5 @@
 import { NightGate, LinkStatus } from "./ui/NightGate";
 import {readable} from "./ui/Artwork";
-import {openBestiary} from "./ui/bestiary084Link";
 import { CommunityModal } from "./ui/Community";
 import React, { useEffect } from "react";
 import { useGameStore } from "./store/useGameStore";
@@ -23,14 +22,6 @@ export const App: React.FC = () => {
     void initGame();
     return () => disposeGame();
   }, [initGame, disposeGame]);
-  useEffect(()=>{
-    const reveal=(event:Event)=>{
-      const id=(event as CustomEvent<unknown>).detail;
-      openBestiary(typeof id==="string"&&/^[a-z0-9_]{1,60}$/.test(id)?id:undefined);
-    };
-    window.addEventListener("shron:open-bestiary-084",reveal);
-    return()=>window.removeEventListener("shron:open-bestiary-084",reveal);
-  },[]);
   if (isLoading || error || !snapshot) return <NightGate error={error} retry={initGame}/>;
   const scouting=snapshot.me.status==="EXPEDITION"&&snapshot.me.onboarding_step===1;
   return (

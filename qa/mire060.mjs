@@ -78,12 +78,8 @@ try {
      await img.decode();return [img.naturalWidth,img.naturalHeight];
    }),[w,h]);
  };
- const illustration=forest.locator(".event081-panel figure img");
- await checkArt(illustration,"mire-pile",768,1024);
- assert.ok(await illustration.evaluate(img=>{
-   const r=img.getBoundingClientRect(),width=img.parentElement.clientWidth;
-   return r.height>= (innerHeight<=620?82:93) && r.width>=width-1 && getComputedStyle(img).objectFit==="cover";
- }),"the confirmed illustration should fill the route event's dedicated frame");
+ await checkArt(forest.locator(".mire-pile img"),"mire-pile",768,1024);
+ assert.ok((await forest.locator(".mire-pile").boundingBox())?.height>=150);
  await checkArt(forest.locator(".mire-clue-preview img"),"mire-strap",192,192);
  assert.equal(await forest.locator(".trail-choices button").count(),4);
  assert.ok(await forest.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

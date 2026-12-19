@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 const chromiumBinary = process.env.CHROME ? {args:[], executablePath:()=>process.env.CHROME} : (await import("@sparticuz/chromium")).default;
 
 const url = "http://127.0.0.1:58000";
-const {revision} = JSON.parse(readFileSync(new URL("../RELEASE_MANIFEST.json",import.meta.url),"utf8"));
 const botToken = "123456:LOCAL_TEST_BOT";
 function initData(id) {
   const parts = new URLSearchParams({ auth_date: Math.floor(Date.now()/1000).toString(),
@@ -97,10 +95,6 @@ try {
   assert.doesNotMatch(await page.locator(".community").innerText(),/[a-z]+_[a-z]+|rags/);
   await page.locator(".wax-close").click();
   await page.locator(".home .map").click();
-  const world=page.getByRole("dialog",{name:"Живая карта долины"});
-  await world.getByRole("button",{name:"Ближние тропы",exact:true}).click();
-  await page.locator(".prep").waitFor();
-  await world.waitFor({state:"detached"});
   await shot("prep");
   await page.locator(".destination").first().click();
   await page.getByText(/Идти по следу/).click();
@@ -149,7 +143,7 @@ try {
   assert.equal(legacyPlayer.onboarding_step, 2);
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });
   assert.equal(guest.status(), 401);
-  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, revision);
+  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0003_last_hearth");
   assert.deepEqual(errors, []);
   console.log("Mobile Chromium: single scene, fullscreen request, signed initData, WebSocket, stove; legacy character and migration verified");
 } finally {

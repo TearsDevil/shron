@@ -12,7 +12,6 @@ from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import gear_rows, here, require
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
-from app.domains.narrative import bestiary084
 from app.domains.world import mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 from app.ws.manager import ws_manager
@@ -159,7 +158,6 @@ def view(s, items, *, applied=False, mode="on"):
             "objective":ch.GOALS[s["step"]],"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             "battle":fight.view(s["battle"]) if s["battle"] else None,
-            **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
             "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
             "note":s["log"][-1] if s["log"] else None,"applied":applied}
@@ -231,15 +229,12 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if bit.quantity==0:
                 await db.delete(bit)
         b=s["battle"]
-        bestiary084.observe(char, b["foe"], b, won=b["status"] == "victory")
         if weapon is not None and b.get("weaponCondition") is not None:
             # Validated under the same character/item locks as the authoritative
             # revision and the consumable. A repeated POST never gets this far.
             weapon.durability=min(weapon.durability,b["weaponCondition"])
         char.hp=min(char.max_hp,max(1,b["hp"]))
         char.stamina=min(char.max_stamina,b["stamina"])
-        if b["status"] in {"victory","defeat","retreated"}:
-            s["presentationOutcome"]={"kind": "retreat" if b["status"]=="retreated" else b["status"], "enemyId": b["foe"]}
         if b["status"]=="victory":
             s["battle"]=None
             if b["foe"]==fight.BOSS:
@@ -263,7 +258,6 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         wx=s["weather"] or weather.initial_weather()
         wx_choices=weather.weather_choices(wx,burdened=burdened,windproof=windproof)
         require(action in {c["id"] for c in [ *ch.choices(s,wx_choices), *inventory_choices(s,items) ]},"Действие недоступно")
-        s.pop("presentationOutcome",None)  # render-only receipt for the latest accepted action
         if s["step"] in HOME_STEPS:
             require(here(char,raw),"Сначала вернись к Бориславу в избу")
         else:
@@ -318,7 +312,6 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 s["battle"]["weaponItemId"]=slot
             s["battle"]["maxHp"]=char.max_hp
             ch.change(s,"battle")
-            bestiary084.observe(char, foe, s["battle"])
         elif action=="check_marks":
             ch.remember(s,"clues","mark_rune")
             after(s,"witness","boundary_guard")
@@ -343,7 +336,6 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             after(s,"return")
             remember_log(s,ch.DECISIONS[action][1])
         elif action=="home":
-            s["presentationOutcome"]={"kind":"home"}
             s["weather"]=weather.step_weather(wx,"home",burdened=burdened,windproof=windproof)
             if s["step"]!="return":
                 s["checkpoint"]=s["step"]

@@ -1,4 +1,3 @@
-import {Outcome084,type OutcomeKind} from "../ui/Outcome084";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,ridgeLand,ridgeWatchArt} from "../ui/Travel081";
 import {useCallback,useEffect,useRef,useState} from "react";
@@ -9,7 +8,7 @@ import {RidgeMapPlate,RidgeTerrain,RidgeTrophy} from "./RidgeArt";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
+type Ridge={revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
 
 const stops=[
   {x:23,y:126,title:"Изба",steps:["briefing","tracks","supply"]},
@@ -103,9 +102,6 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
             </>:<p>{s.text}</p>}
           </div>
         </section>
-        {!b&&s.outcome&&<Outcome084 kind={s.outcome.kind} region="ridge" enemyId={s.outcome.enemyId}/>}
-        {!b&&!s.outcome&&s.step==="decision"&&<Outcome084 kind="victory" region="ridge" enemyId="deaf_bellringer"/>}
-        {s.reward&&<Outcome084 kind="trophy" trophy={{name:s.reward,code:"ridge_cracked_clapper"}}/>}
         {s.away&&!b&&<p className="ridge-hint">≋ {s.weather.hint}</p>}
         {!b&&<details className="ridge-clues ridge-map-details" onToggle={e=>setMapOpen(e.currentTarget.open)}>
           <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}

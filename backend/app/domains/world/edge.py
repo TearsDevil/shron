@@ -6,7 +6,6 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.models.game import Item
 from app.domains.combat.service import grant_item_to_character
-from app.domains.narrative import bestiary084
 
 events=json.loads((settings.game_data_dir/"edge.json").read_text())["events"]
 tables=json.loads((settings.game_data_dir/"drops.json").read_text())["tables"]
@@ -18,7 +17,7 @@ def present(char):
     if not edge:
         return None
     event=next((e for e in events if e["id"]==edge.get("event")),None)
-    return {**{k:v for k,v in edge.items() if k != "bestiary084"},"event":event,"hp":char.hp,"energy":char.stamina}
+    return {**edge,"event":event,"hp":char.hp,"energy":char.stamina}
 
 
 async def advance(db,char,action,first):
@@ -65,8 +64,6 @@ async def advance(db,char,action,first):
         edge=None
     elif action=="retreat":
         require(edge.get("event"))
-        if edge.get("enemy"):
-            bestiary084.observe(char, "shishiga", edge)
         edge.update(event=None,enemy=0,retreated=True,notice="Отступив, ты заметил след в траве у тропы.")
     elif edge.get("enemy"):
         require(action=="strike")
@@ -76,7 +73,6 @@ async def advance(db,char,action,first):
         if weapon:
             weapon.durability-=1
         edge["enemy"]=max(0,edge["enemy"]-damage)
-        bestiary084.observe(char, "shishiga", edge, won=not edge["enemy"])
         if not edge["enemy"]:
             reward("shishiga_cart_key_loot")
             edge.update(event=None,notice="Шишига отпрянула в чащу. Связка ключей твоя.")
@@ -96,9 +92,7 @@ async def advance(db,char,action,first):
             traits[k]=traits.get(k,0)+v
         char.traits=traits
         if action=="fight_shishiga_for_key":
-            edge.pop("bestiary084", None)
             edge.update(enemy=45,notice="Из-под телеги метнулась Шишига!")
-            bestiary084.observe(char, "shishiga", edge)
         else:
             reward(choice["loot_table"])
             if first and event["poi"]=="boundary_stone":
