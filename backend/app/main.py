@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse
 from app.api.routers.shron_030_router import router as story_router
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
+from app.api.bestiary_084 import router as bestiary_084_router
 from app.api.hut import router as hut_router
 from app.api.crafting import router as crafting_router
 from app.api.combat_061 import router as combat_061_router
@@ -76,6 +77,7 @@ app.add_middleware(
 app.include_router(story_router)
 app.include_router(admin_router)
 app.include_router(auth_router)
+app.include_router(bestiary_084_router)
 app.include_router(hut_router)
 app.include_router(crafting_router)
 if settings.app_env.lower() in {"development","test"}:
@@ -106,7 +108,7 @@ async def ready() -> dict[str, str]:
             revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
-    if revision != "0003_last_hearth":
+    if revision != "0004_bestiary084":
         raise HTTPException(503, "Не завершено обновление схемы базы данных")
     return {"status": "ok", "database_revision": revision}
 
