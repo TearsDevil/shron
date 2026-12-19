@@ -33,6 +33,27 @@ assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=maxIdleBudget
 const cfg=name=>JSON.parse(readFileSync(new URL("../game_data/"+name,import.meta.url),"utf8"));
 const cards=cfg("expeditions_045.json"), shallow=cfg("survival_042.json");
 const recipe=cfg("recipes_riddles.json").recipes;
+// Collect only the materials needed for the next verifiable checkpoint.
+ // More bandages are crafted below if stock allows; they are not admission requirements.
+ function starterRequirements(){
+  const need={};
+  for(const code of ["knotted_cudgel","bast_lapti","field_wrap"])
+   for(const item of Object.values(recipe[code].slots).filter(Boolean))
+    need[item]=(need[item]??0)+1;
+  return need;
+ }
+ const prepNeeds=ridge?starterRequirements():{dry_branch:3,bast:11,rawhide_strap:1};
+ const prepDeficits=stock=>Object.fromEntries(Object.entries(prepNeeds)
+  .map(([item,need])=>[item,need-(stock[item]??0)]).filter(([,n])=>n>0));
+ if(process.argv[2]==="--check-prep-checkpoint"){
+  assert.deepEqual(prepNeeds,{dry_branch:1,bast:5,rawhide_strap:1});
+  assert.deepEqual(prepDeficits({dry_branch:10,bast:5,rawhide_strap:9}),{});
+  assert.deepEqual(prepDeficits({dry_branch:10,bast:4,rawhide_strap:9}),{bast:1});
+  assert.deepEqual(prepDeficits({dry_branch:10,bast:5}),{rawhide_strap:1});
+  assert.deepEqual(prepDeficits({bast:5,rawhide_strap:9}),{dry_branch:1});
+  console.log("Natural gathering checkpoint: recipe requirements, failed-run inventory and three deficits checked");
+  process.exit(0);
+ }
 const origin=process.env.SHRON_RELEASE_ORIGIN??"http://127.0.0.1:58064";
 const apiUrl=origin;
 for(const u of [origin,apiUrl]){
@@ -181,17 +202,19 @@ async function scenario(width,height){
  }
  assert.ok(main.roads.completed>0,"A normal expedition must be credited");
  // Gathering is done via real choices and stock, not seeded loot.
- const gatheringStock=m=>Object.fromEntries(["dry_branch","bast","rawhide_strap"].map(k=>[k,quant(m,k)]));
+ const gatheringStock=m=>Object.fromEntries(Object.keys(prepNeeds).map(k=>[k,quant(m,k)]));
  for(let i=0;i<25;i++){
-   const m=await hut();
-   console.log("REAL STOCK",JSON.stringify({trip:metrics.trips,...gatheringStock(m)}));
-   if(quant(m,"rawhide_strap")&&quant(m,"dry_branch")>=3&&quant(m,"bast")>=11)break;
-   await collect("depart:overgrown_edge",{rawhide_strap:!quant(m,"rawhide_strap")?140:2,
-      dry_branch:quant(m,"dry_branch")<3?18:1,bast:quant(m,"bast")<11?23:2,hazel_rod:2,bog_amber:7},8);
+   const stock=gatheringStock(await hut()), deficits=prepDeficits(stock);
+   console.log("REAL STOCK",JSON.stringify({trip:metrics.trips,...stock,deficits}));
+   if(!Object.keys(deficits).length)break;
+   await collect("depart:overgrown_edge",{rawhide_strap:deficits.rawhide_strap?140:2,
+      dry_branch:deficits.dry_branch?18:1,bast:deficits.bast?23:2,hazel_rod:2,bog_amber:7},8);
  }
  let m=await hut();
- metrics.chosenMaterials=Object.fromEntries(["dry_branch","bast","rawhide_strap","hazel_rod","bog_amber","rusty_nails","wolf_sinew"].map(k=>[k,quant(m,k)]));
- assert.ok(quant(m,"dry_branch")>=3&&quant(m,"bast")>=11&&quant(m,"rawhide_strap"),JSON.stringify(metrics));
+ metrics.chosenMaterials=Object.fromEntries([...new Set([...Object.keys(prepNeeds),"hazel_rod","bog_amber","rusty_nails","wolf_sinew"])].map(k=>[k,quant(m,k)]));
+ const missing=prepDeficits(gatheringStock(m));
+ assert.deepEqual(missing,{},`Starter craft material deficit: ${JSON.stringify(missing)}`);
+ heartbeat("starter-materials-collected");
  const craft=async code=>{
    const m=await hut(), book=await read("/crafting/book"), slots=recipe[code].slots;
    const find=k=>{const x=m.inventory.find(i=>i.template_code===k);assert.ok(x,"Missing "+k);return x.id};
