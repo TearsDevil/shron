@@ -94,13 +94,21 @@ def observe_hunt(character, profile_id: str, attempt: dict, *, won: bool = False
                                 "won": bool(won or marker.get("won"))}
 
 
-def hunt_view(progress: dict) -> dict:
+def hunt_view(profile: Profile, progress: dict) -> dict:
     wins = progress.get("wins", 0)
+    notes = (
+        (1, "acquaintance", "Первая победа в вылазке записана в бестиарий."),
+        (3, "behavior", profile.lore),
+        (5, "tactic", profile.guide),
+        (10, "loot", "В вылазках предусмотрены обычные материалы. Отдельной редкой добычи пока нет."),
+        (25, "mastery", "Знаток вылазок: одержано 25 побед над этим противником."),
+    )
     return {
         "encounters": progress.get("encounters", 0), "wins": wins,
         "milestone": next((step for step in reversed(HUNT_MILESTONES) if step <= wins), None),
         "nextMilestone": next((step for step in HUNT_MILESTONES if step > wins), None),
         "milestones": list(HUNT_MILESTONES),
+        "notes": [dict(at=at, kind=kind, text=text) for at, kind, text in notes if wins >= at],
     }
 
 
@@ -112,7 +120,7 @@ def view(observations: dict | None, owned: set[str]) -> dict:
     for index, profile in enumerate(PROFILE_LIST, 1):
         progress = observed.get(profile.id) or {}
         encounters = progress.get("encounters", 0)
-        hunt = hunts.get(profile.id) or {} if profile.id in HUNT_IDS else {}
+        hunt = (hunts.get(profile.id) or {}) if profile.id in HUNT_IDS else {}
         if not encounters and not hunt.get("encounters", 0):
             entries.append({"id": f"unknown-{index}", "known": False})
             continue
@@ -124,7 +132,7 @@ def view(observations: dict | None, owned: set[str]) -> dict:
                    wins=wins, studied=wins >= study_at, repeatable=profile.repeatable,
                    guideAt=guide_at, studyAt=study_at)
         if profile.id in HUNT_IDS:
-            row["hunt"] = hunt_view(hunt)
+            row["hunt"] = hunt_view(profile, hunt)
         if won:
             row["lore"] = profile.lore
         if wins >= guide_at:
