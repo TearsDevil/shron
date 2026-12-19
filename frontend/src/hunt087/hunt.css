@@ -1,0 +1,29 @@
+.hunt087{position:fixed;inset:0;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);background:#182421;color:#f7e9c5;font:15px/1.35 system-ui,sans-serif}
+.hunt087-mast{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(#121713fa,#171b15ce,transparent);text-shadow:0 2px 6px #000}
+.hunt087 h1,.hunt087 h2{color:#fff1d0;font-family:Georgia,serif;margin:0}.hunt087 h1{font-size:clamp(22px,6vw,32px);line-height:1.04}.hunt087 h2{font-size:22px}
+.hunt087 small{display:block;color:#ecd9a7}
+.hunt087-scroll{position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:safe flex-end;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) calc(10px + var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left))}
+.hunt087-panel{width:min(100%,520px);box-sizing:border-box;align-self:center;flex:none;padding:10px;background:linear-gradient(145deg,#322a1bea,#171b16fa 76%);border:1px solid #aa8555;border-radius:12px;box-shadow:0 -4px 26px #100f0bcc}
+.hunt087-panel p{margin:5px 0}.hunt087 fieldset{margin:6px 0;padding:6px;border:1px solid #79613f;border-radius:7px;min-width:0}.hunt087 legend{color:#f6dfa7}
+.hunt087 button{font:600 .85rem/1.15 system-ui;min-height:44px;background:linear-gradient(#48412b,#28261a);border:1px solid #a68a5b;border-radius:9px;color:#fae8b6;padding:4px 8px;cursor:pointer}
+.hunt087 button:disabled{opacity:.52;cursor:default}.hunt087 button[aria-pressed=true]{background:linear-gradient(#705b36,#463922);border-color:#f5d38d}
+.hunt087 button:focus-visible{outline:2px solid #ffe4a0;outline-offset:-2px}.hunt087-mast button{width:44px}
+.hunt087-enemies,.hunt087-approaches,.hunt087-buttons,.hunt087-kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.hunt087-approaches button{display:flex;align-items:center;gap:7px;text-align:left}.hunt087 button i{color:#ebc983;font-style:normal}.hunt087-approaches small{margin-top:3px;font-size:.73rem}
+.hunt087 .hunt087-primary{display:block;width:100%;margin-top:8px;background:linear-gradient(#63472a,#3a261c);border-color:#ddaa62}
+.hunt087-kit>div{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:0}.hunt087-kit .goods,.hunt087-kit>div>span{grid-column:span 2}.hunt087 .goods{max-width:100%;white-space:normal}.hunt087 .goods-label{white-space:normal;overflow-wrap:anywhere}
+.hunt087-theater{position:relative;align-self:center;width:min(100%,520px);min-height:100px;height:clamp(130px,32dvh,310px);max-height:34dvh;flex:none;border-radius:12px;overflow:hidden;background:#293225}
+.hunt087-vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.hunt-stat{font-size:.75rem}.hunt-stat span{display:flex;flex-wrap:wrap;justify-content:space-between}.hunt-stat progress{width:100%;height:8px;accent-color:#b99752}
+.hunt087-intent{padding:4px 7px;border-inline-start:3px solid #d5ab66;background:#17160e91}.hunt087-intent strong{display:block}.hunt087-effects,.hunt087-loot{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.hunt087-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.hunt087-buttons button{display:grid;place-content:center;line-height:1.05}.hunt087-buttons i{font-size:1.02rem}.hunt087-buttons small{font-size:.64rem;line-height:1.15}
+@media(min-height:670px){.hunt087-theater{height:clamp(180px,40dvh,370px);max-height:44dvh}}
+@media(max-height:590px){.hunt087-scroll{padding-inline:7px;gap:4px}.hunt087-panel{padding:6px}.hunt087-mast{padding-bottom:4px}}
+.hunt087-gear ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+.hunt087-gear li{min-width:0;border:1px solid #6b593e;border-radius:6px;padding:4px;background:#1a1b10b0;font-size:.73rem}
+.hunt087-gear li .goods{gap:3px;white-space:normal;margin-top:3px}.hunt087-gear li .socket{width:24px;height:24px;flex-shrink:0}.hunt087-gear li .socket img{object-fit:contain}
+.hunt087 .hunt087-gear-link{width:100%;margin-bottom:3px}
+.hunt087-theater>.ridge-art,.hunt087-theater>.ridge-art.ridge-arena{height:100%}
+.hunt087-ridge-hero{position:absolute;z-index:1;left:25%;top:89%;height:46%;aspect-ratio:96/148;pointer-events:none}
+.hunt087-ridge-hero img{position:absolute;width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:no-preference){.hunt087-ridge-hero[data-move=attack],.hunt087-ridge-hero[data-move=heavy]{animation:hunt087-ridge-lunge .4s ease-out}}
+@keyframes hunt087-ridge-lunge{35%{translate:9%}}

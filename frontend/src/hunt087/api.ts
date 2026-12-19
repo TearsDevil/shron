@@ -1,0 +1,17 @@
+import {request} from "../api/client";
+import type {Battle,Supply} from "../combat061/api";
+
+export type HuntRegion="mire"|"ridge";
+export type HuntStatus="idle"|"tracks"|"active"|"victory"|"defeat"|"retreated"|"found"|"lost";
+export type HuntEnemy={id:string;name:string;region:HuntRegion};
+export type HuntSnapshot={
+ revision:number;status:HuntStatus;regions:Record<HuntRegion,boolean>;enemies:HuntEnemy[];
+ enemyId?:string;enemyName?:string;region?:HuntRegion;combat?:Battle & {kind?:HuntRegion};supplies:Supply[];applied?:boolean;blocked?:string|null;note?:string;remaining?:number;dailyCap?:number;
+ approaches?:{id:string;label:string;description:string;cost?:number;enabled?:boolean}[];
+ receipt?:{loot:{code:string;name:string;quantity:number}[];lost?:number};
+};
+export const huntRegions:Record<HuntRegion,string>={mire:"Гнилая Топь",ridge:"Сухой Кряж"};
+export function readHunt(token:string,signal?:AbortSignal){return request<HuntSnapshot>("/v087/hunt",token,undefined,signal);}
+export function actHunt(token:string,revision:number,action:string,options:{enemyId?:string;itemId?:string;itemIds?:string[]},signal?:AbortSignal){
+ return request<HuntSnapshot>("/v087/hunt/command",token,{revision,action,...options},signal);
+}
