@@ -31,6 +31,30 @@ def main():
     assert head == {release["revision"]}, f"declared schema differs from migration head: {head}"
     ready = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "ready")
     assert any(isinstance(n, ast.Constant) and n.value == release["revision"] for n in ast.walk(ready)), "API readiness/release schema mismatch"
+    if version == "0.7.7":
+        hunt = release["hunt"]
+        world = ast.parse(read("backend/app/domains/world/hunt087.py"))
+        trophies = ast.parse(read("backend/app/domains/world/hunt_trophies088.py"))
+
+        def assignment(tree, key):
+            return next(n.value for n in tree.body if isinstance(n, ast.Assign) and
+                        any(isinstance(t, ast.Name) and t.id == key for t in n.targets))
+
+        assert hunt["daily_attempt_cap"] == ast.literal_eval(assignment(world, "DAILY_CAP"))
+        assert hunt["pity_win"] == ast.literal_eval(assignment(trophies, "GUARANTEED_AT"))
+        assert hunt["trophy_species"] == len(assignment(trophies, "TROPHIES").keys)
+        route = ast.parse(read("backend/app/api/hunt_087.py"))
+        calls = {ast.unparse(n.func) for n in ast.walk(route) if isinstance(n, ast.Call)}
+        assert hunt["trophy_items_enabled"] == ("trophies.settle" in calls)
+        assert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "ZoneInfo" and
+                   isinstance(n.args[0], ast.Constant) and n.args[0].value == hunt["daily_timezone"]
+                   for n in ast.walk(world))
+        if hunt["private_webp_published"]:
+            from verify_shron091_assets import main as verify_hunt_assets
+            assert verify_hunt_assets(ROOT / "frontend/public/assets") == 0
+        else:
+            assert not list((ROOT / "frontend/public/assets/hunt088-private").glob("*.webp")), (
+                "Unapproved artwork in the release build checkout")
     print(f"Release contract: {version}, {release['revision']}")
 
 if __name__ == "__main__":

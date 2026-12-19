@@ -1,3 +1,4 @@
+import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import { ArtArrow, inventoryTheme } from "./InventoryArt080";
 import {useState,useRef} from "react";
 import {useGameStore} from "../store/useGameStore";
@@ -113,6 +114,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    const bag=new Map<string,number>();
    for(const i of materials)bag.set(i.template_code,(bag.get(i.template_code)||0)+i.quantity);
    const entries=mode===2?[...bag]:Object.entries(hut.shared_storage).filter(([,n])=>n>0);
+   const trophies=me.inventory.filter(isHuntTrophy);
    const current=entries.find(([k])=>k===chosen);
    const issue=hut.allowance;
    return <div className="coffer-tray treasures074 inv080" data-inventory-art={inventoryTheme}>
@@ -137,6 +139,10 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
            aria-label={itemName(k)+" ×"+n} aria-pressed={k===chosen} onClick={()=>pick(chosen===k?"":k)}>
            <Goods code={k}/><b>×{n}</b></button>)}
        </div>
+       {mode===2&&trophies.length>0&&<section className="hunt088-collection" aria-label="Личная коллекция">
+        <h3>Личная коллекция</h3><p>Трофеи остаются в твоём рюкзаке.</p>
+        <ul>{trophies.map(item=><li key={item.id}><HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/> <b>×{item.quantity}</b></li>)}</ul>
+       </section>}
        {current&&<div className="transfer-details">
          <strong>{itemName(current[0])} · {current[1]} шт.</strong>
          {mode===2&&<button type="button" className="iron-btn" disabled={busy} onClick={()=>act(current[0])}>Внести в ларь · 1 шт. <ArtArrow/></button>}

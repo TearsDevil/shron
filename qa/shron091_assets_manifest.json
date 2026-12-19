@@ -1,0 +1,37 @@
+{
+  "source_candidate": "2c2501224f4be703768b213afacb24258cd7fc7c",
+  "files": {
+    "hunt088-private/hunt_trophy_mavka_wreath.webp": {
+      "bytes": 25794,
+      "sha256": "d934f72e32b5dfac344e7afd290e6d2c21a9931922e6cb8d409ac7fafdae9010"
+    },
+    "hunt088-private/hunt_trophy_wolf_pelt.webp": {
+      "bytes": 15224,
+      "sha256": "0df6a8e5afa4834261968c7bdf24c56f1b77cb776de3155026d2de4e73f58a7f"
+    },
+    "hunt088-private/hunt_trophy_bell_raven_feather.webp": {
+      "bytes": 10040,
+      "sha256": "a70ce9aefc3333409434c21e33a94cf0d10dec2948911b466b3cd20b1e27359a"
+    },
+    "hunt088-private/hunt_trophy_guard_shard.webp": {
+      "bytes": 13522,
+      "sha256": "d319014684a84f56ad4198418623564e2b0e778f8ab6150ab1df0c7aa4262931"
+    },
+    "hunt088-private/hunt_trophy_leech_gland.webp": {
+      "bytes": 7450,
+      "sha256": "30c2b319efde77745176d3fd0e46f096e45bb0d1994d3f3979abb95ff4301df8"
+    },
+    "hunt088-private/hunt_trophy_hunter_bone_hook.webp": {
+      "bytes": 11822,
+      "sha256": "60af23b1772d2e59aa46b1e76c08ff34e39ba9af5e5e39960a4e3b63a122bf8c"
+    },
+    "hunt088-private/hunt_trophy_frost_heart.webp": {
+      "bytes": 12412,
+      "sha256": "ca8fb223f69c32f33a9d51b2fd11048e5eef5254d08af8d8dbef61bd69c0c194"
+    },
+    "hunt088-private/hunt_trophy_watch_badge.webp": {
+      "bytes": 15784,
+      "sha256": "6079944a3c38de5e21073e5ab1d885677ce91614deebc286986a65ee9f37d6ef"
+    }
+  }
+}

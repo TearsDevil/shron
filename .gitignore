@@ -98,3 +98,15 @@ node_modules/
 !/frontend/public/assets/outcome084-private/outcome_return_home.webp
 !/frontend/public/assets/outcome084-private/outcome_victory_mire.webp
 !/frontend/public/assets/outcome084-private/outcome_victory_ridge.webp
+
+# SHR-RELEASE-091: allow only the eight approved WebP (legacy URL).
+!/frontend/public/assets/hunt088-private/
+/frontend/public/assets/hunt088-private/*
+!/frontend/public/assets/hunt088-private/hunt_trophy_mavka_wreath.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_wolf_pelt.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_bell_raven_feather.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_guard_shard.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_leech_gland.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_hunter_bone_hook.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_frost_heart.webp
+!/frontend/public/assets/hunt088-private/hunt_trophy_watch_badge.webp

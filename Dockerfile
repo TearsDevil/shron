@@ -10,7 +10,8 @@ ENV VITE_WORLD078_PRIVATE_ART=1 \
     VITE_RIDGE078_PRIVATE_ICONS=1 \
     VITE_TRAVEL081_PRIVATE_ART=1 \
     VITE_SHRON_VOICES072=1 \
-    VITE_SHRON_BESTIARY084_ART=1
+    VITE_SHRON_BESTIARY084_ART=1 \
+    VITE_SHRON_HUNT088_ART=1
 RUN npm run build
 
 FROM python:3.12-slim
@@ -27,9 +28,11 @@ COPY backend/ ./
 COPY game_data/ ./game_data/
 COPY --from=frontend-build /build/dist/ ./frontend_dist/
 COPY qa/shron083_assets_manifest.json qa/verify_shron083_assets.py \
-     qa/shron086_assets_manifest.json qa/verify_shron086_assets.py /tmp/shron-release-assets/
+     qa/shron086_assets_manifest.json qa/verify_shron086_assets.py \
+     qa/shron091_assets_manifest.json qa/verify_shron091_assets.py /tmp/shron-release-assets/
 RUN python /tmp/shron-release-assets/verify_shron083_assets.py --root /app/frontend_dist/assets \
     && python /tmp/shron-release-assets/verify_shron086_assets.py --root /app/frontend_dist/assets \
+    && python /tmp/shron-release-assets/verify_shron091_assets.py --root /app/frontend_dist/assets \
     && rm -rf /tmp/shron-release-assets
 
 # Render starts only against an explicitly migrated schema. No automatic re-upgrade after rollback.

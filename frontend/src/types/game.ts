@@ -33,6 +33,7 @@ export interface InventoryItem {
   name: string;
   genetics: {
     custom_name?: string;
+    huntTrophy?: string;
     materials?: string[];
     stats?: Record<string, number>;
     perks?: Array<{ code: string; name: string; modifiers?: Record<string, number> }>;

@@ -1,3 +1,4 @@
+import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {JourneyStage,EventPanel081,edgeLand} from "./Travel081";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {VoicePoint} from "../voices072/VoicePoint";
@@ -42,6 +43,7 @@ function scheduleMapWarm(){
  const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:1700});else warm();},650);
  return()=>{cancelled=true;window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
 }
+const Hunt=lazy(()=>import("../hunt087/Hunt"));
 const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
@@ -64,6 +66,8 @@ export function MobileShell030() {
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const [worldMapOpen,setWorldMapOpen]=useState(false);
+  const [huntState,saveHunt]=useState<HuntSnapshot>();
+  const [huntRegion,showHunt]=useState<HuntRegion>();
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
   const [mireScreen,showMireScreen]=useState<"open"|"returned">();
@@ -294,7 +298,28 @@ export function MobileShell030() {
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
   useEffect(()=>canWarmMire?warmMireStory():undefined,[canWarmMire]);
-  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!worldMapOpen;
+  const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire;
+  useEffect(()=>{
+    if(!huntCanRead||huntRegion)return;
+    const controller=new AbortController();
+    const update=()=>{if(!document.hidden)void readHunt(token,controller.signal).then(result=>{
+      if(!controller.signal.aborted)saveHunt(old=>!old||result.revision>=old.revision?result:old);
+    }).catch(()=>{});};
+    update();
+    document.addEventListener("visibilitychange",update);window.addEventListener("online",update);
+    return()=>{controller.abort();document.removeEventListener("visibilitychange",update);window.removeEventListener("online",update);};
+  },[token,huntCanRead,worldMapOpen,huntRegion]);
+  const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
+  function enterHunt(region:HuntRegion){
+    if(busy||!huntState?.regions[region])return;
+    store().setActiveModal("NONE");setWorldMapOpen(false);showHunt(region);
+  }
+  function leaveHunt(){
+    showHunt(undefined);void sync();channel.current?.postMessage("sync");
+    const previous=store().snapshot;
+    void gameApi.getSnapshot(token).then(snapshot=>{if(previous===store().snapshot)useGameStore.setState({snapshot});}).catch(()=>{});
+  }
+  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!worldMapOpen&&!activeHunt;
   useEffect(()=>canWarmMap?scheduleMapWarm():undefined,[canWarmMap]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
@@ -322,10 +347,13 @@ export function MobileShell030() {
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
   if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>;
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>;
+  if(activeHunt)return <Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
+    region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>;
   return <main aria-busy={busy} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
       <LivingWorldMap token={token} home={()=>setWorldMapOpen(false)} trails={()=>{setWorldMapOpen(false);prepare(true);}} busy={busy}
+        hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{setWorldMapOpen(false);enterMire();}}}
         ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{setWorldMapOpen(false);enterRidge();}}}/>
     </Suspense>}
