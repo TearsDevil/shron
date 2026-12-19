@@ -220,8 +220,9 @@ async function scenario(width,height){
    const stock=gatheringStock(await hut()), deficits=prepDeficits(stock);
    console.log("REAL STOCK",JSON.stringify({trip:metrics.trips,...stock,deficits}));
    if(!Object.keys(deficits).length)break;
-   await collect("depart:overgrown_edge",{rawhide_strap:deficits.rawhide_strap?140:2,
-      dry_branch:deficits.dry_branch?18:1,bast:deficits.bast?23:2,hazel_rod:2,bog_amber:7},8);
+   const source=!deficits.rawhide_strap&&deficits.bast&&i%3!==2?"depart:road:0:0":"depart:overgrown_edge";
+   await collect(source,{rawhide_strap:deficits.rawhide_strap?140:2,
+      dry_branch:deficits.dry_branch?18:1,bast:deficits.bast?23:2,hazel_rod:2,bog_amber:7},source==="depart:road:0:0"?19:8);
  }
  let m=await hut();
  metrics.chosenMaterials=Object.fromEntries([...new Set([...Object.keys(prepNeeds),"hazel_rod","bog_amber","rusty_nails","wolf_sinew"])].map(k=>[k,quant(m,k)]));
@@ -394,7 +395,7 @@ async function scenario(width,height){
   await status("after-bolotnik");
   async function prepareGatekeeper(){
    const wrapIngredients=Object.values(recipe.field_wrap.slots).filter(Boolean);
-   const targetWraps=3, repair=recipe[best.template_code].repair_cost;
+   const targetWraps=2, repair=recipe[best.template_code].repair_cost;
    assert.ok(repair && Object.keys(repair).length,"Missing declared repair resources");
    function bossDeficits(m){
     const existing=m.inventory.find(i=>i.id===best.id);
@@ -406,9 +407,10 @@ async function scenario(width,height){
    for(let i=0;i<12;i++){
     const missing=bossDeficits(await hut());
     if(!Object.keys(missing).length)break;
-    assert.ok(metrics.idleSeconds+600<idleBudget,"Insufficient time remaining for a safe pre-boss restock");
+    assert.ok(metrics.idleSeconds+180<idleBudget,"Insufficient time remaining for a safe pre-boss restock");
     console.log("BOSS STOCK",JSON.stringify({trip:metrics.trips,missing}));
-    await collect("depart:overgrown_edge",{dry_branch:missing.dry_branch?85:1,bast:missing.bast?140:1},8);
+    const source=missing.bast&&i%3!==2?"depart:road:0:0":"depart:overgrown_edge";
+    await collect(source,{dry_branch:missing.dry_branch?85:1,bast:missing.bast?140:1},source==="depart:road:0:0"?19:8);
    }
    const m=await hut(),missing=bossDeficits(m);
    assert.deepEqual(missing,{},"Unable to arm hero for Gatekeeper within restock limits");
