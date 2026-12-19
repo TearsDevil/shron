@@ -15,7 +15,7 @@ const points=[
 const privateAssets=import.meta.env.VITE_WORLD078_PRIVATE_ART==="1";
 const textureCache=new Map<string,Promise<Texture|undefined>>();
 function texture(id:string){
- const key="/world078-private/world_map_"+id+".webp";
+ const key="/assets/world078-private/world_map_"+id+".webp";
  if(!textureCache.has(key))textureCache.set(key,Assets.load<Texture>(key).catch(()=>undefined));
  return textureCache.get(key)!;
 }
@@ -190,7 +190,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     return <button key={p.art} type="button" className="world079__point" data-area={p.art} data-locked={!allowed}
      style={{"--x":map.view.x+p.x*W*map.view.scale+"px","--y":map.view.y+p.y*H*map.view.scale+"px"} as CSSProperties}
      aria-label={title+" · "+state} aria-pressed={i===active} onClick={e=>{if(e.detail===0||map.allowTap())select(i);}}>
-     <span className="world079__marker">{privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={"/world078-private/world_map_marker_"+mark+".webp"}/>:allowed?"◆":"•"}</span><b>{title}</b>
+     <span className="world079__marker">{privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={"/assets/world078-private/world_map_marker_"+mark+".webp"}/>:allowed?"◆":"•"}</span><b>{title}</b>
     </button>;
    })}
   </div>
@@ -210,7 +210,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     onPointerUp={e=>{if(swipe.current!==undefined&&e.clientY-swipe.current>48)closeSheet();else{swipe.current=undefined;setSheetDrag(0);}}}
     onPointerCancel={()=>{swipe.current=undefined;setSheetDrag(0);}}><span/></div>
    <button className="world079__sheet-close" aria-label="Свернуть сведения" type="button" onClick={closeSheet}>⌄</button>
-   {privateAssets&&(active===0||entry.open)&&<img className="world079__sheet-art" alt="" src={"/world078-private/world_map_"+points[active].art+".webp"}/>}
+   {privateAssets&&(active===0||entry.open)&&<img className="world079__sheet-art" alt="" src={"/assets/world078-private/world_map_"+points[active].art+".webp"}/>}
    <h3>{points[active].title}</h3>
    {active===0?<><p>Ты в избе. Здесь можно отдохнуть и подготовиться к походу.</p><button className="world079__action" type="button" onClick={home}>К очагу</button></>:
     entry.open?<><p>{status[active]?.goal??(entry.reopen?"Продолжи начатый путь.":"Открой поход, чтобы сверить цель и припасы.")}</p>
