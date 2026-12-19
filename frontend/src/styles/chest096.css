@@ -86,6 +86,9 @@
  filter:saturate(.6) brightness(.9);
 }
 .tma-shell .ui096-chest[data-inventory101=chest] .chest096-tabs button[aria-pressed=true]{
+ border-image:var(--chest101-lock) 32 / 10px round;
+ background:linear-gradient(#30190070,#30190090),var(--chest101-oak) center/cover;
+ outline:1px solid #ffd782;outline-offset:-2px;
  filter:brightness(1.13);
 }
 .tma-shell .ui096-chest[data-inventory101=chest] .stock.chest096-grid{
