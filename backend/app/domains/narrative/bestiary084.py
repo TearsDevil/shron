@@ -1,0 +1,90 @@
+"""Player-private observations, recorded only by live combat commands."""
+from dataclasses import dataclass
+
+from app.domains.combat import enemies_063, gatekeeper_063, ridge_067
+from app.domains.world import mire063, ridge067
+
+
+@dataclass(frozen=True)
+class Profile:
+    id: str
+    title: str
+    lore: str
+    guide: str
+    trophy: dict[str, str] | None = None
+    repeatable: bool = True
+
+
+_mire = {
+    "bog_wraith": "Болотник с палицей. Его тяжёлая поступь слышна ещё до удара.",
+    "mavka": "Мавка путает не только тропу: её морок отнимает силы.",
+    "pilot_leech": "Пиявочник затаивается у воды и бросается из укрытия.",
+    "pilot_marsh_hunter": "Ловчий выжидает в стойке, чтобы ответить на удар.",
+}
+_ridge = {
+    "slope_wolf": ("Волк подкарауливает путников на крутом склоне.", "Укройся при прыжке; меняй позицию, когда волк заходит сбоку."),
+    "bell_raven": ("Крик ворона разносится над камнями и предупреждает о налёте.", "Уйди за камни при крике, защищайся при нырке."),
+    "boundary_guard": ("На старой дороге сторож встречает незваных гостей сомкнутой стойкой.", "Обойди стойку сбоку и ставь защиту против прямого выпада."),
+    "frost_wanderer": ("Странник появляется в ледяной пыли Сухого Кряжа.", "Укрывайся от порывов; бей, пока странник переводит дух."),
+    "lost_watchman": ("Дозорный сбился с пути на Кряже и держит оружие наготове.", "От выпада защищайся, а обманный замах обходи сбоку."),
+    ridge_067.BOSS: ("У колокольни стоит тот, кто ищет путников по звуку.", "Следи за намерениями: используй укрытие против звона и меняй позицию при широком замахе."),
+}
+PROFILE_LIST = (
+    Profile("shishiga", "Шишига", "Взъерошенная лесная нежить, путающая тропы на опушке.",
+            "Удар требует сил. Возьми исправное оружие или отступи, пока не иссякли силы.", repeatable=False),
+    *(Profile(key, enemies_063.PROFILES[key]["name"], lore, enemies_063.PROFILES[key]["note"], repeatable=False)
+      for key, lore in _mire.items()),
+    Profile(mire063.BOSS, gatekeeper_063.NAME, "Смотритель старой гати не покинул переправу.",
+            "Береги силы для замахов. Не бей тяжёлым ударом в выставленный щит.", mire063.TROPHY, repeatable=False),
+    *(Profile(key, ridge_067.PROFILES[key][0], lore, guide,
+              ridge067.TROPHY if key == ridge_067.BOSS else None, repeatable=False)
+      for key, (lore, guide) in _ridge.items()),
+)
+PROFILES = {profile.id: profile for profile in PROFILE_LIST}
+assert set(_mire) == set(mire063.VICTORY_LOOT)
+assert set(_ridge) == set(ridge_067.PROFILES)
+
+
+def observe(character, profile_id: str, attempt: dict, *, won: bool = False) -> None:
+    """Track one real attempt under the same row lock and commit as combat."""
+    if profile_id not in PROFILES:
+        return
+    marker = attempt.get("bestiary084") or {}
+    seen = not marker.get("seen")
+    win = won and not marker.get("won")
+    if not (seen or win):
+        return
+    old = character.bestiary084 or {}
+    previous = old.get(profile_id) or {}
+    character.bestiary084 = {**old, profile_id: {
+        "encounters": previous.get("encounters", 0) + int(seen),
+        "wins": previous.get("wins", 0) + int(win),
+    }}
+    attempt["bestiary084"] = {"seen": True, "won": bool(won or marker.get("won"))}
+
+
+def view(observations: dict | None, owned: set[str]) -> dict:
+    entries = []
+    observed = observations or {}
+    # Numeric slots are not game IDs and expose no unrevealed enemy metadata.
+    for index, profile in enumerate(PROFILE_LIST, 1):
+        progress = observed.get(profile.id) or {}
+        encounters = progress.get("encounters", 0)
+        if not encounters:
+            entries.append({"id": f"unknown-{index}", "known": False})
+            continue
+        wins = progress.get("wins", 0)
+        won = wins > 0
+        guide_at, study_at = (3, 5) if profile.repeatable else (1, 1)
+        row = dict(id=profile.id, known=True, title=profile.title,
+                   encountered=True, victory=won, encounters=encounters,
+                   wins=wins, studied=wins >= study_at, repeatable=profile.repeatable,
+                   guideAt=guide_at, studyAt=study_at)
+        if won:
+            row["lore"] = profile.lore
+        if wins >= guide_at:
+            row["guide"] = profile.guide
+        if won and profile.trophy:
+            row["trophy"] = {**profile.trophy, "owned": profile.trophy["code"] in owned}
+        entries.append(row)
+    return {"entries": entries}

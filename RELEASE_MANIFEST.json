@@ -1,9 +1,9 @@
 {
-  "version": "0.7.5",
-  "name": "Живой мир",
+  "version": "0.7.6",
+  "name": "Книга заброшенных земель",
   "status": "integration_candidate_not_for_deploy_without_owner_approval",
-  "revision": "0003_last_hearth",
-  "requires": "0.7.4",
-  "baseline_candidate": "33c41e327edf1c567af0f839ed6fdc5321cb831f",
-  "changes": "Полноэкранная карта, улучшения предметов и ремесла, живое путешествие и иллюстрации для существующих событий. Не устанавливать без отдельной приёмки."
+  "revision": "0004_bestiary084",
+  "requires": "0.7.5",
+  "baseline_candidate": "bd4408743683323b034a45c72d0d3499ca8f527c",
+  "changes": "Полноэкранный бестиарий, серверное изучение противников, иллюстрированные исходы боёв и корректный MIME WebP. Не устанавливать без отдельной приёмки."
 }

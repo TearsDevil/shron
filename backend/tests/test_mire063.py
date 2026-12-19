@@ -104,6 +104,29 @@ async def test_legacy_outcomes_do_not_reissue_060(isolated,old,stage,ready):
     assert await community(ss,id)==before
 
 
+async def bestiary(c,h):
+    r = await c.get("/v084/bestiary", headers=h)
+    assert r.status_code == 200 and r.headers["cache-control"] == "private, no-store"
+    return {entry["id"]: entry for entry in r.json()["entries"] if entry["known"]}
+
+
+async def test_bestiary084_old_save_and_other_player_remain_private(isolated):
+    c, ss = isolated
+    id, h = await player(c, ss)
+    _, other = await player(c, ss)
+    async with ss() as db:
+        char = await db.get(Character,id)
+        saved = story.initial()
+        saved.update(defeated=[story.BOSS], status="complete", rewardStatus="granted")
+        char.narrative = {**char.narrative, story.KEY: saved}
+        await db.commit()
+    assert (await c.get("/v084/bestiary")).status_code == 401
+    assert await bestiary(c,h) == {}
+    assert await bestiary(c,other) == {}
+    async with ss() as db:
+        assert (await db.get(Character,id)).bestiary084 is None
+
+
 async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, monkeypatch):
     # This route verifies idempotence; the R1 matrix separately exercises 8 seeds.
     monkeypatch.setattr(battle.gatekeeper_063, "randbits", lambda bits: 42)
@@ -113,11 +136,17 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     community_before=await community(ss,id)
     v=await until_bolotnik(c,h,await get(c,h))
     assert v["combat"]["enemy"]["id"]=="bog_wraith"
+    seen = await bestiary(c,h)
+    assert set(seen) == {"bog_wraith"} and not seen["bog_wraith"]["victory"]
     assert (await c.post("/v030/command",json={"revision":old["revision"],"action":"depart:mire"},headers=h)).status_code==409
     assert (await post(c,h,v,"win",hp=999)).status_code==422
     v=await win(c,h,v)
     assert v["status"]=="aftermath" and "bog_wraith" in v["defeated"]
-    for choice in ("proceed","read_marks","examine_order","discover","home"):
+    studied_foe = (await bestiary(c,h))["bog_wraith"]
+    assert studied_foe["wins"] == 1 and studied_foe["studied"] and "guide" in studied_foe
+    v=await run(c,h,v,"proceed")
+    assert (await post(c,h,v,"approach_bolotnik")).status_code == 409
+    for choice in ("read_marks","examine_order","discover","home"):
         v=await run(c,h,v,choice)
     assert set(v["clues"])==story.REQUIRED and v["bossDiscovered"]
     async with ss() as db:
@@ -142,12 +171,16 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     v=await win(c,h,v,phases)
     assert v["status"]=="decision",v
     assert phases=={1,2,3} and v["rewardStatus"]=="earned"
+    observed_boss = (await bestiary(c,h))[story.BOSS]
+    assert observed_boss["wins"] == 1 and observed_boss["studied"] and "guide" in observed_boss
+    assert observed_boss["trophy"]["owned"] is False
     v=await run(c,h,v,"secret")
     v=await run(c,h,v,"home")
     assert v["status"]=="report" and v["rewardStatus"]=="earned"
     assert not (await items_by_code(ss,id))[story.TROPHY["code"]]
     r1,r2=await asyncio.gather(*(post(c,h,v,"report") for _ in range(2)))
     assert r1.status_code==r2.status_code==200
+    assert (await bestiary(c,h))[story.BOSS]["trophy"]["owned"] is True
     assert sum(r.json()["commandApplied"] for r in (r1,r2))==1
     v=await get(c,h)
     assert v["status"]=="complete" and v["readyForNext"] and v["communityStance"]=="discreet"

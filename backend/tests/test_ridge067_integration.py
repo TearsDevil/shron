@@ -80,10 +80,21 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
             assert (await items_by_code(ss,id))["ridge_trail_marker"]==1
             v=await go(c,h,v,"resume")
         v=await go(c,h,v,action)
+    async def encyclopedia():
+        result = await c.get("/v084/bestiary", headers=h)
+        assert result.status_code == 200
+        return {entry["id"]: entry for entry in result.json()["entries"] if entry["known"]}
+    # Avoided foes and fictional old-save victories remain undiscovered.
+    assert await encyclopedia() == {}
     # First attempt safely retreats. The same saved clues remain on refresh and after resuming.
     v=await go(c,h,v,"prepare_boss")
     assert await get(c,h)=={**v,"applied":False}
     v=await go(c,h,v,"retreat")
+    heard = (await encyclopedia())["deaf_bellringer"]
+    assert heard["encounters"] == 1 and heard["wins"] == 0 and not heard["victory"] and not heard["studied"]
+    assert v["outcome"]=={"kind":"retreat","enemyId":"deaf_bellringer"}
+    assert (await get(c,h))["outcome"]==v["outcome"]
+    assert not v["reward"]
     clues=v["clues"]
     v=await go(c,h,v,"home")
     assert v["step"]=="paused" and v["clues"]==clues
@@ -106,14 +117,23 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
             tactic="attack" if combat["player"]["stamina"]>=3 else "cover"
         v=await go(c,h,v,tactic)
     assert phases=={1,2,3} and v["step"]=="decision",v
+    published = (await encyclopedia())["deaf_bellringer"]
+    assert published["encounters"] == 2 and published["wins"] == 1 and published["studied"]
+    assert published["trophy"]["owned"] is False and "lore" in published and "guide" in published
+    assert v["outcome"]=={"kind":"victory","enemyId":"deaf_bellringer"}
+    assert not v["reward"]
     v=await go(c,h,v,"silent")
     v=await go(c,h,v,"home")
     assert v["consequence"]==ridge067.CONSEQUENCES[branch]
+    assert v["outcome"]=={"kind":"home"}
+    assert not v["reward"]
     assert not (await items_by_code(ss,id))[ridge067.TROPHY["code"]]
     r=await asyncio.gather(post(c,h,v,"report"),post(c,h,v,"report"))
     assert [a.status_code for a in r]==[200,200]
     assert sum(a.json()["applied"] for a in r)==1
+    assert all(a.json()["reward"]==ridge067.TROPHY["name"] and "outcome" not in a.json() for a in r)
     assert (await items_by_code(ss,id))[ridge067.TROPHY["code"]]==1
+    assert (await encyclopedia())["deaf_bellringer"]["trophy"]["owned"] is True
     async with ss() as db:
         char=await db.get(Character,id)
         assert char.narrative[mire063.KEY]==old
@@ -234,6 +254,8 @@ async def test_real_boss_defeat_keeps_clues_and_requires_normal_recovery(isolate
             break
         v=await go(c,h,v,"guard")
     assert v["step"]=="return" and v["clues"]==clues
+    assert v["outcome"]=={"kind":"defeat","enemyId":"deaf_bellringer"}
+    assert (await get(c,h))["outcome"]==v["outcome"]
     v=await go(c,h,v,"home")
     assert v["step"]=="paused" and v["clues"]==clues
     assert (await post(c,h,v,"resume")).status_code==409
