@@ -14,7 +14,7 @@ import {request} from "../api/client";
 import {Goods} from "./Artwork";
 import "./bestiary084.css";
 
-type Hunt={encounters:number;wins:number;milestone:number|null;nextMilestone:number|null;milestones:number[]};
+type Hunt={encounters:number;wins:number;milestone:number|null;nextMilestone:number|null;milestones:number[];notes?:{at:number;kind:string;text:string}[]};
 type Entry={hunt?:Hunt;id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
 type State={pending:boolean;error:boolean;entries:Entry[]};
 const initial:State={pending:true,error:false,entries:[]};
@@ -53,9 +53,20 @@ function Picture({entry}:{entry:Entry}){
  return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={root+portrait+".webp"} alt="" onError={()=>fail(true)}/></div>;
 }
 
-function HuntProgress({hunt}:{hunt:Hunt}){
+const huntStages:Record<number,string>={
+ 1:"Знакомство",3:"Повадки",5:"Тактика",10:"Редкая добыча",25:"Мастер охоты",
+};
+const normalizeNote=(text:string)=>text.trim().replace(/\s+/gu," ").replace(/[.!?…]+$/u,"").toLocaleLowerCase("ru");
+function HuntProgress({hunt,guide}:{hunt:Hunt;guide?:Entry["guide"]}){
  const passed=hunt.milestone??0;
  const next=hunt.nextMilestone;
+ const chapterNotes=new Set((typeof guide==="string"?[guide]:guide??[]).map(normalizeNote));
+ const seen=new Set<string>();
+ const notes=(hunt.notes??[]).filter(note=>{
+  const normalized=normalizeNote(note.text);
+  if(!normalized||note.at>passed||chapterNotes.has(normalized)||seen.has(normalized))return false;
+  seen.add(normalized);return true;
+ });
  const nextText=next===null?"Все рубежи достигнуты":`${hunt.wins} / ${next} до следующего рубежа`;
  return <section className="b087-hunt" aria-label="Прогресс охоты">
   <h5>Охота</h5>
@@ -64,9 +75,12 @@ function HuntProgress({hunt}:{hunt:Hunt}){
   <ul className="b087-rungs" aria-label="Рубежи побед">{hunt.milestones.map(n=>{
    const done=n<=passed,active=n===next;
    return <li key={n} data-reached={done} data-next={active} aria-current={active?"step":undefined}>
-    <span aria-hidden="true">{n}{done?" ✓":""}</span><span className="b087-sr">{n} побед: {done?"достигнуто":active?"следующий рубеж":"впереди"}</span>
+    <strong>{n}{done?" ✓":""}</strong><span>{huntStages[n]??"Рубеж"}</span><span className="b087-sr">{done?"достигнуто":active?"следующий рубеж":"впереди"}</span>
    </li>;
   })}</ul>
+  {!!notes.length&&<div className="b087-notes"><h6>Записи об охоте</h6>
+   {notes.map(note=><p key={note.at+":"+note.kind}><strong>{huntStages[note.at]??"Наблюдение"}</strong>{note.text}</p>)}
+  </div>}
  </section>;
 }
 
@@ -115,7 +129,7 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
      <div className="b084-seal" data-victory={!!page.victory}>{(page.studied)&&<DetailArt className="b084-wax-art" asset="06_bestiary_studied_wax_seal"/>}{page.studied?"Изучен":page.victory?"Побеждён":page.encountered?"Встречен":page.known?"Открыт":"Запечатано"}</div>
      <Picture key={page.id} entry={page}/>
      <h4>{page.known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4>
-     {page.known?<><p className="b084-progress">Сюжет · встречи: {page.encounters??0} · победы: {page.wins??0}</p>{page.lore&&<p>{page.lore}</p>}{page.guide&&<section className="b087-guide" aria-label="Открытые сведения"><h5>Открытые сведения</h5><p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p></section>}{page.hunt&&<HuntProgress hunt={page.hunt}/>}
+     {page.known?<><p className="b084-progress">Сюжет · встречи: {page.encounters??0} · победы: {page.wins??0}</p>{page.lore&&<p>{page.lore}</p>}{page.guide&&<section className="b087-guide" aria-label="Открытые сведения"><h5>Открытые сведения</h5><p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p></section>}{page.hunt&&<HuntProgress hunt={page.hunt} guide={page.guide}/>}
       {page.trophy?.owned&&<div className="b084-trophy" data-owned="true"><span>Полученный трофей</span><Goods code={page.trophy.code} name={page.trophy.name}/></div>}</>:
       <p>Лист пока пуст. Запись появится после знакомства с обитателем.</p>}
     </div>
