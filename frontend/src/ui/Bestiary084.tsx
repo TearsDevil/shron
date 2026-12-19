@@ -9,7 +9,19 @@ const initial:State={pending:true,error:false,entries:[]};
 const scrollPrefix="shron084.bestiary.page:";
 const getPage=(key:string)=>{try{return localStorage.getItem(key);}catch{return null;}};
 const savePage=(key:string,value:string)=>{try{localStorage.setItem(key,value);}catch{}};
-const privateArt=import.meta.env.VITE_BESTIARY084_PRIVATE_ART==="1";
+const privateArt=import.meta.env.VITE_SHRON_BESTIARY084_ART==="1";
+const root="/assets/bestiary084-private/";
+const portraits:Record<string,string>={
+ shishiga:"encounter_shishiga",forest_hound:"encounter_forest_khort",bog_wraith:"encounter_bolotnik",mavka:"encounter_mavka",
+ slope_wolf:"encounter_ridge_foe_wolf",bell_raven:"encounter_ridge_foe_raven",boundary_guard:"encounter_ridge_foe_stone_guard",
+ pilot_leech:"encounter_pilot_leech",pilot_marsh_hunter:"encounter_pilot_marsh_hunter",
+ frost_wanderer:"encounter_frost_wanderer",lost_watchman:"encounter_lost_watchman",
+};
+function DetailArt({asset,fallback,className}:{asset:string;fallback?:string;className?:string}){
+ const [failed,fail]=useState(false);
+ const url=privateArt&&!failed?root+asset+".webp":fallback;
+ return url?<img className={className} src={url} alt="" decoding="async" onError={()=>fail(true)}/>:null;
+}
 
 function Shape(){
  return <svg className="b084-shape" aria-hidden="true" viewBox="0 0 160 148">
@@ -18,10 +30,11 @@ function Shape(){
  </svg>;
 }
 function Picture({entry}:{entry:Entry}){
- const can=privateArt&&entry.known&&/^[a-z0-9_]{1,60}$/.test(entry.id);
+ const portrait=entry.known&&Object.hasOwn(portraits,entry.id)?portraits[entry.id]:null;
+ const can=privateArt&&!!portrait;
  const [failed,fail]=useState(false);
  if(!can||failed)return <Shape/>;
- return <img className="b084-portrait" src={"/assets/bestiary084-private/"+entry.id+".webp"} alt="" onError={()=>fail(true)}/>;
+ return <img className="b084-portrait" src={root+portrait+".webp"} alt="" onError={()=>fail(true)}/>;
 }
 
 export default function Bestiary084({token,viewer,requested}:{token:string;viewer:string;requested?:string|null}){
@@ -50,8 +63,8 @@ export default function Bestiary084({token,viewer,requested}:{token:string;viewe
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)turn(index+(dx<0?1:-1));
  };
- return <div className="b084-book" aria-label="Бестиарий">
-  <header className="b084-cover"><img src="/assets/041/book.webp" alt=""/><div><h3>Бестиарий</h3><small>Полевые записи о встреченных обитателях</small></div></header>
+ return <div className="b084-book" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
+  <header className="b084-cover"><DetailArt asset="01_bestiary_book_closed" fallback="/assets/041/book.webp"/><div><h3>Бестиарий</h3><small>Полевые записи о встреченных обитателях</small></div></header>
   {state.pending?<p role="status" className="b084-folio">Открываем книгу…</p>:
    state.error?<div className="b084-folio"><p>Не удалось открыть книгу.</p><button type="button" onClick={()=>retry(x=>x+1)}>Попробовать ещё раз</button></div>:
    !page?<p className="b084-folio">Пока нет записей.</p>:<>
@@ -60,7 +73,7 @@ export default function Bestiary084({token,viewer,requested}:{token:string;viewe
    <article ref={leaf} className="b084-folio b084-entry" data-known={page.known} aria-live="polite"
     onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={()=>{start.current=undefined;}}>
     <div key={page.id} className="b084-leaf">
-     <div className="b084-seal" data-victory={!!page.victory}>{page.victory?"Победа":page.encountered?"Встречен":page.known?"Открыт":"Запечатано"}</div>
+     <div className="b084-seal" data-victory={!!page.victory}>{(page.encountered||page.victory)&&<DetailArt className="b084-wax-art" asset="06_bestiary_studied_wax_seal"/>}{page.victory?"Победа":page.encountered?"Встречен":page.known?"Открыт":"Запечатано"}</div>
      <Picture key={page.id} entry={page}/>
      <h4>{page.known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4>
      {page.known?<>{page.lore&&<p>{page.lore}</p>}{page.guide&&<p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p>}
@@ -69,9 +82,9 @@ export default function Bestiary084({token,viewer,requested}:{token:string;viewe
     </div>
    </article>
    <nav className="b084-pages" aria-label="Перелистнуть страницу">
-    <button type="button" aria-label="Предыдущая страница" onClick={()=>turn(index-1)} disabled={index===0}>‹</button>
+    <button type="button" aria-label="Предыдущая страница" onClick={()=>turn(index-1)} disabled={index===0}><DetailArt asset="09_bestiary_page_prev_button"/>‹</button>
     <output>{index+1} / {state.entries.length}</output>
-    <button type="button" aria-label="Следующая страница" onClick={()=>turn(index+1)} disabled={index===state.entries.length-1}>›</button>
+    <button type="button" aria-label="Следующая страница" onClick={()=>turn(index+1)} disabled={index===state.entries.length-1}><DetailArt asset="08_bestiary_page_next_button"/>›</button>
    </nav>
    </>}
  </div>;
