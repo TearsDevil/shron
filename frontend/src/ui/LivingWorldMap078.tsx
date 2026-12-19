@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Application, Assets, Container, Graphics, Sprite, type Texture } from "pixi.js";
+import { request } from "../api/client";
+import type { Mire } from "../mire063/api";
 import "./world078.css";
 
 const W=756,H=1344;
 const points=[
  {title:"Изба",x:.50,y:.522,anchor:.85,w:205,art:"shelter"},
- {title:"Болотные земли",x:.405,y:.733,anchor:.8,w:126,art:"swamp_gate"},
- {title:"Сухой Кряж",x:.63,y:.182,anchor:.91,w:171,art:"belltower"}
+ {title:"Болотные земли",x:.405,y:.733,anchor:.903,w:126,art:"swamp_gate"},
+ {title:"Сухой Кряж",x:.63,y:.182,anchor:.938,w:171,art:"belltower"}
 ] as const;
 const privateAssets=import.meta.env.VITE_WORLD078_PRIVATE_ART==="1";
 const textureCache=new Map<string,Promise<Texture|undefined>>();
@@ -16,7 +18,7 @@ function texture(id:string){
  return textureCache.get(key)!;
 }
 type Entry={open:boolean; reopen?:boolean; action:()=>void};
-type Props={home:()=>void; mire:Entry; ridge:Entry; busy:boolean};
+type Props={token:string;home:()=>void; mire:Entry; ridge:Entry; busy:boolean};
 
 function terrain(){
  const g=new Graphics().rect(0,0,W,H).fill(0x1d3432);
@@ -37,9 +39,22 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({home,mire,ridge,busy}:Props){
+export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
  const mount=useRef<HTMLDivElement>(null),picked=useRef(0),admission=useRef({mire:false,ridge:false});
  const [active,setActive]=useState(0),[render,setRender]=useState("static");
+ const [status,setStatus]=useState<Record<number,{label:string;goal?:string}>>({});
+ useEffect(()=>{
+  if(!active||!(active===1?mire.open:ridge.open))return;
+  const abort=new AbortController();
+  const show=(label:string,goal?:string)=>{if(!abort.signal.aborted)setStatus(old=>({...old,[active]:{label,goal}}));};
+  if(active===1){void request<Mire>("/v063/mire",token,undefined,abort.signal).then(p=>{
+   show(p.status==="complete"?"Глава завершена":p.status==="decision"?"Босс побеждён":p.bossDiscovered?"Босс обнаружен":"Расследование",p.objective);
+  }).catch(()=>{});}
+  else {void request<{step:string;objective?:string}>("/v067/ridge",token,undefined,abort.signal).then(p=>{
+   show(p.step==="complete"?"Глава завершена":["decision","report"].includes(p.step)?"Босс побеждён":["tower_prep","battle"].includes(p.step)?"Босс обнаружен":"Расследование",p.objective);
+  }).catch(()=>{});}
+  return()=>abort.abort();
+ },[active,token,mire.open,ridge.open]);
  picked.current=active;
  admission.current={mire:mire.open,ridge:ridge.open};
  useEffect(()=>{
@@ -142,13 +157,13 @@ export default function LivingWorldMap({home,mire,ridge,busy}:Props){
    {points.map((p,i)=>{
     const state=i===0?"Здесь":(i===1?mire:ridge).reopen?"Продолжить":(i===1?mire:ridge).open?"Доступно":"Закрыто";
     return <button key={p.art} type="button" className="world078__point" style={{"--x":p.x*100+"%","--y":p.y*100+"%"} as CSSProperties}
-     aria-pressed={i===active} onClick={()=>select(i)}><b>{p.title}</b><span>{state}</span></button>;
+     aria-pressed={i===active} onClick={()=>select(i)}><b>{p.title}</b><span>{(i===1?mire.open:i===2?ridge.open:false)?status[i]?.label??state:state}</span></button>;
    })}
   </div>
   <div className="world078__detail" aria-live="polite">
    <h3>{points[active].title}</h3>
    {active===0?<><p>Ты в избе. Здесь можно отдохнуть и подготовиться к походу.</p><button type="button" onClick={home}>К очагу</button></>:
-    entry.open?<><p>{entry.reopen?"Продолжи начатый путь.":"Открой поход, чтобы сверить цель и припасы."}</p>
+    entry.open?<><p>{status[active]?.goal??(entry.reopen?"Продолжи начатый путь.":"Открой поход, чтобы сверить цель и припасы.")}</p>
      <button type="button" onClick={entry.action} disabled={busy}>{entry.reopen?"Продолжить поход":"Открыть поход"}</button></>:
     <p>{active===2?"Путь пока закрыт. Заверши расследование в Болотных землях и сдай отчёт.":"Путь пока закрыт. Поговори с Бориславом и продолжи расследование."}</p>}
   </div>
