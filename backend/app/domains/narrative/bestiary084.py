@@ -63,14 +63,57 @@ def observe(character, profile_id: str, attempt: dict, *, won: bool = False) -> 
     attempt["bestiary084"] = {"seen": True, "won": bool(won or marker.get("won"))}
 
 
+# Ordinary hunts are separate progression. Story bosses and tutorials are never
+# granted as repeatable targets by a bestiary record.
+HUNT_IDS = frozenset(_mire) | (frozenset(_ridge) - {ridge_067.BOSS})
+HUNT_PROGRESS_KEY = "_hunts087"
+HUNT_ATTEMPT_KEY = "_bestiary087"
+HUNT_MILESTONES = (1, 3, 5, 10, 25)
+
+
+def observe_hunt(character, profile_id: str, attempt: dict, *, won: bool = False) -> None:
+    """Record a private server-owned hunt, under the same lock/commit as combat."""
+    if profile_id not in HUNT_IDS:
+        return
+    marker = attempt.get(HUNT_ATTEMPT_KEY) or {}
+    # Do not let an accidentally reused attempt update a different profile.
+    if marker and marker.get("foe") != profile_id:
+        return
+    seen = not marker.get("seen")
+    win = won and not marker.get("won")
+    if not (seen or win):
+        return
+    old = character.bestiary084 or {}
+    hunts = old.get(HUNT_PROGRESS_KEY) or {}
+    previous = hunts.get(profile_id) or {}
+    character.bestiary084 = {**old, HUNT_PROGRESS_KEY: {**hunts, profile_id: {
+        "encounters": previous.get("encounters", 0) + int(seen),
+        "wins": previous.get("wins", 0) + int(win),
+    }}}
+    attempt[HUNT_ATTEMPT_KEY] = {"foe": profile_id, "seen": True,
+                                "won": bool(won or marker.get("won"))}
+
+
+def hunt_view(progress: dict) -> dict:
+    wins = progress.get("wins", 0)
+    return {
+        "encounters": progress.get("encounters", 0), "wins": wins,
+        "milestone": next((step for step in reversed(HUNT_MILESTONES) if step <= wins), None),
+        "nextMilestone": next((step for step in HUNT_MILESTONES if step > wins), None),
+        "milestones": list(HUNT_MILESTONES),
+    }
+
+
 def view(observations: dict | None, owned: set[str]) -> dict:
     entries = []
     observed = observations or {}
+    hunts = observed.get(HUNT_PROGRESS_KEY) or {}
     # Numeric slots are not game IDs and expose no unrevealed enemy metadata.
     for index, profile in enumerate(PROFILE_LIST, 1):
         progress = observed.get(profile.id) or {}
         encounters = progress.get("encounters", 0)
-        if not encounters:
+        hunt = hunts.get(profile.id) or {} if profile.id in HUNT_IDS else {}
+        if not encounters and not hunt.get("encounters", 0):
             entries.append({"id": f"unknown-{index}", "known": False})
             continue
         wins = progress.get("wins", 0)
@@ -80,6 +123,8 @@ def view(observations: dict | None, owned: set[str]) -> dict:
                    encountered=True, victory=won, encounters=encounters,
                    wins=wins, studied=wins >= study_at, repeatable=profile.repeatable,
                    guideAt=guide_at, studyAt=study_at)
+        if profile.id in HUNT_IDS:
+            row["hunt"] = hunt_view(hunt)
         if won:
             row["lore"] = profile.lore
         if wins >= guide_at:
