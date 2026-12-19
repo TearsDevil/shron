@@ -1,0 +1,16 @@
+name: SHR-RELEASE-086 live verification
+on:
+  push:
+    branches: [ops/086-postflight]
+    paths: ['qa/shron086_live_verify.py', '.github/workflows/shron086-live.yml']
+permissions:
+  contents: read
+jobs:
+  public-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 qa/shron086_live_verify.py 4ae7a4aa0d272aa55b96b2fc31b5cbc258e4e7bd
