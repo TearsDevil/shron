@@ -101,7 +101,7 @@ export function ChronicleBookModal(){
     <div><small>Память героя</small><h2>Летопись</h2><p>{count} {entryNoun}</p></div>
     <button type="button" className="wax-close" aria-label="Закрыть" autoFocus onClick={close}>✕</button>
    </header>
-   <nav className="chronicle-tabs b084-tabs" aria-label="Разделы летописи">
+   <nav className="chronicle-tabs b084-tabs" style={{gridTemplateColumns:"repeat(4,minmax(0,1fr))"}} aria-label="Разделы летописи">
     {chapters.map(([name,icon],i)=><button key={name} type="button" aria-pressed={i===chapter}
       onClick={()=>setChapter(i)}><Sigil kind={icon}/>{name}</button>)}
    </nav>
