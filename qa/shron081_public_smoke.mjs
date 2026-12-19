@@ -73,6 +73,13 @@ try {
       for(let n=0;n<2;n++){
         await page.locator(".home .bag").click();
         await bag.waitFor();
+        if(approved && n===0) {
+          await bag.getByRole("button",{name:"Снаряжение",exact:true}).click();
+          const slots=bag.locator(".kit [data-slot]");
+          assert.equal(await slots.count(),8);
+          const slot=await slots.first().boundingBox();
+          assert.ok(slot && slot.width>=44 && slot.height>=44,"equipment slot is not touch accessible");
+        }
         await bag.getByRole("button",{name:"Закрыть",exact:true}).click();
         await bag.waitFor({state:"detached"});
       }
@@ -88,6 +95,10 @@ try {
         });
         assert.ok(status.height>=44 && status.top>=0 && status.bottom<=status.viewport && status.hit,"320px craft CTA not touch-visible without scrolling: "+JSON.stringify(status));
         await bench.getByRole("button",{name:"Закрыть",exact:true}).click();
+        if(approved) {
+          await page.getByRole("button",{name:"Подняться",exact:true}).click();
+          await started.waitFor();
+        }
       }
       if(width===390) {
         const headers={Authorization:"Bearer "+access_token};
