@@ -35,6 +35,9 @@ class BuildAssets(StaticFiles):
 
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
+        # Slim images may lack the system MIME entry. Keep range and cache semantics.
+        if path.lower().endswith(".webp") and response.status_code in {200, 206}:
+            response.headers["Content-Type"] = "image/webp"
         if path in self.immutable_paths and response.status_code in {200, 206, 304}:
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
