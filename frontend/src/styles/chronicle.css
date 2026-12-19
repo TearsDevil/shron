@@ -54,3 +54,8 @@
  .chronicle-tabs.b084-tabs>button{flex-direction:column;gap:2px;white-space:nowrap;overflow-wrap:normal;font-size:.66rem;min-height:44px}
  .chronicle-tabs.b084-tabs>button svg{width:16px;height:16px}
 }
+
+/* The top-layer dialog stays the same; only this chapter takes the viewport. */
+.chronicle-book[data-full-bestiary=true]{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;min-width:0;margin:0;padding:0;overflow:hidden;background:#291b13;color:#ffedc8}
+.chronicle-book[data-full-bestiary=true] .b085-opening{display:grid;place-items:center;min-height:100%;padding:max(15px,var(--safe-top,0px),env(safe-area-inset-top,0px)) 18px max(15px,var(--safe-bottom,0px),env(safe-area-inset-bottom,0px))}
+.chronicle-book[data-full-bestiary=true] .b085-opening .wax-close{top:max(8px,var(--safe-top,0px),env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px))}
