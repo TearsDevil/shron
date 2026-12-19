@@ -210,7 +210,7 @@ def present(char, edge):
             needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
             hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs))
-        visible["event"] = dict(title=event["title"],description=event["description"],
+        visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
     else:
         visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]

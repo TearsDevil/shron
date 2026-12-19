@@ -5,6 +5,7 @@ import React, { useEffect } from "react";
 import { useGameStore } from "./store/useGameStore";
 import { BagModal, ChestModal, ChronicleBookModal, MapModal, StoveModal } from "./ui/Modals";
 import { WorkbenchModal } from "./ui/WorkbenchModal";
+import { ScoutTravel081 } from "./ui/Travel081";
 import { MobileShell030 } from "./ui/MobileShell030";
 export const App: React.FC = () => {
   const snapshot = useGameStore((s) => s.snapshot);
@@ -22,17 +23,18 @@ export const App: React.FC = () => {
     return () => disposeGame();
   }, [initGame, disposeGame]);
   if (isLoading || error || !snapshot) return <NightGate error={error} retry={initGame}/>;
+  const scouting=snapshot.me.status==="EXPEDITION"&&snapshot.me.onboarding_step===1;
   return (
     <div className="tma-shell">
-      <MobileShell030 />
+      {scouting?<ScoutTravel081/>:<MobileShell030 />}
       <LinkStatus/>
-      {activeModal === "COMMUNITY" && <CommunityModal />}
-      {activeModal === "STOVE" && <StoveModal />}
-      {activeModal === "MAP" && <MapModal />}
-      {activeModal === "WORKBENCH" && <WorkbenchModal />}
-      {activeModal === "BAG" && <BagModal />}
-      {activeModal === "CHEST" && <ChestModal />}
-      {activeModal === "CHRONICLE" && <ChronicleBookModal />}
+      {!scouting && activeModal === "COMMUNITY" && <CommunityModal />}
+      {!scouting && activeModal === "STOVE" && <StoveModal />}
+      {!scouting && activeModal === "MAP" && <MapModal />}
+      {!scouting && activeModal === "WORKBENCH" && <WorkbenchModal />}
+      {!scouting && activeModal === "BAG" && <BagModal />}
+      {!scouting && activeModal === "CHEST" && <ChestModal />}
+      {!scouting && activeModal === "CHRONICLE" && <ChronicleBookModal />}
       {chroniclePopup && (
         <div className="modal-backdrop" onClick={closeChroniclePopup}>
           <div className="oak-modal" onClick={(e) => e.stopPropagation()}>

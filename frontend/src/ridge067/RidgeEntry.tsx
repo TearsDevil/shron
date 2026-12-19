@@ -1,3 +1,4 @@
+import {JourneyStage,ridgeLand,ridgeWatchArt} from "../ui/Travel081";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {request} from "../api/client";
@@ -31,7 +32,7 @@ function RidgeMap({current,route}:{current:number;route?:string}) {
   </svg>;
 }
 
-export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:()=>void;forced:boolean}){
+export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:string;onClose:()=>void;forced:boolean;heroPreset?:string}){
   const [s,set]=useState<Ridge>();
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
@@ -65,7 +66,9 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
   const routeIndex=Math.max(0, stops.findIndex(stop=>stop.steps.includes(s?.step??"briefing")));
   const goal=s?.objective??goals[s?.step??"briefing"]??s?.title??"Найти сухую тропу";
   const list=b?.actions??s?.choices??[];
-  return <main className="ridge-journey" data-combat={!!b}>
+  const landscape=s?.away&&!b?ridgeLand(s.step):undefined;
+  return <main className="ridge-journey" data-combat={!!b} data-travel081-mode={landscape?"story":undefined}>
+    {landscape&&<JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>}
     <header><div><small>СХРОН · ГЛАВА II</small><h1>Сухой Кряж</h1></div>
       {(s?!s.away:!forced)&&<button type="button" onClick={onClose} disabled={busy}>Закрыть</button>}
     </header>
@@ -79,8 +82,8 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
           {!b&&s.weather.visibility&&visibility[s.weather.visibility]&&<span>◉ {visibility[s.weather.visibility]}</span>}
           {!b&&s.weather.noise&&noise[s.weather.noise]&&<span>◖ {noise[s.weather.noise]}</span>}
         </div>}
-        <section className="ridge-frame">
-          <div className="ridge-landscape" aria-hidden="true"/>
+        <section className="ridge-frame" data-watch={!b&&s.step==="watch"&&!!ridgeWatchArt||undefined}>
+          <div className="ridge-landscape" aria-hidden="true">{s.step==="watch"&&!b&&ridgeWatchArt&&<img className="event081-watch-art" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}</div>
           <RidgeTerrain step={s.step} enemy={b?.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
           {!b&&<RidgeMap current={routeIndex} route={s.weather.route}/>}
           <div className="ridge-caption">

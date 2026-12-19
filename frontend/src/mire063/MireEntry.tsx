@@ -28,8 +28,8 @@ export function warmMireStory(){
 
 type FirstRead={controller:AbortController;used:boolean;result:Promise<Mire>};
 
-export function MireEntry({token,viewerId,onClose,forced}:{
- token:string;viewerId:string;onClose:()=>void;forced:boolean;
+export function MireEntry({token,viewerId,onClose,forced,heroPreset}:{
+ token:string;viewerId:string;onClose:()=>void;forced:boolean;heroPreset?:string;
 }){
  const first=useRef<FirstRead>();
  const [voiceRevision,setVoiceRevision]=useState(0);
@@ -62,6 +62,6 @@ export function MireEntry({token,viewerId,onClose,forced}:{
   {!forced&&<button type="button" onClick={onClose}>В избу</button>}</div>
  </main>}>
   <VoicePoint token={token} ids={["gatekeeper_warning","gatekeeper_return"]} version={voiceRevision} where="mire"/>
-  <Story key={viewerId} viewerId={viewerId} onClose={onClose} canCloseWhileLoading={!forced} transport={transport}/>
+  <Story key={viewerId} viewerId={viewerId} onClose={onClose} canCloseWhileLoading={!forced} heroPreset={heroPreset} transport={transport}/>
  </Suspense>;
 }
