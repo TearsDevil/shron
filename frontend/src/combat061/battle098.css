@@ -232,3 +232,15 @@
 @media(min-height:660px){.battle098[data-battle100-art=d1] .battle098-action{min-height:50px}}
 
 @media(max-width:350px){.battle098[data-battle100-art=d1] .battle098-action{font-size:11px}}
+/* Smallest phones: reserve the whole key width for the word rather than
+   squeezing it beside the ring. Same hit area, positions and commands. */
+@media(max-width:350px){
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action {
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";
+  justify-items:center;text-align:center;padding:3px 1px;min-height:48px;
+ }
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action .ui096-control-icon{
+  width:22px;height:22px;padding:3px;
+ }
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:auto}
+}
