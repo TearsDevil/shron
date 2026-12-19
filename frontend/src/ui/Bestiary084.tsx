@@ -14,7 +14,8 @@ import {request} from "../api/client";
 import {Goods} from "./Artwork";
 import "./bestiary084.css";
 
-type Entry={id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
+type Hunt={encounters:number;wins:number;milestone:number|null;nextMilestone:number|null;milestones:number[]};
+type Entry={hunt?:Hunt;id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
 type State={pending:boolean;error:boolean;entries:Entry[]};
 const initial:State={pending:true,error:false,entries:[]};
 const scrollPrefix="shron084.bestiary.page:";
@@ -50,6 +51,23 @@ function Picture({entry}:{entry:Entry}){
  const fallback=Object.hasOwn(fallbackPortraits,entry.id)?fallbackPortraits[entry.id]:null;
  if(!can||failed)return fallback?<img className="b084-portrait" alt="" src={fallback}/>:<Shape/>;
  return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={root+portrait+".webp"} alt="" onError={()=>fail(true)}/></div>;
+}
+
+function HuntProgress({hunt}:{hunt:Hunt}){
+ const passed=hunt.milestone??0;
+ const next=hunt.nextMilestone;
+ const nextText=next===null?"Все рубежи достигнуты":`${hunt.wins} / ${next} до следующего рубежа`;
+ return <section className="b087-hunt" aria-label="Прогресс охоты">
+  <h5>Охота</h5>
+  <dl className="b087-counts"><div><dt>Встречи</dt><dd>{hunt.encounters}</dd></div><div><dt>Победы</dt><dd>{hunt.wins}</dd></div></dl>
+  <p>{nextText}</p>
+  <ul className="b087-rungs" aria-label="Рубежи побед">{hunt.milestones.map(n=>{
+   const done=n<=passed,active=n===next;
+   return <li key={n} data-reached={done} data-next={active} aria-current={active?"step":undefined}>
+    <span aria-hidden="true">{n}{done?" ✓":""}</span><span className="b087-sr">{n} побед: {done?"достигнуто":active?"следующий рубеж":"впереди"}</span>
+   </li>;
+  })}</ul>
+ </section>;
 }
 
 export default function Bestiary084({token,viewer,requested,back,close}:{token:string;viewer:string;requested?:string|null;back:()=>void;close:()=>void}){
@@ -97,7 +115,7 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
      <div className="b084-seal" data-victory={!!page.victory}>{(page.studied)&&<DetailArt className="b084-wax-art" asset="06_bestiary_studied_wax_seal"/>}{page.studied?"Изучен":page.victory?"Побеждён":page.encountered?"Встречен":page.known?"Открыт":"Запечатано"}</div>
      <Picture key={page.id} entry={page}/>
      <h4>{page.known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4>
-     {page.known?<><p className="b084-progress">Встречи: {page.encounters??0} · Победы: {page.wins??0}</p>{page.lore&&<p>{page.lore}</p>}{page.guide&&<p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p>}
+     {page.known?<><p className="b084-progress">Сюжет · встречи: {page.encounters??0} · победы: {page.wins??0}</p>{page.lore&&<p>{page.lore}</p>}{page.guide&&<section className="b087-guide" aria-label="Открытые сведения"><h5>Открытые сведения</h5><p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p></section>}{page.hunt&&<HuntProgress hunt={page.hunt}/>}
       {page.trophy?.owned&&<div className="b084-trophy" data-owned="true"><span>Полученный трофей</span><Goods code={page.trophy.code} name={page.trophy.name}/></div>}</>:
       <p>Лист пока пуст. Запись появится после знакомства с обитателем.</p>}
     </div>
