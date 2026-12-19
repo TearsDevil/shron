@@ -80,7 +80,10 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
    const shadow=new Graphics();landmarks.addChild(shadow);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
    const smoke=new Container(), particles=new Graphics(), lockedMist=new Graphics();
-   atmosphere.addChild(...fog,lockedMist,smoke,particles);
+   const conceal=new Container();
+   const privateLandmark: (Sprite|undefined)[]=[];
+   const privateMist: (Sprite|undefined)[]=[];
+   atmosphere.addChild(...fog,lockedMist,conceal,smoke,particles);
    const fallbackStructures=new Graphics();landmarks.addChild(fallbackStructures);
    for(const [i,p] of points.entries()){
     const x=p.x*W,y=p.y*H;
@@ -101,7 +104,8 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     void Promise.all(files.map(texture)).then(([base,...rest])=>{
      if(dead)return;
      if(base)place(backdrop,base,W/2,H/2,W);
-     for(const [i,p] of points.entries())place(landmarks,rest[i],p.x*W,p.y*H,p.w,p.anchor);
+     for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,rest[i],p.x*W,p.y*H,p.w,p.anchor);
+     for(const i of [1,2]){const p=points[i];privateMist[i]=place(conceal,rest[4],p.x*W,p.y*H-40,425);}
      if(rest.slice(0,3).every(Boolean))fallbackStructures.visible=false;
      for(let i=0;i<3;i++){
       const veil=place(fog[i],rest[3+i%2],W/2,330+i*365,W*1.30);
@@ -128,8 +132,12 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     lockedMist.clear();paths.clear();
     for(const [index,visible] of [[1,admission.current.mire],[2,admission.current.ridge]] as const)if(visible){const p=points[index];const o=points[0];for(let j=1;j<22;j++){const t=j/22;paths.circle(W*(o.x+(p.x-o.x)*t+Math.sin(Math.PI*t)*.045),H*(o.y+(p.y-o.y)*t),3).fill({color:0xe6b579,alpha:.72});}}
     for(const [index,strength] of [[1,mireMist],[2,ridgeMist]] as const){
-     const q=points[index]; if(strength>.01) for(let j=0;j<7;j++)
-      lockedMist.ellipse(W*q.x+Math.sin(k/8+j)*33,H*q.y-35+j*9,114+j*13,95).fill({color:0x8cafa6,alpha:strength*.28});
+     const q=points[index];
+     const landmark=privateLandmark[index];if(landmark)landmark.alpha=1-strength*.96;
+     const veil=privateMist[index];
+     if(veil){veil.alpha=strength*.82;veil.x=W*q.x+Math.sin(k/9+index)*26;veil.y=H*q.y-55+Math.cos(k/7+index)*12;}
+     else if(strength>.01)for(let j=0;j<11;j++)
+      lockedMist.ellipse(W*q.x+Math.sin(k/8+j)*39,H*q.y-45+j*4,166-j*8,105-j*5).fill({color:0x8cafa6,alpha:strength*.046});
     }
     const sx=points[0].x*W-21,sy=points[0].y*H-116;
     smoke.position.set(sx+Math.sin(k/3)*17,sy-(k*13)%48);smoke.alpha=.64-(k*.14)% .45;
