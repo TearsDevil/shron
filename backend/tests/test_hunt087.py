@@ -5,7 +5,7 @@ import pytest
 
 from app.api import hunt_087
 from app.core.config import settings
-from app.domains.world import hunt087, mire063, ridge067
+from app.domains.world import hunt087, hunt_trophies088, mire063, ridge067
 from app.models.game import Character, CharacterStatus, Item, ItemCategory
 from .test_mire060 import items_by_code, make_hero
 from .test_package5_integration import test_client
@@ -19,6 +19,7 @@ pytestmark = pytest.mark.asyncio
 def local(isolated, monkeypatch):
     monkeypatch.setattr(settings, "mire063_mode", "on")
     monkeypatch.setattr(hunt_087, "randbelow", lambda _: 99)
+    monkeypatch.setattr(hunt_trophies088, "roll_percent", lambda: 99)
     return isolated
 
 
