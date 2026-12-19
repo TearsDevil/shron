@@ -1,0 +1,82 @@
+name: SHR-DEV-092 isolated Five Sparks
+on:
+  pull_request:
+    branches: [tech/090-shadow-sparks]
+permissions:
+  contents: read
+concurrency:
+  group: sparks092-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'experiment/092-five-sparks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      ENABLE_RIDGE067: 'true'
+      MIRE063_MODE: 'on'
+      SHRON_SPARKS092_QA: '1'
+      SHRON_SPARKS092_DEMO: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Economy model and stock release contract
+        run: |
+          python qa/release_contract085.py
+          python qa/sparks092_economy.py --self-test
+          test ! -e frontend/public/assets/sparks092-private
+          git check-ignore frontend/public/assets/sparks092-private/spark-lit.webp
+      - name: Isolated PostgreSQL state, retries and real process restart
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          pytest -c backend/pyproject.toml -o addopts= -q --junitxml=/tmp/sparks092.xml qa/test_sparks092.py backend/tests/test_sparks090_model.py backend/tests/test_sparks090_hunt.py backend/tests/test_hunt087.py
+          python -c 'from xml.etree import ElementTree as E; d=E.parse("/tmp/sparks092.xml").find("testsuite").attrib; assert int(d["tests"]) >= 35 and int(d["skipped"]) == 0, d'
+          python qa/sparks092_restart.py
+      - name: Show that the normal client does not bundle the experiment
+        run: |
+          cd frontend
+          npm ci
+          mkdir -p public/assets/sparks092-private
+          echo synthetic-guard-test > public/assets/sparks092-private/spark-lit.webp
+          if VITE_SHRON_SPARKS092=0 npm run build >/tmp/sparks092-guard.log 2>&1; then exit 1; fi
+          grep -q 'Closed Five Sparks art is staged' /tmp/sparks092-guard.log
+          rm public/assets/sparks092-private/spark-lit.webp
+          rmdir public/assets/sparks092-private
+          VITE_SHRON_SPARKS092=0 npm run build
+          if grep -Fq '/v092/sparks' dist/assets/*.js; then exit 1; fi
+          test ! -e dist/assets/sparks092-private
+      - name: Short mobile prototype tests with public-safe fallback art
+        env:
+          VITE_API_URL: ''
+          VITE_SHRON_SPARKS092: '1'
+        run: |
+          (cd frontend && npm run build)
+          npm install --no-save playwright-core
+          python -m uvicorn sparks092_app:app --host 127.0.0.1 --port 58492 >/tmp/sparks092-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58492/ready
+          for width in 320 390 402; do
+            CHROME="$(command -v google-chrome)" node qa/sparks092_mobile.mjs "$width"
+          done
