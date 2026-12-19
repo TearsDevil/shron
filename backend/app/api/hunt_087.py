@@ -14,7 +14,7 @@ from app.api.combat_061 import owned
 from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import apply_wear, gear_rows, here, require, story_loadout
 from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
-from app.domains.combat import ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
+from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.world import hunt087 as hunt, mire063, ridge067, survival
@@ -172,17 +172,25 @@ async def combat_turn(db, char, raw, saved, items, body):
     if region == "mire":
         battle = deepcopy(battle)
         recorded = saved["gearRows"]
-        kit = story_loadout(char, items)
-        # Swapping or repairing outside the hunt cannot bypass the saved condition.
-        for slot in ("weapon", "armor"):
-            old = battle["condition"].get(slot)
-            if old is not None:
-                same = active.get(slot) == recorded.get(slot) if slot == "weapon" else (
-                    {k:v for k,v in active.items() if k != "weapon"} ==
-                    {k:v for k,v in recorded.items() if k != "weapon"}
-                )
-                condition = kit.get(slot + "Condition")
-                battle["condition"][slot] = min(old, condition or 0) if same else 0
+        # Reconcile the original equipped rows, never grant better replacement
+        # gear mid-fight, and never raise saved per-item condition after repair.
+        item_rows = {str(item.id):item for item in items}
+        condition = battle["condition"]
+        weapon = item_rows.get(recorded.get("weapon"))
+        if condition.get("weapon") is not None:
+            current = gear_062.condition(weapon) if weapon and recorded.get("weapon") == active.get("weapon") else 0
+            condition["weapon"] = min(condition["weapon"], current)
+        armor = gear_062.armor_pieces(battle["loadout"], condition)
+        worn_armor = {}
+        for piece in armor:
+            slot = piece["slot"]
+            row = item_rows.get(recorded.get(slot))
+            current = gear_062.condition(row) if row and recorded.get(slot) == active.get(slot) else 0
+            worn_armor[slot] = min(piece["condition"], current)
+        if armor:
+            condition["armorPieces"] = worn_armor
+            protective = [worn_armor[piece["slot"]] for piece in armor if piece["protection"]]
+            condition["armor"] = min((n for n in protective if n > 0), default=0 if protective else None)
         try:
             next_ = mire_fight.advance(battle, body.action, consumable=row.template_code if row else None,
                                        debit={"before":row.quantity,"after":row.quantity-1} if row else None)
