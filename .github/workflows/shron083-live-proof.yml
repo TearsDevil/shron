@@ -1,0 +1,17 @@
+name: SHR-083 live HTTP proof
+on:
+  push:
+    branches: ['ops/083-live-verification']
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      EXPECTED_SHA: bd4408743683323b034a45c72d0d3499ca8f527c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 qa/shron083_live_probe.py
