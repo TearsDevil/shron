@@ -93,9 +93,11 @@ export function ChronicleBookModal(){
  const close=()=>setActiveModal("NONE");
  const count=entries.length;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
- return <dialog ref={ref} className="chronicle-book" aria-label="Летопись" onCancel={e=>{e.preventDefault();close()}}
+ return <dialog ref={ref} className="chronicle-book" data-full-bestiary={chapter===3} aria-label={chapter===3?"Бестиарий":"Летопись"} onCancel={e=>{e.preventDefault();close()}}
    onClick={e=>{if(e.target===e.currentTarget)close()}}>
-  <article className="chronicle-binding">
+  {chapter===3?<Suspense fallback={<div className="b085-opening" role="status"><p>Открываем книгу…</p><button type="button" className="wax-close" aria-label="Закрыть" onClick={close}>✕</button></div>}>
+   {token&&<Bestiary084 token={token} viewer={me.id} requested={enemy} back={()=>{chooseEnemy(undefined);setChapter(0);}} close={close}/>}
+  </Suspense>:<article className="chronicle-binding">
    <header className="chronicle-cover">
     <img src="/assets/041/book.webp" alt=""/>
     <div><small>Память героя</small><h2>Летопись</h2><p>{count} {entryNoun}</p></div>
@@ -106,11 +108,11 @@ export function ChronicleBookModal(){
       onClick={()=>setChapter(i)}><Sigil kind={icon}/>{name}</button>)}
    </nav>
    <section ref={page} className="chronicle-pages" aria-label={chapters[chapter][0]}>
-   {chapter===3?<Suspense fallback={<p role="status">Открываем книгу…</p>}>{token&&<Bestiary084 token={token} viewer={me.id} requested={enemy}/>}</Suspense>:chapter===0?<Timeline entries={entries}/>:chapter===1?<dl className="chronicle-traits">
+   {chapter===0?<Timeline entries={entries}/>:chapter===1?<dl className="chronicle-traits">
       {traits.map(([code,label,icon])=><div key={code}><dt><Sigil kind={icon}/>{label}</dt><dd>{me.traits?.[code]??0}</dd></div>)}
     </dl>:recipes.length?<ul className="chronicle-recipes">{recipes.map(r=><li key={r.recipe_code}><Goods code={r.recipe_code} name={r.name}/></li>)}</ul>:
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}
    </section>
-  </article>
+  </article>}
  </dialog>;
 }
