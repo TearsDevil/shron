@@ -24,6 +24,7 @@ const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open",
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
+const LivingWorldMap=lazy(()=>import("./LivingWorldMap078"));
 const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
@@ -349,6 +350,11 @@ export function MobileShell030() {
           {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
           {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
         </aside>}
+        <Suspense fallback={<p role="status">Открываем карту…</p>}>
+          <LivingWorldMap home={()=>prepare(false)} busy={busy}
+            mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:enterMire}}
+            ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:enterRidge}}/>
+        </Suspense>
         {state.ridgeStory?.canOpen&&<button type="button" className="story-action" onClick={enterRidge} disabled={busy}>Дорога на Сухой Кряж</button>}
         {state.mireStory?.canOpen&&<button type="button" className="story-action" onClick={enterMire} disabled={busy}>Хозяин мёртвой гати</button>}
         {state.mire?.stage==="prepare" && <MirePreparation player={player} busy={busy} recover={state.recover} send={command}/>}
