@@ -58,6 +58,7 @@ try{
   const view=await dialog.boundingBox();
   assert.ok(view && Math.abs(view.x)<=1 && Math.abs(view.y)<=1 && Math.abs(view.width-w)<=1 && Math.abs(view.height-h)<=1,JSON.stringify(view));
  };
+ const decode=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete && img.naturalWidth>0 && img.naturalHeight>0;}));
  const closeBook=()=>dialog.getByRole("button",{name:"Закрыть бестиарий",exact:true}).click();
  assert.equal((await api.get("/v084/bestiary")).status(),401);
  assert.equal((await api.post("/v084/bestiary",{headers,data:{}})).status(),405);
@@ -70,7 +71,7 @@ try{
  assert.equal(await page.locator(".b084-book").getAttribute("data-art"),privacy?"private":"public");
  await shot("01-closed-page");
  if(privacy) {
-  assert.equal(await snap.locator(".b084-private-shape").evaluate(async img=>{await img.decode();return img.complete;}),true);
+  await decode(snap.locator(".b084-private-shape[src$=\"/05_bestiary_unknown_silhouette.webp\"]"));
   assert.match((await api.get("/assets/bestiary084-private/05_bestiary_unknown_silhouette.webp")).headers()["content-type"],/image\/webp/);
  }
  assert.equal(requested.some(u=>/encounter_.*\.webp/.test(u)),false);
@@ -98,6 +99,10 @@ try{
  const foe=ridge.battle.enemy.id;
  const watched=(await heroBook()).entries.find(row=>row.id===foe);
  assert.equal(watched.encounters,1); assert.equal(watched.wins,0); assert.ok(!watched.lore);
+ const resumed=await read("/v067/ridge");
+ assert.equal(resumed.revision,ridge.revision);
+ assert.equal(resumed.battle.enemy.id,foe);
+ assert.equal((await heroBook()).entries.find(row=>row.id===foe).encounters,1);
  let turns=0;
  while(ridge.step==="battle" && turns++<12){
   const a=ridge.battle.player.stamina>=10?"heavy":"attack";
@@ -121,7 +126,7 @@ try{
   await page.getByRole("button",{name:"Дорога на Сухой Кряж",exact:true}).click();
  }
  await winPanel.waitFor({timeout:8000});
- if(privacy)assert.equal(await winPanel.locator("img").first().evaluate(async img=>{await img.decode();return img.complete;}),true);
+ if(privacy)await decode(winPanel.locator('img[src$="/outcome084-private/outcome_victory_ridge.webp"]'));
  await shot("02-fight-result");
  await winPanel.getByRole("button",{name:/бестиари/i}).click();
  await snap.getByRole("heading",{name:win.title,exact:true}).waitFor();
@@ -129,7 +134,11 @@ try{
  assert.match(await snap.innerText(),/Изучен/);
  assert.equal(await snap.locator(".b084-trophy,.b084-sketch").count(),0);
  assert.ok(await nav.getByRole("button",{name:"Следующая страница"}).isVisible());
- if(privacy)assert.equal(await snap.locator(".b084-portrait").evaluate(async img=>{await img.decode();return img.complete;}),true);
+ if(privacy){
+  assert.equal(foe,"slope_wolf","High Ridge checkpoint expected the wolf");
+  await decode(snap.locator('.b084-portrait[src$="/bestiary084-private/encounter_ridge_foe_wolf.webp"]'));
+  await decode(snap.locator('.b084-wax-art[src$="/bestiary084-private/06_bestiary_studied_wax_seal.webp"]'));
+ }
  await shot("03-known-page");
  const close=dialog.getByRole("button",{name:"Закрыть бестиарий",exact:true});
  const touch=[await close.boundingBox(),await nav.getByRole("button",{name:"Следующая страница"}).boundingBox()];
