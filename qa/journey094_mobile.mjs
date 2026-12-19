@@ -73,6 +73,7 @@ try{
    await desktop.send("Page.startScreencast",{format:"jpeg",quality:75,everyNthFrame:2});
  }
  const action=id=>travel.locator(`[data-travel094-action="${id}"]`).first();
+ const mapKey=travel.getByRole("button",{name:"Карта текущего пути",exact:true});
  const key=travel.getByRole("button",{name:"Снаряжение и припасы",exact:true});
  const dialogue=page.getByRole("dialog",{name:"Вернулся в схрон"});
  const bounds=async control=>{
@@ -102,8 +103,19 @@ try{
  assert.equal(await page.locator(".travel081-stage").getAttribute("data-animate"),width===320?"false":"true");
  await bounds(action("explore"));
  await bounds(key);
+ await bounds(mapKey);
+ const clear=(await travel.locator(".travel094-view").boundingBox()).height/(height-44-21);
+ assert.ok(clear>=.65,"the scenic corridor occupies "+Math.round(clear*100)+"% of the safe viewport");
  await capture("road",2700);
  const begin=await story();
+ const pathDialog=page.getByRole("dialog",{name:"Карта текущего пути",exact:true});
+ await pathDialog.waitFor({state:"hidden"});
+ await mapKey.click();
+ await pathDialog.waitFor();
+ await capture("route-tool",1600);
+ await pathDialog.getByRole("button",{name:"Закрыть карту пути"}).click();
+ await pathDialog.waitFor({state:"hidden"});
+ assert.equal((await story()).revision,begin.revision,"opening the route diagram is read-only");
  await action("explore").click();
  const event=travel.locator('[data-event-id="PROP_042_EVT_OE_01"]');
  await event.waitFor();
@@ -115,6 +127,14 @@ try{
  assert.equal(await travel.locator('[data-travel094-action="c2"]').isDisabled(),(begin.edge.stock.dry_branch??0)<1);
  await capture("event",3200);
  const old=await story();
+ const storyDetails=page.getByRole("dialog",{name:/^Описание:/});
+ await storyDetails.waitFor({state:"hidden"});
+ const note=event.getByRole("button",{name:"Прочитать описание события"});
+ await bounds(note);
+ await note.click();
+ await storyDetails.getByText("Сруб колодца", {exact:false}).waitFor();
+ await storyDetails.getByRole("button",{name:"Закрыть описание"}).click();
+ assert.equal((await story()).revision,old.revision,"reading scene details is not an action");
  await page.reload({waitUntil:"domcontentloaded"});
  await event.waitFor();
  const resumed=await story();
@@ -160,7 +180,7 @@ try{
  assert.equal(await dialogue.count(),0,"receipt must not replay");
  assert.equal(await branches(),startInventory+1);
 
- if(width===402&&out){
+ if(width===402){
    await enter("REG_045_ROTTEN_MIRE","depart-road");
    await map.locator('[data-map-action="depart-road"]').first().click();
    await travel.waitFor();
@@ -172,5 +192,5 @@ try{
  }
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
  assert.deepEqual(systemErrors,[]);
- console.log(width+"×"+height+": confirmed route, event, supplies, restored snapshot, exact loot receipt and rejected replay; click→scene loaded "+firstMs+" ms");
+ console.log(width+"×"+height+": confirmed route, event, supplies, restored snapshot, exact loot receipt and rejected replay; scene corridor "+Math.round(clear*100)+"%; click→scene loaded "+firstMs+" ms");
 } finally {await api.dispose();if(browser)await browser.close();}

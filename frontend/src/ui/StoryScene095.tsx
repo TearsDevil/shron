@@ -1,0 +1,50 @@
+import {useEffect,useRef,useState,type ReactNode,type SyntheticEvent} from "react";
+import {StoryMeters094,type StoryVitals094} from "./StoryVitals094";
+import {TravelIcon} from "./TrailIcon095";
+import "./storyScene095.css";
+
+export type StorySceneKey="map"|"read"|"clues"|"weather";
+const iconFor={map:"map",read:"note",clues:"eye",weather:"road",close:"close"} as const;
+export type StoryPocket095={id:StorySceneKey;label:string;content:ReactNode};
+export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure}:{
+ region:string;title:string;description?:string;note?:string;vitals?:StoryVitals094;
+ weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;
+}){
+ const [active,setActive]=useState<StorySceneKey>();
+ const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
+ const selected=pockets.find(pocket=>pocket.id===active);
+ useEffect(()=>{
+  if(!selected)return;
+  const node=dialog.current;
+  if(node&&!node.open)node.showModal();
+  return ()=>{if(node?.open)node.close();};
+ },[!!selected]);
+ function close(){
+  dialog.current?.close();setActive(undefined);trigger.current?.focus();
+ }
+ function open(event:SyntheticEvent<HTMLButtonElement>,id:StorySceneKey){
+  trigger.current=event.currentTarget;setActive(id);
+ }
+ return <div className="story095-stage" data-story095-stage>
+  <div className="story095-hud" data-story095-hud>
+   <div className="story095-top"><h1>{region}</h1>
+    <div className="story095-tools" aria-label="Сведения о пути">{pockets.map(pocket=><button type="button" className="story095-medal"
+      key={pocket.id} aria-label={pocket.label} title={pocket.label} aria-haspopup="dialog" aria-expanded={active===pocket.id} data-story095-tool={pocket.id} onClick={event=>open(event,pocket.id)}><TravelIcon name={iconFor[pocket.id]}/></button>)}</div>
+   </div>
+   <StoryMeters094 vitals={vitals}/>{weather}
+  </div>
+  <div className="story095-view" data-story095-view>{scene}{pressure}</div>
+  <div className="story095-dock" data-story095-dock>
+   <div className="story095-caption">
+    <h2>{title}</h2>
+    {description&&<p>{description}</p>}
+    {note&&<small className="story095-note" role="status">{note}</small>}
+   </div>
+   <div className="story095-rail">{actions}{exit}</div>
+  </div>
+  {selected&&<dialog ref={dialog} className="story095-sheet" aria-label={selected.label} onCancel={event=>{event.preventDefault();close();}}>
+   <div className="story095-sheet-top"><h2>{selected.label}</h2><button type="button" className="story095-medal" aria-label="Закрыть сведения" autoFocus onClick={close}><TravelIcon name="close"/></button></div>
+   <div className="story095-sheet-content">{selected.content}</div>
+  </dialog>}
+ </div>;
+}

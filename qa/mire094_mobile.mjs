@@ -63,7 +63,24 @@ try{
    await img.waitFor({state:"attached"});
    await img.evaluate(i=>i.decode());
    assert.equal(await shell.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
-   assert.ok((await shell.locator(".combat-mast").getByText("СХРОН").boundingBox()).y>=52);
+   if(process.env.SHRON_095_STORY_BASELINE!=="1"){
+    assert.ok((await shell.getByRole("heading",{name:"Гнилая Топь",exact:true}).boundingBox()).y>=52);
+    assert.equal(await shell.locator(".story094-stepper").count(),0);
+    const map=shell.getByRole("button",{name:"Тропа старой гати"});
+    assert.ok((await map.boundingBox()).height>=44);
+    await map.click();
+    const sheet=shell.getByRole("dialog",{name:"Тропа старой гати"});
+    await sheet.locator(".story094-stepper").waitFor();
+    await sheet.getByRole("button",{name:"Закрыть сведения"}).click();
+    assert.equal(await shell.locator(".story094-stepper").count(),0);
+    assert.equal(await map.evaluate(el=>document.activeElement===el),true);
+    const scene=await shell.locator("[data-story095-view]").boundingBox();
+    const usable=h-52-24; // simulated Telegram viewport consumed by OS chrome.
+    const insetFree=scene.height/usable;
+    console.log(w,"Mire unobstructed center",Math.round(scene.height/h*100)+"% of viewport, "+Math.round(insetFree*100)+"% inside simulated safe area",await shell.locator("[data-story095-stage]").evaluate(e=>[...e.children].slice(0,3).map(n=>n.getBoundingClientRect().height)));
+    if(out)await page.screenshot({path:`${out}/${w}-mire-trail.png`,animations:"disabled"});
+    assert.ok(insetFree>=.65,"simulated Telegram HUD cannot consume the center of the image");
+   }else assert.ok((await shell.locator(".combat-mast").getByText("СХРОН").boundingBox()).y>=52);
    if(out)await page.screenshot({path:`${out}/${w}-mire-trail.png`,animations:"disabled"});
    await page.reload({waitUntil:"domcontentloaded"});
    await shell.locator('[data-choice="read_tracks"]').waitFor();

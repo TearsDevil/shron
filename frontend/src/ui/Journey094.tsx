@@ -16,29 +16,22 @@ export type JourneyEdge={
  event?:{id?:string;clueId?:string;description:string;title?:string;sign?:string;
  choices:{id:string;label:string;stamina_cost:number;risk?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};
 };
-const iconPaths={
- road:"M4 20l5-7 5-2 5-7M10 20l3-4 5-2 4-5M4 7l4-3 3 2",
- bag:"M8 5h8l-1 5 5 7v4H4v-4l5-7-1-5zm1 5h6M10 15h4",
- blade:"M4 20l6-6m-2-3 5 5m-2-4 8-8 2-1-1 4-7 7M3 19l2 2",
- home:"M3 11l9-8 9 8m-3-1v11H6V10m4 11v-6h4v6",
- fire:"M14 3c1 5-4 5-2 9l4-3 3 6a7 7 0 0 1-14 0c0-3 2-6 4-7 0 3 1 4 2 4",
- eye:"M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
- back:"M8 5l-5 5 5 5m-5-5h12a5 5 0 0 1 0 10h-3",
- close:"M6 6l12 12M18 6 6 18",
-} as const;
-type Icon=keyof typeof iconPaths;
-export function TravelIcon({name}:{name:Icon}){
- return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={iconPaths[name]}/></svg>;
-}
+import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
 export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
  edge:JourneyEdge;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
- const [kit,setKit]=useState(false);
+ const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
  const kitFocus=useRef<HTMLButtonElement>(null);
+ const mapFocus=useRef<HTMLButtonElement>(null);
+ const origin=useRef<HTMLButtonElement|null>(null);
  const sheet=useRef<HTMLDialogElement>(null);
+ function showDrawer(kind:"kit"|"map"){
+   origin.current=(kind==="kit"?kitFocus:mapFocus).current;
+   setDrawer(kind);
+ }
  const [changes,setChanges]=useState<string[]>([]);
  const [found,setFound]=useState<{code:string;name:string;qty:number;rarity?:string}[]>([]);
  const previous=useRef<{e:JourneyEdge;revision:number}>();
@@ -65,9 +58,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
  },[e,revision]);
  useEffect(()=>{
    const node=sheet.current;
-   if(kit&&node&&!node.open)node.showModal();
-   if(!kit&&node?.open){node.close();kitFocus.current?.focus();}
- },[kit]);
+   if(drawer&&node&&!node.open)node.showModal();
+   if(!drawer&&node?.open){node.close();origin.current?.focus();}
+ },[drawer]);
  const mode:Mode=e.enemy>0?"enemy":e.event?"event":e.complete||e.mire==="return"?"return":"road";
  const progress=e.limit&&e.solved!==undefined&& !e.mire?{value:e.solved,max:e.limit}:undefined;
  const step=e.mire==="return"?2:e.mire==="pile"?1:e.mire==="approach"?0:undefined;
@@ -75,18 +68,18 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
  const loot=Object.entries(e.bag);
  const home=e.mire?"mire:return":"home";
  const homeLabel="Вернуться домой";
- function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false){
+ function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false){
    const entries=Object.entries(supplies);
    const missing=entries.some(([code,qty])=>(e.stock?.[code]??0)<qty);
    const disabled=reason||(cost>e.energy?"Не хватает сил":missing?"Не хватает припасов":"");
    const tag=id.startsWith("path:")||id==="mire:approach"?"path":id===home?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined;
-   return <button type="button" className="journey-choice travel094-action" data-primary={primary||undefined} key={id}
+   return <button type="button" className="journey-choice travel094-action" data-lite={lite||undefined} data-primary={primary||undefined} key={id}
      data-journey-action={tag} data-travel094-action={id} disabled={busy||!!disabled} onClick={()=>send(id)}>
-     <span className="travel094-medallion"><TravelIcon name={icon}/></span>
-     <span><strong>{label}</strong>
+     <span className="travel094-medallion" aria-hidden="true"><TravelIcon name={icon}/></span>
+     <span className="travel095-action-copy"><strong>{label}</strong>
        {(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
          {cost>0&&<b aria-label={cost+" сил"}>◆ {cost} сил</b>}
-         {entries.map(([code,qty])=><b key={code}><Goods code={code}/> ×{qty}</b>)}
+         {entries.map(([code,qty])=><b key={code} className="travel095-cost-item"><Goods code={code}/> ×{qty}</b>)}
          {requirements?.map(tool=><b key={tool}>{tool}</b>)}
          {disabled&&<span>{readable(disabled)}</span>}
        </small>}
@@ -94,23 +87,29 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
    </button>
  }
  const transitions:ReactNode=mode==="enemy"?action("strike","Ударить","blade",2,{},undefined,undefined,true):
-   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,"eye",c.stamina_cost,c.supplies,c.unavailable,c.requirements,true)):
+   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true)):
    mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,"Идти · "+p.name,"road",e.step,{},undefined,undefined,true)):
    e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):
    places.map((id,i)=>action(id,labels[i],"road",3,{},e.visited.includes(id)?"Уже осмотрено":undefined,undefined,true)):null;
  // Only one ordinary-region encounter has an unambiguous existing creature portrait.
  const portrait=e.enemyName==="болотные пиявочники"?leechPortrait:undefined;
+ const mapTitle="Карта текущего пути";
+ const kitTitle="Снаряжение и припасы";
+ const meter=progress?<><progress className="trip-progress" aria-label="Пройдено решений" value={progress.value} max={progress.max}/><b>{progress.value}/{progress.max}</b></>:
+   step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
+   <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
     data-travel094-mode={mode} aria-label="Путешествие">
    <div className="travel094-hud">
      <div><small>{e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
-     <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>setKit(true)} aria-label="Снаряжение и припасы">
-       <TravelIcon name="bag"/>{loot.length>0&&<b>{loot.length}</b>}</button>
-     <div className="travel094-vitals"><Gauge type="heart" value={e.hp} max={maxHP}/><Gauge type="energy" value={e.energy} max={maxEnergy}/></div>
-     <div className="travel094-progress">
-       {progress?<><progress className="trip-progress" aria-label="Пройдено решений" value={progress.value} max={progress.max}/><b>{progress.value}/{progress.max}</b></>:
-        step!==undefined?<ol aria-label="Этапы старой гати">{["Подход","Свая","Возвращение"].map((stage,i)=><li data-current={i===step||undefined} data-passed={i<step||undefined} key={stage}>{stage}</li>)}</ol>:
-        <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>}
+     <nav className="travel095-tools" aria-label="Путевые инструменты">
+       <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
+       <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
+         <TravelIcon name="bag"/>{loot.length>0&&<b>{loot.length}</b>}</button>
+     </nav>
+     <div className="travel095-pulse">
+       <div className="travel094-vitals"><Gauge type="heart" value={e.hp} max={maxHP}/><Gauge type="energy" value={e.energy} max={maxEnergy}/></div>
+       <div className="travel094-progress">{meter}</div>
      </div>
    </div>
    <div className="travel094-view" key={e.event?.id??e.event?.title??mode}>
@@ -130,17 +129,23 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
        {!e.notice&&mode==="road"&&!e.paths?.length&&(e.road||e.exhausted)&&<span>{e.exhausted&&e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</span>}
        {(changes.length>0||hazards.length>0)&&<small>{[...hazards,...changes].join(" · ")}</small>}
      </div>}
+     <div className="travel095-dock">
      <div className="trail-choices travel094-actions">{transitions}
        {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
      </div>
      <div className="travel094-exits">
-       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat","Отступить","back")}
-       {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return")}
+       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat","Отступить","back",0,{},undefined,undefined,false,true)}
+       {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return",mode!=="return")}
      </div>
-   </div>
-   <dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setKit(false)}} aria-label="Снаряжение и припасы">
-     <div className="travel094-kit-head"><h3>Снаряжение и припасы</h3><button type="button" className="travel094-bag" onClick={()=>setKit(false)} aria-label="Закрыть снаряжение"><TravelIcon name="close"/></button></div>
-     <div className="travel094-kit-scroll">
+   </div></div>
+   <dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setDrawer(null)}} aria-label={drawer==="map"?mapTitle:kitTitle}>
+     <div className="travel094-kit-head"><h3>{drawer==="map"?mapTitle:kitTitle}</h3><button type="button" className="travel094-bag" autoFocus onClick={()=>setDrawer(null)} aria-label={drawer==="map"?"Закрыть карту пути":"Закрыть снаряжение"}><TravelIcon name="close"/></button></div>
+     {drawer==="map"?<div className="travel094-kit-scroll travel095-map">
+       <p><TravelIcon name="road"/> {e.title||"Заросшая опушка"}</p>
+       {step!==undefined?<ol aria-label="Этапы старой гати">{["Подход","Свая","Возвращение"].map((stage,i)=><li data-passed={i<step||undefined} aria-current={i===step?"step":undefined} key={stage}>{i<=step?stage:"Дальше по гати"}</li>)}</ol>:
+        progress?<ol aria-label="Участки маршрута">{Array.from({length:progress.max},(_,i)=><li aria-label={"Участок "+(i+1)} data-passed={i<progress.value||undefined} aria-current={i===progress.value?"step":undefined} key={i}/>)}</ol>:<p>Осмотрено мест: <b>{e.visited.length}</b></p>}
+       {!!e.paths?.length&&<p>Доступные тропы: {e.paths.map(path=>path.name).join(" · ")}</p>}
+     </div>:<div className="travel094-kit-scroll">
        {!!e.gear?.length&&<ul>{e.gear.map((g,i)=><li key={i}>{g.name}<Gauge type="wear" value={g.now} max={g.maximum}/></li>)}</ul>}
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
        {!!e.gear?.some(i=>i.now<i.maximum)&&action("mend","Подлатать","blade",0,{iron_strip:1})}
@@ -149,7 +154,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
        {(loot.length>0||e.key)&&<><h4>Походная добыча</h4><ul className="travel094-loot">
        {e.key&&<li><Goods code="starosta_key"/> ×1</li>}
        {loot.map(([id,item])=><li key={id}><Goods code={id} name={item.name} rarity={item.rarity}/> ×{item.qty}</li>)}</ul></>}
-     </div>
+     </div>}
    </dialog>
  </section>;
 }

@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
+import {TravelIcon} from "./TrailIcon095";
+import {Gauge} from "./Artwork";
 import {useGameStore} from "../store/useGameStore";
 import "./travel081.css";
 import {sole,travelGround,type TravelLand as Land} from "./travelGround082";
@@ -97,16 +99,23 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
  id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;
 }){
  const primary=priority??event081Art(id);
- const cut=description.length>230?description.lastIndexOf(" ",210):-1;
  const [failed,setFailed]=useState(false);
+ const details=useRef<HTMLDialogElement>(null), opener=useRef<HTMLButtonElement>(null);
  useEffect(()=>setFailed(false),[primary]);
  const fallbackSafe=background(scene);
- return <section className="event081-panel" data-event-id={id} aria-label={title||"Событие в пути"}>
+ const close=()=>{details.current?.close();opener.current?.focus();};
+ return <section className="event081-panel event095" data-event-id={id} aria-label={title||"Событие в пути"}>
   <figure><img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/></figure>
-  {title&&<h2>{title}</h2>}
-  {cut>0?<><p>{description.slice(0,cut)}…</p><details className="event081-details"><summary>Подробнее</summary><p>{description}</p></details></>:<p>{description}</p>}
-  {sign&&<small className="omen">{sign}</small>}
-  {children}
+  <div className="event095-story">
+   <div>{title&&<h2>{title}</h2>}<p>{description}</p>{sign&&<small className="event095-omen">{sign.split(" · ")[0]}</small>}{children}</div>
+   <button type="button" ref={opener} className="travel094-bag" aria-label="Прочитать описание события" onClick={()=>details.current?.showModal()}>
+    <TravelIcon name="note"/>
+   </button>
+  </div>
+  <dialog ref={details} className="travel094-kit" aria-label={title?"Описание: "+title:"Описание события"} onCancel={e=>{e.preventDefault();close();}}>
+   <div className="travel094-kit-head"><h3>{title||"Событие в пути"}</h3><button type="button" className="travel094-bag" autoFocus aria-label="Закрыть описание" onClick={close}><TravelIcon name="close"/></button></div>
+   <div className="travel094-kit-scroll event095-full"><p>{description}</p>{sign&&<p className="omen">{sign}</p>}</div>
+  </dialog>
  </section>;
 }
 export function ScoutTravel081(){
@@ -127,13 +136,13 @@ export function ScoutTravel081(){
  return <main className="travel081-scout" data-travel081-mode="timed-scout" aria-busy={busy}>
   <JourneyStage land="forest" scene="forest_camp" preset={player.appearance?.preset??(player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0")} move={waiting}/>
   <div className="travel081-scout-head"><small>РАЗВЕДКА</small><h1>Заросшая Опушка</h1>
-   <div aria-label="Состояние персонажа">Здоровье {player.hp}/{player.max_hp} · Силы {player.stamina}/{player.max_stamina}</div></div>
+   <div className="travel094-vitals" aria-label="Состояние персонажа"><Gauge type="heart" value={player.hp} max={player.max_hp}/><Gauge type="energy" value={player.stamina} max={player.max_stamina}/></div></div>
   <div className="travel081-scout-control">
    <strong>{waiting?"В пути":remaining===0?"Разведка завершена":"Готов вернуться?"}</strong>
    {waiting&&<progress aria-label="Разведка в пути"/>}
    {remaining===0&&<progress aria-label="Разведка завершена" value={1} max={1}/>}
    {remaining!==undefined&&<p aria-live="off">Осталось {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</p>}
-   <button type="button" disabled={waiting||busy} onClick={async()=>{if(lock.current||waiting)return;lock.current=true;setBusy(true);try{await claim();}finally{lock.current=false;setBusy(false);}}}>Вернуться в избу и забрать трофеи</button>
+   <button type="button" disabled={waiting||busy} onClick={async()=>{if(lock.current||waiting)return;lock.current=true;setBusy(true);try{await claim();}finally{lock.current=false;setBusy(false);}}}><TravelIcon name="home"/>Вернуться в избу и забрать трофеи</button>
   </div>
  </main>;
 }

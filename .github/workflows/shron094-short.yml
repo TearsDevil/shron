@@ -1,11 +1,11 @@
-name: SHR-DEV-094 short journey acceptance
+name: SHR-DEV-095 short scenic journey acceptance
 on:
   pull_request:
     branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: journey094-${{ github.event.pull_request.head.sha }}
+  group: scenic095-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: true
 jobs:
   travel:
@@ -70,3 +70,12 @@ jobs:
           done
           SHRON_CHAPTER094_ORIGIN=http://127.0.0.1:58494 CHROME="$(command -v google-chrome)" node qa/mire094_mobile.mjs
           for width in 320 390 402; do SHRON_CHAPTER094_ORIGIN=http://127.0.0.1:58494 node qa/ridge067_mobile.mjs "$width"; done
+      - name: Graphical hunt trail and real battle outcome, short isolated sessions
+        env:
+          SHRON_088_PRIVATE: '1'
+        run: |
+          python -m uvicorn hunt088_app:app --host 127.0.0.1 --port 58087 >/tmp/hunt095-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58087/ready
+          for width in 320 390 402; do CHROME="$(command -v google-chrome)" node qa/hunt087_mobile.mjs "$width"; done
