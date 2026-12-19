@@ -159,14 +159,14 @@ async def resolve_siege_wave_for_hut(
             chronicle_lines.append(
                 f"Диверсия через подкоп дала плоды: {saboteur_name} ослабил натиск на {int(sabotage_pct * 100)}%."
             )
-        from app.domains.world import mire063
+        from app.domains.world import hunt087, mire063
         total_defense = 0
         door_repaired = 0
         medics_count = 0
         guards: list[Character] = []
         for c in chars:
             raw=c.narrative or {}
-            if raw.get("edge") or mire063.away(raw):
+            if raw.get("edge") or mire063.away(raw) or hunt087.away(raw):
                 continue
             if raw.get("defense") and c.onboarding_step>=5:
                 total_defense+=raw["defense"]
