@@ -6,7 +6,8 @@ from uuid import UUID
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal, engine
 from app.domains.world import ridge067, survival
-from app.models.game import Character
+from app.models.game import Character, HutRoom
+from sqlalchemy import select
 
 EVENT = "PROP_042_EVT_OE_01"
 EXPECTED_ACTORS = {1700810320, 1700810390, 1700810402}
@@ -24,6 +25,18 @@ async def main():
         await db.refresh(character, attribute_names=["user"])
         if character.user.tg_id not in EXPECTED_ACTORS or character.narrative.get("edge"):
             raise RuntimeError("Only a new synthetic smoke actor can be put at the checkpoint")
+        if sys.argv[2:] == ["cellar"]:
+            room = await db.scalar(select(HutRoom).where(
+                HutRoom.hut_id == character.hut_id, HutRoom.room_code == "cellar_1",
+            ))
+            if room is None:
+                raise RuntimeError("The synthetic shelter has no cellar")
+            room.is_unlocked = True
+            room.stations = {"workbench": 1}
+            await db.commit()
+            return
+        if sys.argv[2:]:
+            raise RuntimeError("Unknown smoke checkpoint")
         character.narrative = {
             **character.narrative,
             "edge": {
