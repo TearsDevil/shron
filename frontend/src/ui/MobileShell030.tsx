@@ -351,7 +351,7 @@ export function MobileShell030() {
           {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
         </aside>}
         <Suspense fallback={<p role="status">Открываем карту…</p>}>
-          <LivingWorldMap home={()=>prepare(false)} busy={busy}
+          <LivingWorldMap token={token} home={()=>prepare(false)} busy={busy}
             mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:enterMire}}
             ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:enterRidge}}/>
         </Suspense>
