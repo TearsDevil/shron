@@ -4,7 +4,8 @@ import {execFileSync} from "node:child_process";
 import {mkdirSync} from "node:fs";
 import {chromium,request} from "playwright-core";
 
-const origin="http://127.0.0.1:58077",w=Number(process.argv[2]||390),h={320:568,390:844,402:874}[w];
+const origin=process.env.SHRON_CHAPTER094_ORIGIN??"http://127.0.0.1:58077",w=Number(process.argv[2]||390),h={320:568,390:844,402:874}[w];
+assert.equal(new URL(origin).hostname,"127.0.0.1");
 const db=new URL(process.env.DATABASE_URL);
 assert.equal(db.hostname,"127.0.0.1");assert.equal(db.pathname,"/shron_mire063_ridge067");
 const bot="123456:LOCAL_TEST_BOT";
@@ -41,7 +42,11 @@ try{
  };
  const out=process.env.SHRON_RIDGE_SHOTS;
  if(out)mkdirSync(out,{recursive:true});
- const shot=async n=>{if(out)await page.screenshot({path:`${out}/${w}-${n}.png`,animations:"disabled"});};
+ const shot=async n=>{
+  if(!out)return;
+  await page.evaluate(()=>Promise.all(Array.from(document.images).filter(i=>i.loading!=="lazy").map(i=>i.decode().catch(()=>{}))));
+  await page.screenshot({path:`${out}/${w}-${n}.png`,animations:"disabled"});
+ };
  const act=async id=>{
   const response=page.waitForResponse(r=>r.url().endsWith("/v067/ridge/command")&&r.request().method()==="POST");
   await pane.locator(`[data-ridge-action=${id}]`).click();
@@ -50,10 +55,23 @@ try{
  await pane.getByRole("button",{name:/Сверить список|Взять зарисовку|Запомнить интервалы/}).waitFor();await wholeCard(".ridge-map");
  console.log(w, "signed first interactive Ridge view (local CI, not iPhone)", Math.round(performance.now()-openedAt), "ms");
  await shot("briefing");
- await act("talk");await act("read_signal_track");await act("depart");
- await pane.locator(".ridge-weather").waitFor();await wholeCard(".ridge-map");await shot("ascent");
- if(decision==="restore")await act("ridge_high");
- else {await act("ridge_low");await act("ridge_low");}
+ await act("talk");await act("read_signal_track");const left=await act("depart");
+ await pane.locator(".ridge-weather").waitFor();await wholeCard(".ridge-map");
+ if(left.vitals){
+  const meter=pane.locator(".story094-vitals").getByRole("progressbar",{name:"Здоровье"});
+  assert.equal(Number(await meter.getAttribute("value")),left.vitals.hp);
+  assert.equal(left.encounter,null);
+ }
+ await shot("ascent");
+ const encounter=decision==="restore"?await act("ridge_high"):
+  await act("ridge_low").then(()=>act("ridge_low"));
+ if(left.vitals){
+  const kind={slope_wolf:"wolf",bell_raven:"raven",boundary_guard:"foe",frost_wanderer:"foe",lost_watchman:"foe"}[encounter.encounter?.id];
+  assert.ok(kind&&encounter.choices.some(c=>c.id==="face"));
+  await pane.getByRole("heading",{name:encounter.encounter.name,exact:true}).waitFor();
+  await pane.locator(".ridge-art .ridge-sprite-"+kind).evaluate(i=>i.decode());
+  await shot("encounter");
+ }
  await act("avoid");await act("check_marks");await act("avoid");await act("trace_tracks");await act("avoid");await act("read_ledger");await act("avoid");await act("inspect_tower");
  await act("prepare_boss");
  const combat=await pane.getAttribute("data-combat"); assert.equal(combat,"true");

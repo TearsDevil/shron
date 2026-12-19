@@ -5,11 +5,12 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {request} from "../api/client";
 import "./ridge.css";
+import {StoryMeters094,type StoryVitals094} from "../ui/StoryVitals094";
 import {RidgeMapPlate,RidgeTerrain,RidgeTrophy} from "./RidgeArt";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
+type Ridge={vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
 
 const stops=[
   {x:23,y:126,title:"Изба",steps:["briefing","tracks","supply"]},
@@ -24,12 +25,12 @@ const glyph:Record<string,string>={ridge_high:"⛰",ridge_low:"⌁",ridge_shelte
 const visibility:Record<string,string>={concealed:"Скрыт",limited:"Плохой обзор",clear:"На виду"};
 const noise:Record<string,string>={quiet:"Тихо",audible:"Слышно",loud:"Шумно"};
 
-function RidgeMap({current,route}:{current:number;route?:string}) {
+function RidgeMap({current,route,hideFuture=false}:{current:number;route?:string;hideFuture?:boolean}) {
   return <svg className="ridge-map" viewBox="0 0 310 158" role="img" aria-label={"Тропа · сейчас: "+stops[current].title}>
     <path d="M23 126 Q60 108 83 92 T144 114 Q177 98 211 61 Q246 47 285 47 Q276 91 240 124" className="ridge-trail"/>
     <path d="M83 92 Q119 58 211 61" className={"ridge-trail ridge-shortcut "+(route==="high"?"selected":"")}/>
     {stops.map((stop,index)=><g key={stop.title} className={index===current?"current":index<current?"passed":""} transform={`translate(${stop.x} ${stop.y})`}>
-      <circle r={index===current?9:5}/><text dx={index===4?-2:0} dy={index===0?-10:18} textAnchor={index===4?"end":"middle"}>{stop.title}</text>
+      <circle r={index===current?9:5}/><text dx={index===4?-2:0} dy={index===0?-10:18} textAnchor={index===4?"end":"middle"}>{hideFuture&&index>current?"":stop.title}</text>
     </g>)}
   </svg>;
 }
@@ -69,7 +70,19 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const goal=s?.objective??goals[s?.step??"briefing"]??s?.title??"Найти сухую тропу";
   const list=b?.actions??s?.choices??[];
   const landscape=s?.away&&!b?ridgeLand(s.step):undefined;
-  return <main className="ridge-journey" data-combat={!!b} data-travel081-mode={landscape?"story":undefined}>
+  const showTravel=!!landscape&&!s?.outcome&&s?.step!=="decision";
+  const visibleChoices=showTravel?[...list.filter(c=>c.id!=="home"),...list.filter(c=>c.id==="home")]:list;
+  const actionNotes=showTravel?visibleChoices.filter(choice=>choice.note):[];
+  // Weather reports heat costs in its existing presentation text, not the
+  // combat stamina field. Keep that actual number on the command itself.
+  const heatCost=(note?:string)=>note?.match(/[+−]\d+ тепла|тепло −\d+|тепло не тратится/iu)?.[0];
+  const actions=<div className="ridge-actions" aria-busy={busy}>{visibleChoices.map(choice=><button type="button" key={choice.id}
+    data-ridge-action={choice.id} disabled={busy||choice.enabled===false} onClick={()=>void send(choice.id)}>
+    <i aria-hidden="true">{glyph[choice.id]??"◇"}</i><span>{choice.label}</span>
+    {choice.cost!=null&&choice.cost>0&&<small>{choice.cost} сил</small>}
+    {(showTravel?heatCost(choice.note):choice.note)&&<small>{showTravel?heatCost(choice.note):choice.note}</small>}
+  </button>)}</div>;
+  return <main className="ridge-journey story-travel094" data-chapter094={showTravel?"trail":!b&&s?.outcome?"resolution":undefined} data-combat={!!b} data-travel081-mode={landscape?"story":undefined}>
     {landscape&&<JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>}
     <header><div><small>СХРОН · ГЛАВА II</small><h1>Сухой Кряж</h1></div>
       {(s?!s.away:!forced)&&<button type="button" onClick={onClose} disabled={busy}>Закрыть</button>}
@@ -78,19 +91,20 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
       {!s&&!error&&<p role="status">Ищем сухую тропу…</p>}
       {error&&<p role="alert">{error} <button type="button" onClick={()=>void load()} disabled={busy}>Сверить</button></p>}
       {s&&<>
+        {showTravel&&<StoryMeters094 vitals={s.vitals}/>}
         {s.away&&<div className="ridge-weather" aria-label="Условия на кряжу">
           <span>☀ Тепло <b>{s.weather.heat}/{s.weather.maxHeat}</b></span><span>≋ {s.weather.windLabel}</span>
           {s.weather.sheltered&&<span>⌂ Под укрытием</span>}
           {!b&&s.weather.visibility&&visibility[s.weather.visibility]&&<span>◉ {visibility[s.weather.visibility]}</span>}
           {!b&&s.weather.noise&&noise[s.weather.noise]&&<span>◖ {noise[s.weather.noise]}</span>}
         </div>}
-        <section className="ridge-frame" data-watch={!b&&s.step==="watch"&&!!ridgeWatchArt||undefined}>
+        <section className="ridge-frame" key={b?"battle":s.step+":"+(s.encounter?.id??"")} data-watch={!b&&s.step==="watch"&&!!ridgeWatchArt||undefined} data-encounter={!!s.encounter||undefined}>
           <div className="ridge-landscape" aria-hidden="true">{s.step==="watch"&&!b&&ridgeWatchArt&&<img className="event081-watch-art" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}</div>
-          <RidgeTerrain step={s.step} enemy={b?.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
-          {!b&&<RidgeMap current={routeIndex} route={s.weather.route}/>}
+          <RidgeTerrain step={s.step} enemy={b?.enemy??s.encounter??undefined} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
+          {!b&&<RidgeMap current={routeIndex} route={s.weather.route} hideFuture/>}
           <div className="ridge-caption">
             {!b&&<small>ТЕКУЩАЯ ЦЕЛЬ · {goal}</small>}
-            <h2>{b?.enemy.name??s.title}</h2>
+            <h2>{b?.enemy.name??s.encounter?.name??s.title}</h2>
             {b?<>
               {b.enemy.phase&&<small>Фаза {b.enemy.phase.number} · {b.enemy.phase.label}</small>}
               <div className="ridge-vitals" aria-label="Состояние боя">
@@ -105,19 +119,18 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         </section>
         {!b&&s.outcome&&<Outcome084 kind={s.outcome.kind} region="ridge" enemyId={s.outcome.enemyId}/>}
         {!b&&!s.outcome&&s.step==="decision"&&<Outcome084 kind="victory" region="ridge" enemyId="deaf_bellringer"/>}
-        {s.reward&&<Outcome084 kind="trophy" trophy={{name:s.reward,code:"ridge_cracked_clapper"}}/>}
-        {s.away&&!b&&<p className="ridge-hint">≋ {s.weather.hint}</p>}
-        {!b&&<details className="ridge-clues ridge-map-details" onToggle={e=>setMapOpen(e.currentTarget.open)}>
-          <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}
-        </details>}
-        {!b && <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         <p className="ridge-feedback" aria-live="polite">{b?.lastEvent??s.note}</p>
-        <div className="ridge-actions" aria-busy={busy}>{list.map(choice=><button type="button" key={choice.id}
-          data-ridge-action={choice.id} disabled={busy||choice.enabled===false} onClick={()=>void send(choice.id)}>
-          <i aria-hidden="true">{glyph[choice.id]??"◇"}</i><span>{choice.label}</span>{(choice.note||!!choice.cost)&&<small>{choice.note??`${choice.cost} сил`}</small>}
-        </button>)}</div>
-        {s.clues.length>0&&<details className="ridge-clues"><summary>Свидетельства · {s.clues.length}</summary><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></details>}
+        {actions}
+        {!b&&<details className="ridge-clues ridge-map-details story094-context" onToggle={e=>setMapOpen(e.currentTarget.open)}>
+          <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}
+        </details>}
+        {s.away&&!b&&(s.weather.hint||actionNotes.length>0)&&<details className="story094-context"><summary>Погода и тропа</summary>
+          {s.weather.hint&&<p className="ridge-hint">≋ {s.weather.hint}</p>}
+          {actionNotes.map(choice=><p key={choice.id} className="ridge-hint"><b>{choice.label}</b> · {choice.note}</p>)}
+        </details>}
+        {!b && <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>}
+        {s.clues.length>0&&<details className="ridge-clues story094-context"><summary>Свидетельства · {s.clues.length}</summary><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></details>}
         {s.consequence&&<p>{s.consequence}</p>}{s.reward&&<p className="ridge-reward inv080 inv080-story-trophy" data-inventory-art={inventoryTheme} data-granted={s.step==="complete"}><RidgeTrophy/><span><small>ТРОФЕЙ{s.step==="complete"?" · ×1":""}</small>{s.reward}</span></p>}
       </>}
     </div>

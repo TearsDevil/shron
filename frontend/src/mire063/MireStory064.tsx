@@ -17,6 +17,7 @@ import arena from "../combat061/art/arena.webp?url";
 import {scene} from "../audio/mixer";
 import "../combat061/combat.css";
 import "./mire.css";
+import {StoryMeters094} from "../ui/StoryVitals094";
 
 
 const enemyArt=(id?:string):EnemyArtId=>id==="bog_wraith"||id==="mavka"||id==="pilot_leech"||id==="pilot_marsh_hunter"?id:"gatekeeper";
@@ -30,6 +31,17 @@ const evidenceArt:Record<string,string>={
  ferryman_name:"/assets/055/crest.png",silt_path:"/assets/042/tracks.webp",
 };
 const icon=(id:string)=>evidenceArt[id]??"/assets/055/starosta_key.png";
+const mireRoute = ["tracks","patrol","backwater","order","sluice"];
+function MireRoute({story}:{story:Mire}){
+ const step=mireRoute.indexOf(story.episode??"");
+ if(step<0)return null;
+ return <ol className="story094-stepper" style={{"--steps":mireRoute.length} as CSSProperties} aria-label="Этапы расследования">
+  {mireRoute.map((id,n)=><li key={id} aria-current={n===step?"step":undefined}
+    data-known={story.visited.includes(id)||undefined} aria-label={n===step?episodic[id]:story.visited.includes(id)?"Посещённый этап":"Неразведанный этап"}>
+    <span aria-hidden="true">{n===step?"Сейчас":"·"}</span>
+  </li>)}
+ </ol>;
+}
 type StoryPulse={revision:number;clue?:string;title:string;icon:string;kind:string;chronicle:boolean;goal:boolean};
 function storyPulse(last:Mire,next:Mire):StoryPulse|undefined{
  const update=(kind:string,title:string,icon:string,clue?:string)=>({kind,title,icon,clue,revision:next.revision,
@@ -267,7 +279,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    story?.status==="return"?(story.combat?.status==="defeat"?"defeat":story.combat?.status==="retreated"?"retreat":undefined):
    story?.atHut&&["report","pending"].includes(story.status)?"home":undefined;
  const landscape=story&&!story.atHut&&!combat&&!prepare?mireLand(story.episode):undefined;
- return <main ref={root} className="combat-shell mire-shell" data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision} data-travel081-mode={landscape?"story":undefined}>
+ const chapter=result?"resolution":landscape?"trail":undefined;
+ const routeJournal=chapter==="trail";
+ return <main ref={root} className="combat-shell mire-shell story-travel094" data-chapter094={chapter} data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision} data-travel081-mode={landscape?"story":undefined}>
   {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy}/>}
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
   {pulse&&!combat&&<StorySignal pulse={pulse}/>}
@@ -287,6 +301,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
    </div>:
   story&&<div className="mire-book">
+   {routeJournal&&<StoryMeters094 vitals={story.vitals}/>}
    <header key={story.episode+":"+story.status} className="mire-cover" style={{"--mire-cover":`url("${cover}")`} as CSSProperties}>
     {isDiscovery&&<img src={portrait} alt="Гатейник"/>}
     {story.activeEnemy&&["aftermath","decision"].includes(story.status)&&<img src={enemyFrame(art,"defeated").url} alt=""/>}
@@ -294,8 +309,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
      {story.episodeData?.text&&!["locked","report","pending","complete","decision","aftermath","return"].includes(story.status)&&<p>{story.episodeData.text}</p>}</div>
    </header>
    {result&&<Outcome084 kind={result} region="mire" enemyId={story.activeEnemy} label={story.combat?.enemy.name??undefined}/>}
-   {story.trophy?.status==="granted"&&<Outcome084 kind="trophy" trophy={story.trophy}/>}
+   {routeJournal&&<MireRoute story={story}/>}
    <Goal story={story} pulse={pulse}/>
+   {routeJournal&&<ChoiceButtons choices={story.choices} busy={blocked} send={send}/>}
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:
     <a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>)}
@@ -305,7 +321,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     {story.epilogue&&<p>{story.epilogue}</p>}</div></aside>}
    {story.trophy&&<section className="mire-trophy inv080 inv080-story-trophy" data-inventory-art={inventoryTheme} data-granted={story.trophy.status==="granted"} aria-label="Сюжетная награда"><img src={trophyArt} alt=""/><div>
     <small>ТРОФЕЙ{story.trophy.status==="granted"?" · ×1":""}</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
-   <ChoiceButtons choices={story.choices} busy={blocked} send={send}/>
+   {!routeJournal&&<ChoiceButtons choices={story.choices} busy={blocked} send={send}/>}
    <Journal story={story} pulse={pulse}/>
   </div>}
  </main>;

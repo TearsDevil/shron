@@ -598,12 +598,12 @@ try {
   await page.getByText(/Идти · Чернолесье/).click();
   await page.getByText("Отступить").waitFor();
   await page.locator(".trip-progress").waitFor();
-  const tripGear=page.locator(".road-hud details").filter({hasText:"Снаряжение и припасы"});
-  assert.equal(await tripGear.evaluate(el=>el.open),false);
-  await tripGear.locator("summary").click();
-  assert.equal(await tripGear.evaluate(el=>el.open),true);
-  await tripGear.locator("summary").click();
-  assert.equal(await tripGear.evaluate(el=>el.open),false);
+  const tripGear=page.getByRole("dialog",{name:"Снаряжение и припасы",exact:true});
+  await tripGear.waitFor({state:"hidden"});
+  await page.getByRole("button",{name:"Снаряжение и припасы",exact:true}).click();
+  await tripGear.waitFor();
+  await tripGear.getByRole("button",{name:"Закрыть снаряжение",exact:true}).click();
+  await tripGear.waitFor({state:"hidden"});
   assert.ok(await page.getByText("Отступить",{exact:true}).isVisible());
   if(process.env.EXPEDITION_STYLE_SHOT)await shot("expedition-event");
   await shot("road");

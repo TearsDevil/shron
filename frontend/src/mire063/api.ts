@@ -1,4 +1,5 @@
 import {localMireHandoff,mire063Preview} from "./bridge";
+import type {StoryVitals094} from "../ui/StoryVitals094";
 import type {Battle} from "../combat061/api";
 
 const path="/v063/mire";
@@ -9,7 +10,7 @@ export type StoryStatus=typeof statuses[number];
 export type Choice={id:string;label:string};
 export type Evidence={id:string;name:string;text?:string;icon?:string;benefit?:string;found:boolean};
 export type Mire={
- viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
+ vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;
  recoverySeconds?:number;atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
  knowledge?:string;epilogue?:string;decisionLabel?:string;combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];

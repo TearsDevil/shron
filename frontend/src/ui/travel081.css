@@ -56,3 +56,6 @@
 .hearth.active-travel081{background:#1a231b}
 .event081-details>summary{min-height:44px;display:flex;align-items:center;color:#ffdd9f;cursor:pointer}
 .event081-details>summary::before{content:"▸";margin-inline-end:7px}.event081-details[open]>summary::before{content:"▾"}
+.travel081-fires{position:absolute;inset:30% 12% 18%;pointer-events:none;background:radial-gradient(circle at 43% 79%,#f2eaaa 1px,#d6e17466 3px,transparent 9px),radial-gradient(circle at 67% 63%,#faf8b7 1px,#d6e17477 2px,transparent 7px),radial-gradient(circle at 57% 47%,#f5f2aa 1px,#d6e17488 3px,transparent 8px);opacity:.37}
+.travel081-stage[data-animate=true] .travel081-fires{animation:travel081-wind 14s ease-in-out infinite alternate,travel081-light 4s ease-in-out infinite alternate}
+.travel081-stage[data-night] .travel082-plane::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#07172b80,#07131a24 55%,#130e185b),radial-gradient(ellipse at 68% 28%,#bee2ff28,transparent 47%)}

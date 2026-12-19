@@ -1,13 +1,14 @@
-import {inventoryTheme,isStoryTrophy} from "./InventoryArt080";
 import {useEffect,useRef,useState} from "react";
-import {Outcome084} from "./Outcome084";
 import {Goods} from "./Artwork";
+import {isStoryTrophy} from "./InventoryArt080";
 import "../styles/expedition-return.css";
+
+type ReturnLoot={code:string;name:string;quantity:number;rarity?:string};
 
 export type ReturnSummary={
   revision:number;
   location:string;
-  loot:{code:string;name:string;quantity:number}[];
+  loot:ReturnLoot[];
   defeated:boolean;
   lostOnReturn:number;
   credited:boolean;
@@ -15,56 +16,113 @@ export type ReturnSummary={
   mireOutcome?:string;
   transactionId?:string;
   community?:{code:string;quantity:number};
+  journey?:{visited:number;solved?:number;limit?:number;hpLost?:number;staminaSpent?:number;spent?:Record<string,number>};
 };
+
+const art={
+  return_home:"/assets/01_izba_day.jpg",
+  defeat:"/assets/042/bg_night_thicket.webp",
+  retreat:"/assets/042/bg_rotting_marsh.webp",
+};
+const outcomes:Readonly<Record<string,string>>={
+  A_FULL:"Добыта весть и сырьё", B_PARTIAL:"Ранение и часть добычи",
+  C_RETREAT:"Отступление с гати", D_DEFEAT:"Поражение в трясине",
+};
+const rarities:Readonly<Record<string,string>>={
+  TRASH:"Низкое качество",COMMON:"Обычный",FINE:"Добротный",ENCHANTED:"Зачарованный",MYTHIC:"Мифический",
+  RARE:"Редкий", // confirmed hunt reward descriptor, distinct from inventory quality
+};
+
+function ReturnBackdrop({kind}:{kind:keyof typeof art}){
+  const [fallback,setFallback]=useState(false);
+  const optional=import.meta.env.VITE_SHRON_BESTIARY084_ART==="1"||import.meta.env.VITE_OUTCOME084_PRIVATE_ART==="1";
+  const image=optional&&!fallback?"/assets/outcome084-private/outcome_"+kind+".webp":art[kind];
+  return <img key={image} className="return-landscape" src={image} decoding="async" alt=""
+    onError={e=>{if(optional&&!fallback)setFallback(true);else e.currentTarget.hidden=true}}/>;
+}
 
 export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
   summary:ReturnSummary; onClose:()=>void; onOpenBackpack:()=>Promise<void>;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const close=useRef<HTMLButtonElement>(null);
+  const busy=useRef(false);
   const [loading,setLoading]=useState(false);
   const [failed,setFailed]=useState(false);
-  const [skipReveal,setSkipReveal]=useState(false);
-  useEffect(()=>setSkipReveal(false),[summary.revision]);
   useEffect(()=>{
     const node=dialog.current;
     if(!node)return;
     const previous=document.activeElement;
     if(!node.open)node.showModal();
-    close.current?.focus();
+    close.current?.focus({preventScroll:true});
     return ()=>{if(node.open)node.close(); if(previous instanceof HTMLElement&&previous.isConnected)previous.focus()};
   },[]);
   const injury=summary.defeated||summary.injured;
-  const badge=summary.mireOutcome?({
-    A_FULL:"Добыта весть и сырьё", B_PARTIAL:"Ранение и часть добычи",
-    C_RETREAT:"Отступление с гати", D_DEFEAT:"Поражение в трясине",
-  } as Record<string,string>)[summary.mireOutcome]:injury?"Ранение":summary.loot.length?"Добыча доставлена":"Возврат без добычи";
-  const trophy=summary.loot.find(item=>item.quantity>0&&isStoryTrophy(item.code));
+  const kind=summary.defeated||summary.mireOutcome==="D_DEFEAT"?"defeat":summary.mireOutcome==="C_RETREAT"?"retreat":"return_home";
+  const loot=summary.loot.filter(item=>item.quantity>0);
+  const badge=(summary.mireOutcome&&outcomes[summary.mireOutcome])||(injury?"Ранение":loot.length?"Добыча доставлена":"Возврат без добычи");
+  // For old receipts, show only the canonical return facts. No synthetic cost, combat damage,
+  // travelled stages or rarity are inferred from the current character or item price.
+  const journey=summary.journey;
+  const spent=Object.entries(journey?.spent??{}).filter(([,quantity])=>quantity>0);
+  const hasCosts=(journey?.hpLost??0)>0||(journey?.staminaSpent??0)>0||spent.length>0;
+  const foundClue=summary.mireOutcome==="A_FULL"||summary.mireOutcome==="B_PARTIAL";
+
   async function openBag(){
-    if(loading)return;
-    setLoading(true);setFailed(false);
-    try{await onOpenBackpack()}catch{setFailed(true);setLoading(false)}
+    if(busy.current)return;
+    busy.current=true;setLoading(true);setFailed(false);
+    try{await onOpenBackpack()}catch{setFailed(true)}finally{busy.current=false;setLoading(false)}
   }
-  return <dialog ref={dialog} data-inventory-art={inventoryTheme} className={"return-dialog inv080 inv080-loot"+(injury?" return-injured":"")} aria-labelledby="return-title"
-    onCancel={event=>{event.preventDefault();if(!loading)onClose()}}>
-    <div className="return-card" data-skip-reveal={skipReveal}>
-      <Outcome084 kind={summary.defeated||summary.mireOutcome==="D_DEFEAT"?"defeat":summary.mireOutcome==="C_RETREAT"?"retreat":"home"} label={summary.location} compact/>
-      <div className="return-heading"><span>{badge}</span><h2 id="return-title">Вернулся в схрон</h2><p>{summary.location}{summary.credited?" · Маршрут зачтён":""}</p></div>
-      <div className="return-scroll">
-        {trophy&&<Outcome084 kind="trophy" trophy={trophy}/>}
-        <section><h3>В рюкзаке</h3>
-          {summary.loot.length?<ul className="return-loot">{summary.loot.map((item,index)=><li data-trophy={isStoryTrophy(item.code)} key={item.code} style={{animationDelay:Math.min(index,8)*65+"ms"}}>
-            <Goods code={item.code} name={item.name}/><b>×{item.quantity}</b>{isStoryTrophy(item.code)&&<small>Сюжетный трофей</small>}
-          </li>)}</ul>:<p>Ничего не принесено.</p>}
+  return <dialog ref={dialog} className="return-dialog return094" data-return-outcome={kind} aria-labelledby="return-title"
+    onCancel={event=>{event.preventDefault();if(!busy.current)onClose()}}>
+    <div className="return-card">
+      <header className="return-heading">
+        <ReturnBackdrop key={kind} kind={kind}/>
+        <div className="return-caption"><small>Итоги пути</small><h2 id="return-title">Вернулся в схрон</h2><p>{badge}</p></div>
+      </header>
+      <div className="return-scroll" tabIndex={0} role="region" aria-label="Итоги путешествия">
+        <div className="return-trail" aria-label="Пройденный путь">
+          <span><i aria-hidden="true">◈</i><b>{summary.location}</b></span>
+          <span className="return-trail-line" aria-hidden="true"/>
+          <span><i aria-hidden="true">⌂</i><b>Схрон</b></span>
+          {(summary.credited||journey)&&<small>
+            {summary.credited&&<span>Маршрут зачтён</span>}
+            {journey&&<span>{journey.solved!==undefined&&journey.limit!==undefined?`Этапы: ${journey.solved} / ${journey.limit}`:`Событий в пути: ${journey.visited}`}</span>}
+          </small>}
+        </div>
+        <section>
+          <h3>В рюкзаке</h3>
+          {loot.length?<ul className="return-loot">{loot.map(item=>{
+            const story=isStoryTrophy(item.code);
+            const rarity=item.rarity?.toUpperCase();
+            const grade=rarity&&Object.hasOwn(rarities,rarity)?rarities[rarity]:undefined;
+            return <li data-trophy={story||undefined} key={item.code}>
+              <Goods code={item.code} name={item.name} rarity={grade?rarity:undefined}/>
+              <b className="return-units">×{item.quantity}</b>
+              {(story||grade)&&<small>{story?"Сюжетный трофей":grade}</small>}
+            </li>;
+          })}</ul>:<p>Ничего не принесено.</p>}
         </section>
-        {summary.community&&<section><h3>В общий ларь</h3><Goods code={summary.community.code}/> ×{summary.community.quantity}</section>}
-        {(summary.lostOnReturn>0||injury)&&<section><h3>Потери при возвращении</h3>
-          {summary.lostOnReturn>0&&<p>Утеряно сырья: {summary.lostOnReturn} ед.</p>}
-          {injury&&<p>{summary.defeated?"Ты ранен. Отдохни у печи перед следующим выходом.":"Ты ранен. Проверь прочность снаряжения перед следующим выходом."}</p>}
+        {summary.community&&summary.community.quantity>0&&<section>
+          <h3>В общий ларь</h3>
+          <div className="return-share"><Goods code={summary.community.code}/><b>×{summary.community.quantity}</b></div>
         </section>}
+        {hasCosts&&<section className="return-loss">
+          <h3>Расход в пути</h3>
+          <div className="return-costs">
+            {(journey?.hpLost??0)>0&&<p><b>−{journey?.hpLost}</b> здоровья</p>}
+            {(journey?.staminaSpent??0)>0&&<p><b>−{journey?.staminaSpent}</b> сил</p>}
+            {spent.map(([code,quantity])=><div className="return-share" key={code}><Goods code={code}/><b>−{quantity}</b></div>)}
+          </div>
+        </section>}
+        {(summary.lostOnReturn>0||injury)&&<section className="return-loss">
+          <h3>Потери при возвращении</h3>
+          {summary.lostOnReturn>0&&<p>Утеряно сырья: {summary.lostOnReturn} ед.</p>}
+          {injury&&<p>{summary.defeated?"Герой ранен. Отдохни перед новым выходом.":"Герой ранен."}</p>}
+        </section>}
+        {foundClue&&<section className="return-discovery"><h3>Сюжетная находка</h3><p>Весть с межевой сваи. Расскажи о ней Бориславу.</p></section>}
         {failed&&<p role="status">Не удалось обновить рюкзак. Попробуй ещё раз.</p>}
       </div>
-      {summary.loot.length>1&&!skipReveal&&<button type="button" className="inv080-skip" onClick={()=>setSkipReveal(true)}>Показать сразу</button>}
       <nav className="return-actions" aria-label="После похода">
         <button type="button" disabled={loading} onClick={()=>void openBag()}>{loading?"Открываем…":"Открыть рюкзак"}</button>
         <button type="button" disabled={loading} ref={close} onClick={onClose}>Закрыть</button>

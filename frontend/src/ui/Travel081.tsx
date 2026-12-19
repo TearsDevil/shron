@@ -55,7 +55,7 @@ function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:stri
     <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onError={()=>failStep(true)} decoding="async"/></>}
  </span>;
 }
-export function JourneyStage({land,scene,preset,move=false,fallback}:{land?:Land;scene?:string;preset?:string;move?:boolean;fallback?:string}){
+export function JourneyStage({land,scene,phase,preset,move=false,fallback}:{land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string}){
  const visible=useVisible();
  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
  useEffect(()=>{
@@ -66,6 +66,8 @@ export function JourneyStage({land,scene,preset,move=false,fallback}:{land?:Land
  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  const lightweight=connection?.saveData||/2g/.test(connection?.effectiveType??"");
  const animate=visible&&!reduce&&!lightweight;
+ const night=phase?.toLowerCase()==="night"||scene==="night_thicket";
+ const swamp=land?.startsWith("swamp")||scene==="rotting_marsh";
  const [failedSource,failSource]=useState<string>();
  const [shownSource,showSource]=useState<string>();
  const privateSource=privateArt&&land?stem("travel_"+names[land]):undefined;
@@ -78,14 +80,14 @@ export function JourneyStage({land,scene,preset,move=false,fallback}:{land?:Land
   "--hero-h":place.height*100+"%",
  } as CSSProperties;
  const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
- return <div className="travel081-stage" data-land={land} data-animate={animate} aria-hidden="true">
+ return <div className="travel081-stage" data-land={land} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} aria-hidden="true">
    <div className="travel082-plane" style={plane}>
    <img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
     onLoad={()=>showSource(presented)} onError={()=>{if(usingPrivate)failSource(presented);}}/>
    <i className="travel081-haze"/>
    {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
    {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
-   <i className="travel081-dust"/>
+   {!lightweight&&<i className={swamp?"travel081-fires":"travel081-dust"}/>}
    {shownSource===presented&&<Hero key={preset??fallback} preset={preset} fallback={fallback} move={move&&animate}/>}
    {!lightweight&&privateArt&&fg&&<img className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
    </div>
@@ -98,8 +100,9 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
  const cut=description.length>230?description.lastIndexOf(" ",210):-1;
  const [failed,setFailed]=useState(false);
  useEffect(()=>setFailed(false),[primary]);
+ const fallbackSafe=background(scene);
  return <section className="event081-panel" data-event-id={id} aria-label={title||"Событие в пути"}>
-  <figure><img src={!failed&&primary?primary:background(scene)} alt="" width={1152} height={864} decoding="async" onError={()=>setFailed(true)}/></figure>
+  <figure><img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/></figure>
   {title&&<h2>{title}</h2>}
   {cut>0?<><p>{description.slice(0,cut)}…</p><details className="event081-details"><summary>Подробнее</summary><p>{description}</p></details></>:<p>{description}</p>}
   {sign&&<small className="omen">{sign}</small>}
