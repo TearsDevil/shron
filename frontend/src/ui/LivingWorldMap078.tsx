@@ -99,7 +99,10 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
      if(base)place(backdrop,base,W/2,H/2,W);
      for(const [i,p] of points.entries())place(landmarks,rest[i],p.x*W,p.y*H,p.w,p.anchor);
      if(rest.slice(0,3).every(Boolean))fallbackStructures.visible=false;
-     for(let i=0;i<3;i++)place(fog[i],rest[3+i%2],W/2,360+i*324,W*1.35);
+     for(let i=0;i<3;i++){
+      const veil=place(fog[i],rest[3+i%2],W/2,330+i*365,W*1.30);
+      if(veil)veil.alpha=[.21,.17,.27][i];
+     }
      place(smoke,rest[5],0,0,124,.86);
      setRender(base?"private-art":"pixi");
      if(!app.ticker.started)app.render();
@@ -124,9 +127,10 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
      const q=points[index]; if(strength>.01) for(let j=0;j<5;j++)
       lockedMist.ellipse(W*q.x+Math.sin(k/8+j)*33,H*q.y-35+j*9,99+j*15,56).fill({color:0x8cafa6,alpha:strength*.11});
     }
-    const sx=points[0].x*W+28,sy=points[0].y*H-130;
+    const sx=points[0].x*W-21,sy=points[0].y*H-116;
     smoke.position.set(sx+Math.sin(k/3)*17,sy-(k*13)%48);smoke.alpha=.64-(k*.14)% .45;
-    particles.clear().circle(sx-26,sy+96,10).fill({color:0xe9a75e,alpha:.32+Math.sin(k*2)*.08});
+    particles.clear().ellipse(336,654,14,9).fill({color:0xe9a75e,alpha:.18+Math.sin(k*2)*.07});
+    particles.ellipse(369,664,10,7).fill({color:0xedb068,alpha:.16+Math.sin(k*2+.6)*.06});
     for(let i=0;i<5;i++){
      const life=(k*.23+i*.23)%1;
      particles.ellipse(sx+life*36,sy-life*78,10+life*27,6+life*13).fill({color:0xb8c9bc,alpha:.15*(1-life)});
