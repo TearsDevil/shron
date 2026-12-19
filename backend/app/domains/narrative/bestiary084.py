@@ -12,6 +12,7 @@ class Profile:
     lore: str
     guide: str
     trophy: dict[str, str] | None = None
+    repeatable: bool = True
 
 
 _mire = {
@@ -30,13 +31,13 @@ _ridge = {
 }
 PROFILE_LIST = (
     Profile("shishiga", "Шишига", "Взъерошенная лесная нежить, путающая тропы на опушке.",
-            "Удар требует сил. Возьми исправное оружие или отступи, пока не иссякли силы."),
-    *(Profile(key, enemies_063.PROFILES[key]["name"], lore, enemies_063.PROFILES[key]["note"])
+            "Удар требует сил. Возьми исправное оружие или отступи, пока не иссякли силы.", repeatable=False),
+    *(Profile(key, enemies_063.PROFILES[key]["name"], lore, enemies_063.PROFILES[key]["note"], repeatable=False)
       for key, lore in _mire.items()),
     Profile(mire063.BOSS, gatekeeper_063.NAME, "Смотритель старой гати не покинул переправу.",
-            "Береги силы для замахов. Не бей тяжёлым ударом в выставленный щит.", mire063.TROPHY),
+            "Береги силы для замахов. Не бей тяжёлым ударом в выставленный щит.", mire063.TROPHY, repeatable=False),
     *(Profile(key, ridge_067.PROFILES[key][0], lore, guide,
-              ridge067.TROPHY if key == ridge_067.BOSS else None)
+              ridge067.TROPHY if key == ridge_067.BOSS else None, repeatable=False)
       for key, (lore, guide) in _ridge.items()),
 )
 PROFILES = {profile.id: profile for profile in PROFILE_LIST}
@@ -74,12 +75,14 @@ def view(observations: dict | None, owned: set[str]) -> dict:
             continue
         wins = progress.get("wins", 0)
         won = wins > 0
+        guide_at, study_at = (3, 5) if profile.repeatable else (1, 1)
         row = dict(id=profile.id, known=True, title=profile.title,
                    encountered=True, victory=won, encounters=encounters,
-                   wins=wins, studied=wins >= 5)
+                   wins=wins, studied=wins >= study_at, repeatable=profile.repeatable,
+                   guideAt=guide_at, studyAt=study_at)
         if won:
             row["lore"] = profile.lore
-        if wins >= 3:
+        if wins >= guide_at:
             row["guide"] = profile.guide
         if won and profile.trophy:
             row["trophy"] = {**profile.trophy, "owned": profile.trophy["code"] in owned}
