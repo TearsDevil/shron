@@ -1,3 +1,4 @@
+import {JourneyStage,EventPanel081,edgeLand} from "./Travel081";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {Talk} from "./Talk";
@@ -44,6 +45,7 @@ type Story = {
 export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
+  const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const [worldMapOpen,setWorldMapOpen]=useState(false);
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
@@ -300,9 +302,10 @@ export function MobileShell030() {
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
-  if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge}/></Suspense>;
-  if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
-  return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
+  if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>;
+  if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>;
+  return <main aria-busy={busy} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
+    {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
       <LivingWorldMap token={token} home={()=>setWorldMapOpen(false)} trails={()=>{setWorldMapOpen(false);prepare(true);}} busy={busy}
         mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{setWorldMapOpen(false);enterMire();}}}
@@ -342,7 +345,7 @@ export function MobileShell030() {
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
     {error && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
-    {state?.edge ? <Forest edge={state.edge} send={command} busy={busy}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? <Forest edge={state.edge} send={command} busy={busy} activeTravel={state.done}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
@@ -439,12 +442,12 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    </div>}
  </div>
 }
-type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
+type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
   visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
   bag:Record<string,{name:string;qty:number}>;
   event?:{id?:string;clueId?:string;description:string;title?:string;sign?:string;choices:{id:string;label:string;stamina_cost:number;risk?:string;unavailable?:string;supplies?:Record<string,number>}[]}}
-function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean}){
+function Forest({edge:e,send,busy,activeTravel}:{edge:Edge;send:(a:string)=>void;busy:boolean;activeTravel:boolean}){
  const art=mireEncounterArt(e.event?.id);
  const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
@@ -462,8 +465,8 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
        {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
      </ExpeditionFold>;
- return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} key={e.event?.title||e.visited.length}>
-   {(e.road||e.area)&&<div className={"journey-landscape"+(art?" mire-pile":"")} aria-hidden="true">
+ return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")+(activeTravel&&e.event?" event081-active":"")} data-travel081-mode={activeTravel?"turns":undefined} data-route-scene={e.scene} key={e.event?.title||e.visited.length}>
+   {(e.road||e.area)&&(!activeTravel||!!art&&!e.event)&&<div className={"journey-landscape"+(art?" mire-pile":"")} aria-hidden="true">
      {art&&<img src={art} width={768} height={1024} alt=""/>}
    </div>}
    {e.road && !e.mire && <div className="road-hud">
@@ -473,9 +476,13 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
      <small>Ран {e.wounds}{e.bleed?" · Кровотечение":""}{e.curse?" · Проклятие на "+e.curse+" шага":""}</small>
      {gearFold}
    </div>}
+   {activeTravel&&!e.road&&e.visited.length>0&&<small className="travel081-progress">Исследовано мест: {e.visited.length}</small>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
    {e.notice && <p role="status" className="road-notice">{e.notice}</p>}
-   {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
+   {e.enemy>0?<><h2>{e.enemyName||"Шишига"} · ♥ {e.enemy}</h2>{btn("strike","Ударить",2)}</>:e.event?activeTravel?<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.scene} priority={art}>
+    {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
+    <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies,c.unavailable))}</div>
+   </EventPanel081>:<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      {e.mire ? <p className="expedition-scene-text">{e.event.description}</p> : e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
        <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
        : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>

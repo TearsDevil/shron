@@ -1,0 +1,55 @@
+.travel081-stage{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;background:#1a231b;z-index:-1}
+.travel081-stage img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.travel081-stage [hidden]{display:none}
+.travel081-stage .travel081-bg{object-position:center 55%}
+.travel081-stage .travel081-near{object-position:center bottom;transform:scale(1.05);transform-origin:center bottom}
+.travel081-haze,.travel081-cloud,.travel081-dust,.travel081-glow{position:absolute;pointer-events:none}
+.travel081-haze{inset:25% -22% 12%;background:radial-gradient(ellipse at 42% 60%,#c6cab252 3%,transparent 58%),radial-gradient(ellipse at 95% 70%,#e0e5e53c 2%,transparent 38%)}
+.travel081-cloud{inset:3% -20% 58%;background:radial-gradient(ellipse at 44% 15%,#d1e5eb4a,transparent 58%)}
+.travel081-glow{inset:30% 22% 27%;background:radial-gradient(ellipse at 83% 63%,#e5b15759,transparent 14%)}
+.travel081-dust{inset:19% 10% 12%;background:radial-gradient(circle at 20% 63%,#d2c68d9c 1px,transparent 2px),radial-gradient(circle at 78% 39%,#d2cc9caa 1px,transparent 2px),radial-gradient(circle at 54% 26%,#d2cc9c9c 1px,transparent 2px)}
+.travel081-stage[data-animate=true] .travel081-haze{animation:travel081-wind 23s ease-in-out infinite alternate}
+.travel081-stage[data-animate=true] .travel081-cloud{animation:travel081-wind 38s ease-in-out infinite alternate-reverse}
+.travel081-stage[data-animate=true] .travel081-near{animation:travel081-near 12s ease-in-out infinite alternate}
+.travel081-stage[data-animate=true] .travel081-glow{animation:travel081-light 3s ease-in-out infinite alternate}
+.travel081-stage[data-animate=true] .travel081-dust{animation:travel081-wind 13s ease-in-out infinite alternate}
+.travel081-hero{position:absolute;left:48%;top:33%;width:clamp(54px,23vw,126px);height:clamp(80px,35vw,166px);transform:translateX(-50%);filter:drop-shadow(0 6px 6px #100e08bb)}
+.travel081-hero img{object-fit:contain;object-position:center bottom}
+.travel081-hero[data-walk=true] .travel081-idle{opacity:0}
+.travel081-step-one{animation:travel081-step .9s steps(1,end) infinite}
+.travel081-step-two{animation:travel081-step .9s -.45s steps(1,end) infinite}
+@keyframes travel081-step{0%{opacity:1}50%{opacity:0}}
+@keyframes travel081-wind{from{transform:translate3d(-6%,0,0)}to{transform:translate3d(9%,3%,0)}}
+@keyframes travel081-near{from{transform:translate3d(-1.5%,0,0) scale(1.05)}to{transform:translate3d(1.5%,0,0) scale(1.05)}}
+@keyframes travel081-light{from{opacity:.34}to{opacity:.85}}
+.travel081-scout{position:relative;isolation:isolate;min-height:var(--tg-viewport-stable-height,100dvh);display:flex;flex-direction:column;justify-content:space-between;color:#fff4d8;background:#18231b;font:16px/1.35 Georgia,serif;padding:calc(12px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 12px calc(13px + max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)))}
+.travel081-scout::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#15140ceb 0%,transparent 42%,#12110dda 94%)}
+.travel081-scout-head,.travel081-scout-control{text-shadow:0 2px 3px #110c07}
+.travel081-scout-head h1{font-size:clamp(23px,6vw,34px);margin:2px 0}
+.travel081-scout-control{background:#1c160de0;padding:12px;border:1px solid #a68b59;border-radius:14px;display:grid;gap:7px}
+.travel081-scout-control p{margin:0}
+.travel081-scout progress{width:100%;height:9px;accent-color:#e3ba71}
+.travel081-scout button{min-height:47px;font:inherit;color:#fff4dc;border:1px solid #ac925d;background:linear-gradient(#6f512b,#312517);border-radius:8px}
+.travel081-scout button:disabled{opacity:.64}
+.woodland>.travel081-stage~.forest:not(.event081-active){background:#211909e5}
+.woodland>.travel081-stage~.forest .journey-landscape:not(.mire-pile){height:0;border:0;margin:0}
+.event081-panel{margin:0;color:#ffefcf;min-width:0}
+.event081-panel figure{margin:0 0 7px;overflow:hidden;border-radius:12px;border:1px solid #b49763;background:#272318}
+.event081-panel figure img{display:block;width:100%;height:clamp(93px,29vw,176px);object-fit:cover;object-position:center 53%}
+.event081-panel p{margin:.32em 0;line-height:1.35}
+.event081-panel .omen{display:block;margin:5px 0 6px;line-height:1.3}
+.woodland .forest.event081-active{background:#21190fec}
+.woodland .forest .road-notice{margin:4px 0;padding:7px 8px;line-height:1.3}
+.ridge-journey[data-travel081-mode=story],.mire-shell[data-travel081-mode=story]{position:relative;isolation:isolate}
+.ridge-journey[data-travel081-mode=story] .ridge-body,.mire-shell[data-travel081-mode=story] .mire-book{background:#171c18bb}
+.ridge-journey[data-travel081-mode=story] .ridge-frame[data-watch=true] .ridge-landscape{background-size:cover;background-position:center}
+@media (max-height:620px){.travel081-hero{top:29%;max-height:99px}.event081-panel figure img{height:clamp(82px,24vw,130px)}}
+@media (prefers-reduced-motion:reduce){.travel081-stage *{animation:none!important}}
+.ridge-journey[data-travel081-mode=story]{background:transparent}
+.mire-shell[data-travel081-mode=story][data-view=prep]{background:transparent}
+.event081-watch-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+.hearth.active-travel081{background:#1a231b}
+.hearth.active-travel081 .travel081-stage .travel081-hero{top:29%}
+@media (max-height:620px){.hearth.active-travel081 .travel081-stage .travel081-hero{top:25%;max-height:84px}}
+.event081-details>summary{min-height:44px;display:flex;align-items:center;color:#ffdd9f;cursor:pointer}
+.event081-details>summary::before{content:"▸";margin-inline-end:7px}.event081-details[open]>summary::before{content:"▾"}

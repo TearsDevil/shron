@@ -50,6 +50,7 @@ export interface ResidentPublic {
   id: string;
   name: string;
   appearance?: { preset?: string };
+  gender?: "MALE" | "FEMALE";
   avatar_variant: number;
   room_location: string;
   pos_x: number;

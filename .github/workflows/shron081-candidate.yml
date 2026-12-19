@@ -1,0 +1,107 @@
+name: SHR-DEV-081 Candidate checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: shron081-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  public-client:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      ENABLE_RIDGE067: 'true'
+      MIRE063_MODE: 'on'
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Public fallback build (no private assets)
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node --test qa/shron081_public_contract.test.mjs
+          (cd frontend && npm ci && npm run build)
+          test ! -f frontend/dist/mire063.html
+          test ! -f frontend/dist/combat061.html
+          test -z "$(find frontend/dist -type d -iname '*-private' -print)"
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+          VITE_SHRON_VOICES072: '1'
+      - name: Fallback smoke, three mobile viewports
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          npm install --no-save playwright-core
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58081 > "$RUNNER_TEMP/shron081-api.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58081/ready
+          CHROME="$(command -v google-chrome)" node qa/shron081_public_smoke.mjs
+
+  server-regressions:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: test
+      MIRE063_MODE: 'on'
+      ENABLE_VOICES072: 'true'
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Authoritative route, clock, rewards, crafting and storage
+        working-directory: backend
+        run: |
+          pip install .
+          alembic upgrade head
+          pytest -o addopts= -q -rs --junitxml="$RUNNER_TEMP/shron081.xml"             tests/test_craft_043.py tests/test_expeditions045.py tests/test_stores053.py             tests/test_package5_integration.py tests/test_mire060.py tests/test_mire063.py             tests/test_ridge067_integration.py tests/test_ridge076_mode.py             tests/test_ridge_067_battle.py tests/test_ridge_weather067.py tests/test_voices072.py             tests/test_build_assets.py
+          python - "$RUNNER_TEMP/shron081.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          suite = ET.parse(sys.argv[1]).find("testsuite").attrib
+          assert int(suite["tests"]) >= 30 and int(suite["skipped"]) == 0, suite
+          PY
