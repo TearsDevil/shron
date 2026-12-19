@@ -1,6 +1,7 @@
 """Authoritative, character-private ordinary hunts."""
 from collections import Counter
 from copy import deepcopy
+import logging
 from secrets import randbelow
 import time
 from uuid import UUID
@@ -18,12 +19,22 @@ from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 a
 from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, mire063, ridge067, survival
+from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, mire063, ridge067, sparks090, survival
 from app.models.game import Character, CharacterStatus, Hut, ItemCategory
 from app.ws.manager import ws_manager
 
 router = APIRouter(prefix="/v087/hunt", tags=["Охота"])
 SUPPLY_CAP = 3
+logger = logging.getLogger(__name__)
+
+
+def shadow(call, *args):
+    # Optional observation must not change the route response on an experimental error.
+    try:
+        return call(*args)
+    except Exception:
+        logger.warning("SHR-TECH-090 shadow observation omitted", exc_info=False)
+        return None
 
 
 class Command(BaseModel):
@@ -73,6 +84,9 @@ def public(char, raw, saved, items, url, *, applied=False):
             "enemies": [{"id": foe, "name": hunt.label(foe), "region": region, "trophyProgress":trophy(foe)}
                         for foe, region in hunt.REGIONS.items() if available[region]],
             "supplies": [], "applied": applied, "note": saved.get("note", "")}
+    if sparks090.enabled(url):
+        if (projection := shadow(sparks090.hunt_view, raw, sparks090.server_now())) is not None:
+            data["shadow090"] = projection
     if status == "idle":
         data["blocked"] = blocked(char, raw)
         data["supplies"] = [supplies_062.describe(item) for item in items if candidate(item)]
@@ -124,7 +138,7 @@ async def state(response: Response, user_id: UUID = UserId, db: AsyncSession = D
     return public(char, raw, hunt.current(raw), await owned(db, char.id), db.get_bind().url)
 
 
-async def finish(db, char, raw, saved, status, note):
+async def finish(db, char, raw, saved, status, note, *, previous_hp=None):
     now = int(time.time())
     char.status = CharacterStatus.IDLE
     char.room_location = "izba"
@@ -139,6 +153,10 @@ async def finish(db, char, raw, saved, status, note):
     if drop := await trophies.settle(db, char, raw, saved, status):
         loot.append(drop)
     saved.update(status=status, note=note, receipt={"loot": loot})
+    if sparks090.enabled(db.get_bind().url):
+        if (observation := shadow(sparks090.hunt_result, raw, saved, status,
+                                  sparks090.server_now(), previous_hp)) is not None:
+            raw[sparks090.KEY] = observation
 
 
 def selected_items(items, picks, region):
@@ -248,7 +266,7 @@ async def combat_turn(db, char, raw, saved, items, body):
             if advice:
                 note += f" {advice}"
             note += " Восстановись у печи."
-        await finish(db, char, raw, saved, status, note)
+        await finish(db, char, raw, saved, status, note, previous_hp=battle.get("hp"))
 
 
 
@@ -287,6 +305,10 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         saved.update(status="tracks", region=region, enemy=body.enemyId, roll=randbelow(100),
                      selected={str(k):v for k,v in picks.items()}, dailyDay=stamp,
                      dailyUsed=hunt.DAILY_CAP-left+1, note="Впереди свежий след. Как подойти?")
+        if sparks090.enabled(url):
+            if (mark := shadow(sparks090.hunt_start, raw, saved["revision"] + 1,
+                               sparks090.server_now())) is not None:
+                saved[sparks090.MARK] = mark
         survival.interrupt_bed_sleep(raw)
         char.status = CharacterStatus.EXPEDITION
     elif action == "dismiss":

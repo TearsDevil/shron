@@ -1,0 +1,46 @@
+name: SHR-TECH-090 shadow receipt and isolated PostgreSQL
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: sparks090-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: true
+jobs:
+  shadow:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'tech/090-shadow-sparks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Simulate the economy invariants
+        run: python qa/sparks090_economy.py --self-test
+      - name: Test shadow, release contract and existing hunt paths
+        run: |
+          python qa/release_contract085.py
+          cd backend
+          pip install .
+          alembic upgrade head
+          pytest -o addopts= -q --junitxml=/tmp/sparks090.xml tests/test_sparks090_model.py tests/test_sparks090_hunt.py tests/test_hunt087.py tests/test_hunt090a_pause.py tests/test_hunt090a_economy.py tests/test_hunt_trophies088.py tests/test_bestiary087_hunts.py
+          python -c 'from xml.etree import ElementTree as E; d=E.parse("/tmp/sparks090.xml").find("testsuite").attrib; assert int(d["tests"]) >= 35 and int(d["skipped"]) == 0, d'
