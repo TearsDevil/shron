@@ -13,7 +13,7 @@ from app.api.mire_063 import gear_rows, here, require
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
-from app.domains.world import mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.domains.world import hunt087, mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 from app.ws.manager import ws_manager
 
@@ -197,6 +197,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             hut=await db.get(Hut,hut_id,with_for_update=True)
     char = await load_character(db,user_id,lock=True)
     raw = dict(char.narrative or {})
+    require(not hunt087.away(raw), "Сначала заверши охоту")
     mode = mode_for(db, raw)
     require(ch.branch(raw),"Сначала отчитайся после Гатейника")
     s = ch.copy_state(raw)
