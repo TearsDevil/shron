@@ -1,3 +1,4 @@
+import { ArtMark } from "./InventoryArt080";
 import {useState} from "react";
 import {Goods} from "./Artwork";
 import {request} from "../api/client";
@@ -43,13 +44,14 @@ export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;re
   ];
   const ids=selected?resolve(selected):[];
   const blockers=selected?status(selected,ids):[];
+  const needs=selected?[...new Set(selected.slots.filter((code):code is string=>!!code))].map(code=>({code,have:resources.filter(i=>i.template_code===code).reduce((n,i)=>n+i.quantity,0),need:selected.slots.filter(i=>i===code).length})):[];
   return <div className="practice bench-practice">
     <div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><button key={j.id} type="button" aria-label={j.name}
       disabled={busy} aria-pressed={j.id===activeJob.id} onClick={()=>{choose(j.id);select("")}}>
       <img alt="" src={"/assets/043/"+j.id+".webp"}/></button>)}</div>
     <div className="bench-trade"><strong>{activeJob.name} · {activeJob.rank}</strong>
       {!!activeJob.target&&<small>Опыт {activeJob.xp}/{activeJob.target}</small>}</div>
-    <div className="patterns" role="group" aria-label="Рецепты">
+    <div className="patterns inv080-recipes" role="group" aria-label="Рецепты">
       {recipes.map(r=>{
         const [reason]=status(r,resolve(r));
         return <button key={key(r)} type="button" disabled={busy} aria-pressed={selected===r} onClick={()=>select(key(r))}>
@@ -60,15 +62,15 @@ export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;re
       })}
     </div>
     {selected?<section className="pattern bench-plan" aria-label="Выбранный рецепт">
-      <header className="bench-product">
+      <div className="inv080-craft-layout"><header className="bench-product">
         <Goods code={selected.code} name={selected.name}/>
         <small className="bench-forecast">Прогноз качества {selected.low}–{selected.high}{forecast(selected)?" · "+forecast(selected):""}</small>
       </header>
-      <ul className="ingredients" aria-label="Материалы">{selected.slots.map((code,i)=>code&&
-        <li key={i} data-missing={!ids[i]}>
-          <Goods code={code} name={selected.parts[selected.slots.slice(0,i).filter(Boolean).length]}/>
-          <small>{ids[i]?"✓":"−"} {resources.filter(item=>item.template_code===code).reduce((n,item)=>n+item.quantity,0)} в сумке · нужно {selected.slots.filter(part=>part===code).length}</small>
-        </li>)}</ul>
+      <ul className="ingredients" aria-label="Материалы">{needs.map(({code,have,need})=>
+        <li key={code} data-missing={have<need}>
+          <Goods code={code}/>
+          <small>{have<need?<><ArtMark asset="craft_material_missing"/>Не хватает · </>:null}{have} / {need}</small>
+        </li>)}</ul></div>
       {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
       <button type="button" className="iron-btn bench-submit" disabled={busy||blockers.length>0}
         onClick={()=>craft(ids)}>{busy?"Собираем…":"Смастерить предмет"}</button>
