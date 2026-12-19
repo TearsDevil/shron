@@ -1,3 +1,4 @@
+import {createPortal} from "react-dom";
 import { ArtMark } from "./InventoryArt080";
 import {useState} from "react";
 import {Goods} from "./Artwork";
@@ -21,7 +22,7 @@ export function forecast(r:Pattern,amber=false){
   const key=f.key==="dmg_max"?"Макс. урон":labels[f.key];
   return key+" "+Math.round(f.minimum)+"–"+Math.round(f.maximum);
 }
-export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[])=>void}){
+export function Practice({book,resources,bench,busy,craft,actionDock}:{book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[])=>void;actionDock?:HTMLElement|null}){
   const [id,choose]=useState("carpenter");
   const [pattern,select]=useState("");
   const activeJob=book.jobs.find(j=>j.id===id)||book.jobs[0];
@@ -45,6 +46,8 @@ export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;re
   const ids=selected?resolve(selected):[];
   const blockers=selected?status(selected,ids):[];
   const needs=selected?[...new Set(selected.slots.filter((code):code is string=>!!code))].map(code=>({code,have:resources.filter(i=>i.template_code===code).reduce((n,i)=>n+i.quantity,0),need:selected.slots.filter(i=>i===code).length})):[];
+  const make=selected&&<button type="button" className="iron-btn bench-submit" disabled={busy||blockers.length>0}
+    onClick={()=>craft(ids)}>{busy?"Собираем…":"Смастерить предмет"}</button>;
   return <div className="practice bench-practice">
     <div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><button key={j.id} type="button" aria-label={j.name}
       disabled={busy} aria-pressed={j.id===activeJob.id} onClick={()=>{choose(j.id);select("")}}>
@@ -72,8 +75,7 @@ export function Practice({book,resources,bench,busy,craft}:{book:CraftingBook;re
           <small>{have<need?<><ArtMark asset="craft_material_missing"/>Не хватает · </>:null}{have} / {need}</small>
         </li>)}</ul></div>
       {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
-      <button type="button" className="iron-btn bench-submit" disabled={busy||blockers.length>0}
-        onClick={()=>craft(ids)}>{busy?"Собираем…":"Смастерить предмет"}</button>
+      {actionDock?createPortal(make,actionDock):make}
     </section>:<p>Рецептов для этого ремесла пока нет.</p>}
     <details className="bench-extra"><summary>О ремесле</summary>
       <small>{activeJob.next}</small>

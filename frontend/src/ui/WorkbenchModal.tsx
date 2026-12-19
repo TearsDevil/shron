@@ -18,6 +18,7 @@ export const WorkbenchModal: React.FC = () => {
   const firstCraft = useGameStore((s) => s.firstCraft);
   const craftItem = useGameStore((s) => s.craftItem);
   const transcribeRiddle = useGameStore((s) => s.transcribeRiddle);
+  const [actionDock,setActionDock]=useState<HTMLDivElement|null>(null);
   const [repair,showRepair]=useState(false);
   const [repairId, chooseRepair]=useState("");
   const [repaired, setRepaired]=useState<{name:string;code:string}|null>(null);
@@ -97,6 +98,7 @@ export const WorkbenchModal: React.FC = () => {
         <button type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
+        <div className="inv081-bench-scroll">
         <header className="bench-header">
           <img src="/assets/056/workbench.png" alt=""/>
           <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2>
@@ -139,7 +141,7 @@ export const WorkbenchModal: React.FC = () => {
           </div>:<p>Нет вещей для починки.</p>}
         </section>}
         {!repair&&!isStep3Tutorial&&(craftingBook?
-          <Practice book={craftingBook} resources={resources} bench={wbLevel} busy={busy} craft={ids=>void handleCraft(ids)}/>:
+          <Practice book={craftingBook} resources={resources} bench={wbLevel} busy={busy} actionDock={actionDock} craft={ids=>void handleCraft(ids)}/>:
           <div className="bench-book-status">
             <p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>
             {bookStatus==="error"&&<button type="button" onClick={()=>void reloadBook(true)}>Повторить загрузку</button>}
@@ -169,9 +171,6 @@ export const WorkbenchModal: React.FC = () => {
               У тебя есть <strong>Сухой сук</strong> и <strong>Лыко</strong> — как раз то, о чём
               гласит нацарапанная на стене загадка.
             </p>
-            <button type="button" className="iron-btn" disabled={busy} onClick={() => void handleCraft()}>
-              🔨 Смастерить Суковатую дубину
-            </button>
           </div>
         ) : (
           <details className="bench-extra bench-manual"><summary>Ручная сборка</summary>
@@ -265,6 +264,10 @@ export const WorkbenchModal: React.FC = () => {
             </button>
           </details>
         )}
+        </div>
+        {!repair&&<div className="inv081-craft-dock" ref={setActionDock}>
+          {isStep3Tutorial&&<button type="button" className="iron-btn bench-submit" disabled={busy} onClick={()=>void handleCraft()}>Смастерить Суковатую дубину</button>}
+        </div>}
       </div>
     </div>
   );

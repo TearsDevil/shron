@@ -219,7 +219,7 @@ export const BagModal: React.FC = () => {
                 <div
                   key={item.id} ref={inspection} className="inspect-item" role="region" aria-label="Карточка предмета"
                 >
-                  <div className="item-note-heading">
+                  <div className="item-note-heading inv081-item-heading">
                     <div className="item-note-title">
                       <strong className={`rarity-${item.rarity}`}>{title} {item.quantity > 1 ? `×${item.quantity}` : ""}</strong>
                       {item.equipped_slot && <small className="worn-mark">Надето</small>}
@@ -242,13 +242,12 @@ export const BagModal: React.FC = () => {
                     </div>
                   )}
                   {(equippable || salvageable) && (
-                    <div style={{ display: "flex", flexWrap:"wrap", gap: 6, marginTop: 6 }}>
+                    <div className="inv081-item-actions">
                       {equippable && item.durability<item.max_durability && <Maintain item_id={item.id}/>}
                       {equippable && (
                         <button
                           type="button"
                           className="iron-btn"
-                          style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
                           disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={() => void perform(()=>toggleEquip(item.id, !item.equipped_slot))}
                         >
                           {item.equipped_slot ? "Снять" : "Надеть"}
@@ -258,7 +257,6 @@ export const BagModal: React.FC = () => {
                         <button
                           type="button"
                           className="iron-btn"
-                          style={{ marginTop: 0, padding: "5px 8px", fontSize: 13 }}
                           disabled={busy} onClick={() => void perform(()=>salvageItem(item.id))}
                         >
                           На утиль

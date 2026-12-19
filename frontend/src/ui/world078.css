@@ -23,3 +23,10 @@
 .world079__sheet-art{height:62px;width:62px;object-fit:contain;float:left;margin:0 .6rem .4rem 0}
 .world079__action{min-height:44px;padding:.2rem .85rem;border:1px solid #bca879;border-radius:12px;background:linear-gradient(#684c31,#493321);color:#fff1ce;font-weight:650!important}
 .world079__action:disabled{opacity:.52}
+
+/* 081: legible marker names on bright, moving fog without a map-wide panel. */
+.world079 .world079__point{font-size:clamp(.72rem,3.35vw,.96rem)!important;letter-spacing:0;font-weight:700}
+.world079 .world079__point b{border-radius:8px;padding:.19rem .37rem;background:#11201ce8;color:#fff0c8;text-shadow:0 1px 2px #000;line-height:1.15}
+.world079 .world079__point[data-locked=true] b{color:#f3e7d0;background:#202923ec}
+.world079 .world079__point[aria-pressed=true] b{box-shadow:inset 0 0 0 1px #e6b866;background:#211e16f5}
+.world079 .world079__sheet p{color:#f7ecd5;}

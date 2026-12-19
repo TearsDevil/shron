@@ -118,3 +118,25 @@
 }
 .oak-modal.inv080.inv080-chest .chest-head>.modal-title{margin:0;text-align:left;line-height:1.12}
 @media(max-width:350px){.oak-modal.inv080.inv080-chest .chest-head{gap:5px;padding-right:24px}}
+
+/* 081: let the center scroll while the single authoritative craft action never does. */
+.tma-shell .oak-modal.workbench-modal.inv080{display:flex;flex-direction:column;overflow:hidden;padding:5px;width:100%;max-height:100%}
+.inv080 .inv081-bench-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;max-height:100%;scrollbar-width:thin}
+.inv080 .inv081-craft-dock{flex:none;padding:6px 5px 2px;background:linear-gradient(#3c2a19,#201711);border-top:1px solid #8e6d3d;box-shadow:0 -6px 10px #0e09066e}
+.inv080 .inv081-craft-dock:empty{display:none}
+.inv080 .inv081-craft-dock .bench-submit{width:100%;min-height:44px;margin:0;font-size:.92rem;line-height:1.12}
+.inv080 .inv081-item-heading .item-note-title{min-width:0;flex:1}
+.inv080 .inspect-item .inv081-item-heading .goods,.inv080 .inspect-item .inv081-item-heading .goods-label{white-space:normal;overflow-wrap:normal;line-height:1.18}
+.inv080 .inspect-item .inv081-item-heading .goods .socket,.inv080 .inspect-item .inv081-item-heading .goods .socket>img{width:clamp(54px,18vw,68px);height:clamp(54px,18vw,68px);flex:none}
+.inv080 .inv081-item-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}
+.inv080 .inv081-item-actions .iron-btn,.inv080 .inspect-item .comparison .iron-btn{margin:0;padding:4px 11px;min-height:44px;font-size:.79rem;line-height:1.06}
+.inv080 .inv081-item-actions .iron-btn:first-child{min-width:64px}
+.inv080 .bench-forecast,.inv080 .ingredients small{color:#f4dfb1;font-size:.72rem}
+.inv080 .ingredients [data-missing=true] small{color:#ffd0bc}
+.inv080 .pack-tile b,.inv080 .return-loot b{font-size:.72rem;color:#fff4d5}
+@media(max-width:350px){
+ .inv080 .inv081-craft-dock{padding:4px 3px 1px}
+ .inv080 .inv081-craft-dock .bench-submit{font-size:.84rem}
+ .inv080 .bench-header{min-height:46px}
+ .inv080 .bench-header>img{width:48px;height:40px}
+}
