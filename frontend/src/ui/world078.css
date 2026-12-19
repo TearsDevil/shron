@@ -14,12 +14,12 @@
 .world079__point[data-locked=true] b{color:#d8dfce}
 .world079__controls{position:absolute;bottom:calc(var(--safe-bottom) + 12px);left:max(env(safe-area-inset-left,0px),12px);display:flex;gap:.45rem;z-index:2}
 .world079__controls button{padding-inline:.72rem}
-.world079__sheet{position:absolute;z-index:3;inset:auto 0 0;transform:translateY(var(--drag,0));border-radius:24px 24px 0 0;border:1px solid #897856;border-bottom:0;background:linear-gradient(145deg,#293b35,#142a29);padding:0 max(env(safe-area-inset-right,0px),15px) calc(var(--safe-bottom) + 12px) max(env(safe-area-inset-left,0px),15px);box-shadow:0 -4px 28px #0009;max-height:62%;overflow:auto;overscroll-behavior:contain}
+.world079__sheet{position:absolute;z-index:3;inset:auto 0 0;transform:translateY(var(--drag,0));border-radius:24px 24px 0 0;border:1px solid #897856;border-bottom:0;background:repeating-linear-gradient(5deg,#392c2410 0,#392c2410 1px,transparent 1px,transparent 7px),linear-gradient(145deg,#332820,#1f1916);padding:0 max(env(safe-area-inset-right,0px),15px) calc(var(--safe-bottom) + 12px) max(env(safe-area-inset-left,0px),15px);box-shadow:0 -4px 28px #0009;max-height:62%;overflow:auto;overscroll-behavior:contain}
 .world079__sheet h3{margin:0 48px .25rem 0;color:#f4dfb4}
 .world079__sheet p{margin:.25rem 0 .65rem;font-size:.9rem;line-height:1.35}
 .world079__grip{display:grid;place-items:center;min-height:44px;touch-action:none;cursor:grab}
 .world079__grip span{width:34px;height:4px;border-radius:3px;background:#bcad8b}
 .world079__sheet-close{position:absolute;right:9px;top:7px}
 .world079__sheet-art{height:62px;width:62px;object-fit:contain;float:left;margin:0 .6rem .4rem 0}
-.world079__action{min-height:44px;padding:.2rem .85rem;border:1px solid #bca879;border-radius:12px;background:#31443b;font-weight:650!important}
+.world079__action{min-height:44px;padding:.2rem .85rem;border:1px solid #bca879;border-radius:12px;background:linear-gradient(#684c31,#493321);color:#fff1ce;font-weight:650!important}
 .world079__action:disabled{opacity:.52}
