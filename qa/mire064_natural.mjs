@@ -8,6 +8,8 @@ import {join} from "node:path";
 
 const bot="123456:LOCAL_TEST_BOT";
 const ridge=process.env.SHRON_NATURAL_RIDGE==="1";
+const natural077=process.env.SHRON_NATURAL_077==="1";
+assert.ok(!natural077||ridge,"Extended real-clock budget is only for Ridge");
 const db=new URL(process.env.DATABASE_URL);
 assert.equal(db.protocol,"postgresql+asyncpg:");
 assert.ok(db.hostname==="127.0.0.1"&&!db.search&&!db.hash);
@@ -27,7 +29,7 @@ assert.equal(process.env.BOT_TOKEN,bot);
 assert.ok(!process.env.SHRON_IDLE_CLOCK);
 const idleBudget=Number(process.env.SHRON_RELEASE_IDLE_BUDGET??1200);
 // QA observation ceiling, not a server timer. Preserve the old first-chapter cap.
-const maxIdleBudget=ridge?10800:7200;
+const maxIdleBudget=ridge?(natural077?14400:10800):7200;
 assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=maxIdleBudget,
  `SHRON_RELEASE_IDLE_BUDGET=${idleBudget}; expected an integer from 0 to ${maxIdleBudget} seconds`);
 const cfg=name=>JSON.parse(readFileSync(new URL("../game_data/"+name,import.meta.url),"utf8"));
@@ -77,7 +79,7 @@ function sign(id){
 }
 async function scenario(width,height){
  const id=1700640000+width,initData=sign(id);
- const started=performance.now(),metrics={width,height,commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
+ const started=performance.now(),metrics={width,height,clock:"real",commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
   reportedLoot:{},crafted:[],turns:[],stalls:[],chosenMaterials:{},timeLog:[]};
  const tally=(key,n)=>metrics.reportedLoot[key]=(metrics.reportedLoot[key]??0)+n;
  const heartbeat=(point)=>{if(ridge&&out){
@@ -431,6 +433,7 @@ async function scenario(width,height){
   if(ridge){
    metrics.mireReceipt={revision:s.revision,decision:s.decision,trophy:s.trophy.code,quantity:1};
    const {playRidge}=await import("./ridge068_natural.mjs");
+   metrics.firstChapter={elapsedSeconds:Math.round((performance.now()-started)/1000),idleSeconds:metrics.idleSeconds,trips:metrics.trips,defeats:metrics.defeats};
    heartbeat("first-chapter-complete");
    await playRidge({page,api,headers,origin,read,shot,waitAndRest,metrics,heartbeat,
       syncMain:async()=>main=await read("/v030/snapshot")});
