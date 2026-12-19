@@ -91,7 +91,7 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
     assert await get(c,h)=={**v,"applied":False}
     v=await go(c,h,v,"retreat")
     heard = (await encyclopedia())["deaf_bellringer"]
-    assert heard["encounters"] == 1 and heard["wins"] == 0 and not heard["victory"]
+    assert heard["encounters"] == 1 and heard["wins"] == 0 and not heard["victory"] and not heard["studied"]
     assert v["outcome"]=={"kind":"retreat","enemyId":"deaf_bellringer"}
     assert (await get(c,h))["outcome"]==v["outcome"]
     assert not v["reward"]
@@ -118,8 +118,8 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
         v=await go(c,h,v,tactic)
     assert phases=={1,2,3} and v["step"]=="decision",v
     published = (await encyclopedia())["deaf_bellringer"]
-    assert published["encounters"] == 2 and published["wins"] == 1 and not published["studied"]
-    assert published["trophy"]["owned"] is False and "lore" in published and "guide" not in published
+    assert published["encounters"] == 2 and published["wins"] == 1 and published["studied"]
+    assert published["trophy"]["owned"] is False and "lore" in published and "guide" in published
     assert v["outcome"]=={"kind":"victory","enemyId":"deaf_bellringer"}
     assert not v["reward"]
     v=await go(c,h,v,"silent")
