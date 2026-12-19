@@ -41,6 +41,10 @@ try{
  page.on("pageerror",error=>errors.push(error.message));
  page.on("response",response=>{if(new URL(response.url()).origin===origin&&response.status()>=400&&(/\.(webp|png|jpg)(?:\?|$)/.test(response.url())||response.status()>=500))failed.push(response.status()+" "+response.url());});
  page.on("request",r=>{if(new URL(r.url()).origin===origin&&r.method()==="POST")writeRequests.push([new URL(r.url()).pathname,r.postDataJSON()])});
+ // In Telegram the client owns the bridge. This isolated browser provides
+ // that bridge via addInitScript, so do not execute the public bootstrap
+ // alongside the stub (or require Telegram network access in CI).
+ await page.route("https://telegram.org/**",route=>route.fulfill({body:"",contentType:"application/javascript"}));
  await page.addInitScript(data=>{
    const mini={initData:data, platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}};
    Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
