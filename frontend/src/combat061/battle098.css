@@ -244,3 +244,33 @@
  }
  .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:auto}
 }
+
+/* 101: the approved iron plate and D1 rings remain. The verb's own symbol
+   is distinct even when two attacks share an equipped weapon. */
+.battle098[data-art101=battle] .battle098-action{
+ grid-template-columns:32px minmax(0,1fr);column-gap:4px;min-height:50px;
+}
+.battle098[data-art101=battle] .battle098-action .ui096-control-icon{
+ width:32px;height:32px;padding:3px;
+ background-color:#0f100f;
+}
+.battle098[data-art101=battle] .battle098-action .battle098-glyph{width:24px;height:24px;color:#ffe4af}
+.battle098[data-art101=battle] .battle098-action .battle098-glyph svg{stroke-width:2}
+.battle098[data-art101=battle] .battle098-action[data-battle-action=heavy] .battle098-glyph{color:#ffe3a5}
+.battle098[data-art101=battle] .battle098-action[data-battle-action=retreat] .battle098-glyph{color:#ffe7c0}
+.battle098[data-art101=battle] .battle098-action:disabled .battle098-glyph{color:#c9b997}
+@media(min-height:660px){.battle098[data-art101=battle] .battle098-action{min-height:52px}}
+@media(max-width:440px){
+ .battle098[data-art101=battle] .battle098-actions:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]) .battle098-action{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";
+ }
+}
+@media(max-width:375px){
+ .battle098[data-art101=battle] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";
+  justify-items:center;text-align:center;padding:3px 1px;
+ }
+ .battle098[data-art101=battle] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:auto}
+ .battle098[data-art101=battle] .battle098-action .ui096-control-icon{width:27px;height:27px;padding:3px}
+ .battle098[data-art101=battle] .battle098-action .battle098-glyph{width:21px;height:21px}
+}

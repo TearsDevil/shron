@@ -15,6 +15,7 @@ import {request} from "../api/client";
 import {Goods} from "./Artwork";
 import {GameButton,GameMedallion} from "./GameUi096";
 import "./bestiary084.css";
+import "./bestiary101.css";
 
 type Hunt={encounters:number;wins:number;milestone:number|null;nextMilestone:number|null;milestones:number[];notes?:{at:number;kind:string;text:string}[]};
 type Entry={hunt?:Hunt;huntTrophy?:TrophyProgress;id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
@@ -25,6 +26,10 @@ const getPage=(key:string)=>{try{return localStorage.getItem(key);}catch{return 
 const savePage=(key:string,value:string)=>{try{localStorage.setItem(key,value);}catch{}};
 const privateArt=import.meta.env.VITE_SHRON_BESTIARY084_ART==="1";
 const root="/assets/bestiary084-private/";
+// Book UI already shipped in the public SHR-086 release. Keep the existing
+// gated portrait variant selection separate from local book artwork.
+const publicBookArt=new Set(["01_bestiary_book_closed","02_bestiary_book_open","04_bestiary_enemy_frame",
+ "05_bestiary_unknown_silhouette","06_bestiary_studied_wax_seal","08_bestiary_page_next_button","09_bestiary_page_prev_button"]);
 // This specific portrait is already public under the SHR-086 release manifest.
 const shishiga=root+"encounter_shishiga.webp";
 const fallbackPortraits:Record<string,string>={shishiga,bog_wraith,mavka,pilot_leech,pilot_marsh_hunter,story_gatekeeper,slope_wolf,bell_raven,boundary_guard,frost_wanderer,lost_watchman,deaf_bellringer};
@@ -46,7 +51,7 @@ const habitats:Readonly<Record<string,string>>={
 
 function DetailArt({asset,fallback,className}:{asset:string;fallback?:string;className?:string}){
  const [failed,fail]=useState(false);
- const url=privateArt&&!failed?root+asset+".webp":fallback;
+ const url=(privateArt||publicBookArt.has(asset))&&!failed?root+asset+".webp":fallback;
  return url?<img className={className} src={url} alt="" decoding="async" onError={()=>fail(true)}/>:null;
 }
 
@@ -63,7 +68,7 @@ function Picture({entry}:{entry:Entry}){
  if(!entry.known) return <><DetailArt asset="05_bestiary_unknown_silhouette" className="b084-private-shape"/><Shape/></>;
  const fallback=Object.hasOwn(fallbackPortraits,entry.id)?fallbackPortraits[entry.id]:null;
  if(!decorated||failed)return fallback&&!fallbackFailed&&!(failed&&fallback===decorated)?
-   <img className="b084-portrait" alt="" src={fallback} decoding="async" onError={()=>failFallback(true)}/>:<Shape/>;
+   <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" alt="" src={fallback} decoding="async" onError={()=>failFallback(true)}/></div>:<Shape/>;
  return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={decorated} alt="" decoding="async" onError={()=>fail(true)}/></div>;
 }
 
@@ -134,7 +139,7 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)turn(index+(dx<0?1:-1));
  };
- return <div className="b084-book b085-full b097-book" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
+ return <div className="b084-book b085-full b097-book" data-art101="bestiary" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
   <header className="b084-cover">
    <GameMedallion ref={returnButton} className="b085-head-button" onClick={back} aria-label="Вернуться в летопись">‹</GameMedallion>
    <DetailArt key={state.pending?"cover":"open"} asset={state.pending?"01_bestiary_book_closed":"02_bestiary_book_open"} fallback="/assets/041/book.webp"/>

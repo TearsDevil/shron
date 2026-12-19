@@ -1,0 +1,48 @@
+/* A field specimen folio: published ART-042 leaves, frame and fabric tag. */
+[data-art101=bestiary].b097-book{
+ --field-leaf:url(/assets/bestiary084-private/03_bestiary_page_vertical_9x16.webp);
+ --field-tag:url(/assets/bestiary084-private/07_bestiary_red_bookmark.webp);
+}
+[data-art101=bestiary] .b084-cover{
+ position:relative;isolation:isolate;background:#25261d;border:1px solid #776248;box-shadow:none;
+}
+[data-art101=bestiary] .b084-cover::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ border:9px solid transparent;border-image:url(/assets/055/panel.png) 48 55 fill / 8px round;
+ filter:saturate(.64) brightness(.77);
+}
+[data-art101=bestiary] .b084-cover>img{width:64px;max-height:58px;object-fit:contain}
+[data-art101=bestiary] .b084-folio{
+ background:#d7c09d var(--field-leaf) center / 100% auto repeat-y;
+ color:#32261b;border-color:#966d4a;box-shadow:inset 1px 0 8px #5538203d;
+}
+[data-art101=bestiary] .b084-bookmarks button{
+ position:relative;isolation:isolate;flex:0 0 44px;background:#4b3324;color:#ffebc5;
+ border-color:#96714d;box-shadow:inset 0 -4px #271a16a1;
+}
+[data-art101=bestiary] .b084-bookmarks button[data-known=false]{background:#423b30;color:#f1ddba}
+[data-art101=bestiary].b084-book .b084-bookmarks button[aria-current=page]{
+ background:#702f2c;color:#fff4d8;border-color:#d6a56b;text-shadow:0 1px 3px #29120f;
+}
+[data-art101=bestiary] .b084-bookmarks button[aria-current=page]::before{
+ content:"";position:absolute;inset:-1px 0 0;z-index:-1;pointer-events:none;
+ background:var(--field-tag) center bottom / cover no-repeat;
+}
+[data-art101=bestiary] .b097-plate::before{
+ background:radial-gradient(ellipse,#a8875a39,transparent 71%);
+}
+[data-art101=bestiary] .b084-portrait-frame:has(.b084-border-art) .b084-portrait{
+ width:81%;height:90%;object-fit:contain;
+}
+[data-art101=bestiary] .b084-portrait-frame:has(.b084-border-art) .b084-border-art{
+ object-fit:contain;
+}
+[data-art101=bestiary] .b084-pages{
+ background:#d7c09d var(--field-leaf) center 89% / 100% auto no-repeat;
+ border:1px solid #976c46;
+}
+[data-art101=bestiary] .b084-pages button:has(img){color:transparent}
+[data-art101=bestiary] .b084-pages button:has(img)>img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+[data-art101=bestiary] :is(.b084-cover,.b084-bookmarks,.b084-pages) button:focus-visible{
+ outline:2px solid #ffd78a;outline-offset:-2px;
+}

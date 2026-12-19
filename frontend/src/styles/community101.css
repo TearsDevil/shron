@@ -1,0 +1,42 @@
+/* Hand-carved community board. Scoping leaves standalone chest and stove intact. */
+.tma-shell .oak-modal[data-art101=community] .council097-board{
+ position:relative;isolation:isolate;background:#272017;border-color:#6b563b;
+}
+[data-art101=community] .council097-board::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:12px solid transparent;border-image:url(/assets/055/panel.png) 48 55 fill / 12px round;
+ filter:brightness(.78) saturate(.79);
+}
+[data-art101=community] .council097-board .council{
+ position:relative;border-bottom:1px solid #a68860;
+}
+[data-art101=community] .council .council-marker{
+ isolation:isolate;position:relative;min-height:54px;background:none;border:0;border-radius:0;text-shadow:0 2px 3px #100905;
+}
+[data-art101=community] .council .council-marker::before,
+[data-art101=community] .kin .ui096-button::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:7px solid transparent;border-image:url(/assets/055/button.png) 32 fill / 8px round;
+ filter:brightness(.91);
+}
+[data-art101=community] .council .council-marker[aria-pressed=true]{
+ color:#fff0c7;background:none;box-shadow:inset 0 -3px #edc183;
+}
+[data-art101=community] .council .council-marker[aria-pressed=true]::before,
+[data-art101=community] .kin .ui096-button[aria-pressed=true]::before{filter:brightness(1.26)}
+[data-art101=community] .kin .ui096-button{
+ position:relative;isolation:isolate;background:none;border:0;border-radius:0;
+}
+[data-art101=community] .hut-project{
+ padding:5px 4px 7px;border-color:#ad8d5d;background:#21170fbd;
+ border-radius:6px 6px 2px 2px;
+}
+[data-art101=community] .council097-stores {
+ padding:6px 7px;border:1px solid #977546;background:#20180fbd;
+}
+[data-art101=community] .council097-stores .stock{margin-bottom:0}
+[data-art101=community] .hut-fold>summary{color:#ffe7bd}
+[data-art101=community] .chronicle-hut summary{color:#301e13}
+[data-art101=community] :is(.council,.kin) button:focus-visible{
+ outline:2px solid #ffdb96;outline-offset:-2px;
+}

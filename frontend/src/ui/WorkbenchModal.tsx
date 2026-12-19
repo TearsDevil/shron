@@ -94,7 +94,7 @@ export const WorkbenchModal: React.FC = () => {
   const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
   const firstRiddle = craftingBook?.riddles?.[0];
   return (
-    <GameWindow label="Верстак" className="workbench-modal treasures074 inv080" data-art100={import.meta.env.VITE_SHRON_ART100_DRAFT==="1"?"bench":undefined} data-inventory-art={inventoryTheme}
+    <GameWindow label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
       canClose={!busy} onClose={()=>setActiveModal("NONE")}>
       {close=><>
         <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>

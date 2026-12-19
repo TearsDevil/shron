@@ -371,3 +371,42 @@
  content:"";position:absolute;z-index:-1;left:5px;top:50%;transform:translateY(-50%);
  width:31px;height:31px;background:var(--bench100-ring) center/contain no-repeat;
 }
+
+/* 101: the bench still has iron and timber edges; the recipe is written on
+   quiet ink space, never directly over grain or overlapping a carved edge. */
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button{
+ border-image:var(--bench100-board) 29 36 29 36 / 7px / 0 round;
+ background:#251c15;padding-inline:8px;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button[aria-pressed=true]{
+ border-image:var(--bench100-result) 59 / 9px / 0 round;background:#35291d;
+ outline:0;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button:focus-visible{
+ outline:2px solid #ffe3a7;outline-offset:-3px;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button .goods-label{
+ color:#fae8c7;line-height:1.2;text-shadow:none;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button .recipe-base{color:#e2c7a2}
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button .recipe-availability{color:#f2c0a8}
+.tma-shell .workbench-modal[data-art101=workbench] .inv080-recipes>button .recipe-availability[data-ready=true]{color:#dedbb0}
+.tma-shell .workbench-modal[data-art101=workbench] :is(.bench-plan,.bench-receipt,.inv080-repair-body,.bench-tutorial){
+ border-image:var(--bench100-result) 57 / 10px / 0 round;
+ background:#241b14;padding:9px 10px;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .bench-plan .bench-product .goods-label{color:#f9e3b9}
+.tma-shell .workbench-modal[data-art101=workbench] .bench-plan .bench-forecast{
+ margin:1px 5px 0;color:#ebd1ad;line-height:1.24;white-space:normal;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .bench-practice .bench-plan .ingredients>li{
+ padding:5px 4px;min-width:0;background:#201911;
+ border-image:var(--bench100-carved) 18 24 18 24 / 6px / 0 round;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .bench-practice .bench-plan .ingredients>li[data-missing=true]{
+ border-image:var(--bench100-board) 29 36 29 36 / 6px / 0 round;
+ background:#352019;outline-offset:-3px;
+}
+.tma-shell .workbench-modal[data-art101=workbench] .bench-plan .ingredients .goods-label{
+ color:#f0d7b4;font-size:12px;line-height:1.18;overflow-wrap:normal;
+}

@@ -11,6 +11,7 @@ import {HutFold} from "./HutPanels";
 import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
 import "../styles/community097.css";
+import "../styles/community101.css";
 import "../styles/chest096.css";
 
 function whereabouts(r:ResidentPublic){
@@ -42,7 +43,7 @@ export function CommunityModal(){
  const aid=residents.filter(r=>r.has_chill||r.status==="INFIRMARY").length;
  const open=rooms.filter(r=>r.is_unlocked);
  const chronicle=hut.world_flags.chronicle||[];
- return <GameWindow label="Община" className="community community097" onClose={close}>{dismiss=><>
+ return <GameWindow label="Община" className="community community097" data-art101="community" onClose={close}>{dismiss=><>
    <button className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
    <div className="birch-card council097-board">
     <GameHeading title="Община" eyebrow={`Жители · ${residents.length}/${hut.max_players}`}

@@ -231,7 +231,7 @@ export const BagModal: React.FC = () => {
   if(!hasSnapshot)return null;
   return <GameWindow label="Сумка и снаряжение" canClose={!busy} onClose={()=>setActiveModal("NONE")}
     className="carry treasures074 inv080 inv080-carry ui096-inventory" data-inventory-art={inventoryTheme}
-    data-bag100={!gear&&import.meta.env.VITE_SHRON_ART100_DRAFT==="1"?true:undefined}>
+    data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
     {close=><div className="birch-card">
       <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" предметов"}
         className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
@@ -305,7 +305,7 @@ export const ChestModal: React.FC = () => {
   const setActiveModal=useGameStore(s=>s.setActiveModal);
   const contributeCommunity=useGameStore(s=>s.contributeCommunity);
   if(!me)return null;
-  return <GameWindow label="Общий ларь" className="inv080 inv080-chest ui096-chest" data-inventory-art={inventoryTheme}
+  return <GameWindow label="Общий ларь" className="inv080 inv080-chest ui096-chest" data-inventory-art={inventoryTheme} data-inventory101="chest"
    onClose={()=>setActiveModal("NONE")}>
    {close=><div className="birch-card">
     <GameHeading title="Общий ларь" className="ui096-chest-heading" eyebrow="Запасы артели"

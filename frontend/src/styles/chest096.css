@@ -55,3 +55,72 @@
  .oak-modal .chest096 .chest096-tabs button{font-size:11px;gap:2px;min-height:44px;padding-inline:1px}
  .oak-modal .chest096 .chest096-tabs svg{width:16px;height:16px}
 }
+
+/* SHR-DEV-101: the existing physical chest and its stock, not the council. */
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest]{
+ --chest101-oak:url('/assets/041/oak.webp');
+ --chest101-lock:url('/assets/055/button.png');
+ --chest101-slot:url('/assets/inventory080-private/inventory_slot_empty.webp');
+ --chest101-selected:url('/assets/inventory080-private/inventory_slot_selected.webp');
+ border:2px solid transparent;
+ border-image:var(--chest101-oak) 56 50 54 50 fill / 21px stretch;
+ border-radius:0;padding:13px 11px 12px;background:#291c12;color:#f4dfbb;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest]>.birch-card{
+ margin:0;padding:4px;border:0;
+ background:#1b100bc4;box-shadow:0 0 6px #170e07c4;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .ui096-chest-heading{
+ min-height:80px;margin-bottom:4px;padding-block:2px 6px;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .ui096-chest-heading .ui096-heading-art{
+ width:clamp(82px,26vw,114px);height:72px;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .chest096-tabs button{
+ border:1px solid transparent;
+ border-image:var(--chest101-lock) 32 fill / 10px round;
+ border-radius:0;background:#2c1c12;color:#f6e1ba;
+ min-width:0;text-shadow:0 1px 2px #100905;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .chest096-tabs button[aria-pressed=false]{
+ filter:saturate(.6) brightness(.9);
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .chest096-tabs button[aria-pressed=true]{
+ filter:brightness(1.13);
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .stock.chest096-grid{
+ border:1px solid #9a6b45;
+ border-radius:1px;background:#17100a;box-shadow:inset 0 2px 7px #080501;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .stock.chest096-grid .pack-tile{
+ border:0;border-radius:0;box-shadow:none;
+ background:var(--chest101-slot) center/100% 100% no-repeat;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .stock.chest096-grid .pack-tile[aria-pressed=true]{
+ background-image:var(--chest101-selected);
+}
+.tma-shell .ui096-chest[data-inventory101=chest] .transfer-details{
+ padding:8px;
+ border:1px solid transparent;
+ border-image:var(--chest101-oak) 56 50 54 50 / 12px stretch;
+ border-radius:0;background:#1d120de6;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] :is(.chest096-transfer,.iron-btn){
+ border:1px solid transparent;
+ border-image:var(--chest101-lock) 32 fill / 11px round;
+ border-radius:0;background:#2c1c12;color:#fae7c2;
+}
+.tma-shell .ui096-chest[data-inventory101=chest] button:focus-visible{
+ outline:2px solid #fff0aa;outline-offset:-3px;
+}
+@media(max-width:350px){
+ .tma-shell .ui096-window.ui096-chest[data-inventory101=chest]{
+  padding:10px 7px 8px;border-image-width:15px;
+ }
+ .tma-shell .ui096-chest[data-inventory101=chest] .ui096-chest-heading{
+  min-height:68px;
+ }
+ .tma-shell .ui096-chest[data-inventory101=chest] .ui096-chest-heading .ui096-heading-art{
+  height:59px;
+ }
+}
