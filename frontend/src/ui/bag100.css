@@ -8,7 +8,7 @@
  border:2px solid transparent;
  border-image:var(--bag101-leather) 70 57 70 57 fill / 19px stretch;
  border-radius:0;padding:13px 11px 12px;
- background:#25180f;color:#f5e1bd;
+ background:#20150f;color:#f5e1bd;
  box-shadow:0 12px 26px #050302bc;
 }
 .tma-shell .ui096-window.ui096-inventory[data-bag100=true]>.birch-card{
@@ -166,7 +166,8 @@
 }
 .tma-shell .ui096-inventory[data-inventory101] .inspect-item .ui096-button.iron-btn{
  border:1px solid transparent;
- border-image:var(--bag100-button) 32 fill / 11px round;
+ border-image:var(--bag100-button) 32 fill / 14px round;
+ min-height:46px;height:auto;white-space:normal;overflow-wrap:anywhere;
  border-radius:0;background:#25180f;color:#f8e9c8;
 }
 @media(max-width:350px){
