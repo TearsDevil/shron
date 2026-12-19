@@ -303,7 +303,7 @@ export function MobileShell030() {
   if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>;
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>;
   return <main aria-busy={busy} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
-    {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
+    {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!packing&&!returned&&panel==="NONE"&&!bedOpen&&!busy
@@ -435,7 +435,7 @@ function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action
    </div>}
  </div>
 }
-type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
+type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
   visited:string[];notice:string;enemy:number;energy:number;hp:number;key:boolean;
   bag:Record<string,{name:string;qty:number}>;

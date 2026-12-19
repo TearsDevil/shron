@@ -10,7 +10,13 @@ const names:Record<Land,string>={
 };
 const stem=(id:string)=>"/assets/travel081-private/"+id+".webp";
 const safe=(value?:string)=>!!value&&/^[a-z0-9_]+$/.test(value);
-export const edgeLand=(area?:string,mire?:string):Land|undefined=>mire==="approach"?"swamp-path":mire==="pile"||mire==="return"?"swamp-depths":area==="overgrown_edge"?"forest":area==="rotting_marsh"?"swamp-depths":undefined;
+export function edgeLand(area?:string,mire?:string,road?:boolean,region?:string):Land|undefined{
+ if(mire==="approach")return "swamp-path";
+ if(mire==="pile"||mire==="return")return "swamp-depths";
+ // The ordinary road uses overgrown_edge as an internal storage bucket for every region.
+ if(road)return region==="REG_045_BLACKWOODS"?"forest":region==="REG_045_ROTTEN_MIRE"?"swamp-path":undefined;
+ return area==="overgrown_edge"?"forest":area==="rotting_marsh"?"swamp-depths":undefined;
+}
 export const mireLand=(episode?:string):Land|undefined=>episode==="sluice"?"gatekeeper":episode==="backwater"||episode==="order"?"swamp-depths":["alarm","tracks","patrol"].includes(episode??"")?"swamp-path":undefined;
 export const ridgeLand=(step?:string):Land|undefined=>step==="ascent"?"ridge-foot":["markers","witness","watch"].includes(step??"")?"ridge-wind":step==="tower"||step==="tower_prep"?"ridge-tower":undefined;
 const eventStems:Record<string,string>={
