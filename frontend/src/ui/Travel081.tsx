@@ -1,8 +1,8 @@
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {useGameStore} from "../store/useGameStore";
 import "./travel081.css";
+import {sole,travelGround,type TravelLand as Land} from "./travelGround082";
 
-type Land="forest"|"swamp-path"|"swamp-depths"|"gatekeeper"|"ridge-foot"|"ridge-wind"|"ridge-tower";
 const privateArt=import.meta.env.VITE_TRAVEL081_PRIVATE_ART==="1";
 const names:Record<Land,string>={
  forest:"forest_edge","swamp-path":"swamp_path","swamp-depths":"swamp_depths",gatekeeper:"gatekeeper_approach",
@@ -43,11 +43,16 @@ function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:stri
  const [idleFailed,failIdle]=useState(false);
  const [stepFailed,failStep]=useState(false);
  const url="/assets/0.3.0/characters/"+key;
+ const pivot=(frame:number):CSSProperties=>{
+  const [x,y]=sole(key,frame);
+  return {"--sole-x":x*100/96+"%","--sole-y":y*100/148+"%"} as CSSProperties;
+ };
  if(idleFailed)return null;
  return <span className="travel081-hero" data-walk={move&&!stepFailed||undefined}>
-   <img className="travel081-idle" src={url+".png"} alt="" onError={()=>failIdle(true)} decoding="async" />
-   {move&&!stepFailed&&<><img className="travel081-step-one" src={url.replace(/_0$/,"")+"_walk_0.png"} alt="" onError={()=>failStep(true)} decoding="async"/>
-    <img className="travel081-step-two" src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onError={()=>failStep(true)} decoding="async"/></>}
+   <i className="travel082-contact" />
+   <img className="travel081-idle" style={pivot(0)} src={url+".png"} alt="" onError={()=>failIdle(true)} decoding="async" />
+   {move&&!stepFailed&&<><img className="travel081-step-one" style={pivot(1)} src={url.replace(/_0$/,"")+"_walk_0.png"} alt="" onError={()=>failStep(true)} decoding="async"/>
+    <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onError={()=>failStep(true)} decoding="async"/></>}
  </span>;
 }
 export function JourneyStage({land,scene,preset,move=false,fallback}:{land?:Land;scene?:string;preset?:string;move?:boolean;fallback?:string}){
@@ -61,17 +66,29 @@ export function JourneyStage({land,scene,preset,move=false,fallback}:{land?:Land
  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  const lightweight=connection?.saveData||/2g/.test(connection?.effectiveType??"");
  const animate=visible&&!reduce&&!lightweight;
- const [backgroundFailed,failBackground]=useState(false);
- useEffect(()=>failBackground(false),[land,scene]);
- const fg=land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined;
+ const [failedSource,failSource]=useState<string>();
+ const [shownSource,showSource]=useState<string>();
+ const privateSource=privateArt&&land?stem("travel_"+names[land]):undefined;
+ const presented=privateSource&&failedSource!==privateSource?privateSource:background(scene);
+ const usingPrivate=presented===privateSource;
+ const place=travelGround(land,scene,usingPrivate);
+ const plane={
+  "--plane-w":place.aspect*100+"cqh","--plane-h":100/place.aspect+"cqw",
+  "--feet-x":place.x*100+"%","--feet-y":place.y*100+"%",
+  "--hero-h":place.height*100+"%",
+ } as CSSProperties;
+ const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
  return <div className="travel081-stage" data-land={land} data-animate={animate} aria-hidden="true">
-   <img className="travel081-bg" src={privateArt&&land&&!backgroundFailed?stem("travel_"+names[land]):background(scene)} alt="" decoding="async" onError={()=>failBackground(true)}/>
+   <div className="travel082-plane" style={plane}>
+   <img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
+    onLoad={()=>showSource(presented)} onError={()=>{if(usingPrivate)failSource(presented);}}/>
    <i className="travel081-haze"/>
    {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
    {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
    <i className="travel081-dust"/>
-   <Hero key={preset??fallback} preset={preset} fallback={fallback} move={move&&animate}/>
+   {shownSource===presented&&<Hero key={preset??fallback} preset={preset} fallback={fallback} move={move&&animate}/>}
    {!lightweight&&privateArt&&fg&&<img className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
+   </div>
  </div>;
 }
 export function EventPanel081({id,title,description,sign,children,scene,priority}:{
