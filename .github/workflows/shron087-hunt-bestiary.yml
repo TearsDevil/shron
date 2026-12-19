@@ -8,6 +8,8 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 7
+    env:
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
     steps:
       - uses: actions/checkout@v4
         with:
