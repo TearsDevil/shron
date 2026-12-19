@@ -100,3 +100,6 @@
 @keyframes inv080-light{from{box-shadow:0 0 15px #e4a654bb,inset 0 0 17px #e4a65477}to{box-shadow:none}}
 @media(max-width:350px){.inv080 .pack-grid{gap:4px}.inv080 .inv080-craft-layout{gap:4px}.inv080 .bench-product .goods{font-size:.83rem}.inv080 .kit{gap:3px}}
 @media(prefers-reduced-motion:reduce){.inv080-loot .return-loot li,.inv080 .inv080-repair-success,.inv080-story-trophy{animation:none!important}}
+
+.inv080 .inv080-sort{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-wrap:nowrap}
+.inv080 .inv080-sort select{flex:0 1 auto;min-width:0;max-width:70%;text-overflow:ellipsis}
