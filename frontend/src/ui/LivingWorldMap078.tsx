@@ -37,6 +37,20 @@ export type MapDestination={id:string;title:string;label?:string;point?:{x:numbe
 type Props={token:string;night?:boolean;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
+const labelWidthCache=new Map<string,number>();
+let labelContext:CanvasRenderingContext2D|null|undefined;
+function labelWidth(text:string,viewportWidth:number){
+ if(!world102Enabled)return Math.min(118,Math.max(36,text.length*7+15));
+ const size=Math.max(11,Math.min(13,viewportWidth*.0285));
+ const key=size+":"+text,cached=labelWidthCache.get(key);
+ if(cached!==undefined)return cached;
+ labelContext??=document.createElement("canvas").getContext("2d");
+ if(labelContext)labelContext.font=`700 ${size}px Georgia, "Times New Roman", serif`;
+ const measured=Math.max(36,Math.ceil(labelContext?.measureText(text).width??text.length*8)+12);
+ if(labelWidthCache.size>=128)labelWidthCache.clear();
+ labelWidthCache.set(key,measured);
+ return measured;
+}
 
 function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,bottom:number,art:MapRect[]){
  const result:Record<string,{left:number;top:number;width:number}|undefined>={};
@@ -44,7 +58,7 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  const occupied=[...stops.map(p=>({x:p.cx-touch,y:p.cy-touch,w:touch*2,h:touch*2})),...art];
  const order=[...stops].sort((a,b)=>Number(!!b.goal)-Number(!!a.goal)||Number(!!a.locked)-Number(!!b.locked));
  for(const p of order){
-  const w=Math.min(118,Math.max(36,Math.ceil((p.label??p.title).length*(world102Enabled?6.2:7))+(world102Enabled?10:15)));
+  const w=labelWidth(p.label??p.title,width);
   const h=world102Enabled?18:21;
   const boxes=[{x:p.cx-w/2,y:p.cy+gap},{x:p.cx+gap,y:p.cy-h/2},{x:p.cx-gap-w,y:p.cy-h/2},{x:p.cx-w/2,y:p.cy-(gap-1)-h}];
   if(world102Enabled){
@@ -53,6 +67,9 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
     boxes.push({x:p.cx-w/2+offset,y:p.cy+dy});
    }
    boxes.push({x:p.cx-w/2,y:p.cy+gap+9},{x:p.cx-w/2,y:p.cy-gap-h-9});
+   for(const dy of [12,-h-12])for(const x of [p.cx+gap,p.cx-gap-w]){
+    boxes.push({x,y:p.cy+dy});
+   }
   }
   const box=boxes.map(b=>({...b,w,h})).find(b=>b.x>=2&&b.x+w<=width-2&&b.y>=top&&b.y+h<=height-bottom&&!occupied.some(o=>touches({...b,x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4},o)));
   if(box){occupied.push(box);result[p.id]={left:box.x-p.cx+22,top:box.y-p.cy+22,width:w};}
@@ -302,7 +319,7 @@ export default function LivingWorldMap({token,night=false,home,trails,mire,ridge
  };
  return createPortal(<section className="world079" aria-label="Живая карта долины" role="dialog" aria-modal="true" tabIndex={-1}
   onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
-  <div ref={map.surface} className="world079__map" data-world-night={world102Enabled&&night} data-render={baseReady?"private-art":render} data-renderer={render} data-zoom={map.view.zoom.toFixed(3)}
+  <div ref={map.surface} className="world079__map" data-world-art102={world102Enabled} data-world-night={world102Enabled&&night} data-render={baseReady?"private-art":render} data-renderer={render} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
    {privateAssets&&<img className="world079__ground" src={baseUrl} alt="" draggable={false} width={W} height={H}
     fetchPriority="high" onLoad={markBaseReady} onError={()=>allowRenderer(true)}

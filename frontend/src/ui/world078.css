@@ -120,3 +120,4 @@
 .world079 .world093__point[data-landmark=true] .world079__marker{width:26px;height:26px;box-shadow:none;background:none;filter:none}
 .world079 .world093__point[data-landmark=true] .world079__marker:before{display:none}
 .world079 .world093__point[data-landmark=true] .world079__marker:after{inset:23px 0 auto}
+.world079 .world079__map[data-world-art102=true] .world093__point b.world093__point-label{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(11px,2.85vw,13px);letter-spacing:0}
