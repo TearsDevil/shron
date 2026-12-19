@@ -1,0 +1,237 @@
+{
+  "ridge_belfry_front": {
+    "source": "ridge_belfry_front.png",
+    "sourceSize": [
+      864,
+      1152
+    ],
+    "sourceBytes": 2008035,
+    "sourceSha256": "a37295528a6aa25eb8cf6ac71a1750f1e6ae34394a1b0b84875bdc13c1dc84f1",
+    "sourceICC": false,
+    "sourceAlphaBounds": [
+      104,
+      61,
+      768,
+      1104
+    ],
+    "runtimeSize": [
+      768,
+      1024
+    ],
+    "anchorPx": [
+      382,
+      973
+    ],
+    "budgetKiB": 190,
+    "decision": "preview: actual base, verify build-at-scene scale",
+    "runtimeBytes": 160888,
+    "runtimeQuality": 88,
+    "runtimeSha256": "a9c2b43d4d32c31053ff580a33b6ecb70d908ba57dbf00a7942def8ea85adc04",
+    "runtimeAlphaBounds": [
+      93,
+      55,
+      683,
+      981
+    ]
+  },
+  "ridge_boss_phase01": {
+    "source": "ridge_boss_phase01.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceBytes": 1827156,
+    "sourceSha256": "114a2ee8d7155e25c9d30d103b8cc31de58d647025ecc7ca5b98a14f23a70ace",
+    "sourceICC": false,
+    "sourceAlphaBounds": [
+      107,
+      48,
+      861,
+      995
+    ],
+    "runtimeSize": [
+      768,
+      768
+    ],
+    "anchorPx": [
+      378,
+      743
+    ],
+    "budgetKiB": 140,
+    "decision": "preview: support between feet near lowest foot; phase matching pending",
+    "runtimeBytes": 99830,
+    "runtimeQuality": 88,
+    "runtimeSha256": "6ec4cbc4686bf44a02ae8380157b68081d52e1a77c635efbff65a8eb7b2e58cd",
+    "runtimeAlphaBounds": [
+      80,
+      36,
+      646,
+      746
+    ]
+  },
+  "ridge_foe_wolf": {
+    "source": "ridge_foe_wolf.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceBytes": 1870624,
+    "sourceSha256": "a6519cc8cf74ec358d3d47468a05e3a6df717b6d24dc567940ec19ae1ee6bd8d",
+    "sourceICC": false,
+    "sourceAlphaBounds": [
+      113,
+      214,
+      965,
+      882
+    ],
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "anchorPx": [
+      357,
+      438
+    ],
+    "budgetKiB": 80,
+    "decision": "preview: support centered between grounded front/rear paws",
+    "runtimeBytes": 46818,
+    "runtimeQuality": 88,
+    "runtimeSha256": "f597bede59a7ab88be034b1e7f5da6361753f9c41e195f263e5d61783a4cb6d1",
+    "runtimeAlphaBounds": [
+      57,
+      107,
+      483,
+      441
+    ]
+  },
+  "ridge_marker_true_a": {
+    "source": "ridge_marker_true_a.png",
+    "sourceSize": [
+      832,
+      1248
+    ],
+    "sourceBytes": 1822146,
+    "sourceSha256": "f4ecfdea42f2d2a70cd62f32909e4d1d8b33be50c3208b6f959006c2a693c633",
+    "sourceICC": false,
+    "sourceAlphaBounds": [
+      290,
+      95,
+      537,
+      1172
+    ],
+    "runtimeSize": [
+      256,
+      384
+    ],
+    "anchorPx": [
+      127,
+      359
+    ],
+    "budgetKiB": 25,
+    "decision": "preview: actual base re-anchored, no certified true_b or false match",
+    "runtimeBytes": 12960,
+    "runtimeQuality": 88,
+    "runtimeSha256": "4e735d1ff2112c383e893c3671ac05c8cd04ee54b5d2d2b3e587cd30eea81c00",
+    "runtimeAlphaBounds": [
+      89,
+      29,
+      166,
+      361
+    ]
+  },
+  "ridge_shelter_wall": {
+    "source": "ridge_shelter_wall.png",
+    "sourceSize": [
+      1152,
+      864
+    ],
+    "sourceBytes": 2366634,
+    "sourceSha256": "8826686232411f5d0f7ef6714de07cd7871350ca895046faa6e3db7511dff4dd",
+    "sourceICC": false,
+    "sourceAlphaBounds": [
+      40,
+      239,
+      1112,
+      693
+    ],
+    "runtimeSize": [
+      512,
+      384
+    ],
+    "anchorPx": [
+      256,
+      303
+    ],
+    "budgetKiB": 55,
+    "decision": "preview: floor at nearer wall; verify occlusion against actors",
+    "runtimeBytes": 39316,
+    "runtimeQuality": 88,
+    "runtimeSha256": "183f0df0ddb705b9207daf379c1313de2f103c625c820d253c93c302a297b1d6",
+    "runtimeAlphaBounds": [
+      18,
+      106,
+      495,
+      308
+    ]
+  },
+  "ridge_terrain_main": {
+    "source": "ridge_terrain_main.jpg",
+    "sourceSize": [
+      1152,
+      864
+    ],
+    "sourceBytes": 780394,
+    "sourceSha256": "5bfe4099787d373536338ee8e9dd181bb3ab83596023545c1b3fcb5faaaecbb6",
+    "sourceICC": false,
+    "sourceAlphaBounds": null,
+    "runtimeSize": [
+      1024,
+      768
+    ],
+    "anchorPx": [
+      512,
+      552
+    ],
+    "budgetKiB": 230,
+    "decision": "preview: lower-resolution JPEG substituted; anchor is layout-space, verify scene blocking",
+    "runtimeBytes": 147092,
+    "runtimeQuality": 88,
+    "runtimeSha256": "b1ab18524f7c24fbffce39716b021c8f7667e3f9c213e0fcc0761de1b1e685d1",
+    "runtimeAlphaBounds": null
+  },
+  "ridge_trophy_clapper": {
+    "source": "ridge_trophy_clapper.png",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "sourceBytes": 1717811,
+    "sourceSha256": "c05023519813311a9c900318ef8f2091f1f3c489ef24e192857c0702fb014eb5",
+    "sourceICC": false,
+    "sourceAlphaBounds": [
+      205,
+      102,
+      839,
+      922
+    ],
+    "runtimeSize": [
+      256,
+      256
+    ],
+    "anchorPx": [
+      128,
+      128
+    ],
+    "budgetKiB": 32,
+    "decision": "preview: original center",
+    "runtimeBytes": 10130,
+    "runtimeQuality": 88,
+    "runtimeSha256": "200cd8711c0947ef66a79326276ee6d3bf2eb0128ca0583a213d396bbc8276d7",
+    "runtimeAlphaBounds": [
+      51,
+      25,
+      210,
+      231
+    ]
+  }
+}

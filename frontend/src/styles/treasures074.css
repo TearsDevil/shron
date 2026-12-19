@@ -1,0 +1,24 @@
+.treasures074 .pack-controls074{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0;color:#e8c994}
+.treasures074 .pack-controls074 label{display:grid;flex:1;min-width:105px;gap:.25rem;font-size:.75rem}
+.treasures074 select{min-height:44px;width:100%;border:1px solid #795932;background:#261b14;color:#f7dfb3;border-radius:.4rem;padding:.3rem}
+.treasures074 .pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px}
+.treasures074 .pack-tile{min-width:0;min-height:60px;background:radial-gradient(at 50% 40%,#493423,#211710 80%);box-shadow:inset 0 0 0 2px #2c2017,inset 0 0 0 3px #604a32;border-radius:6px;border:1px solid #513b28;overflow:hidden}
+.treasures074 .pack-tile[aria-pressed=true]{border-color:#f1ce7c;box-shadow:inset 0 0 0 2px #a77c37}
+.treasures074 .pack-tile[data-equipped=true]{border-color:#91ad78}
+.treasures074 .pack-tile[data-trophy=true]{border-color:#d0aa5a}
+.treasures074 .pack-tile[data-broken=true]::after{content:"!";position:absolute;top:3px;left:5px;color:#ffac88;font-weight:bold}
+.treasures074 .pack-tile b{padding:1px 3px;border-radius:4px;background:#1a110b;color:#f5dcad}
+.treasures074 .pack-tile .goods-label{white-space:normal;overflow-wrap:anywhere}
+.treasures074 .kit-silhouette{display:block;width:85%;height:100%;min-height:135px;margin:auto;background:linear-gradient(180deg,#8b704b,#4f3926 75%,#453020);opacity:.7;clip-path:polygon(43% 5%,57% 5%,62% 13%,60% 22%,58% 27%,72% 31%,81% 57%,76% 65%,67% 48%,65% 62%,67% 92%,55% 97%,52% 72%,48% 72%,45% 97%,33% 92%,35% 62%,33% 48%,24% 65%,19% 57%,28% 31%,42% 27%,40% 22%,38% 13%)}
+.treasures074 .bag-total074{font-size:.75rem;color:#d7b78b}
+.treasures074 .repair-grid074>div,.treasures074 .bench-plan,.treasures074 .bench-receipt{background:#291d14;border:1px solid #765633;border-radius:7px;padding:.55rem}
+.treasures074 .ingredients li[data-missing=true]{outline:1px solid #aa664b}
+.treasures074 .pack-tile:focus-visible,.treasures074 button:focus-visible{outline:2px solid #f1ce7c;outline-offset:-2px}
+
+.treasures074 .pack-grid.stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px}
+.treasures074 .pack-tile{position:relative}
+
+/* Match the frame and focus colours across the bag and the shared coffer.
+   Position and size stay identical between selection and equipment states. */
+.treasures074 .pack-tile[aria-pressed=true]:is([data-equipped=true],[data-trophy=true]){border-color:#f1ce7c}
+.treasures074 .pack-tile[data-broken=true]::after{border-radius:3px;padding:0 3px;background:#301c13}

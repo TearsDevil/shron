@@ -268,14 +268,21 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
         assert state["done"] and state["revision"]==rev+1
 
     assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[40,50]})).status_code==409
-    assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":[385,620]})).status_code==409
-    goal=[435,620]  # route around the shared-room furniture to the door-side wall
+    from app.domains.world.navigation_030 import LIVING_IZBA_NAVMESH
+    chest_footprint=[329,613]
+    assert not LIVING_IZBA_NAVMESH.is_point_walkable(tuple(chest_footprint))
+    assert (await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":chest_footprint})).status_code==409
+
+    # E2 moved the chest toward the rear wall, deliberately clearing this
+    # previously blocked aisle. Keep testing the authoritative walk, not a detour.
+    goal=[385,620]
+    assert LIVING_IZBA_NAVMESH.is_point_walkable(tuple(goal))
     result=await client.post("/v030/command",headers=headers,json={"revision":2,"action":"walk","goal":goal})
-    assert result.status_code==200 and len(result.json()["route"])>=3
-    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==goal
-
-
+    assert result.status_code==200
     path=result.json()["route"]
+    assert len(path)>=2 and path[-1]==goal
+    assert all(LIVING_IZBA_NAVMESH.segment_clear(tuple(a),tuple(b)) for a,b in zip(path,path[1:]))
+    assert (await client.get("/v030/snapshot",headers=headers)).json()["position"]==goal
     import math
     await asyncio.sleep(sum(math.dist(x,y) for x,y in zip(path,path[1:]))*.0035+.01)
     deposit={"code":"dry_branch","revision":house["world_flags"]["community_rev"]}

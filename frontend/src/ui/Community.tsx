@@ -114,7 +114,8 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    const entries=mode===2?[...bag]:Object.entries(hut.shared_storage).filter(([,n])=>n>0);
    const current=entries.find(([k])=>k===chosen);
    const issue=hut.allowance;
-   return <div className="coffer-tray">
+   return <div className="coffer-tray treasures074">
+     <p className="bag-total074">В рюкзаке · {me.inventory.reduce((n,i)=>n+i.quantity,0)} шт.</p>
      <nav className="chest-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
        <button type="button" key={title} disabled={busy} aria-pressed={mode===i}
         onClick={()=>{change(i);pick("");show("")}}>
@@ -129,7 +130,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        <button type="button" className="iron-btn" disabled={busy||issue.available<1} onClick={()=>act("take_branch")}>Взять один в сумку</button>}</>:<p>Выдача пока недоступна</p>}
      </div>:<>
        {mode===2&&<p>Выбери материал из своей сумки</p>}
-       <div className="stock">
+       <div className="stock pack-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
          {!entries.length&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
          {entries.map(([k,n])=><button type="button" className="pack-tile" key={k} disabled={busy}
            aria-label={itemName(k)+" ×"+n} aria-pressed={k===chosen} onClick={()=>pick(chosen===k?"":k)}>

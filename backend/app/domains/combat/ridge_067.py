@@ -1,0 +1,185 @@
+"""Dry Ridge battle rules. Pure expedition-local state; no writes or rewards."""
+from copy import deepcopy
+
+from .supplies_062 import CATALOG
+
+BOSS = "deaf_bellringer"
+PROFILES = {
+    "slope_wolf": ("Крутовой волк", 42, ("pounce", "circle", "pounce", "rest")),
+    "bell_raven": ("Колокольный ворон", 36, ("screech", "dive", "rest", "dive")),
+    "boundary_guard": ("Межевой сторож", 54, ("brace", "thrust", "brace", "rest")),
+    "frost_wanderer": ("Инеевый странник", 49, ("freeze", "rest", "thrust", "freeze")),
+    "lost_watchman": ("Сбитый дозорный", 48, ("thrust", "feint", "feint", "rest")),
+    BOSS: ("Глухой Звонарь", 126, ("listen", "swing", "listen", "rest")),
+}
+_PHASES = (
+    ("Поиск по звуку", ("listen", "swing", "listen", "rest")),
+    ("Звон над тропой", ("bell", "swing", "bell", "rest")),
+    ("Сорванный колокол", ("rampage", "rest", "swing", "rampage", "rest")),
+)
+_INTENTS = {
+    "pounce": ("Прыжок со склона", "Укройся от прыжка", 15, "cover"),
+    "circle": ("Заходит сбоку", "Смени позицию, пока волк обходит тебя", 8, "flank"),
+    "screech": ("Оглушительный крик", "Уйди за камни, чтобы приглушить крик", 7, "cover"),
+    "dive": ("Нырок сверху", "Поставь защиту против нырка", 14, "guard"),
+    "brace": ("Сомкнутая стойка", "Обойди сбоку: удар спереди слабее", 5, "flank"),
+    "thrust": ("Прямой выпад", "Встреть выпад защитой", 13, "guard"),
+    "freeze": ("Порыв ледяной пыли", "Останови порыв укрытием", 11, "cover"),
+    "feint": ("Обманный замах", "Не стой под ударом: обойди сбоку", 16, "flank"),
+    "listen": ("Слушает шаги", "Отвлеки шумом или смени позицию", 14, "lure"),
+    "swing": ("Боковой взмах", "Защита принимает удар, обход оставляет его позади", 16, "guard"),
+    "bell": ("Готовит звон", "Уйди за камень или отведи удар шумом", 23, "cover"),
+    "rampage": ("Удар сорванным колоколом", "Смени угол атаки или спрячься за камнем", 27, "flank"),
+    "rest": ("Переводит дух", "Безопасное окно для удара", 0, None),
+}
+_LABELS = {
+    "attack": "Ударить", "heavy": "Усиленный удар", "guard": "Защититься", "cover": "Укрыться",
+    "dodge": "Уклониться", "lure": "Отвлечь шумом", "flank": "Обойти сбоку", "retreat": "Отступить",
+}
+_COST = {"attack": 3, "heavy": 10, "guard": 0, "cover": 0, "lure": 2, "flank": 4, "retreat": 0}
+_HEALS = {key: (CATALOG[key][0], CATALOG[key][2]) for key in ("field_wrap", "tonic")}
+_DODGE_INTENTS = frozenset(("pounce", "dive", "thrust", "swing"))
+_ROUTES = ("main", "shelter", "ledge")
+_MAX_TURNS = 30
+
+
+def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None):
+    if foe_id not in PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
+        raise ValueError("Неизвестный боевой профиль, маршрут или стиль")
+    if type(hp) is not int or hp <= 0 or type(stamina) is not int or stamina <= 0 or type(seed) is not int:
+        raise ValueError("Недопустимое начальное состояние боя")
+    if weapon_condition is not None and (type(weapon_condition) is not int or weapon_condition < 0):
+        raise ValueError("Недопустимая прочность оружия")
+    kit = {} if supplies is None else supplies
+    if not isinstance(kit, dict) or any(k not in _HEALS or type(n) is not int or n < 0 for k, n in kit.items()) or sum(kit.values()) > 3:
+        raise ValueError("Недопустимый набор припасов")
+    max_hp = PROFILES[foe_id][1]
+    return {"foe": foe_id, "enemyHp": max_hp, "hp": hp, "maxHp": hp, "stamina": stamina, "maxStamina": stamina,
+            "status": "active", "revision": 0, "phase": 1, "phaseTurn": 0, "seed": seed % 12,
+            "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True, "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
+
+
+def _intent(state):
+    profile = state["foe"]
+    if profile != BOSS:
+        pattern = PROFILES[profile][2]
+    else:
+        pattern = _PHASES[state["phase"] - 1][1]
+    offset = (state["seed"] + (state["route"] == "ledge")) % len(pattern)
+    return pattern[(offset + state["phaseTurn"]) % len(pattern)]
+
+
+def _cost(state, action):
+    if action == "dodge":
+        return {"quick": 3, "balanced": 5, "heavy": 7}[state["style"]]
+    return _COST.get(action, 0)
+
+
+def _enabled(state, action):
+    if state["status"] != "active":
+        return False
+    if action in _HEALS:
+        return state.get("supplies", {}).get(action, 0) > 0 and state["hp"] < state["maxHp"]
+    return state["stamina"] >= _cost(state, action)
+
+
+def view(state):
+    foe = state["foe"]
+    name, hp, _ = PROFILES[foe]
+    intent_id = _intent(state)
+    label, tip, _, _ = _INTENTS[intent_id]
+    phase = state["phase"]
+    if foe == BOSS and state.get("readableGuard") and not state["opening"] and intent_id != "rest":
+        tip += " Усиленный удар сейчас встретит стойку. Дождись передышки или открой брешь."
+    if intent_id in _DODGE_INTENTS:
+        tip += " Можно уклониться, если хватит сил."
+    labels = {**_LABELS, **{key: label for key, (label, _) in _HEALS.items()
+                          if state.get("supplies", {}).get(key, 0) > 0}}
+    return {"revision": state["revision"], "status": state["status"],
+            "enemy": {"id": foe, "name": name, "hp": state["enemyHp"], "maxHp": hp,
+                      "phase": {"number": phase, "label": _PHASES[phase-1][0]} if foe == BOSS else None,
+                      "intent": {"id": intent_id, "label": label, "tip": tip}},
+            "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
+                       "weaponCondition": state.get("weaponCondition")},
+            "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
+            "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
+
+
+def advance(state, action):
+    if (action not in _LABELS and action not in _HEALS) or not _enabled(state, action):
+        raise ValueError("Этот ход недоступен")
+    next_ = deepcopy(state)
+    next_["revision"] += 1
+    if action == "retreat":
+        next_.update(status="retreated", lastEvent="Ты отступил с Гряды.")
+        return next_
+
+    intent_id = _intent(state)
+    _, _, incoming, counter = _INTENTS[intent_id]
+    foe, phase = state["foe"], state["phase"]
+    route = state["route"]
+    attack = action in ("attack", "heavy")
+    reaction = action == counter or intent_id in (
+        {"flank": ("listen", "swing"), "lure": ("bell",), "cover": ("rampage",)}.get(action, ()) if foe == BOSS else ()
+    )
+    reaction = reaction or (action == "dodge" and intent_id in _DODGE_INTENTS)
+    # A powerful move against a visibly braced guard is a bad trade; good openings work unarmed.
+    condition = state.get("weaponCondition")
+    # Keep pre-069 saved fights identical when condition is unknown.
+    bonus = {"quick": 0, "balanced": 1, "heavy": 2}[state["style"]] if condition != 0 else 0
+    hit = ((12 if action == "attack" else 21) + bonus) if attack else 0
+    wear = min(condition, 1 if action == "attack" else 2) if attack and condition else 0
+    if wear:
+        next_["weaponCondition"] = condition - wear
+    if attack and state["opening"]:
+        hit += 11
+    elif attack and intent_id == "brace":
+        hit //= 3
+    if foe == BOSS and state.get("readableGuard") and action == "heavy" and not state["opening"] and intent_id != "rest":
+        hit = min(hit, 9)
+    if attack and intent_id == "rest":
+        hit += 5
+    if reaction and action in ("flank", "lure"):
+        hit = 6 + (2 if route == "ledge" and action == "flank" else 0)
+
+    if reaction:
+        incoming = 0
+    elif action in ("cover", "guard"):
+        incoming = (incoming + 2) // 3
+        if action == "cover":
+            incoming = max(0, incoming - (3 if route == "shelter" else 1))
+    elif state["opening"] and (attack or action in _HEALS):
+        incoming = (incoming + 1) // 2
+    noise = 2 if action == "heavy" else max(0, state["noise"] - 1)
+    if foe == BOSS and intent_id == "listen" and not reaction and action == "heavy":
+        incoming += 6 + 2 * state["noise"]
+    stamina_delta = {"guard": 7, "cover": 6}.get(action, -_cost(state, action))
+    healed = 0
+    if action in _HEALS:
+        healed = min(_HEALS[action][1], state["maxHp"] - state["hp"])
+        next_["supplies"][action] -= 1
+    if intent_id == "freeze" and not reaction:
+        stamina_delta -= 4
+    if intent_id == "screech" and not reaction:
+        stamina_delta -= 3
+    next_.update(enemyHp=max(0, state["enemyHp"] - hit), hp=max(0, state["hp"] + healed - incoming),
+                 stamina=max(0, min(state["maxStamina"], state["stamina"] + stamina_delta)),
+                 opening=bool(reaction), noise=noise, phaseTurn=state["phaseTurn"] + 1)
+    if foe == BOSS and phase < 3:
+        boundary = (84, 42)[phase - 1]
+        if next_["enemyHp"] <= boundary:
+            next_.update(enemyHp=boundary, phase=phase + 1, phaseTurn=0)
+    if next_["hp"] <= 0:
+        next_.update(status="defeat", lastEvent="Сил не осталось. Бой окончен.")
+    elif next_["enemyHp"] <= 0:
+        next_.update(status="victory", lastEvent="Противник повержен.")
+    elif next_["revision"] >= _MAX_TURNS:
+        next_.update(status="defeat", lastEvent="Слишком долгий бой. Пришлось оставить тропу.")
+    else:
+        notes = ([f"+{healed} здоровья"] if healed else []) + ([f"Противнику −{hit}"] if hit else []) + ([f"Тебе −{incoming}"] if incoming else []) + (["Есть брешь"] if reaction else [])
+        if wear and next_["weaponCondition"] == 0:
+            notes.append("Оружие сломано; можно продолжить без него")
+        if next_["phase"] != phase:
+            notes.append(_PHASES[next_["phase"]-1][0])
+        next_["lastEvent"] = " · ".join(notes) if notes else "Ты переждал опасность."
+    return next_

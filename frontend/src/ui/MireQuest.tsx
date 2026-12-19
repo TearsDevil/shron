@@ -12,8 +12,8 @@ export const mireOutcomes:Record<string,string>={
   C_RETREAT:"Отступление с гати",D_DEFEAT:"Поражение в трясине",
 };
 
-export function MireConversation({mire,busy,send,close,pack,receipt,community,investigate}:{
-  mire:Mire;busy:boolean;send:(id:string)=>void;close:()=>void;pack:()=>void;receipt:()=>void;community:()=>void;investigate?:()=>void;
+export function MireConversation({mire,busy,send,close,pack,receipt,community,investigate,ridge,voices}:{
+  mire:Mire;busy:boolean;send:(id:string)=>void;close:()=>void;pack:()=>void;receipt:()=>void;community:()=>void;investigate?:()=>void;ridge?:()=>void;voices?:React.ReactNode;
 }){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return ()=>{if(el?.open)el.close()}},[]);
@@ -22,6 +22,7 @@ export function MireConversation({mire,busy,send,close,pack,receipt,community,in
    <div className="mire-dialog-title"><img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>
     <div><small>АКТ II · ГНИЛЬ ТОПИ</small><h2>Борислав</h2></div>
     <button className="wax-close" autoFocus aria-label="Закрыть" onClick={close}>✕</button></div>
+   {voices}
    {mire.label&&<strong className="mire-caption">{mire.label}</strong>}
    <p>{mire.text}</p>
    {mire.clue&&<div className="mire-clue"><MireClueIcon id={mire.clueId}/>Обрывок ремня старосты</div>}
@@ -33,7 +34,7 @@ export function MireConversation({mire,busy,send,close,pack,receipt,community,in
        {mire.receipt&&<button disabled={busy} onClick={receipt}>Посмотреть итог похода</button>}
        <button disabled={busy} onClick={()=>send("mire:debrief:ask")}>Расспросить о знаке</button>
        <button disabled={busy} onClick={()=>send("mire:debrief")}>Поблагодарить Борислава</button>
-     </div>:<div className="mire-actions"><button disabled={busy} onClick={community}>Открыть общину</button>{investigate&&<button disabled={busy} onClick={investigate}>Хозяин мёртвой гати</button>}</div>}
+     </div>:<div className="mire-actions"><button disabled={busy} onClick={community}>Открыть общину</button>{investigate&&<button disabled={busy} onClick={investigate}>Хозяин мёртвой гати</button>}{ridge&&<button disabled={busy} onClick={ridge}>Дорога на Сухой Кряж</button>}</div>}
   </article>
  </dialog>;
 }

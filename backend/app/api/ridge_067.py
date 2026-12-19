@@ -1,0 +1,377 @@
+"""Transactional chapter 2 transport, production-gated independently of the explicit isolated fixture."""
+import time
+import uuid
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.combat_061 import owned
+from app.api.hut import Database, UserId, load_character
+from app.api.mire_063 import gear_rows, here, require
+from app.domains.combat import gear_062, ridge_067 as fight
+from app.domains.combat.service import grant_item_to_character
+from app.domains.world import mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
+from app.ws.manager import ws_manager
+
+router = APIRouter(prefix="/v067/ridge", include_in_schema=False)
+HOME_STEPS = {"briefing", "tracks", "supply", "paused", "report", "complete"}
+LOOT = {"take_slate": ("ridge_slate","Сланцевая пластина"),
+        "take_felt": ("ridge_watch_felt","Войлок дозорных"),
+        "take_bronze": ("ridge_bell_bronze","Звонарная бронза")}
+
+
+RECIPES = {
+    "craft_cloak": ("ridge_wind_cloak","Ветровая накидка",("ridge_watch_felt","bast"),"Сохраняет тепло на ветру."),
+    "craft_mallet": ("ridge_signal_mallet","Сигнальный молоточек",("hazel_rod","ridge_bell_bronze"),"Тихий сигнал отвлекает дозорного у башни."),
+    "craft_marker": ("ridge_trail_marker","Метка сухой тропы",("ridge_slate","bast"),"Отмечает пройденный подход на карте."),
+}
+
+
+def inventory_choices(s,items):
+    active={i.template_code for i in items if i.quantity>0}
+    out=[]
+    if s["step"] in {"supply","paused","report","complete"}:
+        for action,(code,name,materials,hint) in RECIPES.items():
+            if code not in active and set(materials) <= active:
+                out.append(ch.row(action,f"Смастерить: {name.lower()}",hint))
+        if set(s.get("gathered",())) - set(s.get("delivered",())):
+            out.append(ch.row("store_findings","Разобрать находки"))
+    if s["step"]=="tower" and s.get("encounter")=="lost_watchman" and "ridge_signal_mallet" in active:
+        out.append(ch.row("quiet_signal","Отвести дозорного тихим сигналом"))
+    return out
+
+
+async def deliver(db,char,s,items):
+    pack_slots=sum(i.quantity>0 and not i.equipped_slot for i in items)
+    have={i.template_code for i in items if i.quantity>0}
+    for key in s.get("gathered",()):
+        if key in s.setdefault("delivered",[]):
+            continue
+        code,name=LOOT[key]
+        if code not in have and pack_slots>=mire063.CARRY_LIMIT:
+            continue
+        await grant_item_to_character(db,char.id,char.hut_id,code,"RESOURCE",1,name)
+        if code not in have:
+            pack_slots+=1
+            have.add(code)
+        s["delivered"].append(key)
+    if set(s.get("gathered",()))-set(s.get("delivered",())):
+        remember_log(s,"Часть находок у Борислава. Освободи место в рюкзаке, чтобы разобрать их.")
+
+
+async def craft(db,char,action,items):
+    code,name,materials,_=RECIPES[action]
+    selected=[]
+    for material in materials:
+        item=next((i for i in items if i.template_code==material and i.category==ItemCategory.RESOURCE and
+                   not i.equipped_slot and i.quantity>0),None)
+        require(item,"Не хватает материала для ремесла")
+        selected.append(item)
+    for i in selected:
+        i.quantity-=1
+        if not i.quantity:
+            await db.delete(i)
+    db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=code,category=ItemCategory.TOOL,
+                quantity=1,durability=100,max_durability=100,
+                genetics={"custom_name":name,"ridgeCraft":True}))
+
+
+RIDGE_SUPPLIES = ("field_wrap","tonic")
+
+
+def available_supply(items,code):
+    return next((row for row in items if row.template_code==code and row.category==ItemCategory.CONSUMABLE
+                 and not row.equipped_slot and row.quantity>0),None)
+
+
+def supply_pack(items):
+    left=3
+    pack={}
+    for code in RIDGE_SUPPLIES:
+        size=sum(row.quantity for row in items if row.template_code==code and row.category==ItemCategory.CONSUMABLE
+                 and not row.equipped_slot and row.quantity>0)
+        if count:=min(size,left):
+            pack[code]=count
+            left-=count
+    return pack
+
+
+class Command(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: int = Field(strict=True,ge=0)
+    action: str = Field(max_length=32, pattern=r"^[a-z_]+$")
+
+
+def mode_for(db, raw):
+    mode = ch.runtime_mode(raw, db.get_bind().url)
+    if mode is None:
+        raise HTTPException(404,"Не найдено")
+    return mode
+
+
+def worn(items):
+    loadout = gear_062.build_loadout(items)
+    actual = loadout.get("weapon")
+    kind = loadout.get("damageType")
+    style = "quick" if actual and kind == "pierce" else "heavy" if actual and kind in {"slash","cleave"} else "balanced"
+    # The protected/lighter route should still work with founding gear and with bare hands.
+    windproof = any(i.template_code == "ridge_wind_cloak" and i.quantity>0 and i.durability>0 for i in items)
+    return style, bool(loadout.get("weight", 0)>=9), windproof
+
+
+def tracked_weapon(items, item_id):
+    """Only the physical weapon selected through the existing canonical kit gate."""
+    if not item_id:
+        return None
+    return next((row for row in items if str(row.id)==item_id and row.category==ItemCategory.WEAPON
+                 and row.equipped_slot and row.quantity>0),None)
+
+
+def view(s, items, *, applied=False, mode="on"):
+    _, burdened, windproof = worn(items)
+    wx = s["weather"] or weather.initial_weather()
+    hud = weather.weather_hud(wx,burdened=burdened,windproof=windproof)
+    allowed = ch.choices(s,weather.weather_choices(wx,burdened=burdened,windproof=windproof))
+    if any(i.template_code=="ridge_trail_marker" and i.quantity>0 for i in items) and s.get("approach"):
+        hud["hint"]+=" Своя метка отмечает знакомую сторону спуска."
+    allowed += inventory_choices(s,items)
+    if mode == "drain" and s["step"] == "complete":
+        allowed = []
+    for act in allowed:
+        if act["id"]=="avoid":
+            loss=wx["heat"]-weather.detour(wx,windproof=windproof)["heat"]
+            act["note"]="Тихий обход; тепло "+("−1" if loss else "не тратится")+"."
+    packed=supply_pack(items) if s["step"] in {"supply","tower_prep","paused"} else None
+    title,body = ch.SCENES[s["step"]]
+    if s["step"]=="briefing":
+        title,body,*_=ch.BRANCHES[s["firstDecision"]]
+    elif s["step"]=="tracks":
+        body=ch.TRACKS[s["firstDecision"]]
+    elif s["step"]=="tower_prep":
+        body={"shelter":"За камнем. Звон слабее, но обходить дальше.",
+              "ledge":"На уступе. Боковой обход ближе, полотно ветра открыто."}.get(s.get("battleApproach"),body)
+    clues = [ch.CLUES.get(k,k) for k in s["clues"]]
+    return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
+            "objective":ch.GOALS[s["step"]],"visited":s["visited"],"approach":s.get("approach"),
+            "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
+            "battle":fight.view(s["battle"]) if s["battle"] else None,
+            "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
+            "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
+            "note":s["log"][-1] if s["log"] else None,"applied":applied}
+
+
+@router.get("")
+async def get_state(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    char = await load_character(db,user_id)
+    raw = char.narrative or {}
+    mode = mode_for(db, raw)
+    if not ch.branch(raw):
+        raise HTTPException(404,"Заверши доклад после Гатейника")
+    return view(ch.copy_state(raw),await owned(db,char.id),mode=mode)
+
+
+def after(s, step, foe=None):
+    s["encounter"]=None
+    ch.change(s,step)
+    if foe:
+        ch.notice(s,foe)
+
+
+def remember_log(s, text):
+    s["log"] = [*s["log"],text][-30:]
+
+
+@router.post("/command")
+async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    # Lock order matches the earlier chapter (hut -> character -> items).
+    hut = None
+    reserved={"report","home","store_findings",*RECIPES}
+    if body.action in reserved:
+        hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
+        if hut_id is not None:
+            hut=await db.get(Hut,hut_id,with_for_update=True)
+    char = await load_character(db,user_id,lock=True)
+    raw = dict(char.narrative or {})
+    mode = mode_for(db, raw)
+    require(ch.branch(raw),"Сначала отчитайся после Гатейника")
+    s = ch.copy_state(raw)
+    items = await owned(db,char.id,lock=True)
+    if body.revision < s["revision"]:
+        return view(s,items,mode=mode)
+    require(body.revision==s["revision"],"Сверь состояние Кряжа")
+    require(not raw.get("edge") and not mire063.away(raw),"Сначала заверши действующий поход")
+    action = body.action
+    if mode == "drain":
+        require(s["step"] != "complete" and action != "depart","Новые походы на Кряж остановлены")
+    if action in reserved:
+        require(hut is not None and hut.id==char.hut_id,"Состав избы изменился")
+    if s["step"]=="battle":
+        require(s["away"] and char.status==CharacterStatus.EXPEDITION,"Схватка не началась")
+        bit=None
+        if action in RIDGE_SUPPLIES:
+            bit=available_supply(items,action)
+            require(bit is not None,"Припас закончился или не взят")
+        previous=s["battle"]
+        slot=previous.get("weaponItemId")
+        weapon=tracked_weapon(items,slot)
+        if slot and previous.get("weaponCondition") is not None:
+            current=max(0,weapon.durability) if weapon is not None else 0
+            previous={**previous,"weaponCondition":min(previous["weaponCondition"],current)}
+        try:
+            s["battle"] = fight.advance(previous,action)
+        except ValueError as exc:
+            raise HTTPException(409,str(exc)) from exc
+        if bit is not None:
+            bit.quantity-=1
+            if bit.quantity==0:
+                await db.delete(bit)
+        b=s["battle"]
+        if weapon is not None and b.get("weaponCondition") is not None:
+            # Validated under the same character/item locks as the authoritative
+            # revision and the consumable. A repeated POST never gets this far.
+            weapon.durability=min(weapon.durability,b["weaponCondition"])
+        char.hp=min(char.max_hp,max(1,b["hp"]))
+        char.stamina=min(char.max_stamina,b["stamina"])
+        if b["status"]=="victory":
+            s["battle"]=None
+            if b["foe"]==fight.BOSS:
+                s["bossDefeated"]=True
+                s["checkpoint"]="decision"
+                after(s,"decision")
+                remember_log(s,"Глухой Звонарь повержен. Теперь реши, кому доверить дорогу.")
+            else:
+                ch.remember(s,"settled",b["foe"])
+                after(s,s["battleReturn"])
+                remember_log(s,"Столкновение позади. Следы и записи не потеряны.")
+        elif b["status"] in {"defeat","retreated"}:
+            s["battle"]=None
+            s["recover"]=b["status"]=="defeat"
+            s["checkpoint"]=s["battleReturn"]
+            s["resumeFoe"]=None if b["foe"]==fight.BOSS else b["foe"]
+            after(s,"return")
+            remember_log(s,"Возвращайся в избу. Все собранные свидетельства сохранены.")
+    else:
+        style,burdened,windproof=worn(items)
+        wx=s["weather"] or weather.initial_weather()
+        wx_choices=weather.weather_choices(wx,burdened=burdened,windproof=windproof)
+        require(action in {c["id"] for c in [ *ch.choices(s,wx_choices), *inventory_choices(s,items) ]},"Действие недоступно")
+        if s["step"] in HOME_STEPS:
+            require(here(char,raw),"Сначала вернись к Бориславу в избу")
+        else:
+            require(s["away"] and char.status==CharacterStatus.EXPEDITION,"Начни поход в избе")
+        if action=="talk":
+            ch.remember(s,"clues",ch.BRANCHES[s["firstDecision"]][3])
+            ch.change(s,"tracks")
+        elif action=="read_signal_track":
+            ch.change(s,"supply")
+        elif action in {"depart","resume"}:
+            require(not survival.recovery(raw),"Сначала отдохни у печи")
+            survival.interrupt_bed_sleep(raw)
+            survival.rest(char,raw,int(time.time()))
+            require(char.status==CharacterStatus.IDLE and char.hp>1,"Восстанови силы у очага")
+            char.status=CharacterStatus.EXPEDITION
+            s["away"]=True
+            s["weather"]=weather.initial_weather()
+            ch.change(s,s["checkpoint"] if action=="resume" else "ascent")
+            if foe:=s.pop("resumeFoe",None):
+                ch.notice(s,foe)
+        elif action in {"ridge_high","ridge_low","ridge_shelter"}:
+            s["weather"]=weather.step_weather(wx,action,burdened=burdened,windproof=windproof)
+            if s["weather"]["pace"]>=2:
+                s["approach"]=s["weather"]["route"]
+                after(s,"markers","slope_wolf" if s["approach"]=="high" else "bell_raven")
+        elif action in {"avoid","quiet_signal"}:
+            ch.remember(s,"settled",s["encounter"])
+            s["encounter"]=None
+            if action=="avoid":
+                s["weather"]=weather.detour(wx,windproof=windproof)
+                lost=wx["heat"]-s["weather"]["heat"]
+                remember_log(s,"Переждал шум. Обход отнял одно тепло." if lost else
+                               "Прошёл под камнями, шум не поднялся.")
+            else:
+                remember_log(s,"Молоточек отвёл дозорного от входа.")
+        elif action in {"face","prepare_boss"}:
+            require(char.hp>1 and char.stamina>0,"Не хватает сил. Можно вернуться через укрытие.")
+            require(action=="face" or ch.CLUES.keys() <= set(s["clues"]),"Сначала найди подлинный сигнал")
+            foe=s["encounter"] if action=="face" else fight.BOSS
+            s["battleReturn"]=s["step"]
+            env=weather.weather_hud(wx,burdened=burdened,windproof=windproof)
+            route="ledge" if s.get("approach")=="high" else "shelter" if s.get("approach")=="low" else "main"
+            if action=="prepare_boss":
+                route=s.get("battleApproach",route)
+            cold_cost=2 if env["heat"]==0 else 0
+            slot=gear_rows(items).get("weapon")
+            equipped=tracked_weapon(items,slot)
+            s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
+                                   seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items),
+                                   weapon_condition=max(0,equipped.durability) if equipped is not None else None)
+            if equipped is not None:
+                s["battle"]["weaponItemId"]=slot
+            s["battle"]["maxHp"]=char.max_hp
+            ch.change(s,"battle")
+        elif action=="check_marks":
+            ch.remember(s,"clues","mark_rune")
+            after(s,"witness","boundary_guard")
+        elif action=="trace_tracks":
+            ch.remember(s,"clues","bootprints")
+            after(s,"watch","frost_wanderer")
+        elif action=="read_ledger":
+            ch.remember(s,"clues","watch_ledger")
+            after(s,"tower","lost_watchman")
+        elif action=="inspect_tower":
+            s["battleApproach"]="ledge" if s.get("approach")=="high" else "shelter"
+            ch.change(s,"tower_prep")
+        elif action in {"prepare_shelter","prepare_ledge"}:
+            s["battleApproach"]="shelter" if action=="prepare_shelter" else "ledge"
+        elif action in LOOT:
+            if action not in s.setdefault("gathered",[]):
+                s["gathered"].append(action)
+                remember_log(s,f"До возвращения в избу: {LOOT[action][1]}.")
+        elif action in ch.DECISIONS:
+            require(s.get("bossDefeated") and not s["choice"],"Решение уже принято")
+            s["choice"]=action
+            after(s,"return")
+            remember_log(s,ch.DECISIONS[action][1])
+        elif action=="home":
+            s["weather"]=weather.step_weather(wx,"home",burdened=burdened,windproof=windproof)
+            if s["step"]!="return":
+                s["checkpoint"]=s["step"]
+                s["resumeFoe"]=s.get("encounter")
+            after(s,"report" if s["choice"] else "paused")
+            s["away"]=False
+            char.status=CharacterStatus.IDLE
+            char.room_location="izba"
+            now=int(time.time())
+            raw.update(room="izba",rest=now,rest_s=0,rest_h=0)
+            await deliver(db,char,s,items)
+            if s.pop("recover",False):
+                raw["recover_until"]=now+survival.rules["recovery_seconds"]
+                char.has_chill=True
+        elif action=="store_findings":
+            await deliver(db,char,s,items)
+        elif action in RECIPES:
+            await craft(db,char,action,items)
+            remember_log(s,"Приготовлено для дороги: "+RECIPES[action][1]+".")
+        elif action=="report":
+            require(s["choice"] in ch.DECISIONS and s.get("bossDefeated") and not s["rewardGranted"],"Доклад недоступен")
+            code=ch.TROPHY["code"]
+            if not any(i.template_code==code and i.quantity>0 for i in items):
+                require(sum(i.quantity>0 and not i.equipped_slot for i in items)<mire063.CARRY_LIMIT,
+                        "Освободи одно место для трофея. Борислав сохранит его.")
+                db.add(Item(id=uuid.uuid5(char.id,code),owner_char_id=char.id,hut_id=char.hut_id,
+                            template_code=code,category=ItemCategory.QUEST,quantity=1,
+                            genetics={"custom_name":ch.TROPHY["name"],"storyReward":code}))
+            s["rewardGranted"]=True
+            ch.change(s,"complete")
+            msg=ch.CONSEQUENCES[s["firstDecision"]]+" Получено: "+ch.TROPHY["name"]+"."
+            char.biography_log=[*(char.biography_log or []),{"ts":f"ridge067:{s['revision']+1}","text":msg}]
+            remember_log(s,msg)
+    s["revision"]+=1
+    char.narrative={**raw,ch.KEY:s}
+    await db.commit()
+    if action in {"depart","resume","home"}:
+        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+    return view(s,await owned(db,char.id),applied=True,mode=mode)

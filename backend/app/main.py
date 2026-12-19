@@ -20,6 +20,8 @@ from app.api.hut import router as hut_router
 from app.api.crafting import router as crafting_router
 from app.api.combat_061 import router as combat_061_router
 from app.api.mire_063 import router as mire_063_router
+from app.api.ridge_067 import router as ridge_067_router
+from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
 from app.bot.telegram import router as telegram_router, run_telegram
@@ -59,7 +61,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.6.6",
+    version="0.7.4",
     lifespan=lifespan,
 )
 
@@ -79,6 +81,8 @@ app.include_router(crafting_router)
 if settings.app_env.lower() in {"development","test"}:
     app.include_router(combat_061_router)
 app.include_router(mire_063_router)
+app.include_router(ridge_067_router)
+app.include_router(voices_072_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
 app.include_router(telegram_router)
@@ -120,6 +124,9 @@ async def health_check() -> dict[str, str | bool]:
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
         **mire_readiness(),
+        "ridge_story_live": settings.enable_ridge067_live,
+        "ridge_story_mode": settings.ridge067_mode if settings.enable_ridge067_live else "off",
+        "voices_live": settings.enable_voices072_live,
     }
 
 

@@ -1,11 +1,13 @@
+import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
-import { Goods,readable } from "./Artwork";
+import { Goods,readable,Gauge } from "./Artwork";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useGameStore } from "../store/useGameStore";
 import "../styles/workbench.css";
 import type { InventoryItem } from "../types/game";
 export const WorkbenchModal: React.FC = () => {
+  const token = useGameStore((s) => s.token);
   const snapshot = useGameStore((s) => s.snapshot);
   const craftingBook = useGameStore((s) => s.craftingBook);
   const bookStatus = useGameStore((s) => s.craftingBookStatus);
@@ -83,7 +85,7 @@ export const WorkbenchModal: React.FC = () => {
   return (
     <div className="modal-backdrop" onClick={() => !busy&&setActiveModal("NONE")}>
       <div
-        className="oak-modal workbench-modal" role="dialog" aria-modal="true" aria-labelledby="workbench-title"
+        className="oak-modal workbench-modal treasures074" role="dialog" aria-modal="true" aria-labelledby="workbench-title"
         onClick={(e) => e.stopPropagation()}
       >
         <button type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={() => setActiveModal("NONE")}>
@@ -91,7 +93,8 @@ export const WorkbenchModal: React.FC = () => {
         </button>
         <header className="bench-header">
           <img src="/assets/056/workbench.png" alt=""/>
-          <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2></div>
+          <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2>
+            {token && <VoicePoint token={token} ids={["first_workbench"]} />}</div>
         </header>
         {!isStep3Tutorial&&<div className="stations bench-modes">
           <button type="button" disabled={busy} aria-pressed={!repair} onClick={()=>showRepair(false)}>
@@ -106,8 +109,8 @@ export const WorkbenchModal: React.FC = () => {
             {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={receipt.item.rarity}/>}</div>
           {receipt.item&&<button type="button" onClick={()=>setActiveModal("BAG")}>Открыть рюкзак</button>}
         </div>}
-        {repair&&<div className="mending">{damaged.length===0?"Нет вещей для починки":damaged.map(i=><div key={i.id}>
-          <Goods code={i.template_code} name={i.name}/> · {i.durability}/{i.max_durability}
+        {repair&&<div className="mending repair-grid074">{damaged.length===0?"Нет вещей для починки":damaged.map(i=><div key={i.id}>
+          <Goods code={i.template_code} name={i.name}/><Gauge type="wear" value={i.durability} max={i.max_durability}/>
           <small>{craftingBook?.catalog.find(r=>r.code===i.template_code)?.cost.join(" · ")}</small>
           <Maintain item_id={i.id}/>
         </div>)}</div>}

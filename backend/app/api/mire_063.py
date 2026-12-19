@@ -16,7 +16,7 @@ from app.ws.manager import ws_manager
 from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import mire063 as story, mire060, survival
+from app.domains.world import mire063 as story, mire060, ridge067, survival
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v063/mire", include_in_schema=False)
@@ -325,6 +325,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         return display(char,s,items,draining=draining)
     require(body.revision==s["revision"],"Сверь состояние расследования")
     require(not raw.get("edge"),"Сначала заверши действующий поход")
+    require(not ridge067.away(raw),"Сначала вернись с Сухого Кряжа")
     before = set(s["chronicle"])
     action = body.action
     if s["status"] == "combat":

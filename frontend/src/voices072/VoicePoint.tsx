@@ -1,0 +1,142 @@
+import {useEffect,useId,useRef,useState} from "react";
+import {createPortal} from "react-dom";
+import {request} from "../api/client";
+import "./voices.css";
+
+type Status="locked"|"available"|"completed";
+type Choice={id:string;label:string};
+type Line={speaker:string;emotion?:string;text:string};
+type Scene={id:string;speaker:string;title:string;text:string;status:Status;choices:Choice[];response?:string|null;selected?:string|null;lines?:Line[]};
+type Notice={id:string;title:string;lines:Line[]};
+type Voices={revision:number;notices?:Notice[];applied?:boolean;scenes:Scene[];quest?:{status:Status|"declined"|"in_progress";title:string;summary:string}};
+const endpoint="/v072/voices";
+const voiceArt="/assets/073/voices/";
+const portrait="/assets/0.3.0/portraits/portrait_elder_borislav.png";
+const enableLocal=import.meta.env.VITE_SHRON_VOICES072==="1";
+const allowed=new Set(["localhost","127.0.0.1","[::1]"]);
+export type VoiceId="meet_borislav"|"first_workbench"|"first_expedition"|"gatekeeper_warning"|"gatekeeper_return"|"ridge_witness_note";
+
+export function VoicePoint({token,ids,version=0,where="inline",notices=false}:{
+  token:string;ids:readonly VoiceId[];version?:number;where?:"inline"|"mire";notices?:boolean;
+}){
+  // Built Render images do not receive Vite runtime variables. On HTTPS
+  // the authenticated server owns availability; disabled servers return 404.
+  const enabled=allowed.has(location.hostname)?enableLocal:
+    import.meta.env.PROD&&location.protocol==="https:";
+  if(!enabled||!token)return null;
+  return <LocalVoicePoint key={token} token={token} ids={ids} version={version} where={where} notices={notices}/>;
+}
+
+function LocalVoicePoint({token,ids,version,where,notices}:{
+  token:string;ids:readonly VoiceId[];version:number;where:string;notices:boolean;
+}){
+  const [snapshot,setSnapshot]=useState<Voices>();
+  const [opened,open]=useState<string>();
+  const [sending,setSending]=useState(false);
+  const [error,setError]=useState("");
+  const action=useRef<AbortController>();
+  const retry=useRef<{revision:number;sceneId:string;choiceId:string;operationId:string}>();
+  const opener=useRef<HTMLButtonElement|null>(null);
+  const update=(next:Voices)=>setSnapshot(prev=>prev && prev.revision>next.revision ? prev : next);
+  useEffect(()=>{
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),5000);
+    void request<Voices>(endpoint,token,undefined,controller.signal)
+      .then(update).catch(()=>{}).finally(()=>window.clearTimeout(timeout));
+    return ()=>{controller.abort();window.clearTimeout(timeout);};
+  },[token,version,opened]);
+  useEffect(()=>()=>action.current?.abort(),[token]);
+  const entries=(snapshot?.scenes.filter(s=>ids.includes(s.id as VoiceId)&&s.status!=="locked")??[]);
+  if(notices)for(const note of snapshot?.notices??[]){
+    const latest=note.lines[0];
+    if(latest)entries.push({id:note.id,title:note.title,speaker:latest.speaker,text:latest.text,lines:note.lines,status:"completed",choices:[]});
+  }
+  const scene=entries.find(s=>s.id===opened);
+  async function choose(choiceId:string){
+    if(action.current || !snapshot || !scene || scene.status!=="available")return;
+    const prev=retry.current;
+    const body = prev?.sceneId===scene.id && prev.choiceId===choiceId ? prev :
+      {revision:snapshot.revision,sceneId:scene.id,choiceId,operationId:crypto.randomUUID()};
+    retry.current=body;
+    const controller=new AbortController();
+    action.current=controller;
+    setSending(true);setError("");
+    const timeout=window.setTimeout(()=>controller.abort(),8000);
+    try{
+      const result=await request<Voices>(endpoint,token,body,controller.signal);
+      update(result);retry.current=undefined;
+      if(result.applied===false && result.scenes.find(s=>s.id===scene.id)?.status!=="completed")
+        setError("Состояние изменилось. Можно выбрать ответ заново.");
+    }catch{
+      setError("Ответ пока не подтверждён. Можно сверить диалог или повторить тот же ответ.");
+    }finally{
+      clearTimeout(timeout);
+      if(action.current===controller)action.current=undefined;
+      setSending(false);
+    }
+  }
+  async function refresh(){
+    if(action.current)return;
+    const signal=AbortSignal.timeout(6000);
+    setError("");
+    try{update(await request<Voices>(endpoint,token,undefined,signal));retry.current=undefined;}
+    catch{setError("Не удалось сверить диалог. Попробуй снова.");}
+  }
+  if(!entries.length)return null;
+  return <div className={"voices072-points voices072-"+where}>
+    {entries.map(s=><button type="button" key={s.id} className="voices072-trigger" data-voice-scene={s.id} aria-haspopup="dialog"
+      onClick={e=>{opener.current=e.currentTarget;setError("");open(s.id);}}>
+      <img alt="" src={voiceArt+(s.status==="completed"?"quest-complete.webp":"quest-new.webp")} width="25" height="25"/> {s.title}
+    </button>)}
+    {scene && scene.status!=="locked" && <PortraitDialog key={scene.id} scene={scene} quest={notices?undefined:snapshot?.quest}
+      sending={sending} error={error} choose={choose} refresh={refresh} onDismiss={()=>open(undefined)} opener={opener}/>}
+  </div>;
+}
+
+function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismiss,opener}:{
+ scene:Scene;quest?:Voices["quest"];sending:boolean;error:string;
+ choose:(choice:string)=>void;refresh:()=>void;onDismiss:()=>void;opener:React.RefObject<HTMLButtonElement|null>;
+}){
+ const ref=useRef<HTMLDialogElement>(null);
+ const title=useId(), description=useId();
+ const [lineIndex,setLineIndex]=useState(0);
+ const line=scene.lines?.[lineIndex];
+ const speaker=(scene.status==="completed"?scene.speaker:line?.speaker??scene.speaker);
+ const questLabel=quest?.status==="completed"?"Завершено":quest?.status==="in_progress"?"В работе":quest?.status==="declined"?"Отклонено":"Поручение";
+ const more=scene.status==="available" && lineIndex+1<(scene.lines?.length??0);
+ useEffect(()=>{
+  const dialog=ref.current;
+  if(!dialog)return;
+  if(!dialog.open)dialog.showModal();
+  return ()=>{
+   if(dialog.open)dialog.close();
+   const source=opener.current;
+   if(source?.isConnected)source.focus({preventScroll:true});
+  };
+ },[opener]);
+ return createPortal(<dialog ref={ref} className="voices072-dialog" aria-labelledby={title} aria-describedby={description}
+   onCancel={e=>{e.preventDefault();e.stopPropagation();onDismiss();}} onClick={e=>e.stopPropagation()} aria-busy={sending}>
+  <div className="voices072-sheet">
+   <div className="voices072-hero">
+    {speaker==="Борислав" ? <img src={portrait} alt="" width="240" height="240" decoding="async" /> :
+      <span className="voices072-sigil" aria-hidden="true">◇</span>}
+    <div className="voices072-nameplate">{speaker}</div>
+    <button type="button" className="voices072-close" aria-label="Закрыть" onClick={onDismiss} autoFocus>✕</button>
+   </div>
+   <div className="voices072-scroll" tabIndex={0}>
+    <h2 id={title}>{scene.title}</h2>
+    <p id={description} aria-live="polite" data-emotion={line?.emotion}>{scene.status==="completed"?scene.text:line?.text??scene.text}</p>
+    {scene.response && typeof scene.response==="string" && <p className="voices072-answer" role="status">{scene.response}</p>}
+    {quest?.status!=="locked" && quest?.summary && <details><summary><img alt="" width="28" height="28" src={voiceArt+(quest.status==="completed"?"quest-complete.webp":"quest-new.webp")}/><span>{quest.title}<small>{questLabel}</small></span></summary><p>{quest.summary}</p></details>}
+    {error && <p className="voices072-error" role="status">{error}</p>}
+   </div>
+   <div className="voices072-actions">
+    {more && <button type="button" className="voices072-next" onClick={()=>setLineIndex(i=>i+1)}>Дальше <img alt="" width="25" height="24" src={voiceArt+"continue.webp"}/></button>}
+    {scene.status==="available" && !more && scene.choices.map(c=><button type="button" key={c.id}
+       data-voice-choice={c.id} onClick={()=>choose(c.id)} disabled={sending}>{c.label}</button>)}
+    {error && <button type="button" onClick={refresh} disabled={sending}>Сверить диалог</button>}
+    {scene.status==="completed" && <button type="button" onClick={onDismiss}>Вернуться в игру</button>}
+   </div>
+  </div>
+ </dialog>,document.body);
+}

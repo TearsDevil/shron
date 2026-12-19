@@ -5,21 +5,68 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from
 import {tmpdir} from "node:os";
 import {performance} from "node:perf_hooks";
 import {join} from "node:path";
-import {chromium,request} from "playwright-core";
 
 const bot="123456:LOCAL_TEST_BOT";
+const ridge=process.env.SHRON_NATURAL_RIDGE==="1";
+const natural077=process.env.SHRON_NATURAL_077==="1";
+assert.ok(!natural077||ridge,"Extended real-clock budget is only for Ridge");
 const db=new URL(process.env.DATABASE_URL);
-assert.ok(db.hostname==="127.0.0.1"&&!db.search&&/^\/shron_release064(?:_[a-z0-9_]+)?$/.test(db.pathname));
-assert.equal(process.env.APP_ENV,"production");assert.equal(process.env.MIRE063_MODE,"on");assert.equal(process.env.ENABLE_MIRE063_LIVE,"true");assert.equal(process.env.BOT_TOKEN,bot);
+assert.equal(db.protocol,"postgresql+asyncpg:");
+assert.ok(db.hostname==="127.0.0.1"&&!db.search&&!db.hash);
+if(ridge){
+ assert.equal(db.pathname,"/shron_mire063_ridge067");
+ assert.equal(process.env.APP_ENV,"development");
+ assert.equal(process.env.ENABLE_RIDGE067,"true");
+ assert.equal(process.env.SHRON_MIRE_WIDTH,"390","Opt-in E2 runs one mobile viewport");
+ assert.ok(!process.env.SHRON_MIRE_RESTART_SIGNAL);
+}else{
+ assert.ok(/^\/shron_release064(?:_[a-z0-9_]+)?$/.test(db.pathname));
+ assert.equal(process.env.APP_ENV,"production");
+ assert.equal(process.env.ENABLE_MIRE063_LIVE,"true");
+}
+assert.equal(process.env.MIRE063_MODE,"on");
+assert.equal(process.env.BOT_TOKEN,bot);
 assert.ok(!process.env.SHRON_IDLE_CLOCK);
 const idleBudget=Number(process.env.SHRON_RELEASE_IDLE_BUDGET??1200);
-assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=7200);
+// QA observation ceiling, not a server timer. Preserve the old first-chapter cap.
+const maxIdleBudget=ridge?(natural077?14400:10800):7200;
+assert.ok(Number.isInteger(idleBudget)&&idleBudget>=0&&idleBudget<=maxIdleBudget,
+ `SHRON_RELEASE_IDLE_BUDGET=${idleBudget}; expected an integer from 0 to ${maxIdleBudget} seconds`);
 const cfg=name=>JSON.parse(readFileSync(new URL("../game_data/"+name,import.meta.url),"utf8"));
 const cards=cfg("expeditions_045.json"), shallow=cfg("survival_042.json");
 const recipe=cfg("recipes_riddles.json").recipes;
+// Collect only the materials needed for the next verifiable checkpoint.
+ // More bandages are crafted below if stock allows; they are not admission requirements.
+ function starterRequirements(){
+  const need={};
+  for(const code of ["knotted_cudgel","bast_lapti","field_wrap"])
+   for(const item of Object.values(recipe[code].slots).filter(Boolean))
+    need[item]=(need[item]??0)+1;
+  return need;
+ }
+ const prepNeeds=ridge?starterRequirements():{dry_branch:3,bast:11,rawhide_strap:1};
+ const prepDeficits=stock=>Object.fromEntries(Object.entries(prepNeeds)
+  .map(([item,need])=>[item,need-(stock[item]??0)]).filter(([,n])=>n>0));
+ if(process.argv[2]==="--check-prep-checkpoint"){
+  assert.deepEqual(prepNeeds,{dry_branch:1,bast:5,rawhide_strap:1});
+  assert.deepEqual(prepDeficits({dry_branch:10,bast:5,rawhide_strap:9}),{});
+  assert.deepEqual(prepDeficits({dry_branch:10,bast:4,rawhide_strap:9}),{bast:1});
+  assert.deepEqual(prepDeficits({dry_branch:10,bast:5}),{rawhide_strap:1});
+  assert.deepEqual(prepDeficits({bast:5,rawhide_strap:9}),{dry_branch:1});
+  console.log("Natural gathering checkpoint: recipe requirements, failed-run inventory and three deficits checked");
+  process.exit(0);
+ }
 const origin=process.env.SHRON_RELEASE_ORIGIN??"http://127.0.0.1:58064";
 const apiUrl=origin;
-for(const u of [origin,apiUrl])assert.equal(new URL(u).hostname,"127.0.0.1");
+for(const u of [origin,apiUrl]){
+ const url=new URL(u);
+ assert.ok(url.protocol==="http:"&&url.hostname==="127.0.0.1"&&url.port&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==="/");
+}
+if(process.argv[2]==="--check-config"){
+ console.log(`Natural configuration OK: ${ridge?"Mire + Ridge":"Mire"}, real clock, idle budget ${idleBudget}s`);
+ process.exit(0);
+}
+const {chromium,request}=await import("playwright-core");
 const out=process.argv[2];
 if(out)mkdirSync(out,{recursive:true});
 const binary=process.env.CHROME?{args:[],executablePath:async()=>process.env.CHROME}:(await import("@sparticuz/chromium")).default;
@@ -32,9 +79,13 @@ function sign(id){
 }
 async function scenario(width,height){
  const id=1700640000+width,initData=sign(id);
- const started=performance.now(),metrics={width,height,commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
+ const started=performance.now(),metrics={width,height,clock:"real",commands:0,trips:0,idleSeconds:0,defeats:0,retries:0,
   reportedLoot:{},crafted:[],turns:[],stalls:[],chosenMaterials:{},timeLog:[]};
  const tally=(key,n)=>metrics.reportedLoot[key]=(metrics.reportedLoot[key]??0)+n;
+ const heartbeat=(point)=>{if(ridge&&out){
+    metrics.currentCheckpoint=point;metrics.wallElapsedSeconds=Math.round((performance.now()-started)/1000);
+    writeFileSync(join(out,width+"-release-natural-metrics.json"),JSON.stringify(metrics,null,2));
+ }};
  const auth=await api.post("/auth/telegram",{data:{init_data:initData}});assert.equal(auth.status(),200,await auth.text());
  const token=(await auth.json()).access_token, headers={Authorization:"Bearer "+token};
  const read=async path=>{const r=await api.get(path,{headers});assert.equal(r.status(),200,await r.text());return r.json()};
@@ -63,6 +114,12 @@ async function scenario(width,height){
  };
  try {
  let main=await read("/v030/snapshot");
+ if(ridge){
+    assert.equal(main.revision,0,"Start E2 proof from an unused new synthetic hero");
+    assert.ok(!main.done&&main.presets?.length,"The new synthetic hero must still need creation");
+    const inaccessible=await api.get("/v067/ridge",{headers});
+    assert.equal(inaccessible.status(),404,"Ridge must be locked before natural first-chapter completion");
+ }
  main=await command(main,"preset_f_herbalist_0",{name:"Ива",origin:"herbalist",motive:"Раскрыть тайну Мора"});
  for(let n=0;n<45&&!main.done;n++){
   if(main.edge){
@@ -75,6 +132,7 @@ async function scenario(width,height){
   }
  }
  assert.ok(main.done&&main.flags.includes("first_night_survived"),JSON.stringify(main));
+ heartbeat("first-night-complete");
  const hut=async()=> (await read("/hut/snapshot")).me;
  const quant=(m,key)=>m.inventory.filter(x=>x.template_code===key).reduce((sum,x)=>sum+x.quantity,0);
  const move=async(path,data)=>{
@@ -95,6 +153,7 @@ async function scenario(width,height){
    const seconds=Math.min(120,need);
    metrics.idleSeconds+=seconds;metrics.timeLog.push({seconds,reason});
    console.log("REAL REST",width,reason,seconds,"cumulative",metrics.idleSeconds);
+   heartbeat("real-wait:"+reason);
    await new Promise(resolve=>setTimeout(resolve,seconds*1000+50));
    main=await command(main,"rest");
   }
@@ -119,18 +178,18 @@ async function scenario(width,height){
   for(const o of c.outcomes??c.possible_outcomes??[]){
    const pr=o.probability??o.chance??o.weight??1;
    points+=pr*((o.loot_gain??[]).reduce((n,k)=>n+(wanted[k]??wanted[cards.loot[k]??k]??1),0)
-       -(o.hp_loss??o.hp_damage??0)*.15-(o.force_early_return_recommended?4:0));
+       -(o.hp_loss??o.hp_damage??o.wound?.hp_loss??0)*.5-(o.loot_loss_ratio??0)*32-(o.force_early_return_recommended?4:0));
   }
   return points-.03*(choice.stamina_cost??0);
  }
  async function collect(which,wanted,steps=9){
-  await waitAndRest(44,30,which);
+  await waitAndRest(58,30,which);
   main=await command(main,which);metrics.trips++;
   for(let n=0;n<steps&&main.edge&&!main.edge.complete;n++){
    const e=main.edge;
    const stock=e.event?await hut():null;
    const options=(e.event?.choices??[]).filter(c=>!c.unavailable&&(c.stamina_cost??0)<=e.energy&&Object.entries(c.supplies??{}).every(([k,n])=>quant(stock,k)>=n)).sort((a,b)=>rank(b,e,wanted)-rank(a,e,wanted));
-   if(e.hp<29||e.energy<5)break;
+   if(e.hp<38||e.energy<5)break;
    const next=e.enemy?"strike":e.event?(options[0]?.id??"retreat"):e.road?e.paths?.[0]?.id:e.exhausted?null:"explore";
    if(!next)break;
    main=await command(main,next);
@@ -144,18 +203,29 @@ async function scenario(width,height){
    await collect("depart:road:0:0",{dry_branch:12,bast:16,wolf_sinew:3},19);
  }
  assert.ok(main.roads.completed>0,"A normal expedition must be credited");
- // Gathering is done via real choices and stock, not seeded loot.
- const gatheringStock=m=>Object.fromEntries(["dry_branch","bast","rawhide_strap"].map(k=>[k,quant(m,k)]));
- for(let i=0;i<25;i++){
-   const m=await hut();
-   console.log("REAL STOCK",JSON.stringify({trip:metrics.trips,...gatheringStock(m)}));
-   if(quant(m,"rawhide_strap")&&quant(m,"dry_branch")>=3&&quant(m,"bast")>=11)break;
-   await collect("depart:overgrown_edge",{rawhide_strap:!quant(m,"rawhide_strap")?140:2,
-      dry_branch:quant(m,"dry_branch")<3?18:1,bast:quant(m,"bast")<11?23:2,hazel_rod:2,bog_amber:7},8);
- }
+ // Craft and equip the first usable weapon before risking the rest of the kit.
+ const recipeNeeds=codes=>{
+  const need={};
+  for(const code of codes)for(const item of Object.values(recipe[code].slots).filter(Boolean))need[item]=(need[item]??0)+1;
+  return need;
+ };
+ const gatherFor=async(need,stage,maxTrips=25)=>{
+  const stockOf=m=>Object.fromEntries(Object.keys(need).map(k=>[k,quant(m,k)]));
+  let stock=stockOf(await hut());
+  const deficits=()=>Object.fromEntries(Object.entries(need).map(([k,n])=>[k,n-stock[k]]).filter(([,n])=>n>0));
+  for(let i=0;i<maxTrips;i++){
+   const missing=deficits();
+   console.log("REAL STOCK",JSON.stringify({stage,trip:metrics.trips,...stock,deficits:missing}));
+   if(!Object.keys(missing).length)break;
+   await collect("depart:overgrown_edge",{rawhide_strap:missing.rawhide_strap?140:2,
+     dry_branch:missing.dry_branch?55:1,bast:missing.bast?90:1,hazel_rod:2,bog_amber:3},8);
+   stock=stockOf(await hut());
+  }
+  assert.deepEqual(deficits(),{},stage+" material deficit");
+  heartbeat(stage+"-materials-collected");
+ };
+ await gatherFor(recipeNeeds(["knotted_cudgel"]),"early-weapon");
  let m=await hut();
- metrics.chosenMaterials=Object.fromEntries(["dry_branch","bast","rawhide_strap","hazel_rod","bog_amber","rusty_nails","wolf_sinew"].map(k=>[k,quant(m,k)]));
- assert.ok(quant(m,"dry_branch")>=3&&quant(m,"bast")>=11&&quant(m,"rawhide_strap"),JSON.stringify(metrics));
  const craft=async code=>{
    const m=await hut(), book=await read("/crafting/book"), slots=recipe[code].slots;
    const find=k=>{const x=m.inventory.find(i=>i.template_code===k);assert.ok(x,"Missing "+k);return x.id};
@@ -187,6 +257,11 @@ async function scenario(width,height){
  // Walk transitions have a short authoritative arrive-at delay.
  await page.waitForTimeout(1400);
  main=await read("/v030/snapshot");
+ await move("/crafting/equip",{item_id:made.id,equip:true});
+ heartbeat("early-weapon-equipped");
+ await gatherFor(recipeNeeds(["bast_lapti","field_wrap"]),"remaining-starter");
+ m=await hut();
+ metrics.chosenMaterials=Object.fromEntries([...new Set([...Object.keys(prepNeeds),"hazel_rod","bog_amber","rusty_nails","wolf_sinew"])].map(k=>[k,quant(m,k)]));
  const boots=await craft("bast_lapti");
  let wraps=[await craft("field_wrap")];
  while(wraps.length<3&&quant(await hut(),"bast")>=2)wraps.push(await craft("field_wrap"));
@@ -320,16 +395,45 @@ async function scenario(width,height){
   s=await select("home");
   main=await read("/v030/snapshot");
   await status("after-bolotnik");
-  if((await hut()).inventory.find(i=>i.id===best.id)?.durability<best.max_durability
-      &&quant(await hut(),"dry_branch")&&quant(await hut(),"bast")){
-     await move("/crafting/maintain",{item_id:best.id});metrics.crafted.push({code:best.template_code,repair:"before-boss"});
+  async function prepareGatekeeper(){
+   const wrapIngredients=Object.values(recipe.field_wrap.slots).filter(Boolean);
+   const targetWraps=2, repair=recipe[best.template_code].repair_cost;
+   assert.ok(repair && Object.keys(repair).length,"Missing declared repair resources");
+   function bossDeficits(m){
+    const existing=m.inventory.find(i=>i.id===best.id);
+    assert.ok(existing,"Equipped starter weapon was lost");
+    const needs=existing.durability<existing.max_durability?{...repair}:{};
+    for(const key of wrapIngredients)needs[key]=(needs[key]??0)+Math.max(0,targetWraps-quant(m,"field_wrap"));
+    return Object.fromEntries(Object.entries(needs).map(([key,n])=>[key,n-quant(m,key)]).filter(([,n])=>n>0));
+   }
+   for(let i=0;i<12;i++){
+    const missing=bossDeficits(await hut());
+    if(!Object.keys(missing).length)break;
+    assert.ok(metrics.idleSeconds+180<idleBudget,"Insufficient time remaining for a safe pre-boss restock");
+    console.log("BOSS STOCK",JSON.stringify({trip:metrics.trips,missing}));
+    await collect("depart:overgrown_edge",{dry_branch:missing.dry_branch?85:1,bast:missing.bast?140:1},8);
+   }
+   const m=await hut(),missing=bossDeficits(m);
+   assert.deepEqual(missing,{},"Unable to arm hero for Gatekeeper within restock limits");
+   const current=m.inventory.find(i=>i.id===best.id);
+   if(current.durability<current.max_durability){
+    await move("/crafting/maintain",{item_id:best.id});
+    metrics.crafted.push({code:best.template_code,repair:"before-boss"});
+   }
+   for(let n=quant(await hut(),"field_wrap");n<targetWraps;n++)await craft("field_wrap");
+   const ready=await hut(),weapon=ready.inventory.find(i=>i.id===best.id);
+   assert.ok(weapon.durability>0 && quant(ready,"field_wrap")>=targetWraps);
+   wraps=Array.from({length:targetWraps});
+   await waitAndRest(100,60,"Гатейник");
+   await status("prepared-before-gatekeeper");
+   if(!(await page.locator(".mire-shell").isVisible())){
+    await page.reload();
+    await page.locator(".home .map").click();
+    await storyEntry.click();
+   }
+   s=await select("resume");s=await select("prepare_boss");await shot("07-preparation");
   }
-  if((await hut()).hp<76&&quant(await hut(),"bast")>=2){
-   const spare=await craft("field_wrap");
-   await move("/crafting/use",{item_id:spare.id});
-  }
-  await waitAndRest(76,55,"Гатейник");
-  s=await select("resume");s=await select("prepare_boss");await shot("07-preparation");
+  await prepareGatekeeper();
   let video;
   if(out&&width===390&&process.env.SHRON_MIRE_RECORD==="1"){
    const session=await page.context().newCDPSession(page), frames=[], dir=mkdtempSync(join(tmpdir(),"shron063-video-"));
@@ -344,6 +448,17 @@ async function scenario(width,height){
    await session.send("Page.startScreencast",{format:"jpeg",quality:79,maxWidth:390,maxHeight:844,everyNthFrame:2});
   }
   s=await fight(true);s=await battleLoop(s,{boss:true});
+  if(s.status==="return"&&s.combat?.status==="defeat"){
+   metrics.defeats++;
+   await shot("07a-gatekeeper-defeat");
+   s=await select("home");
+   main=await read("/v030/snapshot");
+   assert.ok(main.recover>0,"Gatekeeper loss must enter actual recovery");
+   heartbeat("gatekeeper-defeat-recovery");
+   await prepareGatekeeper();
+   metrics.retries++;
+   s=await fight(true);s=await battleLoop(s,{boss:true});
+  }
   assert.equal(s.status,"decision",JSON.stringify(s));assert.equal(s.trophy.status,"earned");
   await shot("08-victory");await shot("09-decision",page.locator('[data-choice="secret"]'));
   s=await select(width===390?"secret":width===402?"burn":"restore");
@@ -369,8 +484,20 @@ async function scenario(width,height){
   const summary=await read("/hut/snapshot");
   await status("after-boss");
   assert.equal(summary.me.inventory.filter(i=>i.template_code===s.trophy.code).reduce((n,i)=>n+i.quantity,0),1);
+  if(ridge){
+   metrics.mireReceipt={revision:s.revision,decision:s.decision,trophy:s.trophy.code,quantity:1};
+   const {playRidge}=await import("./ridge068_natural.mjs");
+   metrics.firstChapter={elapsedSeconds:Math.round((performance.now()-started)/1000),idleSeconds:metrics.idleSeconds,trips:metrics.trips,defeats:metrics.defeats};
+   heartbeat("first-chapter-complete");
+   await playRidge({page,api,headers,origin,read,shot,waitAndRest,metrics,heartbeat,
+      syncMain:async()=>main=await read("/v030/snapshot")});
+  }
   assert.deepEqual(errors,[]);
   console.log(`${width}×${height} real tutorial, first road, Mire, all three Gatekeeper phases, ${s.decision}, unique trophy`);
+ }catch(error){
+   metrics.error=error.message;
+   await shot("natural-last-observed").catch(()=>{});
+   throw error;
  }finally{
    metrics.wallElapsedSeconds=Math.round((performance.now()-started)/1000);
    metrics.activeElapsedSeconds=Math.max(0,metrics.wallElapsedSeconds-metrics.idleSeconds);
