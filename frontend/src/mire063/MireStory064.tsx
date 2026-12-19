@@ -1,3 +1,4 @@
+import {inventoryTheme} from "../ui/InventoryArt080";
 import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {Prep,ItemMark} from "../combat061/Prep";
@@ -293,8 +294,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>
     <div><small>{story.epilogue?"БОРИСЛАВ · ПОСЛЕДСТВИЯ":"ТВОЁ РЕШЕНИЕ"}</small><h2>{story.decisionLabel}</h2>
     {story.epilogue&&<p>{story.epilogue}</p>}</div></aside>}
-   {story.trophy&&<section className="mire-trophy" aria-label="Сюжетная награда"><img src={trophyArt} alt=""/><div>
-    <small>ТРОФЕЙ</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
+   {story.trophy&&<section className="mire-trophy inv080 inv080-story-trophy" data-inventory-art={inventoryTheme} data-granted={story.trophy.status==="granted"} aria-label="Сюжетная награда"><img src={trophyArt} alt=""/><div>
+    <small>ТРОФЕЙ{story.trophy.status==="granted"?" · ×1":""}</small><h2>{story.trophy.name}</h2><p>{story.status==="complete"?"Область пройдена.":story.status==="pending"?"Награда ждёт получения.":""}</p></div></section>}
    <ChoiceButtons choices={story.choices} busy={blocked} send={send}/>
    <Journal story={story} pulse={pulse}/>
   </div>}
