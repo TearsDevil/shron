@@ -29,18 +29,7 @@ const portraits:Record<string,string>={
  pilot_leech:"encounter_pilot_leech",pilot_marsh_hunter:"encounter_pilot_marsh_hunter",
  frost_wanderer:"encounter_frost_wanderer",lost_watchman:"encounter_lost_watchman",
 };
-// Visual field sketches only. These are not inventory IDs or loot.
-const sketches: Record<string, [string,string,string]> = {
- shishiga:["01_shishiga_tangled_amulet","Спутанный оберег Шишиги","На бечеве уцелел узел, который не поддаётся даже после сушки."],
- mavka:["04_mavka_withered_wreath","Увядший венок","Сухие стебли шуршат, даже когда в избе нет ветра."],
- slope_wolf:["05_slope_wolf_pelt","Шкура крутового волка","Короткий жёсткий ворс отводит воду."],
- bell_raven:["06_bell_raven_feather_ring","Перо на кольце","На кромке бронзового кольца видны следы клюва."],
- boundary_guard:["07_boundary_guard_stone_shard","Осколок сторожа","Слом пересекает старую зарубку."],
- pilot_leech:["08_leech_master_gland","Железа Пиявочника","В сморщенной железе остаётся горький тёмный сок."],
- pilot_marsh_hunter:["09_mire_hunter_bone_hook","Костяной крюк ловчего","У отверстия под верёвку ещё держится болотная грязь."],
- frost_wanderer:["10_frost_wanderer_ice_heart","Инеевое сердце","От него стынет ладонь, хотя на полке не появляется ни капли воды."],
- lost_watchman:["11_lost_sentinel_broken_badge","Сломанный знак дозора","Одна половина гладкая от пальцев, вторая сколота до свежего металла."],
-};
+
 function DetailArt({asset,fallback,className}:{asset:string;fallback?:string;className?:string}){
  const [failed,fail]=useState(false);
  const url=privateArt&&!failed?root+asset+".webp":fallback;
@@ -63,9 +52,12 @@ function Picture({entry}:{entry:Entry}){
  return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={root+portrait+".webp"} alt="" onError={()=>fail(true)}/></div>;
 }
 
-export default function Bestiary084({token,viewer,requested}:{token:string;viewer:string;requested?:string|null}){
+export default function Bestiary084({token,viewer,requested,back,close}:{token:string;viewer:string;requested?:string|null;back:()=>void;close:()=>void}){
  const [state,set]=useState(initial),[attempt,retry]=useState(0),[index,setIndex]=useState(0);
  const start=useRef<{x:number;y:number}>();
+ const activeList=useRef<HTMLElement>(null),returnButton=useRef<HTMLButtonElement>(null);
+ const direction=useRef<"next"|"previous">("next");
+ useEffect(()=>returnButton.current?.focus({preventScroll:true}),[]);
  const leaf=useRef<HTMLElement>(null);
  const key=scrollPrefix+viewer;
  useEffect(()=>{
@@ -80,32 +72,33 @@ export default function Bestiary084({token,viewer,requested}:{token:string;viewe
   }).catch(()=>{if(!signal.signal.aborted)set({pending:false,error:true,entries:[]});});
   return()=>signal.abort();
  },[token,key,attempt,requested]);
- useEffect(()=>{const e=state.entries[index];if(e){savePage(key,"page:"+index);leaf.current?.scrollTo(0,0);}},[index,state.entries,key]);
+ useEffect(()=>{const e=state.entries[index];if(e){savePage(key,"page:"+index);leaf.current?.scrollTo(0,0);}
+  const rail=activeList.current,selected=rail?.querySelector<HTMLButtonElement>("[aria-current=page]");
+  if(rail&&selected){const box=rail.getBoundingClientRect(),tab=selected.getBoundingClientRect();if(tab.left<box.left)rail.scrollLeft-=box.left-tab.left;if(tab.right>box.right)rail.scrollLeft+=tab.right-box.right;}
+ },[index,state.entries,key]);
  const page=state.entries[index];
- const sketch=page?.victory&&privateArt&&Object.hasOwn(sketches,page.id)?sketches[page.id]:null;
- const turn=(i:number)=>{if(!state.entries.length)return;setIndex(Math.max(0,Math.min(state.entries.length-1,i)));};
+ const turn=(i:number)=>{if(!state.entries.length)return;direction.current=i<index?"previous":"next";setIndex(Math.max(0,Math.min(state.entries.length-1,i)));};
  const swipeStart=(e:PointerEvent<HTMLElement>)=>{if(e.pointerType==="touch")start.current={x:e.clientX,y:e.clientY};};
  const swipeEnd=(e:PointerEvent<HTMLElement>)=>{
   const p=start.current;start.current=undefined;if(!p)return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)turn(index+(dx<0?1:-1));
  };
- return <div className="b084-book" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
-  <header className="b084-cover"><DetailArt key={state.pending?"cover":"open"} asset={state.pending?"01_bestiary_book_closed":"02_bestiary_book_open"} fallback="/assets/041/book.webp"/><div><h3>Бестиарий</h3><small>Полевые записи о встреченных обитателях</small></div></header>
+ return <div className="b084-book b085-full" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
+  <header className="b084-cover"><button ref={returnButton} type="button" className="b085-head-button" onClick={back} aria-label="Вернуться в летопись">‹</button><DetailArt key={state.pending?"cover":"open"} asset={state.pending?"01_bestiary_book_closed":"02_bestiary_book_open"} fallback="/assets/041/book.webp"/><div><h2>Бестиарий</h2><small>Память о встреченных обитателях</small></div><button type="button" className="b085-head-button" onClick={close} aria-label="Закрыть бестиарий">×</button></header>
   {state.pending?<p role="status" className="b084-folio">Открываем книгу…</p>:
    state.error?<div className="b084-folio"><p>Не удалось открыть книгу.</p><button type="button" onClick={()=>retry(x=>x+1)}>Попробовать ещё раз</button></div>:
    !page?<p className="b084-folio">Пока нет записей.</p>:<>
-   <nav className="b084-bookmarks" aria-label="Закладки">{state.entries.map((e,i)=><button type="button" key={e.id} aria-current={i===index?"page":undefined}
+   <nav ref={activeList} className="b084-bookmarks" aria-label="Закладки">{state.entries.map((e,i)=><button type="button" key={e.id} aria-current={i===index?"page":undefined}
     aria-label={e.known?(e.title||"Запись "+(i+1)):"Закрытая страница "+(i+1)} data-known={e.known} onClick={()=>turn(i)}>{e.victory?"◆":e.known?"✧":"·"} {i+1}</button>)}</nav>
    <article ref={leaf} className="b084-folio b084-entry" data-known={page.known} aria-live="polite"
     onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={()=>{start.current=undefined;}}>
-    <div key={page.id} className="b084-leaf">
+    <div key={page.id} className="b084-leaf" data-direction={direction.current}>
      <div className="b084-seal" data-victory={!!page.victory}>{(page.studied)&&<DetailArt className="b084-wax-art" asset="06_bestiary_studied_wax_seal"/>}{page.studied?"Изучен":page.victory?"Побеждён":page.encountered?"Встречен":page.known?"Открыт":"Запечатано"}</div>
      <Picture key={page.id} entry={page}/>
      <h4>{page.known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4>
      {page.known?<><p className="b084-progress">Встречи: {page.encounters??0} · Победы: {page.wins??0}</p>{page.lore&&<p>{page.lore}</p>}{page.guide&&<p className="b084-guide">{typeof page.guide==="string"?page.guide:page.guide.join(" · ")}</p>}
-      {sketch&&<details className="b084-sketch"><summary>Эскиз трофея · не выпадает</summary><DetailArt asset={sketch[0]}/><strong>{sketch[1]}</strong><p>{sketch[2]}</p></details>}
-      {page.trophy&&<div className="b084-trophy" data-owned={page.trophy.owned}><span>Трофей · {page.trophy.owned?"получен":"не получен"}</span><Goods code={page.trophy.code} name={page.trophy.name}/></div>}</>:
+      {page.trophy?.owned&&<div className="b084-trophy" data-owned="true"><span>Полученный трофей</span><Goods code={page.trophy.code} name={page.trophy.name}/></div>}</>:
       <p>Лист пока пуст. Запись появится после знакомства с обитателем.</p>}
     </div>
    </article>
