@@ -13,10 +13,17 @@ const points=[
  {title:"Сухой Кряж",x:.63,y:.182,anchor:.938,w:171,art:"belltower"}
 ] as const;
 const privateAssets=import.meta.env.VITE_WORLD078_PRIVATE_ART==="1";
+const artRoot="/assets/world078-private/world_map_";
+const criticalArt=["base",...points.map(p=>p.art)];
+export function warmWorldMapArt():void{
+ if(privateAssets)for(const id of criticalArt)void texture(id);
+}
 const textureCache=new Map<string,Promise<Texture|undefined>>();
 function texture(id:string){
- const key="/assets/world078-private/world_map_"+id+".webp";
- if(!textureCache.has(key))textureCache.set(key,Assets.load<Texture>(key).catch(()=>undefined));
+ const key=artRoot+id+".webp";
+ if(!textureCache.has(key))textureCache.set(key,Assets.load<Texture>(key).catch(()=>{
+  textureCache.delete(key);return undefined;
+ }));
  return textureCache.get(key)!;
 }
 type Entry={open:boolean; reopen?:boolean; action:()=>void};
@@ -65,17 +72,23 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const limited=motion.matches||(navigator.hardwareConcurrency||4)<4;
   const app=new Application();
+  performance.mark("shron-map:shell");
+  // Start cache lookup/network/decode in parallel with WebGL init, not after it.
+  const baseArt=privateAssets?texture("base"):undefined;
+  const structureArt=privateAssets?Promise.all(points.map(p=>texture(p.art))):undefined;
+  let effectsTimer:number|undefined;
   let dead=false, ready=false,disposed=false,resize:ResizeObserver|undefined;
   let changed=()=>{};
-  const destroy=()=>{if(disposed||!ready)return;disposed=true;resize?.disconnect();document.removeEventListener("visibilitychange",changed);motion.removeEventListener("change",changed);app.destroy(true,{children:true});};
+  const destroy=()=>{if(disposed||!ready)return;disposed=true;window.clearTimeout(effectsTimer);resize?.disconnect();document.removeEventListener("visibilitychange",changed);motion.removeEventListener("change",changed);app.destroy(true,{children:true});};
   async function begin(){
    await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio,limited?1:1.5),autoDensity:true,preference:"webgl"});
    ready=true;
    if(dead){destroy();return;}
+   performance.mark("shron-map:renderer");
    app.canvas.setAttribute("aria-hidden","true");host!.appendChild(app.canvas);
    const world=new Container(),camera=new Container(), backdrop=new Container(), landmarks=new Container(), atmosphere=new Container();
    app.stage.addChild(world);world.addChild(camera);camera.addChild(backdrop,landmarks,atmosphere);
-   backdrop.addChild(terrain());
+   const placeholder=terrain();backdrop.addChild(placeholder);
    const paths=new Graphics();camera.addChildAt(paths,1);
    const shadow=new Graphics();landmarks.addChild(shadow);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
@@ -100,21 +113,30 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     if(!t)return;const s=new Sprite(t);s.anchor.set(.5,ay);s.position.set(x,y);s.width=width;s.height=width*t.height/t.width;layer.addChild(s);return s;
    }
    if(privateAssets){
-    const files=["base",...points.map(p=>p.art),"fog_low","fog_dense","smoke"];
-    void Promise.all(files.map(texture)).then(([base,...rest])=>{
-     if(dead)return;
-     if(base)place(backdrop,base,W/2,H/2,W);
-     for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,rest[i],p.x*W,p.y*H,p.w,p.anchor);
-     for(const i of [1,2]){const p=points[i];privateMist[i]=place(conceal,rest[4],p.x*W,p.y*H-40,425);}
-     if(rest.slice(0,3).every(Boolean))fallbackStructures.visible=false;
-     for(let i=0;i<3;i++){
-      const veil=place(fog[i],rest[3+i%2],W/2,330+i*365,W*1.30);
-      if(veil)veil.alpha=[.21,.17,.27][i];
-     }
-     place(smoke,rest[5],0,0,124,.86);
-     setRender(base?"private-art":"pixi");
-     if(!app.ticker.started)app.render();
+    const refresh=()=>{draw(0);app.render();};
+    void baseArt?.then(base=>{
+     if(dead||!base)return;
+     place(backdrop,base,W/2,H/2,W);placeholder.visible=false;
+     refresh();
+     performance.mark("shron-map:base-paint");
+     setRender("private-art");
     });
+    void structureArt?.then(textures=>{
+     if(dead)return;
+     for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,textures[i],p.x*W,p.y*H,p.w,p.anchor);
+     if(textures.every(Boolean))fallbackStructures.visible=false;
+     refresh();
+     performance.mark("shron-map:landmarks");
+    });
+    // The map stays interactive while decorative assets upload.
+    effectsTimer=window.setTimeout(()=>void Promise.all(["fog_low","fog_dense","smoke"].map(texture)).then(([low,dense,wisp])=>{
+     if(dead)return;
+     for(const i of [1,2]){const p=points[i];privateMist[i]=place(conceal,dense,p.x*W,p.y*H-40,425);}
+     for(let i=0;i<3;i++){const veil=place(fog[i],i%2?dense:low,W/2,330+i*365,W*1.30);if(veil)veil.alpha=[.21,.17,.27][i];}
+     place(smoke,wisp,0,0,124,.86);
+     refresh();
+     performance.mark("shron-map:effects");
+    }),170);
    }
    let time=0;
    const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);};
@@ -163,10 +185,11 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
    app.ticker.maxFPS=limited?24:40;app.ticker.add(tick=>draw(tick.deltaMS/1000));
    changed=()=>{if(document.hidden||motion.matches){app.stop();draw(0);app.render();}else app.start();};
    setRender("pixi");draw(0);changed();
+   performance.mark("shron-map:first-canvas");
    document.addEventListener("visibilitychange",changed);motion.addEventListener("change",changed);
   }
   void begin().catch(()=>{destroy();if(!dead)setRender("static");});
-  return()=>{dead=true;renderFrame.current=()=>{};destroy();};
+  return()=>{dead=true;window.clearTimeout(effectsTimer);renderFrame.current=()=>{};destroy();};
  },[]);
  useEffect(()=>renderFrame.current(),[map.view]);
  useEffect(()=>{
