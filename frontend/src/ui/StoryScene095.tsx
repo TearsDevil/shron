@@ -6,9 +6,9 @@ import "./storyScene095.css";
 export type StorySceneKey="map"|"read"|"clues"|"weather";
 const iconFor={map:"map",read:"note",clues:"eye",weather:"road",close:"close"} as const;
 export type StoryPocket095={id:StorySceneKey;label:string;content:ReactNode};
-export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure}:{
+export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure,outcome}:{
  region:string;title:string;description?:string;note?:string;vitals?:StoryVitals094;
- weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;
+ weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;outcome?:ReactNode;
 }){
  const [active,setActive]=useState<StorySceneKey>();
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
@@ -35,6 +35,7 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
   </div>
   <div className="story095-view" data-story095-view>{scene}{pressure}</div>
   <div className="story095-dock" data-story095-dock>
+   {outcome}
    <div className="story095-caption">
     <h2>{title}</h2>
     {description&&<p>{description}</p>}

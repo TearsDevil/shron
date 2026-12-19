@@ -8,12 +8,12 @@ import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
 import arena from "./art/arena.webp?url";
-type P={enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void};
+type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void};
 
-export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady}:P){
+export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
- latest.current={enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
+ const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
+ latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
  const [painted,markPainted]=useState(false);
  const [actorPainted,markActorPainted]=useState(false);
  const [held,setHeld]=useState<string>();
@@ -161,7 +161,8 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
        heroShade.visible=actor.visible;
        if(actorWasPainted!==actor.visible){actorWasPainted=actor.visible;markActorPainted(actor.visible)}
        if(actor.visible){
-         actor.position.set(w*.21+(motion*w*poseRig.x)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*.96);
+         const groundY=current.fullScene?(h>=660?.72:.65):.96;
+         actor.position.set(w*.21+(motion*w*poseRig.x)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*groundY);
          actor.scale.set(Math.min(w*.36/hero.texture.width,h*.55/hero.texture.height)*rigArt.scale*(1+push*(attacking?.08:0)));
          actor.rotation=motion*poseRig.angle;
          heroShade.position.set(actor.x,actor.y);
@@ -205,7 +206,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
          Math.sin(elapsed/(current.pose==="warning"?142:650))*.012;
        const {ground,bounds,size}=enemyFrame(current.enemy,rendered);
        const scale=Math.min(w*.68/512,h*.61/512)*size;
-       const onGround=rendered==="defeated"?h*.88:h*.81;
+       const onGround=current.fullScene?h*(h>=660?.66:.59):rendered==="defeated"?h*.88:h*.81;
        // Constrain the actual occupied pixels, not the transparent square.
        const minX=5+(ground[0]-bounds[0])*scale,maxX=w-5-(bounds[2]-ground[0])*scale;
        const x=Math.max(minX,Math.min(maxX,w*.68+move));
@@ -225,7 +226,7 @@ export function Stage({enemy,pose,warning,hero:identity,heroPose,revision,active
    })();
    return()=>{closed=true;stop()};
  },[]);
- return <div className="combat-stage" data-render={painted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
+ return <div className="combat-stage" data-scene-full={fullScene||undefined} data-render={painted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {(!painted||!actorPainted)&&<div className="combat-stage-fallback">
      {!painted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">

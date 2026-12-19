@@ -1,11 +1,16 @@
-import {useState} from "react";
+import {useState,type ReactNode} from "react";
 import ridgeVictory from "../ridge067/art/ridge_terrain_main.webp";
-import {Goods} from "./Artwork";
+import type {Battle,TurnEvent} from "../combat061/api";
+import {Goods,itemName} from "./Artwork";
+import {GameMedallion} from "./GameUi096";
+import {TravelIcon,type TrailIconName} from "./TrailIcon095";
 import "./outcome084.css";
 
 export type OutcomeKind="victory"|"defeat"|"retreat"|"home"|"trophy";
 type Region="mire"|"ridge";
+type Focus={name:string;code?:string;art?:ReactNode;quantity?:number;guaranteed?:boolean};
 const title:Record<OutcomeKind,string>={victory:"Победа",defeat:"Поражение",retreat:"Отступление",home:"Возвращение в схрон",trophy:"Редкий трофей"};
+const motifs:Record<OutcomeKind,TrailIconName>={victory:"blade",defeat:"fire",retreat:"back",home:"home",trophy:"bag"};
 const arts={
  victory_mire:"/assets/042/bg_rotting_marsh.webp",
  victory_ridge:ridgeVictory,
@@ -22,18 +27,74 @@ function PlaquePicture({stem}:{stem:keyof typeof arts}){
    onError={()=>optional&&!failed?fail(true):failFallback(true)}/>;
 }
 
-export function Outcome084({kind,region,enemyId,label,trophy,compact=false}:{kind:OutcomeKind;region?:Region;enemyId?:string;label?:string;trophy?:{name:string;code?:string};compact?:boolean}){
+export function Outcome084({kind,region,enemyId,label,trophy,compact=false,note,children}:{
+ kind:OutcomeKind;region?:Region;enemyId?:string;label?:string;trophy?:Focus;compact?:boolean;note?:string;children?:ReactNode;
+}){
  if(kind==="trophy"&&!trophy)return null;
  if(kind==="victory"&&!region)return null;
+ const trophyArt=trophy?.art??(trophy?.code&&<Goods code={trophy.code} name={trophy.name}/>);
  const stem=kind==="victory"?(region==="mire"?"victory_mire":"victory_ridge"):kind==="home"?"return_home":kind==="trophy"?"rare_trophy":kind;
  return <section className="outcome084" data-outcome084={kind} data-compact={compact||undefined} aria-label={title[kind]}>
+  <div className="outcome084-banner">
    <PlaquePicture key={stem} stem={stem}/>
+   <span className="outcome084-motif"><TravelIcon name={motifs[kind]}/></span>
+   {trophy&&trophyArt&&<span className="outcome084-icon">
+     {trophyArt}
+     {typeof trophy.quantity==="number"&&trophy.quantity>0&&<b>×{trophy.quantity}</b>}
+   </span>}
    <div className="outcome084-copy">
      <strong>{title[kind]}</strong>
-     {trophy?.code&&<Goods code={trophy.code}/>}
      {(trophy?.name||label)&&<small>{trophy?.name??label}</small>}
+     {trophy?.guaranteed&&<small>Получен по гарантии</small>}
    </div>
-   {enemyId&&!compact&&<button type="button" className="outcome084-bestiary" aria-label="Открыть бестиарий"
-     onClick={()=>window.dispatchEvent(new CustomEvent("shron:open-bestiary-084",{detail:enemyId}))}>Бестиарий</button>}
+   {enemyId&&kind!=="trophy"&&<GameMedallion className="outcome084-bestiary" aria-label="Открыть бестиарий" title="Открыть бестиарий"
+     icon={<TravelIcon name="note"/>}
+     onClick={()=>window.dispatchEvent(new CustomEvent("shron:open-bestiary-084",{detail:enemyId}))}/>}
+  </div>
+  {(note||children)&&<div className="outcome084-summary">
+   {note&&<p className="outcome084-note">{note}</p>}
+   {children}
+  </div>}
  </section>;
+}
+
+export function OutcomeAward084({name,art,granted,children,className,theme}:{
+ name:string;art:ReactNode;granted:boolean;children?:ReactNode;className:string;theme:string;
+}){
+ return <section className={className+" outcome084-award inv080 inv080-story-trophy"} data-inventory-art={theme}
+   data-granted={granted} aria-label="Сюжетная награда">
+  {art}
+  <div><small>{granted?"Трофей получен · ×1":"Трофей ещё не получен"}</small>
+   <h2>{name}</h2>{children}
+  </div>
+ </section>;
+}
+export function OutcomeLoot084({items}:{items:readonly {code:string;name:string;quantity:number}[]}){
+ const rows=items.filter(item=>item.quantity>0);
+ return rows.length>0&&<section className="outcome084-loot" aria-label="Добыча">
+   <h3>Добыча</h3><ul>{rows.map(item=><li key={item.code}>
+    <Goods code={item.code} name={item.name}/> <b>×{item.quantity}</b>
+   </li>)}</ul>
+ </section>;
+}
+
+function turnDetail(event:TurnEvent){
+ if(event.target==="player"&&event.type==="damage"&&event.amount)return `Урон герою: ${event.amount}`;
+ if(event.target==="player"&&event.type==="heal"&&event.amount)return `Вылечено здоровья: ${event.amount}`;
+ if(event.target==="item"&&event.code&&event.type==="item_debit"&&event.amount)return `${itemName(event.code)} · потрачено ${event.amount}`;
+ if(event.target==="item"&&event.type==="wear"&&event.before!=null&&event.after!=null&&event.before!==event.after)
+  return `${event.code?itemName(event.code):"Броня"} · прочность ${event.before} → ${event.after}`;
+}
+export function OutcomeTurn084({battle}:{battle?:Battle}){
+ if(!battle||battle.status==="active"||battle.status==="ready")return null;
+ const events=(battle.turnEvents??[]).filter(event=>event.revision===battle.revision)
+  .flatMap(event=>{const detail=turnDetail(event);return detail?[{id:event.id,detail}]:[]});
+ const effects=(battle.player.effects??[]).filter(effect=>effect.turnsRemaining>0);
+ if(!events.length&&!effects.length)return null;
+ return <details className="outcome084-details">
+   <summary>Последний ход</summary>
+   <ul>{events.map(({id,detail})=><li key={id}>{detail}</li>)}
+    {effects.map(effect=><li key={effect.id}>{effect.label} · осталось ходов: {effect.turnsRemaining}</li>)}
+   </ul>
+ </details>;
 }
