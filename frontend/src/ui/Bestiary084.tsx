@@ -22,9 +22,11 @@ const initial:State={pending:true,error:false,entries:[]};
 const scrollPrefix="shron084.bestiary.page:";
 const getPage=(key:string)=>{try{return localStorage.getItem(key);}catch{return null;}};
 const savePage=(key:string,value:string)=>{try{localStorage.setItem(key,value);}catch{}};
-const fallbackPortraits:Record<string,string>={bog_wraith,mavka,pilot_leech,pilot_marsh_hunter,story_gatekeeper,slope_wolf,bell_raven,boundary_guard,frost_wanderer,lost_watchman,deaf_bellringer};
 const privateArt=import.meta.env.VITE_SHRON_BESTIARY084_ART==="1";
 const root="/assets/bestiary084-private/";
+// This specific portrait is already public under the SHR-086 release manifest.
+const shishiga=root+"encounter_shishiga.webp";
+const fallbackPortraits:Record<string,string>={shishiga,bog_wraith,mavka,pilot_leech,pilot_marsh_hunter,story_gatekeeper,slope_wolf,bell_raven,boundary_guard,frost_wanderer,lost_watchman,deaf_bellringer};
 const portraits:Record<string,string>={
  shishiga:"encounter_shishiga",bog_wraith:"encounter_bolotnik",mavka:"encounter_mavka",
  slope_wolf:"encounter_ridge_foe_wolf",bell_raven:"encounter_ridge_foe_raven",boundary_guard:"encounter_ridge_foe_stone_guard",
@@ -46,12 +48,13 @@ function Shape(){
 }
 function Picture({entry}:{entry:Entry}){
  const portrait=entry.known&&Object.hasOwn(portraits,entry.id)?portraits[entry.id]:null;
- const can=privateArt&&!!portrait;
- const [failed,fail]=useState(false);
+ const decorated=privateArt&&portrait?root+portrait+".webp":null;
+ const [failed,fail]=useState(false),[fallbackFailed,failFallback]=useState(false);
  if(!entry.known) return <><DetailArt asset="05_bestiary_unknown_silhouette" className="b084-private-shape"/><Shape/></>;
  const fallback=Object.hasOwn(fallbackPortraits,entry.id)?fallbackPortraits[entry.id]:null;
- if(!can||failed)return fallback?<img className="b084-portrait" alt="" src={fallback}/>:<Shape/>;
- return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={root+portrait+".webp"} alt="" onError={()=>fail(true)}/></div>;
+ if(!decorated||failed)return fallback&&!fallbackFailed&&!(failed&&fallback===decorated)?
+   <img className="b084-portrait" alt="" src={fallback} decoding="async" onError={()=>failFallback(true)}/>:<Shape/>;
+ return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={decorated} alt="" decoding="async" onError={()=>fail(true)}/></div>;
 }
 
 const huntStages:Record<number,string>={

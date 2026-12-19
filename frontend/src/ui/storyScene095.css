@@ -33,7 +33,7 @@
  mask-image:radial-gradient(ellipse at 68% 32%,#000 34%,transparent 73%)}
 .story095-caption{display:grid;gap:2px;width:100%;text-shadow:0 2px 5px #090906,0 1px 3px #090906}
 .story095-caption h2{color:var(--caption);font:700 clamp(18px,5vw,25px)/1.1 Georgia,serif;margin:0}
-.story095-caption p{color:#faeccd;font:clamp(13px,3.8vw,15px)/1.22 Georgia,serif;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.story095-caption p{color:#faeccd;font:clamp(14px,3.8vw,16px)/1.24 Georgia,serif;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .story095-caption small{color:#f0d7a4;font:600 11px/1.2 system-ui,sans-serif}
 .story095-note{max-height:2.4em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .story095-stage .ridge-weather{background:transparent;padding:3px 4px 0;gap:4px;color:#edddb6;font-size:12px}
@@ -46,14 +46,14 @@
  width:100%;min-width:0;min-height:44px;display:grid;grid-template-columns:22px minmax(0,1fr);align-content:center;align-items:center;
  gap:2px 5px;padding:4px 6px;text-align:left;border:1px solid #bd9d676b;border-radius:11px 5px 11px 5px;
  background:linear-gradient(112deg,#302b1ed9,#3b3222ed 58%,#23241bea);box-shadow:none;
- color:#f6e8cd;font:600 13px/1.14 Georgia,serif;overflow-wrap:normal;word-break:normal;hyphens:none;
+ color:#f6e8cd;font:650 14px/1.15 system-ui,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none;
 }
 .story095-dock button:is([data-ridge-action],.mire-step):first-child{background:linear-gradient(112deg,#3b311fe8,#5a4529e0 58%,#29271be8)}
 .story095-dock button:is([data-ridge-action=home],.mire-step[data-leave]){background:linear-gradient(112deg,#223022e5,#29392be5)}
-.story095-dock button:disabled{opacity:.64;color:#f5dbc0}
+.story095-dock button:disabled{opacity:1;background:#20231c;color:#e3d4b8}
 .story095-dock button .story095-art,.story095-dock .mire-step-mark{width:22px;height:22px;display:grid;place-items:center;border:0;border-radius:0;background:none;box-shadow:none}
 .story095-dock button .story095-art img,.story095-dock .mire-step-mark img{width:21px;height:21px;object-fit:contain;filter:drop-shadow(0 2px 2px #151008);margin:0}
-.story095-dock button small{grid-column:2;color:#f5d896;font:600 10px/1.2 system-ui,sans-serif}
+.story095-dock button small{grid-column:2;color:#f5d896;font:600 12px/1.12 system-ui,sans-serif}
 .story095-dock .mire-step i{display:none}
 .story095-dock .mire-step>span:last-of-type{overflow-wrap:normal;word-break:normal}
 .story095-sheet{
@@ -78,7 +78,7 @@
 @media(max-height:620px){
  .story095-hud{padding-top:calc(var(--story-safe-top) + 4px)}
  .story095-caption p{-webkit-line-clamp:2}
- .story095-dock button:is([data-ridge-action],.mire-step){font-size:12px}
+ .story095-dock button:is([data-ridge-action],.mire-step){font-size:13px}
 }
 .story095-view .story095-sync,.story095-view button,.story095-view a{pointer-events:auto}
 .story095-view .ridge-art.ridge-arena{position:absolute;height:100%}
@@ -102,7 +102,7 @@
   gap:2px;padding:2px 3px;grid-template-columns:9px minmax(0,1fr) min-content;font-size:9px
  }
  .mire-shell[data-art095="trail"] .story095-top h1{align-self:start;margin-top:1px;font-size:18px}
- .mire-shell[data-art095="trail"] .story095-caption p{font-size:13px;line-height:1.15}
+ .mire-shell[data-art095="trail"] .story095-caption p{font-size:14px;line-height:1.08}
  .mire-shell[data-art095="trail"] .story095-dock .mire063-actions{gap:4px;padding:0}
  .mire-shell[data-art095="trail"] .story095-dock .mire063-actions .mire-step{padding:3px 6px;grid-template-columns:21px minmax(0,1fr);gap:4px;line-height:1.13}
 }

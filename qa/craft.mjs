@@ -666,11 +666,13 @@ try {
   assert.equal(await bagTabs.locator("img").count(),2);
   for(const tab of await bagTabs.all())assert.ok(await tab.evaluate(el=>el.clientHeight>=44&&el.scrollWidth<=el.clientWidth+1));
 
+  await bagDialog.getByRole("button",{name:"Порядок предметов"}).click();
   const sort074=page.getByLabel("Сортировка");
   await sort074.selectOption("quantity");
   const quantities074=await page.locator(".pack-grid .pack-tile > b").allTextContents();
   assert.ok(quantities074.map(s=>Number(s.slice(1))).every((n,i,a)=>i===0||n<=a[i-1]));
   await sort074.selectOption("original");
+  await bagDialog.getByRole("button",{name:"Порядок предметов"}).click();
   const cat074=page.getByRole("navigation",{name:"Категория предметов"});
   const allCount074=await bagDialog.locator(".pack-grid .pack-tile").count();
   const resources074=cat074.getByRole("button",{name:"Сырьё"});

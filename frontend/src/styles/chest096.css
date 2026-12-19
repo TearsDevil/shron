@@ -1,0 +1,57 @@
+/* An open coffer and short, touch-sized iron fittings. Only the chest tray changes. */
+.oak-modal .chest096{min-width:0;display:grid;gap:7px;isolation:isolate;color:#f0dfc1}
+.oak-modal .chest096 .chest096-tabs{gap:5px;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.oak-modal .chest096 .chest096-tabs button{
+ min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px;
+ border:1px solid #816a49;border-block-end:2px solid #6d4e2f;border-radius:12px 4px 12px 4px;
+ background:linear-gradient(125deg,#2c261dd9,#1c1d17);box-shadow:none;
+ color:#f1ddba;font:700 12px/1.1 Georgia,serif;overflow-wrap:normal;text-align:center
+}
+.oak-modal .chest096 .chest096-tabs button[aria-pressed=true]{
+ border-color:#c39b60;border-block-end-color:#e4b979;
+ background:linear-gradient(125deg,#5b4027,#322b20);box-shadow:inset 0 1px #e2bd7855;color:#ffefcd
+}
+.oak-modal .chest096 .chest096-tabs svg{width:18px;height:18px;flex:none}
+.oak-modal .chest096 .stock.chest096-grid{
+ background:radial-gradient(ellipse at 48% 6%,#4a352877,#151610cc 73%),#1c1a14;
+ border:1px solid #73573a;border-radius:9px 5px 9px 5px;box-shadow:inset 0 5px 14px #0006;
+ margin:0;padding:5px;gap:5px;max-height:37dvh
+}
+.oak-modal .chest096 .stock.chest096-grid .pack-tile{
+ border:1px solid #7e6043;border-radius:7px 3px 7px 3px;box-shadow:inset 0 1px #bd9e6335;
+ background:var(--inv-slot,none) center/100% 100% no-repeat,radial-gradient(circle at 50% 34%,#4f3d28,#241e17 83%)
+}
+.oak-modal .chest096 .stock.chest096-grid .pack-tile[aria-pressed=true]{
+ background:var(--inv-selected-slot,none) center/100% 100% no-repeat,radial-gradient(circle at 48% 34%,#5f442a,#2c2417 83%);
+ outline:2px solid #e6ba73;outline-offset:-3px
+}
+.oak-modal .chest096 .stock.chest096-grid .socket>img{width:85%;height:85%;object-fit:contain}
+.oak-modal .chest096 .stock.chest096-grid>small{font-size:.84rem;color:#deccb0;padding:12px}
+.oak-modal .chest096 .chest096-instruction{margin:0;color:#e5cc9e;font:600 13px/1.2 Georgia,serif}
+.oak-modal .chest096 .transfer-details{
+ margin:0;padding:6px;border:0;border-bottom:1px solid #806142;
+ border-radius:0;background:linear-gradient(110deg,#3b2b1d90,transparent 76%);color:#fee9c5;
+ display:grid;gap:4px;font-size:13px;
+}
+.oak-modal .chest096 .transfer-details p{margin:0;color:#deceb2}
+.oak-modal .chest096 .transfer-details button.chest096-transfer{min-height:44px;width:100%;margin:1px 0 0;white-space:normal;overflow-wrap:normal}
+.chest096-selected>div,.chest096-issue-title{display:flex;align-items:center;gap:6px;min-width:0}
+.chest096 .transfer-details .goods{display:grid;flex:none}
+.chest096 .transfer-details .goods-label{display:none}
+.chest096 .transfer-details .socket{width:33px;height:32px}
+.chest096-issue-title>span:last-child{margin-left:auto;color:#f4d296}
+.chest096-allowance{display:flex;gap:7px;flex-wrap:wrap;font-size:.81rem}
+.chest096-allowance span{padding:3px 6px;border-radius:12px;border:1px solid #7d613d;background:#261f16d9}
+.chest096-allowance b{color:#f9d99d}
+.chest096 .chest096-limit{color:#f4c888;line-height:1.2}
+.oak-modal .chest096 .chest096-collection{margin:0;border:0;background:none;padding:4px 0}
+.chest096 .chest096-collection h3{margin:0 0 2px;font:700 .88rem/1.15 Georgia,serif}
+.chest096 .chest096-collection p{margin:0;color:#dbc7a6;font-size:.78rem}
+.chest096 .chest096-collection ul{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 0}
+.chest096 .chest096-collection li{width:auto;padding:3px 5px;border:1px solid #745731;border-radius:7px}
+.oak-modal .chest096 .chest096-feedback{min-width:0;padding:0}
+.chest096-feedback:empty{display:none}
+@media(max-width:350px){
+ .oak-modal .chest096 .chest096-tabs button{font-size:11px;gap:2px;min-height:44px;padding-inline:1px}
+ .oak-modal .chest096 .chest096-tabs svg{width:16px;height:16px}
+}
