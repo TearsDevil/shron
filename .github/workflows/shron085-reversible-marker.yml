@@ -1,0 +1,79 @@
+name: SHR-DEV-085 reversible migration marker
+on:
+  push:
+    branches: [qa/085-reversible-marker]
+permissions:
+  contents: read
+jobs:
+  source_rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      ENABLE_RIDGE067: 'true'
+      MIRE063_MODE: 'on'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bd4408743683323b034a45c72d0d3499ca8f527c
+          path: old
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d027d762db76077240788fca340e4b85fe742753
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install ./candidate/backend
+      - name: Quiesced code and schema marker rollback rehearsal
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C old rev-parse HEAD)" = bd4408743683323b034a45c72d0d3499ca8f527c
+          test "$(git -C candidate rev-parse HEAD)" = d027d762db76077240788fca340e4b85fe742753
+          stop () { if test -n "${pid:-}"; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=''; fi; }
+          trap stop EXIT
+          env_for () { export GAME_DATA_DIR="$GITHUB_WORKSPACE/$1/game_data" PYTHONPATH="$GITHUB_WORKSPACE/$1/backend"; }
+          als () { local v=$1; shift; (cd "$v/backend"; env_for "$v"; python -m alembic "$@"); }
+          start () {
+            env_for "$1"
+            python -m uvicorn app.main:app --host 127.0.0.1 --port 58085 > "$RUNNER_TEMP/085-$1.log" 2>&1 &
+            pid=$!
+            for i in {1..20}; do curl -sS -o /dev/null http://127.0.0.1:58085/ready 2>/dev/null && return 0; sleep 1; done
+            tail -30 "$RUNNER_TEMP/085-$1.log"; return 1
+          }
+          ready () {
+            local expected=$1 revision=${2:-}
+            local code
+            code=$(curl -sS -o "$RUNNER_TEMP/085-ready.json" -w '%{http_code}' http://127.0.0.1:58085/ready)
+            test "$code" = "$expected"
+            if test -n "$revision"; then python -c 'import json,sys; assert json.load(open(sys.argv[1]))["database_revision"]==sys.argv[2]' "$RUNNER_TEMP/085-ready.json" "$revision"; fi
+            printf '/ready %s %s\n' "$expected" "$revision"
+          }
+          actor () { (cd candidate; python "$GITHUB_WORKSPACE/qa/shron085_reversible_marker.py" "$@"); }
+          als old upgrade head
+          start old; ready 200 0003_last_hearth; actor create; stop
+          als candidate upgrade head
+          start candidate; ready 200 0004_bestiary084; actor observe; stop
+          start old; ready 503; stop
+          if als old upgrade head > "$RUNNER_TEMP/085-old-migration.log" 2>&1; then echo 'Old migration unexpectedly accepted 0004'; exit 1; fi
+          grep -F '0004_bestiary084' "$RUNNER_TEMP/085-old-migration.log"
+          als candidate downgrade 0003_last_hearth
+          start old; ready 200 0003_last_hearth; actor old; stop
+          als candidate upgrade head
+          start candidate; ready 200 0004_bestiary084; actor new; stop
