@@ -1,4 +1,7 @@
-import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {ApprovedHero099,hasApprovedHero099} from "../hero099/HeroRig099";
+import type {Look099} from "../hero099/rig099";
+import {useVisualRig099} from "../ui/useHeroLook099";
+import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
 import type {ActionId,EnemyArtId,Pose} from "./api";
 
 import {enemyFrame,uniqueFrames} from "./enemyArt063";
@@ -8,12 +11,28 @@ import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
 import arena from "./art/arena.webp?url";
-type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void};
+type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;look?:Look099;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void};
 
-export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady}:P){
+export function Stage({fullScene,enemy,pose,warning,hero:identity,look,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
- latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
+ const [expired,expire]=useState<string>();
+ const actionKey=JSON.stringify([revision,reactionId,heroAction,heroPose]);
+ const visibleHero=active||pose==="defeated"||heroPose==="defeated";
+ const candidate=look&&visibleHero?look:undefined;
+ const hasRig=!!candidate&&hasApprovedHero099(candidate,heroPose);
+ const staticHeroPose=(expired===actionKey&&heroPose!=="defeated"&&heroPose!=="windup")?"idle":heroPose;
+ const approved=useVisualRig099(candidate,staticHeroPose);
+ const rigLive=useRef(false);
+ rigLive.current=approved.shown;
+ const applyRig=useRef<(shown:boolean)=>void>();
+ useLayoutEffect(()=>applyRig.current?.(approved.shown),[approved.shown]);
+ useEffect(()=>{
+  if(!hasRig||heroPose==="idle"||heroPose==="windup"||heroPose==="defeated")return;
+  const timer=window.setTimeout(()=>expire(actionKey),440);
+  return ()=>window.clearTimeout(timer);
+ },[hasRig,heroPose,actionKey]);
+ const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,look,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
+ latest.current={fullScene,enemy,pose,warning,hero:identity,look,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
  const [painted,markPainted]=useState(false);
  const [actorPainted,markActorPainted]=useState(false);
  const [held,setHeld]=useState<string>();
@@ -47,6 +66,8 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      creature.anchor.set(.5,1);
      hero.anchor.set(.5,1);
      const actor=new Container(), weapon=new Sprite(Texture.EMPTY), shield=new Sprite(Texture.EMPTY);
+     applyRig.current=shown=>{actor.renderable=!shown;};
+     applyRig.current(rigLive.current);
      weapon.anchor.set(.5,.82);
      shield.anchor.set(.5);
      const creatureShade=new Graphics().ellipse(0,0,27,5).fill({color:0x10140e,alpha:.44});
@@ -158,6 +179,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
          });
        }
        actor.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
+       actor.renderable=!rigLive.current;
        heroShade.visible=actor.visible;
        if(actorWasPainted!==actor.visible){actorWasPainted=actor.visible;markActorPainted(actor.visible)}
        if(actor.visible){
@@ -184,7 +206,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        if(creature.texture===Texture.EMPTY)return;
        // The current opponent, hero and actual gear outrank scenery and
        // subsequent poses. Fallback layout remains usable while these load.
-       const essential=!!actor.visible&&(!heldArt||weapon.visible)&&(!shieldArt||shield.visible);
+       const essential=rigLive.current||!!actor.visible&&(!heldArt||weapon.visible)&&(!shieldArt||shield.visible);
        if(essential&&!visualSent){
          visualSent=true;
          coreFrame=window.requestAnimationFrame(()=>{if(!closed)latest.current.onVisualReady?.()});
@@ -224,18 +246,19 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      stop=()=>{window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);app.destroy(true,{children:true})};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
-   return()=>{closed=true;stop()};
+   return()=>{closed=true;applyRig.current=undefined;stop()};
  },[]);
  return <div className="combat-stage" data-scene-full={fullScene||undefined} data-render={painted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
-   {(!painted||!actorPainted)&&<div className="combat-stage-fallback">
+   {candidate&&approved.key&&<ApprovedHero099 key={approved.key} look={candidate} pose={staticHeroPose} className="combat-hero-rig099" onReady={approved.onReady}/>}
+   {(!painted||!actorPainted&&!approved.shown)&&<div className="combat-stage-fallback">
      {!painted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
        <path d="M37 217 49 150 66 137 65 98 52 68 74 75 82 44 101 65 141 65 163 43 171 78 193 71 179 100 177 131 196 147 207 216 185 217 167 191 152 225 91 225 73 191 59 217Z" fill="#222b24" stroke="#616c58" strokeWidth="3" strokeLinejoin="round"/>
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
      </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" decoding="async" fetchPriority="high" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
-     {!actorPainted&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
+     {!actorPainted&&!approved.shown&&visibleHero&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
         style={{"--held-angle":`${fallbackWeapon.angle}rad`} as CSSProperties} alt=""/>}

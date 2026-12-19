@@ -1,0 +1,21 @@
+:root{color:#f5e6ca;background:#1a221e;font:14px/1.35 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+.hero099-stand{max-width:570px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(13px + env(safe-area-inset-bottom))}
+.hero099-stand header{padding:7px 3px 4px}
+.hero099-stand h1{font:700 clamp(24px,6vw,34px)/1.07 Georgia,serif;margin:4px 0}
+.hero099-stand header span,.hero099-stand header p{color:#d5b989;font-size:12px;margin:3px 0}
+.hero099-scene{position:relative;height:min(46dvh,385px);min-height:180px;display:grid;place-items:center;overflow:hidden;border:1px solid #a68a60;border-radius:20px 20px 8px 8px;
+ background:radial-gradient(ellipse at 48% 56%,#423f2eaf,#18251fed),url(/assets/042/bg_rotting_marsh.webp) center 45%/cover}
+.hero099-scene[data-mode=kit]{background:radial-gradient(ellipse at 49% 54%,#634934,#272622 72%);box-shadow:inset 0 0 0 5px #8e6e4b50}
+.hero099-render{position:absolute;height:97%;width:min(88%,320px);left:50%;bottom:3px;transform:translateX(-50%);filter:drop-shadow(1px 5px 5px #040a076b)}
+.hero099-legend{position:absolute;bottom:5px;left:8px;display:flex;flex-direction:column;max-width:96%;padding:2px 6px;border-radius:4px;background:#171c16de}
+.hero099-guides text{fill:#fff0c8;font:650 13px ui-monospace,monospace;paint-order:stroke;stroke:#1d2118;stroke-width:3px}
+.hero099-controls,.hero099-tabs{display:grid;gap:5px;padding:6px 0}
+.hero099-controls div,.hero099-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.hero099-stand :is(select,button,input::file-selector-button){min-height:44px;background:linear-gradient(#53422c,#272721);border:1px solid #a4885d;border-radius:8px;color:#f8e8ce;padding:4px 8px;font:inherit}
+.hero099-stand button[aria-pressed=true]{border-color:#f6cb8d;color:#fff4d7;background:#765734}
+.hero099-stand button:disabled{opacity:.55}
+.hero099-controls label{display:flex;align-items:center;gap:7px}
+.hero099-stand input[type=file]{max-width:100%;margin-bottom:4px}
+.hero099-stand a{color:#eed2a2}

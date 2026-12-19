@@ -89,3 +89,6 @@
   overflow:hidden;background:#2c2319;box-shadow:0 0 0 3px #1f1913,0 0 0 4px #78593a}
 .ui096-inventory .kit-hero097 img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.34);transform-origin:center 25%}
 .ui096-inventory .kit-hero097 figcaption{text-align:center;color:#e3c9a1;font-size:.73rem;line-height:1.2}
+
+.ui096-inventory .kit-hero-rig099:not(svg){display:none!important}
+.ui096-inventory svg.kit-hero-rig099{display:block;width:min(100%,120px);height:auto;max-height:174px}

@@ -50,7 +50,7 @@ export interface ResidentPublic {
   activity?:string;
   id: string;
   name: string;
-  appearance?: { preset?: string };
+  appearance?: { preset?: string; headgear?: string };
   gender?: "MALE" | "FEMALE";
   avatar_variant: number;
   room_location: string;

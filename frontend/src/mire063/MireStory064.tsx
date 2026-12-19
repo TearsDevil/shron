@@ -1,3 +1,4 @@
+import {useHeroLook099} from "../ui/useHeroLook099";
 import {Outcome084,OutcomeAward084,OutcomeTurn084} from "../ui/Outcome084";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,mireLand} from "../ui/Travel081";
@@ -96,6 +97,7 @@ function Goal({story,pulse,hideNote=false}:{story:Mire;pulse?:StoryPulse;hideNot
 }
 function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse}){
  const [pouch,open]=useState(false);
+ const look=useHeroLook099(battle);
  const supplies=battle.supplies?.filter(i=>i.selected>0)??[];
  const art=enemyArt(story.activeEnemy??battle.enemy.id);
  const artPose=battle.enemy.pose;
@@ -121,7 +123,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{stor
  });
  const signal=battlePulse(reaction);
  return <Battle098 backdrop={<Stage fullScene enemy={art} pose={artPose} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-    hero={heroIdentity(battle)} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
+    hero={heroIdentity(battle)} look={look} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
     heroAction={command} onVisualReady={startMusic} reactionId={reaction?.id} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"}/>}
   region="Гнилая Топь" round={battle.round} player={battle.player} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
   phase={story.bossPhase?`Фаза ${story.bossPhase.number} · ${story.bossPhase.label}`:undefined} opening={battle.enemy.opening}
