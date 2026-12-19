@@ -107,7 +107,11 @@ def combat_initial(foe, approach, result, *, hp, stamina, max_hp, max_stamina,
     hp = max(1, hp - (4 if result == "forced" else 0))
     if region == "mire":
         battle = mire_fight.advance(mire_fight.initial(), "start", mire_loadout, foe)
-        battle.update(hp=hp, stamina=min(stamina, mire_loadout["stamina"]))
+        # The caller already paid the fee in the persistent meter. Apply it below
+        # the Mire combat ceiling too, instead of erasing it while clamping.
+        fee = APPROACHES[approach].stamina
+        combat_stamina = max(0, min(stamina + fee, mire_loadout["stamina"]) - fee)
+        battle.update(hp=hp, stamina=combat_stamina)
         if result == "ambush":
             battle["effect"] = "covered"
         return battle
