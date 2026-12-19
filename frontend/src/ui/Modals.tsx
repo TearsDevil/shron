@@ -1,3 +1,4 @@
+import {inventoryTheme, inventoryArt, isStoryTrophy} from "./InventoryArt080";
 import "../styles/treasures074.css";
 import {ItemInfo} from "./Practice";
 import { Goods, Gauge, AtlasCell } from "./Artwork";
@@ -163,13 +164,13 @@ export const BagModal: React.FC = () => {
   // Same fallback as CraftingService.toggle_equip_item for legacy equipment.
   const slotOf=(i:typeof items[number])=>i.equipped_slot||(["TOOL","ARMOR","WEAPON"].includes(i.category)?
     catalog?.find(r=>r.code===i.template_code)?.slot||"MAIN_HAND":null);
-  const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы"};
+  const categories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы",RIDDLE:"Береста",QUEST:"Сюжетные"};
   const visible=(gear?items.filter(i=>slot?slotOf(i)===slot:["TOOL","ARMOR","WEAPON"].includes(i.category)):
     items.filter(i=>!category||i.category===category)).sort((a,b)=>
     sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id));
   const current=visible.find(i=>i.id===selected);
   const gridTitle=gear?(slot?slots[slot]:"Всё снаряжение"):"В сумке";
-  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" data-equipped={!!item.equipped_slot} data-trophy={["mire_gatekeeper_sign","ridge_cracked_clapper"].includes(item.template_code)} data-broken={item.max_durability>0&&item.durability===0&&["WEAPON","ARMOR","TOOL"].includes(item.category)} aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
+  const tile=(item:typeof items[number])=><button key={item.id} type="button" className="pack-tile" data-equipped={!!item.equipped_slot} data-trophy={isStoryTrophy(item.template_code)} data-broken={item.max_durability>0&&item.durability===0&&["WEAPON","ARMOR","TOOL"].includes(item.category)} aria-label={item.name+" ×"+item.quantity} aria-pressed={current?.id===item.id}
     onClick={()=>select(selected===item.id?null:item.id)}>
     <Goods code={item.template_code} name={item.name} rarity={item.rarity}/>
     <b>×{item.quantity}</b>{item.equipped_slot&&<em>✓</em>}
@@ -177,35 +178,35 @@ export const BagModal: React.FC = () => {
   </button>;
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
-      <div role="dialog" aria-label="Сумка и снаряжение" className="oak-modal carry treasures074" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="Сумка и снаряжение" className="oak-modal carry treasures074 inv080 inv080-carry" data-inventory-art={inventoryTheme} onClick={(e) => e.stopPropagation()}>
         <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
+          <h2 className="inv080-title"><img src="/assets/057/pack.png" alt=""/><span>Инвентарь<small>{items.reduce((n,i)=>n+i.quantity,0)} предметов</small></span></h2>
           <nav className="carry-tabs" aria-label="Разделы рюкзака">{[
             ["Сумка","/assets/057/pack.png"], ["Снаряжение","/assets/041/bark_buckler.webp"],
           ].map(([label,icon],index)=><button key={label} type="button" aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");select(null)}}>
             <img src={icon} width="26" height="26" alt=""/><span>{label}</span>
           </button>)}</nav>
           {gear ? <div className="kit">
-            <div className="kit-figure"><span className="kit-silhouette" aria-label="Силуэт экипировки"/></div>
+            <div className="kit-figure"><span className="kit-silhouette" aria-label="Силуэт экипировки">{inventoryArt("equipment_body_silhouette")&&<img src={inventoryArt("equipment_body_silhouette")} alt=""/>}</span></div>
             {Object.entries(slots).map(([id,name],index)=>{
               const item=items.find(i=>i.equipped_slot===id);
-              return <button key={id} type="button" aria-label={name+" · "+(item?.name||"пусто")} aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(slot===id?null:item?.id||null)}}>
+              return <button key={id} type="button" data-slot={id} aria-label={name+" · "+(item?.name||"пусто")} aria-pressed={slot===id} onClick={()=>{filter(slot===id?"":id);select(slot===id?null:item?.id||null)}}>
                 {item?<Goods code={item.template_code} name={item.name}/>:<AtlasCell cell={index}/>}<span>{name}</span>
               </button>
             })}
           </div>:<div className="pack-art"><img src="/assets/057/pack.png" alt=""/><strong>{gridTitle}</strong><small>{items.reduce((n,i)=>n+i.quantity,0)} шт.</small></div>}
           {gear&&<div className="slot-caption">{gridTitle}{slot&&<button onClick={()=>{filter("");select(null)}}>Все вещи</button>}</div>}
-          {!gear&&<div className="pack-controls074">
-            <label>Категория <select value={category} onChange={e=>{setCategory(e.target.value);select(null)}}>
-              <option value="">Все вещи</option>
-              {Array.from(new Set(items.map(i=>i.category))).map(c=><option key={c} value={c}>{categories[c]??"Особое · "+c}</option>)}
-            </select></label>
-            <label>Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
-              <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option>
-            </select></label>
-          </div>}
+          {!gear&&<><nav className="inv080-categories" aria-label="Категория предметов">
+            {["",...Array.from(new Set(items.map(i=>i.category)))].map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);select(null)}}>
+              <Goods code={({RESOURCE:"dry_branch",WEAPON:"knotted_cudgel",ARMOR:"bast_lapti",TOOL:"bone_hook",CONSUMABLE:"field_wrap"} as Record<string,string>)[c]||"chest"}/><small>{categories[c]??(c||"Все вещи")}</small>
+            </button>)}
+          </nav>
+          <label className="inv080-sort">Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
+            <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option>
+          </select></label></>}
           {!!visible.length&&<div className="pack-grid">{visible.map(tile)}</div>}
           {!visible.length && <p>{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
           {current && [current].map((item) => {
@@ -216,7 +217,7 @@ export const BagModal: React.FC = () => {
                 !item.equipped_slot;
               return (
                 <div
-                  key={item.id} ref={inspection} className="inspect-item"
+                  key={item.id} ref={inspection} className="inspect-item" role="region" aria-label="Карточка предмета"
                 >
                   <div className="item-note-heading">
                     <div className="item-note-title">
@@ -283,12 +284,12 @@ export const ChestModal: React.FC = () => {
   const { hut, me } = snapshot;
   return (
     <div className="modal-backdrop" onClick={() => setActiveModal("NONE")}>
-      <div className="oak-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="oak-modal inv080 inv080-chest" data-inventory-art={inventoryTheme} role="dialog" aria-modal="true" aria-label="Общий ларь" onClick={(e) => e.stopPropagation()}>
         <button type="button" aria-label="Закрыть" className="wax-close" onClick={() => setActiveModal("NONE")}>
           ✕
         </button>
         <div className="birch-card">
-          <header className="chest-head"><img className="coffer-art" alt="" src="/assets/057/coffer.png"/>
+          <header className="chest-head"><img className="coffer-art" alt="" src="/assets/071/e2-chest-open.webp"/>
             <h2 className="modal-title">Общий ларь</h2></header>
           {me.onboarding_step>=5?<Community chest/>:<Stock/>}
           {me.onboarding_step === 4 ? (

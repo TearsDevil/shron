@@ -24,6 +24,7 @@ const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open",
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
+const LivingWorldMap=lazy(()=>import("./LivingWorldMap078"));
 const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
@@ -44,6 +45,7 @@ export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
   const [state,set] = useState<Story>();
+  const [worldMapOpen,setWorldMapOpen]=useState(false);
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
   const [mireScreen,showMireScreen]=useState<"open"|"returned">();
@@ -301,6 +303,11 @@ export function MobileShell030() {
   if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge}/></Suspense>;
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire}/>;
   return <main aria-busy={busy} style={state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")}>
+    {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
+      <LivingWorldMap token={token} home={()=>setWorldMapOpen(false)} trails={()=>{setWorldMapOpen(false);prepare(true);}} busy={busy}
+        mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{setWorldMapOpen(false);enterMire();}}}
+        ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{setWorldMapOpen(false);enterRidge();}}}/>
+    </Suspense>}
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!packing&&!returned&&panel==="NONE"&&!bedOpen&&!busy
@@ -375,7 +382,7 @@ export function MobileShell030() {
           {i>=house.season_chapter?" · нужен ярус "+(i+1):player.stamina<7?" · мало сил":""}</button>)}
       </section>
     : state.done ? <footer className="home">{state.room==="izba" && <button className={"map"+(firstRoad?" first-road":"")}
-        onClick={()=>{prepare(true);if(!firstRoad)void command("rest")}}>
+        onClick={()=>{setWorldMapOpen(true);if(!firstRoad)void command("rest")}}>
         {firstRoad?<><strong>Разведать Чернолесье</strong><small>Поручение Борислава</small></>:"Вылазка"}
       </button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
