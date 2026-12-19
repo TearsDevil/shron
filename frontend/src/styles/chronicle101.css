@@ -1,0 +1,43 @@
+/* A traveller's leather-bound ledger, distinct from the loose bestiary folios. */
+[data-art101=chronicle] .chron097-binding{
+ border-color:#936439;border-left:7px solid #5b3b26;border-radius:12px 17px 17px 12px;
+ background:#372018;box-shadow:-3px 0 #2a1a14,-5px 0 #6d472b,0 16px 42px #050403,inset 0 0 0 1px #bc8e54;
+}
+[data-art101=chronicle] .chron097-cover.ui096-heading{
+ isolation:isolate;border:0;background:#32221b;box-shadow:0 2px 6px #160e0a;z-index:1;
+}
+[data-art101=chronicle] .chron097-cover.ui096-heading::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:8px solid transparent;border-image:url(/assets/055/panel.png) 48 55 fill / 9px round;
+}
+[data-art101=chronicle] .chron097-cover .ui096-heading-copy>h2{text-shadow:0 1px 3px #241309}
+[data-art101=chronicle] .chron097-tabs,[data-art101=chronicle] .chron097-tools{
+ background:#3c2920;
+}
+[data-art101=chronicle] .chron097-tabs>.ui096-button{
+ background:#241b15;border:1px solid #a87c526b;border-bottom:0;border-radius:9px 5px 0 0;
+ box-shadow:inset 0 1px #dca76e25;color:#f5dcad;
+}
+[data-art101=chronicle] .chron097-tabs>.ui096-button[aria-pressed=true]{
+ background:#d8b27f;border-color:#e7c493;color:#362115;box-shadow:inset 0 -3px #8d5c3673;
+}
+[data-art101=chronicle] .chron097-pages{
+ isolation:isolate;position:relative;background:#e6c79a;padding-block-start:10px;
+}
+[data-art101=chronicle] .chron097-pages::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:7px solid transparent;border-image:url(/assets/041/paper.webp) 35 33 46 32 fill / 7px stretch;
+ opacity:.54;
+}
+[data-art101=chronicle] .chron097-tools>.ui096-button{
+ isolation:isolate;background:none;box-shadow:none;border:0;color:#ffebc5;text-shadow:0 1px 2px #1a100b;
+}
+[data-art101=chronicle] .chron097-tools>.ui096-button::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:7px solid transparent;border-image:url(/assets/055/button.png) 32 fill / 8px round;
+ filter:brightness(.91);
+}
+[data-art101=chronicle] .chron097-tools>.ui096-button[aria-pressed=true]::before{filter:brightness(1.31)}
+[data-art101=chronicle] :is(.chron097-tools,.chron097-tabs) .ui096-button:focus-visible{
+ outline:2px solid #ffdc95;outline-offset:-2px;
+}

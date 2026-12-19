@@ -121,3 +121,156 @@
 .ridge-journey .battle098 .battle098-heading{padding:0;background:none;border:0}
 .ridge-journey .battle098 .battle098-heading h1{font:700 clamp(20px,5vw,25px)/1.07 Georgia,serif}
 .ridge-journey .battle098 .battle098-action{overflow-wrap:normal}
+/* SHR-DEV-100 prototype: existing D1 cutouts. Fixed corners; only straight
+   edges repeat. The central environment and authoritative controls are untouched. */
+.battle098[data-battle100-art=d1] {
+ --b100-board: url(./art/r1/d1-wood-board.webp);
+ --b100-plate: url(./art/r1/d1-iron-plate.webp);
+ --b100-ring: url(./art/r1/d1-iron-ring.webp);
+ --b100-crest: url(./art/r1/d1-boss-frame.webp);
+ --b100-meter: url(/assets/055/meter.png);
+ --b100-focus:#ffdfaa;
+}
+.battle098:not([data-battle100-art]) .battle100-instruments{display:contents}
+.battle098[data-battle100-art=d1] .battle100-instruments,.battle098[data-battle100-art=d1] :is(.battle098-intent,.battle098-enemy,.battle098-action,.battle098-info,.battle098-supply,.battle098-sheet) {
+ isolation:isolate;position:relative;
+}
+.battle098[data-battle100-art=d1] .battle098-sheet{position:absolute}
+.battle098[data-battle100-art=d1] .battle100-instruments{
+ display:grid;gap:4px;padding:5px 6px 6px;min-width:0;
+}
+.battle098[data-battle100-art=d1] .battle100-instruments::before,
+.battle098[data-battle100-art=d1] :is(.battle098-intent,.battle098-enemy,.battle098-action,.battle098-supply,.battle098-sheet)::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:solid transparent;
+}
+.battle098[data-battle100-art=d1] .battle100-instruments::before,.battle098[data-battle100-art=d1] .battle098-sheet::before {
+ border-width:8px;
+ border-image:var(--b100-board) 35 fill / 8px round;
+}
+.battle098[data-battle100-art=d1] .battle098-enemy {
+ padding:3px 13px 4px;min-height:24px;
+}
+.battle098[data-battle100-art=d1] .battle098-enemy::before {
+ border-width:7px 17px;
+ border-image:var(--b100-crest) 24 76 / 7px 17px round;
+ background:#161713dc;
+}
+.battle098[data-battle100-art=d1] .battle098-enemy>b{font-size:13px;text-shadow:0 1px 2px #12100d}
+.battle098[data-battle100-art=d1] .battle098-intent {
+ border:0;border-radius:0;background:#171611c9;padding:5px 8px;box-shadow:none;
+}
+.battle098[data-battle100-art=d1] .battle098-intent::before {
+ border-width:6px;border-image:var(--b100-board) 35 / 6px round;
+}
+.battle098[data-battle100-art=d1] .battle098-intent[data-danger=true]{box-shadow:inset 2px 0 #e0896d}
+.battle098[data-battle100-art=d1] .battle098-info {
+ border:none;border-radius:50%;background:#151610bd var(--b100-ring) center/100% 100% no-repeat;
+ box-shadow:none;
+}
+.battle098[data-battle100-art=d1] .battle098-info .ui096-control-icon{width:20px;height:20px}
+.battle098[data-battle100-art=d1] .battle098-vitals{gap:7px}
+.battle098[data-battle100-art=d1] .battle098-vitals>div {
+ padding:2px 5px;background:#1a1610ce;border:0;border-radius:3px;
+}
+.battle100-meter {
+ position:relative;display:grid;min-width:0;padding:2px 4px;
+ background:#211a12eb;border-radius:4px;
+}
+.battle100-meter::after {
+ position:absolute;content:"";inset:0;pointer-events:none;border:solid transparent;border-width:2px 4px;
+ border-image:var(--b100-meter) 8 24 / 2px 4px round;
+}
+.battle098[data-battle100-art=d1] .ui096-meter[data-kind=health]{--b098-fill:#c57865}
+.battle098[data-battle100-art=d1] .ui096-meter[data-kind=energy]{--b098-fill:#d6ad66}
+.battle098[data-battle100-art=d1] .ui096-meter meter::-webkit-meter-bar{background:#292016;border:0}
+.battle098[data-battle100-art=d1] .battle098-actions{gap:5px}
+.battle098[data-battle100-art=d1] .battle098-actions[data-count="4"],
+.battle098[data-battle100-art=d1] .battle098-actions[data-count="5"],
+.battle098[data-battle100-art=d1] .battle098-actions[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.battle098[data-battle100-art=d1] .battle098-actions[data-count="1"]{grid-template-columns:1fr}
+.battle098[data-battle100-art=d1] .battle098-actions[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.battle098[data-battle100-art=d1] .battle098-actions[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.battle098[data-battle100-art=d1] .battle098-action,.battle098[data-battle100-art=d1] .battle098-supply {
+ background:none;border:0;border-radius:0;box-shadow:none;
+ text-shadow:0 1px 2px #090907,0 1px 3px #090907;
+}
+.battle098[data-battle100-art=d1] .battle098-action {
+ grid-template-columns:26px minmax(0,1fr);grid-template-areas:"glyph verb" "glyph cost";
+ justify-items:start;gap:1px 3px;min-width:0;min-height:46px;padding:4px;
+ text-align:left;font-size:12px;line-height:1.04;
+}
+.battle098[data-battle100-art=d1] :is(.battle098-action,.battle098-supply)::before {
+ border-width:7px;border-image:var(--b100-plate) 20 fill / 7px round;
+ filter:brightness(.51) saturate(.63);
+}
+.battle098[data-battle100-art=d1] .battle098-action[data-ui096-tone=primary]::before {filter:brightness(.59) sepia(.47)}
+.battle098[data-battle100-art=d1] .battle098-action[data-ui096-tone=danger]::before {filter:brightness(.47) sepia(.3) hue-rotate(-20deg)}
+.battle098[data-battle100-art=d1] .battle098-action .ui096-control-icon {
+ grid-area:glyph;width:26px;height:26px;padding:4px;
+ background:#16130fba var(--b100-ring) center/100% 100% no-repeat;border-radius:50%;
+}
+.battle098[data-battle100-art=d1] .battle098-action>span:not(.ui096-control-icon){grid-area:verb;align-self:center;line-height:1.1}
+.battle098[data-battle100-art=d1] .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:1/3}
+.battle098[data-battle100-art=d1] .battle098-action small{grid-area:cost;font-size:10px;line-height:1.16}
+.battle098[data-battle100-art=d1] .battle098-action:disabled {
+ opacity:1;color:#e3d3bd;text-decoration:line-through;text-decoration-thickness:1px;
+}
+.battle098[data-battle100-art=d1] .battle098-action:disabled::before{filter:grayscale(1) brightness(.41)}
+.battle098[data-battle100-art=d1] .battle098-action:disabled .ui096-control-icon{opacity:.68}
+.battle098[data-battle100-art=d1] :is(.battle098-action,.battle098-info,.battle098-supply):focus-visible {
+ outline:2px solid var(--b100-focus);outline-offset:0;
+}
+.battle098[data-battle100-art=d1] .battle098-action:active:not(:disabled)::before{filter:brightness(.69) sepia(.39)}
+.battle098[data-battle100-art=d1] .battle098-action[aria-expanded=true]{outline:1px solid #dcb784;outline-offset:-3px}
+.battle098[data-battle100-art=d1] .battle098-pouch{padding:1px 2px;max-height:min(20dvh,100px)}
+@media(max-width:440px){
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]) .battle098-action {
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";justify-items:center;text-align:center;padding:3px 1px;font-size:11px;
+ }
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]) .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:auto}
+}
+@media(min-height:660px){.battle098[data-battle100-art=d1] .battle098-action{min-height:50px}}
+
+@media(max-width:350px){.battle098[data-battle100-art=d1] .battle098-action{font-size:11px}}
+/* Smallest phones: reserve the whole key width for the word rather than
+   squeezing it beside the ring. Same hit area, positions and commands. */
+@media(max-width:350px){
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action {
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";
+  justify-items:center;text-align:center;padding:3px 1px;min-height:48px;
+ }
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action .ui096-control-icon{
+  width:22px;height:22px;padding:3px;
+ }
+ .battle098[data-battle100-art=d1] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:auto}
+}
+
+/* 101: the approved iron plate and D1 rings remain. The verb's own symbol
+   is distinct even when two attacks share an equipped weapon. */
+.battle098[data-art101=battle] .battle098-action{
+ grid-template-columns:32px minmax(0,1fr);column-gap:4px;min-height:50px;
+}
+.battle098[data-art101=battle] .battle098-action .ui096-control-icon{
+ width:32px;height:32px;padding:3px;
+ background-color:#0f100f;
+}
+.battle098[data-art101=battle] .battle098-action .battle098-glyph{width:24px;height:24px;color:#ffe4af}
+.battle098[data-art101=battle] .battle098-action .battle098-glyph svg{stroke-width:2}
+.battle098[data-art101=battle] .battle098-action[data-battle-action=heavy] .battle098-glyph{color:#ffe3a5}
+.battle098[data-art101=battle] .battle098-action[data-battle-action=retreat] .battle098-glyph{color:#ffe7c0}
+.battle098[data-art101=battle] .battle098-action:disabled .battle098-glyph{color:#c9b997}
+@media(min-height:660px){.battle098[data-art101=battle] .battle098-action{min-height:52px}}
+@media(max-width:440px){
+ .battle098[data-art101=battle] .battle098-actions:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]) .battle098-action{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";
+ }
+}
+@media(max-width:375px){
+ .battle098[data-art101=battle] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"glyph" "verb" "cost";
+  justify-items:center;text-align:center;padding:3px 1px;
+ }
+ .battle098[data-art101=battle] .battle098-actions:is([data-count="4"],[data-count="5"],[data-count="6"]) .battle098-action:not(:has(small))>span:not(.ui096-control-icon){grid-row:auto}
+ .battle098[data-art101=battle] .battle098-action .ui096-control-icon{width:27px;height:27px;padding:3px}
+ .battle098[data-art101=battle] .battle098-action .battle098-glyph{width:21px;height:21px}
+}

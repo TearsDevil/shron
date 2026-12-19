@@ -1,0 +1,178 @@
+/* SHR-DEV-101: bag, equipment, and their existing item detail.
+   D1 ironwork and the previously shipped inventory leather frame. */
+.tma-shell .ui096-window.ui096-inventory[data-bag100=true]{
+ --bag100-panel:url('/assets/055/panel.png');
+ --bag100-slot:url('/assets/055/slot.png');
+ --bag100-button:url('/assets/055/button.png');
+ --bag101-leather:url('/assets/inventory080-private/loot_panel_frame.webp');
+ border:2px solid transparent;
+ border-image:var(--bag101-leather) 70 57 70 57 fill / 19px stretch;
+ border-radius:0;padding:13px 11px 12px;
+ background:#20150f;color:#f5e1bd;
+ box-shadow:0 12px 26px #050302bc;
+}
+.tma-shell .ui096-window.ui096-inventory[data-bag100=true]>.birch-card{
+ margin:0;padding:3px;border:0;
+ background:none;
+ box-shadow:inset 0 0 9px #080501ab;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-art{
+ margin:0 0 5px;padding:2px 3px 7px;border-bottom:1px solid #a87d4a90;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-art .ui096-heading-copy small{
+ color:#f3cc94;letter-spacing:.025em;font:600 12px/1.2 Georgia,serif;text-shadow:0 1px 2px #0e0805;
+}
+.tma-shell .ui096-inventory[data-inventory101] .carry-tabs .ui096-button{
+ /* Keep the 44px client area inside the two 1px frame edges. */
+ border:1px solid transparent;min-height:46px;gap:3px;
+ border-image:var(--bag100-button) 32 32 32 32 fill / 12px round;
+ border-radius:0;box-shadow:none;background:#2c1c12;color:#f6e1ba;
+ min-width:0;padding:5px 3px;line-height:1.15;font:700 14px/1.15 Georgia,serif;
+ text-shadow:0 1px 2px #100905;
+}
+.tma-shell .ui096-inventory[data-inventory101] .carry-tabs .ui096-button[aria-pressed=false]{
+ filter:saturate(.67) brightness(.89);
+}
+.tma-shell .ui096-inventory[data-inventory101] .carry-tabs .ui096-button[aria-pressed=true]{
+ filter:brightness(1.16);
+}
+.tma-shell .ui096-inventory[data-bag100=true] .ui096-pack-tools{
+ margin:4px 0;gap:4px;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-categories .ui096-button{
+ border:1px solid transparent;
+ border-image:var(--bag100-slot) 19 fill / 8px round;
+ border-radius:0;background:#352319;color:#f0d7b1;min-height:44px;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-categories .ui096-button[aria-pressed=true]{
+ color:#ffe7b0;box-shadow:inset 0 0 0 1px #ffcd72;
+ border-radius:4px;filter:brightness(1.22);
+}
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-categories .socket{
+ background:none;border:0;box-shadow:none;outline:0;clip-path:none;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-categories .socket img{
+ width:100%;height:100%;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-sort select{
+ border:1px solid #a87748;background:#271c14;color:#fff0cd;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-grid{
+ border:1px solid #a16d416f;border-radius:2px;padding:5px;gap:5px;
+ background:#100c0880;box-shadow:inset 0 0 13px #100803b3;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-grid .pack-tile.ui096-item{
+ background:var(--bag100-slot) center/100% 100% no-repeat;
+ border:0;border-radius:0;box-shadow:none;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-grid .pack-tile.ui096-item[data-rarity]:not([data-rarity=COMMON]){
+ box-shadow:inset 0 0 0 1px var(--item-edge);
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-grid .pack-tile.ui096-item[aria-pressed=true]{
+ outline:2px solid #ffd782;outline-offset:-3px;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-grid .ui096-item .socket>img{
+ width:91%;height:91%;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .pack-grid .ui096-item .socket>.atlas-cell{
+ width:90%;
+}
+.tma-shell .ui096-inventory[data-inventory101] .inspect-item{
+ border:1px solid transparent;
+ border-image:var(--bag101-leather) 70 57 70 57 fill / 12px stretch;
+ border-radius:0;padding:12px;background:#1a110b;
+}
+.tma-shell .ui096-inventory[data-inventory101] :is(button,select):focus-visible{
+ outline:2px solid #fff0aa;outline-offset:-3px;
+}
+@media(max-width:350px){
+ .tma-shell .ui096-window.ui096-inventory[data-bag100=true]{
+  padding:10px 7px 8px;border-image-width:15px;
+ }
+ .tma-shell .ui096-inventory[data-bag100=true] .pack-grid{padding:4px;gap:4px}
+ .tma-shell .ui096-inventory[data-inventory101] .carry-tabs .ui096-button{font-size:13px}
+}
+
+.tma-shell .ui096-inventory[data-inventory101] .ui096-confirm{
+ border:2px solid transparent;
+ border-image:var(--bag101-leather) 70 57 70 57 fill / 16px stretch;
+ border-radius:0;padding:16px;
+ background:#25180f;color:#f5e1bd;
+ box-shadow:0 12px 26px #050302bc;
+}
+.tma-shell .ui096-inventory[data-inventory101] .ui096-confirm .ui096-button{
+ border:1px solid transparent;
+ border-image:var(--bag100-button) 32 fill / 11px round;
+ border-radius:0;background:#25180f;color:#f5e1bd;
+ font:700 14px/1.2 Georgia,serif;text-shadow:0 1px 2px #100905;
+}
+.tma-shell .ui096-inventory[data-inventory101] .ui096-confirm [data-ui096-tone=danger]{
+ border-image:var(--bag100-button) 32 fill / 11px round;
+ filter:sepia(.25) hue-rotate(-12deg) brightness(1.13);
+}
+
+.tma-shell .ui096-window.ui096-inventory[data-inventory101=equipment]{
+ --bag100-panel:url('/assets/055/panel.png');
+ --bag100-slot:url('/assets/055/slot.png');
+ --bag100-button:url('/assets/055/button.png');
+ --bag101-leather:url('/assets/inventory080-private/loot_panel_frame.webp');
+ --kit101-fitted:url('/assets/inventory080-private/inventory_slot_equipped.webp');
+ --kit101-selected:url('/assets/inventory080-private/inventory_slot_selected.webp');
+ border:2px solid transparent;
+ border-image:var(--bag100-panel) 48 55 48 55 / 19px round;
+ border-radius:0;padding:13px 11px 12px;
+ background:#211b16;color:#f5e1bd;
+ box-shadow:0 12px 26px #050302bc;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory101=equipment]>.birch-card{
+ margin:0;padding:3px;border:0;box-shadow:none;background:none;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .kit{
+ border:1px solid transparent;
+ border-image:var(--bag100-panel) 48 55 48 55 / 10px round;
+ border-radius:0;padding:10px;
+ background:#726a60 url('/assets/056/vault.jpg') center 77%/cover;
+ background-blend-mode:multiply;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .kit button[data-slot]{
+ border:1px solid transparent;
+ border-image:var(--bag100-slot) 19 fill / 9px stretch;
+ border-radius:3px;background:#241912;
+ text-shadow:0 1px 3px #100804,0 0 3px #100804;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .kit button[data-slot][data-rarity]{
+ border-image:var(--kit101-fitted) 24 fill / 9px stretch;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .kit button[data-slot][aria-pressed=true]{
+ border-image:var(--kit101-selected) 31 fill / 10px stretch;
+ outline:2px solid #ffd782;outline-offset:-3px;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .kit button[data-slot] .socket{
+ background:none;outline:0;clip-path:none;box-shadow:none;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .kit button[data-slot] span:last-child:not(.atlas-cell):not(.goods){
+ line-height:1.12;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .slot-caption{
+ border-bottom:1px solid #9670478c;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .pack-grid .pack-tile.ui096-item{
+ background:var(--kit101-fitted) center/100% 100% no-repeat;
+ border:0;border-radius:0;box-shadow:none;
+}
+.tma-shell .ui096-inventory[data-inventory101=equipment] .pack-grid .pack-tile.ui096-item[aria-pressed=true]{
+ background-image:var(--kit101-selected);
+ outline:2px solid #ffd782;outline-offset:-3px;
+}
+.tma-shell .ui096-inventory[data-inventory101] .inspect-item .ui096-button.iron-btn{
+ border:1px solid transparent;
+ border-image:var(--bag100-button) 32 fill / 14px round;
+ min-height:46px;height:auto;white-space:normal;overflow-wrap:anywhere;
+ border-radius:0;background:#25180f;color:#f8e9c8;
+}
+@media(max-width:350px){
+ .tma-shell .ui096-window.ui096-inventory[data-inventory101=equipment]{
+  padding:10px 7px 8px;border-image-width:15px;
+ }
+ .tma-shell .ui096-inventory[data-inventory101=equipment] .kit{padding:7px}
+}

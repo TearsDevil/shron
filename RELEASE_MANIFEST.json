@@ -1,11 +1,11 @@
 {
-  "version": "0.7.12",
-  "name": "Живое сражение",
+  "version": "0.7.13",
+  "name": "Художественный интерфейс",
   "status": "integration_candidate_for_project_lead_acceptance_not_deployed",
   "revision": "0004_bestiary084",
-  "requires": "0.7.11",
-  "baseline_candidate": "bd05cc117e3fec7fdb18b6c9910729f7609a3b95",
-  "changes": "Полноэкранные боевые сцены и графическое управление; подтверждённые сервером эффекты и исходы; правила, прогресс и данные не меняются.",
+  "requires": "0.7.12",
+  "baseline_candidate": "ab19d445669fe0510fa91d40446e5144493ced87",
+  "changes": "Принятое художественное оформление всех игровых разделов; рецепты, боевые значки, разные материалы и мобильные зоны нажатия. Без изменений баланса, прогрессии или схемы.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

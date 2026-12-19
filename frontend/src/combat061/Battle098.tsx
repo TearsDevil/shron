@@ -65,6 +65,10 @@ export function RidgeActor098({identity,action,pulse}:{identity:HeroIdentity;act
    <i/><div><img src={sprite.url} alt="" width={sprite.width} height={sprite.height} decoding="async"/>{mark(heldWeapon(identity,sprite),"weapon")}{mark(heldShield(identity,sprite),"shield")}</div>
  </div>;
 }
+function BattleMeter100({label,value,max,kind}:{label:string;value:number;max:number;kind:"health"|"energy"}){
+ const meter=<GameMeter label={label} value={value} max={max} kind={kind} compact/>;
+ return <span className="battle100-meter">{meter}</span>;
+}
 type P={
  backdrop:ReactNode;region:string;enemy:{name:string;hp:number;maxHp:number;intent:Intent};player:Vitals;
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
@@ -77,7 +81,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
  const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage"].includes(enemy.intent.id??"");
  const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard";
  const why=(a:BattleAction098)=>a.reason??(a.enabled===false?(a.cost!=null&&a.cost>player.stamina?"Не хватает сил":"Действие недоступно"):undefined);
- return <section className="battle098" data-battle098="active" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
+ return <section className="battle098" data-battle098="active" data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
   <div className="battle098-world" aria-hidden="true"><div className="battle098-ridge-fx" key={pulses?.find(p=>p.side==="enemy")?.id??"no-reaction"} data-hit={pulses?.some(p=>p.side==="enemy"&&p.kind==="damage")||undefined}/>{backdrop}</div>
   <div className="battle098-top">
    <header className="battle098-heading">
@@ -85,7 +89,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
     <GameMedallion className="battle098-info" icon={<TravelIcon name="note"/>} aria-label="Сведения о бое" aria-expanded={info} aria-controls={info?id:undefined} onClick={()=>showInfo(v=>!v)}/>
    </header>
    <div className="battle098-enemy">
-    <GameMeter label="Здоровье противника" value={enemy.hp} max={enemy.maxHp} kind="health" compact/><b aria-label="Здоровье противника">{enemy.hp}/{enemy.maxHp}</b>
+    <BattleMeter100 label="Здоровье противника" value={enemy.hp} max={enemy.maxHp} kind="health"/><b aria-label="Здоровье противника">{enemy.hp}/{enemy.maxHp}</b>
    </div>
    <div className="battle098-intent" data-danger={danger||undefined} data-intent={enemy.intent.id}>
     <BattleGlyph id={danger?"heavy":protective?"guard":"attack"}/>
@@ -106,9 +110,10 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
     {pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
    </div>
    {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
+   <div className="battle100-instruments">
    <div className="battle098-vitals">
     {([["Здоровье",player.hp,player.maxHp,"health","life"],["Силы",player.stamina,player.maxStamina,"energy","energy"]] as const).map(([label,hp,max,kind,icon])=>
-     <div key={label} data-stat={kind}><BattleGlyph id={icon}/><span><b>{label} {hp}/{max}</b><GameMeter label={label} value={hp} max={max} kind={kind} compact/></span></div>)}
+     <div key={label} data-stat={kind}><BattleGlyph id={icon}/><span><b>{label} {hp}/{max}</b><BattleMeter100 label={label} value={hp} max={max} kind={kind}/></span></div>)}
    </div>
    {drawer}
    <div className="battle098-actions" aria-label="Действия в бою" aria-busy={working} data-count={actions.length}>
@@ -116,11 +121,12 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
      const actionTitle=[a.label,a.cost!=null?`${a.cost} сил`:null,why(a)].filter(Boolean).join(" · ");
      return <GameButton key={a.id} {...{[hook]:a.id}} data-battle-action={a.id}
       tone={a.id==="retreat"?"danger":a.id==="attack"||a.id==="heavy"?"primary":"quiet"} className="battle098-action"
-      icon={<BattleGlyph id={a.id} code={a.art}/>} disabled={locked||a.enabled===false}
+      icon={<BattleGlyph id={a.id} code={["use","field_wrap","tonic"].includes(a.id)?a.art:undefined}/>} disabled={locked||a.enabled===false}
       aria-expanded={a.id==="use"?drawerOpen:undefined} aria-label={actionTitle} title={actionTitle} onClick={()=>onAction(a.id)}>
-      <span>{smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
+      <span>{(a.id==="rest"?"Отдых":undefined)??smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
      </GameButton>;
     })}
+   </div>
    </div>
   </div>
  </section>;

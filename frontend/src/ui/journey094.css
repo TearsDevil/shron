@@ -105,3 +105,83 @@
 .hearth .travel094 button.travel094-action:disabled .travel094-medallion{color:#dac399;border-color:#938164;background:#242018}
 .hearth .travel094 button.travel094-action:disabled small{color:#eed8ad}
 .hearth .travel094 button.travel094-action:disabled small>span{color:#f4cba9}
+
+/* 101: retain the open road. Reuse the four published D1 pieces as small
+   physical trims, not as full-scene textures or extra control panels. */
+.hearth .travel094,.hearth .travel094-kit{
+ --road101-wood:url("../combat061/art/r1/d1-wood-board.webp");
+ --road101-iron:url("../combat061/art/r1/d1-iron-plate.webp");
+ --road101-ring:url("../combat061/art/r1/d1-iron-ring.webp");
+ --road101-meter:url("../combat061/art/r1/d1-boss-frame.webp");
+}
+.hearth .travel094 .travel094-hud h2{
+ font:700 clamp(18px,5.25vw,25px)/1.04 Georgia,serif;
+ color:#f8e8cb;text-shadow:0 2px 6px #0e0b07,0 1px 2px #0e0b07;
+}
+.hearth :is(.travel094,.travel094-kit) button.travel094-bag,
+.hearth .travel094 button.travel094-action[data-lite]{
+ position:relative;isolation:isolate;border:1px solid #aa8558;border-radius:50%;
+ background:radial-gradient(circle at 44% 34%,#483c2b,#25221a 69%,#141611);
+ color:#f6dfa9;box-shadow:0 2px 5px #0c0b0788;
+}
+.hearth :is(.travel094,.travel094-kit) button.travel094-bag::after,
+.hearth .travel094 button.travel094-action[data-lite]::after{
+ content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;
+ background:var(--road101-ring) center/100% 100% no-repeat;
+}
+.hearth .travel094 .travel094-actions button.travel094-action:not([data-lite]),
+.hearth .travel094 .travel094-exits button.travel094-action:not([data-lite]),
+.hearth .travel094-kit button.travel094-action{
+ position:relative;border:1px solid #9a7951;
+ border-image:var(--road101-iron) 18 / 8px stretch;
+ border-radius:4px;
+ background:linear-gradient(112deg,#302619,#211e16 72%,#29251a);
+ color:#fff0d4;box-shadow:0 2px 3px #100b0780;
+}
+.hearth .travel094 .travel094-actions button.travel094-action[data-primary]:not([data-lite]),
+.hearth .travel094 .travel094-exits button.travel094-action[data-primary]:not([data-lite]){
+ border-image-source:var(--road101-wood);border-image-slice:34;border-image-width:11px;
+ background:linear-gradient(109deg,#45321f,#292219 75%,#30271a);
+}
+.hearth .travel094 .travel094-actions button.travel094-action:disabled,
+.hearth .travel094 .travel094-exits button.travel094-action:disabled,
+.hearth .travel094-kit button.travel094-action:disabled{
+ background:#24231a;color:#e3d8c4;border-color:#967951;opacity:1;
+}
+.hearth .travel094 button.travel094-action:not([data-lite]) .travel094-medallion{
+ background:radial-gradient(circle at 40% 36%,#574533,#2f281c 71%);
+ border-color:#c49c64;color:#ffe3a7;
+}
+.hearth .travel094 button.travel094-action[data-lite] .travel094-medallion{
+ background:none;border:0;color:inherit;
+}
+.hearth .travel094 .travel094-progress progress{
+ border:1px solid transparent;
+ border-image:var(--road101-meter) 25 / 4px stretch;
+}
+.hearth .travel094 .event095 figure{
+ border-radius:3px 3px 0 0;
+ mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);
+}
+.hearth .travel094 .event095::after{
+ height:min(58%,150px);
+ background:linear-gradient(0deg,#100e0bea,#17130ec2 42%,#16130b6b 73%,transparent);
+}
+.hearth .travel094 .event095-story{
+ padding-inline:9px;
+ text-shadow:0 2px 5px #080703,0 1px 2px #080703;
+}
+.hearth .travel094 .event095-story h2::after{
+ content:"";width:clamp(54px,32%,118px);height:3px;display:block;margin:4px 0 2px;
+ background:linear-gradient(90deg,#d9ac71 4%,#b58855 56%,transparent);
+}
+.hearth .travel094-kit{
+ border-radius:4px;
+ border:1px solid #a87d4d;
+ border-image:var(--road101-wood) 36 / 16px stretch;
+ background:linear-gradient(145deg,#2c261a,#191b15);
+}
+.hearth .travel094 :is(.travel094-action,.travel094-bag):focus-visible,
+.hearth .travel094-kit :is(.travel094-action,.travel094-bag):focus-visible{
+ outline:2px solid #ffe0a2;outline-offset:-2px;
+}
