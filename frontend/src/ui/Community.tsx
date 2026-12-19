@@ -1,6 +1,7 @@
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import { ArtArrow, inventoryTheme } from "./InventoryArt080";
-import {useEffect,useState,useRef} from "react";
+import {GameButton,GameItemTile,GameNotice} from "./GameUi096";
+import {memo,useCallback,useEffect,useMemo,useState,useRef} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
 import type {HutSnapshot,ResidentPublic} from "../types/game";
@@ -9,6 +10,7 @@ import {Goods,Gauge,itemName} from "./Artwork";
 import {HutFold} from "./HutPanels";
 import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
+import "../styles/chest096.css";
 
 function whereabouts(r:ResidentPublic){
  if(r.status==="INFIRMARY")return "В лазарете";
@@ -93,71 +95,108 @@ const chestTabs=[
   ["Рюкзак","M3 15v5h18v-5M8 10l4 4 4-4m-4-5v9"],
 ] as const;
 
+type ChestTrayProps={
+ shared:HutSnapshot["hut"]["shared_storage"];
+ inventory:HutSnapshot["me"]["inventory"];
+ allowance:HutSnapshot["hut"]["allowance"];
+ pending:boolean;
+ feedback:string;
+ act:(code:string)=>Promise<boolean>;
+ revision:number;
+};
+const ChestTiles=memo(function ChestTiles({entries,mode,chosen,pending,pick}:{
+ entries:[string,number][];mode:0|2;chosen:string;pending:boolean;pick:(code:string)=>void;
+}){
+ return <div className="stock pack-grid chest096-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
+  {entries.length===0&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
+  {entries.map(([code,count])=><GameItemTile key={code} className="pack-tile" disabled={pending}
+   aria-label={itemName(code)+" ×"+count} aria-pressed={chosen===code} art={<Goods code={code}/>}
+   count={count} onClick={()=>pick(chosen===code?"":code)}/>)}
+ </div>;
+});
+
+function ChestTray({shared,inventory,allowance,pending,feedback,act,revision}:ChestTrayProps){
+ const [mode,change]=useState<0|1|2>(0);
+ const [selected,select]=useState({code:"",revision});
+ const chosen=selected.revision===revision?selected.code:"";
+ const pick=useCallback((code:string)=>select({code,revision}),[revision]);
+ const [feedbackTab,shownAt]=useState<number>();
+ const feedbackVisible=Boolean(feedback)&&feedbackTab===mode;
+ const branch=shared.dry_branch||0;
+ const {bag,trophies}=useMemo(()=>{
+   const totals=new Map<string,number>(), personal:HutSnapshot["me"]["inventory"]=[];
+   for(const i of inventory){
+     if(i.category==="RESOURCE"&&i.quantity>0)totals.set(i.template_code,(totals.get(i.template_code)||0)+i.quantity);
+     if(isHuntTrophy(i))personal.push(i);
+   }
+   return {bag:[...totals],trophies:personal};
+ },[inventory]);
+ const sharedEntries=useMemo(()=>Object.entries(shared).filter(([,n])=>n>0),[shared]);
+ const entries=mode===2?bag:sharedEntries;
+ const current=entries.find(([code])=>code===chosen);
+ function perform(code:string){
+   shownAt(mode);
+   void act(code).then(applied=>{if(applied)pick("");});
+ }
+ return <div className="coffer-tray treasures074 inv080 chest096" data-inventory-art={inventoryTheme} aria-busy={pending}>
+  <nav className="chest-tabs chest096-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
+   <GameButton tone={mode===i?"primary":"quiet"} key={title} disabled={pending} aria-pressed={mode===i}
+    onClick={()=>{change(i as 0|1|2);select({code:"",revision});shownAt(-1);}}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon}/></svg>
+    <span>{title}</span>
+   </GameButton>)}</nav>
+  {mode===1?<section className="transfer-details chest096-issue" aria-label="Выдача сухого сука">
+   <div className="chest096-issue-title"><Goods code="dry_branch"/><strong>Сухой сук</strong><span>×{branch}</span></div>
+   {allowance?<><div className="chest096-allowance">
+    <span><b>{allowance.reserve}</b> в резерве</span>
+    <span><b>{allowance.available}</b> можно выдать</span>
+   </div>
+   <p>Один в день. Резерв для печи и двери.</p>
+   {allowance.reason?<small className="chest096-limit">{allowance.reason}</small>:
+     <GameButton type="button" className="chest096-transfer" icon={<ArtArrow reverse/>} tone="primary" disabled={pending||allowance.available<1} onClick={()=>perform("take_branch")}>Взять один в сумку</GameButton>}</>:<p>Выдача пока недоступна</p>}
+  </section>:<>
+   {mode===2&&<p className="chest096-instruction">Выбери материал из своей сумки</p>}
+   <ChestTiles entries={entries} mode={mode} chosen={chosen} pending={pending} pick={pick}/>
+   {current&&<section className="transfer-details chest096-selected" aria-label="Выбранный материал">
+    <div><Goods code={current[0]}/><strong>{itemName(current[0])} · {current[1]} шт.</strong></div>
+    {mode===2&&<GameButton type="button" className="chest096-transfer" icon={<ArtArrow/>} tone="primary" disabled={pending} onClick={()=>perform(current[0])}>Внести в ларь · 1 шт.</GameButton>}
+   </section>}
+   {mode===2&&trophies.length>0&&<section className="hunt088-collection chest096-collection" aria-label="Личная коллекция">
+    <h3>Личная коллекция</h3><p>Трофеи остаются в твоём рюкзаке.</p>
+    <ul>{trophies.map(item=><li key={item.id}><HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/> <b>×{item.quantity}</b></li>)}</ul>
+   </section>}
+  </>}
+  {feedbackVisible&&<GameNotice className="chest096-feedback">{feedback}</GameNotice>}
+ </div>;
+}
+
 export function Community({repair=false,stove=false,chest=false}:{repair?:boolean;stove?:boolean;chest?:boolean}){
  const {hut,me}=useGameStore(s=>s.snapshot!);
  const [busy,wait]=useState(false);
  const [note,show]=useState("");
  const floor=hut.next_floor;
- const [mode,change]=useState(0);
- const [chosen,pick]=useState("");
  const pending=useRef(false);
  async function act(code:string){
-   if(pending.current)return;
+   if(pending.current)return false;
    pending.current=true;
    const token=useGameStore.getState().token!;
    wait(true);
+   if(chest)show("");
    try{
      const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0});
-     useGameStore.setState({snapshot:res.snapshot});show(res.result.note);if(chest)pick("")
+     useGameStore.setState({snapshot:res.snapshot});show(res.result.note);
+     return true;
    }catch(e){
      show((e as Error).message);
      const snapshot=await gameApi.getSnapshot(token).catch(()=>null);
      if(snapshot)useGameStore.setState({snapshot});
+     return false;
    }finally{pending.current=false;wait(false)}
  }
+ if(chest)return <ChestTray shared={hut.shared_storage} inventory={me.inventory} allowance={hut.allowance}
+   pending={busy} feedback={note} act={act} revision={hut.world_flags.community_rev||0}/>;
  const materials=me.inventory.filter(i=>i.category==="RESOURCE" && i.quantity>0);
  const needBranch=(hut.shared_storage.dry_branch||0)<1;
- if(chest){
-   const bag=new Map<string,number>();
-   for(const i of materials)bag.set(i.template_code,(bag.get(i.template_code)||0)+i.quantity);
-   const entries=mode===2?[...bag]:Object.entries(hut.shared_storage).filter(([,n])=>n>0);
-   const trophies=me.inventory.filter(isHuntTrophy);
-   const current=entries.find(([k])=>k===chosen);
-   const issue=hut.allowance;
-   return <div className="coffer-tray treasures074 inv080" data-inventory-art={inventoryTheme}>
-     <p className="bag-total074">В рюкзаке · {me.inventory.reduce((n,i)=>n+i.quantity,0)} шт.</p>
-     <nav className="chest-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
-       <button type="button" key={title} disabled={busy} aria-pressed={mode===i}
-        onClick={()=>{change(i);pick("");show("")}}>
-         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon}/></svg>
-         <span>{title}</span>
-       </button>)}</nav>
-     {mode===1?<div className="transfer-details">
-       <strong><Goods code="dry_branch"/> · в ларе {hut.shared_storage.dry_branch||0}</strong>
-       {issue?<><p>В день выдаётся один сук. Для печи и двери оставляем {issue.reserve}.</p>
-       <p>Можно выдать · {issue.available}</p>
-       {issue.reason?<small>{issue.reason}</small>:
-       <button type="button" className="iron-btn" disabled={busy||issue.available<1} onClick={()=>act("take_branch")}><ArtArrow reverse/> Взять один в сумку</button>}</>:<p>Выдача пока недоступна</p>}
-     </div>:<>
-       {mode===2&&<p>Выбери материал из своей сумки</p>}
-       <div className="stock pack-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
-         {!entries.length&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
-         {entries.map(([k,n])=><button type="button" className="pack-tile" key={k} disabled={busy}
-           aria-label={itemName(k)+" ×"+n} aria-pressed={k===chosen} onClick={()=>pick(chosen===k?"":k)}>
-           <Goods code={k}/><b>×{n}</b></button>)}
-       </div>
-       {mode===2&&trophies.length>0&&<section className="hunt088-collection" aria-label="Личная коллекция">
-        <h3>Личная коллекция</h3><p>Трофеи остаются в твоём рюкзаке.</p>
-        <ul>{trophies.map(item=><li key={item.id}><HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/> <b>×{item.quantity}</b></li>)}</ul>
-       </section>}
-       {current&&<div className="transfer-details">
-         <strong>{itemName(current[0])} · {current[1]} шт.</strong>
-         {mode===2&&<button type="button" className="iron-btn" disabled={busy} onClick={()=>act(current[0])}>Внести в ларь · 1 шт. <ArtArrow/></button>}
-       </div>}
-     </>}
-     <div role="status">{note}</div>
-   </div>
- }
  if(stove){
    const fire=hut.hearth;
    if(!fire)return <p>Сверяем состояние печи…</p>;

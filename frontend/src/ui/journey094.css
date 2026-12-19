@@ -34,7 +34,7 @@
 .travel094 .event095::after{content:"";position:absolute;inset:auto 0 0;height:52%;pointer-events:none;z-index:-1;background:linear-gradient(transparent,#13120d95 43%,#13120de6 83%)}
 .event095-story{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:6px;width:100%;padding:5px 7px;text-shadow:0 2px 5px #000}
 .travel094 .event095 h2{font-size:clamp(17px,5vw,25px);color:#ffebc5;margin:0;overflow-wrap:normal;hyphens:none}
-.hearth .forest.travel094 .event095-story p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:clamp(12px,3.8vw,15px)/1.22 Georgia,serif;margin:3px 0 0}
+.hearth .forest.travel094 .event095-story p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:clamp(14px,3.9vw,16px)/1.28 Georgia,serif;margin:3px 0 0}
 .travel094 .mire-clue-preview{font-size:12px;padding:0 4px;margin:2px 0 0;width:max-content;background:#16160fdc}
 .travel094 .mire-clue-preview img{height:20px;width:20px}
 .travel094-encounter{display:grid;justify-items:center;align-content:center;min-height:min(100%,165px);width:min(92%,460px);color:#fff0d6;background:radial-gradient(ellipse at 50% 86%,#14140eb8,transparent 58%);text-shadow:0 2px 4px #000;padding:6px;}
@@ -62,10 +62,10 @@
 }
 .hearth .travel094 button.travel094-action[data-lite]{width:44px;height:44px;min-width:44px;display:grid;grid-template-columns:1fr;padding:4px;place-items:center;border-radius:50%}
 .travel094-action[data-lite] .travel095-action-copy{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-.travel094-action strong{display:block;font:600 clamp(13px,3.55vw,16px)/1.16 Georgia,serif;overflow-wrap:normal;hyphens:none;text-wrap:pretty}
+.travel094-action strong{display:block;font:650 clamp(14px,3.65vw,16px)/1.18 system-ui,sans-serif;overflow-wrap:normal;hyphens:none;text-wrap:pretty}
 .travel094-medallion{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;border:1px solid #b99458;color:#ffdd91;background:#241d12}
 .travel094-medallion svg,.travel094-kit .travel094-medallion svg{width:17px;height:17px}
-.travel094-action small{display:flex;gap:2px 5px;align-items:center;flex-wrap:wrap;line-height:1.13;font-size:11px;letter-spacing:0;color:#ffdb9e;margin-top:3px}
+.travel094-action small{display:flex;gap:2px 5px;align-items:center;flex-wrap:wrap;font:550 12px/1.2 system-ui,sans-serif;letter-spacing:0;color:#ffe4ae;margin-top:2px}
 .travel094-action small>b{font-weight:normal;display:inline-flex;align-items:center;gap:2px;max-width:100%}
 .travel094-action .goods img,.travel094-action .goods .socket{width:16px;height:16px}
 .travel094-action small>span{display:block;flex-basis:100%;color:#ffd2b2}
@@ -91,14 +91,20 @@
  .travel094[data-travel094-mode=event] .travel094-actions button.travel094-action{padding-inline:5px;grid-template-columns:20px minmax(0,1fr);gap:4px}
  .travel094[data-travel094-mode=event] .travel094-medallion{width:19px;height:19px}
  .travel094[data-travel094-mode=event] .travel094-medallion svg{width:13px;height:13px}
- .travel094[data-travel094-mode=event] .travel094-action strong{font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){.travel094 .event095,.travel094-encounter{animation:travel094-appear .16s ease-out both}}
 @keyframes travel094-appear{from{opacity:.62}to{opacity:1}}
-.hearth .event095-omen{display:block;color:#ffdc94;letter-spacing:normal;font:600 11px/1.2 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.hearth .event095-omen{display:block;color:#ffdc94;letter-spacing:normal;font:600 12px/1.2 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
 @media(max-width:350px){
  /* A narrow phone uses short action rails, not two tall columns of wrapped text. */
  .hearth .journey-scene.travel094[data-travel094-mode=event] .travel094-actions{grid-template-columns:minmax(0,1fr)}
  .hearth .journey-scene.travel094[data-travel094-mode=event] .travel094-actions button.travel094-action{padding:3px 7px;grid-template-columns:24px minmax(0,1fr)}
  .travel094[data-travel094-mode=event] .travel094-action small>span{display:inline;flex-basis:auto}
 }
+
+/* Costs stay readable on narrow displays; preserve the text of an unavailable action. */
+.travel094-action small>b{font-weight:550;font-variant-numeric:tabular-nums}
+.hearth .travel094 button.travel094-action:disabled{opacity:1;background:#1f201bea;color:#ddd0ba}
+.hearth .travel094 button.travel094-action:disabled .travel094-medallion{color:#dac399;border-color:#938164;background:#242018}
+.hearth .travel094 button.travel094-action:disabled small{color:#eed8ad}
+.hearth .travel094 button.travel094-action:disabled small>span{color:#f4cba9}

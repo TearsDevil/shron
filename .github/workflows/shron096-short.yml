@@ -1,0 +1,63 @@
+name: SHR-DEV-096 interface and mobile inventory
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ui096-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_ui096
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_ui096
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confirm 0.7.10 release contract and existing schema
+        run: |
+          python qa/release_contract085.py
+          cd backend
+          pip install .
+          alembic upgrade head
+      - name: Build with previously published artwork only
+        env:
+          VITE_SHRON_VOICES072: '1'
+          VITE_WORLD078_PRIVATE_ART: '1'
+          VITE_TRAVEL081_PRIVATE_ART: '1'
+          VITE_INVENTORY080_PRIVATE_ART: '1'
+          VITE_RIDGE078_PRIVATE_ICONS: '1'
+          VITE_SHRON_BESTIARY084_ART: '1'
+          VITE_SHRON_HUNT088_ART: '1'
+        run: cd frontend && npm ci && npm run build
+      - name: Signed live inventory, gear, transfer, repair and craft controls
+        run: |
+          npm install --no-save playwright-core
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58097 >/tmp/shron096-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58097/ready
+          export CHROME="$(command -v google-chrome)"
+          for width in 320 390 402; do node qa/ui096_mobile.mjs "$width"; done

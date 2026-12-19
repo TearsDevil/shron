@@ -1,4 +1,5 @@
 import { NightGate, LinkStatus } from "./ui/NightGate";
+import {GameNotice} from "./ui/GameUi096";
 import {readable} from "./ui/Artwork";
 import {openBestiary} from "./ui/bestiary084Link";
 import { CommunityModal } from "./ui/Community";
@@ -65,7 +66,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
-      {toast && <div className="tactile-toast" role="status">{readable(toast)}</div>}
+      {toast && <GameNotice className="tactile-toast">{readable(toast)}</GameNotice>}
     </div>
   );
 };

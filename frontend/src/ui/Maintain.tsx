@@ -1,3 +1,5 @@
+import {GameButton} from "./GameUi096";
+import {TravelIcon} from "./TrailIcon095";
 import {useRef,useState} from "react";
 import {request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
@@ -19,5 +21,5 @@ export function Maintain({level,item_id,disabled=false,onSuccess}:{level?:number
     }catch(err){s.showToast((err as Error).message)}
     finally{pending.current=false;lock(false)}
   }
-  return <button type="button" disabled={busy||disabled} className="iron-btn" onClick={apply}>{level?"Улучшить · сук × "+2*level+" · гвозди × "+level:"Починить"}</button>
+  return <GameButton type="button" disabled={busy||disabled} className="iron-btn" icon={<TravelIcon name="hand"/>} onClick={apply}>{level?"Улучшить · сук × "+2*level+" · гвозди × "+level:"Починить"}</GameButton>
 }

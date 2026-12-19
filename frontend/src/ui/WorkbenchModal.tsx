@@ -1,8 +1,9 @@
 import {ArtMark, inventoryTheme} from "./InventoryArt080";
+import {GameButton, GameHeading, GameMedallion, GameMeter, GameNotice, GameWindow} from "./GameUi096";
 import materialLabels from "./labels042.json";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
-import { Goods,readable,Gauge } from "./Artwork";
+import {Goods} from "./Artwork";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useGameStore } from "../store/useGameStore";
@@ -10,7 +11,9 @@ import "../styles/workbench.css";
 import type { InventoryItem } from "../types/game";
 export const WorkbenchModal: React.FC = () => {
   const token = useGameStore((s) => s.token);
-  const snapshot = useGameStore((s) => s.snapshot);
+  const inventory = useGameStore((s) => s.snapshot?.me.inventory);
+  const onboardingStep = useGameStore((s) => s.snapshot?.me.onboarding_step);
+  const wbLevel = useGameStore((s) => s.snapshot?.rooms.find(r=>r.room_code==="cellar_1")?.stations?.workbench??1);
   const craftingBook = useGameStore((s) => s.craftingBook);
   const bookStatus = useGameStore((s) => s.craftingBookStatus);
   const reloadBook = useGameStore((s) => s.loadCraftingBook);
@@ -35,14 +38,16 @@ export const WorkbenchModal: React.FC = () => {
     null
   );
   const resources = useMemo(
-    () => (snapshot?.me.inventory ?? []).filter((i) => i.category === "RESOURCE" && i.quantity > 0),
-    [snapshot]
+    () => (inventory??[]).filter((i) => i.category === "RESOURCE" && i.quantity > 0),
+    [inventory]
   );
-  if (!snapshot) return null;
-  const cellar = snapshot.rooms.find((r) => r.room_code === "cellar_1");
-  const wbLevel = cellar?.stations?.workbench ?? 1;
-  const catalystUnlocked = wbLevel >= 2;
-  const isStep3Tutorial = snapshot.me.onboarding_step === 3;
+  const damaged=useMemo(()=>{
+    const repairable=new Set(craftingBook?.catalog.filter(r=>r.cost?.length).map(r=>r.code));
+    return (inventory??[]).filter(i=>i.durability<i.max_durability&&repairable.has(i.template_code));
+  },[craftingBook?.catalog,inventory]);
+  if(!inventory)return null;
+  const catalystUnlocked=wbLevel>=2;
+  const isStep3Tutorial=onboardingStep===3;
   const findItem = (id: string | null): InventoryItem | undefined =>
     resources.find((r) => r.id === id);
   const baseItem = findItem(baseId);
@@ -85,44 +90,34 @@ export const WorkbenchModal: React.FC = () => {
     code===([baseItem,bindingItem,workingItem][i]?.template_code??null)));
   const job=craftingBook?.jobs.find(j=>j.id===current?.job);
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
-  const damaged=snapshot.me.inventory.filter(i=>i.durability<i.max_durability && craftingBook?.catalog.some(r=>r.code===i.template_code&&r.cost?.length));
   const repairItem=damaged.find(i=>i.id===repairId)??damaged[0];
   const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
   const firstRiddle = craftingBook?.riddles?.[0];
   return (
-    <div className="modal-backdrop" onClick={() => !busy&&setActiveModal("NONE")}>
-      <div
-        className="oak-modal workbench-modal treasures074 inv080" data-inventory-art={inventoryTheme} role="dialog" aria-modal="true" aria-labelledby="workbench-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={() => setActiveModal("NONE")}>
-          ✕
-        </button>
+    <GameWindow label="Верстак" className="workbench-modal treasures074 inv080" data-inventory-art={inventoryTheme}
+      canClose={!busy} onClose={()=>setActiveModal("NONE")}>
+      {close=><>
+        <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>
         <div className="inv081-bench-scroll">
-        <header className="bench-header">
-          <img src="/assets/056/workbench.png" alt=""/>
-          <div><small>Сырая клеть</small><h2 id="workbench-title">Верстак <span>Ур. {wbLevel}</span></h2>
-            {token && <VoicePoint token={token} ids={["first_workbench"]} />}</div>
-        </header>
+        <GameHeading title="Верстак" eyebrow="Сырая клеть" className="bench-header" art={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}>
+          <span className="bench-level096">Ур. {wbLevel}</span>
+          {token && <VoicePoint token={token} ids={["first_workbench"]} />}
+        </GameHeading>
         {!isStep3Tutorial&&<div className="stations bench-modes">
-          <button type="button" disabled={busy} aria-pressed={!repair} onClick={()=>showRepair(false)}>
-            <img src="/assets/041/book.webp" alt=""/>Рецепты
-          </button>
-          <button type="button" disabled={busy} aria-pressed={repair} onClick={()=>showRepair(true)}>
-            <img src="/assets/059/anvil.png" alt=""/>Починка · {damaged.length}
-          </button>
+          <GameButton type="button" tone="quiet" icon={<img src="/assets/041/book.webp" alt="" decoding="async"/>} disabled={busy} aria-pressed={!repair} onClick={()=>showRepair(false)}>Рецепты</GameButton>
+          <GameButton type="button" tone="quiet" icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>} disabled={busy} aria-pressed={repair} onClick={()=>showRepair(true)}>Починка · {damaged.length}</GameButton>
         </div>}
         {receipt&&!repair&&<div className="bench-receipt" ref={receiptRef}>
-          <div role="status"><strong>{receipt.text}</strong>
-            {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={receipt.item.rarity}/>}</div>
-          {receipt.item&&<button type="button" onClick={()=>setActiveModal("BAG")}>Открыть рюкзак</button>}
+          <GameNotice tone={receipt.item?"quiet":"danger"}><strong>{receipt.text}</strong>
+            {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={receipt.item.rarity}/>}</GameNotice>
+          {receipt.item&&<GameButton type="button" tone="quiet" onClick={()=>setActiveModal("BAG")}>Открыть рюкзак</GameButton>}
         </div>}
         {repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
           {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена</div>}
           {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
             <div className="inv080-repair-art"><Goods code={repairItem.template_code} name={repairItem.name}/>
-             <Gauge type="wear" value={repairItem.durability} max={repairItem.max_durability}/>
+             <GameMeter label="Прочность" value={repairItem.durability} max={repairItem.max_durability}/>
              <p>Прочность · {repairItem.durability} → {repairItem.max_durability}</p>
             </div>
             <h3>Материалы для починки</h3>
@@ -147,9 +142,9 @@ export const WorkbenchModal: React.FC = () => {
             {bookStatus==="error"&&<button type="button" onClick={()=>void reloadBook(true)}>Повторить загрузку</button>}
           </div>)}
         <div className="bench-tools">
-          {!isStep3Tutorial&&wbLevel<3&&<details className="bench-extra"><summary>Улучшить верстак</summary><Maintain level={wbLevel}/></details>}
+          {!isStep3Tutorial&&wbLevel<3&&<details className="bench-extra"><summary><img src="/assets/059/anvil.png" alt="" decoding="async"/>Улучшить верстак</summary><Maintain level={wbLevel}/></details>}
           {repair ? null : firstRiddle ? (
-            <details className="bench-extra"><summary>Береста</summary>
+            <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>Береста</summary>
             <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
               <strong>Береста: {firstRiddle.title}</strong>
               <p style={{ margin: "4px 0", fontStyle: "italic" }}>«{firstRiddle.folklore_text}»</p>
@@ -173,54 +168,21 @@ export const WorkbenchModal: React.FC = () => {
             </p>
           </div>
         ) : (
-          <details className="bench-extra bench-manual"><summary>Ручная сборка</summary>
+          <details className="bench-extra bench-manual"><summary><img src="/assets/041/knot.webp" alt="" decoding="async"/>Ручная сборка</summary>
             <div className="wb-grid">
-              <div
-                className={`wb-slot ${baseItem ? "wb-slot--filled" : ""}`}
-                onClick={() => setPickingSlot("BASE")}
-              >
-                <span style={{ fontSize: 11, opacity: 0.8 }}>1. Основа (обяз.)</span>
-                <strong style={{ fontSize: 13 }}>
-                  {baseItem ? <Goods code={baseItem.template_code} name={baseItem.genetics.custom_name}/> : "+ Выбрать"}
-                </strong>
-              </div>
-              <div
-                className={`wb-slot ${bindingItem ? "wb-slot--filled" : ""}`}
-                onClick={() => setPickingSlot("BINDING")}
-              >
-                <span style={{ fontSize: 11, opacity: 0.8 }}>2. Связка</span>
-                <strong style={{ fontSize: 13 }}>
-                  {bindingItem
-                    ? <Goods code={bindingItem.template_code} name={bindingItem.genetics.custom_name}/>
-                    : "+ Выбрать"}
-                </strong>
-              </div>
-              <div
-                className={`wb-slot ${workingItem ? "wb-slot--filled" : ""}`}
-                onClick={() => setPickingSlot("WORKING")}
-              >
-                <span style={{ fontSize: 11, opacity: 0.8 }}>3. Рабочая часть</span>
-                <strong style={{ fontSize: 13 }}>
-                  {workingItem
-                    ? <Goods code={workingItem.template_code} name={workingItem.genetics.custom_name}/>
-                    : "+ Выбрать"}
-                </strong>
-              </div>
-              <div
-                className={`wb-slot ${!catalystUnlocked ? "wb-slot--locked" : catalystItem ? "wb-slot--filled" : ""}`}
-                onClick={() => catalystUnlocked && setPickingSlot("CATALYST")}
-              >
-                <span style={{ fontSize: 11, opacity: 0.8 }}>
-                  4. Катализатор {catalystUnlocked ? "" : "🔒 Ур. 2"}
-                </span>
-                <strong style={{ fontSize: 13 }}>
-                  {!catalystUnlocked
-                    ? "Нужен апгрейд"
-                    : catalystItem
-                      ? <Goods code={catalystItem.template_code} name={catalystItem.genetics.custom_name}/>
-                      : "+ Выбрать"}
-                </strong>
-              </div>
+              {([
+                ["BASE","1. Основа (обяз.)",baseItem],
+                ["BINDING","2. Связка",bindingItem],
+                ["WORKING","3. Рабочая часть",workingItem],
+                ["CATALYST","4. Катализатор",catalystItem],
+              ] as const).map(([slot,label,item])=>{
+                const locked=slot==="CATALYST"&&!catalystUnlocked;
+                return <GameButton type="button" tone="quiet" key={slot} className={`wb-slot ${locked?"wb-slot--locked":item?"wb-slot--filled":""}`}
+                  disabled={busy||locked} onClick={()=>setPickingSlot(slot)}>
+                  <span>{label}{locked?" · Ур. 2":""}</span>
+                  <strong>{locked?"Нужно улучшение":item?<Goods code={item.template_code} name={item.genetics.custom_name}/>:"+ Выбрать"}</strong>
+                </GameButton>;
+              })}
             </div>
             {pickingSlot && (
               <div className="bench-tutorial" style={{ marginBottom: 8 }}>
@@ -254,21 +216,22 @@ export const WorkbenchModal: React.FC = () => {
               <Goods code={current.code} name={current.name}/> · {job?.name} {current.need} · верстак {current.level}<br/>
               Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high} · {forecast(current,!!catalystItem)}
               </> : "Пробная сборка · возможна потеря сырья"}</p>}
-            <button
+            <GameButton
               type="button"
+              tone="primary"
               className="iron-btn"
               disabled={busy||!baseItem||!craftingBook||blocked||!!(catalystItem && catalystItem.template_code!=="bog_amber")}
               onClick={() => void handleCraft()}
             >
               Испытать сборку
-            </button>
+            </GameButton>
           </details>
         )}
         </div>
         {!repair&&<div className="inv081-craft-dock" ref={setActionDock}>
-          {isStep3Tutorial&&<button type="button" className="iron-btn bench-submit" disabled={busy} onClick={()=>void handleCraft()}>Смастерить Суковатую дубину</button>}
+          {isStep3Tutorial&&<GameButton type="button" tone="primary" className="iron-btn bench-submit" disabled={busy} onClick={()=>void handleCraft()}>Смастерить Суковатую дубину</GameButton>}
         </div>}
-      </div>
-    </div>
+      </>}
+    </GameWindow>
   );
 };
