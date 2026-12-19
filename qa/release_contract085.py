@@ -49,7 +49,10 @@ def main():
         assert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "ZoneInfo" and
                    isinstance(n.args[0], ast.Constant) and n.args[0].value == hunt["daily_timezone"]
                    for n in ast.walk(world))
-        if not hunt["private_webp_published"]:
+        if hunt["private_webp_published"]:
+            from verify_shron091_assets import main as verify_hunt_assets
+            assert verify_hunt_assets(ROOT / "frontend/public/assets") == 0
+        else:
             assert not list((ROOT / "frontend/public/assets/hunt088-private").glob("*.webp")), (
                 "Unapproved artwork in the release build checkout")
     print(f"Release contract: {version}, {release['revision']}")

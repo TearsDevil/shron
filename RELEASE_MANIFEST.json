@@ -1,7 +1,7 @@
 {
   "version": "0.7.7",
   "name": "Охота и трофеи",
-  "status": "integration_candidate_not_for_deploy_without_owner_approval",
+  "status": "owner_approved_release",
   "revision": "0004_bestiary084",
   "requires": "0.7.6",
   "baseline_candidate": "4ae7a4aa0d272aa55b96b2fc31b5cbc258e4e7bd",
@@ -12,6 +12,6 @@
     "trophy_items_enabled": true,
     "trophy_species": 9,
     "pity_win": 15,
-    "private_webp_published": false
+    "private_webp_published": true
   }
 }

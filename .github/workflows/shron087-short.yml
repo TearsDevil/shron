@@ -1,4 +1,4 @@
-name: SHR-DEV-090A short hunt, drain and rollback proof
+name: SHR-RELEASE-091 short hunt, drain and asset proof
 on:
   push:
     branches: [integration/0.7.7]
@@ -50,7 +50,7 @@ jobs:
         run: |
           python qa/hunt087_balance.py
           python qa/hunt088_economy.py
-      - name: Build with previously approved artwork only
+      - name: Build client with all approved artwork
         env:
           VITE_SHRON_VOICES072: '1'
           VITE_WORLD078_PRIVATE_ART: '1'
@@ -58,8 +58,11 @@ jobs:
           VITE_INVENTORY080_PRIVATE_ART: '1'
           VITE_RIDGE078_PRIVATE_ICONS: '1'
           VITE_SHRON_BESTIARY084_ART: '1'
+          VITE_SHRON_HUNT088_ART: '1'
         run: cd frontend && npm ci && npm run build
-      - name: Full hunt cycle with existing client, three mobile viewports
+      - name: Full hunt cycle with trophy art, three mobile viewports
+        env:
+          SHRON_088_PRIVATE: '1'
         run: |
           npm install --no-save playwright-core @electric-sql/pglite@0.6.3
           node --test qa/shron090a_hunt_rollback_gate.test.mjs
@@ -72,3 +75,21 @@ jobs:
             if [ "$width" = 390 ]; then args+=(--restart-drain); fi
             CHROME="$(command -v google-chrome)" node qa/hunt087_mobile.mjs "${args[@]}"
           done
+  stock-docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the unchanged-shape Render Docker context, no secrets or local assets
+        run: docker build --tag shron091-proof .
+      - name: Check stock bundle contents and approved WebP
+        run: |
+          id=$(docker create shron091-proof)
+          trap 'docker rm "$id" >/dev/null' EXIT
+          docker cp "$id:/app/frontend_dist" /tmp/shron091-dist
+          python qa/verify_shron083_assets.py --root /tmp/shron091-dist/assets
+          python qa/verify_shron086_assets.py --root /tmp/shron091-dist/assets
+          python qa/verify_shron091_assets.py --root /tmp/shron091-dist/assets
+          grep -q 'hunt088-private/' /tmp/shron091-dist/assets/*.js
