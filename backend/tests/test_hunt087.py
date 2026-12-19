@@ -2,13 +2,13 @@
 import asyncio
 
 import pytest
-from sqlalchemy import select
 
 from app.api import hunt_087
 from app.core.config import settings
 from app.domains.world import hunt087, mire063, ridge067
 from app.models.game import Character, CharacterStatus, Item, ItemCategory
 from .test_mire060 import items_by_code, make_hero
+from .test_package5_integration import test_client
 from .test_ridge067_integration import isolated
 
 PATH = "/v087/hunt"
