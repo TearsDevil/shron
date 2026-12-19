@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: d027d762db76077240788fca340e4b85fe742753
+          ref: 3498609b4cd61ea2873b4d02162dc0c4a1c02f03
           path: candidate
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C old rev-parse HEAD)" = bd4408743683323b034a45c72d0d3499ca8f527c
-          test "$(git -C candidate rev-parse HEAD)" = d027d762db76077240788fca340e4b85fe742753
+          test "$(git -C candidate rev-parse HEAD)" = 3498609b4cd61ea2873b4d02162dc0c4a1c02f03
           stop () { if test -n "${pid:-}"; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=''; fi; }
           trap stop EXIT
           env_for () { export GAME_DATA_DIR="$GITHUB_WORKSPACE/$1/game_data" PYTHONPATH="$GITHUB_WORKSPACE/$1/backend"; }
