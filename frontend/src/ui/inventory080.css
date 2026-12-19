@@ -103,3 +103,18 @@
 
 .inv080 .inv080-sort{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-wrap:nowrap}
 .inv080 .inv080-sort select{flex:0 1 auto;min-width:0;max-width:70%;text-overflow:ellipsis}
+
+/* C1: show the open chest as a scene prop, not a title icon. */
+.oak-modal.inv080.inv080-chest .chest-head{
+ grid-template-columns:clamp(104px,33vw,132px) minmax(0,1fr);
+ gap:8px;align-items:center;min-height:0;
+ margin:0 0 6px;padding:0 27px 2px 2px;border:0;border-radius:0;
+ background:radial-gradient(ellipse at 22% 64%,#8d5c293c,transparent 58%);
+}
+.oak-modal.inv080.inv080-chest .chest-head>.coffer-art{
+ display:block;width:clamp(104px,33vw,132px);height:clamp(86px,26vw,105px);
+ max-width:none;max-height:none;object-fit:contain;object-position:center bottom;margin:0;
+ filter:drop-shadow(1px 5px 7px #000b)
+}
+.oak-modal.inv080.inv080-chest .chest-head>.modal-title{margin:0;text-align:left;line-height:1.12}
+@media(max-width:350px){.oak-modal.inv080.inv080-chest .chest-head{gap:5px;padding-right:24px}}
