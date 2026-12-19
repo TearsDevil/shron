@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
-import {execFileSync} from "node:child_process";
+import {execFileSync,spawn} from "node:child_process";
 import {mkdirSync} from "node:fs";
+import {once} from "node:events";
+import {setTimeout as delay} from "node:timers/promises";
 import {chromium,request} from "playwright-core";
 
-const origin="http://127.0.0.1:58087", w=Number(process.argv[2]||390);
+const restarting=process.argv[3]==="--restart-drain";
+const port=restarting?58090:58087, origin="http://127.0.0.1:"+port, w=Number(process.argv[2]||390);
 const h={320:568,390:844,402:874}[w];
 const pg=new URL(process.env.DATABASE_URL);
 assert.equal(pg.hostname,"127.0.0.1");
@@ -15,7 +18,35 @@ const region=w===390?"ridge":"mire";
 const enemy={320:"bog_wraith",390:"slope_wolf",402:"mavka"}[w];
 const path="/v087/hunt";
 const trophyCode={320:"hunt_trophy_marsh_light",390:"hunt_trophy_wolf_pelt",402:"hunt_trophy_mavka_wreath"}[w];
-const api=await request.newContext({baseURL:origin});
+let localServer, api, b, stopCapture;
+const stopLocal=async()=>{
+ if(!localServer||localServer.exitCode!==null||localServer.signalCode!==null)return;
+ const child=localServer;
+ const ended=once(child,"exit");
+ child.kill("SIGTERM");
+ const watchdog=setTimeout(()=>child.kill("SIGKILL"),8000);
+ try{await ended;}finally{clearTimeout(watchdog);}
+};
+const startLocal=async accepting=>{
+ assert.ok(restarting);
+ localServer=spawn("python",["-m","uvicorn","hunt088_app:app","--host","127.0.0.1","--port",String(port)],
+  {env:{...process.env,HUNT087_ACCEPT_NEW:String(accepting)},stdio:["ignore","ignore","inherit"]});
+ for(let i=0;i<80;i++){
+  if(localServer.exitCode!==null||localServer.signalCode!==null)break;
+  try{
+   const ready=await fetch(origin+"/ready",{signal:AbortSignal.timeout(1000)});
+   if(ready.ok){
+    const status=await fetch(origin+"/health",{signal:AbortSignal.timeout(1000)});
+    if(status.ok&&(await status.json()).hunt087_accept_new===accepting)return;
+   }
+  }catch{}
+  await delay(250);
+ }
+ throw Error("Isolated hunt process did not become ready in requested admission mode");
+};
+try{
+if(restarting)await startLocal(true);
+api=await request.newContext({baseURL:origin});
 const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:1700870000+w,first_name:"Ива"})});
 const secret=createHmac("sha256","WebAppData").update(bot).digest();
 init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
@@ -27,13 +58,14 @@ const read=async p=>{const r=await api.get(p,{headers});assert.equal(r.status(),
 const order=async body=>api.post(path+"/command",{headers,data:body});
 execFileSync("python",["qa/hunt087_seed.py",snapshot.me.id,String(w)],{stdio:"pipe"});
 const initial=await read(path);
+assert.equal(initial.acceptingNew,true);
+assert.equal(initial.dailyCap,10);
+assert.equal(initial.remaining,10);
 const inventory=async()=>Object.fromEntries((await read("/hut/snapshot")).me.inventory.reduce((m,i)=>m.set(i.template_code,(m.get(i.template_code)||0)+i.quantity),new Map()));
 const openingBag=await inventory();
 assert.equal((await api.get(path)).status(),401);
 
-const b=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
-let stopCapture;
-try{
+b=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
  const page=await b.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  const where=process.env.SHRON_087_PROOF, frames=process.env.SHRON_087_RECORD;
  if(where)mkdirSync(where,{recursive:true});
@@ -69,6 +101,7 @@ try{
  await map.getByRole("button",{name:region==="ridge"?/Сухой Кряж/:/Гнилая Топь|Болотные земли/}).click();
  await map.locator(`[data-hunt-region=${region}]`).click();
  await phase("idle").waitFor();
+ await scene.getByText("Охот сегодня осталось: 10 из 10", {exact:true}).waitFor();
  await scene.locator(`[data-hunt-enemy="${enemy}"]`).click();
  assert.match(await scene.locator("[data-hunt-equipped=MAIN_HAND]").innerText(),/Копьё межи/);
  await scene.getByRole("button",{name:/^Взять: .*повязка/i}).first().click();
@@ -80,9 +113,15 @@ try{
  state=await act(w===402?"ambush":"cautious");
  await phase("active").waitFor();
  const revision=state.revision;
+ if(restarting){
+  await stopLocal();
+  await startLocal(false);
+ }
  await page.reload();
  await phase("active").waitFor();
- assert.equal((await read(path)).revision,revision);
+ const resumed=await read(path);
+ assert.equal(resumed.revision,revision);
+ assert.equal(resumed.acceptingNew,!restarting);
  if(region==="ridge")assert.ok(await scene.locator("[data-player-087] img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
  const arena=await scene.locator(".hunt087-theater").boundingBox(), buttons=await scene.locator(".hunt088-combat-action").first().boundingBox();
  assert.ok(arena.height>=h*.31&&arena.width>=w-24,JSON.stringify(arena));
@@ -147,6 +186,20 @@ try{
  await act("dismiss");
  await page.locator(".home .map").waitFor();
  await shot("06-home");
+ if(restarting){
+  const idle=await read(path);
+  const refused=await order({action:"start",revision:idle.revision,enemyId:enemy});
+  assert.equal(refused.status(),409);
+  assert.equal((await read(path)).remaining,9);
+  await page.locator(".home .map").click();
+  await map.getByRole("button",{name:/Сухой Кряж/}).click();
+  await map.locator("[data-hunt-region=ridge]").click();
+  await phase("idle").waitFor();
+  assert.ok(await action("start").isDisabled());
+  assert.equal(await scene.getByRole("status").innerText(),idle.blocked);
+  await scene.getByRole("button",{name:"Закрыть охоту"}).click();
+  await page.locator(".home .map").waitFor();
+ }
  await page.getByRole("button",{name:"Сумка",exact:true}).click();
  const bag=page.getByRole("dialog",{name:"Сумка и снаряжение"});
  const item=bag.getByRole("button",{name:book.huntTrophy.name+" ×1"});
@@ -163,5 +216,5 @@ try{
  assert.equal(await collection.getByRole("button").count(),0);
  await shot("08-chest");
  assert.deepEqual(errors,[]);
- console.log(w,h,region,enemy,turns,"map, prep, tracks, real battle, resume, receipt, replay, bestiary, return");
-}finally{await stopCapture?.();await b.close();await api.dispose();}
+ console.log(w,h,region,enemy,turns,"map, prep, tracks, real battle, resume, receipt, replay, bestiary, return",restarting?"process restart to drain, new start denied":"normal admission");
+}finally{await stopCapture?.();await b?.close();await api?.dispose();await stopLocal();}

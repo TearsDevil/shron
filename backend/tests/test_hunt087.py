@@ -92,7 +92,7 @@ async def test_all_nine_real_fights_resume_and_no_story_mutation(local, foe):
     v=await get(c,h)
     assert set(row["id"] for row in v["enemies"]) == set(hunt087.REGIONS)
     v=await go(c,h,v,"start",enemyId=foe)
-    assert v["status"]=="tracks" and v["remaining"]==3
+    assert v["status"]=="tracks" and v["dailyCap"]==10 and v["remaining"]==9
     assert (await get(c,h))["status"]=="tracks"
     v=await go(c,h,v,"ambush")
     assert v["status"]=="active" and v["combat"]["enemy"]["id"]==foe
@@ -139,13 +139,52 @@ async def test_access_exclusion_and_daily_limit(local, monkeypatch):
     v=await go(c,h,v,"abort")
     assert v["receipt"]=={"loot":[]}
     v=await go(c,h,v,"dismiss")
-    for _ in range(3):
+    for _ in range(8):
         v=await go(c,h,v,"start",enemyId="bog_wraith")
         v=await go(c,h,v,"abort")
         v=await go(c,h,v,"dismiss")
-    assert v["remaining"]==0 and (await send(c,h,v,"start",enemyId="bog_wraith")).status_code==409
+    assert v["remaining"]==1
+    tenth = await asyncio.gather(*(send(c,h,v,"start",enemyId="bog_wraith") for _ in range(3)))
+    assert all(r.status_code==200 for r in tenth)
+    assert sum(r.json()["applied"] for r in tenth)==1
+    assert all(r.json()["remaining"]==0 for r in tenth)
+    v=await go(c,h,await get(c,h),"abort")
+    v=await go(c,h,v,"dismiss")
+    quota_denial = await send(c,h,v,"start",enemyId="bog_wraith")
+    assert quota_denial.status_code==409 and "Дневной предел" in quota_denial.text
+    assert (await get(c,h))["revision"]==v["revision"]
     monkeypatch.setattr(hunt087,"day",lambda:"2099-01-01")
-    assert (await get(c,h))["remaining"]==4
+    assert (await get(c,h))["remaining"]==10
+
+
+async def test_saved_four_attempts_left_six_after_cutover_and_msk_day_rolls(local, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+    c, ss = local
+    who, h = await actor(c, ss)
+    before_midnight = datetime(2032, 1, 25, 20, 59, 59, tzinfo=UTC)
+    after_midnight = before_midnight + timedelta(seconds=1)
+    real_day = hunt087.day
+    assert real_day(before_midnight) == "2032-01-25"
+    assert real_day(after_midnight) == "2032-01-26"
+    async with ss() as db:
+        char = await db.get(Character, who)
+        char.narrative = {**char.narrative, hunt087.KEY: {
+            "status":"idle","revision":32,"dailyDay":real_day(before_midnight),"dailyUsed":4,
+        }}
+        await db.commit()
+    monkeypatch.setattr(hunt087, "day", lambda: real_day(before_midnight))
+    v=await get(c,h)
+    assert v["revision"]==32 and v["remaining"]==6
+    v=await go(c,h,v,"start",enemyId="bog_wraith")
+    assert v["remaining"]==5
+    monkeypatch.setattr(hunt087, "day", lambda: real_day(after_midnight))
+    v=await get(c,h)
+    assert v["status"]=="tracks" and v["remaining"]==10
+    v=await go(c,h,v,"abort")
+    v=await go(c,h,v,"dismiss")
+    v=await go(c,h,v,"start",enemyId="bog_wraith")
+    assert v["remaining"]==9
+
 
 
 async def test_found_lost_forced_and_supply_are_truthful(local, monkeypatch):

@@ -8,7 +8,7 @@ from app.domains.combat import enemies_063, hunt_tactics_088 as tactics, ridge_0
 from app.domains.world import mire063, ridge067
 
 KEY = "_hunt087"
-DAILY_CAP = 4
+DAILY_CAP = 10
 ACTIVE = frozenset({"tracks", "active"})
 TERMINAL = frozenset({"victory", "defeat", "retreated", "found", "lost"})
 

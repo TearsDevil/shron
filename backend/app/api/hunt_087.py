@@ -16,6 +16,7 @@ from app.api.mire_063 import apply_wear, gear_rows, here, require, story_loadout
 from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
 from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
 from app.domains.combat.service import grant_item_to_character
+from app.core.config import settings
 from app.domains.narrative import bestiary084
 from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, mire063, ridge067, survival
 from app.models.game import Character, CharacterStatus, Hut, ItemCategory
@@ -41,6 +42,8 @@ def candidate(item, region=None):
 
 
 def blocked(char, raw):
+    if not settings.hunt087_accept_new:
+        return "Новые охоты временно приостановлены."
     if mire063.away(raw) or ridge067.away(raw) or not here(char, raw):
         return "Сначала вернись в избу и заверши текущее дело."
     if survival.recovery(raw):
@@ -65,7 +68,7 @@ def public(char, raw, saved, items, url, *, applied=False):
     def trophy(foe):
         return trophies.progress(raw, foe, trophy_counts[trophies.TROPHIES[foe].code])
 
-    data = {"revision": saved["revision"], "status": status, "regions": available,
+    data = {"revision": saved["revision"], "status": status, "regions": available, "acceptingNew": settings.hunt087_accept_new,
             "remaining": hunt.remaining(saved, hunt.day()), "dailyCap": hunt.DAILY_CAP,
             "enemies": [{"id": foe, "name": hunt.label(foe), "region": region, "trophyProgress":trophy(foe)}
                         for foe, region in hunt.REGIONS.items() if available[region]],

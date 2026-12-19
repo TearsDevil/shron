@@ -131,6 +131,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const prepSupplies=(state?.supplies??[]).filter(item=>region==="mire"||["field_wrap","tonic"].includes(item.code));
  const supplies=battle?.supplies?.filter(item=>item.selected>0)??[];
  const locked=busy||!!error||modal==="BAG";
+ const closed=state?.acceptingNew===false;
  const landing=()=>status==="idle"||!state?onClose():void send("dismiss");
  const used=(id:string)=>kit.filter(x=>x===id).length;
  return <main className="hunt087" data-hunt087={status??"loading"} aria-label="Охота" aria-busy={busy}>
@@ -163,7 +164,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
      <button type="button" aria-label={"Взять: "+item.name} disabled={locked||item.enabled===false||used(item.id)>=item.quantity||kit.length>=3} onClick={()=>setKit(old=>[...old,item.id])}>+</button>
     </div>)}
    </div></fieldset>}
-   <button type="button" className="hunt087-primary" data-hunt-action="start" disabled={locked||!!state.blocked||!enemies.some(e=>e.id===enemy)}
+   <button type="button" className="hunt087-primary" data-hunt-action="start" disabled={locked||closed||!!state.blocked||!enemies.some(e=>e.id===enemy)}
      onClick={()=>void send("start",{enemyId:enemy,itemIds:kit})}>Выйти на след</button>
   </section>}
   {state&&status==="tracks"&&<section className="hunt087-panel" aria-label="Следы добычи"><h2>{state.enemyName??foe?.name??"Как подойти?"}</h2>{state.note&&<p>{state.note}</p>}
