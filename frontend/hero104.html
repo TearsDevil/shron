@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Схрон · Суставная анимация D6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111917;color:#e8d8ae;font:15px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:12px}h1{font:700 29px Georgia,serif;margin:4px 0 7px}small{opacity:.85}canvas{width:100%;height:auto;display:block;background:#18231f;border:1px solid #827253;border-radius:12px}nav,section{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}button,label{font:inherit;color:inherit;background:#262e25;padding:8px 11px;border:1px solid #746744;border-radius:8px;cursor:pointer;min-height:44px}button[aria-pressed=true]{border-color:#e4bd72;background:#4b3b26}output{display:block;color:#dbcb9f;min-height:22px}
+</style></head>
+<body><main id="hero104" hidden><small>СХРОН · ЭКСПЕРИМЕНТ 104 · НЕ ИГРОВАЯ СЦЕНА</small><h1>Суставная анимация D6</h1>
+<canvas id="d6" width="640" height="640" aria-label="Диагностический риг D6"></canvas>
+<nav id="clips" aria-label="Анимация"></nav><section><button id="scale">Игровой размер</button><button id="cloth" aria-pressed="false">Сменная одежда</button><button id="weapon" aria-pressed="false">Дубина</button><button id="weaponAlt" aria-pressed="false">Молоток</button><button id="guides" aria-pressed="false">Суставы</button><label>Открыть локальные PNG и JSON<input type="file" id="pack" accept=".json,.png" multiple hidden></label></section>
+<output role="status" id="status">Нужны локальный JSON и его PNG. Файлы никуда не отправляются.</output></main>
+<script type="module" src="/src/hero104/stand104.mjs"></script>
+</body></html>
