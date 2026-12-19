@@ -17,7 +17,7 @@ from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
 from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087 as hunt, mire063, ridge067, survival
+from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, mire063, ridge067, survival
 from app.models.game import Character, CharacterStatus, Hut
 from app.ws.manager import ws_manager
 
@@ -57,9 +57,17 @@ def blocked(char, raw):
 def public(char, raw, saved, items, url, *, applied=False):
     available = hunt.availability(raw, url)
     status = saved["status"]
+    trophy_counts = Counter()
+    for item in items:
+        if item.category == ItemCategory.QUEST and item.template_code in trophies.CODES:
+            trophy_counts[item.template_code] += max(0, item.quantity)
+
+    def trophy(foe):
+        return trophies.progress(raw, foe, trophy_counts[trophies.TROPHIES[foe].code])
+
     data = {"revision": saved["revision"], "status": status, "regions": available,
             "remaining": hunt.remaining(saved, hunt.day()), "dailyCap": hunt.DAILY_CAP,
-            "enemies": [{"id": foe, "name": hunt.label(foe), "region": region}
+            "enemies": [{"id": foe, "name": hunt.label(foe), "region": region, "trophyProgress":trophy(foe)}
                         for foe, region in hunt.REGIONS.items() if available[region]],
             "supplies": [], "applied": applied, "note": saved.get("note", "")}
     if status == "idle":
@@ -67,7 +75,7 @@ def public(char, raw, saved, items, url, *, applied=False):
         data["supplies"] = [supplies_062.describe(item) for item in items if candidate(item)]
         return data
     region, foe = saved["region"], saved["enemy"]
-    data.update(region=region, enemyId=foe, enemyName=hunt.label(foe))
+    data.update(region=region, enemyId=foe, enemyName=hunt.label(foe), trophyProgress=trophy(foe))
     if status == "tracks":
         data["approaches"] = [
             dict(id=key, label=rule.label, description=rule.description, cost=rule.stamina,
@@ -125,6 +133,8 @@ async def finish(db, char, raw, saved, status, note):
     for row in loot:
         await grant_item_to_character(db, char.id, char.hut_id, row["code"], "RESOURCE",
                                       row["quantity"], row["name"])
+    if drop := await trophies.settle(db, char, raw, saved, status):
+        loot.append(drop)
     saved.update(status=status, note=note, receipt={"loot": loot})
 
 
