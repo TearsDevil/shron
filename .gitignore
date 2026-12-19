@@ -98,3 +98,6 @@ node_modules/
 !/frontend/public/assets/outcome084-private/outcome_return_home.webp
 !/frontend/public/assets/outcome084-private/outcome_victory_mire.webp
 !/frontend/public/assets/outcome084-private/outcome_victory_ridge.webp
+
+# Local-only SHR-ART-041 hunt trophy derivatives; not licensed for public GitHub.
+/frontend/public/assets/hunt088-private/

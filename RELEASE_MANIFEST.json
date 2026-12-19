@@ -1,9 +1,9 @@
 {
-  "version": "0.7.6",
-  "name": "Книга заброшенных земель",
+  "version": "0.7.7",
+  "name": "Охота и трофеи",
   "status": "integration_candidate_not_for_deploy_without_owner_approval",
   "revision": "0004_bestiary084",
-  "requires": "0.7.5",
-  "baseline_candidate": "bd4408743683323b034a45c72d0d3499ca8f527c",
-  "changes": "Полноэкранный бестиарий, серверное изучение противников, иллюстрированные исходы боёв и корректный MIME WebP. Не устанавливать без отдельной приёмки."
+  "requires": "0.7.6",
+  "baseline_candidate": "4ae7a4aa0d272aa55b96b2fc31b5cbc258e4e7bd",
+  "changes": "Отдельный режим охоты в пройденных землях, серверный бестиарий и базовая добыча. Новые уникальные предметы отключены."
 }

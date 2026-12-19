@@ -22,6 +22,7 @@
 .world079__sheet-close{position:absolute;right:9px;top:7px}
 .world079__sheet-art{height:62px;width:62px;object-fit:contain;float:left;margin:0 .6rem .4rem 0}
 .world079__action{min-height:44px;padding:.2rem .85rem;border:1px solid #bca879;border-radius:12px;background:linear-gradient(#684c31,#493321);color:#fff1ce;font-weight:650!important}
+.world079__action[data-hunt-region]{margin:.25rem .25rem .15rem 0;background:linear-gradient(#3e5b3e,#263827);border-color:#b3b283}
 .world079__action:disabled{opacity:.52}
 
 /* 081: legible marker names on bright, moving fog without a map-wide panel. */

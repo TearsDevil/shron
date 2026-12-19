@@ -1,3 +1,4 @@
+import type {HuntRegion} from "../hunt087/api";
 import { createPortal } from "react-dom";
 import { useWorldCamera } from "./world079Camera";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -25,7 +26,7 @@ function texture(id:string){
  return textureCache.get(key)!;
 }
 type Entry={open:boolean; reopen?:boolean; action:()=>void};
-type Props={token:string;home:()=>void;trails:()=>void; mire:Entry; ridge:Entry; busy:boolean};
+type Props={token:string;home:()=>void;trails:()=>void; mire:Entry; ridge:Entry; busy:boolean; hunt?:Partial<Record<HuntRegion,()=>void>>};
 
 function terrain(){
  const g=new Graphics().rect(0,0,W,H).fill(0x1d3432);
@@ -46,7 +47,7 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props){
+export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt}:Props){
  const map=useWorldCamera(),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const mount=useRef<HTMLDivElement>(null),admission=useRef({mire:false,ridge:false});
@@ -262,6 +263,8 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     entry.open?<><p>{status[active]?.goal??(entry.reopen?"Продолжи начатый путь.":"Открой поход, чтобы сверить цель и припасы.")}</p>
      <button className="world079__action" type="button" onClick={entry.action} disabled={busy}>{entry.reopen?"Продолжить поход":"Открыть поход"}</button></>:
     <p>{active===2?"Путь пока закрыт. Заверши расследование в Болотных землях и сдай отчёт.":"Путь пока закрыт. Поговори с Бориславом и продолжи расследование."}</p>}
+   {active>0&&hunt?.[active===2?"ridge":"mire"]&&<button type="button" className="world079__action" data-hunt-region={active===2?"ridge":"mire"}
+    onClick={hunt[active===2?"ridge":"mire"]} disabled={busy}>Выйти на охоту</button>}
   </div>}
  </section>,document.body);
 }

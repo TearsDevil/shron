@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from .supplies_062 import CATALOG
+from . import hunt_tactics_088 as hunt
 
 BOSS = "deaf_bellringer"
 PROFILES = {
@@ -89,6 +90,8 @@ def view(state):
     intent_id = _intent(state)
     label, tip, _, _ = _INTENTS[intent_id]
     phase = state["phase"]
+    if hunt.live(state, foe):
+        tip = hunt.hint(foe, intent_id, state["opening"])
     if foe == BOSS and state.get("readableGuard") and not state["opening"] and intent_id != "rest":
         tip += " Усиленный удар сейчас встретит стойку. Дождись передышки или открой брешь."
     if intent_id in _DODGE_INTENTS:
@@ -150,6 +153,11 @@ def advance(state, action):
             incoming = max(0, incoming - (3 if route == "shelter" else 1))
     elif state["opening"] and (attack or action in _HEALS):
         incoming = (incoming + 1) // 2
+    if hunt.live(state, foe):
+        hit, tactical_opening, recoil = hunt.rule(foe,intent_id,action,state["opening"],hit,
+                                                  state.get("huntDamageType") if condition!=0 else "blunt")
+        reaction = reaction or tactical_opening
+        incoming = max(0, incoming + recoil - state.get("huntArmor", 0))
     noise = 2 if action == "heavy" else max(0, state["noise"] - 1)
     if foe == BOSS and intent_id == "listen" and not reaction and action == "heavy":
         incoming += 6 + 2 * state["noise"]
