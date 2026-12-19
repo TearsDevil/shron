@@ -1,7 +1,7 @@
-name: SHR-DEV-085 reversible migration marker
+name: SHR-RELEASE-086 isolated SQL marker-only rollback
 on:
   push:
-    branches: [qa/085-reversible-marker]
+    branches: [qa/086-sql-marker]
 permissions:
   contents: read
 jobs:
@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 3498609b4cd61ea2873b4d02162dc0c4a1c02f03
+          ref: cf3ec66c65ce16e08e4af990637fd65df98ef85c
           path: candidate
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C old rev-parse HEAD)" = bd4408743683323b034a45c72d0d3499ca8f527c
-          test "$(git -C candidate rev-parse HEAD)" = 3498609b4cd61ea2873b4d02162dc0c4a1c02f03
+          test "$(git -C candidate rev-parse HEAD)" = cf3ec66c65ce16e08e4af990637fd65df98ef85c
           stop () { if test -n "${pid:-}"; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=''; fi; }
           trap stop EXIT
           env_for () { export GAME_DATA_DIR="$GITHUB_WORKSPACE/$1/game_data" PYTHONPATH="$GITHUB_WORKSPACE/$1/backend"; }
@@ -73,7 +73,25 @@ jobs:
           start old; ready 503; stop
           if als old upgrade head > "$RUNNER_TEMP/085-old-migration.log" 2>&1; then echo 'Old migration unexpectedly accepted 0004'; exit 1; fi
           grep -F '0004_bestiary084' "$RUNNER_TEMP/085-old-migration.log"
-          als candidate downgrade 0003_last_hearth
+          sql_down () {
+            python - <<'PY'
+          import asyncio
+          import os
+          from pathlib import Path
+          import asyncpg
+          async def main():
+              conn = await asyncpg.connect(os.environ["DATABASE_URL"].replace("+asyncpg", "", 1))
+              try:
+                  await conn.execute(Path("qa/shron086_marker_down.sql").read_text())
+                  print(await conn.fetchval("SELECT version_num FROM public.alembic_version"))
+              finally:
+                  await conn.close()
+          asyncio.run(main())
+          PY
+          }
+          test "$(sql_down)" = 0003_last_hearth
+          if sql_down > "$RUNNER_TEMP/086-guard.log" 2>&1; then echo "Guard incorrectly accepted old marker"; exit 1; fi
+          grep -F 'Unexpected revision or bestiary shape' "$RUNNER_TEMP/086-guard.log"
           start old; ready 200 0003_last_hearth; actor old; stop
           als candidate upgrade head
           start candidate; ready 200 0004_bestiary084; actor new; stop
