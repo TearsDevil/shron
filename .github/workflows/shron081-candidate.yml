@@ -1,4 +1,4 @@
-name: SHR-DEV-081 Candidate checks
+name: SHR-RELEASE-083 Candidate checks
 on:
   pull_request:
     branches: [main]
@@ -9,7 +9,7 @@ concurrency:
   group: shron081-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  public-client:
+  release-docker-client:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.5'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -38,31 +38,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Public fallback build (no private assets)
+      - name: Verify the approved asset pack in a stock Docker build
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          node --test qa/shron081_public_contract.test.mjs
-          (cd frontend && npm ci && npm run build)
-          test ! -f frontend/dist/mire063.html
-          test ! -f frontend/dist/combat061.html
-          test -z "$(find frontend/dist -type d -iname '*-private' -print)"
+          python qa/verify_shron083_assets.py --root frontend/public/assets
+          docker build --tag shron083-ci .
+          docker create --name shron083-assets shron083-ci
+          trap 'docker rm shron083-assets >/dev/null' EXIT
+          mkdir -p "$RUNNER_TEMP/shron083-dist"
+          docker cp shron083-assets:/app/frontend_dist/. "$RUNNER_TEMP/shron083-dist"
+          python qa/verify_shron083_assets.py --root "$RUNNER_TEMP/shron083-dist/assets"
+          test ! -f "$RUNNER_TEMP/shron083-dist/mire063.html"
+          test ! -f "$RUNNER_TEMP/shron083-dist/combat061.html"
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
-          VITE_SHRON_VOICES072: '1'
-      - name: Fallback smoke, three mobile viewports
+      - name: Release image smoke, three mobile viewports
         run: |
-          (cd backend && pip install . && alembic upgrade head)
           npm install --no-save playwright-core
-          python -m uvicorn app.main:app --host 127.0.0.1 --port 58081 > "$RUNNER_TEMP/shron081-api.log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58081/ready
-          CHROME="$(command -v google-chrome)" node qa/shron081_public_smoke.mjs
+          (cd backend && pip install .)
+          docker run --detach --rm --name shron083-live --network host \
+            -e APP_ENV -e DATABASE_URL -e ENABLE_RIDGE067 -e MIRE063_MODE -e BOT_TOKEN \
+            -e PORT=58081 shron083-ci
+          trap 'docker logs --tail 100 shron083-live || true; docker stop shron083-live >/dev/null || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58081/ready
+          CHROME="$(command -v google-chrome)" SHRON083_ASSETS=approved node qa/shron081_public_smoke.mjs
 
   server-regressions:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.5'
