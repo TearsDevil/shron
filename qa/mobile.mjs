@@ -98,11 +98,12 @@ try {
   await page.locator(".wax-close").click();
   await page.locator(".home .map").click();
   const world=page.getByRole("dialog",{name:"Живая карта долины"});
-  await world.getByRole("button",{name:"Ближние тропы",exact:true}).click();
-  await page.locator(".prep").waitFor();
-  await world.waitFor({state:"detached"});
+  await world.locator('[data-area="overgrown_edge"]').click();
+  await world.locator('[data-area-sheet="overgrown_edge"]').waitFor();
+  assert.equal(await page.locator(".prep").count(),0);
   await shot("prep");
-  await page.locator(".destination").first().click();
+  await world.locator('[data-map-action="depart-side"]').click();
+  await world.waitFor({state:"detached"});
   await page.getByText(/Идти по следу/).click();
   await page.getByText("Отступить").waitFor();
 

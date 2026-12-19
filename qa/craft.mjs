@@ -227,13 +227,32 @@ try {
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".home").waitFor();
   assert.equal(await page.locator(".create").count(),0);
-  const travelPrep=async entry=>{
+  const world=page.getByRole("dialog",{name:"Живая карта долины"});
+  const travelMap=async entry=>{
     await entry.click();
-    const world=page.getByRole("dialog",{name:"Живая карта долины"});
     await world.waitFor();
-    await world.getByRole("button",{name:"Ближние тропы",exact:true}).click();
-    await page.locator(".prep").waitFor();
+    assert.equal(await page.locator(".prep").count(),0,"No second menu before the road");
+  };
+  const mapPlace=name=>world.getByRole("button",{name:new RegExp("^"+name+" · ")})
+    .and(world.locator(name==="Заросшая опушка"?'[data-area="overgrown_edge"]':'[data-area^="REG_045_"]'));
+  const mapAction=id=>world.locator(`[data-map-action="${id}"]`).first();
+  const mapCard=world.locator("[data-area-sheet]");
+  const closeCard=async()=>{
+    await world.getByRole("button",{name:"Свернуть сведения",exact:true}).click();
+    await mapCard.waitFor({state:"detached"});
+  };
+  const closeMap=async()=>{
+    await world.getByRole("button",{name:"Закрыть карту",exact:true}).click();
     await world.waitFor({state:"detached"});
+  };
+  const choose=async name=>{
+    const location=mapPlace(name);
+    // The projected surface auto-zooms after selection; keyboard is the
+    // accessible path when another marker is outside the zoomed viewport.
+    await location.focus();
+    await location.press("Enter");
+    await mapCard.getByRole("heading",{name,exact:true}).waitFor();
+    return location;
   };
   const firstRoad=page.getByRole("button",{name:/Разведать Чернолесье/});
   await firstRoad.waitFor();
@@ -249,14 +268,17 @@ try {
   };
   await page.route(reportPattern,sampleJournal);
   await page.reload({waitUntil:"domcontentloaded"});
-  await travelPrep(firstRoad);
-  const journalEntry=page.locator(".expedition-notes details").filter({hasText:"Последняя запись"});
-  const fate=page.locator(".expedition-notes details").filter({hasText:"Нити судьбы"});
+  await page.locator(".home .book").click();
+  const routeChronicle=page.getByRole("dialog",{name:"Летопись",exact:true});
+  await routeChronicle.waitFor();
+  const travelNotes=routeChronicle.getByRole("group",{name:"Путевые записи"});
+  const journalEntry=travelNotes.locator("details").filter({hasText:"Последняя запись"});
+  const fate=travelNotes.locator("details").filter({hasText:"Нити судьбы"});
   await journalEntry.locator("summary").waitFor();
   assert.equal(await journalEntry.evaluate(el=>el.open),false);
   assert.match(await journalEntry.locator("summary").innerText(),/Таинственные следы/);
   assert.equal(await fate.evaluate(el=>el.open),false);
-  assert.match(await fate.locator("summary").innerText(),/0\/12 · 3 следа/);
+  assert.match(await fate.locator("summary").innerText(),/0\/12 · 3 след(?:а|\.)/);
   assert.equal(await fate.getByText(/Предательство союзника/).isVisible(),false);
   await fate.locator("summary").focus();
   await fate.locator("summary").press("Enter");
@@ -264,12 +286,6 @@ try {
   assert.equal(await fate.evaluate(el=>el.open),true);
   await fate.locator("summary").press("Enter");
   assert.equal(await fate.evaluate(el=>el.open),false);
-  assert.equal(await page.locator(".region-stop>span").evaluateAll(nodes=>nodes.some(node=>{
-    const text=node.firstChild;
-    const first=node.textContent.split(" ")[0];
-    const range=document.createRange();range.setStart(text,0);range.setEnd(text,first.length);
-    return range.getClientRects().length>1;
-  })),false,"No arbitrary wrapping inside the first word of a map location");
   if(process.env.EXPEDITION_STYLE_SHOT)await shot("expedition-notes");
   await page.unroute(reportPattern,sampleJournal);
   await page.reload({waitUntil:"domcontentloaded"});
@@ -279,14 +295,17 @@ try {
     if(request.url().endsWith("/v030/command"))openingActions.push(request.postDataJSON().action);
   };
   page.on("request",recordOpening);
-  await travelPrep(firstRoad);
-  await page.locator(".prep").waitFor();
-  assert.match(await page.locator(".region-stop[aria-pressed=true]").innerText(),/Чернолесье/);
-  assert.match(await page.locator(".depart-road").innerText(),/Чернолесье/);
+  await travelMap(firstRoad);
+  assert.equal(await mapCard.count(),0,"Do not preselect or depart through the first-road shortcut");
+  const firstPlace=await choose("Чернолесье");
+  assert.equal(await firstPlace.getAttribute("data-goal"),"true");
+  assert.match(await mapCard.innerText(),/Чернолесье/);
+  await mapAction("depart-road").waitFor();
+  assert.ok(await mapAction("depart-road").isEnabled());
   assert.deepEqual(openingActions,[]);
   assert.equal(await page.locator(".forest").count(),0);
   page.off("request",recordOpening);
-  await page.locator(".prep .dismiss").click();
+  await closeMap();
   await firstRoad.waitFor();
   if(process.env.FIRST_ROAD_SHOT)await shot("first-road");
   await page.locator(".layered .fixture .prop").first().waitFor();
@@ -497,53 +516,54 @@ try {
   previewNight=false;
   for(const pattern of councilPatterns)await page.unroute(pattern,nightPreview);
   await page.reload({waitUntil:"domcontentloaded"});
-  await travelPrep(page.locator(".home .map"));
-  const provision=page.locator(".prep details").filter({hasText:"В дорогу"});
-  assert.equal(await provision.evaluate(el=>el.open),false);
-  await provision.locator("summary").click();
-  assert.equal(await provision.evaluate(el=>el.open),true);
-  await provision.locator("summary").click();
-  assert.equal(await provision.evaluate(el=>el.open),false);
-  const places=page.locator(".region-map button");
-  await places.first().waitFor();
-  assert.equal(await places.count(),8);
-  assert.equal(await page.locator(".region-map [data-stop=main]").count(),5);
-  assert.equal(await page.locator(".region-map [data-stop=branch]").count(),3);
-  assert.equal(await page.locator(".region-map .main-road").count(),5);
-  await page.locator(".region-map img").evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
-  assert.ok(await page.locator(".region-map .region-stop img").first().evaluate(img=>
-    img.getBoundingClientRect().width>=img.parentElement.clientWidth-2));
-  assert.ok(await page.locator(".region-plate img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
-  for(let i=7;i>=0;i--){
-    await places.nth(i).click();
-    assert.equal(await page.locator(".danger-band strong").textContent(),await places.nth(i).locator("span").textContent());
-    assert.equal(await page.locator(".region-map [aria-pressed=true]").count(),1);
-    assert.equal(await page.locator(".map-finds li").count(),3);
-    assert.match(await page.locator(".region-detail").innerText(),/Опасность [1-4]\/4/);
+  openingActions.length=0;
+  page.on("request",recordOpening);
+  await travelMap(page.locator(".home .map"));
+  const regions=["Чернолесье","Гнилая топь","Заброшенный погост","Мёртвая деревня",
+    "Каменная межа","Затопленная мельница","Капище расколотого Идола","Разлом под корнями"];
+  const regularPoints=world.locator('.world093__point[data-area^="REG_045_"]');
+  assert.equal(await regularPoints.count(),8);
+  assert.equal(await world.locator('.world093__point[data-area^="REG_045_"][data-side="true"]').count(),3);
+  assert.equal(await world.getByRole("group",{name:"Путевые записи"}).count(),0,"Long journal content belongs in the Chronicle");
+  assert.equal(await world.getByRole("button",{name:"Ближние тропы",exact:true}).count(),0,"Do not open legacy route list");
+  for(const name of regions){
+    const place=await choose(name);
+    assert.equal(await place.getAttribute("aria-pressed"),"true");
+    assert.equal(await world.locator('.world093__point[aria-pressed="true"]').count(),1);
+    assert.match(await mapCard.locator(".world093__badge").innerText(),/Опасность/);
+    const art=mapCard.locator("img").first();
+    assert.ok(await art.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+    await closeCard();
   }
-
-  await page.locator(".region-stop").filter({hasText:"Капище расколотого Идола"}).click();
-  assert.match(await page.locator(".map-unlocks").innerText(),/0\/3.*След Хранителей|0\/3[\s\S]*след Хранителей/);
-  assert.match(await page.locator(".map-unlocks").innerText(),/Исправная броня/);
-  assert.equal(await page.locator(".depart-road").count(),0);
+  await choose("Капище расколотого Идола");
+  assert.match(await mapCard.locator(".world093__lock").innerText(),/закрыт|маршрут|поход|след/i);
+  await mapCard.getByText("Подробности",{exact:true}).click();
+  assert.match(await mapCard.innerText(),/0 (?:из )?3[\s\S]*след Хранителей|0\/3[\s\S]*след Хранителей/i);
+  assert.match(await mapCard.innerText(),/Исправная броня|броню/i);
+  assert.equal(await mapAction("depart-road").count(),0);
   if(process.env.MAP_SHOTS)await shot("map-locked");
-  await page.waitForFunction(()=>{
-    const rect=document.querySelector(".map-finds").getBoundingClientRect();
-    const panel=document.querySelector(".prep").getBoundingClientRect();
-    return rect.top>=panel.top && rect.bottom<=panel.bottom;
-  });
-  await page.getByRole("button",{name:"К карте",exact:true}).click();
-  await page.waitForFunction(()=>{
-    const heading=Array.from(document.querySelectorAll(".roads h2")).find(el=>el.textContent==="Карта долины");
-    return heading===document.activeElement && heading.getBoundingClientRect().top>=document.querySelector(".prep").getBoundingClientRect().top;
-  });
-  await page.locator(".region-stop").filter({hasText:"Чернолесье"}).click();
-  assert.match(await page.locator(".map-finds").innerText(),/Сухой сук/);
-  assert.match(await page.locator(".depart-road").innerText(),/Чернолесье/);
+  await closeCard();
+  await choose("Чернолесье");
+  await mapCard.locator(".world093__loot").waitFor();
+  assert.ok(await mapCard.locator(".world093__loot").evaluate(el=>
+    [el.textContent,...[...el.querySelectorAll("[aria-label],[title],img[alt]")].flatMap(n=>[n.getAttribute("aria-label"),n.title,n.alt])]
+      .filter(Boolean).join(" ").includes("Сухой сук")));
+  assert.ok(await mapAction("depart-road").isEnabled());
+  assert.ok(await mapAction("depart-road").evaluate(el=>{
+    const a=el.getBoundingClientRect();
+    const sheet=el.closest("[data-area-sheet]").getBoundingClientRect();
+    return a.top>=sheet.top && a.bottom<=sheet.bottom&&a.bottom<=innerHeight+1;
+  }),"Primary CTA must be visible without scrolling");
   if(process.env.MAP_SHOTS)await shot("map-finds");
-  await page.getByRole("button",{name:"К карте",exact:true}).click();
+  await closeCard();
   await shot("prep");
-  await page.locator(".destination").first().click();
+  await choose("Заросшая опушка");
+  assert.deepEqual(openingActions,[],"Map browsing is read-only, even for an open trail");
+  const departTrail=page.waitForRequest(r=>r.method()==="POST"&&r.url().endsWith("/v030/command")&&r.postDataJSON()?.action==="depart:overgrown_edge");
+  await mapAction("depart-side").click();
+  await departTrail;
+  assert.deepEqual(openingActions,["depart:overgrown_edge"],"Exactly one explicit trail command");
+  page.off("request",recordOpening);
   await page.getByText(/Идти по следу/).click();
   await page.getByText("Отступить").waitFor();
 
@@ -572,8 +592,9 @@ try {
   await returnDialog.getByRole("button",{name:"Закрыть",exact:true}).click();
   await returnDialog.waitFor({state:"detached"});
   await page.locator(".home").waitFor();
-  await travelPrep(page.locator(".home .map"));
-  await page.locator(".depart-road").click();
+  await travelMap(page.locator(".home .map"));
+  await choose("Чернолесье");
+  await mapAction("depart-road").click();
   await page.getByText(/Идти · Чернолесье/).click();
   await page.getByText("Отступить").waitFor();
   await page.locator(".trip-progress").waitFor();
@@ -776,12 +797,16 @@ try {
     }
   }
   const spriteURL=await figure.getAttribute("src");
-  await page.locator(".fixture.door").click();
-  await page.locator(".prep").waitFor();
+  const doorCall=page.waitForResponse(r=>r.url().endsWith("/v030/command")&&r.request().postDataJSON().action==="door");
+  await travelMap(page.locator(".fixture.door"));
+  const walked=await doorCall;
+  assert.equal(walked.status(),200);
+  assert.equal((await walked.json()).arrived,"door");
   assert.equal(await figure.getAttribute("src"),spriteURL);
   if(process.argv[2]==="402")assert.equal(await figure.locator("xpath=../..").getAttribute("data-face"),"right");
-  await page.locator(".depart-road").waitFor();
-  await page.locator(".prep .dismiss").click();
+  await choose("Чернолесье");
+  await mapAction("depart-road").waitFor();
+  await closeMap();
   let unblockVault;
   if(process.argv[2]==="390"){
     const vaultGate=new Promise(resolve=>{unblockVault=resolve});
