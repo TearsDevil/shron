@@ -23,10 +23,11 @@
  color:#f3cc94;letter-spacing:.025em;font:600 12px/1.2 Georgia,serif;text-shadow:0 1px 2px #0e0805;
 }
 .tma-shell .ui096-inventory[data-inventory101] .carry-tabs .ui096-button{
- border:1px solid transparent;min-height:44px;
+ /* Keep the 44px client area inside the two 1px frame edges. */
+ border:1px solid transparent;min-height:46px;gap:3px;
  border-image:var(--bag100-button) 32 32 32 32 fill / 12px round;
  border-radius:0;box-shadow:none;background:#2c1c12;color:#f6e1ba;
- min-width:0;padding:5px 7px;line-height:1.15;font:700 14px/1.15 Georgia,serif;
+ min-width:0;padding:5px 3px;line-height:1.15;font:700 14px/1.15 Georgia,serif;
  text-shadow:0 1px 2px #100905;
 }
 .tma-shell .ui096-inventory[data-inventory101] .carry-tabs .ui096-button[aria-pressed=false]{
