@@ -1,3 +1,4 @@
+import {inventoryTheme} from "../ui/InventoryArt080";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {request} from "../api/client";
@@ -110,7 +111,7 @@ export default function RidgeEntry({token,onClose,forced}:{token:string;onClose:
           <i aria-hidden="true">{glyph[choice.id]??"◇"}</i><span>{choice.label}</span>{(choice.note||!!choice.cost)&&<small>{choice.note??`${choice.cost} сил`}</small>}
         </button>)}</div>
         {s.clues.length>0&&<details className="ridge-clues"><summary>Свидетельства · {s.clues.length}</summary><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></details>}
-        {s.consequence&&<p>{s.consequence}</p>}{s.reward&&<p className="ridge-reward"><RidgeTrophy/><span><small>ТРОФЕЙ</small>{s.reward}</span></p>}
+        {s.consequence&&<p>{s.consequence}</p>}{s.reward&&<p className="ridge-reward inv080 inv080-story-trophy" data-inventory-art={inventoryTheme} data-granted={s.step==="complete"}><RidgeTrophy/><span><small>ТРОФЕЙ{s.step==="complete"?" · ×1":""}</small>{s.reward}</span></p>}
       </>}
     </div>
   </main>
