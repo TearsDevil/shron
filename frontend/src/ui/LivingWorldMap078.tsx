@@ -8,6 +8,7 @@ import { Application, Assets, Container, Graphics, Sprite, type Texture } from "
 import { request } from "../api/client";
 import type { Mire } from "../mire063/api";
 import "./world078.css";
+import {landmarkBox, touchesMapRect as touches, world102Enabled, type MapRect} from "./world102Art";
 import {privateWorldArt as privateAssets,worldArtRoot as artRoot,worldGroundUrl as baseUrl} from "./world082Ground";
 
 const W=756,H=1344;
@@ -33,19 +34,43 @@ export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
-type Props={token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
+type Props={token:string;night?:boolean;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
-type Rect={x:number;y:number;w:number;h:number};
-const touches=(a:Rect,b:Rect)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,bottom:number){
+const labelWidthCache=new Map<string,number>();
+let labelContext:CanvasRenderingContext2D|null|undefined;
+function labelWidth(text:string,viewportWidth:number){
+ if(!world102Enabled)return Math.min(118,Math.max(36,text.length*7+15));
+ const size=Math.max(11,Math.min(13,viewportWidth*.0285));
+ const key=size+":"+text,cached=labelWidthCache.get(key);
+ if(cached!==undefined)return cached;
+ labelContext??=document.createElement("canvas").getContext("2d");
+ if(labelContext)labelContext.font=`700 ${size}px Georgia, "Times New Roman", serif`;
+ const measured=Math.max(36,Math.ceil(labelContext?.measureText(text).width??text.length*8)+12);
+ if(labelWidthCache.size>=128)labelWidthCache.clear();
+ labelWidthCache.set(key,measured);
+ return measured;
+}
+
+function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,bottom:number,art:MapRect[]){
  const result:Record<string,{left:number;top:number;width:number}|undefined>={};
- const occupied=stops.map(p=>({x:p.cx-16,y:p.cy-16,w:32,h:32}));
+ const gap=world102Enabled?25:20, touch=world102Enabled?22:16;
+ const occupied=[...stops.map(p=>({x:p.cx-touch,y:p.cy-touch,w:touch*2,h:touch*2})),...art];
  const order=[...stops].sort((a,b)=>Number(!!b.goal)-Number(!!a.goal)||Number(!!a.locked)-Number(!!b.locked));
  for(const p of order){
-  const w=Math.min(118,Math.max(36,Math.ceil((p.label??p.title).length*7)+15));
-  const h=21;
-  const boxes=[{x:p.cx-w/2,y:p.cy+20},{x:p.cx+20,y:p.cy-h/2},{x:p.cx-20-w,y:p.cy-h/2},{x:p.cx-w/2,y:p.cy-19-h}];
+  const w=labelWidth(p.label??p.title,width);
+  const h=world102Enabled?18:21;
+  const boxes=[{x:p.cx-w/2,y:p.cy+gap},{x:p.cx+gap,y:p.cy-h/2},{x:p.cx-gap-w,y:p.cy-h/2},{x:p.cx-w/2,y:p.cy-(gap-1)-h}];
+  if(world102Enabled){
+   // Try nearby corners next; keep the label within 42 px of its own pin.
+   for(const dy of [gap,-gap-h])for(const offset of [-18,18]){
+    boxes.push({x:p.cx-w/2+offset,y:p.cy+dy});
+   }
+   boxes.push({x:p.cx-w/2,y:p.cy+gap+9},{x:p.cx-w/2,y:p.cy-gap-h-9});
+   for(const dy of [12,-h-12])for(const x of [p.cx+gap,p.cx-gap-w]){
+    boxes.push({x,y:p.cy+dy});
+   }
+  }
   const box=boxes.map(b=>({...b,w,h})).find(b=>b.x>=2&&b.x+w<=width-2&&b.y>=top&&b.y+h<=height-bottom&&!occupied.some(o=>touches({...b,x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4},o)));
   if(box){occupied.push(box);result[p.id]={left:box.x-p.cx+22,top:box.y-p.cy+22,width:w};}
  }
@@ -71,9 +96,10 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,destinations=[],selected,onSelect,extraActions=[]}:Props){
+export default function LivingWorldMap({token,night=false,home,trails,mire,ridge,busy,hunt,destinations=[],selected,onSelect,extraActions=[]}:Props){
  const map=useWorldCamera(),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
+ const [loadedArt,setLoadedArt]=useState<ReadonlySet<string>>(() => new Set());
  const mount=useRef<HTMLDivElement>(null),admission=useRef({mire:false,ridge:false});
  const [localActive,setLocalActive]=useState<string>(),[render,setRender]=useState("static"),[baseReady,setBaseReady]=useState(false);
  const activeId=onSelect?selected??undefined:localActive;
@@ -257,7 +283,20 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
  });
  const stops=[...fixed.map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))];
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
- const labels=labelLayout(located,map.view.width,map.view.height,insets.top,insets.bottom);
+ const objects:Record<string,NonNullable<ReturnType<typeof landmarkBox>>>={};
+ if(world102Enabled){
+  const fixedArt=points.filter((_,i)=>i===0||(i===1?mire.open:ridge.open)).map(p=>{
+   const w=p.w*map.view.scale,h=w;
+   return {x:map.view.x+p.x*W*map.view.scale-w/2,y:map.view.y+p.y*H*map.view.scale-h*p.anchor,w,h};
+  });
+  const ordered=[...located].sort((a,b)=>Number(!!b.goal)-Number(!!a.goal)||Number(!!a.locked)-Number(!!b.locked));
+  for(const p of ordered){
+   const others=located.filter(q=>p.id!==q.id).map(q=>({x:q.cx-22,y:q.cy-22,w:44,h:44}));
+   const art=landmarkBox(p.cx,p.cy,map.view.scale,p.id,[...fixedArt,...others,...Object.values(objects).map(a=>a.visual)]);
+   if(art)objects[p.id]=art;
+  }
+ }
+ const labels=labelLayout(located,map.view.width,map.view.height,insets.top,insets.bottom,Object.values(objects).map(a=>a.visual));
  const current=stops.find(p=>p.id===activeId);
  const brief=useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -280,7 +319,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
  };
  return createPortal(<section className="world079" aria-label="Живая карта долины" role="dialog" aria-modal="true" tabIndex={-1}
   onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
-  <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-zoom={map.view.zoom.toFixed(3)}
+  <div ref={map.surface} className="world079__map" data-world-art102={world102Enabled} data-world-night={world102Enabled&&night} data-render={baseReady?"private-art":render} data-renderer={render} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
    {privateAssets&&<img className="world079__ground" src={baseUrl} alt="" draggable={false} width={W} height={H}
     fetchPriority="high" onLoad={markBaseReady} onError={()=>allowRenderer(true)}
@@ -295,6 +334,15 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
       d={`M ${from.cx} ${from.cy} Q ${(from.cx+p.cx)/2+bend} ${(from.cy+p.cy)/2+bend} ${p.cx} ${p.cy}`}/>;
     })}
    </svg>
+   <div className="world102__landmarks" aria-hidden="true">
+    {Object.entries(objects).map(([id,a])=><img key={id} src={a.src} alt="" draggable={false}
+     data-world-landmark={id} data-ready={loadedArt.has(id)}
+     data-locked={!!located.find(p=>p.id===id)?.locked}
+     style={{left:a.x,top:a.y,width:a.w,height:a.h}}
+     onLoad={()=>setLoadedArt(old=>old.has(id)?old:new Set([...old,id]))}
+     onError={()=>setLoadedArt(old=>{if(!old.has(id))return old;const next=new Set(old);next.delete(id);return next;})}/>)}
+   </div>
+   {world102Enabled&&night&&<div className="world102__night" aria-hidden="true"/>}
    {located.map(p=>{
     const fixedIndex=points.findIndex(i=>i.art===p.id),allowed=!p.locked;
     const state=p.id==="shelter"?"Здесь":!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
@@ -302,11 +350,11 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
     const label=labels[p.id];
     const offscreen=p.cx<10||p.cx>map.view.width-10||p.cy<insets.top-13||p.cy>map.view.height-insets.bottom+12;
     return <button key={p.id} type="button" className="world079__point world093__point" data-area={p.id} data-world-location={p.id} data-locked={!allowed}
-     data-goal={!!p.goal} data-side={!!p.side} data-object={!!p.point.object} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
+     data-goal={!!p.goal} data-side={!!p.side} data-object={!!p.point.object} data-landmark={!!objects[p.id]&&loadedArt.has(p.id)} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
      style={{"--x":p.cx+"px","--y":p.cy+"px"} as CSSProperties}
      aria-label={p.title+" · "+state} aria-pressed={p.id===activeId}
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
-     <span className="world079__marker">{p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} src={p.point.object}/>:
+     <span className="world079__marker">{objects[p.id]&&loadedArt.has(p.id)?null:p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} src={p.point.object}/>:
       privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={"/assets/world078-private/world_map_marker_"+mark+".webp"}/>:p.point.marker??(allowed?"◆":"•")}</span>
      {label&&<b className="world093__point-label" style={{left:label.left,top:label.top,width:label.width}}>{p.label??p.title}</b>}
     </button>;

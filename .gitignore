@@ -110,3 +110,6 @@ node_modules/
 !/frontend/public/assets/hunt088-private/hunt_trophy_hunter_bone_hook.webp
 !/frontend/public/assets/hunt088-private/hunt_trophy_frost_heart.webp
 !/frontend/public/assets/hunt088-private/hunt_trophy_watch_badge.webp
+
+# SHR-DEV-102 artwork awaits separately scoped publication permission.
+/frontend/public/assets/102-private/

@@ -1,0 +1,71 @@
+name: SHR-DEV-102 valley and battle effects
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: valley102-${{ github.event.pull_request.head.ref }}
+  cancel-in-progress: true
+jobs:
+  short:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.14'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      ENABLE_RIDGE067: 'true'
+      MIRE063_MODE: 'on'
+      SHRON_093_PORT: '58493'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate release, absence of unpublished files and existing status contracts
+        run: |
+          python qa/release_contract085.py
+          node --test qa/art_contract101.mjs
+          python qa/art_contract102.py
+          cd backend
+          pip install .
+          alembic upgrade head
+          pytest -q tests/test_combat_061.py tests/test_combat_062.py tests/test_mire060.py tests/test_ridge067_integration.py
+      - name: Build without unpublished assets
+        env:
+          VITE_SHRON_VOICES072: '1'
+          VITE_WORLD078_PRIVATE_ART: '1'
+          VITE_TRAVEL081_PRIVATE_ART: '1'
+          VITE_INVENTORY080_PRIVATE_ART: '1'
+          VITE_RIDGE078_PRIVATE_ICONS: '1'
+          VITE_SHRON_BESTIARY084_ART: '1'
+          VITE_SHRON_HUNT088_ART: '1'
+        run: cd frontend && npm ci && npm run build
+      - name: Render confirmed effects and exercise signed map on three sizes
+        run: |
+          npm install --no-save playwright-core
+          export CHROME="$(command -v google-chrome)"
+          node qa/combat_art102.mjs
+          uvicorn app.main:app --host 127.0.0.1 --port "$SHRON_093_PORT" >/tmp/shron102-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$SHRON_093_PORT/ready"
+          for width in 320 390 402; do node qa/world093_mobile.mjs "$width"; done

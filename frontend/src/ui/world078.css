@@ -108,3 +108,16 @@
 .world079 .world093__point[data-object=true][data-goal=true] .world079__marker:after{width:9px;height:5px;background:#ffe4a3;box-shadow:0 0 10px #e6a333}
 .world079 .world093__point[data-object=true][aria-pressed=true] .world079__marker{filter:drop-shadow(0 0 7px #f6bf66b0)}
 .world079 .world079__top{top:var(--safe-top);padding-top:10px}
+
+/* SHR-ART-048 preview: transparent terrain objects sit behind the original
+   route controls. They never own pointer events or route state. */
+.world102__landmarks,.world102__night{position:absolute;inset:0;pointer-events:none}
+.world102__landmarks img{position:absolute;object-fit:contain;opacity:0;filter:saturate(.94) brightness(1.20) drop-shadow(0 1px 2px #071a1370)}
+.world102__landmarks img[data-ready=true]{opacity:1}
+.world102__landmarks img[data-locked=true]{opacity:0}
+.world102__landmarks img[data-ready=true][data-locked=true]{opacity:.65;filter:saturate(.49) brightness(.97)}
+.world102__night{background:#1b365e55;mix-blend-mode:multiply}
+.world079 .world093__point[data-landmark=true] .world079__marker{width:26px;height:26px;box-shadow:none;background:none;filter:none}
+.world079 .world093__point[data-landmark=true] .world079__marker:before{display:none}
+.world079 .world093__point[data-landmark=true] .world079__marker:after{inset:23px 0 auto}
+.world079 .world079__map[data-world-art102=true] .world093__point b.world093__point-label{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(11px,2.85vw,13px);letter-spacing:0}

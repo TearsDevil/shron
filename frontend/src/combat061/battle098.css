@@ -72,6 +72,10 @@
 .battle098 .battle098-action>span:not(.ui096-control-icon){overflow-wrap:normal;word-break:normal;white-space:normal}
 .battle098-effects,.battle098-signals{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:flex-end}
 .battle098-effects span,.battle098-pulse,.battle098-feedback{border-radius:5px;padding:3px 6px;background:#1b2019ed;color:#f6e2c5;line-height:1.15}
+/* ART-047 augments existing confirmed text badges; missing files retain the text. */
+.battle098-effects span[data-icon=true]{display:inline-flex;align-items:center;gap:4px}
+.battle102-effect-icon{width:24px;height:24px;flex:none;object-fit:contain}
+.battle102-effect-icon[hidden]{display:none}
 .battle098-effects span[data-effect=poisoned],.battle098-pulse[data-reaction=poison]{color:#efd2fa;border:1px solid #a8899b}
 .battle098-pulse{border:1px solid #ac7761;color:#ffd2b4;font-weight:650;animation:b098-signal .22s ease-out}
 .battle098-pulse[data-reaction=heal],.battle098-pulse[data-reaction=block],.battle098-pulse[data-reaction=dodge]{border-color:#80a16c;color:#dbefc5}
