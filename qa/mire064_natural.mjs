@@ -392,16 +392,45 @@ async function scenario(width,height){
   s=await select("home");
   main=await read("/v030/snapshot");
   await status("after-bolotnik");
-  if((await hut()).inventory.find(i=>i.id===best.id)?.durability<best.max_durability
-      &&quant(await hut(),"dry_branch")&&quant(await hut(),"bast")){
-     await move("/crafting/maintain",{item_id:best.id});metrics.crafted.push({code:best.template_code,repair:"before-boss"});
+  async function prepareGatekeeper(){
+   const wrapIngredients=Object.values(recipe.field_wrap.slots).filter(Boolean);
+   const targetWraps=3, repair=recipe[best.template_code].repair_cost;
+   assert.ok(repair && Object.keys(repair).length,"Missing declared repair resources");
+   function bossDeficits(m){
+    const existing=m.inventory.find(i=>i.id===best.id);
+    assert.ok(existing,"Equipped starter weapon was lost");
+    const needs=existing.durability<existing.max_durability?{...repair}:{};
+    for(const key of wrapIngredients)needs[key]=(needs[key]??0)+Math.max(0,targetWraps-quant(m,"field_wrap"));
+    return Object.fromEntries(Object.entries(needs).map(([key,n])=>[key,n-quant(m,key)]).filter(([,n])=>n>0));
+   }
+   for(let i=0;i<12;i++){
+    const missing=bossDeficits(await hut());
+    if(!Object.keys(missing).length)break;
+    assert.ok(metrics.idleSeconds+600<idleBudget,"Insufficient time remaining for a safe pre-boss restock");
+    console.log("BOSS STOCK",JSON.stringify({trip:metrics.trips,missing}));
+    await collect("depart:overgrown_edge",{dry_branch:missing.dry_branch?85:1,bast:missing.bast?140:1},8);
+   }
+   const m=await hut(),missing=bossDeficits(m);
+   assert.deepEqual(missing,{},"Unable to arm hero for Gatekeeper within restock limits");
+   const current=m.inventory.find(i=>i.id===best.id);
+   if(current.durability<current.max_durability){
+    await move("/crafting/maintain",{item_id:best.id});
+    metrics.crafted.push({code:best.template_code,repair:"before-boss"});
+   }
+   for(let n=quant(await hut(),"field_wrap");n<targetWraps;n++)await craft("field_wrap");
+   const ready=await hut(),weapon=ready.inventory.find(i=>i.id===best.id);
+   assert.ok(weapon.durability>0 && quant(ready,"field_wrap")>=targetWraps);
+   wraps=Array.from({length:targetWraps});
+   await waitAndRest(100,60,"Гатейник");
+   await status("prepared-before-gatekeeper");
+   if(!(await page.locator(".mire-shell").isVisible())){
+    await page.reload();
+    await page.locator(".home .map").click();
+    await storyEntry.click();
+   }
+   s=await select("resume");s=await select("prepare_boss");await shot("07-preparation");
   }
-  if((await hut()).hp<76&&quant(await hut(),"bast")>=2){
-   const spare=await craft("field_wrap");
-   await move("/crafting/use",{item_id:spare.id});
-  }
-  await waitAndRest(76,55,"Гатейник");
-  s=await select("resume");s=await select("prepare_boss");await shot("07-preparation");
+  await prepareGatekeeper();
   let video;
   if(out&&width===390&&process.env.SHRON_MIRE_RECORD==="1"){
    const session=await page.context().newCDPSession(page), frames=[], dir=mkdtempSync(join(tmpdir(),"shron063-video-"));
@@ -416,6 +445,17 @@ async function scenario(width,height){
    await session.send("Page.startScreencast",{format:"jpeg",quality:79,maxWidth:390,maxHeight:844,everyNthFrame:2});
   }
   s=await fight(true);s=await battleLoop(s,{boss:true});
+  if(s.status==="return"&&s.combat?.status==="defeat"){
+   metrics.defeats++;
+   await shot("07a-gatekeeper-defeat");
+   s=await select("home");
+   main=await read("/v030/snapshot");
+   assert.ok(main.recover>0,"Gatekeeper loss must enter actual recovery");
+   heartbeat("gatekeeper-defeat-recovery");
+   await prepareGatekeeper();
+   metrics.retries++;
+   s=await fight(true);s=await battleLoop(s,{boss:true});
+  }
   assert.equal(s.status,"decision",JSON.stringify(s));assert.equal(s.trophy.status,"earned");
   await shot("08-victory");await shot("09-decision",page.locator('[data-choice="secret"]'));
   s=await select(width===390?"secret":width===402?"burn":"restore");
