@@ -143,3 +143,11 @@
 
 /* Keep the slot labels legible without increasing the four-row equipment grid. */
 .inv080 .kit button>span:last-child:not(.atlas-cell):not(.goods){font-size:.72rem;line-height:1.13}
+
+/* The close button occupies the title row, not the backpack tabs. */
+.inv080 .carry-tabs{padding-right:0}
+.inv080 .carry-tabs button{min-height:48px;min-width:0}
+@media(max-width:350px){
+ .inv080 .carry-tabs button{gap:3px;padding-inline:3px;font-size:.73rem}
+ .inv080 .carry-tabs img{width:20px;height:20px}
+}

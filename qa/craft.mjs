@@ -227,6 +227,14 @@ try {
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator(".home").waitFor();
   assert.equal(await page.locator(".create").count(),0);
+  const travelPrep=async entry=>{
+    await entry.click();
+    const world=page.getByRole("dialog",{name:"Живая карта долины"});
+    await world.waitFor();
+    await world.getByRole("button",{name:"Ближние тропы",exact:true}).click();
+    await page.locator(".prep").waitFor();
+    await world.waitFor({state:"detached"});
+  };
   const firstRoad=page.getByRole("button",{name:/Разведать Чернолесье/});
   await firstRoad.waitFor();
   const reportPattern="**/v030/snapshot";
@@ -241,7 +249,7 @@ try {
   };
   await page.route(reportPattern,sampleJournal);
   await page.reload({waitUntil:"domcontentloaded"});
-  await firstRoad.click();
+  await travelPrep(firstRoad);
   const journalEntry=page.locator(".expedition-notes details").filter({hasText:"Последняя запись"});
   const fate=page.locator(".expedition-notes details").filter({hasText:"Нити судьбы"});
   await journalEntry.locator("summary").waitFor();
@@ -271,7 +279,7 @@ try {
     if(request.url().endsWith("/v030/command"))openingActions.push(request.postDataJSON().action);
   };
   page.on("request",recordOpening);
-  await firstRoad.click();
+  await travelPrep(firstRoad);
   await page.locator(".prep").waitFor();
   assert.match(await page.locator(".region-stop[aria-pressed=true]").innerText(),/Чернолесье/);
   assert.match(await page.locator(".depart-road").innerText(),/Чернолесье/);
@@ -489,9 +497,13 @@ try {
   previewNight=false;
   for(const pattern of councilPatterns)await page.unroute(pattern,nightPreview);
   await page.reload({waitUntil:"domcontentloaded"});
-  await page.locator(".home .map").click();
-  await page.getByText("В дорогу",{exact:true}).click();
-  await page.getByText("В дорогу",{exact:true}).click();
+  await travelPrep(page.locator(".home .map"));
+  const provision=page.locator(".prep details").filter({hasText:"В дорогу"});
+  assert.equal(await provision.evaluate(el=>el.open),false);
+  await provision.locator("summary").click();
+  assert.equal(await provision.evaluate(el=>el.open),true);
+  await provision.locator("summary").click();
+  assert.equal(await provision.evaluate(el=>el.open),false);
   const places=page.locator(".region-map button");
   await places.first().waitFor();
   assert.equal(await places.count(),8);
@@ -560,7 +572,7 @@ try {
   await returnDialog.getByRole("button",{name:"Закрыть",exact:true}).click();
   await returnDialog.waitFor({state:"detached"});
   await page.locator(".home").waitFor();
-  await page.locator(".home .map").click();
+  await travelPrep(page.locator(".home .map"));
   await page.locator(".depart-road").click();
   await page.getByText(/Идти · Чернолесье/).click();
   await page.getByText("Отступить").waitFor();
@@ -625,7 +637,8 @@ try {
     }catch(e){console.warn("Optional recording unavailable:",e.message)}
   }
   await page.locator(".home .bag").click();
-  await page.locator(".oak-modal .goods").first().waitFor();
+  const bagDialog=page.getByRole("dialog",{name:"Сумка и снаряжение"});
+  await bagDialog.locator(".pack-grid .pack-tile").first().waitFor();
   await page.locator(".pack-art img").evaluate(img=>img.decode());
   const bagTabs=page.locator(".carry-tabs button");
   assert.equal(await bagTabs.count(),2);
@@ -637,12 +650,15 @@ try {
   const quantities074=await page.locator(".pack-grid .pack-tile > b").allTextContents();
   assert.ok(quantities074.map(s=>Number(s.slice(1))).every((n,i,a)=>i===0||n<=a[i-1]));
   await sort074.selectOption("original");
-  const cat074=page.getByLabel("Категория");
-  if(await cat074.locator("option[value='RESOURCE']").count()){
-    await cat074.selectOption("RESOURCE");
-    assert.ok(await page.locator(".pack-grid .pack-tile").count()>0);
-    await cat074.selectOption("");
-  }
+  const cat074=page.getByRole("navigation",{name:"Категория предметов"});
+  const allCount074=await bagDialog.locator(".pack-grid .pack-tile").count();
+  const resources074=cat074.getByRole("button",{name:"Сырьё"});
+  await resources074.click();
+  assert.equal(await resources074.getAttribute("aria-pressed"),"true");
+  const resourceCount074=await bagDialog.locator(".pack-grid .pack-tile").count();
+  assert.ok(resourceCount074>0&&resourceCount074<allCount074);
+  await cat074.getByRole("button",{name:"Все вещи"}).click();
+  assert.equal(await bagDialog.locator(".pack-grid .pack-tile").count(),allCount074);
   await shot("bag");
   await page.locator(".pack-tile").first().click();
   await page.locator(".inspect-item").waitFor();
@@ -696,7 +712,7 @@ try {
         try {
           await Promise.race([capturedLate,new Promise((_,reject)=>setTimeout(()=>reject(new Error("no background hut snapshot")),3000))]);
           assert.equal(await page.locator("main.hearth").getAttribute("aria-busy"),"false");
-          await page.getByRole("button",{name:"Внести",exact:true}).click();
+          await page.getByRole("button",{name:"Рюкзак",exact:true}).click();
           const selectable=stock.getByRole("button",{name:"Зола ×1",exact:true});
           await selectable.waitFor();
           const codeBefore=(await selectable.getAttribute("aria-label")).replace(/ ×\d+$/,"");
@@ -726,7 +742,7 @@ try {
           assert.equal(after.includes(codeBefore+" ×"+count(stale)),false,"late server snapshot rolled back the deposited item");
           if(expected)assert.ok(after.includes(expected));
           await shot("late-snapshot");
-          await page.getByRole("button",{name:"Запасы",exact:true}).click();
+          await page.getByRole("button",{name:"Ларь",exact:true}).click();
           console.log("Combined late /hut/snapshot arrived after real item transfer without rolling it back",process.argv[2]);
         } finally {
           releaseLate();
@@ -828,9 +844,14 @@ try {
   await modal.getByText("Ручная сборка",{exact:true}).click();
   assert.equal(await page.locator(".guild button").count(),7);
   await page.locator(".stations button").last().click();
-  await page.locator(".mending").waitFor();
-  assert.equal(await page.locator(".wb-grid").count(),0);
-  assert.equal(await page.locator(".repair-grid074").count(),1);
+  const repair=modal.getByRole("region",{name:"Ремонт снаряжения"});
+  await repair.waitFor();
+  assert.equal(await modal.locator(".wb-grid").count(),0);
+  if(await repair.locator(".inv080-repair-pick button").count()){
+    await repair.locator(".inv080-repair-pick button").first().click();
+    await repair.getByText(/^Прочность · \d+ → \d+$/).waitFor();
+    await repair.getByRole("heading",{name:"Материалы для починки"}).waitFor();
+  }else await repair.getByText("Нет вещей для починки.",{exact:true}).waitFor();
   await shot("repair");
   await page.locator(".stations button").first().click();
   await page.locator('.guild button[aria-label="Знахарь"]').click();
@@ -839,7 +860,7 @@ try {
   assert.equal(await page.locator(".patterns button[aria-pressed=true]").count(),1);
   await page.locator(".guild").evaluate(el=>el.scrollIntoView({block:"start"}));
   await page.evaluate(()=>Promise.all([...document.querySelectorAll(".practice img")].map(img=>img.decode())));
-  await page.locator(".bench-plan .ingredients li small").filter({hasText:/в сумке · нужно/}).first().waitFor();
+  await page.locator(".bench-plan .ingredients li small").filter({hasText:/^(Не хватает · )?\d+\s*\/\s*\d+$/}).first().waitFor();
   await shot("bench");
   await page.locator('.guild button[aria-label="Плотник"]').click();
   assert.ok(await page.locator(".patterns button").filter({hasText:"Основа ·"}).count()>=3);
@@ -848,8 +869,9 @@ try {
   const club=modal.getByRole("region",{name:"Выбранный рецепт"});
   assert.ok(await modal.locator(".bench-product img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
   await club.getByText(/Прогноз качества/).waitFor();
-  const craft=club.getByRole("button",{name:"Смастерить предмет"});
+  const craft=modal.locator(".inv081-craft-dock").getByRole("button",{name:"Смастерить предмет",exact:true});
   assert.ok(await craft.isEnabled(),await club.innerText());
+  assert.ok(await craft.evaluate(button=>{const r=button.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.height>=44;}),"craft action stays visible within the phone viewport");
   const result=page.waitForResponse(r=>r.url().endsWith("/crafting/craft"));
   await craft.click();
   const crafted=await result;
@@ -1099,7 +1121,7 @@ async function inventoryFixtures(page,shot){
   await tiles.first().waitFor();
   assert.equal(await tiles.count(),11);
   const tabs=page.locator(".chest-tabs button");
-  assert.deepEqual(await tabs.allTextContents(),["Запасы","Получить","Внести"]);
+  assert.deepEqual(await tabs.allTextContents(),["Ларь","Получить","Рюкзак"]);
   assert.equal(await tabs.locator('svg[aria-hidden="true"]').count(),3);
   assert.ok(await tabs.evaluateAll(items=>{
     const rect=items[0].getBoundingClientRect();

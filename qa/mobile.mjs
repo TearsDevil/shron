@@ -97,6 +97,10 @@ try {
   assert.doesNotMatch(await page.locator(".community").innerText(),/[a-z]+_[a-z]+|rags/);
   await page.locator(".wax-close").click();
   await page.locator(".home .map").click();
+  const world=page.getByRole("dialog",{name:"Живая карта долины"});
+  await world.getByRole("button",{name:"Ближние тропы",exact:true}).click();
+  await page.locator(".prep").waitFor();
+  await world.waitFor({state:"detached"});
   await shot("prep");
   await page.locator(".destination").first().click();
   await page.getByText(/Идти по следу/).click();
