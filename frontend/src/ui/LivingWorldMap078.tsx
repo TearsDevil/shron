@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { useWorldCamera } from "./world079Camera";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Application, Assets, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { request } from "../api/client";
@@ -18,7 +20,7 @@ function texture(id:string){
  return textureCache.get(key)!;
 }
 type Entry={open:boolean; reopen?:boolean; action:()=>void};
-type Props={token:string;home:()=>void; mire:Entry; ridge:Entry; busy:boolean};
+type Props={token:string;home:()=>void;trails:()=>void; mire:Entry; ridge:Entry; busy:boolean};
 
 function terrain(){
  const g=new Graphics().rect(0,0,W,H).fill(0x1d3432);
@@ -39,12 +41,14 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
- const mount=useRef<HTMLDivElement>(null),picked=useRef(0),admission=useRef({mire:false,ridge:false});
- const [active,setActive]=useState(0),[render,setRender]=useState("static");
+export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props){
+ const map=useWorldCamera(),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
+ viewRef.current=map.view;
+ const mount=useRef<HTMLDivElement>(null),admission=useRef({mire:false,ridge:false});
+ const [active,setActive]=useState(-1),[render,setRender]=useState("static");
  const [status,setStatus]=useState<Record<number,{label:string;goal?:string}>>({});
  useEffect(()=>{
-  if(!active||!(active===1?mire.open:ridge.open))return;
+  if(active<1||!(active===1?mire.open:ridge.open))return;
   const abort=new AbortController();
   const show=(label:string,goal?:string)=>{if(!abort.signal.aborted)setStatus(old=>({...old,[active]:{label,goal}}));};
   if(active===1){void request<Mire>("/v063/mire",token,undefined,abort.signal).then(p=>{
@@ -55,7 +59,6 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
   }).catch(()=>{});}
   return()=>abort.abort();
  },[active,token,mire.open,ridge.open]);
- picked.current=active;
  admission.current={mire:mire.open,ridge:ridge.open};
  useEffect(()=>{
   const host=mount.current;if(!host)return;
@@ -73,6 +76,7 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
    const world=new Container(),camera=new Container(), backdrop=new Container(), landmarks=new Container(), atmosphere=new Container();
    app.stage.addChild(world);world.addChild(camera);camera.addChild(backdrop,landmarks,atmosphere);
    backdrop.addChild(terrain());
+   const paths=new Graphics();camera.addChildAt(paths,1);
    const shadow=new Graphics();landmarks.addChild(shadow);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
    const smoke=new Container(), particles=new Graphics(), lockedMist=new Graphics();
@@ -108,24 +112,24 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
      if(!app.ticker.started)app.render();
     });
    }
-   let scale=.5,time=0;
-   const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));scale=Math.min(width/W,height/H);world.scale.set(scale);world.position.set((width-W*scale)/2,(height-H*scale)/2);app.render();};
+   let time=0;
+   const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);};
+   renderFrame.current=()=>{syncView();if(!app.ticker.started)app.render();};
+   const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
-   let aimX=0,aimY=0,mireMist=1,ridgeMist=1;
+   let mireMist=admission.current.mire?0:1,ridgeMist=admission.current.ridge?0:1;
    const draw=(dt:number)=>{
     time+=dt;
     const k=motion.matches?0:time;
-    const p=points[picked.current];
-    aimX+=(Math.max(-20,Math.min(20,(.5-p.x)*95))-aimX)*.045;
-    aimY+=(Math.max(-23,Math.min(23,(.5-p.y)*100))-aimY)*.045;
-    camera.position.set(motion.matches?0:aimX,motion.matches?0:aimY);
+    syncView();
     fog.forEach((f,i)=>{f.x=Math.sin(k/(6+i)+i)*(32+i*15);f.y=Math.cos(k/(10+i)+i)*13;});
     mireMist+=((admission.current.mire?0:1)-mireMist)*.055;
     ridgeMist+=((admission.current.ridge?0:1)-ridgeMist)*.055;
-    lockedMist.clear();
+    lockedMist.clear();paths.clear();
+    for(const [index,visible] of [[1,admission.current.mire],[2,admission.current.ridge]] as const)if(visible){const p=points[index];const o=points[0];for(let j=1;j<22;j++){const t=j/22;paths.circle(W*(o.x+(p.x-o.x)*t+Math.sin(Math.PI*t)*.045),H*(o.y+(p.y-o.y)*t),3).fill({color:0xe6b579,alpha:.72});}}
     for(const [index,strength] of [[1,mireMist],[2,ridgeMist]] as const){
-     const q=points[index]; if(strength>.01) for(let j=0;j<5;j++)
-      lockedMist.ellipse(W*q.x+Math.sin(k/8+j)*33,H*q.y-35+j*9,99+j*15,56).fill({color:0x8cafa6,alpha:strength*.11});
+     const q=points[index]; if(strength>.01) for(let j=0;j<7;j++)
+      lockedMist.ellipse(W*q.x+Math.sin(k/8+j)*33,H*q.y-35+j*9,114+j*13,95).fill({color:0x8cafa6,alpha:strength*.28});
     }
     const sx=points[0].x*W-21,sy=points[0].y*H-116;
     smoke.position.set(sx+Math.sin(k/3)*17,sy-(k*13)%48);smoke.alpha=.64-(k*.14)% .45;
@@ -154,26 +158,64 @@ export default function LivingWorldMap({token,home,mire,ridge,busy}:Props){
    document.addEventListener("visibilitychange",changed);motion.addEventListener("change",changed);
   }
   void begin().catch(()=>{destroy();if(!dead)setRender("static");});
-  return()=>{dead=true;destroy();};
+  return()=>{dead=true;renderFrame.current=()=>{};destroy();};
+ },[]);
+ useEffect(()=>renderFrame.current(),[map.view]);
+ useEffect(()=>{
+  const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  closeButton.current?.focus({preventScroll:true});
+  const old=document.body.style.overflow;
+  document.body.style.overflow="hidden";
+  return()=>{document.body.style.overflow=old;previous?.focus({preventScroll:true});};
  },[]);
  const entry=active===1?mire:ridge;
- const select=(index:number)=>{setActive(index);};
- return <section className="world078" aria-label="Живая карта долины">
-  <h2>Карта долины</h2>
-  <div className="world078__map" data-render={render}>
-   <div ref={mount} className="world078__canvas" aria-hidden="true"/>
+ const [sheetDrag, setSheetDrag]=useState(0);
+ const closeSheet=()=>{setActive(-1);setSheetDrag(0);swipe.current=undefined;};
+ const select=(index:number)=>{
+  setActive(index);
+  const p=points[index];
+  map.center(p.x*W,p.y*H,1.35,.44);
+ };
+ const onCancel=()=>{if(active>=0)closeSheet();else home();};
+ return createPortal(<section className="world079" aria-label="Живая карта долины" role="dialog" aria-modal="true" tabIndex={-1}
+  onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
+  <div ref={map.surface} className="world079__map" data-render={render} data-zoom={map.view.zoom.toFixed(3)}
+   data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
+   <div ref={mount} className="world079__canvas" aria-hidden="true"/>
    {points.map((p,i)=>{
-    const state=i===0?"Здесь":(i===1?mire:ridge).reopen?"Продолжить":(i===1?mire:ridge).open?"Доступно":"Закрыто";
-    return <button key={p.art} type="button" className="world078__point" style={{"--x":p.x*100+"%","--y":p.y*100+"%"} as CSSProperties}
-     aria-pressed={i===active} onClick={()=>select(i)}>{privateAssets&&<img aria-hidden="true" alt="" width="15" height="15" src={"/world078-private/world_map_marker_"+(status[i]?.label==="Босс обнаружен"?"danger":state==="Продолжить"?"quest":"available")+".webp"}/>}<b>{p.title}</b><span>{(i===1?mire.open:i===2?ridge.open:false)?status[i]?.label??state:state}</span></button>;
+    const allowed=i===0||(i===1?mire:ridge).open;
+    const state=i===0?"Здесь":!allowed?"Закрыто":(i===1?mire:ridge).reopen?"Продолжить":status[i]?.label??"Доступно";
+    const title=p.title;
+    const mark=state==="Босс обнаружен"?"danger":state==="Продолжить"?"quest":"available";
+    return <button key={p.art} type="button" className="world079__point" data-area={p.art} data-locked={!allowed}
+     style={{"--x":map.view.x+p.x*W*map.view.scale+"px","--y":map.view.y+p.y*H*map.view.scale+"px"} as CSSProperties}
+     aria-label={title+" · "+state} aria-pressed={i===active} onClick={e=>{if(e.detail===0||map.allowTap())select(i);}}>
+     <span className="world079__marker">{privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={"/world078-private/world_map_marker_"+mark+".webp"}/>:allowed?"◆":"•"}</span><b>{title}</b>
+    </button>;
    })}
   </div>
-  <div className="world078__detail" aria-live="polite">
-   <h3>{points[active].title}</h3>
-   {active===0?<><p>Ты в избе. Здесь можно отдохнуть и подготовиться к походу.</p><button type="button" onClick={home}>К очагу</button></>:
-    entry.open?<><p>{status[active]?.goal??(entry.reopen?"Продолжи начатый путь.":"Открой поход, чтобы сверить цель и припасы.")}</p>
-     <button type="button" onClick={entry.action} disabled={busy}>{entry.reopen?"Продолжить поход":"Открыть поход"}</button></>:
-    <p>{active===2?"Путь пока закрыт. Заверши расследование в Болотных землях и сдай отчёт.":"Путь пока закрыт. Поговори с Бориславом и продолжи расследование."}</p>}
+  <div className="world079__top">
+   <h2>Карта долины</h2>
+   <button ref={closeButton} type="button" aria-label="Закрыть карту" onClick={home}>✕</button>
   </div>
- </section>;
+  <div className="world079__controls">
+   <button type="button" onClick={()=>{closeSheet();map.center(points[0].x*W,points[0].y*H);}} aria-label="Центрировать на избе">⌂</button>
+   <button type="button" onClick={trails}>Ближние тропы</button>
+  </div>
+  {active>=0&&<div className="world079__sheet" data-area-sheet={points[active].art}
+   style={{"--drag":sheetDrag+"px"} as CSSProperties} aria-live="polite">
+   <div className="world079__grip" role="presentation"
+    onPointerDown={e=>{swipe.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId);}}
+    onPointerMove={e=>{if(swipe.current!==undefined)setSheetDrag(Math.max(0,e.clientY-swipe.current));}}
+    onPointerUp={e=>{if(swipe.current!==undefined&&e.clientY-swipe.current>48)closeSheet();else{swipe.current=undefined;setSheetDrag(0);}}}
+    onPointerCancel={()=>{swipe.current=undefined;setSheetDrag(0);}}><span/></div>
+   <button className="world079__sheet-close" aria-label="Свернуть сведения" type="button" onClick={closeSheet}>⌄</button>
+   {privateAssets&&(active===0||entry.open)&&<img className="world079__sheet-art" alt="" src={"/world078-private/world_map_"+points[active].art+".webp"}/>}
+   <h3>{points[active].title}</h3>
+   {active===0?<><p>Ты в избе. Здесь можно отдохнуть и подготовиться к походу.</p><button className="world079__action" type="button" onClick={home}>К очагу</button></>:
+    entry.open?<><p>{status[active]?.goal??(entry.reopen?"Продолжи начатый путь.":"Открой поход, чтобы сверить цель и припасы.")}</p>
+     <button className="world079__action" type="button" onClick={entry.action} disabled={busy}>{entry.reopen?"Продолжить поход":"Открыть поход"}</button></>:
+    <p>{active===2?"Путь пока закрыт. Заверши расследование в Болотных землях и сдай отчёт.":"Путь пока закрыт. Поговори с Бориславом и продолжи расследование."}</p>}
+  </div>}
+ </section>,document.body);
 }
