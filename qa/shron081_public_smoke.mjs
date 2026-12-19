@@ -3,6 +3,7 @@ import {createHmac} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {chromium,request} from "playwright-core";
 
+const approved=process.env.SHRON083_ASSETS==="approved";
 const origin="http://127.0.0.1:58081";
 const bot="123456:LOCAL_TEST_BOT";
 const db=new URL(process.env.DATABASE_URL);
@@ -23,7 +24,7 @@ try {
     assert.equal(auth.status(),200,await auth.text());
     const {snapshot,access_token}=await auth.json();
     execFileSync("python",["qa/ridge067_seed.py",snapshot.me.id,"restore"],{stdio:"pipe"});
-    if(width===320) execFileSync("python",["qa/shron081_event_seed.py",snapshot.me.id,"cellar"],{stdio:"pipe"});
+    if(width===320 || approved) execFileSync("python",["qa/shron081_event_seed.py",snapshot.me.id,"cellar"],{stdio:"pipe"});
 
     const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
     try {
@@ -32,7 +33,7 @@ try {
       const failures=[], requested=[];
       page.on("pageerror",error=>failures.push(error.message));
       page.on("response",response=>{
-        if(new URL(response.url()).origin===origin && response.status()>=500) failures.push(response.status()+" "+response.url());
+        if(new URL(response.url()).origin===origin && (response.status()>=500 || (approved && response.status()>=400 && /-private\//.test(response.url())))) failures.push(response.status()+" "+response.url());
       });
       page.on("request",r=>requested.push(r.url()));
       await page.route("**/*",route=>{
@@ -48,11 +49,18 @@ try {
       const map=page.getByRole("dialog",{name:"Живая карта долины"});
       const started=page.locator(".home .map");
       await started.waitFor();
+      const decoded=async (scope,asset)=>{
+        const img=scope.locator(`img[src$="/${asset}.webp"]`).first();
+        await img.waitFor({state:"attached"});
+        assert.ok(await img.evaluate(async node=>{await node.decode(); return node.naturalWidth>0 && node.naturalHeight>0;}),asset);
+      };
       assert.equal(await map.count(),0,"map must be absent in shelter");
-      assert.ok(!requested.some(url=>/LivingWorldMap078/.test(url)),"map JS is eager");
+      if(approved) assert.ok(!requested.some(url=>/\/travel081-private\//.test(url)),"travel art is eager in shelter");
+      if(!approved) assert.ok(!requested.some(url=>/LivingWorldMap078/.test(url)),"map JS is eager");
       for(let n=0;n<2;n++){
         await started.click();
         await map.waitFor();
+        if(approved) await decoded(map,"world_map_base");
         const bounds=await map.boundingBox();
         assert.ok(bounds && bounds.x===0 && bounds.y===0 && bounds.width===width && bounds.height===height,JSON.stringify(bounds));
         await map.getByRole("button",{name:"Центрировать на избе"}).click();
@@ -68,7 +76,7 @@ try {
         await bag.getByRole("button",{name:"Закрыть",exact:true}).click();
         await bag.waitFor({state:"detached"});
       }
-      if(width===320) {
+      if(width===320 || approved) {
         await page.getByRole("button",{name:"Спуститься",exact:true}).click();
         await page.getByRole("button",{name:"Верстак",exact:true}).click();
         const bench=page.getByRole("dialog",{name:/^Верстак/});
@@ -118,10 +126,21 @@ try {
         await started.waitFor();
         assert.equal(await branches(),before+1,"reload must not replay server-side return reward");
       }
+
+      if(approved){
+        execFileSync("python",["qa/shron081_event_seed.py",snapshot.me.id,"illustrated"],{stdio:"pipe"});
+        await page.reload({waitUntil:"domcontentloaded"});
+        const travel=page.locator('.hearth.active-travel081 > .travel081-stage');
+        const illustrated=page.locator('.event081-panel[data-event-id="PROP_042_EVT_OE_04"]');
+        await travel.waitFor();
+        await decoded(travel,"travel_forest_edge");
+        await illustrated.waitFor();
+        await decoded(illustrated,"event_broken_cart");
+      }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,"page overflows the viewport");
-      assert.deepEqual(requested.filter(url=>/-private(?:\/|%2F)/i.test(url)),[],"fallback requests private assets");
+      if(!approved) assert.deepEqual(requested.filter(url=>/-private(?:\/|%2F)/i.test(url)),[],"fallback requests private assets");
       assert.deepEqual(failures,[]);
-      console.log(width+"×"+height+" public fallback: lazy map, open/close cleanup, repeat inventory, no private requests");
+      console.log(width+"×"+height+(approved?" stock Docker: decoded map and event art, live route, repeated inventory and craft dock":" public fallback: lazy map, open/close cleanup, repeat inventory, no private requests"));
     } finally { await context.close(); }
   }
 } finally { await api.dispose(); await browser.close(); }
