@@ -32,4 +32,5 @@ RUN python /tmp/shron-release-assets/verify_shron083_assets.py --root /app/front
     && python /tmp/shron-release-assets/verify_shron086_assets.py --root /app/frontend_dist/assets \
     && rm -rf /tmp/shron-release-assets
 
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
+# Render starts only against an explicitly migrated schema. No automatic re-upgrade after rollback.
+CMD ["sh", "-ec", "if [ \"${RENDER:-}\" = true ] || [ -n \"${RENDER_SERVICE_ID:-}\" ]; then python -m app.core.release_schema086; else alembic upgrade head; fi; exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
