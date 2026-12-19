@@ -106,3 +106,6 @@ frontend/dist
 !/frontend/public/assets/hunt088-private/hunt_trophy_hunter_bone_hook.webp
 !/frontend/public/assets/hunt088-private/hunt_trophy_frost_heart.webp
 !/frontend/public/assets/hunt088-private/hunt_trophy_watch_badge.webp
+
+# Closed SHR-ART-045 derivatives must never enter a stock image.
+frontend/public/assets/sparks092-private/
