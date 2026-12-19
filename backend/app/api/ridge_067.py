@@ -12,6 +12,7 @@ from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import gear_rows, here, require
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
+from app.domains.narrative import bestiary084
 from app.domains.world import mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 from app.ws.manager import ws_manager
@@ -229,6 +230,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if bit.quantity==0:
                 await db.delete(bit)
         b=s["battle"]
+        bestiary084.observe(char, b["foe"], won=b["status"] == "victory")
         if weapon is not None and b.get("weaponCondition") is not None:
             # Validated under the same character/item locks as the authoritative
             # revision and the consumable. A repeated POST never gets this far.
@@ -312,6 +314,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 s["battle"]["weaponItemId"]=slot
             s["battle"]["maxHp"]=char.max_hp
             ch.change(s,"battle")
+            bestiary084.observe(char, foe)
         elif action=="check_marks":
             ch.remember(s,"clues","mark_rune")
             after(s,"witness","boundary_guard")
