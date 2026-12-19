@@ -178,18 +178,18 @@ async function scenario(width,height){
   for(const o of c.outcomes??c.possible_outcomes??[]){
    const pr=o.probability??o.chance??o.weight??1;
    points+=pr*((o.loot_gain??[]).reduce((n,k)=>n+(wanted[k]??wanted[cards.loot[k]??k]??1),0)
-       -(o.hp_loss??o.hp_damage??0)*.15-(o.force_early_return_recommended?4:0));
+       -(o.hp_loss??o.hp_damage??o.wound?.hp_loss??0)*.5-(o.loot_loss_ratio??0)*32-(o.force_early_return_recommended?4:0));
   }
   return points-.03*(choice.stamina_cost??0);
  }
  async function collect(which,wanted,steps=9){
-  await waitAndRest(44,30,which);
+  await waitAndRest(58,30,which);
   main=await command(main,which);metrics.trips++;
   for(let n=0;n<steps&&main.edge&&!main.edge.complete;n++){
    const e=main.edge;
    const stock=e.event?await hut():null;
    const options=(e.event?.choices??[]).filter(c=>!c.unavailable&&(c.stamina_cost??0)<=e.energy&&Object.entries(c.supplies??{}).every(([k,n])=>quant(stock,k)>=n)).sort((a,b)=>rank(b,e,wanted)-rank(a,e,wanted));
-   if(e.hp<29||e.energy<5)break;
+   if(e.hp<38||e.energy<5)break;
    const next=e.enemy?"strike":e.event?(options[0]?.id??"retreat"):e.road?e.paths?.[0]?.id:e.exhausted?null:"explore";
    if(!next)break;
    main=await command(main,next);
@@ -203,21 +203,29 @@ async function scenario(width,height){
    await collect("depart:road:0:0",{dry_branch:12,bast:16,wolf_sinew:3},19);
  }
  assert.ok(main.roads.completed>0,"A normal expedition must be credited");
- // Gathering is done via real choices and stock, not seeded loot.
- const gatheringStock=m=>Object.fromEntries(Object.keys(prepNeeds).map(k=>[k,quant(m,k)]));
- for(let i=0;i<25;i++){
-   const stock=gatheringStock(await hut()), deficits=prepDeficits(stock);
-   console.log("REAL STOCK",JSON.stringify({trip:metrics.trips,...stock,deficits}));
-   if(!Object.keys(deficits).length)break;
-   const source=!deficits.rawhide_strap&&deficits.bast&&i%3!==2?"depart:road:0:0":"depart:overgrown_edge";
-   await collect(source,{rawhide_strap:deficits.rawhide_strap?140:2,
-      dry_branch:deficits.dry_branch?18:1,bast:deficits.bast?23:2,hazel_rod:2,bog_amber:7},source==="depart:road:0:0"?19:8);
- }
+ // Craft and equip the first usable weapon before risking the rest of the kit.
+ const recipeNeeds=codes=>{
+  const need={};
+  for(const code of codes)for(const item of Object.values(recipe[code].slots).filter(Boolean))need[item]=(need[item]??0)+1;
+  return need;
+ };
+ const gatherFor=async(need,stage,maxTrips=25)=>{
+  const stockOf=m=>Object.fromEntries(Object.keys(need).map(k=>[k,quant(m,k)]));
+  let stock=stockOf(await hut());
+  const deficits=()=>Object.fromEntries(Object.entries(need).map(([k,n])=>[k,n-stock[k]]).filter(([,n])=>n>0));
+  for(let i=0;i<maxTrips;i++){
+   const missing=deficits();
+   console.log("REAL STOCK",JSON.stringify({stage,trip:metrics.trips,...stock,deficits:missing}));
+   if(!Object.keys(missing).length)break;
+   await collect("depart:overgrown_edge",{rawhide_strap:missing.rawhide_strap?140:2,
+     dry_branch:missing.dry_branch?55:1,bast:missing.bast?90:1,hazel_rod:2,bog_amber:3},8);
+   stock=stockOf(await hut());
+  }
+  assert.deepEqual(deficits(),{},stage+" material deficit");
+  heartbeat(stage+"-materials-collected");
+ };
+ await gatherFor(recipeNeeds(["knotted_cudgel"]),"early-weapon");
  let m=await hut();
- metrics.chosenMaterials=Object.fromEntries([...new Set([...Object.keys(prepNeeds),"hazel_rod","bog_amber","rusty_nails","wolf_sinew"])].map(k=>[k,quant(m,k)]));
- const missing=prepDeficits(gatheringStock(m));
- assert.deepEqual(missing,{},`Starter craft material deficit: ${JSON.stringify(missing)}`);
- heartbeat("starter-materials-collected");
  const craft=async code=>{
    const m=await hut(), book=await read("/crafting/book"), slots=recipe[code].slots;
    const find=k=>{const x=m.inventory.find(i=>i.template_code===k);assert.ok(x,"Missing "+k);return x.id};
@@ -249,6 +257,11 @@ async function scenario(width,height){
  // Walk transitions have a short authoritative arrive-at delay.
  await page.waitForTimeout(1400);
  main=await read("/v030/snapshot");
+ await move("/crafting/equip",{item_id:made.id,equip:true});
+ heartbeat("early-weapon-equipped");
+ await gatherFor(recipeNeeds(["bast_lapti","field_wrap"]),"remaining-starter");
+ m=await hut();
+ metrics.chosenMaterials=Object.fromEntries([...new Set([...Object.keys(prepNeeds),"hazel_rod","bog_amber","rusty_nails","wolf_sinew"])].map(k=>[k,quant(m,k)]));
  const boots=await craft("bast_lapti");
  let wraps=[await craft("field_wrap")];
  while(wraps.length<3&&quant(await hut(),"bast")>=2)wraps.push(await craft("field_wrap"));
@@ -398,8 +411,7 @@ async function scenario(width,height){
     if(!Object.keys(missing).length)break;
     assert.ok(metrics.idleSeconds+180<idleBudget,"Insufficient time remaining for a safe pre-boss restock");
     console.log("BOSS STOCK",JSON.stringify({trip:metrics.trips,missing}));
-    const source=missing.bast&&i%3!==2?"depart:road:0:0":"depart:overgrown_edge";
-    await collect(source,{dry_branch:missing.dry_branch?85:1,bast:missing.bast?140:1},source==="depart:road:0:0"?19:8);
+    await collect("depart:overgrown_edge",{dry_branch:missing.dry_branch?85:1,bast:missing.bast?140:1},8);
    }
    const m=await hut(),missing=bossDeficits(m);
    assert.deepEqual(missing,{},"Unable to arm hero for Gatekeeper within restock limits");
