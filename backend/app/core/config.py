@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     enable_combat_061: bool = False
     enable_combat_062_inventory: bool = False
     hunt087_accept_new: bool = True
+    sparks090_shadow_enabled: bool = False
     enable_mire063_live: bool = False
     enable_ridge067: bool = False
     enable_ridge067_live: bool = False
