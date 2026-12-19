@@ -5,6 +5,7 @@ import { Application, Assets, Container, Graphics, Sprite, type Texture } from "
 import { request } from "../api/client";
 import type { Mire } from "../mire063/api";
 import "./world078.css";
+import {privateWorldArt as privateAssets,worldArtRoot as artRoot,worldGroundUrl as baseUrl} from "./world082Ground";
 
 const W=756,H=1344;
 const points=[
@@ -12,11 +13,15 @@ const points=[
  {title:"Болотные земли",x:.405,y:.733,anchor:.903,w:126,art:"swamp_gate"},
  {title:"Сухой Кряж",x:.63,y:.182,anchor:.938,w:171,art:"belltower"}
 ] as const;
-const privateAssets=import.meta.env.VITE_WORLD078_PRIVATE_ART==="1";
+export function warmWorldMapArt():void{
+ if(privateAssets)for(const p of points)void texture(p.art);
+}
 const textureCache=new Map<string,Promise<Texture|undefined>>();
 function texture(id:string){
- const key="/assets/world078-private/world_map_"+id+".webp";
- if(!textureCache.has(key))textureCache.set(key,Assets.load<Texture>(key).catch(()=>undefined));
+ const key=artRoot+id+".webp";
+ if(!textureCache.has(key))textureCache.set(key,Assets.load<Texture>(key).catch(()=>{
+  textureCache.delete(key);return undefined;
+ }));
  return textureCache.get(key)!;
 }
 type Entry={open:boolean; reopen?:boolean; action:()=>void};
@@ -45,7 +50,23 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
  const map=useWorldCamera(),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const mount=useRef<HTMLDivElement>(null),admission=useRef({mire:false,ridge:false});
- const [active,setActive]=useState(-1),[render,setRender]=useState("static");
+ const [active,setActive]=useState(-1),[render,setRender]=useState("static"),[baseReady,setBaseReady]=useState(false);
+ const basePainted=useRef(false);
+ const [rendererCanStart,allowRenderer]=useState(!privateAssets);
+ useEffect(()=>{
+  if(rendererCanStart)return;
+  // Slow/missing image: keep the original procedural map available.
+  const timer=window.setTimeout(()=>allowRenderer(true),1100);
+  return()=>window.clearTimeout(timer);
+ },[rendererCanStart]);
+ useEffect(()=>{
+  if(!baseReady||rendererCanStart)return;
+  let second=0;
+  const first=requestAnimationFrame(()=>{second=requestAnimationFrame(()=>{
+   performance.mark("shron-map:ground-frame");allowRenderer(true);
+  });});
+  return()=>{cancelAnimationFrame(first);cancelAnimationFrame(second);};
+ },[baseReady,rendererCanStart]);
  const [status,setStatus]=useState<Record<number,{label:string;goal?:string}>>({});
  useEffect(()=>{
   if(active<1||!(active===1?mire.open:ridge.open))return;
@@ -61,21 +82,26 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
  },[active,token,mire.open,ridge.open]);
  admission.current={mire:mire.open,ridge:ridge.open};
  useEffect(()=>{
-  const host=mount.current;if(!host)return;
+  const host=mount.current;if(!host||!rendererCanStart)return;
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const limited=motion.matches||(navigator.hardwareConcurrency||4)<4;
   const app=new Application();
+  performance.mark("shron-map:shell");
+  // Start cache lookup/network/decode in parallel with WebGL init, not after it.
+  const structureArt=privateAssets?Promise.all(points.map(p=>texture(p.art))):undefined;
+  let effectsTimer:number|undefined;
   let dead=false, ready=false,disposed=false,resize:ResizeObserver|undefined;
   let changed=()=>{};
-  const destroy=()=>{if(disposed||!ready)return;disposed=true;resize?.disconnect();document.removeEventListener("visibilitychange",changed);motion.removeEventListener("change",changed);app.destroy(true,{children:true});};
+  const destroy=()=>{if(disposed||!ready)return;disposed=true;window.clearTimeout(effectsTimer);resize?.disconnect();document.removeEventListener("visibilitychange",changed);motion.removeEventListener("change",changed);app.destroy(true,{children:true});};
   async function begin(){
    await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio,limited?1:1.5),autoDensity:true,preference:"webgl"});
    ready=true;
    if(dead){destroy();return;}
+   performance.mark("shron-map:renderer");
    app.canvas.setAttribute("aria-hidden","true");host!.appendChild(app.canvas);
    const world=new Container(),camera=new Container(), backdrop=new Container(), landmarks=new Container(), atmosphere=new Container();
    app.stage.addChild(world);world.addChild(camera);camera.addChild(backdrop,landmarks,atmosphere);
-   backdrop.addChild(terrain());
+   const placeholder=terrain();backdrop.addChild(placeholder);
    const paths=new Graphics();camera.addChildAt(paths,1);
    const shadow=new Graphics();landmarks.addChild(shadow);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
@@ -100,24 +126,26 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
     if(!t)return;const s=new Sprite(t);s.anchor.set(.5,ay);s.position.set(x,y);s.width=width;s.height=width*t.height/t.width;layer.addChild(s);return s;
    }
    if(privateAssets){
-    const files=["base",...points.map(p=>p.art),"fog_low","fog_dense","smoke"];
-    void Promise.all(files.map(texture)).then(([base,...rest])=>{
+    const refresh=()=>{draw(0);app.render();};
+    void structureArt?.then(textures=>{
      if(dead)return;
-     if(base)place(backdrop,base,W/2,H/2,W);
-     for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,rest[i],p.x*W,p.y*H,p.w,p.anchor);
-     for(const i of [1,2]){const p=points[i];privateMist[i]=place(conceal,rest[4],p.x*W,p.y*H-40,425);}
-     if(rest.slice(0,3).every(Boolean))fallbackStructures.visible=false;
-     for(let i=0;i<3;i++){
-      const veil=place(fog[i],rest[3+i%2],W/2,330+i*365,W*1.30);
-      if(veil)veil.alpha=[.21,.17,.27][i];
-     }
-     place(smoke,rest[5],0,0,124,.86);
-     setRender(base?"private-art":"pixi");
-     if(!app.ticker.started)app.render();
+     for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,textures[i],p.x*W,p.y*H,p.w,p.anchor);
+     if(textures.every(Boolean))fallbackStructures.visible=false;
+     refresh();
+     performance.mark("shron-map:landmarks");
     });
+    // The map stays interactive while decorative assets upload.
+    effectsTimer=window.setTimeout(()=>void Promise.all(["fog_low","fog_dense","smoke"].map(texture)).then(([low,dense,wisp])=>{
+     if(dead)return;
+     for(const i of [1,2]){const p=points[i];privateMist[i]=place(conceal,dense,p.x*W,p.y*H-40,425);}
+     for(let i=0;i<3;i++){const veil=place(fog[i],i%2?dense:low,W/2,330+i*365,W*1.30);if(veil)veil.alpha=[.21,.17,.27][i];}
+     place(smoke,wisp,0,0,124,.86);
+     refresh();
+     performance.mark("shron-map:effects");
+    }),170);
    }
    let time=0;
-   const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);};
+   const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);placeholder.visible=!basePainted.current;};
    renderFrame.current=()=>{syncView();if(!app.ticker.started)app.render();};
    const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
@@ -163,12 +191,13 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
    app.ticker.maxFPS=limited?24:40;app.ticker.add(tick=>draw(tick.deltaMS/1000));
    changed=()=>{if(document.hidden||motion.matches){app.stop();draw(0);app.render();}else app.start();};
    setRender("pixi");draw(0);changed();
+   performance.mark("shron-map:first-canvas");
    document.addEventListener("visibilitychange",changed);motion.addEventListener("change",changed);
   }
   void begin().catch(()=>{destroy();if(!dead)setRender("static");});
-  return()=>{dead=true;renderFrame.current=()=>{};destroy();};
- },[]);
- useEffect(()=>renderFrame.current(),[map.view]);
+  return()=>{dead=true;window.clearTimeout(effectsTimer);renderFrame.current=()=>{};destroy();};
+ },[rendererCanStart]);
+ useEffect(()=>renderFrame.current(),[map.view,baseReady]);
  useEffect(()=>{
   const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
   closeButton.current?.focus({preventScroll:true});
@@ -185,10 +214,19 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy}:Props
   map.center(p.x*W,p.y*H,1.35,.44);
  };
  const onCancel=()=>{if(active>=0)closeSheet();else home();};
+ const markBaseReady=()=>{
+  if(basePainted.current)return;
+  basePainted.current=true;
+  performance.mark("shron-map:base-paint");
+  setBaseReady(true);
+ };
  return createPortal(<section className="world079" aria-label="Живая карта долины" role="dialog" aria-modal="true" tabIndex={-1}
   onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
-  <div ref={map.surface} className="world079__map" data-render={render} data-zoom={map.view.zoom.toFixed(3)}
+  <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
+   {privateAssets&&<img className="world079__ground" src={baseUrl} alt="" draggable={false} width={W} height={H}
+    fetchPriority="high" onLoad={markBaseReady} onError={()=>allowRenderer(true)}
+    style={{opacity:baseReady?1:0,transform:`translate3d(${map.view.x}px,${map.view.y}px,0) scale(${map.view.scale})`}}/>}
    <div ref={mount} className="world079__canvas" aria-hidden="true"/>
    {points.map((p,i)=>{
     const allowed=i===0||(i===1?mire:ridge).open;

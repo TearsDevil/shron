@@ -30,3 +30,6 @@
 .world079 .world079__point[data-locked=true] b{color:#f3e7d0;background:#202923ec}
 .world079 .world079__point[aria-pressed=true] b{box-shadow:inset 0 0 0 1px #e6b866;background:#211e16f5}
 .world079 .world079__sheet p{color:#f7ecd5;}
+
+/* Paint the landscape before initializing WebGL. Canvas adds effects on the same camera. */
+.world079__ground{position:absolute;inset:0 auto auto 0;transform-origin:top left;pointer-events:none;max-width:none;max-height:none}

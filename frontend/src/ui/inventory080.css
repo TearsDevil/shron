@@ -140,3 +140,6 @@
  .inv080 .bench-header{min-height:46px}
  .inv080 .bench-header>img{width:48px;height:40px}
 }
+
+/* Keep the slot labels legible without increasing the four-row equipment grid. */
+.inv080 .kit button>span:last-child:not(.atlas-cell):not(.goods){font-size:.72rem;line-height:1.13}

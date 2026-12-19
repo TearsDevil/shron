@@ -25,7 +25,23 @@ const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open",
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
-const LivingWorldMap=lazy(()=>import("./LivingWorldMap078"));
+import {warmWorldGround} from "./world082Ground";
+
+const loadWorldMap=()=>import("./LivingWorldMap078");
+const LivingWorldMap=lazy(loadWorldMap);
+type IdleWindow=Window & {requestIdleCallback?:(callback:()=>void,options:{timeout:number})=>number;cancelIdleCallback?:(id:number)=>void};
+function scheduleMapWarm(){
+ const nav=navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string};deviceMemory?:number};
+ if(nav.connection?.saveData||/2g/.test(nav.connection?.effectiveType??"")||(nav.hardwareConcurrency||4)<4||(nav.deviceMemory??4)<3)return;
+ if(document.hidden)return;
+ const win=window as IdleWindow;
+ let cancelled=false,id:number|undefined;
+ const warm=()=>{if(cancelled||document.hidden)return;warmWorldGround();void loadWorldMap().then(module=>{
+  if(!cancelled&&!document.hidden)module.warmWorldMapArt();
+ }).catch(()=>{});};
+ const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:1700});else warm();},650);
+ return()=>{cancelled=true;window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
+}
 const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
@@ -278,6 +294,8 @@ export function MobileShell030() {
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
   useEffect(()=>canWarmMire?warmMireStory():undefined,[canWarmMire]);
+  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!worldMapOpen;
+  useEffect(()=>canWarmMap?scheduleMapWarm():undefined,[canWarmMap]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
   },[mireScreen,state?.mireStory?.mustResume]);
@@ -385,7 +403,7 @@ export function MobileShell030() {
           {i>=house.season_chapter?" · нужен ярус "+(i+1):player.stamina<7?" · мало сил":""}</button>)}
       </section>
     : state.done ? <footer className="home">{state.room==="izba" && <button className={"map"+(firstRoad?" first-road":"")}
-        onClick={()=>{setWorldMapOpen(true);if(!firstRoad)void command("rest")}}>
+        onClick={()=>{performance.mark("shron-map:open");warmWorldGround("high");setWorldMapOpen(true);if(!firstRoad)void command("rest")}}>
         {firstRoad?<><strong>Разведать Чернолесье</strong><small>Поручение Борислава</small></>:"Вылазка"}
       </button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
@@ -497,10 +515,10 @@ function Forest({edge:e,send,busy,activeTravel}:{edge:Edge;send:(a:string)=>void
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
        {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
    {e.mire && <div className="mire-gear">{gearFold}</div>}
-   {!e.mire && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
+   {!e.mire && !(activeTravel&&e.event) && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
    {!!Object.keys(e.bag).length&&<strong>Несём домой</strong>}
    <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
     {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
-   {btn(e.mire?"mire:return":"home","Вернуться домой")}
+   {activeTravel&&e.event ? <div className="event082-exits">{!e.mire&&btn("retreat","Отступить")}{btn(e.mire?"mire:return":"home","Вернуться домой")}</div> : btn(e.mire?"mire:return":"home","Вернуться домой")}
  </section>
 }
