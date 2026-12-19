@@ -45,7 +45,7 @@ export function Goods({code,name,rarity}:{code:string;name?:string;rarity?:strin
     craftArt.has(key)?"/assets/043/"+key+".webp":
     fieldIcons.has(key)?"/assets/0519/"+key+".svg":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
-  const privateSrc=privateRidge078&&ridge078.has(key)?"/ridge078-private/"+key+".webp":null;
+  const privateSrc=privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":null;
   const src=privateSrc??fallback;
   return <span className="goods" title={label}>
     {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(rarity || "COMMON")}><AtlasCell cell={cells[key]}/></span>:src && <span className={"socket rarity-"+(rarity || "COMMON")}>
