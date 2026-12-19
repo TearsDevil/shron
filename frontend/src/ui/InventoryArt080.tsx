@@ -2,7 +2,7 @@ import "./inventory080.css";
 
 const privateArt=import.meta.env.VITE_INVENTORY080_PRIVATE_ART==="1";
 export const inventoryTheme=privateArt?"private":"public";
-export const inventoryArt=(stem:string)=>privateArt?"/inventory080-private/"+stem+".webp":undefined;
+export const inventoryArt=(stem:string)=>privateArt?"/assets/inventory080-private/"+stem+".webp":undefined;
 
 export function ArtMark({asset,label}:{asset:string;label?:string}){
  const src=inventoryArt(asset);
