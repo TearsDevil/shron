@@ -277,3 +277,97 @@
 @media(max-width:350px){
  .tma-shell .workbench-modal .inv080-recipes>button{grid-template-rows:minmax(56px,auto) auto auto}
 }
+
+/* SHR-DEV-100 visual prototype. Slice only measured edges of existing public
+   assets; preserve controls, content, scroll areas and the sticky craft dock. */
+.tma-shell .oak-modal.workbench-modal[data-art100=bench]{
+ --bench100-board:url("../combat061/art/r1/d1-wood-board.webp");
+ --bench100-iron:url("../combat061/art/r1/d1-iron-plate.webp");
+ --bench100-ring:url("../combat061/art/r1/d1-iron-ring.webp");
+ --bench100-carved:url(/assets/041/button.webp);
+ --bench100-result:url(/assets/inventory080-private/craft_result_frame.webp);
+ --bench100-socket:url(/assets/inventory080-private/inventory_slot_empty.webp);
+ --bench100-tray:url(/assets/055/slot.png);
+ background:#1b1610;
+ border:1px solid transparent;
+ border-image:var(--bench100-board) 29 36 29 36 fill / 12px / 1px round;
+ border-radius:0;
+ box-shadow:0 12px 28px #080604de;
+ padding:8px;
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-header{
+ background:url(/assets/056/vault.jpg) center 60%/cover;
+ border-radius:0;
+ isolation:isolate;
+ color:#f7e6c9;
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-header::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(90deg,#1d140ae3,#20180b82 71%,#1a120b78);
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-header{position:relative}
+.tma-shell .workbench-modal[data-art100=bench] .wax-close{
+ display:grid;place-items:center;
+ color:#ffebc8;background:var(--bench100-ring) center/100% 100% no-repeat,#25231e;
+ border:0;border-image:none;border-radius:50%;box-shadow:0 2px 6px #000b;text-shadow:0 1px 3px #000;
+}
+.tma-shell .workbench-modal[data-art100=bench] :is(.bench-modes button,.bench-receipt button,.bench-submit){
+ border:1px solid transparent;border-image:var(--bench100-carved) 18 24 18 24 fill / 9px / 0 round;
+ border-radius:0;background:#302317;box-shadow:none;
+ color:#ffebc2;text-shadow:0 1px 3px #140b06,0 1px 3px #140b06;
+}
+.tma-shell .workbench-modal[data-art100=bench] :is(.bench-modes button,.bench-receipt button,.bench-submit):not([aria-pressed=true]):not(.bench-submit){filter:brightness(.86)}
+.tma-shell .workbench-modal[data-art100=bench] :is(.bench-modes button[aria-pressed=true],.bench-submit){filter:brightness(1.12)}
+.tma-shell .workbench-modal[data-art100=bench] .bench-submit:disabled{filter:saturate(.6);opacity:.69}
+.tma-shell .workbench-modal[data-art100=bench] .bench-practice .guild button{
+ border:0;border-image:none;
+ background:var(--bench100-ring) center/100% 100% no-repeat,#27241d;
+ box-shadow:none;border-radius:50%;
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-practice .guild button[aria-pressed=true]{
+ color:#fff1cf;outline:1px solid #e8ba7a;outline-offset:-1px;
+}
+.tma-shell .workbench-modal[data-art100=bench] .inv080-recipes>button{
+ border:1px solid transparent;
+ border-image:var(--bench100-board) 29 36 29 36 fill / 7px / 0 round;
+ border-radius:0;background:#272016;box-shadow:none;
+ color:#f2dec0;text-shadow:0 1px 3px #0e0b07;
+}
+.tma-shell .workbench-modal[data-art100=bench] .inv080-recipes>button[aria-pressed=true]{
+ border-image:var(--bench100-result) 59 fill / 9px / 0 round;
+ background:#462e1c;outline:1px solid #ce9c54;outline-offset:-2px;box-shadow:none;
+}
+.tma-shell .workbench-modal[data-art100=bench] :is(.bench-plan,.bench-receipt,.inv080-repair-body,.bench-tutorial){
+ border:1px solid transparent;border-image:var(--bench100-result) 57 fill / 11px / 0 round;
+ background:#251b12;border-radius:0;box-shadow:none;
+}
+.tma-shell .workbench-modal[data-art100=bench] :is(.bench-product,.inv080-recipes,.ingredients) .socket{
+ background:var(--bench100-socket) center/100% 100% no-repeat;clip-path:none;border-radius:0;box-shadow:none;
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-practice .bench-plan .ingredients>li{
+ padding:4px;
+ border:1px solid transparent;border-image:var(--bench100-carved) 18 24 18 24 fill / 7px / 0 round;
+ background:#201b13;border-radius:0;
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-practice .bench-plan .ingredients>li[data-missing=true]{
+ border-image:var(--bench100-board) 29 36 29 36 fill / 7px / 0 round;
+ outline:1px solid #df806b;outline-offset:-2px;color:#ffdbc8;
+}
+.tma-shell .workbench-modal[data-art100=bench] .wb-slot{
+ border:1px solid transparent;border-image:var(--bench100-tray) 18 fill / 8px / 0 round;
+ border-radius:0;background:#2c2118;
+}
+.tma-shell .workbench-modal[data-art100=bench] .inv081-craft-dock{
+ border:1px solid transparent;border-image:var(--bench100-board) 29 36 29 36 fill / 8px / 0 round;
+ background:#1c160f;box-shadow:none;
+}
+/* Secondary inscriptions stay subordinate to the carved craft action.
+   The 44px row remains tappable; only the sigil is plated, not the whole row. */
+.tma-shell .workbench-modal[data-art100=bench] .bench-extra summary{
+ position:relative;isolation:isolate;
+ border:0;border-image:none;padding-inline:9px 10px;background:transparent;
+}
+.tma-shell .workbench-modal[data-art100=bench] .bench-extra summary::before{
+ content:"";position:absolute;z-index:-1;left:5px;top:50%;transform:translateY(-50%);
+ width:31px;height:31px;background:var(--bench100-ring) center/contain no-repeat;
+}

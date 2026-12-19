@@ -1,0 +1,27 @@
+name: SHR-DEV-100 art prototype builds
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: art100-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: true
+jobs:
+  builds:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'experiment/100-art-interface'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build default client and explicitly enabled prototype
+        run: |
+          cd frontend
+          npm ci
+          VITE_SHRON_ART100_DRAFT=0 npm run build
+          VITE_SHRON_ART100_DRAFT=1 npm run build
