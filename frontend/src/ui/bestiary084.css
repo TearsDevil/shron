@@ -57,3 +57,10 @@
 .b084-sketch summary::before{content:"▸";margin-right:.45rem}
 .b084-sketch[open] summary::before{content:"▾"}
 .b084-sketch img{width:55px;height:53px;object-fit:contain;vertical-align:middle;margin-right:.45rem}
+.b084-pages{position:sticky;bottom:0;z-index:3;background:linear-gradient(90deg,#e1bc84,#efd7a7 50%,#e1bc84);border-radius:5px}
+@media(max-width:359px){
+ .b084-bookmarks{padding-bottom:2px}
+ .b084-cover{min-height:49px;grid-template-columns:44px 1fr}
+ .b084-cover>img{width:43px;height:42px}
+ .b084-folio{padding-inline:7px}
+}

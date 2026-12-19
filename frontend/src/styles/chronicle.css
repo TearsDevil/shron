@@ -48,3 +48,9 @@
 .chronicle-hut .chronicle-count{display:flex;align-items:center;gap:3px;font-size:13px}
 .chronicle-hut-pages{padding:4px 8px 9px;border-radius:0 0 4px 4px}
 .chronicle-book :is(button,summary):focus-visible,.chronicle-hut summary:focus-visible{outline:2px solid #ad6d36;outline-offset:-2px}
+
+/* The fourth chapter should not break a Russian word at 320px. */
+@media(max-width:359px){
+ .chronicle-tabs.b084-tabs>button{flex-direction:column;gap:2px;white-space:nowrap;overflow-wrap:normal;font-size:.66rem;min-height:44px}
+ .chronicle-tabs.b084-tabs>button svg{width:16px;height:16px}
+}
