@@ -1,3 +1,4 @@
+import {ArtMark, inventoryTheme} from "./InventoryArt080";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
 import { Goods,readable,Gauge } from "./Artwork";
@@ -17,6 +18,8 @@ export const WorkbenchModal: React.FC = () => {
   const craftItem = useGameStore((s) => s.craftItem);
   const transcribeRiddle = useGameStore((s) => s.transcribeRiddle);
   const [repair,showRepair]=useState(false);
+  const [repairId, chooseRepair]=useState("");
+  const [repaired, setRepaired]=useState<{name:string;code:string}|null>(null);
   const [busy,setBusy]=useState(false);
   const pending=useRef(false);
   const [receipt,setReceipt]=useState<{item?:InventoryItem; text:string}|null>(null);
@@ -81,11 +84,13 @@ export const WorkbenchModal: React.FC = () => {
   const job=craftingBook?.jobs.find(j=>j.id===current?.job);
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
   const damaged=snapshot.me.inventory.filter(i=>i.durability<i.max_durability && craftingBook?.catalog.some(r=>r.code===i.template_code&&r.cost?.length));
+  const repairItem=damaged.find(i=>i.id===repairId)??damaged[0];
+  const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
   const firstRiddle = craftingBook?.riddles?.[0];
   return (
     <div className="modal-backdrop" onClick={() => !busy&&setActiveModal("NONE")}>
       <div
-        className="oak-modal workbench-modal treasures074" role="dialog" aria-modal="true" aria-labelledby="workbench-title"
+        className="oak-modal workbench-modal treasures074 inv080" data-inventory-art={inventoryTheme} role="dialog" aria-modal="true" aria-labelledby="workbench-title"
         onClick={(e) => e.stopPropagation()}
       >
         <button type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={() => setActiveModal("NONE")}>
@@ -109,11 +114,26 @@ export const WorkbenchModal: React.FC = () => {
             {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={receipt.item.rarity}/>}</div>
           {receipt.item&&<button type="button" onClick={()=>setActiveModal("BAG")}>Открыть рюкзак</button>}
         </div>}
-        {repair&&<div className="mending repair-grid074">{damaged.length===0?"Нет вещей для починки":damaged.map(i=><div key={i.id}>
-          <Goods code={i.template_code} name={i.name}/><Gauge type="wear" value={i.durability} max={i.max_durability}/>
-          <small>{craftingBook?.catalog.find(r=>r.code===i.template_code)?.cost.join(" · ")}</small>
-          <Maintain item_id={i.id}/>
-        </div>)}</div>}
+        {repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
+          {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена</div>}
+          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name}/></button>)}</div>}
+          {repairItem?<div className="inv080-repair-body">
+            <div className="inv080-repair-art"><Goods code={repairItem.template_code} name={repairItem.name}/>
+             <Gauge type="wear" value={repairItem.durability} max={repairItem.max_durability}/>
+             <p>Прочность · {repairItem.durability} → {repairItem.max_durability}</p>
+            </div>
+            <h3>Материалы для починки</h3>
+            <ul className="ingredients">{repairCost.map(cost=>{
+              const [name,quantity]=cost.split(/\s*×\s*/);
+              const item=resources.find(i=>i.name===name);
+              const have=item?.quantity??0,need=Number(quantity);
+              return <li key={cost} data-missing={Number.isFinite(need)?have<need:undefined}>
+               {item?<Goods code={item.template_code} name={name}/>:<><ArtMark asset="craft_material_missing"/><strong>{name}</strong></>}
+               <small>{Number.isFinite(need)?have+" / "+need:cost}</small></li>;
+            })}</ul>
+            <Maintain item_id={repairItem.id} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code})}/>
+          </div>:<p>Нет вещей для починки.</p>}
+        </section>}
         {!repair&&!isStep3Tutorial&&(craftingBook?
           <Practice book={craftingBook} resources={resources} bench={wbLevel} busy={busy} craft={ids=>void handleCraft(ids)}/>:
           <div className="bench-book-status">
