@@ -10,7 +10,6 @@ import shutil
 import subprocess
 import tempfile
 
-TARGET = "572ae62c5b040b75f7fe06ec6c6dcb10959f297c"
 FLAGS = (
     "VITE_WORLD078_PRIVATE_ART", "VITE_INVENTORY080_PRIVATE_ART",
     "VITE_RIDGE078_PRIVATE_ICONS", "VITE_TRAVEL081_PRIVATE_ART",
@@ -38,22 +37,27 @@ def checked_art(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--sha", required=True, help="exact reviewed commit (40 lowercase hex digits)")
     parser.add_argument("--packs", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    target = args.sha
+    if not re.fullmatch(r"[a-f0-9]{40}", target):
+        parser.error("use the full candidate SHA, not a branch or an abbreviated SHA")
     repo = args.repo.resolve()
     packs = args.packs.resolve(strict=True)
     output = args.output.resolve()
     actual_repo = Path(run(["git", "rev-parse", "--show-toplevel"], cwd=repo, capture=True).strip())
     if output.is_relative_to(actual_repo) or output.exists() or args.output.is_symlink():
         parser.error("output must be a non-existent path outside the Git checkout")
-    if run(["git", "rev-parse", TARGET + "^{commit}"], cwd=repo, capture=True).strip() != TARGET:
+    if run(["git", "rev-parse", target + "^{commit}"], cwd=repo, capture=True).strip() != target:
         parser.error("candidate commit is not available in Git")
     # Ignore all inherited Vite variables, Node preload and public CI runner config.
     if any(os.environ.get(k, "").lower() not in ("", "false", "0") for k in ("GITHUB_ACTIONS", "CI")):
         parser.error("private build is not allowed in CI")
     env = {k: v for k, v in os.environ.items() if not k.startswith("VITE_") and k != "NODE_OPTIONS"}
     env.update({flag: "1" for flag in FLAGS})
+    env["VITE_SHRON_VOICES072"] = "1"
     node = run(["node", "--version"], env=env, capture=True).strip()
     npm = run(["npm", "--version"], env=env, capture=True).strip()
     if not re.fullmatch(r"v22\.\d+\.\d+", node):
@@ -61,7 +65,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="shron082-") as workdir:
         cwd = Path(workdir)
         with (cwd / "source.tar").open("xb") as archive:
-            subprocess.run(["git", "archive", TARGET, "frontend", "qa/private_art081.py"],
+            subprocess.run(["git", "archive", target, "frontend", "qa/private_art081.py"],
                            cwd=repo, stdout=archive, check=True)
         run(["tar", "-xf", "source.tar"], cwd=cwd)
         run(["python3", "qa/private_art081.py", "--packs", str(packs), "--stage", "frontend"], cwd=cwd)
@@ -81,10 +85,11 @@ def main():
         try:
             shutil.copytree(dist, output / "frontend_dist")
             proof = {
-                "candidate_sha": TARGET,
+                "candidate_sha": target,
                 "toolchain": {"node": node, "npm": npm},
                 "lock_sha256": digest(fe / "package-lock.json"),
                 "private_art_count": len(staged),
+                "vite_flags": sorted((*FLAGS, "VITE_SHRON_VOICES072")),
                 "frontend_file_sha256": files,
             }
             (output / "BUILD_PROOF.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n")
