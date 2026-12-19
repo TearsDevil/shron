@@ -4,6 +4,10 @@ import {Goods,readable} from "./Artwork";
 import type {TraitCode} from "../types/game";
 import {MireClueIcon} from "./MireArt";
 import "../styles/chronicle.css";
+import {GameButton,GameMedallion,GameHeading} from "./GameUi096";
+import {TravelIcon} from "./TrailIcon095";
+import {useChronicle097,type ChronicleProjection097} from "./chronicle097Data";
+import "../styles/chronicle097.css";
 import {takeBestiaryLink} from "./bestiary084Link";
 const Bestiary084=lazy(()=>import("./Bestiary084"));
 
@@ -69,50 +73,128 @@ export function HutChronicle({lines}:{lines:string[]}){
  </details>;
 }
 
-const chapters=[["Записи","story"],["Характер","spark"],["Чертежи","craft"],["Бестиарий","watch"]] as const;
+const bookmarks=[
+ ["goal","Цель","Текущая цель","road"],["chapters","Главы","Сюжетные главы","story"],
+ ["records","Записи","Записи","craft"],["fate","Нити","Нити судьбы","spark"],["finished","Итоги","Завершённые истории","watch"],
+] as const;
+const tools=[["traits","Характер","spark"],["recipes","Чертежи","craft"],["bestiary","Бестиарий","watch"]] as const;
+type Page=typeof bookmarks[number][0]|typeof tools[number][0];
+const marks={
+ hearth:{title:"Последний очаг",mark:"I",art:"/assets/01_izba_day.jpg",open:"Начало истории у очага.",done:"Первая ночь пережита."},
+ mire:{title:"Гнилая Топь",mark:"II",art:"/assets/042/bg_rotting_marsh.webp",open:"Расследование на старой гати.",done:"История старой гати завершена."},
+ ridge:{title:"Сухой Кряж",mark:"III",art:"/assets/travel081-private/travel_ridge_foot.webp",open:"Следы ведут по тропам Кряжа.",done:"История Сухого Кряжа завершена."},
+} as const;
+const goals:Record<ChronicleProjection097["objective"],[string,string,string]> = {
+ forest:["Разведать Чернолесье","Поручение Борислава. Выбери путь на карте избы.","hearth"],
+ recover:["Набраться сил","Отдохни в избе перед следующим выходом.","hearth"],
+ mire_talk:["Поговорить с Бориславом","Он ждёт тебя в избе.","mire"],
+ mire_legacy:["Собраться к старой гати","Подготовься и выбери дорогу на карте.","mire"],
+ mire_report:["Доложить Бориславу","Заверши разговор о найденном.","mire"],
+ mire_claim:["Получить награду","Вернись к последнему разговору в избе.","mire"],
+ mire:["Расследовать следы у старой гати","Открой знакомый маршрут через Борислава или карту.","mire"],
+ mire_resume:["Продолжить расследование в Топи","Глава уже начата; начатые шаги сохранены.","mire"],
+ ridge:["Исследовать Сухой Кряж","Продолжи открытую главу на карте.","ridge"],
+ ridge_resume:["Продолжить путь на Сухом Кряже","Глава уже начата; начатые шаги сохранены.","ridge"],
+ ridge_report:["Доложить о Кряже","Расскажи Бориславу о том, что удалось узнать.","ridge"],
+ return:["Вернуться в избу","Заверши начатый маршрут.","hearth"],
+ travelling:["Продолжить поход","Путь уже начат.","hearth"],
+ free:["Новой сюжетной цели нет","Путевые записи и знакомые дороги остаются доступны.","hearth"],
+};
+function Leaf({entries,title,per=4}:{entries:Entry[];title:string;per?:number}){
+ const [index,turn]=useState(0);
+ const total=Math.max(1,Math.ceil(entries.length/per)),shown=Math.min(index,total-1);
+ return <>
+  <h3 className="chron097-section-title">{title}</h3>
+  <Timeline key={shown} entries={entries.slice(shown*per,(shown+1)*per)}/>
+  {total>1&&<nav className="chron097-pager" aria-label="Страницы записей">
+   <GameMedallion aria-label="Предыдущая страница записей" disabled={shown===0} icon={<TravelIcon name="back"/>} onClick={()=>turn(shown-1)}/>
+   <span aria-live="polite">{shown+1} / {total}</span>
+   <GameMedallion aria-label="Следующая страница записей" disabled={shown>=total-1} icon={<TravelIcon name="road"/>} onClick={()=>turn(shown+1)}/>
+  </nav>}
+ </>;
+}
+function ChapterLeaf({rows,finished=false}:{rows:ChronicleProjection097["chapters"];finished?:boolean}){
+ if(!rows.length)return <p className="chronicle-empty">{finished?"Завершённых глав пока нет.":"Новые главы появятся по ходу сюжета."}</p>;
+ return <ul className="chron097-chapters">{rows.map(row=>{
+  const mark=marks[row.id];
+  return <li key={row.id} data-complete={row.state==="complete"}>
+    <img alt="" src={mark.art} width="190" height="100" loading="lazy" decoding="async"/>
+    <div><small>{row.state==="complete"?"Завершена":"Открыта"} · {mark.mark}</small><strong>{mark.title}</strong>
+      <p>{row.state==="complete"?mark.done:mark.open}</p></div>
+  </li>;
+ })}</ul>;
+}
+
 export function ChronicleBookModal(){
  const token=useGameStore(s=>s.token);
- const snapshot=useGameStore(s=>s.snapshot);
+ const me=useGameStore(s=>s.snapshot?.me);
  const book=useGameStore(s=>s.craftingBook);
  const setActiveModal=useGameStore(s=>s.setActiveModal);
- const [chapter,setChapter]=useState(0);
+ const facts=useChronicle097(me?.id);
+ const [chapter,setChapter]=useState<Page>("goal");
+ const previous=useRef<Page>("goal");
  const [enemy,chooseEnemy]=useState<string|null>();
- useEffect(()=>{const linked=takeBestiaryLink();if(linked!==undefined){chooseEnemy(linked);setChapter(3);}},[]);
+ useEffect(()=>{const linked=takeBestiaryLink();if(linked!==undefined){chooseEnemy(linked);setChapter("bestiary");}},[]);
  const ref=useRef<HTMLDialogElement>(null);
  const page=useRef<HTMLElement>(null);
  useEffect(()=>{
-   const el=ref.current;
+   const el=ref.current,origin=document.activeElement;
    if(el&&!el.open)el.showModal();
-   return ()=>{if(el?.open)el.close()};
- },[!!snapshot]);
+   return ()=>{if(el?.open)el.close();if(origin instanceof HTMLElement&&origin.isConnected)origin.focus({preventScroll:true});};
+ },[!!me]);
  useEffect(()=>{if(page.current)page.current.scrollTop=0;},[chapter]);
- if(!snapshot)return null;
- const {me}=snapshot;
+ if(!me)return null;
  const recipes=book?.unlocked_recipes??[];
  const entries=me.biography_log.slice(-40).reverse();
  const close=()=>setActiveModal("NONE");
+ const known=facts?.projection.chapters??[];
+ const actual=facts?.projection.objective;
+ const [goal,context,chapterId]=actual?goals[actual]:
+  me.onboarding_step<5?["Продолжить обучение","Вернись к текущему поручению в избе.","hearth"]:
+    ["Цель уточняется","Летопись получает сведения о текущем пути.","hearth"];
+ const cover=actual==="forest"?"/assets/042/bg_forest_camp.webp":marks[chapterId as keyof typeof marks]?.art??marks.hearth.art;
+ const pageName=bookmarks.find(([id])=>id===chapter)?.[2]??tools.find(([id])=>id===chapter)?.[1]??"Летопись";
  const count=entries.length;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
- return <dialog ref={ref} className="chronicle-book" data-full-bestiary={chapter===3} aria-label={chapter===3?"Бестиарий":"Летопись"} onCancel={e=>{e.preventDefault();close()}}
-   onClick={e=>{if(e.target===e.currentTarget)close()}}>
-  {chapter===3?<Suspense fallback={<div className="b085-opening" role="status"><p>Открываем книгу…</p><button type="button" className="wax-close" aria-label="Закрыть" onClick={close}>✕</button></div>}>
-   {token&&<Bestiary084 token={token} viewer={me.id} requested={enemy} back={()=>{chooseEnemy(undefined);setChapter(0);}} close={close}/>}
-  </Suspense>:<article className="chronicle-binding">
-   <header className="chronicle-cover">
-    <img src="/assets/041/book.webp" alt=""/>
-    <div><small>Память героя</small><h2>Летопись</h2><p>{count} {entryNoun}</p></div>
-    <button type="button" className="wax-close" aria-label="Закрыть" autoFocus onClick={close}>✕</button>
-   </header>
-   <nav className="chronicle-tabs b084-tabs" style={{gridTemplateColumns:"repeat(4,minmax(0,1fr))"}} aria-label="Разделы летописи">
-    {chapters.map(([name,icon],i)=><button key={name} type="button" aria-pressed={i===chapter}
-      onClick={()=>setChapter(i)}><Sigil kind={icon}/>{name}</button>)}
+ function turn(id:Page){if(id==="bestiary"){previous.current=chapter;chooseEnemy(undefined);}setChapter(id);}
+ return <dialog ref={ref} className="chronicle-book chron097-book" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
+   onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+  {chapter==="bestiary"?<Suspense fallback={<div className="b085-opening" role="status"><p>Открываем книгу…</p><GameMedallion className="wax-close" aria-label="Закрыть" icon={<TravelIcon name="close"/>} onClick={close}/></div>}>
+   {token&&<Bestiary084 token={token} viewer={me.id} requested={enemy} back={()=>{chooseEnemy(undefined);setChapter(previous.current);}} close={close}/>}
+  </Suspense>:<article className="chronicle-binding chron097-binding">
+   <GameHeading className="chronicle-cover chron097-cover" title="Летопись" eyebrow="Книга путешественника"
+    art={<img src="/assets/041/book.webp" alt="" width={65} height={59} decoding="async"/>}>
+     <GameMedallion className="wax-close" aria-label="Закрыть" autoFocus icon={<TravelIcon name="close"/>} onClick={close}/>
+   </GameHeading>
+   <nav className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
+    {bookmarks.map(([id,label,full,icon])=><GameButton key={id} aria-label={full} aria-pressed={id===chapter}
+      onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</GameButton>)}
    </nav>
-   <section ref={page} className="chronicle-pages" aria-label={chapters[chapter][0]}>
-   {chapter===0?<><Timeline entries={entries}/><div data-travel-notes-093/></>:chapter===1?<dl className="chronicle-traits">
+   <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
+    {chapter==="goal"?<>
+      <section className="chron097-front" aria-label="Текущая цель">
+       <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
+       <div><small>Сейчас</small><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{context}</p></div>
+      </section>
+      {entries.length?<Leaf entries={entries.slice(0,2)} title="Последние события" per={2}/>:<p className="chronicle-empty">Первые важные события появятся после твоих действий.</p>}
+      {facts?.last&&<div className="chron097-latest-fate"><Sigil kind="spark"/><span>{readable(facts.last)}</span><GameButton aria-label="Открыть нити судьбы" onClick={()=>turn("fate")}>К нитям</GameButton></div>}
+    </>:chapter==="chapters"?<>
+      <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
+    </>:chapter==="records"?<Leaf entries={entries} title={"Найденные записи · "+count+" "+entryNoun}/>:
+    chapter==="fate"?<>
+      <h3 className="chron097-section-title">Нити судьбы</h3><div data-travel-notes-093/>
+    </>:chapter==="finished"?<>
+      <h3 className="chron097-section-title">Завершённые истории</h3>
+      <ChapterLeaf rows={known.filter(row=>row.state==="complete")} finished/>
+      {!!facts?.finished.length&&<Leaf title="Завершённые нити" entries={facts.finished.map(text=>({text}))}/>}
+    </>:chapter==="traits"?<dl className="chronicle-traits">
       {traits.map(([code,label,icon])=><div key={code}><dt><Sigil kind={icon}/>{label}</dt><dd>{me.traits?.[code]??0}</dd></div>)}
     </dl>:recipes.length?<ul className="chronicle-recipes">{recipes.map(r=><li key={r.recipe_code}><Goods code={r.recipe_code} name={r.name}/></li>)}</ul>:
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}
    </section>
+   <nav className="chron097-tools" aria-label="Приложения к летописи">
+    {tools.map(([id,label,icon])=><GameButton key={id} aria-pressed={chapter===id} icon={<Sigil kind={icon}/>} onClick={()=>turn(id)}>{label}</GameButton>)}
+   </nav>
   </article>}
  </dialog>;
 }

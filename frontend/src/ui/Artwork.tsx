@@ -29,7 +29,7 @@ const aliases: Record<string,string> = {
 const cells:Record<string,number>={smith_hammer:8,field_wrap:9,antivenom:10,tonic:11,hide_coat:12,
   iron_cleaver:13,hunter_spear:14,whetstone_strap:15,dried_catch:16,wild_game:17,bone_hook:18,wolf_sinew:19};
 export function AtlasCell({cell,defer=false}:{cell:number;defer?:boolean}){
-  return <span className="atlas-cell" aria-hidden="true"><img src="/assets/0515/d5.png" alt="" decoding="async" loading={defer?"lazy":undefined}
+  return <span className="atlas-cell" aria-hidden="true"><img src="/assets/0515/d5.webp" alt="" decoding="async" loading={defer?"lazy":undefined}
     style={{left:-(cell%4)*100+"%",top:-Math.floor(cell/4)*100+"%"}}
     onError={e=>{e.currentTarget.hidden=true}}/></span>;
 }

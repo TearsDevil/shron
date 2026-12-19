@@ -183,6 +183,8 @@ try {
   await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Женщина",exact:true}).click();
+  const savedHeroPortrait=await page.locator(".hero-preview .portrait").getAttribute("src");
+  assert.ok(savedHeroPortrait?.includes("/portrait_f_"));
   await shot("create");
   for(let i=0;i<2;i++)await page.getByRole("button",{name:"Продолжить",exact:true}).click();
   await page.getByText("Начать историю").click();
@@ -271,6 +273,7 @@ try {
   await page.locator(".home .book").click();
   const routeChronicle=page.getByRole("dialog",{name:"Летопись",exact:true});
   await routeChronicle.waitFor();
+  await routeChronicle.getByRole("button",{name:"Нити судьбы",exact:true}).click();
   const travelNotes=routeChronicle.getByRole("group",{name:"Путевые записи"});
   const journalEntry=travelNotes.locator("details").filter({hasText:"Последняя запись"});
   const fate=travelNotes.locator("details").filter({hasText:"Нити судьбы"});
@@ -690,10 +693,11 @@ try {
   await shot("inspect");
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button").count(),8);
-  assert.ok(await page.locator(".kit-silhouette").evaluate(el=>{
-    const size=el.getBoundingClientRect();
-    return size.width>50&&size.height>=135&&getComputedStyle(el).clipPath.startsWith("polygon(");
-  }));
+  const portrait=page.getByRole("img",{name:"Портрет героя"});
+  await portrait.waitFor();
+  assert.equal(await portrait.getAttribute("src"),savedHeroPortrait);
+  await portrait.evaluate(img=>img.decode());
+  assert.equal(await page.locator(".kit-silhouette").count(),0);
   await shot("gear");
   await page.locator(".kit button").first().click();
   assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
@@ -1054,6 +1058,8 @@ async function inventoryFixtures(page,shot){
       const response=await route.fetch(),json=await response.json();
       const snap=json.snapshot||json;
       snap.me.inventory=inventory;
+      // A legacy save without a recorded preset retains its neutral fallback.
+      snap.me.appearance={};
       snap.hut.shared_storage={dry_branch:2,bast:12,wolf_sinew:3,bog_amber:4,rawhide_strap:5,wolf_fang:6,rusty_nail:7,marsh_bone:8,ash_dust:2,rags:3,marsh_slime:4,bog_oak:0};
       snap.hut.allowance={available:0,reserve:2,reason:"Весь запас в резерве"};
       await route.fulfill({response,json});
@@ -1094,6 +1100,13 @@ async function inventoryFixtures(page,shot){
   const {readFileSync}=await import("node:fs");
   const manifest=JSON.parse(readFileSync(new URL("./atlas0515.json",import.meta.url)));
   assert.equal(createHash("sha256").update(await sprite.body()).digest("hex"),manifest.sha256);
+  for(const [path,maxBytes] of [["/assets/0515/d5.webp",45000],["/assets/057/pack-097.webp",10000]]){
+    const optimized=await page.request.get(url+path);
+    assert.ok(optimized.ok());
+    assert.match(optimized.headers()["content-type"],/^image\/webp(?:;|$)/);
+    assert.ok((await optimized.body()).length<maxBytes);
+  }
+  assert.match(await page.locator(".atlas-cell img").first().getAttribute("src"),/\/assets\/0515\/d5\.webp$/);
   assert.ok(await page.locator(".atlas-cell img").first().evaluate(async img=>{
     await img.decode();
     const canvas=document.createElement("canvas");canvas.width=320;canvas.height=400;
@@ -1139,7 +1152,11 @@ async function inventoryFixtures(page,shot){
   await shot("broken");
   await page.locator(".carry-tabs button").last().click();
   assert.equal(await page.locator(".kit button>.atlas-cell").count(),7);
-  assert.equal(await page.locator(".kit-silhouette").count(),1);
+  assert.equal(await page.locator(".kit-hero097").count(),0);
+  assert.ok(await page.locator(".kit-silhouette").evaluate(el=>{
+    const size=el.getBoundingClientRect();
+    return size.width>50&&size.height>=135&&getComputedStyle(el).clipPath.startsWith("polygon(");
+  }));
   await shot("slots");
   await page.locator(".wax-close").click();
   await page.locator(".fixture.chest").click();

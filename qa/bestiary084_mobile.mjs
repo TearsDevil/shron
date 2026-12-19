@@ -68,6 +68,8 @@ try{
  assert.equal(requested.some(u=>/bestiary084-private|\/v084\/bestiary/.test(u)),false);
  await openBook();
  assert.equal(await snap.getAttribute("data-known"),"false");
+ await snap.getByRole("heading",{name:"Неизвестный обитатель",exact:true}).waitFor();
+ assert.equal(await snap.locator(".b084-portrait,.b097-habitat,.b097-annotation,.b084-trophy").count(),0);
  assert.equal(await page.locator(".b084-book").getAttribute("data-art"),privacy?"private":"public");
  await shot("01-closed-page");
  if(privacy) {
@@ -132,6 +134,9 @@ try{
  await snap.getByRole("heading",{name:win.title,exact:true}).waitFor();
  assert.match(await snap.innerText(),/Встречи: 1 · Победы: 1/);
  assert.match(await snap.innerText(),/Изучен/);
+ assert.equal(await snap.locator(".b097-habitat").innerText(),foe==="deaf_bellringer"?"⌖ Места обитания: Колокольня на Сухом Кряже":"⌖ Места обитания: Сухой Кряж");
+ assert.equal(await snap.getByRole("region",{name:"История и повадки"}).locator("p").innerText(),win.lore);
+ assert.equal(await snap.getByRole("region",{name:"Открытые сведения"}).locator("p").innerText(),win.guide);
  assert.equal(await snap.locator(".b084-trophy,.b084-sketch").count(),0);
  assert.ok(await nav.getByRole("button",{name:"Следующая страница"}).isVisible());
  if(privacy){

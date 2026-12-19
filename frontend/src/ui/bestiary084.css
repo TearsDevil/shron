@@ -128,3 +128,47 @@
 .b087-notes h6{margin:0 0 .25rem;text-align:left;font-size:.81rem;color:#452c20}
 .b085-full .b087-notes p{margin:.25rem 0;font-size:.78rem;line-height:1.34;}
 .b087-notes strong{display:block;color:#542a20;}
+
+/* SHR-097: a field sketch and handwritten annotations on a single leaf. */
+.b097-book{
+ --b097-safe-top:max(env(safe-area-inset-top,0px),calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)),calc(var(--tg-viewport-safe-area-inset-top,0px) + var(--tg-viewport-content-safe-area-inset-top,0px)));
+ --b097-safe-bottom:max(env(safe-area-inset-bottom,0px),calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)),calc(var(--tg-viewport-safe-area-inset-bottom,0px) + var(--tg-viewport-content-safe-area-inset-bottom,0px)));
+ padding-block:calc(6px + var(--b097-safe-top)) calc(6px + var(--b097-safe-bottom));
+}
+.b097-book .b084-cover{
+ background:radial-gradient(ellipse at 42% 26%,#4b3929,#241a14 79%);
+ border-color:#815c3b;box-shadow:inset 0 0 0 2px #1b130e80;
+}
+.b097-book .b084-cover h2,.b097-book .b084-leaf h4{font-family:Georgia,"Times New Roman",serif}
+.b097-book .b084-cover small{margin:0 0 3px;color:#dab982}
+.b097-book .b084-cover .ui096-medallion,.b097-book .b084-pages .ui096-medallion{
+ border-radius:50%;background:radial-gradient(circle,#503823,#281b14 76%);color:#ffebbe;
+}
+.b097-book .b084-bookmarks button{border-radius:4px 4px 10px 10px;box-shadow:inset 0 1px #e4b68a44}
+.b097-plate{position:relative;isolation:isolate;margin:0;padding:13px 0 7px;border-bottom:3px double #9c7154}
+.b097-plate::before{
+ content:"";position:absolute;inset:5px 7% 42px;z-index:-1;pointer-events:none;
+ background:repeating-radial-gradient(ellipse at center,#7a4c2b13 0 1px,transparent 1px 14px),
+ radial-gradient(ellipse,#ac744d42,transparent 69%);border-radius:48%;
+}
+.b097-book .b097-plate .b084-portrait,.b097-book .b097-plate .b084-shape,.b097-book .b097-plate .b084-private-shape{
+ margin-top:1px;filter:drop-shadow(0 4px 3px #55332052);
+}
+.b097-book .b097-plate .b084-portrait-frame{margin-top:0}
+.b097-book .b097-plate .b084-portrait-frame .b084-portrait{margin-top:0}
+.b097-book .b097-specimen h4{margin:2px auto 4px;text-wrap:balance;font-size:clamp(1.38rem,5.9vw,1.9rem)}
+.b097-book .b097-specimen .b097-habitat{text-align:center;font-size:.81rem;line-height:1.28;margin:0;color:#563626}
+.b097-habitat span{color:#784629;font-weight:bold}
+.b097-book .b084-leaf .b084-progress{margin:.44rem 0;color:#593a2a;font-weight:600}
+.b097-annotation{position:relative;margin:.7rem 0;padding-top:.45rem;border-top:1px solid #ac7f5c80}
+.b097-annotation h5{
+ display:flex;align-items:center;gap:6px;margin:0 0 .24rem;text-align:left;
+ font:700 1rem/1.16 Georgia,"Times New Roman",serif;color:#543321;
+}
+.b097-annotation h5::before{content:"◆";color:#875132;font-size:.66em}
+.b097-book .b097-annotation p{margin:.24rem 0;text-wrap:pretty;overflow-wrap:break-word}
+.b097-book .b084-leaf .b097-unwritten{text-align:center;color:#573a28;font-style:italic;max-width:30ch;margin:.83rem auto}
+.b097-book .b087-hunt{border:0;border-top:1px solid #a87b57;background:none;padding:.46rem 0;border-radius:0}
+.b097-book .b084-trophy{grid-template-columns:1fr auto;align-items:center;min-height:44px;text-align:left}
+.b097-book .b084-trophy .hunt088-trophy-mark{align-items:center;min-width:0}
+.b097-book .b084-trophy .hunt088-trophy-mark>span{display:inline}

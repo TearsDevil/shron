@@ -1,3 +1,5 @@
+import {GameButton} from "./GameUi096";
+import {publishChronicle097,type ChronicleProjection097} from "./chronicle097Data";
 import {openWatch093} from "./Community";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {JourneyStage,edgeLand} from "./Travel081";
@@ -57,7 +59,7 @@ type Story = {
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
-  roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
+  chronicleBook?:ChronicleProjection097; roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
@@ -71,6 +73,13 @@ export function MobileShell030() {
   const player = useGameStore(s=>s.snapshot!.me);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
+  useEffect(()=>{
+    if(state?.chronicleBook){
+      publishChronicle097({viewer:player.id,projection:state.chronicleBook,finished:state.roads?.finished??[],
+        last:state.roads?.last,place:state.edge?.title});
+    }else publishChronicle097(undefined);
+    return ()=>publishChronicle097(undefined);
+  },[player.id,state?.chronicleBook,state?.roads?.finished,state?.roads?.last,state?.edge?.title]);
   const [worldMapOpen,setWorldMapOpen]=useState(false);
   const [worldSelection,selectWorld]=useState<string>();
   const returnFromKit=useRef(false);
@@ -550,22 +559,28 @@ function TravelFold({title,preview,children}:{title:string;preview?:string;child
    <div className="fold-content">{children}</div>
  </details>;
 }
+function FateRows097({rows,label}:{rows:string[];label:string}){
+ const [limit,extend]=useState(4);
+ return <><ul className="expedition-story-list" aria-label={label}>{rows.slice(0,limit).map((text,index)=><li key={index}>{text}</li>)}</ul>
+  {limit<rows.length&&<GameButton onClick={()=>extend(n=>n+4)}>Ещё записей: {rows.length-limit}</GameButton>}</>;
+}
 function TravelNotes({roads,tracks,locked,send}:{roads:Roads;tracks?:string[];locked:boolean;send:(action:string)=>void}){
  const hints=roads.hints.length;
  const hintsWord=hints%100>=11&&hints%100<=14?"следов":hints%10===1?"след":hints%10>=2&&hints%10<=4?"следа":"следов";
  return <>
+   {!(roads.last||roads.hints.length||roads.finished.length||tracks?.length||roads.home.length)&&<p className="chronicle-empty">Нити появятся по ходу путешествий.</p>}
    {roads.last && <TravelFold key={roads.last} title="Последняя запись" preview={roads.last.split(" · ")[0]}>
      <p>{roads.last}</p>
    </TravelFold>}
    {!!(roads.hints.length+roads.finished.length) && <TravelFold title="Нити судьбы" preview={roads.finished.length+"/12 · "+hints+" "+hintsWord}>
-     {!!roads.hints.length&&<ul className="expedition-story-list" aria-label="Следы">{roads.hints.map(h=><li key={h}>{h}</li>)}</ul>}
-     {!!roads.finished.length&&<ul className="expedition-story-list" aria-label="Завершено">{roads.finished.map(h=><li key={h}>✓ {h}</li>)}</ul>}
+     {!!roads.hints.length&&<FateRows097 label="Следы" rows={roads.hints}/>}
+     {!!roads.finished.length&&<small>Завершённые нити перенесены в раздел «Итоги».</small>}
    </TravelFold>}
    {!!tracks?.length && <TravelFold title="Сюжетные следы" preview={"Записей: "+tracks.length}>
-     <ul>{tracks.map(t=><li key={t}>{t}</li>)}</ul>
+     <FateRows097 label="Сюжетные следы" rows={tracks}/>
    </TravelFold>}
    {roads.home.map(tale=><TravelFold key={tale.title} title={tale.title} preview="История у очага">
-     <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
+     <p>{tale.text}</p>{tale.choices.map(c=><GameButton key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</GameButton>)}
    </TravelFold>)}
  </>;
 }

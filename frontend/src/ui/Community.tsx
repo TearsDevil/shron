@@ -1,15 +1,16 @@
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import { ArtArrow, inventoryTheme } from "./InventoryArt080";
-import {GameButton,GameItemTile,GameNotice} from "./GameUi096";
+import {GameButton,GameHeading,GameItemTile,GameMeter,GameNotice,GameWindow} from "./GameUi096";
 import {memo,useCallback,useEffect,useMemo,useState,useRef} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
 import type {HutSnapshot,ResidentPublic} from "../types/game";
 import {duties,HutPhaseActions} from "./HutPhaseActions";
-import {Goods,Gauge,itemName} from "./Artwork";
+import {Goods,itemName} from "./Artwork";
 import {HutFold} from "./HutPanels";
 import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
+import "../styles/community097.css";
 import "../styles/chest096.css";
 
 function whereabouts(r:ResidentPublic){
@@ -41,46 +42,50 @@ export function CommunityModal(){
  const aid=residents.filter(r=>r.has_chill||r.status==="INFIRMARY").length;
  const open=rooms.filter(r=>r.is_unlocked);
  const chronicle=hut.world_flags.chronicle||[];
- return <div className="modal-backdrop" onClick={close}>
-  <div className="oak-modal community" role="dialog" aria-label="Община" onClick={e=>e.stopPropagation()}>
-   <button className="wax-close" aria-label="Закрыть" onClick={close}>✕</button>
-   <div className="birch-card">
-    <h2 className="modal-title">Община · {residents.length}/{hut.max_players}</h2>
+ return <GameWindow label="Община" className="community community097" onClose={close}>{dismiss=><>
+   <button className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
+   <div className="birch-card council097-board">
+    <GameHeading title="Община" eyebrow={`Жители · ${residents.length}/${hut.max_players}`}
+     art={<img src="/assets/042/palisade.webp" alt=""/>}/>
     <div className="council" aria-label="Разделы общины">{[
       ["Изба","/assets/058/hearth.png"],["Запасы","/assets/041/chest.webp"],
       [hut.phase==="DAY"?"Обмен":"Дозор","/assets/058/watch.png"],
-    ].map(([label,art],i)=><button type="button" className="council-marker" key={i} aria-pressed={tab===i}
-      onClick={()=>pick(i)}><img src={art} alt=""/><span>{label}</span></button>)}</div>
+    ].map(([label,art],i)=><GameButton className="council-marker" key={i} aria-pressed={tab===i}
+      onClick={()=>pick(i)}><img src={art} alt=""/><span>{label}</span></GameButton>)}</div>
     {tab===0 && <>
-      <Community repair/>
       <section className="hut-residents">
       <div className="hut-section-heading"><h3>Жители</h3><span className="hut-chip">На связи · {here}</span>
         {aid>0&&<span className="hut-chip hut-danger">Нужна помощь · {aid}</span>}</div>
       <div className="kin">
         {residents.map(r=>{
           const icon=r.on_road||!r.in_home?"journey":r.room_location==="cellar_1"||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
-          return <button key={r.id} type="button" aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
-            <span className="kin-face" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}><img alt="" src={"/assets/0.3.0/characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></span>
+          return <GameButton key={r.id} aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
+            <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}><img alt="" src={"/assets/0.3.0/characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></span>
             <span><b>{r.name}</b><small>{whereabouts(r)}</small>
               {(r.has_chill||r.status==="INFIRMARY")&&<em>{r.has_chill?"Озноб":"Лечение"}</em>}
             </span>
             <img className="kin-sign" src={"/assets/058/"+icon+".png"} alt=""/>
-          </button>
+          </GameButton>
         })}
       </div>
       {active&&<p className="kin-detail" role="status">{active.name} · {active.is_online?"на связи":"не в сети"} · {whereabouts(active)}<br/>Ночью · {duties[active.night_duty]} · Вклад {hut.world_flags.gifts?.[active.id]||0}</p>}
       </section>
+      <Community repair/>
       <HutFold title="Устройство избы" badge={`Ярусов: ${open.length}`}>
         <p>Ночная осада · 03, 13 и 21 ч по Москве</p>
         <p>Открыто · {open.map(r=>r.name).join(", ")||"Нет открытых ярусов"}</p>
       </HutFold>
       <HutChronicle lines={chronicle}/>
     </>}
-    {tab===1 && <><Stock/><Community/></>}
+    {tab===1 && <>
+      <section className="council097-stores" aria-label="Общие запасы">
+        <h3>Общие запасы</h3><Stock/>
+      </section>
+      <Community/>
+    </>}
+    {tab===2 && <HutPhaseActions/>}
    </div>
-   {tab===2 && <HutPhaseActions/>}
-  </div>
- </div>
+ </>}</GameWindow>;
 }
 
 export function Stock(){
@@ -224,11 +229,11 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        <div className="hut-project-heading">
          <img alt="" src={"/assets/042/"+(hut.door_hp?"door":"broken")+".webp"}/>
          <div><h3>{!hut.door_hp?"Дверь выбита":damaged?"Дверь повреждена":"Дверь цела"}</h3>
-           <Gauge value={hut.door_hp} max={hut.door_max_hp} type="wear"/></div>
+           <GameMeter value={hut.door_hp} max={hut.door_max_hp} label="Прочность"/></div>
          {damaged&&<span className="hut-chip hut-danger">Нужно сучьев · {Math.ceil((hut.door_max_hp-hut.door_hp)/15)}</span>}
        </div>
-       {damaged&&<button className="iron-btn" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
-         {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</button>}
+       {damaged&&<GameButton tone="primary" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
+         {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</GameButton>}
        <HutFold title="О двери" badge={`Вклад: +${hut.world_flags.repairs053?.[me.id]||0}`}>
          <p>{!hut.door_hp?"При прорыве пропадёт часть общих запасов.":damaged?"Один сухой сук возвращает до 15 прочности.":"Засов крепок. Ремонт не требуется."}</p>
          <p>Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
@@ -238,24 +243,24 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        <div className="hut-project-heading">
          <img src="/assets/042/bench.webp" alt=""/>
          <div><h3>Общая лавка</h3><small>{bench<3?"Восстановление сил":"Построена"}</small></div>
-         <span className="hut-chip">{bench}/3</span>
+         <GameMeter value={bench} max={3} label="Детали"/>
        </div>
        {bench<3 ?
-         <button className="birch-choice" disabled={busy||!hasBranch} onClick={()=>act("build_bench")}>Отдать сухой сук из сумки</button> :
-         <button className="birch-choice" disabled={busy||me.stamina>=me.max_stamina} onClick={()=>act("rest_bench")}>Передохнуть</button>}
+         <GameButton tone="primary" disabled={busy||!hasBranch} onClick={()=>act("build_bench")}>Отдать сухой сук из сумки</GameButton> :
+         <GameButton disabled={busy||me.stamina>=me.max_stamina} onClick={()=>act("rest_bench")}>Передохнуть</GameButton>}
        <HutFold title="Как работает лавка">
          <p>Каждый житель сможет раз в сутки восстановить до 15 сил в избе. Новый день в полночь по Москве.</p>
        </HutFold>
      </section>
-     {!!note&&<p className="hut-feedback" role="status">{note}</p>}
+     {!!note&&<GameNotice className="hut-feedback">{note}</GameNotice>}
    </div>
  }
- return <div>
-  <small role="status">{note||(hut.world_flags.community_note?"Последнее действие · "+hut.world_flags.community_note:"")}</small>
+ return <div className="council097-ledger">
+  {(note||hut.world_flags.community_note)&&<GameNotice>{note||"Последнее действие · "+hut.world_flags.community_note}</GameNotice>}
    {hut.allowance && <HutFold title="Получить сухой сук" badge={`Свободно: ${hut.allowance.available}`}>
      <p>По одному в день. Для печи и двери оставляем {hut.allowance.reserve}.</p>
      {hut.allowance.reason?<small>{hut.allowance.reason}</small>:
-       <button className="birch-choice" disabled={busy} onClick={()=>act("take_branch")}>Взять один в сумку</button>}
+       <GameButton tone="primary" disabled={busy} onClick={()=>act("take_branch")}>Взять один в сумку</GameButton>}
    </HutFold>}
    <HutFold title="Последние операции">
     {!hut.world_flags.ledger053?.length && <p>Новых записей пока нет.</p>}
@@ -265,11 +270,11 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    </HutFold>
    <HutFold title="Внести в ларь">
     {!materials.length && <p>В сумке нет материалов.</p>}
-    {materials.map(i=><button key={i.id} className="birch-choice" disabled={busy} onClick={()=>act(i.template_code)}>
-      <Goods code={i.template_code} name={i.name}/> · 1 из {i.quantity}</button>)}
+    {materials.map(i=><GameButton key={i.id} className="council097-gift" disabled={busy} onClick={()=>act(i.template_code)}>
+      <Goods code={i.template_code} name={i.name}/> · 1 из {i.quantity}</GameButton>)}
    </HutFold>
    {floor && <HutFold title={floor.name} badge="Новый ярус">
     <div className="stock">{Object.entries(floor.cost).map(([k,v])=><span key={k}><Goods code={k}/> {hut.shared_storage[k]||0}/{v}</span>)}</div>
-    <button className="iron-btn" disabled={busy||Object.entries(floor.cost).some(([k,v])=>(hut.shared_storage[k]||0)<v)} onClick={()=>act("unlock")}>Открыть ярус</button></HutFold>}
+    <GameButton tone="primary" disabled={busy||Object.entries(floor.cost).some(([k,v])=>(hut.shared_storage[k]||0)<v)} onClick={()=>act("unlock")}>Открыть ярус</GameButton></HutFold>}
  </div>
 }

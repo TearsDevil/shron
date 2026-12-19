@@ -1,0 +1,69 @@
+/* Only the council: the separate chest and stove keep their 0.7.10 surfaces. */
+.tma-shell .oak-modal.community097 {
+ width:min(440px,100%);color:#f3e5cf;overscroll-behavior:contain;
+}
+.tma-shell .community097 .council097-board {
+ padding:clamp(7px,2.4vw,14px);border:0;border-radius:12px 4px 12px 4px;
+ background:radial-gradient(ellipse at 38% 0%,#58402770,transparent 58%),linear-gradient(105deg,#2c2118,#1c1813);
+ color:#f3e5cf;
+}
+.community097 .ui096-heading{padding-right:44px}
+.community097 .council{margin:8px 0 12px}
+.community097 .council .council-marker {
+ min-height:49px;box-shadow:none;border-radius:10px 4px 0 0;
+}
+.community097 .council .council-marker img{width:26px;height:24px}
+.community097 .hut-residents{margin-block:0 10px}
+.community097 .hut-section-heading{gap:4px 8px}
+.community097 .hut-section-heading h3,.community097 .council097-stores h3{
+ color:#f7d8a4;font:700 17px/1.2 Georgia,serif;margin:0;
+}
+.community097 .hut-chip{
+ background:none;border:0;padding:1px 0;color:#e8c99e;font-size:12px;
+}
+.community097 .hut-chip.hut-danger{background:none;color:#ffc9a9}
+.community097 .kin{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:30dvh;padding:2px;overflow:auto;overscroll-behavior:contain;
+}
+.community097 .kin button{
+ background:radial-gradient(ellipse at 0% 40%,#4a3320,#241a14 86%);border:1px solid #92704b9c;
+ border-radius:12px 4px;box-shadow:none;outline-offset:-2px;min-height:48px;padding:3px 4px;gap:4px;
+}
+.community097 .kin-face{width:30px;height:38px}
+.community097 .kin-face img{width:62px;height:87px}
+.community097 .kin-sign{width:15px;height:20px;flex:none}
+.community097 .kin :is(small,em){font:12px/1.2 system-ui,sans-serif}
+.community097 .kin-detail,.community097 .hut-feedback{
+ margin:6px 0;padding:6px 8px;font:13px/1.4 system-ui,sans-serif;
+}
+.community097 .hut-projects{gap:4px;margin:0}
+.community097 .hut-project{padding:5px 4px;background:none}
+.community097 .hut-project-heading>img{width:42px;height:47px}
+.community097 .hut-project-heading>.ui096-meter{min-width:52px;color:#f2d9ad}
+.community097 .hut-project>.ui096-button{margin-top:4px}
+.community097 .hut-fold{
+ border:0;border-radius:0;background:none;border-bottom:1px solid #a87b4c66;margin:0;
+}
+.community097 .hut-fold>summary {
+ background:none;border-radius:0;padding-inline:5px;color:#ffe1b2;
+}
+.community097 .hut-fold[open]>summary{box-shadow:inset 0 -1px #86613966}
+.community097 .hut-fold-body{padding-inline:5px}
+.community097 .council097-ledger>.ui096-notice{margin:9px 0;padding:6px 8px}
+.community097 .council097-ledger .hut-fold-body>div+div{margin-top:6px}
+.community097 .council097-gift{margin-inline-end:5px}
+.community097 .council097-stores>.stock{margin:6px 0}
+@media(max-width:365px){
+ .community097 .kin-sign{display:none}
+ .community097 .kin{max-height:26dvh}
+ .community097 .hut-project-heading{gap:5px}
+}
+.community097.oak-modal .kin button{border-image:none}
+.community097 .council097-duty{
+ display:grid;gap:4px;
+}
+.community097 .council097-duty .ui096-heading{padding-right:0}
+.community097 .council097-duty .duty-card{justify-content:flex-start}
+.community097 .council097-duty .ui096-notice{
+ white-space:pre-line;padding:8px;
+}
