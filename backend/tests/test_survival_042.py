@@ -96,6 +96,8 @@ async def test_survival_transactions(test_client,monkeypatch):
         c.narrative={**c.narrative,"edge":edge}
         c.stamina=5
         await db.commit()
+    projected=(await snapshot())["edge"]["event"]["choices"]
+    assert all("risk" not in p and "possible_outcomes" not in p for p in projected)
     await send(3,"c1",409)
     assert (await snapshot())["edge"]["energy"]==5
     with patch.object(s.random,"choices",return_value=[{"poison":{"duration_expeditions":1},"stamina_loss":10}]):
@@ -104,7 +106,8 @@ async def test_survival_transactions(test_client,monkeypatch):
     assert next_state["edge"]["energy"]==0
     empty = await send(4,"home")
     assert empty["returnSummary"] == dict(revision=5,location="Заросшая опушка",
-        loot=[],defeated=False,lostOnReturn=0,credited=False)
+        loot=[],defeated=False,lostOnReturn=0,credited=False,
+        journey=dict(visited=1,hpLost=0,staminaSpent=8,spent={"dry_branch":1}))
     assert (await snapshot())["returnSummary"] == empty["returnSummary"]
     async with sessions() as db:
         c=await db.get(Character,cid)
@@ -125,6 +128,7 @@ async def test_survival_transactions(test_client,monkeypatch):
     receipt=results[0]["returnSummary"]
     assert results[1]["returnSummary"]==receipt
     assert receipt["revision"]==7 and receipt["defeated"] and receipt["lostOnReturn"]==3
+    assert receipt["journey"]==dict(visited=1,hpLost=5,staminaSpent=9,spent={})
     assert {row["code"]:row["quantity"] for row in receipt["loot"]} == {"bast":3, "rune_key":1}
     await send(7,"depart",409)
     async with sessions() as db:

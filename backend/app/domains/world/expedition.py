@@ -209,7 +209,7 @@ def present(char, edge):
             tools = [kit[i]["name"] for i in c.get("required_items", []) if i in kit]
             needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
             hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
-            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs))
+            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs,requirements=tools))
         visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
     else:
@@ -217,7 +217,7 @@ def present(char, edge):
     return visible
 
 
-async def spend(db, items, costs):
+async def spend(db, items, costs, *, edge=None):
     core.check(costs <= resources(items), "Не хватает припасов")
     for k,left in costs.items():
         for item in items:
@@ -241,14 +241,14 @@ async def use(db, char, raw, edge, items, action):
     if action == "camp":
         core.check(formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3
                    and not edge.get("foe") and not edge.get("encounter"), "Здесь нельзя разбить лагерь")
-        await spend(db,items,Counter(dry_branch=1))
+        await spend(db,items,Counter(dry_branch=1),edge=edge)
         edge["camps"] += 1
         char.stamina = min(char.max_stamina,char.stamina+round(25*(1+saga.bonus(raw,regions[edge["region"]]["id"],"camp"))))
         edge["notice"] = "Передышка у костра"
     elif action == "mend":
         piece = next((i for i in items if i.equipped_slot and i.durability < i.max_durability),None)
         core.check(piece is not None, "Починка не нужна")
-        await spend(db,items,Counter(iron_strip=1))
+        await spend(db,items,Counter(iron_strip=1),edge=edge)
         piece.durability = min(piece.max_durability,piece.durability+8)
         edge["notice"] = "Снаряжение подлатано"
     else:
@@ -271,6 +271,7 @@ async def use(db, char, raw, edge, items, action):
             core.check(char.stamina<char.max_stamina,"Силы полны")
             char.stamina = min(char.max_stamina,char.stamina+round(mastery.stats(item)["energy"]))
         items.remove(item)
+        core.journey_spend(edge, code, 1)
         await db.delete(item)
         edge["notice"] = supplies[code]
 
@@ -279,7 +280,7 @@ async def resolve(db,char,raw,edge,items,action):
     event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
     choice = next((c for c in options(raw,edge,event) if c["id"] == action),None)
     core.check(choice, "Такого решения нет")
-    await spend(db,items,price(choice))
+    await spend(db,items,price(choice),edge=edge)
     outcomes = choice["outcomes"]
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
     _,armor,ward,thrift = mastery.benefits(equipped(items))

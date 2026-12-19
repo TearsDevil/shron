@@ -141,6 +141,11 @@ def current_goal(status, s, choices, episode, recovery=0):
     }[status]
 
 
+def story_vitals(char):
+    """Read-only HUD projection; active combat renders its own turn state."""
+    return dict(hp=char.hp, maxHp=char.max_hp, stamina=char.stamina, maxStamina=char.max_stamina)
+
+
 def display(char, s, items, *, draining, applied=False):
     data = story.content()
     episode = data["episodes"].get(s["episode"], {})
@@ -154,7 +159,7 @@ def display(char, s, items, *, draining, applied=False):
                  "atHut","activeEnemy","rewardStatus","decision","chronicle","attempt","readyForNext","communityStance")}
     recovery = survival.recovery(char.narrative or {}) if s["atHut"] else 0
     response.update(status=sstatus, objective=current_goal(sstatus,s,names,episode,recovery),
-                    note=s["note"], choices=choices, commandApplied=applied)
+                    note=s["note"], choices=choices, commandApplied=applied, vitals=story_vitals(char))
     if recovery:
         response["recoverySeconds"] = recovery
     decision = data["decisions"].get(s.get("decision"))

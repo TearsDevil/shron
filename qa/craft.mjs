@@ -565,7 +565,7 @@ try {
   assert.deepEqual(openingActions,["depart:overgrown_edge"],"Exactly one explicit trail command");
   page.off("request",recordOpening);
   await page.getByText(/Идти по следу/).click();
-  await page.getByText("Отступить").waitFor();
+  await page.getByRole("button",{name:"Отступить",exact:true}).waitFor();
 
   await shot("risk");
   const response=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
@@ -574,9 +574,9 @@ try {
   await page.locator(".forest").waitFor();
   for(const [css,val] of [[".heart",trip.hp],[".energy",trip.energy]])
     assert.equal(Number(await page.locator(css).getAttribute("aria-valuenow")),val);
-  await page.getByText("Отступить").click();
+  await page.getByRole("button",{name:"Отступить",exact:true}).click();
   await page.getByText(/Ты обошёл/).waitFor();
-  await page.getByText("Вернуться домой").click();
+  await page.getByRole("button",{name:"Вернуться домой",exact:true}).click();
   const returnDialog=page.getByRole("dialog",{name:"Вернулся в схрон"});
   await returnDialog.waitFor();
   await returnDialog.getByText("Ничего не принесено.").waitFor();
@@ -596,15 +596,15 @@ try {
   await choose("Чернолесье");
   await mapAction("depart-road").click();
   await page.getByText(/Идти · Чернолесье/).click();
-  await page.getByText("Отступить").waitFor();
+  await page.getByRole("button",{name:"Отступить",exact:true}).waitFor();
   await page.locator(".trip-progress").waitFor();
-  const tripGear=page.locator(".road-hud details").filter({hasText:"Снаряжение и припасы"});
-  assert.equal(await tripGear.evaluate(el=>el.open),false);
-  await tripGear.locator("summary").click();
-  assert.equal(await tripGear.evaluate(el=>el.open),true);
-  await tripGear.locator("summary").click();
-  assert.equal(await tripGear.evaluate(el=>el.open),false);
-  assert.ok(await page.getByText("Отступить",{exact:true}).isVisible());
+  const tripGear=page.getByRole("dialog",{name:"Снаряжение и припасы",exact:true});
+  await tripGear.waitFor({state:"hidden"});
+  await page.getByRole("button",{name:"Снаряжение и припасы",exact:true}).click();
+  await tripGear.waitFor();
+  await tripGear.getByRole("button",{name:"Закрыть снаряжение",exact:true}).click();
+  await tripGear.waitFor({state:"hidden"});
+  assert.ok(await page.getByRole("button",{name:"Отступить",exact:true}).isVisible());
   if(process.env.EXPEDITION_STYLE_SHOT)await shot("expedition-event");
   await shot("road");
   const resumed=page.waitForResponse(r=>r.url().endsWith("/v030/snapshot"));
@@ -612,9 +612,9 @@ try {
   assert.equal((await (await resumed).json()).edge.road,true);
   await page.locator(".forest").waitFor();
   assert.equal(await firstRoad.count(),0);
-  await page.getByText("Отступить").click();
+  await page.getByRole("button",{name:"Отступить",exact:true}).click();
   await page.getByText(/Отступление ·/).waitFor();
-  await page.getByText("Вернуться домой").click();
+  await page.getByRole("button",{name:"Вернуться домой",exact:true}).click();
   await returnDialog.waitFor();
   await returnDialog.getByRole("button",{name:"Открыть рюкзак",exact:true}).click();
   await returnDialog.waitFor({state:"detached"});

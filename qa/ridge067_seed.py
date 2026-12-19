@@ -15,7 +15,8 @@ async def main():
     decision=sys.argv[2]
     assert decision in ridge067.BRANCHES
     report_fixture = sys.argv[3:] == ["report"]
-    assert not sys.argv[3:] or report_fixture
+    mire_fixture = sys.argv[3:] == ["mire"]
+    assert not sys.argv[3:] or report_fixture or mire_fixture
     async with AsyncSessionLocal() as db:
         character=await db.get(Character,key)
         assert character is not None
@@ -28,6 +29,13 @@ async def main():
                        "receipt":{"mireOutcome":"A_FULL"}},
             mire063.KEY:{**mire063.initial(),"readyForNext":True,"atHut":True,"status":"complete",
                          "decision":decision,"defeated":[mire063.BOSS],"rewardStatus":"granted"}}
+        if mire_fixture:
+            # Legacy, pre-investigation save for the signed chapter HUD smoke only.
+            values = dict(character.narrative)
+            del values[mire063.KEY]
+            character.narrative = values
+            character.hp = 47
+            character.stamina = 63
         if report_fixture:
             state=ridge067.initial(decision)
             state.update(step="report",revision=67,choice="silent",bossDefeated=True)

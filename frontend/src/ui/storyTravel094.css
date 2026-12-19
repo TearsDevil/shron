@@ -1,0 +1,125 @@
+/* Journey styling for the two story controllers. Leave combat choreography and
+   prep unchanged; loading/retry and old saved chapter stages still work. */
+.story-travel094{
+ --story-safe-start:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px),var(--tg-content-safe-area-inset-left,0px));
+ --story-safe-end:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px),var(--tg-content-safe-area-inset-right,0px));
+ --story-safe-top:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));
+ --story-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px));
+ --story-gilt:#ddbb79;
+ --story-shade:#101710;
+}
+.mire-shell.story-travel094[data-view=prep],
+.ridge-journey.story-travel094[data-combat=false]{
+ position:relative;isolation:isolate;
+ height:var(--tg-viewport-stable-height,100dvh);min-height:0;
+}
+.story-travel094:is([data-chapter094=trail],[data-chapter094=resolution])::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,#071009e6 0%,#0710096b 19%,transparent 42%,#0a130adc 63%,#101510fc 100%);
+}
+.mire-shell.story-travel094[data-view=prep]>.travel081-stage{
+ position:fixed;inset:0;z-index:-2;
+}
+.ridge-journey.story-travel094[data-combat=false]>.travel081-stage{z-index:-2}
+.ridge-journey.story-travel094>header{
+ padding:calc(7px + var(--story-safe-top)) calc(12px + var(--story-safe-end)) 7px calc(12px + var(--story-safe-start));
+ background:linear-gradient(#121a1bf7,#121a1baf);
+}
+.ridge-journey.story-travel094>.ridge-body{
+ padding-inline:calc(10px + var(--story-safe-start)) calc(10px + var(--story-safe-end));
+ padding-bottom:calc(8px + var(--story-safe-bottom));
+}
+.mire-shell.story-travel094[data-view=prep] .mire-book{
+ padding-inline:calc(10px + var(--story-safe-start)) calc(10px + var(--story-safe-end));
+}
+.story-travel094:is([data-chapter094=trail],[data-chapter094=resolution]) > :is(.ridge-body,.mire-book){
+ background:none!important;box-shadow:none;
+}
+.story-travel094[data-chapter094=trail] .mire-cover{
+ min-height:clamp(124px,25svh,228px);padding:10px 4px 7px;
+ background:none;border:0;border-bottom:1px solid #cbb78366;overflow:clip;
+}
+.story-travel094[data-chapter094=trail] .mire-cover::after{background:linear-gradient(transparent 8%,#0a130bd9)}
+.story-travel094[data-chapter094=trail] .mire-cover>div{z-index:1;align-self:end}
+.story-travel094[data-chapter094=trail] .mire-cover>img{z-index:0;opacity:.76;object-fit:contain;object-position:right center}
+.story-travel094[data-chapter094=trail] .mire-cover p{max-width:35ch;text-shadow:0 2px 6px #000}
+.story-travel094[data-chapter094=trail] .mire-cover h1{font-size:clamp(21px,5.9vw,29px)}
+.story-travel094[data-chapter094=trail] .combat-mast{background:linear-gradient(#141918de,#101a1166)}
+.story-travel094[data-chapter094=trail] .ridge-frame{
+ border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;
+}
+.story-travel094[data-chapter094=trail] .ridge-landscape{background:none;border-radius:6px;max-height:clamp(122px,22svh,175px)}
+.story-travel094[data-chapter094=trail] .ridge-landscape:not(:has(img)){display:none}
+.story-travel094[data-chapter094=trail] .ridge-art:not(.ridge-arena){background:none}
+.story-travel094[data-chapter094=trail] .ridge-art:not(.ridge-arena)::after,.story-travel094[data-chapter094=trail] .ridge-art:not(.ridge-arena) .ridge-terrain{display:none}
+.story-travel094[data-chapter094=trail] .ridge-frame[data-watch=true] .ridge-map{background:#121c22a8}
+.story-travel094[data-chapter094=trail] .ridge-map{
+ height:clamp(122px,22svh,175px);width:min(100%,324px);margin:0 auto;
+}
+.story-travel094[data-chapter094=trail] .ridge-caption{
+ border-bottom:1px solid #d6bd8b69;padding:5px 3px 8px;
+ background:linear-gradient(transparent,#101916b0);
+}
+.story-travel094[data-chapter094=trail] .ridge-caption p{font-size:14px;max-width:46ch}
+.story-travel094 .story094-stepper{
+ display:grid;grid-template-columns:repeat(var(--steps),1fr);gap:0;list-style:none;padding:0 2px;margin:0;
+ color:#f0d7a4;font:600 10px/1.2 system-ui,sans-serif;text-shadow:0 1px 5px #000;
+}
+.story094-stepper li{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;padding:1px 0 0}
+.story094-stepper li:not(:last-child)::after{content:"";position:absolute;top:6px;left:calc(50% + 6px);right:calc(-50% + 6px);border-top:1px dashed #c3ad747a}
+.story094-stepper li::before{content:"";width:8px;height:8px;background:#1a2b20;border:1px solid #a48f60;transform:rotate(45deg);border-radius:1px}
+.story094-stepper li[data-known=true]::before{background:#a78247}
+.story094-stepper li[aria-current=step]::before{background:#f6cb83;box-shadow:0 0 10px #e6b353be;outline:1px solid #ffdfa3}
+.story094-stepper li:not([aria-current]) span{visibility:hidden}
+.ridge-journey.story-travel094[data-chapter094=trail] .ridge-actions button,
+.mire-shell.story-travel094[data-chapter094=trail] .mire063-actions .mire-step{
+ border:1px solid #bb9c646b;border-radius:12px 4px 12px 4px;box-shadow:inset 0 0 0 2px #17201799;
+ background:linear-gradient(145deg,#4c442ddc,#161f19f0 70%);
+ color:#fce7bf;min-height:44px;
+}
+.mire-shell.story-travel094[data-chapter094=trail] .mire063-actions{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+}
+.mire-shell.story-travel094[data-chapter094=trail] .mire063-actions .mire-step{
+ grid-template-columns:29px minmax(0,1fr);gap:6px;padding:4px;font-size:13px;
+}
+.story-travel094[data-chapter094=trail] .mire-step i{display:none}
+.story-travel094[data-chapter094=trail] .mire-step-mark{width:26px;height:26px}
+.story-travel094[data-chapter094=trail] .mire-step-mark img{width:24px;height:24px}
+.story-travel094 .story094-context{
+ margin:1px 0 0;padding:0 4px;color:#f4dfba;
+}
+.story-travel094 .story094-context > summary{
+ min-height:44px;display:list-item;padding:12px 4px;box-sizing:border-box;cursor:pointer;font:600 13px/1.3 system-ui,sans-serif;
+}
+.story-travel094 .story094-context[open]{
+ background:linear-gradient(150deg,#1b261aeb,#141c18f5);outline:1px solid #bca77d66;border-radius:3px 10px 3px 10px;
+}
+.story-travel094 .story094-context > :not(summary){margin:0 4px 6px}
+.story-travel094 .story094-context summary:focus-visible{outline:2px solid #ffd78a;outline-offset:1px}
+.story-travel094[data-chapter094=resolution] .mire-cover{min-height:clamp(112px,23svh,180px)}
+.story-travel094[data-chapter094=resolution] .mire-cover:has(+.outcome084){min-height:0;background:none}
+@media (max-width:350px){
+ .story-travel094[data-chapter094=trail] .mire-step-mark{width:22px;height:22px}
+ .mire-shell.story-travel094[data-chapter094=trail] .mire063-actions .mire-step{grid-template-columns:23px minmax(0,1fr);line-height:1.13}
+}
+.story094-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;color:#ffe4b4;font:600 11px/1.2 system-ui,sans-serif}
+.story094-vitals>div{display:grid;grid-template-columns:12px minmax(0,1fr) min-content;gap:4px;align-items:center;padding:3px 6px;border-radius:20px;background:#101b15e8}
+.story094-vitals span{text-align:center}.story094-vitals b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.story094-vitals progress{width:100%;height:6px;accent-color:#e8a263}
+.story094-vitals>div:first-child progress{accent-color:#d78066}
+.story-travel094[data-chapter094=trail] .mire-journal{padding:3px 0;border:0;background:#111b13c9;box-shadow:none}
+.story-travel094[data-chapter094=trail] .mire-journal h2{margin:0 6px;color:#f1d8ae;font-size:15px}
+.story-travel094[data-chapter094=trail] .ridge-frame[data-encounter=true] .ridge-map{position:absolute;width:37%;align-self:start;left:2px;top:8px;max-height:100px}
+.story-travel094[data-chapter094=trail] .ridge-frame[data-encounter=true] .ridge-art{background:none}
+.story-travel094[data-chapter094=trail] .ridge-frame[data-encounter=true] .ridge-terrain{visibility:hidden}
+.story-travel094[data-chapter094=trail] .ridge-actions button small{color:#f7d893}
+.story-travel094[data-chapter094=trail] .ridge-actions button[data-ridge-action=home]{background:linear-gradient(145deg,#334b35d7,#162219ee)}
+.story-travel094 .inv080-story-trophy[data-granted=true]{
+ background:linear-gradient(92deg,#2c2613ef,#24271b9c),url("/assets/outcome084-private/outcome_rare_trophy.webp") center 48%/cover,#282419;
+}
+.story-travel094 .inv080-story-trophy[data-granted=true] img{filter:drop-shadow(0 3px 4px #0e0904)}
+@media(prefers-reduced-motion:no-preference){
+ .story-travel094[data-chapter094=trail] .ridge-caption{animation:story094-arrive .22s ease-out both}
+}
+@keyframes story094-arrive{from{opacity:.66;transform:translateY(3px)}to{opacity:1;transform:none}}

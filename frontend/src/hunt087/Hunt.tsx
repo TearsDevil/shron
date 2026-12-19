@@ -15,10 +15,11 @@ import {RidgeTerrain} from "../ridge067/RidgeArt";
 import "../combat061/combat.css";
 import "../ridge067/ridge.css";
 import "./hunt.css";
+import "./hunt095.css";
+import {TravelIcon,type TrailIconName} from "../ui/TrailIcon095";
 
 const poses=new Set(["attack","heavy","guard","dodge","tonic","retreat","use"]);
 const mireEnemies=new Set(["bog_wraith","mavka","pilot_leech","pilot_marsh_hunter"]);
-const glyph:Record<string,string>={cautious:"◈",quick:"➶",ambush:"⚑",abort:"↶",attack:"⚔",heavy:"✦",guard:"⛨",dodge:"➳",retreat:"↶",use:"✚"};
 const gearSlots=[["MAIN_HAND","Оружие"],["OFF_HAND","Щит / свет"],["BODY","Броня"]] as const;
 function RidgeHero({preset,move,fallback}:{preset?:string;move?:ActionId;fallback:string}){
  const [failed,fail]=useState(false),[loaded,show]=useState(false);
@@ -31,6 +32,12 @@ function RidgeHero({preset,move,fallback}:{preset?:string;move?:ActionId;fallbac
     onLoad={()=>show(true)} onError={e=>{show(false);if(key!==fallback)fail(true);else e.currentTarget.hidden=true;}}/>
  </div>;
 }
+const trailPlan:Record<string,{title:string;hint:string;icon:TrailIconName}>={
+ cautious:{title:"Осмотр",hint:"Без перевеса",icon:"eye"},
+ quick:{title:"Погоня",hint:"Риск внезапной атаки",icon:"road"},
+ ambush:{title:"Засада",hint:"Перевес при удаче",icon:"blade"},
+ abort:{title:"Назад",hint:"Попытка засчитана",icon:"back"},
+};
 const paths:Record<string,string>={
  attack:"M6 17 20 3l1 4L9 19M5 15l6 6M3 21l4-4",heavy:"M5 20 17 8M12 5l4-3 6 6-3 4zM3 22l3-3",
  guard:"M12 3 21 7v5c0 4-4 7-9 9-5-2-9-5-9-9V7zM8 12l3 3 5-6",dodge:"M2 14h12M9 8l6 6-6 6M15 5h5m-2 0 2 2-2 2",
@@ -135,7 +142,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const landing=()=>status==="idle"||!state?onClose():void send("dismiss");
  const used=(id:string)=>kit.filter(x=>x===id).length;
  return <main className="hunt087" data-hunt087={status??"loading"} aria-label="Охота" aria-busy={busy}>
-  {!battle&&<JourneyStage land={region==="mire"?"swamp-path":"ridge-foot"} scene={region==="mire"?"rotting_marsh":"night_thicket"} preset={preset}/>}
+  {!battle&&<JourneyStage land={region==="mire"?"swamp-path":"ridge-foot"} scene={region==="mire"?"rotting_marsh":"night_thicket"} preset={preset} fallback={kitPreset}/>}
   <header className="hunt087-mast"><div><small>ОХОТА · {huntRegions[region]}</small><h1 ref={heading} tabIndex={-1}>{battle?.enemy.name??(status==="tracks"?"Свежие следы":"Охотничья тропа")}</h1></div>
    {(!status||status==="idle")&&<button type="button" onClick={landing} aria-label="Закрыть охоту">✕</button>}
   </header>
@@ -167,10 +174,23 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    <button type="button" className="hunt087-primary" data-hunt-action="start" disabled={locked||closed||!!state.blocked||!enemies.some(e=>e.id===enemy)}
      onClick={()=>void send("start",{enemyId:enemy,itemIds:kit})}>Выйти на след</button>
   </section>}
-  {state&&status==="tracks"&&<section className="hunt087-panel" aria-label="Следы добычи"><h2>{state.enemyName??foe?.name??"Как подойти?"}</h2>{state.note&&<p>{state.note}</p>}
-   <div className="hunt087-approaches">{state.approaches?.map(action=><button key={action.id} type="button" data-hunt-action={action.id}
-    disabled={locked||action.enabled===false} onClick={()=>void send(action.id)}>
-    <i aria-hidden="true">{glyph[action.id]??"◇"}</i><span><strong>{action.label}</strong><small>{action.description}{!!action.cost&&` · ${action.cost} сил`}</small></span></button>)}</div>
+  {state&&status==="tracks"&&<section className="hunt095-tracks" aria-label="Следы добычи">
+   <div className="hunt095-track-heading">
+    <h2>{state.enemyName??foe?.name??"Как подойти?"}</h2>
+    {state.note&&state.note!=="Впереди свежий след. Как подойти?"&&<p role="status">{state.note}</p>}
+   </div>
+   <div className="hunt087-approaches hunt095-actions">{state.approaches?.map(action=>{
+    const plan=trailPlan[action.id];
+    const reason=action.enabled===false?"Не хватает сил":"";
+    return <button key={action.id} type="button" data-hunt-action={action.id}
+     aria-label={[action.label,action.description,action.cost?`${action.cost} сил`:null,reason].filter(Boolean).join(" · ")}
+     disabled={locked||action.enabled===false} onClick={()=>void send(action.id)}>
+     <span className="hunt088-action-mark" aria-hidden="true"><TravelIcon name={plan?.icon??"eye"}/></span>
+     <strong>{plan?.title??action.label}</strong>
+     {typeof action.cost==="number"&&action.id!=="abort"&&<span className="hunt095-cost"><b aria-hidden="true">◆</b> {action.cost} сил</span>}
+     <small>{reason||plan?.hint||action.description}</small>
+    </button>;
+   })}</div>
   </section>}
   {state&&battle&&<>
    <div className="hunt087-theater combat-theater">

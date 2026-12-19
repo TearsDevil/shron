@@ -1,11 +1,11 @@
 {
-  "version": "0.7.8",
-  "name": "Живая карта долины",
-  "status": "integration_candidate_not_for_deploy_without_owner_approval",
+  "version": "0.7.9",
+  "name": "Живые путешествия",
+  "status": "integration_candidate_for_project_lead_acceptance_not_deployed",
   "revision": "0004_bestiary084",
-  "requires": "0.7.7",
-  "baseline_candidate": "1fb1b401280c67b347cc9dacf39a975bf4b9f5b6",
-  "changes": "Единая полноэкранная карта путешествий с компактными карточками, доступной экипировкой и существующей серверной прогрессией. Без нового баланса, схемы или механики боя.",
+  "requires": "0.7.8",
+  "baseline_candidate": "ceb22c444a6a5fab0a7529f6d6206866bfc80787",
+  "changes": "Полноэкранные путешествия, интерактивные события и серверная квитанция. Канонические карта, экономика, вероятности, правила боя и схема БД без изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

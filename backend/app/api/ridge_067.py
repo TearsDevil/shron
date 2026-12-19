@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.combat_061 import owned
 from app.api.hut import Database, UserId, load_character
-from app.api.mire_063 import gear_rows, here, require
+from app.api.mire_063 import gear_rows, here, require, story_vitals
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
@@ -131,7 +131,7 @@ def tracked_weapon(items, item_id):
                  and row.equipped_slot and row.quantity>0),None)
 
 
-def view(s, items, *, applied=False, mode="on"):
+def view(s, items, *, char, applied=False, mode="on"):
     _, burdened, windproof = worn(items)
     wx = s["weather"] or weather.initial_weather()
     hud = weather.weather_hud(wx,burdened=burdened,windproof=windproof)
@@ -155,10 +155,15 @@ def view(s, items, *, applied=False, mode="on"):
         body={"shelter":"За камнем. Звон слабее, но обходить дальше.",
               "ledge":"На уступе. Боковой обход ближе, полотно ветра открыто."}.get(s.get("battleApproach"),body)
     clues = [ch.CLUES.get(k,k) for k in s["clues"]]
+    # Reveal the current encounter only when the server offers its visible fight choice.
+    foe = s.get("encounter")
+    encounter = ({"id": foe, "name": fight.PROFILES[foe][0]}
+                 if foe in fight.PROFILES and any(row["id"] == "face" for row in allowed) else None)
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
             "objective":ch.GOALS[s["step"]],"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             "battle":fight.view(s["battle"]) if s["battle"] else None,
+            "vitals":story_vitals(char),"encounter":encounter,
             **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
             "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
@@ -172,7 +177,7 @@ async def get_state(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     mode = mode_for(db, raw)
     if not ch.branch(raw):
         raise HTTPException(404,"Заверши доклад после Гатейника")
-    return view(ch.copy_state(raw),await owned(db,char.id),mode=mode)
+    return view(ch.copy_state(raw),await owned(db,char.id),char=char,mode=mode)
 
 
 def after(s, step, foe=None):
@@ -203,7 +208,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     s = ch.copy_state(raw)
     items = await owned(db,char.id,lock=True)
     if body.revision < s["revision"]:
-        return view(s,items,mode=mode)
+        return view(s,items,char=char,mode=mode)
     require(body.revision==s["revision"],"Сверь состояние Кряжа")
     require(not raw.get("edge") and not mire063.away(raw),"Сначала заверши действующий поход")
     action = body.action
@@ -383,4 +388,4 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     await db.commit()
     if action in {"depart","resume","home"}:
         await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
-    return view(s,await owned(db,char.id),applied=True,mode=mode)
+    return view(s,await owned(db,char.id),char=char,applied=True,mode=mode)

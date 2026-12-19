@@ -1,0 +1,160 @@
+import {useEffect,useRef,useState,type ReactNode} from "react";
+import {Goods,Gauge,readable} from "./Artwork";
+import {mireOutcomes} from "./MireQuest";
+import {MireClueIcon,mireEncounterArt} from "./MireArt";
+import {EventPanel081} from "./Travel081";
+import leechPortrait from "../combat061/art/e3/pilot_leech-idle.webp";
+import "./journey094.css";
+
+export type JourneyEdge={
+ mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
+ paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
+ supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
+ bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
+ title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;visited:string[];notice:string;
+ enemy:number;energy:number;hp:number;key:boolean;bag:Record<string,{name:string;qty:number;rarity?:string}>;
+ event?:{id?:string;clueId?:string;description:string;title?:string;sign?:string;
+ choices:{id:string;label:string;stamina_cost:number;risk?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};
+};
+import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
+const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
+const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
+type Mode="road"|"event"|"enemy"|"return";
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
+ edge:JourneyEdge;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+}){
+ const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
+ const kitFocus=useRef<HTMLButtonElement>(null);
+ const mapFocus=useRef<HTMLButtonElement>(null);
+ const origin=useRef<HTMLButtonElement|null>(null);
+ const sheet=useRef<HTMLDialogElement>(null);
+ function showDrawer(kind:"kit"|"map"){
+   origin.current=(kind==="kit"?kitFocus:mapFocus).current;
+   setDrawer(kind);
+ }
+ const [changes,setChanges]=useState<string[]>([]);
+ const [found,setFound]=useState<{code:string;name:string;qty:number;rarity?:string}[]>([]);
+ const previous=useRef<{e:JourneyEdge;revision:number}>();
+ useEffect(()=>{
+   const old=previous.current;
+   previous.current={e,revision};
+   if(!old||revision===old.revision)return;
+   if(revision!==old.revision+1){setChanges([]);setFound([]);return;}
+   const deltas:string[]=[];
+   if(e.hp!==old.e.hp)deltas.push("Здоровье "+(e.hp>old.e.hp?"+":"−")+Math.abs(e.hp-old.e.hp));
+   if(e.energy!==old.e.energy)deltas.push("Силы "+(e.energy>old.e.energy?"+":"−")+Math.abs(e.energy-old.e.energy));
+   // Match gear only when identity is unambiguous in both snapshots.
+   for(const g of e.gear??[]){
+     const match=(old.e.gear??[]).filter(p=>p.name===g.name&&p.maximum===g.maximum);
+     if(match.length===1&&e.gear?.filter(p=>p.name===g.name).length===1&&match[0].now>g.now)
+       deltas.push((g.now===0?"Сломано: ":"Износ: ")+readable(g.name)+(g.now>0?" −"+(match[0].now-g.now):""));
+   }
+   const gained:typeof found=[];
+   for(const [code,item] of Object.entries(e.bag)){
+     const delta=item.qty-(old.e.bag[code]?.qty??0);
+     if(delta>0)gained.push({...item,code,qty:delta});
+   }
+   setChanges(deltas);setFound(gained);
+ },[e,revision]);
+ useEffect(()=>{
+   const node=sheet.current;
+   if(drawer&&node&&!node.open)node.showModal();
+   if(!drawer&&node?.open){node.close();origin.current?.focus();}
+ },[drawer]);
+ const mode:Mode=e.enemy>0?"enemy":e.event?"event":e.complete||e.mire==="return"?"return":"road";
+ const progress=e.limit&&e.solved!==undefined&& !e.mire?{value:e.solved,max:e.limit}:undefined;
+ const step=e.mire==="return"?2:e.mire==="pile"?1:e.mire==="approach"?0:undefined;
+ const hazards=[e.sick?"Отравление":null,e.bleed?"Кровотечение":null,e.wounds?"Раны: "+e.wounds:null,e.curse?"Проклятие: "+e.curse:null].filter(Boolean);
+ const loot=Object.entries(e.bag);
+ const home=e.mire?"mire:return":"home";
+ const homeLabel="Вернуться домой";
+ function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false){
+   const entries=Object.entries(supplies);
+   const missing=entries.some(([code,qty])=>(e.stock?.[code]??0)<qty);
+   const disabled=reason||(cost>e.energy?"Не хватает сил":missing?"Не хватает припасов":"");
+   const tag=id.startsWith("path:")||id==="mire:approach"?"path":id===home?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined;
+   return <button type="button" className="journey-choice travel094-action" data-lite={lite||undefined} data-primary={primary||undefined} key={id}
+     data-journey-action={tag} data-travel094-action={id} disabled={busy||!!disabled} onClick={()=>send(id)}>
+     <span className="travel094-medallion" aria-hidden="true"><TravelIcon name={icon}/></span>
+     <span className="travel095-action-copy"><strong>{label}</strong>
+       {(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
+         {cost>0&&<b aria-label={cost+" сил"}>◆ {cost} сил</b>}
+         {entries.map(([code,qty])=><b key={code} className="travel095-cost-item"><Goods code={code}/> ×{qty}</b>)}
+         {requirements?.map(tool=><b key={tool}>{tool}</b>)}
+         {disabled&&<span>{readable(disabled)}</span>}
+       </small>}
+     </span>
+   </button>
+ }
+ const transitions:ReactNode=mode==="enemy"?action("strike","Ударить","blade",2,{},undefined,undefined,true):
+   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true)):
+   mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,"Идти · "+p.name,"road",e.step,{},undefined,undefined,true)):
+   e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):
+   places.map((id,i)=>action(id,labels[i],"road",3,{},e.visited.includes(id)?"Уже осмотрено":undefined,undefined,true)):null;
+ // Only one ordinary-region encounter has an unambiguous existing creature portrait.
+ const portrait=e.enemyName==="болотные пиявочники"?leechPortrait:undefined;
+ const mapTitle="Карта текущего пути";
+ const kitTitle="Снаряжение и припасы";
+ const meter=progress?<><progress className="trip-progress" aria-label="Пройдено решений" value={progress.value} max={progress.max}/><b>{progress.value}/{progress.max}</b></>:
+   step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
+   <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
+ return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
+    data-travel094-mode={mode} aria-label="Путешествие">
+   <div className="travel094-hud">
+     <div><small>{e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
+     <nav className="travel095-tools" aria-label="Путевые инструменты">
+       <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
+       <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
+         <TravelIcon name="bag"/>{loot.length>0&&<b>{loot.length}</b>}</button>
+     </nav>
+     <div className="travel095-pulse">
+       <div className="travel094-vitals"><Gauge type="heart" value={e.hp} max={maxHP}/><Gauge type="energy" value={e.energy} max={maxEnergy}/></div>
+       <div className="travel094-progress">{meter}</div>
+     </div>
+   </div>
+   <div className="travel094-view" key={e.event?.id??e.event?.title??mode}>
+     {mode==="event"&&e.event&&<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.scene} priority={mireEncounterArt(e.event.id)}>
+       {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
+     </EventPanel081>}
+     {mode==="enemy"&&<div className="travel094-encounter">
+       {portrait?<img alt="" src={portrait} decoding="async"/>:<span className="travel094-medallion"><TravelIcon name="blade"/></span>}
+       <strong>{e.enemyName||"Шишига"}</strong><small aria-label={"Здоровье врага: "+e.enemy}>♥ {e.enemy}</small>
+     </div>}
+   </div>
+   <div className="travel094-deck">
+     {found.length>0&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
+     {(hazards.length>0||e.notice||changes.length>0||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
+       {mode==="return"&&<h3>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":"Маршрут пройден"}</h3>}
+       {e.notice&&<span>{readable(e.notice)}</span>}
+       {!e.notice&&mode==="road"&&!e.paths?.length&&(e.road||e.exhausted)&&<span>{e.exhausted&&e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</span>}
+       {(changes.length>0||hazards.length>0)&&<small>{[...hazards,...changes].join(" · ")}</small>}
+     </div>}
+     <div className="travel095-dock">
+     <div className="trail-choices travel094-actions">{transitions}
+       {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
+     </div>
+     <div className="travel094-exits">
+       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat","Отступить","back",0,{},undefined,undefined,false,true)}
+       {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return",mode!=="return")}
+     </div>
+   </div></div>
+   <dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setDrawer(null)}} aria-label={drawer==="map"?mapTitle:kitTitle}>
+     <div className="travel094-kit-head"><h3>{drawer==="map"?mapTitle:kitTitle}</h3><button type="button" className="travel094-bag" autoFocus onClick={()=>setDrawer(null)} aria-label={drawer==="map"?"Закрыть карту пути":"Закрыть снаряжение"}><TravelIcon name="close"/></button></div>
+     {drawer==="map"?<div className="travel094-kit-scroll travel095-map">
+       <p><TravelIcon name="road"/> {e.title||"Заросшая опушка"}</p>
+       {step!==undefined?<ol aria-label="Этапы старой гати">{["Подход","Свая","Возвращение"].map((stage,i)=><li data-passed={i<step||undefined} aria-current={i===step?"step":undefined} key={stage}>{i<=step?stage:"Дальше по гати"}</li>)}</ol>:
+        progress?<ol aria-label="Участки маршрута">{Array.from({length:progress.max},(_,i)=><li aria-label={"Участок "+(i+1)} data-passed={i<progress.value||undefined} aria-current={i===progress.value?"step":undefined} key={i}/>)}</ol>:<p>Осмотрено мест: <b>{e.visited.length}</b></p>}
+       {!!e.paths?.length&&<p>Доступные тропы: {e.paths.map(path=>path.name).join(" · ")}</p>}
+     </div>:<div className="travel094-kit-scroll">
+       {!!e.gear?.length&&<ul>{e.gear.map((g,i)=><li key={i}>{g.name}<Gauge type="wear" value={g.now} max={g.maximum}/></li>)}</ul>}
+       {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
+       {!!e.gear?.some(i=>i.now<i.maximum)&&action("mend","Подлатать","blade",0,{iron_strip:1})}
+       {e.supplies?.map(i=>action("use:"+i.id,i.name,"bag"))}
+       {Object.entries(e.stock??{}).some(([,qty])=>qty>0)&&<ul className="travel094-loot" aria-label="Припасы">{Object.entries(e.stock??{}).filter(([,qty])=>qty>0).map(([id,qty])=><li key={id}><Goods code={id}/> ×{qty}</li>)}</ul>}
+       {(loot.length>0||e.key)&&<><h4>Походная добыча</h4><ul className="travel094-loot">
+       {e.key&&<li><Goods code="starosta_key"/> ×1</li>}
+       {loot.map(([id,item])=><li key={id}><Goods code={id} name={item.name} rarity={item.rarity}/> ×{item.qty}</li>)}</ul></>}
+     </div>}
+   </dialog>
+ </section>;
+}

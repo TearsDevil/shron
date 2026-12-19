@@ -260,7 +260,7 @@ def present(char, edge):
         visible["event"] = dict(id=event["id"],description=event["text"], title=event["title"],
             sign=" · ".join(event["danger_signs"]),
             choices=[dict(id=c["id"], label=c["label"], stamina_cost=cost(edge,c),
-                          risk=warning(c,char.hp), supplies=c["action_cost"].get("supplies", {}))
+                          supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
     return visible
 
@@ -276,6 +276,19 @@ def lose(bag, ratio):
         if item["qty"] <= 0:
             bag.pop(code)
     return lost
+
+
+def journey_spend(edge, code, qty):
+    if edge and (totals := edge.get("journey094")) is not None and qty > 0:
+        spent = totals["spent"]
+        spent[code] = spent.get(code, 0) + qty
+
+
+def journey_vitals(edge, before, char, *, defeated=False):
+    if (totals := edge.get("journey094")) is not None:
+        totals["hpLost"] += max(0, before[0] - (0 if defeated else max(0, char.hp)))
+        totals["staminaSpent"] += max(0, before[1] - char.stamina)
+    return totals
 
 
 async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_house=None):
@@ -318,6 +331,10 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         "revision": raw.get("revision", 0) + 1, "location": title, "loot": granted,
         "defeated": defeated, "lostOnReturn": lost_on_return,
         "credited": raw.get("road_count", 0) > roads_before,
+        "journey": {
+            "visited": len(edge["visited"]),
+            **({k: edge[k] for k in ("solved", "limit")} if "region" in edge and not edge.get("mire") else {}),
+        },
     }
     clue_id = None
     if edge.get("mire"):
@@ -344,7 +361,7 @@ def stock(items):
             for k in ("dry_branch","bast")}
 
 
-async def consume(db, items, supplies, optional=False):
+async def consume(db, items, supplies, optional=False, *, edge=None):
     counts = stock(items)
     for code, qty in supplies.items():
         check(optional or counts.get(code,0) >= qty, "Проверь припасы в сумке")
@@ -352,6 +369,7 @@ async def consume(db, items, supplies, optional=False):
             if item.template_code == code and item.category == ItemCategory.RESOURCE and qty and item.quantity:
                 take = min(item.quantity, qty)
                 item.quantity -= take
+                journey_spend(edge, code, take)
                 qty -= take
                 if item.quantity == 0:
                     await db.delete(item)
@@ -359,7 +377,7 @@ async def consume(db, items, supplies, optional=False):
 
 async def resolve(db, char, raw, edge, choice):
     items = await inventory(db, char)
-    await consume(db, items, choice["action_cost"].get("supplies", {}))
+    await consume(db, items, choice["action_cost"].get("supplies", {}), edge=edge)
     gear = [i for i in items if i.equipped_slot and i.durability > 0]
     _, armor, _, thrift = mastery.benefits(gear)
     options = choice["possible_outcomes"]
@@ -388,7 +406,7 @@ async def resolve(db, char, raw, edge, choice):
             item["qty"] += qty
             notes.append(f"{item['name']} +{qty}")
     if outcome.get("supplies_loss"):
-        await consume(db, items, outcome["supplies_loss"], True)
+        await consume(db, items, outcome["supplies_loss"], True, edge=edge)
     if outcome.get("loot_gain") and edge["area"] == "burnt_graveyard":
         roll = random.random()
         if roll < mastery.rules["iron_chance"]:
@@ -462,6 +480,7 @@ async def resolve(db, char, raw, edge, choice):
 async def advance(db, char, action, *, story_flags=(), mire_house=None):
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
+    before = (char.hp, char.stamina) if edge else None
     now = int(time.time())
     if not edge:
         check(raw.get("room","izba") == "izba", "Поднимись в сруб")
@@ -508,6 +527,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
             from app.domains.hut.service import compute_msk_cycle
             phase = compute_msk_cycle()[0].value.lower()
             edge = dict(area=area, phase=phase, visited=[], bag={}, event=None,
+                        journey094=dict(hpLost=0, staminaSpent=0, spent={}),
                         stock=stock(await inventory(db,char)), sick=bool(raw.get("poison")),
                         notice="По следам можно идти дальше. Возвращение бесплатно.")
             if raw.get("fever"):
@@ -552,6 +572,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
         event = random.choices(available,weights=[e["weight"] * (2 if e["id"] in stages else 1) for e in available])[0]
         edge["visited"].append(event["id"])
         edge.update(event=event["id"], notice="")
+    if before is not None:
+        totals = journey_vitals(edge, before, char, defeated=not raw.get("edge") and raw["return_summary"]["defeated"])
+        if totals is not None and not raw.get("edge"):
+            raw["return_summary"]["journey"].update(totals)
     raw.update(resident=True, revision=raw.get("revision",0)+1)
     char.narrative = raw
     await db.commit()
