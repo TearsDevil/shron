@@ -143,7 +143,7 @@ try {
   assert.equal(legacyPlayer.onboarding_step, 2);
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });
   assert.equal(guest.status(), 401);
-  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0003_last_hearth");
+  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0004_bestiary084");
   assert.deepEqual(errors, []);
   console.log("Mobile Chromium: single scene, fullscreen request, signed initData, WebSocket, stove; legacy character and migration verified");
 } finally {

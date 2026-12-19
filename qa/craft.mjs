@@ -898,7 +898,7 @@ try {
   assert.ok(frames.includes("HUT_SNAPSHOT"), JSON.stringify(frames));
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });
   assert.equal(guest.status(), 401);
-  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0003_last_hearth");
+  assert.equal((await (await page.request.get(url + "/ready")).json()).database_revision, "0004_bestiary084");
   if(process.argv[2]==="390" && process.env.GITHUB_ACTIONS==="true"){
     const {execFileSync}=await import("node:child_process");
     const {fileURLToPath}=await import("node:url");

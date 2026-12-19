@@ -1,9 +1,11 @@
-import {useEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {Goods,readable} from "./Artwork";
 import type {TraitCode} from "../types/game";
 import {MireClueIcon} from "./MireArt";
 import "../styles/chronicle.css";
+import {takeBestiaryLink} from "./bestiary084Link";
+const Bestiary084=lazy(()=>import("./Bestiary084"));
 
 const paths={
   story:"M3 19V5c4-2 7-1 9 2 2-3 5-4 9-2v14c-4-1-7-1-9 2-2-3-5-3-9-2Zm9-12v14M6 9c2-.2 3 .3 4 1M14 10c1-.7 2-1.2 4-1",
@@ -67,12 +69,15 @@ export function HutChronicle({lines}:{lines:string[]}){
  </details>;
 }
 
-const chapters=[["Записи","story"],["Характер","spark"],["Чертежи","craft"]] as const;
+const chapters=[["Записи","story"],["Характер","spark"],["Чертежи","craft"],["Бестиарий","watch"]] as const;
 export function ChronicleBookModal(){
+ const token=useGameStore(s=>s.token);
  const snapshot=useGameStore(s=>s.snapshot);
  const book=useGameStore(s=>s.craftingBook);
  const setActiveModal=useGameStore(s=>s.setActiveModal);
  const [chapter,setChapter]=useState(0);
+ const [enemy,chooseEnemy]=useState<string|null>();
+ useEffect(()=>{const linked=takeBestiaryLink();if(linked!==undefined){chooseEnemy(linked);setChapter(3);}},[]);
  const ref=useRef<HTMLDialogElement>(null);
  const page=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -96,12 +101,12 @@ export function ChronicleBookModal(){
     <div><small>Память героя</small><h2>Летопись</h2><p>{count} {entryNoun}</p></div>
     <button type="button" className="wax-close" aria-label="Закрыть" autoFocus onClick={close}>✕</button>
    </header>
-   <nav className="chronicle-tabs" aria-label="Разделы летописи">
+   <nav className="chronicle-tabs b084-tabs" style={{gridTemplateColumns:"repeat(4,minmax(0,1fr))"}} aria-label="Разделы летописи">
     {chapters.map(([name,icon],i)=><button key={name} type="button" aria-pressed={i===chapter}
       onClick={()=>setChapter(i)}><Sigil kind={icon}/>{name}</button>)}
    </nav>
    <section ref={page} className="chronicle-pages" aria-label={chapters[chapter][0]}>
-   {chapter===0?<Timeline entries={entries}/>:chapter===1?<dl className="chronicle-traits">
+   {chapter===3?<Suspense fallback={<p role="status">Открываем книгу…</p>}>{token&&<Bestiary084 token={token} viewer={me.id} requested={enemy}/>}</Suspense>:chapter===0?<Timeline entries={entries}/>:chapter===1?<dl className="chronicle-traits">
       {traits.map(([code,label,icon])=><div key={code}><dt><Sigil kind={icon}/>{label}</dt><dd>{me.traits?.[code]??0}</dd></div>)}
     </dl>:recipes.length?<ul className="chronicle-recipes">{recipes.map(r=><li key={r.recipe_code}><Goods code={r.recipe_code} name={r.name}/></li>)}</ul>:
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}

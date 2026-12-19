@@ -1,5 +1,6 @@
 import {inventoryTheme,isStoryTrophy} from "./InventoryArt080";
 import {useEffect,useRef,useState} from "react";
+import {Outcome084} from "./Outcome084";
 import {Goods} from "./Artwork";
 import "../styles/expedition-return.css";
 
@@ -38,6 +39,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
     A_FULL:"Добыта весть и сырьё", B_PARTIAL:"Ранение и часть добычи",
     C_RETREAT:"Отступление с гати", D_DEFEAT:"Поражение в трясине",
   } as Record<string,string>)[summary.mireOutcome]:injury?"Ранение":summary.loot.length?"Добыча доставлена":"Возврат без добычи";
+  const trophy=summary.loot.find(item=>item.quantity>0&&isStoryTrophy(item.code));
   async function openBag(){
     if(loading)return;
     setLoading(true);setFailed(false);
@@ -46,8 +48,10 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
   return <dialog ref={dialog} data-inventory-art={inventoryTheme} className={"return-dialog inv080 inv080-loot"+(injury?" return-injured":"")} aria-labelledby="return-title"
     onCancel={event=>{event.preventDefault();if(!loading)onClose()}}>
     <div className="return-card" data-skip-reveal={skipReveal}>
+      <Outcome084 kind={summary.defeated||summary.mireOutcome==="D_DEFEAT"?"defeat":summary.mireOutcome==="C_RETREAT"?"retreat":"home"} label={summary.location} compact/>
       <div className="return-heading"><span>{badge}</span><h2 id="return-title">Вернулся в схрон</h2><p>{summary.location}{summary.credited?" · Маршрут зачтён":""}</p></div>
       <div className="return-scroll">
+        {trophy&&<Outcome084 kind="trophy" trophy={trophy}/>}
         <section><h3>В рюкзаке</h3>
           {summary.loot.length?<ul className="return-loot">{summary.loot.map((item,index)=><li data-trophy={isStoryTrophy(item.code)} key={item.code} style={{animationDelay:Math.min(index,8)*65+"ms"}}>
             <Goods code={item.code} name={item.name}/><b>×{item.quantity}</b>{isStoryTrophy(item.code)&&<small>Сюжетный трофей</small>}
