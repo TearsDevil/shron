@@ -9,7 +9,7 @@ const names:Record<Land,string>={
  "ridge-foot":"ridge_foot","ridge-wind":"ridge_wind","ridge-tower":"ridge_belltower",
 };
 const stem=(id:string)=>"/assets/travel081-private/"+id+".webp";
-const safe=(value?:string)=>!!value&&/^[a-z0-9_]+$/.test(value);
+const safe=(value?:string):value is string=>!!value&&/^[a-z0-9_]+$/.test(value);
 export function edgeLand(area?:string,mire?:string,road?:boolean,region?:string):Land|undefined{
  if(mire==="approach")return "swamp-path";
  if(mire==="pile"||mire==="return")return "swamp-depths";
