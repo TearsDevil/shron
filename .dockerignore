@@ -7,3 +7,6 @@
 **/*.egg-info
 **/build
 frontend/dist
+
+# 081: staged review assets must not enter ordinary public builds.
+/frontend/public/assets/*-private/
