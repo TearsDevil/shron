@@ -151,6 +151,7 @@ def begin_combat(char, saved, items, approach, result):
         ridge_kit=kit, style=worn(items)[0], condition=max(0, weapon.durability) if weapon else 0,
         seed=saved["roll"])
     char.hp = battle["hp"]
+    char.stamina = battle["stamina"]
     saved.update(status="active", battle=battle, note={
         "forced":"След вывел прямо к противнику. Внезапный удар отнял до 4 здоровья.",
         "ambush":"Ты занял удобную позицию перед первым обменом ударами.",
