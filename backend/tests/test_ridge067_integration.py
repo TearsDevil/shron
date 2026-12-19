@@ -80,10 +80,17 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
             assert (await items_by_code(ss,id))["ridge_trail_marker"]==1
             v=await go(c,h,v,"resume")
         v=await go(c,h,v,action)
+    async def encyclopedia():
+        result = await c.get("/v084/bestiary", headers=h)
+        assert result.status_code == 200
+        return {entry["id"]: entry for entry in result.json()["entries"] if entry["known"]}
+    # Avoided foes and fictional old-save victories remain undiscovered.
+    assert await encyclopedia() == {}
     # First attempt safely retreats. The same saved clues remain on refresh and after resuming.
     v=await go(c,h,v,"prepare_boss")
     assert await get(c,h)=={**v,"applied":False}
     v=await go(c,h,v,"retreat")
+    assert (await encyclopedia())["deaf_bellringer"]["victory"] is False
     clues=v["clues"]
     v=await go(c,h,v,"home")
     assert v["step"]=="paused" and v["clues"]==clues
@@ -106,6 +113,7 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
             tactic="attack" if combat["player"]["stamina"]>=3 else "cover"
         v=await go(c,h,v,tactic)
     assert phases=={1,2,3} and v["step"]=="decision",v
+    assert (await encyclopedia())["deaf_bellringer"]["trophy"]["owned"] is False
     v=await go(c,h,v,"silent")
     v=await go(c,h,v,"home")
     assert v["consequence"]==ridge067.CONSEQUENCES[branch]
@@ -114,6 +122,7 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
     assert [a.status_code for a in r]==[200,200]
     assert sum(a.json()["applied"] for a in r)==1
     assert (await items_by_code(ss,id))[ridge067.TROPHY["code"]]==1
+    assert (await encyclopedia())["deaf_bellringer"]["trophy"]["owned"] is True
     async with ss() as db:
         char=await db.get(Character,id)
         assert char.narrative[mire063.KEY]==old
