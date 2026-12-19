@@ -44,7 +44,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check real-clock configuration before starting game
+      - name: Check normal configuration and focused contracts
+        env:
+          SHRON_RELEASE_IDLE_BUDGET: "10800"
         run: |
           node qa/mire064_natural.mjs --check-config
           node --test qa/ridge070_natural_contract.mjs qa/ridge071_natural_preflight.mjs
