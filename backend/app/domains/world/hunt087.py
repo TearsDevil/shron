@@ -34,12 +34,12 @@ REWARDS = {
     "bog_wraith": ("bog_oak", "Морёный дуб"),
     "mavka": ("bast", "Лыко"),
     "pilot_leech": ("marsh_slime", "Болотная слизь"),
-    "pilot_marsh_hunter": ("bast", "Лыко"),
-    "slope_wolf": ("dry_branch", "Сухой сук"),
-    "bell_raven": ("bast", "Лыко"),
-    "boundary_guard": ("dry_branch", "Сухой сук"),
-    "frost_wanderer": ("bast", "Лыко"),
-    "lost_watchman": ("dry_branch", "Сухой сук"),
+    "pilot_marsh_hunter": ("bone_splinters", "Костяные осколки"),
+    "slope_wolf": ("wolf_sinew", "Волчья жила"),
+    "bell_raven": ("bone_splinters", "Костяные осколки"),
+    "boundary_guard": ("scrap_metal", "Лом"),
+    "frost_wanderer": ("rags", "Ветошь"),
+    "lost_watchman": ("rusty_nails", "Ржавые гвозди"),
 }
 REGIONS = {
     **{foe: "mire" for foe in mire063.VICTORY_LOOT},
