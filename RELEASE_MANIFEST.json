@@ -1,11 +1,11 @@
 {
-  "version": "0.7.7",
-  "name": "Охота и трофеи",
-  "status": "owner_approved_release",
+  "version": "0.7.8",
+  "name": "Живая карта долины",
+  "status": "integration_candidate_not_for_deploy_without_owner_approval",
   "revision": "0004_bestiary084",
-  "requires": "0.7.6",
-  "baseline_candidate": "4ae7a4aa0d272aa55b96b2fc31b5cbc258e4e7bd",
-  "changes": "Повторяемая охота в пройденных землях, тактика девяти противников, обычная добыча и девять охотничьих трофеев с отдельной гарантией по виду. Бестиарий и личная коллекция. Экспериментальная квота — десять попыток за московские сутки; новых рецептов и миграций нет.",
+  "requires": "0.7.7",
+  "baseline_candidate": "1fb1b401280c67b347cc9dacf39a975bf4b9f5b6",
+  "changes": "Единая полноэкранная карта путешествий с компактными карточками, доступной экипировкой и существующей серверной прогрессией. Без нового баланса, схемы или механики боя.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

@@ -7,7 +7,9 @@ import {chromium,request} from "playwright-core";
 const width=Number(process.argv[2]||390);
 const height={320:568,390:844,402:874}[width];
 assert.ok(height);
-const root="http://127.0.0.1:58000";
+const port=Number(process.env.SHRON_MIRE060_PORT||58000);
+assert.ok(Number.isInteger(port)&&port>1024&&port<65535);
+const root="http://127.0.0.1:"+port;
 const bot="123456:LOCAL_TEST_BOT";
 assert.equal(process.env.BOT_TOKEN,bot);
 const db=new URL(process.env.DATABASE_URL);
@@ -61,8 +63,10 @@ try {
  await npc.getByText(/На сапоге болотная слизь/).waitFor();
  await click("Что искать на гати?");
  await click("Собраться в Топь");
- await page.getByRole("region",{name:"Подготовка к старой гати"}).waitFor();
- await click("Выйти к старой гати");
+ const map=page.getByRole("dialog",{name:"Живая карта долины"});
+ await map.locator('[data-area-sheet="REG_045_ROTTEN_MIRE"]').waitFor();
+ assert.equal((await read()).edge,null);
+ await map.locator('[data-map-action="depart-mire-legacy"]').click();
  const forest=page.locator(".journey-scene");
  await forest.getByRole("button",{name:/Идти · Старая гать/}).click();
  await page.getByRole("heading",{name:"Осевшая гать и межевая свая"}).waitFor();
@@ -125,7 +129,7 @@ try {
    await click("Собраться в Топь");
    const retryTrip=page.waitForResponse(r=>r.url().endsWith("/v030/command")&&
      r.request().postDataJSON().action==="depart:mire");
-   await click("Выйти к старой гати");
+   await map.locator('[data-map-action="depart-mire-legacy"]').click();
    assert.equal((await retryTrip).status(),200);
    await forest.getByRole("button",{name:/Идти · Старая гать/}).waitFor();
    assert.equal((await read()).edge.mire,"approach");

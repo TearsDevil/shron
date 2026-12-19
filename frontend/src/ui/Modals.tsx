@@ -137,6 +137,13 @@ export const MapModal: React.FC = () => {
     </div>
   );
 };
+// Consumed after the existing bag mounts, so StrictMode can render twice
+// without losing the requested initial section.
+let equipment093=false;
+export function openEquipment093(){
+  equipment093=true;
+  useGameStore.getState().setActiveModal("BAG");
+}
 /* 3. Сумка персонажа (Инвентарь, экипировка, разбор на утиль) */
 export const BagModal: React.FC = () => {
   const snapshot = useGameStore((s) => s.snapshot);
@@ -146,7 +153,8 @@ export const BagModal: React.FC = () => {
   const [selected,select]=useState<string|null>(null);
   const inspection=React.useRef<HTMLDivElement>(null);
   useEffect(()=>{if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected]);
-  const [gear,wear]=useState(false);
+  const [gear,wear]=useState(()=>equipment093);
+  useEffect(()=>{equipment093=false},[]);
   const [busy,lock]=useState(false);
   const pending=React.useRef(false);
   const [category,setCategory]=useState("");

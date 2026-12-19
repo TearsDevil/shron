@@ -108,7 +108,7 @@ export function ChronicleBookModal(){
       onClick={()=>setChapter(i)}><Sigil kind={icon}/>{name}</button>)}
    </nav>
    <section ref={page} className="chronicle-pages" aria-label={chapters[chapter][0]}>
-   {chapter===0?<Timeline entries={entries}/>:chapter===1?<dl className="chronicle-traits">
+   {chapter===0?<><Timeline entries={entries}/><div data-travel-notes-093/></>:chapter===1?<dl className="chronicle-traits">
       {traits.map(([code,label,icon])=><div key={code}><dt><Sigil kind={icon}/>{label}</dt><dd>{me.traits?.[code]??0}</dd></div>)}
     </dl>:recipes.length?<ul className="chronicle-recipes">{recipes.map(r=><li key={r.recipe_code}><Goods code={r.recipe_code} name={r.name}/></li>)}</ul>:
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}

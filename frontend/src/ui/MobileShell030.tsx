@@ -1,13 +1,18 @@
+import {openWatch093} from "./Community";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {JourneyStage,EventPanel081,edgeLand} from "./Travel081";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {Talk} from "./Talk";
-import {MireConversation,MirePreparation,mireOutcomes,type Mire} from "./MireQuest";
+import {MireConversation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {BedRestModal,type BedRestState} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
-import { ExpeditionMap, recommendedRegion, type Region } from "./ExpeditionMap";
+import { gearNeed, recommendedRegion, type Region } from "./ExpeditionMap";
+import { openEquipment093 } from "./Modals";
+import { createPortal } from "react-dom";
+import type { MapAction,MapDestination } from "./LivingWorldMap078";
+import { world093Routes,world093Trails,world093TrailLoot,world093StoryArt } from "./world093Catalog";
 import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
@@ -66,6 +71,25 @@ export function MobileShell030() {
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const [worldMapOpen,setWorldMapOpen]=useState(false);
+  const [worldSelection,selectWorld]=useState<string>();
+  const returnFromKit=useRef(false);
+  const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
+  function openWorldMap(target?:string){
+    selectWorld(target);
+    performance.mark("shron-map:open");
+    warmWorldGround("high");
+    setWorldMapOpen(true);
+  }
+  function closeWorldMap(){
+    returnFromKit.current=false;
+    setWorldMapOpen(false);
+    selectWorld(undefined);
+  }
+  function prepareKit(){
+    returnFromKit.current=true;
+    setWorldMapOpen(false);
+    openEquipment093();
+  }
   const [huntState,saveHunt]=useState<HuntSnapshot>();
   const [huntRegion,showHunt]=useState<HuntRegion>();
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
@@ -95,7 +119,6 @@ export function MobileShell030() {
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
-  const [packing,prepare]=useState(false);
   const gate=useRef(false);
   const seq=useRef(0);
   const motion=useRef<Animation>();
@@ -125,7 +148,7 @@ export function MobileShell030() {
       if(ticket!==seq.current)return;
       apply(latest); fail("");
       if(latest.edge){
-        store().setActiveModal("NONE");prepare(false);
+        store().setActiveModal("NONE");closeWorldMap();
       }
       if(latest.done && !latest.edge){
         const before=store().snapshot;
@@ -203,7 +226,7 @@ export function MobileShell030() {
         await new Promise(resolve=>setTimeout(resolve,Math.ceil(length*3.5)));
       }
       if(ticket!==seq.current)return;
-      flushSync(()=>{walk(false);apply(next);if(next.edge || next.room!=="izba")prepare(false)});
+      flushSync(()=>{walk(false);apply(next);if(next.edge || next.room!=="izba")closeWorldMap()});
       motion.current?.cancel();motion.current=undefined;
       if(state.edge && !next.edge && next.receipt && !(next.returnSummary && next.returnSummary.revision>state.revision)){
         const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
@@ -211,13 +234,13 @@ export function MobileShell030() {
       }
       if(next.done && !next.edge){
         if(next.arrived===action && cabinNavigation.has(action)){
-          if(action==="door")prepare(true);
+          if(action==="door" && !pending.current)openWorldMap();
           else if(!pending.current){
             if(action==="bed_open"){showBedRestResult("");showBed(true)}
             const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[action as "bench"];
             if(modal)store().setActiveModal(modal);
           }
-          if(action!=="walk" && !pending.current)refreshCabin(ticket);
+          if(action!=="walk" && action!=="door" && !pending.current)refreshCabin(ticket);
           return;
         }
         const before=store().snapshot;
@@ -249,10 +272,10 @@ export function MobileShell030() {
     }
   }
   useEffect(()=>{
-    if(!packing || !state?.recover)return;
+    if(!worldMapOpen || !state?.recover)return;
     const id=window.setTimeout(()=>void sync(),state.recover*1000+100);
     return ()=>clearTimeout(id);
-  },[packing,state?.recover]);
+  },[worldMapOpen,state?.recover]);
   useEffect(()=>{
     if(!state?.done || state.edge || !house.hearth?.refresh)return;
     const timer=window.setTimeout(()=>{if(!document.hidden)void sync()},house.hearth.refresh*1000+100);
@@ -261,6 +284,25 @@ export function MobileShell030() {
   const cellarWorkbench=Boolean(state?.done && !state.edge && state.room==="cellar_1");
   useEffect(()=>{if(cellarWorkbench)void store().loadCraftingBook()},[cellarWorkbench,token,store]);
   const panel=useGameStore(s=>s.activeModal);
+  useEffect(()=>{
+    if(panel!=="NONE" || !returnFromKit.current)return;
+    returnFromKit.current=false;
+    if(state?.done && state.room==="izba" && !state.edge) {
+      // Retain the selected point; returning from the bag never enters a route.
+      setWorldMapOpen(true);
+    }
+  },[panel,state?.done,state?.room,state?.edge]);
+  useEffect(()=>{
+    if(panel!=="CHRONICLE"){setNotesMount(null);return;}
+    const refresh=()=>{
+      const next=document.querySelector<HTMLElement>("[data-travel-notes-093]");
+      setNotesMount(old=>old===next?old:next);
+    };
+    refresh();
+    const observer=new MutationObserver(refresh);
+    observer.observe(document.body,{childList:true,subtree:true});
+    return ()=>observer.disconnect();
+  },[panel]);
   useEffect(listen,[]);
   const prior=useRef(panel);
   useEffect(()=>{
@@ -312,7 +354,7 @@ export function MobileShell030() {
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
   function enterHunt(region:HuntRegion){
     if(busy||!huntState?.regions[region])return;
-    store().setActiveModal("NONE");setWorldMapOpen(false);showHunt(region);
+    store().setActiveModal("NONE");closeWorldMap();showHunt(region);
   }
   function leaveHunt(){
     showHunt(undefined);void sync();channel.current?.postMessage("sync");
@@ -326,7 +368,7 @@ export function MobileShell030() {
   },[mireScreen,state?.mireStory?.mustResume]);
   useEffect(()=>{
     if(openMire){
-      store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);prepare(false);showBed(false);
+      store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);closeWorldMap();showBed(false);
     }
   },[openMire]);
   const enterMire=()=>{if(!busy&&state?.mireStory?.canOpen)showMireScreen("open");};
@@ -342,6 +384,78 @@ export function MobileShell030() {
   }
   const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
     !state.edge && state.flags.includes("first_night_survived"));
+  const gear=player.inventory.filter(i=>i.equipped_slot && i.durability>0);
+  const kit={weapon:gear.some(i=>i.category==="WEAPON"&&i.template_code!=="knotted_cudgel"),armor:gear.some(i=>i.category==="ARMOR")};
+  const recoveryBlock=state?.recover?"Сначала восстановись у печи.":player.status!=="IDLE"?"Сначала заверши текущее дело.":"";
+  const warnings=[
+    state?.fever?"Лихорадка: расход сил на действия +25%.":"",
+    state?.alarm?"Пепельный звон: на погосте опаснее.":"",
+    state?.poison?"Яд: действия дороже на 1.":"",
+  ].filter(Boolean);
+  const primary=(id:string,label:string,act:()=>void):MapAction=>({id,label,action:act});
+  const bedAction=()=>primary("return-to-bed","К лежанке",()=>{closeWorldMap();void command("bed_open")});
+  const roads=state?.roads;
+  const destinations:MapDestination[]=[];
+  if(worldMapOpen && state && roads) {
+    const suggested=recommendedRegion(roads.regions,roads.completed);
+    const storyPoint=state.mire?.stage==="prepare"?world093Routes["Гнилая топь"]?.id:
+      state.ridgeStory?.canOpen&&!huntState?.regions.ridge?"belltower":
+      state.mireStory?.canOpen&&!huntState?.regions.mire?"swamp_gate":undefined;
+    for(const area of ["mire","ridge"] as const){
+      const art=world093StoryArt[area];
+      destinations.push({id:art.id,title:art.label,goal:!firstRoad&&storyPoint===art.id,image:art.cardArt,via:art.via});
+    }
+    roads.regions.forEach((place,index)=>{
+      const art=world093Routes[place.name]??{id:"road-"+index,label:place.name,x:.34+(index%3)*.15,y:.24+(index%5)*.11,
+        art:"/assets/world078-private/world_map_marker_available.webp",cardArt:"/assets/0510/forest.jpg",
+        short:"Неизведанная дорога долины.",via:"shelter"};
+      const need=gearNeed(place,kit);
+      const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
+      const frontier=Boolean(place.lock);
+      const storyLock=place.lock && roads.completed<(place.countNeeded??0)?
+        "Зачтено походов: "+roads.completed+" из "+place.countNeeded+".":place.lock;
+      const locked=storyLock || recoveryBlock || need;
+      const canEquip=!place.lock && !recoveryBlock && need;
+      const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
+        ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
+        :index!==suggested?primary("show-next-road","К доступной дороге",()=>selectWorld(world093Routes[roads.regions[suggested]?.name]?.id)):undefined;
+      const depart=(mode:number)=>void command("depart:road:"+index+":"+mode);
+      const alternatives=locked?[]:roads.formats.slice(1).map((format,n)=>primary("depart-road-"+(n+1),format.name+" · "+format.steps+" решений",()=>depart(n+1)));
+      if(legacyMire&&!locked)alternatives.unshift(primary("depart-road","В путь · обычный маршрут",()=>depart(0)));
+      const details=[
+        frontier?undefined:place.purpose, ...warnings,
+        place.countNeeded?"Зачтено маршрутов: "+roads.completed+" из "+place.countNeeded+".":"",
+        place.clueRequired?(place.clueFound?"След Хранителей найден.":"Ищи след Хранителей на Меже или Погосте."):"",
+        place.tier>=3?"Нужно исправное оружие лучше стартовой дубины.":"",
+        place.tier>=4?"Нужна исправная броня.":"",
+        ...(frontier?[]:(place.hints??[])),
+        legacyMire?"Проверь межевую сваю. Можно идти без редкого снаряжения, но свет и целая обувь помогут.":"",
+        ...(legacyMire?["Оружие, обувь и свет лучше проверить перед выходом."]:[]),
+      ].filter((line):line is string=>!!line);
+      destinations.push({
+        id:art.id,title:place.name,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,
+        intro:art.short,danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
+        goal:firstRoad||!storyPoint?index===suggested:storyPoint===art.id, side:!place.main,via:art.via,
+        primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
+          :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
+      });
+    });
+    for(const [index,[id,title]] of areas.entries()){
+      const art=world093Trails[id];
+      if(!art)continue;
+      const closed=index>=house.season_chapter?"В общине нужно открыть ярус "+(index+1)+".":"";
+      const locked=closed||recoveryBlock||(player.stamina<7?"Нужно хотя бы 7 сил.":"");
+      const raid=id==="burnt_graveyard"?"Жаровник":id==="ancient_sanctum"?"Леший-Костолом":undefined;
+      const community=()=>{closeWorldMap();store().setActiveModal("COMMUNITY")};
+      destinations.push({
+        id,title:id==="rotting_marsh"?"Ближняя тропа в Гнилую топь":title,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,intro:art.short,
+        danger:"Опасность зависит от события",loot:closed?undefined:world093TrailLoot[id],locked,side:true,via:art.via,
+        details:[...warnings,...(raid&&!closed?[raid+" · ночной рейд: Община → Дозор → Рейд."]:[])],
+        primary:closed?primary("open-floors","Открыть общину",community):(state.recover||player.stamina<7)?bedAction():locked?undefined:primary("depart-side","Выйти на тропу",()=>void command("depart:"+id)),
+        alternatives:raid&&!closed&&phase==="NIGHT"?[primary("raid:"+id,"Ночной рейд · "+raid,()=>{closeWorldMap();openWatch093()})]:[],
+      });
+    }
+  }
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
@@ -352,14 +466,15 @@ export function MobileShell030() {
   return <main aria-busy={busy} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
-      <LivingWorldMap token={token} home={()=>setWorldMapOpen(false)} trails={()=>{setWorldMapOpen(false);prepare(true);}} busy={busy}
+      <LivingWorldMap token={token} home={closeWorldMap} busy={busy}
+        destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
-        mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{setWorldMapOpen(false);enterMire();}}}
-        ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{setWorldMapOpen(false);enterRidge();}}}/>
+        mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
+        ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
-      meetElder={state.done&&state.room==="izba"&&state.mire&&!packing&&!returned&&panel==="NONE"&&!bedOpen&&!busy
+      meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={()=>void command(state.action)} />}
     {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
       <span aria-hidden="true" />
@@ -368,7 +483,7 @@ export function MobileShell030() {
     <header>
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
       <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>
-        <h2>{state?.edge?.title || (state?.edge?"Заросшая опушка":packing?"Перед дорогой":state?.title)}</h2>
+        <h2>{state?.edge?.title || (state?.edge?"Заросшая опушка":state?.title)}</h2>
         {(state?.done || state?.edge) && <small className="vitals">
           <Gauge type="heart" value={state?.edge?.hp ?? player.hp} max={player.max_hp}/>
           <Gauge type="energy" value={state?.edge?.energy ?? player.stamina} max={player.max_stamina}/>
@@ -380,7 +495,7 @@ export function MobileShell030() {
 
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
       mire={state.mire} voices={<VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>} busy={busy} send={command} close={()=>showMireTalk(false)}
-      pack={()=>{showMireTalk(false);prepare(true)}}
+      pack={()=>{showMireTalk(false);openWorldMap(world093Routes["Гнилая топь"]?.id)}}
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
       investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
@@ -391,47 +506,19 @@ export function MobileShell030() {
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
     {error && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
+    {notesMount && state?.done && !state.edge && state.roads && createPortal(
+      <div className="chronicle-journeys" role="group" aria-label="Путевые записи">
+        <h3>Путевые записи</h3>
+        <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
+        <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
+      </div>,notesMount)}
     {state?.edge ? <Forest edge={state.edge} send={command} busy={busy} activeTravel={state.done}/> : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
-    : state.done && packing ? <section className="story-panel prep expedition-panel journey-book">
-        <button className="dismiss" onClick={()=>prepare(false)}>Назад</button>
-        <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
-        {(state.fever || state.alarm || state.poison>0 || state.recover>0) && <aside className="expedition-warning" aria-label="Перед выходом" role="status">
-          {state.fever && <p>Лихорадка · расход сил на действия +25%</p>}
-          {state.alarm && <p>Пепельный звон · на погосте опаснее</p>}
-          {state.poison>0 && <p>Яд · ещё походов {state.poison}. Действия дороже на 1.</p>}
-          {state.recover>0 && <p>Рана заживает · {state.recover} с на момент проверки. Обнови у печи.</p>}
-        </aside>}
-        {state.ridgeStory?.canOpen&&<button type="button" className="story-action" onClick={enterRidge} disabled={busy}>Дорога на Сухой Кряж</button>}
-        {state.mireStory?.canOpen&&<button type="button" className="story-action" onClick={enterMire} disabled={busy}>Хозяин мёртвой гати</button>}
-        {state.mire?.stage==="prepare" && <MirePreparation player={player} busy={busy} recover={state.recover} send={command}/>}
-        {state.roads && <RoadsPanel roads={state.roads} locked={busy||state.recover>0} send={command}/>}
-        <ExpeditionFold title="В дорогу" preview="Снаряжение и припасы">
-          <p>Здоровье {player.hp}/{player.max_hp} · силы {player.stamina}/{player.max_stamina}</p>
-          {!player.inventory.some(i=>i.equipped_slot) && <p>Снаряжение не надето.</p>}
-          {player.inventory.filter(i=>i.equipped_slot).map(i=><p key={i.id}><Goods code={i.template_code} name={i.name}/> <Gauge value={i.durability} max={i.max_durability} type="wear"/></p>)}
-          <div className="loot">{["dry_branch","bast"].filter(code=>player.inventory.some(i=>i.template_code===code&&i.quantity>0)).map(code=><span key={code}><Goods code={code}/> ×{player.inventory.reduce((sum,i)=>sum+(i.template_code===code?i.quantity:0),0)}</span>)}</div>
-          {player.inventory.some(i=>i.category==="CONSUMABLE")?<><p>Расходники · использовать в сумке</p>
-            <div className="loot">{player.inventory.filter(i=>i.category==="CONSUMABLE").map(i=><span key={i.id}><Goods code={i.template_code} name={i.name}/> ×{i.quantity}</span>)}</div></>:<p>Расходников нет.</p>}
-          <p>Шаг · 3 силы. Поражение · −½ сырья и 2 мин отдыха.</p>
-        </ExpeditionFold>
-        {!!state.tracks?.length && <ExpeditionFold title="Сюжетные следы" preview={`Записей: ${state.tracks.length}`}>
-          <ul>{state.tracks.map(t=><li key={t}>{t}</li>)}</ul>
-        </ExpeditionFold>}
-        <div className="prep-actions">
-          <button disabled={busy} onClick={()=>command("rest")}>Отдохнуть{house.hearth?.seconds?" в тепле":""}</button>
-          <button onClick={()=>store().setActiveModal("BAG")}>Сменить снаряжение</button>
-        </div>
-        <h2>Ближние тропы</h2>
-        {areas.map(([id,title],i)=><button key={id} className="destination" disabled={busy||i>=house.season_chapter||state.recover>0||player.stamina<7}
-          onClick={()=>command("depart:"+id)}><img src={"/assets/042/"+signs[i]+".webp"} alt=""/> {title} · {["звери","яд","износ","раны"][i]}
-          {i>=house.season_chapter?" · нужен ярус "+(i+1):player.stamina<7?" · мало сил":""}</button>)}
-      </section>
     : state.done ? <footer className="home">{state.room==="izba" && <button className={"map"+(firstRoad?" first-road":"")}
-        onClick={()=>{performance.mark("shron-map:open");warmWorldGround("high");setWorldMapOpen(true);if(!firstRoad)void command("rest")}}>
+        onClick={()=>openWorldMap()}>
         {firstRoad?<><strong>Разведать Чернолесье</strong><small>Поручение Борислава</small></>:"Вылазка"}
       </button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
@@ -447,8 +534,7 @@ export function MobileShell030() {
   </main>
 }
 
-const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]];
-const signs=["tracks","marsh","ashes","idol"];
+const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]] as const;
 function ExpeditionFold({title,preview,children,expanded=false}:{
  title:string;preview?:string;children:React.ReactNode;expanded?:boolean;
 }){
@@ -457,36 +543,30 @@ function ExpeditionFold({title,preview,children,expanded=false}:{
    <div className="fold-content">{children}</div>
  </details>
 }
-function RoadsPanel({roads,locked,send}:{roads:Roads;locked:boolean;send:(action:string)=>void}){
- const [mode,select]=useState(0);
- const [region,pick]=useState(()=>recommendedRegion(roads.regions,roads.completed));
- const r=roads.regions[region], f=roads.formats[mode];
- const me=useGameStore(s=>s.snapshot!.me);
- const gear=me.inventory.filter(i=>i.equipped_slot);
- const weapon=gear.some(i=>i.category==="WEAPON"&&i.durability>0&&i.template_code!=="knotted_cudgel");
- const armor=gear.some(i=>i.category==="ARMOR"&&i.durability>0);
+function TravelFold({title,preview,children}:{title:string;preview?:string;children:React.ReactNode}){
+ return <details className="chronicle-entry">
+   <summary><span><strong>{title}</strong>{preview&&<small>{preview}</small>}</span><i aria-hidden="true"/></summary>
+   <div className="fold-content">{children}</div>
+ </details>;
+}
+function TravelNotes({roads,tracks,locked,send}:{roads:Roads;tracks?:string[];locked:boolean;send:(action:string)=>void}){
  const hints=roads.hints.length;
- const hintLabel=hints===1?"след":hints>=2&&hints<=4?"следа":"следов";
- return <div className="roads">
-   <ExpeditionMap regions={roads.regions} region={region} completed={roads.completed} gear={{weapon,armor}} pick={pick}>
-   <div className="road-options" role="group" aria-label="Длина пути">{roads.formats.map((item,i)=>
-     <button key={i} aria-pressed={mode===i} onClick={()=>select(i)}>{["Вылазка","Поход","Странствие","Путешествие"][i]} · {item.steps}</button>)}</div>
-   <small>{f.steps} решений · {f.camp?"привал за сухой сук":"без привала"} · путь сохранится</small>
-   <button className="depart-road" disabled={locked} onClick={()=>send("depart:road:"+region+":"+mode)}>В путь · {r.name}</button>
-   </ExpeditionMap>
-   {!!(roads.home.length+roads.hints.length+roads.finished.length+Number(!!roads.last)) && <div className="expedition-notes" role="group" aria-label="Путевые записи">
-     {roads.last && <ExpeditionFold key={roads.last} title="Последняя запись" preview={roads.last.split(" · ")[0]}>
-       <p>{roads.last}</p>
-     </ExpeditionFold>}
-     {!!(roads.hints.length+roads.finished.length) && <ExpeditionFold title="Нити судьбы" preview={`${roads.finished.length}/12 · ${hints} ${hintLabel}`}>
-       {!!roads.hints.length&&<ul className="expedition-story-list" aria-label="Следы">{roads.hints.map(h=><li key={h}>{h}</li>)}</ul>}
-       {!!roads.finished.length&&<ul className="expedition-story-list" aria-label="Завершено">{roads.finished.map(h=><li key={h}>✓ {h}</li>)}</ul>}
-     </ExpeditionFold>}
-     {roads.home.map(tale=><ExpeditionFold key={tale.title} title={tale.title} preview="История у очага">
-       <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
-     </ExpeditionFold>)}
-   </div>}
- </div>
+ const hintsWord=hints%100>=11&&hints%100<=14?"следов":hints%10===1?"след":hints%10>=2&&hints%10<=4?"следа":"следов";
+ return <>
+   {roads.last && <TravelFold key={roads.last} title="Последняя запись" preview={roads.last.split(" · ")[0]}>
+     <p>{roads.last}</p>
+   </TravelFold>}
+   {!!(roads.hints.length+roads.finished.length) && <TravelFold title="Нити судьбы" preview={roads.finished.length+"/12 · "+hints+" "+hintsWord}>
+     {!!roads.hints.length&&<ul className="expedition-story-list" aria-label="Следы">{roads.hints.map(h=><li key={h}>{h}</li>)}</ul>}
+     {!!roads.finished.length&&<ul className="expedition-story-list" aria-label="Завершено">{roads.finished.map(h=><li key={h}>✓ {h}</li>)}</ul>}
+   </TravelFold>}
+   {!!tracks?.length && <TravelFold title="Сюжетные следы" preview={"Записей: "+tracks.length}>
+     <ul>{tracks.map(t=><li key={t}>{t}</li>)}</ul>
+   </TravelFold>}
+   {roads.home.map(tale=><TravelFold key={tale.title} title={tale.title} preview="История у очага">
+     <p>{tale.text}</p>{tale.choices.map(c=><button key={c.id} disabled={locked} onClick={()=>send(c.id)}>{c.label}</button>)}
+   </TravelFold>)}
+ </>;
 }
 type Edge={mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;
