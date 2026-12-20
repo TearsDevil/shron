@@ -51,6 +51,8 @@ export function Provision125({book,disabled,lock}:{book:CraftingBook;disabled:bo
         </li>)}
       </ul>
       {row.lock?<p>{row.lock}</p>:row.resident?<p>По рецепту: {row.resident}</p>:null}
+      {row.practice132&&<p data-recipe-practice-132>{row.practice132.name}
+        {row.practice132.xp>0?" · опыт за изготовление +"+row.practice132.xp:" · высший ранг"}</p>}
       <GameButton tone="primary" className="iron-btn" disabled={disabled||!row.ready}
         onClick={()=>trophies.length?setConfirm(true):void prepare()}>Приготовить</GameButton>
       {confirm&&<GameConfirm title="Пустить трофей в дело?" description={trophies.map(m=>m.name+" ×"+m.quantity).join(", ")+". Трофей будет израсходован."}

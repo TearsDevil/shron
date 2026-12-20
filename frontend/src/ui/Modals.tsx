@@ -10,6 +10,7 @@ import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
 import {EquipmentHero097} from "./EquipmentHero097";
+import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
 import "./bag100.css";
 import type {InventoryItem} from "../types/game";
@@ -170,6 +171,7 @@ export const BagModal: React.FC = () => {
   const inventory=useGameStore(s=>s.snapshot?.me.inventory??emptyItems);
   const preset=useGameStore(s=>s.snapshot?.me.appearance?.preset);
   const gender=useGameStore(s=>s.snapshot?.me.gender);
+  const professions=useGameStore(s=>s.snapshot?.me.professions132);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const toggleEquip = useGameStore((s) => s.toggleEquip);
   const salvageItem = useGameStore((s) => s.salvageItem);
@@ -251,6 +253,7 @@ export const BagModal: React.FC = () => {
           </GameButton>;
         })}
       </div>
+      <ProfessionCard132 rows={professions}/>
       <div className="slot-caption"><strong>{slot?itemSlots[slot]:"Всё снаряжение"}</strong>{slot&&<GameButton onClick={()=>{filter("");reset()}}>Все вещи</GameButton>}</div></>:
       <div className="ui096-pack-tools">
         <nav className="inv080-categories" aria-label="Категория предметов">

@@ -7,9 +7,11 @@ from fastapi import HTTPException
 from app.core.config import settings
 from app.domains.world import hunt_trophies088
 from app.models.game import CharacterStatus, Item, ItemCategory, ItemRarity
+from . import mastery, professions132
 
 DATA = json.loads((settings.game_data_dir / "workshop_125.json").read_text(encoding="utf-8"))
 RECIPES = DATA["recipes"]
+PRACTICE_RECIPES = professions132.recipes(RECIPES)
 TROPHIES = {t.code: (foe, t.name) for foe, t in hunt_trophies088.TROPHIES.items()}
 GEAR = {ItemCategory.ARMOR, ItemCategory.WEAPON, ItemCategory.TOOL}
 PEOPLE = {"elder": "Борислав", "savvana": "Саввана", "velta": "Вельта"}
@@ -26,6 +28,15 @@ def endorsement(raw, who):
 
 
 def unlocked(char, entry, level):
+    job = entry.get("profession132")
+    if job:
+        from app.domains.world import mire063, ridge067
+
+        raw = char.narrative or {}
+        if raw.get("edge") or mire063.away(raw) or ridge067.away(raw):
+            return "Сначала вернись к верстаку"
+        if professions132.rank(char, job) < professions132.RECIPE_RANK:
+            return f"{mastery.rules['names'][job]} · ранг {professions132.RECIPE_RANK}"
     who = entry.get("resident")
     if who and not endorsement(char.narrative or {}, who):
         return f"Нужно доверие: {PEOPLE[who]}"
@@ -142,7 +153,7 @@ def book(char, cfg, level):
             legacy_uses.setdefault(code, []).append(recipe.name)
     receipts = []
     hints = {}
-    for code, row in RECIPES.items():
+    for code, row in (RECIPES | PRACTICE_RECIPES).items():
         out = cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
@@ -152,6 +163,10 @@ def book(char, cfg, level):
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
                              stats=out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
                              ready=not need and all(m["have"] >= m["quantity"] for m in mats)))
+        if job := row.get("profession132"):
+            xp = mastery.experience(char, job)
+            receipts[-1]["practice132"] = dict(name=mastery.rules["names"][job],
+                xp=min(professions132.PRACTICE_XP, max(0, mastery.thresholds[-1] - xp)))
         for k in row["cost"]:
             hints.setdefault(k, []).append(row["name"])
     for k in held:
@@ -169,7 +184,7 @@ def book(char, cfg, level):
 
 
 async def make(db, char, cfg, level, recipe_id):
-    row = RECIPES.get(recipe_id)
+    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id)
     if not row:
         raise HTTPException(404, "Такого рецепта нет")
     if why := unlocked(char, row, level):
@@ -179,11 +194,13 @@ async def make(db, char, cfg, level, recipe_id):
     result = []
     for _ in range(row.get("qty", 1)):
         # Consumers expect separate one-use items, not a stack. Keep canonical
-        # template IDs and baseline stats, no roll/perks/experience to farm.
+        # template IDs and baseline stats, without perk or rarity rolls.
         item = Item(owner_char_id=char.id, hut_id=char.hut_id, template_code=row["out"],
                     category=ItemCategory.CONSUMABLE, quantity=1, durability=1, max_durability=1,
                     quality_score=40, rarity=ItemRarity.COMMON,
                     genetics={"custom_name": recipe.name, "stats": dict(recipe.base_stats)})
         db.add(item)
         result.append(item)
+    if job := row.get("profession132"):
+        mastery.train(char, job, professions132.PRACTICE_XP)
     return result

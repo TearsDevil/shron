@@ -16,8 +16,8 @@ assert settings.bot_token == "123456:LOCAL_TEST_BOT" and ridge067.isolated(engin
 width = int(sys.argv[2])
 assert width in {320, 390, 402}
 mode = sys.argv[3]
-assert mode in {'hunt','boss','gatekeeper','skirmish','progression','choices','residents','asides','weather','secrets'}
-actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000,'choices':1700985000,'residents':1700986000,'asides':1700987000,'weather':1700988000,'secrets':1700989000}[mode] + width
+assert mode in {'hunt','boss','gatekeeper','skirmish','progression','choices','residents','asides','weather','secrets','mastery'}
+actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000,'choices':1700985000,'residents':1700986000,'asides':1700987000,'weather':1700988000,'secrets':1700989000,'mastery':1700990000}[mode] + width
 
 async def main():
     async with AsyncSessionLocal() as db:
@@ -92,7 +92,7 @@ async def main():
             char.status=CharacterStatus.EXPEDITION
             db.add(Item(hut_id=char.hut_id,owner_char_id=char.id,template_code="trail_ration",
                         category=ItemCategory.CONSUMABLE,quantity=1))
-        if mode in {"choices","asides","weather","secrets"}:
+        if mode in {"choices","asides","weather","secrets","mastery"}:
             from app.domains.world import expedition
             n = next(i for i, row in enumerate(expedition.regions) if row["id"] == "REG_045_BLACKWOODS")
             edge = dict(area="overgrown_edge", region=n, mode=0, limit=3, solved=1, camps=0, wounds=0,
@@ -104,6 +104,8 @@ async def main():
                 char.stamina = int(char.max_stamina*.20)
             if mode == "weather":
                 edge.update(asides129=True, weather130=True)
+            if mode == "mastery":
+                edge.update(secrets131=True, mastery132=True, solved=0, visited=[])
             if mode == "secrets":
                 from app.domains.world import secrets131
                 stages = secrets131.by_region["REG_045_BLACKWOODS"]["stages"]

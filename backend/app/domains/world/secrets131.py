@@ -2,7 +2,7 @@
 import json
 
 from app.core.config import settings
-from app.domains.crafting import mastery
+from app.domains.crafting import mastery, professions132
 
 PREFIX = "secret131:"
 OPEN = PREFIX + "open:"
@@ -35,6 +35,8 @@ def safe(edge):
 
 
 def approach(char, edge, stage, air):
+    if technique := professions132.technique(char, edge, stage):
+        return technique["hint"]
     for clue in stage.get("shortcuts", []):
         if (("origin" in clue and (getattr(char, "appearance", None) or {}).get("origin") == clue["origin"])
             or ("profession" in clue and mastery.level(mastery.experience(char, clue["profession"])) >= 2)
@@ -76,28 +78,34 @@ def current(raw, edge, region):
     return stage if stage and stage["id"] == opened.get("id") else None
 
 
-def available(stage):
-    return stage["riddle"]["choices"] if "riddle" in stage else [{"id": "inspect", "label": "Изучить находку"}]
+def available(stage, technique=None):
+    if "riddle" in stage:
+        return stage["riddle"]["choices"]
+    choices = [{"id": "inspect", "label": "Изучить находку"}]
+    if technique:
+        choices.append({"id": "technique132", "label": technique["label"]})
+    return choices
 
 
 def action_id(stage, answer):
     return PREFIX + stage["id"] + ":" + answer
 
 
-def present(edge, stage):
+def present(edge, stage, char=None):
     opened = edge[SCENE]
     prompt = stage.get("riddle", {}).get("prompt")
     description = " ".join(filter(None, (stage["description"], prompt, opened.get("hint"))))
     return dict(id="EVT_131_" + stage["id"].upper(), title=stage["trace"], description=description,
                 sign=opened.get("feedback"), choices=[
                     dict(id=action_id(stage, answer["id"]), label=answer["label"], stamina_cost=0)
-                    for answer in available(stage)])
+                    for answer in available(stage, professions132.technique(char, edge, stage))])
 
 
-def choose(raw, edge, stage, action):
+def choose(raw, edge, stage, action, char=None):
     from app.domains.world import survival
 
-    answer = next((answer for answer in available(stage) if action_id(stage, answer["id"]) == action), None)
+    technique = professions132.technique(char, edge, stage)
+    answer = next((answer for answer in available(stage, technique) if action_id(stage, answer["id"]) == action), None)
     survival.check(answer is not None, "Это действие недоступно")
     if "riddle" in stage and answer["id"] != stage["riddle"]["answer"]:
         edge[SCENE]["feedback"] = "Не сходится. Сверь метки с найденными записями."
@@ -108,4 +116,12 @@ def choose(raw, edge, stage, action):
     notice = "В летописи: " + stage["title"]
     if reward := stage.get("reward"):
         notice += " · В походную сумку: " + survival.add_material(edge, reward, 1)
+    if technique and answer["id"] == "technique132":
+        notice = technique["result"] + " " + notice
+    if char is not None and (job := professions132.field_job(edge, stage)):
+        before = mastery.experience(char, job)
+        mastery.train(char, job, professions132.FIELD_XP)
+        gained = mastery.experience(char, job) - before
+        if gained:
+            notice += f" · {mastery.rules['names'][job]} +{gained} опыта"
     edge["notice"] = notice

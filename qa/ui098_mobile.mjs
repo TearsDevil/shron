@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather","secrets"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather","secrets","mastery"].includes(focus));
 const heroine=process.env.SHRON_UI126==="1";
 const hunter=process.env.SHRON_UI127==="1";
 const output=process.env.SHRON_UI098_PROOF;
@@ -30,7 +30,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000,secrets:1700989000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000,secrets:1700989000,mastery:1700990000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -268,6 +268,55 @@ try{
      await page.locator(".home .map").waitFor();
      assert.equal(await page.locator(".shron129-aside").count(),0,"reload never replays a quip");
      watches.push({scene:"asides129",result:"real tap, resumed choice, retry, zero effects, existing quest and rare confirmed return"});
+   }finally{await close();}
+ }
+ if(focus==="mastery"){
+   const {page,read,headers,close,geometry,act}=await fixture("mastery");
+   const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
+   const offer="secret131:open:resin_note", technique="secret131:resin_note:technique132";
+   const xp=async()=> (await read("/hut/snapshot")).me.professions132.find(x=>x.id==="hunter").xp;
+   try{
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     const old=await read(path+"/snapshot");
+     assert.equal(old.edge.solved,0);
+     assert.equal(old.edge.secret131.id,offer);
+     assert.equal(await xp(),8);
+     await action(offer).scrollIntoViewIfNeeded();
+     await geometry(action(offer));
+     const opened=await act(path,action(offer),offer);
+     assert.match(opened.edge.event.description,/хвою/i);
+     await action(technique).scrollIntoViewIfNeeded();
+     await geometry(action(technique));
+     const [played,retry]=await Promise.all([
+       act(path,action(technique),technique),api.post(path+"/command",{headers,data:{action:technique,revision:opened.revision}})
+     ]);
+     assert.equal(retry.status(),200,await retry.text());
+     assert.equal((await retry.json()).revision,played.revision);
+     assert.equal(played.revision,opened.revision+1);
+     assert.equal(played.edge.solved,0);
+     assert.deepEqual(played.edge.bag,{});
+     assert.equal(await xp(),10);
+     await page.reload({waitUntil:"domcontentloaded"});
+     await act(path,action("home"),"home");
+     const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
+     await receipt.getByRole("button",{name:"Закрыть",exact:true}).click();
+     const before=await read(path+"/snapshot");
+     await page.locator('[data-resident124="elder"]').click();
+     const dialogue=page.locator("dialog.voices072-dialog[open]");
+     const topic=dialogue.locator('[data-resident-practice-132="hunter"]');
+     await topic.locator("summary").click();
+     await topic.getByText(/разок оглянись/i).waitFor();
+     await dialogue.getByRole("button",{name:"Закрыть",exact:true}).click();
+     assert.equal((await read(path+"/snapshot")).revision,before.revision);
+     await page.getByRole("button",{name:"Сумка",exact:true}).click();
+     await page.getByRole("button",{name:"Снаряжение",exact:true}).click();
+     const card=page.locator("[data-professions-132]");
+     await card.locator("summary").scrollIntoViewIfNeeded();
+     await geometry(card.locator("summary"));
+     await card.locator("summary").click();
+     assert.equal(await card.locator("[data-profession-132]").count(),7);
+     await card.locator('[data-profession-132="hunter"]').getByText("10/20 опыта").waitFor();
+     watches.push({scene:"mastery132",result:"real early trace, one-time practice after concurrent replay, NPC dialogue, all seven professions in equipment"});
    }finally{await close();}
  }
  if(focus==="secrets"){

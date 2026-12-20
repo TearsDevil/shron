@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.combat import sandbox_061 as combat
+from app.domains.world import weather130
 from app.models.game import Character, Item
 from .test_package5_integration import test_client
 
@@ -117,6 +118,10 @@ async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolatio
     client, sessions = test_client
     monkeypatch.setattr(settings, "app_env", "development")
     monkeypatch.setattr(settings, "enable_combat_061", True)
+    # Compare complete story snapshots, but keep the independent cosmetic
+    # clock fixed so crossing a wall-clock second does not look like a write.
+    air = weather130.Conditions("day", "clear", 300, 123)
+    monkeypatch.setattr(weather130, "conditions", lambda: air)
     character_id, headers = await login(client)
     _, other_headers = await login(client)
     # Legacy residents without prior narrative must remain onboarded after

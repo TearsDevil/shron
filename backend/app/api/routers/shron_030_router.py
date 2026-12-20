@@ -1,3 +1,4 @@
+from app.domains.crafting import professions132
 from app.domains.narrative import residents124
 from app.domains.world import hunt087, mire060, mire063, ridge067, survival, weather130
 from app.domains.world.edge import advance, present
@@ -102,6 +103,9 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
         residents = residents124.view(raw)
         result["chronicleBook"]["relationships"] = residents124.relationships(residents)
         if residents124.can_talk(char, raw, done=True, room=result["room"], active=result["edge"]):
+            for resident in residents:
+                if topics := professions132.topics(char, resident["id"]):
+                    resident["practice132"] = topics
             result["residents124"] = residents
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
