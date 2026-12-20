@@ -8,7 +8,8 @@ import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
 import {buildLiving117,livingPlayback117,paintLiving117,visual117,liveEnemy119,type LiveEnemy119,type LivingCue} from "./living117";
-import {loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
+import {heroinePose120} from "./heroine120";
+import {wardrobePath118,loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
 type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
 
@@ -260,15 +261,16 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        const look=visual117&&current.fullScene&&(current.active||current.result)?current.livingLook:null;
        const wanted=look?key118(look):"";
        const allow=essential&&optionalWarm();
-       if(allow&&look&&wardrobeRequested!==look.model){
-         wardrobeRequested=look.model;wardrobe=null;
-         void loadWardrobe118(pixi,load,look.model).then(data=>{if(!closed&&wardrobeRequested===look.model)wardrobe=data;});
+       const atlas=look?wardrobePath118(look)??"":"";
+       if(allow&&look&&atlas&&wardrobeRequested!==atlas){
+         wardrobeRequested=atlas;wardrobe=null;
+         void loadWardrobe118(pixi,load,look).then(data=>{if(!closed&&wardrobeRequested===atlas)wardrobe=data;});
        }
        if(dressingRequested!==wanted){
          // After the server confirms a break, show the previous weapon
          // only during its last strike, and switch to fists on recovery.
          const old=previousKit, cue=current.livingCue;
-         if(old?.look.weapon&&look&&!look.weapon&&cue&&cue.events.some(e=>e.type==="wear"&&e.slot==="weapon"&&e.after===0&&e.code===old.look.weapon)){
+         if(old?.look.weapon&&look&&wardrobePath118(old.look)===atlas&&!look.weapon&&cue&&cue.events.some(e=>e.type==="wear"&&e.slot==="weapon"&&e.after===0&&e.code===old.look.weapon)){
            brokenBeat={key:cue.key,...old};
          }
          dressingRequested="";
@@ -278,12 +280,12 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
            void loadProps118(look,load).then(data=>{if(!closed&&wanted===dressingRequested)dressing=data;});
          }
        }
-       const breakShown=brokenBeat&&brokenBeat.key===cueKey&&now-cueAt<(current.livingCue?.action==="heavy"?560:320)&&!reduce.matches?brokenBeat:undefined;
+       const breakShown=brokenBeat&&wardrobePath118(brokenBeat.look)===atlas&&brokenBeat.key===cueKey&&now-cueAt<(current.livingCue?.action==="heavy"?560:320)&&!reduce.matches?brokenBeat:undefined;
        const paintLook=breakShown?.look??look,paintProps=breakShown?.props??dressing;
        const paintKey=paintLook?key118(paintLook):"";
        if(look&&dressing?.key===wanted)previousKit={look,props:dressing};
        else if(!look)previousKit=undefined;
-       const wearing=!!(paintLook&&wardrobe&&paintProps?.key===paintKey);
+       const wearing=!!(paintLook&&atlas&&wardrobeRequested===atlas&&wardrobe&&paintProps?.key===paintKey);
        const heroLive=wearing||useHero&&!!d6,foeLive=!!foePack;
        layeredHero.visible=wearing;
        movingHero.visible=heroLive&&!wearing; movingFoe.visible=foeLive;
@@ -314,7 +316,9 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
          if(wearing&&wardrobe&&paintLook&&paintProps){
            stance118??=paintLook.family==="fist"?28:paintLook.family==="pierce"?-13:0;
            const ox118=ox+stance118*k;
-           paint118(clothing,wardrobe,paintLook,paintProps,timing.hero,clock(timing.phaseHero),ox118,oy,k,reduce.matches);
+           const pose=paintLook.model==="female"?heroinePose120(timing.hero,current.livingCue?.action,timing.healFlash!==Infinity,elapsed):timing.hero;
+           const age=pose==="heal"?elapsed-160:timing.phaseHero;
+           paint118(clothing,wardrobe,paintLook,paintProps,pose,clock(age),ox118,oy,k,reduce.matches);
            heroShade.visible=true;heroShade.position.set(ox118+450*k,oy+591*k);
          }else if(heroLive&&d6){
            paintLiving117(movingHero,d6,timing.hero,clock(timing.phaseHero),ox,oy,k,reduce.matches);

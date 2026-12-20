@@ -7,7 +7,7 @@ import buckler from "./art/gear062/bark_buckler.webp?url";
 
 type Model = "male"|"female"|"neutral";
 export type HeroPose = "idle"|"windup"|"strike"|"guard"|"dodge"|"consume"|"hurt"|"heal"|"defeated";
-export type HeroIdentity = {model:Model;weapon:string|null;shield:string|null};
+export type HeroIdentity = {model:Model;preset?:string;weapon:string|null;shield:string|null};
 export type HeroFrame = {
  url:string;width:number;height:number;ground:[number,number];scale:number;
 };
@@ -18,7 +18,7 @@ export type HeroArtSet = {model:"male"|"female";weapon:string;shield:string;dire
 const approved:readonly HeroArtSet[]=[];
 const placeholder:HeroFrame={url:neutral,width:160,height:240,ground:[78,228],scale:.83};
 export function heroIdentity(battle?:Battle):HeroIdentity{
- return {model:battle?.hero?.model??"neutral",weapon:(battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition)===0?null:battle?.loadout?.weapon?.code??null,shield:battle?.loadout?.shield?.code??null};
+ return {model:battle?.hero?.model??"neutral",preset:battle?.hero?.preset,weapon:(battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition)===0?null:battle?.loadout?.weapon?.code??null,shield:battle?.loadout?.shield?.code??null};
 }
 export function selectApprovedHeroFrame(sets:readonly HeroArtSet[], hero:HeroIdentity,direction:HeroArtSet["direction"],pose:HeroPose):HeroFrame|undefined{
  if(!hero.weapon||!hero.shield||!(hero.model==="male"||hero.model==="female"))return;

@@ -11,7 +11,7 @@ export type TurnEvent={
  target:"player"|"enemy"|"item";amount?:number;before?:number;after?:number;code?:string;slot?:string;source?:string;
 };
 export type Battle={
- turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female"};
+ turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female";preset?:string};
  revision:number;status:"ready"|"active"|"victory"|"defeat"|"retreated";round:number;
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;tonics:number;
    effects?:{id:"exposed"|"covered"|"poisoned"|"opening"|"cursed";label:string;turnsRemaining:number}[];
