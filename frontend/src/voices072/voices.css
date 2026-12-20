@@ -30,3 +30,15 @@
 .voices072-scroll .resident124-task{padding-top:.35rem;border-top:1px solid #7a4a3155;font-size:.88em}
 [data-resident-relations-124] details{flex:1;min-width:0}
 [data-resident-relations-124] p{margin:.4rem 0 0}
+.voices072-dialog[data-resident-dialog]{
+  bottom:max(22px,var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom));
+  max-height:min(80dvh,690px);
+}
+[data-resident-dialog] .voices072-sheet{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+[data-resident-dialog] .voices072-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible;
+}
+[data-resident-dialog] .voices072-actions button:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-height:635px){
+  [data-resident-dialog] .voices072-actions button{font-size:.875rem;line-height:1.13}
+}

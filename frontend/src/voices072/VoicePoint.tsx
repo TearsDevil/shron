@@ -115,7 +115,7 @@ export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismi
    if(source?.isConnected)source.focus({preventScroll:true});
   };
  },[opener]);
- return createPortal(<dialog ref={ref} className="voices072-dialog" aria-labelledby={title} aria-describedby={description}
+ return createPortal(<dialog ref={ref} className="voices072-dialog" data-resident-dialog={portraitSrc?true:undefined} aria-labelledby={title} aria-describedby={description}
    onCancel={e=>{e.preventDefault();e.stopPropagation();onDismiss();}} onClick={e=>e.stopPropagation()} aria-busy={sending}>
   <div className="voices072-sheet">
    <div className="voices072-hero">

@@ -159,7 +159,7 @@ try{
      await dialogue.getByRole("heading",{name:"Чья это зарубка"}).waitFor();
      await doChoice("resident124:savvana:trusted:listen");
      await dismiss();
-     assert.equal(await npc("savvana").getAttribute("data-resident-quest"),null);
+     await page.locator('[data-resident124="savvana"]:not([data-resident-quest])').waitFor();
      await page.getByRole("button",{name:"Летопись",exact:true}).click();
      const relations=page.locator("[data-resident-relations-124]");
      await relations.locator("summary").click();
