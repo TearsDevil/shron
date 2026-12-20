@@ -1,3 +1,5 @@
+import {wolfReady133} from "./WolfActor133";
+import {wolfCue133,wolfVictoryHold133,type WolfCue133} from "./wolf133";
 import {RidgeHero126} from "../combat061/RidgeHero126";
 import {ridgeLook126,type DisplayKit118} from "../combat061/equipment118";
 import type {Battle as MireBattle} from "../combat061/api";
@@ -49,6 +51,13 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const [busy,setBusy]=useState(false);
   const [mapOpen,setMapOpen]=useState(false);
   const [combatCue,setCombatCue]=useState<{revision:number;action:string;pulses:Pulse098[]}>();
+  const [wolfCue,setWolfCue]=useState<WolfCue133>();
+  const [wolfEnding,setWolfEnding]=useState<{revision:number;battle:Battle}>();
+  useEffect(()=>{
+    if(!wolfEnding)return;
+    const t=window.setTimeout(()=>setWolfEnding(undefined),wolfVictoryHold133);
+    return()=>window.clearTimeout(t);
+  },[wolfEnding]);
   const weapon=useGameStore(store=>store.snapshot?.me.inventory.find(item=>item.equipped_slot==="MAIN_HAND"&&item.quantity>0));
   const shield=useGameStore(store=>store.snapshot?.me.inventory.find(item=>item.equipped_slot==="OFF_HAND"&&item.quantity>0));
   const lock=useRef(false);
@@ -56,7 +65,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const load=useCallback(async(signal?:AbortSignal)=>{
     try{
       const latest=await request<Ridge>("/v067/ridge",token,undefined,signal);
-      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);revision.current=latest.revision;set(latest);setError("");}
+      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setWolfEnding(undefined);revision.current=latest.revision;set(latest);setError("");}
     }catch(e){if(!signal?.aborted&&!lock.current)setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
   },[token]);
   useEffect(()=>{
@@ -68,7 +77,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     return()=>{work.abort();window.removeEventListener("online",resync);document.removeEventListener("visibilitychange",resync);};
   },[load]);
   async function send(action:string){
-    if(lock.current||!s)return;
+    if(lock.current||!s||wolfEnding)return;
     lock.current=true;setBusy(true);setError("");
     try{
       const updated=await request<Ridge>("/v067/ridge/command",token,{action,revision:s.revision});
@@ -76,24 +85,34 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
        if(updated.applied&&updated.revision===s.revision+1&&updated.battle&&s.battle){
          setCombatCue({revision:updated.revision,action,pulses:ridgePulses098("ridge:"+updated.revision,s.battle,updated.battle)});
        }else setCombatCue(undefined);
+       const confirmed=updated.applied&&updated.revision===s.revision+1;
+       const outcome=updated.outcome?.enemyId==="slope_wolf"?updated.outcome.kind:undefined;
+       const victory=outcome==="victory"&&s.battle?.enemy.id==="slope_wolf";
+       setWolfCue(wolfCue133(s.battle,updated.battle??undefined,updated.revision,confirmed,performance.now(),
+         outcome==="victory"||outcome==="defeat"||outcome==="retreat"?outcome:undefined,action));
+       setWolfEnding(confirmed&&victory&&s.battle&&wolfReady133()
+        ?{revision:updated.revision,battle:{...s.battle,status:"victory",enemy:{...s.battle.enemy,hp:0},
+          player:{...s.battle.player,...(updated.vitals?{hp:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
+        :undefined);
        revision.current=updated.revision;set(updated);
       }
     }catch(e){setError(e instanceof Error?e.message:"Команда не подтверждена.");}
     finally{lock.current=false;setBusy(false);}
   }
-  const b=s?.battle;
+  const wolfAftermath=wolfEnding?.revision===s?.revision?wolfEnding?.battle:undefined;
+  const b=s?.battle??wolfAftermath;
   if(s&&b){
    const cue=combatCue?.revision===s.revision?combatCue:undefined;
    const body={model:"neutral" as const,weapon:(b.player.weaponCondition??0)>0?weapon?.template_code??null:null,shield:shield?.template_code??null};
    const phase=b.enemy.phase?`Фаза ${b.enemy.phase.number} · ${b.enemy.phase.label}`:undefined;
    return <main className="ridge-journey story-travel094" data-combat={true}>
-    <Battle098 backdrop={<><RidgeTerrain step="battle" enemy={b.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
+    <Battle098 backdrop={<><RidgeTerrain step="battle" enemy={b.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered} wolfCue={wolfCue?.revision===s.revision?wolfCue:undefined} wolfFallen={b.enemy.hp===0}/>
      <RidgeHero126 look={ridgeLook126(b.hero,b.renderKit)} action={cue?.action} sequence={cue?.revision}
       reaction={cue?.pulses.find(x=>x.side==="hero")?.kind} result={b.status}
       fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/></>}
      region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
-     hook="data-ridge-action" locked={busy} working={busy}
+     hook="data-ridge-action" locked={busy||!!wolfAftermath} working={busy}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void load()}>Сверить</button></>}
      actions={b.actions.map(a=>({...a,art:a.id==="attack"||a.id==="heavy"?body.weapon??undefined:a.id==="guard"?body.shield??undefined:["field_wrap","tonic"].includes(a.id)?a.id:undefined}))} onAction={id=>void send(id)}/>
    </main>;

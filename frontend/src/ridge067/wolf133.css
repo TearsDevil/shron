@@ -1,0 +1,5 @@
+.ridge-sprite.ridge-wolf133{
+  --anchor-x:55.555556%;--anchor-y:76.470588%;width:calc(var(--sprite-width) * var(--wolf-width-multiplier,1));
+  pointer-events:none;animation:none!important;
+}
+.ridge-sprite.ridge-wolf133[hidden]{display:none}
