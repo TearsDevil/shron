@@ -21,11 +21,11 @@ export function clock111(t,g,n=steps){
  return {z:dist/g.period,throttle,seconds:n*g.period+ramp+2*hold};
 }
 function footPlan(side,g,n){
- const s=side==='near'?-17:17;
+ const s=(side==='near'?-1:1)*(g.lane??17);
  const entries=[{land:0,flat:s,heel:0}];
  for(let k=side==='near'?1:2;k<=n;k+=2){
   // At the last two contacts, gather the feet under the pelvis instead of ending in a split.
-  const goal=k>=n-1 ? n*g.step+s+(k===n-1?-1:0) : (k+(k===1?.37:.43))*g.step+s*.69;
+  const goal=k>=n-1 ? n*g.step+s+(k===n-1?-1:0) : (k+(k===1?.37:.43))*g.step+s*(g.laneWeight??.69);
   entries.push({land:k,flat:goal,heel:(k>=n-1?.70:1)*g.heel});
  }
  return entries;
@@ -62,25 +62,25 @@ function footAt(z,side,g,ground,n){
  const tail=anchor(current.flat,f.toe,toePitch,ground);
  const lead=anchor(next.flat,f.heel,-next.heel*D,ground);
  const envelope=16*q*q*(1-q)*(1-q);
- const x=mix(tail.p[0],lead.p[0],ss(q));
+ const x=mix(tail.p[0],lead.p[0],ss(q))+(side==='near'?-1:1)*(g.swingLane??0)*envelope;
  const y=mix(tail.p[1],lead.p[1],sm(q))-g.lift*envelope*(1+.1*(1-2*q));
  const a=mix(toePitch,-next.heel*D,ss(q))-.08*envelope;
  return {p:V(x,y),a,state:'перенос',id:null,anchor:null,local:null};
 }
-export function gait111(profile,t,j,n=steps){
- const g=GAITS[profile];if(!g)throw Error('Unknown locomotion');
+export function gait111(profile,t,j,n=steps,tune=null){
+ const g=tune?{...GAITS[profile],...tune}:GAITS[profile];if(!g)throw Error('Unknown locomotion');
  const {z,throttle,seconds}=clock111(t,g,n);
  const settling=.29*sm((t-(seconds-hold))/hold);
  const near=footAt(z+settling,'near',g,j.nearFoot[1],n);
- const far=footAt(z+settling,'far',g,j.farFoot[1]-3.2,n);
+ const far=footAt(z+settling,'far',g,j.farFoot[1]-(g.depth??3.2),n);
  const feet={near,far};
  const flight=!near.anchor&&!far.anchor;
  const alt=Math.sin(Math.PI*z+.13), stride=Math.cos(Math.PI*z);
  const startEnd=sm(z/.62)*sm((n-z)/.64);
  const lean=throttle*startEnd;
- const shift=2.3*alt*lean;
+ const shift=(g.lateral??2.3)*alt*lean;
  const rootX=j.pelvis[0]+z*g.step+shift;
- const pelvisA=(2.7*alt+.7*Math.sin(T*z))*D*lean;
+ const pelvisA=((g.pelvisSway??2.7)*alt+(g.pelvisBob??.7)*Math.sin(T*z))*D*lean;
  const hips={}; let lowest=-Infinity;
  for(const side of ['far','near']){
   const hip=side+'Thigh', knee=side+'Shin', foot=side+'Foot';
@@ -94,18 +94,20 @@ export function gait111(profile,t,j,n=steps){
  }
  // Pelvis rises between steps. Keep the minimum correction needed for real foot targets.
  const loaded=3.0*Math.cos(T*(z-.10));
- const spring=flight ? -g.flight*sm(Math.min(.5,(z%1))/.5):0;
+ const progress=z%1;
+ const spring=g.flightArc ? -g.flight*(progress>g.stance?Math.sin(Math.PI*cap((progress-g.stance)/(1-g.stance)))**2:0) :
+  flight ? -g.flight*sm(Math.min(.5,progress)/.5):0;
  const rootY=Math.max(j.pelvis[1]+(loaded+spring+.6)*lean,lowest);
  const map={};
  const angles={
   pelvis:pelvisA/D,
-  torso:(g.lean-2.6*alt)*lean,
-  head:(-g.lean*.78+1.6*alt)*lean,
-  nearShoulder:-stride*g.arms*lean,
-  farShoulder:stride*g.arms*.80*lean,
-  nearElbow:(-4-(g.flight?18:8)*(1+stride)*.5)*lean,
-  farElbow:(-4-(g.flight?22:9)*(1-stride)*.5)*lean,
-  nearHand:2.4*alt*lean,farHand:-2.2*alt*lean
+  torso:(g.lean-(g.torsoSway??2.6)*alt)*lean,
+  head:(-g.lean*.78+(g.headSway??1.6)*alt)*lean,
+  nearShoulder:((g.nearBias??0)-stride*g.arms)*lean,
+  farShoulder:((g.farBias??0)+stride*g.arms*.80)*lean,
+  nearElbow:(g.nearFold==null ? -4-(g.flight?18:8)*(1+stride)*.5 : g.nearFold+(g.elbowSwing??0)*stride)*lean,
+  farElbow:(g.farFold==null ? -4-(g.flight?22:9)*(1-stride)*.5 : g.farFold-(g.elbowSwing??0)*stride)*lean,
+  nearHand:((g.wristBias??0)+2.4*alt)*lean,farHand:((g.wristBias??0)-2.2*alt)*lean
  };
  for(const [k,parent] of Object.entries(chains)){
   const a=(angles[k]??0)*D;

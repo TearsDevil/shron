@@ -153,7 +153,7 @@ def raster(p,new):
  return Image.fromarray(q,'RGBA'),tuple(mn)
 cloth={l['bone'] for l in RIG['layers'] if l.get('variant')=='cloth'}
 stack=sorted([l for l in RIG['layers'] if l.get('variant')=='cloth' or (not l.get('variant') and l['bone'] not in cloth)],key=lambda l:l['z'])
-def render(p,new,armed=False, *, background=None, override=None):
+def render(p,new,armed=False, *, background=None, override=None, keep_alpha=False):
  canvas=Image.new('RGBA',(FW,FH),(28,41,34,255)) if background is None else background.copy()
  for l in stack:
   b=l['bone']
@@ -174,7 +174,7 @@ def render(p,new,armed=False, *, background=None, override=None):
    mat=tuple(v*2 for v in mat)
   im=(shirt if use_shirt else BASE[l['file']]).transform((FW,FH),Image.Transform.AFFINE,mat,Image.Resampling.BICUBIC)
   canvas.alpha_composite(im)
- return canvas.convert('RGB')
+ return canvas if keep_alpha else canvas.convert('RGB')
 def _image(mode,name):
  return Image.open(PACK/mode/name).convert('RGBA')
 def isolate(im):
