@@ -48,9 +48,9 @@ jobs:
       - run: |
           python qa/release_contract085.py
           node --experimental-strip-types --test qa/living117.mjs
-          node --test qa/equipment118.mjs
           (cd backend && pip install . && alembic upgrade head)
           (cd frontend && npm ci && npm run build)
+          node --test qa/equipment118.mjs
       - run: |
           npm install --no-save playwright-core
           export CHROME="$(command -v google-chrome)"
