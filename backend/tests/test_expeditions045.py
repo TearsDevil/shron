@@ -6,9 +6,12 @@ from types import SimpleNamespace
 
 
 def test_links_and_choices():
-    assert len(x.events)==80 and len(x.kit)==25
+    assert len(x.events)==82 and len(x.kit)==25
+    assert {key for key in x.events if key.startswith("EVT_122_")} == {"EVT_122_MIRE_LANTERN", "EVT_122_MIRE_CACHE"}
     for r in x.regions:
-        assert sum(e["region_id"]==r["id"] for e in x.events.values())==10
+        legacy = sum(e["region_id"]==r["id"] and e["id"] not in x.SCENES_122 for e in x.events.values())
+        assert legacy == 10
+    assert all(x.events[key]["region_id"] == "REG_045_ROTTEN_MIRE" for key in x.SCENES_122)
     for event in x.events.values():
         for c in event["choices"]:
             assert set(x.price(c)) <= survival.materials.keys()
@@ -86,13 +89,14 @@ async def test_every_regional_outcome(monkeypatch):
                                        equipped_slot=None) for k,v in costs.items()]
                 edge=dict(encounter=event["id"],solved=0,wounds=0,bag={},curse=0)
                 raw=dict(road_flags=choice.get("required_flags",[])+choice.get("available_if_any_flags",[]))
-                char=SimpleNamespace(hp=100,stamina=100)
+                char=SimpleNamespace(hp=100,stamina=100,biography_log=[])
                 monkeypatch.setattr(x.random,"choices",lambda *a,**kw:[outcome])
                 await x.resolve(None,char,raw,edge,items,choice["id"])
                 assert edge["solved"]==1 and edge["encounter"] is None
                 assert all(i.quantity==1 for i in items)
                 assert char.hp>0 and char.stamina>=0
                 assert set(edge["bag"]) <= survival.materials.keys()
+                assert bool(char.biography_log) == (event["id"] in x.SCENES_122)
 
 
 @pytest.mark.asyncio
