@@ -27,6 +27,9 @@ export function acceptHeroine120(file:{preset?:string;model?:string;version?:num
 
 export function heroinePose120(pose:string,action:string|undefined,healed:boolean,elapsed:number){
  if(!Number.isFinite(elapsed)||elapsed<0||pose==="fall"||pose==="hurt"||pose!=="idle")return pose;
- if(action==="use"||action==="tonic"||action==="field_wrap")return healed&&elapsed>=160?"heal":"consume";
- return healed?"heal":pose;
+ if(action==="use"||action==="tonic"||action==="field_wrap"){
+  if(healed&&elapsed>=160)return elapsed<575?"heal":"idle";
+  return elapsed<435?"consume":"idle";
+ }
+ return healed&&elapsed<575?"heal":pose;
 }

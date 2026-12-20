@@ -220,6 +220,10 @@ def main():
   rows=[]
   for i,(t,frame) in enumerate(zip(req[key]["stamps"],frames)):
    if v.preview and i not in (0,len(frames)//3,len(frames)//2,2*len(frames)//3,len(frames)-1):continue
+   if kind in ("consume","heal"):
+    # Do not let a synthetic local pose run into the source demonstration's
+    # defeat clip. Reuse its calm baseline during the authored hand gesture.
+    frame=base
    body,hand,g,off,theta,theta2,drop=compose(art,frame,base,family,kind,t/req[key]["duration"])
    a=body.getchannel("A").getbbox(); assert a
    if i in (0,len(frames)//3,len(frames)//2,2*len(frames)//3,len(frames)-1):

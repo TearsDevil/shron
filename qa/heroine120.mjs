@@ -28,6 +28,8 @@ test("visual consumables follow confirmed cues; hurt and defeat take precedence"
  assert.equal(heroinePose120("idle","use",false,80),"consume");
  assert.equal(heroinePose120("idle","use",true,160),"heal");
  assert.equal(heroinePose120("idle","use",true,159),"consume");
+ assert.equal(heroinePose120("idle","use",true,800),"idle");
+ assert.equal(heroinePose120("idle","use",false,500),"idle");
  assert.equal(heroinePose120("idle","use",true,Infinity),"idle");
  assert.equal(heroinePose120("hurt","use",true,200),"hurt");
  assert.equal(heroinePose120("fall","use",true,200),"fall");

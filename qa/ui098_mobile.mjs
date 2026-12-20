@@ -258,7 +258,8 @@ try{
    await page.goto(origin,{waitUntil:"domcontentloaded"});
    await page.locator(".home .map").click();
    const map=page.getByRole("dialog",{name:"Живая карта долины"});
-   await map.getByRole("button",{name:/Гнилая Топь|Болотные земли/}).click();
+   const swamp=map.getByRole("button",{name:/Гнилая Топь|Болотные земли/});
+   if(heroine)await swamp.press("Enter");else await swamp.click();
    await map.locator("[data-hunt-region=mire]").click();
    await phase("idle").waitFor();
    const selected119=process.env.SHRON_UI119==="1";

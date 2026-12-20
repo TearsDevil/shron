@@ -30,6 +30,15 @@ jobs:
       SHRON_UI098_CANDIDATE: '1'
       SHRON_UI098_PROOF: 'qa/out/heroine126'
       SHRON_UI126: '1'
+      VITE_WORLD078_PRIVATE_ART: '1'
+      VITE_INVENTORY080_PRIVATE_ART: '1'
+      VITE_RIDGE078_PRIVATE_ICONS: '1'
+      VITE_TRAVEL081_PRIVATE_ART: '1'
+      VITE_SHRON_VOICES072: '1'
+      VITE_SHRON_BESTIARY084_ART: '1'
+      VITE_SHRON_HUNT088_ART: '1'
+      VITE_SHRON_MAVKA119: '1'
+      VITE_SHRON_LEECH121: '1'
     steps:
       - uses: actions/checkout@v4
         with:

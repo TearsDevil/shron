@@ -50,7 +50,7 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
      c.action==="attack"||c.action==="heavy"?c.action:
      c.action==="guard"||c.action==="cover"?"guard":
      c.action==="dodge"||c.action==="flank"||c.action==="lure"?"dodge":
-     ["tonic","field_wrap","use"].includes(c.action??"")?(c.reaction==="heal"&&age>175?"heal":"consume"):"idle";
+     age<575&&["tonic","field_wrap","use"].includes(c.action??"")?(c.reaction==="heal"&&age>175?"heal":"consume"):"idle";
     const when=pose==="hurt"?age-240:pose==="heal"?age-175:pose==="fall"&&!c.sequence?1500:age;
     const w=root.clientWidth,h=root.clientHeight,k=Math.min(w/506,h/795,1.05);
     const x=w*.29,y=h*(h>=660?.71:.63);
