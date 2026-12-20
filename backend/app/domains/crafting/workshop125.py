@@ -1,0 +1,189 @@
+"""Fixed workbench batches, intentional component recovery and bounded patching."""
+import json
+from collections import Counter
+
+from fastapi import HTTPException
+
+from app.core.config import settings
+from app.domains.world import hunt_trophies088
+from app.models.game import CharacterStatus, Item, ItemCategory, ItemRarity
+
+DATA = json.loads((settings.game_data_dir / "workshop_125.json").read_text(encoding="utf-8"))
+RECIPES = DATA["recipes"]
+TROPHIES = {t.code: (foe, t.name) for foe, t in hunt_trophies088.TROPHIES.items()}
+GEAR = {ItemCategory.ARMOR, ItemCategory.WEAPON, ItemCategory.TOOL}
+PEOPLE = {"elder": "Борислав", "savvana": "Саввана", "velta": "Вельта"}
+PATCH = {"WOOD": "wood_chips", "BONE": "bone_splinters", "METAL": "scrap_metal",
+         "FIBER": "rags", "LEATHER": "rags", "CLOTH": "rags", "ORGANIC": "rags"}
+
+
+def endorsement(raw, who):
+    from app.domains.narrative import residents124
+    data = residents124.saved(raw)
+    if not data or not residents124.known(raw, who):
+        return False
+    return residents124.trust(raw, who, data["people"].get(who, {})) >= 2
+
+
+def unlocked(char, entry, level):
+    who = entry.get("resident")
+    if who and not endorsement(char.narrative or {}, who):
+        return f"Нужно доверие: {PEOPLE[who]}"
+    if entry["out"] == "tonic" and level < 2:
+        return "Нужен верстак 2-го уровня"
+    return None
+
+
+def require_home(char, rooms, version):
+    from .service import inventory_version
+    from app.domains.world import hunt087
+    room = rooms.get("cellar_1")
+    if (char.onboarding_step < 5 or char.status != CharacterStatus.IDLE
+            or char.expedition_ends_at is not None or hunt087.away(char.narrative or {})
+            or not room or not room.is_unlocked):
+        raise HTTPException(409, "Сначала вернись к верстаку")
+    if inventory_version(char) != version:
+        raise HTTPException(409, "Сумка изменилась. Обнови книгу рецептов")
+    return int((room.stations or {}).get("workbench", 1))
+
+
+def patch_material(item, cfg):
+    recipe = cfg.recipes_riddles.recipes.get(item.template_code)
+    if not recipe or not recipe.repair_cost or item.category not in GEAR:
+        return None
+    if item.equipped_slot in {"BODY", "BOOTS", "BACK"} or recipe.equipped_slot in {"BODY", "BOOTS", "BACK"}:
+        return "rags"
+    parts = [cfg.get_material(code) for code in (recipe.slots.working_part, recipe.slots.base) if code]
+    return next((PATCH[m.group] for m in parts if m and m.group in PATCH), None)
+
+
+def patch_plan(char, item, cfg):
+    code = patch_material(item, cfg)
+    if not code or item.quantity != 1 or not 0 < item.durability < item.max_durability:
+        return None
+    guided = endorsement(char.narrative or {}, "elder")
+    target = min(item.max_durability * 3 // 4, item.durability + max(1, item.max_durability * (35 if guided else 20) // 100))
+    if target <= item.durability or (item.genetics or {}).get("workshop125Patched"):
+        return None
+    return dict(code=code, name=cfg.get_material(code).name, quantity=2, target=target, guided=guided)
+
+
+def recovered_component(item, cfg):
+    recipe = cfg.recipes_riddles.recipes.get(item.template_code)
+    if item.category not in GEAR or item.equipped_slot or item.quantity != 1 or not recipe:
+        return None
+    slots = recipe.slots
+    actual = (item.genetics or {}).get("materials", [])
+    from .mastery import rules
+    # Require provenance from a real crafting pattern, not just a world drop's template.
+    if not isinstance(actual, list) or not actual:
+        return None
+    paid = [code for code in (actual[0], slots.binding, slots.working_part) if code]
+    if (len(paid) < 2 or actual[0] not in [slots.base, *rules["variants"].get(item.template_code, [])]
+            or actual[:len(paid)] != paid):
+        return None
+    # Never reclaim a catalyst or a rare/trophy ingredient. Choose the most
+    # useful common component (working part before base before binding).
+    priority = [slots.working_part, actual[0], slots.binding]
+    for code in priority:
+        mat = cfg.get_material(code) if code else None
+        if mat and mat.tier_value < 20 and not mat.is_scrap and not mat.is_catalyst:
+            return dict(code=code, name=mat.name, quantity=1)
+
+
+def counted(items):
+    counts = Counter()
+    for item in items:
+        if item.quantity <= 0 or item.equipped_slot:
+            continue
+        category = ItemCategory.QUEST if item.template_code in TROPHIES else ItemCategory.RESOURCE
+        if item.category == category:
+            if category == ItemCategory.QUEST and (item.genetics or {}).get("huntTrophy") != TROPHIES[item.template_code][0]:
+                continue
+            counts[item.template_code] += item.quantity
+    return counts
+
+
+async def spend(db, items, cost):
+    stock = counted(items)
+    from app.core.game_data import game_data_manager
+    for code, amount in cost.items():
+        if stock[code] < amount:
+            label = name(game_data_manager.current, code)
+            raise HTTPException(409, f"Не хватает материала «{label}» × {amount}")
+    for code, amount in cost.items():
+        category = ItemCategory.QUEST if code in TROPHIES else ItemCategory.RESOURCE
+        for item in sorted(items, key=lambda x: str(x.id)):
+            if (item.equipped_slot or item.quantity <= 0 or item.template_code != code or item.category != category
+                    or category == ItemCategory.QUEST and (item.genetics or {}).get("huntTrophy") != TROPHIES[code][0]):
+                continue
+            take = min(amount, item.quantity)
+            item.quantity -= take
+            amount -= take
+            if not item.quantity:
+                await db.delete(item)
+            if not amount:
+                break
+
+
+def name(cfg, code):
+    return TROPHIES[code][1] if code in TROPHIES else cfg.get_material(code).name
+
+
+def book(char, cfg, level):
+    if char.onboarding_step < 5 or not level:
+        return dict(recipes=[], materials={}, patches={}, salvage={})
+    from app.domains.world import hunt087
+    held = counted(char.items)
+    legacy_uses = {}
+    from .mastery import patterns
+    for _, recipe, slots in patterns(cfg):
+        for code in set(slots) - {None}:
+            legacy_uses.setdefault(code, []).append(recipe.name)
+    receipts = []
+    hints = {}
+    for code, row in RECIPES.items():
+        out = cfg.recipes_riddles.recipes[row["out"]]
+        qty = row.get("qty", 1)
+        need = unlocked(char, row, level)
+        if row.get("resident") and need and not any(held[k] for k in row["cost"] if k in TROPHIES):
+            continue
+        mats = [dict(code=k, name=name(cfg, k), quantity=n, have=held[k]) for k,n in row["cost"].items()]
+        receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
+                             stats=out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
+                             ready=not need and all(m["have"] >= m["quantity"] for m in mats)))
+        for k in row["cost"]:
+            hints.setdefault(k, []).append(row["name"])
+    for k in held:
+        source = DATA["sources"].get(k)
+        if k in TROPHIES:
+            source = f"Редкая добыча на охоте: {hunt087.label(TROPHIES[k][0])}."
+        legacy = legacy_uses.get(k, [])
+        recs = list(dict.fromkeys(hints.get(k, []) + legacy))
+        repair = any(k in r.repair_cost for r in cfg.recipes_riddles.recipes.values()) or k in PATCH.values()
+        if source or recs or repair:
+            hints[k] = dict(source=source, uses=recs[:3], repair=repair)
+    return dict(recipes=receipts, materials={k: v for k,v in hints.items() if isinstance(v,dict)},
+                patches={str(it.id): plan for it in char.items if (plan := patch_plan(char,it,cfg))},
+                salvage={str(it.id): part for it in char.items if (part := recovered_component(it,cfg))})
+
+
+async def make(db, char, cfg, level, recipe_id):
+    row = RECIPES.get(recipe_id)
+    if not row:
+        raise HTTPException(404, "Такого рецепта нет")
+    if why := unlocked(char, row, level):
+        raise HTTPException(409, why)
+    await spend(db, char.items, row["cost"])
+    recipe = cfg.recipes_riddles.recipes[row["out"]]
+    result = []
+    for _ in range(row.get("qty", 1)):
+        # Consumers expect separate one-use items, not a stack. Keep canonical
+        # template IDs and baseline stats, no roll/perks/experience to farm.
+        item = Item(owner_char_id=char.id, hut_id=char.hut_id, template_code=row["out"],
+                    category=ItemCategory.CONSUMABLE, quantity=1, durability=1, max_durability=1,
+                    quality_score=40, rarity=ItemRarity.COMMON,
+                    genetics={"custom_name": recipe.name, "stats": dict(recipe.base_stats)})
+        db.add(item)
+        result.append(item)
+    return result

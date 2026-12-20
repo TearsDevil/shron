@@ -180,7 +180,7 @@ export const BagModal: React.FC = () => {
   const toggleEquip = useGameStore((s) => s.toggleEquip);
   const salvageItem = useGameStore((s) => s.salvageItem);
   const [selected,select]=useState<string|null>(null);
-  const [confirm,askConfirm]=useState<string|null>(null);
+  const [confirm,askConfirm]=useState<"component"|"scrap"|null>(null);
   const inspection=React.useRef<HTMLDivElement>(null);
   const selectionSource=React.useRef<HTMLElement|null>(null);
   useEffect(()=>{if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected]);
@@ -193,6 +193,8 @@ export const BagModal: React.FC = () => {
   const [slot,filter]=useState("");
   const [options,setOptions]=useState(false);
   const catalog=useGameStore(s=>s.craftingBook?.catalog);
+  const workshop=useGameStore(s=>s.craftingBook?.workshop125);
+  const workshopReady=useGameStore(s=>s.craftingBookStatus==="ready");
   const items=useMemo(()=>inventory.filter(i=>i.quantity>0),[inventory]);
   const totals=useMemo(()=>items.reduce((n,i)=>n+i.quantity,0),[items]);
   const equipmentSlots=useMemo(()=>{const byCode=new Map<string,(NonNullable<typeof catalog>)[number]["slot"]>();
@@ -213,6 +215,8 @@ export const BagModal: React.FC = () => {
     sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id)
   ),[items,slotOf,gear,slot,category,sort]);
   const item=visible.find(i=>i.id===selected);
+  const material=item && workshop?.materials[item.template_code];
+  const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
   const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot;
   const art=inventoryArt("equipment_body_silhouette");
@@ -278,6 +282,11 @@ export const BagModal: React.FC = () => {
         </div>
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
+        {material&&<details className="bench-extra" data-material125><summary>Где найти и куда применить</summary>
+          {material.source&&<p>{material.source}</p>}
+          {!!material.uses.length&&<p>Рецепты: {material.uses.join(" · ")}</p>}
+          {material.repair&&<p>Подходит для починки снаряжения.</p>}
+        </details>}
         {equippable&&item.max_durability>0&&<div className="ui096-item-condition">
           <GameMeter label="Прочность" value={item.durability} max={item.max_durability}/><small>Качество <b>{item.quality_score}</b></small>
         </div>}
@@ -291,10 +300,12 @@ export const BagModal: React.FC = () => {
            disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(()=>toggleEquip(item.id,!item.equipped_slot))}>
             {item.equipped_slot?"Снять":"Надеть"}
           </GameButton>}
-          {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm(item.id)}>На утиль</GameButton>}
+          {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}
         </div>}
-        {confirm===item.id&&salvageable&&<GameConfirm title="Разобрать вещь?" description={itemCaption(item)+". Предмет будет разобран."}
-          ok="Разобрать" busy={busy} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id);askConfirm(null)})}/>}
+        {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
+        {confirm&&salvageable&&<GameConfirm title="Разобрать вещь?"
+          description={itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
+          ok="Разобрать" busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component");askConfirm(null)})}/>}
       </div>}
     </div>}
   </GameWindow>;

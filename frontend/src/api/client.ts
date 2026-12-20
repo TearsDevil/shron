@@ -83,8 +83,10 @@ export const gameApi = {
     request<Mutation<{ chronicle_pages: string[] }>>("/night/raid", token, { boss_code, participant_char_ids }),
   getCraftingBook: (token: string, signal?:AbortSignal) => request<CraftingBook>("/crafting/book", token, undefined, signal),
   craftItem: (token: string, body: CraftRequest) => request<Mutation<CraftResult>>("/crafting/craft", token, body),
-  salvageItem: (token: string, item_id: string) =>
-    request<Mutation<unknown>>("/crafting/salvage", token, { item_id }),
+  salvageItem: (token: string, item_id: string, component=false, version?:string) =>
+    request<Mutation<{recovered_component?:{name:string}}>>("/crafting/salvage", token, { item_id,component,version }),
+  prepareProvisions: (token:string, recipe_id:string, version:string) =>
+    request<Mutation<{items:InventoryItem[]}>>("/crafting/provisions",token,{recipe_id,version}),
   transcribeRiddle: (token: string, recipe_code: string) =>
     request<Mutation<{ message?: string }>>("/crafting/transcribe", token, { recipe_code }),
   toggleEquip: (token: string, item_id: string, equip: boolean) =>

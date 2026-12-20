@@ -4,6 +4,7 @@ import materialLabels from "./labels042.json";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
 import {Goods} from "./Artwork";
+import {Provision125} from "./Provision125";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useGameStore } from "../store/useGameStore";
@@ -92,6 +93,8 @@ export const WorkbenchModal: React.FC = () => {
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
   const repairItem=damaged.find(i=>i.id===repairId)??damaged[0];
   const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
+  const patch = repairItem && craftingBook?.workshop125?.patches[repairItem.id];
+  const patchStock = patch ? resources.filter(i=>i.template_code===patch.code).reduce((sum,i)=>sum+i.quantity,0):0;
   const firstRiddle = craftingBook?.riddles?.[0];
   return (
     <GameWindow label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
@@ -133,6 +136,11 @@ export const WorkbenchModal: React.FC = () => {
                <small>{known?have+" / "+need:Number.isFinite(need)?"Нужно: "+need:cost}</small></li>;
             })}</ul>
             <Maintain item_id={repairItem.id} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code})}/>
+            {patch&&<details className="bench-extra">
+              <summary>Частичная починка</summary>
+              <p>{repairItem.durability} → {patch.target} · {patch.name} ×{patch.quantity} · одна заплата до полной починки</p>
+              <Maintain item_id={repairItem.id} patch={patch} disabled={patchStock<patch.quantity||bookStatus!=="ready"}/>
+            </details>}
           </div>:<p>Нет вещей для починки.</p>}
         </section>}
         {!repair&&!isStep3Tutorial&&(craftingBook?
@@ -142,6 +150,8 @@ export const WorkbenchModal: React.FC = () => {
             {bookStatus==="error"&&<button type="button" onClick={()=>void reloadBook(true)}>Повторить загрузку</button>}
           </div>)}
         <div className="bench-tools">
+          {!repair&&!isStep3Tutorial&&craftingBook?.workshop125&&
+            <Provision125 book={craftingBook} disabled={busy||bookStatus!=="ready"} lock={setBusy}/>}
           {!isStep3Tutorial&&wbLevel<3&&<details className="bench-extra"><summary><img src="/assets/059/anvil.png" alt="" decoding="async"/>Улучшить верстак</summary><Maintain level={wbLevel}/></details>}
           {repair ? null : firstRiddle ? (
             <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>Береста</summary>

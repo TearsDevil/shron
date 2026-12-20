@@ -1,14 +1,16 @@
 from __future__ import annotations
 import uuid
 from typing import Any
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
-from app.domains.crafting.service import CraftingService
-from app.domains.hut.service import HutService, serialize_character_public
+from app.core.game_data import game_data_manager
+from app.domains.crafting import workshop125
+from app.domains.crafting.service import CraftingService, _add_resource_stack
+from app.domains.hut.service import HutService, serialize_character_public, serialize_item
 from app.models.game import Character
 from app.ws.manager import ws_manager
 router = APIRouter(prefix="/crafting", tags=["crafting"])
@@ -20,6 +22,13 @@ class CraftRequest(BaseModel):
     catalyst_item_id: uuid.UUID | None = None
 class SalvageRequest(BaseModel):
     item_id: uuid.UUID
+    component: bool = False
+    version: str | None = None
+
+
+class ProvisionRequest(BaseModel):
+    recipe_id: str = Field(max_length=64)
+    version: str = Field(max_length=64)
 class TranscribeRequest(BaseModel):
     recipe_code: str
 class EquipRequest(BaseModel):
@@ -71,8 +80,33 @@ async def salvage_item(
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
+    if body.component:
+        char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        workshop125.require_home(char, rooms, body.version)
+        target = next((item for item in char.items if item.id == body.item_id), None)
+        cfg = game_data_manager.current
+        part = target and workshop125.recovered_component(target, cfg)
+        if not part:
+            raise HTTPException(409, "Из этой вещи нельзя снять целую деталь")
+        await _add_resource_stack(db, char, cfg, part["code"], 1)
+        await db.delete(target)
+        await db.commit()
+        return await _with_hut_sync(db, user_id, {"recovered_component": part})
     res = await CraftingService.salvage_item(db, user_id, body.item_id)
     return await _with_hut_sync(db, user_id, res)
+@router.post("/provisions")
+async def prepare_provisions(body: ProvisionRequest,
+                             user_id: uuid.UUID = Depends(get_current_user_id),
+                             db: AsyncSession = Depends(get_db)):
+    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    level = workshop125.require_home(char, rooms, body.version)
+    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id)
+    await db.flush()
+    result = {"items": [serialize_item(item) for item in items]}
+    await db.commit()
+    return await _with_hut_sync(db, user_id, result, "craft")
+
+
 @router.post("/transcribe")
 async def transcribe_riddle_scroll(
     body: TranscribeRequest,
@@ -94,40 +128,48 @@ async def equip_or_unequip_item(
 class WorkshopRequest(BaseModel):
     item_id: uuid.UUID | None = None
     level: int = 0
+    patch: bool = False
+    version: str | None = None
 
 
 @router.post("/maintain")
 async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_current_user_id),
                    db: AsyncSession = Depends(get_db)):
-    from fastapi import HTTPException
-    from app.core.game_data import game_data_manager
-    from app.models.game import HutRoom, ItemCategory
-    char,_=await CraftingService._load_char_with_rooms(db,user_id,lock=True)
-    room=await db.scalar(select(HutRoom).where(HutRoom.hut_id==char.hut_id,
-                         HutRoom.room_code=="cellar_1").with_for_update())
-    if not room or not room.is_unlocked or char.onboarding_step<3 or (char.narrative or {}).get("edge"):
-        raise HTTPException(409,"Мастерская недоступна")
-    cfg=game_data_manager.current
+    from app.models.game import HutRoom
+    from app.domains.world import hunt087
+    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == char.hut_id,
+                           HutRoom.room_code == "cellar_1").with_for_update())
+    if not room or not room.is_unlocked or char.onboarding_step < 3 or hunt087.away(char.narrative or {}):
+        raise HTTPException(409, "Мастерская недоступна")
+    cfg = game_data_manager.current
     if body.item_id:
-        item=next((i for i in char.items if i.id==body.item_id),None)
-        rec=item and cfg.recipes_riddles.recipes.get(item.template_code)
-        if not rec or not rec.repair_cost or item.durability>=item.max_durability:
-            raise HTTPException(409,"Ремонт не требуется")
-        cost=rec.repair_cost
-        item.durability=item.max_durability
+        item = next((i for i in char.items if i.id == body.item_id), None)
+        rec = item and cfg.recipes_riddles.recipes.get(item.template_code)
+        if not rec or not rec.repair_cost or item.durability >= item.max_durability:
+            raise HTTPException(409, "Ремонт не требуется")
+        if body.patch:
+            workshop125.require_home(char, rooms, body.version)
+            plan = workshop125.patch_plan(char, item, cfg)
+            if not plan:
+                raise HTTPException(409, "Этой вещи нужна полная починка")
+            cost = {plan["code"]: plan["quantity"]}
+            item.durability = plan["target"]
+            item.genetics = {**(item.genetics or {}), "workshop125Patched": True}
+        else:
+            cost = rec.repair_cost
+            item.durability = item.max_durability
+            if (item.genetics or {}).get("workshop125Patched"):
+                item.genetics = {k:v for k,v in item.genetics.items() if k != "workshop125Patched"}
     else:
-        level=(room.stations or {}).get("workbench",1)
-        if level!=body.level or level>=3:
-            raise HTTPException(409,"Уровень верстака изменился")
-        cost={"dry_branch":level*2,"rusty_nails":level}
-        room.stations={**room.stations,"workbench":level+1}
-    for code,n in cost.items():
-        mat=next((i for i in char.items if i.category==ItemCategory.RESOURCE and i.template_code==code),None)
-        if not mat or mat.quantity<n:
-            raise HTTPException(409,f"Не хватает материала «{cfg.get_material(code).name}» × {n}")
-        mat.quantity-=n
-        if not mat.quantity:
-            await db.delete(mat)
+        if body.patch:
+            raise HTTPException(409, "Выбери вещь для заплаты")
+        level = (room.stations or {}).get("workbench", 1)
+        if level != body.level or level >= 3:
+            raise HTTPException(409, "Уровень верстака изменился")
+        cost = {"dry_branch": level * 2, "rusty_nails": level}
+        room.stations = {**room.stations, "workbench": level + 1}
+    await workshop125.spend(db, char.items, cost)
     await db.commit()
     return await _with_hut_sync(db,user_id,{"ok":True},"repair")
 

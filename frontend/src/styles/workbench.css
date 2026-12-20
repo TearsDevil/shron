@@ -410,3 +410,8 @@
 .tma-shell .workbench-modal[data-art101=workbench] .bench-plan .ingredients .goods-label{
  color:#f0d7b4;font-size:12px;line-height:1.18;overflow-wrap:normal;
 }
+
+.provisions125 .bench-tutorial {display:grid; gap:8px; overflow-wrap:normal}
+.provisions125 label {display:grid; gap:4px; min-width:0}
+.provisions125 select {box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:44px; border:1px solid #816839; border-radius:4px; background:#282019; color:#f0dfc0; padding:6px; font:inherit}
+.provisions125 p {margin:0}
