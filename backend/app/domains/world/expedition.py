@@ -15,6 +15,7 @@ events = {e["id"]: e for e in cfg["events"]}
 kit = cfg["kit"]
 SCENES_122 = frozenset({"EVT_122_MIRE_LANTERN", "EVT_122_MIRE_CACHE"})
 AMBUSH_BAIT_122 = ("trail_ration", "dried_catch")
+BAIT_REGIONS_122 = {"REG_045_BLACKWOODS", "REG_045_ROTTEN_MIRE", "REG_045_DEAD_VILLAGE"}
 AMBUSH_ARMOR_COST_122, AMBUSH_EFFORT_122 = 3, 6
 supplies = {"field_wrap":"Повязка", "tonic":"Настой", "antivenom":"Противоядие",
             "trail_ration":"Паёк", "dried_catch":"Вяленая рыба"}
@@ -119,7 +120,7 @@ def ambush_choices122(char, edge):
     kit122 = edge.get("ambush122Kit") or {}
     options122 = []
     bait = kit122.get("bait")
-    if bait in AMBUSH_BAIT_122:
+    if bait in AMBUSH_BAIT_122 and regions[edge["region"]]["id"] in BAIT_REGIONS_122:
         options122.append(dict(id="ambush_bait", label="Отвлечь едой", staminaCost=0,
                                requirements=[supplies[bait]+" ×1"], mark="bag"))
     if kit122.get("armor") and not edge.get("sick") and not edge.get("bleed") and char.hp * 3 >= char.max_hp:

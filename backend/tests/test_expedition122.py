@@ -49,6 +49,11 @@ async def test_bait_consumes_once_preserves_encounter_and_credits_journey(monkey
         await x.advance(db,ch,{},e,"ambush_bait")
     db.delete.assert_awaited_once()
 
+def test_food_is_not_an_option_for_stone_watchers():
+    edge = road(foe=9, encounter="EVT_045_SM_08", ambush122Kit={"bait":"trail_ration","armor":False})
+    edge["region"] = next(i for i, r in enumerate(x.regions) if r["id"] == "REG_045_STONE_MEZHA")
+    assert x.ambush_choices122(hero(), edge) == []
+
 
 @pytest.mark.asyncio
 async def test_armour_escape_uses_current_condition_and_health_without_combat(monkeypatch):
