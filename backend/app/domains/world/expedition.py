@@ -6,7 +6,7 @@ import random
 from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
-from app.domains.world import survival as core, saga
+from app.domains.world import survival as core, saga, choices123
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -158,6 +158,8 @@ def refresh(items, edge):
     edge["supplies"] = [dict(id=str(i.id), name=supplies[i.template_code]) for i in items
                         if i.template_code in supplies and i.category == ItemCategory.CONSUMABLE and i.quantity == 1]
     edge["routes"] = [n for n,r in enumerate(regions) if prepared(items,r["tier"])]
+    if edge.get("choices123"):
+        edge["sideGear123"] = [i.template_code for i in equipped(items) if i.quantity > 0]
     if edge.get("progress122"):
         bait, armor = ambush_kit122(items)
         edge["ambush122Kit"] = {"bait": bait.template_code if bait else None, "armor": armor is not None}
@@ -223,7 +225,7 @@ def start(raw, edge, code, items):
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
-    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True,
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
@@ -276,7 +278,12 @@ def present(char, edge):
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,risk=hint,supplies=costs,requirements=tools))
         visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
+    elif opened := choices123.current(raw, edge, r["id"]):
+        visible["event"] = choices123.present(char, edge, opened)
+        visible["chapter"] = opened[0]["label"]
     else:
+        if offered := choices123.offer(raw, edge, r["id"]):
+            visible["sideStory"] = {"id": choices123.OPEN, "name": offered["label"]}
         visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]
     return visible
 
@@ -432,7 +439,21 @@ async def advance(db,char,raw,edge,action):
         loss = core.lose(edge["bag"],.25) if edge.get("foe") else 0
         await core.finish(db,char,raw,edge,lost_on_return=loss)
         return
-    if action in ("camp","mend") or action.startswith("use:"):
+    region = regions[edge["region"]]["id"]
+    if action == choices123.OPEN:
+        offered = choices123.offer(raw, edge, region)
+        core.check(offered is not None, "На этой тропе нет нового следа")
+        edge.update(sideScene123=offered["id"], sideUsed123=True, notice="")
+    elif action.startswith("side123:"):
+        opened = choices123.current(raw, edge, region)
+        core.check(opened is not None and not edge.get("foe") and not edge.get("encounter"), "Этот разговор завершён")
+        title, result = choices123.choose(char, raw, edge, opened, action, edge.get("sideGear123", []))
+        record(char, title, {"narrative": result})
+    elif action == "retreat" and edge.get(choices123.SCENE):
+        edge.pop(choices123.SCENE)
+        edge["notice"] = "Ты оставил этот след до следующего похода."
+    elif action in ("camp","mend") or action.startswith("use:"):
+        core.check(action != "camp" or not edge.get(choices123.SCENE), "Сначала реши, что делать с находкой")
         await use(db,char,raw,edge,items,action)
     elif action=="retreat" and (edge.get("encounter") or edge.get("foe")):
         lost = core.lose(edge["bag"],.25) if edge.get("foe") else 0
@@ -455,6 +476,7 @@ async def advance(db,char,raw,edge,action):
     elif edge.get("encounter"):
         await resolve(db,char,raw,edge,items,action)
     else:
+        core.check(not edge.get(choices123.SCENE), "Сначала реши, что делать с находкой")
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
         core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
         char.stamina-=step_cost(edge)

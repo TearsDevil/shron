@@ -2,19 +2,20 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods,Gauge,readable} from "./Artwork";
 import {mireOutcomes} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
-import {EventPanel081} from "./Travel081";
+import {EventPanel081,event081Art} from "./Travel081";
 import {Skirmish098} from "./Skirmish098";
 import "./journey094.css";
 
 export type JourneyEdge={
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
+ sideStory?:{id:string;name:string};
  paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
  title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;visited:string[];notice:string;
  enemy:number;energy:number;hp:number;key:boolean;bag:Record<string,{name:string;qty:number;rarity?:string}>;
- event?:{id?:string;clueId?:string;description:string;title?:string;sign?:string;
+ event?:{id?:string;art?:string;background?:string;clueId?:string;description:string;title?:string;sign?:string;
  choices:{id:string;label:string;stamina_cost:number;risk?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};
 };
 import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
@@ -115,7 +116,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
      </div>
    </div>
    <div className="travel094-view" key={e.event?.id??e.event?.title??mode}>
-     {mode==="event"&&e.event&&<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.scene} priority={mireEncounterArt(e.event.id)}>
+     {mode==="event"&&e.event&&<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
@@ -130,6 +131,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
      </div>}
      <div className="travel095-dock">
      <div className="trail-choices travel094-actions">{transitions}
+       {(mode==="road"||mode==="return")&&e.sideStory&&action(e.sideStory.id,e.sideStory.name,"note")}
        {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
      </div>
      <div className="travel094-exits">

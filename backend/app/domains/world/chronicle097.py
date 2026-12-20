@@ -1,5 +1,5 @@
 """A read-only journal view derived from established story flags."""
-from app.domains.world import mire063, ridge067
+from app.domains.world import choices123, mire063, ridge067
 
 
 def public_chronicle(raw, view):
@@ -19,8 +19,10 @@ def public_chronicle(raw, view):
     edge = view.get("edge") or {}
     if edge:
         spent_road = (edge.get("road") and not edge.get("mire") and not edge.get("event")
-                      and not edge.get("enemy") and edge.get("paths") == [])
-        active = "return" if edge.get("complete") or edge.get("mire") == "return" or spent_road else "travelling"
+                      and not edge.get("enemy") and not edge.get("sideStory") and edge.get("paths") == [])
+        active = ("return" if not edge.get("event") and (
+            edge.get("complete") or edge.get("mire") == "return" or spent_road
+        ) else "travelling")
     elif (view.get("ridgeStory") or {}).get("mustResume"):
         active = "ridge_resume"
     elif (view.get("mireStory") or {}).get("mustResume"):
@@ -58,4 +60,6 @@ def public_chronicle(raw, view):
         road_flags = raw.get("road_flags") or []
         if "FLAG_122_LANTERN_GUIDED" in road_flags and "FLAG_122_MIRE_CACHE_SEEN" not in road_flags:
             book["discovery"] = "Путник у фонаря указал на веху с янтарной зарубкой в Гнилой Топи."
+    if "discovery" not in book and (known := choices123.latest(raw)):
+        book["discovery"] = known
     return book

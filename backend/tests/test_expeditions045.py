@@ -156,9 +156,9 @@ def test_advanced_hero_can_start_original_shrine_route_only_with_working_armor()
     assert shrine["tier"] == 4 and shrine["clueRequired"] and shrine["clueFound"] and not shrine["lock"]
 
     blade = SimpleNamespace(category=ItemCategory.WEAPON, equipped_slot="weapon",
-                            durability=3, max_durability=10, template_code="spiked_club", genetics={})
+                            quantity=1, durability=3, max_durability=10, template_code="spiked_club", genetics={})
     coat = SimpleNamespace(category=ItemCategory.ARMOR, equipped_slot="body",
-                           durability=3, max_durability=10, template_code="hide_coat", genetics={})
+                           quantity=1, durability=3, max_durability=10, template_code="hide_coat", genetics={})
     supplies = [SimpleNamespace(category=ItemCategory.RESOURCE, template_code=code,
                                 quantity=3, equipped_slot=None)
                 for code in sorted({item["material"] for item in x.kit.values()})]
