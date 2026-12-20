@@ -4,6 +4,7 @@ import {JourneyStage,mireLand} from "../ui/Travel081";
 import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import {Prep} from "../combat061/Prep";
+import {outfit118} from "../combat061/equipment118";
 import {live117Eligible,live117Ready,type LivingCue} from "../combat061/living117";
 import {Battle098,BattleSupply098,BattleSupplies098,battlePulse,type BattleAction098} from "../combat061/Battle098";
 import {Stage} from "../combat061/Stage";
@@ -123,9 +124,9 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse,living
  const signal=battlePulse(reaction);
  const identity=heroIdentity(battle);
  return <Battle098 backdrop={<Stage fullScene enemy={art} pose={artPose} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-    hero={identity} livingHero={live117Eligible(identity,battle)} livingCue={livingCue} result={finishing} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
+    hero={identity} livingHero={live117Eligible(identity,battle)} livingLook={outfit118(identity,battle)} livingCue={livingCue} result={finishing} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
     heroAction={command} onVisualReady={startMusic} reactionId={reaction?.id} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"}/>}
-  region="Гнилая Топь" round={battle.round} player={battle.player} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
+  region="Гнилая Топь" round={battle.round} player={battle.player} wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
   phase={story.bossPhase?`Фаза ${story.bossPhase.number} · ${story.bossPhase.label}`:undefined} opening={battle.enemy.opening}
   effects={battle.player.effects} pulses={signal?[signal]:undefined} condition={battle.player.condition?.weapon}
   feedback={pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note} details={story.knowledge&&<p>{story.knowledge}</p>}

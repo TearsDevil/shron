@@ -52,6 +52,7 @@ type HeldLayer=RigLayer & {code:string};
 // right-facing 160×240 image, never mirror an item into an invented hand.
 const heldWeapons:Record<string,Omit<HeldLayer,"code">>={
  knotted_cudgel:{url:"/assets/043/knotted_cudgel.webp",x:125,y:151,scale:.76,angle:.63},
+ polearm_pike:{url:"/assets/041/polearm_pike.webp",x:125,y:151,scale:.86,angle:.34},
  spiked_club:{url:"/assets/043/spiked_club.webp",x:125,y:151,scale:.76,angle:.63},
  hunter_spear:{url:spear,x:126,y:153,scale:.80,angle:.34},
  marsh_crusher:{url:crusher,x:126,y:153,scale:.67,angle:.48},

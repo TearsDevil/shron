@@ -9,6 +9,7 @@ import {useGameStore} from "../store/useGameStore";
 import {Goods} from "../ui/Artwork";
 import type {ActionId,TurnEvent} from "../combat061/api";
 import {currentTurnEvents} from "../combat061/heroLayers";
+import {outfit118} from "../combat061/equipment118";
 import {live117Eligible,live117Ready,type LivingCue} from "../combat061/living117";
 import {Stage} from "../combat061/Stage";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
@@ -128,13 +129,13 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   return <main className="hunt087" data-hunt087="active" aria-label="Охота" aria-busy={busy}>
    <Battle098 backdrop={<div className="hunt098-world">
     {mireStage&&<Stage fullScene enemy={enemyArt} pose={battle.enemy.pose??"idle"} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-      hero={identity} livingHero={live117Eligible(identity,battle)} livingCue={move?.cue} result={finishing} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
+      hero={identity} livingHero={live117Eligible(identity,battle)} livingLook={outfit118(identity,battle)} livingCue={move?.cue} result={finishing} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
       reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active={!finishing}/>}
     {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{id:state.enemyId}:undefined}/>
       <RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/></>}
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
-     enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
+     wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
      condition={weaponCondition} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
      actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}

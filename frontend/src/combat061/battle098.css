@@ -280,3 +280,9 @@
 .battle098[data-battle117] .battle098-action{min-height:56px}
 .battle098[data-battle117] .battle098-intent{border-radius:8px}
 .battle098[data-battle117] .battle098-action:focus-visible{outline:2px solid #ffd99c;outline-offset:1px}
+
+.battle118-gear{display:grid;gap:5px;margin:8px 0;padding:5px 0;border-block:1px solid #a0825b66}
+.battle118-gear>div{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:7px}
+.battle118-gear .goods{display:flex;align-items:center;gap:5px;min-width:0}
+.battle118-gear .socket{width:26px;height:26px;flex:none}
+.battle118-gear small{white-space:nowrap}

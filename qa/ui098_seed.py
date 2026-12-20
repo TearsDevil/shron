@@ -78,6 +78,11 @@ async def main():
             ("dry_branch","Сухой сук",ItemCategory.RESOURCE,4,None,0),
             ("bast","Лыко",ItemCategory.RESOURCE,4,None,0),
         ):
+            if mode=="hunt" and os.environ.get("SHRON_UI118") == "1":
+                if item == "hunter_spear":
+                    cap = 1
+                if item == "hide_coat":
+                    item, name, slot = "bark_buckler", "Окованный щиток", "OFF_HAND"
             if mode=="hunt" and os.environ.get("SHRON_UI117") == "1":
                 if item == "hide_coat":
                     continue

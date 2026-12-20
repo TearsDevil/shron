@@ -8,13 +8,14 @@ import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
 import {buildLiving117,livingPlayback117,paintLiving117,visual117,type LivingCue} from "./living117";
+import {loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
-type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingCue?:LivingCue;result?:"victory"|"defeat"};
+type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
 
-export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingCue,result}:P){
+export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingCue,result});
- latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingCue,result};
+ const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
+ latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result};
  const [painted,markPainted]=useState(false);
  const [actorPainted,markActorPainted]=useState(false);
  const [held,setHeld]=useState<string>();
@@ -43,8 +44,8 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
      holder.appendChild(canvas);
-     let contextLost=false;const contextLostListener=()=>{contextLost=true;markPainted(false);markActorPainted(false);delete holder.dataset.live117;};
-     const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";};
+     let contextLost=false;const contextLostListener=()=>{contextLost=true;markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;};
+     const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";kitShown="";};
      canvas.addEventListener("webglcontextlost",contextLostListener);
      canvas.addEventListener("webglcontextrestored",contextBack);
      stop=()=>app.destroy(true,{children:true});
@@ -63,7 +64,14 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      rig.body.addChild(hero);rig.weapon.addChild(weapon);rig.shield.addChild(shield);
      const movingHero=new Sprite(Texture.EMPTY),movingFoe=new Sprite(Texture.EMPTY),livingFx=new Graphics();
      movingHero.visible=movingFoe.visible=false;
-     app.stage.addChild(landscape,creatureShade,heroShade,creature,movingFoe,actor,movingHero,livingFx);
+     const layeredHero=new Container();
+     const clothing={body:new Sprite(Texture.EMPTY),weapon:new Sprite(Texture.EMPTY),shield:new Sprite(Texture.EMPTY),hand:new Sprite(Texture.EMPTY)};
+     layeredHero.addChild(clothing.body,clothing.shield,clothing.weapon,clothing.hand);
+     layeredHero.visible=false;
+     let wardrobe:Wardrobe118|null=null, wardrobeRequested="", dressing:PropTextures118|null=null, dressingRequested="";
+     let kitShown="",stance118:number|undefined;
+     let previousKit:{look:Gear118;props:PropTextures118}|undefined, brokenBeat:{key:string;look:Gear118;props:PropTextures118}|undefined;
+     app.stage.addChild(landscape,creatureShade,heroShade,creature,movingFoe,actor,movingHero,layeredHero,livingFx);
      let d6:Awaited<ReturnType<typeof buildLiving117>>,bog:Awaited<ReturnType<typeof buildLiving117>>;
      const asked=new Set<string>();
      let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="";
@@ -241,10 +249,42 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        const useHero=!!(visual117&&current.fullScene&&current.livingHero&&(current.active||current.result));
        const useFoe=!!(visual117&&current.fullScene&&current.enemy==="bog_wraith"&&(current.active||current.result));
        if(essential&&optionalWarm()){
-         if(useHero)showAtlas("hero");if(useFoe)showAtlas("foe");
+         if(useHero&&!current.livingLook)showAtlas("hero");if(useFoe)showAtlas("foe");
        }
-       const heroLive=useHero&&!!d6,foeLive=useFoe&&!!bog;
-       movingHero.visible=heroLive; movingFoe.visible=foeLive;
+       const look=visual117&&current.fullScene&&(current.active||current.result)?current.livingLook:null;
+       const wanted=look?key118(look):"";
+       const allow=essential&&optionalWarm();
+       if(allow&&look&&wardrobeRequested!==look.model){
+         wardrobeRequested=look.model;wardrobe=null;
+         void loadWardrobe118(pixi,load,look.model).then(data=>{if(!closed&&wardrobeRequested===look.model)wardrobe=data;});
+       }
+       if(dressingRequested!==wanted){
+         // After the server confirms a break, show the previous weapon
+         // only during its last strike, and switch to fists on recovery.
+         const old=previousKit, cue=current.livingCue;
+         if(old?.look.weapon&&look&&!look.weapon&&cue&&cue.events.some(e=>e.type==="wear"&&e.slot==="weapon"&&e.after===0&&e.code===old.look.weapon)){
+           brokenBeat={key:cue.key,...old};
+         }
+         dressingRequested="";
+         dressing=null;
+         if(allow&&look){
+           dressingRequested=wanted;
+           void loadProps118(look,load).then(data=>{if(!closed&&wanted===dressingRequested)dressing=data;});
+         }
+       }
+       const breakShown=brokenBeat&&brokenBeat.key===cueKey&&now-cueAt<(current.livingCue?.action==="heavy"?560:320)&&!reduce.matches?brokenBeat:undefined;
+       const paintLook=breakShown?.look??look,paintProps=breakShown?.props??dressing;
+       const paintKey=paintLook?key118(paintLook):"";
+       if(look&&dressing?.key===wanted)previousKit={look,props:dressing};
+       else if(!look)previousKit=undefined;
+       const wearing=!!(paintLook&&wardrobe&&paintProps?.key===paintKey);
+       const heroLive=wearing||useHero&&!!d6,foeLive=useFoe&&!!bog;
+       layeredHero.visible=wearing;
+       movingHero.visible=heroLive&&!wearing; movingFoe.visible=foeLive;
+       if(kitShown!==(wearing?paintKey:"")){
+         kitShown=wearing?paintKey:"";
+         if(kitShown)holder.dataset.live118Kit=kitShown;else delete holder.dataset.live118Kit;
+       }
        if(heroLive)actor.visible=false;
        creature.visible=!foeLive;
        const state=(heroLive?"d6 ":"")+(foeLive?"bolotnik":"");
@@ -265,7 +305,12 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
            }
          };
          const clock=(time:number)=>Number.isFinite(time)?time:now-motionAt;
-         if(heroLive&&d6){
+         if(wearing&&wardrobe&&paintLook&&paintProps){
+           stance118??=paintLook.family==="fist"?28:paintLook.family==="pierce"?-13:0;
+           const ox118=ox+stance118*k;
+           paint118(clothing,wardrobe,paintLook,paintProps,timing.hero,clock(timing.phaseHero),ox118,oy,k,reduce.matches);
+           heroShade.visible=true;heroShade.position.set(ox118+450*k,oy+591*k);
+         }else if(heroLive&&d6){
            paintLiving117(movingHero,d6,timing.hero,clock(timing.phaseHero),ox,oy,k,reduce.matches);
            heroShade.visible=true;heroShade.position.set(ox+450*k,oy+591*k);
          }
