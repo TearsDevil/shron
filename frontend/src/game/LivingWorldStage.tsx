@@ -34,6 +34,12 @@ export function warmCellarArt(ready:()=>void){
 }
 
 export type Point = [number,number];
+export type Resident124Id = "elder"|"savvana"|"velta";
+export const resident124Art:Record<Resident124Id,{sprite:string;portrait:string;point:Point}> = {
+  elder:{sprite:"elder_idle_0",portrait:"portrait_elder_borislav",point:[61,673]},
+  savvana:{sprite:"preset_f_herbalist_0",portrait:"portrait_f_herbalist",point:[464,756]},
+  velta:{sprite:"preset_f_craftsman_0",portrait:"portrait_f_craftsman",point:[388,701]},
+};
 export const placement = ([x,y]:Point) => ({
   ...feet([x,y] as Point), zIndex:Math.round(y),
   transform:"translate(-50%,-100%) scale("+Math.max(.84,Math.min(1.12,.84+(y-600)/940))+")"
@@ -86,9 +92,11 @@ type Props = {
   descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
+  visitors?:{id:Resident124Id;name:string;marker:boolean}[];
+  greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label}:Props) {
+export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const [lidReady,setLidReady]=React.useState(false);
@@ -113,6 +121,20 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
         {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={art+"effects/fire_0.png"} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
+  const host=visitors?.find(r=>r.id==="elder");
+  const guest=(id:Resident124Id,name:string,marker:boolean,old=false)=>{
+    const data=resident124Art[id];
+    return <button key={id} type="button" className={"elder elder-interact resident124"+(id==="elder"?" mire-npc":"")}
+      style={{...feet(data.point),zIndex:data.point[1]}} aria-label={name}
+      aria-description={marker?"Есть поручение":undefined} aria-haspopup="dialog"
+      data-resident124={id} data-resident-quest={marker||undefined} onClick={e=>{
+        e.stopPropagation();
+        if(old)meetElder?.();else greet?.(id,e.currentTarget);
+      }}>
+      <img src={art+"characters/"+data.sprite+".png"} alt=""/>
+      <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{marker?"◆ ":""}{name}</span>
+    </button>;
+  };
   return <div data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
@@ -144,14 +166,10 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
       {layered && lit && <span className="warm-pool"/>}
       {!layered && lit && <img className="layer fire-glow" src={art+"rooms/izba/light_stove_warm.png"} alt=""/>}
-      {layered && meetElder
-        ? <button type="button" className="elder elder-interact mire-npc" style={{...feet([61,673]),zIndex:673}}
-            aria-label="Борислав" aria-description={elderQuest?"Есть сюжетное действие":undefined} aria-haspopup="dialog"
-            onClick={e=>{e.stopPropagation();meetElder()}}>
-            <img src={art+"characters/elder_idle_0.png"} alt=""/>
-            <span className={elderQuest&&import.meta.env.VITE_SHRON_VOICES072==="1"?"voices073-npc-marker":undefined} aria-hidden="true">{elderQuest&&import.meta.env.VITE_SHRON_VOICES072!=="1"?"◆ ":""}Борислав</span>
-          </button>
+      {layered && host && greet ? guest("elder",host.name,host.marker||!!elderQuest)
+        : layered && meetElder ? guest("elder","Борислав",!!elderQuest,true)
         : <img style={layered?{...feet([61,673]),zIndex:673}:{zIndex:681}} className="elder" src={art+"characters/elder_idle_0.png"} alt="Борислав"/>}
+      {layered&&greet&&visitors?.filter(v=>v.id!=="elder"&&resident124Art[v.id]).map(v=>guest(v.id,v.name,v.marker))}
     </>}
     <div className="dusk"/>
     {done && others.map(r=><Neighbor key={r.id} r={r}/>)}

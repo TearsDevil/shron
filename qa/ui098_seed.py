@@ -16,8 +16,8 @@ assert settings.bot_token == "123456:LOCAL_TEST_BOT" and ridge067.isolated(engin
 width = int(sys.argv[2])
 assert width in {320, 390, 402}
 mode = sys.argv[3]
-assert mode in {'hunt','boss','gatekeeper','skirmish','progression','choices'}
-actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000,'choices':1700985000}[mode] + width
+assert mode in {'hunt','boss','gatekeeper','skirmish','progression','choices','residents'}
+actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000,'choices':1700985000,'residents':1700986000}[mode] + width
 
 async def main():
     async with AsyncSessionLocal() as db:
@@ -96,6 +96,13 @@ async def main():
             char.narrative={**char.narrative, "edge":edge}
             char.status=CharacterStatus.IDLE  # Ordinary roads use the narrative edge, not the timed-expedition status.
             char.skills={**(char.skills or {}),"profession_hunter":{"exp":8,"level":2}}
+        if mode == "residents":
+            char.status=CharacterStatus.IDLE
+            char.narrative={**char.narrative, "road_turn": 8, "roadChoices123": {
+                "borrowed_boards": {"stage":3,"last":"keep_two_routes"},
+                "mill_impressions": {"stage":3,"last":"leave_tally"},
+                "charcoal_whistle": {"stage":3,"last":"spare_sister"}
+            }}
         for item, name, category, qty, slot, cap in (
             ("hunter_spear","Копьё межи",ItemCategory.WEAPON,1,"MAIN_HAND",55),
             ("hide_coat","Куртка ходока",ItemCategory.ARMOR,1,"BODY",55),

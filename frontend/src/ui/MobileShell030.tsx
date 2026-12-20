@@ -7,7 +7,7 @@ import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {JourneyStage,edgeLand} from "./Travel081";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
-import {VoicePoint} from "../voices072/VoicePoint";
+import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
 import {Talk} from "./Talk";
 import {MireConversation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
@@ -25,7 +25,7 @@ import {flushSync} from "react-dom";
 import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
-import { art,followRoute,LivingWorldStage,warmCellarArt,type Point } from "../game/LivingWorldStage";
+import { art,followRoute,LivingWorldStage,warmCellarArt,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
@@ -57,7 +57,10 @@ const Hunt=lazy(()=>import("../hunt087/Hunt"));
 const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
+type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;task:string;
+  scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
+  residents124?:Resident124[];
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
@@ -106,6 +109,8 @@ export function MobileShell030() {
   const [huntRegion,showHunt]=useState<HuntRegion>();
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
+  const [residentTalk,showResidentTalk]=useState<Resident124Id>();
+  const residentOpener=useRef<HTMLButtonElement|null>(null);
   const [mireScreen,showMireScreen]=useState<"open"|"returned">();
   const [returned,showReturned]=useState<ReturnSummary>();
   const [bedOpen,showBed]=useState(false);
@@ -202,7 +207,7 @@ export function MobileShell030() {
       if(ticket!==seq.current || next.revision<state.revision)return;
       if(next.revision===state.revision+1){
         if((next.roads?.finished?.length||0)>(state.roads?.finished?.length||0)&&!state.edge)cue("chapter-complete");
-        else if(action.startsWith("tale:"))cue("story-consequence");
+        else if(action.startsWith("tale:")||action.startsWith("resident124:"))cue("story-consequence");
         else if(next.edge?.gear?.some((i,n)=>!i.now && state.edge?.gear?.[n]?.now))cue("item-break");
         else if(next.edge?.sick && !state.edge?.sick)cue("combat-poison");
         else if(next.edge?.curse && !state.edge?.curse)cue("story-curse");
@@ -244,6 +249,7 @@ export function MobileShell030() {
         const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
         store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. добычи":"Вернулся без добычи");
       }
+      if(action.startsWith("resident124:"))return; // Dialogue has no inventory or hut writes.
       if(next.done && !next.edge){
         if(next.arrived===action && cabinNavigation.has(action)){
           if(action==="door" && !pending.current)openWorldMap();
@@ -468,6 +474,11 @@ export function MobileShell030() {
       });
     }
   }
+  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!mireTalk&&!mireScreen&&!ridgeScreen&&!huntRegion;
+  const resident=atResidents?state.residents124?.find(row=>row.id===residentTalk):undefined;
+  useEffect(()=>{
+    if(residentTalk&&!resident)showResidentTalk(undefined);
+  },[residentTalk,resident]);
   if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>;
@@ -485,6 +496,13 @@ export function MobileShell030() {
         ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}
     {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+      visitors={atResidents?state.residents124:undefined}
+      greet={atResidents?(id,node)=>{
+        if(busy)return;
+        residentOpener.current=node;fail("");
+        if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
+        else showResidentTalk(id);
+      }:undefined}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={()=>void command(state.action)} />}
@@ -505,8 +523,16 @@ export function MobileShell030() {
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
     </header>}
 
+    {resident&&<PortraitDialog key={resident.id} scene={resident.scene}
+      portraitSrc={art+"portraits/"+resident124Art[resident.id].portrait+".png"}
+      sending={busy} error={error} choose={id=>void command(id)} refresh={()=>void sync()}
+      onDismiss={()=>{showResidentTalk(undefined);fail("");}} opener={residentOpener}
+      context={<p className="resident124-task"><b>{resident.relation}</b>{resident.task&&<> · {resident.task}</>}</p>}
+      secondary={resident.id==="elder"&&state?.mire?{label:"Поговорить о старой гати",action:()=>{showResidentTalk(undefined);fail("");showMireTalk(true);}}:undefined}/>}
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
-      mire={state.mire} voices={<VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>} busy={busy} send={command} close={()=>showMireTalk(false)}
+      mire={state.mire} voices={<><VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>
+      {state.residents124?.some(r=>r.id==="elder")&&<button type="button" disabled={busy}
+        onClick={()=>{showMireTalk(false);showResidentTalk("elder");}}>Личный разговор</button>}</>} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);openWorldMap(world093Routes["Гнилая топь"]?.id)}}
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
@@ -516,7 +542,7 @@ export function MobileShell030() {
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
       <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
-    {error && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
+    {error && !resident && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {notesMount && state?.done && !state.edge && state.roads && createPortal(
       <div className="chronicle-journeys" role="group" aria-label="Путевые записи">

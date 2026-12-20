@@ -93,8 +93,9 @@ function LocalVoicePoint({token,ids,version,where,notices}:{
   </div>;
 }
 
-function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismiss,opener}:{
+export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismiss,opener,portraitSrc,context,secondary}:{
  scene:Scene;quest?:Voices["quest"];sending:boolean;error:string;
+ portraitSrc?:string;context?:React.ReactNode;secondary?:{label:string;action:()=>void};
  choose:(choice:string)=>void;refresh:()=>void;onDismiss:()=>void;opener:React.RefObject<HTMLButtonElement|null>;
 }){
  const ref=useRef<HTMLDialogElement>(null);
@@ -114,11 +115,11 @@ function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismiss,open
    if(source?.isConnected)source.focus({preventScroll:true});
   };
  },[opener]);
- return createPortal(<dialog ref={ref} className="voices072-dialog" aria-labelledby={title} aria-describedby={description}
+ return createPortal(<dialog ref={ref} className="voices072-dialog" data-resident-dialog={portraitSrc?true:undefined} aria-labelledby={title} aria-describedby={description}
    onCancel={e=>{e.preventDefault();e.stopPropagation();onDismiss();}} onClick={e=>e.stopPropagation()} aria-busy={sending}>
   <div className="voices072-sheet">
    <div className="voices072-hero">
-    {speaker==="Борислав" ? <img src={portrait} alt="" width="240" height="240" decoding="async" /> :
+    {portraitSrc || speaker==="Борислав" ? <img src={portraitSrc??portrait} alt="" width="240" height="240" decoding="async" /> :
       <span className="voices072-sigil" aria-hidden="true">◇</span>}
     <div className="voices072-nameplate">{speaker}</div>
     <button type="button" className="voices072-close" aria-label="Закрыть" onClick={onDismiss} autoFocus>✕</button>
@@ -128,12 +129,14 @@ function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismiss,open
     <p id={description} aria-live="polite" data-emotion={line?.emotion}>{scene.status==="completed"?scene.text:line?.text??scene.text}</p>
     {scene.response && typeof scene.response==="string" && <p className="voices072-answer" role="status">{scene.response}</p>}
     {quest?.status!=="locked" && quest?.summary && <details><summary><img alt="" width="28" height="28" src={voiceArt+(quest.status==="completed"?"quest-complete.webp":"quest-new.webp")}/><span>{quest.title}<small>{questLabel}</small></span></summary><p>{quest.summary}</p></details>}
+    {context}
     {error && <p className="voices072-error" role="status">{error}</p>}
    </div>
    <div className="voices072-actions">
     {more && <button type="button" className="voices072-next" onClick={()=>setLineIndex(i=>i+1)}>Дальше <img alt="" width="25" height="24" src={voiceArt+"continue.webp"}/></button>}
     {scene.status==="available" && !more && scene.choices.map(c=><button type="button" key={c.id}
        data-voice-choice={c.id} onClick={()=>choose(c.id)} disabled={sending}>{c.label}</button>)}
+    {secondary && <button type="button" onClick={secondary.action} disabled={sending}>{secondary.label}</button>}
     {error && <button type="button" onClick={refresh} disabled={sending}>Сверить диалог</button>}
     {scene.status==="completed" && <button type="button" onClick={onDismiss}>Вернуться в игру</button>}
    </div>
