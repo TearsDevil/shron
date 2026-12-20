@@ -33,3 +33,8 @@ def test_old_or_mismatched_saves_do_not_get_an_invented_look(save):
 def test_male_look_still_uses_canonical_id():
     char = SimpleNamespace(gender=CharacterGender.MALE, appearance={"preset": "preset_m_wanderer_0"})
     assert combat_appearance(char) == {"model": "male", "preset": "preset_m_wanderer_0"}
+
+
+def test_legacy_projection_without_an_appearance_field():
+    char = SimpleNamespace(gender=CharacterGender.FEMALE)
+    assert combat_appearance(char) == {"model": "female"}

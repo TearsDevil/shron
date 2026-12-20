@@ -14,7 +14,8 @@ def _catalog(path):
 def combat_appearance(char):
     model = char.gender.value.lower()
     result = {"model": model}
-    preset = (char.appearance if isinstance(char.appearance, dict) else {}).get("preset")
+    appearance = getattr(char, "appearance", None)
+    preset = (appearance if isinstance(appearance, dict) else {}).get("preset")
     marker = {"male": "M", "female": "F"}.get(model)
     if marker and isinstance(preset, str) and _catalog(settings.game_data_dir).get(preset) == marker:
         result["preset"] = preset
