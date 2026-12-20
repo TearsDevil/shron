@@ -130,7 +130,32 @@ try{
    const rev=battle.revision;
    await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
    assert.equal((await read(path)).revision,rev,"restore combat after app reload");
-   if(process.env.SHRON_UI117==="1"){
+   if(process.env.SHRON_UI118==="1"){
+     await page.locator('[data-live118-kit="male:pierce:hunter_spear:bark_buckler"]').waitFor({timeout:20000});
+     await inspect();
+     await geometry(button("attack"));
+     await page.getByRole("button",{name:"Сведения о бое",exact:true}).click();
+     await page.locator("[data-worn118=bark_buckler]").waitFor();
+     await page.getByRole("button",{name:"Сведения о бое",exact:true}).click();
+     const open=await read(path);
+     assert.equal(open.combat.player.condition.weapon,1);
+     const strike=await action("attack");
+     assert.equal(strike.revision,rev+1);
+     assert.equal(strike.combat.player.condition.weapon,0);
+     await page.locator('[data-live118-kit="male:fist:-:bark_buckler"]').waitFor({timeout:15000});
+     await page.reload({waitUntil:"domcontentloaded"});
+     await phase("active").waitFor();
+     await page.locator('[data-live118-kit="male:fist:-:bark_buckler"]').waitFor({timeout:20000});
+     assert.equal((await read(path)).revision,strike.revision);
+     await page.route("**/assets/live118/**",r=>r.abort());
+     await page.reload({waitUntil:"domcontentloaded"});
+     await phase("active").waitFor();
+     await scene.locator(".combat-stage canvas").waitFor();
+     assert.equal(await scene.locator(".combat-stage-host").getAttribute("data-live118-kit"),null);
+     const guard=await action("guard");
+     assert.equal(guard.revision,strike.revision+1);
+     watches.push({scene:"live118",turns:2,result:"spear, shield, break, fists, reload and fallback"});
+   }else if(process.env.SHRON_UI117==="1"){
      const stage=scene.locator(".combat-stage");
      const host=stage.locator(".combat-stage-host");
      await host.waitFor();

@@ -1,11 +1,11 @@
 {
-  "version": "0.7.15",
-  "name": "Живое сражение",
+  "version": "0.7.16",
+  "name": "Живая экипировка",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.13",
-  "baseline_candidate": "e37706477b206618a02e45dfad7fbedf34517487",
-  "changes": "Клиентская анимация D6, Болотника и эффектов по подтверждённым командам; прежние боевые правила, схема и сохранения.",
+  "requires": "0.7.15",
+  "baseline_candidate": "cd49aadad1c1ffd911c3d2597635b06fa87708af",
+  "changes": "Независимые слои оружия и щита; визуальные семейства удара и бой без оружия. Броня в сведениях о бое, безопасный резерв для непроверенных слоёв.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

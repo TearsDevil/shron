@@ -4,7 +4,8 @@ import {TravelIcon} from "../ui/TrailIcon095";
 import {ItemMark} from "./Prep";
 import {GEAR_ART_062} from "./gearArt062";
 import {heldShield,heldWeapon,heroFrame,heroPose,type HeroIdentity} from "./heroArt063";
-import type {ActionId,TurnEvent} from "./api";
+import {Goods} from "../ui/Artwork";
+import type {ActionId,Gear,TurnEvent} from "./api";
 import "./battle098.css";
 
 const paths:Record<string,string>={
@@ -74,9 +75,9 @@ type P={
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
  phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
- drawerOpen?:boolean;hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
+ drawerOpen?:boolean;wornGear?:readonly Gear[];hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
 };
-export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,phase,round,opening,details,error,feedback,effects,pulses,condition,drawer,drawerOpen,hook="data-action"}:P){
+export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,phase,round,opening,details,error,feedback,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
  const [info,showInfo]=useState(false),id=useId();
  const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage"].includes(enemy.intent.id??"");
  const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard";
@@ -101,6 +102,12 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
   {info&&<aside id={id} className="battle098-sheet" aria-label="Сведения о бое">
    <strong>{enemy.intent.label}</strong>{enemy.intent.tip&&<p>{enemy.intent.tip}</p>}
    {details}{feedback&&<p>{feedback}</p>}
+   {!!wornGear?.length&&<section className="battle118-gear" aria-label="Надетая экипировка">
+    <b>Надето</b>{wornGear.map((gear,i)=><div key={gear.code+":"+i} data-worn118={gear.code}>
+     <Goods code={gear.code} name={gear.name}/>
+     {gear.condition!=null&&<small>{gear.condition===0?"Сломано":"Прочность: "+gear.condition}</small>}
+    </div>)}
+   </section>}
    {condition!=null&&<p>{condition===0?"Оружие сломано":`Прочность оружия: ${condition}`}</p>}
    <ul>{actions.map(a=><li key={a.id}><BattleGlyph id={a.id} code={a.art}/><div><b>{a.label}</b>{why(a)||a.note||how[a.id]?<p>{why(a)??a.note??how[a.id]}</p>:null}</div>
     {a.cost!=null&&<small>{a.cost} сил</small>}</li>)}</ul>

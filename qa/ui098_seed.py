@@ -78,6 +78,12 @@ async def main():
             ("dry_branch","Сухой сук",ItemCategory.RESOURCE,4,None,0),
             ("bast","Лыко",ItemCategory.RESOURCE,4,None,0),
         ):
+            remaining = cap
+            if mode=="hunt" and os.environ.get("SHRON_UI118") == "1":
+                if item == "hunter_spear":
+                    remaining = 1
+                if item == "hide_coat":
+                    item, name, slot = "bark_buckler", "Окованный щиток", "OFF_HAND"
             if mode=="hunt" and os.environ.get("SHRON_UI117") == "1":
                 if item == "hide_coat":
                     continue
@@ -85,7 +91,7 @@ async def main():
                     item, name = "knotted_cudgel", "Узловатая дубина"
             db.add(Item(hut_id=char.hut_id, owner_char_id=char.id, template_code=item, category=category, quantity=qty,
                         genetics={"custom_name":name}, equipped_slot=slot, quality_score=55,
-                        durability=cap,max_durability=cap))
+                        durability=remaining,max_durability=cap))
         await db.commit()
     await engine.dispose()
 
