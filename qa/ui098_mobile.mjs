@@ -275,7 +275,13 @@ try{
    const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
    const offer="weather130:open:night_watch", choice="weather130:night_watch:fog";
    try{
-     const expected={part:"night",weather:"fog",refreshIn:720,slot:2_000_009};
+     const expected={part:"night",weather:"fog",refreshIn:5,slot:2_000_009};
+     const clock=async part=>{
+       const response=await api.post("/_qa/weather130/"+part);
+       assert.equal(response.status(),200,await response.text());
+       return response.json();
+     };
+     await clock("night");
      assert.deepEqual(await read(path+"/world"),expected);
      await page.goto(origin,{waitUntil:"domcontentloaded"});
      const old=await read(path+"/snapshot");
@@ -291,6 +297,7 @@ try{
      assert.equal(opened.edge.event.id,"EVT_130_NIGHT_WATCH");
      const choiceRow=opened.edge.event.choices.find(x=>x.id===choice);
      assert.equal(choiceRow.stamina_cost,0);
+     await clock("dawn");
      await page.reload({waitUntil:"domcontentloaded"});
      await geometry(action(choice));
      const played=await act(path,action(choice),choice);
@@ -310,22 +317,16 @@ try{
      await act(path,action("home"),"home");
      const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
      await receipt.getByRole("button",{name:"Закрыть",exact:true}).click();
-     // A fixture changes only the next visual reading; no scene or gameplay responses are mocked.
-     await page.route("**/v030/snapshot",async route=>{
-       const response=await route.fetch();
-       const payload=await response.json();
-       payload.world130={...expected,refreshIn:6};
-       await route.fulfill({response,json:payload});
-     });
-     await page.route("**/v030/world",route=>route.fulfill({json:{part:"dawn",weather:"storm",refreshIn:720,slot:2_000_010}}));
-     await page.reload({waitUntil:"domcontentloaded"});
      const mapButton=page.locator(".home .map");await mapButton.waitFor();
-     await page.locator('[data-world130="cabin"][data-weather="fog"]').waitFor();
+     await page.locator('[data-world130="cabin"][data-weather="storm"]').waitFor();
      await mapButton.press("Enter");
      const map=page.getByRole("dialog",{name:"Живая карта долины"});
-     await map.locator('[data-world130="map"]').waitFor();
      await map.locator('.world079__map[data-world-part="dawn"][data-world-weather="storm"]').waitFor();
      await map.getByRole("img",{name:"Утро · Гроза",exact:true}).waitFor();
+     // Same document, actual public GET after the disclosed refresh interval.
+     await clock("night");
+     await map.locator('.world079__map[data-world-part="night"][data-world-weather="fog"]').waitFor();
+     await map.getByRole("img",{name:"Ночь · Туман",exact:true}).waitFor();
      assert.ok(await map.locator("canvas").count()<=1,"weather introduces no extra canvas");
      await geometry(map.getByRole("button",{name:"Закрыть карту",exact:true}));
      watches.push({scene:"weather130",result:"real night encounter, fog-only choice, retry, original day/night, unchanged resources, live map update"});
