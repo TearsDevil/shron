@@ -44,7 +44,7 @@ def pose119(m, values):
             table[side]=m.ik(core(a),goal,(a,b,c),bend)
     return root,core,arm,leg,look
 
-def fit(source,mesh115,preview):
+def make_fit(source,mesh115):
     all_images,status=inspect_art(source)
     if any(f'{n:02d}' not in all_images for n in range(1,11)):
         raise ValueError('fit requires real source parts 01–10')
@@ -74,6 +74,10 @@ def fit(source,mesh115,preview):
         art.img[role]=im
     for k in ('arm_near','arm_far','leg_near','leg_far'):
         art.meshes[k]=art.make_mesh(k)
+    return art,m,all_images,status
+
+def fit(source,mesh115,preview):
+    art,m,all_images,status=make_fit(source,mesh115)
     w,h=CONTRACT['reference']['masterSize']
     # Three cells, reference and real subset in two fitting poses. Missing
     # feet, hair, cloth, wreath and emission are deliberately not drawn.

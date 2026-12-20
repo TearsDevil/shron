@@ -321,7 +321,8 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
            heroShade.visible=true;heroShade.position.set(ox+450*k,oy+591*k);
          }
          if(foePack){
-           paintLiving117(movingFoe,foePack,timing.foe,clock(timing.phaseFoe),ox,oy,k,reduce.matches);
+           const foeAge=clock(timing.phaseFoe);
+           paintLiving117(movingFoe,foePack,timing.foe,foe119==="mavka"&&timing.foe==="idle"?foeAge*.25:foeAge,ox,oy,k,reduce.matches);
            creatureShade.position.set(ox+(foe119==="mavka"?582:608)*k,oy+579*k);
          }
          pulse(timing.flash,foeLive?ox+(timing.heavy?571:577)*k:x-17,foeLive?oy+415*k:onGround-h*.19,0xf6be79);

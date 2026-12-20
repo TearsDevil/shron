@@ -1,11 +1,11 @@
 {
-  "version": "0.7.16",
-  "name": "Живая экипировка",
+  "version": "0.7.17",
+  "name": "Мавка",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.15",
-  "baseline_candidate": "cd49aadad1c1ffd911c3d2597635b06fa87708af",
-  "changes": "Независимые слои оружия и щита; визуальные семейства удара и бой без оружия. Броня в сведениях о бое, безопасный резерв для непроверенных слоёв.",
+  "requires": "0.7.16",
+  "baseline_candidate": "e02f97b26a671f014d68572d4e5528057a5e670d",
+  "changes": "Новая послойная анимация Мавки в расследовании и охоте; прежняя графика при сбое загрузки. Боевые правила и схема не меняются.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

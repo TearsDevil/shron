@@ -172,7 +172,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const [events,queue]=useState<TurnEvent[]>([]);
  const [livingCue,setLivingCue]=useState<LivingCue>();
  const [finishCue,setFinishCue]=useState<number>();
- useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),1200);return()=>window.clearTimeout(t);},[finishCue]);
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),story?.combat?.enemy.id==="mavka"?1360:1200);return()=>window.clearTimeout(t);},[finishCue,story?.combat?.enemy.id]);
  const [pulse,setPulse]=useState<StoryPulse>();
  const current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
  const root=useRef<HTMLElement>(null);
