@@ -130,6 +130,28 @@ try{
    const rev=battle.revision;
    await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
    assert.equal((await read(path)).revision,rev,"restore combat after app reload");
+   if(process.env.SHRON_UI117==="1"){
+     const stage=scene.locator(".combat-stage");
+     const host=stage.locator(".combat-stage-host");
+     await host.waitFor();
+     await page.locator('.combat-stage-host[data-live117="d6 bolotnik"]').waitFor({timeout:15000});
+     await inspect();
+     await geometry(button("attack"));
+     const {combat:before}=await read(path);
+     const guard=await action("guard");
+     assert.equal(guard.revision,rev+1);
+     assert.equal(guard.combat.enemy.hp,before.enemy.hp);
+     await page.route("**/assets/live117/**",r=>r.abort());
+     await page.reload({waitUntil:"domcontentloaded"});
+     await phase("active").waitFor();
+     await stage.locator("canvas").waitFor();
+     assert.equal(await host.getAttribute("data-live117"),null);
+     assert.equal((await read(path)).revision,guard.revision);
+     await geometry(button("attack"));
+     const strike=await action("attack");
+     assert.equal(strike.revision,guard.revision+1);
+     watches.push({scene:"live117",turns:2,result:"confirmed, fallback and resume"});
+   }else{
    await captureStart();
    await geometry(button("attack"));await shot("opening");await inspect();
    let prior,id,turn=0;
@@ -165,6 +187,7 @@ try{
    await action("dismiss");
    await page.locator(".home .map").waitFor();
    watches.push({scene:"hunt",turns:turn,result:expected});
+   }
  }finally{await close();}
  }
  if(!focus||focus==="boss"){

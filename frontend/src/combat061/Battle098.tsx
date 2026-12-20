@@ -81,7 +81,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
  const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage"].includes(enemy.intent.id??"");
  const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard";
  const why=(a:BattleAction098)=>a.reason??(a.enabled===false?(a.cost!=null&&a.cost>player.stamina?"Не хватает сил":"Действие недоступно"):undefined);
- return <section className="battle098" data-battle098="active" data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
+ return <section className="battle098" data-battle098="active" data-battle117="live" data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
   <div className="battle098-world" aria-hidden="true"><div className="battle098-ridge-fx" key={pulses?.find(p=>p.side==="enemy")?.id??"no-reaction"} data-hit={pulses?.some(p=>p.side==="enemy"&&p.kind==="damage")||undefined}/>{backdrop}</div>
   <div className="battle098-top">
    <header className="battle098-heading">

@@ -1,0 +1,93 @@
+import type {Texture as PixiTexture, Sprite} from "pixi.js";
+import type {Battle,TurnEvent} from "./api";
+import type {HeroIdentity} from "./heroArt063";
+
+type Side="hero"|"foe";
+type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall";
+type Row=[number,number,number,number,number,number,number,number];
+type Manifest={version:number; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
+type Frame={t:number;tex:PixiTexture;x:number;y:number};
+type Pack=Partial<Record<ClipName,{duration:number;frames:Frame[]}>>;
+type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
+export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string};
+export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
+const assets=new Map<Side,Promise<Pack|null>>();
+const loaded=new Set<Side>();
+const dir="/assets/live117/";
+export const live117Ready=(side:Side)=>visual117&&loaded.has(side);
+
+// Artwork shows plain clothes and one specific, unbroken club. Unknown gear,
+// a shield, armour, another weapon, or a different body retains the old rig.
+export function live117Eligible(hero:HeroIdentity,battle?:Battle){
+ const weaponCondition=battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition;
+ return hero.model==="male"&&hero.weapon==="knotted_cudgel"&&!hero.shield&&
+  Array.isArray(battle?.loadout?.armor)&&!battle.loadout.armor.length&&
+  typeof weaponCondition==="number"&&weaponCondition>0;
+}
+
+export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side){
+ if(!assets.has(side))assets.set(side,(async()=>{
+  const r=await fetch(dir+side+".json",{signal:AbortSignal.timeout(7000)});
+  if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
+  const file=await r.json() as Manifest;
+  if(file.version!==1||!file.clips.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
+  if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
+  const pages=await Promise.all(file.pages.map(p=>load(dir+p.src)));
+  if(pages.some(x=>!x))return null;
+  const clips:Pack={};
+  for(const [key,def] of Object.entries(file.clips)){
+   if(def.duration<=0||!Number.isFinite(def.duration)||!def.frames.length)return null;
+   const frames:Frame[]=[];
+   for(const [t,i,x,y,w,h,dx,dy] of def.frames){
+    const base=pages[i];
+    if(!base||![t,x,y,w,h,dx,dy].every(Number.isFinite)||w<=0||h<=0||x<0||y<0||x+w>base.width||y+h>base.height)return null;
+    frames.push({t,x:dx,y:dy,tex:new pixi.Texture({source:base.source,frame:new pixi.Rectangle(x,y,w,h)})});
+   }
+   clips[key as ClipName]={duration:def.duration,frames};
+  }
+  loaded.add(side);return clips;
+ })().catch(()=>null));
+ return assets.get(side)!;
+}
+export function livingPlan117(c?:LivingCue){
+ const e=c?.events??[];
+ const hit=e.some(x=>x.type==="damage"&&x.target==="enemy"&&(x.amount??0)>0);
+ const taken=e.some(x=>x.type==="damage"&&x.target==="player"&&(x.amount??0)>0&&x.source!=="poison");
+ const defend=e.some(x=>(x.type==="dodge"||x.type==="block")&&x.target==="player");
+ const heal=e.some(x=>x.type==="heal"&&x.target==="player"&&(x.amount??0)>0);
+ const response=taken||defend;
+ const isAttack=c?.action==="attack"||c?.action==="heavy";
+ const hero=(isAttack?c.action:c?.action==="guard"||c?.action==="dodge"?c.action:undefined) as ClipName|undefined;
+ return {hero,hit,taken,defend,heal,response,isAttack,
+  counter:(c?.intent==="heavy"?"heavy":"incoming") as ClipName};
+}
+const rate=2.65;
+export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,terminal:"victory"|"defeat"|undefined){
+ const p=livingPlan117(c);
+ // Captured contact beats from 116. Compress time visually; never block a command.
+ const strike=(c?.action==="heavy"?1.19:.5)*1000/rate;
+ const counter=p.isAttack?strike+165:0;
+ const reply=(p.counter==="heavy"?1.04:.73)*1000/rate;
+ const foeDeath=p.isAttack?strike:0;
+ const heroDeath=p.response?counter+reply:0;
+ const heroClip=terminal==="defeat"&&resolvedMs>=heroDeath?"fall":p.taken&&resolvedMs>=counter+reply?"hurt":p.hero??"idle";
+ const foeClip=terminal==="victory"&&resolvedMs>=foeDeath?"fall":p.response&&resolvedMs>=counter?p.counter:p.hit&&resolvedMs>=strike?"hurt":"idle";
+ const phaseHero=heroClip==="fall"?resolvedMs-heroDeath:heroClip==="hurt"?resolvedMs-counter-reply:resolvedMs;
+ const phaseFoe=foeClip==="fall"?resolvedMs-foeDeath:foeClip==="heavy"||foeClip==="incoming"?resolvedMs-counter:foeClip==="hurt"?resolvedMs-strike:resolvedMs;
+ return {hero:heroClip as ClipName,foe:foeClip as ClipName,phaseHero,phaseFoe,
+  flash:p.hit?resolvedMs-strike:Infinity,counterFlash:p.taken||p.defend?resolvedMs-counter-reply:Infinity,
+  healFlash:p.heal?resolvedMs:Infinity,heavy:c?.action==="heavy"};
+}
+export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean){
+ let motion=pack[clip]??pack.idle!;
+ let t=Math.max(0,age)*rate/1000;
+ if(clip!=="fall"&&clip!=="idle"&&t>motion.duration){motion=pack.idle!;clip="idle";}
+ if(clip==="idle")t=reduced?0:t%motion.duration;
+ if(reduced)t=clip==="fall"?motion.duration:0;
+ let frame=motion.frames[0];
+ for(const next of motion.frames){if(next.t>t+.0001)break;frame=next;}
+ sprite.texture=frame.tex;
+ sprite.position.set(originX+frame.x*scale,originY+frame.y*scale);
+ // Atlas was repacked at 80% of the authored 116 coordinate scale.
+ sprite.scale.set(scale/.8);
+}

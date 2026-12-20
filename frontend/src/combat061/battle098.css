@@ -274,3 +274,9 @@
  .battle098[data-art101=battle] .battle098-action .ui096-control-icon{width:27px;height:27px;padding:3px}
  .battle098[data-art101=battle] .battle098-action .battle098-glyph{width:21px;height:21px}
 }
+
+/* 117: same server controls and D1 metalwork, compact action rack. */
+.battle098[data-battle117] .battle098-action .ui096-control-icon{width:24px;height:24px}
+.battle098[data-battle117] .battle098-action{min-height:56px}
+.battle098[data-battle117] .battle098-intent{border-radius:8px}
+.battle098[data-battle117] .battle098-action:focus-visible{outline:2px solid #ffd99c;outline-offset:1px}

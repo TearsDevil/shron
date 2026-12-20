@@ -9,6 +9,7 @@ import {useGameStore} from "../store/useGameStore";
 import {Goods} from "../ui/Artwork";
 import type {ActionId,TurnEvent} from "../combat061/api";
 import {currentTurnEvents} from "../combat061/heroLayers";
+import {live117Eligible,live117Ready,type LivingCue} from "../combat061/living117";
 import {Stage} from "../combat061/Stage";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
 import {RidgeTerrain} from "../ridge067/RidgeArt";
@@ -39,7 +40,9 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const [error,setError]=useState("");
  const [drawer,open]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null);
- const [lastMove,showMove]=useState<{action:ActionId;event?:TurnEvent;pulses:Pulse098[];revision:number}>();
+ const [lastMove,showMove]=useState<{action:ActionId;event?:TurnEvent;pulses:Pulse098[];revision:number;cue:LivingCue}>();
+ const [finishCue,setFinishCue]=useState<number>();
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),1200);return()=>window.clearTimeout(t);},[finishCue]);
  const outstanding=useRef(false),revision=useRef(initial?.revision??-1),work=useRef<AbortController>();
  const latest=useRef(onChange);latest.current=onChange;
  function sync(snapshot:HuntSnapshot){
@@ -55,7 +58,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   if(outstanding.current)return;
   work.current?.abort();
   const controller=work.current=new AbortController();
-  try{const response=await readHunt(token,controller.signal);if(!controller.signal.aborted&&!outstanding.current){sync(response);setError("");}}
+  try{const response=await readHunt(token,controller.signal);if(!controller.signal.aborted&&!outstanding.current){showMove(undefined);setFinishCue(undefined);sync(response);setError("");}}
   catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Не удалось сверить охоту.");}
  }
  useEffect(()=>{
@@ -77,8 +80,10 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     const events=currentTurnEvents(next.combat);
     const signals=events.map(battlePulse).filter((e):e is Pulse098=>!!e);
     showMove({action:action as ActionId,event:events.find(e=>e.target==="player"&&(e.type==="heal"||e.type==="damage")),
-     pulses:signals.length?signals:state.combat?ridgePulses098("hunt:"+next.revision,state.combat,next.combat):[],revision:next.combat.revision});
-   }
+     pulses:signals.length?signals:state.combat?ridgePulses098("hunt:"+next.revision,state.combat,next.combat):[],revision:next.combat.revision,
+     cue:{key:"hunt:"+next.revision,action,events,intent:state.combat?.enemy.intent.id}});
+    if(state.status==="active"&&next.enemyId==="bog_wraith"&&["victory","defeat"].includes(next.status)&&live117Ready("foe"))setFinishCue(next.revision);
+   }else{showMove(undefined);setFinishCue(undefined);}
    if(action==="dismiss"&&next.status==="idle")onClose();
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Команда не подтверждена.");}
   finally{outstanding.current=false;if(!controller.signal.aborted)wait(false);}
@@ -93,7 +98,8 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const region=state?.region??selectedRegion;
  const enemies=(state?.enemies??[]).filter(e=>e.region===region);
  const foe=enemies.find(e=>e.id===state?.enemyId);
- const battle=status==="active"?state?.combat:undefined;
+ const finishing=finishCue!==undefined&&state?.revision===finishCue&&(status==="victory"||status==="defeat")?status:undefined;
+ const battle=status==="active"||finishing?state?.combat:undefined;
  const enemyArt=battle?.enemy.id;
  const mireStage=region==="mire"&&enemyArt&&mireEnemies.has(enemyArt);
  const move=lastMove?.revision===battle?.revision?lastMove:undefined;
@@ -122,14 +128,14 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   return <main className="hunt087" data-hunt087="active" aria-label="Охота" aria-busy={busy}>
    <Battle098 backdrop={<div className="hunt098-world">
     {mireStage&&<Stage fullScene enemy={enemyArt} pose={battle.enemy.pose??"idle"} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-      hero={identity} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
-      reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active/>}
+      hero={identity} livingHero={live117Eligible(identity,battle)} livingCue={move?.cue} result={finishing} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
+      reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active={!finishing}/>}
     {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{id:state.enemyId}:undefined}/>
       <RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/></>}
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
-     condition={weaponCondition} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked}
+     condition={weaponCondition} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
      actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}
      drawer={drawer&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}

@@ -1,5 +1,6 @@
 """Prepare synthetic chapter checkpoints for a short isolated hunt browser test."""
 import asyncio
+import os
 import sys
 import time
 from uuid import UUID
@@ -77,6 +78,11 @@ async def main():
             ("dry_branch","Сухой сук",ItemCategory.RESOURCE,4,None,0),
             ("bast","Лыко",ItemCategory.RESOURCE,4,None,0),
         ):
+            if mode=="hunt" and os.environ.get("SHRON_UI117") == "1":
+                if item == "hide_coat":
+                    continue
+                if item == "hunter_spear":
+                    item, name = "knotted_cudgel", "Узловатая дубина"
             db.add(Item(hut_id=char.hut_id, owner_char_id=char.id, template_code=item, category=category, quantity=qty,
                         genetics={"custom_name":name}, equipped_slot=slot, quality_score=55,
                         durability=cap,max_durability=cap))
