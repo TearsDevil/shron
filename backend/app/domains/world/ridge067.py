@@ -117,6 +117,28 @@ CLUES = {
 }
 SUPPLIES = {"slate": "Сланцевая пластина", "felt": "Войлок дозорных", "bronze": "Звонарная бронза"}
 
+FIELD_NOTES = (
+    ("mark_rune", "Зарубки старого дозора ведут к укрытиям. Сигнальщики прокладывали путь не для боя, а для отхода."),
+    ("bootprints", "Два следа уходят за камни: люди пережидали звон в укрытии, а не бежали по открытому склону."),
+    ("watch_ledger", "По записи Звонарь ловит шаги: отвлеки его шумом или зайди сбоку. Звон пережди за камнем, бей в передышку."),
+)
+
+
+def bell_discovery122(s):
+    """Write no new flags; a note is visible only after its clue was earned."""
+    known = s.get("clues") if isinstance(s, dict) else None
+    if not isinstance(known, (list, tuple)):
+        return None
+    return next((note for key, note in reversed(FIELD_NOTES) if key in known), None)
+
+
+def objective(s, allowed, *, recovering=False):
+    if s["step"] == "paused" and recovering:
+        return "Восстанови силы у очага, затем вернись по отмеченной тропе"
+    if any(action["id"] == "face" for action in allowed):
+        return "Реши, как пройти мимо угрозы. Схватка необязательна"
+    return GOALS[s["step"]]
+
 
 def remember(s, key, item):
     if item not in s[key]:

@@ -8996,6 +8996,122 @@
    ],
    "chain_id": null,
    "stage": null
+  },
+  {
+   "id": "EVT_122_MIRE_LANTERN",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Фонарь на затопленной вехе",
+   "description": "Чей-то слабый огонь то виден, то тонет в камышах. У самой воды отвечает шорох шагов.",
+   "environment_threat": "Прямой брод потерян; поднять фонарь над водой стоит усилий.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [
+     "FLAG_122_LANTERN_HEARD"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [],
+   "linked_events": [
+    "EVT_122_MIRE_CACHE"
+   ],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поднять фонарь",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Ты удержал фонарь над водой, пока путник выбирался на камни. На прощание он указал на веху с янтарной зарубкой.",
+       "stamina_cost": 6,
+       "set_flags": [
+        "FLAG_122_LANTERN_HEARD",
+        "FLAG_122_LANTERN_GUIDED"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Обойти затопленный брод",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Ты прошёл по сухой кромке. Огонёк остался по другую сторону трясины.",
+       "set_flags": [
+        "FLAG_122_LANTERN_HEARD"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_122_MIRE_CACHE",
+   "category": "regional_exploration",
+   "region_id": "REG_045_ROTTEN_MIRE",
+   "title": "Тайник у янтарной вехи",
+   "description": "Кто-то закрепил дощечку под вехой с янтарной зарубкой. На обороте отмечен старый путь от брода.",
+   "environment_threat": "Дощечку можно прочесть с гати; мешок уходит под воду.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [
+     "FLAG_122_LANTERN_GUIDED"
+    ],
+    "forbidden_flags": [
+     "FLAG_122_MIRE_CACHE_SEEN"
+    ],
+    "min_completed_expeditions": 1
+   },
+   "depends_on_events": [
+    "EVT_122_MIRE_LANTERN"
+   ],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Прочесть и оставить запас",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Ты прочёл помету: дозор держал запас для тех, кого отрежет разлив. Мешок остался на месте.",
+       "set_flags": [
+        "FLAG_122_MIRE_CACHE_SEEN"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Подтянуть мешок",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "На дне остался лишь моток лыка; с дощечки ты узнал, для кого дозор прятал запас.",
+       "stamina_cost": 5,
+       "loot_gain": [
+        "RES_045_REED_FIBER"
+       ],
+       "set_flags": [
+        "FLAG_122_MIRE_CACHE_SEEN"
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

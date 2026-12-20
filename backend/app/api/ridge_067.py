@@ -88,6 +88,23 @@ def available_supply(items,code):
                  and not row.equipped_slot and row.quantity>0),None)
 
 
+def wolf_ration(s, wx, items, *, windproof):
+    """Offer the paid bypass only when it saves heat and a real ration is packed."""
+    if s["step"] != "markers" or s.get("encounter") != "slope_wolf" or not wx["heat"]:
+        return None
+    if weather.detour(wx, windproof=windproof)["heat"] >= wx["heat"]:
+        return None
+    return available_supply(items, "trail_ration")
+
+
+def available_choices(s, wx, items, *, burdened, windproof):
+    allowed = ch.choices(s, weather.weather_choices(wx, burdened=burdened, windproof=windproof))
+    allowed += inventory_choices(s, items)
+    if wolf_ration(s, wx, items, windproof=windproof) is not None:
+        allowed.append(ch.row("distract_wolf", "Отвлечь волка пайком", "−1 паёк дозорного. Сохранишь тепло; боя не будет."))
+    return allowed
+
+
 def supply_pack(items):
     left=3
     pack={}
@@ -135,16 +152,18 @@ def view(s, items, *, char, applied=False, mode="on"):
     _, burdened, windproof = worn(items)
     wx = s["weather"] or weather.initial_weather()
     hud = weather.weather_hud(wx,burdened=burdened,windproof=windproof)
-    allowed = ch.choices(s,weather.weather_choices(wx,burdened=burdened,windproof=windproof))
+    allowed = available_choices(s, wx, items, burdened=burdened, windproof=windproof)
     if any(i.template_code=="ridge_trail_marker" and i.quantity>0 for i in items) and s.get("approach"):
         hud["hint"]+=" Своя метка отмечает знакомую сторону спуска."
-    allowed += inventory_choices(s,items)
     if mode == "drain" and s["step"] == "complete":
         allowed = []
     for act in allowed:
         if act["id"]=="avoid":
             loss=wx["heat"]-weather.detour(wx,windproof=windproof)["heat"]
             act["note"]="Тихий обход; тепло "+("−1" if loss else "не тратится")+"."
+        if act["id"] in {"face", "prepare_boss"} and (char.hp <= 1 or char.stamina <= 0):
+            way_out = "Можно обойти угрозу или вернуться." if act["id"] == "face" else "Можно вернуться к очагу."
+            act.update(enabled=False, note=f"Не хватает здоровья или сил. {way_out}")
     packed=supply_pack(items) if s["step"] in {"supply","tower_prep","paused"} else None
     title,body = ch.SCENES[s["step"]]
     if s["step"]=="briefing":
@@ -159,8 +178,10 @@ def view(s, items, *, char, applied=False, mode="on"):
     foe = s.get("encounter")
     encounter = ({"id": foe, "name": fight.PROFILES[foe][0]}
                  if foe in fight.PROFILES and any(row["id"] == "face" for row in allowed) else None)
+    recovering = s["step"] == "paused" and survival.recovery(getattr(char, "narrative", None) or {}) > 0
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
-            "objective":ch.GOALS[s["step"]],"visited":s["visited"],"approach":s.get("approach"),
+            "objective":ch.objective(s, allowed, recovering=recovering),
+            "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             "battle":fight.view(s["battle"]) if s["battle"] else None,
             "vitals":story_vitals(char),"encounter":encounter,
@@ -267,8 +288,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     else:
         style,burdened,windproof=worn(items)
         wx=s["weather"] or weather.initial_weather()
-        wx_choices=weather.weather_choices(wx,burdened=burdened,windproof=windproof)
-        require(action in {c["id"] for c in [ *ch.choices(s,wx_choices), *inventory_choices(s,items) ]},"Действие недоступно")
+        allowed = available_choices(s, wx, items, burdened=burdened, windproof=windproof)
+        require(action in {c["id"] for c in allowed}, "Действие недоступно")
         s.pop("presentationOutcome",None)  # render-only receipt for the latest accepted action
         if s["step"] in HOME_STEPS:
             require(here(char,raw),"Сначала вернись к Бориславу в избу")
@@ -295,7 +316,15 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if s["weather"]["pace"]>=2:
                 s["approach"]=s["weather"]["route"]
                 after(s,"markers","slope_wolf" if s["approach"]=="high" else "bell_raven")
-        elif action in {"avoid","quiet_signal"}:
+        elif action in {"avoid","quiet_signal","distract_wolf"}:
+            if action=="distract_wolf":
+                ration = wolf_ration(s, wx, items, windproof=windproof)
+                require(ration is not None, "Подходящего пайка нет")
+                ration.quantity -= 1
+                if not ration.quantity:
+                    await db.delete(ration)
+                s["weather"] = weather.detour(wx, windproof=True)
+                remember_log(s, "Волк свернул к пайку. Ты прошёл, не теряя тепла.")
             ch.remember(s,"settled",s["encounter"])
             s["encounter"]=None
             if action=="avoid":
@@ -303,7 +332,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 lost=wx["heat"]-s["weather"]["heat"]
                 remember_log(s,"Переждал шум. Обход отнял одно тепло." if lost else
                                "Прошёл под камнями, шум не поднялся.")
-            else:
+            elif action=="quiet_signal":
                 remember_log(s,"Молоточек отвёл дозорного от входа.")
         elif action in {"face","prepare_boss"}:
             require(char.hp>1 and char.stamina>0,"Не хватает сил. Можно вернуться через укрытие.")

@@ -13,6 +13,9 @@ regions = cfg["regions"]
 formats = cfg["formats"]
 events = {e["id"]: e for e in cfg["events"]}
 kit = cfg["kit"]
+SCENES_122 = frozenset({"EVT_122_MIRE_LANTERN", "EVT_122_MIRE_CACHE"})
+AMBUSH_BAIT_122 = ("trail_ration", "dried_catch")
+AMBUSH_ARMOR_COST_122, AMBUSH_EFFORT_122 = 3, 6
 supplies = {"field_wrap":"Повязка", "tonic":"Настой", "antivenom":"Противоядие",
             "trail_ration":"Паёк", "dried_catch":"Вяленая рыба"}
 
@@ -102,6 +105,51 @@ def resources(items):
     return result
 
 
+def ambush_kit122(items):
+    bait = next((item for code in AMBUSH_BAIT_122 for item in items
+                 if item.template_code == code and item.category == ItemCategory.CONSUMABLE and item.quantity > 0), None)
+    armor = next((item for item in items if item.equipped_slot == "BODY" and item.category == ItemCategory.ARMOR
+                  and item.quantity > 0 and item.durability >= AMBUSH_ARMOR_COST_122), None)
+    return bait, armor
+
+
+def ambush_choices122(char, edge):
+    if not (edge.get("progress122") and edge.get("foe") and edge.get("encounter")):
+        return []
+    kit122 = edge.get("ambush122Kit") or {}
+    options122 = []
+    bait = kit122.get("bait")
+    if bait in AMBUSH_BAIT_122:
+        options122.append(dict(id="ambush_bait", label="Отвлечь едой", staminaCost=0,
+                               requirements=[supplies[bait]+" ×1"], mark="bag"))
+    if kit122.get("armor") and not edge.get("sick") and not edge.get("bleed") and char.hp * 3 >= char.max_hp:
+        options122.append(dict(id="ambush_armor", label="Оттеснить и пройти", staminaCost=AMBUSH_EFFORT_122,
+                               requirements=[f"Броня −{AMBUSH_ARMOR_COST_122}"], mark="back"))
+    return options122
+
+
+async def evade_ambush122(db, char, edge, items, action):
+    chosen = next((row for row in ambush_choices122(char, edge) if row["id"] == action), None)
+    core.check(chosen is not None, "Так пройти не получится")
+    core.check(char.stamina >= chosen["staminaCost"], "Не хватает сил")
+    bait, armor = ambush_kit122(items)
+    if action == "ambush_bait":
+        core.check(bait is not None, "Нет еды для отвлечения")
+        bait.quantity -= 1
+        core.journey_spend(edge, bait.template_code, 1)
+        if not bait.quantity:
+            items.remove(bait)
+            await db.delete(bait)
+        notice = "Ты бросил еду в камыши и прошёл, пока преследователь отвлёкся."
+    else:
+        core.check(armor is not None, "Нужна крепкая броня")
+        armor.durability -= AMBUSH_ARMOR_COST_122
+        char.stamina -= AMBUSH_EFFORT_122
+        notice = "Ты оттеснил преследователя и прошёл. Броня приняла удар."
+    # The pending scene was not resolved, so its decision stays available.
+    edge.update(foe=0, notice=notice)
+
+
 def refresh(items, edge):
     edge["stock"] = dict(resources(items))
     edge["gear"] = [dict(name=(i.genetics or {}).get("custom_name") or "Снаряжение",
@@ -109,6 +157,9 @@ def refresh(items, edge):
     edge["supplies"] = [dict(id=str(i.id), name=supplies[i.template_code]) for i in items
                         if i.template_code in supplies and i.category == ItemCategory.CONSUMABLE and i.quantity == 1]
     edge["routes"] = [n for n,r in enumerate(regions) if prepared(items,r["tier"])]
+    if edge.get("progress122"):
+        bait, armor = ambush_kit122(items)
+        edge["ambush122Kit"] = {"bait": bait.template_code if bait else None, "armor": armor is not None}
 
 
 def price(choice):
@@ -119,6 +170,10 @@ def price(choice):
         tool = kit[key]
         result[tool["material"]] += tool["amount"]
     return result
+
+
+def effort122(event, choice):
+    return int(choice["outcomes"][0].get("stamina_cost", 0)) if event["id"] in SCENES_122 else None
 
 
 def options(raw, edge, event):
@@ -138,6 +193,8 @@ def pool(raw, edge, n):
             yield scene
     for event in events.values():
         spawn = event["spawn_conditions"]
+        if event["id"] in SCENES_122 and not edge.get("progress122"):
+            continue
         if event["region_id"] != regions[n]["id"] or event["id"] in edge["visited"]:
             continue
         if edge["phase"] not in spawn["time_of_day"] or not allowed(spawn,flags):
@@ -165,7 +222,7 @@ def start(raw, edge, code, items):
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
-    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0,
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
@@ -177,12 +234,16 @@ def store_scene(edge):
     # A 0.4.6 client can always retreat. Never write a new ID into its event lookup.
     if edge.get("encounter") in saga.scenes:
         edge["scene047"] = edge.pop("encounter")
+    elif edge.get("encounter") in SCENES_122:
+        # The previous release can return home without looking up an unknown event.
+        edge["scene122"] = edge.pop("encounter")
 
 
 def restore_scene(edge):
-    key=edge.pop("scene047",None)
-    if key and key in saga.scenes and not edge.get("encounter") and edge["visited"][-1:]==[key]:
-        edge["encounter"]=key
+    for field, catalogue in (("scene047", saga.scenes), ("scene122", SCENES_122)):
+        key=edge.pop(field,None)
+        if key and key in catalogue and not edge.get("encounter") and edge["visited"][-1:]==[key]:
+            edge["encounter"]=key
 
 
 def step_cost(edge):
@@ -199,6 +260,8 @@ def present(char, edge):
                    paths=[],complete=edge["solved"] >= edge["limit"])
     if edge.get("foe"):
         visible.update(enemy=edge["foe"], enemyName=r["enemy"])
+        if choices122 := ambush_choices122(char, edge):
+            visible["ambushChoices"] = choices122
     elif edge.get("encounter"):
         event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
         if event["id"] in saga.scenes:
@@ -209,7 +272,7 @@ def present(char, edge):
             tools = [kit[i]["name"] for i in c.get("required_items", []) if i in kit]
             needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
             hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
-            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=0,risk=hint,supplies=costs,requirements=tools))
+            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,risk=hint,supplies=costs,requirements=tools))
         visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
     else:
@@ -280,6 +343,8 @@ async def resolve(db,char,raw,edge,items,action):
     event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
     choice = next((c for c in options(raw,edge,event) if c["id"] == action),None)
     core.check(choice, "Такого решения нет")
+    precise_effort = effort122(event,choice)
+    core.check(precise_effort is None or char.stamina >= precise_effort, "Не хватает сил")
     await spend(db,items,price(choice),edge=edge)
     outcomes = choice["outcomes"]
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
@@ -290,6 +355,8 @@ async def resolve(db,char,raw,edge,items,action):
         note=saga.apply(raw,event,choice,outcome)
         notes.append(note)
         record(char,note,outcome)
+    elif event["id"] in SCENES_122:
+        record(char,event["title"],outcome)
     elif "FLAG_045_SAVED_MIRE_TRAVELER" in outcome.get("set_flags",[]):
         raw.setdefault("rescue_turn",raw.get("road_turn",0))
     if outcome.get("loot_gain") and random.random()<saga.bonus(raw,region,"find"):
@@ -306,7 +373,7 @@ async def resolve(db,char,raw,edge,items,action):
     wear(items,outcome.get("gear_wear",0))
     exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
     effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
-    effort = round(effort*(1+saga.bonus(raw,region,"effort")))
+    effort = precise_effort if precise_effort is not None else round(effort*(1+saga.bonus(raw,region,"effort")))
     if effort:
         notes.append(f"Силы −{min(char.stamina,effort)}")
         char.stamina = max(0,char.stamina-effort)
@@ -369,6 +436,8 @@ async def advance(db,char,raw,edge,action):
     elif action=="retreat" and (edge.get("encounter") or edge.get("foe")):
         lost = core.lose(edge["bag"],.25) if edge.get("foe") else 0
         edge.update(foe=0,encounter=None,notice=f"Отступление · потеряно сырья {lost}")
+    elif action in {"ambush_bait", "ambush_armor"}:
+        await evade_ambush122(db,char,edge,items,action)
     elif edge.get("foe"):
         core.check(action=="strike" and char.stamina>=2,"Для удара нужны силы")
         attack,armor,_,_ = mastery.benefits(equipped(items))
@@ -393,7 +462,10 @@ async def advance(db,char,raw,edge,action):
             char.hp-=2
         candidates=list(pool(raw,edge,n))
         story=next((ev for ev in candidates if ev["id"] in saga.scenes),None)
-        event = story or random.choice(candidates)
+        # After helping at the lantern, inspect the known marker at the next
+        # eligible Mire path; the player need not repeat blind expeditions.
+        follow = next((ev for ev in candidates if ev["id"] == "EVT_122_MIRE_CACHE"), None)
+        event = story or follow or random.choice(candidates)
         edge["visited"].append(event["id"])
         edge.update(region=n,encounter=event["id"],notice="")
         tier=regions[n]["tier"]

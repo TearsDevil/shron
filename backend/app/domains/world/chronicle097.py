@@ -16,8 +16,11 @@ def public_chronicle(raw, view):
     if ridge_done or ridge_open:
         chapters.append({"id": "ridge", "state": "complete" if ridge_done else "open"})
 
-    if view.get("edge"):
-        active = "return" if view["edge"].get("complete") or view["edge"].get("mire") == "return" else "travelling"
+    edge = view.get("edge") or {}
+    if edge:
+        spent_road = (edge.get("road") and not edge.get("mire") and not edge.get("event")
+                      and not edge.get("enemy") and edge.get("paths") == [])
+        active = "return" if edge.get("complete") or edge.get("mire") == "return" or spent_road else "travelling"
     elif (view.get("ridgeStory") or {}).get("mustResume"):
         active = "ridge_resume"
     elif (view.get("mireStory") or {}).get("mustResume"):
@@ -38,4 +41,21 @@ def public_chronicle(raw, view):
         active = "forest"
     else:
         active = "free"
-    return {"chapters": chapters, "objective": active}
+    book = {"chapters": chapters, "objective": active}
+    if active == "travelling":
+        if edge.get("enemy"):
+            book["detail"] = ("Выбери: сражаться, пройти без боя или отступить."
+                              if edge.get("ambushChoices") else "Разберись с засадой или отступи.")
+        elif title := (edge.get("event") or {}).get("title"):
+            book["detail"] = f"Реши, как поступить: «{title}»."
+    elif active == "return" and not edge.get("complete") and not edge.get("mire"):
+        book["detail"] = "Доступных троп не осталось. Отнеси находки в избу."
+    if active.startswith("mire") and mire_open and (fact := mire063.keeper_discovery122(mire)):
+        book["discovery"] = fact
+    elif active.startswith("ridge") and ridge_open and (fact := ridge067.bell_discovery122(ridge)):
+        book["discovery"] = fact
+    elif active in {"travelling", "free"}:
+        road_flags = raw.get("road_flags") or []
+        if "FLAG_122_LANTERN_GUIDED" in road_flags and "FLAG_122_MIRE_CACHE_SEEN" not in road_flags:
+            book["discovery"] = "Путник у фонаря указал на веху с янтарной зарубкой в Гнилой Топи."
+    return book

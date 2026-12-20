@@ -8,6 +8,7 @@ import "./journey094.css";
 
 export type JourneyEdge={
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
+ ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
  paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
@@ -86,7 +87,10 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy}:{
      </span>
    </button>
  }
- const transitions:ReactNode=mode==="enemy"?action("strike","Ударить","blade",2,{},undefined,undefined,true):
+ const transitions:ReactNode=mode==="enemy"?<>
+   {action("strike","Ударить","blade",2,{},undefined,undefined,true)}
+   {e.ambushChoices?.map(c=>action(c.id,c.label,c.mark,c.staminaCost,{},undefined,c.requirements))}
+ </>:
    mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true)):
    mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,"Идти · "+p.name,"road",e.step,{},undefined,undefined,true)):
    e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):

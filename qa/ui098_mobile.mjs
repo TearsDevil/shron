@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression"].includes(focus));
 const output=process.env.SHRON_UI098_PROOF;
 const frames=width===390&&process.env.SHRON_UI098_FRAMES;
 if(output)mkdirSync(output,{recursive:true});
@@ -28,7 +28,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -110,6 +110,35 @@ const fixture=async name=>{
 
 try{
  browser=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+ if(focus==="progression"){
+   const {page,read,close,geometry,act}=await fixture("progression");
+   const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
+   try {
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     const bait=action("ambush_bait");
+     await bait.waitFor();
+     assert.match(await bait.innerText(),/Паёк/);
+     assert.match(await action("ambush_armor").innerText(),/Броня.*3/);
+     await geometry(bait);
+     const old=await read(path+"/snapshot");
+     assert.equal(old.edge.enemy,14);
+     assert.match(old.chronicleBook.detail,/без боя/);
+     const passed=await act(path,bait,"ambush_bait");
+     assert.equal(passed.revision,old.revision+1);
+     assert.equal(passed.edge.event.id,"EVT_122_MIRE_LANTERN");
+     assert.equal(passed.edge.solved,0);
+     await page.reload({waitUntil:"domcontentloaded"});
+     await page.getByText("Фонарь на затопленной вехе",{exact:true}).first().waitFor();
+     await geometry(action("c1"));
+     const guided=await act(path,action("c1"),"c1");
+     assert.equal(guided.edge.solved,1);
+     assert.equal(guided.edge.energy,passed.edge.energy-6);
+     assert.match(guided.chronicleBook.discovery,/янтарной зарубкой/);
+     const records=await read(path+"/snapshot");
+     assert.equal(records.revision,guided.revision);
+     watches.push({scene:"progression",result:"real ambush bypass, restored event, real branching choice and learned journal lead"});
+   }finally{await close();}
+ }
  if(!focus||focus==="hunt"){
  const {page,read,close,shot,hold,geometry,act,captureStart,inspect,motion,headers}=await fixture("hunt");
  const path="/v087/hunt", scene=page.locator("[data-hunt087]"), phase=s=>page.locator(`[data-hunt087=${s}]`);

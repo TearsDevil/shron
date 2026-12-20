@@ -1,6 +1,7 @@
 import {useSyncExternalStore} from "react";
 
 export type ChronicleProjection097={
+  detail?:string;discovery?:string;
   chapters:{id:"hearth"|"mire"|"ridge";state:"open"|"complete"}[];
   objective:"return"|"travelling"|"ridge_resume"|"mire_resume"|"ridge_report"|"mire_report"|"mire_claim"|
     "recover"|"ridge"|"mire"|"mire_talk"|"mire_legacy"|"forest"|"free";

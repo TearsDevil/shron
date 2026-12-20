@@ -13,7 +13,7 @@ export type Mire={
  vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;
  recoverySeconds?:number;atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
- knowledge?:string;epilogue?:string;decisionLabel?:string;combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];
+ discovery?:string;knowledge?:string;epilogue?:string;decisionLabel?:string;combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];
  episodeData?:{title:string;text:string;scene?:string};evidence?:Evidence[];episodes?:{id:string;title:string}[];
 };
 export type CommandOptions={itemId?:string;itemIds?:string[]};
