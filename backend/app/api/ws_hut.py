@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.domains.auth.telegram import decode_session_token
-from app.domains.hut.service import HutService, serialize_character_public
+from app.domains.hut.service import HutService
 from app.models.game import Character
 from app.ws.manager import ws_manager
 router = APIRouter(tags=["websocket"])
@@ -44,13 +44,12 @@ async def hut_websocket_endpoint(
         async with AsyncSessionLocal() as db:
             snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
             lines = history(await db.get(Hut, hut_id))
-            me_public = serialize_character_public(
-                (await db.execute(select(Character).where(Character.id == char_id))).scalar_one(),
-                online_ids,
-            )
+            # The snapshot already contains the same public resident projection.
+            me_public = next((r for r in snapshot["residents"] if r["id"] == str(char_id)), None)
         await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
         await ws_manager.send_personal(hut_id, char_id, "LETTERS", {"lines":lines}, session_id=active_sid)
-        await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
+        if me_public is not None:
+            await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         while True:
             event = await asyncio.wait_for(websocket.receive(), timeout=40)
             if event["type"] == "websocket.disconnect":

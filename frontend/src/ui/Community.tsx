@@ -1,3 +1,4 @@
+import {wantsWatch,resetWatch} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import { ArtArrow, inventoryTheme } from "./InventoryArt080";
 import {GameButton,GameHeading,GameItemTile,GameMeter,GameNotice,GameWindow} from "./GameUi096";
@@ -26,17 +27,11 @@ function whereabouts(r:ResidentPublic){
  return "В избе";
 }
 
-let openOnWatch093=false;
-export function openWatch093(){
- openOnWatch093=true;
- useGameStore.getState().setActiveModal("COMMUNITY");
-}
-
 export function CommunityModal(){
  const {hut,rooms,residents}=useGameStore(s=>s.snapshot!);
  const close=()=>useGameStore.getState().setActiveModal("NONE");
- const [tab,pick]=useState(()=>openOnWatch093?2:0);
- useEffect(()=>{openOnWatch093=false},[]);
+ const [tab,pick]=useState(()=>wantsWatch()?2:0);
+ useEffect(resetWatch,[]);
  const [chosen,choose]=useState("");
  const active=residents.find(r=>r.id===chosen);
  const here=residents.filter(r=>r.in_home&&r.is_online&&!r.away).length;

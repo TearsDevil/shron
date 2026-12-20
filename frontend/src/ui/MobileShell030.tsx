@@ -2,7 +2,7 @@ import {TravelIcon} from "./TrailIcon095";
 import {Skirmish098} from "./Skirmish098";
 import {GameButton} from "./GameUi096";
 import {publishChronicle097,type ChronicleProjection097} from "./chronicle097Data";
-import {openWatch093} from "./Community";
+import {openWatch093,openEquipment093} from "./modalIntent128";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {JourneyStage,edgeLand} from "./Travel081";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
@@ -14,7 +14,6 @@ import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {BedRestModal,type BedRestState} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
 import { gearNeed, recommendedRegion, type Region } from "./ExpeditionMap";
-import { openEquipment093 } from "./Modals";
 import { createPortal } from "react-dom";
 import type { MapAction,MapDestination } from "./LivingWorldMap078";
 import { world093Routes,world093Trails,world093TrailLoot,world093StoryArt } from "./world093Catalog";
@@ -258,7 +257,15 @@ export function MobileShell030() {
             const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE"} as const)[action as "bench"];
             if(modal)store().setActiveModal(modal);
           }
-          if(action!=="walk" && action!=="door" && !pending.current)refreshCabin(ticket);
+          // The confirmed navigation response already contains the new position.
+          // Chest/stove still refresh shared stocks; rest/loot keep the full read below.
+          const [x,y]=next.position;
+          const position={room_location:next.room,pos_x:x/540,pos_y:y/960};
+          useGameStore.setState(({snapshot})=>snapshot?{snapshot:{
+            ...snapshot,me:{...snapshot.me,...position},
+            residents:snapshot.residents.map(r=>r.id===snapshot.me.id?{...r,...position,motion_rev:next.revision}:r),
+          }}:{});
+          if((action==="chest"||action==="stove") && !pending.current)refreshCabin(ticket);
           return;
         }
         const before=store().snapshot;
@@ -368,7 +375,7 @@ export function MobileShell030() {
     update();
     document.addEventListener("visibilitychange",update);window.addEventListener("online",update);
     return()=>{controller.abort();document.removeEventListener("visibilitychange",update);window.removeEventListener("online",update);};
-  },[token,huntCanRead,worldMapOpen,huntRegion]);
+  },[token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
   function enterHunt(region:HuntRegion){
     if(busy||!huntState?.regions[region])return;

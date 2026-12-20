@@ -13,6 +13,9 @@ def static_fixture(dist, manifest=None):
     for path in ["battlePixi-Abc_123-.js", "mire-Bca123-x.webp", "manual-ZYX987ab.js", "index-Ab123Xy9.html",
                  "mutable.webp", "audio-12345678.mp3", "cards-CBA123xy.css", "private.png"]:
         (assets / path).write_bytes(b"fixture")
+    (assets / "live127").mkdir()
+    (assets / "live127" / "foe-0.webp").write_bytes(b"fixture")
+    (assets / "live127" / "foe.json").write_bytes(b"{}")
     if manifest is not None:
         (dist / ".vite").mkdir()
         (dist / ".vite" / "manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
@@ -26,19 +29,18 @@ def static_fixture(dist, manifest=None):
 
 def test_immutable_requires_build_manifest_and_expected_types(tmp_path):
     client = static_fixture(tmp_path, {
-        "battle": {"file": "assets/battlePixi-Abc_123-.js", "assets": ["assets/mire-Bca123-x.webp","assets/mutable.webp","http://example.test/x.webp", "assets/ignored-Ab123Xy9.webp"]},
+        "battle": {"file": "assets/battlePixi-Abc_123-.js", "css": ["assets/cards-CBA123xy.css"], "assets": ["assets/mire-Bca123-x.webp","assets/mutable.webp","http://example.test/x.webp", "assets/ignored-Ab123Xy9.webp"]},
         "template": {"file": "assets/index-Ab123Xy9.html"},
-        "css": {"file": "assets/cards-CBA123xy.css"},
         "audio": {"file": "assets/audio-12345678.mp3"},
     })
-    for name in ("battlePixi-Abc_123-.js", "mire-Bca123-x.webp"):
+    for name in ("battlePixi-Abc_123-.js", "mire-Bca123-x.webp", "cards-CBA123xy.css"):
         path = "/assets/" + name
         response = client.get(path)
         assert response.status_code == 200
         assert response.headers["cache-control"] == "public, max-age=31536000, immutable"
         cached = client.get(path, headers={"If-None-Match": response.headers["etag"]})
         assert cached.status_code == 304 and "immutable" in cached.headers["cache-control"]
-    for name in ("manual-ZYX987ab.js", "index-Ab123Xy9.html", "mutable.webp", "cards-CBA123xy.css",
+    for name in ("manual-ZYX987ab.js", "index-Ab123Xy9.html", "mutable.webp",
                  "audio-12345678.mp3", "private.png", "ignored-Ab123Xy9.webp"):
         response=client.get("/assets/"+name)
         assert response.headers.get("cache-control") == "no-cache"
@@ -72,3 +74,16 @@ def test_webp_type_does_not_depend_on_os_mime_database(tmp_path, monkeypatch):
         assert response.status_code == status
         assert (response.headers.get("content-type") == "image/webp") is (status != 404)
     assert client.head("/assets/mutable.webp").headers["content-type"] == "image/webp"
+
+def test_versioned_art_has_bounded_freshness(tmp_path):
+    client = static_fixture(tmp_path)
+    for endpoint in ("/assets/live127/foe-0.webp", "/assets/live127/foe.json"):
+        response = client.get(endpoint)
+        assert response.status_code == 200
+        cache = "public, max-age=300, must-revalidate"
+        assert response.headers["cache-control"] == cache
+        cached = client.get(endpoint, headers={"If-None-Match": response.headers["etag"]})
+        assert cached.status_code == 304
+        assert cached.headers["cache-control"] == cache
+    missing = client.get("/assets/live127/not-found.webp")
+    assert missing.status_code == 404 and "max-age" not in missing.headers.get("cache-control", "")

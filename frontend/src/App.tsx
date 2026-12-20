@@ -2,13 +2,18 @@ import { NightGate, LinkStatus } from "./ui/NightGate";
 import {GameNotice} from "./ui/GameUi096";
 import {readable} from "./ui/Artwork";
 import {openBestiary} from "./ui/bestiary084Link";
-import { CommunityModal } from "./ui/Community";
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { useGameStore } from "./store/useGameStore";
-import { BagModal, ChestModal, ChronicleBookModal, MapModal, StoveModal } from "./ui/Modals";
-import { WorkbenchModal } from "./ui/WorkbenchModal";
 import { ScoutTravel081 } from "./ui/Travel081";
 import { MobileShell030 } from "./ui/MobileShell030";
+const modals=()=>import("./ui/Modals");
+const BagModal=lazy(()=>modals().then(m=>({default:m.BagModal})));
+const ChestModal=lazy(()=>modals().then(m=>({default:m.ChestModal})));
+const ChronicleBookModal=lazy(()=>modals().then(m=>({default:m.ChronicleBookModal})));
+const MapModal=lazy(()=>modals().then(m=>({default:m.MapModal})));
+const StoveModal=lazy(()=>modals().then(m=>({default:m.StoveModal})));
+const CommunityModal=lazy(()=>import("./ui/Community").then(m=>({default:m.CommunityModal})));
+const WorkbenchModal=lazy(()=>import("./ui/WorkbenchModal").then(m=>({default:m.WorkbenchModal})));
 export const App: React.FC = () => {
   const snapshot = useGameStore((s) => s.snapshot);
   const isLoading = useGameStore((s) => s.isLoading);
@@ -38,6 +43,7 @@ export const App: React.FC = () => {
     <div className="tma-shell">
       {scouting?<ScoutTravel081/>:<MobileShell030 />}
       <LinkStatus/>
+      <Suspense fallback={null}>
       {!scouting && activeModal === "COMMUNITY" && <CommunityModal />}
       {!scouting && activeModal === "STOVE" && <StoveModal />}
       {!scouting && activeModal === "MAP" && <MapModal />}
@@ -45,6 +51,7 @@ export const App: React.FC = () => {
       {!scouting && activeModal === "BAG" && <BagModal />}
       {!scouting && activeModal === "CHEST" && <ChestModal />}
       {!scouting && activeModal === "CHRONICLE" && <ChronicleBookModal />}
+      </Suspense>
       {chroniclePopup && (
         <div className="modal-backdrop" onClick={closeChroniclePopup}>
           <div className="oak-modal" onClick={(e) => e.stopPropagation()}>

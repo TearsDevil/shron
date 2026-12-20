@@ -306,7 +306,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
      style={{"--x":p.cx+"px","--y":p.cy+"px"} as CSSProperties}
      aria-label={p.title+" · "+state} aria-pressed={p.id===activeId}
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
-     <span className="world079__marker">{p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} src={p.point.object}/>:
+     <span className="world079__marker">{p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} loading={offscreen?"lazy":"eager"} decoding="async" fetchPriority="low" src={p.point.object}/>:
       privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={"/assets/world078-private/world_map_marker_"+mark+".webp"}/>:p.point.marker??(allowed?"◆":"•")}</span>
      {label&&<b className="world093__point-label" style={{left:label.left,top:label.top,width:label.width}}>{p.label??p.title}</b>}
     </button>;

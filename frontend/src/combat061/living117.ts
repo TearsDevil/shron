@@ -79,7 +79,11 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
    clips[key as ClipName]={duration:def.duration,frames};
   }
   loaded.add(keyId);return clips;
- })().catch(()=>null));
+ })().catch(()=>null).then(pack=>{
+  // A transient failure should not disable the atlas for the entire session.
+  if(!pack)assets.delete(keyId);
+  return pack;
+ }));
  return assets.get(keyId)!;
 }
 export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
