@@ -1,3 +1,5 @@
+import {RidgeHero126} from "../combat061/RidgeHero126";
+import {ridgeLook126} from "../combat061/equipment118";
 import {useEffect,useRef,useState} from "react";
 import {actHunt,huntRegions,readHunt,type HuntRegion,type HuntSnapshot} from "./api";
 import {JourneyStage} from "../ui/Travel081";
@@ -132,7 +134,9 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
       hero={identity} livingHero={live117Eligible(identity,battle)} livingLook={outfit118(identity,battle)} livingCue={move?.cue} result={finishing} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
       reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active={!finishing}/>}
     {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{id:state.enemyId}:undefined}/>
-      <RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/></>}
+      <RidgeHero126 look={ridgeLook126(battle.hero,battle.renderKit)} action={move?.action} sequence={move?.revision}
+       reaction={move?.pulses.find(x=>x.side==="hero")?.kind} result={finishing}
+       fallback={<RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/>}/></>}
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}

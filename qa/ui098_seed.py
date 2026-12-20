@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal, engine
 from app.domains.world import mire063, ridge067
-from app.models.game import Character, CharacterStatus, Item, ItemCategory, User
+from app.models.game import Character, CharacterGender, CharacterStatus, Item, ItemCategory, User
 
 assert settings.bot_token == "123456:LOCAL_TEST_BOT" and ridge067.isolated(engine.url)
 width = int(sys.argv[2])
@@ -44,6 +44,10 @@ async def main():
         }
         char.customization_completed = True
         char.appearance = {"preset":"preset_m_wanderer_0"}
+        heroine=os.environ.get("SHRON_UI126")=="1"
+        if heroine:
+            char.gender=CharacterGender.FEMALE
+            char.appearance={"preset":os.environ.get("SHRON_UI126_PRESET","preset_f_scout_0")}
         char.hp, char.stamina = (4 if width == 320 and mode=="hunt" else 85), 85
         char.pos_x, char.pos_y = 185/540, 765/960
         if mode == "boss":
@@ -111,6 +115,10 @@ async def main():
             ("bast","Лыко",ItemCategory.RESOURCE,4,None,0),
         ):
             remaining = cap
+            if heroine and item=="hide_coat":
+                item,name,slot="bark_buckler","Окованный щиток","OFF_HAND"
+            if heroine and item=="hunter_spear" and mode=="hunt":
+                remaining=1
             if mode=="hunt" and os.environ.get("SHRON_UI118") == "1":
                 if item == "hunter_spear":
                     remaining = 1

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
+from app.domains.combat.appearance_120 import combat_appearance
 from app.domains.combat import gear_062, sandbox_061 as combat, supplies_062
 from app.domains.combat.enemies_063 import EnemyProfile
 from app.models.game import Item
@@ -65,7 +66,7 @@ async def display(db, char, state, *, items=None):
     result = combat.view(state)
     active = state["status"] == "active"
     enabled = inventory_enabled(db) and (not active or state.get("rules") == 62)
-    result.update(inventoryEnabled=enabled, supplies=[], hero={"model": char.gender.value.lower()})
+    result.update(inventoryEnabled=enabled, supplies=[], hero=combat_appearance(char))
     if not active:
         items = items if items is not None else await owned(db, char_id)
         planned = combat.initial(gear_062.build_loadout(items))

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.combat_061 import owned
 from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import gear_rows, here, require, story_vitals
+from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
@@ -183,7 +184,8 @@ def view(s, items, *, char, applied=False, mode="on"):
             "objective":ch.objective(s, allowed, recovering=recovering),
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
-            "battle":fight.view(s["battle"]) if s["battle"] else None,
+            "battle":{**fight.view(s["battle"]), "hero": combat_appearance(char),
+                      "renderKit": ridge_render_kit(char, items, s["battle"], tracked_weapon)} if s["battle"] else None,
             "vitals":story_vitals(char),"encounter":encounter,
             **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,

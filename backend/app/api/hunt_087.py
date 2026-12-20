@@ -14,6 +14,7 @@ from app.api.combat_061 import owned
 from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import apply_wear, gear_rows, here, require, story_loadout
 from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
+from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
 from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
 from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
@@ -92,8 +93,12 @@ def public(char, raw, saved, items, url, *, applied=False):
         # No sandbox rewards, no unrelated enemy options, no hidden server markers.
         for key in ("enemyProfiles", "reward"):
             view.pop(key, None)
-        view.update(kind=region, hero={"model": char.gender.value.lower()}, inventoryEnabled=True,
+        view.update(kind=region, hero=combat_appearance(char), inventoryEnabled=True,
                     commandApplied=applied, supplies=[])
+        if region == "ridge":
+            view["renderKit"] = ridge_render_kit(char, items, {
+                **battle, "weaponItemId": (saved.get("gearRows") or {}).get("weapon"),
+            }, tracked_weapon)
         if status != "active":
             view["actions"] = []
             view["lastEvent"] = saved.get("note")

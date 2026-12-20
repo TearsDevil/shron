@@ -1,3 +1,6 @@
+import {RidgeHero126} from "../combat061/RidgeHero126";
+import {ridgeLook126,type DisplayKit118} from "../combat061/equipment118";
+import type {Battle as MireBattle} from "../combat061/api";
 import {Outcome084,OutcomeAward084,type OutcomeKind} from "../ui/Outcome084";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,ridgeLand,ridgeWatchArt} from "../ui/Travel081";
@@ -13,7 +16,7 @@ import {Battle098,RidgeActor098,ridgePulses098,type Pulse098} from "../combat061
 import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
-type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
+type Battle={hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
 type Ridge={vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
 
 const stops=[
@@ -85,7 +88,9 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
    const phase=b.enemy.phase?`Фаза ${b.enemy.phase.number} · ${b.enemy.phase.label}`:undefined;
    return <main className="ridge-journey story-travel094" data-combat={true}>
     <Battle098 backdrop={<><RidgeTerrain step="battle" enemy={b.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered}/>
-     <RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/></>}
+     <RidgeHero126 look={ridgeLook126(b.hero,b.renderKit)} action={cue?.action} sequence={cue?.revision}
+      reaction={cue?.pulses.find(x=>x.side==="hero")?.kind} result={b.status}
+      fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/></>}
      region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
      hook="data-ridge-action" locked={busy} working={busy}

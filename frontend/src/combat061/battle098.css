@@ -286,3 +286,5 @@
 .battle118-gear .goods{display:flex;align-items:center;gap:5px;min-width:0}
 .battle118-gear .socket{width:26px;height:26px;flex:none}
 .battle118-gear small{white-space:nowrap}
+.ridge-hero126{position:absolute;inset:0;pointer-events:none;z-index:1}
+.ridge-hero126 canvas{display:block;width:100%;height:100%}
