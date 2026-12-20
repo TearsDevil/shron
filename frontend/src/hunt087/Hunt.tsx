@@ -10,7 +10,7 @@ import {Goods} from "../ui/Artwork";
 import type {ActionId,TurnEvent} from "../combat061/api";
 import {currentTurnEvents} from "../combat061/heroLayers";
 import {outfit118} from "../combat061/equipment118";
-import {live117Eligible,live117Ready,type LivingCue} from "../combat061/living117";
+import {live117Eligible,liveEnemyReady119,type LivingCue} from "../combat061/living117";
 import {Stage} from "../combat061/Stage";
 import {heroIdentity,heroPose} from "../combat061/heroArt063";
 import {RidgeTerrain} from "../ridge067/RidgeArt";
@@ -83,7 +83,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     showMove({action:action as ActionId,event:events.find(e=>e.target==="player"&&(e.type==="heal"||e.type==="damage")),
      pulses:signals.length?signals:state.combat?ridgePulses098("hunt:"+next.revision,state.combat,next.combat):[],revision:next.combat.revision,
      cue:{key:"hunt:"+next.revision,action,events,intent:state.combat?.enemy.intent.id}});
-    if(state.status==="active"&&next.enemyId==="bog_wraith"&&["victory","defeat"].includes(next.status)&&live117Ready("foe"))setFinishCue(next.revision);
+    if(state.status==="active"&&["victory","defeat"].includes(next.status)&&liveEnemyReady119(next.enemyId))setFinishCue(next.revision);
    }else{showMove(undefined);setFinishCue(undefined);}
    if(action==="dismiss"&&next.status==="idle")onClose();
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Команда не подтверждена.");}
