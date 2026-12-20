@@ -1,0 +1,84 @@
+name: SHR-DEV-127 hunter preflight
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-combat:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.24-hunter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      ENABLE_RIDGE067: 'true'
+      MIRE063_MODE: 'on'
+      SHRON_UI098_PORT: '62627'
+      SHRON_UI098_CANDIDATE: '1'
+      SHRON_UI098_PROOF: 'qa/out/hunter127'
+      SHRON_UI127: '1'
+      VITE_WORLD078_PRIVATE_ART: '1'
+      VITE_INVENTORY080_PRIVATE_ART: '1'
+      VITE_RIDGE078_PRIVATE_ICONS: '1'
+      VITE_TRAVEL081_PRIVATE_ART: '1'
+      VITE_SHRON_VOICES072: '1'
+      VITE_SHRON_BESTIARY084_ART: '1'
+      VITE_SHRON_HUNT088_ART: '1'
+      VITE_SHRON_MAVKA119: '1'
+      VITE_SHRON_LEECH121: '1'
+      VITE_SHRON_HUNTER127: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          python qa/release_contract085.py
+          (cd backend && pip install . && alembic upgrade head && pytest -q tests/test_combat_appearance_120.py tests/test_hunt087.py tests/test_hunt_trophies088.py)
+          (cd frontend && npm ci && npm run build)
+          node --experimental-strip-types --test qa/hunter127.mjs qa/living117.mjs qa/leech121.mjs
+      - name: Confirm runtime art is present
+        id: art
+        run: |
+          dir=frontend/public/assets/live127
+          if [[ -f "$dir/foe.json" ]]; then
+            echo enabled=true >> "$GITHUB_OUTPUT"
+          else
+            echo "Draft review: atlas publication has not been approved." >> "$GITHUB_STEP_SUMMARY"
+            echo enabled=false >> "$GITHUB_OUTPUT"
+          fi
+      - name: Actual turns in the patrol and hunt, with reload and fallback
+        if: steps.art.outputs.enabled == 'true'
+        run: |
+          npm install --no-save playwright-core
+          export CHROME="$(command -v google-chrome)"
+          python -m uvicorn hunt088_app:app --host 127.0.0.1 --port "$SHRON_UI098_PORT" >/tmp/art127.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$SHRON_UI098_PORT/ready"
+          for focus in hunt gatekeeper; do
+            SHRON_UI098_FOCUS="$focus" node qa/ui098_mobile.mjs 390 || { tail -100 /tmp/art127.log; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.art.outputs.enabled == 'true'
+        with:
+          name: hunter127-mobile
+          path: qa/out/hunter127

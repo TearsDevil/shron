@@ -21,6 +21,7 @@ const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
 assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents"].includes(focus));
 const heroine=process.env.SHRON_UI126==="1";
+const hunter=process.env.SHRON_UI127==="1";
 const output=process.env.SHRON_UI098_PROOF;
 const frames=width===390&&process.env.SHRON_UI098_FRAMES;
 if(output)mkdirSync(output,{recursive:true});
@@ -44,15 +45,15 @@ const fixture=async name=>{
  page.on("pageerror",error=>errors.push(error.message));
  page.on("response",response=>{if(new URL(response.url()).origin===origin&&response.status()>=400&&(/\.(webp|png|jpg|svg)(?:\?|$)/.test(response.url())||response.status()>=500))missing.push(response.status()+" "+response.url());});
  await page.route("https://telegram.org/**",route=>route.fulfill({body:"",contentType:"application/javascript"}));
- await page.addInitScript(({data,heroine})=>{
-   if(heroine)Object.defineProperty(navigator,"connection",{configurable:true,value:{effectiveType:"4g",saveData:false}});
+ await page.addInitScript(({data,stableArt})=>{
+   if(stableArt)Object.defineProperty(navigator,"connection",{configurable:true,value:{effectiveType:"4g",saveData:false}});
    const mini={initData:data, platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}};
    Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
    window.addEventListener("DOMContentLoaded",()=>{
      const style=document.documentElement.style;
      style.setProperty("--tg-safe-area-inset-top","32px");style.setProperty("--tg-content-safe-area-inset-top","12px");style.setProperty("--tg-safe-area-inset-bottom","21px");
    });
- },{data:init.toString(),heroine});
+ },{data:init.toString(),stableArt:heroine||hunter});
  const timeline=[];
  const cdp=frames&&await context.newCDPSession(page);
  const captureStart=async()=>{
@@ -260,19 +261,41 @@ try{
    await page.locator(".home .map").click();
    const map=page.getByRole("dialog",{name:"Живая карта долины"});
    const swamp=map.getByRole("button",{name:/Гнилая Топь|Болотные земли/});
-   if(heroine)await swamp.press("Enter");else await swamp.click();
+   if(heroine||hunter)await swamp.press("Enter");else await swamp.click();
    await map.locator("[data-hunt-region=mire]").click();
    await phase("idle").waitFor();
    const selected119=process.env.SHRON_UI119==="1";
    const selected121=process.env.SHRON_UI121==="1";
-   await scene.locator(selected121?"[data-hunt-enemy=pilot_leech]":selected119?"[data-hunt-enemy=mavka]":"[data-hunt-enemy=bog_wraith]").click();
+   await scene.locator(hunter?"[data-hunt-enemy=pilot_marsh_hunter]":selected121?"[data-hunt-enemy=pilot_leech]":selected119?"[data-hunt-enemy=mavka]":"[data-hunt-enemy=bog_wraith]").click();
    await scene.getByRole("button",{name:/^Взять: .*повязка/i}).first().click();
    await action("start");await phase("tracks").waitFor();
    let battle=await action("cautious");await phase("active").waitFor();
    const rev=battle.revision;
    await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
    assert.equal((await read(path)).revision,rev,"restore combat after app reload");
-   if(selected121){
+   if(hunter){
+     assert.equal(battle.combat.enemy.id,"pilot_marsh_hunter");
+     const rig=page.locator('.combat-stage-host[data-live117~="lovchiy"]');
+     await rig.waitFor({timeout:30000});await shot("hunter-hunt");
+     // Strike (hook), brace (no shot), strike and the real heavy (net).
+     const expected=["strike","brace","strike","heavy"];
+     for(const intent of expected){
+       assert.equal(battle.combat.enemy.intent.id,intent);
+       const after=await action(intent==="heavy"?"dodge":"guard");
+       assert.equal(after.revision,battle.revision+1);
+       const events=after.combat.turnEvents;
+       if(intent==="heavy")assert.ok(events.some(e=>e.type==="dodge"&&e.target==="player"&&e.source==="enemy"));
+       if(intent!=="brace")assert.ok(!events.some(e=>e.type==="poison"&&e.source==="enemy"));
+       battle=after;
+     }
+     await page.route("**/assets/live127/**",r=>r.abort());
+     await page.reload({waitUntil:"domcontentloaded"});
+     await scene.locator(".combat-stage canvas").waitFor();
+     assert.equal(await rig.count(),0);
+     assert.equal((await read(path)).revision,battle.revision);
+     await action("guard");
+     watches.push({scene:"hunter127-hunt",result:"confirmed strikes, brace, heavy avoided, restored revision and fallback"});
+   }else if(selected121){
      assert.equal(battle.combat.enemy.id,"pilot_leech");
      const rig=page.locator('.combat-stage-host[data-live117~="piyavochnik"]');
      await rig.waitFor({timeout:20000});
@@ -461,8 +484,8 @@ try{
    await page.goto(origin,{waitUntil:"domcontentloaded"});
    const selected119=process.env.SHRON_UI119==="1";
    const selected121=process.env.SHRON_UI121==="1";
-   if(selected119||selected121){
-     const key=selected121?"probe_silt":"listen_mavka";
+   if(selected119||selected121||hunter){
+     const key=hunter?"track_hunter":selected121?"probe_silt":"listen_mavka";
      const choice=pane.locator('[data-choice="'+key+'"]');
      await choice.waitFor();
      assert.equal((await act(path,choice,key)).status,"prepare");
@@ -471,7 +494,16 @@ try{
    await fight.waitFor();
    let battle=await act(path,fight,"fight");
    assert.equal(battle.status,"combat");
-   if(heroine){
+   if(hunter){
+     assert.equal(battle.combat.enemy.id,"pilot_marsh_hunter");
+     const rig=pane.locator('.combat-stage-host[data-live117~="lovchiy"]');
+     await rig.waitFor({timeout:30000});await shot("hunter-story");
+     const hit=await act(path,button("guard"),"guard");
+     assert.ok(hit.combat.turnEvents.some(e=>e.type==="damage"&&e.target==="player"&&e.source==="enemy"));
+     await page.reload({waitUntil:"domcontentloaded"});await rig.waitFor({timeout:30000});
+     assert.equal((await read(path)).revision,hit.revision);
+     watches.push({scene:"hunter127-story",result:"real patrol transition, confirmed quick strike and resume"});
+   }else if(heroine){
      const rig=pane.locator('[data-live118-kit="female:preset_f_scout_0:pierce:hunter_spear:bark_buckler"]');
      try{await rig.waitFor({timeout:30000});}
      catch(err){

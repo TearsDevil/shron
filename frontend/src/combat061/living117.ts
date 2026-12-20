@@ -3,8 +3,8 @@ import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 
 type Side="hero"|"foe";
-export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech";
-type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall";
+export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter";
+type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade";
 type Row=[number,number,number,number,number,number,number,number];
 type Manifest={version:number;profile?:string;sourceCount?:number;complete?:boolean; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
 type Frame={t:number;tex:PixiTexture;x:number;y:number};
@@ -16,10 +16,11 @@ const assets=new Map<string,Promise<Pack|null>>();
 const loaded=new Set<string>();
 export const mavka119=import.meta.env?.VITE_SHRON_MAVKA119==="1";
 export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
+export const hunter127=import.meta.env?.VITE_SHRON_HUNTER127==="1";
 const cacheKey=(side:Side,enemy:LiveEnemy119="bog_wraith")=>side==="foe"?"foe:"+enemy:"hero";
 export const live117Ready=(side:Side,enemy:LiveEnemy119="bog_wraith")=>visual117&&loaded.has(cacheKey(side,enemy));
-export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121):LiveEnemy119|undefined=>
- enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":undefined;
+export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127):LiveEnemy119|undefined=>
+ enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
 export function liveEnemyReady119(id?:string){
  const enemy=liveEnemy119(id);
  return !!enemy&&live117Ready("foe",enemy);
@@ -36,6 +37,15 @@ export function acceptLeech121(f:Pick<Manifest,"version"|"profile"|"sourceCount"
  return f.version===1&&f.profile==="pilot_leech"&&f.sourceCount===18&&f.complete===true&&
   !!f.clips&&mavkaClips.every(k=>Number.isFinite(f.clips[k]?.duration)&&f.clips[k].duration>0&&f.clips[k]?.frames?.length>1);
 }
+export function acceptHunter127(f:Pick<Manifest,"version"|"profile"|"sourceCount"|"complete"|"clips">){
+ const expected=["idle","ready","incoming","heavy","evade","hurt","fall"];
+ return f.version===1&&f.profile==="pilot_marsh_hunter"&&f.sourceCount===20&&f.complete===true&&
+  !!f.clips&&Object.keys(f.clips).length===expected.length&&expected.every(k=>{
+   const clip=f.clips[k];
+   if(!clip||!Number.isFinite(clip.duration)||clip.duration<=0||!Array.isArray(clip.frames)||clip.frames.length<3)return false;
+   return clip.frames.every((r,i)=>Array.isArray(r)&&r.length===8&&r.every(Number.isFinite)&&r[0]>=0&&r[0]<=clip.duration+.0001&&(!i||r[0]>clip.frames[i-1][0]));
+  })&&f.clips.incoming.impact===.73&&f.clips.heavy.impact===1.04;
+}
 export function live117Eligible(hero:HeroIdentity,battle?:Battle){
  const weaponCondition=battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition;
  return hero.model==="male"&&hero.weapon==="knotted_cudgel"&&!hero.shield&&
@@ -46,13 +56,14 @@ export function live117Eligible(hero:HeroIdentity,battle?:Battle){
 export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith"){
  const keyId=cacheKey(side,enemy);
  const alternate=side==="foe"&&enemy==="mavka", leech=side==="foe"&&enemy==="pilot_leech";
- if((alternate&&!mavka119)||(leech&&!leech121))return Promise.resolve(null);
- const dir=leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
+ const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
+ if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127))return Promise.resolve(null);
+ const dir=hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
  if(!assets.has(keyId))assets.set(keyId,(async()=>{
   const r=await fetch(dir+side+".json",{signal:AbortSignal.timeout(7000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
-  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
+  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
   const pages=await Promise.all(file.pages.map(p=>load(dir+p.src)));
   if(pages.some(x=>!x))return null;
@@ -80,10 +91,17 @@ export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
  // Only confirmed drain during the existing curse action can add its visual beat.
  const curse=enemy==="mavka"&&c?.intent==="heavy"&&e.some(x=>x.type==="stamina"&&x.target==="player"&&x.source==="curse"&&(x.amount??0)>0);
  const poison=enemy==="pilot_leech"&&c?.intent==="heavy"&&e.some(x=>x.type==="poison"&&x.target==="player"&&x.source==="enemy"&&(x.after??0)>0);
- const response=taken||defend||curse||poison;
+ // The old hunter AI owns all damage, defense and escape. A net is the
+ // rendering of its confirmed heavy, not a new snare or status effect.
+ const isHunter=enemy==="pilot_marsh_hunter";
+ const hunterAttack=isHunter&&e.some(x=>x.target==="player"&&(
+  (x.type==="damage"&&(x.amount??0)>0&&["enemy","counter","hunt_counter"].includes(x.source??""))||
+  (x.type==="dodge"&&x.source==="enemy")||(x.type==="block"&&x.source==="guard")));
+ const hunterEvade=isHunter&&e.some(x=>x.type==="dodge"&&x.target==="enemy"&&x.source==="hunter");
+ const response=isHunter?hunterAttack:taken||defend||curse||poison;
  const isAttack=c?.action==="attack"||c?.action==="heavy";
  const hero=(isAttack?c.action:c?.action==="guard"||c?.action==="dodge"?c.action:undefined) as ClipName|undefined;
- return {hero,hit,taken,defend,heal,response,isAttack,curse,poison,
+ return {hero,hit,taken,defend,heal,response,isAttack,curse,poison,hunterEvade,
   counter:(c?.intent==="heavy"?"heavy":"incoming") as ClipName};
 }
 const rate=2.65;
@@ -96,19 +114,19 @@ export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,termin
  const foeDeath=p.isAttack?strike:0;
  const heroDeath=p.response?counter+reply:0;
  const heroClip=terminal==="defeat"&&resolvedMs>=heroDeath?"fall":p.taken&&resolvedMs>=counter+reply?"hurt":p.hero??"idle";
- const foeClip=terminal==="victory"&&resolvedMs>=foeDeath?"fall":p.response&&resolvedMs>=counter?p.counter:p.hit&&resolvedMs>=strike?"hurt":"idle";
+ const foeClip=terminal==="victory"&&resolvedMs>=foeDeath?"fall":p.response&&resolvedMs>=counter?p.counter:p.hit&&resolvedMs>=strike?"hurt":p.hunterEvade&&resolvedMs>=strike?"evade":"idle";
  const phaseHero=heroClip==="fall"?resolvedMs-heroDeath:heroClip==="hurt"?resolvedMs-counter-reply:resolvedMs;
- const phaseFoe=foeClip==="fall"?resolvedMs-foeDeath:foeClip==="heavy"||foeClip==="incoming"?resolvedMs-counter:foeClip==="hurt"?resolvedMs-strike:resolvedMs;
+ const phaseFoe=foeClip==="fall"?resolvedMs-foeDeath:foeClip==="heavy"||foeClip==="incoming"?resolvedMs-counter:foeClip==="hurt"||foeClip==="evade"?resolvedMs-strike:resolvedMs;
  return {hero:heroClip as ClipName,foe:foeClip as ClipName,phaseHero,phaseFoe,
-  flash:p.hit?resolvedMs-strike:Infinity,counterFlash:p.taken||p.defend||p.curse?resolvedMs-counter-reply:Infinity,
+  flash:p.hit?resolvedMs-strike:Infinity,counterFlash:p.response&&(p.taken||p.defend||p.curse)?resolvedMs-counter-reply:Infinity,
   poisonFlash:p.poison?resolvedMs-counter-reply:Infinity,
   healFlash:p.heal?resolvedMs:Infinity,heavy:c?.action==="heavy"};
 }
 export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean){
  let motion=pack[clip]??pack.idle!;
  let t=Math.max(0,age)*rate/1000;
- if(clip!=="fall"&&clip!=="idle"&&t>motion.duration){motion=pack.idle!;clip="idle";}
- if(clip==="idle")t=reduced?0:t%motion.duration;
+ if(clip!=="fall"&&clip!=="idle"&&clip!=="ready"&&t>motion.duration){motion=pack.idle!;clip="idle";}
+ if(clip==="idle"||clip==="ready")t=reduced?0:t%motion.duration;
  if(reduced)t=clip==="fall"?motion.duration:0;
  let frame=motion.frames[0];
  for(const next of motion.frames){if(next.t>t+.0001)break;frame=next;}
