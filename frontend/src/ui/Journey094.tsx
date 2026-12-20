@@ -108,7 +108,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
     data-travel094-mode={mode} aria-label="Путешествие">
    <div className="travel094-hud">
-     <div><small>{e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
+     <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
        <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
        <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>

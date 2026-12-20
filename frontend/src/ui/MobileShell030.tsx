@@ -535,7 +535,7 @@ export function MobileShell030() {
         mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
         ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}
-    {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+    {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;

@@ -331,5 +331,4 @@ body,
 .hearth .hearth-scene.layered>img.layer:first-child{transition:filter .4s ease}
 .hearth[data-outer-part=dawn] .hearth-scene.layered>img.layer:first-child{filter:sepia(.14) brightness(1.05)}
 .hearth[data-outer-part=dusk] .hearth-scene.layered>img.layer:first-child{filter:sepia(.14) saturate(.88) brightness(.98)}
-.hearth[data-outer-part=night] .hearth-scene.layered.day>img.layer:first-child{filter:saturate(.8) brightness(.94)}
 @media(prefers-reduced-motion:reduce){.hearth .hearth-scene.layered>img.layer:first-child{transition:none}}

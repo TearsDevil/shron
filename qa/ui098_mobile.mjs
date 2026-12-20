@@ -319,6 +319,7 @@ try{
      await receipt.getByRole("button",{name:"Закрыть",exact:true}).click();
      const mapButton=page.locator(".home .map");await mapButton.waitFor();
      await page.locator('[data-world130="cabin"][data-weather="storm"]').waitFor();
+     await page.locator('.hearth-scene.izba.day>img[src="/assets/052/day.jpg"]').waitFor({state:"attached"});
      await mapButton.press("Enter");
      const map=page.getByRole("dialog",{name:"Живая карта долины"});
      await map.locator('.world079__map[data-world-part="dawn"][data-world-weather="storm"]').waitFor();
@@ -327,6 +328,7 @@ try{
      await clock("night");
      await map.locator('.world079__map[data-world-part="night"][data-world-weather="fog"]').waitFor();
      await map.getByRole("img",{name:"Ночь · Туман",exact:true}).waitFor();
+     await page.locator('.hearth-scene.izba.night>img[src="/assets/052/night.jpg"]').waitFor({state:"attached"});
      assert.ok(await map.locator("canvas").count()<=1,"weather introduces no extra canvas");
      await geometry(map.getByRole("button",{name:"Закрыть карту",exact:true}));
      watches.push({scene:"weather130",result:"real night encounter, fog-only choice, retry, original day/night, unchanged resources, live map update"});
