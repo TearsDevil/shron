@@ -1,6 +1,6 @@
 from __future__ import annotations
 import random
-from . import mastery
+from . import mastery, workshop125
 import uuid
 from collections import Counter
 from typing import Any
@@ -47,7 +47,7 @@ async def _add_resource_stack(
                 Item.template_code == template_code,
                 Item.category == ItemCategory.RESOURCE,
             )
-            .with_for_update()
+            .order_by(Item.id).limit(1).with_for_update()
         )
     ).scalar_one_or_none()
     if existing is not None:
@@ -157,6 +157,7 @@ class CraftingService:
             )
         return {
             "inventory_version": inventory_version(char),
+            "workshop125": workshop125.book(char, snapshot, workbench_level),
             **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,
             "catalyst_slot_unlocked": workbench_level >= 2,

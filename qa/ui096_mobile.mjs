@@ -155,6 +155,32 @@ try{
  start=mark();await page.locator(".workshop button.workbench").click();await ready(bench,bench.locator(".guild button").first());
  await record("bench repeat",start,assets);
  assert.equal(compareState(await states()),compareState(transferred),"viewing recipes does not craft or repair");
+ if(process.env.SHRON_UI125==="1"){
+   await bench.getByText("Припасы и трофеи",{exact:true}).click();
+   await bench.getByRole("combobox",{name:"Способ приготовления"}).selectOption("washed_rag_wrap");
+   const prepare=bench.getByRole("button",{name:"Приготовить",exact:true});
+   await prepare.scrollIntoViewIfNeeded();
+   await actionBox(prepare);
+   await capture("provisions125");
+   const making=page.waitForResponse(r=>r.url().endsWith("/crafting/provisions")&&r.request().method()==="POST");
+   await prepare.click();
+   assert.equal((await making).status(),200);
+   await bench.getByText(/В рюкзаке: Лыковая повязка/).waitFor();
+   const after=await states();
+   assert.equal(bagCount(after,"field_wrap"),bagCount(transferred,"field_wrap")+1);
+   assert.equal(bagCount(after,"rags"),bagCount(transferred,"rags")-2);
+   await bench.getByRole("button",{name:/^Починка/}).click();
+   await bench.getByText("Частичная починка",{exact:true}).click();
+   const patch=bench.getByRole("button",{name:"Поставить заплату",exact:true});
+   await patch.scrollIntoViewIfNeeded();
+   await actionBox(patch);
+   const patching=page.waitForResponse(r=>r.url().endsWith("/crafting/maintain")&&r.request().method()==="POST");
+   await patch.click();
+   assert.equal((await patching).status(),200);
+   const patched=await states();
+   assert.equal(patched.me.inventory.find(i=>i.template_code==="knotted_cudgel").durability,26);
+   assert.equal(bagCount(patched,"wood_chips"),bagCount(after,"wood_chips")-2);
+ }
  await close(bench);
  await page.reload({waitUntil:"domcontentloaded"});
  await page.locator(".workshop button.workbench").waitFor();

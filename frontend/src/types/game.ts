@@ -104,7 +104,17 @@ export interface HutSnapshot {
   residents: ResidentPublic[];
   onboarding_narrative?: string;
 }
+export interface WorkshopPart {code:string;name:string;quantity:number}
+export interface WorkshopPatch extends WorkshopPart {target:number;guided:boolean}
+export interface WorkshopRecipe {
+  id:string;name:string;output:string;outputName:string;quantity:number;stats:Record<string,number>;
+  cost:(WorkshopPart & {have:number})[];lock:string|null;resident:string|null;ready:boolean;
+}
 export interface CraftingBook {
+  workshop125?:{
+    recipes:WorkshopRecipe[]; patches:Record<string,WorkshopPatch>; salvage:Record<string,WorkshopPart>;
+    materials:Record<string,{source:string|null;uses:string[];repair:boolean}>;
+  };
   inventory_version:string; jobs:{id:string;name:string;rank:number;xp:number;target:number|null;next:string}[];
   catalog:{forecast:{key:string;minimum:number;maximum:number}|null;
     enhanced:{key:string;minimum:number;maximum:number}|null;name:string;code:string;job:string;need:number;level:number;parts:string[];
