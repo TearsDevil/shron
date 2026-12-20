@@ -6,7 +6,7 @@ import random
 from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
-from app.domains.world import survival as core, saga, choices123, asides129, weather130
+from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -160,6 +160,8 @@ def refresh(items, edge):
     edge["routes"] = [n for n,r in enumerate(regions) if prepared(items,r["tier"])]
     if edge.get("choices123"):
         edge["sideGear123"] = [i.template_code for i in equipped(items) if i.quantity > 0]
+    if edge.get("secrets131"):
+        edge["secretGear131"] = [i.template_code for i in equipped(items) if i.quantity > 0]
     if edge.get("progress122"):
         bait, armor = ambush_kit122(items)
         edge["ambush122Kit"] = {"bait": bait.template_code if bait else None, "armor": armor is not None}
@@ -225,7 +227,7 @@ def start(raw, edge, code, items):
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
-    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True,
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
@@ -285,12 +287,16 @@ def present(char, edge, *, air=None):
         visible["event"] = asides129.present(opened_aside)
     elif opened_weather := weather130.current(raw, edge, r["id"]):
         visible["event"] = weather130.present(opened_weather, edge)
+    elif opened_secret := secrets131.current(raw, edge, r["id"]):
+        visible["event"] = secrets131.present(edge, opened_secret)
     else:
         if offered := choices123.offer(raw, edge, r["id"]):
             visible["sideStory"] = {"id": choices123.OPEN, "name": offered["label"]}
         if aside := asides129.offer(raw, edge, r["id"]):
             visible["aside129"] = {"id": asides129.OPEN, "name": aside["label"]}
         air = air or weather130.conditions()
+        if secret := secrets131.offer(char, raw, edge, r["id"], air):
+            visible["secret131"] = dict(id=secrets131.opening(secret[0]), name=secret[0]["trace"])
         if weather := weather130.offer(raw, edge, r["id"], air):
             visible["weatherScene130"] = dict(id=weather130.opening(weather), name=weather["label"],
                                               part=air.part, weather=air.weather, slot=air.slot)
@@ -456,7 +462,21 @@ async def advance(db,char,raw,edge,action):
         edge.pop(asides129.SCENE)
     if edge.get(weather130.SCENE) and not weather130.current(raw, edge, region):
         edge.pop(weather130.SCENE)
-    if action.startswith(weather130.OPEN):
+    if edge.get(secrets131.SCENE) and not secrets131.current(raw, edge, region):
+        edge.pop(secrets131.SCENE)
+    if action.startswith(secrets131.OPEN):
+        offered = secrets131.offer(char, raw, edge, region, weather130.conditions())
+        core.check(offered is not None and secrets131.opening(offered[0]) == action, "На этом месте больше нет следа")
+        secrets131.open_scene(edge, region, *offered)
+    elif action.startswith(secrets131.PREFIX):
+        stage = secrets131.current(raw, edge, region)
+        core.check(stage is not None, "Эта находка уже изучена")
+        secrets131.choose(raw, edge, stage, action)
+    elif action == "retreat" and edge.get(secrets131.SCENE):
+        edge.pop(secrets131.SCENE)
+        edge["notice"] = "Ты оставил этот след на потом."
+    elif action.startswith(weather130.OPEN):
+        core.check(not edge.get(secrets131.SCENE), "Сначала реши, что делать с находкой")
         air = weather130.conditions()
         scene = weather130.offer(raw, edge, region, air)
         core.check(scene is not None and weather130.opening(scene) == action,
@@ -471,7 +491,7 @@ async def advance(db,char,raw,edge,action):
         edge.pop(weather130.SCENE)
         edge["notice"] = "Ты оставил находку у тропы."
     elif action == asides129.OPEN:
-        core.check(not edge.get(weather130.SCENE), "Сначала закончи встречу")
+        core.check(not (edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала закончи встречу")
         aside = asides129.offer(raw, edge, region)
         core.check(aside is not None, "Здесь больше нечего расспрашивать")
         edge.update({asides129.SCENE: aside["id"], "asideUsed129": True})
@@ -484,7 +504,7 @@ async def advance(db,char,raw,edge,action):
         edge.pop(asides129.SCENE)
         edge["notice"] = "Ты оставил спор на тропе."
     elif action == choices123.OPEN:
-        core.check(not (edge.get(asides129.SCENE) or edge.get(weather130.SCENE)), "Сначала закончи разговор")
+        core.check(not (edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала закончи разговор")
         offered = choices123.offer(raw, edge, region)
         core.check(offered is not None, "На этой тропе нет нового следа")
         edge.update(sideScene123=offered["id"], sideUsed123=True, notice="")
@@ -497,7 +517,7 @@ async def advance(db,char,raw,edge,action):
         edge.pop(choices123.SCENE)
         edge["notice"] = "Ты оставил этот след до следующего похода."
     elif action in ("camp","mend") or action.startswith("use:"):
-        core.check(action != "camp" or not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE)), "Сначала реши, что делать с находкой")
+        core.check(action != "camp" or not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала реши, что делать с находкой")
         await use(db,char,raw,edge,items,action)
     elif action=="retreat" and (edge.get("encounter") or edge.get("foe")):
         lost = core.lose(edge["bag"],.25) if edge.get("foe") else 0
@@ -520,7 +540,7 @@ async def advance(db,char,raw,edge,action):
     elif edge.get("encounter"):
         await resolve(db,char,raw,edge,items,action)
     else:
-        core.check(not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE)), "Сначала реши, что делать с находкой")
+        core.check(not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала реши, что делать с находкой")
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
         core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
         char.stamina-=step_cost(edge)

@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather","secrets"].includes(focus));
 const heroine=process.env.SHRON_UI126==="1";
 const hunter=process.env.SHRON_UI127==="1";
 const output=process.env.SHRON_UI098_PROOF;
@@ -30,7 +30,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000,secrets:1700989000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -268,6 +268,54 @@ try{
      await page.locator(".home .map").waitFor();
      assert.equal(await page.locator(".shron129-aside").count(),0,"reload never replays a quip");
      watches.push({scene:"asides129",result:"real tap, resumed choice, retry, zero effects, existing quest and rare confirmed return"});
+   }finally{await close();}
+ }
+ if(focus==="secrets"){
+   const {page,read,headers,close,geometry,act}=await fixture("secrets");
+   const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
+   const offer="secret131:open:resin_cache", win="secret131:resin_cache:split", wrong="secret131:resin_cache:bend";
+   try{
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     const old=await read(path+"/snapshot");
+     assert.equal(old.edge.secret131.id,offer);
+     assert.equal(old.chronicleBook.secrets131.length,2);
+     assert.equal(old.chronicleBook.secrets131.some(x=>x.id==="resin_cache"),false);
+     await action(offer).scrollIntoViewIfNeeded();
+     await geometry(action(offer));
+     const opened=await act(path,action(offer),offer);
+     assert.equal(opened.edge.event.id,"EVT_131_RESIN_CACHE");
+     const bad=await act(path,action(wrong),wrong);
+     assert.match(bad.edge.event.sign,/Не сходится/);
+     assert.deepEqual(bad.edge.bag,{});
+     await page.reload({waitUntil:"domcontentloaded"});
+     await action(win).scrollIntoViewIfNeeded();
+     await geometry(action(win));
+     const [played,retry]=await Promise.all([
+       act(path,action(win),win),api.post(path+"/command",{headers,data:{action:win,revision:bad.revision}})
+     ]);
+     assert.equal(retry.status(),200,await retry.text());
+     assert.equal((await retry.json()).revision,played.revision);
+     assert.equal(played.revision,bad.revision+1);
+     assert.equal(played.edge.bag.dry_branch.qty,1);
+     assert.equal(played.edge.secret131,undefined);
+     assert.equal(played.edge.hp,old.edge.hp);
+     assert.equal(played.edge.energy,old.edge.energy);
+     assert.equal(played.edge.solved,old.edge.solved);
+     const home=await act(path,action("home"),"home");
+     assert.deepEqual(home.returnSummary.loot.map(x=>[x.code,x.quantity]),[["dry_branch",1]]);
+     const duplicate=await api.post(path+"/command",{headers,data:{action:"home",revision:played.revision}});
+     assert.equal((await duplicate.json()).revision,home.revision);
+     const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
+     await receipt.getByRole("button",{name:"Закрыть",exact:true}).click();
+     await page.reload({waitUntil:"domcontentloaded"});
+     await page.getByRole("button",{name:"Летопись",exact:true}).click();
+     await page.getByRole("button",{name:"Записи",exact:true}).click();
+     const saved=page.locator("[data-chronicle-secrets-131]");
+     await saved.getByText("Следы прошлого",{exact:true}).waitFor();
+     assert.equal(await saved.locator("ol>li").count(),3);
+     await saved.locator("summary").first().click();
+     assert.match(await saved.innerText(),/сосн/i);
+     watches.push({scene:"secrets131",result:"tapped trace, wrong answer, reload, concurrent replay, single returned loot and persisted journal"});
    }finally{await close();}
  }
  if(focus==="weather"){

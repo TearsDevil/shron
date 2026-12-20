@@ -187,7 +187,12 @@ export function ChronicleBookModal(){
       {facts?.last&&<div className="chron097-latest-fate"><Sigil kind="spark"/><span>{readable(facts.last)}</span><GameButton aria-label="Открыть нити судьбы" onClick={()=>turn("fate")}>К нитям</GameButton></div>}
     </>:chapter==="chapters"?<>
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
-    </>:chapter==="records"?<Leaf entries={entries} title={"Найденные записи · "+count+" "+entryNoun}/>:
+    </>:chapter==="records"?<>
+      {!!facts?.projection.secrets131?.length&&<div data-chronicle-secrets-131>
+        <Leaf title="Следы прошлого" entries={[...facts.projection.secrets131].reverse().map(find=>({text:find.title+" · "+find.history}))}/>
+      </div>}
+      <Leaf entries={entries} title={"Найденные записи · "+count+" "+entryNoun}/>
+    </>:
     chapter==="fate"?<>
       <h3 className="chron097-section-title">Нити судьбы</h3><div data-travel-notes-093/>
     </>:chapter==="finished"?<>
