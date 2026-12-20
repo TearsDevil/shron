@@ -1,6 +1,7 @@
 import {useSyncExternalStore} from "react";
 
 export type ChronicleProjection097={
+  secrets131?:{id:string;title:string;history:string}[];
   detail?:string;discovery?:string;
   relationships?:{name:string;relation:string;task:string}[];
   chapters:{id:"hearth"|"mire"|"ridge";state:"open"|"complete"}[];

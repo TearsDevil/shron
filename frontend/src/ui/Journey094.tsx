@@ -11,6 +11,7 @@ import "./journey094.css";
 export type JourneyEdge={
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
+ secret131?:{id:string;name:string};
  sideStory?:{id:string;name:string};
  aside129?:{id:string;name:string};
  weatherScene130?:{id:string;name:string;part:Conditions130["part"];weather:Conditions130["weather"];slot:number};
@@ -136,6 +137,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </div>}
      <div className="travel095-dock">
      <div className="trail-choices travel094-actions">{transitions}
+       {(mode==="road"||mode==="return")&&e.secret131&&action(e.secret131.id,e.secret131.name,"eye")}
        {(mode==="road"||mode==="return")&&e.sideStory&&action(e.sideStory.id,e.sideStory.name,"note")}
        {(mode==="road"||mode==="return")&&e.aside129&&action(e.aside129.id,e.aside129.name,"note")}
        {(mode==="road"||mode==="return")&&e.weatherScene130&&canShowWeather130(e.weatherScene130,conditions)&&
@@ -143,7 +145,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
      </div>
      <div className="travel094-exits">
-       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat","Отступить","back",0,{},undefined,undefined,false,true)}
+       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",e.event?.id?.startsWith("EVT_131_")?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
        {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return",mode!=="return")}
      </div>
    </div></div>

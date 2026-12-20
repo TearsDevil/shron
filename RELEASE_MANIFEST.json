@@ -1,11 +1,11 @@
 {
-  "version": "0.7.27",
-  "name": "Топяной ловчий",
+  "version": "0.7.28",
+  "name": "Следы прошлого",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.23",
-  "baseline_candidate": "e6328233b7d5833c53414f91640dff231fcca378",
-  "changes": "Живой Топяной ловчий для дозора и охоты. Крюк и сеть визуализируют только реальные подтверждённые действия. Без изменения сохранений или боевых правил.",
+  "requires": "0.7.27",
+  "baseline_candidate": "bcee27a29cb9121ff0aec1492444e0ed636e8141",
+  "changes": "Пять цепочек находок, загадки и коллекция найденного в летописи. Без новых материалов и миграций.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
