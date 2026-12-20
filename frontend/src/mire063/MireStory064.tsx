@@ -4,6 +4,7 @@ import {JourneyStage,mireLand} from "../ui/Travel081";
 import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import {Prep} from "../combat061/Prep";
+import {live117Eligible,live117Ready,type LivingCue} from "../combat061/living117";
 import {Battle098,BattleSupply098,BattleSupplies098,battlePulse,type BattleAction098} from "../combat061/Battle098";
 import {Stage} from "../combat061/Stage";
 import {battleRendererWarmPolicy,loadBattleRenderer,prewarmBattleRenderer} from "../combat061/rendererWarmup";
@@ -94,7 +95,7 @@ function Goal({story,pulse,hideNote=false}:{story:Mire;pulse?:StoryPulse;hideNot
   <div><small>СЕЙЧАС</small><h2>{story.objective}</h2>{!hideNote&&story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}</div>
  </section>;
 }
-function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse}){
+function Combat({story,battle,blocked,send,command,pending,reaction,pulse,livingCue,finishing}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse;livingCue?:LivingCue;finishing?:"victory"|"defeat"}){
  const [pouch,open]=useState(false);
  const supplies=battle.supplies?.filter(i=>i.selected>0)??[];
  const art=enemyArt(story.activeEnemy??battle.enemy.id);
@@ -120,8 +121,9 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse}:{stor
   return [{...action,id,label:action?.label??"Припасы",enabled:id==="use"?supplies.length>0:action?.enabled,art,reason:id==="use"&&!supplies.length?"Нет взятых припасов":action?.reason}];
  });
  const signal=battlePulse(reaction);
+ const identity=heroIdentity(battle);
  return <Battle098 backdrop={<Stage fullScene enemy={art} pose={artPose} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-    hero={heroIdentity(battle)} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
+    hero={identity} livingHero={live117Eligible(identity,battle)} livingCue={livingCue} result={finishing} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
     heroAction={command} onVisualReady={startMusic} reactionId={reaction?.id} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"}/>}
   region="Гнилая Топь" round={battle.round} player={battle.player} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
   phase={story.bossPhase?`Фаза ${story.bossPhase.number} · ${story.bossPhase.label}`:undefined} opening={battle.enemy.opening}
@@ -167,6 +169,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const [story,show]=useState<Mire>(),[picked,pick]=useState<string[]>([]),[busy,wait]=useState(false);
  const [error,fail]=useState(""),[resync,requireSync]=useState(false),[attempt,animate]=useState<ActionId>(),[pending,pend]=useState<ActionId>();
  const [events,queue]=useState<TurnEvent[]>([]);
+ const [livingCue,setLivingCue]=useState<LivingCue>();
+ const [finishCue,setFinishCue]=useState<number>();
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),1200);return()=>window.clearTimeout(t);},[finishCue]);
  const [pulse,setPulse]=useState<StoryPulse>();
  const current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
  const root=useRef<HTMLElement>(null);
@@ -191,7 +196,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     const turn=currentTurnEvents(next.combat);
     queue(turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type)).slice(0,3));
     animate(action as ActionId);
-   }else{queue([]);animate(undefined);}
+    setLivingCue({key:"mire:"+next.revision,action,events:turn,intent:last.combat?.enemy.intent.id});
+    if(next.combat?.enemy.id==="bog_wraith"&&["victory","defeat"].includes(next.combat.status)&&live117Ready("foe"))setFinishCue(next.revision);
+   }else{queue([]);animate(undefined);setLivingCue(undefined);setFinishCue(undefined);}
    if(next.status!=="prepare"||last?.status!=="prepare"||next.activeEnemy!==last.activeEnemy)pick([]);
    if(action&&last&&next.commandApplied===true&&next.revision===last.revision+1){
     const changed=storyPulse(last,next);
@@ -238,7 +245,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  // Visual feedback never holds input once the authoritative request finished.
  const blocked=busy||resync;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);
- const combat=story?.status==="combat"&&story.combat,prepare=story?.status==="prepare"&&story.combat;
+ const finishing=finishCue!==undefined&&story?.revision===finishCue&&(story.combat?.status==="victory"||story.combat?.status==="defeat")?story.combat.status:undefined;
+ const combat=(story?.status==="combat"||finishing)&&story?.combat,prepare=story?.status==="prepare"&&story.combat;
  const title=story?.episodeData?.title??(story?.episode?episodic[story.episode]:"Хозяин мёртвой гати");
  const art=enemyArt(story?.activeEnemy??story?.combat?.enemy.id);
  const cover=story?.episodeData?.scene==="/src/combat061/art/arena.webp"?arena:story?.episodeData?.scene??"/assets/042/bg_rotting_marsh.webp";
@@ -276,7 +284,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   {(error||resync)&&<div className={combat?"mire-sync battle098-external-sync":"mire-sync"}><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
-  {story&&combat?<Combat story={story} battle={combat} blocked={blocked} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
+  {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
   story&&prepare?<div className="mire-preparing"><Goal story={story} pulse={pulse}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);

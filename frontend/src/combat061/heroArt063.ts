@@ -18,7 +18,7 @@ export type HeroArtSet = {model:"male"|"female";weapon:string;shield:string;dire
 const approved:readonly HeroArtSet[]=[];
 const placeholder:HeroFrame={url:neutral,width:160,height:240,ground:[78,228],scale:.83};
 export function heroIdentity(battle?:Battle):HeroIdentity{
- return {model:battle?.hero?.model??"neutral",weapon:battle?.loadout?.weapon?.code??null,shield:battle?.loadout?.shield?.code??null};
+ return {model:battle?.hero?.model??"neutral",weapon:(battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition)===0?null:battle?.loadout?.weapon?.code??null,shield:battle?.loadout?.shield?.code??null};
 }
 export function selectApprovedHeroFrame(sets:readonly HeroArtSet[], hero:HeroIdentity,direction:HeroArtSet["direction"],pose:HeroPose):HeroFrame|undefined{
  if(!hero.weapon||!hero.shield||!(hero.model==="male"||hero.model==="female"))return;

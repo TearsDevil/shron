@@ -7,13 +7,14 @@ import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from ".
 import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
+import {buildLiving117,livingPlayback117,paintLiving117,visual117,type LivingCue} from "./living117";
 import arena from "./art/arena.webp?url";
-type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void};
+type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingCue?:LivingCue;result?:"victory"|"defeat"};
 
-export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady}:P){
+export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
- const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady});
- latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady};
+ const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingCue,result});
+ latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingCue,result};
  const [painted,markPainted]=useState(false);
  const [actorPainted,markActorPainted]=useState(false);
  const [held,setHeld]=useState<string>();
@@ -32,7 +33,8 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
    let stop=()=>{};
    void (async()=>{
     try{
-     const {Application,Assets,Container,Graphics,Sprite,Texture}=await loadBattleRenderer();
+     const pixi=await loadBattleRenderer();
+     const {Application,Assets,Container,Graphics,Sprite,Texture}=pixi;
      if(closed)return;
      const app=new Application();
      try{await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,
@@ -41,6 +43,10 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
      holder.appendChild(canvas);
+     let contextLost=false;const contextLostListener=()=>{contextLost=true;markPainted(false);markActorPainted(false);delete holder.dataset.live117;};
+     const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";};
+     canvas.addEventListener("webglcontextlost",contextLostListener);
+     canvas.addEventListener("webglcontextrestored",contextBack);
      stop=()=>app.destroy(true,{children:true});
      const landscape=new Sprite(Texture.EMPTY), creature=new Sprite(Texture.EMPTY),hero=new Sprite(Texture.EMPTY);
      landscape.anchor.set(.5);
@@ -55,7 +61,16 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      const rig=Object.fromEntries(rigLayerOrder.map(slot=>[slot,new Container()]));
      actor.addChild(...rigLayerOrder.map(slot=>rig[slot]));
      rig.body.addChild(hero);rig.weapon.addChild(weapon);rig.shield.addChild(shield);
-     app.stage.addChild(landscape,creatureShade,heroShade,creature,actor);
+     const movingHero=new Sprite(Texture.EMPTY),movingFoe=new Sprite(Texture.EMPTY),livingFx=new Graphics();
+     movingHero.visible=movingFoe.visible=false;
+     app.stage.addChild(landscape,creatureShade,heroShade,creature,movingFoe,actor,movingHero,livingFx);
+     let d6:Awaited<ReturnType<typeof buildLiving117>>,bog:Awaited<ReturnType<typeof buildLiving117>>;
+     const asked=new Set<string>();
+     let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="";
+     const showAtlas=(side:"hero"|"foe")=>{
+       if(asked.has(side))return;asked.add(side);
+       void buildLiving117(pixi,load,side).then(data=>{if(!closed){if(side==="hero")d6=data;else bog=data;}});
+     };
      let rigArt=heroFallback;
      let heroUrl="", heroTicket=0,weaponUrl="",weaponTicket=0,shieldUrl="",shieldTicket=0;
 
@@ -84,6 +99,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      let previousEvent:string|undefined;
      let actorWasPainted=false;
      const tick=()=>{
+       if(contextLost)return;
        const current=latest.current;
        const now=performance.now();
        if(previous!==current.revision){entered=now;previous=current.revision;}
@@ -97,13 +113,15 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
          const ticket=++sequence;
          void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
-           if(texture){creature.texture=texture;rendered=shownPose;markPainted(true)}
+           if(texture){creature.texture=texture;rendered=shownPose;if(!contextLost)markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false);loadArena()}
          });
        }
        const w=holder.clientWidth,h=holder.clientHeight;
        if(!w||!h)return;
        if(previousEvent!==current.reactionId){previousEvent=current.reactionId;reacted=now;}
+       if(cueKey!==current.livingCue?.key){cueKey=current.livingCue?.key;cueAt=now;}
+       if(motionAt===0)motionAt=now;
        if(landscape.texture!==Texture.EMPTY){
          landscape.position.set(w/2,h/2);
          landscape.scale.set(Math.max(w/landscape.texture.width,h/landscape.texture.height));
@@ -218,10 +236,51 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        creature.scale.set(scale*(1+pulse));
        creature.alpha=rendered==="defeated"?.92:1;
        creature.tint=current.enemy==="pilot_marsh_hunter"&&current.active&&current.warning&&!current.heroAction?0xffd3a0:0xffffff;
+
+       // Loading, visibility and replay are independent of authoritative commands.
+       const useHero=!!(visual117&&current.fullScene&&current.livingHero&&(current.active||current.result));
+       const useFoe=!!(visual117&&current.fullScene&&current.enemy==="bog_wraith"&&(current.active||current.result));
+       if(essential&&optionalWarm()){
+         if(useHero)showAtlas("hero");if(useFoe)showAtlas("foe");
+       }
+       const heroLive=useHero&&!!d6,foeLive=useFoe&&!!bog;
+       movingHero.visible=heroLive; movingFoe.visible=foeLive;
+       if(heroLive)actor.visible=false;
+       creature.visible=!foeLive;
+       const state=(heroLive?"d6 ":"")+(foeLive?"bolotnik":"");
+       if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
+       livingFx.clear();
+       if(heroLive||foeLive){
+         // Match active hero/foe on one calibrated coordinate plane from 116.
+         const k=Math.min(w/506,h/795,1.05), ox=w*.5-527*k, oy=h*(h>=660?.685:.625)-585*k;
+         const elapsed=cueKey?now-cueAt:current.result?1500:Infinity;
+         const timing=livingPlayback117(current.livingCue,elapsed,current.result);
+         const pulse=(dt:number,x:number,y:number,tint:number)=>{
+           if(dt<0||dt>200||reduce.matches)return;
+           const a=1-dt/200, r=(3+dt*.042)*k;
+           livingFx.circle(x,y,r).fill({color:tint,alpha:a*.86});
+           for(let ix=0;ix<5;ix++){
+             const turn=ix*1.257,rx=Math.cos(turn),ry=Math.sin(turn);
+             livingFx.moveTo(x+rx*r,y+ry*r).lineTo(x+rx*(r+5),y+ry*(r+5)).stroke({color:tint,width:1.2,alpha:a});
+           }
+         };
+         const clock=(time:number)=>Number.isFinite(time)?time:now-motionAt;
+         if(heroLive&&d6){
+           paintLiving117(movingHero,d6,timing.hero,clock(timing.phaseHero),ox,oy,k,reduce.matches);
+           heroShade.visible=true;heroShade.position.set(ox+450*k,oy+591*k);
+         }
+         if(foeLive&&bog){
+           paintLiving117(movingFoe,bog,timing.foe,clock(timing.phaseFoe),ox,oy,k,reduce.matches);
+           creatureShade.position.set(ox+608*k,oy+579*k);
+         }
+         pulse(timing.flash,foeLive?ox+(timing.heavy?571:577)*k:x-17,foeLive?oy+415*k:onGround-h*.19,0xf6be79);
+         pulse(timing.counterFlash,heroLive?ox+444*k:actor.x,heroLive?oy+465*k:actor.y-h*.13,0xe29b6b);
+         pulse(timing.healFlash,heroLive?ox+449*k:actor.x,heroLive?oy+478*k:actor.y-h*.13,0xb7e6a2);
+       }
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
-     stop=()=>{window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);app.destroy(true,{children:true})};
+     stop=()=>{window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);app.destroy(true,{children:true})};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
    return()=>{closed=true;stop()};
