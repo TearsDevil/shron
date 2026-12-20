@@ -5,7 +5,8 @@ import {readFileSync,readdirSync} from "node:fs";
 import ts from "../frontend/node_modules/typescript/lib/typescript.js";
 
 const src=new URL("../frontend/src/combat061/equipment118.ts",import.meta.url);
-const text=readFileSync(src,"utf8").replace(/^import (\w+) from "(.*?)\?url";$/gm,(_,k,path)=>"const "+k+"="+JSON.stringify(path)+";");
+const gate=readFileSync(new URL("./heroine120.ts",src),"utf8");
+const text=gate+"\n"+readFileSync(src,"utf8").replace(/^import .* from "\.\/heroine120";$/m,"").replace(/^import (\w+) from "(.*?)\?url";$/gm,(_,k,path)=>"const "+k+"="+JSON.stringify(path)+";");
 const js=ts.transpileModule(text,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {outfit118,held118,body118,frame118,key118,loadProps118}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
 const live={model:"male",weapon:"hunter_spear",shield:"bark_buckler"};
