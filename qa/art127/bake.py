@@ -2,7 +2,7 @@
 import argparse,hashlib,importlib.util,json,math
 from pathlib import Path
 import numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageEnhance
 
 ROOT=Path(__file__).parent
 R=json.loads((ROOT/"rig.json").read_text())
@@ -68,7 +68,8 @@ class Hunter:
  def __init__(self,src,audit):
   self.img,self.raw=load(src,audit)
   self.hook=self.raw["bone_hook"].resize((66,139),L)
-  self.net=self.raw["net_open"].resize((165,155),L)
+  self.net=ImageEnhance.Brightness(self.raw["net_open"].resize((165,155),L)).enhance(1.32)
+  self.net.putalpha(self.net.getchannel("A").point(lambda x:min(255,round(x*1.35))))
   self.coil=self.raw["rope_coiled"].resize((44,66),L)
   self.rope=self.raw["rope_segment"].resize((40,5),L)
  def frame(self,kind,t):
