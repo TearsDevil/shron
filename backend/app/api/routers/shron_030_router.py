@@ -1,5 +1,5 @@
 from app.domains.narrative import residents124
-from app.domains.world import hunt087, mire060, mire063, ridge067, survival
+from app.domains.world import hunt087, mire060, mire063, ridge067, survival, weather130
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -7,7 +7,7 @@ import json
 import math
 import time
 import uuid
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,7 +60,8 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
     node = engine.nodes.get(st.current_dialogue_node)
     trip = raw.get("edge") or {}
-    result = dict(edge=survival.present(char,trip) if trip.get("area") else present(char),
+    air = weather130.conditions()
+    result = dict(edge=survival.present(char,trip,air=air) if trip.get("area") else present(char), world130=air.public(),
                   recover=survival.recovery(raw),poison=raw.get("poison",0),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
                   title=engine.stages_by_id[st.active_stage]["title"], room=room,
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
@@ -119,6 +120,13 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
             action,target,label="depart","door","Искать ключ на Заросшей опушке"
         result.update(action=action, target=target, label=label)
     return result
+
+
+@router.get("/world")
+async def world(response: Response):
+    # Shared atmosphere, no character lookup and no session or game-state writes.
+    response.headers["Cache-Control"] = "no-store"
+    return weather130.conditions().public()
 
 
 @router.get("/snapshot")

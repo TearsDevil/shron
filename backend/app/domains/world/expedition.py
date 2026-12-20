@@ -6,7 +6,7 @@ import random
 from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
-from app.domains.world import survival as core, saga, choices123, asides129
+from app.domains.world import survival as core, saga, choices123, asides129, weather130
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -225,7 +225,7 @@ def start(raw, edge, code, items):
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
-    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True,
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
@@ -253,7 +253,7 @@ def step_cost(edge):
     return 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
 
 
-def present(char, edge):
+def present(char, edge, *, air=None):
     raw = char.narrative
     r = regions[edge["region"]]
     visible = {k:edge[k] for k in ("area","visited","bag","notice","sick","stock","gear","supplies",
@@ -283,11 +283,17 @@ def present(char, edge):
         visible["chapter"] = opened[0]["label"]
     elif opened_aside := asides129.current(raw, edge, r["id"]):
         visible["event"] = asides129.present(opened_aside)
+    elif opened_weather := weather130.current(raw, edge, r["id"]):
+        visible["event"] = weather130.present(opened_weather, edge)
     else:
         if offered := choices123.offer(raw, edge, r["id"]):
             visible["sideStory"] = {"id": choices123.OPEN, "name": offered["label"]}
         if aside := asides129.offer(raw, edge, r["id"]):
             visible["aside129"] = {"id": asides129.OPEN, "name": aside["label"]}
+        air = air or weather130.conditions()
+        if weather := weather130.offer(raw, edge, r["id"], air):
+            visible["weatherScene130"] = dict(id=weather130.opening(weather), name=weather["label"],
+                                              part=air.part, weather=air.weather, slot=air.slot)
         visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]
     return visible
 
@@ -448,7 +454,24 @@ async def advance(db,char,raw,edge,action):
     # After restoring the new build, never block such an already changed route.
     if edge.get(asides129.SCENE) and not asides129.current(raw, edge, region):
         edge.pop(asides129.SCENE)
-    if action == asides129.OPEN:
+    if edge.get(weather130.SCENE) and not weather130.current(raw, edge, region):
+        edge.pop(weather130.SCENE)
+    if action.startswith(weather130.OPEN):
+        air = weather130.conditions()
+        scene = weather130.offer(raw, edge, region, air)
+        core.check(scene is not None and weather130.opening(scene) == action,
+                   "Место изменилось. Можно продолжить путь")
+        weather130.open_scene(edge, region, scene, air)
+    elif action.startswith(weather130.PREFIX):
+        scene = weather130.current(raw, edge, region)
+        core.check(scene is not None, "Эта встреча завершена")
+        result = weather130.choose(raw, edge, scene, action)
+        record(char, scene["title"], {"narrative": result})
+    elif action == "retreat" and edge.get(weather130.SCENE):
+        edge.pop(weather130.SCENE)
+        edge["notice"] = "Ты оставил находку у тропы."
+    elif action == asides129.OPEN:
+        core.check(not edge.get(weather130.SCENE), "Сначала закончи встречу")
         aside = asides129.offer(raw, edge, region)
         core.check(aside is not None, "Здесь больше нечего расспрашивать")
         edge.update({asides129.SCENE: aside["id"], "asideUsed129": True})
@@ -461,7 +484,7 @@ async def advance(db,char,raw,edge,action):
         edge.pop(asides129.SCENE)
         edge["notice"] = "Ты оставил спор на тропе."
     elif action == choices123.OPEN:
-        core.check(not edge.get(asides129.SCENE), "Сначала закончи разговор")
+        core.check(not (edge.get(asides129.SCENE) or edge.get(weather130.SCENE)), "Сначала закончи разговор")
         offered = choices123.offer(raw, edge, region)
         core.check(offered is not None, "На этой тропе нет нового следа")
         edge.update(sideScene123=offered["id"], sideUsed123=True, notice="")
@@ -474,7 +497,7 @@ async def advance(db,char,raw,edge,action):
         edge.pop(choices123.SCENE)
         edge["notice"] = "Ты оставил этот след до следующего похода."
     elif action in ("camp","mend") or action.startswith("use:"):
-        core.check(action != "camp" or not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE)), "Сначала реши, что делать с находкой")
+        core.check(action != "camp" or not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE)), "Сначала реши, что делать с находкой")
         await use(db,char,raw,edge,items,action)
     elif action=="retreat" and (edge.get("encounter") or edge.get("foe")):
         lost = core.lose(edge["bag"],.25) if edge.get("foe") else 0
@@ -497,7 +520,7 @@ async def advance(db,char,raw,edge,action):
     elif edge.get("encounter"):
         await resolve(db,char,raw,edge,items,action)
     else:
-        core.check(not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE)), "Сначала реши, что делать с находкой")
+        core.check(not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE)), "Сначала реши, что делать с находкой")
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
         core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
         char.stamina-=step_cost(edge)

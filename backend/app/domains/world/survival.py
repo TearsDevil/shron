@@ -240,7 +240,7 @@ def warning(choice, hp=None):
     return level + (" · " + ", ".join(risks) if risks else "")
 
 
-def present(char, edge):
+def present(char, edge, *, air=None):
     if "region" in edge:
         from app.domains.world import expedition
         visible = dict(edge)
@@ -248,7 +248,7 @@ def present(char, edge):
             from app.domains.world import mire060
             return mire060.present(char, visible)
         expedition.restore_scene(visible)
-        return expedition.present(char,visible)
+        return expedition.present(char,visible,air=air)
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],

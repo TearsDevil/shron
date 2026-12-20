@@ -1,3 +1,4 @@
+import {WorldBadge130} from "../world130/WorldBadge130";
 import type {HuntRegion} from "../hunt087/api";
 import { createPortal } from "react-dom";
 import { useWorldCamera } from "./world079Camera";
@@ -8,6 +9,7 @@ import { Application, Assets, Container, Graphics, Sprite, type Texture } from "
 import { request } from "../api/client";
 import type { Mire } from "../mire063/api";
 import "./world078.css";
+import {makeMapWeather130,type VisualWeather130} from "./weather130";
 import {privateWorldArt as privateAssets,worldArtRoot as artRoot,worldGroundUrl as baseUrl} from "./world082Ground";
 
 const W=756,H=1344;
@@ -34,7 +36,7 @@ export type MapDestination={id:string;title:string;label?:string;point?:{x:numbe
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
 type Props={token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
- destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
+ conditions?:VisualWeather130; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
 const touches=(a:Rect,b:Rect)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -71,9 +73,10 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,destinations=[],selected,onSelect,extraActions=[]}:Props){
+export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,destinations=[],selected,onSelect,extraActions=[]}:Props){
  const map=useWorldCamera(),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
+ const weatherRef=useRef(conditions);weatherRef.current=conditions;
  const mount=useRef<HTMLDivElement>(null),admission=useRef({mire:false,ridge:false});
  const [localActive,setLocalActive]=useState<string>(),[render,setRender]=useState("static"),[baseReady,setBaseReady]=useState(false);
  const activeId=onSelect?selected??undefined:localActive;
@@ -112,7 +115,9 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
  useEffect(()=>{
   const host=mount.current;if(!host||!rendererCanStart)return;
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const limited=motion.matches||(navigator.hardwareConcurrency||4)<4;
+  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+  const lightweight=(navigator.hardwareConcurrency||4)<4||!!connection?.saveData||/2g/.test(connection?.effectiveType??"");
+  const limited=motion.matches||lightweight;
   const app=new Application();
   performance.mark("shron-map:shell");
   // Start cache lookup/network/decode in parallel with WebGL init, not after it.
@@ -132,6 +137,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
    const placeholder=terrain();backdrop.addChild(placeholder);
 
    const shadow=new Graphics();landmarks.addChild(shadow);
+   const weatherLayer=makeMapWeather130(W,H);camera.addChild(weatherLayer.layer);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
    const smoke=new Container(), particles=new Graphics(), lockedMist=new Graphics();
    const conceal=new Container();
@@ -154,7 +160,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
     if(!t)return;const s=new Sprite(t);s.anchor.set(.5,ay);s.position.set(x,y);s.width=width;s.height=width*t.height/t.width;layer.addChild(s);return s;
    }
    if(privateAssets){
-    const refresh=()=>{draw(0);app.render();};
+    const refresh=()=>{if(!document.hidden){draw(0);app.render();}};
     void structureArt?.then(textures=>{
      if(dead)return;
      for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,textures[i],p.x*W,p.y*H,p.w,p.anchor);
@@ -174,15 +180,21 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
    }
    let time=0;
    const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);placeholder.visible=!basePainted.current;};
-   renderFrame.current=()=>{syncView();if(!app.ticker.started)app.render();};
-   const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();app.render();};
+   renderFrame.current=()=>{if(!document.hidden&&!app.ticker.started){draw(0);app.render();}};
+   const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(!document.hidden)app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
    let mireMist=admission.current.mire?0:1,ridgeMist=admission.current.ridge?0:1;
    const draw=(dt:number)=>{
-    time+=dt;
-    const k=motion.matches?0:time;
+    if(document.hidden)return;
+    const still=motion.matches;
+    time+=still?0:Math.min(dt,.1);
+    const k=still?0:time;
+    const weather=weatherRef.current?.weather;
+    shadow.alpha=Math.min(1,weatherLayer.draw(weatherRef.current,k,still,lightweight));
+    const drift=weather==="wind"?1.8:weather==="storm"?1.45:1;
+    const fogStrength=weather==="fog"?1.58:weather==="rain"||weather==="storm"?1.17:weather==="clear"?.85:1;
     syncView();
-    fog.forEach((f,i)=>{f.x=Math.sin(k/(6+i)+i)*(32+i*15);f.y=Math.cos(k/(10+i)+i)*13;});
+    fog.forEach((f,i)=>{f.alpha=fogStrength>1?1:Math.min(fogStrength,1);f.scale.y=fogStrength;f.x=Math.sin(k*drift/(6+i)+i)*(32+i*15);f.y=Math.cos(k/(10+i)+i)*13;});
     mireMist+=((admission.current.mire?0:1)-mireMist)*.055;
     ridgeMist+=((admission.current.ridge?0:1)-ridgeMist)*.055;
     lockedMist.clear();
@@ -216,7 +228,11 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
     }
    };
    app.ticker.maxFPS=limited?24:40;app.ticker.add(tick=>draw(tick.deltaMS/1000));
-   changed=()=>{if(document.hidden||motion.matches){app.stop();draw(0);app.render();}else app.start();};
+   changed=()=>{
+    if(document.hidden){app.stop();return;}
+    if(motion.matches){app.stop();draw(0);app.render();}
+    else app.start();
+   };
    setRender("pixi");draw(0);changed();
    performance.mark("shron-map:first-canvas");
    document.addEventListener("visibilitychange",changed);motion.addEventListener("change",changed);
@@ -280,7 +296,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
  };
  return createPortal(<section className="world079" aria-label="Живая карта долины" role="dialog" aria-modal="true" tabIndex={-1}
   onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
-  <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-zoom={map.view.zoom.toFixed(3)}
+  <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-world-part={conditions?.part} data-world-weather={conditions?.weather} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
    {privateAssets&&<img className="world079__ground" src={baseUrl} alt="" draggable={false} width={W} height={H}
     fetchPriority="high" onLoad={markBaseReady} onError={()=>allowRenderer(true)}
@@ -314,6 +330,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,d
   </div>
   <div ref={topBar} className="world079__top">
    <h2>Карта долины</h2>
+   {conditions&&<WorldBadge130 conditions={conditions} location="map"/>}
    <button ref={closeButton} type="button" aria-label="Закрыть карту" onClick={closeMap}>✕</button>
   </div>
   <div ref={controls} className="world079__controls">

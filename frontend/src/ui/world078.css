@@ -108,3 +108,9 @@
 .world079 .world093__point[data-object=true][data-goal=true] .world079__marker:after{width:9px;height:5px;background:#ffe4a3;box-shadow:0 0 10px #e6a333}
 .world079 .world093__point[data-object=true][aria-pressed=true] .world079__marker{filter:drop-shadow(0 0 7px #f6bf66b0)}
 .world079 .world079__top{top:var(--safe-top);padding-top:10px}
+
+/* Until Pixi starts (or when unavailable), tint the artwork only, not the controls. */
+.world079__map[data-renderer="static"][data-world-part] .world079__ground{filter:var(--world130-tint,none)}
+.world079__map[data-world-part="dawn"]{--world130-tint:sepia(.13) brightness(1.05)}
+.world079__map[data-world-part="dusk"]{--world130-tint:sepia(.21) brightness(.93)}
+.world079__map[data-world-part="night"]{--world130-tint:brightness(.86) saturate(.81)}

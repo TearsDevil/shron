@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather"].includes(focus));
 const heroine=process.env.SHRON_UI126==="1";
 const hunter=process.env.SHRON_UI127==="1";
 const output=process.env.SHRON_UI098_PROOF;
@@ -30,7 +30,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -268,6 +268,70 @@ try{
      await page.locator(".home .map").waitFor();
      assert.equal(await page.locator(".shron129-aside").count(),0,"reload never replays a quip");
      watches.push({scene:"asides129",result:"real tap, resumed choice, retry, zero effects, existing quest and rare confirmed return"});
+   }finally{await close();}
+ }
+ if(focus==="weather"){
+   const {page,read,headers,close,geometry,act}=await fixture("weather");
+   const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
+   const offer="weather130:open:night_watch", choice="weather130:night_watch:fog";
+   try{
+     const expected={part:"night",weather:"fog",refreshIn:5,slot:2_000_009};
+     const clock=async part=>{
+       const response=await api.post("/_qa/weather130/"+part);
+       assert.equal(response.status(),200,await response.text());
+       return response.json();
+     };
+     await clock("night");
+     assert.deepEqual(await read(path+"/world"),expected);
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     const old=await read(path+"/snapshot");
+     assert.deepEqual(old.world130,expected);
+     assert.equal(old.edge.phase,"day","the original mechanical clock has not changed");
+     assert.equal(old.edge.sideStory.id,"side123:open");
+     assert.equal(old.edge.aside129.id,"aside129:open");
+     assert.equal(old.edge.weatherScene130.id,offer);
+     await page.locator('.travel081-stage[data-world-part="night"][data-world-weather="fog"]').waitFor();
+     await page.getByRole("img",{name:"Ночь · Туман",exact:true}).waitFor();
+     await geometry(action(offer));
+     const opened=await act(path,action(offer),offer);
+     assert.equal(opened.edge.event.id,"EVT_130_NIGHT_WATCH");
+     const choiceRow=opened.edge.event.choices.find(x=>x.id===choice);
+     assert.equal(choiceRow.stamina_cost,0);
+     await clock("dawn");
+     await page.reload({waitUntil:"domcontentloaded"});
+     await geometry(action(choice));
+     const played=await act(path,action(choice),choice);
+     const retry=await api.post(path+"/command",{headers,data:{action:choice,revision:opened.revision}});
+     assert.equal(retry.status(),200,await retry.text());
+     assert.equal((await retry.json()).revision,played.revision);
+     assert.equal(played.edge.energy,old.edge.energy);
+     assert.equal(played.edge.hp,old.edge.hp);
+     assert.deepEqual(played.edge.gear,opened.edge.gear);
+     assert.deepEqual(played.edge.bag,old.edge.bag);
+     assert.equal(played.edge.solved,old.edge.solved);
+     assert.equal(played.edge.aside129.id,"aside129:open");
+     assert.equal(played.edge.sideStory.id,"side123:open");
+     assert.equal(played.edge.weatherScene130,undefined);
+     assert.match(played.edge.notice,/сменщик/i);
+     await page.locator(".travel094-notice").getByText(/сменщик/i).waitFor();
+     await act(path,action("home"),"home");
+     const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
+     await receipt.getByRole("button",{name:"Закрыть",exact:true}).click();
+     const mapButton=page.locator(".home .map");await mapButton.waitFor();
+     await page.locator('[data-world130="cabin"][data-weather="storm"]').waitFor();
+     await page.locator('.hearth-scene.izba.day>img[src="/assets/052/day.jpg"]').waitFor({state:"attached"});
+     await mapButton.press("Enter");
+     const map=page.getByRole("dialog",{name:"Живая карта долины"});
+     await map.locator('.world079__map[data-world-part="dawn"][data-world-weather="storm"]').waitFor();
+     await map.getByRole("img",{name:"Утро · Гроза",exact:true}).waitFor();
+     // Same document, actual public GET after the disclosed refresh interval.
+     await clock("night");
+     await map.locator('.world079__map[data-world-part="night"][data-world-weather="fog"]').waitFor();
+     await map.getByRole("img",{name:"Ночь · Туман",exact:true}).waitFor();
+     await page.locator('.hearth-scene.izba.night>img[src="/assets/052/night.jpg"]').waitFor({state:"attached"});
+     assert.ok(await map.locator("canvas").count()<=1,"weather introduces no extra canvas");
+     await geometry(map.getByRole("button",{name:"Закрыть карту",exact:true}));
+     watches.push({scene:"weather130",result:"real night encounter, fog-only choice, retry, original day/night, unchanged resources, live map update"});
    }finally{await close();}
  }
  if(focus==="progression"){

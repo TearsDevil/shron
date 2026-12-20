@@ -1,3 +1,6 @@
+import {WorldBadge130} from "../world130/WorldBadge130";
+import {useWorld130} from "../world130/useWorld130";
+import {residentWeather130,type Conditions130} from "../world130/conditions";
 import {remark} from "../narrative129/engine";
 import {excursionMoment} from "../narrative129/context";
 import {TravelIcon} from "./TrailIcon095";
@@ -61,6 +64,7 @@ type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[]
 type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;task:string;
   scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
+  world130?:Conditions130;
   residents124?:Resident124[];
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   mireStory?:{canOpen:boolean;mustResume:boolean};
@@ -79,6 +83,7 @@ export function MobileShell030() {
   const player = useGameStore(s=>s.snapshot!.me);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
+  const conditions=useWorld130(token,state?.world130);
   useEffect(()=>{
     if(state?.chronicleBook){
       publishChronicle097({viewer:player.id,projection:state.chronicleBook,finished:state.roads?.finished??[],
@@ -112,12 +117,23 @@ export function MobileShell030() {
   const [mireTalk,showMireTalk]=useState(false);
   const [residentTalk,showResidentTalk]=useState<Resident124Id>();
   const [residentQuip,setResidentQuip]=useState<string>();
+  const heardWeather=useRef(new Set<string>());
   const [travelQuip,setTravelQuip]=useState<{revision:number;line:string}>();
   function openResident(id:Resident124Id, allowQuip=true){
     const row=state?.residents124?.find(x=>x.id===id);
     const pool=({elder:"borislav",savvana:"savvana",velta:"velta"} as const)[id];
-    setResidentQuip(allowQuip&&row?.scene.status==="completed"&&!row.marker&&!state?.recover
-      ?remark(player.id,"resident:"+row.scene.id+":"+Math.floor(Date.now()/120_000),{pool}):undefined);
+    let aside:string|undefined;
+    if(allowQuip&&row?.scene.status==="completed"&&!row.marker&&!state?.recover){
+      if(conditions){
+        const key=player.id+":"+id+":"+conditions.part+":"+conditions.weather;
+        if(!heardWeather.current.has(key)){
+          heardWeather.current.add(key);
+          aside=residentWeather130(id,conditions);
+        }
+      }
+      aside??=remark(player.id,"resident:"+row.scene.id+":"+Math.floor(Date.now()/120_000),{pool});
+    }
+    setResidentQuip(aside);
     showResidentTalk(id);
   }
   const residentOpener=useRef<HTMLButtonElement|null>(null);
@@ -510,16 +526,16 @@ export function MobileShell030() {
   if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>;
   if(activeHunt)return <Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
     region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>;
-  return <main aria-busy={busy} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
-    {state?.edge&&state.done&&<JourneyStage land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
+  return <main aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
+    {state?.edge&&state.done&&<JourneyStage conditions={state.edge.mire?undefined:conditions} land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
-      <LivingWorldMap token={token} home={closeWorldMap} busy={busy}
+      <LivingWorldMap token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
         ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}
-    {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?phase==="NIGHT":state.stage===8}
+    {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;
@@ -541,7 +557,7 @@ export function MobileShell030() {
         {(state?.done || state?.edge) && <small className="vitals">
           <Gauge type="heart" value={state?.edge?.hp ?? player.hp} max={player.max_hp}/>
           <Gauge type="energy" value={state?.edge?.energy ?? player.stamina} max={player.max_stamina}/>
-          {(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}
+          {state.done&&conditions?<WorldBadge130 conditions={conditions} location="cabin"/>:(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}
         </small>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
@@ -575,7 +591,7 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 edge={state.edge} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 edge={state.edge} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
