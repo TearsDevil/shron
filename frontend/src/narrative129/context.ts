@@ -7,8 +7,14 @@ type Edge={
  event?:{id?:string;clueId?:string};
 };
 type Return={revision:number;defeated:boolean;injured?:boolean;mireOutcome?:string;loot:readonly {quantity:number}[]};
-const plain=(e?:Edge)=>!e?.mire&&!e?.chapter&&!e?.event?.clueId&&
- (!e?.event||/^PROP_042_EVT_(?:OE|RM|BG|AS)_\d+$/.test(e.event.id??"")&&!/^PROP_042_EVT_OE_(?:06|08|14|15)$/.test(e.event.id??""));
+// Reviewed low-stakes discoveries only: never layer a joke on a survivor,
+// funeral, omen, ritual or quest clue just because it has no HP loss.
+const everyday=new Set([
+ "PROP_042_EVT_OE_04", "PROP_042_EVT_OE_07", "PROP_042_EVT_OE_10", "PROP_042_EVT_OE_12",
+ "PROP_042_EVT_OE_16", "PROP_042_EVT_RM_05", "PROP_042_EVT_RM_06", "PROP_042_EVT_RM_09",
+ "PROP_042_EVT_BG_07",
+]);
+const plain=(e?:Edge)=>!e?.mire&&!e?.chapter&&!e?.event?.clueId&&(!e?.event||everyday.has(e.event.id??""));
 const search=new Set(["PROP_042_EVT_OE_04:c1","PROP_042_EVT_OE_04:c2","PROP_042_EVT_OE_10:c1"]);
 function path(e:Edge):Moment {
  const place=e.regionId??e.area;

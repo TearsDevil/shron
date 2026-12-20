@@ -50,6 +50,7 @@ test("retains seriousness for story, fresh danger, injuries and authored asides"
  assert.equal(edge({...e,chapter:"Сюжет",event},e),undefined);
  assert.equal(edge({...e,event:{id:"EVT_129_DEADMANS_TOLL"}},e,"aside129:choose"),undefined);
  assert.equal(edge({...e,event:{id:"PROP_042_EVT_OE_14"}},e),undefined);
+ assert.equal(edge({...e,event:{id:"PROP_042_EVT_RM_04"}},{...e,bag:{bast:{qty:1}}},"c2"),undefined);
  assert.equal(edge({...e,event},{...e,hp:40}),undefined);
  assert.equal(edge(e,{...e,enemy:7},"explore"),undefined);
 });
