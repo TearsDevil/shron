@@ -1,3 +1,4 @@
+import {localMoment,remark} from "../narrative129/engine";
 import {ArtMark, inventoryTheme} from "./InventoryArt080";
 import {GameButton, GameHeading, GameMedallion, GameMeter, GameNotice, GameWindow} from "./GameUi096";
 import materialLabels from "./labels042.json";
@@ -11,6 +12,7 @@ import { useGameStore } from "../store/useGameStore";
 import "../styles/workbench.css";
 import type { InventoryItem } from "../types/game";
 export const WorkbenchModal: React.FC = () => {
+  const viewer = useGameStore(s=>s.snapshot?.me.id);
   const token = useGameStore((s) => s.token);
   const inventory = useGameStore((s) => s.snapshot?.me.inventory);
   const onboardingStep = useGameStore((s) => s.snapshot?.me.onboarding_step);
@@ -25,10 +27,10 @@ export const WorkbenchModal: React.FC = () => {
   const [actionDock,setActionDock]=useState<HTMLDivElement|null>(null);
   const [repair,showRepair]=useState(false);
   const [repairId, chooseRepair]=useState("");
-  const [repaired, setRepaired]=useState<{name:string;code:string}|null>(null);
+  const [repaired, setRepaired]=useState<{name:string;code:string;quip?:string}|null>(null);
   const [busy,setBusy]=useState(false);
   const pending=useRef(false);
-  const [receipt,setReceipt]=useState<{item?:InventoryItem; text:string}|null>(null);
+  const [receipt,setReceipt]=useState<{item?:InventoryItem; text:string;quip?:string}|null>(null);
   const receiptRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(receipt&&!repair)receiptRef.current?.scrollIntoView({block:"nearest"});},[receipt,repair]);
   const [baseId, setBaseId] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export const WorkbenchModal: React.FC = () => {
         catalyst_item_id:!ids&&catalystUnlocked?(catalystItem?.id??null):null,
       });
       if(result?.outcome==="SUCCESS"){
-        setReceipt({item:result.item,text:"Готово · в рюкзаке"});
+        setReceipt({item:result.item,text:"Готово · в рюкзаке",quip:onboardingStep===5?remark(viewer,localMoment("craft"),{pool:"gear_crafted"}):undefined});
         setBaseId(null);setBindingId(null);setWorkingId(null);setCatalystId(null);
       }else if(result){
         setReceipt({text:result.message||"Сборка не удалась"});
@@ -113,10 +115,11 @@ export const WorkbenchModal: React.FC = () => {
         {receipt&&!repair&&<div className="bench-receipt" ref={receiptRef}>
           <GameNotice tone={receipt.item?"quiet":"danger"}><strong>{receipt.text}</strong>
             {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={receipt.item.rarity}/>}</GameNotice>
+          {receipt.quip&&<p className="shron129-aside">«{receipt.quip}»</p>}
           {receipt.item&&<GameButton type="button" tone="quiet" onClick={()=>setActiveModal("BAG")}>Открыть рюкзак</GameButton>}
         </div>}
         {repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
-          {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена</div>}
+          {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена{repaired.quip&&<p className="shron129-aside">«{repaired.quip}»</p>}</div>}
           {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
             <div className="inv080-repair-art"><Goods code={repairItem.template_code} name={repairItem.name}/>
@@ -135,7 +138,7 @@ export const WorkbenchModal: React.FC = () => {
                {known&&have<need&&<ArtMark asset="craft_material_missing"/>}
                <small>{known?have+" / "+need:Number.isFinite(need)?"Нужно: "+need:cost}</small></li>;
             })}</ul>
-            <Maintain item_id={repairItem.id} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code})}/>
+            <Maintain item_id={repairItem.id} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code,quip:onboardingStep===5?remark(viewer,localMoment("repair"),{pool:"gear_repaired"}):undefined})}/>
             {patch&&<details className="bench-extra">
               <summary>Частичная починка</summary>
               <p>{repairItem.durability} → {patch.target} · {patch.name} ×{patch.quantity} · одна заплата до полной починки</p>

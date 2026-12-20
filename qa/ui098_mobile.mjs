@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides"].includes(focus));
 const heroine=process.env.SHRON_UI126==="1";
 const hunter=process.env.SHRON_UI127==="1";
 const output=process.env.SHRON_UI098_PROOF;
@@ -30,7 +30,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -219,6 +219,55 @@ try{
      assert.ok(later.edge.event.choices.some(c=>c.id.endsWith(":take_free_path")));
      assert.ok(!later.edge.event.choices.some(c=>c.id.endsWith(":side_trail")));
      watches.push({scene:"choices",result:"real tap, same-revision retry, reload, next trip, delayed fork and journal"});
+   }finally{await close();}
+ }
+ if(focus==="asides"){
+   const {page,read,headers,close,geometry,act}=await fixture("asides");
+   const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
+   try{
+     await page.addInitScript(()=>{Math.random=()=>0;}); // cosmetic client RNG only
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     const old=await read(path+"/snapshot");
+     const stock=async()=>JSON.stringify([...(await read("/hut/snapshot")).me.inventory].sort((a,b)=>a.id.localeCompare(b.id)));
+     const beforeInventory=await stock();
+     assert.equal(old.edge.sideStory.id,"side123:open");
+     assert.equal(old.edge.aside129.id,"aside129:open");
+     await geometry(action("aside129:open"));
+     const opened=await act(path,action("aside129:open"),"aside129:open");
+     assert.equal(opened.edge.event.id,"EVT_129_DEADMANS_TOLL");
+     await page.reload({waitUntil:"domcontentloaded"});
+     const scene=page.locator('[data-event-id="EVT_129_DEADMANS_TOLL"]');
+     await scene.locator("h2").waitFor();
+     assert.equal(await scene.locator("h2").innerText(),"Пошлина на покой");
+     const choice="aside129:deadmans_toll:alive";
+     await geometry(action(choice));
+     const played=await act(path,action(choice),choice);
+     const retry=await api.post(path+"/command",{headers,data:{action:choice,revision:opened.revision}});
+     assert.equal(retry.status(),200,await retry.text());
+     assert.equal((await retry.json()).revision,played.revision);
+     assert.equal(played.revision,opened.revision+1);
+     assert.equal(played.edge.energy,old.edge.energy);
+     assert.equal(played.edge.hp,old.edge.hp);
+     assert.deepEqual(played.edge.gear,opened.edge.gear);
+     assert.deepEqual(played.edge.bag,old.edge.bag);
+     assert.equal(await stock(),beforeInventory);
+     assert.equal(played.edge.solved,old.edge.solved);
+     assert.equal(played.edge.aside129,undefined);
+     assert.equal(played.edge.event,undefined);
+     assert.equal(played.edge.sideStory.id,"side123:open");
+     assert.match(played.edge.notice,/шёл своими ногами/);
+     await page.locator(".travel094-notice").getByText(/шёл своими ногами/).waitFor();
+     assert.equal(await page.locator(".shron129-aside").count(),0,"do not add a random aside after an authored ending");
+     const home=await act(path,action("home"),"home");
+     assert.equal(home.returnSummary.defeated,false);
+     assert.equal(home.returnSummary.loot.length,0);
+     const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});
+     await receipt.locator(".shron129-aside").filter({hasText:/добыча, видно, ног не имела/i}).waitFor();
+     assert.equal(await receipt.getByText("Ничего не принесено.").count(),1,"official outcome text remains visible");
+     await page.reload({waitUntil:"domcontentloaded"});
+     await page.locator(".home .map").waitFor();
+     assert.equal(await page.locator(".shron129-aside").count(),0,"reload never replays a quip");
+     watches.push({scene:"asides129",result:"real tap, resumed choice, retry, zero effects, existing quest and rare confirmed return"});
    }finally{await close();}
  }
  if(focus==="progression"){

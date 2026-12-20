@@ -317,3 +317,7 @@ body,
 .tma-shell--night {
   background: #130f17 url("/assets/02_izba_night.jpg") center / cover;
 }
+
+/* An aside sits where the player is already reading. No toast or live overlay. */
+.shron129-aside{font-style:italic;overflow-wrap:break-word;margin-block:.28rem;font-size:.88em}
+.travel094-notice .shron129-aside{display:block}

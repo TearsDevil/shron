@@ -1,0 +1,55 @@
+"""Opt-in roadside stories. No costs, rewards, route advancement or RNG."""
+import json
+
+from app.core.config import settings
+
+PREFIX = "aside129:"
+STATE = "roadAsides129"
+SCENE = "roadAsideScene129"
+OPEN = PREFIX + "open"
+stories = json.loads((settings.game_data_dir / "road_asides_129.json").read_text(encoding="utf-8"))
+by_region = {scene["region"]: scene for scene in stories}
+by_id = {scene["id"]: scene for scene in stories}
+
+
+def safe(edge):
+    # Never present comic material inside a dangerous or pending story moment.
+    return (edge.get("asides129") and edge.get("solved", 0) > 0
+            and not any(edge.get(key) for key in
+                        ("foe", "encounter", "sideScene123", "stop", "sick", "bleed", "curse", "fever", "wounds")))
+
+
+def offer(raw, edge, region):
+    if not safe(edge) or edge.get(SCENE) or edge.get("asideUsed129"):
+        return None
+    scene = by_region.get(region)
+    return scene if scene and scene["id"] not in (raw.get(STATE) or {}) else None
+
+
+def current(raw, edge, region):
+    if not safe(edge):
+        return None
+    scene = by_id.get(edge.get(SCENE))
+    return scene if scene and scene["region"] == region and scene["id"] not in (raw.get(STATE) or {}) else None
+
+
+def action_id(scene, choice):
+    return PREFIX + scene["id"] + ":" + choice["id"]
+
+
+def present(scene):
+    return dict(id="EVT_129_" + scene["id"].upper(),
+                title=scene["title"], description=scene["description"],
+                art=scene.get("art"), background=scene.get("background"),
+                choices=[dict(id=action_id(scene, c), label=c["label"], stamina_cost=0) for c in scene["choices"]])
+
+
+def choose(raw, edge, scene, action):
+    from app.domains.world import survival
+
+    choice = next((c for c in scene["choices"] if action_id(scene, c) == action), None)
+    survival.check(choice is not None, "Это решение недоступно")
+    raw.setdefault(STATE, {})[scene["id"]] = choice["id"]
+    edge.pop(SCENE, None)
+    edge["notice"] = choice["result"]
+    return choice["result"]

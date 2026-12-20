@@ -41,8 +41,8 @@ function ReturnBackdrop({kind}:{kind:keyof typeof art}){
     onError={e=>{if(optional&&!fallback)setFallback(true);else e.currentTarget.hidden=true}}/>;
 }
 
-export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
-  summary:ReturnSummary; onClose:()=>void; onOpenBackpack:()=>Promise<void>;
+export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
+  summary:ReturnSummary; quip?:string; onClose:()=>void; onOpenBackpack:()=>Promise<void>;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const close=useRef<HTMLButtonElement>(null);
@@ -121,6 +121,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack}:{
           {injury&&<p>{summary.defeated?"Герой ранен. Отдохни перед новым выходом.":"Герой ранен."}</p>}
         </section>}
         {foundClue&&<section className="return-discovery"><h3>Сюжетная находка</h3><p>Весть с межевой сваи. Расскажи о ней Бориславу.</p></section>}
+        {quip&&<p className="shron129-aside">«{quip}»</p>}
         {failed&&<p role="status">Не удалось обновить рюкзак. Попробуй ещё раз.</p>}
       </div>
       <nav className="return-actions" aria-label="После похода">

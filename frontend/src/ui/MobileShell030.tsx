@@ -1,3 +1,5 @@
+import {remark} from "../narrative129/engine";
+import {excursionMoment} from "../narrative129/context";
 import {TravelIcon} from "./TrailIcon095";
 import {Skirmish098} from "./Skirmish098";
 import {GameButton} from "./GameUi096";
@@ -109,6 +111,15 @@ export function MobileShell030() {
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
   const [residentTalk,showResidentTalk]=useState<Resident124Id>();
+  const [residentQuip,setResidentQuip]=useState<string>();
+  const [travelQuip,setTravelQuip]=useState<{revision:number;line:string}>();
+  function openResident(id:Resident124Id, allowQuip=true){
+    const row=state?.residents124?.find(x=>x.id===id);
+    const pool=({elder:"borislav",savvana:"savvana",velta:"velta"} as const)[id];
+    setResidentQuip(allowQuip&&row?.scene.status==="completed"&&!row.marker&&!state?.recover
+      ?remark(player.id,"resident:"+row.scene.id+":"+Math.floor(Date.now()/120_000),{pool}):undefined);
+    showResidentTalk(id);
+  }
   const residentOpener=useRef<HTMLButtonElement|null>(null);
   const [mireScreen,showMireScreen]=useState<"open"|"returned">();
   const [returned,showReturned]=useState<ReturnSummary>();
@@ -242,7 +253,13 @@ export function MobileShell030() {
         await new Promise(resolve=>setTimeout(resolve,Math.ceil(length*3.5)));
       }
       if(ticket!==seq.current)return;
-      flushSync(()=>{walk(false);apply(next);if(next.edge || next.room!=="izba")closeWorldMap()});
+      const line=state.done&&next.done&&next.revision===state.revision+1
+        ?remark(player.id,"road:"+next.revision,excursionMoment({action,old:state.edge,next:next.edge,
+          returned:next.returnSummary,revision:next.revision,maxEnergy:player.max_stamina})):undefined;
+      flushSync(()=>{
+        setTravelQuip(line?{revision:next.revision,line}:undefined);
+        walk(false);apply(next);if(next.edge || next.room!=="izba")closeWorldMap();
+      });
       motion.current?.cancel();motion.current=undefined;
       if(state.edge && !next.edge && next.receipt && !(next.returnSummary && next.returnSummary.revision>state.revision)){
         const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
@@ -508,7 +525,7 @@ export function MobileShell030() {
         if(busy)return;
         residentOpener.current=node;fail("");
         if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
-        else showResidentTalk(id);
+        else openResident(id);
       }:undefined}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
@@ -534,17 +551,18 @@ export function MobileShell030() {
       portraitSrc={art+"portraits/"+resident124Art[resident.id].portrait+".png"}
       sending={busy} error={error} choose={id=>void command(id)} refresh={()=>void sync()}
       onDismiss={()=>{showResidentTalk(undefined);fail("");}} opener={residentOpener}
-      context={<p className="resident124-task"><b>{resident.relation}</b>{resident.task&&<> · {resident.task}</>}</p>}
+      context={<><p className="resident124-task"><b>{resident.relation}</b>{resident.task&&<> · {resident.task}</>}</p>
+        {residentQuip&&resident.scene.status==="completed"&&<p className="shron129-aside">«{residentQuip}»</p>}</>}
       secondary={resident.id==="elder"&&state?.mire?{label:"Поговорить о старой гати",action:()=>{showResidentTalk(undefined);fail("");showMireTalk(true);}}:undefined}/>}
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
       mire={state.mire} voices={<><VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>
       {state.residents124?.some(r=>r.id==="elder")&&<button type="button" disabled={busy}
-        onClick={()=>{showMireTalk(false);showResidentTalk("elder");}}>Личный разговор</button>}</>} busy={busy} send={command} close={()=>showMireTalk(false)}
+        onClick={()=>{showMireTalk(false);openResident("elder",false);}}>Личный разговор</button>}</>} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);openWorldMap(world093Routes["Гнилая топь"]?.id)}}
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
       investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
-    {returned && !state?.edge && <ExpeditionReturnModal summary={returned}
+    {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
       onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
       <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
@@ -557,7 +575,7 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 edge={state.edge} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 edge={state.edge} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
