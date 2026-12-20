@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url';
 import fs from 'node:fs';
 import {chains,leg104} from '../../frontend/src/hero104/rig104.mjs';
 import {gait111,clock111,GAITS} from '../art111/gait111.mjs';
@@ -159,8 +160,8 @@ const clubTip=m=>add(m.nearHand.p,rot(tipRel,m.nearHand.a));
 // The contact is solved from the visible hit point, not placed independently
 // as a screen-space particle. Keep the elbow on the same anatomical side.
 const W=(q)=>[screen.originX+(q[0]-screen.x)/screen.scale,screen.originY+(q[1]-screen.y)/screen.scale];
-function align(a,t){
- for(const e of foeHit){
+function align(a,t,hits=foeHit){
+ for(const e of hits){
   const u=t-e.t;if(u<-.11||u>.105)continue;
   const w=u<=0?S((u+.11)/.11):1-S(u/.105);
   if(w<=0)continue;
@@ -213,4 +214,6 @@ for(let i=0;i<totalFrames;i++){
  const r=i/fps,t=slowTime(r),a=align(sample(t),t);
  frames.push({...a,t,r,tip:clubTip(a.m),held:t<DROP,drop:t>=DROP?{p:prop.p,a:prop.a,t:t-DROP}:null});
 }
-console.log(JSON.stringify({fps,seconds:totalFrames/fps,events,frames,anchors:foeHit.map(e=>({position:e.screen,error:align(sample(e.t),e.t).hitError})),fixed,walk:{advance:origin[0]-j.pelvis[0],step:walk.step,period:walk.period,seconds:total}}));
+export {sample,align,clubTip,screen};
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify({fps,seconds:totalFrames/fps,events,frames,anchors:foeHit.map(e=>({position:e.screen,error:align(sample(e.t),e.t).hitError})),fixed,walk:{advance:origin[0]-j.pelvis[0],step:walk.step,period:walk.period,seconds:total}}));

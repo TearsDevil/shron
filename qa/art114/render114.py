@@ -175,12 +175,14 @@ def frame(i):
   c.alpha_composite(L.filter(ImageFilter.GaussianBlur(1.7)))
  effects(c,f)
  return camera(c,f['r']).convert('RGB')
-if selected=='preview':
- for t in (1,2.85,3.52,3.72,5.77,6.08,6.21,6.50,8.73,10.61,14.6,15.4,15.73,16.3,17.8):
-  frame(round(t*scene['fps'])).save('/tmp/114-%04d.jpg'%round(t*scene['fps']),quality=91)
-else:
- outpath=Path(args[6]) if len(args)>6 else Path('shron-114-combat.mp4')
- with subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(scene['fps']),'-i','-','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(outpath)],stdin=subprocess.PIPE) as en:
-  for i in range(len(frames)):en.stdin.write(frame(i).tobytes())
-  en.stdin.close()
-  if en.wait():raise SystemExit('ffmpeg failed')
+
+if __name__=='__main__':
+ if selected=='preview':
+  for t in (1,2.85,3.52,3.72,5.77,6.08,6.21,6.50,8.73,10.61,14.6,15.4,15.73,16.3,17.8):
+   frame(round(t*scene['fps'])).save('/tmp/114-%04d.jpg'%round(t*scene['fps']),quality=91)
+ else:
+  outpath=Path(args[6]) if len(args)>6 else Path('shron-114-combat.mp4')
+  with subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(scene['fps']),'-i','-','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(outpath)],stdin=subprocess.PIPE) as en:
+   for i in range(len(frames)):en.stdin.write(frame(i).tobytes())
+   en.stdin.close()
+   if en.wait():raise SystemExit('ffmpeg failed')
