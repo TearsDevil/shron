@@ -1,4 +1,5 @@
-import {WolfActor133} from "./WolfActor133";
+import {isRidgeLive134} from "./border134";
+import {RidgeAtlasActor134} from "./WolfActor133";
 import type {WolfCue133} from "./wolf133";
 import {useState,type CSSProperties} from "react";
 import manifest from "./art/manifest.json";
@@ -55,8 +56,8 @@ export function RidgeTerrain({step,enemy,sheltered,strongWind=false,wolfCue,wolf
    {step==="markers"&&<Figure code="ridge_marker_true_a" name="marker"/>}
    {step==="tower_prep"&&<img className="ridge-portrait-p2" src={portrait} width={84} height={84} alt="" decoding="async" loading="lazy"/>}
    {strongWind&&<img className="ridge-fx-wind" src={wind} width={512} height={256} alt="" decoding="async" loading="lazy"/>}
-   {step==="battle"&&enemy?.id==="slope_wolf"
-    ?<WolfActor133 cue={wolfCue} intent={enemy.intent?.id} fallen={wolfFallen} fallback={<Figure code="ridge_foe_wolf" name="wolf" showFailure/>}/>
+   {step==="battle"&&current&&isRidgeLive134(enemy?.id)
+    ?<RidgeAtlasActor134 key={enemy.id} profile={enemy.id} cue={wolfCue} intent={enemy.intent?.id} fallen={wolfFallen} fallback={<Figure code={current[0]} name={current[1]} showFailure/>}/>
     :current?<Figure key={current[0]} code={current[0]} name={current[1]} showFailure={!!enemy}/>:enemy&&<i className="ridge-arena-unknown">◇</i>}
  </div>;
 }

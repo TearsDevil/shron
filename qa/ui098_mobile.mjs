@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather","secrets","mastery","wolf"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents","asides","weather","secrets","mastery","wolf","guard"].includes(focus));
 const heroine=process.env.SHRON_UI126==="1";
 const hunter=process.env.SHRON_UI127==="1";
 const output=process.env.SHRON_UI098_PROOF;
@@ -30,7 +30,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000,secrets:1700989000,mastery:1700990000,wolfstory:1700991000,wolfhunt:1700992000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000,asides:1700987000,weather:1700988000,secrets:1700989000,mastery:1700990000,wolfstory:1700991000,wolfhunt:1700992000,guardstory:1700993000,guardhunt:1700994000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -53,7 +53,7 @@ const fixture=async name=>{
      const style=document.documentElement.style;
      style.setProperty("--tg-safe-area-inset-top","32px");style.setProperty("--tg-content-safe-area-inset-top","12px");style.setProperty("--tg-safe-area-inset-bottom","21px");
    });
- },{data:init.toString(),stableArt:heroine||hunter||focus==="wolf"});
+ },{data:init.toString(),stableArt:heroine||hunter||focus==="wolf"||focus==="guard"});
  const timeline=[];
  const cdp=frames&&await context.newCDPSession(page);
  const captureStart=async()=>{
@@ -460,27 +460,50 @@ try{
      watches.push({scene:"progression",result:"real ambush bypass, restored event, real branching choice and learned journal lead"});
    }finally{await close();}
  }
- if(focus==="wolf"){
+ if(focus==="wolf"||focus==="guard"){
+   const guard=focus==="guard", foe=guard?"boundary_guard":"slope_wolf";
+   const assetPath=guard?"/assets/live134/":"/assets/live133/";
+   const packFlag=guard?process.env.SHRON_UI134:process.env.SHRON_UI133;
+   const spriteTag=guard?"foe":"wolf", intent=guard?"thrust":"pounce";
+   const clipAttr="data-"+focus+"-clip";
    for(const kind of width===390?["story","hunt"]:["story"]){
-     const {page,read,headers,close,geometry,act}=await fixture(kind==="story"?"wolfstory":"wolfhunt");
+     const {page,read,headers,close,geometry,act}=await fixture(focus+kind);
      const story=kind==="story";
      const path=story?"/v067/ridge":"/v087/hunt";
      const scene=page.locator(story?".ridge-journey":"[data-hunt087]");
      const button=id=>scene.locator(`[data-${story?"ridge":"hunt"}-action="${id}"]`).first();
      const action=id=>act(path,button(id),id);
-     const rig=scene.locator('canvas[data-live-wolf="slope_wolf"]');
-     const fallback=scene.locator("img.ridge-sprite-wolf");
+     const rig=scene.locator('canvas[data-live-'+focus+'="'+foe+'"]');
+     const fallback=scene.locator("img.ridge-sprite-"+spriteTag);
      const wing=(story,s)=>story?s.battle:s.combat;
-     const canDraw=width!==320&&process.env.SHRON_UI133==="1";
+     const canDraw=width!==320&&packFlag==="1";
      const requests=[];
-     page.on("request",r=>{if(new URL(r.url()).pathname.startsWith("/assets/live133/"))requests.push(r.url());});
-     const live=async()=>canDraw?rig.waitFor({timeout:15000}):fallback.waitFor({timeout:12000});
-     const seen=async clip=>{if(canDraw)await scene.locator('canvas[data-wolf-clip="'+clip+'"][data-live-wolf]').waitFor({state:"visible",timeout:3500});};
+     page.on("request",r=>{if(new URL(r.url()).pathname.startsWith(assetPath))requests.push(r.url());});
+     const live=async()=>{
+       if(!canDraw){await fallback.waitFor({timeout:12000});return;}
+       try{await rig.waitFor({timeout:19500});}
+       catch(e){throw Error("Ridge atlas "+(await scene.locator("canvas.ridge-wolf133").getAttribute("data-atlas-state",{timeout:2000})),{cause:e});}
+     };
+     if(canDraw)await page.addInitScript(attr=>{
+       const clips=[];
+       window.__ridgeObservedClips=clips;
+       new MutationObserver(list=>{
+         for(const record of list){
+           const el=record.target;
+           if(el instanceof HTMLCanvasElement&&!el.hidden){
+             const clip=el.getAttribute(attr);if(clip&&clips.at(-1)!==clip)clips.push(clip);
+           }
+         }
+       }).observe(document,{subtree:true,attributes:true,attributeFilter:[attr]});
+     },clipAttr);
+     const seen=async clip=>{
+       if(canDraw)await page.waitForFunction(k=>window.__ridgeObservedClips?.includes(k),clip,{timeout:5500});
+     };
      try{
        await page.goto(origin,{waitUntil:"domcontentloaded"});
        let started;
        if(story){
-         const before=await read(path);assert.equal(before.encounter.id,"slope_wolf");
+         const before=await read(path);assert.equal(before.encounter.id,foe);
          await button("face").waitFor();
          assert.equal(requests.length,0,"no pack loaded outside battle");
          started=await action("face");
@@ -489,12 +512,12 @@ try{
          const map=page.getByRole("dialog",{name:"Живая карта долины"});
          await map.getByRole("button",{name:/Сухой Кряж/}).first().press("Enter");
          await map.locator("[data-hunt-region=ridge]").click();
-         await scene.locator("[data-hunt-enemy=slope_wolf]").click();
+         await scene.locator("[data-hunt-enemy="+foe+"]").click();
          assert.equal(requests.length,0,"no pack loaded in hunt preparation");
          await action("start");
          started=await action("cautious");
        }
-       assert.equal(wing(story,started).enemy.id,"slope_wolf");
+       assert.equal(wing(story,started).enemy.id,foe);
        await live();
        await geometry(button("guard"));
        if(canDraw){
@@ -505,30 +528,57 @@ try{
          }),true);
        }else assert.equal(requests.length,0,"disabled or reduced-motion does not request the atlas");
        let current=started;
-       for(let turn=0;turn<4&&wing(story,current).enemy.intent.id!=="pounce";turn++)current=await action("guard");
+       if(guard){
+         for(let turn=0;turn<4&&wing(story,current).enemy.intent.id!=="brace";turn++)current=await action("guard");
+         const braced=wing(story,current);
+         assert.equal(braced.enemy.intent.id,"brace");
+         current=await action("lure");
+         assert.ok(wing(story,current).player.hp<braced.player.hp,"the brace impact must come from actual server damage");
+         await seen("heavy");
+       }
+       for(let turn=0;turn<4&&wing(story,current).enemy.intent.id!==intent;turn++)current=await action("guard");
        const before=wing(story,current);
-       assert.equal(before.enemy.intent.id,"pounce");
+       assert.equal(before.enemy.intent.id,intent);
        const command=before.actions.some(x=>x.id==="dodge"&&x.enabled)?"dodge":"cover";
        const after=await action(command);
        assert.equal(after.revision,current.revision+1);
        assert.equal(wing(story,after).player.hp,before.player.hp);
-       await seen("heavy");
+       await seen(guard?"incoming":"heavy");
        const replay=await api.post(path+"/command",{headers,data:{action:command,revision:current.revision}});
        assert.equal(replay.status(),200,await replay.text());
        assert.equal((await replay.json()).revision,after.revision);
        await page.reload({waitUntil:"domcontentloaded"});await live();
-       if(canDraw)assert.ok(["idle","ready"].includes(await rig.getAttribute("data-wolf-clip")),"reload does not replay a lunge");
+       if(canDraw)assert.ok(["idle","ready"].includes(await rig.getAttribute(clipAttr)),"reload does not replay a lunge");
        assert.equal((await read(path)).revision,after.revision);
        if(canDraw){
-         await page.route("**/assets/live133/foe.json",r=>r.abort());
-         const requested=page.waitForRequest(r=>r.url().includes("/live133/foe.json"));
+         const atlasRoute="**"+assetPath+"foe.json";
+         await page.route(atlasRoute,r=>r.abort());
+         const requested=page.waitForRequest(r=>r.url().includes(assetPath+"foe.json"));
          await page.reload({waitUntil:"domcontentloaded"});
          await requested;
          await fallback.waitFor();
          assert.equal(await rig.count(),0);
          assert.equal((await read(path)).revision,after.revision);
+         if(guard&&story){
+           await page.unroute(atlasRoute);
+           await page.reload({waitUntil:"domcontentloaded"});
+           await live();
+           let state=await read(path);
+           for(let turn=0;turn<8&&state.battle;turn++){
+             const {enemy,actions,opening}=state.battle;
+             const enabled=id=>actions.some(a=>a.id===id&&a.enabled!==false);
+             const next=opening||enemy.intent.id==="rest"
+              ?["heavy","attack","guard"].find(enabled)
+              :[enemy.intent.id==="brace"?"flank":"guard","attack","guard"].find(enabled);
+             assert.ok(next);
+             state=await action(next);
+           }
+           assert.deepEqual(state.outcome,{kind:"victory",enemyId:foe});
+           await seen("fall");
+           await scene.locator('[data-outcome084="victory"]').waitFor({timeout:4000});
+         }
        }
-       watches.push({scene:"wolf133-"+kind,result:canDraw?"decoded atlases, real pounce/dodge, no replay, abort fallback":"confirmed server battle and still-art fallback"});
+       watches.push({scene:focus+(guard?"134-":"133-")+kind,result:canDraw?"decoded atlases, actual "+intent+"/dodge, no replay, abort fallback":"confirmed server battle and still-art fallback"});
      }finally{await close();}
    }
  }
