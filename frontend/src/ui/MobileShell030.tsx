@@ -62,6 +62,7 @@ const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
 type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
 type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;task:string;
+  practice132?:{id:string;name:string;topic:string;text:string}[];
   scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
   world130?:Conditions130;
@@ -568,7 +569,11 @@ export function MobileShell030() {
       sending={busy} error={error} choose={id=>void command(id)} refresh={()=>void sync()}
       onDismiss={()=>{showResidentTalk(undefined);fail("");}} opener={residentOpener}
       context={<><p className="resident124-task"><b>{resident.relation}</b>{resident.task&&<> · {resident.task}</>}</p>
-        {residentQuip&&resident.scene.status==="completed"&&<p className="shron129-aside">«{residentQuip}»</p>}</>}
+        {residentQuip&&resident.scene.status==="completed"&&<p className="shron129-aside">«{residentQuip}»</p>}
+        {resident.practice132?.map(topic=><details key={topic.id} data-resident-practice-132={topic.id}>
+          <summary><img src={"/assets/043/"+topic.id+".webp"} alt="" width={28} height={28} decoding="async" loading="lazy"/><span>{topic.topic}<small>{topic.name}</small></span></summary>
+          <p>{topic.text}</p>
+        </details>)}</>}
       secondary={resident.id==="elder"&&state?.mire?{label:"Поговорить о старой гати",action:()=>{showResidentTalk(undefined);fail("");showMireTalk(true);}}:undefined}/>}
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
       mire={state.mire} voices={<><VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>

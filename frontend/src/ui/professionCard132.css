@@ -1,0 +1,12 @@
+.profession132{margin:0;padding:0 10px;border-block:1px solid #a4774d53;color:#f2d5a5}
+.profession132>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.profession132>summary::-webkit-details-marker{display:none}
+.profession132>summary::after{content:"＋";margin-inline-start:auto}
+.profession132[open]>summary::after{content:"−"}
+.profession132>summary svg{width:20px;height:20px;flex:none}
+.profession132-list{margin:0;padding:0 0 6px;list-style:none}
+.profession132-list>li{padding-block:7px;min-width:0;border-top:1px solid #a4774d39}
+.profession132-head,.profession132-progress{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.profession132-head>span,.profession132 small{font-size:.75rem;color:#ddc397}
+.profession132-progress>.ui096-meter{flex:1 0 70px}
+.profession132 small{line-height:1.35}

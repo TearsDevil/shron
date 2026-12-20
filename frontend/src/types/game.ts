@@ -61,7 +61,18 @@ export interface ResidentPublic {
   has_chill: boolean;
   is_online: boolean;
 }
+export interface ProfessionProgress132 {
+  id: string;
+  name: string;
+  rank: number;
+  xp: number;
+  base: number;
+  target: number | null;
+  stage: string;
+  benefit: string;
+}
 export interface CharacterSelf extends ResidentPublic {
+  professions132?: ProfessionProgress132[];
   hp: number;
   max_hp: number;
   stamina: number;
@@ -107,6 +118,7 @@ export interface HutSnapshot {
 export interface WorkshopPart {code:string;name:string;quantity:number}
 export interface WorkshopPatch extends WorkshopPart {target:number;guided:boolean}
 export interface WorkshopRecipe {
+  practice132?:{name:string;xp:number};
   id:string;name:string;output:string;outputName:string;quantity:number;stats:Record<string,number>;
   cost:(WorkshopPart & {have:number})[];lock:string|null;resident:string|null;ready:boolean;
 }

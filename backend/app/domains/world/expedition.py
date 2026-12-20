@@ -227,7 +227,7 @@ def start(raw, edge, code, items):
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
-    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True,
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
@@ -288,7 +288,7 @@ def present(char, edge, *, air=None):
     elif opened_weather := weather130.current(raw, edge, r["id"]):
         visible["event"] = weather130.present(opened_weather, edge)
     elif opened_secret := secrets131.current(raw, edge, r["id"]):
-        visible["event"] = secrets131.present(edge, opened_secret)
+        visible["event"] = secrets131.present(edge, opened_secret, char)
     else:
         if offered := choices123.offer(raw, edge, r["id"]):
             visible["sideStory"] = {"id": choices123.OPEN, "name": offered["label"]}
@@ -471,7 +471,7 @@ async def advance(db,char,raw,edge,action):
     elif action.startswith(secrets131.PREFIX):
         stage = secrets131.current(raw, edge, region)
         core.check(stage is not None, "Эта находка уже изучена")
-        secrets131.choose(raw, edge, stage, action)
+        secrets131.choose(raw, edge, stage, action, char)
     elif action == "retreat" and edge.get(secrets131.SCENE):
         edge.pop(secrets131.SCENE)
         edge["notice"] = "Ты оставил этот след на потом."

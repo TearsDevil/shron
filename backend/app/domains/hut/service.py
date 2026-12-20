@@ -120,11 +120,14 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
         "onboarding_step": char.onboarding_step,
     }
 def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+    from app.domains.crafting import professions132
+
     base = serialize_character_public(char, online_ids)
     items = list(char.items or [])
     base.update(
         {
             "skills": dict(char.skills or {}),
+            "professions132": professions132.progress(char),
             "traits": dict(char.traits or {}),
             "unlocked_recipes": list(char.unlocked_recipes or []),
             "expedition_ends_at": char.expedition_ends_at.isoformat() if char.expedition_ends_at else None,
