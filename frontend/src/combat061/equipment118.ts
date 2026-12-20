@@ -1,4 +1,5 @@
 import type {Sprite,Texture as PixiTexture} from "pixi.js";
+import {acceptHeroine120,heroineAtlas120} from "./heroine120";
 import type {Battle} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 import spear from "./art/gear062/hunter_spear.webp?url";
@@ -17,12 +18,14 @@ export const held118={
 } as const satisfies Record<string,Prop>;
 type Weapon118=keyof typeof held118;
 export const buckler118={url:buckler,x:.49,y:.51,scale:.44};
-export type Gear118={model:"male"|"female";family:Family118;weapon:Weapon118|null;shield:"bark_buckler"|null};
+export type Gear118={model:"male"|"female";preset?:string;family:Family118;weapon:Weapon118|null;shield:"bark_buckler"|null};
 
-// Female packs use the same contract later. Never load male plates for a female or unknown avatar.
+// Male compatibility is unchanged. A heroine always needs an exact approved preset.
 export const body118={male:"/assets/live118/hero.json",female:null} as const;
-export function outfit118(identity:HeroIdentity,battle?:Battle):Gear118|null{
- if(identity.model==="neutral"||!body118[identity.model]||!battle?.loadout)return null;
+export type DisplayKit118=Pick<NonNullable<Battle["loadout"]>,"weapon"|"shield"|"armor">;
+export function outfit118(identity:HeroIdentity,battle?:{loadout?:DisplayKit118;player:Pick<Battle["player"],"condition">}):Gear118|null{
+ if(!wardrobePath118(identity)||!battle?.loadout||identity.model==="neutral")return null;
+ const model=identity.model,preset=model==="female"?identity.preset:undefined;
  const loadout=battle.loadout;
  const armor=loadout.armor;
  if(!Array.isArray(armor))return null;
@@ -35,10 +38,10 @@ export function outfit118(identity:HeroIdentity,battle?:Battle):Gear118|null{
  const shield=identity.shield==="bark_buckler"&&loadout.shield?.condition!==0?"bark_buckler":null;
  if(identity.shield&&!shield&&loadout.shield?.condition!==0)return null;
  const weapon=identity.weapon;
- if(!weapon)return {model:identity.model,family:"fist",weapon:null,shield};
+ if(!weapon)return {model,...(preset?{preset}:{}),family:"fist",weapon:null,shield};
  if(!(typeof condition==="number"&&condition>0)||loadout.weapon?.code!==weapon||!Object.hasOwn(held118,weapon))return null;
  const code=weapon as Weapon118;
- return {model:identity.model,family:held118[code].family,weapon:code,shield};
+ return {model,...(preset?{preset}:{}),family:held118[code].family,weapon:code,shield};
 }
 
 type AtlasCell=[number,number,number,number,number,number,number];
@@ -49,16 +52,18 @@ type Plate={texture:PixiTexture;x:number;y:number};
 export type Wardrobe118=Record<string,{duration:number;frames:Frame[]}>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
 const cached=new Map<string,Promise<Wardrobe118|null>>();
-export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,model:Gear118["model"]){
- const path=body118[model];
+export const wardrobePath118=(look:Pick<HeroIdentity,"model"|"preset">)=>
+ look.model==="male"?body118.male:heroineAtlas120(look.model,look.preset);
+export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,look:Pick<Gear118,"model"|"preset">){
+ const path=wardrobePath118(look);
  if(!path)return Promise.resolve(null);
  if(!cached.has(path))cached.set(path,(async()=>{
   const r=await fetch(path,{signal:AbortSignal.timeout(8000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
-  const file=await r.json() as {version:number;pages:{src:string}[];clips:Record<string,{duration:number;frames:Row[]}>};
-  if(file.version!==1||!Array.isArray(file.pages)||file.pages.length===0||file.pages.length>5||
+  const file=await r.json() as {version:number;preset?:string;model?:string;pages:{src:string}[];clips:Record<string,{duration:number;frames:Row[]}>};
+  if((look.model==="female"&&(!look.preset||!acceptHeroine120(file,look.preset)))||file.version!==1||!Array.isArray(file.pages)||file.pages.length===0||file.pages.length>5||
    file.pages.some(p=>!/^hero-[0-4]\.webp$/.test(p.src)))return null;
-  const pages=await Promise.all(file.pages.map(p=>load("/assets/live118/"+p.src)));
+  const pages=await Promise.all(file.pages.map(p=>load(path.slice(0,path.lastIndexOf("/")+1)+p.src)));
   if(pages.some(t=>!t))return null;
   const toPlate=(cell:AtlasCell):Plate=>{
    const [p,x,y,w,h,dx,dy]=cell,t=pages[p];
@@ -91,7 +96,7 @@ export function frame118(pack:Wardrobe118,family:Family118,pose:string,ms:number
 }
 type Layers118={body:Sprite;weapon:Sprite;shield:Sprite;hand:Sprite};
 export type PropTextures118={key:string;weapon:PixiTexture|null;shield:PixiTexture|null};
-export const key118=(v:Gear118)=>v.model+":"+v.family+":"+(v.weapon??"-")+":"+(v.shield??"-");
+export const key118=(v:Gear118)=>(v.model==="female"?v.model+":"+v.preset:v.model)+":"+v.family+":"+(v.weapon??"-")+":"+(v.shield??"-");
 export async function loadProps118(look:Gear118,load:(url:string)=>Promise<PixiTexture|null>):Promise<PropTextures118|null>{
  const [weapon,shield]=await Promise.all([look.weapon?load(held118[look.weapon].url):null,look.shield?load(buckler118.url):null]);
  return (look.weapon&&!weapon)||(look.shield&&!shield)?null:{key:key118(look),weapon,shield};
@@ -103,7 +108,7 @@ export function paint118(s:Layers118,pack:Wardrobe118,look:Gear118,props:PropTex
  };
  cell(s.body,f.body);
  const [gx,gy,theta,ox,oy,alpha]=f.j;
- s.weapon.visible=!!(props.weapon&&look.weapon&&!f.drop);
+ s.weapon.visible=!!(props.weapon&&look.weapon&&!f.drop&&!(look.model==="female"&&["consume","heal"].includes(pose)));
  s.shield.visible=!!(props.shield&&look.shield&&!f.drop);
  s.hand.visible=!!(s.weapon.visible&&f.hand);
  if(props.weapon&&look.weapon&&s.weapon.visible){
@@ -115,4 +120,11 @@ export function paint118(s:Layers118,pack:Wardrobe118,look:Gear118,props:PropTex
   s.shield.position.set(x+(ox+6)*k,y+oy*k);s.shield.rotation=alpha;s.shield.scale.set(buckler118.scale*k);
  }
  if(f.hand&&s.hand.visible)cell(s.hand,f.hand);
+}
+
+export function ridgeLook126(hero:Battle["hero"],kit:DisplayKit118|undefined|null){
+ if(hero?.model!=="female"||!kit)return null;
+ const identity:HeroIdentity={...hero,weapon:(kit.weapon?.condition??0)>0?kit.weapon?.code??null:null,
+   shield:(kit.shield?.condition??0)>0?kit.shield?.code??null:null};
+ return outfit118(identity,{loadout:kit,player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}});
 }

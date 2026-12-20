@@ -20,6 +20,7 @@ assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
 assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents"].includes(focus));
+const heroine=process.env.SHRON_UI126==="1";
 const output=process.env.SHRON_UI098_PROOF;
 const frames=width===390&&process.env.SHRON_UI098_FRAMES;
 if(output)mkdirSync(output,{recursive:true});
@@ -43,14 +44,15 @@ const fixture=async name=>{
  page.on("pageerror",error=>errors.push(error.message));
  page.on("response",response=>{if(new URL(response.url()).origin===origin&&response.status()>=400&&(/\.(webp|png|jpg|svg)(?:\?|$)/.test(response.url())||response.status()>=500))missing.push(response.status()+" "+response.url());});
  await page.route("https://telegram.org/**",route=>route.fulfill({body:"",contentType:"application/javascript"}));
- await page.addInitScript(data=>{
+ await page.addInitScript(({data,heroine})=>{
+   if(heroine)Object.defineProperty(navigator,"connection",{configurable:true,value:{effectiveType:"4g",saveData:false}});
    const mini={initData:data, platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}};
    Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
    window.addEventListener("DOMContentLoaded",()=>{
      const style=document.documentElement.style;
      style.setProperty("--tg-safe-area-inset-top","32px");style.setProperty("--tg-content-safe-area-inset-top","12px");style.setProperty("--tg-safe-area-inset-bottom","21px");
    });
- },init.toString());
+ },{data:init.toString(),heroine});
  const timeline=[];
  const cdp=frames&&await context.newCDPSession(page);
  const captureStart=async()=>{
@@ -257,7 +259,8 @@ try{
    await page.goto(origin,{waitUntil:"domcontentloaded"});
    await page.locator(".home .map").click();
    const map=page.getByRole("dialog",{name:"Живая карта долины"});
-   await map.getByRole("button",{name:/Гнилая Топь|Болотные земли/}).click();
+   const swamp=map.getByRole("button",{name:/Гнилая Топь|Болотные земли/});
+   if(heroine)await swamp.press("Enter");else await swamp.click();
    await map.locator("[data-hunt-region=mire]").click();
    await phase("idle").waitFor();
    const selected119=process.env.SHRON_UI119==="1";
@@ -303,8 +306,11 @@ try{
      assert.equal(await rig.count(),0);
      assert.equal((await action("guard")).revision,rev2+1);
      watches.push({scene:"mavka-hunt",turns:2,result:"real command, saved progress, legacy fallback"});
-   }else if(process.env.SHRON_UI118==="1"){
-     await page.locator('[data-live118-kit="male:pierce:hunter_spear:bark_buckler"]').waitFor({timeout:20000});
+   }else if(process.env.SHRON_UI118==="1"||heroine){
+     const key=heroine?"female:preset_f_scout_0":"male";
+     const kit=s=>page.locator(`[data-live118-kit="${key}:${s}"]`);
+     await kit("pierce:hunter_spear:bark_buckler").waitFor({timeout:20000});
+     if(heroine){assert.equal(battle.combat.hero.preset,"preset_f_scout_0");await shot("scout-spear-shield");}
      await inspect();
      await geometry(button("attack"));
      await page.getByRole("button",{name:"Сведения о бое",exact:true}).click();
@@ -315,19 +321,20 @@ try{
      const strike=await action("attack");
      assert.equal(strike.revision,rev+1);
      assert.equal(strike.combat.player.condition.weapon,0);
-     await page.locator('[data-live118-kit="male:fist:-:bark_buckler"]').waitFor({timeout:15000});
+     await kit("fist:-:bark_buckler").waitFor({timeout:15000});
+     if(heroine)await shot("scout-fists-shield");
      await page.reload({waitUntil:"domcontentloaded"});
      await phase("active").waitFor();
-     await page.locator('[data-live118-kit="male:fist:-:bark_buckler"]').waitFor({timeout:20000});
+     await kit("fist:-:bark_buckler").waitFor({timeout:20000});
      assert.equal((await read(path)).revision,strike.revision);
-     await page.route("**/assets/live118/**",r=>r.abort());
+     await page.route(heroine?"**/assets/live126/**":"**/assets/live118/**",r=>r.abort());
      await page.reload({waitUntil:"domcontentloaded"});
      await phase("active").waitFor();
      await scene.locator(".combat-stage canvas").waitFor();
      assert.equal(await scene.locator(".combat-stage-host").getAttribute("data-live118-kit"),null);
      const guard=await action("guard");
      assert.equal(guard.revision,strike.revision+1);
-     watches.push({scene:"live118",turns:2,result:"spear, shield, break, fists, reload and fallback"});
+     watches.push({scene:heroine?"live126":"live118",turns:2,result:"spear, shield, break, fists, reload and fallback"});
    }else if(process.env.SHRON_UI117==="1"){
      const stage=scene.locator(".combat-stage");
      const host=stage.locator(".combat-stage-host");
@@ -403,6 +410,17 @@ try{
    let scene=await action("prepare_boss");
    assert.equal(scene.step,"battle");assert.equal(scene.battle.enemy.phase.number,1);
    await pane.getByText("Глухой Звонарь",{exact:true}).first().waitFor();
+   if(heroine){
+     const rig=pane.locator('[data-live-heroine="preset_f_scout_0"]');
+     await rig.waitFor();
+     assert.equal(scene.battle.renderKit.weapon.code,"hunter_spear");
+     await shot("scout-ridge");
+     const after=await action("guard");
+     assert.equal(after.revision,scene.revision+1);
+     await page.reload({waitUntil:"domcontentloaded"});await rig.waitFor();
+     assert.equal((await read(path)).revision,after.revision);
+     watches.push({scene:"scout-ridge-story",result:"guard, exact rig and reload"});
+   }else{
    await captureStart();
    await geometry(button("guard"));await shot("phase-1");await inspect();
    const phases=[1];
@@ -432,6 +450,7 @@ try{
    await shot("returned");
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    watches.push({scene:"boss",phases,result:"retreated"});
+   }
  }finally{await close();}
  }
  if((!focus||focus==="gatekeeper")&&width===390){
@@ -452,7 +471,20 @@ try{
    await fight.waitFor();
    let battle=await act(path,fight,"fight");
    assert.equal(battle.status,"combat");
-   if(selected121){
+   if(heroine){
+     const rig=pane.locator('[data-live118-kit="female:preset_f_scout_0:pierce:hunter_spear:bark_buckler"]');
+     try{await rig.waitFor({timeout:30000});}
+     catch(err){
+       console.error(JSON.stringify({hero:battle.combat.hero,loadout:battle.combat.loadout,heroineNode:await pane.locator(".combat-stage-host").count()}));
+       await shot("scout-mire-diagnostic");throw err;
+     }
+     await shot("scout-mire");
+     assert.equal(battle.combat.hero.preset,"preset_f_scout_0");
+     const hit=await act(path,button("attack"),"attack");assert.equal(hit.revision,battle.revision+1);
+     await page.reload({waitUntil:"domcontentloaded"});await rig.waitFor();
+     assert.equal((await read(path)).revision,hit.revision);
+     watches.push({scene:"scout-mire-story",result:"exact rig, confirmed turn and reload"});
+   }else if(selected121){
      assert.equal(battle.combat.enemy.id,"pilot_leech");
      const rig=page.locator('.combat-stage-host[data-live117~="piyavochnik"]');
      await rig.waitFor({timeout:20000});

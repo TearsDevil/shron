@@ -5,9 +5,10 @@ import {readFileSync,readdirSync} from "node:fs";
 import ts from "../frontend/node_modules/typescript/lib/typescript.js";
 
 const src=new URL("../frontend/src/combat061/equipment118.ts",import.meta.url);
-const text=readFileSync(src,"utf8").replace(/^import (\w+) from "(.*?)\?url";$/gm,(_,k,path)=>"const "+k+"="+JSON.stringify(path)+";");
+const gate=readFileSync(new URL("./heroine120.ts",src),"utf8");
+const text=gate+"\n"+readFileSync(src,"utf8").replace(/^import .* from "\.\/heroine120";$/m,"").replace(/^import (\w+) from "(.*?)\?url";$/gm,(_,k,path)=>"const "+k+"="+JSON.stringify(path)+";");
 const js=ts.transpileModule(text,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {outfit118,held118,body118,frame118,key118,loadProps118}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
+const {outfit118,ridgeLook126,held118,body118,frame118,key118,loadProps118}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
 const live={model:"male",weapon:"hunter_spear",shield:"bark_buckler"};
 const guard={code:"bark_buckler",condition:54};
 const battle={player:{condition:{weapon:1}},loadout:{weapon:{code:"hunter_spear",condition:1},shield:guard,armor:[guard]}};
@@ -34,6 +35,17 @@ test("unapproved outfit and female placeholder cannot select male runtime assets
  for(const look of [{...live,weapon:"ember_brand"},{...live,model:"female"},{...live,model:"neutral"}])assert.equal(outfit118(look,battle),null);
  assert.equal(outfit118(live,{...battle,loadout:{...battle.loadout,armor:[{code:"hide_coat",condition:35}]}}),null);
  assert.equal(outfit118(live,undefined),null);
+});
+test("the fitted Scout grips only confirmed weapons and shields in Ridge",()=>{
+ const hero={model:"female",preset:"preset_f_scout_0"};
+ const k=battle.loadout;
+ assert.equal(key118(ridgeLook126(hero,k)),"female:preset_f_scout_0:pierce:hunter_spear:bark_buckler");
+ for(const preset of ["preset_f_craftsman_0","preset_f_herbalist_0","preset_f_fisher_0",undefined])
+   assert.equal(ridgeLook126({...hero,preset},k),null);
+ assert.equal(ridgeLook126(hero,{...k,armor:[{code:"hide_coat",condition:33}]}),null);
+ const broken=ridgeLook126(hero,{...k,weapon:{...k.weapon,condition:0}});
+ assert.equal(key118(broken),"female:preset_f_scout_0:fist:-:bark_buckler");
+ assert.equal(ridgeLook126(hero,{...k,weapon:{...k.weapon,code:"ember_brand"}}),null);
 });
 test("missing prop never displays another weapon and animator keeps its frame clock",async()=>{
  const look=outfit118(live,battle);

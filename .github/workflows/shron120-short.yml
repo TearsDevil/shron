@@ -1,0 +1,25 @@
+name: SHR-DEV-120 appearance preflight
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  exact-appearance:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.18'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          (cd backend && pip install . && pytest -q tests/test_combat_appearance_120.py)
+          (cd frontend && npm ci && npm run build)
+          node --experimental-strip-types --test qa/heroine120.mjs qa/equipment118.mjs qa/living117.mjs qa/mavka119.mjs
