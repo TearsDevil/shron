@@ -14,7 +14,7 @@ import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
+type Ridge={vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;applied:boolean};
 
 const stops=[
   {x:23,y:126,title:"Изба",steps:["briefing","tracks","supply"]},
@@ -25,8 +25,8 @@ const stops=[
   {x:240,y:124,title:"Спуск",steps:["return","report","complete"]},
 ];
 const goals:Record<string,string>={briefing:"Поговорить с Бориславом",tracks:"Проверить след сигнальщиков",supply:"Подготовиться к холоду",ascent:"Выбрать путь на Кряж",markers:"Найти две верные вешки",witness:"Узнать, кто дошёл до кряжа",watch:"Проверить старый дозор",tower:"Найти Звонницу",tower_prep:"Подготовиться к Звонарю",battle:"Следить за намерением",decision:"Решить судьбу Звонницы",paused:"Собраться и продолжить",report:"Доложить Бориславу",complete:"Путь разведан",return:"Спуститься по сухой тропе"};
-const glyph:Record<string,string>={ridge_high:"⛰",ridge_low:"⌁",ridge_shelter:"⌂",home:"↶",attack:"✦",heavy:"◆",guard:"◈",dodge:"↔",field_wrap:"✚",tonic:"✚"};
-const trailMark:Record<string,string>={ridge_high:"/assets/042/tracks.webp",ridge_low:"/assets/042/tracks.webp",ridge_shelter:"/assets/042/palisade.webp",home:"/assets/042/door.webp",face:"/assets/055/knotted_cudgel.png",avoid:"/assets/042/tracks.webp",read_ledger:"/assets/055/crest.png",check_marks:"/assets/042/tracks.webp",trace_tracks:"/assets/042/tracks.webp",inspect_tower:"/assets/042/candle.webp",prepare_boss:"/assets/055/knotted_cudgel.png"};
+const glyph:Record<string,string>={distract_wolf:"◈",ridge_high:"⛰",ridge_low:"⌁",ridge_shelter:"⌂",home:"↶",attack:"✦",heavy:"◆",guard:"◈",dodge:"↔",field_wrap:"✚",tonic:"✚"};
+const trailMark:Record<string,string>={distract_wolf:"/assets/059/trail_ration.png",ridge_high:"/assets/042/tracks.webp",ridge_low:"/assets/042/tracks.webp",ridge_shelter:"/assets/042/palisade.webp",home:"/assets/042/door.webp",face:"/assets/055/knotted_cudgel.png",avoid:"/assets/042/tracks.webp",read_ledger:"/assets/055/crest.png",check_marks:"/assets/042/tracks.webp",trace_tracks:"/assets/042/tracks.webp",inspect_tower:"/assets/042/candle.webp",prepare_boss:"/assets/055/knotted_cudgel.png"};
 const visibility:Record<string,string>={concealed:"Скрыт",limited:"Плохой обзор",clear:"На виду"};
 const noise:Record<string,string>={quiet:"Тихо",audible:"Слышно",loud:"Шумно"};
 
@@ -110,6 +110,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     {showTravel?<span className="story095-art" aria-hidden="true"><img src={trailMark[choice.id]??"/assets/042/tracks.webp"} alt="" decoding="async"/></span>:<i aria-hidden="true">{glyph[choice.id]??"◇"}</i>}<span>{choice.label}</span>
     {choice.cost!=null&&choice.cost>0&&<small>{choice.cost} сил</small>}
     {(showTravel?(heatCost(choice.note)??(choice.enabled===false?choice.note:undefined)):choice.note)&&<small>{showTravel?heatCost(choice.note)??choice.note:choice.note}</small>}
+    {showTravel&&choice.id==="distract_wolf"&&choice.enabled!==false&&<small>Паёк ×1</small>}
   </button>)}</div>;
   if(showTravel&&s)return <main className="ridge-journey story-travel094" data-art095="trail" data-chapter094="trail" data-combat={false} data-travel081-mode="story">
    <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>
@@ -126,6 +127,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
      {id:"map",label:"Открыть рисунок карты",content:<><RidgeMap current={routeIndex} route={s.weather.route} hideFuture/>{routeIndex>=4&&<RidgeMapPlate current={routeIndex}/>}</>},
      {id:"read",label:"Прочитать об этом месте",content:<><h3>{s.encounter?.name??s.title}</h3><p>{s.text}</p>{s.note&&<p>{s.note}</p>}<p><b>Цель:</b> {goal}</p>
        <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>
+       {s.discovery&&<p className="ridge-hint" data-story-discovery-122>{s.discovery}</p>}
        {s.clues.length>0&&<><h3>Свидетельства</h3><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></>}</>},
      {id:"weather",label:"Погода и тропа",content:<><p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>
        {s.weather.hint&&<p>{s.weather.hint}</p>}
@@ -171,7 +173,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
           {actionNotes.map(choice=><p key={choice.id} className="ridge-hint"><b>{choice.label}</b> · {choice.note}</p>)}
         </details>}
         <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>
-        {s.clues.length>0&&<details className="ridge-clues story094-context"><summary>Свидетельства · {s.clues.length}</summary><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></details>}
+        {s.clues.length>0&&<details className="ridge-clues story094-context"><summary>Свидетельства · {s.clues.length}</summary>{s.discovery&&<p className="ridge-hint" data-story-discovery-122>{s.discovery}</p>}<ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></details>}
         {s.consequence&&<p>{s.consequence}</p>}
         {s.reward&&<OutcomeAward084 className="ridge-reward" theme={inventoryTheme} name={s.reward} art={<RidgeTrophy/>} granted/>}
       </>}

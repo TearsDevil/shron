@@ -17,6 +17,8 @@ OPENINGS = {"approach_bolotnik": "bog_wraith", "track_hunter": "pilot_marsh_hunt
 VICTORY_LOOT = {"bog_wraith": "bog_oak", "mavka": "bast", "pilot_leech": "marsh_slime",
                 "pilot_marsh_hunter": "bast"}
 DECISIONS = ("restore", "burn", "secret")
+LEECH = "pilot_leech"
+KEEPER_GUARD = "keeper_guard_notes"
 CARRY_LIMIT = 24  # only for claiming this new unique trophy, not a global inventory change
 EPISODES = ("alarm", "tracks", "patrol", "backwater", "order", "sluice")
 BUSY = {"prepare", "combat", "return", "decision", "report", "pending"}
@@ -111,6 +113,38 @@ def entry_flags(raw, flags, biography, scope):
     return None
 
 
+def may_discover(s):
+    return REQUIRED <= set(s["clues"]) and "bog_wraith" in s["defeated"]
+
+
+def order_return(s):
+    # Return to the earliest numbered stage the hero can actually re-read.
+    if "patrol_track" not in s["clues"]:
+        return "tracks"
+    if "sluice_marks" not in s["clues"] or "bog_wraith" not in s["defeated"]:
+        return "backwater"
+    return "order"
+
+
+def heard_keeper(s):
+    """The established chronicle survives the bounded choice log."""
+    if any(entry.get("id") == "hail_keeper" for entry in s.get("choicesLog", ())):
+        return True
+    entry = content()["episodes"]["sluice"]["choices"]["hail_keeper"]["chronicle"]
+    return entry in s.get("chronicle", ())
+
+
+def keeper_discovery122(s):
+    """Only material the player has already discovered, not the unlock rule."""
+    if not s:
+        return None
+    if KEEPER_GUARD in s.get("optional", ()):
+        return "Гатейник: быстрый укол проходит у края поднятого щита; тяжёлый удар может вызвать ответ."
+    if heard_keeper(s):
+        return "Еремей признал, что слышал три удара с другого берега."
+    return None
+
+
 def allowed(s, *, draining=False, torch=False):
     state, episode = s["status"], s["episode"]
     if state == "report":
@@ -146,13 +180,15 @@ def allowed(s, *, draining=False, torch=False):
     if episode == "backwater":
         return (("read_marks",) if "bog_wraith" in fought else ("approach_bolotnik",)) + (
             ("listen_mavka", "bypass_mavka") if "mavka" not in fought and "ferryman_name" not in optional else ()) + (
-            ("probe_silt",) if "pilot_leech" not in fought else ()) + ("home",)
+            ("probe_silt", *(("skirt_leech",) if torch or "silt_path" in optional else ()))
+            if LEECH not in fought and not s.get("leechBypassed") else ()) + ("home",)
     if episode == "order":
-        return (*(() if "hidden_order" in optional else ("examine_order",)), "discover", "home")
+        next_step = ("discover",) if may_discover(s) else ("retrace_order",)
+        return (*(() if "hidden_order" in optional else ("examine_order",)), *next_step, "home")
     if episode == "sluice":
         return (("prepare_boss",) +
-                (("hail_keeper",) if "ferryman_name" in optional and not any(
-                    e["id"] == "hail_keeper" for e in s.get("choicesLog", ())) else ()) +
+                (("trace_keeper",) if "hidden_order" in optional and KEEPER_GUARD not in optional else ()) +
+                (("hail_keeper",) if "ferryman_name" in optional and not heard_keeper(s) else ()) +
                 ("home",)) if s.get("discovered") else ("home",)
     return ()
 
@@ -191,6 +227,10 @@ def change(s, action):
         visit(s, "alarm")
     elif action == "resume":
         s["atHut"] = False
+        # Older partial snapshots can say sluice without recording discovery.
+        # Resume at a reachable witness rather than looping home and back.
+        if s["episode"] == "sluice" and not s.get("discovered"):
+            visit(s, order_return(s))
     elif action == "follow":
         visit(s, "tracks")
     elif action == "read_tracks":
@@ -202,13 +242,20 @@ def change(s, action):
         remember(s, "optional", "silt_path")
     elif action == "bypass_mavka":
         remember(s, "optional", "ferryman_name")
+    elif action == "skirt_leech":
+        remember(s, "optional", "silt_path")
+        s["leechBypassed"] = True
     elif action == "read_marks":
         remember(s, "clues", "sluice_marks")
         visit(s, "order")
     elif action == "examine_order":
         remember(s, "optional", "hidden_order")
+    elif action == "trace_keeper":
+        remember(s, "optional", KEEPER_GUARD)
+    elif action == "retrace_order":
+        visit(s, order_return(s))
     elif action == "discover":
-        if not (REQUIRED <= set(s["clues"]) and "bog_wraith" in s["defeated"]):
+        if not may_discover(s):
             raise ValueError("Не хватает обязательных свидетельств")
         s["discovered"] = True
         visit(s, "sluice")

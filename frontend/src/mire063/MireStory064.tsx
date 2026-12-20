@@ -149,6 +149,7 @@ function Journal({story,pulse,openBook=false}:{story:Mire;pulse?:StoryPulse;open
  const detail=cards.find(card=>card.found&&card.id===opened);
  return <section className="mire-journal" aria-label="Журнал расследования">
   <h2>Улики</h2>
+  {story.discovery&&<p className="mire-knowledge" data-story-discovery-122>{story.discovery}</p>}
   <div className="mire-evidence">{cards.map(clue=>clue.found?<button key={clue.id} type="button" className="mire063-clue found" data-clue={clue.id}
     data-revealed={pulse?.clue===clue.id||undefined} aria-expanded={clue.id===opened} aria-controls="mire063-clue-detail" onClick={()=>open(previous=>previous===clue.id?undefined:clue.id)}>
     <span className="mire-clue-mark"><img src={clue.icon??icon(clue.id)} alt="" decoding="async"/></span><b>{clue.name}</b>

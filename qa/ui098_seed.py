@@ -16,8 +16,8 @@ assert settings.bot_token == "123456:LOCAL_TEST_BOT" and ridge067.isolated(engin
 width = int(sys.argv[2])
 assert width in {320, 390, 402}
 mode = sys.argv[3]
-assert mode in {'hunt','boss','gatekeeper','skirmish'}
-actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000}[mode] + width
+assert mode in {'hunt','boss','gatekeeper','skirmish','progression'}
+actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000}[mode] + width
 
 async def main():
     async with AsyncSessionLocal() as db:
@@ -73,6 +73,19 @@ async def main():
                                     "event":"overturned_cart_shishiga","enemy":45},
                             "narrative":{"chapter_completed":False,"active_stage":6,
                                          "completed_stages":list(range(1,6)),"server_flags":[]}}
+        if mode == "progression":
+            from app.domains.world import expedition
+            n = next(i for i, row in enumerate(expedition.regions) if row["id"] == "REG_045_ROTTEN_MIRE")
+            event = "EVT_122_MIRE_LANTERN"
+            edge = dict(area="overgrown_edge", region=n, mode=0, limit=3, solved=0, camps=0, wounds=0,
+                        bleed=False, curse=0, sick=False, phase="day", visited=[event], bag={}, stock={},
+                        notice="Засада на тропе", progress122=True, routes=[n], gear=[], supplies=[],
+                        foe=14, scene122=event, journey094={"spent":{},"hpLost":0,"staminaSpent":0},
+                        ambush122Kit={"bait":"trail_ration", "armor":True})
+            char.narrative={**char.narrative,"edge":edge}
+            char.status=CharacterStatus.EXPEDITION
+            db.add(Item(hut_id=char.hut_id,owner_char_id=char.id,template_code="trail_ration",
+                        category=ItemCategory.CONSUMABLE,quantity=1))
         for item, name, category, qty, slot, cap in (
             ("hunter_spear","Копьё межи",ItemCategory.WEAPON,1,"MAIN_HAND",55),
             ("hide_coat","Куртка ходока",ItemCategory.ARMOR,1,"BODY",55),

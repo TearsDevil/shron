@@ -119,6 +119,8 @@ def current_goal(status, s, choices, episode, recovery=0):
             return "Вернись в избу: расследование временно приостановлено."
         if "read_marks" in choices:
             return "Осмотри метки за поверженным Болотником."
+        if "retrace_order" in choices:
+            return "Проследи путь обратно и сверь недостающие свидетельства."
         return episode.get("objective", "Осмотри место и выбери, что делать дальше.")
     if status == "prepare":
         return ("Проверь снаряжение и припасы, затем начни бой или вернись в избу."
@@ -129,6 +131,8 @@ def current_goal(status, s, choices, episode, recovery=0):
     if status == "return":
         return ("Вернись в избу к Бориславу и расскажи о судьбе переправы."
                 if s.get("decision") else "Вернись в избу. Собранные улики не потеряются.")
+    if status == "complete" and s.get("readyForNext"):
+        return "История гати завершена. Дальнейший путь ищи на карте долины."
     return {
         "available": "Расспроси Борислава о пропавшем дозоре.",
         "combat": "Следи за намерением противника и выбери действие.",
@@ -151,6 +155,10 @@ def display(char, s, items, *, draining, applied=False):
     episode = data["episodes"].get(s["episode"], {})
     names = story.allowed(s, draining=draining, torch=mire060.usable_torch(items))
     choices = [dict(id=k,label=story.line(s,k).get("label",story.WORDS.get(k,k))) for k in names]
+    if "silt_path" not in s["optional"]:
+        for choice in choices:
+            if choice["id"] == "skirt_leech":
+                choice["label"] += " · факел −1"
     sstatus = s["status"]
     if sstatus in {"available","investigation"} and draining and not choices:
         sstatus = "paused"
@@ -176,14 +184,23 @@ def display(char, s, items, *, draining, applied=False):
             response["evidence"].append(dict(id=key,found=True,**info))
         elif key in story.REQUIRED:
             response["evidence"].append(dict(id=key,found=False,name="Неизвестное свидетельство",text=""))
-    if s.get("activeEnemy") == story.BOSS and "silt_path" in s["optional"] and combat:
+    if s.get("activeEnemy") == story.BOSS and combat:
         phase = combat["enemy"].get("phase") or {}
-        if sstatus == "prepare":
-            response["knowledge"] = "Тропа под илом: запомни, как настил проседает после широкого замаха."
-        elif sstatus == "combat" and phase.get("number") == 3:
+        intent = combat["enemy"]["intent"]["id"]
+        optional = s["optional"]
+        if "silt_path" in optional and sstatus == "combat" and phase.get("number") == 3:
             response["knowledge"] = ("Тропа под илом: настил под ним просел. Можно нанести сильный удар."
-                                     if combat["enemy"]["intent"]["id"] == "brace" else
+                                     if intent == "brace" else
                                      "Тропа под илом: дождись, пока после замаха он потеряет опору.")
+        elif story.KEEPER_GUARD in optional and sstatus == "combat" and phase.get("number") == 2 and intent == "brace":
+            response["knowledge"] = "Насечки: пока щит поднят, выжди или коли. Не подставляйся под ответ на тяжёлый удар."
+        elif sstatus == "prepare":
+            if "silt_path" in optional:
+                response["knowledge"] = "Тропа под илом: запомни, как настил проседает после широкого замаха."
+            elif story.KEEPER_GUARD in optional:
+                response["knowledge"] = "Насечки: против поднятого щита полезнее быстрый колющий удар."
+    if discovery := story.keeper_discovery122(s):
+        response["discovery"] = discovery
     if s.get("discovered"):
         response["bossDiscovered"] = True
     if combat:
@@ -364,9 +381,14 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
                          selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})
             s.update(status="combat",attempt=s["attempt"]+1,battle=start,gearRows=gear_rows(items))
             bestiary084.observe(char, s["activeEnemy"], start)
-        elif action == "use_torch":
+        elif action == "use_torch" or (action == "skirt_leech" and "silt_path" not in s["optional"]):
             torch = next(i for i in items if i.template_code=="hearth_torch" and i.quantity>0 and i.durability>0)
             torch.durability = max(0,torch.durability-1)
+            story.change(s,action)
+        elif action == "retrace_order":
+            if mire060.CLUE_ID not in s["clues"]:
+                require(complete_old(char,raw), "Вернись к Бориславу с ремнём со сваи")
+                story.remember(s, "clues", mire060.CLUE_ID)
             story.change(s,action)
         elif action == "home":
             await home(db,char,s,raw)

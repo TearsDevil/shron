@@ -175,8 +175,9 @@ export function ChronicleBookModal(){
     {chapter==="goal"?<>
       <section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
-       <div><small>Сейчас</small><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{context}</p></div>
+       <div><small>Сейчас</small><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></div>
       </section>
+      {facts?.projection.discovery&&<div className="chron097-latest-fate" data-story-discovery-122><Sigil kind="spark"/><span>{facts.projection.discovery}</span></div>}
       {entries.length?<Leaf entries={entries.slice(0,2)} title="Последние события" per={2}/>:<p className="chronicle-empty">Первые важные события появятся после твоих действий.</p>}
       {facts?.last&&<div className="chron097-latest-fate"><Sigil kind="spark"/><span>{readable(facts.last)}</span><GameButton aria-label="Открыть нити судьбы" onClick={()=>turn("fate")}>К нитям</GameButton></div>}
     </>:chapter==="chapters"?<>
