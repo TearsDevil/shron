@@ -1,3 +1,4 @@
+import {acquirePixiLifecycle136} from "./pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {sceneTextures136} from "./sceneTextures136";
 import {useEffect,useRef,useState,type ReactNode} from "react";
@@ -28,10 +29,11 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
    const [pack,props]=await Promise.all([loadWardrobe118(p,load,look),loadProps118(look,load)]);
    if(!pack||!props||closed){owned.close();return;}
    const app=new p.Application();
+   const releaseClocks=acquirePixiLifecycle136(p.Ticker);
    try{await app.init({resizeTo:root,backgroundAlpha:0,autoStart:false,autoDensity:true,
      resolution:Math.min(devicePixelRatio||1,1.5),preference:"webgl",powerPreference:"low-power"});}
-   catch(e){try{app.destroy(true,{children:true})}catch{/* init did not allocate a renderer */}throw e}
-   if(closed){app.destroy(true,{children:true});return;}
+   catch(e){try{app.destroy(true,{children:true})}catch{/* init did not allocate a renderer */}releaseClocks();throw e}
+   if(closed){try{app.destroy(true,{children:true});}finally{releaseClocks();}return;}
    root.append(app.canvas);
    let lost=false;
    const contextLost=()=>{lost=true;app.stop();hide();};
@@ -40,7 +42,7 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
    app.canvas.addEventListener("webglcontextrestored",contextBack);
    const visibility=()=>{if(!isForeground136()||lost)app.stop();else app.start();};
    const unsubscribe=subscribeForeground136(visibility);visibility();
-   release=()=>{unsubscribe();app.canvas.removeEventListener("webglcontextlost",contextLost);app.canvas.removeEventListener("webglcontextrestored",contextBack);try{app.destroy(true,{children:true});}finally{owned.close();}};
+   release=()=>{unsubscribe();app.canvas.removeEventListener("webglcontextlost",contextLost);app.canvas.removeEventListener("webglcontextrestored",contextBack);try{app.destroy(true,{children:true});}finally{owned.close();releaseClocks();}};
    const clothing={body:new p.Sprite(p.Texture.EMPTY),weapon:new p.Sprite(p.Texture.EMPTY),
      shield:new p.Sprite(p.Texture.EMPTY),hand:new p.Sprite(p.Texture.EMPTY)};
    const shade=new p.Graphics().ellipse(0,0,23,5).fill({color:0x101610,alpha:.52});

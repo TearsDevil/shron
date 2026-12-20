@@ -1,3 +1,4 @@
+import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import type {HuntRegion} from "../hunt087/api";
@@ -6,7 +7,7 @@ import { useWorldCamera } from "./world079Camera";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Goods } from "./Artwork";
 import { world093Routes, world093Trails, world093StoryArt, world093BossArt } from "./world093Catalog";
-import {Application,ImageSource,Container,Graphics,Sprite,Texture} from "pixi.js";
+import {Application,Ticker,ImageSource,Container,Graphics,Sprite,Texture} from "pixi.js";
 import {sceneTextures136} from "../combat061/sceneTextures136";
 import { request } from "../api/client";
 import type { Mire } from "../mire063/api";
@@ -120,8 +121,10 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   let detachContext=()=>{};
   let beginWhenVisible=()=>{};
   let lost=false;
-  const destroy=()=>{if(disposed)return;disposed=true;window.clearTimeout(effectsTimer);resize?.disconnect();unsubscribe();detachContext();motion.removeEventListener("change",changed);try{if(ready)app.destroy(true,{children:true});}finally{owned.close();}};
+  let releaseClocks=()=>{};
+  const destroy=()=>{if(disposed)return;disposed=true;window.clearTimeout(effectsTimer);resize?.disconnect();unsubscribe();detachContext();motion.removeEventListener("change",changed);try{if(ready)app.destroy(true,{children:true});}finally{owned.close();releaseClocks();}};
   async function begin(){
+   releaseClocks=acquirePixiLifecycle136(Ticker);
    await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio||1,limited?1:1.25),powerPreference:"low-power",autoDensity:true,preference:"webgl"});
    ready=true;
    if(dead){app.destroy(true,{children:true});return;}

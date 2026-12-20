@@ -1,3 +1,4 @@
+import {acquirePixiLifecycle136} from "./pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {sceneTextures136} from "./sceneTextures136";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
@@ -38,12 +39,13 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
    void (async()=>{
     try{
      const pixi=await loadBattleRenderer();
-     const {Application,Container,Graphics,Sprite,Texture}=pixi;
+     const {Application,Container,Graphics,Sprite,Texture,Ticker}=pixi;
      if(closed)return;
      const app=new Application();
+     const releaseClocks=acquirePixiLifecycle136(Ticker);
      try{await app.init({resizeTo:holder,backgroundAlpha:0,autoStart:false,antialias:false,autoDensity:true,
-       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:"webgl",powerPreference:"low-power"});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}throw error;}
-     if(closed){app.destroy(true,{children:true});return;}
+       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:"webgl",powerPreference:"low-power"});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}releaseClocks();throw error;}
+     if(closed){try{app.destroy(true,{children:true});}finally{releaseClocks();}return;}
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
      holder.appendChild(canvas);
@@ -53,7 +55,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      canvas.addEventListener("webglcontextrestored",contextBack);
      const owned=sceneTextures136(pixi);
      const load=owned.load;
-     stop=()=>{try{app.destroy(true,{children:true});}finally{owned.close();}};
+     stop=()=>{try{app.destroy(true,{children:true});}finally{owned.close();releaseClocks();}};
      const landscape=new Sprite(Texture.EMPTY), creature=new Sprite(Texture.EMPTY),hero=new Sprite(Texture.EMPTY);
      landscape.anchor.set(.5);
      creature.anchor.set(.5,1);

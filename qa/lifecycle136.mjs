@@ -154,3 +154,27 @@ test("mixer drops transient effects; pending play/resume cannot revive a hidden 
   assert.equal(handlers.size,0);
   assert.deepEqual(audio.map(v=>v.paused),[true,true,true]);
 });
+
+test("Pixi global clocks stop while Telegram is inactive even with two renderer owners",async()=>{
+  const {acquirePixiLifecycle136}=await import("../frontend/src/combat061/pixiLifecycle136.ts");
+  const ticker=()=>({
+    autoStart:true,started:true,count:1,
+    stop(){this.started=false;},
+    start(){this.started=true;},
+  });
+  const pair={system:ticker(),shared:ticker()};
+  const first=acquirePixiLifecycle136(pair),second=acquirePixiLifecycle136(pair);
+  assert.equal(handlers.size,2);
+  telegramActive(false);
+  assert.ok(Object.values(pair).every(clock=>!clock.started&&!clock.autoStart));
+  first();first();
+  assert.ok(Object.values(pair).every(clock=>!clock.started&&!clock.autoStart));
+  telegramActive(true);
+  assert.ok(Object.values(pair).every(clock=>clock.started&&clock.autoStart));
+  telegramActive(false);
+  Object.values(pair).forEach(clock=>clock.count=0);
+  second();
+  assert.ok(Object.values(pair).every(clock=>!clock.started&&clock.autoStart));
+  assert.equal(handlers.size,0);
+  telegram.isActive=true;
+});
