@@ -1,3 +1,5 @@
+import {WorldBadge130} from "../world130/WorldBadge130";
+import {canShowWeather130,type Conditions130} from "../world130/conditions";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods,Gauge,readable} from "./Artwork";
 import {mireOutcomes} from "./MireQuest";
@@ -11,6 +13,7 @@ export type JourneyEdge={
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
  sideStory?:{id:string;name:string};
  aside129?:{id:string;name:string};
+ weatherScene130?:{id:string;name:string;part:Conditions130["part"];weather:Conditions130["weather"];slot:number};
  paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
@@ -23,8 +26,8 @@ import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
-export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip}:{
- edge:JourneyEdge;quip?:string;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions}:{
+ edge:JourneyEdge;quip?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
  const kitFocus=useRef<HTMLButtonElement>(null);
@@ -105,7 +108,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip}:{
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
     data-travel094-mode={mode} aria-label="Путешествие">
    <div className="travel094-hud">
-     <div><small>{e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
+     <div><small>{e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
        <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
        <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
@@ -135,6 +138,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip}:{
      <div className="trail-choices travel094-actions">{transitions}
        {(mode==="road"||mode==="return")&&e.sideStory&&action(e.sideStory.id,e.sideStory.name,"note")}
        {(mode==="road"||mode==="return")&&e.aside129&&action(e.aside129.id,e.aside129.name,"note")}
+       {(mode==="road"||mode==="return")&&e.weatherScene130&&canShowWeather130(e.weatherScene130,conditions)&&
+         action(e.weatherScene130.id,e.weatherScene130.name,"eye")}
        {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
      </div>
      <div className="travel094-exits">

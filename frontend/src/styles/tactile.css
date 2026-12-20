@@ -321,3 +321,15 @@ body,
 /* An aside sits where the player is already reading. No toast or live overlay. */
 .shron129-aside{font-style:italic;overflow-wrap:break-word;margin-block:.28rem;font-size:.88em}
 .travel094-notice .shron129-aside{display:block}
+
+/* World conditions: two legible engraved glyphs, no extra button or asset. */
+.shron130-badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:2px 6px;border:1px solid #aa956868;border-radius:12px;background:#1a211be8;color:#f5dc9e;white-space:nowrap;vertical-align:middle;line-height:1;flex:none}
+.shron130-badge svg{display:block;width:15px;height:15px}
+.travel094-hud .shron130-badge{margin-inline-start:.35rem}
+.hearth .vitals .shron130-badge{min-height:20px}
+.shron130-badge[data-world130=map]{font-size:0;margin-inline:auto .45rem}
+.hearth .hearth-scene.layered>img.layer:first-child{transition:filter .4s ease}
+.hearth[data-outer-part=dawn] .hearth-scene.layered>img.layer:first-child{filter:sepia(.14) brightness(1.05)}
+.hearth[data-outer-part=dusk] .hearth-scene.layered>img.layer:first-child{filter:sepia(.14) saturate(.88) brightness(.98)}
+.hearth[data-outer-part=night] .hearth-scene.layered.day>img.layer:first-child{filter:saturate(.8) brightness(.94)}
+@media(prefers-reduced-motion:reduce){.hearth .hearth-scene.layered>img.layer:first-child{transition:none}}

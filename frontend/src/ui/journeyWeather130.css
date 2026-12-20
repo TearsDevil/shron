@@ -1,0 +1,12 @@
+/* Painted backdrop only; no texture loads or effects layered over text/portrait. */
+.travel130-weather{position:absolute;inset:0;pointer-events:none}
+.travel081-stage[data-world-part="dawn"] .travel130-weather{background:linear-gradient(180deg,#ffc08922,transparent 58%)}
+.travel081-stage[data-world-part="dusk"] .travel130-weather{background:linear-gradient(145deg,#eead7322,transparent 71%)}
+.travel081-stage[data-world-part="night"] .travel130-weather{background:#2c41621c}
+.travel081-stage[data-world-weather="fog"] .travel081-haze{opacity:.52}
+.travel081-stage[data-world-weather="wind"] .travel081-haze{animation-duration:8s}
+.travel081-stage:is([data-world-weather="rain"],[data-world-weather="storm"]) .travel130-weather::after{content:"";position:absolute;inset:-48px;opacity:.29;background:repeating-linear-gradient(109deg,transparent 0 25px,#b6dadd 25px 26px,transparent 26px 49px);mask-image:linear-gradient(#0006,transparent 82%)}
+.travel081-stage[data-world-weather="storm"] .travel130-weather::after{opacity:.42}
+.travel081-stage[data-animate="true"]:is([data-world-weather="rain"],[data-world-weather="storm"]) .travel130-weather::after{animation:weather130Rain 2.4s linear infinite}
+@keyframes weather130Rain{to{transform:translate3d(-17px,44px,0)}}
+@media (prefers-reduced-motion:reduce){.travel130-weather::after{animation:none!important}}

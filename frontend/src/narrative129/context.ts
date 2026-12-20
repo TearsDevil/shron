@@ -24,7 +24,7 @@ function path(e:Edge):Moment {
  return {pool,rare:e.phase?.toLowerCase()==="night"?"rare_night_path":undefined};
 }
 export function excursionMoment({action,old,next,returned,maxEnergy,revision}:{action:string;old?:Edge;next?:Edge;returned?:Return;maxEnergy:number;revision:number}):Moment|undefined{
- if(!plain(old)||!plain(next)||/^(side123:|aside129:|mire:|tale:)/.test(action))return;
+ if(!plain(old)||!plain(next)||/^(side123:|aside129:|weather130:|mire:|tale:)/.test(action))return;
  if(!next){
   if(!old||returned?.revision!==revision||returned.mireOutcome)return;
   if(returned.defeated)return old.enemy ? {pool:"battle_defeat"}:undefined;

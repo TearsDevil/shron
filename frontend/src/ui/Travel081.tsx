@@ -3,6 +3,8 @@ import {TravelIcon} from "./TrailIcon095";
 import {Gauge} from "./Artwork";
 import {useGameStore} from "../store/useGameStore";
 import "./travel081.css";
+import type {VisualWeather130} from "./weather130";
+import "./journeyWeather130.css";
 import {sole,travelGround,type TravelLand as Land} from "./travelGround082";
 
 const privateArt=import.meta.env.VITE_TRAVEL081_PRIVATE_ART==="1";
@@ -57,7 +59,7 @@ function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:stri
     <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onError={()=>failStep(true)} decoding="async"/></>}
  </span>;
 }
-export function JourneyStage({land,scene,phase,preset,move=false,fallback}:{land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string}){
+export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions}:{conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string}){
  const visible=useVisible();
  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
  useEffect(()=>{
@@ -68,7 +70,7 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback}:{land
  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  const lightweight=connection?.saveData||/2g/.test(connection?.effectiveType??"");
  const animate=visible&&!reduce&&!lightweight;
- const night=phase?.toLowerCase()==="night"||scene==="night_thicket";
+ const night=scene==="night_thicket"||(conditions?conditions.part==="night":phase?.toLowerCase()==="night");
  const swamp=land?.startsWith("swamp")||scene==="rotting_marsh";
  const [failedSource,failSource]=useState<string>();
  const [shownSource,showSource]=useState<string>();
@@ -82,10 +84,11 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback}:{land
   "--hero-h":place.height*100+"%",
  } as CSSProperties;
  const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
- return <div className="travel081-stage" data-land={land} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} aria-hidden="true">
+ return <div className="travel081-stage" data-land={land} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
    <div className="travel082-plane" style={plane}>
    <img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
     onLoad={()=>showSource(presented)} onError={()=>{if(usingPrivate)failSource(presented);}}/>
+   {conditions&&<i className="travel130-weather" />}
    <i className="travel081-haze"/>
    {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
    {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
