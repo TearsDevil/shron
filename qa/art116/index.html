@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Схрон · Болотник</title>
+<link rel="stylesheet" href="screen.css"></head>
+<body><main id="battle" aria-label="Сражение в Гнилой Топи">
+ <div id="world" aria-hidden="true"></div>
+ <div class="vignette" aria-hidden="true"></div>
+ <header><div class="eyebrow">ГНИЛАЯ ТОПЬ <span id="round"></span></div><h1>Болотник</h1>
+   <div class="topbar"><div id="ehp" class="meter" role="progressbar" aria-label="Здоровье Болотника"><i></i></div><b id="evalue"></b></div>
+   <div id="intent"><span class="intent-mark" aria-hidden="true"></span><div><small>НАМЕРЕНИЕ</small><strong id="plan">Ждёт на тропе</strong></div></div>
+ </header>
+ <section class="bottom">
+   <div id="feedback" aria-live="polite"></div>
+   <div class="vitals">
+     <div><b id="hvalue"></b><div id="hp" class="meter" role="progressbar" aria-label="Здоровье героя"><i></i></div></div>
+     <div><b id="svalue"></b><div id="sp" class="meter stamina" role="progressbar" aria-label="Выносливость"><i></i></div></div>
+   </div>
+   <div class="actions" id="actions" aria-label="Действия в бою"></div>
+ </section>
+ <div id="finish" class="overlay" hidden><div class="card"><small>ГНИЛАЯ ТОПЬ</small><h2 id="result">Победа</h2><p id="after"></p><button id="restart">Новый бой</button></div></div>
+ <div id="loading" class="overlay"><div class="card"><small>СХРОН · СТЕНД 116</small><h2 id="load-text">Туман расступается</h2><p id="load-sub">Загружается боевая сцена…</p></div></div>
+</main><script src="pixi.js"></script><script src="game.js"></script></body></html>
