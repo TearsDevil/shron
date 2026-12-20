@@ -3,15 +3,17 @@ export const wolfClips133=["idle","approach","ready","roar","incoming","heavy","
 export type WolfClip133=typeof wolfClips133[number];
 export type WolfFrame133=[number,number,number,number,number,number,number,number];
 type Clip={duration:number;impact:number|null;frames:WolfFrame133[]};
-export type WolfAtlas133={version:1;profile:"slope_wolf";complete:true;sourceCount:20;pages:{src:string}[];clips:Record<WolfClip133,Clip>};
+export type RidgeLiveProfile134="slope_wolf"|"boundary_guard";
+export type RidgeAtlas134<P extends RidgeLiveProfile134=RidgeLiveProfile134>={version:1;profile:P;complete:true;sourceCount:20;pages:{src:string}[];clips:Record<WolfClip133,Clip>};
+export type WolfAtlas133=RidgeAtlas134<"slope_wolf">;
 export type WolfCue133={revision:number;at:number;clips:WolfClip133[]};
 type State={player:{hp:number};enemy:{id?:string;hp:number;intent:{id?:string}}};
 
 const finite=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v);
-export function acceptWolf133(input:unknown):input is WolfAtlas133{
+export function acceptRidgeAtlas134<P extends RidgeLiveProfile134>(input:unknown,profile:P):input is RidgeAtlas134<P>{
  if(!input||typeof input!=="object")return false;
- const a=input as WolfAtlas133;
- return a.version===1&&a.profile==="slope_wolf"&&a.complete===true&&a.sourceCount===20&&
+ const a=input as RidgeAtlas134;
+ return a.version===1&&a.profile===profile&&a.complete===true&&a.sourceCount===20&&
   Array.isArray(a.pages)&&a.pages.length>=1&&a.pages.length<=6&&
   a.pages.every((p,i)=>p?.src==="foe-"+i+".webp")&&!!a.clips&&
   wolfClips133.every(key=>{
@@ -27,6 +29,10 @@ export function acceptWolf133(input:unknown):input is WolfAtlas133{
      r[6]+r[4]<=wolfCanvas133.width-wolfCanvas133.groundX&&
      r[7]+r[5]<=wolfCanvas133.height-wolfCanvas133.groundY);
   });
+}
+
+export function acceptWolf133(input:unknown):input is WolfAtlas133{
+ return acceptRidgeAtlas134(input,"slope_wolf");
 }
 
 // Dry Ridge has no turn-event array. A fresh server-applied turn resolves the
@@ -47,7 +53,7 @@ export function wolfCue133(previous:State|undefined,next:State|undefined,revisio
 
 export const wolfSpeed133=1.1;
 export const wolfVictoryHold133=1850;
-export function wolfPose133(atlas:WolfAtlas133,cue:WolfCue133|undefined,age:number,intent?:string,fallen=false):[WolfClip133,number]{
+export function ridgeAtlasPose134(atlas:RidgeAtlas134,cue:WolfCue133|undefined,age:number,ready:boolean,fallen=false):[WolfClip133,number]{
  let t=Math.max(0,age)*wolfSpeed133/1000;
  for(const clip of cue?.clips??[]){
   const d=atlas.clips[clip].duration;
@@ -58,6 +64,10 @@ export function wolfPose133(atlas:WolfAtlas133,cue:WolfCue133|undefined,age:numb
   t-=span;
  }
  if(fallen)return ["fall",atlas.clips.fall.duration];
- const pose=intent==="pounce"?"ready":"idle";
+ const pose=ready?"ready":"idle";
  return [pose,t%atlas.clips[pose].duration];
+}
+
+export function wolfPose133(atlas:WolfAtlas133,cue:WolfCue133|undefined,age:number,intent?:string,fallen=false){
+ return ridgeAtlasPose134(atlas,cue,age,intent==="pounce",fallen);
 }

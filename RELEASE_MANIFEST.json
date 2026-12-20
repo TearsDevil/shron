@@ -1,11 +1,11 @@
 {
-  "version": "0.7.30",
-  "name": "Крутовой волк",
+  "version": "0.7.31",
+  "name": "Межевой сторож",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.29",
-  "baseline_candidate": "2d2d9cf202e030d8d5dbd07778665e9239f419f6",
-  "changes": "Четвероногая анимация Крутового волка в существующих боях Сухого Кряжа. Боевые правила и сохранения без изменений.",
+  "requires": "0.7.30",
+  "baseline_candidate": "6f5a76d83bf51ecb79dbeb9fe35fdcf168b2de44",
+  "changes": "Анимация Межевого сторожа в сюжете и охоте на Сухом Кряже; прежний бой и прогресс.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

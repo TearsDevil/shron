@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
 
-_ART = re.compile(r"(?:live(?:117|118|119|121|126|127)|world078-private|travel081-private|inventory080-private|041|0510|0511|0512|0519|052|0520|055|056|057|071)/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|svg|json)")
+_ART = re.compile(r"(?:live(?:117|118|119|121|126|127|134)|world078-private|travel081-private|inventory080-private|041|0510|0511|0512|0519|052|0520|055|056|057|071)/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|svg|json)")
 
 # Vite appends its content hash, not a public directory's version label.
 _HASHED = re.compile(r"assets/[A-Za-z0-9._-]+-[A-Za-z0-9_-]{8}\.(?:js|css|webp)")

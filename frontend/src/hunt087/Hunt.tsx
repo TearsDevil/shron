@@ -1,5 +1,6 @@
-import {wolfReady133} from "../ridge067/WolfActor133";
-import {wolfCue133,wolfVictoryHold133,type WolfCue133} from "../ridge067/wolf133";
+import {borderVictoryHold134,isRidgeLive134,ridgeCue134} from "../ridge067/border134";
+import {ridgeAtlasReady134} from "../ridge067/WolfActor133";
+import {wolfVictoryHold133,type WolfCue133} from "../ridge067/wolf133";
 import {remark} from "../narrative129/engine";
 import {huntMoment} from "../narrative129/context";
 import {RidgeHero126} from "../combat061/RidgeHero126";
@@ -53,7 +54,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const [lastMove,showMove]=useState<{action:ActionId;event?:TurnEvent;pulses:Pulse098[];revision:number;cue:LivingCue}>();
  const [finishCue,setFinishCue]=useState<number>();
  const [wolfCue,setWolfCue]=useState<WolfCue133>();
- useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),state?.enemyId==="slope_wolf"?wolfVictoryHold133:["mavka","pilot_leech"].includes(state?.enemyId??"")?1360:1200);return()=>window.clearTimeout(t);},[finishCue,state?.enemyId]);
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),state?.enemyId==="slope_wolf"?wolfVictoryHold133:state?.enemyId==="boundary_guard"?borderVictoryHold134:["mavka","pilot_leech"].includes(state?.enemyId??"")?1360:1200);return()=>window.clearTimeout(t);},[finishCue,state?.enemyId]);
  const outstanding=useRef(false),revision=useRef(initial?.revision??-1),work=useRef<AbortController>();
  const latest=useRef(onChange);latest.current=onChange;
  function sync(snapshot:HuntSnapshot){
@@ -88,7 +89,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    if(controller.signal.aborted)return;
    sync(next);open(false);
    const wolfr=next.status==="victory"||next.status==="defeat"||next.status==="retreated"?next.status:undefined;
-   setWolfCue(wolfCue133(state.status==="active"?state.combat:undefined,next.combat,next.revision,
+   setWolfCue(ridgeCue134(state.status==="active"?state.combat:undefined,next.combat,next.revision,
      next.applied===true&&next.revision===state.revision+1,performance.now(),wolfr==="retreated"?"retreat":wolfr,action));
    const line=remark(viewer,"hunt:"+next.revision,huntMoment(state,next));
    setQuip(line?{revision:next.revision,line}:undefined);
@@ -98,7 +99,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     showMove({action:action as ActionId,event:events.find(e=>e.target==="player"&&(e.type==="heal"||e.type==="damage")),
      pulses:signals.length?signals:state.combat?ridgePulses098("hunt:"+next.revision,state.combat,next.combat):[],revision:next.combat.revision,
      cue:{key:"hunt:"+next.revision,action,events,intent:state.combat?.enemy.intent.id}});
-    if(state.status==="active"&&["victory","defeat"].includes(next.status)&&(liveEnemyReady119(next.enemyId)||(next.enemyId==="slope_wolf"&&next.status==="victory"&&wolfReady133())))setFinishCue(next.revision);
+    if(state.status==="active"&&["victory","defeat"].includes(next.status)&&(liveEnemyReady119(next.enemyId)||(isRidgeLive134(next.enemyId)&&next.status==="victory"&&ridgeAtlasReady134(next.enemyId))))setFinishCue(next.revision);
    }else{showMove(undefined);setFinishCue(undefined);}
    if(action==="dismiss"&&next.status==="idle")onClose();
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Команда не подтверждена.");}

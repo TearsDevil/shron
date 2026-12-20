@@ -16,8 +16,8 @@ assert settings.bot_token == "123456:LOCAL_TEST_BOT" and ridge067.isolated(engin
 width = int(sys.argv[2])
 assert width in {320, 390, 402}
 mode = sys.argv[3]
-assert mode in {'hunt','boss','gatekeeper','skirmish','progression','choices','residents','asides','weather','secrets','mastery','wolfstory','wolfhunt'}
-actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000,'choices':1700985000,'residents':1700986000,'asides':1700987000,'weather':1700988000,'secrets':1700989000,'mastery':1700990000,'wolfstory':1700991000,'wolfhunt':1700992000}[mode] + width
+assert mode in {'hunt','boss','gatekeeper','skirmish','progression','choices','residents','asides','weather','secrets','mastery','wolfstory','wolfhunt','guardstory','guardhunt'}
+actor = {'hunt':1700980000,'boss':1700981000,'gatekeeper':1700982000,'skirmish':1700983000,'progression':1700984000,'choices':1700985000,'residents':1700986000,'asides':1700987000,'weather':1700988000,'secrets':1700989000,'mastery':1700990000,'wolfstory':1700991000,'wolfhunt':1700992000,'guardstory':1700993000,'guardhunt':1700994000}[mode] + width
 
 async def main():
     async with AsyncSessionLocal() as db:
@@ -50,9 +50,9 @@ async def main():
             char.appearance={"preset":os.environ.get("SHRON_UI126_PRESET","preset_f_scout_0")}
         char.hp, char.stamina = (4 if width == 320 and mode=="hunt" else 85), 85
         char.pos_x, char.pos_y = 185/540, 765/960
-        if mode == "wolfstory":
+        if mode in {"wolfstory", "guardstory"}:
             ridge = ridge067.initial("restore")
-            ridge.update(step="watch", away=True, encounter="slope_wolf", checkpoint="watch",
+            ridge.update(step="watch", away=True, encounter="slope_wolf" if mode == "wolfstory" else "boundary_guard", checkpoint="watch",
                          clues=list(ridge067.CLUES))
             char.narrative={**char.narrative,ridge067.KEY:ridge}
             char.status=CharacterStatus.EXPEDITION

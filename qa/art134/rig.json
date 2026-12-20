@@ -1,0 +1,19 @@
+{
+ "version":1,"id":"boundary_guard","canvas":[540,340],"ground":[300,260],"root":[305,155],"neck":[294,92],
+ "parts":{
+  "head":[257,27,84,86],"torso":[260,77,90,98],"pelvis":[268,142,77,57],
+  "arm_near":[323,79,44,105],"arm_far":[238,82,40,103],"hand_near_grip":[327,151,35,43],"hand_far":[237,160,29,39],
+  "leg_near":[313,168,41,83],"leg_far":[263,166,35,79],"foot_near":[314,229,45,31],"foot_far":[255,226,40,29],
+  "pauldron_near":[322,75,47,45],"pauldron_far":[241,78,43,41],
+  "chainmail":[281,156,40,49]
+ },
+ "chains":{
+  "nearLeg":{"layer":"leg_near","joint":[[330,171],[340,206],[332,242]],"ankle":[332,242],"foot":[333,260]},
+  "farLeg":{"layer":"leg_far","joint":[[280,170],[279,207],[274,238]],"ankle":[274,238],"foot":[271,255]},
+  "nearArm":{"layer":"arm_near","joint":[[337,91],[349,132],[345,167]]},
+  "farArm":{"layer":"arm_far","joint":[[262,96],[250,132],[251,171]]},
+  "mail":{"layer":"chainmail","joint":[[300,158],[301,176],[304,199]]}
+ },
+ "anchors":{"nearShoulder":[337,90],"farShoulder":[261,91],"closeWrist":[347,184],"grip":[342,166],"farWrist":[251,172]},
+ "stakeGrip":[0.72,0.42],"eyes":[[280,58],[296,58]],"runes":[302,113]
+}

@@ -1,5 +1,6 @@
-import {wolfReady133} from "./WolfActor133";
-import {wolfCue133,wolfVictoryHold133,type WolfCue133} from "./wolf133";
+import {borderVictoryHold134,isRidgeLive134,ridgeCue134} from "./border134";
+import {ridgeAtlasReady134} from "./WolfActor133";
+import {wolfVictoryHold133,type WolfCue133} from "./wolf133";
 import {RidgeHero126} from "../combat061/RidgeHero126";
 import {ridgeLook126,type DisplayKit118} from "../combat061/equipment118";
 import type {Battle as MireBattle} from "../combat061/api";
@@ -55,7 +56,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const [wolfEnding,setWolfEnding]=useState<{revision:number;battle:Battle}>();
   useEffect(()=>{
     if(!wolfEnding)return;
-    const t=window.setTimeout(()=>setWolfEnding(undefined),wolfVictoryHold133);
+    const t=window.setTimeout(()=>setWolfEnding(undefined),wolfEnding.battle.enemy.id==="boundary_guard"?borderVictoryHold134:wolfVictoryHold133);
     return()=>window.clearTimeout(t);
   },[wolfEnding]);
   const weapon=useGameStore(store=>store.snapshot?.me.inventory.find(item=>item.equipped_slot==="MAIN_HAND"&&item.quantity>0));
@@ -86,11 +87,12 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
          setCombatCue({revision:updated.revision,action,pulses:ridgePulses098("ridge:"+updated.revision,s.battle,updated.battle)});
        }else setCombatCue(undefined);
        const confirmed=updated.applied&&updated.revision===s.revision+1;
-       const outcome=updated.outcome?.enemyId==="slope_wolf"?updated.outcome.kind:undefined;
-       const victory=outcome==="victory"&&s.battle?.enemy.id==="slope_wolf";
-       setWolfCue(wolfCue133(s.battle,updated.battle??undefined,updated.revision,confirmed,performance.now(),
+       const foe=s.battle?.enemy.id;
+       const outcome=isRidgeLive134(foe)&&updated.outcome?.enemyId===foe?updated.outcome.kind:undefined;
+       const victory=outcome==="victory"&&isRidgeLive134(foe)&&ridgeAtlasReady134(foe);
+       setWolfCue(ridgeCue134(s.battle,updated.battle??undefined,updated.revision,confirmed,performance.now(),
          outcome==="victory"||outcome==="defeat"||outcome==="retreat"?outcome:undefined,action));
-       setWolfEnding(confirmed&&victory&&s.battle&&wolfReady133()
+       setWolfEnding(confirmed&&victory&&s.battle
         ?{revision:updated.revision,battle:{...s.battle,status:"victory",enemy:{...s.battle.enemy,hp:0},
           player:{...s.battle.player,...(updated.vitals?{hp:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
         :undefined);
