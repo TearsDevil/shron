@@ -126,8 +126,9 @@ try{
      const opened=await act(path,action("side123:open"),"side123:open");
      assert.equal(opened.edge.event.id,"EVT_123_CHARCOAL_WHISTLE_1");
      await page.reload({waitUntil:"domcontentloaded"});
-     await page.getByText("Три коротких свиста",{exact:true}).waitFor();
      const scene=page.locator('[data-event-id="EVT_123_CHARCOAL_WHISTLE_1"]');
+     await scene.locator("h2").waitFor();
+     assert.equal(await scene.locator("h2").innerText(),"Три коротких свиста");
      await validateImage(scene.locator("figure img"));
      const paid="side123:charcoal_whistle:0:silence";
      await geometry(action(paid));
