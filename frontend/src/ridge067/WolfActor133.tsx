@@ -1,0 +1,126 @@
+import {useEffect,useRef,useState,type ReactNode} from "react";
+import {acceptWolf133,wolfCanvas133,wolfPose133,type WolfAtlas133,type WolfCue133} from "./wolf133";
+import "./wolf133.css";
+
+const path="/assets/live133/";
+const enabled133=import.meta.env?.VITE_SHRON_WOLF133==="1";
+const {width:W,height:H,groundX:GX,groundY:GY}=wolfCanvas133;
+let painters=0;
+export const wolfReady133=()=>painters>0;
+type Network=EventTarget&{saveData?:boolean;effectiveType?:string};
+
+async function loadPage133(src:string,signal:AbortSignal){
+ const r=await fetch(path+src,{signal});
+ if(!r.ok||!r.headers.get("content-type")?.startsWith("image/webp"))throw Error("Wolf atlas unavailable");
+ const bitmap=await createImageBitmap(await r.blob());
+ if(signal.aborted||bitmap.width>3072||bitmap.height>3072){bitmap.close();throw Error("Wolf atlas size");}
+ return bitmap;
+}
+
+export function WolfActor133({fallback,cue,intent,fallen=false}:{
+ fallback:ReactNode;cue?:WolfCue133;intent?:string;fallen?:boolean;
+}){
+ const ref=useRef<HTMLCanvasElement>(null), props=useRef({cue,intent,fallen});
+ props.current={cue,intent,fallen};
+ const [painted,show]=useState(false);
+ const [policy,setPolicy]=useState(false);
+ useEffect(()=>{
+  if(!enabled133)return;
+  const media=matchMedia("(prefers-reduced-motion: reduce)");
+  const net=(navigator as Navigator&{connection?:Network}).connection;
+  const check=()=>setPolicy(!media.matches&&!net?.saveData&&!["2g","slow-2g"].includes(net?.effectiveType??""));
+  check();media.addEventListener("change",check);net?.addEventListener?.("change",check);
+  return()=>{media.removeEventListener("change",check);net?.removeEventListener?.("change",check)};
+ },[]);
+ useEffect(()=>{
+  const canvas=ref.current, ctx=canvas?.getContext("2d",{alpha:true});
+  if(!policy||!canvas||!ctx)return;
+  const controller=new AbortController(), {signal}=controller;
+  let timeout=0;
+  let closed=false;
+  let frame=0,started=false,ready=false,blockedCue:number|undefined,last=0;
+  let previous:unknown, entry:WolfCue133|undefined;
+  let wasHidden=document.hidden;
+  const pages:ImageBitmap[]=[];
+  let atlas:WolfAtlas133;
+  const dispose=()=>{
+   if(frame)cancelAnimationFrame(frame);
+   frame=0;
+   if(ready){ready=false;painters--;}
+   if(!signal.aborted)controller.abort();
+   for(const p of pages)p?.close();
+   pages.length=0;
+   delete canvas.dataset.wolfClip;
+  };
+  const failed=()=>{dispose();if(!closed)show(false);};
+  timeout=window.setTimeout(failed,7000);
+  const paint=(now:number)=>{
+   frame=0;
+   if(signal.aborted||document.hidden||!started)return;
+   try{
+    if(!last||now-last>=20){
+     last=now;
+     const c=props.current, cue=c.cue?.revision!==blockedCue?c.cue:undefined;
+     const [clip,t]=wolfPose133(atlas,cue,cue?now-(cue.revision===entry?.revision?entry.at:cue.at):now,c.intent,c.fallen);
+     const list=atlas.clips[clip].frames;
+     let row=list[0];
+     for(const f of list){if(f[0]>t+.0001)break;row=f;}
+     if(row!==previous){
+      const [,i,x,y,w,h,dx,dy]=row;
+      ctx.clearRect(0,0,W,H);
+      ctx.drawImage(pages[i],x,y,w,h,GX+dx,GY+dy,w,h);
+      previous=row;
+     }
+     canvas.dataset.wolfClip=clip;
+     if(!ready){ready=true;painters++;show(true);}
+    }
+    frame=requestAnimationFrame(paint);
+   }catch{failed();}
+  };
+  const pause=()=>{
+   if(document.hidden){
+    wasHidden=true;blockedCue=props.current.cue?.revision;
+    if(frame)cancelAnimationFrame(frame);frame=0;
+   }else{
+    if(wasHidden){wasHidden=false;blockedCue=props.current.cue?.revision;}
+    if(started&&!frame&&!signal.aborted)frame=requestAnimationFrame(paint);
+   }
+  };
+  document.addEventListener("visibilitychange",pause);
+  void (async()=>{
+   const r=await fetch(path+"foe.json",{signal});
+   if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("Wolf manifest unavailable");
+   const m:unknown=await r.json();
+   if(!acceptWolf133(m))throw Error("Invalid wolf atlas");
+   await Promise.all(m.pages.map(async(p,i)=>{
+    const image=await loadPage133(p.src,signal);
+    if(signal.aborted){image.close();throw Error("Wolf atlas cancelled");}
+    pages[i]=image;
+   }));
+   if(signal.aborted)return;
+   if(Object.values(m.clips).some(clip=>clip.frames.some(([,i,x,y,w,h])=>x+w>pages[i].width||y+h>pages[i].height)))throw Error("Wolf atlas bounds");
+   atlas=m;
+   // Match the visible width of the accepted static wolf (426 of its 512px
+   // slot), not the width of the full animation canvas.
+   const visibleWidth=Math.max(...m.clips.idle.frames.map(r=>r[4]));
+   if(visibleWidth<160||visibleWidth>480)throw Error("Wolf atlas size");
+   const widthFactor=449/visibleWidth;
+   canvas.style.setProperty("--wolf-width-multiplier",String(widthFactor));
+   // If the player just accepted a new encounter while the pack loaded,
+   // allow its one-shot entrance to start when the first frame is available.
+   // A restored encounter, a background tab, or a later turn cannot do this.
+   const c=props.current.cue;
+   const now=performance.now();
+   if(c?.clips[0]==="approach"&&c.clips[1]==="roar"&&now-c.at<3500&&!wasHidden)entry={...c,at:now};
+   started=true;
+   if(document.hidden)blockedCue=props.current.cue?.revision;
+   pause();
+  })().catch(()=>{if(!signal.aborted)failed();}).finally(()=>clearTimeout(timeout));
+  return()=>{closed=true;clearTimeout(timeout);document.removeEventListener("visibilitychange",pause);dispose();show(false);};
+ },[policy]);
+ return <>
+  {(!policy||!painted)&&fallback}
+  <canvas ref={ref} width={W} height={H} className="ridge-sprite ridge-sprite-wolf ridge-wolf133"
+   data-live-wolf={policy&&painted?"slope_wolf":undefined} hidden={!policy||!painted} aria-hidden="true"/>
+ </>;
+}

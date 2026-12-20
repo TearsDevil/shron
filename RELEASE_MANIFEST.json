@@ -1,11 +1,11 @@
 {
-  "version": "0.7.29",
-  "name": "Мастерство выжившего",
+  "version": "0.7.30",
+  "name": "Крутовой волк",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.28",
-  "baseline_candidate": "50f1e7ebabbde8cd91cdd1e33bcef867ef469ca7",
-  "changes": "Семь ремёсел: полевые приёмы, учебные рецепты, советы жителей и прогресс в карточке. Без миграций и сюжетных требований.",
+  "requires": "0.7.29",
+  "baseline_candidate": "2d2d9cf202e030d8d5dbd07778665e9239f419f6",
+  "changes": "Четвероногая анимация Крутового волка в существующих боях Сухого Кряжа. Боевые правила и сохранения без изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

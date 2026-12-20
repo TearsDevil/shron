@@ -1,0 +1,21 @@
+{
+ "version":1,"id":"slope_wolf","facing":"left","canvas":[540,340],"ground":[300,260],
+ "front":[263,152],"rear":[341,154],"neck":[226,145],"head":[220,144],"tail":[381,153],
+ "plates":{
+  "head_closed":[169,103,103,100],"head_open":[169,101,103,106],
+  "neck_ruff":[214,103,109,88],"torso_front":[231,106,108,87],"torso_rear_pelvis":[294,113,108,81],
+  "ruff_fur":[219,95,113,85],"ear_near":[221,101,27,36],"ear_far":[180,109,23,31],
+  "tail":[379,146,69,62],
+  "leg_front_near":[244,151,40,96],"leg_front_far":[211,149,35,91],
+  "leg_hind_near":[352,153,37,93],"leg_hind_far":[319,153,36,81],
+  "paw_front_near":[251,231,24,29],"paw_front_far":[208,224,22,28],
+  "paw_hind_near":[362,233,22,25],"paw_hind_far":[314,219,21,24]
+ },
+ "earNear":[237,130],"earFar":[197,134],
+ "legs":{
+  "front_far":{"joints":[[228,158],[231,190],[222,232]],"ankle":[222,232],"ground":[219,252],"parent":"front","phase":0.50},
+  "hind_far":{"joints":[[337,160],[340,192],[328,226]],"ankle":[328,226],"ground":[324,243],"parent":"rear","phase":0.23},
+  "front_near":{"joints":[[260,161],[271,197],[263,240]],"ankle":[263,240],"ground":[262,260],"parent":"front","phase":0.00},
+  "hind_near":{"joints":[[372,163],[376,197],[374,241]],"ankle":[374,241],"ground":[374,258],"parent":"rear","phase":0.72}
+ }
+}

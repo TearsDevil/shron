@@ -1,3 +1,5 @@
+import {WolfActor133} from "./WolfActor133";
+import type {WolfCue133} from "./wolf133";
 import {useState,type CSSProperties} from "react";
 import manifest from "./art/manifest.json";
 import p2 from "./art/manifest-p2.json";
@@ -38,7 +40,7 @@ function Figure({code,name,showFailure=false}:{code:Sprite;name:string;showFailu
  return <img className={`ridge-sprite ridge-sprite-${name}`} src={sprites[code]} width={w} height={h}
   style={style} onError={()=>setFailed(true)} alt="" decoding="async" loading="lazy"/>;
 }
-export function RidgeTerrain({step,enemy,sheltered,strongWind=false}:{step:string;enemy?:{id:string;phase?:{number:number}};sheltered?:boolean;strongWind?:boolean}){
+export function RidgeTerrain({step,enemy,sheltered,strongWind=false,wolfCue,wolfFallen=false}:{step:string;enemy?:{id:string;phase?:{number:number};intent?:{id?:string}};sheltered?:boolean;strongWind?:boolean;wolfCue?:WolfCue133;wolfFallen?:boolean}){
  if(!enemy&&!["ascent","markers","witness","watch","tower","tower_prep","decision","return"].includes(step))return null;
  const tower=["tower","tower_prep","decision"].includes(step)||enemy?.id==="deaf_bellringer";
  // Phase III retains the visually accepted second pose; the authoritative
@@ -53,7 +55,9 @@ export function RidgeTerrain({step,enemy,sheltered,strongWind=false}:{step:strin
    {step==="markers"&&<Figure code="ridge_marker_true_a" name="marker"/>}
    {step==="tower_prep"&&<img className="ridge-portrait-p2" src={portrait} width={84} height={84} alt="" decoding="async" loading="lazy"/>}
    {strongWind&&<img className="ridge-fx-wind" src={wind} width={512} height={256} alt="" decoding="async" loading="lazy"/>}
-   {current?<Figure key={current[0]} code={current[0]} name={current[1]} showFailure={!!enemy}/>:enemy&&<i className="ridge-arena-unknown">◇</i>}
+   {step==="battle"&&enemy?.id==="slope_wolf"
+    ?<WolfActor133 cue={wolfCue} intent={enemy.intent?.id} fallen={wolfFallen} fallback={<Figure code="ridge_foe_wolf" name="wolf" showFailure/>}/>
+    :current?<Figure key={current[0]} code={current[0]} name={current[1]} showFailure={!!enemy}/>:enemy&&<i className="ridge-arena-unknown">◇</i>}
  </div>;
 }
 export function RidgeTrophy(){return <img className="ridge-trophy-icon" src={trophy} width={48} height={48} alt="" decoding="async" loading="lazy"/>}
