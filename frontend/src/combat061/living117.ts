@@ -3,7 +3,7 @@ import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 
 type Side="hero"|"foe";
-export type LiveEnemy119="bog_wraith"|"mavka";
+export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech";
 type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall";
 type Row=[number,number,number,number,number,number,number,number];
 type Manifest={version:number;profile?:string;sourceCount?:number;complete?:boolean; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
@@ -15,10 +15,11 @@ export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
 const assets=new Map<string,Promise<Pack|null>>();
 const loaded=new Set<string>();
 export const mavka119=import.meta.env?.VITE_SHRON_MAVKA119==="1";
+export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
 const cacheKey=(side:Side,enemy:LiveEnemy119="bog_wraith")=>side==="foe"?"foe:"+enemy:"hero";
 export const live117Ready=(side:Side,enemy:LiveEnemy119="bog_wraith")=>visual117&&loaded.has(cacheKey(side,enemy));
-export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119):LiveEnemy119|undefined=>
- enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":undefined;
+export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121):LiveEnemy119|undefined=>
+ enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":undefined;
 export function liveEnemyReady119(id?:string){
  const enemy=liveEnemy119(id);
  return !!enemy&&live117Ready("foe",enemy);
@@ -31,6 +32,10 @@ export function acceptMavka119(f:Pick<Manifest,"version"|"profile"|"sourceCount"
 
 // Artwork shows plain clothes and one specific, unbroken club. Unknown gear,
 // a shield, armour, another weapon, or a different body retains the old rig.
+export function acceptLeech121(f:Pick<Manifest,"version"|"profile"|"sourceCount"|"complete"|"clips">){
+ return f.version===1&&f.profile==="pilot_leech"&&f.sourceCount===18&&f.complete===true&&
+  !!f.clips&&mavkaClips.every(k=>Number.isFinite(f.clips[k]?.duration)&&f.clips[k].duration>0&&f.clips[k]?.frames?.length>1);
+}
 export function live117Eligible(hero:HeroIdentity,battle?:Battle){
  const weaponCondition=battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition;
  return hero.model==="male"&&hero.weapon==="knotted_cudgel"&&!hero.shield&&
@@ -40,14 +45,14 @@ export function live117Eligible(hero:HeroIdentity,battle?:Battle){
 
 export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith"){
  const keyId=cacheKey(side,enemy);
- const alternate=side==="foe"&&enemy==="mavka";
- if(alternate&&!mavka119)return Promise.resolve(null);
- const dir=alternate?"/assets/live119/":"/assets/live117/";
+ const alternate=side==="foe"&&enemy==="mavka", leech=side==="foe"&&enemy==="pilot_leech";
+ if((alternate&&!mavka119)||(leech&&!leech121))return Promise.resolve(null);
+ const dir=leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
  if(!assets.has(keyId))assets.set(keyId,(async()=>{
   const r=await fetch(dir+side+".json",{signal:AbortSignal.timeout(7000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
-  if((alternate&&!acceptMavka119(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
+  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
   const pages=await Promise.all(file.pages.map(p=>load(dir+p.src)));
   if(pages.some(x=>!x))return null;
@@ -74,10 +79,11 @@ export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
  const heal=e.some(x=>x.type==="heal"&&x.target==="player"&&(x.amount??0)>0);
  // Only confirmed drain during the existing curse action can add its visual beat.
  const curse=enemy==="mavka"&&c?.intent==="heavy"&&e.some(x=>x.type==="stamina"&&x.target==="player"&&x.source==="curse"&&(x.amount??0)>0);
- const response=taken||defend||curse;
+ const poison=enemy==="pilot_leech"&&c?.intent==="heavy"&&e.some(x=>x.type==="poison"&&x.target==="player"&&x.source==="enemy"&&(x.after??0)>0);
+ const response=taken||defend||curse||poison;
  const isAttack=c?.action==="attack"||c?.action==="heavy";
  const hero=(isAttack?c.action:c?.action==="guard"||c?.action==="dodge"?c.action:undefined) as ClipName|undefined;
- return {hero,hit,taken,defend,heal,response,isAttack,curse,
+ return {hero,hit,taken,defend,heal,response,isAttack,curse,poison,
   counter:(c?.intent==="heavy"?"heavy":"incoming") as ClipName};
 }
 const rate=2.65;
@@ -95,6 +101,7 @@ export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,termin
  const phaseFoe=foeClip==="fall"?resolvedMs-foeDeath:foeClip==="heavy"||foeClip==="incoming"?resolvedMs-counter:foeClip==="hurt"?resolvedMs-strike:resolvedMs;
  return {hero:heroClip as ClipName,foe:foeClip as ClipName,phaseHero,phaseFoe,
   flash:p.hit?resolvedMs-strike:Infinity,counterFlash:p.taken||p.defend||p.curse?resolvedMs-counter-reply:Infinity,
+  poisonFlash:p.poison?resolvedMs-counter-reply:Infinity,
   healFlash:p.heal?resolvedMs:Infinity,heavy:c?.action==="heavy"};
 }
 export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean){

@@ -57,7 +57,7 @@ async def main():
             state=mire063.initial()
             state.update(status="prepare", episode="sluice", atHut=False, activeEnemy=mire063.BOSS,
                          clues=sorted(mire063.REQUIRED), discovered=True, defeated=["bog_wraith"])
-            if os.environ.get("SHRON_UI119") == "1":
+            if os.environ.get("SHRON_UI119") == "1" or os.environ.get("SHRON_UI121") == "1":
                 state.update(status="investigation", episode="backwater", activeEnemy=None, discovered=False)
             raw={**char.narrative,mire063.KEY:state}
             raw.pop(ridge067.KEY,None)

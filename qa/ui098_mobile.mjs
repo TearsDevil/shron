@@ -124,14 +124,32 @@ try{
    await map.locator("[data-hunt-region=mire]").click();
    await phase("idle").waitFor();
    const selected119=process.env.SHRON_UI119==="1";
-   await scene.locator(selected119?"[data-hunt-enemy=mavka]":"[data-hunt-enemy=bog_wraith]").click();
+   const selected121=process.env.SHRON_UI121==="1";
+   await scene.locator(selected121?"[data-hunt-enemy=pilot_leech]":selected119?"[data-hunt-enemy=mavka]":"[data-hunt-enemy=bog_wraith]").click();
    await scene.getByRole("button",{name:/^Взять: .*повязка/i}).first().click();
    await action("start");await phase("tracks").waitFor();
    let battle=await action("cautious");await phase("active").waitFor();
    const rev=battle.revision;
    await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
    assert.equal((await read(path)).revision,rev,"restore combat after app reload");
-   if(selected119){
+   if(selected121){
+     assert.equal(battle.combat.enemy.id,"pilot_leech");
+     const rig=page.locator('.combat-stage-host[data-live117~="piyavochnik"]');
+     await rig.waitFor({timeout:20000});
+     await geometry(button("guard"));
+     for(let round=0;round<4&&battle.combat.enemy.intent.id!=="heavy";round++)battle=await action("guard");
+     assert.equal(battle.combat.enemy.intent.id,"heavy");
+     const hit=await action("attack");
+     assert.equal(hit.revision,battle.revision+1);
+     assert.ok(hit.combat.turnEvents.some(e=>e.type==="poison"&&e.after===2&&e.source==="enemy"));
+     await page.route("**/assets/live121/**",r=>r.abort());
+     await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
+     await scene.locator(".combat-stage canvas").waitFor();
+     assert.equal((await read(path)).revision,hit.revision);
+     assert.equal(await rig.count(),0);
+     assert.equal((await action("guard")).revision,hit.revision+1);
+     watches.push({scene:"leech-hunt",result:"confirmed poison, restore and art fallback"});
+   }else if(selected119){
      assert.equal(battle.combat.enemy.id,"mavka");
      const rig=page.locator('.combat-stage-host[data-live117~="mavka"]');
      await rig.waitFor({timeout:20000});
@@ -286,16 +304,32 @@ try{
  try{
    await page.goto(origin,{waitUntil:"domcontentloaded"});
    const selected119=process.env.SHRON_UI119==="1";
-   if(selected119){
-     const choice=pane.locator('[data-choice="listen_mavka"]');
+   const selected121=process.env.SHRON_UI121==="1";
+   if(selected119||selected121){
+     const key=selected121?"probe_silt":"listen_mavka";
+     const choice=pane.locator('[data-choice="'+key+'"]');
      await choice.waitFor();
-     assert.equal((await act(path,choice,"listen_mavka")).status,"prepare");
+     assert.equal((await act(path,choice,key)).status,"prepare");
    }
    const fight=pane.locator('[data-choice="fight"]');
    await fight.waitFor();
    let battle=await act(path,fight,"fight");
    assert.equal(battle.status,"combat");
-   if(selected119){
+   if(selected121){
+     assert.equal(battle.combat.enemy.id,"pilot_leech");
+     const rig=page.locator('.combat-stage-host[data-live117~="piyavochnik"]');
+     await rig.waitFor({timeout:20000});
+     await geometry(button("guard"));
+     for(let round=0;round<4&&battle.combat.enemy.intent.id!=="heavy";round++)battle=await act(path,button("guard"),"guard");
+     assert.equal(battle.combat.enemy.intent.id,"heavy");
+     const guarded=await act(path,button("guard"),"guard");
+     assert.equal(guarded.revision,battle.revision+1);
+     assert.ok(guarded.combat.turnEvents.some(e=>e.type==="block"));
+     assert.ok(!guarded.combat.turnEvents.some(e=>e.type==="poison"&&e.source==="enemy"));
+     await page.reload({waitUntil:"domcontentloaded"});await rig.waitFor({timeout:20000});
+     assert.equal((await read(path)).revision,guarded.revision);
+     watches.push({scene:"leech-story",result:"real story path; guard prevents poison; state restores"});
+   }else if(selected119){
      assert.equal(battle.combat.enemy.id,"mavka");
      const rig=page.locator('.combat-stage-host[data-live117~="mavka"]');
      await rig.waitFor({timeout:20000});
