@@ -89,12 +89,13 @@ export const useGameStore = create<GameStore>((set, get) => {
     wsInstance = ws;
     let heartbeat:number|undefined;
     let read:AbortController|undefined;
+    let queuedLetters:Letter[]=[];
     const effects=new Map<string,number>();
     const clearEffects=()=>{
       for(const id of effects.values())window.clearTimeout(id);
       effects.clear();
     };
-    const clearJobs=()=>{read?.abort();window.clearInterval(heartbeat);heartbeat=undefined;clearEffects();};
+    const clearJobs=()=>{read?.abort();read=undefined;window.clearInterval(heartbeat);heartbeat=undefined;clearEffects();};
     const later=(key:string,action:()=>void,ms:number)=>{
       window.clearTimeout(effects.get(key));
       effects.set(key,window.setTimeout(()=>{effects.delete(key);action();},ms));
@@ -144,7 +145,9 @@ export const useGameStore = create<GameStore>((set, get) => {
         missed ||= Boolean(read||effects.size);
         ping();clearJobs();
       }else if(ws.readyState===WebSocket.OPEN){
-        heartbeatStart();if(missed){missed=false;void refresh();}
+        heartbeatStart();
+        if(queuedLetters.length){receive(queuedLetters);queuedLetters=[];}
+        if(missed){missed=false;void refresh();}
       }
     };
     const unsubscribe=subscribeForeground136(activity);
@@ -157,7 +160,14 @@ export const useGameStore = create<GameStore>((set, get) => {
       try {
         if(wsInstance!==ws)return;
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
-        if(!isForeground136()){missed ||= msg.type!=="PONG";return;}
+        if(!isForeground136()){
+          // Preserve letters received during a short minimize without rendering
+          // them or forcing a reconnect. Longer pauses reload server history.
+          if(msg.type==="LETTERS")queuedLetters=(msg.payload as {lines:Letter[]}).lines.slice(-50);
+          else if(msg.type==="LETTER")queuedLetters=[...queuedLetters,msg.payload as Letter].slice(-50);
+          else missed ||= msg.type!=="PONG";
+          return;
+        }
         if (msg.type === "HUT_SNAPSHOT") {
           set({ snapshot: msg.payload as HutSnapshot });
         } else if(msg.type==="LETTERS")receive((msg.payload as {lines:Letter[]}).lines);
