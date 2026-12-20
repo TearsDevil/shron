@@ -153,10 +153,11 @@ def raster(p,new):
  return Image.fromarray(q,'RGBA'),tuple(mn)
 cloth={l['bone'] for l in RIG['layers'] if l.get('variant')=='cloth'}
 stack=sorted([l for l in RIG['layers'] if l.get('variant')=='cloth' or (not l.get('variant') and l['bone'] not in cloth)],key=lambda l:l['z'])
-def render(p,new,armed=False):
- canvas=Image.new('RGBA',(FW,FH),(28,41,34,255))
+def render(p,new,armed=False, *, background=None, override=None):
+ canvas=Image.new('RGBA',(FW,FH),(28,41,34,255)) if background is None else background.copy()
  for l in stack:
   b=l['bone']
+  if override is not None and override(canvas,l,p):continue
   if b==EL:continue
   if b==SH:
    img,at=raster(p,new);canvas.alpha_composite(img,at);continue
@@ -277,17 +278,18 @@ def frame(i):
  banner(c,(22,761),p['label'],20,'#9bdbca',True)
  banner(c,(567,761),'Те же кости, движение и масштаб',19,'#d4d7bf')
  return c
-if sys.argv[1]=='preview':
- for i in [0,20,40,60,90,120,143,169]:
-  frame(i).save('/tmp/109-frame-%s.jpg'%i,quality=92)
-else:
- with subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1120x798','-r','20','-i','-','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(ROOT/'shron-109-arm-comparison.mp4')],stdin=subprocess.PIPE) as en:
-  cache={}
-  for i,p in enumerate(POSES):
-   if p.get('still',False):
-    if p['label'] not in cache:cache[p['label']]=frame(i).tobytes()
-    f=cache[p['label']]
-   else:f=frame(i).tobytes()
-   en.stdin.write(f)
-  en.stdin.close()
-  if en.wait():raise SystemExit('ffmpeg failed')
+if __name__ == '__main__':
+ if sys.argv[1]=='preview':
+  for i in [0,20,40,60,90,120,143,169]:
+   frame(i).save('/tmp/109-frame-%s.jpg'%i,quality=92)
+ else:
+  with subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1120x798','-r','20','-i','-','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(ROOT/'shron-109-arm-comparison.mp4')],stdin=subprocess.PIPE) as en:
+   cache={}
+   for i,p in enumerate(POSES):
+    if p.get('still',False):
+     if p['label'] not in cache:cache[p['label']]=frame(i).tobytes()
+     f=cache[p['label']]
+    else:f=frame(i).tobytes()
+    en.stdin.write(f)
+   en.stdin.close()
+   if en.wait():raise SystemExit('ffmpeg failed')
