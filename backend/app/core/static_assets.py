@@ -1,12 +1,14 @@
-"""Only build-proven content-addressed JS/WebP get an immutable lease."""
+"""Only build-proven content-addressed JS/CSS/WebP get an immutable lease."""
 import json
 import re
 from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
 
+_ART = re.compile(r"(?:live(?:117|118|119|121|126|127)|world078-private|travel081-private|inventory080-private|041|0510|0511|0512|0519|052|0520|055|056|057|071)/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|svg|json)")
+
 # Vite appends its content hash, not a public directory's version label.
-_HASHED = re.compile(r"assets/[A-Za-z0-9._-]+-[A-Za-z0-9_-]{8}\.(?:js|webp)")
+_HASHED = re.compile(r"assets/[A-Za-z0-9._-]+-[A-Za-z0-9_-]{8}\.(?:js|css|webp)")
 
 
 def _hashed_build_assets(dist: Path) -> frozenset[str]:
@@ -22,7 +24,8 @@ def _hashed_build_assets(dist: Path) -> frozenset[str]:
             continue
         main = entry.get("file")
         assets = entry.get("assets")
-        for path in [main, *(assets if isinstance(assets, list) else [])]:
+        css = entry.get("css")
+        for path in [main, *(assets if isinstance(assets, list) else []), *(css if isinstance(css, list) else [])]:
             if isinstance(path, str) and _HASHED.fullmatch(path):
                 files.add(path.removeprefix("assets/"))
     return frozenset(files)
@@ -40,6 +43,10 @@ class BuildAssets(StaticFiles):
             response.headers["Content-Type"] = "image/webp"
         if path in self.immutable_paths and response.status_code in {200, 206, 304}:
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif response.status_code in {200, 206, 304} and _ART.fullmatch(path):
+            # Version-labelled public art is not content-addressed. Bound freshness
+            # so replacements or a rollback do not leave long-lived stale assets.
+            response.headers["Cache-Control"] = "public, max-age=300, must-revalidate"
         return response
 
 

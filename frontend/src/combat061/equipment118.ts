@@ -79,7 +79,11 @@ export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture
    })};
   }
   return pack["blunt-idle"]?pack:null;
- })().catch(()=>null));
+ })().catch(()=>null).then(pack=>{
+  // A transient failure should not disable the atlas for the entire session.
+  if(!pack)cached.delete(path);
+  return pack;
+ }));
  return cached.get(path)!;
 }
 export function frame118(pack:Wardrobe118,family:Family118,pose:string,ms:number,reduced:boolean){

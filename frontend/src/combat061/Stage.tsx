@@ -339,7 +339,9 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      };
      app.ticker.maxFPS=36;
      app.ticker.add(tick);
-     stop=()=>{window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);app.destroy(true,{children:true})};
+     const visibility=()=>{if(document.hidden)app.stop();else app.start();};
+     document.addEventListener("visibilitychange",visibility);visibility();
+     stop=()=>{document.removeEventListener("visibilitychange",visibility);window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);app.destroy(true,{children:true})};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
    return()=>{closed=true;stop()};

@@ -1,3 +1,4 @@
+import {wantsEquipment,resetEquipment} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import {inventoryTheme, inventoryArt, isStoryTrophy} from "./InventoryArt080";
 import "../styles/treasures074.css";
@@ -143,13 +144,6 @@ export const MapModal: React.FC = () => {
     </div>
   );
 };
-// Consumed after the existing bag mounts, so StrictMode can render twice
-// without losing the requested initial section.
-let equipment093=false;
-export function openEquipment093(){
-  equipment093=true;
-  useGameStore.getState().setActiveModal("BAG");
-}
 const itemSlots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь"};
 const packCategories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы",RIDDLE:"Береста",QUEST:"Сюжетные",HUNT_TROPHY:"Трофеи"};
 const categoryArt:Record<string,string>={HUNT_TROPHY:"wolf_fang",RESOURCE:"dry_branch",WEAPON:"knotted_cudgel",ARMOR:"bast_lapti",TOOL:"bone_hook",CONSUMABLE:"field_wrap"};
@@ -184,8 +178,8 @@ export const BagModal: React.FC = () => {
   const inspection=React.useRef<HTMLDivElement>(null);
   const selectionSource=React.useRef<HTMLElement|null>(null);
   useEffect(()=>{if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected]);
-  const [gear,wear]=useState(()=>equipment093);
-  useEffect(()=>{equipment093=false},[]);
+  const [gear,wear]=useState(wantsEquipment);
+  useEffect(resetEquipment,[]);
   const [busy,lock]=useState(false);
   const pending=React.useRef(false);
   const [category,setCategory]=useState("");

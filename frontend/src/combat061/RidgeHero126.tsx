@@ -31,7 +31,9 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
    root.append(app.canvas);
    app.canvas.addEventListener("webglcontextlost",hide);
    app.canvas.addEventListener("webglcontextrestored",show);
-   release=()=>{app.canvas.removeEventListener("webglcontextlost",hide);app.canvas.removeEventListener("webglcontextrestored",show);app.destroy(true,{children:true})};
+   const visibility=()=>{if(document.hidden)app.stop();else app.start();};
+   document.addEventListener("visibilitychange",visibility);visibility();
+   release=()=>{document.removeEventListener("visibilitychange",visibility);app.canvas.removeEventListener("webglcontextlost",hide);app.canvas.removeEventListener("webglcontextrestored",show);app.destroy(true,{children:true})};
    const clothing={body:new p.Sprite(p.Texture.EMPTY),weapon:new p.Sprite(p.Texture.EMPTY),
      shield:new p.Sprite(p.Texture.EMPTY),hand:new p.Sprite(p.Texture.EMPTY)};
    const shade=new p.Graphics().ellipse(0,0,23,5).fill({color:0x101610,alpha:.52});
