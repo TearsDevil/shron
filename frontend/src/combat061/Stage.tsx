@@ -295,7 +295,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        }
        if(heroLive)actor.visible=false;
        creature.visible=!foeLive;
-       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":"bolotnik"):"");
+       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
        if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
        livingFx.clear();
        if(heroLive||foeLive){
@@ -326,8 +326,10 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
          }
          if(foePack){
            const foeAge=clock(timing.phaseFoe);
-           paintLiving117(movingFoe,foePack,timing.foe,(foe119==="mavka"||foe119==="pilot_leech")&&timing.foe==="idle"?foeAge*.25:foeAge,ox,oy,k,reduce.matches);
-           creatureShade.position.set(ox+(foe119==="mavka"?582:foe119==="pilot_leech"?602:608)*k,oy+579*k);
+           const foePose=foe119==="pilot_marsh_hunter"&&current.warning&&timing.foe!=="fall"&&
+             (!current.livingCue||elapsed>1700)?"ready":timing.foe;
+           paintLiving117(movingFoe,foePack,foePose,(foe119==="mavka"||foe119==="pilot_leech")&&timing.foe==="idle"?foeAge*.25:foeAge,ox,oy,k,reduce.matches);
+           creatureShade.position.set(ox+(foe119==="mavka"?582:foe119==="pilot_leech"?602:foe119==="pilot_marsh_hunter"?611:608)*k,oy+(foe119==="pilot_marsh_hunter"?581:579)*k);
          }
          pulse(timing.flash,foeLive?ox+(timing.heavy?571:577)*k:x-17,foeLive?oy+415*k:onGround-h*.19,0xf6be79);
          pulse(timing.counterFlash,heroLive?ox+444*k:actor.x,heroLive?oy+465*k:actor.y-h*.13,foe119==="mavka"?0xa8dbc7:0xe29b6b);
