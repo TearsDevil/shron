@@ -14,6 +14,18 @@ const MapModal=lazy(()=>modals().then(m=>({default:m.MapModal})));
 const StoveModal=lazy(()=>modals().then(m=>({default:m.StoveModal})));
 const CommunityModal=lazy(()=>import("./ui/Community").then(m=>({default:m.CommunityModal})));
 const WorkbenchModal=lazy(()=>import("./ui/WorkbenchModal").then(m=>({default:m.WorkbenchModal})));
+// A deferred chunk may be unavailable on a weak connection or after a deploy.
+// Keep the live cabin mounted and use the existing notification on failure.
+class ModalAssetBoundary extends React.Component<{children:React.ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(){
+    const game=useGameStore.getState();
+    game.setActiveModal("NONE");
+    game.showToast("Окно не загрузилось. Проверьте связь и заново откройте игру.");
+  }
+  render(){return this.state.failed?null:this.props.children;}
+}
 export const App: React.FC = () => {
   const snapshot = useGameStore((s) => s.snapshot);
   const isLoading = useGameStore((s) => s.isLoading);
@@ -43,7 +55,7 @@ export const App: React.FC = () => {
     <div className="tma-shell">
       {scouting?<ScoutTravel081/>:<MobileShell030 />}
       <LinkStatus/>
-      <Suspense fallback={null}>
+      <ModalAssetBoundary key={activeModal}><Suspense fallback={null}>
       {!scouting && activeModal === "COMMUNITY" && <CommunityModal />}
       {!scouting && activeModal === "STOVE" && <StoveModal />}
       {!scouting && activeModal === "MAP" && <MapModal />}
@@ -51,7 +63,7 @@ export const App: React.FC = () => {
       {!scouting && activeModal === "BAG" && <BagModal />}
       {!scouting && activeModal === "CHEST" && <ChestModal />}
       {!scouting && activeModal === "CHRONICLE" && <ChronicleBookModal />}
-      </Suspense>
+      </Suspense></ModalAssetBoundary>
       {chroniclePopup && (
         <div className="modal-backdrop" onClick={closeChroniclePopup}>
           <div className="oak-modal" onClick={(e) => e.stopPropagation()}>

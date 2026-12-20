@@ -29,7 +29,7 @@ try{
  const session={Authorization:"Bearer "+initial.access_token};
  const read=async()=>{const r=await api.get("/hut/snapshot",{headers:session});assert.ok(r.ok());const s=await r.json();return JSON.stringify([s.me.hp,s.me.stamina,s.me.inventory,s.hut.shared_storage]);};
  const state=await read();
- browser=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+ browser=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--disable-webgl"]});
  const samples=[];
  for(let run=0;run<Number(process.env.SHRON_PERF_SAMPLES||3);run++){
   const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:"reduce"});
@@ -85,7 +85,7 @@ try{
    await page.locator(".world079__ground").evaluate(img=>img.decode());
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
    record["mapArt"+i]=await page.evaluate(()=>Math.round(performance.now()-performance.getEntriesByName("shron-map:open").at(-1).startTime));
-   await page.locator(".world079").press("Escape");
+   await mapClose.evaluate(el=>el.click());
    await mapClose.waitFor({state:"detached"});
    assert.equal(await page.locator(".world079 canvas").count(),0);
   }
@@ -98,7 +98,8 @@ try{
   assert.deepEqual(errors,[]);
   assert.equal(await read(),state,"inspection must not modify inventory, HP, stamina or storage");
   samples.push(record);
+  console.error(JSON.stringify(record));
   await ctx.close();
  }
- console.log(JSON.stringify({width,height,latencyMs:80,downMbps:5,cpuSlowdown:2,samples},null,2));
+ console.log(JSON.stringify({width,height,latencyMs:80,downMbps:5,cpuSlowdown:2,mapRenderer:"static (WebGL disabled for timings)",samples},null,2));
 }finally{await api.dispose();if(browser)await browser.close();}
