@@ -94,7 +94,7 @@ async def main():
                         notice="", choices123=True, progress122=True, routes=[n], gear=[], supplies=[],
                         journey094={"spent":{},"hpLost":0,"staminaSpent":0})
             char.narrative={**char.narrative, "edge":edge}
-            char.status=CharacterStatus.EXPEDITION
+            char.status=CharacterStatus.IDLE  # Ordinary roads use the narrative edge, not the timed-expedition status.
             char.skills={**(char.skills or {}),"profession_hunter":{"exp":8,"level":2}}
         for item, name, category, qty, slot, cap in (
             ("hunter_spear","Копьё межи",ItemCategory.WEAPON,1,"MAIN_HAND",55),
