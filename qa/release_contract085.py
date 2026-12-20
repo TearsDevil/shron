@@ -31,7 +31,7 @@ def main():
     assert head == {release["revision"]}, f"declared schema differs from migration head: {head}"
     ready = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "ready")
     assert any(isinstance(n, ast.Constant) and n.value == release["revision"] for n in ast.walk(ready)), "API readiness/release schema mismatch"
-    if version in {"0.7.7", "0.7.8", "0.7.9", "0.7.10", "0.7.11", "0.7.12", "0.7.13", "0.7.15", "0.7.16"}:
+    if version in {"0.7.7", "0.7.8", "0.7.9", "0.7.10", "0.7.11", "0.7.12", "0.7.13", "0.7.15", "0.7.16", "0.7.17"}:
         hunt = release["hunt"]
         world = ast.parse(read("backend/app/domains/world/hunt087.py"))
         trophies = ast.parse(read("backend/app/domains/world/hunt_trophies088.py"))

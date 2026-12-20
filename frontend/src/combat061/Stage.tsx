@@ -7,7 +7,7 @@ import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from ".
 import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
-import {buildLiving117,livingPlayback117,paintLiving117,visual117,type LivingCue} from "./living117";
+import {buildLiving117,livingPlayback117,paintLiving117,visual117,liveEnemy119,type LiveEnemy119,type LivingCue} from "./living117";
 import {loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
 type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
@@ -72,12 +72,17 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      let kitShown="",stance118:number|undefined;
      let previousKit:{look:Gear118;props:PropTextures118}|undefined, brokenBeat:{key:string;look:Gear118;props:PropTextures118}|undefined;
      app.stage.addChild(landscape,creatureShade,heroShade,creature,movingFoe,actor,movingHero,layeredHero,livingFx);
-     let d6:Awaited<ReturnType<typeof buildLiving117>>,bog:Awaited<ReturnType<typeof buildLiving117>>;
+     type LivingPack=Awaited<ReturnType<typeof buildLiving117>>;
+     let d6:LivingPack;
+     const foePacks=new Map<LiveEnemy119,LivingPack>();
      const asked=new Set<string>();
      let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="";
-     const showAtlas=(side:"hero"|"foe")=>{
-       if(asked.has(side))return;asked.add(side);
-       void buildLiving117(pixi,load,side).then(data=>{if(!closed){if(side==="hero")d6=data;else bog=data;}});
+     const showAtlas=(side:"hero"|"foe",enemy:LiveEnemy119="bog_wraith")=>{
+       const key=side==="hero"?"hero":enemy;
+       if(asked.has(key))return;asked.add(key);
+       void buildLiving117(pixi,load,side,enemy).then(data=>{
+         if(!closed){if(side==="hero")d6=data;else foePacks.set(enemy,data);}
+       });
      };
      let rigArt=heroFallback;
      let heroUrl="", heroTicket=0,weaponUrl="",weaponTicket=0,shieldUrl="",shieldTicket=0;
@@ -247,9 +252,10 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
 
        // Loading, visibility and replay are independent of authoritative commands.
        const useHero=!!(visual117&&current.fullScene&&current.livingHero&&(current.active||current.result));
-       const useFoe=!!(visual117&&current.fullScene&&current.enemy==="bog_wraith"&&(current.active||current.result));
+       const foe119=visual117&&current.fullScene&&(current.active||current.result)?liveEnemy119(current.enemy):undefined;
+       const foePack=foe119?foePacks.get(foe119):undefined;
        if(essential&&optionalWarm()){
-         if(useHero&&!current.livingLook)showAtlas("hero");if(useFoe)showAtlas("foe");
+         if(useHero&&!current.livingLook)showAtlas("hero");if(foe119)showAtlas("foe",foe119);
        }
        const look=visual117&&current.fullScene&&(current.active||current.result)?current.livingLook:null;
        const wanted=look?key118(look):"";
@@ -278,7 +284,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        if(look&&dressing?.key===wanted)previousKit={look,props:dressing};
        else if(!look)previousKit=undefined;
        const wearing=!!(paintLook&&wardrobe&&paintProps?.key===paintKey);
-       const heroLive=wearing||useHero&&!!d6,foeLive=useFoe&&!!bog;
+       const heroLive=wearing||useHero&&!!d6,foeLive=!!foePack;
        layeredHero.visible=wearing;
        movingHero.visible=heroLive&&!wearing; movingFoe.visible=foeLive;
        if(kitShown!==(wearing?paintKey:"")){
@@ -287,14 +293,14 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        }
        if(heroLive)actor.visible=false;
        creature.visible=!foeLive;
-       const state=(heroLive?"d6 ":"")+(foeLive?"bolotnik":"");
+       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="mavka"?"mavka":"bolotnik"):"");
        if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
        livingFx.clear();
        if(heroLive||foeLive){
          // Match active hero/foe on one calibrated coordinate plane from 116.
          const k=Math.min(w/506,h/795,1.05), ox=w*.5-527*k, oy=h*(h>=660?.685:.625)-585*k;
          const elapsed=cueKey?now-cueAt:current.result?1500:Infinity;
-         const timing=livingPlayback117(current.livingCue,elapsed,current.result);
+         const timing=livingPlayback117(current.livingCue,elapsed,current.result,foe119);
          const pulse=(dt:number,x:number,y:number,tint:number)=>{
            if(dt<0||dt>200||reduce.matches)return;
            const a=1-dt/200, r=(3+dt*.042)*k;
@@ -314,12 +320,13 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
            paintLiving117(movingHero,d6,timing.hero,clock(timing.phaseHero),ox,oy,k,reduce.matches);
            heroShade.visible=true;heroShade.position.set(ox+450*k,oy+591*k);
          }
-         if(foeLive&&bog){
-           paintLiving117(movingFoe,bog,timing.foe,clock(timing.phaseFoe),ox,oy,k,reduce.matches);
-           creatureShade.position.set(ox+608*k,oy+579*k);
+         if(foePack){
+           const foeAge=clock(timing.phaseFoe);
+           paintLiving117(movingFoe,foePack,timing.foe,foe119==="mavka"&&timing.foe==="idle"?foeAge*.25:foeAge,ox,oy,k,reduce.matches);
+           creatureShade.position.set(ox+(foe119==="mavka"?582:608)*k,oy+579*k);
          }
          pulse(timing.flash,foeLive?ox+(timing.heavy?571:577)*k:x-17,foeLive?oy+415*k:onGround-h*.19,0xf6be79);
-         pulse(timing.counterFlash,heroLive?ox+444*k:actor.x,heroLive?oy+465*k:actor.y-h*.13,0xe29b6b);
+         pulse(timing.counterFlash,heroLive?ox+444*k:actor.x,heroLive?oy+465*k:actor.y-h*.13,foe119==="mavka"?0xa8dbc7:0xe29b6b);
          pulse(timing.healFlash,heroLive?ox+449*k:actor.x,heroLive?oy+478*k:actor.y-h*.13,0xb7e6a2);
        }
      };

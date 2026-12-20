@@ -123,14 +123,32 @@ try{
    await map.getByRole("button",{name:/Гнилая Топь|Болотные земли/}).click();
    await map.locator("[data-hunt-region=mire]").click();
    await phase("idle").waitFor();
-   await scene.locator("[data-hunt-enemy=bog_wraith]").click();
+   const selected119=process.env.SHRON_UI119==="1";
+   await scene.locator(selected119?"[data-hunt-enemy=mavka]":"[data-hunt-enemy=bog_wraith]").click();
    await scene.getByRole("button",{name:/^Взять: .*повязка/i}).first().click();
    await action("start");await phase("tracks").waitFor();
    let battle=await action("cautious");await phase("active").waitFor();
    const rev=battle.revision;
    await page.reload({waitUntil:"domcontentloaded"});await phase("active").waitFor();
    assert.equal((await read(path)).revision,rev,"restore combat after app reload");
-   if(process.env.SHRON_UI118==="1"){
+   if(selected119){
+     assert.equal(battle.combat.enemy.id,"mavka");
+     const rig=page.locator('.combat-stage-host[data-live117~="mavka"]');
+     await rig.waitFor({timeout:20000});
+     await geometry(button("guard"));
+     const hit=await action("attack");
+     assert.equal(hit.revision,rev+1);
+     assert.ok(hit.combat.enemy.hp<battle.combat.enemy.hp);
+     await page.route("**/assets/live119/**",r=>r.abort());
+     await page.reload({waitUntil:"domcontentloaded"});
+     await phase("active").waitFor();
+     await scene.locator(".combat-stage canvas").waitFor();
+     const rev2=(await read(path)).revision;
+     assert.equal(rev2,hit.revision);
+     assert.equal(await rig.count(),0);
+     assert.equal((await action("guard")).revision,rev2+1);
+     watches.push({scene:"mavka-hunt",turns:2,result:"real command, saved progress, legacy fallback"});
+   }else if(process.env.SHRON_UI118==="1"){
      await page.locator('[data-live118-kit="male:pierce:hunter_spear:bark_buckler"]').waitFor({timeout:20000});
      await inspect();
      await geometry(button("attack"));
@@ -267,10 +285,30 @@ try{
  const button=id=>pane.locator(`[data-action="${id}"]`).first();
  try{
    await page.goto(origin,{waitUntil:"domcontentloaded"});
+   const selected119=process.env.SHRON_UI119==="1";
+   if(selected119){
+     const choice=pane.locator('[data-choice="listen_mavka"]');
+     await choice.waitFor();
+     assert.equal((await act(path,choice,"listen_mavka")).status,"prepare");
+   }
    const fight=pane.locator('[data-choice="fight"]');
    await fight.waitFor();
    let battle=await act(path,fight,"fight");
-   assert.equal(battle.status,"combat");assert.equal(battle.combat.enemy.phase.number,1);
+   assert.equal(battle.status,"combat");
+   if(selected119){
+     assert.equal(battle.combat.enemy.id,"mavka");
+     const rig=page.locator('.combat-stage-host[data-live117~="mavka"]');
+     await rig.waitFor({timeout:20000});
+     await geometry(button("guard"));
+     const hit=await act(path,button("attack"),"attack");
+     assert.equal(hit.revision,battle.revision+1);
+     assert.ok(hit.combat.enemy.hp<battle.combat.enemy.hp);
+     await page.reload({waitUntil:"domcontentloaded"});
+     await rig.waitFor({timeout:20000});
+     assert.equal((await read(path)).revision,hit.revision);
+     watches.push({scene:"mavka-story",turns:1,result:"real story transition and restored battle"});
+   }else{
+   assert.equal(battle.combat.enemy.phase.number,1);
    await captureStart();
    await geometry(button("guard"));await shot("phase-1");await inspect();
    assert.equal((await read(path)).revision,battle.revision);
@@ -294,6 +332,7 @@ try{
    await pane.locator('[data-choice="restore"]').waitFor();
    assert.equal((await read(path)).revision,battle.revision);
    watches.push({scene:"gatekeeper",phases,result:"victory"});
+   }
  }finally{await close();}
  }
  if((!focus||focus==="skirmish")&&width===320){

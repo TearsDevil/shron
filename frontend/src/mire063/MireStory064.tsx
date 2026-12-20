@@ -5,7 +5,7 @@ import {currentTurnEvents} from "../combat061/heroLayers";
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import {Prep} from "../combat061/Prep";
 import {outfit118} from "../combat061/equipment118";
-import {live117Eligible,live117Ready,type LivingCue} from "../combat061/living117";
+import {live117Eligible,liveEnemyReady119,type LivingCue} from "../combat061/living117";
 import {Battle098,BattleSupply098,BattleSupplies098,battlePulse,type BattleAction098} from "../combat061/Battle098";
 import {Stage} from "../combat061/Stage";
 import {battleRendererWarmPolicy,loadBattleRenderer,prewarmBattleRenderer} from "../combat061/rendererWarmup";
@@ -172,7 +172,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const [events,queue]=useState<TurnEvent[]>([]);
  const [livingCue,setLivingCue]=useState<LivingCue>();
  const [finishCue,setFinishCue]=useState<number>();
- useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),1200);return()=>window.clearTimeout(t);},[finishCue]);
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),story?.combat?.enemy.id==="mavka"?1360:1200);return()=>window.clearTimeout(t);},[finishCue,story?.combat?.enemy.id]);
  const [pulse,setPulse]=useState<StoryPulse>();
  const current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
  const root=useRef<HTMLElement>(null);
@@ -198,7 +198,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     queue(turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type)).slice(0,3));
     animate(action as ActionId);
     setLivingCue({key:"mire:"+next.revision,action,events:turn,intent:last.combat?.enemy.intent.id});
-    if(next.combat?.enemy.id==="bog_wraith"&&["victory","defeat"].includes(next.combat.status)&&live117Ready("foe"))setFinishCue(next.revision);
+    if(next.combat&&["victory","defeat"].includes(next.combat.status)&&liveEnemyReady119(next.combat.enemy.id))setFinishCue(next.revision);
    }else{queue([]);animate(undefined);setLivingCue(undefined);setFinishCue(undefined);}
    if(next.status!=="prepare"||last?.status!=="prepare"||next.activeEnemy!==last.activeEnemy)pick([]);
    if(action&&last&&next.commandApplied===true&&next.revision===last.revision+1){
