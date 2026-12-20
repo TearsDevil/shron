@@ -219,11 +219,12 @@ def frame(i):
  arm.banner(out,(27,712),p['label'],19,'#9bdbca',True)
  arm.banner(out,(607,712),'Скелет и графика руки из 109 сохранены',16,'#d4d7bf')
  return out
-if mode=='preview':
- for i in (0,44,75,116,143,176,220):frame(i).save('/tmp/110-frame-%s.jpg'%i,quality=92)
-else:
- outpath=Path(sys.argv[7]) if len(sys.argv)>7 else ROOT/'shron-110-legs-comparison.mp4'
- with subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1160x748','-r','20','-i','-','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(outpath)],stdin=subprocess.PIPE) as en:
-  for i in range(len(poses)):en.stdin.write(frame(i).tobytes())
-  en.stdin.close()
-  if en.wait():raise SystemExit('ffmpeg failed')
+if __name__=='__main__':
+ if mode=='preview':
+  for i in (0,44,75,116,143,176,220):frame(i).save('/tmp/110-frame-%s.jpg'%i,quality=92)
+ else:
+  outpath=Path(sys.argv[7]) if len(sys.argv)>7 else ROOT/'shron-110-legs-comparison.mp4'
+  with subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1160x748','-r','20','-i','-','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(outpath)],stdin=subprocess.PIPE) as en:
+   for i in range(len(poses)):en.stdin.write(frame(i).tobytes())
+   en.stdin.close()
+   if en.wait():raise SystemExit('ffmpeg failed')
