@@ -51,6 +51,7 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
   let closed=false;
   let frame=0,started=false,ready=false,blockedCue:number|undefined,last=0;
   let previous:unknown, entry:WolfCue133|undefined;
+  let firstTurn:{revision:number;at:number}|undefined;
   let wasHidden=document.hidden;
   const pages:ImageBitmap[]=[];
   let atlas:RidgeAtlas134;
@@ -73,7 +74,13 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
     if(!last||now-last>=20){
      last=now;
      const c=props.current, cue=c.cue?.revision!==blockedCue?c.cue:undefined;
-     const [clip,t]=ridgeAtlasPose134(atlas,cue,cue?now-(cue.revision===entry?.revision?entry.at:cue.at):now,c.intent===config.ready,c.fallen);
+     if(profile==="boundary_guard"&&cue&&cue.revision!==firstTurn?.revision&&ready&&now-cue.at<2800){
+      // A fresh confirmed cue begins on the first frame actually displayed.
+      // Do not catch up through an entire short strike after a busy frame.
+      firstTurn={revision:cue.revision,at:now};
+     }
+     const cueAt=cue?.revision===entry?.revision?entry?.at:cue?.revision===firstTurn?.revision?firstTurn?.at:cue?.at;
+     const [clip,t]=ridgeAtlasPose134(atlas,cue,cue&&cueAt!==undefined?now-cueAt:now,c.intent===config.ready,c.fallen);
      const list=atlas.clips[clip].frames;
      let row=list[0];
      for(const f of list){if(f[0]>t+.0001)break;row=f;}

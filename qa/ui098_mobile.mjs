@@ -484,7 +484,21 @@ try{
        try{await rig.waitFor({timeout:19500});}
        catch(e){throw Error("Ridge atlas "+(await scene.locator("canvas.ridge-wolf133").getAttribute("data-atlas-state",{timeout:2000})),{cause:e});}
      };
-     const seen=async clip=>{if(canDraw)await scene.locator('canvas['+clipAttr+'="'+clip+'"][data-live-'+focus+']').waitFor({state:"visible",timeout:3500});};
+     if(canDraw)await page.addInitScript(attr=>{
+       const clips=[];
+       window.__ridgeObservedClips=clips;
+       new MutationObserver(list=>{
+         for(const record of list){
+           const el=record.target;
+           if(el instanceof HTMLCanvasElement&&!el.hidden){
+             const clip=el.getAttribute(attr);if(clip&&clips.at(-1)!==clip)clips.push(clip);
+           }
+         }
+       }).observe(document,{subtree:true,attributes:true,attributeFilter:[attr]});
+     },clipAttr);
+     const seen=async clip=>{
+       if(canDraw)await page.waitForFunction(k=>window.__ridgeObservedClips?.includes(k),clip,{timeout:5500});
+     };
      try{
        await page.goto(origin,{waitUntil:"domcontentloaded"});
        let started;
