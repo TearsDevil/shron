@@ -44,14 +44,15 @@ const fixture=async name=>{
  page.on("pageerror",error=>errors.push(error.message));
  page.on("response",response=>{if(new URL(response.url()).origin===origin&&response.status()>=400&&(/\.(webp|png|jpg|svg)(?:\?|$)/.test(response.url())||response.status()>=500))missing.push(response.status()+" "+response.url());});
  await page.route("https://telegram.org/**",route=>route.fulfill({body:"",contentType:"application/javascript"}));
- await page.addInitScript(data=>{
+ await page.addInitScript(({data,heroine})=>{
+   if(heroine)Object.defineProperty(navigator,"connection",{configurable:true,value:{effectiveType:"4g",saveData:false}});
    const mini={initData:data, platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}};
    Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
    window.addEventListener("DOMContentLoaded",()=>{
      const style=document.documentElement.style;
      style.setProperty("--tg-safe-area-inset-top","32px");style.setProperty("--tg-content-safe-area-inset-top","12px");style.setProperty("--tg-safe-area-inset-bottom","21px");
    });
- },init.toString());
+ },{data:init.toString(),heroine});
  const timeline=[];
  const cdp=frames&&await context.newCDPSession(page);
  const captureStart=async()=>{
@@ -472,7 +473,12 @@ try{
    assert.equal(battle.status,"combat");
    if(heroine){
      const rig=pane.locator('[data-live118-kit="female:preset_f_scout_0:pierce:hunter_spear:bark_buckler"]');
-     await rig.waitFor();await shot("scout-mire");
+     try{await rig.waitFor({timeout:30000});}
+     catch(err){
+       console.error(JSON.stringify({hero:battle.combat.hero,loadout:battle.combat.loadout,heroineNode:await pane.locator(".combat-stage-host").count()}));
+       await shot("scout-mire-diagnostic");throw err;
+     }
+     await shot("scout-mire");
      assert.equal(battle.combat.hero.preset,"preset_f_scout_0");
      const hit=await act(path,button("attack"),"attack");assert.equal(hit.revision,battle.revision+1);
      await page.reload({waitUntil:"domcontentloaded"});await rig.waitFor();

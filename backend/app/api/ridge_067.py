@@ -180,12 +180,18 @@ def view(s, items, *, char, applied=False, mode="on"):
     encounter = ({"id": foe, "name": fight.PROFILES[foe][0]}
                  if foe in fight.PROFILES and any(row["id"] == "face" for row in allowed) else None)
     recovering = s["step"] == "paused" and survival.recovery(getattr(char, "narrative", None) or {}) > 0
+    battle_view = None
+    if s["battle"]:
+        battle_view = fight.view(s["battle"])
+        if identity := combat_appearance(char):
+            battle_view["hero"] = identity
+        if kit := ridge_render_kit(char, items, s["battle"], tracked_weapon):
+            battle_view["renderKit"] = kit
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
             "objective":ch.objective(s, allowed, recovering=recovering),
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
-            "battle":{**fight.view(s["battle"]), "hero": combat_appearance(char),
-                      "renderKit": ridge_render_kit(char, items, s["battle"], tracked_weapon)} if s["battle"] else None,
+            "battle":battle_view,
             "vitals":story_vitals(char),"encounter":encounter,
             **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
