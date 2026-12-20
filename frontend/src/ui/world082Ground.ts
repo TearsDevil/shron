@@ -1,14 +1,13 @@
 export const privateWorldArt=import.meta.env.VITE_WORLD078_PRIVATE_ART==="1";
 export const worldArtRoot="/assets/world078-private/world_map_";
 export const worldGroundUrl=worldArtRoot+"base.webp";
-let cachedGround:HTMLImageElement|undefined;
-export function warmWorldGround(priority:"low"|"high"="low"){
- if(!privateWorldArt)return;
- if(cachedGround){if(priority==="high")cachedGround.fetchPriority="high";return;}
- const img=new Image();
- cachedGround=img;
- img.fetchPriority=priority;
- img.decoding="async";
- img.src=worldGroundUrl;
- void img.decode().catch(()=>{if(cachedGround===img)cachedGround=undefined;});
+let warmStarted=false;
+export function warmWorldGround(){
+ if(!privateWorldArt||warmStarted)return;
+ warmStarted=true;
+ // Populate the browser HTTP cache without pinning a decoded landscape in JS.
+ void fetch(worldGroundUrl,{priority:"low"}).then(async response=>{
+  await response.arrayBuffer();
+  if(!response.ok)warmStarted=false;
+ }).catch(()=>{warmStarted=false;});
 }

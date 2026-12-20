@@ -1,3 +1,4 @@
+import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {TravelIcon} from "./TrailIcon095";
 import {Gauge} from "./Artwork";
@@ -33,15 +34,6 @@ export const event081Art=(id?:string)=>privateArt&&id&&eventStems[id]?stem(event
 export const ridgeWatchArt=privateArt?stem("event_ridge_watchpost"):undefined;
 const background=(scene?:string)=>safe(scene)?"/assets/042/bg_"+scene+".webp":"/assets/041/forest.webp";
 
-function useVisible(){
- const [active,set]=useState(()=>!document.hidden);
- useEffect(()=>{
-  const update=()=>set(!document.hidden);
-  document.addEventListener("visibilitychange",update);
-  return ()=>document.removeEventListener("visibilitychange",update);
- },[]);
- return active;
-}
 function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:string}){
  const key=safe(preset)?preset:fallback||"preset_m_wanderer_0";
  const [idleFailed,failIdle]=useState(false);
@@ -60,7 +52,7 @@ function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:stri
  </span>;
 }
 export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions}:{conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string}){
- const visible=useVisible();
+ const visible=useForeground136();
  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
  useEffect(()=>{
   const q=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -124,16 +116,21 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
 export function ScoutTravel081(){
  const player=useGameStore(s=>s.snapshot!.me);
  const claim=useGameStore(s=>s.claimScout);
- const visible=useVisible();
+ const visible=useForeground136();
  const [now,setNow]=useState(Date.now);
  const [busy,setBusy]=useState(false);
  const lock=useRef(false);
- useEffect(()=>{
-  setNow(Date.now());if(!visible)return;
-  const timer=window.setInterval(()=>setNow(Date.now()),500);
-  return ()=>window.clearInterval(timer);
- },[visible,player.expedition_ends_at]);
  const ends=player.expedition_ends_at?Date.parse(player.expedition_ends_at):NaN;
+ useEffect(()=>{
+  const first=Date.now();
+  setNow(first);
+  if(!visible||!Number.isFinite(ends)||first>=ends)return;
+  const timer=window.setInterval(()=>{
+    const current=Date.now();setNow(current);
+    if(current>=ends)window.clearInterval(timer);
+  },500);
+  return ()=>window.clearInterval(timer);
+ },[visible,ends]);
  const remaining=Number.isFinite(ends)?Math.max(0,Math.ceil((ends-now)/1000)):undefined;
  const waiting=remaining!==undefined&&remaining>0;
  return <main className="travel081-scout" data-travel081-mode="timed-scout" aria-busy={busy}>

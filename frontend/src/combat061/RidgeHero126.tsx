@@ -1,3 +1,5 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {sceneTextures136} from "./sceneTextures136";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {key118,loadProps118,loadWardrobe118,paint118,type Gear118} from "./equipment118";
 import {battleRendererWarmPolicy,loadBattleRenderer} from "./rendererWarmup";
@@ -20,20 +22,25 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
   void (async()=>{
    const p=await loadBattleRenderer();
    if(closed)return;
-   const load=(path:string)=>p.Assets.load<import("pixi.js").Texture>(path).catch(()=>null);
+   const owned=sceneTextures136(p);
+   const load=owned.load;
+   release=()=>owned.close();
    const [pack,props]=await Promise.all([loadWardrobe118(p,load,look),loadProps118(look,load)]);
-   if(!pack||!props||closed)return;
+   if(!pack||!props||closed){owned.close();return;}
    const app=new p.Application();
-   try{await app.init({resizeTo:root,backgroundAlpha:0,autoDensity:true,
-     resolution:Math.min(devicePixelRatio||1,2),preference:"webgl",powerPreference:"low-power"});}
+   try{await app.init({resizeTo:root,backgroundAlpha:0,autoStart:false,autoDensity:true,
+     resolution:Math.min(devicePixelRatio||1,1.5),preference:"webgl",powerPreference:"low-power"});}
    catch(e){try{app.destroy(true,{children:true})}catch{/* init did not allocate a renderer */}throw e}
    if(closed){app.destroy(true,{children:true});return;}
    root.append(app.canvas);
-   app.canvas.addEventListener("webglcontextlost",hide);
-   app.canvas.addEventListener("webglcontextrestored",show);
-   const visibility=()=>{if(document.hidden)app.stop();else app.start();};
-   document.addEventListener("visibilitychange",visibility);visibility();
-   release=()=>{document.removeEventListener("visibilitychange",visibility);app.canvas.removeEventListener("webglcontextlost",hide);app.canvas.removeEventListener("webglcontextrestored",show);app.destroy(true,{children:true})};
+   let lost=false;
+   const contextLost=()=>{lost=true;app.stop();hide();};
+   const contextBack=()=>{lost=false;if(isForeground136())app.start();show();};
+   app.canvas.addEventListener("webglcontextlost",contextLost);
+   app.canvas.addEventListener("webglcontextrestored",contextBack);
+   const visibility=()=>{if(!isForeground136()||lost)app.stop();else app.start();};
+   const unsubscribe=subscribeForeground136(visibility);visibility();
+   release=()=>{unsubscribe();app.canvas.removeEventListener("webglcontextlost",contextLost);app.canvas.removeEventListener("webglcontextrestored",contextBack);try{app.destroy(true,{children:true});}finally{owned.close();}};
    const clothing={body:new p.Sprite(p.Texture.EMPTY),weapon:new p.Sprite(p.Texture.EMPTY),
      shield:new p.Sprite(p.Texture.EMPTY),hand:new p.Sprite(p.Texture.EMPTY)};
    const shade=new p.Graphics().ellipse(0,0,23,5).fill({color:0x101610,alpha:.52});
@@ -41,8 +48,9 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
    const created=performance.now();
    let last:number|undefined, began=created-1500, painted=false;
+   app.ticker.maxFPS=30;
    app.ticker.add(()=>{
-    if(closed||!root.clientWidth||!root.clientHeight||document.hidden)return;
+    if(closed||!root.clientWidth||!root.clientHeight||!isForeground136())return;
     const c=latest.current, t=performance.now();
     // Only the confirmed command is handed here. A loaded checkpoint starts idle.
     if(last!==c.sequence){last=c.sequence;began=c.sequence!=null?t:created-1500;}
@@ -60,7 +68,7 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
     shade.position.set(x,y);shade.scale.set(k);
     if(!painted){painted=true;show()}
    });
-  })().catch(hide);
+  })().catch(()=>{release();release=()=>{};hide();});
   return()=>{closed=true;release();setReady("")};
  },[key]); // pose and events are carried separately; no canvas restart per turn
  return <><div ref={host} className="ridge-hero126" data-live-heroine={key&&ready===key?"preset_f_scout_0":undefined}/>{(!key||ready!==key)&&fallback}</>;

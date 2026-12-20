@@ -1,11 +1,11 @@
 {
-  "version": "0.7.31",
-  "name": "Межевой сторож",
+  "version": "0.7.32",
+  "name": "Стабильная игра",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.30",
-  "baseline_candidate": "6f5a76d83bf51ecb79dbeb9fe35fdcf168b2de44",
-  "changes": "Анимация Межевого сторожа в сюжете и охоте на Сухом Кряже; прежний бой и прогресс.",
+  "requires": "0.7.31",
+  "baseline_candidate": "885029dccbf99040230ffeac665043f19ece825f",
+  "changes": "Пауза фоновых сцен и аудио, управление текстурами и сетевыми чтениями; бой и прогресс без изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

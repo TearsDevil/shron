@@ -51,13 +51,16 @@ type Frame={t:number;body:Plate;hand:Plate|null;j:Sockets;drop:boolean};
 type Plate={texture:PixiTexture;x:number;y:number};
 export type Wardrobe118=Record<string,{duration:number;frames:Frame[]}>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
-const cached=new Map<string,Promise<Wardrobe118|null>>();
+const scenePacks=new WeakMap<(url:string)=>Promise<PixiTexture|null>,Map<string,Promise<Wardrobe118|null>>>();
 export const wardrobePath118=(look:Pick<HeroIdentity,"model"|"preset">)=>
  look.model==="male"?body118.male:heroineAtlas120(look.model,look.preset);
 export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,look:Pick<Gear118,"model"|"preset">){
  const path=wardrobePath118(look);
  if(!path)return Promise.resolve(null);
- if(!cached.has(path))cached.set(path,(async()=>{
+ let cached=scenePacks.get(load);
+ if(!cached){cached=new Map();scenePacks.set(load,cached);}
+ const localPacks=cached;
+ if(!localPacks.has(path))localPacks.set(path,(async()=>{
   const r=await fetch(path,{signal:AbortSignal.timeout(8000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as {version:number;preset?:string;model?:string;pages:{src:string}[];clips:Record<string,{duration:number;frames:Row[]}>};
@@ -81,10 +84,10 @@ export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture
   return pack["blunt-idle"]?pack:null;
  })().catch(()=>null).then(pack=>{
   // A transient failure should not disable the atlas for the entire session.
-  if(!pack)cached.delete(path);
+  if(!pack)localPacks.delete(path);
   return pack;
  }));
- return cached.get(path)!;
+ return localPacks.get(path)!;
 }
 export function frame118(pack:Wardrobe118,family:Family118,pose:string,ms:number,reduced:boolean){
  let name=family+"-"+pose;

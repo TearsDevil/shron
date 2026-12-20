@@ -1,0 +1,9 @@
+/* Resume the same visual state without compositing animations behind another scene. */
+.hearth-scene[data-scene-covered] *,
+.hearth-scene[data-scene-covered] *::before,
+.hearth-scene[data-scene-covered] *::after,
+html[data-shron-background] *,
+html[data-shron-background] *::before,
+html[data-shron-background] *::after {
+  animation-play-state: paused !important;
+}

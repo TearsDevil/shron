@@ -1,3 +1,4 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 export const WORLD_W=756, WORLD_H=1344;
 type Point={x:number;y:number};
@@ -14,7 +15,7 @@ export function useWorldCamera(){
  const pointerOrigin=useRef<Point>(),dragged=useRef(false),suppress=useRef(0),frame=useRef(0);
  const model=useRef<View>(bounded(1,1,1,0,0));const [view,setView]=useState(model.current);
  const apply=(v:View)=>{model.current=v;setView(v);};
- const halt=()=>cancelAnimationFrame(frame.current);
+ const halt=()=>{cancelAnimationFrame(frame.current);frame.current=0;};
  useEffect(()=>{
   const host=surface.current;
   if(!host)return;
@@ -24,11 +25,18 @@ export function useWorldCamera(){
    apply(bounded(width,height,1,(width-WORLD_W*scale)/2,(height-WORLD_H*scale)/2));
   };
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
-  return()=>{observer.disconnect();halt();};
+  const unsubscribe=subscribeForeground136(()=>{
+   if(isForeground136())return;
+   halt();
+   contacts.current.clear();
+   pointerOrigin.current=undefined;
+   dragged.current=false;
+  });
+  return()=>{unsubscribe();observer.disconnect();halt();};
  },[]);
  const local=(e:PointerEvent<HTMLDivElement>)=>{const r=e.currentTarget.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
  const down=(e:PointerEvent<HTMLDivElement>)=>{
-  if(e.pointerType==="mouse"&&e.button!==0)return;
+  if(!isForeground136()||(e.pointerType==="mouse"&&e.button!==0))return;
   halt();const now=local(e);contacts.current.set(e.pointerId,now);
   if(contacts.current.size===1){dragged.current=false;pointerOrigin.current=now;}
   else {dragged.current=true;e.currentTarget.setPointerCapture(e.pointerId);}
@@ -58,9 +66,10 @@ export function useWorldCamera(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){apply(to);return;}
   const at=performance.now();
   const animate=(now:number)=>{
+   if(!isForeground136()){frame.current=0;return;}
    const p=Math.min(1,(now-at)/290),e=1-(1-p)**3;
    apply(bounded(from.width,from.height,from.zoom+(to.zoom-from.zoom)*e,from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e));
-   if(p<1)frame.current=requestAnimationFrame(animate);
+   frame.current=p<1?requestAnimationFrame(animate):0;
   };
   frame.current=requestAnimationFrame(animate);
  };

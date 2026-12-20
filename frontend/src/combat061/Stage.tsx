@@ -1,3 +1,5 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {sceneTextures136} from "./sceneTextures136";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {ActionId,EnemyArtId,Pose} from "./api";
 
@@ -36,20 +38,22 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
    void (async()=>{
     try{
      const pixi=await loadBattleRenderer();
-     const {Application,Assets,Container,Graphics,Sprite,Texture}=pixi;
+     const {Application,Container,Graphics,Sprite,Texture}=pixi;
      if(closed)return;
      const app=new Application();
-     try{await app.init({resizeTo:holder,backgroundAlpha:0,antialias:true,autoDensity:true,
-       resolution:Math.min(window.devicePixelRatio||1,2),preference:"webgl",powerPreference:"low-power"});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}throw error;}
+     try{await app.init({resizeTo:holder,backgroundAlpha:0,autoStart:false,antialias:false,autoDensity:true,
+       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:"webgl",powerPreference:"low-power"});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}throw error;}
      if(closed){app.destroy(true,{children:true});return;}
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
      holder.appendChild(canvas);
-     let contextLost=false;const contextLostListener=()=>{contextLost=true;markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;};
-     const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";kitShown="";};
+     let contextLost=false;const contextLostListener=()=>{contextLost=true;app.stop();markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;};
+     const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";kitShown="";if(isForeground136())app.start();};
      canvas.addEventListener("webglcontextlost",contextLostListener);
      canvas.addEventListener("webglcontextrestored",contextBack);
-     stop=()=>app.destroy(true,{children:true});
+     const owned=sceneTextures136(pixi);
+     const load=owned.load;
+     stop=()=>{try{app.destroy(true,{children:true});}finally{owned.close();}};
      const landscape=new Sprite(Texture.EMPTY), creature=new Sprite(Texture.EMPTY),hero=new Sprite(Texture.EMPTY);
      landscape.anchor.set(.5);
      creature.anchor.set(.5,1);
@@ -88,32 +92,27 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      let rigArt=heroFallback;
      let heroUrl="", heroTicket=0,weaponUrl="",weaponTicket=0,shieldUrl="",shieldTicket=0;
 
-     type T=typeof Texture.EMPTY;
-     const assets=new Map<string,Promise<T|null>>();
-     const load=(path:string)=>{
-       if(!assets.has(path))assets.set(path,Assets.load<T>(path).catch(()=>null));
-       return assets.get(path)!;
-     };
      let arenaRequested=false;
      const loadArena=()=>{
-       if(closed||arenaRequested)return;
+       if(closed||arenaRequested||!isForeground136())return;
        arenaRequested=true;
        void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
      };
      // A failed or hung core texture must never suppress unrelated art forever.
-     const arenaDeadline=window.setTimeout(loadArena,8000);
+     let arenaElapsed=false;
+     const arenaDeadline=window.setTimeout(()=>{arenaElapsed=true;loadArena();},8000);
      let warmed:EnemyArtId|undefined, warmTimer:number|undefined, visualSent=false;
      let coreFrame=0;
      const optionalWarm=()=>{
        const link=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
-       return !document.hidden&&!link?.saveData&&!/^(slow-)?[23]g$/.test(link?.effectiveType??"");
+       return isForeground136()&&!link?.saveData&&!/^(slow-)?[23]g$/.test(link?.effectiveType??"");
      };
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
      let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0, reacted=0;
      let previousEvent:string|undefined;
      let actorWasPainted=false;
      const tick=()=>{
-       if(contextLost)return;
+       if(contextLost||!isForeground136()||!holder.clientWidth||!holder.clientHeight)return;
        const current=latest.current;
        const now=performance.now();
        if(previous!==current.revision){entered=now;previous=current.revision;}
@@ -337,11 +336,12 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
          pulse(timing.healFlash,heroLive?ox+449*k:actor.x,heroLive?oy+478*k:actor.y-h*.13,0xb7e6a2);
        }
      };
-     app.ticker.maxFPS=36;
+     app.ticker.maxFPS=30;
      app.ticker.add(tick);
-     const visibility=()=>{if(document.hidden)app.stop();else app.start();};
-     document.addEventListener("visibilitychange",visibility);visibility();
-     stop=()=>{document.removeEventListener("visibilitychange",visibility);window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);app.destroy(true,{children:true})};
+     const visibility=()=>{if(!isForeground136()||contextLost)app.stop();else {app.start();if(arenaElapsed&&!arenaRequested)loadArena();}};
+     const unsubscribe=subscribeForeground136(visibility);visibility();
+     const teardown=stop;
+     stop=()=>{unsubscribe();window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);teardown();};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
    return()=>{closed=true;stop()};

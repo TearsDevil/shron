@@ -12,7 +12,7 @@ type Pack=Partial<Record<ClipName,{duration:number;frames:Frame[]}>>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
 export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string};
 export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
-const assets=new Map<string,Promise<Pack|null>>();
+const scenePacks=new WeakMap<(url:string)=>Promise<PixiTexture|null>,Map<string,Promise<Pack|null>>>();
 const loaded=new Set<string>();
 export const mavka119=import.meta.env?.VITE_SHRON_MAVKA119==="1";
 export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
@@ -59,7 +59,10 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
  const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
  if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127))return Promise.resolve(null);
  const dir=hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
- if(!assets.has(keyId))assets.set(keyId,(async()=>{
+ let assets=scenePacks.get(load);
+ if(!assets){assets=new Map();scenePacks.set(load,assets);}
+ const localPacks=assets;
+ if(!localPacks.has(keyId))localPacks.set(keyId,(async()=>{
   const r=await fetch(dir+side+".json",{signal:AbortSignal.timeout(7000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
@@ -81,10 +84,10 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
   loaded.add(keyId);return clips;
  })().catch(()=>null).then(pack=>{
   // A transient failure should not disable the atlas for the entire session.
-  if(!pack)assets.delete(keyId);
+  if(!pack)localPacks.delete(keyId);
   return pack;
  }));
- return assets.get(keyId)!;
+ return localPacks.get(keyId)!;
 }
 export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
  const e=c?.events??[];

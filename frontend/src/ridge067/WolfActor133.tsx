@@ -1,3 +1,4 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {acceptRidgeAtlas134,wolfCanvas133,ridgeAtlasPose134,type RidgeAtlas134,type RidgeLiveProfile134,type WolfCue133} from "./wolf133";
 import "./wolf133.css";
@@ -52,11 +53,13 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
   let frame=0,started=false,ready=false,blockedCue:number|undefined,last=0;
   let previous:unknown, entry:WolfCue133|undefined;
   let firstTurn:{revision:number;at:number}|undefined;
-  let wasHidden=document.hidden;
+  let wasHidden=!isForeground136();
+  let idleTimer:number|undefined;
   const pages:ImageBitmap[]=[];
   let atlas:RidgeAtlas134;
   const dispose=()=>{
    if(frame)cancelAnimationFrame(frame);
+   window.clearTimeout(idleTimer);idleTimer=undefined;
    frame=0;
    if(ready){ready=false;painters[profile]--;}
    if(!signal.aborted)controller.abort();
@@ -69,9 +72,10 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
   timeout=window.setTimeout(()=>failed("timeout"),profile==="boundary_guard"?12000:7000);
   const paint=(now:number)=>{
    frame=0;
-   if(signal.aborted||document.hidden||!started)return;
+   if(signal.aborted||!isForeground136()||!started)return;
    try{
-    if(!last||now-last>=20){
+    let slow=false;
+    if(!last||now-last>=30){
      last=now;
      const c=props.current, cue=c.cue?.revision!==blockedCue?c.cue:undefined;
      if(profile==="boundary_guard"&&cue&&cue.revision!==firstTurn?.revision&&ready&&now-cue.at<2800){
@@ -81,6 +85,7 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
      }
      const cueAt=cue?.revision===entry?.revision?entry?.at:cue?.revision===firstTurn?.revision?firstTurn?.at:cue?.at;
      const [clip,t]=ridgeAtlasPose134(atlas,cue,cue&&cueAt!==undefined?now-cueAt:now,c.intent===config.ready,c.fallen);
+     slow=clip==="idle"||props.current.fallen&&clip==="fall"&&now-(cueAt??0)>1500;
      const list=atlas.clips[clip].frames;
      let row=list[0];
      for(const f of list){if(f[0]>t+.0001)break;row=f;}
@@ -90,23 +95,25 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
       ctx.drawImage(pages[i],x,y,w,h,GX+dx,GY+dy,w,h);
       previous=row;
      }
-     if(profile==="slope_wolf")canvas.dataset.wolfClip=clip;
-     else canvas.dataset.guardClip=clip;
+     if(profile==="slope_wolf"&&canvas.dataset.wolfClip!==clip)canvas.dataset.wolfClip=clip;
+     if(profile==="boundary_guard"&&canvas.dataset.guardClip!==clip)canvas.dataset.guardClip=clip;
      if(!ready){ready=true;canvas.dataset.atlasState="ready";painters[profile]++;show(true);}
     }
-    frame=requestAnimationFrame(paint);
+    if(slow)idleTimer=window.setTimeout(()=>{idleTimer=undefined;frame=requestAnimationFrame(paint);},61);
+    else frame=requestAnimationFrame(paint);
    }catch{failed("draw");}
   };
   const pause=()=>{
-   if(document.hidden){
+   if(!isForeground136()){
     wasHidden=true;blockedCue=props.current.cue?.revision;
     if(frame)cancelAnimationFrame(frame);frame=0;
+    window.clearTimeout(idleTimer);idleTimer=undefined;
    }else{
     if(wasHidden){wasHidden=false;blockedCue=props.current.cue?.revision;}
     if(started&&!frame&&!signal.aborted)frame=requestAnimationFrame(paint);
    }
   };
-  document.addEventListener("visibilitychange",pause);
+  const unsubscribe=subscribeForeground136(pause);
   void (async()=>{
    const r=await fetch(config.path+"foe.json",{signal});
    if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("Ridge manifest unavailable");
@@ -132,10 +139,10 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
    const now=performance.now();
    if(c?.clips[0]==="approach"&&c.clips[1]==="roar"&&now-c.at<3500&&!wasHidden)entry={...c,at:now};
    started=true;
-   if(document.hidden)blockedCue=props.current.cue?.revision;
+   if(!isForeground136())blockedCue=props.current.cue?.revision;
    pause();
   })().catch(()=>{if(!signal.aborted)failed();}).finally(()=>clearTimeout(timeout));
-  return()=>{closed=true;clearTimeout(timeout);document.removeEventListener("visibilitychange",pause);dispose();show(false);};
+  return()=>{closed=true;clearTimeout(timeout);unsubscribe();dispose();show(false);};
  },[policy,profile,config]);
  return <>
   {(!policy||!painted)&&fallback}
