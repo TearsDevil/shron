@@ -12,7 +12,11 @@ def _catalog(path):
 
 
 def combat_appearance(char):
-    model = char.gender.value.lower()
+    gender = getattr(char, "gender", None)
+    marker_value = getattr(gender, "value", None)
+    if marker_value not in ("MALE", "FEMALE"):
+        return {}  # old/non-character views do not identify a model
+    model = marker_value.lower()
     result = {"model": model}
     appearance = getattr(char, "appearance", None)
     preset = (appearance if isinstance(appearance, dict) else {}).get("preset")
