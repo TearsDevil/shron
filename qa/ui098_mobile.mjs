@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices","residents"].includes(focus));
 const output=process.env.SHRON_UI098_PROOF;
 const frames=width===390&&process.env.SHRON_UI098_FRAMES;
 if(output)mkdirSync(output,{recursive:true});
@@ -28,7 +28,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000,residents:1700986000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -110,6 +110,64 @@ const fixture=async name=>{
 
 try{
  browser=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+ if(focus==="residents"){
+   const {page,read,headers,close,geometry,act}=await fixture("residents");
+   const path="/v030", npc=id=>page.locator('[data-resident124="'+id+'"]');
+   const dialogue=page.locator("dialog.voices072-dialog[open]");
+   const choice=id=>dialogue.locator('[data-voice-choice="'+id+'"]');
+   const open=async id=>{await npc(id).click();await dialogue.waitFor();};
+   const dismiss=async()=>{await dialogue.getByRole("button",{name:"Закрыть",exact:true}).click();await dialogue.waitFor({state:"detached"});};
+   const doChoice=async id=>act(path,choice(id),id);
+   try {
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     await npc("elder").waitFor();
+     for(const id of ["elder","savvana","velta"]){
+       assert.equal(await npc(id).getAttribute("data-resident-quest"),"true");
+       await geometry(npc(id));
+     }
+     await open("elder");
+     assert.match(await dialogue.innerText(),/Поговорить о старой гати/);
+     await dialogue.getByRole("button",{name:"Поговорить о старой гати",exact:true}).click();
+     await page.locator("dialog.mire-dialog[open]").waitFor();
+     // Reload closes overlays but retains all story state.
+     await page.reload({waitUntil:"domcontentloaded"});
+     await open("velta");
+     await validateImage(dialogue.locator(".voices072-hero img"));
+     await doChoice("resident124:velta:intro:listen");
+     await choice("resident124:velta:errand:private").waitFor();
+     await doChoice("resident124:velta:errand:private");
+     await dialogue.getByRole("heading",{name:"Строка, которую не зачеркнули"}).waitFor();
+     await dismiss();
+     await open("savvana");
+     await doChoice("resident124:savvana:intro:listen");
+     const id="resident124:savvana:errand:mediate";
+     await choice(id).waitFor();
+     await geometry(choice(id));
+     assert.match(await dialogue.innerText(),/укрепить обе тропы/);
+     assert.match(await dialogue.innerText(),/Вельта просит оставить разговор у очага/);
+     const old=await read(path+"/snapshot");
+     const [a,retry]=await Promise.all([doChoice(id),api.post(path+"/command",{headers,data:{action:id,revision:old.revision}})]);
+     assert.equal(retry.status(),200,await retry.text());
+     const b=await retry.json();
+     assert.equal(a.revision,old.revision+1);
+     assert.equal(b.revision,a.revision);
+     assert.equal(b.residents124.find(x=>x.id==="savvana").relation,"Союзник");
+     assert.deepEqual(b.roads,old.roads);
+     assert.equal(b.trust,old.trust);
+     await page.reload({waitUntil:"domcontentloaded"});
+     await open("savvana");
+     await dialogue.getByRole("heading",{name:"Чья это зарубка"}).waitFor();
+     await doChoice("resident124:savvana:trusted:listen");
+     await dismiss();
+     assert.equal(await npc("savvana").getAttribute("data-resident-quest"),null);
+     await page.getByRole("button",{name:"Летопись",exact:true}).click();
+     const relations=page.locator("[data-resident-relations-124]");
+     await relations.locator("summary").click();
+     assert.match(await relations.innerText(),/Саввана · Союзник/);
+     assert.match(await relations.innerText(),/Вельта · Доверяет/);
+     watches.push({scene:"residents",result:"three quest markers; travel-aware mediation; same-revision retry; reload; private story and chronicle"});
+   }finally{await close();}
+ }
  if(focus==="choices"){
    const {page,read,headers,close,geometry,act}=await fixture("choices");
    const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');

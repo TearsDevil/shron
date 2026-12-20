@@ -1,3 +1,4 @@
+from app.domains.narrative import residents124
 from app.domains.world import hunt087, mire060, mire063, ridge067, survival
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
@@ -97,6 +98,10 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
         if not raw.get("position") and result["room"]=="izba":
             result["position"]=[185,765]
         result["chronicleBook"] = public_chronicle(raw, result)
+        residents = residents124.view(raw)
+        result["chronicleBook"]["relationships"] = residents124.relationships(residents)
+        if residents124.can_talk(char, raw, done=True, room=result["room"], active=result["edge"]):
+            result["residents124"] = residents
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
         result["position"]=list(cellar.waypoints["wp_stairs"])
@@ -154,6 +159,16 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     active = current["edge"]
     if current["done"] and (char.narrative or {}).get("arrive_at",0) > time.time():
         raise HTTPException(409,"Сначала закончи путь")
+    if action.startswith(residents124.PREFIX):
+        raw = char.narrative or {}
+        if not residents124.can_talk(char, raw, done=current["done"], room=current["room"], active=active):
+            raise HTTPException(409, "Поговорить можно только в избе")
+        try:
+            char.narrative = residents124.apply(raw, action)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        await db.commit()
+        return projection()
     if current["done"] and action in survival.BED_ACTIONS:
         if active or current["room"] != "izba" or math.dist(pos, shared_hut.waypoints["wp_bed"]) > 4:
             raise HTTPException(409, "Подойди к лежанке в избе")

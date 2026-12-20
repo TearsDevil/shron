@@ -178,6 +178,11 @@ export function ChronicleBookModal(){
        <div><small>Сейчас</small><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></div>
       </section>
       {facts?.projection.discovery&&<div className="chron097-latest-fate" data-story-discovery-122><Sigil kind="spark"/><span>{facts.projection.discovery}</span></div>}
+      {!!facts?.projection.relationships?.length&&<div className="chron097-latest-fate" data-resident-relations-124>
+       <Sigil kind="spark"/><details><summary>Отношения в избе</summary>
+        {facts.projection.relationships.map(r=><p key={r.name}><b>{r.name} · {r.relation}</b><br/>{r.task}</p>)}
+       </details>
+      </div>}
       {entries.length?<Leaf entries={entries.slice(0,2)} title="Последние события" per={2}/>:<p className="chronicle-empty">Первые важные события появятся после твоих действий.</p>}
       {facts?.last&&<div className="chron097-latest-fate"><Sigil kind="spark"/><span>{readable(facts.last)}</span><GameButton aria-label="Открыть нити судьбы" onClick={()=>turn("fate")}>К нитям</GameButton></div>}
     </>:chapter==="chapters"?<>
