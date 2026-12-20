@@ -1,3 +1,5 @@
+import {remark} from "../narrative129/engine";
+import {huntMoment} from "../narrative129/context";
 import {RidgeHero126} from "../combat061/RidgeHero126";
 import {ridgeLook126} from "../combat061/equipment118";
 import {useEffect,useRef,useState} from "react";
@@ -33,6 +35,9 @@ const trailPlan:Record<string,{title:string;hint:string;icon:TrailIconName}>={
 };
 export default function Hunt({token,region:selectedRegion,preset,initial,onChange,onClose}:{token:string;region:HuntRegion;preset?:string;initial?:HuntSnapshot;onChange:(state:HuntSnapshot)=>void;onClose:()=>void}){
  const [state,set]=useState(initial);
+ const viewer=useGameStore(s=>s.snapshot?.me.id);
+ const [quip,setQuip]=useState<{revision:number;line:string}>();
+ const spoken=quip?.revision===state?.revision?quip?.line:undefined;
  const inventory=useGameStore(s=>s.snapshot?.me.inventory);
  const heroGender=useGameStore(s=>s.snapshot?.me.gender);
  const modal=useGameStore(s=>s.activeModal);
@@ -79,6 +84,8 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    const next=await actHunt(token,state.revision,action,options,controller.signal);
    if(controller.signal.aborted)return;
    sync(next);open(false);
+   const line=remark(viewer,"hunt:"+next.revision,huntMoment(state,next));
+   setQuip(line?{revision:next.revision,line}:undefined);
    if(next.applied&&next.combat&&poses.has(action)&&next.revision>state.revision){
     const events=currentTurnEvents(next.combat);
     const signals=events.map(battlePulse).filter((e):e is Pulse098=>!!e);
@@ -140,7 +147,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
-     condition={weaponCondition} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
+     condition={weaponCondition} details={status==="active"&&spoken?<p className="shron129-aside">«{spoken}»</p>:undefined} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
      actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}
      drawer={drawer&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}
@@ -197,6 +204,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
      <small>{reason||plan?.hint||action.description}</small>
     </button>;
    })}</div>
+   {spoken&&<p className="shron129-aside">«{spoken}»</p>}
   </section>}
   {state&&(status==="victory"||status==="defeat"||status==="retreated"||status==="found"||status==="lost")&&<section className="hunt087-panel outcome084-stack" aria-label="Итог охоты">
    {status==="found"||status==="lost"?<><h2>{status==="found"?"Находка на тропе":"След потерян"}</h2>
@@ -209,6 +217,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
        quantity:item.quantity,guaranteed:item.guaranteed}} compact/>
    </div>)}
    <OutcomeLoot084 items={resources}/>
+   {spoken&&<p className="shron129-aside">«{spoken}»</p>}
    {typeof state.receipt?.lost==="number"&&state.receipt.lost>0&&<p className="outcome084-loss">Потеряно сырья: {state.receipt.lost} ед.</p>}
    <OutcomeAction tone="primary" icon={<TravelIcon name="home"/>} data-hunt-action="dismiss" disabled={locked} onClick={landing}>Вернуться в избу</OutcomeAction>
   </section>}
