@@ -19,7 +19,7 @@ assert.equal(process.env.APP_ENV,"development");
 assert.equal(process.env.ENABLE_RIDGE067,"true");
 const api=await request.newContext({baseURL:origin});
 const focus=process.env.SHRON_UI098_FOCUS;
-assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression"].includes(focus));
+assert.ok(!focus||["hunt","boss","gatekeeper","skirmish","progression","choices"].includes(focus));
 const output=process.env.SHRON_UI098_PROOF;
 const frames=width===390&&process.env.SHRON_UI098_FRAMES;
 if(output)mkdirSync(output,{recursive:true});
@@ -28,7 +28,7 @@ let browser;
 const errors=[],missing=[],controls=[],watches=[];
 const validateImage=async locator=>assert.ok(await locator.evaluate(async img=>{await img.decode();return img.complete&&img.naturalWidth>0}));
 const fixture=async name=>{
- const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000}[name])+width,first_name:"Ива"})});
+ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:({hunt:1700980000,boss:1700981000,gatekeeper:1700982000,skirmish:1700983000,progression:1700984000,choices:1700985000}[name])+width,first_name:"Ива"})});
  const secret=createHmac("sha256","WebAppData").update(bot).digest();
  init.set("hash",createHmac("sha256",secret).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
  const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});
@@ -110,6 +110,55 @@ const fixture=async name=>{
 
 try{
  browser=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+ if(focus==="choices"){
+   const {page,read,headers,close,geometry,act}=await fixture("choices");
+   const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
+   const command=async(action,revision)=>{
+     const r=await api.post(path+"/command",{headers,data:{action,revision}});
+     assert.equal(r.status(),200,await r.text());
+     return r.json();
+   };
+   try {
+     await page.goto(origin,{waitUntil:"domcontentloaded"});
+     const old=await read(path+"/snapshot");
+     assert.equal(old.edge.solved,1);
+     await geometry(action("side123:open"));
+     const opened=await act(path,action("side123:open"),"side123:open");
+     assert.equal(opened.edge.event.id,"EVT_123_CHARCOAL_WHISTLE_1");
+     await page.reload({waitUntil:"domcontentloaded"});
+     await page.getByText("Три коротких свиста",{exact:true}).waitFor();
+     const scene=page.locator('[data-event-id="EVT_123_CHARCOAL_WHISTLE_1"]');
+     await validateImage(scene.locator("figure img"));
+     const paid="side123:charcoal_whistle:0:silence";
+     await geometry(action(paid));
+     assert.equal(await action("side123:charcoal_whistle:0:read_tracks").count(),1);
+     // A real tap and a sibling HTTP retry share one revision.
+     const [played,retry]=await Promise.all([act(path,action(paid),paid),command(paid,opened.revision)]);
+     assert.equal(played.revision,opened.revision+1);
+     assert.equal(retry.revision,played.revision);
+     assert.equal(played.edge.energy,old.edge.energy-3);
+     assert.equal(played.edge.event,undefined);
+     assert.equal(played.edge.sideStory,undefined);
+     assert.deepEqual(played.edge.bag,old.edge.bag);
+     assert.equal(played.edge.solved,old.edge.solved);
+     assert.match(played.chronicleBook.discovery,/растирает следы/);
+     const home=await act(path,action("home"),"home");
+     let snap=await command("depart:road:0:0",home.revision);
+     assert.equal(snap.edge.sideStory,undefined);
+     snap=await command("path:0",snap.revision);
+     for(let i=0;snap.edge.enemy&&i<20;i++)snap=await command("strike",snap.revision);
+     const normal=snap.edge.event.choices.find(c=>!Object.keys(c.supplies??{}).length);
+     assert.ok(normal);
+     snap=await command(normal.id,snap.revision);
+     assert.equal(snap.edge.sideStory.id,"side123:open");
+     const later=await command("side123:open",snap.revision);
+     assert.equal(later.edge.event.id,"EVT_123_CHARCOAL_WHISTLE_2");
+     assert.match(later.edge.event.sign,/Один проход ещё свободен/);
+     assert.ok(later.edge.event.choices.some(c=>c.id.endsWith(":take_free_path")));
+     assert.ok(!later.edge.event.choices.some(c=>c.id.endsWith(":side_trail")));
+     watches.push({scene:"choices",result:"real tap, same-revision retry, reload, next trip, delayed fork and journal"});
+   }finally{await close();}
+ }
  if(focus==="progression"){
    const {page,read,close,geometry,act}=await fixture("progression");
    const path="/v030", action=id=>page.locator('[data-travel094-action="'+id+'"]');
