@@ -43,7 +43,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const heading=useRef<HTMLHeadingElement>(null);
  const [lastMove,showMove]=useState<{action:ActionId;event?:TurnEvent;pulses:Pulse098[];revision:number;cue:LivingCue}>();
  const [finishCue,setFinishCue]=useState<number>();
- useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),state?.enemyId==="mavka"?1360:1200);return()=>window.clearTimeout(t);},[finishCue,state?.enemyId]);
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),["mavka","pilot_leech"].includes(state?.enemyId??"")?1360:1200);return()=>window.clearTimeout(t);},[finishCue,state?.enemyId]);
  const outstanding=useRef(false),revision=useRef(initial?.revision??-1),work=useRef<AbortController>();
  const latest=useRef(onChange);latest.current=onChange;
  function sync(snapshot:HuntSnapshot){
