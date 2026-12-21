@@ -24,6 +24,9 @@ def present(char):
 async def advance(db,char,action,first):
     raw=dict(char.narrative or {})
     edge=dict(raw.get("edge") or {})
+    # Read-only presentation receipt for the active prologue outing. Moving
+    # onward clears it; a reconnect can show the result without playing a turn.
+    edge.pop("shishigaOutcome143", None)
     def require(ok,msg="Путь закрыт"):
         if not ok:
             raise HTTPException(409,msg)
@@ -67,6 +70,8 @@ async def advance(db,char,action,first):
         require(edge.get("event"))
         if edge.get("enemy"):
             bestiary084.observe(char, "shishiga", edge)
+            if first:
+                edge["shishigaOutcome143"]="retreat"
         edge.update(event=None,enemy=0,retreated=True,notice="Отступив, ты заметил след в траве у тропы.")
     elif edge.get("enemy"):
         require(action=="strike")
@@ -75,15 +80,21 @@ async def advance(db,char,action,first):
         damage=random.randint(6,10)+(5 if weapon else 0)
         if weapon:
             weapon.durability-=1
+            if first:
+                edge["shishigaWear143"]={"code":weapon.template_code,"condition":weapon.durability}
         edge["enemy"]=max(0,edge["enemy"]-damage)
         bestiary084.observe(char, "shishiga", edge, won=not edge["enemy"])
         if not edge["enemy"]:
             reward("shishiga_cart_key_loot")
+            if first:
+                edge["shishigaOutcome143"]="victory"
             edge.update(event=None,notice="Шишига отпрянула в чащу. Связка ключей твоя.")
         else:
             char.hp=max(1,char.hp-9)
             edge["notice"]=f"Твой удар −{damage}. Шишига царапает руку −9."
             if char.hp==1:
+                if first:
+                    edge["shishigaOutcome143"]="escape"
                 edge.update(event=None,enemy=0,retreated=True,notice="Едва уцелев, ты ушёл на тропу.")
     elif edge.get("event"):
         event=next(e for e in events if e["id"]==edge["event"])

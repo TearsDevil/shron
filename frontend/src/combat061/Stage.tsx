@@ -18,11 +18,14 @@ import {gatekeeper140,buildLiving117,livingPlayback117,paintLiving117,visual117,
 import {heroinePose120} from "./heroine120";
 import {wardrobePath118,loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
-type P={bossPhase?:number;enemyIntent?:string;fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
+type P={bossPhase?:number;enemyIntent?:string;fullScene?:boolean;enemy?:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
 
 export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
+ // The opening duel has its own existing illustration and clipped opponent.
+ // Reuse the same D6 renderer without issuing any other foe or arena requests.
+ const heroOnly=enemy===undefined;
  const gateScene=gatekeeper140&&fullScene&&enemy==="gatekeeper";
  const [gatePoseLoaded,setGatePoseLoaded]=useState<string>();
  const latest=useRef<P>({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
@@ -41,9 +44,10 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
  const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackWeapon=heldWeapon(identity,heroFallback), fallbackShield=heldShield(identity,heroFallback);
  const staticPose=currentEnemyPose(pose,active,!!heroAction);
- const fallbackPose:Pose=enemy==="pilot_marsh_hunter"&&staticPose==="warning"||failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
+ const fallbackPose:Pose=enemy==="pilot_marsh_hunter"&&staticPose==="warning"||enemy&&failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
  const telegraph=enemy==="pilot_marsh_hunter"&&active&&warning&&!heroAction;
- const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
+ const frame=enemy?enemyFrame(enemy,fallbackPose):undefined;
+ const sprite=frame?.url;
  useEffect(()=>{
    const holder=host.current;
    if(!holder||lightweight)return;
@@ -119,7 +123,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
      let arenaRequested=false;
      const loadArena=()=>{
        // The Gatekeeper uses the same arena as a continuous DOM underlay.
-       if(gateScene||closed||arenaRequested||!isForeground136())return;
+       if(gateScene||heroOnly||closed||arenaRequested||!isForeground136())return;
        arenaRequested=true;
        void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
      };
@@ -145,12 +149,13 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        const authenticatedPose=currentEnemyPose(current.pose,current.active,!!current.heroAction);
        const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
        const stablePose:Pose=current.enemy==="pilot_marsh_hunter"&&visiblePose==="warning"?"idle":visiblePose;
-       const url=enemyFrame(current.enemy,stablePose).url;
-       const painting=current.enemy+":"+stablePose;
-       if(assigned!==painting&&!(current.enemy==="gatekeeper"&&creature.texture!==Texture.EMPTY&&foePacks.get("gatekeeper"))){
+       const enemyId=current.enemy;
+       const url=enemyId?enemyFrame(enemyId,stablePose).url:undefined;
+       const painting=enemyId+":"+stablePose;
+       if(enemyId&&url&&assigned!==painting&&!(current.enemy==="gatekeeper"&&creature.texture!==Texture.EMPTY&&foePacks.get("gatekeeper"))){
          assigned=painting;
          const ticket=++sequence;
-         void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
+         void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(enemyId,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
            if(texture){creature.texture=texture;rendered=shownPose;if(!contextLost)markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false);loadArena()}
@@ -216,7 +221,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        }
        actor.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
        heroShade.visible=actor.visible;
-       if(actorWasPainted!==actor.visible){actorWasPainted=actor.visible;markActorPainted(actor.visible)}
+       if(!heroOnly&&actorWasPainted!==actor.visible){actorWasPainted=actor.visible;markActorPainted(actor.visible)}
        if(actor.visible){
          const groundY=current.fullScene?(h>=660?.72:.65):.96;
          actor.position.set(w*.21+(motion*w*poseRig.x)+(current.heroDamaged?Math.sin(responseTime*.12)*response*7:0),h*groundY);
@@ -238,7 +243,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
            shield.rotation=shieldArt.angle+motion*poseRig.shield;
          }
        }
-       if(creature.texture===Texture.EMPTY)return;
+       if(enemyId&&creature.texture===Texture.EMPTY)return;
        // The current opponent, hero and actual gear outrank scenery and
        // subsequent poses. Fallback layout remains usable while these load.
        const essential=!!actor.visible&&(!heldArt||weapon.visible)&&(!shieldArt||shield.visible);
@@ -247,10 +252,10 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
          coreFrame=window.requestAnimationFrame(()=>{if(!closed)latest.current.onVisualReady?.()});
        }
        if(essential){window.clearTimeout(arenaDeadline);loadArena();}
-       if(essential&&current.active&&warmed!==current.enemy&&optionalWarm()&&
+       if(enemyId&&essential&&current.active&&warmed!==enemyId&&optionalWarm()&&
          !(current.enemy==="gatekeeper"&&gatekeeper140&&current.fullScene)){
-         warmed=current.enemy;
-         const enemy=warmed;
+         warmed=enemyId;
+         const enemy=enemyId;
          window.clearTimeout(warmTimer);
          warmTimer=window.setTimeout(()=>{
            if(closed||latest.current.enemy!==enemy||!optionalWarm())return;
@@ -262,20 +267,23 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
          rendered==="hurt"?Math.sin(elapsed*.12)*t*9:0;
        const pulse=reduce.matches||!current.active||["attack","hurt","defeated"].includes(current.pose)?0:
          Math.sin(elapsed/(current.pose==="warning"?142:650))*.012;
-       const {ground,bounds,size}=enemyFrame(current.enemy,rendered);
-       const scale=Math.min(w*.68/512,h*.61/512)*size;
        const onGround=current.fullScene?h*(h>=660?.66:.59):rendered==="defeated"?h*.88:h*.81;
-       // Constrain the actual occupied pixels, not the transparent square.
-       const minX=5+(ground[0]-bounds[0])*scale,maxX=w-5-(bounds[2]-ground[0])*scale;
-       const x=Math.max(minX,Math.min(maxX,w*.68+move));
-       creature.anchor.set(ground[0]/512,ground[1]/512);
-       creature.position.set(x,onGround);
-       creatureShade.visible=true;
-       creatureShade.position.set(x,onGround);
-       creatureShade.scale.set(Math.max(.48,Math.min(1.25,w/390)));
-       creature.scale.set(scale*(1+pulse));
-       creature.alpha=rendered==="defeated"?.92:1;
-       creature.tint=current.enemy==="pilot_marsh_hunter"&&current.active&&current.warning&&!current.heroAction?0xffd3a0:0xffffff;
+       let x=w*.68;
+       if(enemyId){
+         const {ground,bounds,size}=enemyFrame(enemyId,rendered);
+         const scale=Math.min(w*.68/512,h*.61/512)*size;
+         // Constrain the actual occupied pixels, not the transparent square.
+         const minX=5+(ground[0]-bounds[0])*scale,maxX=w-5-(bounds[2]-ground[0])*scale;
+         x=Math.max(minX,Math.min(maxX,x+move));
+         creature.anchor.set(ground[0]/512,ground[1]/512);
+         creature.position.set(x,onGround);
+         creatureShade.visible=true;
+         creatureShade.position.set(x,onGround);
+         creatureShade.scale.set(Math.max(.48,Math.min(1.25,w/390)));
+         creature.scale.set(scale*(1+pulse));
+         creature.alpha=rendered==="defeated"?.92:1;
+         creature.tint=enemyId==="pilot_marsh_hunter"&&current.active&&current.warning&&!current.heroAction?0xffd3a0:0xffffff;
+       }
 
        // Loading, visibility and replay are independent of authoritative commands.
        const useHero=!!(visual117&&current.fullScene&&current.livingHero&&(current.active||current.result));
@@ -319,8 +327,10 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
          kitShown=wearing?paintKey:"";
          if(kitShown)holder.dataset.live118Kit=kitShown;else delete holder.dataset.live118Kit;
        }
-       if(heroLive)actor.visible=false;
-       creature.visible=!foeLive;
+       if(heroLive||heroOnly)actor.visible=false;
+       if(heroOnly&&actorWasPainted!==heroLive){actorWasPainted=heroLive;markActorPainted(heroLive)}
+       if(heroOnly&&!heroLive)heroShade.visible=false;
+       creature.visible=!!enemyId&&!foeLive;
        const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="gatekeeper"?"gatekeeper":foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
        if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
        livingFx.clear();
@@ -383,24 +393,24 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
    return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;stop();markPainted(false);markActorPainted(false)};
- },[lightweight,gateScene]);
- const usePainted=!lightweight&&painted,useActor=!lightweight&&actorPainted;
- const gatePoster=gateScene&&!usePainted&&gatePoseLoaded!==sprite&&!failed.includes(sprite);
+ },[lightweight,gateScene,heroOnly]);
+ const usePainted=heroOnly||!lightweight&&painted,useActor=!lightweight&&actorPainted;
+ const gatePoster=gateScene&&sprite&&!usePainted&&gatePoseLoaded!==sprite&&!failed.includes(sprite);
  const idleGround=gateScene?enemyFrame("gatekeeper","idle").ground:undefined;
  const stageStyle=gateScene?{backgroundImage:`url("${arena}"),url("${gateArenaPoster140}")`,backgroundPosition:"center",backgroundSize:"cover"}:undefined;
- return <div className="combat-stage" style={stageStyle} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={usePainted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
+ return <div className="combat-stage" style={stageStyle} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={(heroOnly?useActor:usePainted)?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {(!usePainted||!useActor)&&<div className="combat-stage-fallback">
      {gatePoster&&idleGround&&<img className="fallback-beast" data-gate-poster140="true"
        style={{"--ground-x":idleGround[0]/512,"--ground-y":idleGround[1]/512,"--beast-size":1} as CSSProperties}
        src={gateIdlePoster140} alt=""/>}
-     {!usePainted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
+     {!usePainted&&frame&&sprite&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
        <path d="M37 217 49 150 66 137 65 98 52 68 74 75 82 44 101 65 141 65 163 43 171 78 193 71 179 100 177 131 196 147 207 216 185 217 167 191 152 225 91 225 73 191 59 217Z" fill="#222b24" stroke="#616c58" strokeWidth="3" strokeLinejoin="round"/>
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
-     {!useActor&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
+     </svg>:<img className="fallback-beast" style={{"--ground-x":frame.ground[0]/512,"--ground-y":frame.ground[1]/512,"--beast-size":frame.size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
+     {!heroOnly&&!useActor&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
         style={{"--held-angle":`${fallbackWeapon.angle}rad`} as CSSProperties} alt=""/>}

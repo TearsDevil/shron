@@ -1,0 +1,53 @@
+name: SHR-DEV-143 First skirmish
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-first-skirmish:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.36'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      VITE_WORLD078_PRIVATE_ART: '1'
+      VITE_INVENTORY080_PRIVATE_ART: '1'
+      SHRON_RELEASE_ORIGIN: 'http://127.0.0.1:58441'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and verify signed first skirmish on isolated PostgreSQL
+        run: |
+          python qa/release_contract085.py
+          node --experimental-strip-types --test qa/objective141.mjs
+          (cd backend && pip install . && alembic upgrade head)
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          export CHROME="$(command -v google-chrome)"
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58441 > "$RUNNER_TEMP/shron143.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58441/ready
+          node qa/first143.browser.mjs || { tail -100 "$RUNNER_TEMP/shron143.log"; exit 1; }
