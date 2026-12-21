@@ -1,3 +1,4 @@
+import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Goal141} from "./Goal141";
 import type {Objective141} from "./objective141";
 import {markTravel137} from "../lifecycle/departure137";
@@ -31,10 +32,11 @@ import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
-export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords}:{
- edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;quip?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId}:{
+ edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  useLayoutEffect(()=>{markTravel137("controls");},[]);
+ const loreId=!e.mire&&!e.chapter&&!e.event?.clueId&&!e.enemy&&viewerId&&eventFlavor144(e.event?.id)?e.event?.id:undefined;
  const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
  const kitFocus=useRef<HTMLButtonElement>(null);
  const mapFocus=useRef<HTMLButtonElement>(null);
@@ -128,7 +130,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      {goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
    <div className="travel094-view" key={e.event?.id??e.event?.title??mode}>
-     {mode==="event"&&e.event&&<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
+     {mode==="event"&&e.event&&<EventPanel081 key={loreId?loreId+":"+revision:undefined} id={e.event.id}
+       onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}

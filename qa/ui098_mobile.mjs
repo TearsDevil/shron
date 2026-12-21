@@ -239,6 +239,16 @@ try{
      const scene=page.locator('[data-event-id="EVT_129_DEADMANS_TOLL"]');
      await scene.locator("h2").waitFor();
      assert.equal(await scene.locator("h2").innerText(),"Пошлина на покой");
+     const footnote=scene.locator("[data-road-lore144]");
+     assert.equal(await footnote.count(),0,"reading flavor must not appear over the scene");
+     const noteButton=scene.getByRole("button",{name:"Прочитать описание события"});
+     await noteButton.click();
+     await footnote.getByText(/На проветривании/).waitFor();
+     assert.equal((await read(path+"/snapshot")).revision,opened.revision,"reading is always client-only");
+     await scene.getByRole("button",{name:"Закрыть описание"}).click();
+     await noteButton.click();
+     assert.equal(await footnote.count(),1,"same opened text, never an extra draw");
+     await scene.getByRole("button",{name:"Закрыть описание"}).click();
      const choice="aside129:deadmans_toll:alive";
      await geometry(action(choice));
      const played=await act(path,action(choice),choice);
@@ -258,6 +268,14 @@ try{
      assert.match(played.edge.notice,/шёл своими ногами/);
      await page.locator(".travel094-notice").getByText(/шёл своими ногами/).waitFor();
      assert.equal(await page.locator(".shron129-aside").count(),0,"do not add a random aside after an authored ending");
+     // Advance only the cosmetic cooldown before the existing rare-return assertion.
+     await page.evaluate(()=>{
+       const keys=Object.keys(sessionStorage).filter(k=>k.startsWith("shron:hush129:"));
+       for(const key of keys){
+         const diary=JSON.parse(sessionStorage.getItem(key));
+         if(diary?.last!=null){diary.last-=46_000;sessionStorage.setItem(key,JSON.stringify(diary));}
+       }
+     });
      const home=await act(path,action("home"),"home");
      assert.equal(home.returnSummary.defeated,false);
      assert.equal(home.returnSummary.loot.length,0);
