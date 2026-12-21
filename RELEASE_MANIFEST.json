@@ -1,11 +1,11 @@
 {
-  "version": "0.7.35",
-  "name": "Первые шаги",
+  "version": "0.7.36",
+  "name": "Первое столкновение",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.34",
-  "baseline_candidate": "29c404b2c68434b5e4cad806a0db749635f0efad",
-  "changes": "Первый шаг в избе до диалогов, обучение на объектах, подсказки по припасам и бою, выход на Опушку через карту. Без миграций и изменений баланса.",
+  "requires": "0.7.35",
+  "baseline_candidate": "35ca8c302bfd3849dd7446cc224db6677ebfb39a",
+  "changes": "Первый бой с Шишигой на Заросшей опушке: общая арена, D6, анимация существующей иллюстрации и наглядные исходы. Условия боя и добыча прежние.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

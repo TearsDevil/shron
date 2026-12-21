@@ -9,6 +9,7 @@ import type {ActionId,Gear,TurnEvent} from "./api";
 import "./battle098.css";
 
 const paths:Record<string,string>={
+ home:"M3 11 12 3 21 11M5 10v11h14V10M10 21v-7h4v7",trail:"M3 19c4-7 11 2 15-6m-2-2 6 1-2 5",
  attack:"M6 17 20 3l1 4L9 19M5 15l6 6M3 21l4-4",heavy:"M5 20 17 8M12 5l4-3 6 6-3 4zM3 22l3-3",
  guard:"M12 3 21 7v5c0 4-4 7-9 9-5-2-9-5-9-9V7zM8 12l3 3 5-6",dodge:"M2 14h12M9 8l6 6-6 6M15 5h5m-2 0 2 2-2 2",
  use:"M9 3h6m-5 0v7l-4 7a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-7V3M8 15h8",retreat:"M12 3h7v18h-7M14 12H3m0 0 5-5m-5 5 5 5",
@@ -71,7 +72,7 @@ function BattleMeter100({label,value,max,kind}:{label:string;value:number;max:nu
  return <span className="battle100-meter">{meter}</span>;
 }
 type P={
- backdrop:ReactNode;region:string;enemy:{name:string;hp:number;maxHp:number;intent:Intent};player:Vitals;
+ backdrop:ReactNode;region:string;enemy:{name:string;hp:number;maxHp:number;intent:Intent;hideHP?:boolean};player:Vitals;
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
  phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
@@ -89,9 +90,9 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
     <div><small>{region}{typeof round==="number"&&round>0?` · Ход ${round}`:""}</small><h1>{enemy.name}</h1></div>
     <GameMedallion className="battle098-info" icon={<TravelIcon name="note"/>} aria-label="Сведения о бое" aria-expanded={info} aria-controls={info?id:undefined} onClick={()=>showInfo(v=>!v)}/>
    </header>
-   <div className="battle098-enemy">
+   {!enemy.hideHP&&<div className="battle098-enemy">
     <BattleMeter100 label="Здоровье противника" value={enemy.hp} max={enemy.maxHp} kind="health"/><b aria-label="Здоровье противника">{enemy.hp}/{enemy.maxHp}</b>
-   </div>
+   </div>}
    <div className="battle098-intent" data-danger={danger||undefined} data-intent={enemy.intent.id}>
     <BattleGlyph id={danger?"heavy":protective?"guard":"attack"}/>
     <div><small>{phase??"Намерение"}</small><strong>{enemy.intent.label}</strong></div>

@@ -22,6 +22,7 @@ export type JourneyEdge={
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
  title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;visited:string[];notice:string;
+ shishigaOutcome143?:"victory"|"retreat"|"escape";shishigaWear143?:{code:string;condition:number};
  enemy:number;energy:number;hp:number;key:boolean;bag:Record<string,{name:string;qty:number;rarity?:string}>;
  event?:{id?:string;art?:string;background?:string;clueId?:string;description:string;title?:string;sign?:string;
  choices:{id:string;label:string;stamina_cost:number;risk?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};

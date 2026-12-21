@@ -1,3 +1,4 @@
+import {exchange143,fighting143,type Exchange143} from "../combat061/firstSkirmishModel143";
 import {compactDialogue142,readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
 import {Goal141} from "./Goal141";
@@ -70,6 +71,7 @@ function scheduleMapWarm(){
  const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:5000});else warm();},2600);
  return()=>{cancelled=true;window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
 }
+const FirstSkirmish=lazy(()=>import("../combat061/FirstSkirmish143").then(m=>({default:m.FirstSkirmish143})));
 const Hunt=lazy(()=>import("../hunt087/Hunt"));
 const RidgeEntry=lazy(()=>import("../ridge067/RidgeEntry"));
 
@@ -98,6 +100,8 @@ export function MobileShell030() {
   const player = useGameStore(s=>s.snapshot!.me);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
+  const [skirmishExchange143,recordExchange143]=useState<Exchange143>();
+  const [dismissedDuel143,dismissDuel143]=useState<number>();
   const firstSteps=Boolean(state?.guide142&&!state.done);
   const [guideOff,setGuideOff]=useState(()=>readGuide142(player.id));
   const [kitView,setKitView]=useState<"bag"|"gear">();
@@ -322,6 +326,11 @@ export function MobileShell030() {
         return;
       }
       if(next.revision===state.revision+1){
+        if(action==="strike"&&state.edge&&next.edge&&fighting143(state.done,state.stage,state.edge))
+          recordExchange143(exchange143(state.edge,next.edge,next.revision));
+        else if(action==="retreat"&&state.edge&&next.edge?.shishigaOutcome143==="retreat"&&fighting143(state.done,state.stage,state.edge))
+          recordExchange143({revision:next.revision,events:[],kind:"retreat"});
+        else if(skirmishExchange143)recordExchange143(undefined);
         if((next.roads?.finished?.length||0)>(state.roads?.finished?.length||0)&&!state.edge)cue("chapter-complete");
         else if(action.startsWith("tale:")||action.startsWith("resident124:"))cue("story-consequence");
         else if(next.edge?.gear?.some((i,n)=>!i.now && state.edge?.gear?.[n]?.now))cue("item-break");
@@ -686,6 +695,19 @@ export function MobileShell030() {
   if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>);
   if(activeHunt)return withMap(<Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
     region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
+  if(state?.edge&&(fighting143(state.done,state.stage,state.edge)||
+    (!state.done&&state.stage===3&&state.edge.shishigaOutcome143&&dismissedDuel143!==state.revision))){
+    const edge=state.edge;
+    const preset=state.preset??player.appearance?.preset??fallbackPreset;
+    const context={edge,busy,send:command,guidance:firstSteps&&!guideOff};
+    // Keep the old functional controls if the lazy scene bundle is still loading.
+    return withMap(<Suspense fallback={<main className="tma-shell hearth woodland"><Forest {...context}/></main>}>
+      <FirstSkirmish {...context} onTrail={()=>dismissDuel143(state.revision)}
+        exchange={skirmishExchange143?.revision===state.revision?skirmishExchange143:undefined}
+        maxHP={player.max_hp} maxEnergy={player.max_stamina} inventory={player.inventory}
+        model={preset.startsWith("preset_f_")?"female":"male"} preset={preset}/>
+    </Suspense>);
+  }
   return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {state?.edge&&state.done&&<JourneyStage conditions={state.edge.mire?undefined:conditions} land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
