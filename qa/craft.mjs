@@ -541,9 +541,11 @@ try {
   }
   await choose("Капище расколотого Идола");
   assert.match(await mapCard.locator(".world093__lock").innerText(),/закрыт|маршрут|поход|след/i);
-  await mapCard.getByText("Подробности",{exact:true}).click();
-  assert.match(await mapCard.innerText(),/0 (?:из )?3[\s\S]*след Хранителей|0\/3[\s\S]*след Хранителей/i);
-  assert.match(await mapCard.innerText(),/Исправная броня|броню/i);
+  const checklist=mapCard.getByRole("region",{name:"Условия маршрута"});
+  await checklist.waitFor();
+  assert.match(await checklist.innerText(),/0 из 3[\s\S]*след Хранителей/i);
+  assert.match(await checklist.innerText(),/исправная броня/i);
+  assert.equal(await checklist.getByRole("checkbox",{name:/след Хранителей/i}).getAttribute("aria-checked"),"false");
   assert.equal(await mapAction("depart-road").count(),0);
   if(process.env.MAP_SHOTS)await shot("map-locked");
   await closeCard();

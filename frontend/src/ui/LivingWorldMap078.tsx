@@ -407,7 +407,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
     <div className="world093__card-head">
      {current.image&&<img className="world079__sheet-art" alt="" src={current.image} decoding="async"/>}
      <div><h3>{current.title}</h3>
-      {(current.danger||current.goal)&&<div className="world093__badge">{current.goal?"◆ Цель · ":""}{current.danger}</div>}
+      {(current.danger||current.goal)&&<div className="world093__badge">{current.goal?"◆ Цель":""}{current.goal&&current.danger?" · ":""}{current.danger}</div>}
       {current.intro&&<p className="world093__intro">{current.intro}</p>}
      </div>
     </div>
