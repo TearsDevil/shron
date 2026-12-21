@@ -1,3 +1,4 @@
+import {CoopCompanions156} from "../coop156/CoopInvite";
 import {JourneyRemains155Chapter,type JourneyRemains155Data} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
 import type {SparksState153} from "../sparks153/model";
@@ -210,7 +211,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     actions={actions}
     exit={back&&<button type="button" className="story095-medal story095-exit" data-ridge-action="home" disabled={busy||back.enabled===false} aria-label={back.label} title={back.label} onClick={()=>void send(back.id)}><TravelIcon name="home"/></button>}
     pockets={[
-     {id:"map",label:"Открыть рисунок карты",content:<><RidgeMap current={routeIndex} route={s.weather.route} hideFuture/>{routeIndex>=4&&<RidgeMapPlate current={routeIndex}/>}</>},
+     {id:"map",label:"Открыть рисунок карты",content:<><RidgeMap current={routeIndex} route={s.weather.route} hideFuture/><CoopCompanions156 regionId="belltower"/>{routeIndex>=4&&<RidgeMapPlate current={routeIndex}/>}</>},
      {id:"read",label:"Прочитать об этом месте",content:<><h3>{s.encounter?.name??s.title}</h3><p>{s.text}</p>{s.note&&<p>{s.note}</p>}<p><b>Цель:</b> {goal}</p>
        <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>
        {s.discovery&&<p className="ridge-hint" data-story-discovery-122>{s.discovery}</p>}

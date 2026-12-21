@@ -41,8 +41,8 @@ const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
 type FoundItem={code:string;name:string;qty:number;rarity?:string};
-export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId}:{
- edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId,onValleyMap}:{
+ edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  useLayoutEffect(()=>{markTravel137("controls");},[]);
  const loreId=!e.mire&&!e.chapter&&!e.event?.clueId&&!e.enemy&&viewerId&&eventFlavor144(e.event?.id)?e.event?.id:undefined;
@@ -133,6 +133,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    <div className="travel094-hud">
      <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
+       {onValleyMap&&<button type="button" className="travel094-bag" data-coop156-world-map onClick={onValleyMap} aria-label="Живая карта долины"><TravelIcon name="eye"/></button>}
        {onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
        <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
        <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>

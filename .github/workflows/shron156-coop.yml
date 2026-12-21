@@ -1,0 +1,56 @@
+name: SHR-DEV-156 cooperative stories
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  two-independent-players:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/156-coop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_coop156
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_coop156
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_coop156
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      FIVE_SPARKS153_ENABLED: 'true'
+      ENABLE_COOP156: 'true'
+      SHRON_COOP156_RELEASE_CONTENT: '1'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Provision test-only schema
+        run: |
+          python qa/release_contract085.py
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_coop156 -f ops/shron155_remains.sql -f ops/shron156_coop.sql
+      - name: Validate graph, authentication and concurrent decisions on PostgreSQL
+        run: cd backend && python -m pytest -q tests/test_coop156_content.py tests/test_coop156_release_content.py tests/test_coop156_integration.py tests/test_map_presence154.py
+      - name: Verify both mobile clients through the existing WebSocket
+        run: |
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          python -m uvicorn coop156_test_app:app --host 127.0.0.1 --port 58456 >"$RUNNER_TEMP/coop156.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58456/ready
+          CHROME="$(command -v google-chrome)" node qa/coop156.browser.mjs || { tail -80 "$RUNNER_TEMP/coop156.log"; exit 1; }

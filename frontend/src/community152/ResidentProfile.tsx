@@ -1,3 +1,4 @@
+import type {ReactNode} from "react";
 import {createPortal} from "react-dom";
 import {contentAsset147} from "../art/contentAssets147";
 import {Goods} from "../ui/Artwork";
@@ -9,7 +10,7 @@ const slots:Record<string,string>={MAIN_HAND:"В руке",OFF_HAND:"Друга�
   BACK:"За спиной",NECK:"На шее",ACCESSORY:"Аксессуар",TRINKET:"Амулет"};
 
 type Subject=Pick<ResidentPublic,"id"|"name"|"gender"|"equipment"> & Partial<Pick<ResidentPublic,"room_location"|"away">>;
-export function ResidentProfile({r,preset,close,statusLabel,profession}:{r:Subject;preset?:string;close:()=>void;statusLabel?:string;profession?:string}){
+export function ResidentProfile({r,preset,close,statusLabel,profession,extra}:{r:Subject;preset?:string;close:()=>void;statusLabel?:string;profession?:string;extra?:ReactNode}){
   const gender=r.gender==="FEMALE"?"Героиня":r.gender==="MALE"?"Герой":undefined;
   const place=r.room_location==="cellar_1"?"Мастерская":"Общий сруб";
   const presence=statusLabel??(r.away?"Отошёл":place);
@@ -20,6 +21,7 @@ export function ResidentProfile({r,preset,close,statusLabel,profession}:{r:Subje
         art={preset&&<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")}
           alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>}/>
       {profession&&<p className="map154-profession"><b>Профессия:</b> {profession}</p>}
+      {extra}
       <h3>Снаряжение</h3>
       {r.equipment?.length?<ul>{r.equipment.map(gear=><li key={gear.slot}>
         <small>{slots[gear.slot]??"Снаряжение"}</small><Goods code={gear.template_code}/>
