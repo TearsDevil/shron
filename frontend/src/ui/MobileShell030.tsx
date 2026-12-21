@@ -628,6 +628,7 @@ export function MobileShell030() {
       const inquiry=area==="mire"&&open?state.chronicleBook?.chapter145?.current:undefined;
       destinations.push({id:art.id,title:art.label,goal:storyPoint===art.id,image:art.cardArt,via:art.via,
         ...(inquiry?{intro:`Дело ${inquiry.number}/8 · ${inquiry.title}`,details:[inquiry.summary]}:{}),
+        marshPoints:area==="mire"?state.chronicleBook?.mire146?.points:undefined,
         requirements:[{label:prereq,met:open}]});
     }
     roads.regions.forEach((place,index)=>{
@@ -655,6 +656,7 @@ export function MobileShell030() {
         id:art.id,title:place.name,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,
         intro:legacyMire&&state.chronicleBook?.chapter145?.current
           ?`Дело ${state.chronicleBook.chapter145.current.number}/8 · ${state.chronicleBook.chapter145.current.title}`:art.short,
+        marshPoints:place.name==="Гнилая топь"?state.chronicleBook?.mire146?.points:undefined,
         danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:art.via,

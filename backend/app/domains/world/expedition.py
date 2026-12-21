@@ -6,7 +6,7 @@ import random
 from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
-from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131
+from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131, mire146
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -231,12 +231,13 @@ def start(raw, edge, code, items):
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
-    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True,
+    edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True, mire146=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
     core.check(capacity >= edge["limit"], "Мало открытых троп. Выбери более короткий путь")
     core.check(n in destinations(raw,edge), "Сейчас здесь тихо. Выбери другую область")
+    mire146.begin(raw, edge, r["id"])
 
 
 def store_scene(edge):
@@ -284,6 +285,8 @@ def present(char, edge, *, air=None):
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,risk=hint,supplies=costs,requirements=tools))
         visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
+    elif opened_mire := mire146.current(raw, edge, r["id"]):
+        visible["event"] = mire146.present(raw, opened_mire)
     elif opened := choices123.current(raw, edge, r["id"]):
         visible["event"] = choices123.present(char, edge, opened)
         visible["chapter"] = opened[0]["label"]
@@ -294,6 +297,8 @@ def present(char, edge, *, air=None):
     elif opened_secret := secrets131.current(raw, edge, r["id"]):
         visible["event"] = secrets131.present(edge, opened_secret, char)
     else:
+        if marsh := mire146.offer(raw, edge, r["id"]):
+            visible["marsh146"] = marsh
         if offered := choices123.offer(raw, edge, r["id"]):
             visible["sideStory"] = {"id": choices123.OPEN, "name": offered["label"]}
         if aside := asides129.offer(raw, edge, r["id"]):
@@ -462,6 +467,11 @@ async def advance(db,char,raw,edge,action):
     region = regions[edge["region"]]["id"]
     # A previous release can ignore this optional scene and continue its route.
     # After restoring the new build, never block such an already changed route.
+    if edge.get(mire146.SCENE) and not mire146.current(raw, edge, region):
+        edge.pop(mire146.SCENE)
+    if edge.get(mire146.SCENE) or action.startswith(mire146.PREFIX):
+        mire146.act(raw, edge, region, action)
+        return
     if edge.get(asides129.SCENE) and not asides129.current(raw, edge, region):
         edge.pop(asides129.SCENE)
     if edge.get(weather130.SCENE) and not weather130.current(raw, edge, region):
@@ -559,6 +569,7 @@ async def advance(db,char,raw,edge,action):
         event = story or follow or random.choice(candidates)
         edge["visited"].append(event["id"])
         edge.update(region=n,encounter=event["id"],notice="")
+        mire146.begin(raw, edge, regions[n]["id"])
         tier=regions[n]["tier"]
         if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0) + saga.bonus(raw,regions[n]["id"],"ambush"):
             edge.update(foe=6+4*tier,notice="Засада на тропе")

@@ -1,3 +1,4 @@
+import type {MarshPoint146} from "./chronicle097Data";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {markTravel137} from "../lifecycle/departure137";
 import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
@@ -28,7 +29,7 @@ type Entry={open:boolean; reopen?:boolean; action:()=>void};
 export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string};
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
- details?:string[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
+ details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
 type Props={visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
@@ -423,6 +424,10 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
     {!!current.loot?.length&&<div className="world093__loot"><small>Возможная добыча</small><ul>{current.loot.map(item=><li key={item.code} aria-label={item.name}><Goods code={item.code} name={item.name}/></li>)}</ul></div>}
     {details&&<div className="world093__details">
      {current.details?.map((t,i)=><p key={i}>{t}</p>)}
+     {!!current.marshPoints?.length&&<section className="world146-points" data-mire146-map aria-label="Болотные отметки">
+      <h4>Отмечено в Топи · {current.marshPoints.length}/12</h4>
+      {current.marshPoints.map(point=><details key={point.id}><summary>{point.title}</summary><p>{point.body}</p></details>)}
+     </section>}
      {current.alternatives?.filter(a=>!a.id?.startsWith("hunt:")).map(a=><button type="button" key={a.id??a.label} className="world079__action" data-map-action={a.id} data-world-action={a.id}
       onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
     </div>}
@@ -432,7 +437,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
      disabled={busy||current.primary.disabled}>{current.primary.label}</button>}
     {current.alternatives?.filter(a=>a.id?.startsWith("hunt:")).map(a=><button type="button" key={a.id} className="world079__action" data-hunt-region={a.id!.slice(5)} data-map-action={a.id} data-world-action={a.id}
      onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
-    {(!!current.details?.length||current.alternatives?.some(a=>!a.id?.startsWith("hunt:")))&&
+    {(!!current.marshPoints?.length||!!current.details?.length||current.alternatives?.some(a=>!a.id?.startsWith("hunt:")))&&
      <button className="world093__details-toggle" type="button" data-map-action="details" data-world-action="details" aria-expanded={details} onClick={()=>setDetails(!details)}>{details?"Скрыть":"Подробности"}</button>}
    </div>
   </section>}
