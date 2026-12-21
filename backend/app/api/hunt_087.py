@@ -20,8 +20,8 @@ from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
 from app.domains.narrative import bestiary084
 from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, mire063, ridge067, survival
+from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterStatus, Hut, ItemCategory
-from app.ws.manager import ws_manager
 
 router = APIRouter(prefix="/v087/hunt", tags=["Охота"])
 SUPPLY_CAP = 3
@@ -323,5 +323,5 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
     char.narrative = raw
     await db.commit()
     if action == "start" or status in hunt.ACTIVE and saved["status"] in hunt.TERMINAL:
-        await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)
+        await publish_resident(db, char)
     return public(char, raw, saved, await owned(db, char.id), url, applied=True)

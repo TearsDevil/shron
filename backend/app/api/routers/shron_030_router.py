@@ -19,6 +19,7 @@ from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
+from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
 router = APIRouter(prefix="/v030", tags=["Последний очаг"])
@@ -197,12 +198,12 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action,
                                story_flags=st.server_flags, mire_house=house)
         if not active or not (char.narrative or {}).get("edge"):
-            await ws_manager.broadcast_hut(char.hut_id, "PLAYER_STATE_CHANGED", {"char_id":str(char.id)}, exclude_char_id=char.id)
+            await publish_resident(db, char)
         return projection()
     if active or (action=="depart" and current.get("action")=="depart"):
         await advance(db,char,action,not current["done"])
         if action in {"home","depart"}:
-            await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+            await publish_resident(db, char)
         return projection()
     if current["done"]:
         nav = shared_hut if current["room"] == "izba" else cellar
@@ -357,5 +358,5 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     save(char, st, body.revision + 1, pos)
     await db.commit()
     if st.chapter_completed:
-        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+        await publish_resident(db, char)
     return {**projection(), "route": route}

@@ -11,11 +11,14 @@ function save(key:string,value:string){
 }
 export function Talk(){
   const lines=useLetters(s=>s.lines);
-  const {snapshot,wsConnected,token}=useGameStore();
+  const [open,toggle]=useState(false);
+  const snapshot=useGameStore(s=>s.snapshot);
+  const wsConnected=useGameStore(s=>s.wsConnected);
+  const token=useGameStore(s=>s.token);
+  const residents=useGameStore(s=>open?(s.liveResidents??s.snapshot!.residents):undefined)??snapshot!.residents;
   const me=snapshot!.me.id;
   const hut=snapshot!.hut.id;
   const key="talk."+hut+"."+me;
-  const [open,toggle]=useState(false);
   const [seen,mark]=useState(()=>Number(read(key)));
   const [ignored,mute]=useState(()=>read(key+".hide").split(",").filter(Boolean));
   const [draft,write]=useState("");
@@ -61,8 +64,8 @@ export function Talk(){
     {open&&createPortal(<div className="hut-talk" role="dialog" aria-label="Чат общины" ref={box}>
       <section><div className="talk-row"><strong>Разговор у огня</strong><button onClick={()=>toggle(false)}>Свернуть</button></div>
       <small role="status">{wsConnected?status||"На связи":"Восстанавливаем связь…"}</small>
-      <details className="hut-roster"><summary>Жители · {snapshot!.residents.filter(r=>r.is_online&&!r.away).length} на связи</summary>
-        {snapshot!.residents.map(r=><div key={r.id}>{r.name} · {!wsConnected?"связь потеряна":!r.is_online?"офлайн":r.away?"отошёл":r.on_road?"в походе":!r.in_home?"вне избы":r.walk?"идёт":r.activity||(r.room_location==="izba"?"в избе":"в клети")}</div>)}
+      <details className="hut-roster"><summary>Жители · {residents.filter(r=>r.is_online&&!r.away).length} на связи</summary>
+        {residents.map(r=><div key={r.id}>{r.name} · {!wsConnected?"связь потеряна":!r.is_online?"офлайн":r.away?"отошёл":r.on_road?"в походе":!r.in_home?"вне избы":r.walk?"идёт":r.activity||(r.room_location==="izba"?"в избе":"в клети")}</div>)}
       </details>
       <div className="talk-log" ref={log} role="log">
         {!visible.length&&<p>Здесь слышат только свои. Договоритесь, кто принесёт дрова.</p>}

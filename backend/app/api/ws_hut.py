@@ -25,7 +25,7 @@ async def hut_websocket_endpoint(
     try:
         claims = decode_session_token(protocols[1])
         user_id = uuid.UUID(str(claims["sub"]))
-    except HTTPException:
+    except (HTTPException, KeyError, TypeError, ValueError):
         await websocket.close(code=4401)
         return
     async with AsyncSessionLocal() as db:
@@ -48,7 +48,7 @@ async def hut_websocket_endpoint(
             me_public = next((r for r in snapshot["residents"] if r["id"] == str(char_id)), None)
         await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
         await ws_manager.send_personal(hut_id, char_id, "LETTERS", {"lines":lines}, session_id=active_sid)
-        if me_public is not None:
+        if me_public is not None and str(char_id) in await ws_manager.get_online_char_ids(hut_id):
             await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         while True:
             event = await asyncio.wait_for(websocket.receive(), timeout=40)
@@ -59,29 +59,19 @@ async def hut_websocket_endpoint(
                 await websocket.close(code=4401)
                 break
             msg = json.loads(raw)
-            ws_manager.touch(hut_id, char_id, active_sid)
             msg_type = msg.get("type") if isinstance(msg, dict) else None
             if msg_type == "PING":
                 if ws_manager.visibility(hut_id, char_id, active_sid, msg.get("hidden") is True):
                     await ws_manager.broadcast_hut(hut_id,"PRESENCE",{
                         "id":str(char_id),"away":ws_manager.away(hut_id,char_id)
                     },exclude_char_id=char_id)
-                await ws_manager.send_personal(hut_id, char_id, "PONG", {"ts": active_sid}, session_id=active_sid)
+                await ws_manager.send_personal(hut_id, char_id, "PONG", {}, session_id=active_sid)
     except (TimeoutError, ValueError, KeyError):
-        await websocket.close(code=4408)
+        try:
+            await websocket.close(code=4408)
+        except RuntimeError:
+            pass
     except WebSocketDisconnect:
         pass
     finally:
-        before = ws_manager.away(hut_id,char_id)
-        went_offline = await ws_manager.disconnect(hut_id, char_id, active_sid)
-        if not went_offline and before != ws_manager.away(hut_id,char_id):
-            await ws_manager.broadcast_hut(hut_id,"PRESENCE",{
-                "id":str(char_id),"away":ws_manager.away(hut_id,char_id)
-            },exclude_char_id=char_id)
-        if went_offline:
-            await ws_manager.broadcast_hut(
-                hut_id,
-                "PLAYER_OFFLINE",
-                {"char_id": str(char_id)},
-                exclude_char_id=char_id,
-            )
+        await ws_manager.close_session(hut_id, char_id, active_sid)

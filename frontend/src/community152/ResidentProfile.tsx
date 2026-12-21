@@ -1,0 +1,27 @@
+import {createPortal} from "react-dom";
+import {contentAsset147} from "../art/contentAssets147";
+import {Goods} from "../ui/Artwork";
+import {GameHeading,GameWindow} from "../ui/GameUi096";
+import type {ResidentPublic} from "../types/game";
+import "./community152.css";
+
+const slots:Record<string,string>={MAIN_HAND:"В руке",OFF_HAND:"Другая рука",BODY:"Корпус",FEET:"Обувь",HEAD:"Голова",BELT:"Пояс",
+  BACK:"За спиной",NECK:"На шее",ACCESSORY:"Аксессуар",TRINKET:"Амулет"};
+
+export function ResidentProfile({r,preset,close}:{r:ResidentPublic;preset?:string;close:()=>void}){
+  const gender=r.gender==="FEMALE"?"Героиня":r.gender==="MALE"?"Герой":undefined;
+  const place=r.room_location==="cellar_1"?"Мастерская":"Общий сруб";
+  const presence=r.away?"Отошёл":place;
+  return createPortal(<div onClick={e=>e.stopPropagation()}>
+    <GameWindow data-remote-profile={r.id} className="resident152-profile" label={r.name} onClose={close}>{dismiss=><>
+      <button type="button" className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
+      <GameHeading title={r.name} eyebrow={gender?gender+" · "+presence:presence}
+        art={preset&&<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")}
+          alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>}/>
+      <h3>Снаряжение</h3>
+      {r.equipment?.length?<ul>{r.equipment.map(gear=><li key={gear.slot}>
+        <small>{slots[gear.slot]??"Снаряжение"}</small><Goods code={gear.template_code}/>
+      </li>)}</ul>:<p>{r.equipment?"Ничего не надето":"Сведения недоступны"}</p>}
+    </>}</GameWindow>
+  </div>,document.body);
+}

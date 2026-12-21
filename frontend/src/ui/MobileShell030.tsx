@@ -189,7 +189,6 @@ export function MobileShell030() {
       showReturned(summary);
   },[state]);
   const [error,fail] = useState("");
-  const residents=useGameStore(s=>s.snapshot!.residents);
   const phase=useGameStore(s=>s.snapshot!.hut.phase);
   const store=useGameStore.getState;
   const [journal,read] = useState(false);
@@ -718,7 +717,7 @@ export function MobileShell030() {
       scene:state.edge.scene,preset:state.preset??player.appearance?.preset??fallbackPreset,phase:state.edge.phase,
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
-    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
       guideHidden={firstSteps&&guideOff} interactionDisabled={firstSteps&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
