@@ -44,6 +44,7 @@ jobs:
       - name: Build and verify mobile receipts, Gatekeeper and the returning spirit
         run: |
           (cd frontend && npm ci && npm run build)
+          python qa/verify_sparks045.py --dist frontend/dist
           npm install --no-save playwright-core
           export CHROME="$(command -v google-chrome)"
           node --test qa/sparks153-model.test.mjs qa/battle153-receipt.test.mjs

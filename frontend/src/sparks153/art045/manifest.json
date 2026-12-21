@@ -1,0 +1,86 @@
+{
+  "spark-lit": {
+    "crop": [
+      166,
+      139,
+      857,
+      830
+    ],
+    "size": [
+      256,
+      256
+    ],
+    "alpha_bounds": [
+      68,
+      5,
+      188,
+      253
+    ],
+    "source_sha256": "8b366da86b17d1221602b5bcde1452e6b16797f3e02ba7d778c00c0e34261df8",
+    "webp_sha256": "37562b695ba60dab15579a13414f87cae5ec6096fa85047026e8b79747f830ba",
+    "bytes": 11704
+  },
+  "spark-empty": {
+    "crop": [
+      166,
+      139,
+      857,
+      830
+    ],
+    "size": [
+      256,
+      256
+    ],
+    "alpha_bounds": [
+      66,
+      22,
+      190,
+      254
+    ],
+    "source_sha256": "46ad0a809053be9776ec531e26bf71df5d574af308d787a3bee24826b7126724",
+    "webp_sha256": "86ad773c3d06ace82e4b1f2cb0d064697375b80f613848b308035ee685c29e36",
+    "bytes": 12276
+  },
+  "navi-aura": {
+    "crop": [
+      14,
+      14,
+      1014,
+      1014
+    ],
+    "size": [
+      512,
+      512
+    ],
+    "alpha_bounds": [
+      57,
+      10,
+      453,
+      502
+    ],
+    "source_sha256": "afcf5acaa14a87fd6890e2ef513b05bc6e6d5ee7bc247169095145b42a5e75f5",
+    "webp_sha256": "6e0ed4fc91976e10ff93be407e64929cf14a31f34b1f45667a3f20f518b95f67",
+    "bytes": 21576
+  },
+  "rite-glow": {
+    "crop": [
+      20,
+      24,
+      999,
+      1003
+    ],
+    "size": [
+      512,
+      512
+    ],
+    "alpha_bounds": [
+      15,
+      10,
+      499,
+      502
+    ],
+    "source_sha256": "040fcdc7f83476fb2d05e5fa097eeb74c9919d3fa1e3ce6f4e0b704d0c2fbc0d",
+    "webp_sha256": "70dee698a64765e0c6c4ff93497a3ebbe30ca370b0c98c37b48cae9bb0d5f683",
+    "bytes": 33100
+  }
+}

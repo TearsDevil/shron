@@ -21,9 +21,9 @@ try{
   const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   let spirit=width!==320, enabled=width!==402;
   let tasks=0, resurrected=0;
-  const actions=[{id:"hearth",label:"Поддержать очаг",hours:4,done:false}];
+  const actions=[["hearth","Поддержать очаг"],["gather","Собрать духовную энергию"],["help","Помочь общине"],["prepare","Подготовить обряд"]].map(([id,label])=>({id,label,hours:3,done:false}));
   const sparks=()=>({...baseSparks,enabled,commandRev:tasks+resurrected,sparks:spirit?0:1,spirit:spirit,returnAt:spirit?(tasks===0?now+3600:now):null,
-    actions:spirit?actions.map(task=>({...task,done:tasks>0})):[]});
+    actions:spirit?actions.map(task=>({...task,done:task.id==="hearth"&&tasks>0})):[]});
   const snapshot=()=>({me:{id:"hero153",name:"Ива",hp:42,max_hp:100,stamina:60,max_stamina:100,appearance:{preset:"preset_f_herbalist_0"},
    gender:"FEMALE",room_location:"izba",inventory:[],onboarding_step:5,status:"IDLE",sparks153:sparks()},
    residents:[],rooms:[],hut:{id:"hut153",phase:"DAY",name:"Общий сруб",door_hp:10,hearth:{state:"burning"},
@@ -45,7 +45,7 @@ try{
     if(input==="hearth"){assert.equal(tasks++,0);}
     else if(input==="resurrect"){assert.equal(resurrected++,0);spirit=false;}
     else throw new Error("unexpected sparks command");
-    json={snapshot:snapshot()};
+    json={snapshot:snapshot(),applied:true};
    }
    await route.fulfill({json});
   });
