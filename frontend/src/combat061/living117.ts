@@ -1,3 +1,4 @@
+import {shishigaClips154,type ShishigaClip154} from "./shishiga154.ts";
 import {bellClips151,type BellTurn151,type BellClip151} from "./bellringer151";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import {gateClips140,type GateClip140,type GatePhase140} from "./gatekeeper140";
@@ -7,8 +8,8 @@ import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 
 type Side="hero"|"foe";
-export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper"|"deaf_bellringer";
-type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140|BellClip151;
+export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper"|"deaf_bellringer"|"shishiga";
+type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140|BellClip151|ShishigaClip154;
 type Row=[number,number,number,number,number,number,number,number];
 type Manifest={version:number;profile?:string;sourceCount?:number;complete?:boolean; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
 type Frame={t:number;tex:PixiTexture;x:number;y:number};
@@ -23,10 +24,11 @@ export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
 export const hunter127=import.meta.env?.VITE_SHRON_HUNTER127==="1";
 export const gatekeeper140=import.meta.env?.VITE_SHRON_GATEKEEPER140==="1";
 export const bellringer151=import.meta.env?.VITE_SHRON_BELLRINGER151==="1";
+export const shishiga154=import.meta.env?.VITE_SHRON_SHISHIGA154==="1";
 const cacheKey=(side:Side,enemy:LiveEnemy119="bog_wraith")=>side==="foe"?"foe:"+enemy:"hero";
 export const live117Ready=(side:Side,enemy:LiveEnemy119="bog_wraith")=>visual117&&loaded.has(cacheKey(side,enemy));
-export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127,gateEnabled=gatekeeper140,bellEnabled=bellringer151):LiveEnemy119|undefined=>
- enemy==="deaf_bellringer"&&bellEnabled?"deaf_bellringer":enemy==="gatekeeper"&&gateEnabled?"gatekeeper":enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
+export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127,gateEnabled=gatekeeper140,bellEnabled=bellringer151,shishigaEnabled=shishiga154):LiveEnemy119|undefined=>
+ enemy==="shishiga"&&shishigaEnabled?"shishiga":enemy==="deaf_bellringer"&&bellEnabled?"deaf_bellringer":enemy==="gatekeeper"&&gateEnabled?"gatekeeper":enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
 export function liveEnemyReady119(id?:string){
  const enemy=liveEnemy119(id);
  return !!enemy&&live117Ready("foe",enemy);
@@ -70,6 +72,7 @@ function jointAtlas(f:Manifest,profile:string,count:number,clips:readonly string
 }
 
 export const acceptGatekeeper140=(f:Manifest)=>jointAtlas(f,"gatekeeper",24,gateClips140);
+export const acceptShishiga154=(f:Manifest)=>jointAtlas(f,"shishiga",24,shishigaClips154);
 export const acceptBellringer151=(f:Manifest)=>jointAtlas(f,"bellringer",26,bellClips151);
 
 export function live117Eligible(hero:HeroIdentity,battle?:Battle){
@@ -82,11 +85,12 @@ export function live117Eligible(hero:HeroIdentity,battle?:Battle){
 export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith",signal?:AbortSignal){
  const keyId=cacheKey(side,enemy);
  const alternate=side==="foe"&&enemy==="mavka", leech=side==="foe"&&enemy==="pilot_leech";
+ const shishiga=side==="foe"&&enemy==="shishiga";
  const bell=side==="foe"&&enemy==="deaf_bellringer";
  const gate=side==="foe"&&enemy==="gatekeeper";
  const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
- if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140)||(bell&&!bellringer151))return Promise.resolve(null);
- const dir=bell?"/assets/live151/":gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
+ if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140)||(bell&&!bellringer151)||(shishiga&&!shishiga154))return Promise.resolve(null);
+ const dir=shishiga?"/assets/live154/":bell?"/assets/live151/":gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
  let assets=scenePacks.get(load);
  if(!assets){assets=new Map();scenePacks.set(load,assets);}
  const localPacks=assets;
@@ -95,7 +99,7 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
   const r=await fetch(contentAsset147(dir+side+".json"),{signal:signal&&typeof AbortSignal.any==="function"?AbortSignal.any([signal,deadline]):deadline});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
-  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||(bell&&!acceptBellringer151(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
+  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||(bell&&!acceptBellringer151(file))||(shishiga&&!acceptShishiga154(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
   const pages=await atlasPages138(file.pages.map(p=>dir+p.src),load);
   if(!pages)return null;

@@ -133,3 +133,8 @@ frontend/public/assets/102-private/map/*
 !frontend/public/assets/102-private/map/04_stone_boundary.webp
 !frontend/public/assets/102-private/map/05_drowned_watermill.webp
 !frontend/public/assets/102-private/map/06_root_rift.webp
+
+# SHR-DEV-154A approved gameplay derivatives only
+frontend/public/assets/live154/*
+!frontend/public/assets/live154/foe.json
+!frontend/public/assets/live154/foe-0.webp

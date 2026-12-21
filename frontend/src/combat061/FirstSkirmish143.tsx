@@ -31,7 +31,7 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
  const w=gear(weapon),s=gear(shield);
  const identity:HeroIdentity={model,preset,weapon:w&&w.condition>0?w.code:null,shield:s&&s.condition>0?s.code:null};
  const look=outfit118(identity,{loadout:{weapon:w,shield:s,armor:inventory.filter(i=>i.category==="ARMOR"&&i.equipped_slot).map(i=>gear(i)!)},player:{}});
- const latest:LivingCue|undefined=exchange?.kind==="strike"?{key:String(exchange.revision),action:"attack",events:exchange.events}:undefined;
+ const latest:LivingCue|undefined=exchange?{key:String(exchange.revision),action:exchange.kind==="strike"?"attack":"retreat",events:exchange.events}:undefined;
  const pulses=exchange?.events.map(battlePulse).filter(x=>x!=null);
  const retaliation=!!exchange?.events.some(e=>e.target==="player");
  const actions:BattleAction098[]=active?[
@@ -44,9 +44,9 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
  const fallbackPreset=/^preset_[mf]_[a-z]+_\d+$/.test(preset)?preset:(model==="male"?"preset_m_hunter_0":"preset_f_herbalist_0");
  return <div className="first143" data-first-fight143={outcome??"active"} data-first143-fg={foreground} data-first143-light={light||undefined}>
   <Battle098 backdrop={<div className="first143-stage" data-retreat-beat143={exchange?.kind==="retreat"||undefined} style={{backgroundImage:`url(${arena})`}}>
-   <Stage fullScene hero={identity} heroPose="idle" revision={exchange?.revision??0}
+   <Stage fullScene shishigaDuel={active||!!exchange} shishigaOutcome={outcome} hero={identity} heroPose="idle" revision={exchange?.revision??0}
      active={active||!!outcome} pose="idle" result={won?"victory":undefined}
-     livingLook={look} livingCue={latest} heroDamaged={retaliation} reactionId={latest?.key}/>
+     livingLook={look} livingCue={latest} heroDamaged={retaliation} reactionId={retaliation?latest?.key:undefined}/>
    <img className="first143-hero-fallback" src={`/assets/0.3.0/characters/${fallbackPreset}.png`} alt="" decoding="async"/>
    <div className="first143-foe-ground" data-gone={!active||undefined}>
     <svg className="first143-foe" data-foe-art143="shishiga" data-foe-beat143={foeMode} key={exchange?.revision??foeMode}
