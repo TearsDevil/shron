@@ -153,7 +153,8 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    performance.mark("shron-map:renderer");
    // Pixi is decorative here; HTML overlays own every gesture. Do not keep
    // Pixi's global pointer listeners/ticker alive behind a hidden map.
-   app.renderer.events.setTargetElement(null);
+   const events=app.renderer.events;
+   (events.setTargetElement as (target:HTMLElement|null)=>void).call(events,null);
    app.canvas.setAttribute("aria-hidden","true");host!.appendChild(app.canvas);
    const canvas=app.canvas;
    const lose=()=>{lost=true;app.stop();setRender("static");};
