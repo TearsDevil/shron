@@ -4,11 +4,12 @@ import {existsSync,readFileSync,readdirSync} from "node:fs";
 const source=p=>readFileSync(new URL("../frontend/src/"+p,import.meta.url),"utf8");
 const assets=p=>existsSync(new URL("../frontend/"+p,import.meta.url));
 test("the approved surfaces are not hidden behind the 100 prototype flag",()=>{
- const files=["ui/Modals.tsx","ui/WorkbenchModal.tsx","combat061/Battle098.tsx"];
+ const files=["ui/Modals.tsx","ui/BagModal148.tsx","ui/WorkbenchModal.tsx","combat061/Battle098.tsx"];
  for(const file of files)a.equal(/VITE_SHRON_(?:ART|BAG)100_DRAFT/.test(source(file)),false,file+" still uses the draft flag");
- a.match(source(files[1]),/data-art101="workbench"/);
- a.match(source(files[2]),/data-art101="battle"/);
- a.match(source(files[0]),/data-inventory101/);
+ a.match(source("ui/WorkbenchModal.tsx"),/data-art101="workbench"/);
+ a.match(source("combat061/Battle098.tsx"),/data-art101="battle"/);
+ a.match(source("ui/Modals.tsx"),/data-inventory101="chest"/);
+ a.match(source("ui/BagModal148.tsx"),/data-inventory101=/);
 });
 test("D1 metal and timber remain shipped slices, not Css-only placeholders",()=>{
  for(const a101 of ["d1-iron-ring","d1-iron-plate","d1-wood-board","d1-boss-frame"]){

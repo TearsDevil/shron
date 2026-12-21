@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Sprite,Texture as PixiTexture} from "pixi.js";
 import {acceptHeroine120,heroineAtlas120} from "./heroine120";
@@ -62,7 +63,7 @@ export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture
  if(!cached){cached=new Map();scenePacks.set(load,cached);}
  const localPacks=cached;
  if(!localPacks.has(path))localPacks.set(path,(async()=>{
-  const r=await fetch(path,{signal:AbortSignal.timeout(8000)});
+  const r=await fetch(contentAsset147(path),{signal:AbortSignal.timeout(8000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as {version:number;preset?:string;model?:string;pages:{src:string}[];clips:Record<string,{duration:number;frames:Row[]}>};
   if((look.model==="female"&&(!look.preset||!acceptHeroine120(file,look.preset)))||file.version!==1||!Array.isArray(file.pages)||file.pages.length===0||file.pages.length>5||

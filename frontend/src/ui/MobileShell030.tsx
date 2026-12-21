@@ -16,7 +16,8 @@ import {GameButton} from "./GameUi096";
 import {publishChronicle097,requestRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import {openWatch093,openEquipment093} from "./modalIntent128";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
-import {JourneyStage,edgeLand} from "./Travel081";
+import {RecentJourneyStage148,edgeLand} from "./Travel081";
+import {warmBag148} from "./loadBag148";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
@@ -36,7 +37,7 @@ import {flushSync} from "react-dom";
 import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
-import { art,followRoute,LivingWorldStage,warmCellarArt,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
+import { art,followRoute,LivingWorldStage,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
@@ -61,15 +62,14 @@ function scheduleMapWarm(){
  if(nav.connection?.saveData||/2g/.test(nav.connection?.effectiveType??"")||(nav.hardwareConcurrency||4)<4||(nav.deviceMemory??4)<3)return;
  if(!isForeground136())return;
  const win=window as IdleWindow;
- let cancelled=false,id:number|undefined;
+ let cancelled=false,id:number|undefined,stopWarm:(()=>void)|undefined;
  const warm=()=>{
   if(cancelled||!isForeground136())return;
-  warmWorldGround();
-  void loadWorldMap().catch(()=>{});
+  stopWarm=warmWorldGround();
  };
  // Leave the first paint/interaction alone; Safari lacks requestIdleCallback on older clients.
  const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:5000});else warm();},2600);
- return()=>{cancelled=true;window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
+ return()=>{cancelled=true;stopWarm?.();window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
 }
 const FirstSkirmish=lazy(()=>import("../combat061/FirstSkirmish143").then(m=>({default:m.FirstSkirmish143})));
 const Hunt=lazy(()=>import("../hunt087/Hunt"));
@@ -195,9 +195,6 @@ export function MobileShell030() {
   const [journal,read] = useState(false);
   const [busy,wait] = useState(false);
   const [descending,descend]=useState(false);
-  const [cellarReady,setCellarReady]=useState(false);
-  const warmCellar=Boolean(state && (state.done || state.stage>=3 || state.room==="cellar_1"));
-  useEffect(()=>warmCellar&&!cellarReady&&foreground?warmCellarArt(()=>setCellarReady(true)):undefined,[warmCellar,cellarReady,foreground]);
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
@@ -716,7 +713,11 @@ export function MobileShell030() {
     </Suspense>);
   }
   return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
-    {state?.edge&&state.done&&<JourneyStage conditions={state.edge.mire?undefined:conditions} land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
+    {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge?{
+      conditions:state.edge.mire?undefined:conditions,land:edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId),
+      scene:state.edge.scene,preset:state.preset??player.appearance?.preset??fallbackPreset,phase:state.edge.phase,
+      move:busy&&!state.edge.event&&!state.edge.enemy,
+    }:undefined}/>}
     {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
       guideHidden={firstSteps&&guideOff} interactionDisabled={firstSteps&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
@@ -729,10 +730,6 @@ export function MobileShell030() {
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
-    {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
-      <span aria-hidden="true" />
-      <p>Спускаешься в Сырую клеть…</p>
-    </div>}
     {!(state?.edge&&state.done)&&<header>
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
       <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>
@@ -797,7 +794,7 @@ export function MobileShell030() {
           <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
         <button type="button" onClick={()=>setKitView(undefined)}>К делу</button>
       </section>
-    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>Вылазка</button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>Вылазка</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button></footer>

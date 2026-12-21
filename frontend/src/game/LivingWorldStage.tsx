@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import {Stride,routes,wakeStride} from "./Stride";
 import type {ResidentPublic} from "../types/game";
 import React from "react";
@@ -7,31 +8,6 @@ export const cellarArt = {
   backdrop:"/assets/056/vault.jpg", arch:"/assets/056/arch.png",
   stairs:"/assets/056/stairs.png", workbench:"/assets/056/workbench.png",
 } as const;
-
-// Backdrop is queued first. An unavailable asset must not hold up the room.
-export function warmCellarArt(ready:()=>void){
-  const images:HTMLImageElement[]=[];
-  let active=true;
-  const finish=()=>{if(active){active=false;window.clearTimeout(timeout);ready()}};
-  const timeout=window.setTimeout(finish,6000);
-  void Promise.all(Object.values(cellarArt).map(src=>new Promise<void>(resolve=>{
-    const img=new Image();
-    images.push(img);
-    img.onload=()=>{
-      if(typeof img.decode==="function") {
-        try {void img.decode().then(()=>resolve(),()=>resolve());}
-        catch {resolve();}
-      } else resolve();
-    };
-    img.onerror=()=>resolve();
-    img.src=src;
-  }))).then(finish);
-  return ()=>{
-    active=false;
-    window.clearTimeout(timeout);
-    images.forEach(img=>{img.onload=null;img.onerror=null});
-  };
-}
 
 export type Point = [number,number];
 export type Resident124Id = "elder"|"savvana"|"velta";
@@ -49,10 +25,10 @@ export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 // A single loading and movement path for the local player and other residents.
 function Figure({preset,moving,covered}:{preset:string;moving:boolean;covered:boolean}){
   const [failed,fail]=React.useState(false);
-  if(failed)return <img alt="" src={art+"characters/"+preset+".png"}/>;
+  if(failed)return <img alt="" src={contentAsset147(art+"characters/"+preset+".png")}/>;
   return <span className="facing" aria-hidden="true"><span className="foot-anchor">
     <Stride preset={preset} covered={covered}/>
-    <img className="poses" data-walking={moving} src={"/assets/0512/"+preset+".webp"} alt="" onError={()=>fail(true)}/>
+    <img className="poses" data-walking={moving} src={contentAsset147("/assets/0512/"+preset+".webp")} alt="" onError={()=>fail(true)}/>
   </span></span>;
 }
 
@@ -118,8 +94,8 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         {id==="chest"&&layered ? <div className="lid-states">
           <img className="prop" alt="" src="/assets/071/e2-chest-closed.webp"/>
           <img className="prop lid-open" alt="" src="/assets/071/e2-chest-open.webp" fetchPriority="low" decoding="async" onLoad={()=>setLidReady(true)} data-open={chestOpen&&lidReady}/>
-        </div> : <img className="prop" alt="" src={roomArt(id)}/>}
-        {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={art+"effects/fire_0.png"} alt=""/></span>}
+        </div> : <img className="prop" alt="" src={contentAsset147(roomArt(id))}/>}
+        {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={contentAsset147(art+"effects/fire_0.png")} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
   const host=visitors?.find(r=>r.id==="elder");
@@ -132,12 +108,12 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         e.stopPropagation();
         if(old)meetElder?.();else greet?.(id,e.currentTarget);
       }}>
-      <img src={art+"characters/"+data.sprite+".png"} alt=""/>
+      <img src={contentAsset147(art+"characters/"+data.sprite+".png")} alt=""/>
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{marker?"◆ ":""}{name}</span>
     </button>;
   };
   return <div data-scene-covered={covered||undefined} data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
+    <img className="layer" src={contentAsset147(cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
     {cellar ? <>
       <img className="vault-arch" alt="" src={cellarArt.arch}/>
       <span className="forge-light" aria-hidden="true"/>
@@ -162,7 +138,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       {object("hatch_stand",303,684,167,66)}</>}
       {object("south_east",396,810,120,74)}
       {target==="south_east" && <img className="wood" alt="" src="/assets/041/raw_firewood.webp"/>}
-      {!layered && lit && <img className="flames" src={art+"effects/fire_0.png"} alt=""/>}
+      {!layered && lit && <img className="flames" src={contentAsset147(art+"effects/fire_0.png")} alt=""/>}
       {lit && !layered && <div className="sparks" aria-hidden="true"><i/><i/><i/></div>}
       {!layered && <img className="layer" src={art+"rooms/izba/"+(night?"shadow_night":"light_day")+".png"} alt=""/>}
       {layered && lit && <span className="warm-pool"/>}

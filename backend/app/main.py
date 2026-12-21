@@ -63,7 +63,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.7.39",
+    version="0.7.40",
     lifespan=lifespan,
 )
 
@@ -147,6 +147,18 @@ static_dist = next(
 if static_dist is not None:
     app.mount("/assets", BuildAssets(static_dist), name="assets")
 
+    @app.get("/asset-delivery147.js", include_in_schema=False)
+    async def asset_worker147() -> FileResponse:
+        worker = static_dist / "asset-delivery147.js"
+        if not worker.is_file():
+            raise HTTPException(404, "Asset worker unavailable")
+        return FileResponse(worker, media_type="application/javascript", headers={"Cache-Control": "no-store"})
+
     @app.get("/")
-    async def serve_index() -> FileResponse:
+    async def serve_index():
+        if (static_dist / ".vite" / "asset-edge147").is_file():
+            from fastapi.responses import HTMLResponse
+            index = (static_dist / "index.html").read_text(encoding="utf-8").replace(
+                '<html lang="ru">', '<html lang="ru" data-asset-edge147="on">', 1)
+            return HTMLResponse(index)
         return FileResponse(static_dist / "index.html")

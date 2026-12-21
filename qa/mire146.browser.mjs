@@ -3,7 +3,8 @@ import {createHmac} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {chromium,request} from "playwright-core";
 
-const origin="http://127.0.0.1:58446";
+const origin=new URL(process.env.SHRON147_ORIGIN??"http://127.0.0.1:58446").origin;
+assert.equal(new URL(origin).hostname,"127.0.0.1");
 const db=new URL(process.env.DATABASE_URL);
 const bot="123456:LOCAL_TEST_BOT";
 assert.equal(db.hostname,"127.0.0.1");

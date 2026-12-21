@@ -120,7 +120,7 @@ try {
     if(mode==="light"){
      assert.equal(await fight.getAttribute("data-first143-light"),"true");
      assert.equal(await fight.locator("canvas").count(),0);
-     assert.ok(!loads.some(x=>x.startsWith("/assets/live118/")));
+     assert.ok(!loads.some(x=>x.includes("/assets/live118/")));
     }
     const before=state;
     state=await click(retreat,"retreat");

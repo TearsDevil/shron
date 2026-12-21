@@ -15,12 +15,12 @@
     <link rel="preload" href="/assets/055/forest.jpg" as="image" />
     <style>
       body{margin:0;background:#100e11}
-      #first-light{position:fixed;inset:0;display:grid;place-content:end center;padding-bottom:9vh;color:#ffe8bd;font:18px Georgia;background:linear-gradient(#100f190d 45%,#0d0a0afc 90%),url(/assets/055/forest.jpg) center/min(100vw,65vh) 100% no-repeat}
+      #first-light{position:fixed;inset:0;display:grid;place-content:end center;padding-bottom:9vh;color:#ffe8bd;font:18px Georgia;background:linear-gradient(#100f190d 45%,#0d0a0afc 90%),var(--first-scene) center/min(100vw,65vh) 100% no-repeat}
     </style>
     <script defer src="https://telegram.org/js/telegram-web-app.js?59"></script>
   </head>
   <body>
-    <div id="root"><div id="first-light" role="status">Запуск «Схрона»…</div></div>
+    <div id="root"><div id="first-light" role="status" style="--first-scene:url('/assets/055/forest.jpg')">Запуск «Схрона»…</div></div>
     <script type="module" src="/src/main.tsx"></script>
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;display=swap" />
   </body>
