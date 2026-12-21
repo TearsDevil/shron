@@ -1,3 +1,4 @@
+import {bellBeat151} from "./bellringer151";
 import {gateArenaPoster140,gateIdlePoster140} from "./gateRestore140";
 import {gateBeat140,phase140} from "./gatekeeper140";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
@@ -14,7 +15,7 @@ import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from ".
 import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
-import {gatekeeper140,buildLiving117,livingPlayback117,paintLiving117,visual117,liveEnemy119,type LiveEnemy119,type LivingCue} from "./living117";
+import {bellringer151,gatekeeper140,buildLiving117,livingPlayback117,paintLiving117,visual117,liveEnemy119,type LiveEnemy119,type LivingCue} from "./living117";
 import {heroinePose120} from "./heroine120";
 import {wardrobePath118,loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
@@ -26,6 +27,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
  // The opening duel has its own existing illustration and clipped opponent.
  // Reuse the same D6 renderer without issuing any other foe or arena requests.
  const heroOnly=enemy===undefined;
+ const bellScene=enemy==="deaf_bellringer"&&fullScene;
  const gateScene=gatekeeper140&&fullScene&&enemy==="gatekeeper";
  const [gatePoseLoaded,setGatePoseLoaded]=useState<string>();
  const latest=useRef<P>({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
@@ -44,9 +46,9 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
  const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackWeapon=heldWeapon(identity,heroFallback), fallbackShield=heldShield(identity,heroFallback);
  const staticPose=currentEnemyPose(pose,active,!!heroAction);
- const fallbackPose:Pose=enemy==="pilot_marsh_hunter"&&staticPose==="warning"||enemy&&failed.includes(enemyFrame(enemy,staticPose).url)?"idle":staticPose;
+ const fallbackPose:Pose=enemy==="pilot_marsh_hunter"&&staticPose==="warning"||enemy&&failed.includes(enemyFrame(enemy,staticPose,bossPhase).url)?"idle":staticPose;
  const telegraph=enemy==="pilot_marsh_hunter"&&active&&warning&&!heroAction;
- const frame=enemy?enemyFrame(enemy,fallbackPose):undefined;
+ const frame=enemy?enemyFrame(enemy,fallbackPose,bossPhase):undefined;
  const sprite=frame?.url;
  useEffect(()=>{
    const holder=host.current;
@@ -71,7 +73,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
      canvas.setAttribute("aria-hidden","true");
      (app.renderer.events.setTargetElement as (target:HTMLElement|null)=>void).call(app.renderer.events,null);
      holder.appendChild(canvas);
-     let contextLost=false;const contextLostListener=()=>{contextLost=true;app.stop();markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;};
+     let contextLost=false;const contextLostListener=()=>{contextLost=true;app.stop();markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.bellClip151;};
      const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";kitShown="";if(isForeground136())app.start();};
      canvas.addEventListener("webglcontextlost",contextLostListener);
      canvas.addEventListener("webglcontextrestored",contextBack);
@@ -106,14 +108,14 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
      let d6:LivingPack;
      const foePacks=new Map<LiveEnemy119,LivingPack>();
      const asked=new Set<string>();
-     let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="",gateLoadedAt=Infinity;
+     let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="",gateLoadedAt=Infinity,bellLoadedAt=Infinity;
      const showAtlas=(side:"hero"|"foe",enemy:LiveEnemy119="bog_wraith")=>{
        const key=side==="hero"?"hero":enemy;
        if(asked.has(key))return;asked.add(key);
        void buildLiving117(pixi,loadAtlas,side,enemy,lifetime.signal).then(data=>{
          if(!closed){
            if(side==="hero")d6=data;
-           else{foePacks.set(enemy,data);if(data&&enemy==="gatekeeper")gateLoadedAt=performance.now();}
+           else{foePacks.set(enemy,data);if(data&&enemy==="gatekeeper")gateLoadedAt=performance.now();if(data&&enemy==="deaf_bellringer")bellLoadedAt=performance.now();}
          }
        });
      };
@@ -123,7 +125,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
      let arenaRequested=false;
      const loadArena=()=>{
        // The Gatekeeper uses the same arena as a continuous DOM underlay.
-       if(gateScene||heroOnly||closed||arenaRequested||!isForeground136())return;
+       if(gateScene||bellScene||heroOnly||closed||arenaRequested||!isForeground136())return;
        arenaRequested=true;
        void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
      };
@@ -147,15 +149,15 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        if(timingBudget.frame(now)){shedCombat138();return;}
        if(previous!==current.revision){entered=now;previous=current.revision;}
        const authenticatedPose=currentEnemyPose(current.pose,current.active,!!current.heroAction);
-       const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
+       const visiblePose=current.enemy!=="gatekeeper"&&current.enemy!=="deaf_bellringer"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
        const stablePose:Pose=current.enemy==="pilot_marsh_hunter"&&visiblePose==="warning"?"idle":visiblePose;
        const enemyId=current.enemy;
-       const url=enemyId?enemyFrame(enemyId,stablePose).url:undefined;
-       const painting=enemyId+":"+stablePose;
-       if(enemyId&&url&&assigned!==painting&&!(current.enemy==="gatekeeper"&&creature.texture!==Texture.EMPTY&&foePacks.get("gatekeeper"))){
+       const url=enemyId?enemyFrame(enemyId,stablePose,current.bossPhase).url:undefined;
+       const painting=enemyId+":"+stablePose+(enemyId==="deaf_bellringer"?":"+current.bossPhase:"");
+       if(enemyId&&url&&assigned!==painting&&!(creature.texture!==Texture.EMPTY&&(current.enemy==="gatekeeper"||current.enemy==="deaf_bellringer")&&foePacks.get(current.enemy))){
          assigned=painting;
          const ticket=++sequence;
-         void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(enemyId,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
+         void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(enemyId,"idle",current.bossPhase).url),"idle"] as const).then(([texture,shownPose])=>{
            if(closed||ticket!==sequence)return;
            if(texture){creature.texture=texture;rendered=shownPose;if(!contextLost)markPainted(true)}
            else{creature.texture=Texture.EMPTY;markPainted(false);loadArena()}
@@ -253,7 +255,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        }
        if(essential){window.clearTimeout(arenaDeadline);loadArena();}
        if(enemyId&&essential&&current.active&&warmed!==enemyId&&optionalWarm()&&
-         !(current.enemy==="gatekeeper"&&gatekeeper140&&current.fullScene)){
+         !(current.fullScene&&(current.enemy==="gatekeeper"&&gatekeeper140||current.enemy==="deaf_bellringer"))){
          warmed=enemyId;
          const enemy=enemyId;
          window.clearTimeout(warmTimer);
@@ -270,12 +272,12 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        const onGround=current.fullScene?h*(h>=660?.66:.59):rendered==="defeated"?h*.88:h*.81;
        let x=w*.68;
        if(enemyId){
-         const {ground,bounds,size}=enemyFrame(enemyId,rendered);
-         const scale=Math.min(w*.68/512,h*.61/512)*size;
+         const {ground,bounds,size,axis=512}=enemyFrame(enemyId,rendered,current.bossPhase);
+         const scale=Math.min(w*.68/axis,h*.61/axis)*size;
          // Constrain the actual occupied pixels, not the transparent square.
          const minX=5+(ground[0]-bounds[0])*scale,maxX=w-5-(bounds[2]-ground[0])*scale;
          x=Math.max(minX,Math.min(maxX,x+move));
-         creature.anchor.set(ground[0]/512,ground[1]/512);
+         creature.anchor.set(ground[0]/axis,ground[1]/axis);
          creature.position.set(x,onGround);
          creatureShade.visible=true;
          creatureShade.position.set(x,onGround);
@@ -331,7 +333,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        if(heroOnly&&actorWasPainted!==heroLive){actorWasPainted=heroLive;markActorPainted(heroLive)}
        if(heroOnly&&!heroLive)heroShade.visible=false;
        creature.visible=!!enemyId&&!foeLive;
-       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="gatekeeper"?"gatekeeper":foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
+       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="deaf_bellringer"?"bellringer":foe119==="gatekeeper"?"gatekeeper":foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
        if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
        livingFx.clear();
        if(heroLive||foeLive){
@@ -344,8 +346,13 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
          const gateCue=gate&&cueAt>=gateLoadedAt?current.livingCue:undefined;
          const gateElapsed=gateCue?elapsed:current.result?1500:Math.max(0,now-motionAt);
          const gateBeat=gate?gateBeat140(gateCue,gateElapsed,current.result,phase140(current.bossPhase),current.enemyIntent,key=>gate[key]):undefined;
+         const bell=foe119==="deaf_bellringer"&&foePack;
+         const bellCue=bell&&cueAt>=bellLoadedAt&&current.livingCue?.bell?
+           {action:current.livingCue.action,bell:current.livingCue.bell}:undefined;
+         const bellElapsed=bellCue?elapsed:current.result?1500:Math.max(0,now-motionAt);
+         const bellBeat=bell?bellBeat151(bellCue,bellElapsed,current.result,phase140(current.bossPhase),current.enemyIntent,key=>bell[key]):undefined;
          const timing=livingPlayback117(current.livingCue,elapsed,current.result,foe119,
-           gateBeat&&gateCue?gateBeat.replyHit:undefined);
+           bellBeat&&bellCue?bellBeat.replyHit:gateBeat&&gateCue?gateBeat.replyHit:undefined);
          const pulse=(dt:number,x:number,y:number,tint:number)=>{
            if(dt<0||dt>200||reduce.matches)return;
            const a=1-dt/200, r=(3+dt*.042)*k;
@@ -367,7 +374,19 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
            paintLiving117(movingHero,d6,timing.hero,clock(timing.phaseHero),ox,oy,k,reduce.matches);
            heroShade.visible=true;heroShade.position.set(ox+450*k,oy+591*k);
          }
-         if(gate&&gateBeat){
+         if(bell&&bellBeat){
+           paintLiving117(movingFoe,bell,bellBeat.clip,bellBeat.age,ox,oy,k,reduce.matches,true);
+           creatureShade.position.set(ox+608*k,oy+579*k);
+           if(holder.dataset.bellClip151!==bellBeat.clip)holder.dataset.bellClip151=bellBeat.clip;
+           const age=bellBeat.shockAge;
+           if(!reduce.matches&&age>=0&&age<=330){
+             // The wave only decorates a confirmed bell/rampage reply, at the authored impact frame.
+             const waveX=ox+566*k,waveY=oy+579*k;
+             const radius=(8+age*.40)*k,alpha=(1-age/330)*.72;
+             livingFx.ellipse(waveX,waveY,radius,radius*.24).stroke({color:0xe9c786,width:2.2,alpha});
+             livingFx.ellipse(waveX,waveY,radius*.72,radius*.16).stroke({color:0xf1dfae,width:1.1,alpha:alpha*.50});
+           }
+         }else if(gate&&gateBeat){
            paintLiving117(movingFoe,gate,gateBeat.clip,gateBeat.age,ox,oy,k,reduce.matches);
            creatureShade.position.set(ox+608*k,oy+579*k);
            if(holder.dataset.gateClip140!==gateBeat.clip)holder.dataset.gateClip140=gateBeat.clip;
@@ -392,13 +411,13 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
      stop=()=>{unsubscribe();window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);teardown();};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
-   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;stop();markPainted(false);markActorPainted(false)};
- },[lightweight,gateScene,heroOnly]);
+   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;delete holder.dataset.bellClip151;stop();markPainted(false);markActorPainted(false)};
+ },[lightweight,gateScene,bellScene,heroOnly]);
  const usePainted=heroOnly||!lightweight&&painted,useActor=!lightweight&&actorPainted;
  const gatePoster=gateScene&&sprite&&!usePainted&&gatePoseLoaded!==sprite&&!failed.includes(sprite);
  const idleGround=gateScene?enemyFrame("gatekeeper","idle").ground:undefined;
- const stageStyle=gateScene?{backgroundImage:`url("${arena}"),url("${gateArenaPoster140}")`,backgroundPosition:"center",backgroundSize:"cover"}:undefined;
- return <div className="combat-stage" style={stageStyle} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={(heroOnly?useActor:usePainted)?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
+ const stageStyle=bellScene?{background:"transparent"}:gateScene?{backgroundImage:`url("${arena}"),url("${gateArenaPoster140}")`,backgroundPosition:"center",backgroundSize:"cover"}:undefined;
+ return <div className="combat-stage" style={stageStyle} data-bell-scene151={bellScene||undefined} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={(heroOnly?useActor:usePainted)?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {(!usePainted||!useActor)&&<div className="combat-stage-fallback">
      {gatePoster&&idleGround&&<img className="fallback-beast" data-gate-poster140="true"
@@ -409,7 +428,7 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":frame.ground[0]/512,"--ground-y":frame.ground[1]/512,"--beast-size":frame.size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
+     </svg>:<img className="fallback-beast" style={{"--ground-x":frame.ground[0]/(frame.axis??512),"--ground-y":frame.ground[1]/(frame.axis??512),"--beast-size":frame.size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
      {!heroOnly&&!useActor&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
