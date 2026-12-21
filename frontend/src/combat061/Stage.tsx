@@ -1,3 +1,4 @@
+import {gateArenaPoster140,gateIdlePoster140} from "./gateRestore140";
 import {gateBeat140,phase140} from "./gatekeeper140";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat138,useLightCombat138} from "./combatBudget138";
@@ -22,6 +23,8 @@ type P={bossPhase?:number;enemyIntent?:string;fullScene?:boolean;enemy:EnemyArtI
 export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
+ const gateScene=gatekeeper140&&fullScene&&enemy==="gatekeeper";
+ const [gatePoseLoaded,setGatePoseLoaded]=useState<string>();
  const latest=useRef<P>({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
  latest.current={bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result};
  const [painted,markPainted]=useState(false);
@@ -115,7 +118,8 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
 
      let arenaRequested=false;
      const loadArena=()=>{
-       if(closed||arenaRequested||!isForeground136())return;
+       // The Gatekeeper uses the same arena as a continuous DOM underlay.
+       if(gateScene||closed||arenaRequested||!isForeground136())return;
        arenaRequested=true;
        void load(arena).then(asset=>{if(!closed&&asset)landscape.texture=asset});
      };
@@ -379,17 +383,23 @@ export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:i
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
    return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;stop();markPainted(false);markActorPainted(false)};
- },[lightweight]);
+ },[lightweight,gateScene]);
  const usePainted=!lightweight&&painted,useActor=!lightweight&&actorPainted;
- return <div className="combat-stage" data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={usePainted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
+ const gatePoster=gateScene&&!usePainted&&gatePoseLoaded!==sprite&&!failed.includes(sprite);
+ const idleGround=gateScene?enemyFrame("gatekeeper","idle").ground:undefined;
+ const stageStyle=gateScene?{backgroundImage:`url("${arena}"),url("${gateArenaPoster140}")`,backgroundPosition:"center",backgroundSize:"cover"}:undefined;
+ return <div className="combat-stage" style={stageStyle} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={usePainted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {(!usePainted||!useActor)&&<div className="combat-stage-fallback">
+     {gatePoster&&idleGround&&<img className="fallback-beast" data-gate-poster140="true"
+       style={{"--ground-x":idleGround[0]/512,"--ground-y":idleGround[1]/512,"--beast-size":1} as CSSProperties}
+       src={gateIdlePoster140} alt=""/>}
      {!usePainted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
        <path d="M37 217 49 150 66 137 65 98 52 68 74 75 82 44 101 65 141 65 163 43 171 78 193 71 179 100 177 131 196 147 207 216 185 217 167 191 152 225 91 225 73 191 59 217Z" fill="#222b24" stroke="#616c58" strokeWidth="3" strokeLinejoin="round"/>
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" decoding="async" fetchPriority="high" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
+     </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
      {!useActor&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}

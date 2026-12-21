@@ -67,7 +67,7 @@ try{
   if(r.method()==="POST"&&r.url().endsWith("/v063/mire/command"))posted.push(r.postDataJSON().action);
  });
  const entry=async()=>{
-  await page.goto(origin);
+  await page.goto(origin,{waitUntil:"domcontentloaded"});
   const section=page.locator(".mire-shell");
   try{await section.waitFor({timeout:2600});}
   catch{
@@ -99,8 +99,9 @@ try{
  s=await click("choice","fight");
  assert.equal(s.combat.enemy.id,"gatekeeper");assert.equal(s.combat.enemy.hp,138);assert.equal(s.combat.enemy.maxHp,138);
  const animated=page.locator('.combat-stage-host[data-live117~="gatekeeper"]');
+ const both=page.locator('.combat-stage-host[data-live117~="gatekeeper"][data-live118-kit="male:pierce:hunter_spear:bark_buckler"]');
  const shot=async n=>{if(output)await page.screenshot({path:join(output,n+".png")});};
- if(atlas)await animated.waitFor();else assert.equal(atlasRequests.length,0);
+ if(atlas)await both.waitFor();else assert.equal(atlasRequests.length,0);
  const phases=new Set(),motion=new Map();let reopened=false;
  // A bounded gate boss encounter only; no natural prologue or duplicate run.
  for(let n=0;n<28&&s.status==="combat";n++){
@@ -122,16 +123,44 @@ try{
    }
    if(atlas){
     await page.emulateMedia({reducedMotion:"reduce"});
-    await page.locator('.combat-stage[data-quality138="light"] img.fallback-beast').waitFor();
+    await page.locator('.combat-stage[data-quality138="light"] img.fallback-beast:not([data-gate-poster140])').waitFor();
     assert.equal(await animated.count(),0,"light mode must use the old pose");
     await page.emulateMedia({reducedMotion:"no-preference"});
    }
-   await entry();await waitState(saved);
+   // Stall the full-size arena, old poses and new atlas through the
+   // first restored paint. The immediate previews must not depend on them.
+   let resumeArt,heldArt=0;
+   const pendingArt=new Promise(resolve=>{resumeArt=resolve;});
+   const isCombatArt=url=>/\/assets\/(arena-[^/]+\.webp|gatekeeper-(idle|warning|attack|hurt|defend|defeated)-[^/]+\.webp|live140\/foe\.json)$/.test(url.pathname);
+   const holdArt=async route=>{heldArt++;await pendingArt;await route.continue().catch(()=>{});};
+   if(atlas)await page.route(isCombatArt,holdArt);
+   try{
+    await entry();await waitState(saved);
+    if(atlas){
+     const scene=page.locator('.combat-stage[data-gate-underlay140="true"]');
+     await scene.locator('img[data-gate-poster140="true"]').waitFor();
+     const restored=await scene.evaluate(async root=>{
+      const style=getComputedStyle(root);
+      const urls=[...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]);
+      const placeholder=urls.find(url=>url.startsWith("data:image/webp"));
+      const bg=new Image();bg.src=placeholder??"";await bg.decode();
+      const foe=root.querySelector("img[data-gate-poster140]");
+      await foe.decode();
+      return {layers:urls.length,preview:[bg.naturalWidth,foe.naturalWidth],bounds:[root.clientWidth,root.clientHeight]};
+     });
+     assert.ok(heldArt>0&&restored.layers===2&&restored.preview.every(Boolean)&&restored.bounds.every(Boolean),JSON.stringify(restored));
+     assert.equal(await animated.count(),0,"the preview must work while the approved atlas is withheld");
+     console.log("Restored both immediate previews before full graphics",JSON.stringify(restored));
+    }
+   }finally{
+    resumeArt();
+    if(atlas)await page.unroute(isCombatArt,holdArt);
+   }
    const actual=await fetchState();
    assert.equal(actual.revision,saved.revision);assert.deepEqual(actual.combat,saved.combat);
    assert.equal(posted.length,before,"opening a saved fight must not send a turn");
    if(atlas){
-    await animated.waitFor();
+    await both.waitFor();
     await page.waitForTimeout(315);
     const clips=await page.evaluate(()=>[...new Set(window.gateSamples.map(x=>x[0]))]);
     assert.ok(clips.every(x=>/^(idle|ready|guard)2$/.test(x)),"reload must not replay a hit: "+clips);

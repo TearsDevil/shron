@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from app.models.game import Character, Item, ItemCategory, User
+from app.models.game import Character, CharacterGender, Item, ItemCategory, User
 
 async def main():
     # A discovered checkpoint, not a forged battle result; all turns, HP
@@ -27,7 +27,8 @@ async def main():
             assert user.tg_id in {1701400390, 1701400320} and not char.narrative
             char.onboarding_step = 5
             char.customization_completed = True
-            char.appearance = {**char.appearance, "preset": "preset_f_scout_0"}
+            char.gender = CharacterGender.MALE
+            char.appearance = {**char.appearance, "preset": "preset_m_wanderer_0"}
             char.hp = char.max_hp
             char.stamina = char.max_stamina
             char.status = CharacterStatus.IDLE
@@ -44,7 +45,6 @@ async def main():
             }
             for code, category, slot in (
                 ("hunter_spear", ItemCategory.WEAPON, "MAIN_HAND"),
-                ("hide_coat", ItemCategory.ARMOR, "BODY"),
                 ("bark_buckler", ItemCategory.ARMOR, "OFF_HAND"),
             ):
                 db.add(Item(owner_char_id=ident, hut_id=char.hut_id, template_code=code, category=category,

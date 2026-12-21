@@ -21,6 +21,7 @@ class GatekeeperPhases(unittest.TestCase):
         self.assertEqual(visible["enemy"]["id"], "gatekeeper")
         self.assertEqual(visible["enemy"]["phase"], {"number": 1, "label": "Страж переправы"})
         self.assertEqual(visible["enemy"]["intent"]["id"], "strike")
+        self.assertIn("палицей", visible["enemy"]["intent"]["label"])
         self.assertEqual(visible["enemyProfiles"], [])
         self.assertNotIn(boss.ID, {x["id"] for x in gear_062.doctrines() + enemies_063.choices()})
         self.assertEqual(combat.initial(enemy_profile=boss.ID)["enemyProfile"], "pressure")
@@ -44,10 +45,12 @@ class GatekeeperPhases(unittest.TestCase):
         self.assertEqual(rage["intent"], "heavy")
         self.assertIn("потеряет опору", combat.view(rage)["enemy"]["tacticHint"])
 
-    def test_shield_retaliates_on_heavy_not_guard(self):
+    def test_brace_retaliates_on_heavy_not_guard(self):
         state = {**start(), "enemyHp": 90, "intent":"brace", "phaseStep": 0}
         hit = combat.advance(state, "heavy")
         self.assertLess(hit["hp"], state["hp"])
+        self.assertIn("корневой палицей", hit["lastEvent"])
+        self.assertNotIn("щит", hit["lastEvent"])
         self.assertTrue(any(e["source"] == "recoil" for e in hit["turnEvents"] if "source" in e))
         guarded = combat.advance(state, "guard")
         self.assertEqual(guarded["hp"], state["hp"])
