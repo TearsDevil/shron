@@ -13,3 +13,5 @@ import "./styles/survival.css";
 import "./styles/gate.css";
 
 import "./styles/physical.css";
+
+import "./styles/lifecycle136.css";

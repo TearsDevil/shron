@@ -27,7 +27,8 @@ class ModalAssetBoundary extends React.Component<{children:React.ReactNode},{fai
   render(){return this.state.failed?null:this.props.children;}
 }
 export const App: React.FC = () => {
-  const snapshot = useGameStore((s) => s.snapshot);
+  const hasSnapshot = useGameStore((s) => !!s.snapshot);
+  const scouting = useGameStore((s) => s.snapshot?.me.status==="EXPEDITION"&&s.snapshot.me.onboarding_step===1);
   const isLoading = useGameStore((s) => s.isLoading);
   const error = useGameStore((s) => s.error);
   const activeModal = useGameStore((s) => s.activeModal);
@@ -49,8 +50,7 @@ export const App: React.FC = () => {
     window.addEventListener("shron:open-bestiary-084",reveal);
     return()=>window.removeEventListener("shron:open-bestiary-084",reveal);
   },[]);
-  if (isLoading || error || !snapshot) return <NightGate error={error} retry={initGame}/>;
-  const scouting=snapshot.me.status==="EXPEDITION"&&snapshot.me.onboarding_step===1;
+  if (isLoading || error || !hasSnapshot) return <NightGate error={error} retry={initGame}/>;
   return (
     <div className="tma-shell">
       {scouting?<ScoutTravel081/>:<MobileShell030 />}

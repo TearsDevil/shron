@@ -1,6 +1,7 @@
+import {markTravel137} from "../lifecycle/departure137";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import {canShowWeather130,type Conditions130} from "../world130/conditions";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {Goods,Gauge,readable} from "./Artwork";
 import {mireOutcomes} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
@@ -30,6 +31,7 @@ type Mode="road"|"event"|"enemy"|"return";
 export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions}:{
  edge:JourneyEdge;quip?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
+ useLayoutEffect(()=>{markTravel137("controls");},[]);
  const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
  const kitFocus=useRef<HTMLButtonElement>(null);
  const mapFocus=useRef<HTMLButtonElement>(null);

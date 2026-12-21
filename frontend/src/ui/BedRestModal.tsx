@@ -1,3 +1,4 @@
+import {useForeground136} from "../lifecycle/foreground136";
 import "../styles/bed-rest-065.css";
 import { useEffect,useRef,useState } from "react";
 import { Gauge } from "./Artwork";
@@ -10,6 +11,7 @@ function clock(seconds:number){return `${Math.floor(seconds/60)}:${String(second
 
 export function BedRestModal({player,warm,recovery,busy,result,bedRest,onClose,onRest,onNap,onSleep,onCollect}:Props){
   const [now,time]=useState(0);
+  const foreground=useForeground136();
   const base=useRef({snapshot:bedRest,started:performance.now()});
   if(base.current.snapshot!==bedRest)base.current={snapshot:bedRest,started:performance.now()};
   const attempted=useRef<number>();
@@ -20,15 +22,15 @@ export function BedRestModal({player,warm,recovery,busy,result,bedRest,onClose,o
   const full=player.hp>=player.max_hp&&player.stamina>=player.max_stamina;
   const ticking=wait>0||cooldown>0;
   useEffect(()=>{
-    if(!ticking)return;
+    if(!foreground||!ticking)return;
     time(performance.now());
     const timer=window.setInterval(()=>time(performance.now()),1000);
     return ()=>window.clearInterval(timer);
-  },[ticking]);
+  },[foreground,ticking]);
   useEffect(()=>{
-    if(!sleepUntil||wait||busy||attempted.current===sleepUntil)return;
+    if(!foreground||!sleepUntil||wait||busy||attempted.current===sleepUntil)return;
     attempted.current=sleepUntil;onCollect();
-  },[sleepUntil,wait,busy,onCollect]);
+  },[foreground,sleepUntil,wait,busy,onCollect]);
   return <div className="modal-backdrop" onClick={onClose}>
     <section className="oak-modal bed-rest" role="dialog" aria-modal="true" aria-label="Лежанка" onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==="Escape")onClose()}}>
       <button className="wax-close" type="button" aria-label="Закрыть" autoFocus onClick={onClose}>✕</button>

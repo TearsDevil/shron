@@ -5,6 +5,9 @@ type TelegramWebApp = {
   ready(): void;
   expand(): void;
   disableVerticalSwipes?(): void;
+  isActive?: boolean;
+  onEvent?(name: "activated" | "deactivated", cb: () => void): void;
+  offEvent?(name: "activated" | "deactivated", cb: () => void): void;
   requestFullscreen(): void;
   setHeaderColor(color: string): void;
   setBackgroundColor(color: string): void;

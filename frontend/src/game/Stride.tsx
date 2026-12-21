@@ -1,16 +1,35 @@
 import React from "react";
+import {useForeground136} from "../lifecycle/foreground136";
 import {leg} from "./stride.mjs";
 
 type Route={travel:Animation;length:number;duration:number;segments:{offset:number;horizontal:number}[]};
 export const routes=new WeakMap<HTMLElement,Route>();
-const ticks=new Set<(now:number)=>void>();
-let raf=0,last=-100;
+const ticks=new Set<{draw:(now:number)=>void;moving:()=>boolean}>();
+let raf=0,timer:number|undefined,last=-100;
+function stopScheduled(){
+  if(raf)cancelAnimationFrame(raf);
+  if(timer!==undefined)window.clearTimeout(timer);
+  raf=0;timer=undefined;
+}
+function active(){return Array.from(ticks).some(t=>t.moving());}
+function schedule(){
+  if(!ticks.size||raf||timer!==undefined)return;
+  if(active())raf=requestAnimationFrame(frame);
+  else timer=window.setTimeout(()=>{timer=undefined;raf=requestAnimationFrame(frame);},120);
+}
+export function wakeStride(){
+  if(!ticks.size)return;
+  if(timer!==undefined){window.clearTimeout(timer);timer=undefined;}
+  if(!raf)raf=requestAnimationFrame(frame);
+}
 function frame(now:number){
-  if(now-last>=32&&!document.hidden){
+  raf=0;
+  const moving=active();
+  if(now-last>=(moving?31:115)){
     last=now;
-    ticks.forEach(draw=>draw(now));
+    ticks.forEach(t=>t.draw(now));
   }
-  raf=ticks.size?requestAnimationFrame(frame):0;
+  schedule();
 }
 let atlas:HTMLImageElement|undefined;
 // Artist-specific hem contours, kept in source pixels. Preserve the walking stick,
@@ -25,9 +44,11 @@ const cuts:Record<string,[number,number,string]>={
   herbalist:[51,36,"M0 0H116V137L55 142L33 140H0Z"],
   scout:[57,37,"M0 0H116V145L99 133L82 124L68 114L54 105L28 102H0Z"]
 };
-export function Stride({preset}:{preset:string}){
+export function Stride({preset,covered=false}:{preset:string;covered?:boolean}){
+  const foreground=useForeground136();
   const ref=React.useRef<HTMLCanvasElement>(null);
   React.useEffect(()=>{
+    if(!foreground||covered)return;
     const canvas=ref.current!;
     const host=canvas.closest<HTMLElement>(".traveller")!;
     const image=host.querySelector<HTMLImageElement>(".poses")!;
@@ -95,21 +116,28 @@ export function Stride({preset}:{preset:string}){
       ctx.restore();
       if(!canvas.dataset.ready)canvas.dataset.ready="true";
     };
+    const tick={draw,moving:()=>routes.get(host)?.travel.playState==="running"};
+    let generation=0;
+    const detach=()=>{
+      ticks.delete(tick);
+      if(!ticks.size)stopScheduled();
+    };
     const sync=()=>{
-      ticks.delete(draw);
+      const ticket=++generation;
+      detach();
       delete canvas.dataset.ready;
       if(disposed||motion.matches)return;
       if(!atlas){atlas=new Image();atlas.src="/assets/0513/stride.png"}
       Promise.all([atlas.decode(),image.decode()]).then(()=>{
-        if(disposed||motion.matches)return;
+        if(disposed||motion.matches||ticket!==generation)return;
         draw(performance.now());
-        ticks.add(draw);
-        if(!raf)raf=requestAnimationFrame(frame);
+        ticks.add(tick);
+        schedule();
       }).catch(()=>{ /* Original pose strip stays visible on decode failure. */ });
     };
     sync();
     motion.addEventListener("change",sync);
-    return ()=>{disposed=true;ticks.delete(draw);motion.removeEventListener("change",sync)};
-  },[preset]);
+    return ()=>{disposed=true;detach();motion.removeEventListener("change",sync)};
+  },[preset,foreground,covered]);
   return <canvas ref={ref} className="stride" width={232} height={310}/>;
 }

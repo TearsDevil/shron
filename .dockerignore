@@ -6,6 +6,10 @@
 **/.pytest_cache
 **/*.egg-info
 **/build
+# SHR-DEV-138: source-only Vite adapter, not generated build output.
+!frontend/build
+frontend/build/*
+!frontend/build/pixiCanvasProbe138.mjs
 frontend/dist
 
 # 083: only the 44 expressly approved production derivatives may be included.

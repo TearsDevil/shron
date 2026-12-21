@@ -1,3 +1,8 @@
+import {destroyPixiScene139} from "../game/destroyPixiScene139";
+import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat138,useLightCombat138} from "./combatBudget138";
+import {acquirePixiLifecycle136} from "./pixiLifecycle136";
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {sceneTextures136} from "./sceneTextures136";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {key118,loadProps118,loadWardrobe118,paint118,type Gear118} from "./equipment118";
 import {battleRendererWarmPolicy,loadBattleRenderer} from "./rendererWarmup";
@@ -6,34 +11,45 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
  look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;
 }){
  const host=useRef<HTMLDivElement>(null);
+ const lightweight=useLightCombat138();
  const latest=useRef({action,sequence,reaction,result});
  latest.current={action,sequence,reaction,result};
  const [ready,setReady]=useState("");
- const key=look?.model==="female"?key118(look):"";
+ const key=!lightweight&&look?.model==="female"?key118(look):"";
  useEffect(()=>{
   if(!key||!look||!host.current||battleRendererWarmPolicy()==="none")return;
   const root=host.current;
   let closed=false;
+  const lifetime=new AbortController();
   let release=()=>{};
   const show=()=>{if(!closed)setReady(key)};
   const hide=()=>{if(!closed)setReady("")};
   void (async()=>{
+   if(!await awaitCombatForeground138(lifetime.signal))return;
    const p=await loadBattleRenderer();
-   if(closed)return;
-   const load=(path:string)=>p.Assets.load<import("pixi.js").Texture>(path).catch(()=>null);
+   if(closed||lightCombat138())return;
+   const owned=sceneTextures136(p);
+   const load=async(url:string)=>await awaitCombatForeground138(lifetime.signal)?owned.load(url):null;
+   release=()=>owned.close();
    const [pack,props]=await Promise.all([loadWardrobe118(p,load,look),loadProps118(look,load)]);
-   if(!pack||!props||closed)return;
+   if(!pack||!props||closed||!await awaitCombatForeground138(lifetime.signal)){owned.close();return;}
+   const budget=combatFrameBudget138();
    const app=new p.Application();
-   try{await app.init({resizeTo:root,backgroundAlpha:0,autoDensity:true,
-     resolution:Math.min(devicePixelRatio||1,2),preference:"webgl",powerPreference:"low-power"});}
-   catch(e){try{app.destroy(true,{children:true})}catch{/* init did not allocate a renderer */}throw e}
-   if(closed){app.destroy(true,{children:true});return;}
+   const releaseClocks=acquirePixiLifecycle136(p.Ticker);
+   try{await app.init({resizeTo:root,backgroundAlpha:0,autoStart:false,autoDensity:true,
+     resolution:Math.min(devicePixelRatio||1,1.5),preference:["canvas"]});}
+   catch(e){try{destroyPixiScene139(app)}catch{/* init did not allocate a renderer */}releaseClocks();throw e}
+   if(closed){try{destroyPixiScene139(app);}finally{releaseClocks();}return;}
+   (app.renderer.events.setTargetElement as (target:HTMLElement|null)=>void).call(app.renderer.events,null);
    root.append(app.canvas);
-   app.canvas.addEventListener("webglcontextlost",hide);
-   app.canvas.addEventListener("webglcontextrestored",show);
-   const visibility=()=>{if(document.hidden)app.stop();else app.start();};
-   document.addEventListener("visibilitychange",visibility);visibility();
-   release=()=>{document.removeEventListener("visibilitychange",visibility);app.canvas.removeEventListener("webglcontextlost",hide);app.canvas.removeEventListener("webglcontextrestored",show);app.destroy(true,{children:true})};
+   let lost=false;
+   const contextLost=()=>{lost=true;app.stop();hide();};
+   const contextBack=()=>{lost=false;if(isForeground136())app.start();show();};
+   app.canvas.addEventListener("webglcontextlost",contextLost);
+   app.canvas.addEventListener("webglcontextrestored",contextBack);
+   const visibility=()=>{if(!isForeground136()||lost){budget.pause();app.stop();}else app.start();};
+   const unsubscribe=subscribeForeground136(visibility);visibility();
+   release=()=>{owned.stopLoading();unsubscribe();app.canvas.removeEventListener("webglcontextlost",contextLost);app.canvas.removeEventListener("webglcontextrestored",contextBack);try{destroyPixiScene139(app);}finally{owned.close();releaseClocks();}};
    const clothing={body:new p.Sprite(p.Texture.EMPTY),weapon:new p.Sprite(p.Texture.EMPTY),
      shield:new p.Sprite(p.Texture.EMPTY),hand:new p.Sprite(p.Texture.EMPTY)};
    const shade=new p.Graphics().ellipse(0,0,23,5).fill({color:0x101610,alpha:.52});
@@ -41,9 +57,11 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
    const created=performance.now();
    let last:number|undefined, began=created-1500, painted=false;
+   app.ticker.maxFPS=30;
    app.ticker.add(()=>{
-    if(closed||!root.clientWidth||!root.clientHeight||document.hidden)return;
+    if(closed||!root.clientWidth||!root.clientHeight||!isForeground136()||lightCombat138())return;
     const c=latest.current, t=performance.now();
+    if(budget.frame(t)){shedCombat138();return;}
     // Only the confirmed command is handed here. A loaded checkpoint starts idle.
     if(last!==c.sequence){last=c.sequence;began=c.sequence!=null?t:created-1500;}
     const age=t-began;
@@ -60,8 +78,8 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
     shade.position.set(x,y);shade.scale.set(k);
     if(!painted){painted=true;show()}
    });
-  })().catch(hide);
-  return()=>{closed=true;release();setReady("")};
+  })().catch(()=>{release();release=()=>{};hide();});
+  return()=>{closed=true;lifetime.abort();release();setReady("")};
  },[key]); // pose and events are carried separately; no canvas restart per turn
  return <><div ref={host} className="ridge-hero126" data-live-heroine={key&&ready===key?"preset_f_scout_0":undefined}/>{(!key||ready!==key)&&fallback}</>;
 }

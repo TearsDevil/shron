@@ -1,3 +1,4 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import { create } from "zustand";
 import { gameApi, type CraftResult } from "../api/client";
 import { openTelegramFullscreen } from "../telegram";
@@ -52,7 +53,8 @@ let wsInstance: WebSocket | null = null;
 let pending: AbortController | undefined;
 let reconnectTimer: number | null = null;
 let toastTimer: number | null = null;
-let heartbeat: number | undefined;
+let releaseSocket: (()=>void) | undefined;
+let releaseNetwork: (()=>void) | undefined;
 let lifecycle = 0;
 export type Letter={id:string;seq:number;at:number;sender:string;name:string;text:string};
 export const useLetters=create<{lines:Letter[]}>(()=>({lines:[]}));
@@ -75,59 +77,97 @@ export const useGameStore = create<GameStore>((set, get) => {
   const bookKey=(s:HutSnapshot)=>JSON.stringify([s.hut.id,s.me.onboarding_step,
     s.rooms.find(r=>r.room_code==="cellar_1")?.stations?.workbench,
     s.me.inventory.map(i=>JSON.stringify([i.id,i.quantity,i.durability,i.equipped_slot])).sort()]);
+  const stopSocket=()=>{
+    releaseSocket?.();releaseSocket=undefined;
+    if(wsInstance){wsInstance.onclose=null;wsInstance.close();wsInstance=null;}
+    if(reconnectTimer!==null){window.clearTimeout(reconnectTimer);reconnectTimer=null;}
+  };
   const connectWs = (hutId: string, token: string) => {
-    if (wsInstance) {
-      wsInstance.onclose = null;
-      wsInstance.close();
-      wsInstance = null;
-    }
-    if (reconnectTimer !== null) {
-      window.clearTimeout(reconnectTimer);
-      reconnectTimer = null;
-    }
+    if(!isForeground136()||!navigator.onLine)return;
+    stopSocket();
     const ws = new WebSocket(buildWsUrl(hutId), ["shron", token]);
     wsInstance = ws;
-    const ping=()=>{
-      if(wsInstance===ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:"PING",hidden:document.hidden}));
+    let heartbeat:number|undefined;
+    let read:AbortController|undefined;
+    let queuedLetters:Letter[]=[];
+    const effects=new Map<string,number>();
+    const clearEffects=()=>{
+      for(const id of effects.values())window.clearTimeout(id);
+      effects.clear();
     };
-    document.addEventListener("visibilitychange",ping);
-    ws.addEventListener("close",()=>document.removeEventListener("visibilitychange",ping));
+    const clearJobs=()=>{read?.abort();read=undefined;window.clearInterval(heartbeat);heartbeat=undefined;clearEffects();};
+    const later=(key:string,action:()=>void,ms:number)=>{
+      window.clearTimeout(effects.get(key));
+      effects.set(key,window.setTimeout(()=>{effects.delete(key);action();},ms));
+    };
+    const ping=()=>{
+      if(wsInstance===ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:"PING",hidden:!isForeground136()}));
+    };
+    const heartbeatStart=()=>{
+      window.clearInterval(heartbeat);
+      ping();
+      if(isForeground136())heartbeat=window.setInterval(ping,15000);
+    };
     ws.onopen = () => {
       if (wsInstance !== ws) return;
       set({ wsConnected: true, reconnecting:false });
-      ping();
-      heartbeat=window.setInterval(ping,15000);
+      heartbeatStart();
     };
-    let busy=false, again=false;
+    let again=false,missed=false;
     const refresh=async()=>{
-      if(busy){again=true;return}
-      busy=true;
+      if(!isForeground136()||wsInstance!==ws)return;
+      if(read){again=true;return;}
+      const controller=read=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),6000);
       try{
-        do{
+        // Coalesce a burst into one read and at most one catch-up, not an unbounded retry loop.
+        for(let attempt=0;attempt<2;attempt++){
           again=false;
           const prior=get().snapshot;
-          const fresh=await gameApi.getSnapshot(token);
-          if(wsInstance!==ws)return;
-          if(prior!==get().snapshot){again=true;continue}
+          const fresh=await gameApi.getSnapshot(token,controller.signal);
+          if(wsInstance!==ws||!isForeground136()||controller.signal.aborted)return;
+          if(prior!==get().snapshot){if(attempt===0)continue;return;}
+          const residentById=new Map(prior?.residents.map(r=>[r.id,r]));
           fresh.residents=fresh.residents.map(r=>{
-            const old=prior?.residents.find(x=>x.id===r.id);
+            const old=residentById.get(r.id);
             if(!old||!r.is_online||!r.in_home)return r;
             if(old.walk && old.walk.rev===(r.motion_rev??0))return old;
             return {...r,activity:old.activity};
           });
           set({snapshot:fresh});
-        }while(again)
-      }catch{if(wsInstance===ws)ws.close()}
-      finally{busy=false}
+          if(!again)break;
+        }
+      }catch{/* Do not close a healthy socket just because an HTTP snapshot failed. */}
+      finally{window.clearTimeout(timeout);if(read===controller)read=undefined;}
     };
+    const activity=()=>{
+      if(!isForeground136()){
+        missed ||= Boolean(read||effects.size);
+        ping();clearJobs();
+      }else if(ws.readyState===WebSocket.OPEN){
+        heartbeatStart();
+        if(queuedLetters.length){receive(queuedLetters);queuedLetters=[];}
+        if(missed){missed=false;void refresh();}
+      }
+    };
+    const unsubscribe=subscribeForeground136(activity);
+    releaseSocket=()=>{unsubscribe();clearJobs();};
     const patch=(id:string,fn:(r:HutSnapshot["residents"][number])=>HutSnapshot["residents"][number])=>{
       const snapshot=get().snapshot;
       if(wsInstance===ws && snapshot)set({snapshot:{...snapshot,residents:snapshot.residents.map(r=>r.id===id?fn(r):r)}});
     };
     ws.onmessage = (ev) => {
       try {
-        if (wsInstance !== ws) return;
+        if(wsInstance!==ws)return;
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
+        if(!isForeground136()){
+          // Preserve letters received during a short minimize without rendering
+          // them or forcing a reconnect. Longer pauses reload server history.
+          if(msg.type==="LETTERS")queuedLetters=(msg.payload as {lines:Letter[]}).lines.slice(-50);
+          else if(msg.type==="LETTER")queuedLetters=[...queuedLetters,msg.payload as Letter].slice(-50);
+          else missed ||= msg.type!=="PONG";
+          return;
+        }
         if (msg.type === "HUT_SNAPSHOT") {
           set({ snapshot: msg.payload as HutSnapshot });
         } else if(msg.type==="LETTERS")receive((msg.payload as {lines:Letter[]}).lines);
@@ -140,15 +180,15 @@ export const useGameStore = create<GameStore>((set, get) => {
           const m=msg.payload as {id:string;from:string;room:string;end:[number,number];path:[number,number][];rev:number;ms:number;action:string};
           if(!get().snapshot?.residents.some(r=>r.id===m.id&&r.is_online&&r.in_home)){void refresh();return}
           patch(m.id,r=>(r.motion_rev??-1)>=m.rev?r:{...r,activity:undefined,motion_rev:m.rev,room_location:m.from,walk:m});
-          if(m.action==="bed")window.setTimeout(()=>patch(m.id,r=>r.motion_rev===m.rev?{...r,activity:undefined}:r),m.ms+4000);
-          window.setTimeout(()=>patch(m.id,r=>r.walk?.rev!==m.rev?r:{...r,walk:undefined,
+          if(m.action==="bed")later(m.id+":bed",()=>patch(m.id,r=>r.motion_rev===m.rev?{...r,activity:undefined}:r),m.ms+4000);
+          later(m.id+":walk",()=>patch(m.id,r=>r.walk?.rev!==m.rev?r:{...r,walk:undefined,
             room_location:m.room,pos_x:m.end[0]/540,pos_y:m.end[1]/960,
             activity:({bed:"Отдохнул",bench:"У верстака",stove:"У печи",chest:"У ларя",door:"У двери"} as Record<string,string>)[m.action]}),m.ms);
         }else if(msg.type==="ACTIVITY"){
           const m=msg.payload as {id:string;action:string};
           const activity=({craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
           patch(m.id,r=>({...r,activity}));
-          window.setTimeout(()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
+          later(m.id+":activity",()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
         }else if(msg.type!=="PONG")void refresh();
       } catch {
         // Игнорируем некорректные фреймы
@@ -157,11 +197,11 @@ export const useGameStore = create<GameStore>((set, get) => {
     ws.onclose = () => {
       if (wsInstance === ws) {
         wsInstance = null;
-        window.clearInterval(heartbeat);
+        releaseSocket?.();releaseSocket=undefined;
         const current=get().snapshot;
         if(current)set({snapshot:{...current,residents:current.residents.map(r=>({...r,is_online:false,walk:undefined}))}});
         set({ wsConnected: false, reconnecting:true });
-        reconnectTimer = window.setTimeout(() => connectWs(hutId, token), 2500);
+        if(isForeground136()&&navigator.onLine)reconnectTimer = window.setTimeout(() => {reconnectTimer=null;connectWs(hutId,token);}, 2500);
       }
     };
   };
@@ -181,6 +221,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     initGame: async () => {
       useLetters.setState({lines:[]});
       const current = ++lifecycle;
+      releaseNetwork?.(); releaseNetwork=undefined; stopSocket();
       pending?.abort();
       const attempt = pending = new AbortController();
       const timeout = window.setTimeout(() => attempt.abort(), 35000);
@@ -197,7 +238,14 @@ export const useGameStore = create<GameStore>((set, get) => {
           snapshot: auth.snapshot,
           isLoading: false,
         });
-        connectWs(auth.snapshot.hut.id, auth.access_token);
+        const wake=()=>{
+          if(current===lifecycle && isForeground136() && navigator.onLine && !wsInstance && reconnectTimer===null)
+            connectWs(auth.snapshot.hut.id,auth.access_token);
+        };
+        const unsubscribe=subscribeForeground136(wake);
+        window.addEventListener("online",wake);
+        releaseNetwork=()=>{unsubscribe();window.removeEventListener("online",wake);};
+        wake();
       } catch (err) {
         if (current !== lifecycle) return;
         set({
@@ -213,18 +261,12 @@ export const useGameStore = create<GameStore>((set, get) => {
       lifecycle++;
       bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
       pending?.abort();
-      window.clearInterval(heartbeat);
-      if (reconnectTimer !== null) {
-        window.clearTimeout(reconnectTimer);
-        reconnectTimer = null;
-      }
-      if (wsInstance) {
-        wsInstance.onclose = null;
-        wsInstance.close();
-        wsInstance = null;
-      }
+      releaseNetwork?.();releaseNetwork=undefined;
+      stopSocket();
+      if(toastTimer!==null){window.clearTimeout(toastTimer);toastTimer=null;}
     },
     setActiveModal: (modal) => {
+      if(get().activeModal===modal)return;
       set({ activeModal: modal });
       if (modal === "BAG" || modal === "WORKBENCH") {
         void get().loadCraftingBook();

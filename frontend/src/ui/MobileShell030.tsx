@@ -1,3 +1,5 @@
+import {confirmedDeparture137,confirmsDeparture137,isDeparture137,markTravel137} from "../lifecycle/departure137";
+import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import {useWorld130} from "../world130/useWorld130";
 import {residentWeather130,type Conditions130} from "../world130/conditions";
@@ -44,17 +46,24 @@ import {warmWorldGround} from "./world082Ground";
 
 const loadWorldMap=()=>import("./LivingWorldMap078");
 const LivingWorldMap=lazy(loadWorldMap);
+const ParkedWorldMap=React.memo(
+  (props:React.ComponentProps<typeof LivingWorldMap>)=><LivingWorldMap {...props}/>,
+  (old,next)=>old.visible===false&&next.visible===false&&old.token===next.token,
+);
 type IdleWindow=Window & {requestIdleCallback?:(callback:()=>void,options:{timeout:number})=>number;cancelIdleCallback?:(id:number)=>void};
 function scheduleMapWarm(){
  const nav=navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string};deviceMemory?:number};
  if(nav.connection?.saveData||/2g/.test(nav.connection?.effectiveType??"")||(nav.hardwareConcurrency||4)<4||(nav.deviceMemory??4)<3)return;
- if(document.hidden)return;
+ if(!isForeground136())return;
  const win=window as IdleWindow;
  let cancelled=false,id:number|undefined;
- const warm=()=>{if(cancelled||document.hidden)return;warmWorldGround();void loadWorldMap().then(module=>{
-  if(!cancelled&&!document.hidden)module.warmWorldMapArt();
- }).catch(()=>{});};
- const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:1700});else warm();},650);
+ const warm=()=>{
+  if(cancelled||!isForeground136())return;
+  warmWorldGround();
+  void loadWorldMap().catch(()=>{});
+ };
+ // Leave the first paint/interaction alone; Safari lacks requestIdleCallback on older clients.
+ const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:5000});else warm();},2600);
  return()=>{cancelled=true;window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
 }
 const Hunt=lazy(()=>import("../hunt087/Hunt"));
@@ -85,6 +94,7 @@ export function MobileShell030() {
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const conditions=useWorld130(token,state?.world130);
+  const foreground=useForeground136();
   useEffect(()=>{
     if(state?.chronicleBook){
       publishChronicle097({viewer:player.id,projection:state.chronicleBook,finished:state.roads?.finished??[],
@@ -93,13 +103,14 @@ export function MobileShell030() {
     return ()=>publishChronicle097(undefined);
   },[player.id,state?.chronicleBook,state?.roads?.finished,state?.roads?.last,state?.edge?.title]);
   const [worldMapOpen,setWorldMapOpen]=useState(false);
+  const [worldMapMounted,mountWorldMap]=useState(false);
   const [worldSelection,selectWorld]=useState<string>();
   const returnFromKit=useRef(false);
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
   function openWorldMap(target?:string){
     selectWorld(target);
     performance.mark("shron-map:open");
-    warmWorldGround("high");
+    mountWorldMap(true);
     setWorldMapOpen(true);
   }
   function closeWorldMap(){
@@ -159,17 +170,41 @@ export function MobileShell030() {
   const [descending,descend]=useState(false);
   const [cellarReady,setCellarReady]=useState(false);
   const warmCellar=Boolean(state && (state.done || state.stage>=3 || state.room==="cellar_1"));
-  useEffect(()=>warmCellar?warmCellarArt(()=>setCellarReady(true)):undefined,[warmCellar]);
+  useEffect(()=>warmCellar&&!cellarReady&&foreground?warmCellarArt(()=>setCellarReady(true)):undefined,[warmCellar,cellarReady,foreground]);
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
+  const departureFeedback=useRef<{before:Story;after:Story;action:string}>();
+  useEffect(()=>{
+    const entry=departureFeedback.current;
+    if(!entry||state?.revision!==entry.after.revision||!state.edge)return;
+    departureFeedback.current=undefined;
+    // The projected road controls paint before optional audio and local storage.
+    let task=0;
+    const frame=requestAnimationFrame(()=>{task=window.setTimeout(()=>{
+      if(!isForeground136())return;
+      try{
+        if(entry.after.revision===entry.before.revision+1)
+          cue(entry.after.edge?.sick?"combat-poison":entry.after.edge?.curse?"story-curse":"story-quest-start");
+        const line=entry.before.done&&entry.after.done&&entry.after.revision===entry.before.revision+1
+          ?remark(player.id,"road:"+entry.after.revision,excursionMoment({action:entry.action,old:entry.before.edge,
+            next:entry.after.edge,returned:entry.after.returnSummary,revision:entry.after.revision,maxEnergy:player.max_stamina})):undefined;
+        setTravelQuip(line?{revision:entry.after.revision,line}:undefined);
+      }catch{/* Audio and local flavor never gate the road. */}
+    },0);});
+    return()=>{cancelAnimationFrame(frame);clearTimeout(task);};
+  },[state?.revision,state?.edge,player.id,player.max_stamina]);
   const gate=useRef(false);
   const seq=useRef(0);
   const motion=useRef<Animation>();
   const channel=useRef<BroadcastChannel>();
   const pending=useRef(false);
   const sideRead=useRef<AbortController>();
+  const syncRead=useRef<AbortController>();
+  const returning=useRef<{revision:number;result:Promise<unknown>}>();
+  const returnReadAt=useRef<number>();
   function refreshCabin(ticket:number){
+    if(!isForeground136())return;
     sideRead.current?.abort();
     const controller=sideRead.current=new AbortController();
     const before=store().snapshot;
@@ -184,11 +219,15 @@ export function MobileShell030() {
   }
   const apply=(s:Story)=>set(old=>old && old.revision>s.revision?old:s);
   async function sync(){
+    if(!isForeground136())return;
     if(gate.current){pending.current=true;return}
+    if(syncRead.current)return; // Online, broadcast and foreground may fire together.
     sideRead.current?.abort();
+    const controller=syncRead.current=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),8000);
     const ticket=++seq.current;
     try {
-      const latest=await request<Story>("/v030/snapshot",token);
+      const latest=await request<Story>("/v030/snapshot",token,undefined,controller.signal);
       if(ticket!==seq.current)return;
       apply(latest); fail("");
       if(latest.edge){
@@ -196,42 +235,69 @@ export function MobileShell030() {
       }
       if(latest.done && !latest.edge){
         const before=store().snapshot;
-        const snapshot=await gameApi.getSnapshot(token);
+        const snapshot=await gameApi.getSnapshot(token,controller.signal);
         if(ticket===seq.current && before===store().snapshot)useGameStore.setState({snapshot});
       }
     } catch {
-      if(ticket===seq.current)fail("Связь прервалась. Сверить прогресс?")
+      if(ticket===seq.current&&isForeground136())fail("Связь прервалась. Сверить прогресс?")
+    } finally {
+      window.clearTimeout(timeout);
+      if(syncRead.current===controller)syncRead.current=undefined;
     }
   }
   useEffect(()=>{
     void sync();
-    const wake=()=>{if(!document.hidden)void sync();else motion.current?.cancel()};
+    const wake=()=>{
+      if(isForeground136())void sync();
+      else {
+        const read=syncRead.current;
+        syncRead.current=undefined;
+        read?.abort();
+        sideRead.current?.abort();
+        motion.current?.cancel();
+      }
+    };
+    const unsubscribe=subscribeForeground136(wake);
     const bus=typeof BroadcastChannel==="function"?new BroadcastChannel("shron-"+player.id):undefined;
     channel.current=bus;
     if(bus)bus.onmessage=()=>void sync();
     window.addEventListener("online",wake);
     const changed=()=>{bus?.postMessage("sync");wake()};
     window.addEventListener("workshop-sync",changed);
-    document.addEventListener("visibilitychange",wake);
     return ()=>{
-      seq.current++;sideRead.current?.abort();motion.current?.cancel();bus?.close();
+      seq.current++;syncRead.current?.abort();syncRead.current=undefined;sideRead.current?.abort();motion.current?.cancel();bus?.close();
       window.removeEventListener("workshop-sync",changed);
       window.removeEventListener("online",wake);
-      document.removeEventListener("visibilitychange",wake);
+      unsubscribe();
     }
   },[token,player.id]);
   async function command(action?:string,goal?:Point,draft?:HeroDraft){
     if(!state || !action || gate.current)return;
     if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
     gate.current=true;
+    syncRead.current?.abort();syncRead.current=undefined;
     sideRead.current?.abort();
     const ticket=++seq.current;
     wait(true);fail("");
     const controller=new AbortController();
     const timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
-      const next=await request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft},controller.signal);
+      const entering=state.done&&!state.edge&&isDeparture137(action);
+      if(entering)markTravel137("command");
+      const post=request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft},controller.signal,
+        entering?()=>markTravel137("headers"):undefined);
+      const next=entering?await confirmedDeparture137(post,
+        signal=>request<Story>("/v030/snapshot",token,undefined,signal),state.revision,isForeground136):await post;
       if(ticket!==seq.current || next.revision<state.revision)return;
+      if(entering&&confirmsDeparture137(next,state.revision)){
+        markTravel137("authority");
+        // A departure has no hut walk to complete. Publish the authoritative
+        // controls before the map's GPU teardown, audio or decorative art.
+        departureFeedback.current={before:state,after:next,action};
+        walk(false);apply(next);closeWorldMap();
+        channel.current?.postMessage(next.revision);
+        return;
+      }
       if(next.revision===state.revision+1){
         if((next.roads?.finished?.length||0)>(state.roads?.finished?.length||0)&&!state.edge)cue("chapter-complete");
         else if(action.startsWith("tale:")||action.startsWith("resident124:"))cue("story-consequence");
@@ -257,17 +323,24 @@ export function MobileShell030() {
       }
       channel.current?.postMessage(next.revision);
       const path=next.route;
-      if(hero.current && path && path.length>1 && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      if(path && path.length>1){
         const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
-        if(length>1){
-          descend(action==="down" || action==="descended_to_cellar_1");walk(true);
-          motion.current=followRoute(hero.current,path,length*3.5);
-          await motion.current?.finished.catch(()=>undefined);
+        const duration=Math.ceil(length*3.5);
+        if(length>1 && isForeground136()){
+          const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if(hero.current&&!reduce){
+            descend(action==="down" || action==="descended_to_cellar_1");walk(true);
+            try{motion.current=followRoute(hero.current,path,duration)}catch{/* Static pose still applies the server result. */}
+          }
+          // The server also gates the next move until arrival. Keep that wait
+          // under reduced motion, but never let a stalled animation lock input.
+          let timer=0;
+          const arrival=new Promise<void>(resolve=>{timer=window.setTimeout(resolve,duration+(motion.current?180:0));});
+          try{
+            if(motion.current)await Promise.race([motion.current.finished.then(()=>{},()=>{}),arrival]);
+            else if(next.done)await arrival;
+          }finally{window.clearTimeout(timer);}
         }
-      }
-      if(next.done && path && path.length>1 && matchMedia("(prefers-reduced-motion: reduce)").matches){
-        const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
-        await new Promise(resolve=>setTimeout(resolve,Math.ceil(length*3.5)));
       }
       if(ticket!==seq.current)return;
       const line=state.done&&next.done&&next.revision===state.revision+1
@@ -303,9 +376,12 @@ export function MobileShell030() {
           return;
         }
         const before=store().snapshot;
-        const snapshot=await gameApi.getSnapshot(token,controller.signal);
+        const flight=gameApi.getSnapshot(token,controller.signal);
+        if(state.edge) returning.current={revision:next.revision,result:flight};
+        const snapshot=await flight;
         if(ticket!==seq.current)return;
         if(before===store().snapshot)useGameStore.setState({snapshot});
+        if(state.edge) returnReadAt.current=next.revision;
         if(next.arrived==="bed"){
           const me=snapshot.me;
           store().showToast("Отдых · здоровье "+me.hp+"/"+me.max_hp+" · силы "+me.stamina+"/"+me.max_stamina);
@@ -326,20 +402,22 @@ export function MobileShell030() {
       }
     }finally{
       clearTimeout(timeout);
+      controller.abort();
+      returning.current=undefined;
       gate.current=false;wait(false);walk(false);
       if(pending.current){pending.current=false;void sync()}
     }
   }
   useEffect(()=>{
-    if(!worldMapOpen || !state?.recover)return;
+    if(!foreground || !worldMapOpen || !state?.recover)return;
     const id=window.setTimeout(()=>void sync(),state.recover*1000+100);
     return ()=>clearTimeout(id);
-  },[worldMapOpen,state?.recover]);
+  },[foreground,worldMapOpen,state?.recover]);
   useEffect(()=>{
-    if(!state?.done || state.edge || !house.hearth?.refresh)return;
-    const timer=window.setTimeout(()=>{if(!document.hidden)void sync()},house.hearth.refresh*1000+100);
+    if(!foreground || !state?.done || state.edge || !house.hearth?.refresh)return;
+    const timer=window.setTimeout(()=>{if(isForeground136())void sync()},house.hearth.refresh*1000+100);
     return ()=>clearTimeout(timer);
-  },[house.hearth,state?.done,state?.edge]);
+  },[foreground,house.hearth,state?.done,state?.edge]);
   const cellarWorkbench=Boolean(state?.done && !state.edge && state.room==="cellar_1");
   useEffect(()=>{if(cellarWorkbench)void store().loadCraftingBook()},[cellarWorkbench,token,store]);
   const panel=useGameStore(s=>s.activeModal);
@@ -398,18 +476,19 @@ export function MobileShell030() {
   const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
-  useEffect(()=>canWarmMire?warmMireStory():undefined,[canWarmMire]);
+  useEffect(()=>foreground&&canWarmMire?warmMireStory():undefined,[foreground,canWarmMire]);
   const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire;
   useEffect(()=>{
-    if(!huntCanRead||huntRegion)return;
+    if(!foreground||!huntCanRead||huntRegion)return;
     const controller=new AbortController();
-    const update=()=>{if(!document.hidden)void readHunt(token,controller.signal).then(result=>{
+    let reading=false;
+    const update=()=>{if(!reading&&isForeground136()){reading=true;void readHunt(token,controller.signal).then(result=>{
       if(!controller.signal.aborted)saveHunt(old=>!old||result.revision>=old.revision?result:old);
-    }).catch(()=>{});};
+    }).catch(()=>{}).finally(()=>{reading=false;});}};
     update();
-    document.addEventListener("visibilitychange",update);window.addEventListener("online",update);
-    return()=>{controller.abort();document.removeEventListener("visibilitychange",update);window.removeEventListener("online",update);};
-  },[token,huntCanRead,huntRegion]);
+    window.addEventListener("online",update);
+    return()=>{controller.abort();window.removeEventListener("online",update);};
+  },[foreground,token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
   function enterHunt(region:HuntRegion){
     if(busy||!huntState?.regions[region])return;
@@ -417,11 +496,9 @@ export function MobileShell030() {
   }
   function leaveHunt(){
     showHunt(undefined);void sync();channel.current?.postMessage("sync");
-    const previous=store().snapshot;
-    void gameApi.getSnapshot(token).then(snapshot=>{if(previous===store().snapshot)useGameStore.setState({snapshot});}).catch(()=>{});
   }
   const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!worldMapOpen&&!activeHunt;
-  useEffect(()=>canWarmMap?scheduleMapWarm():undefined,[canWarmMap]);
+  useEffect(()=>foreground&&canWarmMap?scheduleMapWarm():undefined,[foreground,canWarmMap]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
   },[mireScreen,state?.mireStory?.mustResume]);
@@ -436,8 +513,22 @@ export function MobileShell030() {
   };
   const talk=state?.dialogue;
   async function openReturnBackpack(){
-    const snapshot=await gameApi.getSnapshot(token);
-    useGameStore.setState({snapshot});
+    const revision=returned?.revision;
+    const pendingReturn=returning.current;
+    if(pendingReturn&&pendingReturn.revision===revision)await pendingReturn.result.catch(()=>undefined);
+    if(revision===undefined||returnReadAt.current!==revision){
+      // E.g. an old persisted receipt opened in a later session.
+      const before=store().snapshot;
+      const controller=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),5000);
+      try{
+        const fresh=await gameApi.getSnapshot(token,controller.signal);
+        if(before===store().snapshot)useGameStore.setState({snapshot:fresh});
+      }catch{
+        store().showToast("Не удалось обновить сумку. Проверьте связь и попробуйте ещё раз.");
+        return;
+      }finally{window.clearTimeout(timeout);}
+    }
     showReturned(undefined);
     store().setActiveModal("BAG");
   }
@@ -520,23 +611,26 @@ export function MobileShell030() {
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
   },[residentTalk,resident]);
-  if(state?.presets?.length)return <HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
-    intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
-    confirm={(id,draft)=>void command(id,undefined,draft)}/>;
-  if(openRidge)return <Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>;
-  if(openMire)return <MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>;
-  if(activeHunt)return <Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
-    region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>;
-  return <main aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
-    {state?.edge&&state.done&&<JourneyStage conditions={state.edge.mire?undefined:conditions} land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
-    {worldMapOpen&&state?.done&&!state.edge&&<Suspense fallback={<div className="story-error" role="status">Открываем карту…</div>}>
-      <LivingWorldMap token={token} home={closeWorldMap} busy={busy} conditions={conditions}
+  const mapVisible=Boolean(worldMapOpen&&state?.done&&!state.edge&&!openRidge&&!openMire&&!activeHunt);
+  // One bounded renderer per player shell. Park it across both road and hunt;
+  // rebuilding the context during each trip can block the same UI thread.
+  const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
+      <ParkedWorldMap key={player.id} visible={mapVisible} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
-        mire={{open:!!state.mireStory?.canOpen,reopen:state.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
-        ridge={{open:!!state.ridgeStory?.canOpen,reopen:state.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
-    </Suspense>}
-    {state && !state.edge && <LivingWorldStage descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
+        mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
+        ridge={{open:!!state?.ridgeStory?.canOpen,reopen:state?.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
+    </Suspense>}{screen}</>;
+  if(state?.presets?.length)return withMap(<HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
+    intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
+    confirm={(id,draft)=>void command(id,undefined,draft)}/>);
+  if(openRidge)return withMap(<Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
+  if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>);
+  if(activeHunt)return withMap(<Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
+    region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
+  return withMap(<main aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
+    {state?.edge&&state.done&&<JourneyStage conditions={state.edge.mire?undefined:conditions} land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
+    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;
@@ -615,7 +709,7 @@ export function MobileShell030() {
         {talk.choices.map(c=><button key={c.id} disabled={busy} onClick={()=>command(c.id)}>{c.label}</button>)}
       </section>
     : <footer><button className="primary" disabled={busy} onClick={()=>command(state.action)}>{state.label}</button></footer>}
-  </main>
+  </main>);
 }
 
 const areas=[["overgrown_edge","Заросшая опушка"],["rotting_marsh","Гнилая топь"],["burnt_graveyard","Горелый погост"],["ancient_sanctum","Древнее капище"]] as const;

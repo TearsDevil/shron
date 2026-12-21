@@ -1,4 +1,4 @@
-import {Stride,routes} from "./Stride";
+import {Stride,routes,wakeStride} from "./Stride";
 import type {ResidentPublic} from "../types/game";
 import React from "react";
 
@@ -47,11 +47,11 @@ export const placement = ([x,y]:Point) => ({
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
 // A single loading and movement path for the local player and other residents.
-function Figure({preset,moving}:{preset:string;moving:boolean}){
+function Figure({preset,moving,covered}:{preset:string;moving:boolean;covered:boolean}){
   const [failed,fail]=React.useState(false);
   if(failed)return <img alt="" src={art+"characters/"+preset+".png"}/>;
   return <span className="facing" aria-hidden="true"><span className="foot-anchor">
-    <Stride preset={preset}/>
+    <Stride preset={preset} covered={covered}/>
     <img className="poses" data-walking={moving} src={"/assets/0512/"+preset+".webp"} alt="" onError={()=>fail(true)}/>
   </span></span>;
 }
@@ -77,6 +77,7 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
     return {offset:frames[i+1].offset,horizontal:dx/(Math.hypot(dx,y-path[i][1])||1)};
   });
   routes.set(node,{travel,length:total,duration,segments});
+  wakeStride();
   const release=()=>{if(routes.get(node)?.travel===travel)routes.delete(node)};
   travel.addEventListener("cancel",release,{once:true});
   travel.addEventListener("finish",release,{once:true});
@@ -89,14 +90,14 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
 }
 
 type Props = {
-  descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
+  covered:boolean; descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
+export function LivingWorldStage({covered,descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const [lidReady,setLidReady]=React.useState(false);
@@ -116,7 +117,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       aria-label={done?titles[id]:label} aria-expanded={id==="chest"&&done?chestOpen:undefined} onClick={e=>{e.stopPropagation();if(done&&id==="chest"&&chestOpen)return;done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
         {id==="chest"&&layered ? <div className="lid-states">
           <img className="prop" alt="" src="/assets/071/e2-chest-closed.webp"/>
-          <img className="prop lid-open" alt="" src="/assets/071/e2-chest-open.webp" fetchPriority="low" onLoad={e=>{void e.currentTarget.decode().then(()=>setLidReady(true),()=>{})}} data-open={chestOpen&&lidReady}/>
+          <img className="prop lid-open" alt="" src="/assets/071/e2-chest-open.webp" fetchPriority="low" decoding="async" onLoad={()=>setLidReady(true)} data-open={chestOpen&&lidReady}/>
         </div> : <img className="prop" alt="" src={roomArt(id)}/>}
         {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={art+"effects/fire_0.png"} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
@@ -135,7 +136,7 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+  return <div data-scene-covered={covered||undefined} data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png"} alt=""/>
     {cellar ? <>
       <img className="vault-arch" alt="" src={cellarArt.arch}/>
@@ -172,24 +173,24 @@ export function LivingWorldStage({descending,chestOpen,fire,broken,others,room,f
       {layered&&greet&&visitors?.filter(v=>v.id!=="elder"&&resident124Art[v.id]).map(v=>guest(v.id,v.name,v.marker))}
     </>}
     <div className="dusk"/>
-    {done && others.map(r=><Neighbor key={r.id} r={r}/>)}
+    {done && others.map(r=><Neighbor key={r.id} r={r} covered={covered}/>)}
     <div className="traveller" ref={hero} style={placement(position)}>
-      <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking}/>
+      <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking} covered={covered}/>
     </div>
   </div>
 }
 
-function Neighbor({r}:{r:ResidentPublic}){
+function Neighbor({r,covered}:{r:ResidentPublic;covered:boolean}){
   const ref=React.useRef<HTMLDivElement>(null);
   const walk=r.walk;
   React.useLayoutEffect(()=>{
-    if(!walk||!ref.current||!walk.ms||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(covered||!walk||!ref.current||!walk.ms||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const motion=followRoute(ref.current,walk.path,walk.ms);
     return ()=>motion?.cancel();
-  },[walk]);
+  },[walk,covered]);
   const preset=r.appearance?.preset||"preset_m_hunter_0";
   return <div className="traveller neighbor" data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
     <small>{r.name}{r.has_chill?" · озноб":""}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
-    <Figure key={preset} preset={preset} moving={!!walk}/>
+    <Figure key={preset} preset={preset} moving={!!walk} covered={covered}/>
   </div>
 }

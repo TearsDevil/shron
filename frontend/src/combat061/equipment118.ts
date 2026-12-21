@@ -1,3 +1,4 @@
+import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Sprite,Texture as PixiTexture} from "pixi.js";
 import {acceptHeroine120,heroineAtlas120} from "./heroine120";
 import type {Battle} from "./api";
@@ -51,24 +52,28 @@ type Frame={t:number;body:Plate;hand:Plate|null;j:Sockets;drop:boolean};
 type Plate={texture:PixiTexture;x:number;y:number};
 export type Wardrobe118=Record<string,{duration:number;frames:Frame[]}>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
-const cached=new Map<string,Promise<Wardrobe118|null>>();
+const scenePacks=new WeakMap<(url:string)=>Promise<PixiTexture|null>,Map<string,Promise<Wardrobe118|null>>>();
 export const wardrobePath118=(look:Pick<HeroIdentity,"model"|"preset">)=>
  look.model==="male"?body118.male:heroineAtlas120(look.model,look.preset);
 export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,look:Pick<Gear118,"model"|"preset">){
  const path=wardrobePath118(look);
  if(!path)return Promise.resolve(null);
- if(!cached.has(path))cached.set(path,(async()=>{
+ let cached=scenePacks.get(load);
+ if(!cached){cached=new Map();scenePacks.set(load,cached);}
+ const localPacks=cached;
+ if(!localPacks.has(path))localPacks.set(path,(async()=>{
   const r=await fetch(path,{signal:AbortSignal.timeout(8000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as {version:number;preset?:string;model?:string;pages:{src:string}[];clips:Record<string,{duration:number;frames:Row[]}>};
   if((look.model==="female"&&(!look.preset||!acceptHeroine120(file,look.preset)))||file.version!==1||!Array.isArray(file.pages)||file.pages.length===0||file.pages.length>5||
    file.pages.some(p=>!/^hero-[0-4]\.webp$/.test(p.src)))return null;
-  const pages=await Promise.all(file.pages.map(p=>load(path.slice(0,path.lastIndexOf("/")+1)+p.src)));
-  if(pages.some(t=>!t))return null;
+  const pages=await atlasPages138(file.pages.map(p=>path.slice(0,path.lastIndexOf("/")+1)+p.src),load);
+  if(!pages)return null;
+  const view=atlasViews138(pixi);
   const toPlate=(cell:AtlasCell):Plate=>{
    const [p,x,y,w,h,dx,dy]=cell,t=pages[p];
    if(!t||!cell.every(Number.isFinite)||x<0||y<0||w<=0||h<=0||x+w>t.width||y+h>t.height)throw Error("Invalid D6 frame");
-   return {texture:new pixi.Texture({source:t.source,frame:new pixi.Rectangle(x,y,w,h)}),x:dx,y:dy};
+   return {get texture(){return view(t,x,y,w,h)},x:dx,y:dy};
   };
   const pack:Wardrobe118={};
   for(const [key,{duration,frames}] of Object.entries(file.clips)){
@@ -81,10 +86,10 @@ export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture
   return pack["blunt-idle"]?pack:null;
  })().catch(()=>null).then(pack=>{
   // A transient failure should not disable the atlas for the entire session.
-  if(!pack)cached.delete(path);
+  if(!pack)localPacks.delete(path);
   return pack;
  }));
- return cached.get(path)!;
+ return localPacks.get(path)!;
 }
 export function frame118(pack:Wardrobe118,family:Family118,pose:string,ms:number,reduced:boolean){
  let name=family+"-"+pose;

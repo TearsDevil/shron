@@ -1,3 +1,5 @@
+import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat138,useLightCombat138} from "../combat061/combatBudget138";
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {acceptRidgeAtlas134,wolfCanvas133,ridgeAtlasPose134,type RidgeAtlas134,type RidgeLiveProfile134,type WolfCue133} from "./wolf133";
 import "./wolf133.css";
@@ -30,6 +32,7 @@ export function WolfActor133(props:ActorProps){
 }
 export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:ActorProps&{profile:RidgeLiveProfile134}){
  const config=profiles[profile];
+ const lightweight=useLightCombat138();
  const ref=useRef<HTMLCanvasElement>(null), props=useRef({cue,intent,fallen});
  props.current={cue,intent,fallen};
  const [painted,show]=useState(false);
@@ -43,7 +46,7 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
   return()=>{media.removeEventListener("change",check);net?.removeEventListener?.("change",check)};
  },[config]);
  useEffect(()=>{
-  if(!policy)return;
+  if(!policy||lightweight)return;
   const canvas=ref.current, ctx=canvas?.getContext("2d",{alpha:true});
   if(!canvas||!ctx)return;
   const controller=new AbortController(), {signal}=controller;
@@ -52,11 +55,14 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
   let frame=0,started=false,ready=false,blockedCue:number|undefined,last=0;
   let previous:unknown, entry:WolfCue133|undefined;
   let firstTurn:{revision:number;at:number}|undefined;
-  let wasHidden=document.hidden;
+  let wasHidden=!isForeground136();
+  let idleTimer:number|undefined;
   const pages:ImageBitmap[]=[];
   let atlas:RidgeAtlas134;
+  const budget=combatFrameBudget138();
   const dispose=()=>{
    if(frame)cancelAnimationFrame(frame);
+   window.clearTimeout(idleTimer);idleTimer=undefined;
    frame=0;
    if(ready){ready=false;painters[profile]--;}
    if(!signal.aborted)controller.abort();
@@ -69,9 +75,11 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
   timeout=window.setTimeout(()=>failed("timeout"),profile==="boundary_guard"?12000:7000);
   const paint=(now:number)=>{
    frame=0;
-   if(signal.aborted||document.hidden||!started)return;
+   if(signal.aborted||!isForeground136()||!started||lightCombat138())return;
+   if(budget.frame(now)){shedCombat138();return;}
    try{
-    if(!last||now-last>=20){
+    let slow=false;
+    if(!last||now-last>=30){
      last=now;
      const c=props.current, cue=c.cue?.revision!==blockedCue?c.cue:undefined;
      if(profile==="boundary_guard"&&cue&&cue.revision!==firstTurn?.revision&&ready&&now-cue.at<2800){
@@ -81,6 +89,7 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
      }
      const cueAt=cue?.revision===entry?.revision?entry?.at:cue?.revision===firstTurn?.revision?firstTurn?.at:cue?.at;
      const [clip,t]=ridgeAtlasPose134(atlas,cue,cue&&cueAt!==undefined?now-cueAt:now,c.intent===config.ready,c.fallen);
+     slow=clip==="idle"||props.current.fallen&&clip==="fall"&&now-(cueAt??0)>1500;
      const list=atlas.clips[clip].frames;
      let row=list[0];
      for(const f of list){if(f[0]>t+.0001)break;row=f;}
@@ -90,33 +99,37 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
       ctx.drawImage(pages[i],x,y,w,h,GX+dx,GY+dy,w,h);
       previous=row;
      }
-     if(profile==="slope_wolf")canvas.dataset.wolfClip=clip;
-     else canvas.dataset.guardClip=clip;
+     if(profile==="slope_wolf"&&canvas.dataset.wolfClip!==clip)canvas.dataset.wolfClip=clip;
+     if(profile==="boundary_guard"&&canvas.dataset.guardClip!==clip)canvas.dataset.guardClip=clip;
      if(!ready){ready=true;canvas.dataset.atlasState="ready";painters[profile]++;show(true);}
     }
-    frame=requestAnimationFrame(paint);
+    if(slow)idleTimer=window.setTimeout(()=>{idleTimer=undefined;frame=requestAnimationFrame(paint);},61);
+    else frame=requestAnimationFrame(paint);
    }catch{failed("draw");}
   };
   const pause=()=>{
-   if(document.hidden){
-    wasHidden=true;blockedCue=props.current.cue?.revision;
+   if(!isForeground136()){
+    budget.pause();wasHidden=true;blockedCue=props.current.cue?.revision;
     if(frame)cancelAnimationFrame(frame);frame=0;
+    window.clearTimeout(idleTimer);idleTimer=undefined;
    }else{
     if(wasHidden){wasHidden=false;blockedCue=props.current.cue?.revision;}
     if(started&&!frame&&!signal.aborted)frame=requestAnimationFrame(paint);
    }
   };
-  document.addEventListener("visibilitychange",pause);
+  const unsubscribe=subscribeForeground136(pause);
   void (async()=>{
+   if(!await awaitCombatForeground138(signal))return;
    const r=await fetch(config.path+"foe.json",{signal});
    if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("Ridge manifest unavailable");
    const m:unknown=await r.json();
    if(!acceptRidgeAtlas134(m,profile))throw Error("Invalid Ridge atlas");
-   await Promise.all(m.pages.map(async(p,i)=>{
+   for(const p of m.pages){
+    if(signal.aborted||lightCombat138()||!await awaitCombatForeground138(signal))return;
     const image=await loadPage133(config.path,p.src,signal);
-    if(signal.aborted){image.close();throw Error("Ridge atlas cancelled");}
-    pages[i]=image;
-   }));
+    if(signal.aborted){image.close();return;}
+    pages.push(image);
+   }
    if(signal.aborted)return;
    if(Object.values(m.clips).some(clip=>clip.frames.some(([,i,x,y,w,h])=>x+w>pages[i].width||y+h>pages[i].height)))throw Error("Ridge atlas bounds");
    atlas=m;
@@ -132,15 +145,15 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
    const now=performance.now();
    if(c?.clips[0]==="approach"&&c.clips[1]==="roar"&&now-c.at<3500&&!wasHidden)entry={...c,at:now};
    started=true;
-   if(document.hidden)blockedCue=props.current.cue?.revision;
+   if(!isForeground136())blockedCue=props.current.cue?.revision;
    pause();
   })().catch(()=>{if(!signal.aborted)failed();}).finally(()=>clearTimeout(timeout));
-  return()=>{closed=true;clearTimeout(timeout);document.removeEventListener("visibilitychange",pause);dispose();show(false);};
- },[policy,profile,config]);
+  return()=>{closed=true;clearTimeout(timeout);unsubscribe();dispose();show(false);};
+ },[policy,profile,config,lightweight]);
  return <>
-  {(!policy||!painted)&&fallback}
+  {(!policy||!painted||lightweight)&&fallback}
   <canvas ref={ref} width={W} height={H} className={`ridge-sprite ridge-sprite-${config.sprite} ridge-wolf133`}
-   data-live-wolf={profile==="slope_wolf"&&policy&&painted?"slope_wolf":undefined}
-   data-live-guard={profile==="boundary_guard"&&policy&&painted?"boundary_guard":undefined} hidden={!policy||!painted} aria-hidden="true"/>
+   data-live-wolf={profile==="slope_wolf"&&policy&&painted&&!lightweight?"slope_wolf":undefined}
+   data-live-guard={profile==="boundary_guard"&&policy&&painted&&!lightweight?"boundary_guard":undefined} hidden={!policy||!painted||lightweight} aria-hidden="true"/>
  </>;
 }

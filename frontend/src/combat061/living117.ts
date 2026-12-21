@@ -1,3 +1,4 @@
+import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Texture as PixiTexture, Sprite} from "pixi.js";
 import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
@@ -12,7 +13,7 @@ type Pack=Partial<Record<ClipName,{duration:number;frames:Frame[]}>>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
 export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string};
 export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
-const assets=new Map<string,Promise<Pack|null>>();
+const scenePacks=new WeakMap<(url:string)=>Promise<PixiTexture|null>,Map<string,Promise<Pack|null>>>();
 const loaded=new Set<string>();
 export const mavka119=import.meta.env?.VITE_SHRON_MAVKA119==="1";
 export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
@@ -59,14 +60,18 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
  const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
  if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127))return Promise.resolve(null);
  const dir=hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
- if(!assets.has(keyId))assets.set(keyId,(async()=>{
+ let assets=scenePacks.get(load);
+ if(!assets){assets=new Map();scenePacks.set(load,assets);}
+ const localPacks=assets;
+ if(!localPacks.has(keyId))localPacks.set(keyId,(async()=>{
   const r=await fetch(dir+side+".json",{signal:AbortSignal.timeout(7000)});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
   if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
-  const pages=await Promise.all(file.pages.map(p=>load(dir+p.src)));
-  if(pages.some(x=>!x))return null;
+  const pages=await atlasPages138(file.pages.map(p=>dir+p.src),load);
+  if(!pages)return null;
+  const view=atlasViews138(pixi);
   const clips:Pack={};
   for(const [key,def] of Object.entries(file.clips)){
    if(def.duration<=0||!Number.isFinite(def.duration)||!def.frames.length)return null;
@@ -74,17 +79,17 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
    for(const [t,i,x,y,w,h,dx,dy] of def.frames){
     const base=pages[i];
     if(!base||![t,x,y,w,h,dx,dy].every(Number.isFinite)||w<=0||h<=0||x<0||y<0||x+w>base.width||y+h>base.height)return null;
-    frames.push({t,x:dx,y:dy,tex:new pixi.Texture({source:base.source,frame:new pixi.Rectangle(x,y,w,h)})});
+    frames.push({t,x:dx,y:dy,get tex(){return view(base,x,y,w,h)}});
    }
    clips[key as ClipName]={duration:def.duration,frames};
   }
   loaded.add(keyId);return clips;
  })().catch(()=>null).then(pack=>{
   // A transient failure should not disable the atlas for the entire session.
-  if(!pack)assets.delete(keyId);
+  if(!pack)localPacks.delete(keyId);
   return pack;
  }));
- return assets.get(keyId)!;
+ return localPacks.get(keyId)!;
 }
 export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
  const e=c?.events??[];

@@ -1,3 +1,5 @@
+import {markTravel137} from "../lifecycle/departure137";
+import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {TravelIcon} from "./TrailIcon095";
 import {Gauge} from "./Artwork";
@@ -33,34 +35,28 @@ export const event081Art=(id?:string)=>privateArt&&id&&eventStems[id]?stem(event
 export const ridgeWatchArt=privateArt?stem("event_ridge_watchpost"):undefined;
 const background=(scene?:string)=>safe(scene)?"/assets/042/bg_"+scene+".webp":"/assets/041/forest.webp";
 
-function useVisible(){
- const [active,set]=useState(()=>!document.hidden);
- useEffect(()=>{
-  const update=()=>set(!document.hidden);
-  document.addEventListener("visibilitychange",update);
-  return ()=>document.removeEventListener("visibilitychange",update);
- },[]);
- return active;
-}
 function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:string}){
  const key=safe(preset)?preset:fallback||"preset_m_wanderer_0";
  const [idleFailed,failIdle]=useState(false);
  const [stepFailed,failStep]=useState(false);
+ const [stepsReady,setStepsReady]=useState(0);
+ const [hasWalked,setWalked]=useState(move);
+ useEffect(()=>{if(move)setWalked(true);},[move]);
  const url="/assets/0.3.0/characters/"+key;
  const pivot=(frame:number):CSSProperties=>{
   const [x,y]=sole(key,frame);
   return {"--sole-x":x*100/96+"%","--sole-y":y*100/148+"%"} as CSSProperties;
  };
  if(idleFailed)return null;
- return <span className="travel081-hero" data-walk={move&&!stepFailed||undefined}>
+ return <span className="travel081-hero" data-walk={move&&stepsReady===2&&!stepFailed||undefined}>
    <i className="travel082-contact" />
    <img className="travel081-idle" style={pivot(0)} src={url+".png"} alt="" onError={()=>failIdle(true)} decoding="async" />
-   {move&&!stepFailed&&<><img className="travel081-step-one" style={pivot(1)} src={url.replace(/_0$/,"")+"_walk_0.png"} alt="" onError={()=>failStep(true)} decoding="async"/>
-    <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onError={()=>failStep(true)} decoding="async"/></>}
+   {hasWalked&&!stepFailed&&<><img className="travel081-step-one" style={pivot(1)} src={url.replace(/_0$/,"")+"_walk_0.png"} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/>
+    <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/></>}
  </span>;
 }
 export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions}:{conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string}){
- const visible=useVisible();
+ const visible=useForeground136();
  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
  useEffect(()=>{
   const q=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,7 +65,14 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  },[]);
  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  const lightweight=connection?.saveData||/2g/.test(connection?.effectiveType??"");
- const animate=visible&&!reduce&&!lightweight;
+ const [paintArt,allowArt]=useState(false);
+ const [effectsSource,allowEffects]=useState<string>();
+ useEffect(()=>{
+  if(!visible||paintArt)return;
+  let task=0;
+  const frame=requestAnimationFrame(()=>{task=window.setTimeout(()=>allowArt(true),0);});
+  return()=>{cancelAnimationFrame(frame);clearTimeout(task);};
+ },[visible,paintArt]);
  const night=scene==="night_thicket"||(conditions?conditions.part==="night":phase?.toLowerCase()==="night");
  const swamp=land?.startsWith("swamp")||scene==="rotting_marsh";
  const [failedSource,failSource]=useState<string>();
@@ -77,6 +80,13 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  const privateSource=privateArt&&land?stem("travel_"+names[land]):undefined;
  const presented=privateSource&&failedSource!==privateSource?privateSource:background(scene);
  const usingPrivate=presented===privateSource;
+ const paintEffects=effectsSource===presented;
+ const animate=paintEffects&&visible&&!reduce&&!lightweight;
+ useEffect(()=>{
+  if(!visible||!paintArt||shownSource!==presented)return;
+  const timer=window.setTimeout(()=>allowEffects(presented),200);
+  return()=>clearTimeout(timer);
+ },[visible,paintArt,presented,shownSource]);
  const place=travelGround(land,scene,usingPrivate);
  const plane={
   "--plane-w":place.aspect*100+"cqh","--plane-h":100/place.aspect+"cqw",
@@ -86,15 +96,15 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
  return <div className="travel081-stage" data-land={land} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
    <div className="travel082-plane" style={plane}>
-   <img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
-    onLoad={()=>showSource(presented)} onError={()=>{if(usingPrivate)failSource(presented);}}/>
+   {paintArt&&<img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
+    onLoad={()=>{showSource(presented);markTravel137("background");}} onError={()=>{if(usingPrivate)failSource(presented);}}/>}
    {conditions&&<i className="travel130-weather" />}
    <i className="travel081-haze"/>
    {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
    {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
    {!lightweight&&<i className={swamp?"travel081-fires":"travel081-dust"}/>}
    {shownSource===presented&&<Hero key={preset??fallback} preset={preset} fallback={fallback} move={move&&animate}/>}
-   {!lightweight&&privateArt&&fg&&<img className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
+   {paintEffects&&visible&&!lightweight&&privateArt&&fg&&<img fetchPriority="low" className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
    </div>
  </div>;
 }
@@ -124,16 +134,21 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
 export function ScoutTravel081(){
  const player=useGameStore(s=>s.snapshot!.me);
  const claim=useGameStore(s=>s.claimScout);
- const visible=useVisible();
+ const visible=useForeground136();
  const [now,setNow]=useState(Date.now);
  const [busy,setBusy]=useState(false);
  const lock=useRef(false);
- useEffect(()=>{
-  setNow(Date.now());if(!visible)return;
-  const timer=window.setInterval(()=>setNow(Date.now()),500);
-  return ()=>window.clearInterval(timer);
- },[visible,player.expedition_ends_at]);
  const ends=player.expedition_ends_at?Date.parse(player.expedition_ends_at):NaN;
+ useEffect(()=>{
+  const first=Date.now();
+  setNow(first);
+  if(!visible||!Number.isFinite(ends)||first>=ends)return;
+  const timer=window.setInterval(()=>{
+    const current=Date.now();setNow(current);
+    if(current>=ends)window.clearInterval(timer);
+  },500);
+  return ()=>window.clearInterval(timer);
+ },[visible,ends]);
  const remaining=Number.isFinite(ends)?Math.max(0,Math.ceil((ends-now)/1000)):undefined;
  const waiting=remaining!==undefined&&remaining>0;
  return <main className="travel081-scout" data-travel081-mode="timed-scout" aria-busy={busy}>

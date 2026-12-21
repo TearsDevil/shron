@@ -1,3 +1,4 @@
+import {useForeground136} from "../lifecycle/foreground136";
 import {wantsEquipment,resetEquipment} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import {inventoryTheme, inventoryArt, isStoryTrophy} from "./InventoryArt080";
@@ -73,10 +74,17 @@ export const MapModal: React.FC = () => {
   const startScout = useGameStore((s) => s.startScout);
   const claimScout = useGameStore((s) => s.claimScout);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const foreground=useForeground136();
+  const until=Date.parse(snapshot?.me.expedition_ends_at??"");
   useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 500);
+    const now=Date.now();setNowMs(now);
+    if(!foreground||!Number.isFinite(until)||now>=until)return;
+    const id = window.setInterval(() => {
+      const time=Date.now();setNowMs(time);
+      if(time>=until)window.clearInterval(id);
+    }, 500);
     return () => window.clearInterval(id);
-  }, []);
+  }, [foreground,until]);
   if (!snapshot) return null;
   const { me, hut } = snapshot;
   const endsAtMs = me.expedition_ends_at ? Date.parse(me.expedition_ends_at) : 0;
