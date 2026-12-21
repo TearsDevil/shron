@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import mireTrophy074 from "../mire063/art/gatekeeper-trophy.webp";
 import ridgeTrophy074 from "../ridge067/art/ridge_trophy_clapper.webp";
 import labels from "./labels042.json";
@@ -46,10 +47,10 @@ export function Goods({code,name,rarity,defer=false}:{code:string;name?:string;r
     fieldIcons.has(key)?"/assets/0519/"+key+".svg":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
   const privateSrc=privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":null;
-  const src=privateSrc??fallback;
+  const src=(privateSrc??fallback)?contentAsset147((privateSrc??fallback)!):null;
   return <span className="goods" title={label}>
     {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(rarity || "COMMON")}><AtlasCell cell={cells[key]} defer={defer}/></span>:src && <span className={"socket rarity-"+(rarity || "COMMON")}>
-      <img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={e=>{const img=e.currentTarget;if(privateSrc&&fallback&&!img.dataset.fallback){img.dataset.fallback="1";img.src=fallback;}else img.hidden=true;}}/>
+      <img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={e=>{const img=e.currentTarget;if(privateSrc&&fallback&&!img.dataset.fallback){img.dataset.fallback="1";img.src=contentAsset147(fallback);}else img.hidden=true;}}/>
     </span>}
     <span className="goods-label">{label}</span>
   </span>;

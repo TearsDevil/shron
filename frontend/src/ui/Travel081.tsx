@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import {markTravel137} from "../lifecycle/departure137";
 import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
@@ -14,7 +15,7 @@ const names:Record<Land,string>={
  forest:"forest_edge","swamp-path":"swamp_path","swamp-depths":"swamp_depths",gatekeeper:"gatekeeper_approach",
  "ridge-foot":"ridge_foot","ridge-wind":"ridge_wind","ridge-tower":"ridge_belltower",
 };
-const stem=(id:string)=>"/assets/travel081-private/"+id+".webp";
+const stem=(id:string)=>contentAsset147("/assets/travel081-private/"+id+".webp");
 const safe=(value?:string):value is string=>!!value&&/^[a-z0-9_]+$/.test(value);
 export function edgeLand(area?:string,mire?:string,road?:boolean,region?:string):Land|undefined{
  if(mire==="approach")return "swamp-path";
@@ -33,7 +34,7 @@ const eventStems:Record<string,string>={
 };
 export const event081Art=(id?:string)=>privateArt&&id&&eventStems[id]?stem(eventStems[id]):undefined;
 export const ridgeWatchArt=privateArt?stem("event_ridge_watchpost"):undefined;
-const background=(scene?:string)=>safe(scene)?"/assets/042/bg_"+scene+".webp":"/assets/041/forest.webp";
+const background=(scene?:string)=>safe(scene)?contentAsset147("/assets/042/bg_"+scene+".webp"):"/assets/041/forest.webp";
 
 function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:string}){
  const key=safe(preset)?preset:fallback||"preset_m_wanderer_0";
@@ -50,9 +51,9 @@ function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:stri
  if(idleFailed)return null;
  return <span className="travel081-hero" data-walk={move&&stepsReady===2&&!stepFailed||undefined}>
    <i className="travel082-contact" />
-   <img className="travel081-idle" style={pivot(0)} src={url+".png"} alt="" onError={()=>failIdle(true)} decoding="async" />
-   {hasWalked&&!stepFailed&&<><img className="travel081-step-one" style={pivot(1)} src={url.replace(/_0$/,"")+"_walk_0.png"} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/>
-    <img className="travel081-step-two" style={pivot(2)} src={url.replace(/_0$/,"")+"_walk_1.png"} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/></>}
+   <img className="travel081-idle" style={pivot(0)} src={contentAsset147(url+".png")} alt="" onError={()=>failIdle(true)} decoding="async" />
+   {hasWalked&&!stepFailed&&<><img className="travel081-step-one" style={pivot(1)} src={contentAsset147(url.replace(/_0$/,"")+"_walk_0.png")} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/>
+    <img className="travel081-step-two" style={pivot(2)} src={contentAsset147(url.replace(/_0$/,"")+"_walk_1.png")} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/></>}
  </span>;
 }
 export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions}:{conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string}){
@@ -96,7 +97,7 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
  return <div className="travel081-stage" data-land={land} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
    <div className="travel082-plane" style={plane}>
-   {paintArt&&<img key={presented} className="travel081-bg" src={presented} alt="" decoding="async"
+   {paintArt&&<img key={presented} className="travel081-bg" src={presented} alt="" fetchPriority="high" decoding="async"
     onLoad={()=>{showSource(presented);markTravel137("background");}} onError={()=>{if(usingPrivate)failSource(presented);}}/>}
    {conditions&&<i className="travel130-weather" />}
    <i className="travel081-haze"/>

@@ -154,7 +154,7 @@ b=await chromium.launch({executablePath:process.env.CHROME,args:["--no-sandbox",
  const privateArt=w!==320&&process.env.SHRON_088_PRIVATE==="1";
  await rewardArt.scrollIntoViewIfNeeded();
  assert.ok(await rewardArt.evaluate(async e=>{await e.decode();return e.naturalWidth>0}));
- assert.equal(await rewardArt.getAttribute("src"),privateArt?`/assets/hunt088-private/${trophyCode}.webp`:"/assets/055/crest.png");
+ assert.equal((await rewardArt.getAttribute("src"))?.replace(/^\/assets\/by-content\/[0-9a-f]{24}/,""),privateArt?`/assets/hunt088-private/${trophyCode}.webp`:"/assets/055/crest.png");
  await shot("04-victory");
  assert.equal((await read(path)).trophyProgress.owned,1);
  await page.reload();await phase("victory").waitFor();

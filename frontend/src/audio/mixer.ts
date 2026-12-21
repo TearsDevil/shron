@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import {trims} from "./trims.ts";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136.ts";
 
@@ -23,7 +24,7 @@ const effects=new Set<Voice>();
 const last=new Map<string,number>();
 let score="",bed="",listening=false;
 let playSceneMusic=true;
-const url=(name:string)=>"/assets/046/"+name+".mp3";
+const url=(name:string)=>contentAsset147("/assets/046/"+name+".mp3");
 export const volume=()=>({...levels});
 const audible=()=>listening&&isForeground136();
 

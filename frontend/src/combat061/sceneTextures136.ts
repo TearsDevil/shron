@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import type { Texture } from "pixi.js";
 
 type PixiSources = Pick<typeof import("pixi.js"), "ImageSource" | "Texture">;
@@ -11,10 +12,12 @@ export function sceneTextures136({ImageSource,Texture}:PixiSources) {
   const cancel = new AbortController();
   const load = (url:string):Promise<Texture|null> => {
     if(cancel.signal.aborted)return Promise.resolve(null);
+    url=contentAsset147(url);
     const cached=requests.get(url);
     if(cached)return cached;
     const pending = new Promise<Texture|null>(resolve=>{
       const image = new Image();
+      image.decoding = 'async';
       const finish = (texture: Texture|null) => {
         image.onload = null;image.onerror = null;
         cancel.signal.removeEventListener("abort",abort);

@@ -1,13 +1,11 @@
+import {contentAsset147,warmAsset147} from "../art/contentAssets147.ts";
+
 export const privateWorldArt=import.meta.env.VITE_WORLD078_PRIVATE_ART==="1";
 export const worldArtRoot="/assets/world078-private/world_map_";
-export const worldGroundUrl=worldArtRoot+"base.webp";
-let warmStarted=false;
+export const worldGroundUrl=contentAsset147(worldArtRoot+"base.webp");
+
+// The only speculative graphic is the next map backdrop. Disable this
+// on slow / save-data connections, during transitions and in the background.
 export function warmWorldGround(){
- if(!privateWorldArt||warmStarted)return;
- warmStarted=true;
- // Populate the browser HTTP cache without pinning a decoded landscape in JS.
- void fetch(worldGroundUrl,{priority:"low"}).then(async response=>{
-  await response.arrayBuffer();
-  if(!response.ok)warmStarted=false;
- }).catch(()=>{warmStarted=false;});
+ if(privateWorldArt)return warmAsset147(worldGroundUrl);
 }

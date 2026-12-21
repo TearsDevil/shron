@@ -326,13 +326,13 @@ try {
   assert.equal(await page.locator(".layered .fixture:not(.chest) .prop").count(),4);
   const chestProps=page.locator(".layered .fixture.chest .prop");
   assert.equal(await chestProps.count(),2);
-  assert.deepEqual(await chestProps.evaluateAll(images=>images.map(img=>[img.getAttribute("src"),getComputedStyle(img).opacity])),[
+  assert.deepEqual(await chestProps.evaluateAll(images=>images.map(img=>[img.getAttribute("src")?.replace(/^\/assets\/by-content\/[0-9a-f]{24}/,""),getComputedStyle(img).opacity])),[
     ["/assets/071/e2-chest-closed.webp","1"],
     ["/assets/071/e2-chest-open.webp","0"],
   ]);
   assert.equal(await page.locator(".layered .fixture.chest").getAttribute("aria-expanded"),"false");
   await page.locator(".layered .prop,.layered > img.layer").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
-  await page.locator(".layered img[src^='/assets/0511/']").evaluateAll(async imgs=>{
+  await page.locator(".layered img[src*='/assets/0511/']").evaluateAll(async imgs=>{
     if(imgs.length!==4)throw Error("D3 missing layers "+imgs.length);
     await Promise.all(imgs.map(i=>i.decode()));
   });
@@ -826,28 +826,33 @@ try {
   await choose("Чернолесье");
   await mapAction("depart-road").waitFor();
   await closeMap();
-  let unblockVault;
+  let unblockVault,vaultRequest;
   if(process.argv[2]==="390"){
     const vaultGate=new Promise(resolve=>{unblockVault=resolve});
     await page.route("**/assets/056/vault.jpg",async route=>{await vaultGate;await route.continue()});
-    const preload=page.waitForRequest("**/assets/056/vault.jpg");
     await page.reload({waitUntil:"domcontentloaded"});
-    await preload;  // already loading, without touching the hatch
     await page.locator(".hatch_stand").waitFor();
-    assert.equal(await page.locator(".cellar-passage").count(),0);
+    assert.equal(await page.locator(".workshop").count(),0);
+    vaultRequest=page.waitForRequest("**/assets/056/vault.jpg");
   }
   const prefetch=process.argv[2]==="390" ? page.waitForRequest(r=>r.url().endsWith("/crafting/book")) : undefined;
   await page.locator(".hatch_stand").click();
   if(prefetch)await prefetch; // workbench book begins loading before it is opened
   await page.locator(".stairs").waitFor();
   if(unblockVault){
-    await page.getByRole("status").filter({hasText:"Спускаешься в Сырую клеть"}).waitFor();
-    await page.screenshot({path:new URL("../docs/044/screens/390-downloading.png",import.meta.url).pathname});
+    await vaultRequest;
+    assert.equal(await page.locator(".cellar-passage").count(),0);
+    for(const id of ["stairs","workbench"]){
+      const button=page.locator(".workshop .fixture."+id);
+      assert(await button.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        return b.width>=44 && b.height>=44 && el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      }),id+" blocked by an unfinished image");
+    }
     unblockVault();
-    await page.locator(".cellar-passage").waitFor({state:"detached"});
-    console.log("Cellar background requested upstairs; descent mask clears after asset load");
+    console.log("Cellar controls remain usable while the backdrop is still loading");
   }
-  const workshop=page.locator(".workshop img[src^='/assets/056/']");
+  const workshop=page.locator(".workshop img[src*='/assets/056/']");
   assert.equal(await workshop.count(),4);
   await workshop.evaluateAll(list=>Promise.all(list.map(img=>img.decode())));
   for(const id of ["stairs","workbench"]){
@@ -1191,7 +1196,7 @@ async function inventoryFixtures(page,shot){
   for (const [label,code] of [["Зола","ash_dust"],["Ветошь","rags"],["Болотная слизь","marsh_slime"]]){
     const cell=tiles.filter({has:page.locator('[title="'+label+'"]')});
     const icon=cell.locator("img");
-    assert.equal(await icon.getAttribute("src"),code==="ash_dust"?"/assets/0520/ash_dust.webp":"/assets/0519/"+code+".svg");
+    assert.equal((await icon.getAttribute("src"))?.replace(/^\/assets\/by-content\/[0-9a-f]{24}/,""),code==="ash_dust"?"/assets/0520/ash_dust.webp":"/assets/0519/"+code+".svg");
     assert.ok(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0 && !img.hidden}));
   }
   await tiles.first().click();

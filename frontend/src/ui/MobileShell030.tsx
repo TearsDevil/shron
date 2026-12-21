@@ -36,7 +36,7 @@ import {flushSync} from "react-dom";
 import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
-import { art,followRoute,LivingWorldStage,warmCellarArt,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
+import { art,followRoute,LivingWorldStage,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
@@ -61,15 +61,14 @@ function scheduleMapWarm(){
  if(nav.connection?.saveData||/2g/.test(nav.connection?.effectiveType??"")||(nav.hardwareConcurrency||4)<4||(nav.deviceMemory??4)<3)return;
  if(!isForeground136())return;
  const win=window as IdleWindow;
- let cancelled=false,id:number|undefined;
+ let cancelled=false,id:number|undefined,stopWarm:(()=>void)|undefined;
  const warm=()=>{
   if(cancelled||!isForeground136())return;
-  warmWorldGround();
-  void loadWorldMap().catch(()=>{});
+  stopWarm=warmWorldGround();
  };
  // Leave the first paint/interaction alone; Safari lacks requestIdleCallback on older clients.
  const timer=window.setTimeout(()=>{if(win.requestIdleCallback)id=win.requestIdleCallback(warm,{timeout:5000});else warm();},2600);
- return()=>{cancelled=true;window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
+ return()=>{cancelled=true;stopWarm?.();window.clearTimeout(timer);if(id!==undefined)win.cancelIdleCallback?.(id);};
 }
 const FirstSkirmish=lazy(()=>import("../combat061/FirstSkirmish143").then(m=>({default:m.FirstSkirmish143})));
 const Hunt=lazy(()=>import("../hunt087/Hunt"));
@@ -195,9 +194,6 @@ export function MobileShell030() {
   const [journal,read] = useState(false);
   const [busy,wait] = useState(false);
   const [descending,descend]=useState(false);
-  const [cellarReady,setCellarReady]=useState(false);
-  const warmCellar=Boolean(state && (state.done || state.stage>=3 || state.room==="cellar_1"));
-  useEffect(()=>warmCellar&&!cellarReady&&foreground?warmCellarArt(()=>setCellarReady(true)):undefined,[warmCellar,cellarReady,foreground]);
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
@@ -729,10 +725,6 @@ export function MobileShell030() {
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
-    {state?.room==="cellar_1" && !cellarReady && !state.edge && <div className="cellar-passage" role="status">
-      <span aria-hidden="true" />
-      <p>Спускаешься в Сырую клеть…</p>
-    </div>}
     {!(state?.edge&&state.done)&&<header>
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
       <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>

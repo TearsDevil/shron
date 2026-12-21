@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 _ART = re.compile(r"(?:live(?:117|118|119|121|126|127|134)|world078-private|travel081-private|inventory080-private|041|0510|0511|0512|0519|052|0520|055|056|057|071)/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|svg|json)")
 
@@ -31,17 +32,45 @@ def _hashed_build_assets(dist: Path) -> frozenset[str]:
     return frozenset(files)
 
 
+_MEDIA147 = re.compile(r"[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|svg|mp3|ogg|woff2?|json)", re.I)
+_DIGEST147 = re.compile(r"[0-9a-f]{24}")
+
+
+def _content_assets147(dist: Path) -> dict[str, str]:
+    try:
+        index = json.loads((dist / ".vite" / "content-assets147.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(index, dict):
+        return {}
+    result = {}
+    for key, digest in index.items():
+        name = key.removeprefix("assets/")
+        if (key.startswith("assets/") and _MEDIA147.fullmatch(name)
+                and all(part not in {"", ".", ".."} for part in name.split("/"))
+                and isinstance(digest, str) and _DIGEST147.fullmatch(digest)):
+            result[f"by-content/{digest}/{key}"] = name
+    return result
+
+
 class BuildAssets(StaticFiles):
     def __init__(self, dist: Path):
         super().__init__(directory=dist / "assets")
         self.immutable_paths = _hashed_build_assets(dist)
+        self.content_paths147 = _content_assets147(dist)
 
     async def get_response(self, path, scope):
-        response = await super().get_response(path, scope)
+        source = self.content_paths147.get(path)
+        if path.startswith("by-content/") and source is None:
+            raise HTTPException(404, "Asset revision not found", headers={"Cache-Control": "no-store"})
+        response = await super().get_response(source or path, scope)
         # Slim images may lack the system MIME entry. Keep range and cache semantics.
-        if path.lower().endswith(".webp") and response.status_code in {200, 206}:
-            response.headers["Content-Type"] = "image/webp"
-        if path in self.immutable_paths and response.status_code in {200, 206, 304}:
+        if response.status_code in {200, 206}:
+            mime = {".webp":"image/webp", ".mp3":"audio/mpeg", ".ogg":"audio/ogg",
+                    ".woff2":"font/woff2", ".json":"application/json"}.get(Path(path).suffix.lower())
+            if mime:
+                response.headers["Content-Type"] = mime
+        if (source is not None or path in self.immutable_paths) and response.status_code in {200, 206, 304}:
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif response.status_code in {200, 206, 304} and _ART.fullmatch(path):
             # Version-labelled public art is not content-addressed. Bound freshness

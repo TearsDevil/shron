@@ -1,0 +1,69 @@
+import {createHash} from "node:crypto";
+import {readFileSync,readdirSync} from "node:fs";
+import {resolve,relative} from "node:path";
+
+const extensions="webp|png|jpe?g|svg|mp3|ogg|woff2?|json";
+const pathPattern=new RegExp(String.raw`^assets/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:${extensions})$`,"i");
+const references=new RegExp(String.raw`/assets/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:${extensions})(?![A-Za-z0-9._/-])`,"gi");
+
+export function indexAssets147(publicDir) {
+ const result={};
+ function scan(dir) {
+  for(const entry of readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+   const file=resolve(dir,entry.name), key=relative(publicDir,file).replace(/\\/g,"/");
+   if(entry.isDirectory()){scan(file);continue;}
+   if(!entry.isFile()||!pathPattern.test(key)||key.startsWith("assets/by-content/"))continue;
+   result[key]=createHash("sha256").update(readFileSync(file)).digest("hex").slice(0,24);
+  }
+ }
+ scan(resolve(publicDir,"assets"));
+ return result;
+}
+
+export const address147=(digest,key)=>"/assets/by-content/"+digest+"/"+key;
+
+export function contentAssets147(){
+ let hashes={}, building=false, root="", edge="";
+ const replace=source=>source.replace(references,(url,offset)=>{
+  // Do not transform suffixes of absolute URLs, or external module references.
+  if(offset>0&&/[\w/.:]/.test(source[offset-1]))return url;
+  // Preserve manifest paths used as bases for relative atlas page names.
+  const key=url.slice(1),hash=url.endsWith(".json")?undefined:hashes[key];
+  return hash?address147(hash,key):url;
+ });
+ return {
+  name:"shron-content-assets147",enforce:"pre",
+  config(conf,{command}){
+   building=command==="build"&&process.env.SHRON_CONTENT_ASSETS147!=="0";
+   const project=resolve(conf.root||process.cwd());
+   root=resolve(project,"src")+"/";
+   if(building)hashes=indexAssets147(resolve(project,conf.publicDir||"public"));
+   if(process.env.SHRON_ASSET_EDGE147){
+    const target=new URL(process.env.SHRON_ASSET_EDGE147);
+    if(target.protocol!=="https:"||target.username||target.password||target.origin!==target.href.slice(0,-1)||
+       !/\.(?:up\.railway\.app|pages\.dev)$/.test(target.hostname))throw Error("SHRON_ASSET_EDGE147 must be a dedicated static HTTPS origin");
+    edge=target.origin;
+   }
+   // Only runtime-built paths enter the JS lookup. Static literals are
+   // already rewritten by the source transform and need no index in RAM.
+   const dynamic=/^assets\/(?:0\.3\.0\/|04[12369]\/|05[1-7][0-9]?\/|059\/|071\/|live\d+\/|(?:ridge078|world078|travel081)-private\/)/;
+   return {define:{__SHRON_CONTENT_ASSETS147__:JSON.stringify(
+    Object.fromEntries(Object.entries(hashes).filter(([name])=>dynamic.test(name))))}};
+
+  },
+  transform(code,id){
+   if(!building||!id.startsWith(root)||! /\.(tsx?|jsx?|css)$/.test(id))return;
+   const next=replace(code);
+   if(next!==code)return {code:next,map:null};
+  },
+  // Post-Vite HTML transform keeps Vite's normal processing of public paths.
+  transformIndexHtml:{order:"post",handler(html){if(building)return replace(html);}},
+  generateBundle(){
+   if(!building)return;
+   this.emitFile({type:"asset",fileName:".vite/content-assets147.json",source:JSON.stringify(hashes)});
+   const worker=readFileSync(new URL("./asset-delivery147.js",import.meta.url),"utf8").replace("__SHRON_EDGE147__",edge);
+   this.emitFile({type:"asset",fileName:"asset-delivery147.js",source:worker});
+   if(edge)this.emitFile({type:"asset",fileName:".vite/asset-edge147",source:"on"});
+  },
+ };
+}

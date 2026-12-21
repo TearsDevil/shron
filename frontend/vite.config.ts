@@ -4,8 +4,11 @@ import react from "@vitejs/plugin-react";
 // @ts-ignore Vite loads this ESM build plugin directly.
 import { pixiCanvasProbe138 } from "./build/pixiCanvasProbe138.mjs";
 
+// @ts-ignore Vite loads this ESM build plugin directly.
+import { contentAssets147 } from "./build/contentAssets147.mjs";
+
 export default defineConfig({
-  plugins: [pixiCanvasProbe138(), react()],
+  plugins: [contentAssets147(), pixiCanvasProbe138(), react()],
   optimizeDeps: {exclude: ["pixi.js"]},
   build: {manifest: true},
   server: {

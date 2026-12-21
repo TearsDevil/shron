@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147.ts";
 import {gateClips140,type GateClip140,type GatePhase140} from "./gatekeeper140";
 import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Texture as PixiTexture, Sprite} from "pixi.js";
@@ -85,7 +86,7 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
  const localPacks=assets;
  if(!localPacks.has(keyId))localPacks.set(keyId,(async()=>{
   const deadline=AbortSignal.timeout(7000);
-  const r=await fetch(dir+side+".json",{signal:signal&&typeof AbortSignal.any==="function"?AbortSignal.any([signal,deadline]):deadline});
+  const r=await fetch(contentAsset147(dir+side+".json"),{signal:signal&&typeof AbortSignal.any==="function"?AbortSignal.any([signal,deadline]):deadline});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
   if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;

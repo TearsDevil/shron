@@ -77,7 +77,7 @@ try {
  assert.equal((await read()).edge.event.id,"EVT_060_MIRE_BOUNDARY_PILE");
  assert.equal((await read()).edge.event.clueId,clueId);
  const checkArt=async (locator,name,w,h)=>{
-   assert.equal(await locator.getAttribute("src"),`/assets/060/${name}-art022.webp`);
+   assert.equal((await locator.getAttribute("src"))?.replace(/^\/assets\/by-content\/[0-9a-f]{24}/,""),`/assets/060/${name}-art022.webp`);
    assert.deepEqual(await locator.evaluate(async img=>{
      await img.decode();return [img.naturalWidth,img.naturalHeight];
    }),[w,h]);
