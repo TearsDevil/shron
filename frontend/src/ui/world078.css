@@ -116,3 +116,13 @@
 .world079__map[data-world-part="night"]{--world130-tint:brightness(.86) saturate(.81)}
 /* One retained map renderer; never paint or receive focus while off the road. */
 .world079[hidden]{display:none!important}
+
+/* Current server-projected story destination: one small static cue, never a new renderer. */
+.world079 .world093__point[data-goal-target141] .world079__marker::after{content:"";position:absolute;inset:-1px;border:1px solid #ffe4a3;border-radius:48%;box-shadow:0 0 7px #f4cb777a;pointer-events:none;z-index:3}
+.world141__requirements{margin:.32rem 0;padding:.28rem .4rem;background:#111b17;border:1px solid #ae996055;border-radius:5px;color:#f4ead2;font-size:.75rem;line-height:1.2}
+.world141__requirements header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px}
+.world141__requirements small{color:#dfcca0;font-size:.69rem}
+.world141__requirements ul{display:grid;gap:3px;margin:4px 0 0;padding:0;list-style:none}
+.world141__requirements li{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start;gap:4px;overflow-wrap:anywhere}
+.world141__requirement-mark{display:grid;place-items:center;width:13px;height:13px;border:1px solid #d5bd79;border-radius:2px;font-size:.72rem;color:#ffe4a3}
+.world141__requirements li[data-route-requirement141=met] .world141__requirement-mark{background:#304430}

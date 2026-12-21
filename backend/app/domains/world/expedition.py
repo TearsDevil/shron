@@ -49,10 +49,14 @@ def allowed(obj, flags):
             and (not obj.get("available_if_any_flags") or any(k in flags for k in obj["available_if_any_flags"])))
 
 
+def found_keeper_trace(raw, region):
+    return bool(set(region["any"]).intersection(raw.get("road_flags", [])))
+
+
 def lock(raw, r):
     if raw.get("road_count", 0) < r["need"]:
         return f"Заверши походов · {r['need']}"
-    if r["any"] and not set(r["any"]).intersection(raw.get("road_flags", [])):
+    if r["any"] and not found_keeper_trace(raw, r):
         return "Найди след Хранителей на меже или погосте"
     return ""
 
@@ -75,9 +79,9 @@ def plan(raw):
     mapped = []
     for r in regions:
         step, main, purpose, spotlight = map_notes[r["id"]]
-        mapped.append(dict(name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"],
+        mapped.append(dict(id=r["id"], name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"],
                            countNeeded=r["need"], clueRequired=bool(r["any"]),
-                           clueFound=bool(set(r["any"]).intersection(raw.get("road_flags", []))),
+                           clueFound=found_keeper_trace(raw, r),
                            step=step, main=main, purpose=purpose,
                            loot=[{"code": code, "name": core.materials[code]["name"]} for code in spotlight
                                  if code in map_loot[r["id"]]],

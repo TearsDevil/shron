@@ -1,0 +1,24 @@
+.hearth header:has(.goal141){flex-wrap:wrap}
+.hearth button.goal141,.hearth .travel094 button.goal141{
+ grid-column:1/-1;flex:0 0 min(100%,36rem);min-width:0;width:min(100%,36rem);min-height:44px;
+ margin:3px 0 0;padding:4px 8px;display:grid;grid-template-columns:24px minmax(0,1fr) 12px;gap:7px;align-items:center;
+ text-align:left;color:#fff0d3;background:linear-gradient(100deg,#282219f2,#171713d9);
+ border:1px solid #9a794b;border-radius:5px;line-height:1.13;
+ font-family:Georgia,serif;box-shadow:0 2px 6px #0007;
+}
+.goal141-sigil{color:#ebc88b;display:grid;place-items:center}
+.goal141-sigil svg{width:20px;height:20px}
+.goal141-copy{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.hearth .goal141 small,.hearth .travel094 .goal141 small{color:#e2c99e;font:600 10px/1.1 system-ui;letter-spacing:0;text-transform:none}
+.goal141 strong{font:700 clamp(12px,3.8vw,15px)/1.13 Georgia,serif}
+.goal141 em{font:400 10px/1.16 system-ui;color:#e5d6be}
+.goal141-next{font-size:20px;color:#edca89}
+.goal141:focus-visible,[data-goal-fixture141]:focus-visible,.goal141-highlight,.hearth-scene .goal141-highlight{
+ outline:2px solid #ffdc91;outline-offset:3px;border-radius:5px;box-shadow:0 0 10px #fbc86d90;
+}
+.chron097-front .chron097-action{min-height:44px}
+@media (max-width:350px){
+ .hearth .goal141 small,.goal141 em,.hearth .travel094 .goal141 small{font-size:10px}
+ .hearth .travel094 .travel095-tools{gap:2px}
+ .hearth .travel094 .travel095-tools .travel094-bag{width:44px;min-width:44px;min-height:44px}
+}

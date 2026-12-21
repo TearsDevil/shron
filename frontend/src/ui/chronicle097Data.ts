@@ -1,3 +1,4 @@
+import type {Objective141} from "./objective141";
 import {useSyncExternalStore} from "react";
 
 export type ChronicleProjection097={
@@ -8,7 +9,7 @@ export type ChronicleProjection097={
   objective:"return"|"travelling"|"ridge_resume"|"mire_resume"|"ridge_report"|"mire_report"|"mire_claim"|
     "recover"|"ridge"|"mire"|"mire_talk"|"mire_legacy"|"forest"|"free";
 };
-type Reader={viewer:string;projection:ChronicleProjection097;finished:string[];last?:string;place?:string};
+type Reader={viewer:string;projection:ChronicleProjection097;finished:string[];last?:string;place?:string; navigation?:Objective141;followGoal?:()=>void};
 let read:Reader|undefined;
 const listeners=new Set<()=>void>();
 const subscribe=(commit:()=>void)=>{listeners.add(commit);return ()=>{listeners.delete(commit);};};
@@ -22,4 +23,13 @@ export function publishChronicle097(next:Reader|undefined){
 export function useChronicle097(viewer?:string){
  const current=useSyncExternalStore(subscribe,snapshot);
  return current?.viewer===viewer?current:undefined;
+}
+
+// An explicit transition from the road opens Records directly, without a read or a write.
+let recordsViewer:string|undefined;
+export function requestRecords141(viewer:string){recordsViewer=viewer;}
+export function takeRecords141(viewer?:string){
+ if(!viewer||recordsViewer!==viewer)return false;
+ recordsViewer=undefined;
+ return true;
 }

@@ -3,7 +3,7 @@ import { Goods } from "./Artwork";
 import "../styles/expedition-map.css";
 
 export type Region = {
-  name:string; tier:number; enemy:string; lock:string; step?:number; main?:boolean;
+  id?:string; name:string; tier:number; enemy:string; lock:string; step?:number; main?:boolean;
   purpose?:string; countNeeded?:number; clueRequired?:boolean; clueFound?:boolean;
   loot?:{code:string;name:string}[]; hints?:string[];
 };
@@ -26,6 +26,17 @@ type Gear = {weapon:boolean;armor:boolean};
 export function gearNeed(place:Region,gear:Gear) {
  return place.tier>=3&&!gear.weapon?"Надень исправное оружие лучше дубины":
         place.tier>=4&&!gear.armor?"Надень исправную броню":"";
+}
+
+/** Existing road projection and the already-loaded, server-confirmed inventory.
+ * No second inventory read, and these rows never grant departure by themselves. */
+export function routeRequirements141(place:Region,completed:number,gear:Gear) {
+ return [
+  ...(place.countNeeded?[{label:`Зачтено походов: ${Math.min(completed,place.countNeeded)} из ${place.countNeeded}`,met:completed>=place.countNeeded}]:[]),
+  ...(place.clueRequired?[{label:"Найти след Хранителей на Меже или Погосте",met:!!place.clueFound}]:[]),
+  ...(place.tier>=3?[{label:"Исправное оружие лучше стартовой дубины",met:gear.weapon}]:[]),
+  ...(place.tier>=4?[{label:"Экипированная исправная броня",met:gear.armor}]:[])
+ ];
 }
 
 export function recommendedRegion(regions:Region[],completed:number) {

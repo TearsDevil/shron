@@ -1,11 +1,11 @@
 {
-  "version": "0.7.33",
-  "name": "Гатейник",
+  "version": "0.7.34",
+  "name": "Путь выжившего",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.32",
-  "baseline_candidate": "4a3901c5be10af0cc44e2d030a66980752d631b7",
-  "changes": "Суставная анимация Гатейника в трёх сюжетных фазах с резервными позами. Боевые правила и прогресс без изменений.",
+  "requires": "0.7.33",
+  "baseline_candidate": "ca5deaacd04cbc816f6dbdf3c8468c7d31dd6574",
+  "changes": "Текущая цель и переход к ней, условия маршрутов, доступ к путевым записям. Правила и сохранения без изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
