@@ -1,0 +1,39 @@
+name: Docker asset packaging
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - frontend/build/**
+      - .github/workflows/docker-assets148.yml
+permissions:
+  contents: read
+jobs:
+  render-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the unchanged Render Dockerfile
+        run: docker build --tag shron-asset-qa:local .
+      - name: Verify the shipped manifest, worker and byte identity inside the image
+        run: |
+          docker run --rm -i --entrypoint python shron-asset-qa:local - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+          root = Path("/app/frontend_dist")
+          index = (root / "index.html").read_text()
+          content = json.loads((root / ".vite/content-assets147.json").read_text())
+          file = "assets/055/forest.jpg"
+          assert sha256((root / file).read_bytes()).hexdigest()[:24] == content[file]
+          alias = f"/assets/by-content/{content[file]}/{file}"
+          assert f'href="{alias}"' in index and f"url('{alias}')" in index
+          assert 'const edge = "";' in (root / "asset-delivery147.js").read_text()
+          assert not (root / ".vite/asset-edge147").exists()
+          assert all((root / key).is_file() for key in content)
+          print(f"Verified {len(content)} exact local aliases; CDN disabled.")
+          PY

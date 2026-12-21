@@ -10,6 +10,9 @@
 !frontend/build
 frontend/build/*
 !frontend/build/pixiCanvasProbe138.mjs
+# SHR-DEV-147: checked-in build adapter and its disabled-by-default worker template.
+!frontend/build/contentAssets147.mjs
+!frontend/build/asset-delivery147.js
 frontend/dist
 
 # 083: only the 44 expressly approved production derivatives may be included.
