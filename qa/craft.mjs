@@ -256,8 +256,7 @@ try {
     await mapCard.getByRole("heading",{name,exact:true}).waitFor();
     return location;
   };
-  const firstRoad=page.locator(".home .map");
-  await page.locator('[data-goal141="forest"]').waitFor();
+  const firstRoad=page.locator('[data-goal141="forest"]');
   await firstRoad.waitFor();
   const reportPattern="**/v030/snapshot";
   const sampleJournal=async route=>{
@@ -299,7 +298,7 @@ try {
     if(request.url().endsWith("/v030/command"))openingActions.push(request.postDataJSON().action);
   };
   page.on("request",recordOpening);
-  await travelMap(firstRoad);
+  await travelMap(page.locator(".home .map"));
   assert.equal(await mapCard.count(),0,"Do not preselect or depart through the first-road shortcut");
   const firstPlace=await choose("Чернолесье");
   assert.equal(await firstPlace.getAttribute("data-goal"),"true");
@@ -633,13 +632,15 @@ try {
     const snapshot=await response.json();
     assert.equal(snapshot.roads.completed,0);
     // The existing server settlement tests cover actual credit. Here verify the
-    // real client switches its CTA upon receiving that first credited count.
+    // real client switches its goal upon receiving the credited projection.
     snapshot.roads.completed=1;
+    snapshot.chronicleBook.objective="mire_talk";
     await route.fulfill({response,json:snapshot});
   };
   await page.route(snapshotPattern,progressed);
   await page.reload({waitUntil:"domcontentloaded"});
   await page.getByRole("button",{name:"Вылазка",exact:true}).waitFor();
+  await page.locator('[data-goal141="mire_talk"]').waitFor();
   assert.equal(await firstRoad.count(),0);
   await page.unroute(snapshotPattern,progressed);
   await page.reload({waitUntil:"domcontentloaded"});
