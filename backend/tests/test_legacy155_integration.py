@@ -151,3 +151,12 @@ async def test_legacy155_loss_race_replay_and_story(test_client, monkeypatch):
     newcomer = await player("Тест новой тропы")
     # Exact TTL includes reconnect and a fresh eligible transition.
     assert "remains155" not in (await reaches(newcomer))["edge"]
+
+
+def test_chapter_only_resources_and_protected_types():
+    rows = [{"code": code, "quantity": 1} for code in
+            ("marsh_slime", "ridge_slate", "ridge_watch_felt", "ridge_bell_bronze",
+             "quest_old_key", "hunt_trophy_marsh_light", "mire_gatekeeper_sign",
+             "ridge_cracked_clapper", "knotted_cudgel", "unrecognised")]
+    assert {x["code"] for x in legacy155.eligible_loot(rows)} == {
+        "marsh_slime", "ridge_slate", "ridge_watch_felt", "ridge_bell_bronze"}

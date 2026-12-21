@@ -21,9 +21,7 @@ from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v067/ridge", include_in_schema=False)
 HOME_STEPS = {"briefing", "tracks", "supply", "paused", "report", "complete"}
-LOOT = {"take_slate": ("ridge_slate","Сланцевая пластина"),
-        "take_felt": ("ridge_watch_felt","Войлок дозорных"),
-        "take_bronze": ("ridge_bell_bronze","Звонарная бронза")}
+LOOT = ch.LOOT
 
 
 RECIPES = {

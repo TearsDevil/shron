@@ -6,6 +6,9 @@ from app.core.config import settings
 from app.domains.world import mire063
 
 KEY = "dry_ridge067"
+LOOT = {"take_slate": ("ridge_slate","Сланцевая пластина"),
+        "take_felt": ("ridge_watch_felt","Войлок дозорных"),
+        "take_bronze": ("ridge_bell_bronze","Звонарная бронза")}
 TROPHY = {"code": "ridge_cracked_clapper", "name": "Расколотое било"}
 BRANCHES = {
     "restore": ("Дозор ждёт", "Борислав кладёт на стол копию открытого перечня. На краю три зарубки: дальняя дозорная точка ещё могла отвечать.", "Сверить список дозора", "Список с зарубками"),

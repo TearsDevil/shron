@@ -1,5 +1,6 @@
 """Private indexed discovery. The character lock, receipt and loot share one transaction."""
 from collections import Counter
+from functools import lru_cache
 import json
 import random
 
@@ -75,17 +76,32 @@ def public(view, *, timestamp=None):
     return {**result, **{k: p[k] for k in ("detail", "loot") if k in p}}
 
 
-def eligible_loot(ledger):
-    from app.domains.world import survival, life153
+@lru_cache(maxsize=1)
+def resource_catalogue():
+    from app.domains.world import ridge067, survival
 
+    # Craft metadata is not the complete resource registry: marsh slime and
+    # several scripted Ridge drops exist only in their own loot catalogues.
+    return {
+        **{code: data["name"] for code, data in survival.materials.items()},
+        **{row["template_code"]: row["name"] for table in survival.drops.values()
+           for row in table if row["category"] == "RESOURCE"},
+        **dict(ridge067.LOOT.values()),
+    }
+
+
+def eligible_loot(ledger):
+    from app.domains.world import life153
+
+    names = resource_catalogue()
     total = Counter()
     for row in ledger:
         code, quantity = row.get("code"), row.get("quantity")
-        if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0 or code not in survival.materials:
+        if not isinstance(quantity, int) or isinstance(quantity, bool) or code not in names:
             continue
-        if life153.eligible_material(code, {"category": "RESOURCE", "qty": quantity, **survival.materials[code]}):
+        if life153.eligible_material(code, {"category": "RESOURCE", "qty": quantity, **row}):
             total[code] += quantity
-    return [dict(code=code, name=survival.materials[code]["name"], quantity=count) for code, count in total.items()]
+    return [dict(code=code, name=names[code], quantity=count) for code, count in total.items()]
 
 
 async def publish_death(db, char, raw, *, loc, record):
