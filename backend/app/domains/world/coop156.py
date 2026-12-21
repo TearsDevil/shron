@@ -158,7 +158,9 @@ async def present(db, char, row, catalogue, *, partner=None):
     if row["status"] == "active":
         stage = story["stages"][row["stage"]]
         picks, hints = state.get("picks", [None, None]), state.get("hints", [False, False])
-        public.update(role=story["roles"][role], description=stage["text"], privateText=stage["private"][role],
+        flags = set(state.get("flags", ()))
+        echoes = [item["text"] for item in stage.get("echoes", ()) if flags.issuperset(item["requires"])]
+        public.update(role=story["roles"][role], description=" ".join((stage["text"], *echoes)), privateText=stage["private"][role],
                       hint=stage["hints"][role], ready=picks[role] is not None, partnerReady=picks[1-role] is not None,
                       choices=stage["choices"][role] if picks[role] is None else [])
         if hints[1-role]:
@@ -166,6 +168,10 @@ async def present(db, char, row, catalogue, *, partner=None):
     if row["status"] == "finished":
         ending = story["endings"][state["ending"]]
         public["ending"] = {"title": ending["title"], "text": ending["text"]}
+        if "results" in state:
+            public["ending"]["personal"] = state["results"][role]
+        elif "results" in ending:
+            public["ending"]["personal"] = ending["results"][role]
     return {**base, "session": public}
 
 
@@ -280,13 +286,20 @@ async def command(db, char, session_id, stage_no, action, choice, catalogue):
                 flags = set(state.get("flags", ())) | set(edge.get("flags", ()))
                 branch = next((v for v in edge.get("variants", ()) if set(v["requires"]) <= flags), edge)
                 if ending := branch.get("ending"):
-                    if chronicle := story["endings"][ending].get("chronicle"):
-                        for member in (a, b):
+                    outcome = story["endings"][ending]
+                    results = outcome.get("results")
+                    chronicle = outcome.get("chronicle")
+                    for index, member in enumerate((a, b)):
+                        if chronicle or results:
+                            report = results[index] if results else None
+                            entry = " ".join(filter(None, (chronicle or story["title"] + ".", report)))
                             member.biography_log = [*(member.biography_log or ()), {
-                                "ts": datetime.fromtimestamp(now, timezone.utc).isoformat(),
-                                "text": chronicle,
+                                "ts": datetime.fromtimestamp(now, timezone.utc).isoformat(), "text": entry,
                             }]
-                    row = await update(db, row, status="finished", state={"version": state["version"], "flags": sorted(flags), "ending": ending})
+                    row = await update(db, row, status="finished", state={
+                        "version": state["version"], "flags": sorted(flags), "ending": ending,
+                        **({"results": results} if results else {}),
+                    })
                 else:
                     row = await update(db, row, stage=branch["next"], state={"version": state["version"], "flags": sorted(flags)})
     await db.commit()

@@ -12,7 +12,7 @@ def story():
 
 
 def test_test_story_all_endings_and_flag_variant(story):
-    assert catalogue() == {}, "Do not load the test fixture into the live catalogue"
+    assert story["id"] not in catalogue(), "Do not load the test fixture into the live catalogue"
     assert validate(story) is story
     choices = story["stages"][1]["transitions"]
     route = choices["cross_together|keep_light"]

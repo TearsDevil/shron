@@ -160,7 +160,14 @@ try {
   },{access:a.access_token,old:pa.session.stage});
  }
  const [end1,end2]=await Promise.all([apiState(a),apiState(b)]);
- assert.equal(end1.session.status,"finished");assert.deepEqual(end1.session.ending,end2.session.ending);
+ assert.equal(end1.session.status,"finished");
+ const {personal:p1,...common1}=end1.session.ending;
+ const {personal:p2,...common2}=end2.session.ending;
+ assert.deepEqual(common1,common2);
+ assert.ok(p1&&p2&&p1!==p2);
+ await stage(aa).getByText(p1,{exact:false}).waitFor();
+ await stage(bb).getByText(p2,{exact:false}).waitFor();
+ assert.ok(!(await stage(aa).textContent()).includes(p2));
  await stage(aa).getByText(end1.session.ending.title,{exact:true}).waitFor();
  await stage(bb).getByText(end2.session.ending.title,{exact:true}).waitFor();
  await shot(aa,"ending");await shot(bb,"ending");

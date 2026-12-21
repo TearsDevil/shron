@@ -8,7 +8,7 @@ export type CoopSession = {
  regionId:string; title:string; minutes:number; risk:string; stage:number; expiresAt:number;
  partner:{id:string;name:string;portrait?:string;preset?:string;gender?:string;online:boolean};
  role?:string;description?:string;privateText?:string;hint?:string;receivedHint?:string;ready?:boolean;partnerReady?:boolean;
- choices?:{id:string;label:string}[];ending?:{title:string;text:string};
+ choices?:{id:string;label:string}[];ending?:{title:string;text:string;personal?:string};
 };
 type Envelope={enabled:boolean;session:CoopSession|null;regions?:string[]};
 type CoopState=Envelope&{visible:boolean;busy:boolean;error?:string};

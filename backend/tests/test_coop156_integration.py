@@ -38,6 +38,9 @@ async def test_coop_signed_api(test_client, monkeypatch):
     monkeypatch.setattr(settings, "app_env", "development")
     story = deepcopy(json.loads((Path(__file__).with_name("fixtures") / "coop156_pilot.json").read_text()))
     story["endings"]["END_CROSSING"]["chronicle"] = "Настил для QA выдержал."
+    role_reports = ["Следопыт удержал опору.", "Светонос отметил тропу."]
+    story["endings"]["END_CROSSING"]["results"] = role_reports
+    story["stages"][1]["echoes"] = [{"requires":["rail_seen"],"text":"Перила видны в свете фонаря."}]
     monkeypatch.setattr(coop156, "stories", lambda: {story["id"]: story})
     stamp = [1_800_000_000]
     monkeypatch.setattr(coop156, "clock", lambda: stamp[0])
@@ -94,13 +97,21 @@ async def test_coop_signed_api(test_client, monkeypatch):
                                        send(recipient,session_id,"choose",stage,choices[1]))
             assert all(r.status_code == 200 for r in req), [r.text for r in req]
         await pair(0, ["mark_stable","lift_lamp"])
+        assert "Перила видны в свете фонаря." in (await get(initiator)).json()["session"]["description"]
         await pair(1, ["cross_together","keep_light"])
-        assert (await get(recipient)).json()["session"]["ending"]["title"] == "Настил выдержал"
+        self_report = (await get(initiator)).json()["session"]["ending"]
+        peer_report = (await get(recipient)).json()["session"]["ending"]
+        assert peer_report["title"] == "Настил выдержал"
+        assert [self_report["personal"], peer_report["personal"]] == role_reports
+        assert role_reports[1] not in json.dumps(self_report, ensure_ascii=False)
+        assert role_reports[0] not in json.dumps(peer_report, ensure_ascii=False)
         assert (await send(recipient,id_,"choose",1,"keep_light")).status_code == 200
         async with dbs() as db:
-            for char_id,_ in rows[:2]:
-                char = await db.get(Character,char_id)
-                assert [x["text"] for x in char.biography_log].count("Настил для QA выдержал.") == 1
+            for i, actor in enumerate((initiator, recipient)):
+                char = await db.get(Character,rows[actor][0])
+                entries = [x["text"] for x in char.biography_log]
+                assert entries.count("Настил для QA выдержал. " + role_reports[i]) == 1
+                assert not any(role_reports[1-i] in row for row in entries)
         stamp[0] += 61
         second = await invite(initiator,recipient)
         assert second.status_code == 200, second.text

@@ -61,7 +61,7 @@ export default function CoopScene({token,session:s}:{token:string;session:CoopSe
       {s.role&&<strong>{s.role}</strong>}{s.privateText&&<p>{s.privateText}</p>}
      </aside>}
      {s.receivedHint&&<p className="coop156-hint" data-coop156-received-hint role="status">Подсказка напарника: «{s.receivedHint}»</p>}
-     {terminal[s.status]&&<><h3 data-coop156-result>{s.ending?.title??terminal[s.status]}</h3>{s.ending?.text&&<p>{s.ending.text}</p>}</>}
+     {terminal[s.status]&&<><h3 data-coop156-result>{s.ending?.title??terminal[s.status]}</h3>{s.ending?.text&&<p>{s.ending.text}</p>}{s.ending?.personal&&<p className="coop156-private"><strong>Твой итог. </strong>{s.ending.personal}</p>}</>}
     </div>
     <div className="coop156-deck">
      {error&&<div className="coop156-error"><p role="alert">{error}</p><button type="button" onClick={()=>void refreshCoop156(token,true)} disabled={busy}>Сверить</button></div>}

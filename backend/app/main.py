@@ -134,8 +134,9 @@ app.middleware("http")(client_cache_policy)
 
 
 @app.get("/health", tags=["system"])
-async def health_check() -> dict[str, str | bool]:
+async def health_check() -> dict[str, str | bool | int]:
     snapshot = game_data_manager.current
+    coop_stories = coop156.stories()
     return {
         "status": "ok",
         "version": app.version,
@@ -149,6 +150,8 @@ async def health_check() -> dict[str, str | bool]:
         "voices_live": settings.enable_voices072_live,
         "five_sparks153": settings.five_sparks153_enabled,
         "legacy155": settings.five_sparks153_enabled and settings.legacy155_enabled,
+        "coop156": bool(coop_stories),
+        "coop156_adventures": len(coop_stories),
     }
 
 

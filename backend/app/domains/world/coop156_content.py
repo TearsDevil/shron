@@ -6,6 +6,9 @@ A missing transition is never repaired with an inferred or default outcome.
 from __future__ import annotations
 
 from collections import defaultdict
+from functools import lru_cache
+import json
+from pathlib import Path
 from itertools import product
 import re
 
@@ -96,24 +99,40 @@ def validate(story):
     require(isinstance(endings, dict) and 2 <= len(endings) <= 32, "story.endings: at least two distinct outcomes")
     for key, ending in endings.items():
         ident(key, "ending id")
-        fields(ending, {"title", "text"}, key, optional={"chronicle"})
+        fields(ending, {"title", "text"}, key, optional={"chronicle", "results"})
         literal(ending["title"], key + ".title", limit=100)
         literal(ending["text"], key + ".text")
+        if "results" in ending:
+            pair = ending["results"]
+            require(isinstance(pair, list) and len(pair) == 2, key + ": two personal outcomes required")
+            for line in pair:
+                literal(line, key + ".personal", limit=360)
+            require(pair[0].strip().casefold() != pair[1].strip().casefold(), key + ": outcomes must be distinct")
         if "chronicle" in ending:
             literal(ending["chronicle"], key + ".chronicle", limit=360)
 
     all_variants = set()
+    all_echoes = set()
     all_flags = set()
     referenced_flags = set()
     for i, stage in enumerate(stages):
         label = f"stage[{i}]"
-        fields(stage, {"text", "private", "hints", "choices", "transitions"}, label)
+        fields(stage, {"text", "private", "hints", "choices", "transitions"}, label, optional={"echoes"})
         literal(stage["text"], label)
         for key in ("private", "hints"):
             pair = stage[key]
             require(isinstance(pair, list) and len(pair) == 2, label + "." + key + ": two role fields required")
             for chunk in pair:
                 literal(chunk, label + "." + key, limit=600)
+        echoes = stage.get("echoes", [])
+        require(isinstance(echoes, list) and len(echoes) <= 8, label + ": bounded consequences required")
+        for j, echo in enumerate(echoes):
+            fields(echo, {"requires", "text"}, label + ".echo")
+            conditions = flag_list(echo["requires"], label + ".echo requires")
+            require(bool(conditions), label + ": invisible condition")
+            literal(echo["text"], label + ".echo text", limit=380)
+            referenced_flags.update(conditions)
+            all_echoes.add((i, j))
         choices = stage["choices"]
         require(isinstance(choices, list) and len(choices) == 2, label + ": exactly two choice groups")
         keys = []
@@ -153,7 +172,7 @@ def validate(story):
     # Each distinct (stage, flag set) reached by an actual pair is explored.
     pending = [(0, frozenset())]
     graph = {}
-    covered_stages, covered_endings, covered_variants = set(), set(), set()
+    covered_stages, covered_endings, covered_variants, covered_echoes = set(), set(), set(), set()
     effective = defaultdict(dict)
     while pending:
         i, flags = node = pending.pop()
@@ -162,6 +181,9 @@ def validate(story):
         require(len(graph) < _MAX_GRAPH_STATES, "story: expanded flag graph is too large")
         covered_stages.add(i)
         outgoing = graph[node] = set()
+        for j, echo in enumerate(stages[i].get("echoes", [])):
+            if flags.issuperset(echo["requires"]):
+                covered_echoes.add((i, j))
         for key, rule in stages[i]["transitions"].items():
             selected, next_flags = destination(rule, flags)
             for j, variant in enumerate(rule.get("variants", ())):
@@ -182,6 +204,7 @@ def validate(story):
     require(covered_stages == set(range(len(stages))), "story: unreachable stage")
     require(covered_endings == set(endings), "story: unreachable ending")
     require(covered_variants == all_variants, "story: unreachable variant")
+    require(covered_echoes == all_echoes, "story: unreachable consequence cue")
     require(all(len(set(outcomes.values())) > 1 for outcomes in effective.values()),
             "story: choices have identical consequences at a reachable stage")
     # For each role, two authored options may not be globally interchangeable
@@ -220,12 +243,58 @@ def validate(story):
     return story
 
 
-def catalogue():
-    """No vetted Drive adventure is safe to publish in the current revision."""
-    approved = ()
+PACKAGE_FILES = (
+    "r2_marsh_a.json", "r2_marsh_b.json", "r2_ridge_a.json", "r2_ridge_b.json", "r2_universal.json",
+)
+
+
+def validate_campaign_story(story):
+    """Publication gate: both preceding decisions can change the same final move."""
+    validate(story)
+    require(len(story["stages"]) == 3, "campaign: three native stages required")
+    require(all("results" in ending for ending in story["endings"].values()), "campaign: missing personal outcomes")
+    for i in (1, 2):
+        require(bool(story["stages"][i].get("echoes")), f"campaign: stage {i} missing visible consequence")
+    matrices = [stage["transitions"] for stage in story["stages"]]
+    paths = {}
+    for first, second, final in product(*[m.keys() for m in matrices]):
+        a, f1 = destination(matrices[0][first], ())
+        require(a.get("next") == 1, "campaign: first pair must lead into stage 2")
+        b, f2 = destination(matrices[1][second], f1)
+        require(b.get("next") == 2, "campaign: second pair must lead into stage 3")
+        c, _ = destination(matrices[2][final], f2)
+        require("ending" in c, "campaign: final pair must end")
+        paths[first, second, final] = c["ending"]
+    for i in (0, 1):
+        for role in (0, 1):
+            groups = defaultdict(set)
+            for turns, ending in paths.items():
+                # Lock the partner's choice and every other turn, including
+                # identical final actions, then vary only one actor's earlier action.
+                other = turns[i].split("|")[1 - role]
+                groups[(tuple(turn for j, turn in enumerate(turns) if j != i), other)].add(ending)
+            require(any(len(outcomes) > 1 for outcomes in groups.values()),
+                    f"campaign: step {i + 1}, role {role + 1} cannot affect final")
+    return story
+
+
+@lru_cache(maxsize=4)
+def _load_catalogue(root):
     result = {}
-    for story in approved:
-        validate(story)
-        require(story["id"] not in result, "catalogue: duplicate story id")
-        result[story["id"]] = story
+    for name in PACKAGE_FILES:
+        target = Path(root) / "coop156" / name
+        if not target.is_file():
+            continue
+        rows = json.loads(target.read_text(encoding="utf-8"))
+        require(isinstance(rows, list), f"{name}: expected an array")
+        for story in rows:
+            validate_campaign_story(story)
+            require(story["id"] not in result, "catalogue: duplicate story id")
+            result[story["id"]] = story
     return result
+
+
+def catalogue():
+    from app.core.config import settings
+
+    return _load_catalogue(settings.game_data_dir)
