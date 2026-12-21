@@ -1,3 +1,4 @@
+import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat138,useLightCombat138} from "./combatBudget138";
 import {acquirePixiLifecycle136} from "./pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
@@ -56,8 +57,8 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      const app=new Application();
      const releaseClocks=acquirePixiLifecycle136(Ticker);
      try{await app.init({resizeTo:holder,backgroundAlpha:0,autoStart:false,antialias:false,autoDensity:true,
-       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:["canvas"]});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}releaseClocks();throw error;}
-     if(closed){try{app.destroy(true,{children:true});}finally{releaseClocks();}return;}
+       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:["canvas"]});}catch(error){try{destroyPixiScene139(app);}catch{/* init may not have allocated a renderer */}releaseClocks();throw error;}
+     if(closed){try{destroyPixiScene139(app);}finally{releaseClocks();}return;}
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
      (app.renderer.events.setTargetElement as (target:HTMLElement|null)=>void).call(app.renderer.events,null);
@@ -69,7 +70,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      const owned=sceneTextures136(pixi);
      const load=owned.load;
      const loadAtlas=async(url:string)=>await awaitCombatForeground138(lifetime.signal)?load(url):null;
-     stop=()=>{try{app.destroy(true,{children:true});}finally{owned.close();releaseClocks();}};
+     stop=()=>{owned.stopLoading();try{destroyPixiScene139(app);}finally{owned.close();releaseClocks();}};
      const landscape=new Sprite(Texture.EMPTY), creature=new Sprite(Texture.EMPTY),hero=new Sprite(Texture.EMPTY);
      landscape.anchor.set(.5);
      creature.anchor.set(.5,1);

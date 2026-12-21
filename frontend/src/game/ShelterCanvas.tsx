@@ -1,3 +1,4 @@
+import {destroyPixiScene139} from "./destroyPixiScene139";
 import React, { useEffect, useRef } from "react";
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import type { DayPhase, HutRoomState, ModalKind, ResidentPublic } from "../types/game";
@@ -82,7 +83,7 @@ export const ShelterCanvas: React.FC<ShelterCanvasProps> = ({
         antialias: true,
       });
       if (destroyed || !hostRef.current) {
-        app.destroy(true);
+        destroyPixiScene139(app);
         return;
       }
       mounted = true;
@@ -317,7 +318,7 @@ export const ShelterCanvas: React.FC<ShelterCanvasProps> = ({
     return () => {
       destroyed = true;
       puppets.clear();
-      if (mounted) app.destroy(true, { children: true });
+      if (mounted) destroyPixiScene139(app);
     };
   }, []);
   return <div ref={hostRef} className="shelter-canvas-host" />;

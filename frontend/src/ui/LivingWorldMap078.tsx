@@ -1,3 +1,4 @@
+import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {markTravel137} from "../lifecycle/departure137";
 import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
@@ -132,7 +133,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    if(disposed)return;
    disposed=true;
    window.clearTimeout(effectsTimer);resize?.disconnect();unsubscribe();detachContext();
-   motion.removeEventListener("change",changed);rendererState.current=()=>{};
+   motion.removeEventListener("change",changed);rendererState.current=()=>{};renderFrame.current=()=>{};
    if(ready)app.stop();
    owned.stopLoading();releaseClocks();
    // Detach input/rendering immediately. Context release can synchronize with
@@ -140,7 +141,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    // even when a backgrounded WebView suspends animation frames.
    const release=()=>{
     markTravel137("map-release-begin");
-    try{if(ready)app.destroy(true,{children:true});}
+    try{if(ready)destroyPixiScene139(app);}
     finally{owned.close();markTravel137("map-release-end");}
    };
    if(ready)window.setTimeout(release,160);else owned.close();
@@ -153,7 +154,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio||1,limited?1:1.25),
     autoDensity:true,preference:["canvas"]});
    ready=true;
-   if(dead){app.destroy(true,{children:true});return;}
+   if(dead){destroyPixiScene139(app);return;}
    performance.mark("shron-map:renderer");
    // Pixi is decorative here; HTML overlays own every gesture. Do not keep
    // Pixi's global pointer listeners/ticker alive behind a hidden map.
@@ -162,7 +163,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    app.canvas.setAttribute("aria-hidden","true");host!.appendChild(app.canvas);
    const canvas=app.canvas;
    const lose=()=>{lost=true;app.stop();setRender("static");};
-   const restore=()=>{lost=false;setRender("pixi");changed();};
+   const restore=()=>{if(dead||disposed)return;lost=false;setRender("pixi");changed();};
    canvas.addEventListener("webglcontextlost",lose);canvas.addEventListener("webglcontextrestored",restore);
    detachContext=()=>{canvas.removeEventListener("webglcontextlost",lose);canvas.removeEventListener("webglcontextrestored",restore);};
    const world=new Container(),camera=new Container(), backdrop=new Container(), landmarks=new Container(), atmosphere=new Container();
@@ -195,7 +196,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    let structuresStarted=false, effectsStarted=false;
    const prepareArt=()=>{
     if(!privateAssets||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
-    const refresh=()=>{if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current){draw(0);app.render();}};
+    const refresh=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current){draw(0);app.render();}};
     if(!structuresStarted){structuresStarted=true;void Promise.all(points.map(p=>texture(p.art))).then(textures=>{
      if(dead)return;
      for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,textures[i],p.x*W,p.y*H,p.w,p.anchor);
@@ -220,12 +221,12 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    }
    let time=0;
    const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);placeholder.visible=!basePainted.current;};
-   renderFrame.current=()=>{if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current&&!app.ticker.started){draw(0);app.render();}};
-   const fit=()=>{const {width,height}=host!.getBoundingClientRect();if(!visibleRef.current||!width||!height)return;app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current)app.render();};
+   renderFrame.current=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current&&!app.ticker.started){draw(0);app.render();}};
+   const fit=()=>{if(dead||disposed)return;const {width,height}=host!.getBoundingClientRect();if(!visibleRef.current||!width||!height)return;app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current)app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
    let mireMist=admission.current.mire?0:1,ridgeMist=admission.current.ridge?0:1;
    const draw=(dt:number)=>{
-    if(!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
+    if(dead||disposed||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
     const still=motion.matches;
     time+=still?0:Math.min(dt,.1);
     const k=still?0:time;
@@ -269,6 +270,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    };
    app.ticker.maxFPS=limited?16:24;app.ticker.add(tick=>draw(tick.deltaMS/1000));
    changed=()=>{
+    if(dead||disposed)return;
     if(!isForeground136()||lost||busyRef.current||!visibleRef.current){app.stop();return;}
     prepareArt();
     if(motion.matches){app.stop();draw(0);app.render();}
