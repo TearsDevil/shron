@@ -17,7 +17,7 @@ from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import hunt087, mire063 as story, mire060, mire145, ridge067, survival
+from app.domains.world import hunt087, life153, mire063 as story, mire060, mire145, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
@@ -156,6 +156,11 @@ def display(char, s, items, *, draining, applied=False):
     episode = data["episodes"].get(s["episode"], {})
     names = story.allowed(s, draining=draining, torch=mire060.usable_torch(items))
     choices = [dict(id=k,label=story.line(s,k).get("label",story.WORDS.get(k,k))) for k in names]
+    if life153.enabled():
+        for choice in choices:
+            if choice["id"] == "fight":
+                enemy = s.get("activeEnemy")
+                choice["label"] = life153.risk_label(choice["label"], "boss" if enemy == story.BOSS else "elite")
     if "silt_path" not in s["optional"]:
         for choice in choices:
             if choice["id"] == "skirt_leech":
@@ -213,6 +218,9 @@ def display(char, s, items, *, draining, applied=False):
     if chapter := mire145.project(char.narrative or {}, s, draining=draining):
         response["chapter145"] = chapter
     response["viewerId"] = str(char.id)
+    response["sparks153"] = life153.public(getattr(char, "narrative", None))
+    if life153.enabled() and s.get(life153.RECEIPT):
+        response[life153.RECEIPT] = s[life153.RECEIPT]
     return response
 
 
@@ -246,7 +254,7 @@ def apply_wear(state, turn, items):
             row.durability = min(row.durability,target)
 
 
-async def combat_step(db,char,s,body,items):
+async def combat_step(db,char,raw,s,body,items):
     old = s["battle"]
     require(body.action in {*battle.ACTIVE,"use"}, "Недопустимое действие в бою")
     require(not body.itemIds and ((body.action == "use") == bool(body.itemId)), "Выбери один взятый припас")
@@ -287,6 +295,20 @@ async def combat_step(db,char,s,body,items):
                     if nxt["status"]=="defeat" else "Ты отступил. Свидетельства сохранены."))
         if nxt["status"] == "defeat":
             char.has_chill = True
+            foe = s["activeEnemy"]
+            names = story.drop_names()
+            entries = [(key, code, names[code]) for key, code in s.get("loot", {}).items()
+                       if key not in s.get("deliveredLoot", [])]
+            outcome = await life153.defeat(
+                db, char, raw, old, key=f"mire:{s['attempt']}:{s['revision']+1}",
+                encounter=life153.foe_class(foe, story.BOSS),
+                place="Гнилая Топь", cause=battle.view(nxt)["enemy"]["name"], enemy=foe,
+                event_id=s.get("episode"), items=items, bag=life153.held_loot(entries),
+            )
+            if outcome:
+                s[life153.RECEIPT] = outcome
+                for key in life153.lost_entry_ids(entries, outcome):
+                    del s["loot"][key]
 
 
 async def home(db,char,s,raw):
@@ -358,7 +380,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     action = body.action
     if s["status"] == "combat":
         require(not s["atHut"] and (s.get("battle") or {}).get("status") == "active","Нет активной схватки")
-        await combat_step(db,char,s,body,items)
+        await combat_step(db,char,raw,s,body,items)
     else:
         testimony = action in mire145.options(s, draining)
         require(testimony or action in story.allowed(s,draining=draining,torch=mire060.usable_torch(items)),
@@ -367,6 +389,8 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         if action in {"investigate","resume","report","claim"}:
             require(here(char,raw),"Сначала вернись в избу и заверши текущее дело")
         if action in {"investigate","resume"}:
+            life153.ensure_alive(raw)
+            s.pop(life153.RECEIPT, None)
             survival.interrupt_bed_sleep(raw)
             require(complete_old(char,raw),"Сначала закончи действующий маршрут старой гати")
             require(not survival.recovery(raw),"Рана заживает. Отдохни у печи.")
@@ -375,6 +399,8 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             require(char.status == CharacterStatus.IDLE and char.hp>1,"Сначала восстановись у печи")
             char.status = CharacterStatus.EXPEDITION
         if action == "fight":
+            life153.ensure_alive(raw)
+            s.pop(life153.RECEIPT, None)
             require(char.status==CharacterStatus.EXPEDITION and char.hp>1,"Сначала подготовься в избе")
             allowed_items = {i.id:i for i in items if supplies.candidate(i)}
             for id, qty in Counter(body.itemIds).items():
@@ -383,6 +409,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             start = battle.advance(battle.initial(),"start",kit,s["activeEnemy"])
             start.update(hp=char.hp,stamina=min(char.stamina,kit["stamina"]),
                          selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})
+            life153.start_marker(start)
             s.update(status="combat",attempt=s["attempt"]+1,battle=start,gearRows=gear_rows(items))
             bestiary084.observe(char, s["activeEnemy"], start)
         elif action == "use_torch" or (action == "skirt_leech" and "silt_path" not in s["optional"]):

@@ -1,3 +1,5 @@
+import type {SparksState153} from "../sparks153/model";
+import type {LifeOutcome153} from "../sparks153/battleReceipt";
 import {localMireHandoff,mire063Preview} from "./bridge";
 import type {StoryVitals094} from "../ui/StoryVitals094";
 import type {Battle} from "../combat061/api";
@@ -21,11 +23,12 @@ export type MireChapter145 = {
  archive?:{id:string;speaker:string;turns:MireTurn145[]}[];
 };
 export type Mire={
+ sparks153?:SparksState153;
  vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;
  recoverySeconds?:number;atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
  discovery?:string;knowledge?:string;epilogue?:string;decisionLabel?:string;combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];
- chapter145?:MireChapter145;
+ chapter145?:MireChapter145;lifeOutcome153?:LifeOutcome153;
  episodeData?:{title:string;text:string;scene?:string};evidence?:Evidence[];episodes?:{id:string;title:string}[];
 };
 export type CommandOptions={itemId?:string;itemIds?:string[]};

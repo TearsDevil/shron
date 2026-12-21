@@ -1,0 +1,201 @@
+"""Five Sparks state machine. Callers own server time, randomness and DB transactions.
+
+The authenticated game command must apply this after its authoritative, revision-checked
+outcome and commit the outcome and narrative together. The bounded receipts are a
+second line of defence, not a substitute for checking encounter identity and revision.
+"""
+from __future__ import annotations
+
+import json
+import math
+from copy import deepcopy
+from functools import lru_cache
+
+from app.core.config import settings
+
+KEY = "sparks153"
+_HOUR = 3600
+_MAX_RECEIPTS = 128
+_MESSAGES = {
+    "wound": "Ранение. Искра не угасла.",
+    "heavy_wound": "Тяжёлая рана. Следующее поражение до выздоровления погасит искру.",
+    "death": "Одна искра угасла.",
+    "spirit": "Последняя искра угасла. Ты остался в Нави.",
+}
+
+
+@lru_cache(maxsize=1)
+def _config() -> dict:
+    return json.loads((settings.game_data_dir / "sparks153.json").read_text(encoding="utf-8"))
+
+
+def ritual_cost(target: int) -> dict[str, int]:
+    return dict(_config()["rituals"].get(str(target), {})) if type(target) is int else {}
+
+
+def _roll(value: int) -> int:
+    if type(value) is not int or not 0 <= value <= 99:
+        raise ValueError("A server roll must be an integer in [0,99]")
+    return value
+
+
+def wear_percent() -> int:
+    return _config()["wear_percent"]
+
+
+def loot_fraction(roll: int) -> float:
+    bounds = _config()["loot_loss_percent"]
+    return (bounds["minimum"] + _roll(roll) * (bounds["maximum"] - bounds["minimum"]) // 99) / 100
+
+
+def _state(raw: dict | None, now: int | float) -> tuple[dict, int]:
+    if type(now) not in (int, float) or not math.isfinite(now) or now < 0:
+        raise ValueError("Expected server UTC epoch seconds")
+    cfg = _config()
+    saved = deepcopy((raw or {}).get(KEY) or {})
+    if saved.get("version") not in (None, cfg["version"]):
+        raise ValueError("Unknown Five Sparks save version")
+    now = max(int(now), saved.get("updated_at", 0))
+    saved.setdefault("version", cfg["version"])
+    saved.setdefault("sparks", cfg["max_sparks"])
+    if saved["sparks"] and saved["sparks"] < cfg["natural_regen_cap"] and (due := saved.get("regen_at")):
+        if now >= due:
+            step = cfg["natural_regen_hours"] * _HOUR
+            gained = min(cfg["natural_regen_cap"] - saved["sparks"], 1 + (now - due) // step)
+            saved["sparks"] += gained
+            if saved["sparks"] < cfg["natural_regen_cap"]:
+                saved["regen_at"] = due + gained * step
+            else:
+                saved.pop("regen_at", None)
+    if saved.get("heavy_wound_until", 0) <= now:
+        saved.pop("heavy_wound_until", None)
+    return saved, now
+
+
+def _public(saved: dict, now: int) -> dict:
+    cfg = _config()
+    spirit = saved["sparks"] == 0
+    return {
+        "version": saved["version"], "sparks": saved["sparks"], "maxSparks": cfg["max_sparks"], "spirit": spirit,
+        "returnAt": saved.get("return_at"), "regenAt": saved.get("regen_at"), "now": now,
+        "heavyWoundUntil": saved.get("heavy_wound_until"), "lastOutcome": saved.get("last"),
+        "commandRev": saved.get("command_rev", 0),
+        "actions": [
+            {"id": key, **action, "done": key in saved.get("done_actions", ())}
+            for key, action in cfg["actions"].items()
+        ] if spirit else [],
+        "rituals": [
+            {"target": int(target), "cost": dict(cost), "available": saved["sparks"] == int(target) - 1}
+            for target, cost in cfg["rituals"].items()
+        ],
+    }
+
+
+def public(raw: dict | None, *, now: int | float) -> dict:
+    """Read-only projection of elapsed time; legacy saves remain sparse."""
+    return _public(*_state(raw, now))
+
+
+def _return(raw, saved, now, reason, *, applied=False, **fields):
+    if applied:
+        saved["command_rev"] = saved.get("command_rev", 0) + 1
+    result = {"applied": applied, "reason": reason, "state": _public(saved, now), **fields}
+    if not applied:
+        return dict(raw or {}), result
+    saved["updated_at"] = now
+    return {**(raw or {}), KEY: saved}, result
+
+
+def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, deep_wound=False):
+    """Classify a final, accepted defeat. Never call for a failed or repeated request."""
+    cfg = _config()
+    if encounter not in cfg["death_chance"]:
+        raise ValueError("Unknown encounter risk")
+    if not isinstance(outcome_id, str) or not 1 <= len(outcome_id) <= 144:
+        raise ValueError("Expected an authoritative encounter or outcome key")
+    roll = _roll(roll)
+    saved, now = _state(raw, now)
+    receipts = saved.get("outcomes", [])
+    source, _, seq = outcome_id.partition(":")
+    finish_revision = seq.rsplit(":", 1)[-1]
+    # R1 monotonic per-source watermark: evicting old display receipts never
+    # makes an old accepted terminal action eligible for a second debit.
+    clocked = source in {"hunt", "mire", "ridge", "road"} and finish_revision.isdigit()
+    if clocked and int(finish_revision) <= saved.get("source_watermarks", {}).get(source, -1):
+        return _return(raw, saved, now, "duplicate", severity=None, lost_spark=False)
+    prior = next((severity for key, severity in receipts if key == outcome_id), None)
+    if prior is not None:
+        # lost_spark describes this call's effect, not the previous receipt.
+        return _return(raw, saved, now, "duplicate", severity=prior, lost_spark=False)
+    if tutorial or encounter == "retreat":
+        return _return(raw, saved, now, "protected", severity=None, lost_spark=False)
+    if not saved["sparks"]:
+        return _return(raw, saved, now, "spirit", severity=None, lost_spark=False)
+    chance = 100 if deep_wound or saved.get("heavy_wound_until", 0) > now else cfg["death_chance"][encounter]
+    if roll < chance:
+        severity = "death"
+        saved["sparks"] -= 1
+        saved.pop("heavy_wound_until", None)
+        if saved["sparks"] == 0:
+            saved["spirit_since"] = now
+            saved["return_at"] = now + cfg["return_hours"] * _HOUR
+            saved["done_actions"] = []
+            saved.pop("regen_at", None)
+        elif saved["sparks"] < cfg["natural_regen_cap"] and not saved.get("regen_at"):
+            saved["regen_at"] = now + cfg["natural_regen_hours"] * _HOUR
+    elif roll < chance + cfg["heavy_wound_chance_after_death_band"]:
+        severity = "heavy_wound"
+        saved["heavy_wound_until"] = now + cfg["heavy_wound_hours"] * _HOUR
+    else:
+        severity = "wound"
+    saved["outcomes"] = [*receipts, [outcome_id, severity]][-_MAX_RECEIPTS:]
+    if clocked:
+        saved.setdefault("source_watermarks", {})[source] = int(finish_revision)
+    saved["last"] = {
+        "message": _MESSAGES["spirit" if not saved["sparks"] else severity],
+        "dead": severity == "death", "severity": severity, "encounter": encounter, "at": now, "id": outcome_id,
+    }
+    return _return(raw, saved, now, severity, applied=True, severity=severity, lost_spark=severity == "death")
+
+
+def spirit_action(raw, *, now, action):
+    saved, now = _state(raw, now)
+    cfg = _config()
+    if action not in cfg["actions"]:
+        return _return(raw, saved, now, "unknown_action")
+    if saved["sparks"]:
+        return _return(raw, saved, now, "not_spirit")
+    done = saved.get("done_actions", [])
+    if action in done:
+        return _return(raw, saved, now, "duplicate")
+    if now >= saved["return_at"]:
+        return _return(raw, saved, now, "ready")
+    saved["done_actions"] = [*done, action]
+    earliest = saved["spirit_since"] + cfg["minimum_return_hours"] * _HOUR
+    saved["return_at"] = max(earliest, saved["return_at"] - cfg["actions"][action]["hours"] * _HOUR)
+    return _return(raw, saved, now, "action_done", applied=True)
+
+
+def resurrect(raw, *, now):
+    saved, now = _state(raw, now)
+    cfg = _config()
+    if saved["sparks"]:
+        return _return(raw, saved, now, "not_spirit")
+    if now < saved["return_at"]:
+        return _return(raw, saved, now, "too_early")
+    saved["sparks"] = 1
+    saved["last"] = {"message": "Очаг вернул тебя к живым.", "dead": False, "at": now}
+    saved["regen_at"] = now + cfg["natural_regen_hours"] * _HOUR
+    for key in ("spirit_since", "return_at", "done_actions", "heavy_wound_until"):
+        saved.pop(key, None)
+    return _return(raw, saved, now, "resurrected", applied=True)
+
+
+def ritual(raw, *, now, target):
+    """A proposal for the caller: debit these costs atomically before persisting."""
+    saved, now = _state(raw, now)
+    cost = ritual_cost(target)
+    if not cost or saved["sparks"] != target - 1:
+        return _return(raw, saved, now, "ritual_unavailable")
+    saved["sparks"] = target
+    return _return(raw, saved, now, "ritual_done", applied=True, cost=cost)

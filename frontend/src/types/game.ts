@@ -1,3 +1,4 @@
+import type {SparksState153} from "../sparks153/model";
 export type NightDuty = "DOOR_TRAPS" | "WATCH_GUARD" | "HEARTH_MEDIC" | "SLEEP";
 export type TunnelAction = "FORAGE_NIGHT" | "SABOTAGE_LEADER";
 export type DayPhase = "DAY" | "NIGHT";
@@ -64,6 +65,7 @@ export interface ResidentPublic {
   status: "IDLE" | "EXPEDITION" | "TUNNEL_NIGHT" | "CRAFTING" | "RAID" | "INFIRMARY";
   night_duty: NightDuty;
   has_chill: boolean;
+  spirit153?: boolean;
   is_online: boolean;
 }
 export interface ProfessionProgress132 {
@@ -77,6 +79,7 @@ export interface ProfessionProgress132 {
   benefit: string;
 }
 export interface CharacterSelf extends ResidentPublic {
+  sparks153?:SparksState153;
   professions132?: ProfessionProgress132[];
   hp: number;
   max_hp: number;

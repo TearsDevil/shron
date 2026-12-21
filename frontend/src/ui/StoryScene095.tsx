@@ -1,3 +1,4 @@
+import {SparksHud} from "../sparks153/SparksHud";
 import {useEffect,useRef,useState,type ReactNode,type SyntheticEvent} from "react";
 import {StoryMeters094,type StoryVitals094} from "./StoryVitals094";
 import {TravelIcon} from "./TrailIcon095";
@@ -13,6 +14,7 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
  const [active,setActive]=useState<StorySceneKey>();
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
  const selected=pockets.find(pocket=>pocket.id===active);
+ const reading=pockets.find(pocket=>pocket.id==="read");
  useEffect(()=>{
   if(!selected)return;
   const node=dialog.current;
@@ -32,12 +34,16 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
       key={pocket.id} aria-label={pocket.label} title={pocket.label} aria-haspopup="dialog" aria-expanded={active===pocket.id} data-story095-tool={pocket.id} onClick={event=>open(event,pocket.id)}><TravelIcon name={iconFor[pocket.id]}/></button>)}</div>
    </div>
    <StoryMeters094 vitals={vitals}/>{weather}
+   <SparksHud/>
   </div>
   <div className="story095-view" data-story095-view>{scene}{pressure}</div>
   <div className="story095-dock" data-story095-dock>
    {outcome}
    <div className="story095-caption">
-    <h2>{title}</h2>
+    <div className="story095-caption-top"><h2>{title}</h2>
+     {reading&&(description||note)&&<button type="button" className="story095-read-full" aria-label="Читать сюжет полностью"
+      aria-haspopup="dialog" aria-expanded={active==="read"} onClick={event=>open(event,"read")}><TravelIcon name="note"/> <span>Читать полностью</span></button>}
+    </div>
     {description&&<p>{description}</p>}
     {note&&<small className="story095-note" role="status">{note}</small>}
    </div>
@@ -45,7 +51,7 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
   </div>
   {selected&&<dialog ref={dialog} className="story095-sheet" aria-label={selected.label} onCancel={event=>{event.preventDefault();close();}}>
    <div className="story095-sheet-top"><h2>{selected.label}</h2><button type="button" className="story095-medal" aria-label="Закрыть сведения" autoFocus onClick={close}><TravelIcon name="close"/></button></div>
-   <div className="story095-sheet-content">{selected.content}</div>
+   <div className="story095-sheet-content" tabIndex={0} role="region" aria-label="Текст и сведения">{selected.content}</div>
   </dialog>}
  </div>;
 }

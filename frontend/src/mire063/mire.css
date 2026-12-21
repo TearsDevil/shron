@@ -125,3 +125,5 @@
 .mire-loading{display:grid;justify-items:center;align-content:center;min-height:120px;color:#f4d9ab;text-align:center}
 .mire-loading img{width:42px;height:42px;object-fit:contain}
 @media(min-height:700px){.mire-book .mire-cover{min-height:240px;padding-inline:14px}}
+
+.mire-cover img[data-full-boss]{object-fit:contain;object-position:right bottom;mask-image:none}

@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {Goods} from "./Artwork";
+import {BattleConsequences153} from "../sparks153/BattleReceipt153";
+import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153} from "../sparks153/battleReceipt";
 import {isStoryTrophy} from "./InventoryArt080";
 import "../styles/expedition-return.css";
 
@@ -13,6 +15,8 @@ export type ReturnSummary={
   lostOnReturn:number;
   credited:boolean;
   injured?:boolean;
+  lifeOutcome153?:LifeOutcome153;
+  battleOutcome153?:BattleReceipt153;
   mireOutcome?:string;
   transactionId?:string;
   community?:{code:string;quantity:number};
@@ -58,9 +62,11 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
     return ()=>{if(node.open)node.close(); if(previous instanceof HTMLElement&&previous.isConnected)previous.focus()};
   },[]);
   const injury=summary.defeated||summary.injured;
-  const kind=summary.defeated||summary.mireOutcome==="D_DEFEAT"?"defeat":summary.mireOutcome==="C_RETREAT"?"retreat":"return_home";
+  const battle=summary.battleOutcome153;
+  const kind=summary.defeated||summary.mireOutcome==="D_DEFEAT"?"defeat":summary.mireOutcome==="C_RETREAT"||battle?.kind==="retreat"?"retreat":"return_home";
   const loot=summary.loot.filter(item=>item.quantity>0);
-  const badge=(summary.mireOutcome&&outcomes[summary.mireOutcome])||(injury?"Ранение":loot.length?"Добыча доставлена":"Возврат без добычи");
+  const life=summary.lifeOutcome153;
+  const badge=life?.severity==="death"?"Гибель":life?.severity==="heavy_wound"?"Тяжёлая рана":(summary.mireOutcome&&outcomes[summary.mireOutcome])||(injury?"Ранение":loot.length?"Добыча доставлена":"Возврат без добычи");
   // For old receipts, show only the canonical return facts. No synthetic cost, combat damage,
   // travelled stages or rarity are inferred from the current character or item price.
   const journey=summary.journey;
@@ -115,10 +121,17 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
             {spent.map(([code,quantity])=><div className="return-share" key={code}><Goods code={code}/><b>−{quantity}</b></div>)}
           </div>
         </section>}
-        {(summary.lostOnReturn>0||injury)&&<section className="return-loss">
+        {(life||battle)&&<section className="return-loss">
+          <h3>{opponent153(battle?.enemyId??life?.enemyId,battle?.enemyName)??"Последствия вылазки"}</h3>
+          {battle?.kind==="retreat"&&<p>Отступление</p>}
+          {life?.cause&&<p>{life.cause}</p>}
+          <BattleConsequences153 life={life}/>
+          {positiveAmount153(battle?.experience)&&<p>Опыт: +{battle?.experience}</p>}
+        </section>}
+        {(summary.lostOnReturn>0||(injury&&!life))&&<section className="return-loss">
           <h3>Потери при возвращении</h3>
           {summary.lostOnReturn>0&&<p>Утеряно сырья: {summary.lostOnReturn} ед.</p>}
-          {injury&&<p>{summary.defeated?"Герой ранен. Отдохни перед новым выходом.":"Герой ранен."}</p>}
+          {injury&&!life&&<p>{summary.defeated?"Герой ранен. Отдохни перед новым выходом.":"Герой ранен."}</p>}
         </section>}
         {foundClue&&<section className="return-discovery"><h3>Сюжетная находка</h3><p>Весть с межевой сваи. Расскажи о ней Бориславу.</p></section>}
         {quip&&<p className="shron129-aside">«{quip}»</p>}

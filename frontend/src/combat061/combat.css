@@ -240,3 +240,7 @@ body.combat-demo{margin:0;background:#111510}
 .combat-held-shield{position:absolute;width:33%;height:auto;left:45%;top:44%}
 
 .combat-stage[data-telegraph=true] .fallback-beast{filter:drop-shadow(0 0 .45rem #d5a066)}
+
+/* Story Gatekeeper art includes both feet and the whole weapon. */
+.prep-landmark[data-full-boss] img{inset:5px 5px 5px auto;width:46%;height:calc(100% - 10px);object-position:center bottom}
+.prep-landmark[data-full-boss]>div{max-width:57%}

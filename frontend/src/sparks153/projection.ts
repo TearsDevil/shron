@@ -1,0 +1,16 @@
+import {useGameStore} from "../store/useGameStore";
+import type {SparksState153} from "./model";
+
+export function publishSparks153(state?:SparksState153){
+  if(!state)return;
+  const {snapshot}=useGameStore.getState();
+  if(!snapshot)return;
+  const previous=snapshot.me.sparks153;
+  if(previous&&previous.now>state.now)return;
+  const {now:_,...current}=state;
+  if(previous){
+    const {now:_previous,...old}=previous;
+    if(JSON.stringify(old)===JSON.stringify(current))return;
+  }
+  useGameStore.setState({snapshot:{...snapshot,me:{...snapshot.me,sparks153:state}}});
+}

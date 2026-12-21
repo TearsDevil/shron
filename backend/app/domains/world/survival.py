@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.crafting import mastery
+from app.domains.world import life153
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -240,6 +241,15 @@ def warning(choice, hp=None):
     return level + (" · " + ", ".join(risks) if risks else "")
 
 
+DANGEROUS_153 = {
+    ("PROP_042_EVT_OE_13", "c1"),
+    ("PROP_042_EVT_RM_06", "c2"),
+    ("PROP_042_EVT_BG_05", "c1"),
+    ("PROP_042_EVT_BG_08", "c2"),
+    ("PROP_042_EVT_AS_03", "c1"),
+}
+
+
 def present(char, edge, *, air=None):
     if "region" in edge:
         from app.domains.world import expedition
@@ -253,6 +263,8 @@ def present(char, edge, *, air=None):
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
                    exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
+    if life153.enabled() and edge.get("battleOutcome153"):
+        visible["battleOutcome153"] = edge["battleOutcome153"]
     if event:
         visible["notice"] = ""
         if event["id"] in stages:
@@ -260,7 +272,9 @@ def present(char, edge, *, air=None):
             visible["chapter"] = f"{chain['title']} · {step['stage']}/{len(chain['stages'])}"
         visible["event"] = dict(id=event["id"],description=event["text"], title=event["title"],
             sign=" · ".join(event["danger_signs"]),
-            choices=[dict(id=c["id"], label=c["label"], stamina_cost=cost(edge,c),
+            choices=[dict(id=c["id"], label=life153.risk_label(c["label"], "story")
+                          if edge.get(life153.MARK) and (event["id"], c["id"]) in DANGEROUS_153 else c["label"],
+                          stamina_cost=cost(edge,c),
                           supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
     return visible
@@ -294,18 +308,32 @@ def journey_vitals(edge, before, char, *, defeated=False):
 
 async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_house=None):
     now = int(time.time())
+    consequence = None
     if defeated:
-        # Keep at least one unit when more than one was gathered.
-        total = sum(x["qty"] for x in edge["bag"].values() if x["category"] == "RESOURCE")
-        left = math.ceil(total * rules["loss_ratio"])
-        for code, item in list(edge["bag"].items()):
-            if item["category"] == "RESOURCE" and left:
-                take = min(left, item["qty"])
-                left -= take
-                lost_on_return += take
-                item["qty"] -= take
-                if not item["qty"]:
-                    del edge["bag"][code]
+        if risk := edge.get("defeatContext153"):
+            place = areas.get(edge["area"], "Долина")
+            if "region" in edge:
+                from app.domains.world import expedition
+                place = expedition.regions[edge["region"]]["name"]
+            consequence = await life153.defeat(
+                db, char, raw, edge, key=f"road:{raw.get('revision', 0)+1}",
+                encounter=risk["kind"], place=place, cause=risk["cause"],
+                event_id=risk.get("event"), enemy=risk.get("enemyId"), bag=edge["bag"],
+            )
+            if consequence:
+                lost_on_return += sum(row["quantity"] for row in consequence.get("loot", []))
+        if consequence is None:
+            # Existing in-flight trips and OFF preserve their original return.
+            total = sum(x["qty"] for x in edge["bag"].values() if x["category"] == "RESOURCE")
+            left = math.ceil(total * rules["loss_ratio"])
+            for code, item in list(edge["bag"].items()):
+                if item["category"] == "RESOURCE" and left:
+                    take = min(left, item["qty"])
+                    left -= take
+                    lost_on_return += take
+                    item["qty"] -= take
+                    if not item["qty"]:
+                        del edge["bag"][code]
         char.hp = 1
         raw["recover_until"] = now + rules["recovery_seconds"]
     if edge["visited"]:
@@ -331,6 +359,8 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
     raw["return_summary"] = {
         "revision": raw.get("revision", 0) + 1, "location": title, "loot": granted,
         "defeated": defeated, "lostOnReturn": lost_on_return,
+        **({"lifeOutcome153": consequence} if consequence else {}),
+        **({"battleOutcome153": edge["battleOutcome153"]} if edge.get("battleOutcome153") else {}),
         "credited": raw.get("road_count", 0) > roads_before,
         "journey": {
             "visited": len(edge["visited"]),
@@ -344,7 +374,10 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
             notes.append("Чёрный Мор · снят ремень старосты с межевой сваи")
             clue_id = mire060.CLUE_ID
     summary = ", ".join(f"{x['name']} ×{x['qty']}" for x in edge["bag"].values()) or "без добычи"
-    prefix = "Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение."
+    prefix = ("Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение.")
+    if consequence:
+        prefix = {"death": "Угасла одна искра.", "heavy_wound": "Тяжёлая рана. Новое поражение смертельно.",
+                  "wound": "Герой ранен, искра сохранена."}[consequence["severity"]]
     raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))
     entry = {"ts": str(now), "text": title + ". " + raw["receipt"]}
     if clue_id:
@@ -473,6 +506,10 @@ async def resolve(db, char, raw, edge, choice):
         else:
             raw.setdefault("pending", {}).setdefault(effect["flag"], raw.get("journeys",0)+effect["in_expeditions"])
         notes.append("След проявится позже")
+    if char.hp <= 0 and (edge.get("event"), choice["id"]) in DANGEROUS_153:
+        incident = edge["event"]
+        edge["defeatContext153"] = {"kind": "story", "cause": "Опасный выбор: " + choice["label"],
+                                    "event": incident}
     edge.update(event=None, notice=" · ".join(notes) or choice["label"])
     if char.hp <= 0:
         await finish(db,char,raw,edge,True)
@@ -482,6 +519,8 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
+    if edge is not None:
+        edge.pop("battleOutcome153", None)
     now = int(time.time())
     if not edge:
         check(raw.get("room","izba") == "izba", "Поднимись в сруб")
@@ -504,6 +543,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
             await expedition.shelter(db,char,raw,action)
         elif action != "rest":
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
+            life153.ensure_alive(raw)
             area = action.removeprefix("depart:")
             mire = area == "mire"
             if mire:
@@ -531,6 +571,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
                         journey094=dict(hpLost=0, staminaSpent=0, spent={}),
                         stock=stock(await inventory(db,char)), sick=bool(raw.get("poison")),
                         notice="По следам можно идти дальше. Возвращение бесплатно.")
+            life153.start_marker(edge)
             if raw.get("fever"):
                 edge.update(fever=raw["fever"], notice="Лихорадка · расход сил на действия +25%")
             if raw.get("alarm") and area == "burnt_graveyard":

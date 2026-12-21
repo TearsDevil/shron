@@ -117,6 +117,9 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     loadout = None
     selected = {}
     item = None
+    if body.action == "start":
+        from app.domains.world import life153
+        life153.ensure_alive(raw)
     if body.action == "start" and combat.reason(current, "start") is None:
         startup_items = await owned(db, char.id)
         loadout = gear_062.build_loadout(startup_items)

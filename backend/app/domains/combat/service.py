@@ -315,8 +315,9 @@ async def run_cooperative_raid(
         ).scalars().all()
         if len(chars) != len(unique_ids):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Часть участников не найдена в избе")
-        from app.domains.world import mire063
+        from app.domains.world import life153, mire063
         for c in chars:
+            life153.ensure_alive(c.narrative or {})
             if mire063.away(c.narrative or {}):
                 raise HTTPException(409,"Участник расследует события на старой гати")
             if (c.narrative or {}).get("edge") or c.status != CharacterStatus.IDLE or c.hp <= 15:

@@ -42,9 +42,23 @@ _HEALS = {key: (CATALOG[key][0], CATALOG[key][2]) for key in ("field_wrap", "ton
 _DODGE_INTENTS = frozenset(("pounce", "dive", "thrust", "swing"))
 _ROUTES = ("main", "shelter", "ledge")
 _MAX_TURNS = 30
+# Scoped to new chapter-two story encounters; never retrofit an active battle.
+STORY_BALANCE = 153
+_STORY_TELLS = {
+    "slope_wolf": ("pounce", "Дождись приземления: удар в прыжке слабее, укрытие откроет брешь."),
+    "bell_raven": ("dive", "В нырке трудно попасть. Защита откроет брешь."),
+    "boundary_guard": ("brace", "Лобовой удар почти бесполезен. Обход откроет брешь."),
+    "frost_wanderer": ("freeze", "В ледяной пыли удар слабее. Укрытие сохранит силы и откроет брешь."),
+    "lost_watchman": ("feint", "Не бей на ложном замахе: обход откроет брешь."),
+}
 
 
-def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None):
+def _story_tell(state, foe, intent):
+    entry = _STORY_TELLS.get(foe)
+    return entry[1] if state.get("combatBalance") == STORY_BALANCE and entry and intent == entry[0] else None
+
+
+def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None, combat_balance=None):
     if foe_id not in PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
         raise ValueError("Неизвестный боевой профиль, маршрут или стиль")
     if type(hp) is not int or hp <= 0 or type(stamina) is not int or stamina <= 0 or type(seed) is not int:
@@ -57,7 +71,7 @@ def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", sup
     max_hp = PROFILES[foe_id][1]
     return {"foe": foe_id, "enemyHp": max_hp, "hp": hp, "maxHp": hp, "stamina": stamina, "maxStamina": stamina,
             "status": "active", "revision": 0, "phase": 1, "phaseTurn": 0, "seed": seed % 12,
-            "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True, "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
+            "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True, **({"combatBalance": STORY_BALANCE} if combat_balance == STORY_BALANCE else {}), "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
 
 
 def _intent(state):
@@ -94,6 +108,9 @@ def view(state):
         tip = hunt.hint(foe, intent_id, state["opening"])
     if foe == BOSS and state.get("readableGuard") and not state["opening"] and intent_id != "rest":
         tip += " Усиленный удар сейчас встретит стойку. Дождись передышки или открой брешь."
+    story_tell = _story_tell(state, foe, intent_id)
+    if story_tell:
+        tip = "Используй брешь: в этот ход удар сильнее, не теряй момент." if state["opening"] else story_tell
     if intent_id in _DODGE_INTENTS:
         tip += " Можно уклониться, если хватит сил."
     labels = {**_LABELS, **{key: label for key, (label, _) in _HEALS.items()
@@ -138,6 +155,10 @@ def advance(state, action, *, bell_visual=None):
         hit += 11
     elif attack and intent_id == "brace":
         hit //= 3
+    elif attack and _story_tell(state, foe, intent_id):
+        # The recorded stance makes the foe hard to reach, not a larger HP pool.
+        # An opening replaces the penalty, even if the next tell is another threat.
+        hit = max(1, hit // 2)
     if foe == BOSS and state.get("readableGuard") and action == "heavy" and not state["opening"] and intent_id != "rest":
         hit = min(hit, 9)
     if attack and intent_id == "rest":

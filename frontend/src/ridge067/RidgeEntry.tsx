@@ -1,3 +1,5 @@
+import {publishSparks153} from "../sparks153/projection";
+import type {SparksState153} from "../sparks153/model";
 import {lightCombat138} from "../combat061/combatBudget138";
 import {Stage} from "../combat061/Stage";
 import "../combat061/combat.css";
@@ -12,7 +14,9 @@ import {wolfVictoryHold133,type WolfCue133} from "./wolf133";
 import {RidgeHero126} from "../combat061/RidgeHero126";
 import {ridgeLook126,type DisplayKit118} from "../combat061/equipment118";
 import type {Battle as MireBattle} from "../combat061/api";
-import {Outcome084,OutcomeAward084,type OutcomeKind} from "../ui/Outcome084";
+import {Outcome084,OutcomeAward084} from "../ui/Outcome084";
+import {BattleReceipt153} from "../sparks153/BattleReceipt153";
+import type {BattleReceipt153 as FightReceipt,LifeOutcome153} from "../sparks153/battleReceipt";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,ridgeLand,ridgeWatchArt} from "../ui/Travel081";
 import {useCallback,useEffect,useRef,useState} from "react";
@@ -28,7 +32,7 @@ import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:{kind:OutcomeKind;enemyId?:string};weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Ridge={sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -97,7 +101,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const load=useCallback(async(signal?:AbortSignal)=>{
     try{
       const latest=await request<Ridge>("/v067/ridge",token,undefined,signal);
-      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setWolfEnding(undefined);setBellCue(undefined);setBellEnding(undefined);revision.current=latest.revision;set(latest);setError("");}
+      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setWolfEnding(undefined);setBellCue(undefined);setBellEnding(undefined);revision.current=latest.revision;publishSparks153(latest.sparks153);set(latest);setError("");}
     }catch(e){if(!signal?.aborted&&!lock.current)setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
   },[token]);
   useEffect(()=>{
@@ -134,7 +138,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         ?{revision:updated.revision,battle:{...s.battle,status:"victory",enemy:{...s.battle.enemy,hp:0},
           player:{...s.battle.player,...(updated.vitals?{hp:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
         :undefined);
-       revision.current=updated.revision;set(updated);
+       revision.current=updated.revision;publishSparks153(updated.sparks153);set(updated);
       }
     }catch(e){setError(e instanceof Error?e.message:"Команда не подтверждена.");}
     finally{lock.current=false;setBusy(false);}
@@ -194,7 +198,8 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   if(showTravel&&s)return <main className="ridge-journey story-travel094" data-art095="trail" data-chapter094="trail" data-combat={false} data-travel081-mode="story">
    <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>
    <StoryScene095 region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome?s.note:undefined} vitals={s.vitals}
-    outcome={s.outcome&&<Outcome084 compact kind={s.outcome.kind} region="ridge" enemyId={s.outcome.enemyId} note={s.note}/>}
+    outcome={s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
+     <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal}/>)}
     weather={<div className="ridge-weather" aria-label="Условия на кряжу"><span>☀ Тепло <b>{s.weather.heat}/{s.weather.maxHeat}</b></span>
      {s.weather.sheltered&&<span>⌂ Под укрытием</span>}</div>}
     scene={<>{s.step==="watch"&&ridgeWatchArt&&<img className="story095-watch" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
@@ -239,8 +244,9 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
             <h2>{s.encounter?.name??s.title}</h2><p>{s.text}</p>
           </div>
         </section>
-        {s.outcome&&<Outcome084 kind={s.outcome.kind} region="ridge" enemyId={s.outcome.enemyId} note={s.note}/>}
-        {!s.outcome&&s.step==="decision"&&<Outcome084 kind="victory" region="ridge" enemyId="deaf_bellringer"/>}
+        {s.outcome&&(s.outcome.kind==="home"?<Outcome084 kind="home" note={s.note}/>:
+     <BattleReceipt153 region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal}/>)}
+        {!s.outcome&&s.step==="decision"&&<BattleReceipt153 receipt={{kind:"victory",enemyId:"deaf_bellringer"}} region="ridge" objective={goal}/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         {!s.outcome&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
         {actions}

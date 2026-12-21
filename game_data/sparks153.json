@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "max_sparks": 5,
+  "death_chance": {"normal": 25, "elite": 60, "boss": 100, "story": 35, "retreat": 0},
+  "heavy_wound_chance_after_death_band": 25,
+  "heavy_wound_hours": 24,
+  "return_hours": 24,
+  "minimum_return_hours": 12,
+  "natural_regen_hours": 48,
+  "natural_regen_cap": 3,
+  "actions": {
+    "hearth": {"label": "Поддержать очаг", "hours": 3},
+    "gather": {"label": "Собрать духовную энергию", "hours": 3},
+    "help": {"label": "Помочь общине", "hours": 3},
+    "prepare": {"label": "Подготовить обряд", "hours": 3}
+  },
+  "rituals": {
+    "4": {"bog_amber": 2, "bog_oak": 3, "ash_dust": 4},
+    "5": {"hunt_trophy_marsh_light": 1, "hunt_trophy_mavka_wreath": 1, "bog_amber": 3}
+  },
+  "wear_percent": 8,
+  "loot_loss_percent": {"minimum": 20, "maximum": 40}
+}

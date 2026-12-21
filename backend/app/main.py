@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from app.api.routers.shron_030_router import router as story_router
+from app.api.sparks_153 import router as sparks_153_router
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.hunt_087 import router as hunt_087_router
@@ -64,7 +65,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.7.43",
+    version="0.8.0",
     lifespan=lifespan,
 )
 
@@ -77,6 +78,7 @@ app.add_middleware(
 )
 
 app.include_router(story_router)
+app.include_router(sparks_153_router)
 app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(hunt_087_router)
@@ -133,6 +135,7 @@ async def health_check() -> dict[str, str | bool]:
         "ridge_story_live": settings.enable_ridge067_live,
         "ridge_story_mode": settings.ridge067_mode if settings.enable_ridge067_live else "off",
         "voices_live": settings.enable_voices072_live,
+        "five_sparks153": settings.five_sparks153_enabled,
     }
 
 

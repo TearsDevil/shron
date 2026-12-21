@@ -19,6 +19,7 @@ from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
+from app.domains.world import life153
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
@@ -69,6 +70,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
+    result["sparks153"] = life153.public(raw)
     if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
         result["position"]=[185,765]
     if st.chapter_completed or (char.onboarding_step >= 5 and (not (raw.keys() - {COMBAT_TEST_KEY}) or raw.get("resident"))):
@@ -171,6 +173,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return current
     st = restore(char)
     action = body.action
+    if action == "depart" or action.startswith(("depart:", "tale:")):
+        life153.ensure_alive(char.narrative or {})
     pos = current["position"]
     route = []
     key = str(body.revision)
