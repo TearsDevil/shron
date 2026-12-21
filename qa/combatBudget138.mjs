@@ -43,3 +43,19 @@ test('each visited atlas cell reuses its view and ownership is local to the atla
   assert.notEqual(a,create(second,0,0,10,20));
   assert.equal(a.source,first.source);
 });
+
+test('Pixi blend feature detection never samples pixels and respects unsupported modes',async()=>{
+  const {reflectsMultiply138,pixiCanvasProbe138}=await import('../frontend/build/pixiCanvasProbe138.mjs');
+  const accepted={globalCompositeOperation:'source-over', getImageData(){throw Error('Pixel read is prohibited');}};
+  assert.equal(reflectsMultiply138(accepted),true);
+  assert.equal(accepted.globalCompositeOperation,'source-over');
+  const ignored={get globalCompositeOperation(){return 'source-over'},set globalCompositeOperation(_value){}};
+  assert.equal(reflectsMultiply138(ignored),false);
+  assert.equal(reflectsMultiply138(null),false);
+  const transform=pixiCanvasProbe138().transform;
+  const id='/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs';
+  const upstream='function canUseNewCanvasBlendModes(){ctx.getImageData(2, 0, 1, 1)}';
+  assert.ok(!transform(upstream,id).code.includes('getImageData'));
+  assert.equal(transform(upstream,'/other.mjs'),null);
+  assert.throws(()=>transform('upstream changed',id),/Review Pixi/);
+});

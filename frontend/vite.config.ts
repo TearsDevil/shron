@@ -1,8 +1,12 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+// The build-only adapter is plain JS and is independently tested by Node.
+// @ts-ignore Vite loads this ESM build plugin directly.
+import { pixiCanvasProbe138 } from "./build/pixiCanvasProbe138.mjs";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [pixiCanvasProbe138(), react()],
+  optimizeDeps: {exclude: ["pixi.js"]},
   build: {manifest: true},
   server: {
     host: "0.0.0.0",
