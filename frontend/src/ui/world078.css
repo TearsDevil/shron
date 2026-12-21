@@ -114,3 +114,5 @@
 .world079__map[data-world-part="dawn"]{--world130-tint:sepia(.13) brightness(1.05)}
 .world079__map[data-world-part="dusk"]{--world130-tint:sepia(.21) brightness(.93)}
 .world079__map[data-world-part="night"]{--world130-tint:brightness(.86) saturate(.81)}
+/* One retained map renderer; never paint or receive focus while off the road. */
+.world079[hidden]{display:none!important}

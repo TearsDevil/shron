@@ -10,7 +10,7 @@ export function bounded(width:number,height:number,zoom:number,x:number,y:number
 }
 const midpoint=(a:Point,b:Point)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
-export function useWorldCamera(){
+export function useWorldCamera(visible=true){
  const surface=useRef<HTMLDivElement>(null),contacts=useRef(new Map<number,Point>());
  const pointerOrigin=useRef<Point>(),dragged=useRef(false),suppress=useRef(0),frame=useRef(0);
  const model=useRef<View>(bounded(1,1,1,0,0));const [view,setView]=useState(model.current);
@@ -18,7 +18,7 @@ export function useWorldCamera(){
  const halt=()=>{cancelAnimationFrame(frame.current);frame.current=0;};
  useEffect(()=>{
   const host=surface.current;
-  if(!host)return;
+  if(!host||!visible)return;
   const resize=()=>{
    halt();const {width,height}=host.getBoundingClientRect();if(!width||!height)return;
    const scale=Math.max(width/WORLD_W,height/WORLD_H);
@@ -32,8 +32,8 @@ export function useWorldCamera(){
    pointerOrigin.current=undefined;
    dragged.current=false;
   });
-  return()=>{unsubscribe();observer.disconnect();halt();};
- },[]);
+  return()=>{unsubscribe();observer.disconnect();halt();contacts.current.clear();pointerOrigin.current=undefined;dragged.current=false;};
+ },[visible]);
  const local=(e:PointerEvent<HTMLDivElement>)=>{const r=e.currentTarget.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
  const down=(e:PointerEvent<HTMLDivElement>)=>{
   if(!isForeground136()||(e.pointerType==="mouse"&&e.button!==0))return;
