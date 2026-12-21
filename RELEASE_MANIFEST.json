@@ -1,11 +1,11 @@
 {
-  "version": "0.8.1",
-  "name": "Живая карта",
+  "version": "0.8.2",
+  "name": "Шишига",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.0",
-  "baseline_candidate": "2024db2d89f8e201f02db4ffe42d6890dead1a63",
-  "changes": "Живое присутствие на доступных локациях по существующему WebSocket, профиль жителя и шесть утверждённых иллюстраций долины. Пять искр и прогресс не меняются.",
+  "requires": "0.8.1",
+  "baseline_candidate": "904066ba29c5878a6a851b97208ddd4d698edf67",
+  "changes": "Суставная анимация Шишиги в существующем бою у телеги, общий Pixi-рендерер, загрузка по необходимости и статический резерв. Боевая математика, обучение и Пять искр прежние.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

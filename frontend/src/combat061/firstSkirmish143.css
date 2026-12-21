@@ -33,3 +33,6 @@
 .first143[data-first143-fg="true"]:not([data-first143-light]) [data-retreat-beat143] .combat-stage{animation:f143-step-back 380ms ease-out both}
 @keyframes f143-step-back{from{transform:none}to{transform:translateX(-20px)}}
 .first143-foe[data-foe-beat143="gone"]{visibility:hidden}
+
+/* Once the validated rig is painted, suppress only the matching stock cutout. */
+.first143-stage:has(.combat-stage-host[data-shishiga-clip154]) .first143-foe-ground{visibility:hidden}
