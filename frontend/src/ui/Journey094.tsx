@@ -1,3 +1,5 @@
+import {Goal141} from "./Goal141";
+import type {Objective141} from "./objective141";
 import {markTravel137} from "../lifecycle/departure137";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import {canShowWeather130,type Conditions130} from "../world130/conditions";
@@ -28,8 +30,8 @@ import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
-export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions}:{
- edge:JourneyEdge;quip?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords}:{
+ edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;quip?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  useLayoutEffect(()=>{markTravel137("controls");},[]);
  const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
@@ -113,6 +115,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    <div className="travel094-hud">
      <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
+       {onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
        <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
        <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
          <TravelIcon name="bag"/>{loot.length>0&&<b>{loot.length}</b>}</button>
@@ -121,6 +124,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <div className="travel094-vitals"><Gauge type="heart" value={e.hp} max={maxHP}/><Gauge type="energy" value={e.energy} max={maxEnergy}/></div>
        <div className="travel094-progress">{meter}</div>
      </div>
+     {goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
    <div className="travel094-view" key={e.event?.id??e.event?.title??mode}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={mireEncounterArt(e.event.id)??event081Art(e.event.art)}>

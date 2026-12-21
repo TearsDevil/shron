@@ -1,3 +1,5 @@
+import {Goal141} from "./Goal141";
+import {objective141} from "./objective141";
 import {confirmedDeparture137,confirmsDeparture137,isDeparture137,markTravel137} from "../lifecycle/departure137";
 import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
@@ -8,7 +10,7 @@ import {excursionMoment} from "../narrative129/context";
 import {TravelIcon} from "./TrailIcon095";
 import {Skirmish098} from "./Skirmish098";
 import {GameButton} from "./GameUi096";
-import {publishChronicle097,type ChronicleProjection097} from "./chronicle097Data";
+import {publishChronicle097,requestRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import {openWatch093,openEquipment093} from "./modalIntent128";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {JourneyStage,edgeLand} from "./Travel081";
@@ -20,7 +22,7 @@ import {MireConversation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {BedRestModal,type BedRestState} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
-import { gearNeed, recommendedRegion, type Region } from "./ExpeditionMap";
+import { gearNeed, recommendedRegion, routeRequirements141, type Region } from "./ExpeditionMap";
 import { createPortal } from "react-dom";
 import type { MapAction,MapDestination } from "./LivingWorldMap078";
 import { world093Routes,world093Trails,world093TrailLoot,world093StoryArt } from "./world093Catalog";
@@ -93,15 +95,18 @@ export function MobileShell030() {
   const player = useGameStore(s=>s.snapshot!.me);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
+  const goal=objective141(state);
+  const sceneRoot=useRef<HTMLElement>(null);
+  const latestFollowGoal=useRef<()=>void>(()=>{});
   const conditions=useWorld130(token,state?.world130);
   const foreground=useForeground136();
   useEffect(()=>{
     if(state?.chronicleBook){
       publishChronicle097({viewer:player.id,projection:state.chronicleBook,finished:state.roads?.finished??[],
-        last:state.roads?.last,place:state.edge?.title});
+        last:state.roads?.last,place:state.edge?.title,navigation:objective141(state),followGoal:()=>latestFollowGoal.current()});
     }else publishChronicle097(undefined);
     return ()=>publishChronicle097(undefined);
-  },[player.id,state?.chronicleBook,state?.roads?.finished,state?.roads?.last,state?.edge?.title]);
+  },[player.id,state]);
   const [worldMapOpen,setWorldMapOpen]=useState(false);
   const [worldMapMounted,mountWorldMap]=useState(false);
   const [worldSelection,selectWorld]=useState<string>();
@@ -512,6 +517,41 @@ export function MobileShell030() {
     showMireScreen("returned");void sync();channel.current?.postMessage("sync");
   };
   const talk=state?.dialogue;
+  function showGoalTarget(selector:string,fixture?:string,fallback?:string){
+    requestAnimationFrame(()=>{
+      const view=sceneRoot.current;
+      const candidates=view?.querySelectorAll<HTMLButtonElement>(selector);
+      const target=(candidates&&Array.from(candidates).find(n=>!n.disabled&&(!fixture||n.dataset.goalFixture141===fixture)))??
+        (fallback?view?.querySelector<HTMLButtonElement>(fallback):null);
+      if(!target)return;
+      target.classList.add("goal141-highlight");
+      target.addEventListener("blur",()=>target.classList.remove("goal141-highlight"),{once:true});
+      if(target.closest(".story-panel,.travel094-actions"))target.scrollIntoView({block:"nearest"});
+      target.focus({preventScroll:true});
+    });
+  }
+  latestFollowGoal.current=()=>{
+    if(!goal||busy||walking)return;
+    switch(goal.kind){
+     case "map":openWorldMap(goal.mapId);break;
+     case "elder":showMireTalk(true);break;
+     case "mire":enterMire();break;
+     case "ridge":enterRidge();break;
+     case "bed":void command("bed_open");break;
+     case "fixture":
+      if(journal)read(false);
+      if(goal.target)showGoalTarget("button[data-goal-fixture141]",goal.target);
+      else showGoalTarget("footer button.primary");
+      break;
+     case "dialogue":
+      if(journal)read(false);
+      showGoalTarget("[data-goal-dialogue141] button");break;
+     case "trail":
+      showGoalTarget(goal.target?`button[data-journey-action="${goal.target}"]:not([disabled])`:".trail-choices button:not([disabled])",
+        undefined,".trails button:not([disabled]),.travel094-exits button:not([disabled]),.forest .journey-choice:not([disabled])");
+      break;
+    }
+  };
   async function openReturnBackpack(){
     const revision=returned?.revision;
     const pendingReturn=returning.current;
@@ -532,8 +572,6 @@ export function MobileShell030() {
     showReturned(undefined);
     store().setActiveModal("BAG");
   }
-  const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
-    !state.edge && state.flags.includes("first_night_survived"));
   const gear=player.inventory.filter(i=>i.equipped_slot && i.durability>0);
   const kit={weapon:gear.some(i=>i.category==="WEAPON"&&i.template_code!=="knotted_cudgel"),armor:gear.some(i=>i.category==="ARMOR")};
   const recoveryBlock=state?.recover?"Сначала восстановись у печи.":player.status!=="IDLE"?"Сначала заверши текущее дело.":"";
@@ -548,12 +586,12 @@ export function MobileShell030() {
   const destinations:MapDestination[]=[];
   if(worldMapOpen && state && roads) {
     const suggested=recommendedRegion(roads.regions,roads.completed);
-    const storyPoint=state.mire?.stage==="prepare"?world093Routes["Гнилая топь"]?.id:
-      state.ridgeStory?.canOpen&&!huntState?.regions.ridge?"belltower":
-      state.mireStory?.canOpen&&!huntState?.regions.mire?"swamp_gate":undefined;
+    const storyPoint=goal?.mapId;
     for(const area of ["mire","ridge"] as const){
       const art=world093StoryArt[area];
-      destinations.push({id:art.id,title:art.label,goal:!firstRoad&&storyPoint===art.id,image:art.cardArt,via:art.via});
+      const open=area==="mire"?!!state.mireStory?.canOpen:!!state.ridgeStory?.canOpen;
+      const prereq=area==="mire"?"Завершить поручение Борислава у старой гати":"Завершить расследование в Топи и доложить Бориславу";
+      destinations.push({id:art.id,title:art.label,goal:storyPoint===art.id,image:art.cardArt,via:art.via,requirements:[{label:prereq,met:open}]});
     }
     roads.regions.forEach((place,index)=>{
       const art=world093Routes[place.name]??{id:"road-"+index,label:place.name,x:.34+(index%3)*.15,y:.24+(index%5)*.11,
@@ -562,9 +600,7 @@ export function MobileShell030() {
       const need=gearNeed(place,kit);
       const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
       const frontier=Boolean(place.lock);
-      const storyLock=place.lock && roads.completed<(place.countNeeded??0)?
-        "Зачтено походов: "+roads.completed+" из "+place.countNeeded+".":place.lock;
-      const locked=storyLock || recoveryBlock || need;
+      const locked=place.lock?"Маршрут пока закрыт.":recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
         ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
@@ -574,10 +610,6 @@ export function MobileShell030() {
       if(legacyMire&&!locked)alternatives.unshift(primary("depart-road","В путь · обычный маршрут",()=>depart(0)));
       const details=[
         frontier?undefined:place.purpose, ...warnings,
-        place.countNeeded?"Зачтено маршрутов: "+roads.completed+" из "+place.countNeeded+".":"",
-        place.clueRequired?(place.clueFound?"След Хранителей найден.":"Ищи след Хранителей на Меже или Погосте."):"",
-        place.tier>=3?"Нужно исправное оружие лучше стартовой дубины.":"",
-        place.tier>=4?"Нужна исправная броня.":"",
         ...(frontier?[]:(place.hints??[])),
         legacyMire?"Проверь межевую сваю. Можно идти без редкого снаряжения, но свет и целая обувь помогут.":"",
         ...(legacyMire?["Оружие, обувь и свет лучше проверить перед выходом."]:[]),
@@ -585,7 +617,8 @@ export function MobileShell030() {
       destinations.push({
         id:art.id,title:place.name,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,
         intro:art.short,danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
-        goal:firstRoad||!storyPoint?index===suggested:storyPoint===art.id, side:!place.main,via:art.via,
+        requirements:routeRequirements141(place,roads.completed,kit),
+        goal:storyPoint===art.id, side:!place.main,via:art.via,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
           :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
       });
@@ -616,7 +649,7 @@ export function MobileShell030() {
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
       <ParkedWorldMap key={player.id} visible={mapVisible} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
-        destinations={destinations} selected={worldSelection} onSelect={selectWorld}
+        storyGoal={goal?.mapId} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
         ridge={{open:!!state?.ridgeStory?.canOpen,reopen:state?.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
@@ -628,7 +661,7 @@ export function MobileShell030() {
   if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>);
   if(activeHunt)return withMap(<Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
     region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
-  return withMap(<main aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
+  return withMap(<main ref={sceneRoot} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {state?.edge&&state.done&&<JourneyStage conditions={state.edge.mire?undefined:conditions} land={edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId)} scene={state.edge.scene} preset={state.preset??player.appearance?.preset??fallbackPreset} phase={state.edge.phase} move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} others={residents.filter(r=>r.id!==player.id && r.is_online && r.in_home && r.room_location===state.room)} {...state} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
@@ -656,6 +689,8 @@ export function MobileShell030() {
         </small>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>read(!journal)}>{journal?"Назад":"Летопись"}</button>}
+      {goal&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&
+        <Goal141 goal={goal} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
     </header>}
 
     {resident&&<PortraitDialog key={resident.id} scene={resident.scene}
@@ -690,19 +725,16 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 edge={state.edge} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 edge={state.edge} goal={goal} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
-    : state.done ? <footer className="home">{state.room==="izba" && <button className={"map"+(firstRoad?" first-road":"")}
-        onClick={()=>openWorldMap()}>
-        {firstRoad?<><strong>Разведать Чернолесье</strong><small>Поручение Борислава</small></>:"Вылазка"}
-      </button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>Вылазка</button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button></footer>
-    : talk ? <section key={state.revision} className="story-panel">
+    : talk ? <section key={state.revision} className="story-panel" data-goal-dialogue141>
         <img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>
         <h2>{talk.speaker}</h2><p>{talk.narration}</p><p>{talk.text}</p>
         <VoicePoint token={token} ids={["meet_borislav"]} version={state.revision}/>
@@ -760,7 +792,7 @@ function Forest({edge:e,send,busy}:{edge:Edge;send:(a:string)=>void;busy:boolean
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
    const reason=unavailable||(cost>e.energy?"Не хватает сил":missing?"Нет припасов":"");
    const battleMark=e.enemy>0?(id==="strike"?"blade":id==="retreat"?"back":id==="home"||id==="mire:return"?"home":undefined):undefined;
-   return <button key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":id==="home"?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
+   return <button key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":(id==="home"||id==="mire:return")?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
      disabled={busy||!!reason} onClick={()=>send(id)}>{battleMark?<><TravelIcon name={battleMark}/><span>{label}{cost>0?" · "+cost+" сил":""}</span></>:<>{label}{cost>0?" · "+cost:""}</>}
      {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>

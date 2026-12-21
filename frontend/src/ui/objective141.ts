@@ -1,0 +1,60 @@
+import type {ChronicleProjection097} from "./chronicle097Data";
+
+type Step = ChronicleProjection097["objective"];
+type Kind="map"|"elder"|"mire"|"ridge"|"bed"|"fixture"|"dialogue"|"trail";
+export type Objective141={id:string;where:string;action:string;why:string;kind:Kind;target?:string;mapId?:string};
+type Facts={
+ done:boolean;stage:number;room:string;
+ action?:string;target?:string;label?:string;
+ dialogue?:unknown;
+ edge?:{title?:string;complete?:boolean;exhausted?:boolean;enemy:number;event?:unknown;mire?:string;paths?:unknown[];road?:boolean};
+ mireStory?:{canOpen:boolean};ridgeStory?:{canOpen:boolean};mire?:{stage:string};
+ chronicleBook?:ChronicleProjection097;
+};
+const prologueReasons:Record<number,string>={
+ 1:"Согреться и оглядеться.",2:"Согреть избу до ночи.",3:"Найти ключ к нижнему ярусу.",
+ 4:"Открыть доступ к мастерской.",5:"Подготовить первое оружие.",6:"Подготовить избу к ночи.",
+ 7:"Убрать припасы в укрытие.",8:"Пережить ночь у очага."
+};
+const names:Record<string,string>={stove:"Изба · печь",chest:"Изба · сундук",door:"Изба · дверь",south_east:"Изба · поленница",
+ hatch_stand:"Изба · люк",stairs:"Сырая клеть · лестница",workbench:"Сырая клеть · верстак"};
+const home:Record<Exclude<Step,"return"|"travelling">,Omit<Objective141,"id">>={
+ forest:{where:"Карта · Чернолесье",action:"Разведать Чернолесье",why:"Выполнить поручение Борислава.",kind:"map",mapId:"REG_045_BLACKWOODS"},
+ recover:{where:"Изба · лежанка",action:"Восстановить силы",why:"Рана ещё заживает. Отдохни перед выходом.",kind:"bed"},
+ mire_talk:{where:"Изба · Борислав",action:"Поговорить о старой гати",why:"Узнать, что искать в Топи.",kind:"elder"},
+ mire_legacy:{where:"Карта · Гнилая Топь",action:"Собраться к старой гати",why:"Осмотреть межевую сваю.",kind:"map",mapId:"REG_045_ROTTEN_MIRE"},
+ mire_report:{where:"Гнилая Топь · расследование",action:"Доложить Бориславу",why:"Рассказать, что удалось узнать на гати.",kind:"mire",mapId:"swamp_gate"},
+ mire_claim:{where:"Гнилая Топь · расследование",action:"Забрать награду",why:"Если сумка полна, освободи место перед получением.",kind:"mire",mapId:"swamp_gate"},
+ mire:{where:"Карта · старая гать",action:"Расследовать следы у гати",why:"Восстановить историю переправы.",kind:"map",mapId:"swamp_gate"},
+ mire_resume:{where:"Гнилая Топь · старая гать",action:"Продолжить расследование",why:"Начатый путь сохранён.",kind:"mire",mapId:"swamp_gate"},
+ ridge:{where:"Карта · Сухой Кряж",action:"Исследовать Сухой Кряж",why:"Продолжить открытую главу.",kind:"map",mapId:"belltower"},
+ ridge_resume:{where:"Сухой Кряж",action:"Продолжить путь на Кряже",why:"Начатый путь сохранён.",kind:"ridge",mapId:"belltower"},
+ ridge_report:{where:"Сухой Кряж · отчёт",action:"Доложить о Кряже",why:"Передать Бориславу найденные сведения.",kind:"ridge",mapId:"belltower"},
+ free:{where:"Карта долины",action:"Выбрать дорогу",why:"Открытые маршруты остаются доступны.",kind:"map"}
+};
+export function objective141(s:Facts|undefined):Objective141|undefined{
+ if(!s)return;
+ const step=s.chronicleBook?.objective;
+ if(s.edge){
+  const e=s.edge,where=e.title??"Заросшая опушка";
+  const returning=step==="return"||(!e.event&&!e.enemy&&(e.complete||e.mire==="return"||e.exhausted));
+  if(e.enemy)return {id:"trail-enemy",where,action:"Решить, как пройти встречу",why:"Выбрать доступное действие или отступить.",kind:"trail",target:"strike"};
+  if(e.event)return {id:"trail-event",where,action:"Разобраться с находкой",why:"Проверить цену и условия перед выбором.",kind:"trail"};
+  if(returning)return {id:"return",where,action:"Вернуться в избу",why:"Завершить путь и отнести находки.",kind:"trail",target:"home"};
+  return {id:"travelling",where,action:"Продолжить путь",why:s.done?"Выбрать следующий шаг.":"Отыскать ключ старосты.",kind:"trail",target:e.road?"path":undefined};
+ }
+ if(!s.done){
+  const why=prologueReasons[s.stage]??"Продолжить начатый шаг.";
+  if(s.dialogue)return {id:"prologue-dialogue",where:s.room==="cellar_1"?"Сырая клеть":"Изба",action:s.stage===8?"Ответить на угрозу":"Выслушать Борислава",why,kind:"dialogue"};
+  if(s.action&&s.label)return {id:s.action,where:names[s.target??""]??"Изба",action:s.label,why,kind:"fixture",target:s.target};
+  return;
+ }
+ if(!step||step==="return"||step==="travelling")return;
+ let row=home[step];
+ if(step==="mire_report"&&!s.mireStory?.canOpen&&s.mire?.stage==="debrief")
+  row={...row,where:"Изба · Борислав",kind:"elder",mapId:undefined};
+ if(s.room==="cellar_1"){
+  return {id:step,where:"Сырая клеть · лестница",action:"Подняться в избу",why:row.action+".",kind:"fixture",target:"stairs",mapId:row.mapId};
+ }
+ return {id:step,...row};
+}

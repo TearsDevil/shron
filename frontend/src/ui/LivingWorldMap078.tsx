@@ -28,9 +28,9 @@ type Entry={open:boolean; reopen?:boolean; action:()=>void};
 export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string};
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
- details?:string[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
+ details?:string[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
 type Props={visible?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
- conditions?:VisualWeather130; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
+ conditions?:VisualWeather130; storyGoal?:string; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
 const touches=(a:Rect,b:Rect)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -67,7 +67,7 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,destinations=[],selected,onSelect,extraActions=[],visible=true}:Props){
+export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true}:Props){
  const map=useWorldCamera(visible),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const busyRef=useRef(busy),visibleRef=useRef(visible),rendererState=useRef(()=>{});
@@ -323,10 +323,13 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    alternatives:i>0&&hunt?.[huntKey]?[{id:"hunt:"+huntKey,label:"Выйти на охоту",action:hunt[huntKey]!}]:[],
   };
  });
- const stops=[...fixed.map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))];
+ const stops=[...fixed.map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
+  .map(stop=>stop.id===storyGoal?{...stop,goal:true}:stop);
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
  const labels=labelLayout(located,map.view.width,map.view.height,insets.top,insets.bottom);
  const current=stops.find(p=>p.id===activeId);
+ const requirements=current?.requirements??[];
+ const complete=requirements.filter(item=>item.met).length;
  const brief=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   if(!visible)return;
@@ -366,14 +369,15 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    </svg>
    {located.map(p=>{
     const fixedIndex=points.findIndex(i=>i.art===p.id),allowed=!p.locked;
+    const storyTarget=p.id===storyGoal;
     const state=p.id==="shelter"?"Здесь":!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
     const mark=state==="Босс обнаружен"?"danger":p.goal?"quest":"available";
     const label=labels[p.id];
     const offscreen=p.cx<10||p.cx>map.view.width-10||p.cy<insets.top-13||p.cy>map.view.height-insets.bottom+12;
     return <button key={p.id} type="button" className="world079__point world093__point" data-area={p.id} data-world-location={p.id} data-locked={!allowed}
-     data-goal={!!p.goal} data-side={!!p.side} data-object={!!p.point.object} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
+     data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-side={!!p.side} data-object={!!p.point.object} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
      style={{"--x":p.cx+"px","--y":p.cy+"px"} as CSSProperties}
-     aria-label={p.title+" · "+state} aria-pressed={p.id===activeId}
+     aria-label={p.title+" · "+(storyTarget?"Сюжетная цель · ":"")+state} aria-pressed={p.id===activeId}
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
      <span className="world079__marker">{p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} loading={offscreen?"lazy":"eager"} decoding="async" fetchPriority="low" src={p.point.object}/>:
       privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={"/assets/world078-private/world_map_marker_"+mark+".webp"}/>:p.point.marker??(allowed?"◆":"•")}</span>
@@ -403,11 +407,18 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
     <div className="world093__card-head">
      {current.image&&<img className="world079__sheet-art" alt="" src={current.image} decoding="async"/>}
      <div><h3>{current.title}</h3>
-      {(current.danger||current.goal)&&<div className="world093__badge">{current.goal?"◆ Цель · ":""}{current.danger}</div>}
+      {(current.danger||current.goal)&&<div className="world093__badge">{current.goal?"◆ Цель":""}{current.goal&&current.danger?" · ":""}{current.danger}</div>}
       {current.intro&&<p className="world093__intro">{current.intro}</p>}
      </div>
     </div>
     {current.locked&&<p className="world093__lock">{current.locked}</p>}
+    {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута">
+     <header><strong>Условия маршрута</strong><small>Выполнено {complete} · Осталось {requirements.length-complete}</small></header>
+     <ul>{requirements.map(({label,met},index)=><li key={index} data-route-requirement141={met?"met":"pending"}>
+      <span className="world141__requirement-mark" role="checkbox" aria-checked={met} aria-label={label} aria-readonly="true">{met?"✓":""}</span>
+      <span aria-hidden="true">{label}</span>
+     </li>)}</ul>
+    </section>}
     {current.enemy&&<p className="world093__enemy">Противники: {current.enemy}</p>}
     {!!current.loot?.length&&<div className="world093__loot"><small>Возможная добыча</small><ul>{current.loot.map(item=><li key={item.code} aria-label={item.name}><Goods code={item.code} name={item.name}/></li>)}</ul></div>}
     {details&&<div className="world093__details">

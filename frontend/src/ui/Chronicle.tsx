@@ -6,7 +6,7 @@ import {MireClueIcon} from "./MireArt";
 import "../styles/chronicle.css";
 import {GameButton,GameMedallion,GameHeading} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
-import {useChronicle097,type ChronicleProjection097} from "./chronicle097Data";
+import {useChronicle097,takeRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import "../styles/chronicle097.css";
 import "../styles/chronicle101.css";
 import {takeBestiaryLink} from "./bestiary084Link";
@@ -135,7 +135,12 @@ export function ChronicleBookModal(){
  const [chapter,setChapter]=useState<Page>("goal");
  const previous=useRef<Page>("goal");
  const [enemy,chooseEnemy]=useState<string|null>();
- useEffect(()=>{const linked=takeBestiaryLink();if(linked!==undefined){chooseEnemy(linked);setChapter("bestiary");}},[]);
+ useEffect(()=>{
+  const records=takeRecords141(me?.id);
+  const linked=takeBestiaryLink();
+  if(linked!==undefined){chooseEnemy(linked);setChapter("bestiary");}
+  else if(records)setChapter("records");
+ },[me?.id]);
  const ref=useRef<HTMLDialogElement>(null);
  const page=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -175,7 +180,11 @@ export function ChronicleBookModal(){
     {chapter==="goal"?<>
       <section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
-       <div><small>Сейчас</small><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></div>
+       <div><small>Сейчас</small>{facts?.navigation&&facts.followGoal
+        ?<><h3>{facts.navigation.action}</h3><p>{facts.navigation.where} · {facts.projection.detail??facts.navigation.why}</p>
+          <GameButton className="chron097-action" data-goal-chronicle141={facts.navigation.id}
+            onClick={()=>{close();facts.followGoal?.();}}>К цели</GameButton></>
+        :<><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></>}</div>
       </section>
       {facts?.projection.discovery&&<div className="chron097-latest-fate" data-story-discovery-122><Sigil kind="spark"/><span>{facts.projection.discovery}</span></div>}
       {!!facts?.projection.relationships?.length&&<div className="chron097-latest-fate" data-resident-relations-124>
