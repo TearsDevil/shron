@@ -19,7 +19,7 @@ from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 a
 from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, mire063, ridge067, survival
+from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, life153, mire063, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterStatus, Hut, ItemCategory
 
@@ -43,6 +43,8 @@ def candidate(item, region=None):
 
 
 def blocked(char, raw):
+    if life153.spirit(raw):
+        return "Дух не может охотиться. Вернись к жизни у очага."
     if not settings.hunt087_accept_new:
         return "Новые охоты временно приостановлены."
     if mire063.away(raw) or ridge067.away(raw) or not here(char, raw):
@@ -74,6 +76,7 @@ def public(char, raw, saved, items, url, *, applied=False):
             "enemies": [{"id": foe, "name": hunt.label(foe), "region": region, "trophyProgress":trophy(foe)}
                         for foe, region in hunt.REGIONS.items() if available[region]],
             "supplies": [], "applied": applied, "note": saved.get("note", "")}
+    data["sparks153"] = life153.public(raw)
     if status == "idle":
         data["blocked"] = blocked(char, raw)
         data["supplies"] = [supplies_062.describe(item) for item in items if candidate(item)]
@@ -88,6 +91,8 @@ def public(char, raw, saved, items, url, *, applied=False):
         ] + [dict(id="abort", label="Вернуться", description="Попытка уже учтена.", cost=0, enabled=True)]
     if status in hunt.TERMINAL:
         data["receipt"] = saved.get("receipt", {"loot": []})
+        if life153.enabled() and saved.get(life153.RECEIPT):
+            data[life153.RECEIPT] = saved[life153.RECEIPT]
     if (battle := saved.get("battle")) is not None:
         view = (mire_fight.view if region == "mire" else ridge_fight.view)(battle)
         # No sandbox rewards, no unrelated enemy options, no hidden server markers.
@@ -135,6 +140,15 @@ async def finish(db, char, raw, saved, status, note):
     char.room_location = "izba"
     raw.update(rest=now, rest_s=0, rest_h=0, room="izba")
     if status == "defeat":
+        if (saved.get("battle") or {}).get("hp", 1) <= 0:
+            enemy = saved["enemy"]
+            outcome = await life153.defeat(
+                db, char, raw, saved, key=f"hunt:{saved['revision']+1}", encounter=life153.foe_class(enemy),
+                place="Гнилая Топь" if saved["region"] == "mire" else "Сухой Кряж",
+                cause="Поражение от противника: " + hunt.label(enemy), enemy=enemy,
+            )
+            if outcome:
+                saved[life153.RECEIPT] = outcome
         char.has_chill = True
         raw["recover_until"] = now + survival.rules["recovery_seconds"]
     loot = hunt.cap_receipt(saved["enemy"], status)
@@ -292,6 +306,7 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         saved.update(status="tracks", region=region, enemy=body.enemyId, roll=randbelow(100),
                      selected={str(k):v for k,v in picks.items()}, dailyDay=stamp,
                      dailyUsed=hunt.DAILY_CAP-left+1, note="Впереди свежий след. Как подойти?")
+        life153.start_marker(saved)
         survival.interrupt_bed_sleep(raw)
         char.status = CharacterStatus.EXPEDITION
     elif action == "dismiss":

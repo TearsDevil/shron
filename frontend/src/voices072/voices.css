@@ -1,5 +1,4 @@
 .voices072-points{color:#f4e4c9;font:15px/1.35 Georgia,serif}
-.voices072-mire{position:fixed;inset:auto max(10px,env(safe-area-inset-right)) max(72px,calc(env(safe-area-inset-bottom) + 60px)) auto;z-index:12;display:grid;gap:6px;max-width:min(240px,80vw)}
 .voices072-points .voices072-trigger{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .55rem;border:1px solid #af834b;border-radius:8px;background:#291d14;color:#ffdf9e;text-align:left}
 .voices072-trigger img{flex:none;object-fit:contain;pointer-events:none}
 .elder-interact span.voices073-npc-marker{background:transparent url(/assets/073/voices/npc-marker.webp) center/100% 100% no-repeat;border:0;color:#3a2113;text-shadow:0 1px #ffdf98;font-weight:bold;padding:5px 9px 11px;min-width:66px}

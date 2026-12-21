@@ -14,7 +14,7 @@ from app.domains.combat.appearance_120 import combat_appearance, ridge_render_ki
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087, mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.domains.world import hunt087, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
@@ -179,6 +179,10 @@ def view(s, items, *, char, applied=False, mode="on"):
     foe = s.get("encounter")
     encounter = ({"id": foe, "name": fight.PROFILES[foe][0]}
                  if foe in fight.PROFILES and any(row["id"] == "face" for row in allowed) else None)
+    if life153.enabled():
+        for choice in allowed:
+            if choice["id"] in {"face", "prepare_boss"}:
+                choice["label"] = life153.risk_label(choice["label"], "boss" if choice["id"] == "prepare_boss" else "elite")
     recovering = s["step"] == "paused" and survival.recovery(getattr(char, "narrative", None) or {}) > 0
     battle_view = None
     if s["battle"]:
@@ -192,7 +196,8 @@ def view(s, items, *, char, applied=False, mode="on"):
             "objective":ch.objective(s, allowed, recovering=recovering),
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
-            "battle":battle_view,
+            "battle":battle_view, "sparks153":life153.public(getattr(char, "narrative", None)),
+            **({life153.RECEIPT:s[life153.RECEIPT]} if life153.enabled() and s.get(life153.RECEIPT) else {}),
             "vitals":story_vitals(char),"encounter":encounter,
             **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
@@ -290,6 +295,20 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 after(s,s["battleReturn"])
                 remember_log(s,"Столкновение позади. Следы и записи не потеряны.")
         elif b["status"] in {"defeat","retreated"}:
+            if b["status"] == "defeat" and b["hp"] <= 0:
+                foe = b["foe"]
+                entries = [(k, *LOOT[k]) for k in s.get("gathered", ())
+                           if k not in s.get("delivered", ())]
+                outcome = await life153.defeat(
+                    db, char, raw, previous, key=f"ridge:{s['revision']+1}",
+                    encounter=life153.foe_class(foe, fight.BOSS),
+                    place="Сухой Кряж", cause=fight.PROFILES[foe][0], enemy=foe,
+                    event_id=s.get("battleReturn"), items=items, bag=life153.held_loot(entries),
+                )
+                if outcome:
+                    s[life153.RECEIPT] = outcome
+                    lost = life153.lost_entry_ids(entries, outcome)
+                    s["gathered"] = [k for k in s.get("gathered", ()) if k not in lost]
             s["battle"]=None
             s["recover"]=b["status"]=="defeat"
             s["checkpoint"]=s["battleReturn"]
@@ -312,6 +331,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif action=="read_signal_track":
             ch.change(s,"supply")
         elif action in {"depart","resume"}:
+            life153.ensure_alive(raw)
+            s.pop(life153.RECEIPT, None)
             require(not survival.recovery(raw),"Сначала отдохни у печи")
             survival.interrupt_bed_sleep(raw)
             survival.rest(char,raw,int(time.time()))
@@ -346,6 +367,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             elif action=="quiet_signal":
                 remember_log(s,"Молоточек отвёл дозорного от входа.")
         elif action in {"face","prepare_boss"}:
+            life153.ensure_alive(raw)
+            s.pop(life153.RECEIPT, None)
             require(char.hp>1 and char.stamina>0,"Не хватает сил. Можно вернуться через укрытие.")
             require(action=="face" or ch.CLUES.keys() <= set(s["clues"]),"Сначала найди подлинный сигнал")
             foe=s["encounter"] if action=="face" else fight.BOSS
@@ -359,10 +382,12 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             equipped=tracked_weapon(items,slot)
             s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
                                    seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items),
-                                   weapon_condition=max(0,equipped.durability) if equipped is not None else None)
+                                   weapon_condition=max(0,equipped.durability) if equipped is not None else None,
+                                   combat_balance=fight.STORY_BALANCE if foe != fight.BOSS else None)
             if equipped is not None:
                 s["battle"]["weaponItemId"]=slot
             s["battle"]["maxHp"]=char.max_hp
+            life153.start_marker(s["battle"])
             ch.change(s,"battle")
             bestiary084.observe(char, foe, s["battle"])
         elif action=="check_marks":

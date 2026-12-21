@@ -7,20 +7,21 @@ import {TravelIcon,type TrailIconName} from "./TrailIcon095";
 import "./outcome084.css";
 
 export type OutcomeKind="victory"|"defeat"|"retreat"|"home"|"trophy";
-type Region="mire"|"ridge";
+type Region="mire"|"ridge"|"edge";
 type Focus={name:string;code?:string;art?:ReactNode;quantity?:number;guaranteed?:boolean};
 const title:Record<OutcomeKind,string>={victory:"Победа",defeat:"Поражение",retreat:"Отступление",home:"Возвращение в схрон",trophy:"Редкий трофей"};
 const motifs:Record<OutcomeKind,TrailIconName>={victory:"blade",defeat:"fire",retreat:"back",home:"home",trophy:"bag"};
 const arts={
  victory_mire:"/assets/042/bg_rotting_marsh.webp",
  victory_ridge:ridgeVictory,
+ victory_edge:"/assets/042/bg_ancient_sanctum.webp",
  defeat:"/assets/042/bg_night_thicket.webp",
  retreat:"/assets/042/bg_rotting_marsh.webp",
  return_home:"/assets/01_izba_day.jpg",
  rare_trophy:"/assets/042/bg_ancient_sanctum.webp",
 };
 function PlaquePicture({stem}:{stem:keyof typeof arts}){
- const optional=(import.meta.env.VITE_SHRON_BESTIARY084_ART==="1"||import.meta.env.VITE_OUTCOME084_PRIVATE_ART==="1")?"/assets/outcome084-private/outcome_"+stem+".webp":null;
+ const optional=stem!=="victory_edge"&&(import.meta.env.VITE_SHRON_BESTIARY084_ART==="1"||import.meta.env.VITE_OUTCOME084_PRIVATE_ART==="1")?"/assets/outcome084-private/outcome_"+stem+".webp":null;
  const [failed,fail]=useState(false);
  const [fallbackFailed,failFallback]=useState(false);
  return fallbackFailed?null:<img alt="" src={failed||!optional?arts[stem]:optional} decoding="async" loading="eager"
@@ -33,7 +34,7 @@ export function Outcome084({kind,region,enemyId,label,trophy,compact=false,note,
  if(kind==="trophy"&&!trophy)return null;
  if(kind==="victory"&&!region)return null;
  const trophyArt=trophy?.art??(trophy?.code&&<Goods code={trophy.code} name={trophy.name}/>);
- const stem=kind==="victory"?(region==="mire"?"victory_mire":"victory_ridge"):kind==="home"?"return_home":kind==="trophy"?"rare_trophy":kind;
+ const stem=kind==="victory"?(region==="mire"?"victory_mire":region==="ridge"?"victory_ridge":"victory_edge"):kind==="home"?"return_home":kind==="trophy"?"rare_trophy":kind;
  return <section className="outcome084" data-outcome084={kind} data-compact={compact||undefined} aria-label={title[kind]}>
   <div className="outcome084-banner">
    <PlaquePicture key={stem} stem={stem}/>

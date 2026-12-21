@@ -24,7 +24,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
  const opponent=battle.enemyProfiles?.find(mode=>mode.id===profile);
  const appearance=opponent?.ordinary&&opponent.id!=="pressure"&&opponent.id!=="bulwark"?opponent.id:"gatekeeper";
  return <section className="combat-prep" aria-label="Подготовка к бою">
-  <header className="prep-landmark">
+  <header className="prep-landmark" data-full-boss={story&&battle.enemy.id==="gatekeeper"?true:undefined}>
    <img src={story?.portrait??enemyFrame(appearance,"warning").url} alt=""/>
    <div><small>ПЕРЕД БОЕМ</small><h1>{story?.enemyName??opponent?.name??"Гатейник"}</h1>
    <p><b>Опасность высокая.</b> {story?.note??(opponent?.ordinary?opponent.note:"Прочитай замах, прежде чем выбрать ход.")}</p></div>

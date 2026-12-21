@@ -1,0 +1,43 @@
+import type {Battle} from "../combat061/api";
+import {Goods} from "../ui/Artwork";
+import {Outcome084,OutcomeLoot084,OutcomeTurn084} from "../ui/Outcome084";
+import {TravelIcon} from "../ui/TrailIcon095";
+import {opponent153,positiveAmount153,receiptLife153,wounds153,type BattleReceipt153 as Receipt,type LifeOutcome153} from "./battleReceipt";
+import "./battleReceipt153.css";
+
+export function BattleConsequences153({life}:{life?:LifeOutcome153}){
+ if(!life)return null;
+ const losses=life.loot?.filter(it=>positiveAmount153(it.quantity))??[];
+ const worn=life.worn?.filter(it=>positiveAmount153(it.conditionLost))??[];
+ return <section className="battle153-consequences" aria-label="Последствия боя" data-life-outcome153={life.id}>
+  <p><TravelIcon name="fire"/><strong>{wounds153[life.severity]}</strong>{life.lost_spark&&<span className="battle153-spark">−1 искра</span>}</p>
+  {life.epigraph&&<p className="battle153-epigraph">«{life.epigraph}»</p>}
+  {losses.length>0&&<div className="battle153-items" aria-label="Потерянная добыча">{losses.map(it=>
+    <div key={it.code}><Goods code={it.code} name={it.name}/><b>−{it.quantity}</b></div>)}</div>}
+  {worn.length>0&&<div className="battle153-items" aria-label="Повреждённое снаряжение">{worn.map((it,i)=>
+    <div key={it.code+":"+i}><Goods code={it.code}/><b>−{it.conditionLost} прочности</b></div>)}</div>}
+ </section>;
+}
+
+export function BattleReceipt153({receipt,life,battle,region,objective,note,compact=false}:{
+ receipt:Receipt;life?:LifeOutcome153;battle?:Battle;region?:"mire"|"ridge"|"edge";
+ objective?:string;note?:string;compact?:boolean;
+}){
+ const consequence=receiptLife153(receipt,life);
+ const foeId=receipt.enemyId??consequence?.enemyId;
+ const opponent=opponent153(foeId,receipt.enemyName??battle?.enemy.name);
+ const resultNote=note?.trim();
+ const cause=consequence?.cause?.trim();
+ const loot=receipt.loot??(receipt.kind==="victory"&&battle?.status==="victory"&&battle.reward?[battle.reward]:[]);
+ return <Outcome084 kind={receipt.kind} label={opponent} enemyId={foeId} region={region??"edge"}
+    note={resultNote||cause} compact={compact}>
+   <div className="battle153-ledger" data-battle-receipt153={receipt.kind}>
+    {cause&&resultNote&&cause!==resultNote&&<p><b>Причина:</b> {cause}</p>}
+    <BattleConsequences153 life={consequence}/>
+    {receipt.kind==="victory"&&loot.length>0&&<OutcomeLoot084 items={loot}/>}
+    {positiveAmount153(receipt.experience)&&<p><b>Опыт:</b> +{receipt.experience}</p>}
+    <OutcomeTurn084 battle={battle}/>
+    {objective&&<p className="battle153-next"><TravelIcon name="road"/><span><b>Дальше:</b> {objective}</span></p>}
+   </div>
+ </Outcome084>;
+}

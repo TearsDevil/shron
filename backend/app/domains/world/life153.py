@@ -1,0 +1,168 @@
+"""Transactional adapter for real Five Sparks (versioned, additive save keys).
+
+Callers hold the character row lock, validate the encounter/action revision
+and persist the narrative in the same transaction as loot and gear writes.
+No background scheduler or wall-clock task can spend a spark.
+"""
+import math
+import time
+from secrets import randbelow
+
+from fastapi import HTTPException
+from sqlalchemy import select
+
+from app.core.config import settings
+from app.models.game import Item
+
+MARK = "lifeEligible153"
+REMAINS = "_remains153"
+RECEIPT = "lifeOutcome153"
+EPITAPHS = (
+    "Проверил, крепко ли держится земля. Земля не подвела.",
+    "Ушёл за добычей. Добыча вернулась не вся.",
+    "Совет у очага был дельный. Жаль, слушал вполуха.",
+    "Место хорошее, тихое. Теперь уже точно.",
+    "Не оставил долгов. Кредиторы с этим не согласны.",
+)
+
+
+def enabled():
+    return settings.five_sparks153_enabled
+
+
+def now():
+    return int(time.time())
+
+
+def public(raw):
+    if not enabled():
+        return {"enabled": False}
+    from app.domains.world import sparks153
+    data = sparks153.public(raw or {}, now=now())
+    last = data.get("lastOutcome")
+    if last:
+        for record in reversed((raw or {}).get(REMAINS, [])):
+            if record["id"] == last.get("id"):
+                data["lastOutcome"] = {**last, **record}
+                break
+    return {"enabled": True, **data}
+
+
+def spirit(raw):
+    return enabled() and ((raw or {}).get("sparks153") or {}).get("sparks") == 0
+
+
+def ensure_alive(raw):
+    if spirit(raw):
+        raise HTTPException(409, "Дух не может уйти в поход. Возвращение доступно у очага.")
+
+
+def start_marker(state):
+    if enabled():
+        state[MARK] = True
+
+
+def foe_class(enemy, boss=None):
+    if boss is not None and enemy == boss:
+        return "boss"
+    return "elite" if enemy in {"pilot_marsh_hunter", "boundary_guard", "frost_wanderer", "lost_watchman"} else "normal"
+
+
+def risk_label(label, encounter):
+    if not enabled():
+        return label
+    return label + (" · поражение смертельно" if encounter == "boss" else " · есть риск смерти")
+
+
+def eligible_material(code, item):
+    return (item.get("category") == "RESOURCE" and item.get("qty", 0) > 0
+            and not item.get("unique") and not item.get("storyReward")
+            and not code.startswith(("hunt_trophy_", "quest_", "story_", "riddle_")))
+
+
+def take_journey_loot(bag, percent):
+    """Integer loss rounded down, never quietly re-price or touch owned stacks."""
+    pool = [(code, item) for code, item in sorted(bag.items()) if eligible_material(code, item)]
+    total = sum(row["qty"] for _, row in pool)
+    upper = total * 40 // 100
+    lower = (total * 20 + 99) // 100
+    # At one/two units no allowed integer loss exists: keep the player's loot.
+    units = min(upper, max(lower, (total * percent + 50) // 100)) if upper >= lower else 0
+    ledger = []
+    # Spread the loss across materials instead of always stripping the first stack.
+    plan = sorted(((code, row, (row["qty"] * units) // max(total, 1),
+                    (row["qty"] * units) % max(total, 1)) for code, row in pool),
+                  key=lambda p: (-p[3], p[0]))
+    extra = units - sum(row[2] for row in plan)
+    for position, (code, item, basic, _) in enumerate(plan):
+        count = basic + (position < extra)
+        if count:
+            item["qty"] -= count
+            ledger.append(dict(code=code, quantity=count, name=item.get("name", code)))
+            if item["qty"] == 0:
+                del bag[code]
+    return ledger
+
+
+
+def held_loot(entries):
+    """Story finds are still scheduled rows, not possessions."""
+    bag = {}
+    for _, code, label in entries:
+        found = bag.setdefault(code, {"category": "RESOURCE", "qty": 0, "name": label})
+        found["qty"] += 1
+    return bag
+
+
+def lost_entry_ids(entries, outcome):
+    lost = {row["code"]: row["quantity"] for row in (outcome or {}).get("loot", [])}
+    keys = set()
+    for key, code, _ in entries:
+        if lost.get(code, 0) > 0:
+            lost[code] -= 1
+            keys.add(key)
+    return keys
+
+async def equipped(db, char):
+    return (await db.scalars(select(Item).where(
+        Item.owner_char_id == char.id, Item.equipped_slot.is_not(None),
+        Item.durability > 0,
+    ).order_by(Item.id).with_for_update())).all()
+
+
+async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_id=None,
+                 enemy=None, items=None, bag=None):
+    if not enabled() or not context.get(MARK):
+        return None
+    from app.domains.world import sparks153
+
+    timestamp = now()
+    updated, result = sparks153.resolve_defeat(raw, now=timestamp, outcome_id=key,
+                                               encounter=encounter, roll=randbelow(100))
+    if not result.get("applied"):
+        return None
+    raw.update(updated)
+    timestamp = result["state"]["now"]
+    outcome = {"id": key, "severity": result["severity"], "lost_spark": result["lost_spark"],
+               "time": timestamp, "place": place, "cause": cause, "eventId": event_id}
+    if enemy:
+        outcome["enemyId"] = enemy
+    if result["lost_spark"]:
+        loss_percent = round(100 * sparks153.loot_fraction(randbelow(100)))
+        outcome.update(loss_percent=loss_percent, loot=take_journey_loot(bag or {}, loss_percent), worn=[])
+        for item in (items if items is not None else await equipped(db, char)):
+            if item.equipped_slot and item.durability > 0:
+                loss = max(1, math.ceil(item.max_durability * sparks153.wear_percent() / 100))
+                loss = min(loss, item.durability)
+                item.durability -= loss
+                outcome["worn"].append({"code": item.template_code, "conditionLost": loss})
+        epigraph = EPITAPHS[(char.id.int + timestamp + randbelow(100)) % len(EPITAPHS)]
+        outcome["epigraph"] = epigraph
+        record = {**outcome, "expiresAt": timestamp + 72 * 3600}
+        raw[REMAINS] = [*(
+            row for row in raw.get(REMAINS, []) if row["expiresAt"] > timestamp
+        ), record]
+        char.biography_log = [*(char.biography_log or ()),
+            {"ts": str(timestamp), "text": f"{place} · {cause}. Потеряна искра. «{epigraph}»"}]
+    raw[sparks153.KEY]["last"] = {**raw[sparks153.KEY]["last"], **outcome}
+    return outcome

@@ -1,3 +1,4 @@
+import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Goal141} from "./Goal141";
 import type {Objective141} from "./objective141";
@@ -11,6 +12,8 @@ import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {EventPanel081,event081Art} from "./Travel081";
 import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
 import {Skirmish098} from "./Skirmish098";
+import {BattleReceipt153} from "../sparks153/BattleReceipt153";
+import type {BattleReceipt153 as FightReceipt,LifeOutcome153} from "../sparks153/battleReceipt";
 import "./journey094.css";
 
 export type JourneyEdge={
@@ -23,6 +26,7 @@ export type JourneyEdge={
  weatherScene130?:{id:string;name:string;part:Conditions130["part"];weather:Conditions130["weather"];slot:number};
  paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
+ battleOutcome153?:FightReceipt;lifeOutcome153?:LifeOutcome153;
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
  title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;visited:string[];notice:string;
  shishigaOutcome143?:"victory"|"retreat"|"escape";shishigaWear143?:{code:string;condition:number};
@@ -50,6 +54,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    setDrawer(kind);
  }
  const mode:Mode=e.enemy>0?"enemy":e.event?"event":e.complete||e.mire==="return"?"return":"road";
+ const terminalFight=mode!=="enemy"?e.battleOutcome153:undefined;
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
  const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
  const currentResult=result?.revision===revision&&result.sceneKey===sceneKey?result:undefined;
@@ -130,6 +135,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </nav>
      <div className="travel095-pulse">
        <div className="travel094-vitals"><Gauge type="heart" value={e.hp} max={maxHP}/><Gauge type="energy" value={e.energy} max={maxEnergy}/></div>
+       <SparksHud/>
        <div className="travel094-progress">{meter}</div>
      </div>
      {goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
@@ -142,10 +148,12 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
    </div>
    <div className="travel094-deck">
-     {found.length>0&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
-     {(hazards.length>0||e.notice||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
+     {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
+       region={e.mire?"mire":"edge"} note={e.notice?readable(e.notice):undefined} objective={goal?.action} compact/>}
+     {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
+     {(hazards.length>0||(!terminalFight&&e.notice)||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
        {mode==="return"&&<h3>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":"Маршрут пройден"}</h3>}
-       {e.notice&&(longJourneyText153(e.notice)?<div className="travel153-result">
+       {e.notice&&!terminalFight&&(longJourneyText153(e.notice)?<div className="travel153-result">
          <span>{readable(e.notice)}</span>
          <JourneyReading153 key={revision+"-"+sceneKey} result title="Итог события" text={readable(e.notice)}/>
        </div>:<span>{readable(e.notice)}</span>)}

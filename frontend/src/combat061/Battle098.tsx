@@ -1,3 +1,4 @@
+import {SparksHud} from "../sparks153/SparksHud";
 import {useId,useState,type ReactNode} from "react";
 import {GameButton,GameMedallion,GameMeter} from "../ui/GameUi096";
 import {TravelIcon} from "../ui/TrailIcon095";
@@ -123,6 +124,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
     {([["Здоровье",player.hp,player.maxHp,"health","life"],["Силы",player.stamina,player.maxStamina,"energy","energy"]] as const).map(([label,hp,max,kind,icon])=>
      <div key={label} data-stat={kind}><BattleGlyph id={icon}/><span><b>{label} {hp}/{max}</b><BattleMeter100 label={label} value={hp} max={max} kind={kind}/></span></div>)}
    </div>
+   <SparksHud/>
    {drawer}
    <div className="battle098-actions" aria-label="Действия в бою" aria-busy={working} data-count={actions.length}>
     {actions.map(a=>{

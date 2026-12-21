@@ -2,7 +2,7 @@ import {useId} from "react";
 import {useForeground136} from "../lifecycle/foreground136";
 import type {InventoryItem} from "../types/game";
 import type {JourneyEdge} from "../ui/Journey094";
-import {Goods} from "../ui/Artwork";
+import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import {Battle098,battlePulse,type BattleAction098} from "./Battle098";
 import {Stage} from "./Stage";
 import type {Exchange143} from "./firstSkirmishModel143";
@@ -63,10 +63,11 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
   actions={actions} locked={busy} working={busy}
   details={outcome&&<p>{edge.notice}</p>}
   pulses={active?pulses:undefined}
-  feedback={outcome?edge.notice:tutorial}
+  feedback={outcome?undefined:tutorial}
   drawer={outcome&&<div className="first143-result" data-result143={outcome} role="status">
-   {won&&edge.key&&<Goods code="starosta_key" name="Ключ старосты"/>}
-   {!won&&<span>Вернись в избу или продолжи поиск на тропе.</span>}
+   <BattleReceipt153 receipt={{kind:won?"victory":outcome==="escape"?"defeat":"retreat",enemyId:"shishiga",
+    loot:won&&edge.key?[{code:"starosta_key",name:"Ключ старосты",quantity:1}]:undefined}}
+    compact note={edge.notice} objective={won?"Вернуться в схрон с ключом старосты.":"Вернуться в избу или продолжить поиск на тропе."}/>
   </div>}
   onAction={id=>{if(id==="trail"){onTrail();return;}send(id==="attack"?"strike":id);}}/>
  </div>;

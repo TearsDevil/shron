@@ -1,3 +1,4 @@
+import {art045} from "../sparks153/art045";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import {Stride,routes,wakeStride} from "./Stride";
 import type {ResidentPublic} from "../types/game";
@@ -76,12 +77,12 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number,ela
 type Props = {
   guideHidden?:boolean; interactionDisabled?:boolean; covered:boolean; descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
-  self:string;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
+  self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const [picked,pick]=React.useState<string>();
   const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
@@ -126,7 +127,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+  return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={contentAsset147(cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
     {cellar ? <>
       <img className="vault-arch" alt="" src={cellarArt.arch}/>
@@ -164,7 +165,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     </>}
     <div className="dusk"/>
     {others.map(r=><Neighbor key={r.id} r={r} covered={sceneCovered} pick={pick}/>)}
-    <div className="traveller" ref={hero} style={placement(position)}>
+    <div className={"traveller"+(spirit?" player153-spirit":"")} ref={hero} style={placement(position)}>
       <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking} covered={sceneCovered}/>
     </div>
     {profile&&<ResidentProfile key={profile.id} r={profile} preset={residentPreset(profile)} close={()=>pick(undefined)}/>}
@@ -181,7 +182,7 @@ const Neighbor=React.memo(function Neighbor({r,covered,pick}:{r:ResidentPublic;c
   },[walk,covered]);
   const preset=residentPreset(r);
   const shownGear=r.equipment?.filter(g=>g.slot==="MAIN_HAND"||g.slot==="OFF_HAND"||g.slot==="BODY")??[];
-  return <div className="traveller neighbor" data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
+  return <div className={"traveller neighbor"+(r.spirit153?" player153-spirit":"")} data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
     {preset&&<Figure key={preset} preset={preset} moving={!!walk&&!covered} covered={covered} remote/>}
     <button className="neighbor152-hit" type="button" aria-label={r.name} aria-haspopup="dialog"
       tabIndex={covered?-1:undefined}

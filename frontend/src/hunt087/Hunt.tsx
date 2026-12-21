@@ -1,3 +1,4 @@
+import {publishSparks153} from "../sparks153/projection";
 import {borderVictoryHold134,isRidgeLive134,ridgeCue134} from "../ridge067/border134";
 import {ridgeAtlasReady134} from "../ridge067/WolfActor133";
 import {wolfVictoryHold133,type WolfCue133} from "../ridge067/wolf133";
@@ -10,7 +11,8 @@ import {actHunt,huntRegions,readHunt,type HuntRegion,type HuntSnapshot} from "./
 import {JourneyStage} from "../ui/Travel081";
 import {HuntTrophyMark,HuntTrophyProgress} from "../ui/HuntTrophy088";
 import {Battle098,RidgeActor098,BattleSupply098,BattleSupplies098,battlePulse,ridgePulses098,type BattleAction098,type Pulse098} from "../combat061/Battle098";
-import {Outcome084,OutcomeLoot084,OutcomeTurn084} from "../ui/Outcome084";
+import {Outcome084,OutcomeLoot084} from "../ui/Outcome084";
+import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import {GameButton as OutcomeAction} from "../ui/GameUi096";
 import {useGameStore} from "../store/useGameStore";
 import {Goods} from "../ui/Artwork";
@@ -59,6 +61,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const latest=useRef(onChange);latest.current=onChange;
  function sync(snapshot:HuntSnapshot){
   if(snapshot.revision<revision.current)return;
+  publishSparks153(snapshot.sparks153);
   revision.current=snapshot.revision;
   if(snapshot.status==="idle")setKit(old=>{
    const counts=new Map(snapshot.supplies.map(item=>[item.id,item.quantity]));
@@ -216,15 +219,14 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   </section>}
   {state&&(status==="victory"||status==="defeat"||status==="retreated"||status==="found"||status==="lost")&&<section className="hunt087-panel outcome084-stack" aria-label="Итог охоты">
    {status==="found"||status==="lost"?<><h2>{status==="found"?"Находка на тропе":"След потерян"}</h2>
-    {state.note&&<p className="outcome084-note">{state.note}</p>}</>:<Outcome084 kind={status==="retreated"?"retreat":status}
-    region={region} enemyId={state.enemyId} label={state.enemyName??foe?.name} note={state.note}>
-     <OutcomeTurn084 battle={state.combat}/>
-   </Outcome084>}
+    {state.note&&<p className="outcome084-note">{state.note}</p>}</>:<BattleReceipt153 receipt={{kind:status==="retreated"?"retreat":status,enemyId:state.enemyId,
+     enemyName:state.enemyName??foe?.name,loot:resources}} region={region} note={state.note}
+     battle={state.combat} life={state.lifeOutcome153} objective="Вернуться в избу"/>}
    {trophies.map(item=><div key={item.code} data-hunt-rare-trophy={item.code}>
      <Outcome084 kind="trophy" trophy={{name:item.name,art:<HuntTrophyMark code={item.code} name={item.name}/>,
        quantity:item.quantity,guaranteed:item.guaranteed}} compact/>
    </div>)}
-   <OutcomeLoot084 items={resources}/>
+   {status==="found"&&<OutcomeLoot084 items={resources}/>}
    {spoken&&<p className="shron129-aside">«{spoken}»</p>}
    {typeof state.receipt?.lost==="number"&&state.receipt.lost>0&&<p className="outcome084-loss">Потеряно сырья: {state.receipt.lost} ед.</p>}
    <OutcomeAction tone="primary" icon={<TravelIcon name="home"/>} data-hunt-action="dismiss" disabled={locked} onClick={landing}>Вернуться в избу</OutcomeAction>

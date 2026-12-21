@@ -28,6 +28,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     GAME_DATA_DIR=/app/game_data
 
+# Release 0.8.0 enables the verified rules; a Render environment override
+# FIVE_SPARKS153_ENABLED=false disables them without rewriting saves.
+ENV FIVE_SPARKS153_ENABLED=true
+
 WORKDIR /app
 COPY backend/app/ ./app/
 COPY backend/pyproject.toml ./

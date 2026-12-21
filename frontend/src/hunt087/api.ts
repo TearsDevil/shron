@@ -1,3 +1,5 @@
+import type {SparksState153} from "../sparks153/model";
+import type {LifeOutcome153} from "../sparks153/battleReceipt";
 import {request} from "../api/client";
 import type {TrophyProgress} from "../ui/HuntTrophy088";
 import type {Battle,Supply} from "../combat061/api";
@@ -6,9 +8,10 @@ export type HuntRegion="mire"|"ridge";
 export type HuntStatus="idle"|"tracks"|"active"|"victory"|"defeat"|"retreated"|"found"|"lost";
 export type HuntEnemy={id:string;name:string;region:HuntRegion;trophyProgress?:TrophyProgress};
 export type HuntSnapshot={
+ sparks153?:SparksState153;
  revision:number;status:HuntStatus;regions:Record<HuntRegion,boolean>;enemies:HuntEnemy[];
  enemyId?:string;enemyName?:string;region?:HuntRegion;combat?:Battle & {kind?:HuntRegion;opening?:boolean};supplies:Supply[];applied?:boolean;blocked?:string|null;acceptingNew?:boolean;note?:string;remaining?:number;dailyCap?:number;
- trophyProgress?:TrophyProgress;
+ trophyProgress?:TrophyProgress;lifeOutcome153?:LifeOutcome153;
  approaches?:{id:string;label:string;description:string;cost?:number;enabled?:boolean}[];
  receipt?:{loot:{code:string;name:string;quantity:number;kind?:"trophy";rarity?:"rare";guaranteed?:boolean}[];lost?:number};
 };

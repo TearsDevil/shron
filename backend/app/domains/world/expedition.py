@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
 from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131, mire146
+from app.domains.world import life153
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -268,6 +269,8 @@ def present(char, edge, *, air=None):
     visible.update(road=True,regionId=r["id"],title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
                    step=step_cost(edge),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
                    paths=[],complete=edge["solved"] >= edge["limit"])
+    if life153.enabled() and edge.get("battleOutcome153"):
+        visible["battleOutcome153"] = edge["battleOutcome153"]
     if edge.get("foe"):
         visible.update(enemy=edge["foe"], enemyName=r["enemy"])
         if choices122 := ambush_choices122(char, edge):
@@ -469,6 +472,8 @@ async def advance(db,char,raw,edge,action):
     if action == "home":
         # No active event is resolved by returning.
         loss = core.lose(edge["bag"],.25) if edge.get("foe") else 0
+        if edge.get("foe") and life153.enabled():
+            edge["battleOutcome153"] = {"kind": "retreat", "enemyName": regions[edge["region"]]["enemy"], "loot": []}
         await core.finish(db,char,raw,edge,lost_on_return=loss)
         return
     region = regions[edge["region"]]["id"]
@@ -556,8 +561,15 @@ async def advance(db,char,raw,edge,action):
             hit = round((regions[edge["region"]]["tier"]*3+2)*(1-armor))
             char.hp-=hit
             edge["notice"]=f"Удар {damage} · ранение −{hit}"
+            if char.hp <= 0 and life153.enabled():
+                enemy_name = regions[edge["region"]]["enemy"]
+                edge["defeatContext153"] = {"kind": "normal", "cause": enemy_name,
+                                            "event": edge.get("encounter")}
+                edge["battleOutcome153"] = {"kind": "defeat", "enemyName": enemy_name, "loot": []}
         else:
             edge["notice"]="Путь свободен"
+            if life153.enabled():
+                edge["battleOutcome153"] = {"kind": "victory", "enemyName": regions[edge["region"]]["enemy"], "loot": []}
     elif edge.get("encounter"):
         await resolve(db,char,raw,edge,items,action)
     else:

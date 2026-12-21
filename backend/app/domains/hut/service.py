@@ -112,6 +112,7 @@ def serialize_character_public(
     char: Character, online_ids: set[str] | list[str], equipment: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     from app.ws.manager import ws_manager
+    from app.domains.world import life153
     online_set = set(str(x) for x in online_ids)
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
     room, in_home, on_road = resident_location(char)
@@ -139,6 +140,7 @@ def serialize_character_public(
         "equipment": equipment or [],
         "customization_completed": bool(char.customization_completed),
         "is_online": str(char.id) in online_set,
+        **({"spirit153": True} if life153.spirit(char.narrative) else {}),
         "away": ws_manager.away(char.hut_id,char.id),
         "on_road": on_road,
         "motion_rev": (char.narrative or {}).get("revision",0),
@@ -173,6 +175,7 @@ async def publish_resident(db: AsyncSession, char: Character) -> None:
 
 def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
     from app.domains.crafting import professions132
+    from app.domains.world import life153
 
     base = serialize_character_public(char, online_ids)
     items = list(char.items or [])
@@ -181,6 +184,7 @@ def serialize_character_private(char: Character, online_ids: set[str] | list[str
             "appearance": dict(char.appearance or base["appearance"]),
             "skills": dict(char.skills or {}),
             "professions132": professions132.progress(char),
+            "sparks153": life153.public(char.narrative),
             "traits": dict(char.traits or {}),
             "unlocked_recipes": list(char.unlocked_recipes or []),
             "expedition_ends_at": char.expedition_ends_at.isoformat() if char.expedition_ends_at else None,

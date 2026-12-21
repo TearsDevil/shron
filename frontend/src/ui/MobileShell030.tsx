@@ -1,3 +1,6 @@
+import {SparksHud} from "../sparks153/SparksHud";
+import {publishSparks153} from "../sparks153/projection";
+import type {SparksState153} from "../sparks153/model";
 import {exchange143,fighting143,type Exchange143} from "../combat061/firstSkirmishModel143";
 import {compactDialogue142,readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
@@ -81,6 +84,7 @@ type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;ta
   practice132?:{id:string;name:string;topic:string;text:string}[];
   scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
+  sparks153?:SparksState153;
   world130?:Conditions130;
   residents124?:Resident124[];
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
@@ -99,6 +103,7 @@ type Story = {
 export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
+  const spirit153=player.sparks153?.enabled&&player.sparks153.spirit===true;
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const [skirmishExchange143,recordExchange143]=useState<Exchange143>();
@@ -136,6 +141,7 @@ export function MobileShell030() {
   const returnFromKit=useRef(false);
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
   function openWorldMap(target?:string){
+    if(spirit153){window.dispatchEvent(new Event("sparks153-open"));return;}
     selectWorld(target);
     performance.mark("shron-map:open");
     mountWorldMap(true);
@@ -241,7 +247,7 @@ export function MobileShell030() {
       if(sideRead.current===controller)sideRead.current=undefined;
     });
   }
-  const apply=(s:Story)=>set(old=>old && old.revision>s.revision?old:s);
+  const apply=(s:Story)=>{publishSparks153(s.sparks153);set(old=>old && old.revision>s.revision?old:s);};
   async function sync(){
     if(!isForeground136())return;
     if(gate.current){pending.current=true;return}
@@ -682,7 +688,7 @@ export function MobileShell030() {
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
   },[residentTalk,resident]);
-  const mapVisible=Boolean(worldMapOpen&&(state?.done||firstRoad)&&!state?.edge&&!openRidge&&!openMire&&!activeHunt);
+  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&!state?.edge&&!openRidge&&!openMire&&!activeHunt);
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
@@ -718,7 +724,7 @@ export function MobileShell030() {
       scene:state.edge.scene,preset:state.preset??player.appearance?.preset??fallbackPreset,phase:state.edge.phase,
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
-    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
       guideHidden={firstSteps&&guideOff} interactionDisabled={firstSteps&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
@@ -739,9 +745,10 @@ export function MobileShell030() {
           <Gauge type="energy" value={state?.edge?.energy ?? player.stamina} max={player.max_stamina}/>
           {state.done&&conditions?<WorldBadge130 conditions={conditions} location="cabin"/>:(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}
         </small>}
+        {state&&<SparksHud cabin={state.room==="izba"&&!state.edge}/>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>{setKitView(undefined);read(!journal)}}>{journal?"Назад":"Летопись"}</button>}
-      {goal&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
+      {goal&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
         <Goal141 goal={goal} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
     </header>}
 
@@ -794,7 +801,7 @@ export function MobileShell030() {
           <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
         <button type="button" onClick={()=>setKitView(undefined)}>К делу</button>
       </section>
-    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>Вылазка</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button></footer>

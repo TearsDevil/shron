@@ -1,4 +1,4 @@
-import {lazy,Suspense,useLayoutEffect,useRef,useState} from "react";
+import {lazy,Suspense,useLayoutEffect,useRef} from "react";
 import {VoicePoint} from "../voices072/VoicePoint";
 import {request} from "../api/client";
 import type {Mire} from "./api";
@@ -32,7 +32,6 @@ export function MireEntry({token,viewerId,onClose,forced,heroPreset}:{
  token:string;viewerId:string;onClose:()=>void;forced:boolean;heroPreset?:string;
 }){
  const first=useRef<FirstRead>();
- const [voiceRevision,setVoiceRevision]=useState(0);
  useLayoutEffect(()=>{
   // While React fetches the lazy journal module, fetch the same player's
   // authoritative snapshot. Never cache across closing/reopening the scene.
@@ -53,15 +52,15 @@ export function MireEntry({token,viewerId,onClose,forced,heroPreset}:{
    const abort=()=>job.controller.abort();
    if(signal.aborted)abort();
    else signal.addEventListener("abort",abort,{once:true});
-   try{const state=await job.result;setVoiceRevision(state.revision);return state;}finally{signal.removeEventListener("abort",abort);}
+   try{return await job.result;}finally{signal.removeEventListener("abort",abort);}
   },
-  send:(revision,action,options,signal,received)=>request<Mire>("/v063/mire/command",token,{revision,action,...options},signal,received).then(next=>{setVoiceRevision(next.revision);return next;}),
+  send:(revision,action,options,signal,received)=>request<Mire>("/v063/mire/command",token,{revision,action,...options},signal,received),
  };
  return <Suspense fallback={<main className="mire-entry-loading" role="status" data-mire-loading>
   <div><img src="/assets/055/crest.png" alt=""/><span>Открываем старую гать…</span>
   {!forced&&<button type="button" onClick={onClose}>В избу</button>}</div>
  </main>}>
-  <VoicePoint token={token} ids={["gatekeeper_warning","gatekeeper_return"]} version={voiceRevision} where="mire"/>
-  <Story key={viewerId} viewerId={viewerId} onClose={onClose} canCloseWhileLoading={!forced} heroPreset={heroPreset} transport={transport}/>
+  <Story key={viewerId} viewerId={viewerId} onClose={onClose} canCloseWhileLoading={!forced} heroPreset={heroPreset} transport={transport}
+   voices={revision=><VoicePoint token={token} ids={["gatekeeper_warning","gatekeeper_return"]} version={revision}/>}/>
  </Suspense>;
 }

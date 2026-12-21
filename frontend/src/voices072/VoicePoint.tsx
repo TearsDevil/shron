@@ -16,19 +16,19 @@ const enableLocal=import.meta.env.VITE_SHRON_VOICES072==="1";
 const allowed=new Set(["localhost","127.0.0.1","[::1]"]);
 export type VoiceId="meet_borislav"|"first_workbench"|"first_expedition"|"gatekeeper_warning"|"gatekeeper_return"|"ridge_witness_note";
 
-export function VoicePoint({token,ids,version=0,where="inline",notices=false}:{
-  token:string;ids:readonly VoiceId[];version?:number;where?:"inline"|"mire";notices?:boolean;
+export function VoicePoint({token,ids,version=0,notices=false}:{
+  token:string;ids:readonly VoiceId[];version?:number;notices?:boolean;
 }){
   // Built Render images do not receive Vite runtime variables. On HTTPS
   // the authenticated server owns availability; disabled servers return 404.
   const enabled=allowed.has(location.hostname)?enableLocal:
     import.meta.env.PROD&&location.protocol==="https:";
   if(!enabled||!token)return null;
-  return <LocalVoicePoint key={token} token={token} ids={ids} version={version} where={where} notices={notices}/>;
+  return <LocalVoicePoint key={token} token={token} ids={ids} version={version} notices={notices}/>;
 }
 
-function LocalVoicePoint({token,ids,version,where,notices}:{
-  token:string;ids:readonly VoiceId[];version:number;where:string;notices:boolean;
+function LocalVoicePoint({token,ids,version,notices}:{
+  token:string;ids:readonly VoiceId[];version:number;notices:boolean;
 }){
   const [snapshot,setSnapshot]=useState<Voices>();
   const [opened,open]=useState<string>();
@@ -83,7 +83,7 @@ function LocalVoicePoint({token,ids,version,where,notices}:{
     catch{setError("Не удалось сверить диалог. Попробуй снова.");}
   }
   if(!entries.length)return null;
-  return <div className={"voices072-points voices072-"+where}>
+  return <div className="voices072-points">
     {entries.map(s=><button type="button" key={s.id} className="voices072-trigger" data-voice-scene={s.id} aria-haspopup="dialog"
       onClick={e=>{opener.current=e.currentTarget;setError("");open(s.id);}}>
       <img alt="" src={voiceArt+(s.status==="completed"?"quest-complete.webp":"quest-new.webp")} width="25" height="25"/> {s.title}

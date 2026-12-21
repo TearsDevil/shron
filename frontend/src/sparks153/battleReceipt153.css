@@ -1,0 +1,15 @@
+.battle153-ledger,.battle153-consequences{display:grid;gap:6px;min-width:0;font:14px/1.35 Georgia,serif;color:#f3e5cf}
+.battle153-ledger:empty{display:none}
+.battle153-ledger p,.battle153-consequences p{margin:0;overflow-wrap:anywhere}
+.battle153-next,.battle153-consequences>p:first-child{display:flex;align-items:center;gap:6px}
+.battle153-next{padding-top:6px;border-top:1px solid #806447}
+.battle153-next>svg,.battle153-consequences svg{width:17px;height:17px;flex:none;color:#edce9c}
+.battle153-spark{color:#ffd196;font:700 12px/1 system-ui,sans-serif}
+.battle153-epigraph{color:#edceaa;font-style:italic}
+.battle153-items{display:flex;flex-wrap:wrap;gap:4px}
+.battle153-items>div{display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid #816647;border-radius:8px 3px;background:#1f170fe6}
+.battle153-items b{font:700 11px/1.2 system-ui,sans-serif;color:#f3bd9e}
+.first143-result:has(.battle153-ledger){display:block;text-align:start;padding:0;max-height:min(34dvh,230px);overflow:auto;overscroll-behavior:contain}
+.first143-result .outcome084[data-compact] .outcome084-banner{min-height:53px}
+.first143-result .outcome084-note{line-height:1.24}
+.travel094-deck>.outcome084{margin-block:0;max-height:min(35dvh,240px);overflow:auto;overscroll-behavior:contain}
