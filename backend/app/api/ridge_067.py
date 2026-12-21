@@ -14,7 +14,7 @@ from app.domains.combat.appearance_120 import combat_appearance, ridge_render_ki
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.domains.world import hunt087, legacy155, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -197,6 +197,7 @@ def view(s, items, *, char, applied=False, mode="on"):
             "objective":ch.objective(s, allowed, recovering=recovering),
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
+            **({"remains155": remains} if (remains := legacy155.public(s)) else {}),
             "battle":battle_view, "sparks153":life153.public(getattr(char, "narrative", None)),
             **({life153.RECEIPT:s[life153.RECEIPT]} if life153.enabled() and s.get(life153.RECEIPT) else {}),
             "vitals":story_vitals(char),"encounter":encounter,
@@ -231,7 +232,7 @@ def remember_log(s, text):
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     # Lock order matches the earlier chapter (hut -> character -> items).
     hut = None
-    reserved={"report","home","store_findings",*RECIPES}
+    reserved={"report","home","store_findings",legacy155.SEARCH,*RECIPES}
     if body.action in reserved:
         hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
         if hut_id is not None:
@@ -254,7 +255,15 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         require(s["step"] != "complete" and action != "depart","Новые походы на Кряж остановлены")
     if action in reserved:
         require(hut is not None and hut.id==char.hut_id,"Состав избы изменился")
-    if s["step"]=="battle":
+    from_step = s["step"]
+    if action not in legacy155.ACTIONS:
+        s.pop(legacy155.KEY, None)
+        if action in {"depart", "resume"}:
+            s.pop(legacy155.USED, None)
+    if action in legacy155.ACTIONS:
+        require(s["away"] and s["step"] not in {"battle", "return"} and s.get(legacy155.KEY), "Нет доступной находки")
+        await legacy155.act(db, char, s, action=action, now=life153.now(), items=items)
+    elif s["step"]=="battle":
         require(s["away"] and char.status==CharacterStatus.EXPEDITION,"Схватка не началась")
         bit=None
         if action in RIDGE_SUPPLIES:
@@ -305,7 +314,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                     db, char, raw, previous, key=f"ridge:{s['revision']+1}",
                     encounter=life153.foe_class(foe, fight.BOSS),
                     place="Сухой Кряж", cause=fight.PROFILES[foe][0], enemy=foe,
-                    event_id=s.get("battleReturn"), items=items, bag=life153.held_loot(entries),
+                    event_id=s.get("battleReturn"), items=items, bag=life153.held_loot(entries), location155=legacy155.RIDGE,
                 )
                 if outcome:
                     s[life153.RECEIPT] = outcome
@@ -450,6 +459,9 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             msg=ch.CONSEQUENCES[s["firstDecision"]]+" Получено: "+ch.TROPHY["name"]+"."
             char.biography_log=[*(char.biography_log or []),{"ts":f"ridge067:{s['revision']+1}","text":msg}]
             remember_log(s,msg)
+    if action not in legacy155.ACTIONS and s["away"] and s["step"] not in {"battle", "return"} and (
+            from_step != s["step"] or action in {"depart", "resume"}):
+        await legacy155.offer(db, char, raw, s, loc=legacy155.RIDGE, event=s["step"], now=life153.now())
     s["revision"]+=1
     char.narrative={**raw,ch.KEY:s}
     await db.commit()

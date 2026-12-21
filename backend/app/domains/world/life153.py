@@ -131,7 +131,7 @@ async def equipped(db, char):
 
 
 async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_id=None,
-                 enemy=None, items=None, bag=None):
+                 enemy=None, items=None, bag=None, location155=None):
     if not enabled() or not context.get(MARK):
         return None
     from app.domains.world import sparks153
@@ -162,6 +162,8 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
         raw[REMAINS] = [*(
             row for row in raw.get(REMAINS, []) if row["expiresAt"] > timestamp
         ), record]
+        from app.domains.world import legacy155
+        await legacy155.publish_death(db, char, raw, loc=location155, record=record)
         char.biography_log = [*(char.biography_log or ()),
             {"ts": str(timestamp), "text": f"{place} · {cause}. Потеряна искра. «{epigraph}»"}]
     raw[sparks153.KEY]["last"] = {**raw[sparks153.KEY]["last"], **outcome}

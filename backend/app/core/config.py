@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     enable_combat_062_inventory: bool = False
     hunt087_accept_new: bool = True
     five_sparks153_enabled: bool = False
+    legacy155_enabled: bool = False
     enable_mire063_live: bool = False
     enable_ridge067: bool = False
     enable_ridge067_live: bool = False

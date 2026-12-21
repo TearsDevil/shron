@@ -1,11 +1,11 @@
 {
-  "version": "0.8.2",
-  "name": "Шишига",
+  "version": "0.8.3",
+  "name": "Наследие погибших",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.1",
-  "baseline_candidate": "904066ba29c5878a6a851b97208ddd4d698edf67",
-  "changes": "Суставная анимация Шишиги в существующем бою у телеги, общий Pixi-рендерер, загрузка по необходимости и статический резерв. Боевая математика, обучение и Пять искр прежние.",
+  "requires": "0.8.2",
+  "baseline_candidate": "a74e6ae326a8d312681d55ff7925a51d6d88da16",
+  "changes": "Останки на той же сюжетной сцене, атомарный перенос потерянных материалов и запись в летописи.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -13,5 +13,9 @@
     "trophy_species": 9,
     "pity_win": 15,
     "private_webp_published": true
-  }
+  },
+  "additive_schema": [
+    "ops/shron155_remains.sql",
+    "ops/shron155_backfill.sql"
+  ]
 }

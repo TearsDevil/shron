@@ -14,12 +14,14 @@ import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
 import {Skirmish098} from "./Skirmish098";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import type {BattleReceipt153 as FightReceipt,LifeOutcome153} from "../sparks153/battleReceipt";
+import {JourneyRemains155,type JourneyRemains155Data} from "./JourneyRemains155";
 import "./journey094.css";
 
 export type JourneyEdge={
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
  marsh146?:{id?:string;name?:string;survey?:{id:string;name:string};memory?:{id:string;name:string};points:{id:string;title:string}[]};
+ remains155?:JourneyRemains155Data;
  secret131?:{id:string;name:string};
  sideStory?:{id:string;name:string};
  aside129?:{id:string;name:string};
@@ -54,6 +56,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    setDrawer(kind);
  }
  const mode:Mode=e.enemy>0?"enemy":e.event?"event":e.complete||e.mire==="return"?"return":"road";
+ const remains155=mode==="enemy"?undefined:e.remains155;
+ const [foldedRemains,foldRemains]=useState<number>();
+ const showRemains=!!remains155&&foldedRemains!==revision;
  const terminalFight=mode!=="enemy"?e.battleOutcome153:undefined;
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
  const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
@@ -124,7 +129,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
    <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
-    data-travel094-mode={mode} aria-label="Путешествие">
+    data-travel094-mode={mode} data-journey155={showRemains||undefined} aria-label="Путешествие">
    <div className="travel094-hud">
      <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
@@ -146,8 +151,13 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
+     {remains155&&showRemains&&<JourneyRemains155 data={remains155} onHide={()=>foldRemains(revision)} actions={<>
+       {action("expedition.remains.search","Обыскать останки","eye",0,{},undefined,undefined,true)}
+       {action("expedition.remains.pass","Пройти мимо","road")}
+     </>}/>}
    </div>
    <div className="travel094-deck">
+     {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
        region={e.mire?"mire":"edge"} note={e.notice?readable(e.notice):undefined} objective={goal?.action} compact/>}
      {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}

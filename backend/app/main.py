@@ -46,6 +46,8 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
+    if settings.legacy155_enabled:
+        await ready()
     await game_data_manager.reload(trigger="startup")
     if settings.game_data_auto_watch:
         await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
@@ -65,7 +67,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.2",
+    version="0.8.3",
     lifespan=lifespan,
 )
 
@@ -111,6 +113,9 @@ async def ready() -> dict[str, str]:
     try:
         async with engine.connect() as connection:
             revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
+            if settings.legacy155_enabled and not await connection.scalar(text(
+                    "SELECT to_regclass('public.shron_remains155') IS NOT NULL")):
+                raise HTTPException(503, "Не завершена установка «Наследия погибших»")
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
     if revision != "0004_bestiary084":
@@ -136,6 +141,7 @@ async def health_check() -> dict[str, str | bool]:
         "ridge_story_mode": settings.ridge067_mode if settings.enable_ridge067_live else "off",
         "voices_live": settings.enable_voices072_live,
         "five_sparks153": settings.five_sparks153_enabled,
+        "legacy155": settings.five_sparks153_enabled and settings.legacy155_enabled,
     }
 
 

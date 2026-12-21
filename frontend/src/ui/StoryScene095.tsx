@@ -7,9 +7,9 @@ import "./storyScene095.css";
 export type StorySceneKey="map"|"read"|"clues"|"weather";
 const iconFor={map:"map",read:"note",clues:"eye",weather:"road",close:"close"} as const;
 export type StoryPocket095={id:StorySceneKey;label:string;content:ReactNode};
-export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure,outcome}:{
+export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure,outcome,remains}:{
  region:string;title:string;description?:string;note?:string;vitals?:StoryVitals094;
- weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;outcome?:ReactNode;
+ weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;outcome?:ReactNode;remains?:ReactNode;
 }){
  const [active,setActive]=useState<StorySceneKey>();
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
@@ -27,7 +27,7 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
  function open(event:SyntheticEvent<HTMLButtonElement>,id:StorySceneKey){
   trigger.current=event.currentTarget;setActive(id);
  }
- return <div className="story095-stage" data-story095-stage>
+ return <div className="story095-stage" data-story095-stage data-remains155={!!remains||undefined}>
   <div className="story095-hud" data-story095-hud>
    <div className="story095-top"><h1>{region}</h1>
     <div className="story095-tools" aria-label="Сведения о пути">{pockets.map(pocket=><button type="button" className="story095-medal"
@@ -36,7 +36,7 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
    <StoryMeters094 vitals={vitals}/>{weather}
    <SparksHud/>
   </div>
-  <div className="story095-view" data-story095-view>{scene}{pressure}</div>
+  <div className="story095-view" data-story095-view>{scene}{remains}{pressure}</div>
   <div className="story095-dock" data-story095-dock>
    {outcome}
    <div className="story095-caption">

@@ -19,7 +19,7 @@ from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
-from app.domains.world import life153
+from app.domains.world import legacy155, life153
 from app.domains.world import map_presence154
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
@@ -153,7 +153,7 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     # Same lock order as shared-stock actions and scheduled night combat: hut, character, items.
     house = None
-    if body.action in {"home", "mire:return"}:
+    if body.action in {"home", "mire:return", legacy155.SEARCH}:
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             house = await db.get(Hut, hut_id, with_for_update=True)
