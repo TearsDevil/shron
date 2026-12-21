@@ -68,3 +68,4 @@
 .travel081-scout-control button{display:inline-flex;min-height:44px;align-items:center;gap:7px;padding:5px 10px;background:linear-gradient(105deg,#392c1cdb,#211f15eb);border-radius:14px 5px 14px 5px}
 .travel081-scout-control svg{width:20px;height:20px}
 .travel081-scout .travel094-vitals{display:flex;gap:6px}.travel081-scout .gauge{min-width:74px}
+.travel081-hero:not([data-walk]) :is(.travel081-step-one,.travel081-step-two){visibility:hidden;animation-play-state:paused}

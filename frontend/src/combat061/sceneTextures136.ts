@@ -36,7 +36,7 @@ export function sceneTextures136({ImageSource,Texture}:PixiSources) {
     requests.set(url,pending);
     return pending;
   };
-  return {load, close(){
+  return {load, stopLoading:()=>cancel.abort(), close(){
     cancel.abort();
     for(const texture of owned)texture.destroy(true);
     owned.clear();requests.clear();

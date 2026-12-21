@@ -60,7 +60,7 @@ jobs:
             export VITE_SHRON_BORDER134=1 SHRON_UI134=1
           fi
           (cd frontend && npm ci && npm run build)
-          node --experimental-strip-types --test qa/lifecycle136.mjs
+          node --experimental-strip-types --test qa/lifecycle136.mjs qa/departure137.mjs
           npm install --no-save playwright-core
           export CHROME="$(command -v google-chrome)"
           python -m uvicorn hunt088_app:app --host 127.0.0.1 --port "$SHRON_UI098_PORT" >/tmp/lifecycle136.log 2>&1 &

@@ -1,10 +1,11 @@
+import {markTravel137} from "../lifecycle/departure137";
 import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import type {HuntRegion} from "../hunt087/api";
 import { createPortal } from "react-dom";
 import { useWorldCamera } from "./world079Camera";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Goods } from "./Artwork";
 import { world093Routes, world093Trails, world093StoryArt, world093BossArt } from "./world093Catalog";
 import {Application,Ticker,ImageSource,Container,Graphics,Sprite,Texture} from "pixi.js";
@@ -68,6 +69,10 @@ function terrain(){
 export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,destinations=[],selected,onSelect,extraActions=[]}:Props){
  const map=useWorldCamera(),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
+ const busyRef=useRef(busy),rendererState=useRef(()=>{});
+ useLayoutEffect(()=>{
+   busyRef.current=busy;rendererState.current();
+ },[busy]);
  const weatherRef=useRef(conditions);weatherRef.current=conditions;
  const mount=useRef<HTMLDivElement>(null),admission=useRef({mire:false,ridge:false});
  const [localActive,setLocalActive]=useState<string>(),[render,setRender]=useState("static"),[baseReady,setBaseReady]=useState(false);
@@ -122,7 +127,23 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   let beginWhenVisible=()=>{};
   let lost=false;
   let releaseClocks=()=>{};
-  const destroy=()=>{if(disposed)return;disposed=true;window.clearTimeout(effectsTimer);resize?.disconnect();unsubscribe();detachContext();motion.removeEventListener("change",changed);try{if(ready)app.destroy(true,{children:true});}finally{owned.close();releaseClocks();}};
+  const destroy=()=>{
+   if(disposed)return;
+   disposed=true;
+   window.clearTimeout(effectsTimer);resize?.disconnect();unsubscribe();detachContext();
+   motion.removeEventListener("change",changed);rendererState.current=()=>{};
+   if(ready)app.stop();
+   owned.stopLoading();releaseClocks();
+   // Detach input/rendering immediately. Context release can synchronize with
+   // the GPU; keep it out of the map-to-road React commit. Timer is bounded
+   // even when a backgrounded WebView suspends animation frames.
+   const release=()=>{
+    markTravel137("map-release-begin");
+    try{if(ready)app.destroy(true,{children:true});}
+    finally{owned.close();markTravel137("map-release-end");}
+   };
+   if(ready)window.setTimeout(release,160);else owned.close();
+  };
   async function begin(){
    releaseClocks=acquirePixiLifecycle136(Ticker);
    await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio||1,limited?1:1.25),powerPreference:"low-power",autoDensity:true,preference:"webgl"});
@@ -164,8 +185,8 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    }
    let structuresStarted=false, effectsStarted=false;
    const prepareArt=()=>{
-    if(!privateAssets||!isForeground136()||lost)return;
-    const refresh=()=>{if(isForeground136()&&!lost){draw(0);app.render();}};
+    if(!privateAssets||!isForeground136()||lost||busyRef.current)return;
+    const refresh=()=>{if(isForeground136()&&!lost&&!busyRef.current){draw(0);app.render();}};
     if(!structuresStarted){structuresStarted=true;void Promise.all(points.map(p=>texture(p.art))).then(textures=>{
      if(dead)return;
      for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,textures[i],p.x*W,p.y*H,p.w,p.anchor);
@@ -177,7 +198,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
     if(effectsStarted||effectsTimer!==undefined)return;
     effectsTimer=window.setTimeout(()=>{
      effectsTimer=undefined;
-     if(dead||!isForeground136()||lost)return;
+     if(dead||!isForeground136()||lost||busyRef.current)return;
      effectsStarted=true;
      void Promise.all(["fog_low","fog_dense","smoke"].map(texture)).then(([low,dense,wisp])=>{
      if(dead)return;
@@ -190,12 +211,12 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    }
    let time=0;
    const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);placeholder.visible=!basePainted.current;};
-   renderFrame.current=()=>{if(isForeground136()&&!lost&&!app.ticker.started){draw(0);app.render();}};
-   const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost)app.render();};
+   renderFrame.current=()=>{if(isForeground136()&&!lost&&!busyRef.current&&!app.ticker.started){draw(0);app.render();}};
+   const fit=()=>{const {width,height}=host!.getBoundingClientRect();app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost&&!busyRef.current)app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
    let mireMist=admission.current.mire?0:1,ridgeMist=admission.current.ridge?0:1;
    const draw=(dt:number)=>{
-    if(!isForeground136()||lost)return;
+    if(!isForeground136()||lost||busyRef.current)return;
     const still=motion.matches;
     time+=still?0:Math.min(dt,.1);
     const k=still?0:time;
@@ -239,19 +260,19 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    };
    app.ticker.maxFPS=limited?16:24;app.ticker.add(tick=>draw(tick.deltaMS/1000));
    changed=()=>{
-    if(!isForeground136()||lost){app.stop();return;}
+    if(!isForeground136()||lost||busyRef.current){app.stop();return;}
     prepareArt();
     if(motion.matches){app.stop();draw(0);app.render();}
     else app.start();
    };
-   setRender("pixi");draw(0);changed();
+   rendererState.current=changed;setRender("pixi");draw(0);changed();
    performance.mark("shron-map:first-canvas");
    unsubscribe=subscribeForeground136(changed);motion.addEventListener("change",changed);
   }
   const start=()=>{
    if(!isForeground136()||dead)return;
    beginWhenVisible();
-   void begin().catch(()=>{destroy();if(!dead)setRender("static");});
+   void begin().catch(()=>{if(!dead){destroy();setRender("static");}});
   };
   if(isForeground136())start();else beginWhenVisible=subscribeForeground136(start);
   return()=>{dead=true;beginWhenVisible();renderFrame.current=()=>{};destroy();};

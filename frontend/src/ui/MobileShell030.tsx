@@ -1,3 +1,4 @@
+import {confirmedDeparture137,confirmsDeparture137,isDeparture137,markTravel137} from "../lifecycle/departure137";
 import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import {useWorld130} from "../world130/useWorld130";
@@ -167,6 +168,26 @@ export function MobileShell030() {
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
+  const departureFeedback=useRef<{before:Story;after:Story;action:string}>();
+  useEffect(()=>{
+    const entry=departureFeedback.current;
+    if(!entry||state?.revision!==entry.after.revision||!state.edge)return;
+    departureFeedback.current=undefined;
+    // The projected road controls paint before optional audio and local storage.
+    let task=0;
+    const frame=requestAnimationFrame(()=>{task=window.setTimeout(()=>{
+      if(!isForeground136())return;
+      try{
+        if(entry.after.revision===entry.before.revision+1)
+          cue(entry.after.edge?.sick?"combat-poison":entry.after.edge?.curse?"story-curse":"story-quest-start");
+        const line=entry.before.done&&entry.after.done&&entry.after.revision===entry.before.revision+1
+          ?remark(player.id,"road:"+entry.after.revision,excursionMoment({action:entry.action,old:entry.before.edge,
+            next:entry.after.edge,returned:entry.after.returnSummary,revision:entry.after.revision,maxEnergy:player.max_stamina})):undefined;
+        setTravelQuip(line?{revision:entry.after.revision,line}:undefined);
+      }catch{/* Audio and local flavor never gate the road. */}
+    },0);});
+    return()=>{cancelAnimationFrame(frame);clearTimeout(task);};
+  },[state?.revision,state?.edge,player.id,player.max_stamina]);
   const gate=useRef(false);
   const seq=useRef(0);
   const motion=useRef<Animation>();
@@ -255,8 +276,22 @@ export function MobileShell030() {
     const controller=new AbortController();
     const timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
-      const next=await request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft},controller.signal);
+      const entering=state.done&&!state.edge&&isDeparture137(action);
+      if(entering)markTravel137("command");
+      const post=request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft},controller.signal,
+        entering?()=>markTravel137("headers"):undefined);
+      const next=entering?await confirmedDeparture137(post,
+        signal=>request<Story>("/v030/snapshot",token,undefined,signal),state.revision,isForeground136):await post;
       if(ticket!==seq.current || next.revision<state.revision)return;
+      if(entering&&confirmsDeparture137(next,state.revision)){
+        markTravel137("authority");
+        // A departure has no hut walk to complete. Publish the authoritative
+        // controls before the map's GPU teardown, audio or decorative art.
+        departureFeedback.current={before:state,after:next,action};
+        walk(false);apply(next);closeWorldMap();
+        channel.current?.postMessage(next.revision);
+        return;
+      }
       if(next.revision===state.revision+1){
         if((next.roads?.finished?.length||0)>(state.roads?.finished?.length||0)&&!state.edge)cue("chapter-complete");
         else if(action.startsWith("tale:")||action.startsWith("resident124:"))cue("story-consequence");
@@ -361,6 +396,7 @@ export function MobileShell030() {
       }
     }finally{
       clearTimeout(timeout);
+      controller.abort();
       returning.current=undefined;
       gate.current=false;wait(false);walk(false);
       if(pending.current){pending.current=false;void sync()}
