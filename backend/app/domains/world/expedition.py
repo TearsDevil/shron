@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
 from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131, mire146
-from app.domains.world import life153
+from app.domains.world import legacy155, life153
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -269,6 +269,8 @@ def present(char, edge, *, air=None):
     visible.update(road=True,regionId=r["id"],title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
                    step=step_cost(edge),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
                    paths=[],complete=edge["solved"] >= edge["limit"])
+    if remains := legacy155.public(edge):
+        visible["remains155"] = remains
     if life153.enabled() and edge.get("battleOutcome153"):
         visible["battleOutcome153"] = edge["battleOutcome153"]
     if edge.get("foe"):

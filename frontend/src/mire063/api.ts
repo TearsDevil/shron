@@ -1,3 +1,4 @@
+import type {JourneyRemains155Data} from "../ui/JourneyRemains155";
 import type {SparksState153} from "../sparks153/model";
 import type {LifeOutcome153} from "../sparks153/battleReceipt";
 import {localMireHandoff,mire063Preview} from "./bridge";
@@ -23,6 +24,7 @@ export type MireChapter145 = {
  archive?:{id:string;speaker:string;turns:MireTurn145[]}[];
 };
 export type Mire={
+ remains155?:JourneyRemains155Data;
  sparks153?:SparksState153;
  vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;

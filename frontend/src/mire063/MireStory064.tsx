@@ -1,3 +1,4 @@
+import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
 import {phase140} from "../combat061/gatekeeper140";
 import {Outcome084,OutcomeAward084} from "../ui/Outcome084";
@@ -266,11 +267,13 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const landscape=story&&!story.atHut&&!combat&&!prepare?mireLand(story.episode):undefined;
  const chapter=result?"resolution":landscape?"trail":undefined;
  const routeJournal=chapter==="trail"||!!(story&&!story.atHut&&!combat&&!prepare&&story.status==="return");
+ const remains=story?.remains155;
  const back=story?.choices.find(choice=>choice.id==="home"||choice.id==="cancel");
  if(story&&routeJournal)return <main ref={root} className="combat-shell mire-shell story-travel094" data-art095="trail" data-chapter094="trail" data-view="prep" aria-label="Хозяин мёртвой гати" data-status={story.status} data-revision={story.revision} data-travel081-mode="story">
   <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy}/>
   <StoryScene095 key={story.episode+":"+story.status} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
    note={!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
+   remains={remains&&<JourneyRemains155Chapter data={remains} revision={story.revision} busy={blocked} send={send}/>}
    outcome={result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective}/>)}
@@ -306,6 +309,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     {!!story.chapter145?.prepared?.length&&<ChapterPreparation145 notes={story.chapter145.prepared}/>}
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
     {voices?.(story.revision)}
+   {remains&&<JourneyRemains155Chapter data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    </div>:
   story&&<div className="mire-book">
    <header key={story.episode+":"+story.status} className="mire-cover" style={{"--mire-cover":`url("${cover}")`} as CSSProperties}>
@@ -318,6 +322,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <BattleReceipt153 region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective}/>)}
    <Goal story={story} pulse={pulse} hideNote={!!result}/>
+   {remains&&<JourneyRemains155Chapter data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:
     <a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>)}

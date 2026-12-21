@@ -17,7 +17,7 @@ from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import hunt087, life153, mire063 as story, mire060, mire145, ridge067, survival
+from app.domains.world import hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -219,6 +219,8 @@ def display(char, s, items, *, draining, applied=False):
     if chapter := mire145.project(char.narrative or {}, s, draining=draining):
         response["chapter145"] = chapter
     response["viewerId"] = str(char.id)
+    if remains := legacy155.public(s):
+        response["remains155"] = remains
     response["sparks153"] = life153.public(getattr(char, "narrative", None))
     if life153.enabled() and s.get(life153.RECEIPT):
         response[life153.RECEIPT] = s[life153.RECEIPT]
@@ -304,7 +306,7 @@ async def combat_step(db,char,raw,s,body,items):
                 db, char, raw, old, key=f"mire:{s['attempt']}:{s['revision']+1}",
                 encounter=life153.foe_class(foe, story.BOSS),
                 place="Гнилая Топь", cause=battle.view(nxt)["enemy"]["name"], enemy=foe,
-                event_id=s.get("episode"), items=items, bag=life153.held_loot(entries),
+                event_id=s.get("episode"), items=items, bag=life153.held_loot(entries), location155=legacy155.MIRE,
             )
             if outcome:
                 s[life153.RECEIPT] = outcome
@@ -358,12 +360,12 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     # A new loot or trophy row references the hut. Keep the existing hut →
     # character → items lock order rather than acquiring FK locks backwards.
     hut = None
-    if body.action in {"home", "report", "claim"}:
+    if body.action in {"home", "report", "claim", legacy155.SEARCH}:
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             hut = await db.get(Hut,hut_id,with_for_update=True)
     char = await load_character(db,user_id,lock=True)
-    if body.action in {"home", "report", "claim"}:
+    if body.action in {"home", "report", "claim", legacy155.SEARCH}:
         require(hut is not None and hut.id == char.hut_id,"Состав избы изменился")
     raw = dict(char.narrative or {})
     require(not hunt087.away(raw), "Сначала заверши охоту")
@@ -380,7 +382,16 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     map_before = map_presence154.position(char)
     before = set(s["chronicle"])
     action = body.action
-    if s["status"] == "combat":
+    before_episode = s["episode"]
+    if action not in legacy155.ACTIONS:
+        s.pop(legacy155.KEY, None)
+        if action in {"investigate", "resume"}:
+            s.pop(legacy155.USED, None)
+    if action in legacy155.ACTIONS:
+        require(not s["atHut"] and s["status"] in {"investigation", "prepare"} and s.get(legacy155.KEY), "Нет доступной находки")
+        require(not body.itemIds and not body.itemId, "Сейчас не нужно выбирать предметы")
+        await legacy155.act(db, char, s, action=action, now=life153.now(), items=items)
+    elif s["status"] == "combat":
         require(not s["atHut"] and (s.get("battle") or {}).get("status") == "active","Нет активной схватки")
         await combat_step(db,char,raw,s,body,items)
     else:
@@ -431,6 +442,9 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             await reward(db,char,s,items,action)
         else:
             story.change(s,action)
+    if action not in legacy155.ACTIONS and not s["atHut"] and s["status"] in {"investigation", "prepare"} and (
+            before_episode != s["episode"] or action in {"investigate", "resume"}):
+        await legacy155.offer(db, char, raw, s, loc=legacy155.MIRE, event=s["episode"], now=life153.now())
     for entry in s["chronicle"]:
         if entry not in before:
             char.biography_log = [*(char.biography_log or []),{"ts":f"mire063:{s['revision']+1}","text":entry}]

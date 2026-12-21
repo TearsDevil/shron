@@ -1,3 +1,4 @@
+import {JourneyRemains155Chapter,type JourneyRemains155Data} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
 import type {SparksState153} from "../sparks153/model";
 import {lightCombat138} from "../combat061/combatBudget138";
@@ -32,7 +33,7 @@ import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Ridge={remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -198,6 +199,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   if(showTravel&&s)return <main className="ridge-journey story-travel094" data-art095="trail" data-chapter094="trail" data-combat={false} data-travel081-mode="story">
    <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>
    <StoryScene095 region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome?s.note:undefined} vitals={s.vitals}
+    remains={s.remains155&&<JourneyRemains155Chapter data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)}/>}
     outcome={s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
      <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal}/>)}
     weather={<div className="ridge-weather" aria-label="Условия на кряжу"><span>☀ Тепло <b>{s.weather.heat}/{s.weather.maxHeat}</b></span>
@@ -249,6 +251,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         {!s.outcome&&s.step==="decision"&&<BattleReceipt153 receipt={{kind:"victory",enemyId:"deaf_bellringer"}} region="ridge" objective={goal}/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         {!s.outcome&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
+        {s.remains155&&<JourneyRemains155Chapter data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)} inline/>}
         {actions}
         {<details className="ridge-clues ridge-map-details story094-context" onToggle={e=>setMapOpen(e.currentTarget.open)}>
           <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}

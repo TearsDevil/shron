@@ -1,0 +1,60 @@
+.journey155-find {
+  width:min(100%,470px);min-width:0;max-height:100%;margin-top:4px;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;box-sizing:border-box;overflow:hidden;
+  border:1px solid #9a7951;border-radius:14px 6px 14px 6px;
+  background:linear-gradient(160deg,#282318ee,#14150ff7);box-shadow:inset 0 1px 0 #fbd99326;
+}
+.journey155-reading { overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:7px 9px }
+.journey155-heading,.journey155-reading dl>div { display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px }
+.journey155-heading { justify-content:space-between }
+.journey155-reading h3 { margin:0;color:#ffe6af;font:700 clamp(17px,4.9vw,22px)/1.15 Georgia,serif }
+.journey155-heading span,.journey155-reading dt { color:#e8c78f;font:600 12px/1.3 system-ui,sans-serif }
+:is(.hearth .travel094,.story095-stage,.mire-book,.mire-preparing,.ridge-body) .journey155-reading p,.journey155-reading dd,.journey155-reading blockquote {
+  margin:4px 0 0;font:clamp(13px,3.5vw,16px)/1.3 Georgia,serif;overflow-wrap:anywhere;
+}
+.journey155-reading dl { margin:4px 0 0;display:grid;gap:2px }
+.journey155-reading dd { margin:0 }
+.journey155-reading blockquote { padding-left:7px;border-left:1px solid #9a7951;color:#ffdba2;font-style:italic }
+.journey155-reading strong { display:block;margin-top:4px;color:#ffe6af;font-size:13px }
+.journey155-actions { padding:4px 5px 5px;display:grid;grid-template-columns:1.1fr 1fr;gap:4px }
+.hearth .travel094 .journey155-actions button.travel094-action { min-width:0;padding-inline:4px;grid-template-columns:21px minmax(0,1fr);gap:4px }
+.journey155-actions .travel094-medallion { width:20px;height:20px }
+.journey155-actions .travel094-medallion svg { width:14px;height:14px }
+.journey155-loot { display:flex;flex-wrap:wrap;gap:4px 10px;list-style:none;margin:4px 0 0;padding:0 }
+.journey155-loot li { display:inline-flex;align-items:center;gap:4px;color:#ffe8b6;font-size:13px }
+.journey155-loot img,.journey155-loot .socket { width:22px;height:22px }
+:is(.hearth .travel094,.story095-stage,.mire-book,.mire-preparing,.ridge-body) button.journey155-fold {
+  min-height:44px;min-width:44px;padding:4px 6px;margin:0;
+  border:0;background:transparent;color:#ffdba2;font:600 12px/1.25 system-ui,sans-serif;
+}
+:is(.hearth .travel094,.story095-stage,.mire-book,.mire-preparing,.ridge-body) button.journey155-reopen {
+  justify-self:start;padding-inline:10px;border:1px solid #9a7951;border-radius:12px 4px;background:#29251be8;
+}
+
+.story095-view .journey155-scene {
+  position:absolute;inset:0;display:flex;align-items:end;justify-content:center;
+  padding-inline:calc(10px + var(--story-safe-start)) calc(10px + var(--story-safe-end));
+}
+.story095-view .journey155-find { pointer-events:auto }
+.story095-stage[data-remains155] .story095-dock { max-height:44dvh }
+.story095-stage[data-remains155] .story095-caption > p { -webkit-line-clamp:2 }
+.journey155-scene > .journey155-reopen { pointer-events:auto;margin-bottom:4px!important }
+.journey155-inline { margin:6px auto;display:flex;justify-content:center;width:100% }
+.journey155-inline .journey155-reading { max-height:34dvh }
+:is(.story095-stage,.mire-book,.mire-preparing,.ridge-body) button.journey155-button {
+  min-height:44px;min-width:0;display:flex;align-items:center;gap:5px;padding:4px 6px;
+  border:1px solid #9a7951;border-radius:12px 4px;background:#2b281eed;
+  color:#fff0ce;font:650 13px/1.18 system-ui,sans-serif;text-align:left;
+}
+:is(.story095-stage,.mire-book,.mire-preparing,.ridge-body) button.journey155-button svg { width:18px;height:18px;flex:none;color:#e8c78f }
+:is(.story095-stage,.mire-book,.mire-preparing,.ridge-body) button.journey155-button:disabled { opacity:.75 }
+
+/* Keep all three heading elements inside one 44px tap-height on narrow phones. */
+.journey155-heading {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+  align-items:center;gap:0 5px;
+}
+.journey155-heading .journey155-fold { grid-column:2;grid-row:1/3 }
+.journey155-heading h3,.journey155-heading > span { grid-column:1 }
+.journey155-find,.journey155-reading dd { color:#f8ebd1 }
+:is(.hearth .travel094,.story095-stage,.mire-book,.mire-preparing,.ridge-body) .journey155-reading p { color:#f8ebd1 }

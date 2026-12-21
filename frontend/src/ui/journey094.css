@@ -205,3 +205,13 @@
 }
 .event095-full{font:clamp(15px,4.2vw,17px)/1.52 Georgia,serif;padding-inline:4px 8px;touch-action:pan-y}
 .event095-full p{margin:0 0 .72em;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* The trail stays playable: the find fits in the open scene, not over its controls. */
+.travel094[data-journey155] .travel094-view {
+  position:relative;pointer-events:auto;isolation:isolate;overflow:hidden;
+}
+.travel094[data-journey155] .travel094-view > .event095 { position:absolute;inset:0;margin:0;z-index:-1;pointer-events:none }
+.travel094[data-journey155] .event095-story { visibility:hidden }
+.travel094[data-journey155] .travel094-view > .event095 figure { border-radius:12px }
+.hearth .journey-scene.travel094[data-journey155] .travel094-actions { max-height:min(22dvh,150px) }
+.travel094[data-journey155] .travel094-notice { max-height:9dvh }

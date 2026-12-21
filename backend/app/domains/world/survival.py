@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.crafting import mastery
-from app.domains.world import life153
+from app.domains.world import legacy155, life153
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -265,6 +265,8 @@ def present(char, edge, *, air=None):
                    exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
     if life153.enabled() and edge.get("battleOutcome153"):
         visible["battleOutcome153"] = edge["battleOutcome153"]
+    if remains := legacy155.public(edge):
+        visible["remains155"] = remains
     if event:
         visible["notice"] = ""
         if event["id"] in stages:
@@ -312,13 +314,16 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
     if defeated:
         if risk := edge.get("defeatContext153"):
             place = areas.get(edge["area"], "Долина")
+            loc155 = "trail:" + edge["area"]
             if "region" in edge:
                 from app.domains.world import expedition
-                place = expedition.regions[edge["region"]]["name"]
+                region = expedition.regions[edge["region"]]
+                place = region["name"]
+                loc155 = "road:" + region["id"]
             consequence = await life153.defeat(
                 db, char, raw, edge, key=f"road:{raw.get('revision', 0)+1}",
                 encounter=risk["kind"], place=place, cause=risk["cause"],
-                event_id=risk.get("event"), enemy=risk.get("enemyId"), bag=edge["bag"],
+                event_id=risk.get("event"), enemy=risk.get("enemyId"), bag=edge["bag"], location155=loc155,
             )
             if consequence:
                 lost_on_return += sum(row["quantity"] for row in consequence.get("loot", []))
@@ -519,8 +524,23 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
+    if edge and action in legacy155.ACTIONS and edge.get(legacy155.KEY):
+        previous_status = edge[legacy155.KEY]["status"]
+        await legacy155.act(db, char, edge, action=action, now=life153.now(), items=await inventory(db,char))
+        if previous_status in legacy155.PENDING and edge[legacy155.KEY]["status"] == "claimed":
+            from app.domains.world import expedition
+            fresh = await inventory(db,char)
+            if "region" in edge:
+                expedition.refresh(fresh, edge)
+            else:
+                edge["stock"] = stock(fresh)
+        raw["revision"] = raw.get("revision", 0) + 1
+        char.narrative = raw
+        await db.commit()
+        return
     if edge is not None:
         edge.pop("battleOutcome153", None)
+        edge.pop(legacy155.KEY, None)
     now = int(time.time())
     if not edge:
         check(raw.get("room","izba") == "izba", "Поднимись в сруб")
@@ -591,8 +611,12 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
     elif "region" in edge:
         from app.domains.world import expedition
         expedition.restore_scene(edge)
+        was_fighting = bool(edge.get("foe"))
         await expedition.advance(db,char,raw,edge,action)
         if raw.get("edge"):
+            if not edge.get("foe") and (action.startswith("path:") or (was_fighting and action == "strike")):
+                loc = "road:" + expedition.regions[edge["region"]]["id"]
+                await legacy155.offer(db, char, raw, edge, loc=loc, event=edge.get("encounter"), now=life153.now())
             expedition.store_scene(edge)
     elif action == "home":
         await finish(db,char,raw,edge)
@@ -614,6 +638,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
         event = random.choices(available,weights=[e["weight"] * (2 if e["id"] in stages else 1) for e in available])[0]
         edge["visited"].append(event["id"])
         edge.update(event=event["id"], notice="")
+        await legacy155.offer(db, char, raw, edge, loc="trail:"+edge["area"], event=event["id"], now=life153.now())
     if before is not None:
         totals = journey_vitals(edge, before, char, defeated=not raw.get("edge") and raw["return_summary"]["defeated"])
         if totals is not None and not raw.get("edge"):
