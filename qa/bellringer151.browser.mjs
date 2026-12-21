@@ -133,16 +133,27 @@ try{
    // Toggle light mode and restore when not recording, keeping the live
    // recording continuous. A fresh entry must not replay old commands.
    if(!record){
-    const pre=posted.length,saved=await fetchState();
+    const pre=posted.length,preArt=requested.length,saved=await fetchState();
     await samples();
+    // Give each quality mode a fresh document. CDP media feature updates are
+    // not guaranteed to notify an already mounted MediaQueryList in headless
+    // Chromium; moreover the existing overload downgrade is document-sticky.
     await page.emulateMedia({reducedMotion:"reduce"});
-    await page.locator('.combat-stage[data-quality138="light"] .fallback-beast').waitFor();
-    assert.equal(await both.count(),0);
     await entry();
+    assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches),true);
+    const light=page.locator('.combat-stage[data-quality138="light"] .fallback-beast');
+    await light.waitFor();
+    await light.evaluate(async image=>{await image.decode();if(!image.naturalWidth)throw Error("Missing Bellringer fallback image");});
+    assert.equal(await page.locator(".combat-stage-host canvas").count(),0);
+    assert.equal(requested.length,preArt,"light re-entry must not request the optional atlas");
     assert.equal(posted.length,pre);
     assert.deepEqual(await fetchState(),saved);
     await page.emulateMedia({reducedMotion:"no-preference"});
+    await entry();
+    assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches),false);
     await both.waitFor();
+    assert.equal(posted.length,pre);
+    assert.deepEqual(await fetchState(),saved);
     assert.ok(!/^(hurt|stun|transition|heavy|incoming)/.test(await both.getAttribute("data-bell-clip151")??""));
    }
   }
