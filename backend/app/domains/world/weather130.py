@@ -85,7 +85,7 @@ def opening(scene):
 
 def open_scene(edge, region, scene, air):
     edge.update({SCENE: {"id": scene["id"], "region": region, "weather": air.weather,
-                        "visited": len(edge.get("visited", ()))}, "weatherUsed130": True})
+                        "visited": len(edge.get("visited", ()))}, "weatherUsed130": True, "notice": ""})
 
 
 def available(scene, edge):

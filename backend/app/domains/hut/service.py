@@ -361,7 +361,7 @@ class HutService:
         server_phase, server_day, countdown = compute_msk_cycle()
         import time as clock
         from app.domains.hut.hearth import public
-        from app.domains.hut.stores import allowance
+        from app.domains.hut.stores import allowance, bulk_deposit_totals
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
@@ -383,6 +383,9 @@ class HutService:
                 "peddler_stock": dict(hut.peddler_stock or {}),
                 "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053")},
                 "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
+                "bulk_deposit_materials": bulk_deposit_totals(i for i in char.items if i.hut_id == char.hut_id) if (
+                    char.onboarding_step >= 5 and resident_location(char)[1]
+                ) else {},
                 "hearth": public(hut.world_flags or {}, int(clock.time())),
                 "max_players": snapshot.balance.hut.max_players,
             },

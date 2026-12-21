@@ -34,7 +34,7 @@
 .travel094 .event095::after{content:"";position:absolute;inset:auto 0 0;height:52%;pointer-events:none;z-index:-1;background:linear-gradient(transparent,#13120d95 43%,#13120de6 83%)}
 .event095-story{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:6px;width:100%;padding:5px 7px;text-shadow:0 2px 5px #000}
 .travel094 .event095 h2{font-size:clamp(17px,5vw,25px);color:#ffebc5;margin:0;overflow-wrap:normal;hyphens:none}
-.hearth .forest.travel094 .event095-story p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:clamp(14px,3.9vw,16px)/1.28 Georgia,serif;margin:3px 0 0}
+.hearth .forest.travel094 .event095-story>div>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:clamp(14px,3.9vw,16px)/1.28 Georgia,serif;margin:3px 0 0}
 .travel094 .mire-clue-preview{font-size:12px;padding:0 4px;margin:2px 0 0;width:max-content;background:#16160fdc}
 .travel094 .mire-clue-preview img{height:20px;width:20px}
 .travel094-deck{width:100%;max-width:600px;justify-self:center;display:grid;gap:4px;padding-top:4px;min-height:0}
@@ -188,3 +188,20 @@
 
 .travel146-points{display:grid;gap:.32rem}
 .travel146-points h4{margin:.35rem 0;font-size:.9rem}
+
+/* The stage stays compact; full paragraphs open in the same game reader. */
+.travel153-result{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center}
+.travel153-result>span,.travel153-result>.expedition-scene-text{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+ white-space:pre-line;overflow-wrap:anywhere;min-width:0;
+}
+.hearth .travel153-read.travel094-bag{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;
+ min-width:44px;min-height:44px;font:700 9px/1 system-ui,sans-serif;
+}
+.travel153-read svg{width:18px;height:18px}
+.travel153-reader{
+ --trail-bottom:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px));
+}
+.event095-full{font:clamp(15px,4.2vw,17px)/1.52 Georgia,serif;padding-inline:4px 8px;touch-action:pan-y}
+.event095-full p{margin:0 0 .72em;white-space:pre-wrap;overflow-wrap:anywhere}

@@ -3,6 +3,7 @@ import {markTravel137} from "../lifecycle/departure137";
 import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {TravelIcon} from "./TrailIcon095";
+import {JourneyReading153} from "./JourneyReading153";
 import {Gauge} from "./Artwork";
 import {useGameStore} from "../store/useGameStore";
 import "./travel081.css";
@@ -136,28 +137,14 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
 }){
  const primary=priority??event081Art(id);
  const [failed,setFailed]=useState(false);
- const details=useRef<HTMLDialogElement>(null), opener=useRef<HTMLButtonElement>(null);
- const [flavor,setFlavor]=useState<{label:string;text:string}|undefined>();
- const attempted=useRef(false);
  useEffect(()=>setFailed(false),[primary]);
  const fallbackSafe=background(scene);
- const close=()=>{details.current?.close();opener.current?.focus();};
  return <section className="event081-panel event095" data-event-id={id} aria-label={title||"Событие в пути"}>
   <figure><img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/></figure>
   <div className="event095-story">
    <div>{title&&<h2>{title}</h2>}<p>{description}</p>{sign&&<small className="event095-omen">{sign.split(" · ")[0]}</small>}{children}</div>
-   <button type="button" ref={opener} className="travel094-bag" aria-label="Прочитать описание события" onClick={()=>{
-     if(!attempted.current&&onReadFlavor){attempted.current=true;setFlavor(onReadFlavor());}
-     details.current?.showModal();
-   }}>
-    <TravelIcon name="note"/>
-   </button>
+   <JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>
   </div>
-  <dialog ref={details} className="travel094-kit" aria-label={title?"Описание: "+title:"Описание события"} onCancel={e=>{e.preventDefault();close();}}>
-   <div className="travel094-kit-head"><h3>{title||"Событие в пути"}</h3><button type="button" className="travel094-bag" autoFocus aria-label="Закрыть описание" onClick={close}><TravelIcon name="close"/></button></div>
-   <div className="travel094-kit-scroll event095-full"><p>{description}</p>{sign&&<p className="omen">{sign}</p>}
-    {flavor&&<aside data-road-lore144><strong>{flavor.label}</strong><p>{flavor.text}</p></aside>}</div>
-  </dialog>
  </section>;
 }
 export function ScoutTravel081(){

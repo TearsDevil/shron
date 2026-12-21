@@ -254,6 +254,7 @@ def present(char, edge, *, air=None):
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
                    exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
     if event:
+        visible["notice"] = ""
         if event["id"] in stages:
             chain, step = stages[event["id"]]
             visible["chapter"] = f"{chain['title']} · {step['stage']}/{len(chain['stages'])}"

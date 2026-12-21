@@ -67,6 +67,7 @@ def opening(stage):
 
 def open_scene(edge, region, stage, hint):
     edge[SCENE] = dict(id=stage["id"], region=region, visited=len(edge.get("visited", ())), hint=hint)
+    edge["notice"] = ""
 
 
 def current(raw, edge, region):

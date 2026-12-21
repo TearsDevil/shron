@@ -9,6 +9,7 @@ import {Goods,Gauge,readable} from "./Artwork";
 import {mireOutcomes} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {EventPanel081,event081Art} from "./Travel081";
+import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
 import {Skirmish098} from "./Skirmish098";
 import "./journey094.css";
 
@@ -33,6 +34,7 @@ import {TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
+type FoundItem={code:string;name:string;qty:number;rarity?:string};
 export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId}:{
  edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
@@ -47,14 +49,17 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    origin.current=(kind==="kit"?kitFocus:mapFocus).current;
    setDrawer(kind);
  }
- const [changes,setChanges]=useState<string[]>([]);
- const [found,setFound]=useState<{code:string;name:string;qty:number;rarity?:string}[]>([]);
+ const mode:Mode=e.enemy>0?"enemy":e.event?"event":e.complete||e.mire==="return"?"return":"road";
+ const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
+ const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
+ const currentResult=result?.revision===revision&&result.sceneKey===sceneKey?result:undefined;
+ const changes=currentResult?.changes??[], found=currentResult?.found??[];
  const previous=useRef<{e:JourneyEdge;revision:number}>();
  useEffect(()=>{
    const old=previous.current;
    previous.current={e,revision};
    if(!old||revision===old.revision)return;
-   if(revision!==old.revision+1){setChanges([]);setFound([]);return;}
+   if(revision!==old.revision+1){setResult(undefined);return;}
    const deltas:string[]=[];
    if(e.hp!==old.e.hp)deltas.push("Здоровье "+(e.hp>old.e.hp?"+":"−")+Math.abs(e.hp-old.e.hp));
    if(e.energy!==old.e.energy)deltas.push("Силы "+(e.energy>old.e.energy?"+":"−")+Math.abs(e.energy-old.e.energy));
@@ -64,19 +69,18 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      if(match.length===1&&e.gear?.filter(p=>p.name===g.name).length===1&&match[0].now>g.now)
        deltas.push((g.now===0?"Сломано: ":"Износ: ")+readable(g.name)+(g.now>0?" −"+(match[0].now-g.now):""));
    }
-   const gained:typeof found=[];
+   const gained:FoundItem[]=[];
    for(const [code,item] of Object.entries(e.bag)){
      const delta=item.qty-(old.e.bag[code]?.qty??0);
      if(delta>0)gained.push({...item,code,qty:delta});
    }
-   setChanges(deltas);setFound(gained);
- },[e,revision]);
+   setResult({revision,sceneKey,changes:deltas,found:gained});
+ },[e,revision,sceneKey]);
  useEffect(()=>{
    const node=sheet.current;
    if(drawer&&node&&!node.open)node.showModal();
    if(!drawer&&node?.open){node.close();origin.current?.focus();}
  },[drawer]);
- const mode:Mode=e.enemy>0?"enemy":e.event?"event":e.complete||e.mire==="return"?"return":"road";
  const progress=e.limit&&e.solved!==undefined&& !e.mire?{value:e.solved,max:e.limit}:undefined;
  const step=e.mire==="return"?2:e.mire==="pile"?1:e.mire==="approach"?0:undefined;
  const hazards=[e.sick?"Отравление":null,e.bleed?"Кровотечение":null,e.wounds?"Раны: "+e.wounds:null,e.curse?"Проклятие: "+e.curse:null].filter(Boolean);
@@ -130,8 +134,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </div>
      {goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
-   <div className="travel094-view" key={e.event?.id??e.event?.title??mode}>
-     {mode==="event"&&e.event&&<EventPanel081 key={loreId?loreId+":"+revision:undefined} id={e.event.id}
+   <div className="travel094-view" key={sceneKey}>
+     {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
        onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
@@ -141,7 +145,10 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      {found.length>0&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
      {(hazards.length>0||e.notice||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
        {mode==="return"&&<h3>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":"Маршрут пройден"}</h3>}
-       {e.notice&&<span>{readable(e.notice)}</span>}
+       {e.notice&&(longJourneyText153(e.notice)?<div className="travel153-result">
+         <span>{readable(e.notice)}</span>
+         <JourneyReading153 key={revision+"-"+sceneKey} result title="Итог события" text={readable(e.notice)}/>
+       </div>:<span>{readable(e.notice)}</span>)}
        {!e.notice&&mode==="road"&&!e.paths?.length&&(e.road||e.exhausted)&&<span>{e.exhausted&&e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</span>}
        {(changes.length>0||hazards.length>0)&&<small>{[...hazards,...changes].join(" · ")}</small>}
        {quip&&<small className="shron129-aside">«{quip}»</small>}

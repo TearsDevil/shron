@@ -108,6 +108,7 @@ export interface HutState {
   max_players: number;
   hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number};
   shared_storage: Record<string, number>;
+  bulk_deposit_materials?: Record<string,number>;
   peddler_stock: Record<string, { name: string; stock: number; price_code: string; price_qty: number }>;
   next_floor?:{name:string;cost:Record<string,number>};
   allowance?:{reserve:number;available:number;reason:string;day:string};

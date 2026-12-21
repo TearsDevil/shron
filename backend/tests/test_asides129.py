@@ -61,7 +61,7 @@ async def test_real_route_transactions_offer_reconnect_and_commit_only_story(mon
     char = player(deepcopy(char.narrative))
     opened = survival.present(char, deepcopy(char.narrative["edge"]))
     assert opened["event"]["id"] == "EVT_129_" + scene["id"].upper()
-    assert opened["notice"] == before_edge["notice"]
+    assert opened["notice"] == ""  # A previous encounter result never follows us in.
     assert all(c["stamina_cost"] == 0 for c in opened["event"]["choices"])
     with pytest.raises(HTTPException):
         await survival.advance(db, char, choices123.OPEN)

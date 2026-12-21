@@ -127,3 +127,10 @@
   height:59px;
  }
 }
+
+.oak-modal .chest096 .chest096-bulk-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.oak-modal .chest096 .chest096-bulk-actions button{min-width:0;padding:4px;line-height:1.15;text-align:center}
+.oak-modal .chest096 .chest096-bulk-actions button:disabled{opacity:.55}
+.chest096 .chest096-bulk b{color:#ffe0a6}
+.chest096 .ui096-confirm{max-height:min(65dvh,520px);overflow:auto}
+.chest096 .ui096-confirm p{overflow-wrap:anywhere}
