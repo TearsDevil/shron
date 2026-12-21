@@ -34,6 +34,10 @@ jobs:
           assert f'href="{alias}"' in index and f"url('{alias}')" in index
           assert 'const edge = "";' in (root / "asset-delivery147.js").read_text()
           assert not (root / ".vite/asset-edge147").exists()
+          pilot = (root / "asset-pilot150.js").read_text()
+          items = json.loads(pilot.split("const paths = new Set(", 1)[1].split(");", 1)[0])
+          assert len(items) == 8 and all(x.endswith(".webp") for x in items)
+          assert "shron149-cdn-production.up.railway.app" in pilot
           assert all((root / key).is_file() for key in content)
           print(f"Verified {len(content)} exact local aliases; CDN disabled.")
           PY

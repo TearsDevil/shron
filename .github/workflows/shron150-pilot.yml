@@ -1,0 +1,30 @@
+name: SHR-DEV-150 private graphics pilot
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  graphics-pilot150:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/150-cdn-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          PYTHONPATH=backend python qa/asset_pilot150_security.py
+          node --test qa/assetPilot150.mjs qa/contentAssets147.mjs
+          (cd frontend && npm ci && npm run build)
+          grep -Fq '!frontend/build/asset-pilot150.js' .dockerignore
+          test -f frontend/dist/asset-pilot150.js
+          test ! -f frontend/dist/.vite/asset-edge147
+          npm install --no-save playwright-core
+          CHROME="$(command -v google-chrome)" node qa/assetPilot150.browser.mjs

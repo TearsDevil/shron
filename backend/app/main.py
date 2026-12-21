@@ -154,6 +154,13 @@ if static_dist is not None:
             raise HTTPException(404, "Asset worker unavailable")
         return FileResponse(worker, media_type="application/javascript", headers={"Cache-Control": "no-store"})
 
+    @app.get("/asset-pilot150.js", include_in_schema=False)
+    async def asset_worker150() -> FileResponse:
+        worker = static_dist / "asset-pilot150.js"
+        if not settings.enable_asset_pilot150 or not worker.is_file():
+            raise HTTPException(404)
+        return FileResponse(worker, media_type="application/javascript", headers={"Cache-Control": "no-store"})
+
     @app.get("/")
     async def serve_index():
         if (static_dist / ".vite" / "asset-edge147").is_file():

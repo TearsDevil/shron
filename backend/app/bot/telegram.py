@@ -4,10 +4,11 @@ import asyncio
 import hashlib
 import hmac
 import logging
+import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import AsyncIterator
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from aiogram import Bot
 from aiogram.client.session.aiohttp import AiohttpSession
@@ -22,10 +23,13 @@ from aiogram.types import (
 )
 from aiogram.utils.token import TokenValidationError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
+from fastapi.responses import JSONResponse
 
+from app.bot.asset_pilot150 import invite_matches, issue_claim, valid_claim
 from app.bot.notifier import build_launch_keyboard
 from app.core.config import settings
+from app.domains.auth.telegram import verify_telegram_init_data
 
 logger = logging.getLogger("skhron.bot")
 router = APIRouter()
@@ -103,6 +107,23 @@ class TelegramLaunch:
         if command != "/start":
             return
 
+        parts = message.text.split(maxsplit=1)
+        if len(parts) == 2 and parts[1].startswith("gfx_"):
+            sender = message.from_user
+            if (not settings.enable_asset_pilot150 or sender is None or sender.id != message.chat.id
+                    or not invite_matches(parts[1][4:], int(time.time()))):
+                return
+            url = urlsplit(self.url)
+            params = dict(parse_qsl(url.query))
+            params["asset150"] = issue_claim(settings.bot_token, sender.id)
+            launch_url = urlunsplit(url._replace(query=urlencode(params)))
+            await self.bot.send_message(
+                chat_id=sender.id,
+                text="Тест графики. Открой игру и нажми «CDN-тест». Обычная кнопка «Играть» не включает тест.",
+                reply_markup=build_launch_keyboard(launch_url),
+            )
+            return
+
         keyboard = build_launch_keyboard(self.url)
         banner = self.assets / "shron-welcome.jpg" if self.assets is not None else None
         if banner is not None and banner.is_file():
@@ -159,6 +180,21 @@ async def launch_status(request: Request) -> dict:
         "welcome_ready": telegram.webhook_ready,
         "logo_status": telegram.logo_status,
     }
+
+
+class AssetPilotRequest(BaseModel):
+    claim: str = Field(max_length=80)
+    init_data: str = Field(max_length=8192)
+
+
+@router.post("/api/telegram/asset-pilot150", include_in_schema=False)
+async def permit_asset_pilot(body: AssetPilotRequest) -> JSONResponse:
+    if not settings.enable_asset_pilot150 or not body.claim:
+        raise HTTPException(404)
+    identity = verify_telegram_init_data(body.init_data, settings.bot_token)
+    if not valid_claim(settings.bot_token, identity["tg_id"], body.claim):
+        raise HTTPException(403)
+    return JSONResponse({"allowed": True}, headers={"Cache-Control": "no-store"})
 
 
 @router.post(WEBHOOK_PATH, include_in_schema=False)

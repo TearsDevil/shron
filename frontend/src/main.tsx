@@ -32,3 +32,11 @@ if(!import.meta.env.DEV&&"serviceWorker" in navigator){
  if(document.readyState==="complete")void sync().catch(()=>{});
  else addEventListener("load",()=>void sync().catch(()=>{}),{once:true});
 }
+
+// Only signed test launches pay for the extra module, API request and registration.
+const assetPilot150 = new URLSearchParams(location.search).get("asset150");
+if (!import.meta.env.DEV && assetPilot150 && /^[0-9]{10}\.[0-9a-f]{64}$/.test(assetPilot150)) {
+  const open = () => void import("./assetPilot150").then(m => m.startAssetPilot150(assetPilot150)).catch(() => {});
+  if(document.readyState === "complete") open();
+  else addEventListener("load", open, {once:true});
+}
