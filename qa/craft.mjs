@@ -188,6 +188,7 @@ try {
   await shot("create");
   for(let i=0;i<2;i++)await page.getByRole("button",{name:"Продолжить",exact:true}).click();
   await page.getByText("Начать историю").click();
+  await page.locator('button[data-goal-fixture141="stove"]').click();
   await page.getByText("«Где я?»").waitFor();await shot("story");
   // Reload only after the server has acknowledged the choice.
   const answer=page.waitForResponse(r=>r.url().endsWith("/v030/command") && r.request().method()==="POST");
@@ -215,7 +216,14 @@ try {
       i--;
       continue;
     }
-    const button=page.locator(".story-panel button,footer button").first();
+    const firstMap=page.getByRole("dialog",{name:"Живая карта долины"});
+    const departure=firstMap.locator('[data-map-action="depart-first142"]');
+    if(await firstMap.isVisible()){
+      await departure.click();
+      await page.locator(".forest").waitFor();
+      continue;
+    }
+    const button=page.locator("[data-goal-dialogue141] button,footer button.primary").first();
     await button.waitFor();
     const label=await button.innerText();
     console.log(label);
@@ -223,6 +231,7 @@ try {
     if(label.includes("Осмотреть верстак"))await shot("tools");
     if(label.includes("Искать ключ"))await shot("fire");
     await button.click();
+    if(label.includes("Открыть карту")){await departure.click();await page.locator(".forest").waitFor();}
     await page.waitForFunction(()=>!document.querySelector(".story-panel button:disabled,footer button:disabled"));
   }
   await page.locator(".home").waitFor();

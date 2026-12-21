@@ -6,7 +6,7 @@ export type Objective141={id:string;where:string;action:string;why:string;kind:K
 type Facts={
  done:boolean;stage:number;room:string;
  action?:string;target?:string;label?:string;
- dialogue?:unknown;
+ dialogue?:unknown; opening142?:boolean; guide142?:boolean; dialogueId142?:string;
  edge?:{title?:string;complete?:boolean;exhausted?:boolean;enemy:number;event?:unknown;mire?:string;paths?:unknown[];road?:boolean};
  mireStory?:{canOpen:boolean};ridgeStory?:{canOpen:boolean};mire?:{stage:string};
  chronicleBook?:ChronicleProjection097;
@@ -15,6 +15,16 @@ const prologueReasons:Record<number,string>={
  1:"Согреться и оглядеться.",2:"Согреть избу до ночи.",3:"Найти ключ к нижнему ярусу.",
  4:"Открыть доступ к мастерской.",5:"Подготовить первое оружие.",6:"Подготовить избу к ночи.",
  7:"Убрать припасы в укрытие.",8:"Пережить ночь у очага."
+};
+const guidance142:Record<string,string>={
+ stove_inspected:"Проверь, не остались ли угли.",
+ tinder_collected:"Сухая лучина займётся первой.",
+ firewood_collected:"Без дров лучина сгорит впустую.",
+ stove_lit:"Лучина и дрова уже при тебе.",
+ hatch_unlocked:"Ключ ведёт в мастерскую.",
+ workbench_inspected:"Здесь можно собрать первое оружие.",
+ first_weapon_crafted:"Собери дубину на верстаке.",
+ first_weapon_equipped:"Дубина в сумке не защищает. Возьми её в руку.",
 };
 const names:Record<string,string>={stove:"Изба · печь",chest:"Изба · сундук",door:"Изба · дверь",south_east:"Изба · поленница",
  hatch_stand:"Изба · люк",stairs:"Сырая клеть · лестница",workbench:"Сырая клеть · верстак"};
@@ -44,7 +54,10 @@ export function objective141(s:Facts|undefined):Objective141|undefined{
   return {id:"travelling",where,action:"Продолжить путь",why:s.done?"Выбрать следующий шаг.":"Отыскать ключ старосты.",kind:"trail",target:e.road?"path":undefined};
  }
  if(!s.done){
-  const why=prologueReasons[s.stage]??"Продолжить начатый шаг.";
+  if(s.opening142)return {id:"approach_stove142",where:"Изба · печь",action:"Подойти к печи",why:"У очага ждёт Борислав.",kind:"fixture",target:"stove"};
+  const why=(s.guide142&&s.action?guidance142[s.action]:undefined)??prologueReasons[s.stage]??"Продолжить начатый шаг.";
+  if(s.guide142&&s.action==="depart"&&!s.dialogue)return {id:"depart",where:"Карта · Заросшая опушка",
+   action:"Найти ключ старосты",why:"Начни поиски у телеги.",kind:"map",mapId:"overgrown_edge"};
   if(s.dialogue)return {id:"prologue-dialogue",where:s.room==="cellar_1"?"Сырая клеть":"Изба",action:s.stage===8?"Ответить на угрозу":"Выслушать Борислава",why,kind:"dialogue"};
   if(s.action&&s.label)return {id:s.action,where:names[s.target??""]??"Изба",action:s.label,why,kind:"fixture",target:s.target};
   return;
