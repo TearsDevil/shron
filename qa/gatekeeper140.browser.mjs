@@ -69,12 +69,13 @@ try{
  const entry=async()=>{
   await page.goto(origin,{waitUntil:"domcontentloaded"});
   const section=page.locator(".mire-shell");
-  try{await section.waitFor({timeout:2600});}
-  catch{
-   await page.locator(".home .map").click();
+  const map=page.locator(".home .map");
+  await section.or(map).first().waitFor();
+  if(!await section.isVisible()){
+   await map.click();
    await page.getByRole("button",{name:/Хозяин( мёртвой гати| Гнилой Топи)/i}).click();
-   await section.waitFor();
   }
+  await section.waitFor();
  };
  const waitState=state=>page.locator(`.mire-shell[data-status="${state.status}"][data-revision="${state.revision}"]`).waitFor();
  const click=async(hook,action)=>{
