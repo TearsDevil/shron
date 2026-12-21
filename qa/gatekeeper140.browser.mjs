@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import {mkdirSync,mkdtempSync,writeFileSync,rmSync} from "node:fs";
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {chromium,request} from "playwright-core";
@@ -16,6 +16,10 @@ assert.equal(db.pathname,"/shron_release064_tech_gate140");
 assert.equal(new URL(origin).hostname,"127.0.0.1");
 const atlas=process.env.SHRON_VERIFY_GATE140==="1";
 const output=process.env.SHRON_RECORD_GATE140;
+const pageWidths=atlas?JSON.parse(readFileSync("frontend/public/assets/live140/foe.json","utf8")).pages.map(p=>{
+ const b=readFileSync("frontend/public/assets/live140/"+p.src);
+ return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)].join("x");
+}):[];
 if(output)mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME??"/usr/bin/chromium",headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const api=await request.newContext({baseURL:origin});
@@ -142,11 +146,13 @@ try{
  }
  assert.deepEqual([...phases],[1,2,3]);assert.equal(s.status,"decision",JSON.stringify(s));assert.equal(s.trophy.status,"earned");
  if(atlas){
+  await page.locator('.combat-stage-host[data-gate-clip140="fall"]').waitFor();
+  await page.waitForFunction(dims=>new Set(window.gateSamples.filter(row=>row[0]==="fall"&&dims.includes(row[2]+"x"+row[3])).map(row=>row[1])).size>=2,pageWidths);
   const finalRows=await page.evaluate(()=>window.gateSamples);
   for(const row of finalRows)motion.set(row.join("|"),row);
   // New atlas pages are larger than the old 512px poses. Require distinct
   // source cells for each phase and actual Canvas paints of the fall.
-  const real=[...motion.values()].filter(r=>r[2]>512||r[3]>512);
+  const real=[...motion.values()].filter(r=>pageWidths.includes(r[2]+"x"+r[3]));
   for(const phase of [1,2,3]){
    const pattern=phase===1?/^(idle|ready|heavy|incoming|guard)$/:new RegExp(`^(idle|ready|heavy|incoming|guard)${phase}$`);
    assert.ok(new Set(real.filter(r=>pattern.test(r[0])).map(r=>r[1])).size>=2,`phase ${phase} atlas did not paint multiple cells`);
