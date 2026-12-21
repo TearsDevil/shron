@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.domains.auth.telegram import decode_session_token
 from app.domains.hut.service import HutService
+from app.domains.world import map_presence154
 from app.models.game import Character
 from app.ws.manager import ws_manager
 router = APIRouter(tags=["websocket"])
@@ -39,6 +40,15 @@ async def hut_websocket_endpoint(
         hut_id = char.hut_id
         char_id = char.id
     active_sid = await ws_manager.connect(hut_id, char_id, websocket)
+    last_map_request = 0.0
+
+    async def publish_map(*, force=False, only=False):
+        async with AsyncSessionLocal() as db:
+            await map_presence154.try_publish(
+                db, hut_id, force_char=char_id if force else None,
+                session_id=active_sid if force else None, only_recipient=only,
+            )
+
     try:
         online_ids = await ws_manager.get_online_char_ids(hut_id)
         async with AsyncSessionLocal() as db:
@@ -50,6 +60,7 @@ async def hut_websocket_endpoint(
         await ws_manager.send_personal(hut_id, char_id, "LETTERS", {"lines":lines}, session_id=active_sid)
         if me_public is not None and str(char_id) in await ws_manager.get_online_char_ids(hut_id):
             await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
+        await publish_map(force=True)
         while True:
             event = await asyncio.wait_for(websocket.receive(), timeout=40)
             if event["type"] == "websocket.disconnect":
@@ -61,11 +72,19 @@ async def hut_websocket_endpoint(
             msg = json.loads(raw)
             msg_type = msg.get("type") if isinstance(msg, dict) else None
             if msg_type == "PING":
-                if ws_manager.visibility(hut_id, char_id, active_sid, msg.get("hidden") is True):
+                hidden = msg.get("hidden") is True
+                changed = ws_manager.visibility(hut_id, char_id, active_sid, hidden)
+                if changed:
                     await ws_manager.broadcast_hut(hut_id,"PRESENCE",{
                         "id":str(char_id),"away":ws_manager.away(hut_id,char_id)
                     },exclude_char_id=char_id)
                 await ws_manager.send_personal(hut_id, char_id, "PONG", {}, session_id=active_sid)
+                stamp = time.monotonic()
+                force = not hidden and msg.get("map") is True and stamp - last_map_request >= 1
+                if force:
+                    last_map_request = stamp
+                if changed or force:
+                    await publish_map(force=force, only=not changed)
     except (TimeoutError, ValueError, KeyError):
         try:
             await websocket.close(code=4408)
@@ -74,4 +93,8 @@ async def hut_websocket_endpoint(
     except WebSocketDisconnect:
         pass
     finally:
+        count = len(await ws_manager.get_online_char_ids(hut_id))
+        was_away = ws_manager.away(hut_id, char_id)
         await ws_manager.close_session(hut_id, char_id, active_sid)
+        if count != len(await ws_manager.get_online_char_ids(hut_id)) or was_away != ws_manager.away(hut_id, char_id):
+            await publish_map()

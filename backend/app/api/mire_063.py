@@ -19,6 +19,7 @@ from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
 from app.domains.world import hunt087, life153, mire063 as story, mire060, mire145, ridge067, survival
 from app.domains.hut.service import publish_resident
+from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v063/mire", include_in_schema=False)
@@ -376,6 +377,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     require(body.revision==s["revision"],"Сверь состояние расследования")
     require(not raw.get("edge"),"Сначала заверши действующий поход")
     require(not ridge067.away(raw),"Сначала вернись с Сухого Кряжа")
+    map_before = map_presence154.position(char)
     before = set(s["chronicle"])
     action = body.action
     if s["status"] == "combat":
@@ -439,4 +441,6 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     await db.commit()
     if action in {"investigate","resume","home"}:
         await publish_resident(db, char)
+    elif map_before != map_presence154.position(char):
+        await map_presence154.try_publish(db, char.hut_id)
     return display(char,s,await owned(db,char.id),draining=draining,applied=True)

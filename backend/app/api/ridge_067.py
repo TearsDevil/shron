@@ -16,6 +16,7 @@ from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.world import hunt087, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.domains.hut.service import publish_resident
+from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v067/ridge", include_in_schema=False)
@@ -247,6 +248,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     require(body.revision==s["revision"],"Сверь состояние Кряжа")
     require(not raw.get("edge") and not mire063.away(raw),"Сначала заверши действующий поход")
     action = body.action
+    map_before = map_presence154.position(char)
     bell_visual = None
     if mode == "drain":
         require(s["step"] != "complete" and action != "depart","Новые походы на Кряж остановлены")
@@ -453,6 +455,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     await db.commit()
     if action in {"depart","resume","home"}:
         await publish_resident(db, char)
+    elif map_before != map_presence154.position(char):
+        await map_presence154.try_publish(db, char.hut_id)
     response = view(s,await owned(db,char.id),char=char,applied=True,mode=mode)
     if bell_visual:
         response["bellTurn"] = bell_visual

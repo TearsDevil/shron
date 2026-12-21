@@ -131,3 +131,12 @@
 .world146-points{width:100%;display:grid;gap:.22rem}
 .world146-points h4{margin:.25rem 0;color:#e4cc97;font-size:.86rem}
 .world146-points summary{cursor:pointer;min-height:44px;padding:.6rem .24rem;box-sizing:border-box}
+
+/* Optional accepted landmark art sits below route controls; missing art leaves the existing pin. */
+.world102__landmarks{position:absolute;inset:0;pointer-events:none}
+.world102__landmarks img{position:absolute;object-fit:contain;opacity:0;filter:saturate(.94) brightness(1.13) drop-shadow(0 1px 2px #071a1370)}
+.world102__landmarks img[data-ready=true]{opacity:1}
+.world079__map[data-world-part=night] .world102__landmarks img{filter:saturate(.73) brightness(.77) drop-shadow(0 1px 2px #071a1370)}
+.world079 .world093__point[data-landmark=true] .world079__marker{width:26px;height:26px;box-shadow:none;background:none;filter:none}
+.world079 .world093__point[data-landmark=true] .world079__marker:before{display:none}
+.world079 .world093__point[data-landmark=true] .world079__marker:after{inset:23px 0 auto}

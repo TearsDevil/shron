@@ -117,3 +117,15 @@ node_modules/
 !/frontend/public/assets/live151/foe-0.webp
 !/frontend/public/assets/live151/foe-1.webp
 !/frontend/public/assets/live151/foe-2.webp
+
+# SHR-DEV-154: only six explicitly approved map WebPs.
+!/frontend/public/assets/102-private/
+/frontend/public/assets/102-private/*
+!/frontend/public/assets/102-private/map/
+/frontend/public/assets/102-private/map/*
+!/frontend/public/assets/102-private/map/01_chernolesye.webp
+!/frontend/public/assets/102-private/map/02_abandoned_graveyard.webp
+!/frontend/public/assets/102-private/map/03_dead_village.webp
+!/frontend/public/assets/102-private/map/04_stone_boundary.webp
+!/frontend/public/assets/102-private/map/05_drowned_watermill.webp
+!/frontend/public/assets/102-private/map/06_root_rift.webp

@@ -171,6 +171,8 @@ async def publish_resident(db: AsyncSession, char: Character) -> None:
         char.hut_id, "PLAYER_UPDATED", serialize_character_public(char, online_ids, equipment.get(char.id)),
         exclude_char_id=char.id,
     )
+    from app.domains.world import map_presence154
+    await map_presence154.try_publish(db, char.hut_id)
 
 
 def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
