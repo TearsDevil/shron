@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field, ValidationError
 from fastapi.responses import JSONResponse
 
 from app.bot.asset_pilot150 import invite_matches, issue_claim, valid_claim
+from app.bot.feedback151 import feedback_invite
 from app.bot.notifier import build_launch_keyboard
 from app.core.config import settings
 from app.domains.auth.telegram import verify_telegram_init_data
@@ -124,7 +125,7 @@ class TelegramLaunch:
             )
             return
 
-        keyboard = build_launch_keyboard(self.url)
+        keyboard = build_launch_keyboard(self.url, feedback=feedback_invite(settings.feedback_telegram_url))
         banner = self.assets / "shron-welcome.jpg" if self.assets is not None else None
         if banner is not None and banner.is_file():
             await self.bot.send_photo(

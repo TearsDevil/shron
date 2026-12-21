@@ -14,19 +14,13 @@ from app.models.game import Character, User
 logger = logging.getLogger("skhron.bot")
 
 
-def build_launch_keyboard(url: str) -> InlineKeyboardMarkup | None:
+def build_launch_keyboard(url: str, *, feedback: str = "") -> InlineKeyboardMarkup | None:
     if not url:
         return None
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="Играть",
-                    web_app=WebAppInfo(url=url),
-                )
-            ]
-        ]
-    )
+    rows = [[InlineKeyboardButton(text="Играть", web_app=WebAppInfo(url=url))]]
+    if feedback:
+        rows.append([InlineKeyboardButton(text="Оставить отзыв", url=feedback)])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 async def notify_hut_players(

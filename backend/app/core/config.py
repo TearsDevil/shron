@@ -32,6 +32,7 @@ class Settings(BaseSettings):
 
     bot_token: str = ""
     webapp_url: str = ""
+    feedback_telegram_url: str = ""
     init_data_ttl_seconds: int = 86400
     enable_asset_pilot150: bool = True
 

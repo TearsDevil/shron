@@ -26,6 +26,7 @@ from app.api.ridge_067 import router as ridge_067_router
 from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
+from app.bot.feedback151 import feedback_invite
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
 from app.core.static_assets import BuildAssets, client_cache_policy
@@ -163,9 +164,14 @@ if static_dist is not None:
 
     @app.get("/")
     async def serve_index():
-        if (static_dist / ".vite" / "asset-edge147").is_file():
+        pilot147 = (static_dist / ".vite" / "asset-edge147").is_file()
+        feedback = feedback_invite(settings.feedback_telegram_url)
+        if pilot147 or feedback:
             from fastapi.responses import HTMLResponse
-            index = (static_dist / "index.html").read_text(encoding="utf-8").replace(
-                '<html lang="ru">', '<html lang="ru" data-asset-edge147="on">', 1)
+            index = (static_dist / "index.html").read_text(encoding="utf-8")
+            if pilot147:
+                index = index.replace('<html lang="ru">', '<html lang="ru" data-asset-edge147="on">', 1)
+            if feedback:
+                index = index.replace("</head>", f'<meta name="shron-feedback" content="{feedback}">\n</head>', 1)
             return HTMLResponse(index)
         return FileResponse(static_dist / "index.html")

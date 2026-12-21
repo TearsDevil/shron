@@ -1,5 +1,6 @@
 type TelegramWebApp = {
   initData: string;
+  openTelegramLink?: (url:string) => void;
   platform: string;
   isVersionAtLeast(version: string): boolean;
   ready(): void;

@@ -1,3 +1,4 @@
+import {telegramWebApp} from "../telegram";
 import {ChapterGoal145,ChapterNotes145} from "../mire063/MireChapter145";
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {useGameStore} from "../store/useGameStore";
@@ -162,6 +163,7 @@ export function ChronicleBookModal(){
  const cover=actual==="forest"?"/assets/042/bg_forest_camp.webp":marks[chapterId as keyof typeof marks]?.art??marks.hearth.art;
  const pageName=bookmarks.find(([id])=>id===chapter)?.[2]??tools.find(([id])=>id===chapter)?.[1]??"Летопись";
  const count=entries.length;
+ const feedback=document.querySelector<HTMLMetaElement>('meta[name="shron-feedback"]')?.content;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
  function turn(id:Page){if(id==="bestiary"){previous.current=chapter;chooseEnemy(undefined);}setChapter(id);}
  return <dialog ref={ref} className="chronicle-book chron097-book" data-art101="chronicle" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
@@ -187,6 +189,12 @@ export function ChronicleBookModal(){
             onClick={()=>{close();facts.followGoal?.();}}>К цели</GameButton></>
         :<><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></>}</div>
       </section>
+      {feedback&&/^https:\/\/t\.me\/\+[A-Za-z0-9_-]{8,64}$/.test(feedback)&&
+       <GameButton className="chron097-action" data-feedback151 onClick={()=>{
+        const app=telegramWebApp();
+        if(app?.openTelegramLink) app.openTelegramLink(feedback);
+        else window.open(feedback,"_blank","noopener,noreferrer");
+       }}>Оставить отзыв в Telegram</GameButton>}
       {facts?.projection.discovery&&<div className="chron097-latest-fate" data-story-discovery-122><Sigil kind="spark"/><span>{facts.projection.discovery}</span></div>}
       {!!facts?.projection.relationships?.length&&<div className="chron097-latest-fate" data-resident-relations-124>
        <Sigil kind="spark"/><details><summary>Отношения в избе</summary>
