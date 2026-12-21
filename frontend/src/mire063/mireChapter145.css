@@ -1,0 +1,18 @@
+.mire145-goal { margin:.4rem 0; overflow-wrap:anywhere; }
+.mire145-notes details,.mire145-preparation { margin:.4rem 0; }
+.mire145-notes summary,.mire145-preparation summary {
+ min-height:44px;
+ align-content:center;
+ color:#f1d59d;
+ cursor:pointer;
+ line-height:1.35;
+}
+.mire145-notes details details { margin-inline-start:.5rem; }
+.mire145-turns,.mire145-clues { list-style:none; padding:0; }
+.mire145-turns li,.mire145-tasks li,.mire145-clues li { margin-block:.45rem; line-height:1.4; overflow-wrap:anywhere; }
+.mire145-turns p,.mire145-tasks p,.mire145-clues p { margin:.15rem 0 .45rem; }
+.mire145-tasks [data-progress="later"] { color:#bbab94; }
+.mire145-tasks [aria-current="step"] strong { color:#f1d59d; }
+.mire145-dialogue { margin-block:.65rem; }
+.mire145-dialogue .mire-step { min-height:44px; }
+.mire145-dialogue .mire-step>span { grid-column:1 / -1; }

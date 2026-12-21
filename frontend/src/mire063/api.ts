@@ -9,11 +9,23 @@ const statuses=["locked","available","investigation","prepare","combat","afterma
 export type StoryStatus=typeof statuses[number];
 export type Choice={id:string;label:string};
 export type Evidence={id:string;name:string;text?:string;icon?:string;benefit?:string;found:boolean};
+export type MireTask145 = {id:string;number:number;title:string;summary:string;status:"complete"|"current"|"later"};
+export type MireTurn145 = {speaker:string;text:string};
+export type MireChapter145 = {
+ tasks:MireTask145[];
+ clues:{id:string;title:string;text?:string;found:boolean}[];
+ current?:Pick<MireTask145,"id"|"number"|"title"|"summary">;
+ completed?:boolean;
+ dialogue?:{id:string;speaker:string;turns:MireTurn145[];choices:Choice[];answer?:string};
+ prepared?:string[];
+ archive?:{id:string;speaker:string;turns:MireTurn145[]}[];
+};
 export type Mire={
  vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
  choices:Choice[];objective:string;note:string;activeEnemy?:string;decision?:string;rewardStatus:string;
  recoverySeconds?:number;atHut?:boolean;bossDiscovered?:boolean;readyForNext?:boolean;commandApplied?:boolean;trophy?:{code:string;name:string;status:string};
  discovery?:string;knowledge?:string;epilogue?:string;decisionLabel?:string;combat?:Battle;bossPhase?:{number:number;label:string};chronicle:string[];
+ chapter145?:MireChapter145;
  episodeData?:{title:string;text:string;scene?:string};evidence?:Evidence[];episodes?:{id:string;title:string}[];
 };
 export type CommandOptions={itemId?:string;itemIds?:string[]};

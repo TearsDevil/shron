@@ -625,7 +625,10 @@ export function MobileShell030() {
       const art=world093StoryArt[area];
       const open=area==="mire"?!!state.mireStory?.canOpen:!!state.ridgeStory?.canOpen;
       const prereq=area==="mire"?"Завершить поручение Борислава у старой гати":"Завершить расследование в Топи и доложить Бориславу";
-      destinations.push({id:art.id,title:art.label,goal:storyPoint===art.id,image:art.cardArt,via:art.via,requirements:[{label:prereq,met:open}]});
+      const inquiry=area==="mire"&&open?state.chronicleBook?.chapter145?.current:undefined;
+      destinations.push({id:art.id,title:art.label,goal:storyPoint===art.id,image:art.cardArt,via:art.via,
+        ...(inquiry?{intro:`Дело ${inquiry.number}/8 · ${inquiry.title}`,details:[inquiry.summary]}:{}),
+        requirements:[{label:prereq,met:open}]});
     }
     roads.regions.forEach((place,index)=>{
       const art=world093Routes[place.name]??{id:"road-"+index,label:place.name,x:.34+(index%3)*.15,y:.24+(index%5)*.11,
@@ -650,7 +653,9 @@ export function MobileShell030() {
       ].filter((line):line is string=>!!line);
       destinations.push({
         id:art.id,title:place.name,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,
-        intro:art.short,danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
+        intro:legacyMire&&state.chronicleBook?.chapter145?.current
+          ?`Дело ${state.chronicleBook.chapter145.current.number}/8 · ${state.chronicleBook.chapter145.current.title}`:art.short,
+        danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:art.via,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
@@ -753,7 +758,7 @@ export function MobileShell030() {
         </details>)}</>}
       secondary={resident.id==="elder"&&state?.mire?{label:"Поговорить о старой гати",action:()=>{showResidentTalk(undefined);fail("");showMireTalk(true);}}:undefined}/>}
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
-      mire={state.mire} voices={<><VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>
+      mire={state.mire} current={state.chronicleBook?.chapter145?.current} voices={<><VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>
       {state.residents124?.some(r=>r.id==="elder")&&<button type="button" disabled={busy}
         onClick={()=>{showMireTalk(false);openResident("elder",false);}}>Личный разговор</button>}</>} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);openWorldMap(world093Routes["Гнилая топь"]?.id)}}

@@ -18,7 +18,7 @@ from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import hunt087, mire063 as story, mire060, ridge067, survival
+from app.domains.world import hunt087, mire063 as story, mire060, mire145, ridge067, survival
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v063/mire", include_in_schema=False)
@@ -210,6 +210,8 @@ def display(char, s, items, *, draining, applied=False):
         response["bossPhase"] = combat["enemy"].get("phase")
     if s["rewardStatus"] != "none":
         response["trophy"] = {**story.TROPHY,"status":s["rewardStatus"]}
+    if chapter := mire145.project(char.narrative or {}, s, draining=draining):
+        response["chapter145"] = chapter
     response["viewerId"] = str(char.id)
     return response
 
@@ -358,7 +360,8 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         require(not s["atHut"] and (s.get("battle") or {}).get("status") == "active","Нет активной схватки")
         await combat_step(db,char,s,body,items)
     else:
-        require(action in story.allowed(s,draining=draining,torch=mire060.usable_torch(items)),
+        testimony = action in mire145.options(s, draining)
+        require(testimony or action in story.allowed(s,draining=draining,torch=mire060.usable_torch(items)),
                 "Действие недоступно на этом этапе")
         require(not body.itemId and (not body.itemIds or action=="fight"),"Припасы выбирают перед боем")
         if action in {"investigate","resume","report","claim"}:
@@ -391,6 +394,8 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
                 require(complete_old(char,raw), "Вернись к Бориславу с ремнём со сваи")
                 story.remember(s, "clues", mire060.CLUE_ID)
             story.change(s,action)
+        elif testimony:
+            mire145.select(s, action, draining)
         elif action == "home":
             await home(db,char,s,raw)
         elif action in {"report","claim"}:

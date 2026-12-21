@@ -66,6 +66,11 @@ export function objective141(s:Facts|undefined):Objective141|undefined{
  let row=home[step];
  if(step==="mire_report"&&!s.mireStory?.canOpen&&s.mire?.stage==="debrief")
   row={...row,where:"Изба · Борислав",kind:"elder",mapId:undefined};
+ const inquiry=s.chronicleBook?.chapter145?.current;
+ if(inquiry&&step.startsWith("mire")){
+  // Keep the existing actionable label and target, add the current investigation topic.
+  row={...row,why:`${inquiry.number}/8 · ${inquiry.title}`};
+ }
  if(s.room==="cellar_1"){
   return {id:step,where:"Сырая клеть · лестница",action:"Подняться в избу",why:row.action+".",kind:"fixture",target:"stairs",mapId:row.mapId};
  }
