@@ -12,6 +12,7 @@ type CraftRequest = {
 };
 export type CraftResult = {
   outcome: "SUCCESS" | "FAILED";
+  lost_materials?: readonly string[];
   message?: string;
   quality_breakdown?: { total_q: number };
   item?: InventoryItem;

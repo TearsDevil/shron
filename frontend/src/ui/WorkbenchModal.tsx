@@ -81,8 +81,10 @@ export const WorkbenchModal: React.FC = () => {
       if(result?.outcome==="SUCCESS"){
         setReceipt({item:result.item,text:"Готово · в рюкзаке",quip:onboardingStep===5?remark(viewer,localMoment("craft"),{pool:"gear_crafted"}):undefined});
         setBaseId(null);setBindingId(null);setWorkingId(null);setCatalystId(null);
-      }else if(result){
-        setReceipt({text:result.message||"Сборка не удалась"});
+      }else if(result?.outcome==="FAILED"){
+        const pool=result.lost_materials?.length?"gear_failed_loss":"gear_failed";
+        setReceipt({text:result.message||"Сборка не удалась",
+          quip:onboardingStep===5?remark(viewer,localMoment("craft-failed"),{pool}):undefined});
       }
     }finally{
       setBusy(false);

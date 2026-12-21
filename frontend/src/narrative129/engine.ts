@@ -1,6 +1,11 @@
 import {lines,type Pool} from "./lines.ts";
+import {eventDetails144,replies144} from "./content144.ts";
 
-export type Moment = {pool?:Exclude<Pool,`rare_${string}`>; rare?:Extract<Pool,`rare_${string}`>};
+type ExtraPool144=keyof typeof replies144;
+export type Moment = {
+ pool?:Exclude<Pool|ExtraPool144,`rare_${string}`>;rare?:Extract<Pool,`rare_${string}`>;
+ detail144?:keyof typeof eventDetails144;
+};
 type Recent={id:string;at:number};
 export type Diary={last:number|null; seen:Recent[]; said:Recent[]};
 export const WINDOW_MS=45_000;
@@ -17,17 +22,22 @@ export function normalize(raw:unknown,now:number):Diary {
 }
 /** Only call for a confirmed local action or a fresh opening of a casual dialogue. */
 export function draw(diary:Diary,key:string,moment:Moment,now:number,random=Math.random){
- if(!moment.pool&&!moment.rare || diary.seen.some(x=>x.id===key))return {diary};
+ if(!moment.pool&&!moment.rare&&!moment.detail144 || diary.seen.some(x=>x.id===key))return {diary};
  const next={...diary,seen:[...diary.seen,{id:key,at:now}].slice(-32)};
  if(diary.last!==null&&now-diary.last<WINDOW_MS)return {diary:next};
  const roll=random();
  // One roll: 3% rare when eligible, then 12% ordinary. Never two lines.
  const rare=moment.rare&&roll<.03;
  const pool=rare?moment.rare:roll<(moment.rare ? .15 : .12)?moment.pool:undefined;
- if(!pool)return {diary:next};
- const options=lines[pool].flatMap((line,i)=>{
-  const id=pool+":"+i;return diary.said.some(x=>x.id===id)?[]:[{id,line}];
- });
+ const detail=moment.detail144&&eventDetails144[moment.detail144];
+ // Reading existing event details is opt-in. It shares the same cooldown
+ // and recent IDs as the old quips and gets only one 6% roll per reading.
+ const extras:readonly {id:string;text:string}[]=detail?(roll<.06?detail.lines:[]):
+  (pool?(replies144 as Record<string,readonly {id:string;text:string}[]>)[pool]??[]:[]);
+ const original=pool&&!detail?(lines as Record<string,readonly string[]>)[pool]??[]:[];
+ const options=[...original.map((line,i)=>({id:pool+":"+i,line})),
+  ...extras.map(x=>({id:x.id,line:x.text}))]
+  .filter(item=>!diary.said.some(x=>x.id===item.id));
  if(!options.length)return {diary:next};
  const item=options[Math.floor(random()*options.length)];
  return {diary:{...next,last:now,said:[...diary.said,{id:item.id,at:now}].slice(-32)},line:item.line};

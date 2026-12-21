@@ -1,3 +1,4 @@
+import {itemFlavor144} from "../narrative129/reading144";
 import {useForeground136} from "../lifecycle/foreground136";
 import {wantsEquipment,resetEquipment} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
@@ -287,6 +288,9 @@ export const BagModal: React.FC = () => {
         </div>
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
+        {itemFlavor144(item.template_code)&&<details className="bench-extra" data-item-lore144>
+          <summary>О предмете</summary><p>{itemFlavor144(item.template_code)}</p>
+        </details>}
         {material&&<details className="bench-extra" data-material125><summary>Где найти и куда применить</summary>
           {material.source&&<p>{material.source}</p>}
           {!!material.uses.length&&<p>Рецепты: {material.uses.join(" · ")}</p>}
