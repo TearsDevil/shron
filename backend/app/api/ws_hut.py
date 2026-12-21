@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.domains.auth.telegram import decode_session_token
 from app.domains.hut.service import HutService
-from app.domains.world import map_presence154
+from app.domains.world import coop156, map_presence154
 from app.models.game import Character
 from app.ws.manager import ws_manager
 router = APIRouter(tags=["websocket"])
@@ -49,6 +49,11 @@ async def hut_websocket_endpoint(
                 session_id=active_sid if force else None, only_recipient=only,
             )
 
+    async def publish_coop_presence():
+        if coop156.stories():
+            async with AsyncSessionLocal() as db:
+                await coop156.presence_change(db, char_id)
+
     try:
         online_ids = await ws_manager.get_online_char_ids(hut_id)
         async with AsyncSessionLocal() as db:
@@ -61,6 +66,7 @@ async def hut_websocket_endpoint(
         if me_public is not None and str(char_id) in await ws_manager.get_online_char_ids(hut_id):
             await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         await publish_map(force=True)
+        await publish_coop_presence()
         while True:
             event = await asyncio.wait_for(websocket.receive(), timeout=40)
             if event["type"] == "websocket.disconnect":
@@ -85,6 +91,8 @@ async def hut_websocket_endpoint(
                     last_map_request = stamp
                 if changed or force:
                     await publish_map(force=force, only=not changed)
+                if changed:
+                    await publish_coop_presence()
     except (TimeoutError, ValueError, KeyError):
         try:
             await websocket.close(code=4408)
@@ -98,3 +106,4 @@ async def hut_websocket_endpoint(
         await ws_manager.close_session(hut_id, char_id, active_sid)
         if count != len(await ws_manager.get_online_char_ids(hut_id)) or was_away != ws_manager.away(hut_id, char_id):
             await publish_map()
+            await publish_coop_presence()

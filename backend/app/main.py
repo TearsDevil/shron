@@ -27,6 +27,8 @@ from app.api.ridge_067 import router as ridge_067_router
 from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
+from app.api.coop_156 import router as coop_156_router
+from app.domains.world import coop156
 from app.bot.feedback151 import feedback_invite
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
@@ -46,7 +48,7 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.legacy155_enabled:
+    if settings.legacy155_enabled or coop156.stories():
         await ready()
     await game_data_manager.reload(trigger="startup")
     if settings.game_data_auto_watch:
@@ -67,7 +69,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.3",
+    version="0.8.4",
     lifespan=lifespan,
 )
 
@@ -94,6 +96,7 @@ app.include_router(ridge_067_router)
 app.include_router(voices_072_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
+app.include_router(coop_156_router)
 app.include_router(telegram_router)
 
 
@@ -116,6 +119,10 @@ async def ready() -> dict[str, str]:
             if settings.legacy155_enabled and not await connection.scalar(text(
                     "SELECT to_regclass('public.shron_remains155') IS NOT NULL")):
                 raise HTTPException(503, "Не завершена установка «Наследия погибших»")
+            if coop156.stories() and not await connection.scalar(text(
+                    "SELECT to_regclass('public.shron_coop156') IS NOT NULL AND "
+                    "to_regclass('public.shron_coop_actor156') IS NOT NULL")):
+                raise HTTPException(503, "Не завершена установка совместных историй")
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
     if revision != "0004_bestiary084":

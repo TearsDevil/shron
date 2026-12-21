@@ -1,3 +1,4 @@
+import {CoopInvite156} from "../coop156/CoopInvite";
 import {landmarkBox,world102Enabled} from "./world102Art";
 import {useGameStore} from "../store/useGameStore";
 import {ResidentProfile} from "../community152/ResidentProfile";
@@ -34,7 +35,7 @@ export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
-type Props={visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
+type Props={browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
@@ -53,7 +54,7 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  return result;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false}:Props){
+export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion}:Props){
  const roster=useGameStore(state=>visible&&!firstRoute?state.mapPresence:absentPresence);
  const [profileId,openProfile]=useState<string>();
  const [loadedLandmarks,setLoadedLandmarks]=useState(new Set<string>());
@@ -90,7 +91,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
  },[baseReady,rendererCanStart,visible]);
  const [status,setStatus]=useState<Record<number,{label:string;goal?:string;knownEnemy?:string}>>({});
  useEffect(()=>{
-  if(!visible||active<1||!(active===1?mire.open:ridge.open))return;
+  if(browseRegion||!visible||active<1||!(active===1?mire.open:ridge.open))return;
   const abort=new AbortController();
   const show=(label:string,goal?:string,knownEnemy?:string)=>{if(!abort.signal.aborted)setStatus(old=>({...old,[active]:{label,goal,knownEnemy}}));};
   if(active===1){void request<Mire>("/v063/mire",token,undefined,abort.signal).then(p=>{
@@ -100,7 +101,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    show(p.step==="complete"?"Глава завершена":["decision","report"].includes(p.step)?"Босс побеждён":["tower_prep","battle"].includes(p.step)?"Босс обнаружен":"Расследование",p.objective,["tower_prep","battle","decision","report","complete"].includes(p.step)?world093BossArt.ridge.name:undefined);
   }).catch(()=>{});}
   return()=>abort.abort();
- },[visible,active,token,mire.open,ridge.open]);
+ },[visible,active,token,mire.open,ridge.open,browseRegion]);
  admission.current={mire:mire.open,ridge:ridge.open};
  // The ground, destinations and route controls are independently useful.
  // Don't let decorative module parse, Canvas init or optional decodes take
@@ -173,7 +174,10 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   };
  });
  const stops=[...(firstRoute?fixed.slice(0,1):fixed).map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
-  .map(stop=>stop.id===storyGoal?{...stop,goal:true}:stop);
+  .map(stop=>{
+   const marked=stop.id===storyGoal?{...stop,goal:true}:stop;
+   return browseRegion?{...marked,primary:undefined,alternatives:[],...(stop.id===browseRegion?{locked:undefined}:{})}:marked;
+  });
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
  const objects:Record<string,NonNullable<ReturnType<typeof landmarkBox>>>={};
  if(visible&&world102Enabled){
@@ -281,7 +285,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   <div ref={controls} className="world079__controls">
    <button type="button" onClick={()=>{closeSheet();map.center(points[0].x*W,points[0].y*H);}} aria-label="Центрировать на избе">⌂</button>
    {trails&&<button type="button" onClick={trails}>Ближние тропы</button>}
-   {extraActions.map(a=><button type="button" key={a.id??a.label} data-map-action={a.id} data-world-action={a.id} onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
+   {!browseRegion&&extraActions.map(a=><button type="button" key={a.id??a.label} data-map-action={a.id} data-world-action={a.id} onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
   </div>
   {current&&<section className="world079__sheet world078-sheet world093__sheet" data-area-sheet={current.id}
    style={{"--drag":sheetDrag+"px"} as CSSProperties} aria-label={current.title}>
@@ -331,6 +335,8 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   </section>}
   {profile&&<ResidentProfile key={profile.id} r={{...profile,equipment:profileEquipment}} preset={residentPreset(profile)}
     statusLabel={[activityLabel154(profile.activity),current?.title].filter(Boolean).join(" · ")}
-    profession={profile.profession?.name} close={()=>openProfile(undefined)}/>}
+    profession={profile.profession?.name} close={()=>openProfile(undefined)}
+    extra={current&&(!browseRegion||browseRegion===current.id)&&!["combat","spirit","rest","wounded"].includes(profile.activity??"")&&
+      <CoopInvite156 targetId={profile.id} regionId={current.id} onInvited={()=>{openProfile(undefined);closeMap();}}/>}/>}
  </section>,document.body);
 }

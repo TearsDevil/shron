@@ -1,3 +1,4 @@
+import {refreshCoop156,useCoop156} from "../coop156/session";
 import {SparksHud} from "../sparks153/SparksHud";
 import {publishSparks153} from "../sparks153/projection";
 import type {SparksState153} from "../sparks153/model";
@@ -688,11 +689,24 @@ export function MobileShell030() {
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
   },[residentTalk,resident]);
-  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&!state?.edge&&!openRidge&&!openMire&&!activeHunt);
+  const coopEnabled=useCoop156(s=>s.enabled);
+  const fieldRegion=state?.done&&!state.edge?.enemy ? state?.edge?.regionId??state?.edge?.area : undefined;
+  // While away the authoritative snapshot intentionally has no departure
+  // plan. Add only the current route, not gates or undiscovered destinations.
+  if(worldMapOpen&&fieldRegion&&!destinations.some(stop=>stop.id===fieldRegion)){
+    const activeArt=[...Object.values(world093Routes),...Object.values(world093Trails)]
+      .find(art=>art.id===fieldRegion);
+    if(activeArt)destinations.push({id:fieldRegion,title:state?.edge?.title??activeArt.label,
+      label:activeArt.label,point:{x:activeArt.x,y:activeArt.y,object:activeArt.art},
+      image:activeArt.cardArt,intro:activeArt.short,side:activeArt.range==="trail",via:activeArt.via});
+  }
+  const coopArea=openRidge?"belltower":openMire?"swamp_gate":fieldRegion??(state?.done&&!state.edge&&!activeHunt?"shelter":undefined);
+  useEffect(()=>{if(coopEnabled&&coopArea)void refreshCoop156(token,false,true);},[coopArea,coopEnabled,token]);
+  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!activeHunt);
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
-      <ParkedWorldMap key={player.id} visible={mapVisible} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
+      <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={fieldRegion} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={goal?.mapId} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
@@ -784,7 +798,7 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 viewerId={player.id} edge={state.edge} goal={goal} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={goal} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}

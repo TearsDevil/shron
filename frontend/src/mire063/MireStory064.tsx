@@ -1,3 +1,4 @@
+import {CoopCompanions156} from "../coop156/CoopInvite";
 import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
 import {phase140} from "../combat061/gatekeeper140";
@@ -282,7 +283,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    actions={<ChoiceButtons choices={story.choices.filter(choice=>choice.id!==back?.id)} busy={blocked} send={send}/>}
    exit={back&&<button type="button" className="story095-medal story095-exit" data-choice={back.id} aria-label={back.label} title={back.label} disabled={blocked} onClick={()=>send(back.id)}><TravelIcon name="home"/></button>}
    pockets={[
-    {id:"map",label:"Тропа старой гати",content:<><MireRoute story={story}/><p>{story.objective}</p>
+    {id:"map",label:"Тропа старой гати",content:<><MireRoute story={story}/><p>{story.objective}</p><CoopCompanions156 regionId="swamp_gate"/>
      {story.chapter145&&<ChapterGoal145 chapter={story.chapter145}/>}
      {story.visited.length>0&&<ol>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(episode=><li key={episode.id}>{episode.title}</li>)}</ol>}</>},
     {id:"read",label:story.chapter145?.dialogue?"Прочитать разговор":"Прочитать об этом месте",content:<><h3>{title}</h3>{story.episodeData?.text&&<p>{story.episodeData.text}</p>}{story.note&&<p>{story.note}</p>}<p><b>Цель:</b> {story.objective}</p>{voices?.(story.revision)}{story.chapter145&&<><ChapterGoal145 chapter={story.chapter145}/><ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/></>}</>},

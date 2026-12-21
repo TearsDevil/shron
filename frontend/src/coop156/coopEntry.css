@@ -1,0 +1,9 @@
+.coop156-entrance {
+ position:fixed;z-index:30;right:calc(8px + env(safe-area-inset-right));top:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px) + 56px);
+ display:inline-flex;align-items:center;gap:5px;padding:4px 10px;min-height:44px;max-width:55vw;
+ border:1px solid #bd9c67;border-radius:14px 5px;color:#ffe4af;background:#262019f4;font:650 13px/1.2 system-ui,sans-serif;
+}
+.coop156-entrance svg {width:20px;height:20px;flex:none}
+.coop156-invite .iron-btn {display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.coop156-invite .iron-btn svg {width:18px;height:18px;flex:none}
+.coop156-invite p {color:#ffd8a0;font-size:13px}
