@@ -1,3 +1,4 @@
+import type {MireChapter145} from "../mire063/api";
 import {useEffect,useRef} from "react";
 import {Goods} from "./Artwork";
 import type {CharacterSelf} from "../types/game";
@@ -12,8 +13,8 @@ export const mireOutcomes:Record<string,string>={
   C_RETREAT:"Отступление с гати",D_DEFEAT:"Поражение в трясине",
 };
 
-export function MireConversation({mire,busy,send,close,pack,receipt,community,investigate,ridge,voices}:{
-  mire:Mire;busy:boolean;send:(id:string)=>void;close:()=>void;pack:()=>void;receipt:()=>void;community:()=>void;investigate?:()=>void;ridge?:()=>void;voices?:React.ReactNode;
+export function MireConversation({mire,current,busy,send,close,pack,receipt,community,investigate,ridge,voices}:{
+  mire:Mire;current?:MireChapter145["current"];busy:boolean;send:(id:string)=>void;close:()=>void;pack:()=>void;receipt:()=>void;community:()=>void;investigate?:()=>void;ridge?:()=>void;voices?:React.ReactNode;
 }){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return ()=>{if(el?.open)el.close()}},[]);
@@ -24,6 +25,7 @@ export function MireConversation({mire,busy,send,close,pack,receipt,community,in
     <button className="wax-close" autoFocus aria-label="Закрыть" onClick={close}>✕</button></div>
    {voices}
    {mire.label&&<strong className="mire-caption">{mire.label}</strong>}
+   {current&&mire.stage!=="goal"&&<p data-mire145-prelude><b>{current.number}/8 · {current.title}</b><br/>{current.summary}</p>}
    <p>{mire.text}</p>
    {mire.clue&&<div className="mire-clue"><MireClueIcon id={mire.clueId}/>Обрывок ремня старосты</div>}
    {mire.stage==="brief"?<div className="mire-actions">

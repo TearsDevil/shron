@@ -1,3 +1,4 @@
+import {ChapterGoal145,ChapterNotes145} from "../mire063/MireChapter145";
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {Goods,readable} from "./Artwork";
@@ -197,6 +198,11 @@ export function ChronicleBookModal(){
     </>:chapter==="chapters"?<>
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
     </>:chapter==="records"?<>
+      {facts?.projection.chapter145&&<details className="chron097-latest-fate" data-mire145-chronicle>
+        <summary>Тайны Гнилой Топи</summary>
+        <ChapterGoal145 chapter={facts.projection.chapter145}/>
+        <ChapterNotes145 chapter={facts.projection.chapter145} completed={!!facts.projection.chapter145.completed}/>
+      </details>}
       {!!facts?.projection.secrets131?.length&&<div data-chronicle-secrets-131>
         <Leaf title="Следы прошлого" entries={[...facts.projection.secrets131].reverse().map(find=>({text:find.title+" · "+find.history}))}/>
       </div>}

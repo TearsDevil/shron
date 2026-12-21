@@ -1,7 +1,9 @@
+import type {MireChapter145} from "../mire063/api";
 import type {Objective141} from "./objective141";
 import {useSyncExternalStore} from "react";
 
 export type ChronicleProjection097={
+  chapter145?:MireChapter145;
   secrets131?:{id:string;title:string;history:string}[];
   detail?:string;discovery?:string;
   relationships?:{name:string;relation:string;task:string}[];

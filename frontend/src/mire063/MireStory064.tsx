@@ -22,6 +22,7 @@ import "../combat061/combat.css";
 import "./mire.css";
 import {StoryScene095} from "../ui/StoryScene095";
 import {TravelIcon} from "../ui/TrailIcon095";
+import {ChapterDialogue145,ChapterGoal145,ChapterNotes145,ChapterPreparation145} from "./MireChapter145";
 
 
 const enemyArt=(id?:string):EnemyArtId=>id==="bog_wraith"||id==="mavka"||id==="pilot_leech"||id==="pilot_marsh_hunter"?id:"gatekeeper";
@@ -149,7 +150,8 @@ function Journal({story,pulse,openBook=false}:{story:Mire;pulse?:StoryPulse;open
  }));
  const detail=cards.find(card=>card.found&&card.id===opened);
  return <section className="mire-journal" aria-label="Журнал расследования">
-  <h2>Улики</h2>
+  {story.chapter145&&<ChapterNotes145 chapter={story.chapter145} completed={story.status==="complete"}/>}
+  <h2>{story.chapter145?"Все свидетельства":"Улики"}</h2>
   {story.discovery&&<p className="mire-knowledge" data-story-discovery-122>{story.discovery}</p>}
   <div className="mire-evidence">{cards.map(clue=>clue.found?<button key={clue.id} type="button" className="mire063-clue found" data-clue={clue.id}
     data-revealed={pulse?.clue===clue.id||undefined} aria-expanded={clue.id===opened} aria-controls="mire063-clue-detail" onClick={()=>open(previous=>previous===clue.id?undefined:clue.id)}>
@@ -275,8 +277,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    exit={back&&<button type="button" className="story095-medal story095-exit" data-choice={back.id} aria-label={back.label} title={back.label} disabled={blocked} onClick={()=>send(back.id)}><TravelIcon name="home"/></button>}
    pockets={[
     {id:"map",label:"Тропа старой гати",content:<><MireRoute story={story}/><p>{story.objective}</p>
+     {story.chapter145&&<ChapterGoal145 chapter={story.chapter145}/>}
      {story.visited.length>0&&<ol>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(episode=><li key={episode.id}>{episode.title}</li>)}</ol>}</>},
-    {id:"read",label:"Прочитать об этом месте",content:<><h3>{title}</h3>{story.episodeData?.text&&<p>{story.episodeData.text}</p>}{story.note&&<p>{story.note}</p>}<p><b>Цель:</b> {story.objective}</p></>},
+    {id:"read",label:story.chapter145?.dialogue?"Прочитать разговор":"Прочитать об этом месте",content:<><h3>{title}</h3>{story.episodeData?.text&&<p>{story.episodeData.text}</p>}{story.note&&<p>{story.note}</p>}<p><b>Цель:</b> {story.objective}</p>{story.chapter145&&<><ChapterGoal145 chapter={story.chapter145}/><ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/></>}</>},
     {id:"clues",label:"Журнал расследования",content:<Journal story={story} pulse={pulse} openBook/>},
    ]}/>
  </main>;
@@ -297,6 +300,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     })} start={()=>send("fight",{itemIds:picked})}
     story={{enemyName:prepare.enemy.name,portrait:art==="gatekeeper"?portrait:enemyFrame(art,"warning").url,
       note:story.knowledge??prepare.enemy.tacticHint,startLabel:fight?.label??"Начать бой",canStart:!!fight}}/>
+    {!!story.chapter145?.prepared?.length&&<ChapterPreparation145 notes={story.chapter145.prepared}/>}
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
    </div>:
   story&&<div className="mire-book">
@@ -321,6 +325,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     art={<img src={trophyArt} alt="" decoding="async"/>} granted={story.trophy.status==="granted"}>
     {story.status==="complete"?<p>Область пройдена.</p>:story.status==="pending"?<p>Награда ждёт получения.</p>:null}
    </OutcomeAward084>}
+   {story.chapter145&&story.status!=="complete"&&<><ChapterGoal145 chapter={story.chapter145}/><ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/></>}
    <ChoiceButtons choices={story.choices} busy={blocked} send={send}/>
    <Journal story={story} pulse={pulse}/>
   </div>}
