@@ -77,6 +77,7 @@ asyncio.run(main())
    const stage=await read();
    assert.equal(stage.done,returning);
    const caption=(await goal.innerText()).trim();
+   const goalId=await goal.getAttribute("data-goal141"),goalAction=await goal.locator("strong").innerText();
    assert.ok(caption,"compact goal must show a human-readable label");
    const bounds=await goal.boundingBox();
    assert.ok(bounds && bounds.x>=0 && bounds.y>=0 && bounds.x+bounds.width<=width+1 && bounds.y+bounds.height<=height+1,JSON.stringify(bounds));
@@ -94,8 +95,8 @@ asyncio.run(main())
     await chronicle.waitFor();
     const chronicleGoal=chronicle.locator("[data-goal-chronicle141]");
     await chronicleGoal.waitFor();
-    assert.equal(await chronicleGoal.getAttribute("data-goal-chronicle141"),await goal.getAttribute("data-goal141"));
-    assert.ok((await chronicle.innerText()).includes(await goal.locator("strong").innerText()));
+    assert.equal(await chronicleGoal.getAttribute("data-goal-chronicle141"),goalId);
+    assert.ok((await chronicle.innerText()).includes(goalAction));
     await shot("chronicle");
     await chronicle.getByRole("button",{name:"Закрыть",exact:true}).click();
    }

@@ -19,6 +19,8 @@
 .chron097-front .chron097-action{min-height:44px}
 @media (max-width:350px){
  .hearth .goal141 small,.goal141 em,.hearth .travel094 .goal141 small{font-size:10px}
+ .hearth header:has(.goal141)>button:not(.goal141){min-width:0;width:auto;padding-inline:8px;font-size:11px}
+ .hearth header:has(.goal141) h2{font-size:16px;word-break:normal;overflow-wrap:normal}
  .hearth .travel094 .travel095-tools{gap:2px}
  .hearth .travel094 .travel095-tools .travel094-bag{width:44px;min-width:44px;min-height:44px}
 }

@@ -572,8 +572,7 @@ export function MobileShell030() {
     showReturned(undefined);
     store().setActiveModal("BAG");
   }
-  const firstRoad=Boolean(state?.done && state.roads?.completed===0 &&
-    !state.edge && state.flags.includes("first_night_survived"));
+  const firstRoad=goal?.id==="forest";
   const gear=player.inventory.filter(i=>i.equipped_slot && i.durability>0);
   const kit={weapon:gear.some(i=>i.category==="WEAPON"&&i.template_code!=="knotted_cudgel"),armor:gear.some(i=>i.category==="ARMOR")};
   const recoveryBlock=state?.recover?"Сначала восстановись у печи.":player.status!=="IDLE"?"Сначала заверши текущее дело.":"";
@@ -602,9 +601,7 @@ export function MobileShell030() {
       const need=gearNeed(place,kit);
       const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
       const frontier=Boolean(place.lock);
-      const storyLock=place.lock && roads.completed<(place.countNeeded??0)?
-        "Зачтено походов: "+roads.completed+" из "+place.countNeeded+".":place.lock;
-      const locked=storyLock || recoveryBlock || need;
+      const locked=place.lock?"Маршрут пока закрыт.":recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
         ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
