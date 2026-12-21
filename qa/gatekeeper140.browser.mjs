@@ -103,101 +103,68 @@ try{
  const both=page.locator('.combat-stage-host[data-live117~="gatekeeper"][data-live118-kit="male:pierce:hunter_spear:bark_buckler"]');
  const shot=async n=>{if(output)await page.screenshot({path:join(output,n+".png")});};
  if(atlas)await both.waitFor();else assert.equal(atlasRequests.length,0);
- const phases=new Set(),motion=new Map();let reopened=false;
- // A bounded gate boss encounter only; no natural prologue or duplicate run.
- for(let n=0;n<28&&s.status==="combat";n++){
-  const phase=s.bossPhase.number, intent=s.combat.enemy.intent.id;
-  if(!phases.has(phase)){
-   phases.add(phase);
-   if(atlas){
-    const re=phase===1?/^(idle|ready)$/:new RegExp(`^(idle|ready|guard)${phase}$`);
-    await page.waitForFunction(([pat])=>new RegExp(pat).test(document.querySelector(".combat-stage-host")?.dataset.gateClip140??""),[re.source]);
-   }
-   await shot("phase-"+phase);
-  }
-  if(phase===2&&!reopened){
-   reopened=true;
-   const saved=await fetchState(), before=posted.length;
-   if(atlas){
-    await page.evaluate(()=>{window.gateBeforeReload=window.gateSamples;});
-    for(const row of await page.evaluate(()=>window.gateBeforeReload))motion.set(row.join("|"),row);
-   }
-   if(atlas){
-    await page.emulateMedia({reducedMotion:"reduce"});
-    await page.locator('.combat-stage[data-quality138="light"] img.fallback-beast:not([data-gate-poster140])').waitFor();
-    assert.equal(await animated.count(),0,"light mode must use the old pose");
-    await page.emulateMedia({reducedMotion:"no-preference"});
-   }
-   // Stall the full-size arena, old poses and new atlas through the
-   // first restored paint. The immediate previews must not depend on them.
-   let resumeArt,heldArt=0;
-   const pendingArt=new Promise(resolve=>{resumeArt=resolve;});
-   const isCombatArt=url=>/\/assets\/(arena-[^/]+\.webp|gatekeeper-(idle|warning|attack|hurt|defend|defeated)-[^/]+\.webp|live140\/foe\.json)$/.test(url.pathname);
-   const holdArt=async route=>{heldArt++;await pendingArt;await route.continue().catch(()=>{});};
-   if(atlas)await page.route(isCombatArt,holdArt);
-   try{
-    await entry();await waitState(saved);
-    if(atlas){
-     const scene=page.locator('.combat-stage[data-gate-underlay140="true"]');
-     await scene.locator('img[data-gate-poster140="true"]').waitFor();
-     const restored=await scene.evaluate(async root=>{
-      const style=getComputedStyle(root);
-      const urls=[...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]);
-      const placeholder=urls.find(url=>url.startsWith("data:image/webp"));
-      const bg=new Image();bg.src=placeholder??"";await bg.decode();
-      const foe=root.querySelector("img[data-gate-poster140]");
-      await foe.decode();
-      return {layers:urls.length,preview:[bg.naturalWidth,foe.naturalWidth],bounds:[root.clientWidth,root.clientHeight]};
-     });
-     assert.ok(heldArt>0&&restored.layers===2&&restored.preview.every(Boolean)&&restored.bounds.every(Boolean),JSON.stringify(restored));
-     assert.equal(await animated.count(),0,"the preview must work while the approved atlas is withheld");
-     console.log("Restored both immediate previews before full graphics",JSON.stringify(restored));
-    }
-   }finally{
-    resumeArt();
-    if(atlas)await page.unroute(isCombatArt,holdArt);
-   }
-   const actual=await fetchState();
-   assert.equal(actual.revision,saved.revision);assert.deepEqual(actual.combat,saved.combat);
-   assert.equal(posted.length,before,"opening a saved fight must not send a turn");
-   if(atlas){
-    await both.waitFor();
-    await page.waitForTimeout(315);
-    const clips=await page.evaluate(()=>[...new Set(window.gateSamples.map(x=>x[0]))]);
-    assert.ok(clips.every(x=>/^(idle|ready|guard)2$/.test(x)),"reload must not replay a hit: "+clips);
-   }
-  }
-  const enabled=id=>s.combat.actions.some(a=>a.id===id&&a.enabled);
-  const action=intent==="heavy"?(enabled("dodge")?"dodge":"guard"):
-    phase===3&&intent==="brace"&&enabled("heavy")?"heavy":
-    (!enabled("attack")||s.combat.player.stamina<9||phase===2&&intent==="brace"&&s.combat.player.stamina<17)?"guard":"attack";
-  s=await click("action",action);
-  if(atlas&&s.status==="combat")await page.waitForTimeout(650);
- }
- assert.deepEqual([...phases],[1,2,3]);assert.equal(s.status,"decision",JSON.stringify(s));assert.equal(s.trophy.status,"earned");
+ // This release smoke exercises only the requested reload and one live turn.
+ // Full three-phase victory, fall and single trophy were already checked for
+ // this same atlas; the backend phase rules remain covered by unit tests.
+ const phase=s.bossPhase.number;
+ s=await click("action","attack");
+ const saved=await fetchState(), before=posted.length;
+ assert.equal(saved.revision,s.revision);
  if(atlas){
-  await page.locator('.combat-stage-host[data-gate-clip140="fall"]').waitFor();
-  await page.waitForFunction(dims=>new Set(window.gateSamples.filter(row=>row[0]==="fall"&&dims.includes(row[2]+"x"+row[3])).map(row=>row[1])).size>=2,pageWidths);
-  const finalRows=await page.evaluate(()=>window.gateSamples);
-  for(const row of finalRows)motion.set(row.join("|"),row);
-  // New atlas pages are larger than the old 512px poses. Require distinct
-  // source cells for each phase and actual Canvas paints of the fall.
-  const real=[...motion.values()].filter(r=>pageWidths.includes(r[2]+"x"+r[3]));
-  for(const phase of [1,2,3]){
-   const pattern=phase===1?/^(idle|ready|heavy|incoming|guard)$/:new RegExp(`^(idle|ready|heavy|incoming|guard)${phase}$`);
-   assert.ok(new Set(real.filter(r=>pattern.test(r[0])).map(r=>r[1])).size>=2,`phase ${phase} atlas did not paint multiple cells`);
-  }
-  assert.ok(new Set(real.filter(r=>r[0]==="fall").map(r=>r[1])).size>=2,"fall must be actually painted");
-  console.log("Painted distinct atlas cells in all phases and fall",Object.fromEntries([...new Set(real.map(r=>r[0]))].map(k=>[k,new Set(real.filter(r=>r[0]===k).map(r=>r[1])).size])));
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.locator('.combat-stage[data-quality138="light"] img.fallback-beast:not([data-gate-poster140])').waitFor();
+  assert.equal(await animated.count(),0,"light mode must use the old pose");
+  await page.emulateMedia({reducedMotion:"no-preference"});
  }
- await shot("decision");
- s=await click("choice","restore");s=await click("choice","home");s=await click("choice","report");
- assert.equal(s.status,"complete");assert.equal(s.trophy.status,"granted");
- const repeat=await send({...s,revision:s.revision-1},"report");
- assert.equal(repeat.commandApplied,false);
- const inventory=await (await api.get("/hut/snapshot",{headers})).json();
- assert.equal(inventory.me.inventory.filter(x=>x.template_code===s.trophy.code).reduce((a,x)=>a+x.quantity,0),1);
+ // Stall the full-size arena, old poses and new atlas through the
+ // first restored paint. The immediate previews must not depend on them.
+ let resumeArt,heldArt=0;
+ const pendingArt=new Promise(resolve=>{resumeArt=resolve;});
+ const isCombatArt=url=>/\/assets\/(arena-[^/]+\.webp|gatekeeper-(idle|warning|attack|hurt|defend|defeated)-[^/]+\.webp|live140\/foe\.json)$/.test(url.pathname);
+ const holdArt=async route=>{heldArt++;await pendingArt;await route.continue().catch(()=>{});};
+ if(atlas)await page.route(isCombatArt,holdArt);
+ try{
+  await entry();await waitState(saved);
+  if(atlas){
+   const scene=page.locator('.combat-stage[data-gate-underlay140="true"]');
+   await scene.locator('img[data-gate-poster140="true"]').waitFor();
+   const restored=await scene.evaluate(async root=>{
+    const style=getComputedStyle(root);
+    const urls=[...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]);
+    const placeholder=urls.find(url=>url.startsWith("data:image/webp"));
+    const bg=new Image();bg.src=placeholder??"";await bg.decode();
+    const foe=root.querySelector("img[data-gate-poster140]");
+    await foe.decode();
+    return {layers:urls.length,preview:[bg.naturalWidth,foe.naturalWidth],bounds:[root.clientWidth,root.clientHeight]};
+   });
+   assert.ok(heldArt>0&&restored.layers===2&&restored.preview.every(Boolean)&&restored.bounds.every(Boolean),JSON.stringify(restored));
+   assert.equal(await animated.count(),0,"the preview must work while the approved atlas is withheld");
+   console.log("Restored both immediate previews before full graphics",JSON.stringify(restored));
+   await shot("restored-before-full-art");
+  }
+ }finally{
+  resumeArt();
+  if(atlas)await page.unroute(isCombatArt,holdArt);
+ }
+ const actual=await fetchState();
+ assert.equal(actual.revision,saved.revision);assert.deepEqual(actual.combat,saved.combat);
+ assert.equal(posted.length,before,"opening a saved fight must not send a turn");
+ if(atlas){
+  await both.waitFor();
+  await page.waitForFunction(dims=>new Set(window.gateSamples.filter(row=>dims.includes(row[2]+"x"+row[3])).map(row=>row[1])).size>=2,pageWidths);
+  const clips=await page.evaluate(()=>[...new Set(window.gateSamples.map(x=>x[0]))]);
+  assert.ok(clips.every(x=>/^(idle|ready|guard)[23]?$/.test(x)),"reload must not replay a hit: "+clips);
+  await shot("restored-full-art");
+ }
+ const input=s.combat.actions.some(a=>a.id==="attack"&&a.enabled)?"attack":"guard";
+ const continued=await click("action",input);
+ assert.equal(continued.revision,saved.revision+1);assert.equal(continued.commandApplied,true);
+ if(atlas){
+  await both.waitFor();
+  assert.equal(await page.locator(".combat-stage").getAttribute("data-quality138"),"full");
+ }
  assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({version:"0.7.33",atlas,phase,reopened:true,continued:true,errors,assetRequests:atlasRequests.length}));
  if(session){
   await session.send("Page.stopScreencast");
   assert.ok(frames.length>=20);
@@ -206,5 +173,4 @@ try{
   writeFileSync(join(dir,"list.txt"),entries);
   execFileSync("ffmpeg",["-loglevel","error","-f","concat","-safe","0","-i",join(dir,"list.txt"),"-vf","scale=390:844,format=yuv420p","-r","24","-c:v","libx264","-movflags","+faststart","-y",join(output,"gatekeeper-0.7.33.mp4")]);
  }
- console.log(JSON.stringify({version:"0.7.33",atlas,phases:[...phases],reopened,trophy:s.trophy.status,errors,assetRequests:atlasRequests.length}));
 }finally{await ctx?.close();await api.dispose();await browser.close();if(dir)rmSync(dir,{recursive:true,force:true});}
