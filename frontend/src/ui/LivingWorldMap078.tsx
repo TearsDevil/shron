@@ -147,7 +147,11 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   };
   async function begin(){
    releaseClocks=acquirePixiLifecycle136(Ticker);
-   await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio||1,limited?1:1.25),powerPreference:"low-power",autoDensity:true,preference:"webgl"});
+   // This map only uses 2D sprites and paths. Keep Pixi animation, but do
+   // not synchronously probe/create a WebGL context on the navigation path.
+   // Torches, fog and the painted ground do not need a shader.
+   await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio||1,limited?1:1.25),
+    autoDensity:true,preference:["canvas"]});
    ready=true;
    if(dead){app.destroy(true,{children:true});return;}
    performance.mark("shron-map:renderer");
