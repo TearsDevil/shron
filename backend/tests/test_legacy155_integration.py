@@ -9,7 +9,7 @@ from sqlalchemy import select, text
 
 from app.core.config import settings
 from app.domains.world import legacy155, life153, survival
-from app.models.game import Character, CharacterGender, CharacterStatus, Item, ItemCategory
+from app.models.game import Character, CharacterGender, CharacterStatus, Hut, Item, ItemCategory
 from tests.test_package5_integration import test_client  # noqa: F401
 
 
@@ -35,6 +35,10 @@ async def test_legacy155_loss_race_replay_and_story(test_client, monkeypatch):
         async with sessions() as db:
             c = await db.get(Character, cid)
             c.name, c.gender = name, CharacterGender.FEMALE if female else CharacterGender.MALE
+            different_hut = Hut(name="Отдельная тестовая изба " + name)
+            db.add(different_hut)
+            await db.flush()
+            c.hut_id = different_hut.id
             c.onboarding_step, c.room_location = 5, "izba"
             c.narrative = {"resident": True, "position": [185, 765]}
             await db.commit()

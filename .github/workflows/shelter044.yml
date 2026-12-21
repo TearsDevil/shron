@@ -45,8 +45,13 @@ jobs:
         with:
           node-version: 22
       - run: cd frontend && npm ci && npm run build
-      - run: cd backend && pip install . && alembic upgrade head && pytest -q
+      - name: Migrate isolated PostgreSQL and run input-level tests
         if: always()
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          pg="${{ job.services.postgres.id }}"
+          cat ops/shron155_remains.sql ops/shron155_backfill.sql | docker exec -i "$pg" psql -X -v ON_ERROR_STOP=1 -U postgres -d craft_test
+          (cd backend && pytest -q)
       - run: |
           pg="${{ job.services.postgres.id }}"
           docker exec "$pg" pg_dump -U postgres -Fc craft_test > "$RUNNER_TEMP/check.dump"
