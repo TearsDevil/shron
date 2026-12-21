@@ -19,6 +19,7 @@ import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {RecentJourneyStage148,edgeLand} from "./Travel081";
 import {warmBag148} from "./loadBag148";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
+import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
 import {Talk} from "./Talk";
@@ -892,14 +893,17 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
      {gearFold}
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
-   {e.notice && <p role="status" className="road-notice">{e.notice}</p>}
+   {e.notice && (longJourneyText153(e.notice)?<div className="road-notice travel153-result" role="status">
+    <span>{e.notice}</span><JourneyReading153 key={e.notice} result title="Итог события" text={e.notice}/>
+   </div>:<p role="status" className="road-notice">{e.notice}</p>)}
    {e.enemy>0?<><Skirmish098 name={e.enemyName} hp={e.enemy}/>
      {guidance&&<p className="first142-hint">Удар тратит 2 силы. Если Шишига устоит, она ударит в ответ. Можно отступить.</p>}
      {btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      {e.mire ? <p className="expedition-scene-text">{e.event.description}</p> : e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
        <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
        : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>
-       : <p className="expedition-scene-text">{e.event.description}</p>}
+       : <div className="travel153-result"><p className="expedition-scene-text">{e.event.description}</p>
+         {longJourneyText153(e.event.description)&&<JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description}/>}</div>}
      {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies,c.unavailable))}</div></>:
      e.road ? <>

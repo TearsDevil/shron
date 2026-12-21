@@ -110,6 +110,8 @@ def present(char, edge):
     if edge["mire"] == "approach":
         visible["paths"] = [{"id": "mire:approach", "name": "Старая гать"}]
     elif edge["mire"] == "pile":
+        if not edge.get("noticeWithinEvent153"):
+            visible["notice"] = ""
         visible["event"] = {
             "id": PILE, "clueId": CLUE_ID,
             "title": "Осевшая гать и межевая свая",
@@ -135,6 +137,7 @@ def add_slime(edge):
 
 
 async def advance(db, char, raw, edge, action, house):
+    edge.pop("noticeWithinEvent153", None)
     data = raw[KEY]
     if action in {"home", "mire:return"}:
         await core.finish(db, char, raw, edge, lost_on_return=edge.get("mire_loss", 0), mire_house=house)

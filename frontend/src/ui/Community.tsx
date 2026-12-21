@@ -1,7 +1,7 @@
 import {wantsWatch,resetWatch} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import { ArtArrow, inventoryTheme } from "./InventoryArt080";
-import {GameButton,GameHeading,GameItemTile,GameMeter,GameNotice,GameWindow} from "./GameUi096";
+import {GameButton,GameConfirm,GameHeading,GameItemTile,GameMeter,GameNotice,GameWindow} from "./GameUi096";
 import {memo,useCallback,useEffect,useMemo,useState,useRef} from "react";
 import {useGameStore} from "../store/useGameStore";
 import {request,gameApi} from "../api/client";
@@ -106,47 +106,72 @@ type ChestTrayProps={
  allowance:HutSnapshot["hut"]["allowance"];
  pending:boolean;
  feedback:string;
- act:(code:string)=>Promise<boolean>;
+ act:(code:string,quantities?:Record<string,number>)=>Promise<boolean>;
+ depositMaterials:HutSnapshot["hut"]["bulk_deposit_materials"];
  revision:number;
 };
-const ChestTiles=memo(function ChestTiles({entries,mode,chosen,pending,pick}:{
- entries:[string,number][];mode:0|2;chosen:string;pending:boolean;pick:(code:string)=>void;
+const ChestTiles=memo(function ChestTiles({entries,mode,selected,pending,pick}:{
+ entries:[string,number][];mode:0|2;selected:ReadonlySet<string>;pending:boolean;pick:(code:string)=>void;
 }){
  return <div className="stock pack-grid chest096-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
   {entries.length===0&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
   {entries.map(([code,count])=><GameItemTile key={code} className="pack-tile" disabled={pending}
-   aria-label={itemName(code)+" ×"+count} aria-pressed={chosen===code} art={<Goods code={code}/>}
-   count={count} onClick={()=>pick(chosen===code?"":code)}/>)}
+   aria-label={itemName(code)+" ×"+count} aria-pressed={selected.has(code)} art={<Goods code={code}/>}
+   count={count} onClick={()=>pick(code)}/>)}
  </div>;
 });
 
-function ChestTray({shared,inventory,allowance,pending,feedback,act,revision}:ChestTrayProps){
+function ChestTray({shared,inventory,allowance,pending,feedback,act,revision,depositMaterials}:ChestTrayProps){
  const [mode,change]=useState<0|1|2>(0);
- const [selected,select]=useState({code:"",revision});
- const chosen=selected.revision===revision?selected.code:"";
- const pick=useCallback((code:string)=>select({code,revision}),[revision]);
+ const [selected,select]=useState<string[]>([]);
+ const [confirmation,setConfirmation]=useState<{totals:Record<string,number>;revision:number;count:number}|null>(null);
+ const [selectionNote,noteSelection]=useState("");
+ const pick=useCallback((code:string)=>{
+   noteSelection("");
+   select(prev=>mode===2&&depositMaterials!==undefined?(prev.includes(code)?prev.filter(key=>key!==code):[...prev,code]):(prev.includes(code)?[]:[code]));
+ },[mode,depositMaterials]);
  const [feedbackTab,shownAt]=useState<number>();
  const feedbackVisible=Boolean(feedback)&&feedbackTab===mode;
  const branch=shared.dry_branch||0;
  const {bag,trophies}=useMemo(()=>{
    const totals=new Map<string,number>(), personal:HutSnapshot["me"]["inventory"]=[];
    for(const i of inventory){
-     if(i.category==="RESOURCE"&&i.quantity>0)totals.set(i.template_code,(totals.get(i.template_code)||0)+i.quantity);
+     if(!depositMaterials&&i.category==="RESOURCE"&&i.quantity>0)totals.set(i.template_code,(totals.get(i.template_code)||0)+i.quantity);
      if(isHuntTrophy(i))personal.push(i);
    }
-   return {bag:[...totals],trophies:personal};
- },[inventory]);
+   return {bag:depositMaterials?Object.entries(depositMaterials).filter(([,n])=>n>0):[...totals],trophies:personal};
+ },[depositMaterials,inventory]);
  const sharedEntries=useMemo(()=>Object.entries(shared).filter(([,n])=>n>0),[shared]);
  const entries=mode===2?bag:sharedEntries;
- const current=entries.find(([code])=>code===chosen);
- function perform(code:string){
-   shownAt(mode);
-   void act(code).then(applied=>{if(applied)pick("");});
+ const chosen=useMemo(()=>new Set(selected),[selected]);
+ const picked=bag.filter(([code])=>chosen.has(code));
+ const current=mode===2?(picked.length===1?picked[0]:undefined):entries.find(([code])=>chosen.has(code));
+ const count=(rows:[string,number][])=>rows.reduce((sum,[,n])=>sum+n,0);
+ const total=count(bag),selectedTotal=count(picked);
+ const supportsBulk=depositMaterials!==undefined;
+ function perform(code:string,quantities?:Record<string,number>){
+   shownAt(mode);noteSelection("");
+   void act(code,quantities).then(applied=>{if(applied)select([]);});
+ }
+ function openConfirm(rows:[string,number][]){
+   const amount=count(rows);
+   if(pending||!supportsBulk||amount<1)return;
+   setConfirmation({totals:Object.fromEntries(rows),revision,count:amount});
+ }
+ function confirm(){
+   if(!confirmation||pending)return;
+   setConfirmation(null);
+   if(confirmation.revision!==revision||!supportsBulk||
+      Object.entries(confirmation.totals).some(([code,n])=>depositMaterials?.[code]!==n)){
+     noteSelection("Запасы изменились. Проверь количество и подтверди перенос заново.");
+     return;
+   }
+   perform("deposit_bulk",confirmation.totals);
  }
  return <div className="coffer-tray treasures074 inv080 chest096" data-inventory-art={inventoryTheme} aria-busy={pending}>
   <nav className="chest-tabs chest096-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
    <GameButton tone={mode===i?"primary":"quiet"} key={title} disabled={pending} aria-pressed={mode===i}
-    onClick={()=>{change(i as 0|1|2);select({code:"",revision});shownAt(-1);}}>
+    onClick={()=>{change(i as 0|1|2);select([]);shownAt(-1);noteSelection("");}}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon}/></svg>
     <span>{title}</span>
    </GameButton>)}</nav>
@@ -161,7 +186,14 @@ function ChestTray({shared,inventory,allowance,pending,feedback,act,revision}:Ch
      <GameButton type="button" className="chest096-transfer" icon={<ArtArrow reverse/>} tone="primary" disabled={pending||allowance.available<1} onClick={()=>perform("take_branch")}>Взять один в сумку</GameButton>}</>:<p>Выдача пока недоступна</p>}
   </section>:<>
    {mode===2&&<p className="chest096-instruction">Выбери материал из своей сумки</p>}
-   <ChestTiles entries={entries} mode={mode} chosen={chosen} pending={pending} pick={pick}/>
+   <ChestTiles entries={entries} mode={mode} selected={chosen} pending={pending} pick={pick}/>
+   {mode===2&&supportsBulk&&<section className="transfer-details chest096-bulk" aria-label="Массовый перенос">
+    <p aria-live="polite">Выбрано: <b>{selectedTotal}</b> шт.</p>
+    <div className="chest096-bulk-actions">
+     <GameButton className="chest096-transfer" type="button" disabled={pending||!total} onClick={()=>openConfirm(bag)}>Положить всё · {total} шт.</GameButton>
+     <GameButton className="chest096-transfer" type="button" tone="primary" disabled={pending||!selectedTotal} onClick={()=>openConfirm(picked)}>Положить выбранное · {selectedTotal} шт.</GameButton>
+    </div>
+   </section>}
    {current&&<section className="transfer-details chest096-selected" aria-label="Выбранный материал">
     <div><Goods code={current[0]}/><strong>{itemName(current[0])} · {current[1]} шт.</strong></div>
     {mode===2&&<GameButton type="button" className="chest096-transfer" icon={<ArtArrow/>} tone="primary" disabled={pending} onClick={()=>perform(current[0])}>Внести в ларь · 1 шт.</GameButton>}
@@ -171,7 +203,11 @@ function ChestTray({shared,inventory,allowance,pending,feedback,act,revision}:Ch
     <ul>{trophies.map(item=><li key={item.id}><HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/> <b>×{item.quantity}</b></li>)}</ul>
    </section>}
   </>}
-  {feedbackVisible&&<GameNotice className="chest096-feedback">{feedback}</GameNotice>}
+  {selectionNote&&<GameNotice className="chest096-feedback">{selectionNote}</GameNotice>}
+  {feedbackVisible&&!selectionNote&&<GameNotice className="chest096-feedback">{feedback}</GameNotice>}
+  {confirmation&&<GameConfirm title="Перенести материалы в общий ларь?"
+   description={`Из рюкзака уйдёт ${confirmation.count} шт.: ${Object.entries(confirmation.totals).map(([code,n])=>itemName(code)+" ×"+n).join(", ")}. Они пополнят общие запасы.`}
+   ok="Положить в ларь" busy={pending} onConfirm={confirm} onCancel={()=>setConfirmation(null)}/>}
  </div>;
 }
 
@@ -181,14 +217,14 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
  const [note,show]=useState("");
  const floor=hut.next_floor;
  const pending=useRef(false);
- async function act(code:string){
+ async function act(code:string,quantities?:Record<string,number>){
    if(pending.current)return false;
    pending.current=true;
    const token=useGameStore.getState().token!;
    wait(true);
    if(chest)show("");
    try{
-     const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0});
+     const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0,...(quantities?{materials:Object.keys(quantities),quantities}:{})});
      useGameStore.setState({snapshot:res.snapshot});show(res.result.note);
      return true;
    }catch(e){
@@ -199,7 +235,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    }finally{pending.current=false;wait(false)}
  }
  if(chest)return <ChestTray shared={hut.shared_storage} inventory={me.inventory} allowance={hut.allowance}
-   pending={busy} feedback={note} act={act} revision={hut.world_flags.community_rev||0}/>;
+   pending={busy} feedback={note} act={act} revision={hut.world_flags.community_rev||0} depositMaterials={hut.bulk_deposit_materials}/>;
  const materials=me.inventory.filter(i=>i.category==="RESOURCE" && i.quantity>0);
  const needBranch=(hut.shared_storage.dry_branch||0)<1;
  if(stove){

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -13,7 +13,7 @@ from app.core.game_data import game_data_manager
 from app.domains.auth.telegram import get_current_user_id
 from app.domains.crafting.service import CraftingService
 from app.domains.combat.service import grant_item_to_character
-from app.domains.hut.service import HutService, compute_msk_cycle, publish_resident
+from app.domains.hut.service import HutService, compute_msk_cycle, publish_resident, resident_location
 from app.domains.world import mire063
 from app.models.game import Character, Hut, HutPhase, HutRoom, Item, ItemCategory
 from app.ws.manager import ws_manager
@@ -146,9 +146,15 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     return await sync_hut(db, user_id, {"message": f"Получено: {offer['name']}"})
 
 
+MaterialCode = Annotated[str, Field(min_length=1, max_length=64)]
+MaterialQuantity = Annotated[int, Field(strict=True, gt=0, le=2_147_483_647)]
+
+
 class CommunityAction(BaseModel):
     revision: int
     code: str = Field(max_length=48)
+    materials: list[MaterialCode] | None = Field(default=None, min_length=1, max_length=256)
+    quantities: dict[MaterialCode, MaterialQuantity] | None = Field(default=None, min_length=1, max_length=256)
 
 
 @router.post("/community")
@@ -170,7 +176,37 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     now = datetime.now(timezone(timedelta(hours=3)))
     key = str(char.id)
     tally = dict(flags.get("gifts", {}))
-    if body.code == "take_branch":
+    if body.code == "deposit_bulk":
+        from app.domains.hut.stores import bulk_deposit_totals, depositable
+
+        if not resident_location(char)[1]:
+            raise HTTPException(409, "Вернитесь в общую избу")
+        materials = body.materials or []
+        expected = body.quantities or {}
+        if not materials or len(materials) != len(set(materials)) or set(materials) != set(expected):
+            raise HTTPException(422, "Подтвердите количество каждого выбранного материала")
+        items = (await db.scalars(
+            select(Item)
+            .where(Item.owner_char_id == char.id, Item.hut_id == hut_id, Item.template_code.in_(materials),
+                   Item.category == ItemCategory.RESOURCE, Item.quantity > 0)
+            .order_by(Item.id)
+            .with_for_update()
+        )).all()
+        counts = bulk_deposit_totals(items)
+        # Match exactly what the player saw in the confirmation. No partial transfer,
+        # no retry with a new revision, and no removal until all stacks validate.
+        if counts != expected:
+            raise HTTPException(409, "Содержимое рюкзака изменилось. Проверьте количество и подтвердите снова.")
+        for item in items:
+            if depositable(item):
+                await db.delete(item)
+        for material, quantity in counts.items():
+            stock[material] = stock.get(material, 0) + quantity
+        units = sum(counts.values())
+        tally[key] = tally.get(key, 0) + units
+        flags["gifts"] = tally
+        note = f"Вклад в ларь · {units} шт."
+    elif body.code == "take_branch":
         from app.domains.hut.stores import allowance
         issue = allowance(flags, stock, char, now)
         if issue["reason"]:

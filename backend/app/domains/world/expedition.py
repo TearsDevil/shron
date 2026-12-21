@@ -310,6 +310,10 @@ def present(char, edge, *, air=None):
             visible["weatherScene130"] = dict(id=weather130.opening(weather), name=weather["label"],
                                               part=air.part, weather=air.weather, slot=air.slot)
         visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]
+    # Earlier saves may already hold a new encounter alongside the previous
+    # encounter's result. Keep prose only if it was produced inside this scene.
+    if "event" in visible and not edge.get("noticeWithinEvent153"):
+        visible["notice"] = ""
     return visible
 
 
@@ -370,6 +374,8 @@ async def use(db, char, raw, edge, items, action):
         core.journey_spend(edge, code, 1)
         await db.delete(item)
         edge["notice"] = supplies[code]
+    if action != "camp":
+        edge["noticeWithinEvent153"] = True
 
 
 async def resolve(db,char,raw,edge,items,action):
@@ -457,6 +463,7 @@ def settle(char,raw,edge,defeated):
 
 
 async def advance(db,char,raw,edge,action):
+    edge.pop("noticeWithinEvent153", None)
     items = await core.inventory(db,char)
     refresh(items,edge)
     if action == "home":
@@ -508,7 +515,7 @@ async def advance(db,char,raw,edge,action):
         core.check(not (edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала закончи встречу")
         aside = asides129.offer(raw, edge, region)
         core.check(aside is not None, "Здесь больше нечего расспрашивать")
-        edge.update({asides129.SCENE: aside["id"], "asideUsed129": True})
+        edge.update({asides129.SCENE: aside["id"], "asideUsed129": True, "notice": ""})
     elif action.startswith(asides129.PREFIX):
         aside = asides129.current(raw, edge, region)
         core.check(aside is not None, "Этот разговор завершён")

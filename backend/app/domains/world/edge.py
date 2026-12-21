@@ -18,7 +18,10 @@ def present(char):
     if not edge:
         return None
     event=next((e for e in events if e["id"]==edge.get("event")),None)
-    return {**{k:v for k,v in edge.items() if k != "bestiary084"},"event":event,"hp":char.hp,"energy":char.stamina}
+    visible = {**{k:v for k,v in edge.items() if k != "bestiary084"},"event":event,"hp":char.hp,"energy":char.stamina}
+    if event and not edge.get("enemy"):
+        visible["notice"] = ""
+    return visible
 
 
 async def advance(db,char,action,first):
@@ -120,7 +123,7 @@ async def advance(db,char,action,first):
         spend(3)
         pool=[e for e in events if e["poi"]==action]
         event=pool[0] if first and action=="starosta_cart" else random.choices(pool,weights=[e["weight"] for e in pool])[0]
-        edge.update(visited=[*edge["visited"],action],event=event["id"])
+        edge.update(visited=[*edge["visited"],action],event=event["id"],notice="")
     raw.update(edge=edge,revision=raw.get("revision",0)+1,resident=not first)
     char.narrative=raw
     await db.commit()

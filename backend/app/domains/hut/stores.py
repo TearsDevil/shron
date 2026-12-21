@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 from app.domains.hut.hearth import COST
+from app.models.game import ItemCategory
 
 MSK = timezone(timedelta(hours=3))
 
@@ -21,3 +22,22 @@ def allowance(flags, stock, char, now=None):
     else:
         reason = ""
     return dict(reserve=reserve, available=remaining, reason=reason, day=today)
+
+
+
+def depositable(item):
+    """Only unbound materials; the communal stock does not preserve item identity."""
+    return (
+        item.category == ItemCategory.RESOURCE and item.quantity > 0
+        and not item.equipped_slot
+        and not (item.genetics or {}).get("huntTrophy")
+        and not (item.genetics or {}).get("custom_name")
+    )
+
+
+def bulk_deposit_totals(items):
+    totals = {}
+    for item in items:
+        if depositable(item):
+            totals[item.template_code] = totals.get(item.template_code, 0) + item.quantity
+    return totals
