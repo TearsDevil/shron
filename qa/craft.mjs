@@ -256,7 +256,8 @@ try {
     await mapCard.getByRole("heading",{name,exact:true}).waitFor();
     return location;
   };
-  const firstRoad=page.getByRole("button",{name:/Разведать Чернолесье/});
+  const firstRoad=page.locator(".home .map");
+  await page.locator('[data-goal141="forest"]').waitFor();
   await firstRoad.waitFor();
   const reportPattern="**/v030/snapshot";
   const sampleJournal=async route=>{

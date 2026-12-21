@@ -181,7 +181,7 @@ export function ChronicleBookModal(){
       <section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
        <div><small>Сейчас</small>{facts?.navigation&&facts.followGoal
-        ?<><h3>{facts.navigation.action}</h3><p>{facts.navigation.where} · {facts.navigation.why}</p>
+        ?<><h3>{facts.navigation.action}</h3><p>{facts.navigation.where} · {facts.projection.detail??facts.navigation.why}</p>
           <GameButton className="chron097-action" data-goal-chronicle141={facts.navigation.id}
             onClick={()=>{close();facts.followGoal?.();}}>К цели</GameButton></>
         :<><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></>}</div>

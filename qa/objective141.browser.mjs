@@ -20,7 +20,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME,args:[
 const evidence=process.env.SHRON_RECORD_141;
 if(evidence)mkdirSync(evidence,{recursive:true});
 try {
- for(const [width,height] of [[320,568],[390,844],[402,874]]) for(const returning of [false,true]){
+ for(const [width,height] of [[320,568],[390,844],[402,874]].filter(([w])=>!process.env.SHRON_WIDTH_141||+process.env.SHRON_WIDTH_141===w)) for(const returning of [false,true]){
   const label=returning?"returning":"fresh";
   const signed=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),
    user:JSON.stringify({id:1714100000+randomInt(1,900000),first_name:"Ива"})});
@@ -71,7 +71,14 @@ asyncio.run(main())
     for(let i=0;i<2;i++)await page.getByRole("button",{name:"Продолжить",exact:true}).click();
     await page.getByText("Начать историю",{exact:true}).click();
     await page.getByText("«Где я?»",{exact:true}).click();
-    await page.getByText(/Хорошо. Подойду/).click();
+    const [ack]=await Promise.all([
+     page.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname==="/v030/command"&&r.request().postDataJSON().action==="go_stove"),
+     page.getByText(/Хорошо. Подойду/).click()
+    ]);
+    assert.ok(ack.ok());
+    const reply=await ack.json();
+    if(reply.action)await page.locator(`[data-goal141="${reply.action}"]`).waitFor();
+    assert.equal((await read()).revision,reply.revision);
    }
    await goal.waitFor();
    const stage=await read();
@@ -111,6 +118,7 @@ asyncio.run(main())
    }else{
     await goal.click();
     if(stage.target)await page.waitForFunction(id=>document.activeElement?.getAttribute("data-goal-fixture141")===id,stage.target);
+    else await page.waitForFunction(()=>!!document.activeElement?.closest("[data-goal-dialogue141]"));
    }
    assert.equal(commands.length,count,"navigation must not start a story command");
    await page.reload({waitUntil:"domcontentloaded"});

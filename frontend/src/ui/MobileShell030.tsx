@@ -572,7 +572,6 @@ export function MobileShell030() {
     showReturned(undefined);
     store().setActiveModal("BAG");
   }
-  const firstRoad=goal?.id==="forest";
   const gear=player.inventory.filter(i=>i.equipped_slot && i.durability>0);
   const kit={weapon:gear.some(i=>i.category==="WEAPON"&&i.template_code!=="knotted_cudgel"),armor:gear.some(i=>i.category==="ARMOR")};
   const recoveryBlock=state?.recover?"Сначала восстановись у печи.":player.status!=="IDLE"?"Сначала заверши текущее дело.":"";
@@ -731,10 +730,7 @@ export function MobileShell030() {
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
-    : state.done ? <footer className="home">{state.room==="izba" && <button className={"map"+(firstRoad?" first-road":"")}
-        onClick={()=>openWorldMap()}>
-        {firstRoad?<><strong>Разведать Чернолесье</strong><small>Поручение Борислава</small></>:"Вылазка"}
-      </button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>Вылазка</button>}<button className="bag" onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button></footer>
