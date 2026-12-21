@@ -1,3 +1,4 @@
+import {phase140} from "../combat061/gatekeeper140";
 import {Outcome084,OutcomeAward084,OutcomeTurn084} from "../ui/Outcome084";
 import {inventoryTheme} from "../ui/InventoryArt080";
 import {JourneyStage,mireLand} from "../ui/Travel081";
@@ -123,7 +124,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse,living
  });
  const signal=battlePulse(reaction);
  const identity=heroIdentity(battle);
- return <Battle098 backdrop={<Stage fullScene enemy={art} pose={artPose} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
+ return <Battle098 backdrop={<Stage fullScene enemy={art} pose={artPose} bossPhase={story.bossPhase?.number} enemyIntent={battle.enemy.intent.id} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
     hero={identity} livingHero={live117Eligible(identity,battle)} livingLook={outfit118(identity,battle)} livingCue={livingCue} result={finishing} heroPose={heroPose(battle.status,command,pending,reaction)} active={battle.status==="active"}
     heroAction={command} onVisualReady={startMusic} reactionId={reaction?.id} heroDamaged={reaction?.type==="damage"&&reaction.target==="player"} heroHealed={reaction?.type==="heal"&&reaction.target==="player"}/>}
   region="Гнилая Топь" round={battle.round} player={battle.player} wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
@@ -173,7 +174,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const [events,queue]=useState<TurnEvent[]>([]);
  const [livingCue,setLivingCue]=useState<LivingCue>();
  const [finishCue,setFinishCue]=useState<number>();
- useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),["mavka","pilot_leech"].includes(story?.combat?.enemy.id??"")?1360:1200);return()=>window.clearTimeout(t);},[finishCue,story?.combat?.enemy.id]);
+ useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),story?.combat?.enemy.id==="gatekeeper"?1750:["mavka","pilot_leech"].includes(story?.combat?.enemy.id??"")?1360:1200);return()=>window.clearTimeout(t);},[finishCue,story?.combat?.enemy.id]);
  const [pulse,setPulse]=useState<StoryPulse>();
  const current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
  const root=useRef<HTMLElement>(null);
@@ -198,7 +199,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     const turn=currentTurnEvents(next.combat);
     queue(turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type)).slice(0,3));
     animate(action as ActionId);
-    setLivingCue({key:"mire:"+next.revision,action,events:turn,intent:last.combat?.enemy.intent.id});
+    setLivingCue({key:"mire:"+next.revision,action,events:turn,intent:last.combat?.enemy.intent.id,gatePhase:phase140(last.bossPhase?.number)});
     if(next.combat&&["victory","defeat"].includes(next.combat.status)&&liveEnemyReady119(next.combat.enemy.id))setFinishCue(next.revision);
    }else{queue([]);animate(undefined);setLivingCue(undefined);setFinishCue(undefined);}
    if(next.status!=="prepare"||last?.status!=="prepare"||next.activeEnemy!==last.activeEnemy)pick([]);

@@ -1,27 +1,29 @@
+import {gateClips140,type GateClip140,type GatePhase140} from "./gatekeeper140";
 import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Texture as PixiTexture, Sprite} from "pixi.js";
 import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 
 type Side="hero"|"foe";
-export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter";
-type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade";
+export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper";
+type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140;
 type Row=[number,number,number,number,number,number,number,number];
 type Manifest={version:number;profile?:string;sourceCount?:number;complete?:boolean; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
 type Frame={t:number;tex:PixiTexture;x:number;y:number};
-type Pack=Partial<Record<ClipName,{duration:number;frames:Frame[]}>>;
+type Pack=Partial<Record<ClipName,{duration:number;impact:number|null;frames:Frame[]}>>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
-export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string};
+export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string;gatePhase?:GatePhase140};
 export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
 const scenePacks=new WeakMap<(url:string)=>Promise<PixiTexture|null>,Map<string,Promise<Pack|null>>>();
 const loaded=new Set<string>();
 export const mavka119=import.meta.env?.VITE_SHRON_MAVKA119==="1";
 export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
 export const hunter127=import.meta.env?.VITE_SHRON_HUNTER127==="1";
+export const gatekeeper140=import.meta.env?.VITE_SHRON_GATEKEEPER140==="1";
 const cacheKey=(side:Side,enemy:LiveEnemy119="bog_wraith")=>side==="foe"?"foe:"+enemy:"hero";
 export const live117Ready=(side:Side,enemy:LiveEnemy119="bog_wraith")=>visual117&&loaded.has(cacheKey(side,enemy));
-export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127):LiveEnemy119|undefined=>
- enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
+export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127,gateEnabled=gatekeeper140):LiveEnemy119|undefined=>
+ enemy==="gatekeeper"&&gateEnabled?"gatekeeper":enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
 export function liveEnemyReady119(id?:string){
  const enemy=liveEnemy119(id);
  return !!enemy&&live117Ready("foe",enemy);
@@ -47,6 +49,23 @@ export function acceptHunter127(f:Pick<Manifest,"version"|"profile"|"sourceCount
    return clip.frames.every((r,i)=>Array.isArray(r)&&r.length===8&&r.every(Number.isFinite)&&r[0]>=0&&r[0]<=clip.duration+.0001&&(!i||r[0]>clip.frames[i-1][0]));
   })&&f.clips.incoming.impact===.73&&f.clips.heavy.impact===1.04;
 }
+
+export function acceptGatekeeper140(f:Manifest){
+ if(f.version!==1||f.profile!=="gatekeeper"||f.sourceCount!==24||f.complete!==true||!f.clips||
+    !Array.isArray(f.pages)||f.pages.length<1||f.pages.length>6||
+    f.pages.some((p,i)=>p?.src!==`foe-${i}.webp`)||Object.keys(f.clips).length!==gateClips140.length)return false;
+ return gateClips140.every(key=>{
+  const c=f.clips[key];
+  if(!c||!Number.isFinite(c.duration)||c.duration<=0||c.duration>8||!Array.isArray(c.frames)||c.frames.length<3||c.frames.length>90)return false;
+  const attack=/^(incoming|heavy)/.test(key);
+  if(attack?(!Number.isFinite(c.impact)||c.impact!<=0||!c.frames.some(r=>r?.[0]===c.impact)):c.impact!==null)return false;
+  return c.frames[0]?.[0]===0&&Math.abs(c.frames.at(-1)![0]-c.duration)<.001&&c.frames.every((r,i)=>
+   Array.isArray(r)&&r.length===8&&r.every(Number.isFinite)&&r[0]>=0&&(!i||r[0]>c.frames[i-1][0])&&
+   Number.isInteger(r[1])&&r[1]>=0&&r[1]<f.pages.length&&r.slice(2,6).every(Number.isInteger)&&
+   r[2]>=0&&r[3]>=0&&r[4]>0&&r[5]>0&&r[4]<=640&&r[5]<=640&&Math.abs(r[6])<1200&&Math.abs(r[7])<1200);
+ });
+}
+
 export function live117Eligible(hero:HeroIdentity,battle?:Battle){
  const weaponCondition=battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition;
  return hero.model==="male"&&hero.weapon==="knotted_cudgel"&&!hero.shield&&
@@ -54,20 +73,22 @@ export function live117Eligible(hero:HeroIdentity,battle?:Battle){
   typeof weaponCondition==="number"&&weaponCondition>0;
 }
 
-export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith"){
+export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith",signal?:AbortSignal){
  const keyId=cacheKey(side,enemy);
  const alternate=side==="foe"&&enemy==="mavka", leech=side==="foe"&&enemy==="pilot_leech";
+ const gate=side==="foe"&&enemy==="gatekeeper";
  const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
- if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127))return Promise.resolve(null);
- const dir=hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
+ if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140))return Promise.resolve(null);
+ const dir=gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
  let assets=scenePacks.get(load);
  if(!assets){assets=new Map();scenePacks.set(load,assets);}
  const localPacks=assets;
  if(!localPacks.has(keyId))localPacks.set(keyId,(async()=>{
-  const r=await fetch(dir+side+".json",{signal:AbortSignal.timeout(7000)});
+  const deadline=AbortSignal.timeout(7000);
+  const r=await fetch(dir+side+".json",{signal:signal&&typeof AbortSignal.any==="function"?AbortSignal.any([signal,deadline]):deadline});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
-  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
+  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
   const pages=await atlasPages138(file.pages.map(p=>dir+p.src),load);
   if(!pages)return null;
@@ -81,7 +102,7 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
     if(!base||![t,x,y,w,h,dx,dy].every(Number.isFinite)||w<=0||h<=0||x<0||y<0||x+w>base.width||y+h>base.height)return null;
     frames.push({t,x:dx,y:dy,get tex(){return view(base,x,y,w,h)}});
    }
-   clips[key as ClipName]={duration:def.duration,frames};
+   clips[key as ClipName]={duration:def.duration,impact:def.impact,frames};
   }
   loaded.add(keyId);return clips;
  })().catch(()=>null).then(pack=>{
@@ -114,12 +135,12 @@ export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
   counter:(c?.intent==="heavy"?"heavy":"incoming") as ClipName};
 }
 const rate=2.65;
-export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,terminal:"victory"|"defeat"|undefined,enemy?:LiveEnemy119){
+export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,terminal:"victory"|"defeat"|undefined,enemy?:LiveEnemy119,replyAtOverride?:number){
  const p=livingPlan117(c,enemy);
  // Captured contact beats from 116. Compress time visually; never block a command.
  const strike=(c?.action==="heavy"?1.19:.5)*1000/rate;
  const counter=p.isAttack?strike+165:0;
- const reply=(p.counter==="heavy"?1.04:.73)*1000/rate;
+ const reply=replyAtOverride===undefined?(p.counter==="heavy"?1.04:.73)*1000/rate:replyAtOverride-counter;
  const foeDeath=p.isAttack?strike:0;
  const heroDeath=p.response?counter+reply:0;
  const heroClip=terminal==="defeat"&&resolvedMs>=heroDeath?"fall":p.taken&&resolvedMs>=counter+reply?"hurt":p.hero??"idle";
@@ -132,10 +153,11 @@ export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,termin
   healFlash:p.heal?resolvedMs:Infinity,heavy:c?.action==="heavy"};
 }
 export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean){
+ const loop=/^(idle|ready)[23]?$/.test(clip)||clip==="guard3";
  let motion=pack[clip]??pack.idle!;
  let t=Math.max(0,age)*rate/1000;
- if(clip!=="fall"&&clip!=="idle"&&clip!=="ready"&&t>motion.duration){motion=pack.idle!;clip="idle";}
- if(clip==="idle"||clip==="ready")t=reduced?0:t%motion.duration;
+ if(clip!=="fall"&&!loop&&t>motion.duration){motion=pack.idle!;clip="idle";}
+ if(loop||clip==="idle")t=reduced?0:t%motion.duration;
  if(reduced)t=clip==="fall"?motion.duration:0;
  let frame=motion.frames[0];
  for(const next of motion.frames){if(next.t>t+.0001)break;frame=next;}

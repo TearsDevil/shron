@@ -1,3 +1,4 @@
+import {gateBeat140,phase140} from "./gatekeeper140";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat138,useLightCombat138} from "./combatBudget138";
 import {acquirePixiLifecycle136} from "./pixiLifecycle136";
@@ -12,17 +13,17 @@ import {heldWeapon,heldShield,heroFrame,type HeroIdentity,type HeroPose} from ".
 import {currentEnemyPose,rigPoses,rigLayerOrder} from "./heroLayers";
 import {loadBattleRenderer} from "./rendererWarmup";
 
-import {buildLiving117,livingPlayback117,paintLiving117,visual117,liveEnemy119,type LiveEnemy119,type LivingCue} from "./living117";
+import {gatekeeper140,buildLiving117,livingPlayback117,paintLiving117,visual117,liveEnemy119,type LiveEnemy119,type LivingCue} from "./living117";
 import {heroinePose120} from "./heroine120";
 import {wardrobePath118,loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
-type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
+type P={bossPhase?:number;enemyIntent?:string;fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
 
-export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
+export function Stage({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
- const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
- latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result};
+ const latest=useRef<P>({bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
+ latest.current={bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result};
  const [painted,markPainted]=useState(false);
  const [actorPainted,markActorPainted]=useState(false);
  const [held,setHeld]=useState<string>();
@@ -98,12 +99,15 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      let d6:LivingPack;
      const foePacks=new Map<LiveEnemy119,LivingPack>();
      const asked=new Set<string>();
-     let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="";
+     let cueKey:string|undefined, cueAt=0, motionAt=0, motionState="",gateLoadedAt=Infinity;
      const showAtlas=(side:"hero"|"foe",enemy:LiveEnemy119="bog_wraith")=>{
        const key=side==="hero"?"hero":enemy;
        if(asked.has(key))return;asked.add(key);
-       void buildLiving117(pixi,loadAtlas,side,enemy).then(data=>{
-         if(!closed){if(side==="hero")d6=data;else foePacks.set(enemy,data);}
+       void buildLiving117(pixi,loadAtlas,side,enemy,lifetime.signal).then(data=>{
+         if(!closed){
+           if(side==="hero")d6=data;
+           else{foePacks.set(enemy,data);if(data&&enemy==="gatekeeper")gateLoadedAt=performance.now();}
+         }
        });
      };
      let rigArt=heroFallback;
@@ -139,7 +143,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        const stablePose:Pose=current.enemy==="pilot_marsh_hunter"&&visiblePose==="warning"?"idle":visiblePose;
        const url=enemyFrame(current.enemy,stablePose).url;
        const painting=current.enemy+":"+stablePose;
-       if(assigned!==painting){
+       if(assigned!==painting&&!(current.enemy==="gatekeeper"&&creature.texture!==Texture.EMPTY&&foePacks.get("gatekeeper"))){
          assigned=painting;
          const ticket=++sequence;
          void load(url).then(async next=>next?[next,stablePose] as const:[await load(enemyFrame(current.enemy,"idle").url),"idle"] as const).then(([texture,shownPose])=>{
@@ -239,7 +243,8 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
          coreFrame=window.requestAnimationFrame(()=>{if(!closed)latest.current.onVisualReady?.()});
        }
        if(essential){window.clearTimeout(arenaDeadline);loadArena();}
-       if(essential&&current.active&&warmed!==current.enemy&&optionalWarm()){
+       if(essential&&current.active&&warmed!==current.enemy&&optionalWarm()&&
+         !(current.enemy==="gatekeeper"&&gatekeeper140&&current.fullScene)){
          warmed=current.enemy;
          const enemy=warmed;
          window.clearTimeout(warmTimer);
@@ -312,14 +317,21 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        }
        if(heroLive)actor.visible=false;
        creature.visible=!foeLive;
-       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
+       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="gatekeeper"?"gatekeeper":foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
        if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
        livingFx.clear();
        if(heroLive||foeLive){
          // Match active hero/foe on one calibrated coordinate plane from 116.
          const k=Math.min(w/506,h/795,1.05), ox=w*.5-527*k, oy=h*(h>=660?.685:.625)-585*k;
          const elapsed=cueKey?now-cueAt:current.result?1500:Infinity;
-         const timing=livingPlayback117(current.livingCue,elapsed,current.result,foe119);
+         // Do not replay an exchange that finished while the optional atlas was
+         // loading; reloads have no command cue even if the server still has events.
+         const gate=foe119==="gatekeeper"&&foePack;
+         const gateCue=gate&&cueAt>=gateLoadedAt?current.livingCue:undefined;
+         const gateElapsed=gateCue?elapsed:current.result?1500:Math.max(0,now-motionAt);
+         const gateBeat=gate?gateBeat140(gateCue,gateElapsed,current.result,phase140(current.bossPhase),current.enemyIntent,key=>gate[key]):undefined;
+         const timing=livingPlayback117(current.livingCue,elapsed,current.result,foe119,
+           gateBeat&&gateCue?gateBeat.replyHit:undefined);
          const pulse=(dt:number,x:number,y:number,tint:number)=>{
            if(dt<0||dt>200||reduce.matches)return;
            const a=1-dt/200, r=(3+dt*.042)*k;
@@ -341,7 +353,11 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
            paintLiving117(movingHero,d6,timing.hero,clock(timing.phaseHero),ox,oy,k,reduce.matches);
            heroShade.visible=true;heroShade.position.set(ox+450*k,oy+591*k);
          }
-         if(foePack){
+         if(gate&&gateBeat){
+           paintLiving117(movingFoe,gate,gateBeat.clip,gateBeat.age,ox,oy,k,reduce.matches);
+           creatureShade.position.set(ox+608*k,oy+579*k);
+           if(holder.dataset.gateClip140!==gateBeat.clip)holder.dataset.gateClip140=gateBeat.clip;
+         }else if(foePack){
            const foeAge=clock(timing.phaseFoe);
            const foePose=foe119==="pilot_marsh_hunter"&&current.warning&&timing.foe!=="fall"&&
              (!current.livingCue||elapsed>1700)?"ready":timing.foe;
@@ -362,7 +378,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      stop=()=>{unsubscribe();window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);teardown();};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
-   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;stop();markPainted(false);markActorPainted(false)};
+   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;stop();markPainted(false);markActorPainted(false)};
  },[lightweight]);
  const usePainted=!lightweight&&painted,useActor=!lightweight&&actorPainted;
  return <div className="combat-stage" data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={usePainted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
