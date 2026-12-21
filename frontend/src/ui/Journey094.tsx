@@ -15,6 +15,7 @@ import "./journey094.css";
 export type JourneyEdge={
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
+ marsh146?:{id?:string;name?:string;survey?:{id:string;name:string};memory?:{id:string;name:string};points:{id:string;title:string}[]};
  secret131?:{id:string;name:string};
  sideStory?:{id:string;name:string};
  aside129?:{id:string;name:string};
@@ -147,6 +148,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </div>}
      <div className="travel095-dock">
      <div className="trail-choices travel094-actions">{transitions}
+       {(mode==="road"||mode==="return")&&e.marsh146?.id&&action(e.marsh146.id,e.marsh146.name??"Болотная история","note")}
+       {(mode==="road"||mode==="return")&&e.marsh146?.survey&&action(e.marsh146.survey.id,e.marsh146.survey.name,"eye")}
+       {(mode==="road"||mode==="return")&&e.marsh146?.memory&&action(e.marsh146.memory.id,e.marsh146.memory.name,"note")}
        {(mode==="road"||mode==="return")&&e.secret131&&action(e.secret131.id,e.secret131.name,"eye")}
        {(mode==="road"||mode==="return")&&e.sideStory&&action(e.sideStory.id,e.sideStory.name,"note")}
        {(mode==="road"||mode==="return")&&e.aside129&&action(e.aside129.id,e.aside129.name,"note")}
@@ -155,7 +159,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
      </div>
      <div className="travel094-exits">
-       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",e.event?.id?.startsWith("EVT_131_")?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
+       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",(e.event?.id?.startsWith("EVT_131_")||e.event?.id?.startsWith("EVT_146_"))?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
        {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return",mode!=="return")}
      </div>
    </div></div>
@@ -165,6 +169,14 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <p><TravelIcon name="road"/> {e.title||"Заросшая опушка"}</p>
        {step!==undefined?<ol aria-label="Этапы старой гати">{["Подход","Свая","Возвращение"].map((stage,i)=><li data-passed={i<step||undefined} aria-current={i===step?"step":undefined} key={stage}>{i<=step?stage:"Дальше по гати"}</li>)}</ol>:
         progress?<ol aria-label="Участки маршрута">{Array.from({length:progress.max},(_,i)=><li aria-label={"Участок "+(i+1)} data-passed={i<progress.value||undefined} aria-current={i===progress.value?"step":undefined} key={i}/>)}</ol>:<p>Осмотрено мест: <b>{e.visited.length}</b></p>}
+       {!!e.marsh146?.points?.length&&<section aria-label="Болотные отметки" className="travel146-points">
+        <h4>К отмеченным местам</h4>
+        {e.marsh146.points.map(point=><button type="button" className="journey-choice travel094-action" key={point.id}
+          data-travel094-action={point.id} disabled={busy} onClick={()=>{setDrawer(null);send(point.id);}}>
+         <span className="travel094-medallion" aria-hidden="true"><TravelIcon name="map"/></span>
+         <span className="travel095-action-copy"><strong>{point.title}</strong></span>
+        </button>)}
+       </section>}
        {!!e.paths?.length&&<p>Доступные тропы: {e.paths.map(path=>path.name).join(" · ")}</p>}
      </div>:<div className="travel094-kit-scroll">
        {!!e.gear?.length&&<ul>{e.gear.map((g,i)=><li key={i}>{g.name}<Gauge type="wear" value={g.now} max={g.maximum}/></li>)}</ul>}

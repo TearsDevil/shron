@@ -126,3 +126,8 @@
 .world141__requirements li{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start;gap:4px;overflow-wrap:anywhere}
 .world141__requirement-mark{display:grid;place-items:center;width:13px;height:13px;border:1px solid #d5bd79;border-radius:2px;font-size:.72rem;color:#ffe4a3}
 .world141__requirements li[data-route-requirement141=met] .world141__requirement-mark{background:#304430}
+
+/* Local map notes live in the Mire card, not as overlapping world markers. */
+.world146-points{width:100%;display:grid;gap:.22rem}
+.world146-points h4{margin:.25rem 0;color:#e4cc97;font-size:.86rem}
+.world146-points summary{cursor:pointer;min-height:44px;padding:.6rem .24rem;box-sizing:border-box}

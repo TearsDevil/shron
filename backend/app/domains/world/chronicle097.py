@@ -1,5 +1,5 @@
 """A read-only journal view derived from established story flags."""
-from app.domains.world import choices123, mire063, mire145, ridge067, secrets131
+from app.domains.world import choices123, mire063, mire145, mire146, ridge067, secrets131
 
 
 def public_chronicle(raw, view):
@@ -46,6 +46,8 @@ def public_chronicle(raw, view):
     book = {"chapters": chapters, "objective": active}
     if chapter := mire145.overview(raw, view):
         book["chapter145"] = chapter
+    if marsh := mire146.collection(raw):
+        book["mire146"] = marsh
     if collected := secrets131.collection(raw):
         book["secrets131"] = collected
     if active == "travelling":

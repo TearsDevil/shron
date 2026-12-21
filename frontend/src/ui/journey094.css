@@ -185,3 +185,6 @@
 .hearth .travel094-kit :is(.travel094-action,.travel094-bag):focus-visible{
  outline:2px solid #ffe0a2;outline-offset:-2px;
 }
+
+.travel146-points{display:grid;gap:.32rem}
+.travel146-points h4{margin:.35rem 0;font-size:.9rem}

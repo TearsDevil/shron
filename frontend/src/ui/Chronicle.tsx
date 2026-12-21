@@ -203,6 +203,15 @@ export function ChronicleBookModal(){
         <ChapterGoal145 chapter={facts.projection.chapter145}/>
         <ChapterNotes145 chapter={facts.projection.chapter145} completed={!!facts.projection.chapter145.completed}/>
       </details>}
+      {facts?.projection.mire146&&<details className="chron097-latest-fate" data-mire146-chronicle>
+       <summary>Болотные истории · {facts.projection.mire146.points.length}/12 мест</summary>
+       {facts.projection.mire146.quests.map(q=><details key={q.id}>
+        <summary>{q.title} · {q.done?"завершено":"есть продолжение"}</summary>
+        <p><small>{q.place}</small><br/>{q.result}</p>{q.followup&&<p>{q.followup}</p>}
+       </details>)}
+       <Leaf title="Записки и легенды" entries={[...facts.projection.mire146.records].reverse().map(r=>({text:r.title+" · "+r.result+(r.followup?" "+r.followup:"")}))}/>
+       {!facts.projection.mire146.records.length&&!facts.projection.mire146.quests.length&&<p>В обычном походе в Топь можно осмотреть окрестности или отметить место на карте пути.</p>}
+      </details>}
       {!!facts?.projection.secrets131?.length&&<div data-chronicle-secrets-131>
         <Leaf title="Следы прошлого" entries={[...facts.projection.secrets131].reverse().map(find=>({text:find.title+" · "+find.history}))}/>
       </div>}
