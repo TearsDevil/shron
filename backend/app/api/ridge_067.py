@@ -185,7 +185,8 @@ def view(s, items, *, char, applied=False, mode="on"):
         battle_view = fight.view(s["battle"])
         if identity := combat_appearance(char):
             battle_view["hero"] = identity
-        if kit := ridge_render_kit(char, items, s["battle"], tracked_weapon):
+        if kit := ridge_render_kit(char, items, s["battle"], tracked_weapon,
+                                     bell_model=s["battle"]["foe"] == fight.BOSS):
             battle_view["renderKit"] = kit
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
             "objective":ch.objective(s, allowed, recovering=recovering),
@@ -241,6 +242,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     require(body.revision==s["revision"],"Сверь состояние Кряжа")
     require(not raw.get("edge") and not mire063.away(raw),"Сначала заверши действующий поход")
     action = body.action
+    bell_visual = None
     if mode == "drain":
         require(s["step"] != "complete" and action != "depart","Новые походы на Кряж остановлены")
     if action in reserved:
@@ -258,7 +260,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             current=max(0,weapon.durability) if weapon is not None else 0
             previous={**previous,"weaponCondition":min(previous["weaponCondition"],current)}
         try:
-            s["battle"] = fight.advance(previous,action)
+            bell_visual = {} if previous["foe"] == fight.BOSS and action != "retreat" else None
+            s["battle"] = fight.advance(previous,action,bell_visual=bell_visual)
         except ValueError as exc:
             raise HTTPException(409,str(exc)) from exc
         if bit is not None:
@@ -425,4 +428,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     await db.commit()
     if action in {"depart","resume","home"}:
         await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
-    return view(s,await owned(db,char.id),char=char,applied=True,mode=mode)
+    response = view(s,await owned(db,char.id),char=char,applied=True,mode=mode)
+    if bell_visual:
+        response["bellTurn"] = bell_visual
+    return response

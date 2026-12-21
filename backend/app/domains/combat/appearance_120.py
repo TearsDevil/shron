@@ -26,9 +26,10 @@ def combat_appearance(char):
     return result
 
 
-def ridge_render_kit(char, items, state, tracked_weapon):
+def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False):
     """Wardrobe metadata only; never influence a turn or use a client-supplied item."""
-    if combat_appearance(char).get("preset") != "preset_f_scout_0":
+    identity = combat_appearance(char)
+    if identity.get("preset") != "preset_f_scout_0" and not (bell_model and identity.get("model") == "male"):
         return None
     from app.domains.combat import gear_062
     loadout = gear_062.build_loadout(items)

@@ -110,3 +110,10 @@ node_modules/
 !/frontend/public/assets/hunt088-private/hunt_trophy_hunter_bone_hook.webp
 !/frontend/public/assets/hunt088-private/hunt_trophy_frost_heart.webp
 !/frontend/public/assets/hunt088-private/hunt_trophy_watch_badge.webp
+
+# SHR-DEV-151: only publication-ready Bellringer derivatives.
+/frontend/public/assets/live151/*
+!/frontend/public/assets/live151/foe.json
+!/frontend/public/assets/live151/foe-0.webp
+!/frontend/public/assets/live151/foe-1.webp
+!/frontend/public/assets/live151/foe-2.webp

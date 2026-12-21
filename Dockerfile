@@ -17,7 +17,8 @@ ENV VITE_WORLD078_PRIVATE_ART=1 \
     VITE_SHRON_HUNTER127=1 \
     VITE_SHRON_WOLF133=1 \
     VITE_SHRON_BORDER134=1 \
-    VITE_SHRON_GATEKEEPER140=1
+    VITE_SHRON_GATEKEEPER140=1 \
+    VITE_SHRON_BELLRINGER151=1
 ARG SHRON_ASSET_EDGE147
 RUN npm run build
 
@@ -37,13 +38,14 @@ COPY --from=frontend-build /build/dist/ ./frontend_dist/
 COPY qa/shron083_assets_manifest.json qa/verify_shron083_assets.py \
      qa/shron086_assets_manifest.json qa/verify_shron086_assets.py \
      qa/shron091_assets_manifest.json qa/verify_shron091_assets.py \
-     qa/verify_wolf133.py qa/verify_border134.py qa/verify_gatekeeper140.py /tmp/shron-release-assets/
+     qa/verify_wolf133.py qa/verify_border134.py qa/verify_gatekeeper140.py qa/verify_bellringer151.py /tmp/shron-release-assets/
 RUN python /tmp/shron-release-assets/verify_shron083_assets.py --root /app/frontend_dist/assets \
     && python /tmp/shron-release-assets/verify_shron086_assets.py --root /app/frontend_dist/assets \
     && python /tmp/shron-release-assets/verify_shron091_assets.py --root /app/frontend_dist/assets \
     && python /tmp/shron-release-assets/verify_wolf133.py /app/frontend_dist/assets/live133 \
     && python /tmp/shron-release-assets/verify_border134.py /app/frontend_dist/assets/live134 \
     && python /tmp/shron-release-assets/verify_gatekeeper140.py /app/frontend_dist/assets/live140 \
+    && python /tmp/shron-release-assets/verify_bellringer151.py /app/frontend_dist/assets/live151 \
     && rm -rf /tmp/shron-release-assets
 
 # Render starts only against an explicitly migrated schema. No automatic re-upgrade after rollback.

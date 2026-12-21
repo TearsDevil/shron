@@ -1,3 +1,4 @@
+import {bellClips151,type BellTurn151,type BellClip151} from "./bellringer151";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import {gateClips140,type GateClip140,type GatePhase140} from "./gatekeeper140";
 import {atlasPages138,atlasViews138} from "./atlasFrames138";
@@ -6,14 +7,14 @@ import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 
 type Side="hero"|"foe";
-export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper";
-type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140;
+export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper"|"deaf_bellringer";
+type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140|BellClip151;
 type Row=[number,number,number,number,number,number,number,number];
 type Manifest={version:number;profile?:string;sourceCount?:number;complete?:boolean; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
 type Frame={t:number;tex:PixiTexture;x:number;y:number};
 type Pack=Partial<Record<ClipName,{duration:number;impact:number|null;frames:Frame[]}>>;
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
-export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string;gatePhase?:GatePhase140};
+export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string;gatePhase?:GatePhase140;bell?:BellTurn151};
 export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
 const scenePacks=new WeakMap<(url:string)=>Promise<PixiTexture|null>,Map<string,Promise<Pack|null>>>();
 const loaded=new Set<string>();
@@ -21,10 +22,11 @@ export const mavka119=import.meta.env?.VITE_SHRON_MAVKA119==="1";
 export const leech121=import.meta.env?.VITE_SHRON_LEECH121==="1";
 export const hunter127=import.meta.env?.VITE_SHRON_HUNTER127==="1";
 export const gatekeeper140=import.meta.env?.VITE_SHRON_GATEKEEPER140==="1";
+export const bellringer151=import.meta.env?.VITE_SHRON_BELLRINGER151==="1";
 const cacheKey=(side:Side,enemy:LiveEnemy119="bog_wraith")=>side==="foe"?"foe:"+enemy:"hero";
 export const live117Ready=(side:Side,enemy:LiveEnemy119="bog_wraith")=>visual117&&loaded.has(cacheKey(side,enemy));
-export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127,gateEnabled=gatekeeper140):LiveEnemy119|undefined=>
- enemy==="gatekeeper"&&gateEnabled?"gatekeeper":enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
+export const liveEnemy119=(enemy?:string,mavkaEnabled=mavka119,leechEnabled=leech121,hunterEnabled=hunter127,gateEnabled=gatekeeper140,bellEnabled=bellringer151):LiveEnemy119|undefined=>
+ enemy==="deaf_bellringer"&&bellEnabled?"deaf_bellringer":enemy==="gatekeeper"&&gateEnabled?"gatekeeper":enemy==="bog_wraith"?"bog_wraith":enemy==="mavka"&&mavkaEnabled?"mavka":enemy==="pilot_leech"&&leechEnabled?"pilot_leech":enemy==="pilot_marsh_hunter"&&hunterEnabled?"pilot_marsh_hunter":undefined;
 export function liveEnemyReady119(id?:string){
  const enemy=liveEnemy119(id);
  return !!enemy&&live117Ready("foe",enemy);
@@ -51,11 +53,11 @@ export function acceptHunter127(f:Pick<Manifest,"version"|"profile"|"sourceCount
   })&&f.clips.incoming.impact===.73&&f.clips.heavy.impact===1.04;
 }
 
-export function acceptGatekeeper140(f:Manifest){
- if(f.version!==1||f.profile!=="gatekeeper"||f.sourceCount!==24||f.complete!==true||!f.clips||
+function jointAtlas(f:Manifest,profile:string,count:number,clips:readonly string[]){
+ if(f.version!==1||f.profile!==profile||f.sourceCount!==count||f.complete!==true||!f.clips||
     !Array.isArray(f.pages)||f.pages.length<1||f.pages.length>6||
-    f.pages.some((p,i)=>p?.src!==`foe-${i}.webp`)||Object.keys(f.clips).length!==gateClips140.length)return false;
- return gateClips140.every(key=>{
+    f.pages.some((p,i)=>p?.src!==`foe-${i}.webp`)||Object.keys(f.clips).length!==clips.length)return false;
+ return clips.every(key=>{
   const c=f.clips[key];
   if(!c||!Number.isFinite(c.duration)||c.duration<=0||c.duration>8||!Array.isArray(c.frames)||c.frames.length<3||c.frames.length>90)return false;
   const attack=/^(incoming|heavy)/.test(key);
@@ -67,6 +69,9 @@ export function acceptGatekeeper140(f:Manifest){
  });
 }
 
+export const acceptGatekeeper140=(f:Manifest)=>jointAtlas(f,"gatekeeper",24,gateClips140);
+export const acceptBellringer151=(f:Manifest)=>jointAtlas(f,"bellringer",26,bellClips151);
+
 export function live117Eligible(hero:HeroIdentity,battle?:Battle){
  const weaponCondition=battle?.player.condition?.weapon??battle?.loadout?.weapon?.condition;
  return hero.model==="male"&&hero.weapon==="knotted_cudgel"&&!hero.shield&&
@@ -77,10 +82,11 @@ export function live117Eligible(hero:HeroIdentity,battle?:Battle){
 export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith",signal?:AbortSignal){
  const keyId=cacheKey(side,enemy);
  const alternate=side==="foe"&&enemy==="mavka", leech=side==="foe"&&enemy==="pilot_leech";
+ const bell=side==="foe"&&enemy==="deaf_bellringer";
  const gate=side==="foe"&&enemy==="gatekeeper";
  const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
- if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140))return Promise.resolve(null);
- const dir=gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
+ if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140)||(bell&&!bellringer151))return Promise.resolve(null);
+ const dir=bell?"/assets/live151/":gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
  let assets=scenePacks.get(load);
  if(!assets){assets=new Map();scenePacks.set(load,assets);}
  const localPacks=assets;
@@ -89,7 +95,7 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
   const r=await fetch(contentAsset147(dir+side+".json"),{signal:signal&&typeof AbortSignal.any==="function"?AbortSignal.any([signal,deadline]):deadline});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
   const file=await r.json() as Manifest;
-  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
+  if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||(bell&&!acceptBellringer151(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
   const pages=await atlasPages138(file.pages.map(p=>dir+p.src),load);
   if(!pages)return null;
@@ -129,7 +135,7 @@ export function livingPlan117(c?:LivingCue,enemy?:LiveEnemy119){
   (x.type==="damage"&&(x.amount??0)>0&&["enemy","counter","hunt_counter"].includes(x.source??""))||
   (x.type==="dodge"&&x.source==="enemy")||(x.type==="block"&&x.source==="guard")));
  const hunterEvade=isHunter&&e.some(x=>x.type==="dodge"&&x.target==="enemy"&&x.source==="hunter");
- const response=isHunter?hunterAttack:taken||defend||curse||poison;
+ const response=c?.bell?c.bell.reply:isHunter?hunterAttack:taken||defend||curse||poison;
  const isAttack=c?.action==="attack"||c?.action==="heavy";
  const hero=(isAttack?c.action:c?.action==="guard"||c?.action==="dodge"?c.action:undefined) as ClipName|undefined;
  return {hero,hit,taken,defend,heal,response,isAttack,curse,poison,hunterEvade,
@@ -153,8 +159,8 @@ export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,termin
   poisonFlash:p.poison?resolvedMs-counter-reply:Infinity,
   healFlash:p.heal?resolvedMs:Infinity,heavy:c?.action==="heavy"};
 }
-export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean){
- const loop=/^(idle|ready)[23]?$/.test(clip)||clip==="guard3";
+export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean,bell=false){
+ const loop=/^(idle|ready)[23]?$/.test(clip)||clip==="guard3"||bell&&/^guard[23]?$/.test(clip);
  let motion=pack[clip]??pack.idle!;
  let t=Math.max(0,age)*rate/1000;
  if(clip!=="fall"&&!loop&&t>motion.duration){motion=pack.idle!;clip="idle";}

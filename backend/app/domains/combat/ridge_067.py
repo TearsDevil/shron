@@ -108,7 +108,7 @@ def view(state):
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
 
-def advance(state, action):
+def advance(state, action, *, bell_visual=None):
     if (action not in _LABELS and action not in _HEALS) or not _enabled(state, action):
         raise ValueError("Этот ход недоступен")
     next_ = deepcopy(state)
@@ -177,6 +177,14 @@ def advance(state, action):
         boundary = (84, 42)[phase - 1]
         if next_["enemyHp"] <= boundary:
             next_.update(enemyHp=boundary, phase=phase + 1, phaseTurn=0)
+    if bell_visual is not None and foe == BOSS:
+        # A transient rendering receipt, not a change to combat or saved state.
+        bell_visual.update(
+            intent=intent_id, phaseBefore=phase, phaseAfter=next_["phase"],
+            reply=incoming > 0,
+            opening=bool(reaction), hit=state["enemyHp"] - next_["enemyHp"],
+            damage=min(state["hp"] + healed, incoming), healed=healed, weaponWear=wear,
+        )
     if next_["hp"] <= 0:
         next_.update(status="defeat", lastEvent="Сил не осталось. Бой окончен.")
     elif next_["enemyHp"] <= 0:

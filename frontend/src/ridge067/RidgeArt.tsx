@@ -41,12 +41,12 @@ function Figure({code,name,showFailure=false}:{code:Sprite;name:string;showFailu
  return <img className={`ridge-sprite ridge-sprite-${name}`} src={sprites[code]} width={w} height={h}
   style={style} onError={()=>setFailed(true)} alt="" decoding="async" loading="lazy"/>;
 }
-export function RidgeTerrain({step,enemy,sheltered,strongWind=false,wolfCue,wolfFallen=false}:{step:string;enemy?:{id:string;phase?:{number:number};intent?:{id?:string}};sheltered?:boolean;strongWind?:boolean;wolfCue?:WolfCue133;wolfFallen?:boolean}){
+export function RidgeTerrain({step,enemy,sheltered,strongWind=false,wolfCue,wolfFallen=false,bossStage=false}:{step:string;enemy?:{id:string;phase?:{number:number};intent?:{id?:string}};sheltered?:boolean;strongWind?:boolean;wolfCue?:WolfCue133;wolfFallen?:boolean;bossStage?:boolean}){
  if(!enemy&&!["ascent","markers","witness","watch","tower","tower_prep","decision","return"].includes(step))return null;
  const tower=["tower","tower_prep","decision"].includes(step)||enemy?.id==="deaf_bellringer";
  // Phase III retains the visually accepted second pose; the authoritative
  // phase label and behaviour remain III. The mismatched input isn't shipped.
- const current: [Sprite,string]|undefined=step==="decision"?["ridge_boss_defeated","boss"]:
+ const current: [Sprite,string]|undefined=bossStage?undefined:step==="decision"?["ridge_boss_defeated","boss"]:
   enemy?.id==="deaf_bellringer"?[enemy.phase?.number===1?"ridge_boss_phase01":"ridge_boss_phase02","boss"]:
   enemy?enemyArt[enemy.id as keyof typeof enemyArt]:undefined;
  return <div className={`ridge-art ${enemy||step==="decision"?"ridge-arena":""}`} aria-hidden="true">
@@ -58,7 +58,7 @@ export function RidgeTerrain({step,enemy,sheltered,strongWind=false,wolfCue,wolf
    {strongWind&&<img className="ridge-fx-wind" src={wind} width={512} height={256} alt="" decoding="async" loading="lazy"/>}
    {step==="battle"&&current&&isRidgeLive134(enemy?.id)
     ?<RidgeAtlasActor134 key={enemy.id} profile={enemy.id} cue={wolfCue} intent={enemy.intent?.id} fallen={wolfFallen} fallback={<Figure code={current[0]} name={current[1]} showFailure/>}/>
-    :current?<Figure key={current[0]} code={current[0]} name={current[1]} showFailure={!!enemy}/>:enemy&&<i className="ridge-arena-unknown">◇</i>}
+    :current?<Figure key={current[0]} code={current[0]} name={current[1]} showFailure={!!enemy}/>:enemy&&!bossStage&&<i className="ridge-arena-unknown">◇</i>}
  </div>;
 }
 export function RidgeTrophy(){return <img className="ridge-trophy-icon" src={trophy} width={48} height={48} alt="" decoding="async" loading="lazy"/>}
