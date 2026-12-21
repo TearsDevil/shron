@@ -1,3 +1,4 @@
+import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat138,useLightCombat138} from "./combatBudget138";
 import {acquirePixiLifecycle136} from "./pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {sceneTextures136} from "./sceneTextures136";
@@ -18,6 +19,7 @@ type P={fullScene?:boolean;enemy:EnemyArtId;pose:Pose;warning?:boolean;hero:Hero
 
 export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
+ const lightweight=useLightCombat138();
  const latest=useRef<P>({fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result});
  latest.current={fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result};
  const [painted,markPainted]=useState(false);
@@ -25,6 +27,12 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
  const [held,setHeld]=useState<string>();
  const [shieldHeld,setShieldHeld]=useState<string>();
  const [failed,markFailed]=useState<string[]>([]);
+ useEffect(()=>{
+   // The story normally starts combat music on first paint.
+   if(!lightweight||!onVisualReady||!isForeground136())return;
+   const frame=requestAnimationFrame(()=>latest.current.onVisualReady?.());
+   return()=>cancelAnimationFrame(frame);
+ },[lightweight,onVisualReady]);
  const heroFallback=heroFrame(identity,"right",heroPose);
  const fallbackWeapon=heldWeapon(identity,heroFallback), fallbackShield=heldShield(identity,heroFallback);
  const staticPose=currentEnemyPose(pose,active,!!heroAction);
@@ -33,21 +41,26 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
  const {url:sprite,ground:[gx,gy],size}=enemyFrame(enemy,fallbackPose);
  useEffect(()=>{
    const holder=host.current;
-   if(!holder)return;
+   if(!holder||lightweight)return;
    let closed=false;
+   const lifetime=new AbortController();
    let stop=()=>{};
    void (async()=>{
     try{
+     if(!await awaitCombatForeground138(lifetime.signal))return;
      const pixi=await loadBattleRenderer();
+     if(!await awaitCombatForeground138(lifetime.signal))return;
      const {Application,Container,Graphics,Sprite,Texture,Ticker}=pixi;
-     if(closed)return;
+     if(closed||lightCombat138())return;
+     const timingBudget=combatFrameBudget138();
      const app=new Application();
      const releaseClocks=acquirePixiLifecycle136(Ticker);
      try{await app.init({resizeTo:holder,backgroundAlpha:0,autoStart:false,antialias:false,autoDensity:true,
-       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:"webgl",powerPreference:"low-power"});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}releaseClocks();throw error;}
+       resolution:Math.min(window.devicePixelRatio||1,1.5),preference:["canvas"]});}catch(error){try{app.destroy(true,{children:true});}catch{/* init may not have allocated a renderer */}releaseClocks();throw error;}
      if(closed){try{app.destroy(true,{children:true});}finally{releaseClocks();}return;}
      const canvas=app.canvas;
      canvas.setAttribute("aria-hidden","true");
+     (app.renderer.events.setTargetElement as (target:HTMLElement|null)=>void).call(app.renderer.events,null);
      holder.appendChild(canvas);
      let contextLost=false;const contextLostListener=()=>{contextLost=true;app.stop();markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;};
      const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";kitShown="";if(isForeground136())app.start();};
@@ -55,6 +68,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      canvas.addEventListener("webglcontextrestored",contextBack);
      const owned=sceneTextures136(pixi);
      const load=owned.load;
+     const loadAtlas=async(url:string)=>await awaitCombatForeground138(lifetime.signal)?load(url):null;
      stop=()=>{try{app.destroy(true,{children:true});}finally{owned.close();releaseClocks();}};
      const landscape=new Sprite(Texture.EMPTY), creature=new Sprite(Texture.EMPTY),hero=new Sprite(Texture.EMPTY);
      landscape.anchor.set(.5);
@@ -87,7 +101,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      const showAtlas=(side:"hero"|"foe",enemy:LiveEnemy119="bog_wraith")=>{
        const key=side==="hero"?"hero":enemy;
        if(asked.has(key))return;asked.add(key);
-       void buildLiving117(pixi,load,side,enemy).then(data=>{
+       void buildLiving117(pixi,loadAtlas,side,enemy).then(data=>{
          if(!closed){if(side==="hero")d6=data;else foePacks.set(enemy,data);}
        });
      };
@@ -114,9 +128,10 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      let previousEvent:string|undefined;
      let actorWasPainted=false;
      const tick=()=>{
-       if(contextLost||!isForeground136()||!holder.clientWidth||!holder.clientHeight)return;
+       if(contextLost||!isForeground136()||lightCombat138())return;
        const current=latest.current;
        const now=performance.now();
+       if(timingBudget.frame(now)){shedCombat138();return;}
        if(previous!==current.revision){entered=now;previous=current.revision;}
        const authenticatedPose=currentEnemyPose(current.pose,current.active,!!current.heroAction);
        const visiblePose=current.enemy!=="gatekeeper"&&current.active&&current.warning&&now-entered>425?"warning":authenticatedPose;
@@ -265,7 +280,7 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
        const atlas=look?wardrobePath118(look)??"":"";
        if(allow&&look&&atlas&&wardrobeRequested!==atlas){
          wardrobeRequested=atlas;wardrobe=null;
-         void loadWardrobe118(pixi,load,look).then(data=>{if(!closed&&wardrobeRequested===atlas)wardrobe=data;});
+         void loadWardrobe118(pixi,loadAtlas,look).then(data=>{if(!closed&&wardrobeRequested===atlas)wardrobe=data;});
        }
        if(dressingRequested!==wanted){
          // After the server confirms a break, show the previous weapon
@@ -340,24 +355,25 @@ export function Stage({fullScene,enemy,pose,warning,hero:identity,heroPose,revis
      };
      app.ticker.maxFPS=30;
      app.ticker.add(tick);
-     const visibility=()=>{if(!isForeground136()||contextLost)app.stop();else {app.start();if(arenaElapsed&&!arenaRequested)loadArena();}};
+     const visibility=()=>{if(!isForeground136()||contextLost){timingBudget.pause();app.stop();}else {app.start();if(arenaElapsed&&!arenaRequested)loadArena();}};
      const unsubscribe=subscribeForeground136(visibility);visibility();
      const teardown=stop;
      stop=()=>{unsubscribe();window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);teardown();};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
-   return()=>{closed=true;stop()};
- },[]);
- return <div className="combat-stage" data-scene-full={fullScene||undefined} data-render={painted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={painted?held:undefined} data-held-shield={painted?shieldHeld:undefined} aria-hidden="true">
+   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;stop();markPainted(false);markActorPainted(false)};
+ },[lightweight]);
+ const usePainted=!lightweight&&painted,useActor=!lightweight&&actorPainted;
+ return <div className="combat-stage" data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={usePainted?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
-   {(!painted||!actorPainted)&&<div className="combat-stage-fallback">
-     {!painted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
+   {(!usePainted||!useActor)&&<div className="combat-stage-fallback">
+     {!usePainted&&(failed.includes(sprite)?<svg className="fallback-beast" viewBox="0 0 240 240" fill="none">
        <path d="M37 217 49 150 66 137 65 98 52 68 74 75 82 44 101 65 141 65 163 43 171 78 193 71 179 100 177 131 196 147 207 216 185 217 167 191 152 225 91 225 73 191 59 217Z" fill="#222b24" stroke="#616c58" strokeWidth="3" strokeLinejoin="round"/>
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
      </svg>:<img className="fallback-beast" style={{"--ground-x":gx/512,"--ground-y":gy/512,"--beast-size":size} as CSSProperties} src={sprite} alt="" decoding="async" fetchPriority="high" onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
-     {!actorPainted&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
+     {!useActor&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
         style={{"--held-angle":`${fallbackWeapon.angle}rad`} as CSSProperties} alt=""/>}

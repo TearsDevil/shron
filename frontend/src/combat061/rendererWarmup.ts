@@ -3,7 +3,7 @@ type IdleScheduler = Pick<Window,"setTimeout"|"clearTimeout"> &
   Partial<Pick<Window,"requestIdleCallback"|"cancelIdleCallback">>;
 
 export const loadBattleRenderer = () => import("./battlePixi");
-const loadWebGl = () => import("./battleWebgl");
+const loadCanvas138 = () => import("./battleCanvas138");
 const THRESHOLD_MS = 120;
 const navigationDelay = ():number|undefined => {
  const timing = globalThis.performance?.getEntriesByType("navigation")[0] as PerformanceNavigationTiming|undefined;
@@ -32,7 +32,7 @@ export function prewarmBattleRenderer(
   scheduler:IdleScheduler=window,
   visible:()=>boolean=()=>!document.hidden,
   load:()=>Promise<unknown>=loadBattleRenderer,
-  loadFast:()=>Promise<unknown>=loadWebGl,
+  loadFast:()=>Promise<unknown>=loadCanvas138,
   observedMs:number|undefined=navigationDelay(),
 ):()=>void {
   if(link?.saveData||/^(slow-)?2g$/.test(link?.effectiveType??"")||!visible())return ()=>{};

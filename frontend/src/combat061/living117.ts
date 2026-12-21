@@ -1,3 +1,4 @@
+import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Texture as PixiTexture, Sprite} from "pixi.js";
 import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
@@ -68,8 +69,9 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
   const file=await r.json() as Manifest;
   if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
-  const pages=await Promise.all(file.pages.map(p=>load(dir+p.src)));
-  if(pages.some(x=>!x))return null;
+  const pages=await atlasPages138(file.pages.map(p=>dir+p.src),load);
+  if(!pages)return null;
+  const view=atlasViews138(pixi);
   const clips:Pack={};
   for(const [key,def] of Object.entries(file.clips)){
    if(def.duration<=0||!Number.isFinite(def.duration)||!def.frames.length)return null;
@@ -77,7 +79,7 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
    for(const [t,i,x,y,w,h,dx,dy] of def.frames){
     const base=pages[i];
     if(!base||![t,x,y,w,h,dx,dy].every(Number.isFinite)||w<=0||h<=0||x<0||y<0||x+w>base.width||y+h>base.height)return null;
-    frames.push({t,x:dx,y:dy,tex:new pixi.Texture({source:base.source,frame:new pixi.Rectangle(x,y,w,h)})});
+    frames.push({t,x:dx,y:dy,get tex(){return view(base,x,y,w,h)}});
    }
    clips[key as ClipName]={duration:def.duration,frames};
   }

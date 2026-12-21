@@ -1,3 +1,4 @@
+import {atlasPages138,atlasViews138} from "./atlasFrames138";
 import type {Sprite,Texture as PixiTexture} from "pixi.js";
 import {acceptHeroine120,heroineAtlas120} from "./heroine120";
 import type {Battle} from "./api";
@@ -66,12 +67,13 @@ export function loadWardrobe118(pixi:Pixi,load:(url:string)=>Promise<PixiTexture
   const file=await r.json() as {version:number;preset?:string;model?:string;pages:{src:string}[];clips:Record<string,{duration:number;frames:Row[]}>};
   if((look.model==="female"&&(!look.preset||!acceptHeroine120(file,look.preset)))||file.version!==1||!Array.isArray(file.pages)||file.pages.length===0||file.pages.length>5||
    file.pages.some(p=>!/^hero-[0-4]\.webp$/.test(p.src)))return null;
-  const pages=await Promise.all(file.pages.map(p=>load(path.slice(0,path.lastIndexOf("/")+1)+p.src)));
-  if(pages.some(t=>!t))return null;
+  const pages=await atlasPages138(file.pages.map(p=>path.slice(0,path.lastIndexOf("/")+1)+p.src),load);
+  if(!pages)return null;
+  const view=atlasViews138(pixi);
   const toPlate=(cell:AtlasCell):Plate=>{
    const [p,x,y,w,h,dx,dy]=cell,t=pages[p];
    if(!t||!cell.every(Number.isFinite)||x<0||y<0||w<=0||h<=0||x+w>t.width||y+h>t.height)throw Error("Invalid D6 frame");
-   return {texture:new pixi.Texture({source:t.source,frame:new pixi.Rectangle(x,y,w,h)}),x:dx,y:dy};
+   return {get texture(){return view(t,x,y,w,h)},x:dx,y:dy};
   };
   const pack:Wardrobe118={};
   for(const [key,{duration,frames}] of Object.entries(file.clips)){
