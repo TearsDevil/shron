@@ -7,7 +7,8 @@ export const conservative138=(d:Device)=>Boolean(d.reduced||d.saveData||
   /^(slow-)?2g$/.test(d.effectiveType??"")||(d.deviceMemory!=null&&d.deviceMemory<=2)||
   (d.hardwareConcurrency!=null&&d.hardwareConcurrency>0&&d.hardwareConcurrency<=2&&d.deviceMemory!=null&&d.deviceMemory<=4));
 const nav=()=>navigator as Navigator&{connection?:Link;deviceMemory?:number};
-const media=()=>matchMedia("(prefers-reduced-motion: reduce)");
+let motionQuery:MediaQueryList|undefined;
+const media=()=>motionQuery??=matchMedia("(prefers-reduced-motion: reduce)");
 const listeners=new Set<()=>void>();
 let stressed=false;
 const notify=()=>{for(const listener of listeners)listener();};
