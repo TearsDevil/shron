@@ -1,11 +1,11 @@
 {
-  "version": "0.7.34",
-  "name": "Путь выжившего",
+  "version": "0.7.35",
+  "name": "Первые шаги",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.7.33",
-  "baseline_candidate": "ca5deaacd04cbc816f6dbdf3c8468c7d31dd6574",
-  "changes": "Текущая цель и переход к ней, условия маршрутов, доступ к путевым записям. Правила и сохранения без изменений.",
+  "requires": "0.7.34",
+  "baseline_candidate": "29c404b2c68434b5e4cad806a0db749635f0efad",
+  "changes": "Первый шаг в избе до диалогов, обучение на объектах, подсказки по припасам и бою, выход на Опушку через карту. Без миграций и изменений баланса.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

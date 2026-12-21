@@ -110,6 +110,12 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
         result["position"]=list(cellar.waypoints["wp_stairs"])
+    if "onboarding142" in st.server_flags:
+        result["guide142"] = True
+        if st.current_dialogue_node == "prologue_wake" and "first_approach142" not in st.server_flags:
+            result["opening142"] = True
+        if node:
+            result["dialogueId142"] = st.current_dialogue_node
     if st.active_stage==8 and raw.get("night_index",0)<3:
         event=night_events[raw.get("night_index",0)]
         result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=event["choices"])
@@ -253,6 +259,16 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.gender = CharacterGender.MALE if preset["gender"] == "M" else CharacterGender.FEMALE
         char.appearance = {**char.appearance, "origin":body.origin,"motive":body.motive,"preset": action, "customized": True}
         char.customization_completed = True
+        st.server_flags.add("onboarding142")
+    elif action == "approach_stove142" and current.get("opening142"):
+        # A real, server-validated movement, not an automatic dialogue choice.
+        # Only record the optional marker so older builds can still finish stage 1.
+        goal = hut.waypoints["wp_stove"]
+        route = hut.find_path(tuple(pos), goal)
+        if not route:
+            raise HTTPException(409, "Путь перекрыт")
+        pos = list(goal)
+        engine.record_server_action(st, key, "first_approach142")
     elif st.active_stage==8 and "dialogue" in current:
         index=char.narrative.get("night_index",0)
         choice=next((c for c in night_events[index]["choices"] if c["id"]==action),None)
@@ -269,11 +285,26 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     elif "dialogue" in current:
         if not engine.choose_dialogue_option(st, key, st.current_dialogue_node, action).ok:
             raise HTTPException(409, "Ответ недоступен")
+        if action == "confirm_stove" and st.active_stage == 1 and "first_approach142" in st.server_flags:
+            # Same conditions and transition as the former second trip to the stove.
+            engine.record_server_action(st, "approach:" + key, "player_moved_once")
+            engine.complete_active_stage(st, "stage:" + key, 1)
     else:
-        if action != current["action"]:
+        # The concise route skips two purely instructional inspections. The
+        # corresponding real action still runs here (with its normal waypoint,
+        # reward and stage validation), never in the browser.
+        target = current["target"]
+        skipped = {
+            "skip_stove_inspection142": ("stove_inspected", "tinder_collected", "chest"),
+            "skip_bench_inspection142": ("workbench_inspected", "first_weapon_crafted", "workbench"),
+        }.get(action)
+        if skipped and current.get("guide142") and skipped[0] == current["action"]:
+            engine.record_server_action(st, "inspection:" + key, skipped[0])
+            _, action, target = skipped
+        elif action != current["action"]:
             raise HTTPException(409, "Сначала закончите текущее задание")
         nav = hut if current["room"] == "izba" else cellar
-        goal = nav.waypoints["wp_" + current["target"]]
+        goal = nav.waypoints["wp_" + target]
         route = nav.find_path(tuple(pos), goal)
         if not route:
             raise HTTPException(409, "Путь перекрыт")

@@ -29,7 +29,7 @@ export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
-type Props={visible?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
+type Props={visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
@@ -67,7 +67,7 @@ function terrain(){
  return g;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true}:Props){
+export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false}:Props){
  const map=useWorldCamera(visible),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const busyRef=useRef(busy),visibleRef=useRef(visible),rendererState=useRef(()=>{});
@@ -323,7 +323,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    alternatives:i>0&&hunt?.[huntKey]?[{id:"hunt:"+huntKey,label:"Выйти на охоту",action:hunt[huntKey]!}]:[],
   };
  });
- const stops=[...fixed.map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
+ const stops=[...(firstRoute?fixed.slice(0,1):fixed).map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
   .map(stop=>stop.id===storyGoal?{...stop,goal:true}:stop);
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
  const labels=labelLayout(located,map.view.width,map.view.height,insets.top,insets.bottom);
@@ -350,7 +350,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
   performance.mark("shron-map:base-paint");
   setBaseReady(true);
  };
- return createPortal(<section hidden={!visible} className="world079" aria-label="Живая карта долины" role="dialog" aria-modal={visible||undefined} tabIndex={-1}
+ return createPortal(<section hidden={!visible} className="world079" data-first-route142={firstRoute||undefined} aria-label="Живая карта долины" role="dialog" aria-modal={visible||undefined} tabIndex={-1}
   onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
   <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-world-part={conditions?.part} data-world-weather={conditions?.weather} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
