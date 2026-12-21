@@ -21,6 +21,7 @@ const evidence=process.env.SHRON_RECORD_142;
 if(evidence)mkdirSync(evidence,{recursive:true});
 try {
  for(const [width,height,mode] of [[390,844,"guided"],[320,568,"skipped"],[402,874,"returning"]]){
+  if(process.env.SHRON_MODE_142&&mode!==process.env.SHRON_MODE_142)continue;
   const signed=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),
    user:JSON.stringify({id:1714200000+randomInt(1,900000),first_name:"Ива"})});
   const secret=createHmac("sha256","WebAppData").update(bot).digest();
@@ -34,11 +35,12 @@ try {
   const read=async()=>{const r=await api.get("/v030/snapshot",{headers});assert.equal(r.status(),200,await r.text());return r.json();};
   const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   let recording;
+  const commands=[];
   try {
    await ctx.route("**/*",route=>new URL(route.request().url()).origin===origin ? route.continue() : route.fulfill({body:""}));
    await ctx.addInitScript(data=>{window.Telegram={WebApp:{initData:data,platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},
     setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}}};},signed.toString());
-   const page=await ctx.newPage(),errors=[],commands=[];
+   const page=await ctx.newPage(),errors=[];
    if(evidence&&mode==="guided"){
     const cd=await ctx.newCDPSession(page);
     const folder=join(evidence,"frames");
@@ -123,7 +125,8 @@ try {
      await shot("bag");
      await button("К делу").click();
     }
-    await click(fixture("south_east"),"firewood_collected");
+    if(mode==="skipped")await shot("wood");
+   await click(fixture("south_east"),"firewood_collected");
     await click(fixture("stove"),"stove_lit");
     await click(page.locator("[data-goal-dialogue141] button").first(),"search_key");
     if(mode==="guided"){

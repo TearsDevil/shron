@@ -22,3 +22,10 @@
 .hearth[data-first-steps142] header>div small{display:block;max-width:none;letter-spacing:.04em}
 .hearth[data-first-steps142] footer>button.primary{color:#fff1cf;text-shadow:0 1px 2px #190c02,0 0 4px #190c02;font-weight:700}
 .world079[data-first-route142] .world093__sheet{min-height:0}
+.hearth[data-first-steps142] footer,.hearth[data-first-steps142] .first142-inset{pointer-events:none}
+.hearth[data-first-steps142] footer button{pointer-events:auto}
+/* At the smallest viewport the log pile shares the lower right of the scene
+   with the footer. Leave the object's whole hit region unobstructed. */
+@media(max-height:650px){
+ .hearth[data-first-action142="firewood_collected"] .first142-inset{max-width:178px}
+}
