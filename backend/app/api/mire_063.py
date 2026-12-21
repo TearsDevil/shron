@@ -194,12 +194,12 @@ def display(char, s, items, *, draining, applied=False):
                                      if intent == "brace" else
                                      "Тропа под илом: дождись, пока после замаха он потеряет опору.")
         elif story.KEEPER_GUARD in optional and sstatus == "combat" and phase.get("number") == 2 and intent == "brace":
-            response["knowledge"] = "Насечки: пока щит поднят, выжди или коли. Не подставляйся под ответ на тяжёлый удар."
+            response["knowledge"] = "Насечки: пока палица поперёк груди, выжди или коли сбоку. Тяжёлый удар вызовет ответ."
         elif sstatus == "prepare":
             if "silt_path" in optional:
                 response["knowledge"] = "Тропа под илом: запомни, как настил проседает после широкого замаха."
             elif story.KEEPER_GUARD in optional:
-                response["knowledge"] = "Насечки: против поднятого щита полезнее быстрый колющий удар."
+                response["knowledge"] = "Насечки: пока палица выставлена поперёк груди, полезнее быстрый колющий удар сбоку."
     if discovery := story.keeper_discovery122(s):
         response["discovery"] = discovery
     if s.get("discovered"):

@@ -321,7 +321,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             received = max(1, 23 - armor - (4 if old_effect == "covered" else 0))
             _set_meter(nxt, "hp", max(0, nxt["hp"]-received), "damage", "player", source="recoil")
             _armor_hit(nxt, stats, condition, 9, is_062=True, source="recoil")
-            pose, action_note = "attack", "Гатейник ответил из-за щита"
+            pose, action_note = "attack", "Гатейник отбил тяжёлый удар и ответил корневой палицей"
         elif is_062 and profile == "bulwark" and action == "heavy" and damage_type != "pierce" and not flank:
             received = max(1, 34 - armor - (4 if old_effect == "covered" else 0))
             _set_meter(nxt,"hp",max(0,nxt["hp"]-received),"damage","player",source="recoil")

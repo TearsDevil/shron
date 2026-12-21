@@ -1,0 +1,58 @@
+name: SHR-DEV-140 Gatekeeper preflight
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-combat:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.33-gatekeeper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_release064_tech_gate140
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_release064_tech_gate140
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      MIRE063_MODE: 'on'
+      ENABLE_MIRE063_LIVE: 'true'
+      VITE_WORLD078_PRIVATE_ART: '1'
+      VITE_INVENTORY080_PRIVATE_ART: '1'
+      SECRET_KEY: gatekeeper-140-isolated-ci-key-never-use-in-production
+      SHRON_RELEASE_ORIGIN: 'http://127.0.0.1:58440'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          python qa/release_contract085.py
+          node --experimental-strip-types --test qa/gatekeeper140.mjs qa/pixiScene139.mjs
+          (cd backend && pip install . && alembic upgrade head && python -m unittest discover -s tests -p test_gatekeeper_063.py)
+      - run: |
+          if [[ -f frontend/public/assets/live140/foe.json ]]; then
+            python qa/verify_gatekeeper140.py frontend/public/assets/live140
+            export VITE_SHRON_GATEKEEPER140=1 SHRON_VERIFY_GATE140=1
+          fi
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          export CHROME="$(command -v google-chrome)"
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58440 >/tmp/gatekeeper140.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$SHRON_RELEASE_ORIGIN/ready"
+          node qa/gatekeeper140.browser.mjs || { tail -100 /tmp/gatekeeper140.log; exit 1; }
