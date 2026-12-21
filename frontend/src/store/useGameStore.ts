@@ -268,7 +268,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     setActiveModal: (modal) => {
       if(get().activeModal===modal)return;
       set({ activeModal: modal });
-      if (modal === "BAG" || modal === "WORKBENCH") {
+      if (modal === "WORKBENCH") {
         void get().loadCraftingBook();
       }
     },
