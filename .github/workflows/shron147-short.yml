@@ -51,8 +51,8 @@ jobs:
       - run: |
           python qa/release_contract085.py
           (cd backend && pip install . && alembic upgrade head && pytest -q tests/test_build_assets.py tests/test_mire146.py)
-          node --experimental-strip-types --test qa/contentAssets147.mjs qa/lifecycle136.mjs qa/departure137.mjs qa/combatBudget138.mjs qa/pixiScene139.mjs
           (cd frontend && npm ci && npm run build)
+          node --experimental-strip-types --test qa/contentAssets147.mjs qa/lifecycle136.mjs qa/departure137.mjs qa/combatBudget138.mjs qa/pixiScene139.mjs
           python qa/export_static147.py frontend/dist "$RUNNER_TEMP/edge147"
           npm install --no-save playwright-core
           export CHROME="$(command -v google-chrome)"

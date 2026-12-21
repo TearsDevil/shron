@@ -1,5 +1,5 @@
 import {createHash} from "node:crypto";
-import {readFileSync,readdirSync} from "node:fs";
+import {existsSync,readFileSync,readdirSync,writeFileSync} from "node:fs";
 import {resolve,relative} from "node:path";
 
 const extensions="webp|png|jpe?g|svg|mp3|ogg|woff2?|json";
@@ -56,8 +56,17 @@ export function contentAssets147(){
    const next=replace(code);
    if(next!==code)return {code:next,map:null};
   },
-  // Post-Vite HTML transform keeps Vite's normal processing of public paths.
-  transformIndexHtml:{order:"post",handler(html){if(building)return replace(html);}},
+  // Vite restores processed inline styles after transformIndexHtml.
+  // Patch the non-cacheable HTML after emission, never Vite-hashed chunks.
+  writeBundle(output){
+   if(!building||!output.dir)return;
+   const file=resolve(output.dir,"index.html");
+   if(existsSync(file)){
+    const html=readFileSync(file,"utf8");
+    const updated=replace(html);
+    if(updated!==html)writeFileSync(file,updated);
+   }
+  },
   generateBundle(){
    if(!building)return;
    this.emitFile({type:"asset",fileName:".vite/content-assets147.json",source:JSON.stringify(hashes)});
