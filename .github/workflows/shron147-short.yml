@@ -42,6 +42,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 5
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -56,6 +57,22 @@ jobs:
           python qa/export_static147.py frontend/dist "$RUNNER_TEMP/edge147"
           npm install --no-save playwright-core
           export CHROME="$(command -v google-chrome)"
+          # Same runner, package versions, test character fixture and browser settings.
+          base="$RUNNER_TEMP/shron148-base"
+          git worktree add --detach "$base" 5ae3467d3ba905b2873a2e66627e21ce09c3c00e
+          ln -s "$PWD/frontend/node_modules" "$base/frontend/node_modules"
+          ln -s "$PWD/node_modules" "$base/node_modules"
+          cp qa/assets148.browser.mjs "$base/qa/"
+          (cd "$base/frontend" && npm run build) > "$RUNNER_TEMP/148-base.build.log" 2>&1 ||
+            { tail -100 "$RUNNER_TEMP/148-base.build.log"; exit 1; }
+          GAME_DATA_DIR="$base/game_data" PYTHONPATH="$base/backend:$base/qa" python -m uvicorn app.main:app --host 127.0.0.1 --port 58447 > "$RUNNER_TEMP/148-base.api.log" 2>&1 &
+          base_pid=$!
+          trap 'kill "$base_pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58447/ready
+          (cd "$base" && GAME_DATA_DIR="$base/game_data" PYTHONPATH="$base/backend:$base/qa" \
+            SHRON148_ORIGIN=http://127.0.0.1:58447 SHRON148_EXTRA=1 SHRON148_LABEL=baseline node qa/assets148.browser.mjs)
+          kill "$base_pid"
+          wait "$base_pid" || true
           python -m uvicorn app.main:app --host 127.0.0.1 --port 58448 >"$RUNNER_TEMP/shron147.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT

@@ -90,7 +90,7 @@ try {
     const trace=await page.evaluate(start=>({
       marks:Object.fromEntries(performance.getEntriesByType("mark").filter(e=>e.startTime>=start&&/shron-(map|travel):/.test(e.name)).map(e=>[e.name,Math.round(e.startTime-start)])),
       longTasks:window.shronLong148.filter(([t])=>t>=start).map(([t,d])=>[Math.round(t-start),Math.round(d)]),
-      sameMireNode:window.firstMire148?document.querySelector(".travel081-bg")===window.firstMire148:null,
+      sameMireNode:window.firstMire148?document.querySelector(".travel081-bg")===window.firstMire148.deref():null,
       parked:!!document.querySelector(".travel081-stage[hidden] .travel081-bg")
     }),start);
     results.push({label,...trace,cdpTransferredBytes:wires.reduce((sum,r)=>sum+r.bytes,0),cdpCompletedAssets:wires.length,
@@ -123,7 +123,7 @@ try {
     const button=map.locator('[data-map-action="'+tag+'"]').first();
     const started=await measure(name+"-enter",()=>button.click(),travel.locator('[data-journey-action="home"]:enabled').first(),page.locator(".travel081-bg:visible").first());
     if(started&&name==="mire")
-     await page.evaluate(()=>{window.firstMire148=document.querySelector(".travel081-bg");});
+     await page.evaluate(()=>{window.firstMire148=new WeakRef(document.querySelector(".travel081-bg"));});
     if(started||(await travel.isVisible())){
      await measure(name+"-return",()=>travel.locator('[data-journey-action="home"]:visible').first().click(),home);
      const receipt=page.getByRole("dialog",{name:"Вернулся в схрон"});

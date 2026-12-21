@@ -529,16 +529,6 @@ export function MobileShell030() {
   const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!worldMapOpen&&!activeHunt;
   useEffect(()=>foreground&&canWarmMap?scheduleMapWarm():undefined,[foreground,canWarmMap]);
   useEffect(()=>{
-    if(!foreground||!canWarmMap)return;
-    const nav=navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}};
-    if(nav.connection?.saveData||/2g/.test(nav.connection?.effectiveType??""))return;
-    const win=window as IdleWindow;
-    let idle:number|undefined;
-    const load=()=>{if(isForeground136())warmBag148();};
-    const timer=window.setTimeout(()=>{if(win.requestIdleCallback)idle=win.requestIdleCallback(load,{timeout:2000});else load();},1500);
-    return()=>{clearTimeout(timer);if(idle!==undefined)win.cancelIdleCallback?.(idle);};
-  },[foreground,canWarmMap]);
-  useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
   },[mireScreen,state?.mireStory?.mustResume]);
   useEffect(()=>{
