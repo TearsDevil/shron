@@ -1,3 +1,5 @@
+import {mapRoster154} from "../community154/mapWire";
+import type {MapPresencePlayer154} from "../community154/presence";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import { create } from "zustand";
 import {applyWalk,elapsedWalk,finishWalk,mergeResident,replaceResident,type WalkEvent} from "../community152/presence";
@@ -19,6 +21,7 @@ interface GameStore {
   token: string | null;
   snapshot: HutSnapshot | null;
   liveResidents: ResidentPublic[] | null;
+  mapPresence: MapPresencePlayer154[];
   craftingBook: CraftingBook | null;
   craftingBookStatus: "idle" | "loading" | "ready" | "error";
   isLoading: boolean;
@@ -84,6 +87,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     releaseSocket?.();releaseSocket=undefined;
     if(wsInstance){wsInstance.onclose=null;wsInstance.close();wsInstance=null;}
     if(reconnectTimer!==null){window.clearTimeout(reconnectTimer);reconnectTimer=null;}
+    if(get().mapPresence.length)set({mapPresence:[]});
   };
   const connectWs = (hutId: string, token: string) => {
     if(!isForeground136()||!navigator.onLine)return;
@@ -111,17 +115,17 @@ export const useGameStore = create<GameStore>((set, get) => {
       window.clearTimeout(effects.get(key));
       effects.set(key,window.setTimeout(()=>{effects.delete(key);action();},ms));
     };
-    const ping=()=>{
+    const ping=(map=false)=>{
       if(wsInstance!==ws||ws.readyState!==WebSocket.OPEN)return;
       const hidden=!isForeground136();
-      ws.send(JSON.stringify({type:"PING",hidden}));
+      ws.send(JSON.stringify({type:"PING",hidden,...(map&&!hidden?{map:true}:{})}));
       if(!hidden&&pongDeadline===undefined)
         pongDeadline=window.setTimeout(()=>{if(wsInstance===ws)ws.close();},8000);
     };
-    const heartbeatStart=()=>{
+    const heartbeatStart=(map=false)=>{
       window.clearInterval(heartbeat);
-      ping();
-      if(isForeground136())heartbeat=window.setInterval(ping,15000);
+      ping(map);
+      if(isForeground136())heartbeat=window.setInterval(()=>ping(),15000);
     };
     ws.onopen = () => {
       if (wsInstance !== ws) return;
@@ -179,8 +183,9 @@ export const useGameStore = create<GameStore>((set, get) => {
       if(!isForeground136()){
         missed ||= Boolean(read||effects.size);
         ping();clearJobs();
+        if(get().mapPresence.length)set({mapPresence:[]});
       }else if(ws.readyState===WebSocket.OPEN){
-        heartbeatStart();
+        heartbeatStart(true);
         for(const row of rows()){
           if(row.walk)finish(row.id,row.walk.rev,row.walk.ms-elapsedWalk(row.walk,performance.now()));
           if(row.activity)patch(row.id,r=>r.activity?{...r,activity:undefined}:r);
@@ -196,6 +201,10 @@ export const useGameStore = create<GameStore>((set, get) => {
         if(wsInstance!==ws)return;
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
         if(msg.type==="PONG"){stopPong();return;}
+        if(msg.type==="MAP_PRESENCE"){
+          if(isForeground136())set({mapPresence:mapRoster154(msg.payload,get().snapshot?.me.id)});
+          return;
+        }
         if(!isForeground136()){
           // Preserve letters during a short minimize, but do not render or animate.
           if(msg.type==="LETTERS")queuedLetters=(msg.payload as {lines:Letter[]}).lines.slice(-50);
@@ -219,10 +228,14 @@ export const useGameStore = create<GameStore>((set, get) => {
             window.clearTimeout(effects.get(key));effects.delete(key);
           }
           patch(id,r=>({...r,is_online:false,walk:undefined,activity:undefined}));
+          const roster=get().mapPresence;
+          if(roster.some(r=>r.id===id))set({mapPresence:roster.filter(r=>r.id!==id)});
         }
         else if(msg.type==="PRESENCE"){
           const m=msg.payload as {id:string;away:boolean};
           patch(m.id,r=>r.away===m.away?r:{...r,away:m.away});
+          const roster=get().mapPresence;
+          if(m.away&&roster.some(r=>r.id===m.id))set({mapPresence:roster.filter(r=>r.id!==m.id)});
         }
         else if(msg.type==="WALK"){
           const m=msg.payload as WalkEvent;
@@ -249,7 +262,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         wsInstance = null;
         releaseSocket?.();releaseSocket=undefined;
         set({liveResidents:rows().map(r=>({...r,is_online:false,walk:undefined,activity:undefined})),
-          wsConnected:false,reconnecting:true});
+          mapPresence:[],wsConnected:false,reconnecting:true});
         if(isForeground136()&&navigator.onLine)reconnectTimer = window.setTimeout(() => {reconnectTimer=null;connectWs(hutId,token);}, 2500);
       }
     };
@@ -258,6 +271,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     token: null,
     snapshot: null,
     liveResidents: null,
+    mapPresence: [],
     craftingBook: null,
     craftingBookStatus: "idle",
     restoring:false,
@@ -276,7 +290,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       const attempt = pending = new AbortController();
       const timeout = window.setTimeout(() => attempt.abort(), 35000);
       bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
-      set({ isLoading: true, restoring:false, error: null, craftingBook:null, craftingBookStatus:"idle", liveResidents:null, wsConnected:false, reconnecting:false });
+      set({ isLoading: true, restoring:false, error: null, craftingBook:null, craftingBookStatus:"idle", liveResidents:null, mapPresence:[], wsConnected:false, reconnecting:false });
       try {
         openTelegramFullscreen();
         const auth = await gameApi.authTelegram(attempt.signal, () => {

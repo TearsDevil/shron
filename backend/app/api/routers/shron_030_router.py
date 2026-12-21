@@ -20,6 +20,7 @@ from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
 from app.domains.world import life153
+from app.domains.world import map_presence154
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
@@ -193,21 +194,30 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         await db.commit()
         return projection()
     if current["done"] and action in survival.BED_ACTIONS:
+        map_before = map_presence154.position(char)
         if active or current["room"] != "izba" or math.dist(pos, shared_hut.waypoints["wp_bed"]) > 4:
             raise HTTPException(409, "Подойди к лежанке в избе")
         await survival.advance(db, char, action, story_flags=st.server_flags)
+        if map_before != map_presence154.position(char):
+            await map_presence154.try_publish(db, char.hut_id)
         return projection()
     if current["done"] and ((active and active.get("area")) or
                             (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:","mire:"))))):
+        map_before = map_presence154.position(char)
         await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action,
                                story_flags=st.server_flags, mire_house=house)
         if not active or not (char.narrative or {}).get("edge"):
             await publish_resident(db, char)
+        elif map_before != map_presence154.position(char):
+            await map_presence154.try_publish(db, char.hut_id)
         return projection()
     if active or (action=="depart" and current.get("action")=="depart"):
+        map_before = map_presence154.position(char)
         await advance(db,char,action,not current["done"])
         if action in {"home","depart"}:
             await publish_resident(db, char)
+        elif map_before != map_presence154.position(char):
+            await map_presence154.try_publish(db, char.hut_id)
         return projection()
     if current["done"]:
         nav = shared_hut if current["room"] == "izba" else cellar

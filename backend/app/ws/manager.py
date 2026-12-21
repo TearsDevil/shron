@@ -15,6 +15,7 @@ class SocketSessionEntry:
     websocket: WebSocket
     away: bool = False
     send_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    map_players: list[dict[str, Any]] | None = None
 class HutConnectionManager:
     """
     Управляет каналами ws:hut:{hut_id} для живой синхронизации до 10 игроков в избе,
@@ -51,6 +52,8 @@ class HutConnectionManager:
         before = self.away(hut_id, char_id)
         tab = self._sessions.get(str(hut_id), {}).get(str(char_id), {}).get(sid)
         if tab:
+            if tab.away and not hidden:
+                tab.map_players = None
             tab.away = hidden
         return before != self.away(hut_id, char_id)
 
@@ -105,6 +108,18 @@ class HutConnectionManager:
                 await entry.websocket.close(code=1011)
         except (RuntimeError, OSError, TimeoutError):
             pass
+
+    async def send_map(self, hut_id, char_id, players, *, force_session=None):
+        """Personalized, changed-only map frames; never send to hidden tabs."""
+        tabs = self._sessions.get(str(hut_id), {}).get(str(char_id), {})
+        for sid, entry in tuple(tabs.items()):
+            if entry.away or (sid != force_session and entry.map_players == players):
+                continue
+            entry.map_players = players
+            try:
+                await self._send(entry, {"type": "MAP_PRESENCE", "payload": {"players": players}})
+            except Exception:
+                await self._close_broken(entry)
 
     async def send_personal(
         self,

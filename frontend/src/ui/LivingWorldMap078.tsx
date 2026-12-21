@@ -1,3 +1,9 @@
+import {landmarkBox,world102Enabled} from "./world102Art";
+import {useGameStore} from "../store/useGameStore";
+import {ResidentProfile} from "../community152/ResidentProfile";
+import {residentPreset} from "../community152/presence";
+import {MapResidents} from "../community154/MapResidents";
+import {activityLabel154,presentByStop154,type MapPresencePlayer154} from "../community154/presence";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import type {MarshPoint146} from "./chronicle097Data";
 import {markTravel137} from "../lifecycle/departure137";
@@ -6,7 +12,7 @@ import {WorldBadge130} from "../world130/WorldBadge130";
 import type {HuntRegion} from "../hunt087/api";
 import { createPortal } from "react-dom";
 import { useWorldCamera } from "./world079Camera";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Goods } from "./Artwork";
 import { world093Routes, world093Trails, world093StoryArt, world093BossArt } from "./world093Catalog";
 import { request } from "../api/client";
@@ -16,6 +22,7 @@ import type { VisualWeather130 } from "./weather130";
 import {privateWorldArt as privateAssets,worldGroundUrl as baseUrl} from "./world082Ground";
 
 const W=756,H=1344;
+const absentPresence:MapPresencePlayer154[]=[];
 const mapMotifs:Record<string,string>=Object.fromEntries([...Object.values(world093Routes),...Object.values(world093Trails)].map(p=>[p.id,p.motif]));
 const points=[
  {title:"Изба",x:.50,y:.522,anchor:.85,w:205,art:"shelter"},
@@ -32,9 +39,9 @@ type Props={visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trai
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
 const touches=(a:Rect,b:Rect)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,bottom:number){
+function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,bottom:number,art:Rect[]=[]){
  const result:Record<string,{left:number;top:number;width:number}|undefined>={};
- const occupied=stops.map(p=>({x:p.cx-16,y:p.cy-16,w:32,h:32}));
+ const occupied=[...stops.map(p=>({x:p.cx-16,y:p.cy-16,w:32,h:32})),...art];
  const order=[...stops].sort((a,b)=>Number(!!b.goal)-Number(!!a.goal)||Number(!!a.locked)-Number(!!b.locked));
  for(const p of order){
   const w=Math.min(118,Math.max(36,Math.ceil((p.label??p.title).length*7)+15));
@@ -47,6 +54,11 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
 }
 
 export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false}:Props){
+ const roster=useGameStore(state=>visible&&!firstRoute?state.mapPresence:absentPresence);
+ const [profileId,openProfile]=useState<string>();
+ const [loadedLandmarks,setLoadedLandmarks]=useState(new Set<string>());
+ const profileEquipment=useGameStore(state=>visible&&profileId?
+   (state.liveResidents??state.snapshot?.residents)?.find(p=>p.id===profileId)?.equipment:undefined);
  const map=useWorldCamera(visible),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const busyRef=useRef(busy),visibleRef=useRef(visible),rendererState=useRef(()=>{});
@@ -163,8 +175,37 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
  const stops=[...(firstRoute?fixed.slice(0,1):fixed).map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
   .map(stop=>stop.id===storyGoal?{...stop,goal:true}:stop);
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
- const labels=labelLayout(located,map.view.width,map.view.height,insets.top,insets.bottom);
+ const objects:Record<string,NonNullable<ReturnType<typeof landmarkBox>>>={};
+ if(visible&&world102Enabled){
+  const fixedArt=points.filter((_,i)=>i===0||(i===1?mire.open:ridge.open)).map(p=>{
+   const w=p.w*map.view.scale;
+   return {x:map.view.x+p.x*W*map.view.scale-w/2,y:map.view.y+p.y*H*map.view.scale-w*p.anchor,w,h:w};
+  });
+  const ordered=[...located].filter(p=>!p.locked&&p.cx>=0&&p.cy>=0&&p.cx<map.view.width&&p.cy<map.view.height)
+    .sort((a,b)=>Number(!!b.goal)-Number(!!a.goal));
+  for(const p of ordered){
+   const others=located.filter(q=>p.id!==q.id).map(q=>({x:q.cx-22,y:q.cy-22,w:44,h:44}));
+   const art=landmarkBox(p.cx,p.cy,map.view.scale,p.id,[...fixedArt,...others,...Object.values(objects).map(a=>a.visual)]);
+   if(art)objects[p.id]=art;
+  }
+ }
+ const labels=labelLayout(located,map.view.width,map.view.height,insets.top,insets.bottom,Object.entries(objects)
+   .filter(([id])=>loadedLandmarks.has(id)).map(([,landmark])=>landmark.visual));
  const current=stops.find(p=>p.id===activeId);
+ const admitted=stops.filter(p=>p.point&&!p.locked).map(p=>p.id).join(",");
+ const [presenceClock,setPresenceClock]=useState(0);
+ useEffect(()=>{
+   if(!visible)return;
+   const now=Date.now()/1000;
+   const next=Math.min(...roster.map(p=>p.activityUntil??Infinity).filter(t=>t>now));
+   if(!Number.isFinite(next))return;
+   const timer=setTimeout(()=>setPresenceClock(t=>t+1),Math.max(20,(next-now)*1000+25));
+   return()=>clearTimeout(timer);
+ },[roster,visible,presenceClock]);
+ const presence=useMemo(()=>presentByStop154(roster,new Set(admitted.split(","))),[roster,admitted,presenceClock,visible]);
+ const here=current?presence.get(current.id):undefined;
+ const profile=visible?here?.find(p=>p.id===profileId):undefined;
+ useEffect(()=>{if(profileId&&!profile)openProfile(undefined);},[profileId,profile]);
  const requirements=current?.requirements??[];
  const complete=requirements.filter(item=>item.met).length;
  const brief=useRef<HTMLDivElement>(null);
@@ -177,7 +218,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
    map.center(point.point.x*W,point.point.y*H,Math.max(1.28,map.view.zoom),.43);
   // Only selection and viewport resize refocus the camera, never a pan/pinch frame.
  },[visible,activeId,map.view.width,map.view.height]);
- const closeSheet=()=>{setSelection(undefined);setSheetDrag(0);swipe.current=undefined;};
+ const closeSheet=()=>{openProfile(undefined);setSelection(undefined);setSheetDrag(0);swipe.current=undefined;};
  const select=(point:ScreenPoint)=>setSelection(point.id);
  const onCancel=()=>{if(current)closeSheet();else home();};
  const closeMap=()=>{setSelection(undefined);home();};
@@ -204,20 +245,30 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
       d={`M ${from.cx} ${from.cy} Q ${(from.cx+p.cx)/2+bend} ${(from.cy+p.cy)/2+bend} ${p.cx} ${p.cy}`}/>;
     })}
    </svg>
+   {world102Enabled&&<div className="world102__landmarks" aria-hidden="true">
+     {Object.entries(objects).map(([id,a])=><img key={id} src={a.src} alt="" draggable={false} decoding="async" fetchPriority="low"
+       data-world-landmark={id} data-ready={loadedLandmarks.has(id)}
+       style={{left:a.x,top:a.y,width:a.w,height:a.h}}
+       onLoad={()=>setLoadedLandmarks(old=>old.has(id)?old:new Set([...old,id]))}
+       onError={()=>setLoadedLandmarks(old=>{if(!old.has(id))return old;const next=new Set(old);next.delete(id);return next;})}/>)}
+   </div>}
    {located.map(p=>{
     const fixedIndex=points.findIndex(i=>i.art===p.id),allowed=!p.locked;
     const storyTarget=p.id===storyGoal;
+    const count=presence.get(p.id)?.length??0;
+    const landmark=!!objects[p.id]&&loadedLandmarks.has(p.id);
     const state=p.id==="shelter"?"Здесь":!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
     const mark=state==="Босс обнаружен"?"danger":p.goal?"quest":"available";
     const label=labels[p.id];
     const offscreen=p.cx<10||p.cx>map.view.width-10||p.cy<insets.top-13||p.cy>map.view.height-insets.bottom+12;
     return <button key={p.id} type="button" className="world079__point world093__point" data-area={p.id} data-world-location={p.id} data-locked={!allowed}
-     data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-side={!!p.side} data-object={!!p.point.object} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
+     data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-side={!!p.side} data-object={!!p.point.object} data-landmark={landmark||undefined} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
      style={{"--x":p.cx+"px","--y":p.cy+"px"} as CSSProperties}
-     aria-label={p.title+" · "+(storyTarget?"Сюжетная цель · ":"")+state} aria-pressed={p.id===activeId}
+     aria-label={p.title+" · "+(storyTarget?"Сюжетная цель · ":"")+state+(count?" · Игроков: "+count:"")} aria-pressed={p.id===activeId}
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
-     <span className="world079__marker">{p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} loading={offscreen?"lazy":"eager"} decoding="async" fetchPriority="low" src={p.point.object}/>:
-      privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={contentAsset147("/assets/world078-private/world_map_marker_"+mark+".webp")}/>:p.point.marker??(allowed?"◆":"•")}</span>
+     <span className="world079__marker">{landmark?null:p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} loading={offscreen?"lazy":"eager"} decoding="async" fetchPriority="low" src={p.point.object}/>:
+      privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={contentAsset147("/assets/world078-private/world_map_marker_"+mark+".webp")}/>:p.point.marker??(allowed?"◆":"•")}
+      {count>0&&<span className="map154-count" aria-hidden="true" data-map-presence-count={count}>{count}</span>}</span>
      {label&&<b className="world093__point-label" style={{left:label.left,top:label.top,width:label.width}}>{p.label??p.title}</b>}
     </button>;
    })}
@@ -248,6 +299,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
       {current.intro&&<p className="world093__intro">{current.intro}</p>}
      </div>
     </div>
+    {!!here?.length&&<MapResidents players={here} onPick={openProfile}/>}
     {current.locked&&<p className="world093__lock">{current.locked}</p>}
     {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута">
      <header><strong>Условия маршрута</strong><small>Выполнено {complete} · Осталось {requirements.length-complete}</small></header>
@@ -277,5 +329,8 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
      <button className="world093__details-toggle" type="button" data-map-action="details" data-world-action="details" aria-expanded={details} onClick={()=>setDetails(!details)}>{details?"Скрыть":"Подробности"}</button>}
    </div>
   </section>}
+  {profile&&<ResidentProfile key={profile.id} r={{...profile,equipment:profileEquipment}} preset={residentPreset(profile)}
+    statusLabel={[activityLabel154(profile.activity),current?.title].filter(Boolean).join(" · ")}
+    profession={profile.profession?.name} close={()=>openProfile(undefined)}/>}
  </section>,document.body);
 }
