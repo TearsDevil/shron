@@ -72,6 +72,12 @@ export function contentAssets147(){
    this.emitFile({type:"asset",fileName:".vite/content-assets147.json",source:JSON.stringify(hashes)});
    const worker=readFileSync(new URL("./asset-delivery147.js",import.meta.url),"utf8").replace("__SHRON_EDGE147__",edge);
    this.emitFile({type:"asset",fileName:"asset-delivery147.js",source:worker});
+   const pilotNames=/^assets\/(?:world078-private\/world_map_base|travel081-private\/travel_(?:forest_edge|gatekeeper_approach|ridge_belltower|ridge_foot|ridge_wind|swamp_depths|swamp_path))\.webp$/;
+   const pilotPaths=Object.entries(hashes).filter(([key])=>pilotNames.test(key))
+    .map(([key,digest])=>address147(digest,key));
+   const pilot=readFileSync(new URL("./asset-pilot150.js",import.meta.url),"utf8")
+    .replace("__SHRON_PILOT_PATHS150__",JSON.stringify(pilotPaths));
+   this.emitFile({type:"asset",fileName:"asset-pilot150.js",source:pilot});
    if(edge)this.emitFile({type:"asset",fileName:".vite/asset-edge147",source:"on"});
   },
  };

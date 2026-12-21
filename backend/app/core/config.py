@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     bot_token: str = ""
     webapp_url: str = ""
     init_data_ttl_seconds: int = 86400
+    enable_asset_pilot150: bool = True
 
     database_session_pooler_host: str = ""
     database_url: str = "postgresql+asyncpg://skhron_user:skhron_pass@localhost:5432/skhron_db"
