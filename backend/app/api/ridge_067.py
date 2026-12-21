@@ -15,8 +15,8 @@ from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.world import hunt087, mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
-from app.ws.manager import ws_manager
 
 router = APIRouter(prefix="/v067/ridge", include_in_schema=False)
 HOME_STEPS = {"briefing", "tracks", "supply", "paused", "report", "complete"}
@@ -427,7 +427,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     char.narrative={**raw,ch.KEY:s}
     await db.commit()
     if action in {"depart","resume","home"}:
-        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+        await publish_resident(db, char)
     response = view(s,await owned(db,char.id),char=char,applied=True,mode=mode)
     if bell_visual:
         response["bellTurn"] = bell_visual

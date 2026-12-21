@@ -13,7 +13,7 @@ from app.core.game_data import game_data_manager
 from app.domains.auth.telegram import get_current_user_id
 from app.domains.crafting.service import CraftingService
 from app.domains.combat.service import grant_item_to_character
-from app.domains.hut.service import HutService, compute_msk_cycle, serialize_character_public
+from app.domains.hut.service import HutService, compute_msk_cycle, publish_resident
 from app.domains.world import mire063
 from app.models.game import Character, Hut, HutPhase, HutRoom, Item, ItemCategory
 from app.ws.manager import ws_manager
@@ -42,6 +42,7 @@ async def sync_hut(db: AsyncSession, user_id: uuid.UUID, result: dict) -> dict:
     await ws_manager.broadcast_hut(
         char.hut_id, "PLAYER_STATE_CHANGED", {"char_id": str(char.id)}, exclude_char_id=char.id,
     )
+    await publish_resident(db, char)
     return {"result": result, "snapshot": snapshot}
 
 

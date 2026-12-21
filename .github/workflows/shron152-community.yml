@@ -1,0 +1,55 @@
+name: SHR-DEV-152 paired community presence
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  two-signed-sessions:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/0.7.42'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shron_community152
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_community152
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      GAME_DATA_AUTO_WATCH: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and verify paired play in the common lodge
+        run: |
+          python qa/release_contract085.py
+          node --test qa/community152-presence.test.mjs
+          (cd backend && pip install . && alembic upgrade head)
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58452 >"$RUNNER_TEMP/community152.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58452/ready
+          CHROME="$(command -v google-chrome)" SHRON_COMMUNITY152_PROOF="$RUNNER_TEMP/community152" node qa/community152.browser.mjs || {
+            tail -80 "$RUNNER_TEMP/community152.log"; exit 1;
+          }
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: community152-two-perspectives
+          path: ${{ runner.temp }}/community152

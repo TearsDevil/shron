@@ -2,6 +2,10 @@ import {contentAsset147} from "../art/contentAssets147.ts";
 import {Stride,routes,wakeStride} from "./Stride";
 import type {ResidentPublic} from "../types/game";
 import React from "react";
+import {useGameStore} from "../store/useGameStore";
+import {elapsedWalk,residentInRoom,residentPreset} from "../community152/presence";
+import {ResidentProfile} from "../community152/ResidentProfile";
+import {Goods} from "../ui/Artwork";
 
 export const art = "/assets/0.3.0/";
 export const cellarArt = {
@@ -23,16 +27,18 @@ export const placement = ([x,y]:Point) => ({
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
 // A single loading and movement path for the local player and other residents.
-function Figure({preset,moving,covered}:{preset:string;moving:boolean;covered:boolean}){
+function Figure({preset,moving,covered,remote=false}:{preset:string;moving:boolean;covered:boolean;remote?:boolean}){
   const [failed,fail]=React.useState(false);
   if(failed)return <img alt="" src={contentAsset147(art+"characters/"+preset+".png")}/>;
   return <span className="facing" aria-hidden="true"><span className="foot-anchor">
-    <Stride preset={preset} covered={covered}/>
+    {/* The pose strip is shared/cached by preset. Only the local hero needs a
+        live Canvas2D stride; remote movement uses native keyframes. */}
+    {!remote&&<Stride preset={preset} covered={covered}/>}
     <img className="poses" data-walking={moving} src={contentAsset147("/assets/0512/"+preset+".webp")} alt="" onError={()=>fail(true)}/>
   </span></span>;
 }
 
-export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
+export function followRoute(node:HTMLDivElement,path:Point[],duration:number,elapsed=0){
   const poses=node.querySelector<HTMLElement>(".facing");
   let total=0;
   const frames=path.map(([x,y],i)=>{
@@ -48,6 +54,7 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
     return {offset:frame.offset,transform:"scaleX("+sign+")",easing:"steps(1,end)"};
   });
   const travel=node.animate(frames,{duration,fill:"forwards"});
+  if(elapsed>0)travel.currentTime=elapsed;
   const segments=path.slice(1).map(([x,y],i)=>{
     const dx=Math.abs(x-path[i][0]);
     return {offset:frames[i+1].offset,horizontal:dx/(Math.hypot(dx,y-path[i][1])||1)};
@@ -59,6 +66,7 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
   travel.addEventListener("finish",release,{once:true});
   if(poses){
     const turn=poses.animate(turns,{duration});
+    if(elapsed>0)turn.currentTime=elapsed;
     poses.dataset.face=sign===1?"right":"left";
     travel.addEventListener("cancel",()=>turn.cancel(),{once:true});
   }
@@ -68,12 +76,18 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number){
 type Props = {
   guideHidden?:boolean; interactionDisabled?:boolean; covered:boolean; descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
-  others:ResidentPublic[];done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
+  self:string;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,others,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
+  const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
+  const [picked,pick]=React.useState<string>();
+  const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
+  const profile=covered?undefined:others.find(r=>r.id===picked);
+  const sceneCovered=covered||!!profile;
+  React.useEffect(()=>{if(picked&&!profile)pick(undefined);},[picked,profile]);
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const [lidReady,setLidReady]=React.useState(false);
@@ -112,7 +126,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-scene-covered={covered||undefined} data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+  return <div data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={contentAsset147(cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
     {cellar ? <>
       <img className="vault-arch" alt="" src={cellarArt.arch}/>
@@ -149,24 +163,34 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       {layered&&greet&&visitors?.filter(v=>v.id!=="elder"&&resident124Art[v.id]).map(v=>guest(v.id,v.name,v.marker))}
     </>}
     <div className="dusk"/>
-    {done && others.map(r=><Neighbor key={r.id} r={r} covered={covered}/>)}
+    {others.map(r=><Neighbor key={r.id} r={r} covered={sceneCovered} pick={pick}/>)}
     <div className="traveller" ref={hero} style={placement(position)}>
-      <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking} covered={covered}/>
+      <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking} covered={sceneCovered}/>
     </div>
+    {profile&&<ResidentProfile key={profile.id} r={profile} preset={residentPreset(profile)} close={()=>pick(undefined)}/>}
   </div>
 }
 
-function Neighbor({r,covered}:{r:ResidentPublic;covered:boolean}){
+const Neighbor=React.memo(function Neighbor({r,covered,pick}:{r:ResidentPublic;covered:boolean;pick:(id:string)=>void}){
   const ref=React.useRef<HTMLDivElement>(null);
   const walk=r.walk;
   React.useLayoutEffect(()=>{
     if(covered||!walk||!ref.current||!walk.ms||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const motion=followRoute(ref.current,walk.path,walk.ms);
+    const motion=followRoute(ref.current,walk.path,walk.ms,elapsedWalk(walk,performance.now()));
     return ()=>motion?.cancel();
   },[walk,covered]);
-  const preset=r.appearance?.preset||"preset_m_hunter_0";
+  const preset=residentPreset(r);
+  const shownGear=r.equipment?.filter(g=>g.slot==="MAIN_HAND"||g.slot==="OFF_HAND"||g.slot==="BODY")??[];
   return <div className="traveller neighbor" data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
-    <small>{r.name}{r.has_chill?" · озноб":""}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
-    <Figure key={preset} preset={preset} moving={!!walk} covered={covered}/>
-  </div>
-}
+    {preset&&<Figure key={preset} preset={preset} moving={!!walk&&!covered} covered={covered} remote/>}
+    <button className="neighbor152-hit" type="button" aria-label={r.name} aria-haspopup="dialog"
+      tabIndex={covered?-1:undefined}
+      data-remote-character={r.id} data-remote-preset={preset} data-remote-gender={r.gender} data-away={!!r.away}
+      data-remote-room={r.room_location} data-remote-equipment={r.equipment?.map(g=>g.template_code).join(",")}
+      onClick={e=>{e.stopPropagation();if(!covered)pick(r.id);}}>
+      <small aria-hidden="true">{r.name}{r.has_chill?" · озноб":""}{r.away?" · отошёл":!walk&&r.activity?" · "+r.activity:""}</small>
+      {!preset&&<span className="neighbor152-unknown" aria-hidden="true">◆</span>}
+      {shownGear.length>0&&<span className="neighbor152-gear" aria-hidden="true">{shownGear.map(g=><Goods key={g.slot} code={g.template_code}/>)}</span>}
+    </button>
+  </div>;
+});

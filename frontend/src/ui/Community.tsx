@@ -8,6 +8,8 @@ import {request,gameApi} from "../api/client";
 import type {HutSnapshot,ResidentPublic} from "../types/game";
 import {duties,HutPhaseActions} from "./HutPhaseActions";
 import {Goods,itemName} from "./Artwork";
+import {residentPreset} from "../community152/presence";
+import {contentAsset147} from "../art/contentAssets147";
 import {HutFold} from "./HutPanels";
 import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
@@ -28,7 +30,8 @@ function whereabouts(r:ResidentPublic){
 }
 
 export function CommunityModal(){
- const {hut,rooms,residents}=useGameStore(s=>s.snapshot!);
+ const {hut,rooms}=useGameStore(s=>s.snapshot!);
+ const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
  const close=()=>useGameStore.getState().setActiveModal("NONE");
  const [tab,pick]=useState(()=>wantsWatch()?2:0);
  useEffect(resetWatch,[]);
@@ -55,8 +58,9 @@ export function CommunityModal(){
       <div className="kin">
         {residents.map(r=>{
           const icon=r.on_road||!r.in_home?"journey":r.room_location==="cellar_1"||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
+          const preset=residentPreset(r);
           return <GameButton key={r.id} aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
-            <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}><img alt="" src={"/assets/0.3.0/characters/"+(r.appearance?.preset||"preset_m_hunter_0")+".png"}/></span>
+            <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}>{preset&&<img alt="" src={contentAsset147("/assets/0.3.0/characters/"+preset+".png")}/>}</span>
             <span><b>{r.name}</b><small>{whereabouts(r)}</small>
               {(r.has_chill||r.status==="INFIRMARY")&&<em>{r.has_chill?"Озноб":"Лечение"}</em>}
             </span>

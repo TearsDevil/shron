@@ -10,7 +10,7 @@ from app.domains.auth.telegram import get_current_user_id
 from app.core.game_data import game_data_manager
 from app.domains.crafting import workshop125
 from app.domains.crafting.service import CraftingService, _add_resource_stack
-from app.domains.hut.service import HutService, serialize_character_public, serialize_item
+from app.domains.hut.service import HutService, publish_resident, serialize_item
 from app.models.game import Character
 from app.ws.manager import ws_manager
 router = APIRouter(prefix="/crafting", tags=["crafting"])
@@ -44,12 +44,7 @@ async def _with_hut_sync(
     online_ids = await ws_manager.get_online_char_ids(char.hut_id)
     if activity:
         await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",{"id":str(char.id),"action":activity},exclude_char_id=char.id)
-    await ws_manager.broadcast_hut(
-        hut_id=char.hut_id,
-        event_type="PLAYER_STATE_CHANGED",
-        payload=serialize_character_public(char, online_ids),
-        exclude_char_id=char.id,
-    )
+    await publish_resident(db, char)
     snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
     return {"result": payload, "snapshot": snapshot}
 @router.get("/book")

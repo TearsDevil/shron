@@ -41,16 +41,21 @@ export interface InventoryItem {
     stamina_restore?: number;
   };
 }
+export type ResidentWalk = {
+  path:[number,number][];ms:number;rev:number;startedAt:number;
+  room:string;end:[number,number];action:string;
+};
 export interface ResidentPublic {
   in_home?:boolean;
   away?:boolean;
   on_road?:boolean;
   motion_rev?:number;
-  walk?:{path:[number,number][];ms:number;rev:number};
+  walk?:ResidentWalk;
   activity?:string;
   id: string;
   name: string;
-  appearance?: { preset?: string };
+  appearance?: { preset?: string; customized?: boolean; hairstyle?: string; clothing?: string; headgear?: string };
+  equipment?: {slot:string;template_code:string}[];
   gender?: "MALE" | "FEMALE";
   avatar_variant: number;
   room_location: string;

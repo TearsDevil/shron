@@ -75,39 +75,75 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "rarity": item.rarity.value,
         "genetics": genetics,
     }
-def serialize_character_public(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
+PUBLIC_APPEARANCE_FIELDS = frozenset({"customized", "preset", "hairstyle", "clothing", "headgear"})
+PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1"})
+
+
+def resident_location(char: Character) -> tuple[str, bool, bool]:
+    """Project the current shared-room presence; no coordinates outside the hut."""
+    from app.domains.world import hunt087, mire063, ridge067
+
+    raw = char.narrative or {}
+    shared = bool(raw.get("resident")) or char.onboarding_step >= 5
+    status = char.status.value
+    on_road = bool(raw.get("edge")) or status == "EXPEDITION" or any(
+        domain.away(raw) for domain in (hunt087, mire063, ridge067)
+    )
+    room = raw.get("room") or char.room_location
+    in_home = shared and room in PRESENCE_HUB_ROOMS and not on_road and status not in {"TUNNEL_NIGHT", "RAID"}
+    return room, in_home, on_road
+
+
+async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[dict[str, str]]]:
+    if not char_ids:
+        return {}
+    rows = (await db.execute(
+        select(Item.owner_char_id, Item.equipped_slot, Item.template_code)
+        .where(Item.owner_char_id.in_(char_ids), Item.equipped_slot.is_not(None), Item.quantity > 0)
+        .order_by(Item.equipped_slot, Item.template_code)
+    )).all()
+    result: dict[uuid.UUID, list[dict[str, str]]] = {}
+    for char_id, slot, template_code in rows:
+        result.setdefault(char_id, []).append({"slot": slot, "template_code": template_code})
+    return result
+
+
+def serialize_character_public(
+    char: Character, online_ids: set[str] | list[str], equipment: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
     from app.ws.manager import ws_manager
     online_set = set(str(x) for x in online_ids)
     gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
+    room, in_home, on_road = resident_location(char)
     x, y = char.pos_x, char.pos_y
-    if char.room_location == "izba":
+    if room == "izba":
         from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH, LIVING_IZBA_NAVMESH
-        izba = LIVING_IZBA_NAVMESH if char.onboarding_step >= 5 else DEFAULT_IZBA_NAVMESH
+        izba = LIVING_IZBA_NAVMESH if in_home else DEFAULT_IZBA_NAVMESH
         if not izba.is_point_walkable((x*540, y*960)):
             x, y = 185/540, 765/960
-    if char.room_location == "cellar_1":
+    if room == "cellar_1":
         from app.domains.world.navigation_030 import DEFAULT_CELLAR_1_NAVMESH as cellar
         if not cellar.is_point_walkable((x*540, y*960)):
             sx, sy = cellar.waypoints["wp_stairs"]
             x, y = sx/540, sy/960
+    appearance = {
+        key: value for key, value in (char.appearance or {}).items()
+        if key in PUBLIC_APPEARANCE_FIELDS and type(value) in (str, bool)
+    }
     return {
         "id": str(char.id),
         "name": char.name,
         "gender": gender_val,
         "avatar_variant": char.avatar_variant,
-        "appearance": char.appearance or {
-            "customized": False,
-            "hairstyle": "cropped",
-            "clothing": "peasant_linen",
-            "headgear": "none",
-        },
+        "appearance": appearance,
+        "equipment": equipment or [],
         "customization_completed": bool(char.customization_completed),
         "is_online": str(char.id) in online_set,
         "away": ws_manager.away(char.hut_id,char.id),
-        "on_road": bool((char.narrative or {}).get("edge")) or char.status.value=="EXPEDITION",
+        "on_road": on_road,
         "motion_rev": (char.narrative or {}).get("revision",0),
-        "in_home":char.status.value not in ("EXPEDITION","TUNNEL_NIGHT","RAID") and bool((char.narrative or {}).get("resident") or char.onboarding_step>=5) and not (char.narrative or {}).get("edge"),
-        "room_location": char.room_location,
+        "in_home": in_home,
+        "room_location": room,
         "pos_x": x,
         "pos_y": y,
         "hp": char.hp,
@@ -119,6 +155,22 @@ def serialize_character_public(char: Character, online_ids: set[str] | list[str]
         "night_duty": char.night_duty.value,
         "onboarding_step": char.onboarding_step,
     }
+
+
+async def publish_resident(db: AsyncSession, char: Character) -> None:
+    """Publish a bounded room-scoped public projection only after the write commits."""
+    from app.ws.manager import ws_manager
+
+    online_ids = await ws_manager.get_online_char_ids(char.hut_id)
+    if not any(peer_id != str(char.id) for peer_id in online_ids):
+        return
+    equipment = await equipped_resident_items(db, [char.id])
+    await ws_manager.broadcast_hut(
+        char.hut_id, "PLAYER_UPDATED", serialize_character_public(char, online_ids, equipment.get(char.id)),
+        exclude_char_id=char.id,
+    )
+
+
 def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
     from app.domains.crafting import professions132
 
@@ -126,6 +178,7 @@ def serialize_character_private(char: Character, online_ids: set[str] | list[str
     items = list(char.items or [])
     base.update(
         {
+            "appearance": dict(char.appearance or base["appearance"]),
             "skills": dict(char.skills or {}),
             "professions132": professions132.progress(char),
             "traits": dict(char.traits or {}),
@@ -311,6 +364,7 @@ class HutService:
         from app.domains.hut.stores import allowance
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
+        equipped = await equipped_resident_items(db, [resident.id for resident in residents])
         snapshot = game_data_manager.current
         narrative = snapshot.onboarding.steps.step_0_intro.narrative
         return {
@@ -342,7 +396,7 @@ class HutService:
                 }
                 for r in rooms
             ],
-            "residents": [serialize_character_public(c, online_ids) for c in residents],
+            "residents": [serialize_character_public(c, online_ids, equipped.get(c.id)) for c in residents],
             "me": serialize_character_private(char, online_ids),
             "onboarding_narrative": narrative,
         }

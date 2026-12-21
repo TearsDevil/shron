@@ -12,13 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.combat_061 import owned
 from app.api.hut import Database, load_character
 from app.domains.auth.telegram import bearer_claims, session_user
-from app.ws.manager import ws_manager
 from app.domains.combat.appearance_120 import combat_appearance
 from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
 from app.domains.world import hunt087, mire063 as story, mire060, mire145, ridge067, survival
+from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
 
 router = APIRouter(prefix="/v063/mire", include_in_schema=False)
@@ -411,5 +411,5 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     char.narrative = raw
     await db.commit()
     if action in {"investigate","resume","home"}:
-        await ws_manager.broadcast_hut(char.hut_id,"PLAYER_STATE_CHANGED",{"char_id":str(char.id)},exclude_char_id=char.id)
+        await publish_resident(db, char)
     return display(char,s,await owned(db,char.id),draining=draining,applied=True)
