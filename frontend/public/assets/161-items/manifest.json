@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "pack": "SHR-ART-068",
+  "items": [
+    {
+      "id": "160_road_coat",
+      "file": "160_road_coat.webp",
+      "bytes": 15340,
+      "sha256": "58fe58670a781cb06b074a34ae8da2374b6d1c9cf4d467486181741bc965b52a",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "160_wolf_coat",
+      "file": "160_wolf_coat.webp",
+      "bytes": 18936,
+      "sha256": "a46605ddcbe7fd4bd2481003bb32b6919ae9127e677906f4aca0b14d37adb6c8",
+      "width": 256,
+      "height": 256
+    }
+  ]
+}

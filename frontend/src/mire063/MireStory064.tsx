@@ -268,7 +268,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
    outcome={result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
-     life={story.lifeOutcome153} note={story.note} objective={story.objective}/>)}
+     life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
    scene={isDiscovery?<img className="mire-discovery095" src={enemyFrame("gatekeeper","idle").url} alt="Гатейник в полный рост" width={512} height={512} decoding="async"/>:undefined}
    pressure={<>{pulse&&<StorySignal pulse={pulse}/>}{(error||resync)&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}</>}
    actions={<ChoiceButtons choices={story.choices.filter(choice=>choice.id!==back?.id)} busy={blocked} send={send}/>}
@@ -313,7 +313,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    </header>
    {result&&(result==="home"?<Outcome084 kind="home" note={story.note}/>:
     <BattleReceipt153 region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
-     life={story.lifeOutcome153} note={story.note} objective={story.objective}/>)}
+     life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
    <Goal story={story} pulse={pulse} hideNote={!!result}/>
    {remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}

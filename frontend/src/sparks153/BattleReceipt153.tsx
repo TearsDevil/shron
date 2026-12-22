@@ -1,3 +1,5 @@
+import {BattleAdvice161} from "../ui/BattleAdvice161";
+import type {ProjectedGear161} from "../ui/battleAdviceModel161";
 import type {Battle} from "../combat061/api";
 import {Goods} from "../ui/Artwork";
 import {Outcome084,OutcomeLoot084,OutcomeTurn084} from "../ui/Outcome084";
@@ -19,9 +21,10 @@ export function BattleConsequences153({life}:{life?:LifeOutcome153}){
  </section>;
 }
 
-export function BattleReceipt153({receipt,life,battle,region,objective,note,compact=false}:{
+export function BattleReceipt153({receipt,life,battle,region,objective,note,compact=false,adviceKey,adviceVitals,adviceGear}:{
  receipt:Receipt;life?:LifeOutcome153;battle?:Battle;region?:"mire"|"ridge"|"edge";
  objective?:string;note?:string;compact?:boolean;
+ adviceKey?:string;adviceVitals?:{hp?:number;maxHp?:number};adviceGear?:ProjectedGear161|null;
 }){
  const consequence=receiptLife153(receipt,life);
  const foeId=receipt.enemyId??consequence?.enemyId;
@@ -37,6 +40,7 @@ export function BattleReceipt153({receipt,life,battle,region,objective,note,comp
     {receipt.kind==="victory"&&loot.length>0&&<OutcomeLoot084 items={loot}/>}
     {positiveAmount153(receipt.experience)&&<p><b>Опыт:</b> +{receipt.experience}</p>}
     <OutcomeTurn084 battle={battle}/>
+    {adviceKey&&<BattleAdvice161 resultKey={adviceKey} result={receipt.kind} vitals={adviceVitals??battle?.player} gear={adviceGear??battle?.loadout} damaged={!!consequence?.worn?.some(i=>i.conditionLost>0)}/>}
     {objective&&<p className="battle153-next"><TravelIcon name="road"/><span><b>Дальше:</b> {objective}</span></p>}
    </div>
  </Outcome084>;

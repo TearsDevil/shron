@@ -1,3 +1,5 @@
+import {BattleAdvice161} from "../ui/BattleAdvice161";
+import type {ProjectedGear161,ProjectedPiece161} from "../ui/battleAdviceModel161";
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
 import {Art157a} from "../art/Art157a";
 import {useGameStore} from "../store/useGameStore";
@@ -69,6 +71,12 @@ export function DuoHost157(){
  const pending=session.status==="invited", live=session.status==="active";
  const actions:CoopAction[]=pending?(session.role==="recipient"?["accept","decline"]:["cancel"]):live&&!session.ownReady?session.canAct??[]:[];
  const other=session.heroes.find((_,i)=>i!==session.heroIndex);
+ const mine=session.heroes[session.heroIndex];
+ const personalResult=mine&&!mine.retreated&&(session.status==="victory"||session.status==="defeat")?(mine.defeated?"defeat":session.status):undefined;
+ // Partner art is the initial visual kit, not post-turn durability. Never report old percentages as final wear.
+ const piece=(p:ProjectedPiece161|null|undefined)=>p==null?p:{...p,condition:undefined};
+ const adviceGear:ProjectedGear161|undefined=mine?.art?{weapon:piece(mine.art.weapon),shield:piece(mine.art.shield),
+   armor:mine.art.armor?.map(p=>({...p,condition:undefined}))}:undefined;
  const rescue=!!other?.down&&!other.defeated&&actions.includes("aid");
  const waiting=!session.partnerOnline||session.ownReady;
  let prompt:ReactNode=!session.partnerOnline?"Нет связи с напарником.":session.ownReady?"Ход принят. Ждём напарника.":rescue?"Напарника ещё можно спасти.":session.tacticalHint||"Выбери действие.";
@@ -96,6 +104,7 @@ export function DuoHost157(){
    aria-pressed={action==="retreat"?retreat:undefined} icon={emblem(asset,fallback)} disabled={busy}
    onClick={()=>{if(action==="retreat"&&!retreat){setRetreat(true);return;}setRetreat(false);void commandCoop157(token,session,action)}}>{cost!==undefined?<span className="duo159-action-label">{label}{cost>0&&<small>−{cost}</small>}</span>:label}</GameButton>;
  })}</footer>}
+ {personalResult&&mine&&<BattleAdvice161 resultKey={"duo:"+session.id} result={personalResult} vitals={mine} gear={adviceGear}/>}
  {!pending&&!live&&<footer className="duo157-letter-actions"><GameButton data-coop157-continue icon={emblem("07_back","back")} onClick={()=>{hideCoop157();window.dispatchEvent(new Event("shron:duo157-finish"))}}>Продолжить</GameButton></footer>}
  </section>;
 }

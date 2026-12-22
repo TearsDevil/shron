@@ -10,7 +10,8 @@ import {Maintain} from "./Maintain";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {EquipmentRecipes160,equipmentBook160,gearMetadata160,artCode160,rarity160,WorkshopCategories160,WorkshopReceipt160View,WorkshopSalvage160,WorkshopScene160,useWorkshopFavorites160,type WorkshopMode160,type WorkshopArea160,type WorkshopCategory160,type WorkshopFocus160,type WorkshopReceipt160} from "./Workshop160";
 import {MaterialSource160, useTrackedRecipe160} from "./RecipeTracking160";
-import {pendingWorkbenchFocus160} from "./gearPrepIntent160";
+import {pendingWorkbenchFocus160,openGearPrep160} from "./gearPrepIntent160";
+import {advice161} from "./workshopAdvice161";
 import { useGameStore } from "../store/useGameStore";
 import "../styles/workbench.css";
 import "../styles/workshop160.css";
@@ -37,18 +38,24 @@ export const WorkbenchModal: React.FC = () => {
   const [category,setCategory]=useState<WorkshopCategory160>("all");
   const [focusJob,setFocusJob]=useState<string>();
   const [focusEpoch,setFocusEpoch]=useState(0);
-  const [focusRecipe,setFocusRecipe]=useState<string|undefined>(()=>initialIntent?.recipeCode??(!initialIntent&&trackedId.startsWith("native:")?trackedId.slice(7):undefined));
+  const [expanded,setExpanded]=useState(Boolean(initialIntent||trackedId));
+  const [more,setMore]=useState(false);
+  const [booksOpen,setBooksOpen]=useState(false);
+  const [focusMaterial,setFocusMaterial]=useState<string>();
+  const [focusRecipe,setFocusRecipe]=useState<string|undefined>(()=>initialIntent?.recipeCode??(!initialIntent&&(trackedId.startsWith("native:")?trackedId.slice(7):trackedId.startsWith("gear:")?trackedId.slice(5):trackedId.startsWith("upgrade:")?trackedId.slice(8):trackedId.startsWith("supply:")?trackedId.slice(7):undefined)||undefined));
   const {favorites,toggle:toggleFavorite}=useWorkshopFavorites160(viewer);
   const repair=mode==="repair";
   const focusPanel=useRef<HTMLDivElement>(null);
   const recipePanel=useRef<HTMLDivElement>(null);
   const selectFocus=(focus:WorkshopFocus160,scroll=true)=>{
+    setExpanded(true);setMore(false);setBooksOpen(false);
     setMode(focus.mode);setArea(focus.area??"native");setCategory(focus.category??"all");
-    setFocusJob(focus.job);setFocusRecipe(undefined);setFocusEpoch(value=>value+1);
+    setFocusJob(focus.job);setFocusRecipe(focus.recipe);setFocusMaterial(focus.material);setFocusEpoch(value=>value+1);
+    if(focus.repairId)chooseRepair(focus.repairId);
     setReceipt(null);
     if(scroll)requestAnimationFrame(()=>focusPanel.current?.scrollIntoView({block:"start"}));
   };
-  const [repairId, chooseRepair]=useState("");
+  const [repairId, chooseRepair]=useState(()=>initialIntent?.action==="repair"?((initialIntent as {itemId?:string})?.itemId??""):"");
   const [repaired, setRepaired]=useState<{name:string;code:string;quip?:string}|null>(null);
   const [busy,setBusy]=useState(false);
   const pending=useRef(false);
@@ -68,7 +75,7 @@ export const WorkbenchModal: React.FC = () => {
   );
   const damaged=useMemo(()=>{
     const repairable=new Set(craftingBook?.catalog.filter(r=>r.cost?.length).map(r=>r.code));
-    return (inventory??[]).filter(i=>i.durability<i.max_durability&&repairable.has(i.template_code));
+    return (inventory??[]).filter(i=>i.durability<i.max_durability&&(repairable.has(i.template_code)||Boolean(i.equipment160?.repair_cost)));
   },[craftingBook?.catalog,inventory]);
   if(!inventory)return null;
   const catalystUnlocked=wbLevel>=2;
@@ -117,7 +124,7 @@ export const WorkbenchModal: React.FC = () => {
     code===([baseItem,bindingItem,workingItem][i]?.template_code??null)));
   const job=craftingBook?.jobs.find(j=>j.id===current?.job);
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
-  const repairItem=damaged.find(i=>i.id===repairId)??damaged[0];
+  const repairItem=damaged.find(i=>i.id===repairId)??(initialIntent?.action==="repair"?damaged.find(i=>i.template_code===initialIntent.recipeCode):undefined)??damaged[0];
   const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
   const itemGear=repairItem&&gearMetadata160(repairItem);
   const newRecipe=[...(equipmentBook160(craftingBook)?.recipes??[]),...(equipmentBook160(craftingBook)?.loot??[])].find(r=>r.id===itemGear?.id);
@@ -135,10 +142,10 @@ export const WorkbenchModal: React.FC = () => {
   const firstRiddle = craftingBook?.riddles?.[0];
   const gearBook=equipmentBook160(craftingBook);
   const recipeActive=(mode==="craft"||mode==="favorite"||mode==="upgrade");
+  const advice=advice161(inventory,craftingBook,gearBook,wbLevel);
+  const sectionName=mode==="repair"?"Починка":mode==="salvage"?"Разбор":mode==="upgrade"?"Улучшения":mode==="favorite"?"Избранное":focusJob?craftingBook?.jobs.find(j=>j.id===focusJob)?.name??"Рецепты":"Рецепты";
+  const bookName=area==="gear"?"Трофейные изделия":area==="supplies"?"Припасы":"Обычные чертежи";
   const tabs:readonly [WorkshopMode160,string][]=[["craft","Изготовить"],["upgrade","Улучшить"],["salvage","Разобрать"],["favorite","Избранное"],["repair","Починка · "+damaged.length]];
-  const iconFor=(mode:WorkshopMode160)=>({
-   craft:"/assets/041/book.webp",repair:"/assets/059/anvil.png",upgrade:"/assets/043/smith.webp",salvage:"/assets/043/knife.webp",favorite:"/assets/041/knot.webp"
-  }[mode]);
   const pendingEquip=async()=>{
     if(!receipt?.item||busy||pending.current)return;
     const id=receipt.item.id;
@@ -158,20 +165,28 @@ export const WorkbenchModal: React.FC = () => {
         </GameHeading>
         {!isStep3Tutorial&&<>
           <WorkshopScene160 choose={selectFocus} busy={busy}/>
-          <div className="stations bench-modes workshop160-modes" role="group" aria-label="Разделы мастерской">
-            {tabs.map(([id,label])=><GameButton type="button" tone="quiet" key={id} icon={<img src={iconFor(id)} alt="" decoding="async"/>}
-              disabled={busy} aria-pressed={mode===id} onClick={()=>selectFocus({mode:id})}>{label}</GameButton>)}
-          </div>
+          {advice&&<section className="workshop161-master-advice" aria-label="Совет мастера">
+            <div><small>Совет мастера</small><p>{advice.text}</p></div>
+            <GameButton disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</GameButton>
+          </section>}
+          <details className="workshop161-all-sections" open={more} onToggle={e=>setMore(e.currentTarget.open)}>
+            <summary>{expanded?"Сменить раздел · "+sectionName:"Все разделы"}</summary>
+            <div className="stations bench-modes workshop160-modes" role="group" aria-label="Разделы мастерской">
+              {tabs.map(([id,label])=><GameButton type="button" tone="quiet" key={id}
+                disabled={busy} aria-pressed={expanded&&mode===id} onClick={()=>selectFocus({mode:id})}>{label}</GameButton>)}
+            </div>
+          </details>
+          {!expanded&&!craftingBook&&<div className="bench-book-status"><p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>{bookStatus==="error"&&<GameButton onClick={()=>void reloadBook(true)}>Повторить загрузку</GameButton>}</div>}
         </>}
         {receipt&&!repair&&<div ref={receiptRef}><WorkshopReceipt160View receipt={receipt} busy={busy}
           closeBag={()=>setActiveModal("BAG")} back={()=>{setReceipt(null);requestAnimationFrame(()=>recipePanel.current?.scrollIntoView({block:"start"}));}}
           equip={()=>void pendingEquip()}/></div>}
-        <div ref={focusPanel} className="workshop160-selected-pane">
-        {repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
+        <div ref={focusPanel} className="workshop160-selected-pane" data-expanded={expanded||undefined}>
+        {expanded&&repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
           {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена{repaired.quip&&<p className="shron129-aside">«{repaired.quip}»</p>}</div>}
-          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" disabled={busy} key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={artCode160(i)} name={i.name} rarity={rarity160(i)}/></button>)}</div>}
+          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" disabled={busy} key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={artCode160(i)} variant={i.equipment160?.id??i.genetics.equipment160} name={i.name} rarity={rarity160(i)}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
-            <div className="inv080-repair-art"><Goods code={artCode160(repairItem)} name={repairItem.name} rarity={rarity160(repairItem)}/>
+            <div className="inv080-repair-art"><Goods code={artCode160(repairItem)} variant={repairItem.equipment160?.id??repairItem.genetics.equipment160} name={repairItem.name} rarity={rarity160(repairItem)}/>
              <GameMeter label="Прочность" value={repairItem.durability} max={repairItem.max_durability}/>
              <p>Прочность · {repairItem.durability} → {repairItem.max_durability}</p>
             </div>
@@ -193,7 +208,7 @@ export const WorkbenchModal: React.FC = () => {
             </details>}
           </div>:<p>Нет вещей для починки.</p>}
         </section>}
-        {!repair&&!isStep3Tutorial&&(craftingBook?<>
+        {expanded&&!repair&&!isStep3Tutorial&&(craftingBook?<>
           {mode==="salvage"?<WorkshopSalvage160 book={craftingBook} items={inventory} busy={busy||bookStatus!=="ready"} lock={setBusy}/>:
           recipeActive&&<div ref={recipePanel}>
             {mode==="upgrade"&&<section className="bench-plan workshop160-requirements">
@@ -202,24 +217,26 @@ export const WorkbenchModal: React.FC = () => {
                 <Maintain level={wbLevel} disabled={busy||bookStatus!=="ready"} onBusy={setBusy}/></>:<p>Верстак достиг третьего уровня.</p>}
             </section>}
             {mode==="favorite"&&<p className="workshop160-selection-hint">Избранные рецепты сохраняются для этого героя. Выбери книгу.</p>}
-            {mode!=="upgrade"&&<div className="workshop160-book-tabs" role="group" aria-label="Книги рецептов">
-              <GameButton disabled={busy} aria-pressed={area==="native"} onClick={()=>{setArea("native");setCategory("all");setFocusRecipe(undefined);}}>Обычные чертежи</GameButton>
-              {gearBook&&<GameButton disabled={busy} aria-pressed={area==="gear"} onClick={()=>{setArea("gear");setCategory("all");setFocusRecipe(undefined);}}>Трофейные изделия</GameButton>}
-              {craftingBook.workshop125&&<GameButton disabled={busy} aria-pressed={area==="supplies"} onClick={()=>{setArea("supplies");setCategory("all");setFocusRecipe(undefined);}}>Припасы</GameButton>}
-            </div>}
+            {mode!=="upgrade"&&<details className="workshop161-recipe-filter" open={booksOpen} onToggle={e=>setBooksOpen(e.currentTarget.open)}>
+              <summary>Книга · {bookName}</summary>
+              <div className="workshop160-book-tabs" role="group" aria-label="Книги рецептов">
+               <GameButton disabled={busy} aria-pressed={area==="native"} onClick={()=>{setArea("native");setCategory("all");setFocusRecipe(undefined);setFocusJob(undefined);setBooksOpen(false);}}>Обычные чертежи</GameButton>
+               {gearBook&&<GameButton disabled={busy} aria-pressed={area==="gear"} onClick={()=>{setArea("gear");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Трофейные изделия</GameButton>}
+               {craftingBook.workshop125&&<GameButton disabled={busy} aria-pressed={area==="supplies"} onClick={()=>{setArea("supplies");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Припасы</GameButton>}
+              </div></details>}
             {mode!=="upgrade"&&area!=="supplies"&&<WorkshopCategories160 category={category} choose={setCategory} busy={busy}/>}
             {area==="native"&&mode!=="upgrade"&&<Practice key={focusEpoch} book={craftingBook} resources={resources} items={inventory} bench={wbLevel}
               busy={busy||bookStatus!=="ready"} actionDock={actionDock} category={category}
-              favorites={favorites} toggleFavorite={toggleFavorite} favoriteOnly={mode==="favorite"} focusJob={focusJob} focusRecipe={focusRecipe}
+              favorites={favorites} toggleFavorite={toggleFavorite} favoriteOnly={mode==="favorite"} focusJob={focusJob} focusRecipe={focusRecipe} focusMaterial={focusMaterial}
               craft={(ids,recipe)=>void handleCraft(ids,recipe)}/>}
-            {(area==="gear"||mode==="upgrade")&&gearBook&&<EquipmentRecipes160 book={craftingBook} items={inventory}
+            {(area==="gear"||mode==="upgrade")&&gearBook&&<EquipmentRecipes160 key={focusEpoch} book={craftingBook} items={inventory}
               category={category} busy={busy||bookStatus!=="ready"} favorites={favorites} toggle={toggleFavorite}
               favoriteOnly={mode==="favorite"} upgradeOnly={mode==="upgrade"} actionDock={actionDock} lock={setBusy} receipt={setReceipt}
-              focusRecipe={trackedId.startsWith("gear:")?trackedId.slice(5):trackedId.startsWith("upgrade:")?trackedId.slice(8):undefined}/>}
+              focusRecipe={focusRecipe} focusMaterial={focusMaterial}/>}
             {mode==="upgrade"&&!gearBook&&<p>Редкие улучшения пока недоступны.</p>}
-            {craftingBook.workshop125&&mode!=="upgrade"&&(area==="supplies"||area==="native"&&mode==="craft")&&
+            {craftingBook.workshop125&&mode!=="upgrade"&&area==="supplies"&&
               <Provision125 key={area} book={craftingBook} disabled={busy||bookStatus!=="ready"} lock={setBusy} expanded={area==="supplies"} onResult={setReceipt}
-                favorites={favorites} toggleFavorite={toggleFavorite} favoriteOnly={mode==="favorite"} focusRecipe={trackedId.startsWith("supply:")?trackedId.slice(7):undefined}/>}
+                favorites={favorites} toggleFavorite={toggleFavorite} favoriteOnly={mode==="favorite"} focusRecipe={focusRecipe}/>}
           </div>}
         </>:<div className="bench-book-status">
             <p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>
@@ -227,8 +244,7 @@ export const WorkbenchModal: React.FC = () => {
           </div>)}
         </div>
         <div className="bench-tools">
-          {!isStep3Tutorial&&mode==="craft"&&area==="native"&&wbLevel<3&&<details className="bench-extra"><summary><img src="/assets/059/anvil.png" alt="" decoding="async"/>Улучшить верстак</summary><Maintain level={wbLevel} disabled={busy||bookStatus!=="ready"} onBusy={setBusy}/></details>}
-          {mode==="craft"&&area==="native"&&firstRiddle&&(
+          {expanded&&mode==="craft"&&area==="native"&&firstRiddle&&(
             <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>Береста</summary>
             <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
               <strong>Береста: {firstRiddle.title}</strong>
@@ -245,7 +261,7 @@ export const WorkbenchModal: React.FC = () => {
               гласит нацарапанная на стене загадка.
             </p>
           </div>
-        ) : mode==="craft"&&area==="native"? (
+        ) : expanded&&mode==="craft"&&area==="native"? (
           <details className="bench-extra bench-manual"><summary><img src="/assets/041/knot.webp" alt="" decoding="async"/>Ручная сборка</summary>
             <div className="wb-grid">
               {([
@@ -306,7 +322,7 @@ export const WorkbenchModal: React.FC = () => {
           </details>
         ):null}
         </div>
-        {!repair&&mode!=="salvage"&&<div className="inv081-craft-dock" ref={setActionDock}>
+        {(isStep3Tutorial||expanded)&&!repair&&mode!=="salvage"&&<div className="inv081-craft-dock" ref={setActionDock}>
           {isStep3Tutorial&&<GameButton type="button" tone="primary" className="iron-btn bench-submit" disabled={busy} onClick={()=>void handleCraft()}>Смастерить Суковатую дубину</GameButton>}
         </div>}
       </>}

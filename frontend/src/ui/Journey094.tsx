@@ -160,7 +160,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    <div className="travel094-deck">
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
-       region={e.mire?"mire":"edge"} note={e.notice?readable(e.notice):undefined} objective={goal?.action} compact/>}
+       region={e.mire?"mire":"edge"} note={e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}
      {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
      {(hazards.length>0||(!terminalFight&&e.notice)||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
        {mode==="return"&&<h3>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":"Маршрут пройден"}</h3>}

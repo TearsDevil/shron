@@ -1,5 +1,6 @@
 """Populate one disposable signed UI hero; never operate on game saves."""
 import asyncio
+import os
 import sys
 import time
 from uuid import UUID
@@ -59,6 +60,14 @@ async def main():
               [("dry_branch",31),("bast",21),("wood_chips",14),("iron_strip",12),("bog_amber",7),
                ("wolf_sinew",4),("rags",7),("wolf_fang",2),("ash_dust",6),("raw_firewood",18),("marsh_slime",3)]]
         ])
+        # For SHR-ART-068 acceptance only: genuine-shaped historic trophy in
+        # this disposable hero's bag unlocks the existing catalogue preview
+        # through the ordinary held-trophy check, never altering region rules.
+        if width == 390 and os.getenv("SHRON_161_ART_FIXTURE") == "1":
+            db.add(Item(hut_id=hut.id, owner_char_id=char.id, template_code="hunt_trophy_wolf_pelt",
+                        category=ItemCategory.QUEST, quantity=1, quality_score=50, durability=0,
+                        max_durability=0, rarity=ItemRarity.FINE, equipped_slot=None,
+                        genetics={"custom_name":"Шкура крутового волка","huntTrophy":"slope_wolf","huntRarity":"rare"}))
         await db.commit()
     await engine.dispose()
 

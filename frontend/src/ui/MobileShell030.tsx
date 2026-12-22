@@ -1,3 +1,6 @@
+import {HomeAdvice161,dismissAdvice161,openCurrentHomeAdvice161,readyAdviceAtHome161,rememberAdvice161,useBattleAdvice161} from "./BattleAdvice161";
+import {homeAdvice161} from "./battleAdviceModel161";
+import {isCoopOpen157,useCoop157} from "../coop157/session";
 import {openGearPrep160,type GearWarning160} from "./gearPrepIntent160";
 import {refreshCoop156,useCoop156} from "../coop156/session";
 import {SparksHud} from "../sparks153/SparksHud";
@@ -108,6 +111,8 @@ export function MobileShell030() {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
   const spirit153=player.sparks153?.enabled&&player.sparks153.spirit===true;
+  const postBattle161=useBattleAdvice161(player.id);
+  const duoBusy161=useCoop157(s=>isCoopOpen157(s.session)||s.visible);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const [skirmishExchange143,recordExchange143]=useState<Exchange143>();
@@ -254,6 +259,12 @@ export function MobileShell030() {
       if(sideRead.current===controller)sideRead.current=undefined;
     });
   }
+  function rememberAutoReturn161(next:Story,previous?:Story){
+    const summary=next.returnSummary;
+    if(previous?.done&&previous.edge&&!next.edge&&summary&&summary.revision>previous.revision&&summary.battleOutcome153?.kind==="defeat"){
+      rememberAdvice161(player.id,"road-return:"+summary.revision);
+    }
+  }
   const apply=(s:Story)=>{publishSparks153(s.sparks153);set(old=>old && old.revision>s.revision?old:s);};
   async function sync(){
     if(!isForeground136())return;
@@ -266,6 +277,7 @@ export function MobileShell030() {
     try {
       const latest=await request<Story>("/v030/snapshot",token,undefined,controller.signal);
       if(ticket!==seq.current)return;
+      rememberAutoReturn161(latest,lastState.current);
       apply(latest); fail("");
       if(latest.edge){
         store().setActiveModal("NONE");closeWorldMap();
@@ -273,7 +285,10 @@ export function MobileShell030() {
       if(latest.done && !latest.edge){
         const before=store().snapshot;
         const snapshot=await gameApi.getSnapshot(token,controller.signal);
-        if(ticket===seq.current && before===store().snapshot)useGameStore.setState({snapshot});
+        if(ticket===seq.current && before===store().snapshot){
+          useGameStore.setState({snapshot});
+          readyAdviceAtHome161(snapshot.me);
+        }
       }
     } catch {
       if(ticket===seq.current&&isForeground136())fail("Связь прервалась. Сверить прогресс?")
@@ -301,9 +316,11 @@ export function MobileShell030() {
     window.addEventListener("online",wake);
     const changed=()=>{bus?.postMessage("sync");wake()};
     window.addEventListener("workshop-sync",changed);
+    window.addEventListener("shron:duo157-finish",changed);
     return ()=>{
       seq.current++;syncRead.current?.abort();syncRead.current=undefined;sideRead.current?.abort();motion.current?.cancel();bus?.close();
       window.removeEventListener("workshop-sync",changed);
+      window.removeEventListener("shron:duo157-finish",changed);
       window.removeEventListener("online",wake);
       unsubscribe();
     }
@@ -327,6 +344,7 @@ export function MobileShell030() {
         signal=>request<Story>("/v030/snapshot",token,undefined,signal),state.revision,isForeground136):await post;
       if(ticket!==seq.current || next.revision<state.revision)return;
       if(entering&&confirmsDeparture137(next,state.revision)){
+        if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
         markTravel137("authority");
         // A departure has no hut walk to complete. Publish the authoritative
         // controls before the map's GPU teardown, audio or decorative art.
@@ -388,6 +406,7 @@ export function MobileShell030() {
       const line=state.done&&next.done&&next.revision===state.revision+1
         ?remark(player.id,"road:"+next.revision,excursionMoment({action,old:state.edge,next:next.edge,
           returned:next.returnSummary,revision:next.revision,maxEnergy:player.max_stamina})):undefined;
+      rememberAutoReturn161(next,state);
       flushSync(()=>{
         setTravelQuip(line?{revision:next.revision,line}:undefined);
         walk(false);apply(next);if(next.edge || next.room!=="izba")closeWorldMap();
@@ -422,7 +441,10 @@ export function MobileShell030() {
         if(state.edge) returning.current={revision:next.revision,result:flight};
         const snapshot=await flight;
         if(ticket!==seq.current)return;
-        if(before===store().snapshot)useGameStore.setState({snapshot});
+        if(before===store().snapshot){
+          useGameStore.setState({snapshot});
+          readyAdviceAtHome161(snapshot.me);
+        }
         if(state.edge) returnReadAt.current=next.revision;
         if(next.arrived==="bed"){
           const me=snapshot.me;
@@ -514,7 +536,7 @@ export function MobileShell030() {
   function leaveRidge(){
     setRidge("returned");void sync();channel.current?.postMessage("sync");
   }
-  function enterRidge(){if(!busy&&state?.ridgeStory?.canOpen){store().setActiveModal("NONE");showMireTalk(false);setRidge("open");}}
+  function enterRidge(){if(!busy&&state?.ridgeStory?.canOpen){if(postBattle161?.homeReady)dismissAdvice161(postBattle161);store().setActiveModal("NONE");showMireTalk(false);setRidge("open");}}
   const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
@@ -532,6 +554,36 @@ export function MobileShell030() {
     return()=>{controller.abort();window.removeEventListener("online",update);};
   },[foreground,token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
+  const adviceAtHome161=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!activeHunt&&!duoBusy161&&!spirit153;
+  // Normally the existing return sync marks this ready. If its result was superseded,
+  // perform one read-only sync once the actual shelter view is active; never open a modal outside it.
+  useEffect(()=>{
+    if(!postBattle161||postBattle161.homeReady||!adviceAtHome161||!foreground||busy)return;
+    const controller=new AbortController();
+    let timeout:number|undefined;
+    // Give the existing return sync first opportunity; normally it completes before this one-shot fallback.
+    const delay=window.setTimeout(()=>{
+      if(syncRead.current||controller.signal.aborted)return;
+      const before=store().snapshot;
+      timeout=window.setTimeout(()=>controller.abort(),5000);
+      void gameApi.getSnapshot(token,controller.signal).then(snapshot=>{
+        if(!controller.signal.aborted&&before===store().snapshot&&snapshot.me.id===player.id){
+          useGameStore.setState({snapshot});readyAdviceAtHome161(snapshot.me);
+        }
+      }).catch(()=>{/* Remain silent until a normal return/reconnect refresh. */}).finally(()=>clearTimeout(timeout));
+    },500);
+    return()=>{clearTimeout(delay);clearTimeout(timeout);controller.abort();};
+  },[postBattle161?.key,postBattle161?.homeReady,adviceAtHome161,foreground,busy,token,player.id]);
+  const homeTip161=postBattle161?.homeReady&&adviceAtHome161&&player.in_home===true&&!player.on_road?homeAdvice161(player.inventory):undefined;
+  const showHomeTip161=homeTip161&&postBattle161;
+  function followHomeTip161(){
+    if(!postBattle161||!homeTip161||!adviceAtHome161||busy||walking||player.status!=="IDLE")return;
+    const live=store().snapshot?.me;
+    if(live?.id!==player.id||live.status!=="IDLE"||live.in_home!==true||live.on_road||live.sparks153?.spirit)return;
+    dismissAdvice161(postBattle161);showReturned(undefined);openCurrentHomeAdvice161();
+  }
+  const postBattlePanel161=showHomeTip161&&<HomeAdvice161 pending={postBattle161!} advice={homeTip161!}
+    disabled={busy||walking||player.status!=="IDLE"} onOpen={followHomeTip161}/>;
   // The tracking overlay is a read-only view over the signed inventory and
   // admitted destinations already loaded for travel/hunts. No new polling.
   const gathering160=useTrackingProgress160();
@@ -557,6 +609,7 @@ export function MobileShell030() {
 
   function enterHunt(region:HuntRegion){
     if(busy||!huntState?.regions[region])return;
+    if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
     store().setActiveModal("NONE");closeWorldMap();showHunt(region);
   }
   function leaveHunt(){
@@ -572,7 +625,7 @@ export function MobileShell030() {
       store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);closeWorldMap();showBed(false);
     }
   },[openMire]);
-  const enterMire=()=>{if(!busy&&state?.mireStory?.canOpen)showMireScreen("open");};
+  const enterMire=()=>{if(!busy&&state?.mireStory?.canOpen){if(postBattle161?.homeReady)dismissAdvice161(postBattle161);showMireScreen("open");}};
   const leaveMire=()=>{
     showMireScreen("returned");void sync();channel.current?.postMessage("sync");
   };
@@ -798,6 +851,7 @@ export function MobileShell030() {
       {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
         <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
           complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}
+      {postBattlePanel161&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
     </header>}
 
     {resident&&<PortraitDialog key={resident.id} scene={resident.scene}
@@ -820,7 +874,7 @@ export function MobileShell030() {
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
       investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
-      onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack}/>}
+      onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
       <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}

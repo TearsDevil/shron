@@ -56,7 +56,7 @@ export interface InventoryItem {
     materials?: string[];
     stats?: Record<string, number>;
     perks?: Array<{ code: string; name: string; modifiers?: Record<string, number> }>;
-    active_skill?: { code: string } | null;
+    active_skill?: { code: string; name?: string } | null;
     stamina_restore?: number;
   };
 }
@@ -154,8 +154,10 @@ export interface CraftingBook {
     recipes:WorkshopRecipe[]; patches:Record<string,WorkshopPatch>; salvage:Record<string,WorkshopPart>;
     materials:Record<string,{source:string|null;uses:string[];repair:boolean}>;
   };
+  worn_stats161?:Record<string,Record<string,number>>;
   inventory_version:string; jobs:{id:string;name:string;rank:number;xp:number;target:number|null;next:string}[];
-  catalog:{forecast:{key:string;minimum:number;maximum:number}|null;
+  catalog:{preview161?:{rarities:string[];stats:Record<string,{minimum:number;maximum:number}>;durability:{minimum:number;maximum:number};perks:string[];active_skills:boolean};
+    forecast:{key:string;minimum:number;maximum:number}|null;
     enhanced:{key:string;minimum:number;maximum:number}|null;name:string;code:string;job:string;need:number;level:number;parts:string[];
     slots:(string|null)[];low:number;high:number;catLow:number;catHigh:number;
     stats:Record<string,number>;slot:string|null;cost:string[]}[];

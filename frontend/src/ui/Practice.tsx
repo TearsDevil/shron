@@ -26,10 +26,10 @@ export function forecast(r:Pattern,amber=false){
   return key+" "+Math.round(f.minimum)+"–"+Math.round(f.maximum);
 }
 const recipeKey=(r:Pattern)=>r.code+":"+r.slots.join(",");
-export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe}:{
+export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe,focusMaterial}:{
  book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[],recipe?:Pattern)=>void;actionDock?:HTMLElement|null;
  items?:InventoryItem[];category?:WorkshopCategory160;favorites?:ReadonlySet<string>;toggleFavorite?:(key:string)=>void;
- favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;
+ favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;focusMaterial?:string;
 }){
  const initial=book.catalog.find(r=>r.code===focusRecipe||recipeKey(r)===focusRecipe);
  const [id,choose]=useState(initial?.job??focusJob??"carpenter");
@@ -85,19 +85,20 @@ export function Practice({book,resources,bench,busy,craft,actionDock,items=resou
  const make=card&&<GameButton type="button" className="iron-btn bench-submit" aria-label="Смастерить предмет" tone="primary" icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>} disabled={busy||blockers.length>0}
    onClick={()=>craft(card.ids,card.recipe)}>{busy?"Собираем…":<span>Смастерить · {card.recipe.name}</span>}</GameButton>;
  return <div className="practice bench-practice">
-  {!favoriteOnly&&<div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><GameMedallion key={j.id} type="button" aria-label={j.name} title={j.name}
-    disabled={busy} aria-pressed={j.id===activeJob.id} onClick={()=>{choose(j.id);select("")}}>
-    <img alt="" src={"/assets/043/"+j.id+".webp"} decoding="async"/></GameMedallion>)}</div>}
+  {!favoriteOnly&&<details className="workshop161-recipe-filter"><summary>Ремесло · {activeJob.name}</summary><div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><GameMedallion key={j.id} type="button" aria-label={j.name} title={j.name}
+    disabled={busy} aria-pressed={j.id===activeJob.id} onClick={e=>{choose(j.id);select("");const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>
+    <img alt="" src={"/assets/043/"+j.id+".webp"} decoding="async"/></GameMedallion>)}</div></details>}
   {!favoriteOnly&&<div className="bench-trade"><strong>{activeJob.name} · {activeJob.rank}</strong>
     {!!activeJob.target&&<small>Опыт {activeJob.xp}/{activeJob.target}</small>}</div>}
+  <details className="workshop161-recipe-picker"><summary>Выбрать рецепт · {cards.length}</summary>
   <div className="patterns inv080-recipes" role="group" aria-label="Рецепты">
    {cards.map(({recipe:r,key,blockers:[reason],variant})=>
-    <GameItemTile key={key} type="button" art={<Goods code={r.code} name={r.name} defer/>} disabled={busy} aria-pressed={selected===r} onClick={()=>select(key)}>
+    <GameItemTile key={key} type="button" art={<Goods code={r.code} name={r.name} defer/>} disabled={busy} aria-pressed={selected===r} onClick={e=>{select(key);const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>
      {variant&&<small className="recipe-base">Основа · {r.parts[0]}</small>}
      <small className="recipe-availability" data-ready={!reason}>{reason||"Можно собрать"}</small>
     </GameItemTile>
    )}
-  </div>
+  </div></details>
   {selected?<section className="pattern bench-plan workshop160-recipe-detail" aria-label="Выбранный рецепт">
     <header className="bench-product">
       <Goods code={selected.code} name={selected.name}/>
@@ -110,11 +111,11 @@ export function Practice({book,resources,bench,busy,craft,actionDock,items=resou
       <small>{hammer?"Молот мастера +"+bonus+" к качеству":"Надетый Молот мастера повышает качество"}</small>
       <small>{measures(selected.stats)}</small>
     </div>
-    <RecipeComparison160 slot={selected.slot} stats={selected.stats} items={items} range={selected.forecast}/>
+    <RecipeComparison160 slot={selected.slot} stats={selected.stats} items={items} range={selected.forecast} preview={selected.preview161} product={{name:selected.name,art:selected.code}} wornStats={book.worn_stats161}/>
     <ul className="ingredients" aria-label="Материалы">{needs.map(({code,have,need})=><li key={code} data-missing={have<need}>
       <Goods code={code}/>
       <small>{have<need?<><ArtMark asset="craft_material_missing"/>Не хватает · </>:null}{have} / {need}</small>
-      {have<need&&<MaterialSource160 code={code}/>}
+      {have<need&&<MaterialSource160 code={code} initiallyOpen={focusMaterial===code}/>}
     </li>)}</ul>
     {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
     <div className="workshop160-recipe-tools"><FavoriteButton160 id={"native:"+recipeKey(selected)} favorites={favorites} toggle={toggleFavorite} busy={busy}/>

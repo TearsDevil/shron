@@ -26,7 +26,7 @@ const itemCaption=(item:InventoryItem)=>itemName(item.template_code,item.genetic
 const emptyItems:InventoryItem[]=[];
 function ItemArt096({item,defer=false}:{item:InventoryItem;defer?:boolean}) {
  return isHuntTrophy(item)?<HuntTrophyMark code={item.template_code} name={itemCaption(item)}/>:
-   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} artCode={item.art_code} defer={defer}/>;
+   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} artCode={item.art_code} variant={item.equipment160?.id??item.genetics.equipment160} defer={defer}/>;
 }
 const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryItem;current:boolean;onPick:(id:string)=>void}){
  const wearing=equipmentTypes.has(item.category)&&item.max_durability>0;
