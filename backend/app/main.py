@@ -71,7 +71,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.18",
+    version="0.8.19",
     lifespan=lifespan,
 )
 
@@ -170,6 +170,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "gear160": settings.enable_gear160,
         "preparation166": settings.enable_gear160 and settings.enable_preparation166,
         "peddler168": settings.enable_peddler168,
+        "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
         "coop156_adventures": len(coop_stories),

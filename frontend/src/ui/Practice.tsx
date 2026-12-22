@@ -1,3 +1,4 @@
+import {TraitCard169} from "./Trait169";
 import {createPortal} from "react-dom";
 import { ArtMark } from "./InventoryArt080";
 import {GameButton, GameHint, GameItemTile, GameMedallion} from "./GameUi096";
@@ -149,6 +150,8 @@ function Compare({worn,next}:{worn:InventoryItem;next:InventoryItem}){
         <td data-change={Math.sign(delta)}>{delta>0?"+":""}{delta}</td></tr>
       })}</tbody>
     </table>
+    <TraitCard169 item={worn} heading="Сейчас · характер вещи" compact/>
+    <TraitCard169 item={next} heading="Выбор · характер вещи" compact/>
   </section>
 }
 

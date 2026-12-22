@@ -4,6 +4,7 @@ from copy import deepcopy
 from .supplies_062 import CATALOG
 from . import hunt_tactics_088 as hunt
 from . import gear_062 as gear
+from . import traits169
 
 BOSS = "deaf_bellringer"
 PROFILES = {
@@ -134,6 +135,7 @@ def view(state):
             "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
                        "weaponCondition": state.get("weaponCondition")},
             "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
+            **({traits169.NOTICE:state[traits169.NOTICE]} if state.get(traits169.NOTICE) else {}),
             **({"loadout":gear.show(state["gearKit"],state["gearCondition"],boss166=foe==BOSS)} if state.get("gearKit") else {}),
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
@@ -143,6 +145,7 @@ def advance(state, action, *, bell_visual=None):
         raise ValueError("Этот ход недоступен")
     next_ = deepcopy(state)
     next_["revision"] += 1
+    next_.pop(traits169.NOTICE,None)
     if action == "retreat":
         next_.update(status="retreated", lastEvent="Ты отступил с Гряды.")
         return next_
@@ -227,7 +230,17 @@ def advance(state, action, *, bell_visual=None):
             # Unarmed strikes against the bell and armour are particularly weak.
             # Repeated successful cover remains safe but cannot quickly damage the boss.
             hit = max(1, hit // 2)
+        hit=traits169.outgoing(next_,kit,kit_condition,hit=hit,action=action,foe=foe,intent=intent_id,
+                               opening=state["opening"],previous_guard=(type(state.get("trait169PreviousGuard")) is int and state.get("trait169PreviousGuard")==state["revision"]),
+                               enemy_hp=state["enemyHp"],enemy_max=PROFILES[foe][1],
+                               hp=state["hp"],max_hp=state["maxHp"])
+        if kit.get(traits169.FLAG):
+            next_["trait169PreviousGuard"]=next_["revision"] if action=="guard" and intent_id!="rest" else None
+            if action=="guard" and _INTENTS[intent_id][2]>0:
+                traits169.arm_guard(next_,kit,kit_condition)
         incoming = max(0,incoming - armor)
+        if foe=="slope_wolf" and intent_id=="pounce":
+            incoming=traits169.reduction(next_,kit,kit_condition,"160_wolf_coat",incoming,floor=1)
         if incoming:
             gear.armor_wear(kit,kit_condition,gear.wear_cost(kit,kit_condition,7 if intent_id in ("swing","bell","rampage","pounce","thrust") else 4))
         if wear:
@@ -246,9 +259,12 @@ def advance(state, action, *, bell_visual=None):
         drain = 4
         if kit:
             drain -= 4 * gear.trait(kit,kit_condition,"chill_resist_pct") // 100
+            drain=traits169.reduction(next_,kit,kit_condition,"160_frost_ward",drain)
         stamina_delta -= drain
     if intent_id == "screech" and not reaction:
         stamina_delta -= 3
+    if kit and action=="dodge" and reaction and state["stamina"]+stamina_delta < state["maxStamina"] and traits169.activate(next_,kit,kit_condition,"160_raven_boots"):
+        stamina_delta += 2
     next_.update(enemyHp=max(0, state["enemyHp"] - hit), hp=max(0, state["hp"] + healed - incoming),
                  stamina=max(0, min(state["maxStamina"], state["stamina"] + stamina_delta)),
                  opening=bool(reaction), noise=noise, phaseTurn=state["phaseTurn"] + 1)
@@ -277,4 +293,4 @@ def advance(state, action, *, bell_visual=None):
         if next_["phase"] != phase:
             notes.append(_PHASES[next_["phase"]-1][0])
         next_["lastEvent"] = " · ".join(notes) if notes else "Ты переждал опасность."
-    return next_
+    return traits169.append_notice(next_)

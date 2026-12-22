@@ -1,11 +1,11 @@
 {
-  "version": "0.8.18",
-  "name": "Цена обмена",
+  "version": "0.8.19",
+  "name": "Вещи с характером",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.17",
-  "baseline_candidate": "d15e366f9d602c9e7e18077e8252f660098805ce",
-  "changes": "Расширение натурального обмена коробейника без валюты и глобального рынка.",
+  "requires": "0.8.18",
+  "baseline_candidate": "4f1b8d8d365d4767bde5d8cb94687a999424f17d",
+  "changes": "Фиксированные индивидуальные свойства существующих вариантов экипировки.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -157,6 +157,27 @@
     "p2p": false,
     "migration_required": false,
     "storage": "existing hut JSON; legacy stock isolated for rollback",
+    "new_art": false
+  },
+  "traits169": {
+    "flag": "ENABLE_TRAITS169",
+    "default": true,
+    "requires": [
+      "ENABLE_GEAR160",
+      "ENABLE_EQUIPMENT160"
+    ],
+    "variants": 12,
+    "scope": [
+      "new_solo_mire",
+      "new_solo_ridge",
+      "new_hunts",
+      "new_solo_journeys",
+      "new_solo_adventures"
+    ],
+    "pin": "departure/attempt",
+    "duo_unchanged": true,
+    "existing_item_rows_unchanged": true,
+    "migration_required": false,
     "new_art": false
   }
 }

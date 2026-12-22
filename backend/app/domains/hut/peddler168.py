@@ -113,6 +113,8 @@ def item_info(cfg, offer):
     if offer.reward_category == "ARMOR":
         entry = equipment160.rows(cfg)[code]
         recipe = cfg.recipes_riddles.recipes[entry.base]
+        from app.domains.combat import traits169
+        base.update(traits169.fields(entry.id))
         base.update(slot=recipe.equipped_slot, stats=dict(entry.stats), rarity=entry.rarity,
                     art_code=entry.base, durability=entry.durability, description=entry.history,
                     purpose="Готовая вещь. Можно надеть или сохранить.")

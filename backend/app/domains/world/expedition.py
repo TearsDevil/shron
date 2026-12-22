@@ -227,6 +227,9 @@ def destinations(raw, edge):
 
 
 def start(raw, edge, code, items):
+    from app.domains.combat import traits169
+    if traits169.FLAG not in edge:
+        traits169.pin_journey(edge,items)
     pairs = {f"road:{r}:{f}": (r,f) for r in range(len(regions)) for f in range(len(formats))}
     core.check(code in pairs, "Маршрут не найден")
     n,f = pairs[code]
@@ -393,6 +396,7 @@ async def use(db, char, raw, edge, items, action):
 
 
 async def resolve(db,char,raw,edge,items,action):
+    from app.domains.combat import traits169
     event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
     choice = next((c for c in options(raw,edge,event) if c["id"] == action),None)
     core.check(choice, "Такого решения нет")
@@ -429,11 +433,14 @@ async def resolve(db,char,raw,edge,items,action):
     exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
     effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
     effort = precise_effort if precise_effort is not None else round(effort*(1+saga.bonus(raw,region,"effort")))
+    if precise_effort is None and (exhausted or outcome.get("stamina_cost",0)) and effort>0 and char.stamina>0:
+        effort=traits169.travel(edge,items,"160_firm_lapti",min(effort,char.stamina),cap=1)
     if effort:
         notes.append(f"Силы −{min(char.stamina,effort)}")
         char.stamina = max(0,char.stamina-effort)
     if outcome.get("injury"):
         loss = max(1,round(cfg["wounds"][outcome["injury"]]*(1-armor)))
+        loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
         edge["wounds"] += 1
         char.hp -= loss
         notes.append(f"Рана −{loss}")
@@ -442,12 +449,18 @@ async def resolve(db,char,raw,edge,items,action):
     if outcome.get("bleeding"):
         edge["bleed"]=True
     if outcome.get("temporary_curse") and random.random() >= max(0,ward+saga.bonus(raw,region,"ward")):
-        edge["curse"]=3
+        if edge.get("curse",0)<3:
+            edge["curse"]=max(edge.get("curse",0),traits169.travel(edge,items,"160_bark_ward",3,cap=1))
+        else:
+            edge["curse"]=3  # same refresh as legacy
     flags = set(raw.get("road_flags",[]))
     flags.update(outcome.get("set_flags",[]))
     flags.update(m["flag"] for m in outcome.get("story_modifiers",[]) if m["type"]=="set_flag")
     raw["road_flags"] = sorted(flags)
     edge["solved"] += 1
+    if notice:=edge.get(traits169.NOTICE):
+        prose.append(notice)
+        notes.append(notice)
     edge.update(encounter=None,notice=" · ".join(notes))
     if outcome.get("force_early_return_recommended"):
         edge["stop"] = True

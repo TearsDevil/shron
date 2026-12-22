@@ -80,7 +80,8 @@ def projected(item, fallback):
             "quality": bounded(item.quality_score, 100), "condition": condition(item)}
 
 
-def build_loadout(items, *, gear160=False, preparation166=False):
+def build_loadout(items, *, gear160=False, preparation166=False, trait169=False):
+    from . import traits169
     def item_quality(item):
         return (condition(item) > 0, bounded(item.quality_score, 100), condition(item), str(item.id))
     equipped = {}
@@ -109,7 +110,8 @@ def build_loadout(items, *, gear160=False, preparation166=False):
             points = min(6, protection + bounded(stat.get("armor", 0), 12) // 3) if item.equipped_slot in PROTECTIVE_SLOTS else 0
         armor_rows.append({**projected(item, name), "slot": item.equipped_slot,
                            "protection": points, "weight": load,
-                           **({"traits": traits_for(item)} if gear160 else {})})
+                           **({"traits": traits_for(item)} if gear160 else {}),
+                           **({"trait169": code} if trait169 and gear160 and (code := traits169.item_code(item)) else {})})
         defense += points if pct > 0 else 0
         pieces_weight += load
     effective_type = damage_type if not weapon or condition(weapon) else "blunt"
@@ -131,12 +133,14 @@ def build_loadout(items, *, gear160=False, preparation166=False):
                           default=0 if protective else None)
     return {"rules": 62, "profile": profile, "damageType": effective_type, "power": min(10 if gear160 else 8, power),
             "armorPoints": min(10, defense), "weight": pieces_weight, "initiative": initiative,
-            "weapon": projected(weapon, weap_name) if weapon else None, "armor": armor_rows,
+            "weapon": ({**projected(weapon, weap_name),
+                        **({"trait169": code} if trait169 and gear160 and (code := traits169.item_code(weapon)) else {})}) if weapon else None, "armor": armor_rows,
             "weaponCondition": condition(weapon) if weapon else None, "armorCondition": armor_condition,
             "hp": 90, "stamina": stamina, "costs": costs,
             **({"gearRevision": VERSION, "weaponMaxDurability": max(1, weapon.max_durability) if weapon else None,
                 "weaponTraits": traits_for(weapon) if weapon else {}} if gear160 else {}),
-            **({"preparation166": True} if gear160 and preparation166 else {})}
+            **({"preparation166": True} if gear160 and preparation166 else {}),
+            **({"trait169": True} if gear160 and trait169 else {})}
 
 
 def condition_bonus(stat, pct):

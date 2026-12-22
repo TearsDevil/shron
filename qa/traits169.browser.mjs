@@ -1,0 +1,100 @@
+/** Signed local QA: real workshop, equip, guard/strike and selected journey wound with pre-169 armor. */
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {execFileSync} from "node:child_process";
+import {mkdirSync} from "node:fs";
+import {chromium,request} from "playwright-core";
+const width=Number(process.argv[2]||390),height={320:568,390:844}[width];assert.ok(height);
+const db=new URL(process.env.DATABASE_URL);assert.equal(db.hostname,"127.0.0.1");assert.equal(db.pathname,"/shron_mire063_ridge067");assert.equal(db.search,"");
+const bot="123456:LOCAL_TEST_BOT";assert.equal(process.env.APP_ENV,"development");assert.equal(process.env.BOT_TOKEN,bot);
+const port=Number(process.env.SHRON_UI096_PORT||58677);assert.ok(Number.isInteger(port)&&port>1024&&port<65535);
+const origin="http://127.0.0.1:"+port,proof=process.env.SHRON_UI096_PROOF;
+if(proof)mkdirSync(proof,{recursive:true});
+const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id:1701690000+width,first_name:"Ива"})});
+init.set("hash",createHmac("sha256",createHmac("sha256","WebAppData").update(bot).digest()).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
+const api=await request.newContext({baseURL:origin});let browser;
+try{
+ const login=await api.post("/auth/telegram",{data:{init_data:init.toString()}});assert.equal(login.status(),200,await login.text());
+ const {snapshot,access_token}=await login.json(),headers={Authorization:"Bearer "+access_token};
+ execFileSync("python",["qa/traits169_seed.py",snapshot.me.id,String(width)],{stdio:"inherit"});
+ const read=async pathname=>{const r=await api.get(pathname,{headers});assert.equal(r.status(),200,await r.text());return r.json();};
+ const old=(await read("/hut/snapshot")).me.inventory.find(i=>i.equipment160?.id==="160_road_coat");
+ assert.ok(old?.equipment160?.trait169?.id==="160_road_coat"&&old.equipped_slot==="BODY");
+ const portable=process.env.CHROME?null:(await import("@sparticuz/chromium")).default;
+ browser=await chromium.launch({executablePath:portable?await portable.executablePath():process.env.CHROME,args:[...(portable?portable.args.filter(x=>x!=="--single-process"):[]),"--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+ const record=proof&&width===390&&process.env.SHRON169_RECORD==="1";
+ const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:width===320?"reduce":"no-preference",...(record?{recordVideo:{dir:proof,size:{width,height}}}:{})});
+ const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(22000);page.on("pageerror",error=>errors.push(error.message));
+ await page.route(/https?:\/\/(?!127\.0\.0\.1(:|\/)).+/,r=>r.fulfill({body:""}));
+ await page.addInitScript(data=>{
+  const mini={initData:data,platform:"ios",isActive:true,ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){},onEvent(){},offEvent(){}};
+  Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
+  window.addEventListener("DOMContentLoaded",()=>{const s=document.documentElement.style;s.setProperty("--tg-safe-area-inset-top","32px");s.setProperty("--tg-content-safe-area-inset-top","12px");s.setProperty("--tg-content-safe-area-inset-bottom","21px");});
+ },init.toString());
+ const capture=async (name,loc)=>{if(loc)await loc.scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  const overflow=await page.locator(".trait169-card:visible").evaluateAll(es=>es.filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.scrollWidth,e.clientWidth]));assert.deepEqual(overflow,[]);if(proof)await page.screenshot({path:proof+`/${width}-${name}.png`,animations:"disabled"});if(record)await page.waitForTimeout(650);};
+ const mutation=async(path,loc)=>{const [r]=await Promise.all([page.waitForResponse(r=>r.request().method()==="POST"&&r.url().endsWith(path)),loc.click()]);assert.equal(r.status(),200,await r.text());return r.json();};
+ await page.goto(origin,{waitUntil:"domcontentloaded"});
+ await page.locator(".fixture.hatch_stand").click();await page.locator(".workshop button.workbench").click();
+ const bench=page.getByRole("dialog",{name:/^Верстак/});await bench.locator(".workshop160-scene").waitFor();
+ await bench.locator(".workshop160-hotspot[data-station=book]").click();await bench.locator(".workshop161-recipe-filter>summary").filter({hasText:"Книга ·"}).click();
+ await bench.getByRole("button",{name:"Трофейные изделия",exact:true}).click();
+ await bench.locator(".workshop160-gear .workshop161-recipe-picker>summary").click();
+ await bench.locator(".workshop160-gear").getByRole("button",{name:/Щиток костяного зацепа/}).click();
+ const card=bench.locator('[data-trait169="160_hunter_buckler"]');await card.waitFor();assert.match(await card.innerText(),/Костяной зацеп/);assert.match(await card.innerText(),/35%/);
+ await capture("01-craft-comparison",card);
+ const button=bench.getByRole("button",{name:"Смастерить изделие"});assert.ok(await button.isEnabled());await button.click();
+ const confirm=bench.getByRole("dialog",{name:/Израсходовать редкий трофей/});await confirm.waitFor();
+ const made=await mutation("/crafting/gear160",confirm.getByRole("button",{name:"Изготовить",exact:true}));
+ const item=made.result.items[0];assert.equal(item.equipment160.id,"160_hunter_buckler");assert.equal(item.display_rarity,"RARE");assert.equal(item.equipment160.trait169.name,"Костяной зацеп");
+ const receipt=bench.locator(".workshop160-receipt");await receipt.waitFor();assert.equal(await receipt.locator(".trait169-reveal").count(),1);
+ await capture("02-rare-receipt",receipt.locator('[data-trait169="160_hunter_buckler"]'));
+ await mutation("/crafting/equip",receipt.getByRole("button",{name:"Надеть",exact:true}));
+ assert.ok((await read("/hut/snapshot")).me.inventory.some(i=>i.id===item.id&&i.equipped_slot==="OFF_HAND"));
+ await receipt.getByRole("button",{name:"В рюкзак",exact:true}).click();
+ const bag=page.getByRole("dialog",{name:"Сумка и снаряжение"});await bag.waitFor();
+ await bag.getByRole("button",{name:/Щиток костяного зацепа ×1/}).click();
+ const inspect=bag.getByRole("region",{name:"Карточка предмета"});await inspect.locator('[data-trait169="160_hunter_buckler"]').waitFor();await capture("03-equipped",inspect.locator('[data-trait169="160_hunter_buckler"]'));
+ await bag.getByRole("button",{name:"Снаряжение",exact:true}).click();await bag.locator('[data-slot="BODY"]').click();
+ const oldCard=inspect.locator('[data-trait169="160_road_coat"]');await oldCard.waitFor();await capture("04-existing-coat",oldCard);
+ // Approved existing atlas supports male spear/shield, but not a fitted coat.
+ // Remove it by native UI for the combat demonstration, then wear it for the journey.
+ await mutation("/crafting/equip",inspect.getByRole("button",{name:"Снять",exact:true}));
+ await bag.getByRole("button",{name:"Закрыть",exact:true}).click();
+ await page.locator(".fixture.stairs").click();await page.locator(".home .map").click();
+ const map=page.getByRole("dialog",{name:"Живая карта долины"});
+ await map.getByRole("button",{name:/Гнилая Топь|Болотные земли/}).click();await map.locator("[data-hunt-region=mire]").click();
+ const scene=page.locator("[data-hunt087]"),phase=s=>page.locator(`[data-hunt087=${s}]`),action=id=>scene.locator(`[data-hunt-action="${id}"]`).first();
+ await phase("idle").waitFor();await scene.locator("[data-hunt-enemy=bog_wraith]").click();
+ await mutation("/v087/hunt/command",action("start"));await phase("tracks").waitFor();
+ let state=await mutation("/v087/hunt/command",action("quick"));await phase("active").waitFor();
+ let triggered=false;
+ for(let n=0;n<4&&!triggered;n++){
+  if(state.status!=="active")break;
+  state=await mutation("/v087/hunt/command",action("guard"));
+  triggered=(state.combat?.lastEvent??"").includes("Щит поймал удар")||state.combat?.trait169_notice?.includes("Щит поймал удар");
+ }
+ assert.ok(triggered,JSON.stringify(state));await scene.locator("[data-trait169-proc]").filter({hasText:"Щит поймал удар"}).waitFor();await capture("05-defence-proc");
+ if(state.status==="active"&&await action("attack").isEnabled()){state=await mutation("/v087/hunt/command",action("attack"));await capture("06-counterattack");}
+ if(state.status==="active")state=await mutation("/v087/hunt/command",action("retreat"));
+ if(state.status!=="idle")await mutation("/v087/hunt/command",action("dismiss"));
+ await page.locator(".home .bag").click();await bag.waitFor();
+ await bag.getByRole("button",{name:/Дорожный кожаный поддоспешник ×1/}).click();
+ await inspect.locator('[data-trait169="160_road_coat"]').waitFor();
+ await mutation("/crafting/equip",inspect.getByRole("button",{name:"Надеть",exact:true}));
+ await bag.getByRole("button",{name:"Закрыть",exact:true}).click();
+ await page.locator(".home .map").click();await map.locator('[data-area="overgrown_edge"].world093__point').click();
+ await map.locator('[data-map-action="depart-side"]').first().click();
+ const travel=page.locator(".travel094");await travel.waitFor();
+ await travel.locator('[data-travel094-action="explore"]').first().click();
+ await travel.locator('[data-event-id="PROP_042_EVT_OE_01"]').waitFor();
+ const before=(await read("/v030/snapshot")).edge;
+ const carried=(await read("/hut/snapshot")).me.inventory;const armor=Math.min(.35,carried.filter(x=>x.equipped_slot&&x.durability>0).reduce((n,i)=>n+(i.genetics.stats?.armor??0),0)*.035);
+ const originalLoss=Math.max(1,Math.round(12*(1-armor)));
+ const after=await mutation("/v030/command",travel.locator('[data-travel094-action="c1"]').first());
+ assert.ok(after.edge?.notice?.includes("Поддоспешник")||after.edge?.trait169_notice?.includes("Поддоспешник")||after.edge?.decisionResult163?.text?.includes("Поддоспешник"),JSON.stringify(after));
+ assert.equal(before.hp-after.edge.hp,Math.max(1,originalLoss-2),JSON.stringify({originalLoss,after:after.edge}));
+ await travel.getByText(/Поддоспешник принял часть раны/).first().waitFor();await capture("07-travel-proc",travel.getByText(/Поддоспешник принял часть раны/).first());
+ assert.deepEqual(errors,[]);await ctx.close();
+ console.log("PASS",width,"rare",item.equipment160.trait169.name,"guard",triggered,"journey wound",before.hp-after.edge.hp,"legacy",old.id);
+}finally{await api.dispose();if(browser)await browser.close()}

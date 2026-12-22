@@ -1,9 +1,10 @@
+import {TraitCard169,RareReveal169} from "./Trait169";
 import {createPortal} from "react-dom";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {request} from "../api/client";
 import {contentAsset147} from "../art/contentAssets147";
 import {useGameStore} from "../store/useGameStore";
-import type {CraftingBook,HutSnapshot,InventoryItem} from "../types/game";
+import type {CraftingBook,HutSnapshot,InventoryItem,Trait169} from "../types/game";
 import {Goods} from "./Artwork";
 import {GameButton,GameConfirm,GameItemTile,GameNotice,GameRarity} from "./GameUi096";
 import {MaterialSource160,RecipeTracking160} from "./RecipeTracking160";
@@ -16,7 +17,7 @@ export type WorkshopCategory160="all"|"weapon"|"armor"|"tool"|"ward"|"supply"|"o
 export type WorkshopArea160="native"|"gear"|"supplies";
 export type WorkshopFocus160={mode:WorkshopMode160;area?:WorkshopArea160;category?:WorkshopCategory160;job?:string;recipe?:string;repairId?:string;material?:string};
 export type EquipmentRecipe160={
- id:string;name:string;rarity:string;art_code:string;category:string;slot?:string|null;
+ id:string;name:string;rarity:string;art_code:string;category:string;slot?:string|null;trait169?:Trait169;
  stats:Record<string,number>;durability:number;history?:string;source?:string;unique?:boolean;region?:string;
  workbench_level:number|null;profession?:{id:string;name:string;rank:number;required:number;tool_bonus:number};
  quality?:{min:number;max:number};cost:{code:string;name:string;quantity:number;have:number;source?:string}[];
@@ -27,7 +28,7 @@ export type EquipmentRecipe160={
 export function equipmentBook160(book?:CraftingBook|null){
  return (book as (CraftingBook & {equipment160?:{recipes:EquipmentRecipe160[];loot:EquipmentRecipe160[];upgrades?:EquipmentRecipe160[]}})|null|undefined)?.equipment160;
 }
-type EquipmentMeta={id:string;unique?:boolean;protected?:boolean;history?:string;source?:string;rarity?:string;art_code?:string;repair_cost?:Record<string,number>};
+type EquipmentMeta={trait169?:Trait169;id:string;unique?:boolean;protected?:boolean;history?:string;source?:string;rarity?:string;art_code?:string;repair_cost?:Record<string,number>};
 export function gearMetadata160(item:InventoryItem){return (item as InventoryItem & {equipment160?:EquipmentMeta}).equipment160;}
 export function rarity160(item:InventoryItem){
  return displayRarity(item)??item.rarity;
@@ -122,7 +123,7 @@ function RangeCell161({value,signed=false}:{value:Bounds161;signed?:boolean}){
 }
 export function RecipeComparison160({stats,slot,items,range,preview,product,upgradeId,wornStats,productLabel="По рецепту"}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
  range?:{key:string;minimum:number;maximum:number}|null;preview?:Preview161;
- product?:{name:string;art:string;variant?:string;rarity?:string;durability?:number;special?:string};upgradeId?:string;wornStats?:CraftingBook["worn_stats161"];productLabel?:string}){
+ product?:{name:string;art:string;variant?:string;rarity?:string;durability?:number;special?:string;trait169?:Trait169};upgradeId?:string;wornStats?:CraftingBook["worn_stats161"];productLabel?:string}){
  if(!slot)return null;
  const worn=items.find(i=>i.equipped_slot===slot);
  const upgrading=upgradeId?items.find(i=>i.id===upgradeId):undefined;
@@ -157,6 +158,11 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
    <p>Сейчас: {oldPerks?.length?oldPerks.join(", "):worn?.genetics.active_skill&&!broken?"Активное умение: "+(worn.genetics.active_skill.name??worn.genetics.active_skill.code):"Нет дополнительных наследуемых свойств"}</p>
    <p>{productLabel}: {preview?.perks.length?preview.perks.join(", "):special.length?special.map(k=>labels[k]).join(", "):product?.special??"Нет дополнительных заявленных свойств"}{preview?.active_skills?" · возможно активное умение":""}</p>
   </div>}
+  {(worn?.equipment160?.trait169||product?.trait169)&&<div className="trait169-compare">
+   <TraitCard169 item={worn} heading="Сейчас · характер вещи" compact/>
+   <TraitCard169 trait={product?.trait169} heading={productLabel+" · характер вещи"}/>
+   {!product?.trait169&&<small>У выбранной вещи нет индивидуального свойства.</small>}
+  </div>}
   <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?productLabel==="В лавке"?"Свойства предложенного изделия.":"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою: на него влияют экипировка, состояние и правила встречи.</small>
  </section>;
 }
@@ -184,9 +190,10 @@ export function WorkshopReceipt160View({receipt,busy,back,closeBag,equip}:{recei
      <span/><span/><span/><span/>
     </div>}
    </div>}
-   {item&&<><GameRarity code={rarity160(item)}/><small>Качество {item.quality_score}{item.max_durability>0?" · прочность "+item.durability+"/"+item.max_durability:""}</small>
+   {item&&<><GameRarity code={rarity160(item)}/><RareReveal169 rarity={rarity160(item)}/><small>Качество {item.quality_score}{item.max_durability>0?" · прочность "+item.durability+"/"+item.max_durability:""}</small>
      {measures160(item.genetics.stats)&&<small>{measures160(item.genetics.stats)}</small>}</>}
   </GameNotice>
+  <TraitCard169 item={live??item}/>
   {receipt.quip&&<p className="shron129-aside">«{receipt.quip}»</p>}
   {playing&&<GameButton disabled={busy} onClick={()=>setPlaying(false)}>Пропустить</GameButton>}
   {item&&<div className="workshop160-receipt-actions">
@@ -253,7 +260,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
     {chosen.profession&&<small>{chosen.profession.name}: ранг {chosen.profession.rank}/{chosen.profession.required} · инструмент +{chosen.profession.tool_bonus}</small>}
     {chosen.estimated_hunt_wins!=null&&<small>Ориентир · {fmt(chosen.estimated_hunt_wins)} побед на охоте</small>}
    </div>
-   <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items} product={{name:chosen.name,art:chosen.art_code,variant:chosen.id,rarity:chosen.rarity,durability:chosen.durability}} upgradeId={chosen.upgrade_item_id} wornStats={book.worn_stats161}/>
+   <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items} product={{name:chosen.name,art:chosen.art_code,variant:chosen.id,rarity:chosen.rarity,durability:chosen.durability,trait169:chosen.trait169}} upgradeId={chosen.upgrade_item_id} wornStats={book.worn_stats161}/>
    <ul className="ingredients" aria-label="Материалы">{chosen.cost.map(m=><li key={m.code} data-missing={m.have<m.quantity}>
     <Goods code={m.code} name={m.name}/><small>{m.have<m.quantity?"Не хватает · ":""}{m.have} / {m.quantity}</small>
     {m.have<m.quantity&&<MaterialSource160 code={m.code} initiallyOpen={focusMaterial===m.code}/>}

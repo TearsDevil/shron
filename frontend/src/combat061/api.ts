@@ -12,7 +12,7 @@ export type TurnEvent={
 };
 export type Battle={
  renderKit?:Pick<NonNullable<Battle["loadout"]>,"weapon"|"shield"|"armor">|null;
- turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female";preset?:string};
+ trait169_notice?:string;turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female";preset?:string};
  revision:number;status:"ready"|"active"|"victory"|"defeat"|"retreated";round:number;
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;tonics:number;
    effects?:{id:"exposed"|"covered"|"poisoned"|"opening"|"cursed";label:string;turnsRemaining:number}[];

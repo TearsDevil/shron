@@ -251,6 +251,7 @@ DANGEROUS_153 = {
 
 
 def present(char, edge, *, air=None):
+    from app.domains.combat import traits169
     if "region" in edge:
         from app.domains.world import expedition
         visible = dict(edge)
@@ -260,6 +261,8 @@ def present(char, edge, *, air=None):
         else:
             expedition.restore_scene(visible)
             view = expedition.present(char,visible,air=air)
+        if edge.get(traits169.NOTICE):
+            view[traits169.NOTICE] = edge[traits169.NOTICE]
         if edge.get(receipts.KEY):
             view[receipts.KEY] = adventure_art165.project_receipt(edge[receipts.KEY])
         return view
@@ -268,6 +271,8 @@ def present(char, edge, *, air=None):
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
                    exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
     visible["mapVisited163"] = map163.visited_notes(edge["visited"],catalog)
+    if edge.get(traits169.NOTICE):
+        visible[traits169.NOTICE] = edge[traits169.NOTICE]
     if life153.enabled() and edge.get("battleOutcome153"):
         visible["battleOutcome153"] = edge["battleOutcome153"]
     if remains := legacy155.public(edge):
@@ -423,6 +428,7 @@ async def consume(db, items, supplies, optional=False, *, edge=None):
 
 
 async def resolve(db, char, raw, edge, choice, *, items=None):
+    from app.domains.combat import traits169
     items = await inventory(db, char) if items is None else items
     await consume(db, items, choice["action_cost"].get("supplies", {}), edge=edge)
     gear = [i for i in items if i.equipped_slot and i.durability > 0]
@@ -491,6 +497,11 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
             break
     delta = outcome.get("stamina_restore",0) - outcome.get("stamina_loss",0)
     delta += round(choice["action_cost"].get("stamina", 0) * thrift)
+    if delta<0 and outcome.get("stamina_loss") and char.stamina>0:
+        actual=min(-delta,char.stamina)
+        discounted=traits169.travel(edge,items,"160_firm_lapti",actual,cap=1)
+        if discounted<actual:
+            delta=-discounted
     char.stamina = min(char.max_stamina,max(0,char.stamina + delta))
     if delta:
         notes.append(f"Силы {delta:+}")
@@ -500,6 +511,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         notes.append("Отравление · действия дороже на 1")
     if outcome.get("wound"):
         loss = max(1, round(outcome["wound"]["hp_loss"] * (1 - armor)))
+        loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
         char.hp -= loss
         notes.append(f"Рана −{loss}")
     flags = set(raw.get("trail_flags", []))
@@ -523,6 +535,10 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
             raw.setdefault("pending", {}).setdefault(effect["flag"], raw.get("journeys",0)+effect["in_expeditions"])
         notes.append("След проявится позже")
         prose.append("След проявится позже.")
+    if notice:=edge.get(traits169.NOTICE):
+        notes.append(notice)
+        if prose:
+            prose.append(notice)
     edge[receipts.PROSE] = " ".join(prose)
     if char.hp <= 0 and (edge.get("event"), choice["id"]) in DANGEROUS_153:
         incident = edge["event"]
@@ -534,6 +550,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
 
 
 async def advance(db, char, action, *, story_flags=(), mire_house=None, public_before=None):
+    from app.domains.combat import traits169
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
@@ -545,6 +562,8 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     if edge:
         edge.pop(receipts.KEY, None)
         edge.pop(receipts.PROSE, None)
+        edge.pop(traits169.NOTICE, None)
+        edge.pop("trait169_loot",None)
     if edge and action in legacy155.ACTIONS and edge.get(legacy155.KEY):
         previous_status = edge[legacy155.KEY]["status"]
         await legacy155.act(db, char, edge, action=action, now=life153.now(), items=selected_items if context else await inventory(db,char))
@@ -612,11 +631,13 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             raw.update(trail_flags=sorted(flags), pending=pending)
             from app.domains.hut.service import compute_msk_cycle
             phase = compute_msk_cycle()[0].value.lower()
+            departure_items=await inventory(db,char)
             edge = dict(area=area, phase=phase, visited=[], bag={}, event=None,
                         journey094=dict(hpLost=0, staminaSpent=0, spent={}),
-                        stock=stock(await inventory(db,char)), sick=bool(raw.get("poison")),
+                        stock=stock(departure_items), sick=bool(raw.get("poison")),
                         notice="По следам можно идти дальше. Возвращение бесплатно.")
             life153.start_marker(edge)
+            traits169.pin_journey(edge,departure_items)
             if raw.get("fever"):
                 edge.update(fever=raw["fever"], notice="Лихорадка · расход сил на действия +25%")
             if raw.get("alarm") and area == "burnt_graveyard":
@@ -624,9 +645,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             if road:
                 from app.domains.world import expedition
                 if mire:
-                    mire060.start(raw, edge, await inventory(db, char), warm=not char.has_chill)
+                    mire060.start(raw, edge, departure_items, warm=not char.has_chill)
                 else:
-                    expedition.start(raw,edge,route,await inventory(db,char))
+                    expedition.start(raw,edge,route,departure_items)
                     adventure164.arrive_deferred(char,raw,edge)
             check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             interrupt_bed_sleep(raw)
@@ -682,6 +703,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         result = receipts.create(raw.get("revision",0)+1, context, before_result, after_result,
                                  text=text, omit_inventory_gains=returned)
         if result:
+            if (notice:=edge.get(traits169.NOTICE)) and notice not in result["text"]:
+                result["text"]=" ".join(filter(None,(result["text"],notice)))
+            if edge.get("trait169_loot"):
+                result["trait169_loot"]=edge["trait169_loot"]
             if spark_before is not None:
                 spark_after=sparks153.public(raw,now=life153.now())["sparks"]
                 if spark_after!=spark_before:

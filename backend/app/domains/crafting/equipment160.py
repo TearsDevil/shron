@@ -43,7 +43,15 @@ def metadata(item):
         return None
     if meta.get("rarity") not in STORAGE:
         return None
-    return {**meta, "id": name, "art_code": item.template_code,
+    from app.domains.combat import traits169
+    prop = traits169.fields(name)
+    if prop:
+        try:
+            if canonical(name)!=item.template_code:
+                prop={}
+        except RuntimeError:
+            prop={}  # read-only metadata before catalogue startup
+    return {**meta, "id": name, "art_code": item.template_code, **prop,
             "properties": dict(genetics.get("stats") or {})}
 
 
@@ -236,6 +244,8 @@ def _recipe_view(char, cfg, entry, level, held, available, upgrade=None):
                lock=need, ready=bool(entry.craft and not need and all(m["have"] >= m["quantity"] for m in cost)),
                estimated_hunt_wins=round(estimate, 2) if estimate is not None else None,
                estimated_hunt_attempts=round(estimate / (.85 * .9), 2) if estimate is not None else None)
+    from app.domains.combat import traits169
+    row.update(traits169.fields(entry.id))
     if upgrade is not None:
         row.update(upgrade_item_id=str(upgrade.id), upgrade_item_name=(upgrade.genetics or {}).get("custom_name") or base.name)
     return row
@@ -344,8 +354,9 @@ async def settle_hunt(db, char, raw, attempt, drop):
                 category=ItemCategory(base.category), quantity=1, rarity=ItemRarity(STORAGE[entry.rarity]),
                 durability=entry.durability, max_durability=entry.durability,
                 quality_score=entry.quality, genetics=_genetics(entry, base)))
+    from app.domains.combat import traits169
     return dict(code=entry.base, name=entry.name, quantity=1, kind="equipment",
-                rarity=entry.rarity.lower(), variant=entry.id, art_code=entry.base)
+                rarity=entry.rarity.lower(), variant=entry.id, art_code=entry.base, **traits169.fields(entry.id))
 
 
 def scrap_for(item, cfg):

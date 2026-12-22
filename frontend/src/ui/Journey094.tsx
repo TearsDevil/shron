@@ -1,3 +1,5 @@
+import type {Trait169} from "../types/game";
+import {TraitCard169,RareReveal169} from "./Trait169";
 import {contentAsset147} from "../art/contentAssets147";
 import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
 import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
@@ -23,7 +25,7 @@ import type {JourneyVisited163} from "./journeyMap163";
 import "./journey094.css";
 import "./adventure164.css";
 
-export type JourneyEdge={
+export type JourneyEdge={trait169_notice?:string;
  decisionResult163?:DecisionResult163Data;
  adventure164?:{title:string;stage:string;stageNumber?:number;art?:string;art165?:AdventureArt165Data};
  adventureOffer164?:{id:string;name:string};
@@ -42,7 +44,7 @@ export type JourneyEdge={
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
  title?:string;sick?:boolean;stock?:Record<string,number>;exhausted?:boolean;visited:string[];notice:string;
  shishigaOutcome143?:"victory"|"retreat"|"escape";shishigaWear143?:{code:string;condition:number};
- enemy:number;energy:number;hp:number;key:boolean;bag:Record<string,{name:string;qty:number;rarity?:string}>;
+ enemy:number;energy:number;hp:number;key:boolean;bag:Record<string,{name:string;qty:number;rarity?:string;trait169?:Trait169}>;
  event?:{id?:string;art?:string;background?:string;clueId?:string;description:string;title?:string;sign?:string;
  choices:{id:string;label:string;stamina_cost:number;risk?:string;warning?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};
 };
@@ -50,7 +52,7 @@ import {ArtTrailIcon as TravelIcon,travelVerb,type TrailIconName as Icon} from "
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
-type FoundItem={code:string;name:string;qty:number;rarity?:string};
+type FoundItem={code:string;name:string;qty:number;rarity?:string;trait169?:Trait169};
 // Art is an already published local path; never load arbitrary URLs from a story.
 const adventureArt164=(art?:string)=>art&&/^\/assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$/.test(art)?contentAsset147(art):undefined;
 export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId,onValleyMap,onJourneyMap}:{
@@ -183,10 +185,11 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    </div>
    <div className="travel094-deck" ref={adventureDeck} tabIndex={adventure?0:undefined} role={adventure?"region":undefined} aria-label={adventure?"Решения и последствия":undefined}>
      {e.decisionResult163&&<DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/>}
+     {e.trait169_notice&&!e.decisionResult163?.text.includes(e.trait169_notice)&&(e.decisionResult163||!e.notice?.includes(e.trait169_notice))&&<p className="trait169-proc" role="status">{e.trait169_notice}</p>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
        region={e.mire?"mire":"edge"} note={!e.decisionResult163&&e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}
-     {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
+     {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b><RareReveal169 rarity={item.rarity}/><TraitCard169 trait={item.trait169}/></span>)}</div>}
      {(hazards.length>0||(!e.decisionResult163&&!terminalFight&&e.notice)||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
        {mode==="return"&&<h3>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":"Маршрут пройден"}</h3>}
        {!e.decisionResult163&&e.notice&&!terminalFight&&(longJourneyText153(e.notice)?<div className="travel153-result">
@@ -235,7 +238,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {Object.entries(e.stock??{}).some(([,qty])=>qty>0)&&<ul className="travel094-loot" aria-label="Припасы">{Object.entries(e.stock??{}).filter(([,qty])=>qty>0).map(([id,qty])=><li key={id}><Goods code={id}/> ×{qty}</li>)}</ul>}
        {(loot.length>0||e.key)&&<><h4>Походная добыча</h4><ul className="travel094-loot">
        {e.key&&<li><Goods code="starosta_key"/> ×1</li>}
-       {loot.map(([id,item])=><li key={id}><Goods code={id} name={item.name} rarity={item.rarity}/> ×{item.qty}</li>)}</ul></>}
+       {loot.map(([id,item])=><li key={id}><Goods code={id} name={item.name} rarity={item.rarity}/> ×{item.qty}<TraitCard169 trait={item.trait169}/></li>)}</ul></>}
      </div>}
    </dialog>
  </section>;

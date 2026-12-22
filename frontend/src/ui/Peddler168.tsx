@@ -109,7 +109,7 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
     {meta?.description||offer.description?<p>{meta?.description??offer.description}</p>:null}
     {meta?.purpose||offer.purpose||note?<p className="peddler168-purpose">{meta?.purpose??offer.purpose??note}</p>:null}
     {meta?.slot&&<RecipeComparison160 productLabel="В лавке" stats={meta.stats??{}} slot={meta.slot} items={me.inventory} wornStats={book?.worn_stats161}
-      product={{name:offer.name,art,variant:selected,rarity,durability:meta.durability}}/>}
+      product={{name:offer.name,art,variant:selected,rarity,durability:meta.durability,trait169:meta.trait169}}/>}
     <section className="peddler168-price" aria-label="Цена обмена">
      <h3>За товар нужно</h3>
      <GameButton className="peddler168-material" data-peddler168-source={offer.price_code} onClick={()=>showSource(offer.price_code)}><Goods code={offer.price_code}/><span>×{required}<small>Где добыть?</small></span></GameButton>

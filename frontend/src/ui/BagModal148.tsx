@@ -1,3 +1,4 @@
+import {TraitCard169} from "./Trait169";
 import {displayRarity,raritySort160} from "./rarity160";
 import {pendingBagFocus160} from "./gearPrepIntent160";
 import {itemFlavor144} from "../narrative129/reading144";
@@ -174,6 +175,7 @@ export const BagModal: React.FC = () => {
         {equippable&&item.max_durability>0&&<div className="ui096-item-condition">
           <GameMeter label="Прочность" value={item.durability} max={item.max_durability}/><small>Качество <b>{item.quality_score}</b></small>
         </div>}
+        <TraitCard169 item={item}/>
         <ItemInfo item={item} items={items}/>
         {!!item.genetics.perks?.length&&<div className="ui096-perks">
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>

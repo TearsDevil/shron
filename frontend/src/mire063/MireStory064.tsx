@@ -126,7 +126,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse,living
   region="Гнилая Топь" round={battle.round} player={battle.player} wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
   phase={story.bossPhase?`Фаза ${story.bossPhase.number} · ${story.bossPhase.label}`:undefined} opening={battle.enemy.opening}
   effects={battle.player.effects} pulses={signal?[signal]:undefined} condition={battle.player.condition?.weapon}
-  feedback={pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note} details={story.knowledge&&<p>{story.knowledge}</p>}
+  feedback={pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note} traitNotice={battle.trait169_notice} details={story.knowledge&&<p>{story.knowledge}</p>}
   actions={controls} locked={blocked} working={!!pending} hook="data-action"
   drawerOpen={pouch} onAction={id=>id==="use"?open(v=>!v):send(id)}
   drawer={pouch&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}
@@ -270,7 +270,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    outcome={<>{result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
-    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}</>}
+    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
+    {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}</>}
    scene={isDiscovery?<img className="mire-discovery095" src={enemyFrame("gatekeeper","idle").url} alt="Гатейник в полный рост" width={512} height={512} decoding="async"/>:undefined}
    pressure={<>{pulse&&<StorySignal pulse={pulse}/>}{(error||resync)&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}</>}
    actions={<ChoiceButtons choices={story.choices.filter(choice=>choice.id!==back?.id)} busy={blocked} send={send}/>}
@@ -291,7 +292,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
   {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
-  story&&prepare?<div className="mire-preparing">{story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}<Goal story={story} pulse={pulse} hideNote={!!story.decisionResult163}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
+  story&&prepare?<div className="mire-preparing">{story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
+    {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}<Goal story={story} pulse={pulse} hideNote={!!story.decisionResult163}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);
      if(n<0)return idx<0?values:values.filter((_,i)=>i!==idx);
@@ -317,6 +319,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <BattleReceipt153 region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
+    {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}
    <Goal story={story} pulse={pulse} hideNote={!!result||!!story.decisionResult163}/>
    {remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
