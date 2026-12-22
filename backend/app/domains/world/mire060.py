@@ -107,6 +107,9 @@ def usable_torch(items):
 def present(char, edge):
     visible = road.present(char, edge)
     visible.update(mire=edge["mire"], paths=[], camp=False, complete=False)
+    for row in visible["mapVisited163"]:
+        if row["id"] == PILE:
+            row.update(title="Осевшая гать и межевая свая",regionId=REGION_ID)
     if edge["mire"] == "approach":
         visible["paths"] = [{"id": "mire:approach", "name": "Старая гать"}]
     elif edge["mire"] == "pile":
@@ -136,13 +139,13 @@ def add_slime(edge):
     entry["qty"] += 1
 
 
-async def advance(db, char, raw, edge, action, house):
+async def advance(db, char, raw, edge, action, house, *, items=None):
     edge.pop("noticeWithinEvent153", None)
     data = raw[KEY]
     if action in {"home", "mire:return"}:
         await core.finish(db, char, raw, edge, lost_on_return=edge.get("mire_loss", 0), mire_house=house)
         return
-    items = await core.inventory(db, char)
+    items = await core.inventory(db, char) if items is None else items
     road.refresh(items, edge)
     if action in ("mend",) or action.startswith("use:"):
         await road.use(db, char, raw, edge, items, action)
@@ -195,6 +198,8 @@ async def advance(db, char, raw, edge, action, house):
         road.wear(items, extra=2)
         add_slime(edge)
         if char.hp <= 0:
+            from app.domains.world.decision_receipt163 import PROSE
+            edge[PROSE] = "Верёвка порвалась. Ты получил ранение в трясине."
             await core.finish(db, char, raw, edge, True)
             return
         outcome = "B_PARTIAL"
@@ -202,6 +207,8 @@ async def advance(db, char, raw, edge, action, house):
         core.add_material(edge, "bog_oak", 1)
         edge["wounds"] = 1
         notice = f"Верёвка порвалась. Ты ранен (−{harm} здоровья), но ремень и кусок дуба у тебя."
+    from app.domains.world.decision_receipt163 import PROSE
+    edge[PROSE] = notice if outcome=="A_FULL" else "Верёвка порвалась. Ты ранен, но ремень и кусок дуба у тебя."
     edge.update(mire="return", mire_result=outcome, mire_loss=wear, solved=1, notice=notice)
     road.refresh(items, edge)
 

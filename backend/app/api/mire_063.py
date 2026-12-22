@@ -17,7 +17,7 @@ from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import chronicle158, hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
+from app.domains.world import chronicle158, decision_receipt163 as receipts, hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -69,12 +69,12 @@ def story_loadout(char, items, *, gear160=False):
 def gear_rows(items):
     active = {}
     for row in items:
-        if not row.equipped_slot or row.quantity < 1:
+        if row.template_code == "ridge_wind_cloak" or not row.equipped_slot or row.quantity < 1:
             continue
         weight = (gear.condition(row)>0, gear.bounded(row.quality_score,100), gear.condition(row), str(row.id))
         if row.equipped_slot not in active or weight > active[row.equipped_slot][0]:
             active[row.equipped_slot] = (weight,row)
-    final = {slot:str(row.id) for slot, (_,row) in active.items() if row.category == ItemCategory.ARMOR}
+    final = {slot:str(row.id) for slot, (_,row) in active.items() if row.category == ItemCategory.ARMOR and row.template_code != "ridge_wind_cloak"}
     main = max((pair for pair in active.values() if pair[1].category == ItemCategory.WEAPON),
                key=lambda pair:pair[0], default=None)
     if main:
@@ -222,6 +222,8 @@ def display(char, s, items, *, draining, applied=False):
         response["trophy"] = {**story.TROPHY,"status":s["rewardStatus"]}
     if chapter := mire145.project(char.narrative or {}, s, draining=draining):
         response["chapter145"] = chapter
+    if s.get(receipts.KEY):
+        response[receipts.KEY] = s[receipts.KEY]
     response["viewerId"] = str(char.id)
     if remains := legacy155.public(s):
         response["remains155"] = remains
@@ -410,6 +412,20 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     before = set(s["chronicle"])
     action = body.action
     before_episode = s["episode"]
+    # Result of a story choice, not a combat turn/start or passive navigation.
+    receipt_context = None
+    if s["status"] != "combat" and action not in {*legacy155.ACTIONS, "fight", "home", "resume", "proceed"}:
+        episode = story.content()["episodes"].get(s["episode"], {})
+        line = story.line(s, action)
+        dialogue = mire145.read_dialogue(s, draining) or {}
+        label = next((c["label"] for c in dialogue.get("choices", []) if c["id"]==action), None)
+        if label or action in story.allowed(s, draining=draining, torch=mire060.usable_torch(items)):
+            receipt_context = dict(title=episode.get("title", "Расследование на гати"),
+                                   choice=label or line.get("label", story.WORDS.get(action, action)), category="event")
+            result_before = receipts.capture(char,s,items)
+            previous_note = s.get("note")
+            authored_note = line.get("note") or ""
+    s.pop(receipts.KEY, None)
     if action not in legacy155.ACTIONS:
         s.pop(legacy155.KEY, None)
         if action in {"investigate", "resume"}:
@@ -476,6 +492,14 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     for entry in s["chronicle"]:
         if entry not in before:
             char.biography_log = [*(char.biography_log or []),{"ts":f"mire063:{s['revision']+1}","text":entry}]
+    if receipt_context:
+        new_dialogue = mire145.read_dialogue(s, draining) or {}
+        response_text = (new_dialogue.get("answer") if action.startswith("lore_") else None) or (
+            s.get("note") if s.get("note") != previous_note else authored_note) or " ".join(
+                entry for entry in s["chronicle"] if entry not in before)
+        result_after = receipts.capture(char,s,receipts.rows_after(db,char,items))
+        s[receipts.KEY] = receipts.create(s["revision"]+1, receipt_context, result_before, result_after,
+                                         response_text, scope="mire")
     s["revision"] += 1
     # Only this namespace and ordinary home rest scalars change. Preserve other JSON.
     raw[story.KEY] = s

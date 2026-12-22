@@ -85,14 +85,14 @@ def build_loadout(items, *, gear160=False):
         return (condition(item) > 0, bounded(item.quality_score, 100), condition(item), str(item.id))
     equipped = {}
     for item in items:
-        if not item.equipped_slot or item.quantity < 1:
+        if item.template_code == "ridge_wind_cloak" or not item.equipped_slot or item.quantity < 1:
             continue
         slot = item.equipped_slot
         if slot not in equipped or item_quality(item) > item_quality(equipped[slot]):
             equipped[slot] = item
     items = list(equipped.values())
     weapon = max((i for i in items if i.category == "WEAPON"), key=item_quality, default=None)
-    armor = [i for i in items if i.category == "ARMOR"]
+    armor = [i for i in items if i.category == "ARMOR" and i.template_code != "ridge_wind_cloak"]
     weap_name, damage_type, weight = WEAPONS.get(weapon.template_code, ("Оружие" if gear160 else "Учебное оружие", "blunt", 3)) if weapon else ("", "blunt", 0)
     armor_rows = []
     defense = 0

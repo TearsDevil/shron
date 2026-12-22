@@ -1,3 +1,4 @@
+import {DecisionResult163} from "../ui/DecisionResult163";
 import {DuoInvite157} from "../coop157/DuoHost157";
 import {CoopCompanions156} from "../coop156/CoopInvite";
 import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
@@ -264,11 +265,12 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  if(story&&routeJournal)return <main ref={root} className="combat-shell mire-shell story-travel094" data-art095="trail" data-chapter094="trail" data-view="prep" aria-label="Хозяин мёртвой гати" data-status={story.status} data-revision={story.revision} data-travel081-mode="story">
   <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy}/>
   <StoryScene095 key={story.episode+":"+story.status} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
-   note={!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
+   note={!story.decisionResult163&&!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
    remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
-   outcome={result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
+   outcome={<>{result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
+    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}</>}
    scene={isDiscovery?<img className="mire-discovery095" src={enemyFrame("gatekeeper","idle").url} alt="Гатейник в полный рост" width={512} height={512} decoding="async"/>:undefined}
    pressure={<>{pulse&&<StorySignal pulse={pulse}/>}{(error||resync)&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}</>}
    actions={<ChoiceButtons choices={story.choices.filter(choice=>choice.id!==back?.id)} busy={blocked} send={send}/>}
@@ -277,7 +279,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     {id:"map",label:"Тропа старой гати",content:<><MireRoute story={story}/><p>{story.objective}</p><CoopCompanions156 regionId="swamp_gate"/>
      {story.chapter145&&<ChapterGoal145 chapter={story.chapter145}/>}
      {story.visited.length>0&&<ol>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(episode=><li key={episode.id}>{episode.title}</li>)}</ol>}</>},
-    {id:"read",label:story.chapter145?.dialogue?"Прочитать разговор":"Прочитать об этом месте",content:<><h3>{title}</h3>{story.episodeData?.text&&<p>{story.episodeData.text}</p>}{story.note&&<p>{story.note}</p>}<p><b>Цель:</b> {story.objective}</p>{voices?.(story.revision)}{story.chapter145&&<><ChapterGoal145 chapter={story.chapter145}/><ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/></>}</>},
+    {id:"read",label:story.chapter145?.dialogue?"Прочитать разговор":"Прочитать об этом месте",content:<><h3>{title}</h3>{story.episodeData?.text&&<p>{story.episodeData.text}</p>}{!story.decisionResult163&&story.note&&<p>{story.note}</p>}<p><b>Цель:</b> {story.objective}</p>{voices?.(story.revision)}{story.chapter145&&<><ChapterGoal145 chapter={story.chapter145}/><ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/></>}</>},
     {id:"clues",label:"Журнал расследования",content:<Journal story={story} pulse={pulse} openBook/>},
    ]}/>
  </main>;
@@ -289,7 +291,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
   {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
-  story&&prepare?<div className="mire-preparing"><Goal story={story} pulse={pulse}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
+  story&&prepare?<div className="mire-preparing">{story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}<Goal story={story} pulse={pulse} hideNote={!!story.decisionResult163}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);
      if(n<0)return idx<0?values:values.filter((_,i)=>i!==idx);
@@ -314,7 +316,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    {result&&(result==="home"?<Outcome084 kind="home" note={story.note}/>:
     <BattleReceipt153 region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
-   <Goal story={story} pulse={pulse} hideNote={!!result}/>
+   {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
+   <Goal story={story} pulse={pulse} hideNote={!!result||!!story.decisionResult163}/>
    {remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:

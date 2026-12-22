@@ -273,7 +273,7 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
  const [confirm,setConfirm]=useState<"scrap"|"part"|null>(null);
  const [done,setDone]=useState("");
  const pending=useRef(false);
- const candidates=items.filter(i=>!i.equipped_slot&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
+ const candidates=items.filter(i=>!i.equipped_slot&&!i.expedition_item&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
  const item=candidates.find(i=>i.id===picked)??candidates[0];
  const part=item&&book.workshop125?.salvage[item.id];
  async function dismantle(){

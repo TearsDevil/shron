@@ -151,3 +151,6 @@
  .inv080 .carry-tabs button{gap:3px;padding-inline:3px;font-size:.73rem}
  .inv080 .carry-tabs img{width:20px;height:20px}
 }
+
+/* The cloak is separate from back storage and torso armour. */
+.inv080 .kit [data-slot=CLOAK]{grid-area:5/1/6/4;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.inv080 .kit [data-slot=CLOAK] .goods .socket{width:34px;height:34px}.inv080 .kit [data-slot=CLOAK] .goods{display:inline-flex}

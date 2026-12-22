@@ -61,15 +61,18 @@ def synchronize_hut_phase(hut: Hut) -> bool:
 
 
 def serialize_item(item: Item) -> dict[str, Any]:
-    from app.domains.crafting import equipment160
+    from app.domains.crafting import equipment160, ridge_gear163
     genetics = dict(item.genetics or {})
     return {
         "id": str(item.id),
         "template_code": item.template_code,
         "name": genetics.get("custom_name") or genetics.get("name") or item.template_code,
-        "category": item.category.value,
+        "category": ridge_gear163.public_category(item).value,
         "quantity": item.quantity,
         "equipped_slot": item.equipped_slot,
+        **({"equip_slot": ridge_gear163.equip_slot(item), "expedition_item": True,
+           **({"repair_cost": ridge_gear163.REPAIR} if item.template_code == ridge_gear163.CLOAK else {})}
+           if item.template_code in ridge_gear163.SPECIAL else {}),
         "durability": item.durability,
         "max_durability": item.max_durability,
         "quality_score": item.quality_score,
@@ -357,6 +360,7 @@ class HutService:
         user_id: uuid.UUID,
         online_ids: set[str] | list[str],
     ) -> dict[str, Any]:
+        clean_for_conversion = not (db.new or db.dirty or db.deleted)
         char = (
             await db.execute(
                 select(Character)
@@ -367,6 +371,17 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        # Small, targeted lazy conversion of old chapter gear. Only characters
+        # actually carrying obsolete rows take the write lock; no global scan and
+        # no rewrite of active excursions or other equipment.
+        from app.domains.crafting import ridge_gear163
+        if clean_for_conversion and ridge_gear163.can_convert(char) and any(ridge_gear163.needs_home_conversion(i) for i in char.items):
+            locked = await db.scalar(select(Character).where(Character.id == char.id)
+                .options(selectinload(Character.items)).execution_options(populate_existing=True).with_for_update())
+            if locked is not None:
+                char = locked
+                if ridge_gear163.can_convert(char) and ridge_gear163.convert_at_home(char.items):
+                    await db.commit()
         hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
         server_phase, server_day, countdown = compute_msk_cycle()
         import time as clock

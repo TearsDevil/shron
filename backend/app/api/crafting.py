@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
 from app.core.game_data import game_data_manager
-from app.domains.crafting import equipment160, workshop125
+from app.domains.crafting import equipment160, workshop125, ridge_gear163
 from app.domains.crafting.service import CraftingService, _add_resource_stack
 from app.domains.hut.service import HutService, publish_resident, serialize_item
 from app.models.game import Character
@@ -160,7 +160,7 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
     if body.item_id:
         item = next((i for i in char.items if i.id == body.item_id), None)
         rec = item and cfg.recipes_riddles.recipes.get(item.template_code)
-        if not rec or not rec.repair_cost or item.durability >= item.max_durability:
+        if not item or (not (rec and rec.repair_cost) and item.template_code != ridge_gear163.CLOAK) or item.durability >= item.max_durability:
             raise HTTPException(409, "Ремонт не требуется")
         if body.patch:
             workshop125.require_home(char, rooms, body.version)
@@ -171,7 +171,8 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
             item.durability = plan["target"]
             item.genetics = {**(item.genetics or {}), "workshop125Patched": True}
         else:
-            cost = equipment160.repair_cost(item, rec)
+            cost = ridge_gear163.REPAIR if item.template_code == ridge_gear163.CLOAK else equipment160.repair_cost(item, rec)
+            ridge_gear163.normalize_cloak(item)
             item.durability = item.max_durability
             if (item.genetics or {}).get("workshop125Patched"):
                 item.genetics = {k:v for k,v in item.genetics.items() if k != "workshop125Patched"}

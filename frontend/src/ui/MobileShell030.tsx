@@ -1,3 +1,4 @@
+import {markedReturn163,markReturn163} from "./DecisionResult163";
 import {HomeAdvice161,dismissAdvice161,openCurrentHomeAdvice161,readyAdviceAtHome161,rememberAdvice161,useBattleAdvice161} from "./BattleAdvice161";
 import {homeAdvice161} from "./battleAdviceModel161";
 import {isCoopOpen157,useCoop157} from "../coop157/session";
@@ -40,6 +41,7 @@ import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal"
 import { gearNeed, recommendedRegion, routeRequirements141, type Region } from "./ExpeditionMap";
 import { createPortal } from "react-dom";
 import type { MapAction,MapDestination } from "./LivingWorldMap078";
+import {knownJourneyStops163,routeArt163,type JourneyMap163} from "./journeyMap163";
 import { world093Routes,world093Trails,world093TrailLoot,world093StoryArt } from "./world093Catalog";
 import {listen,scene,cue} from "../audio/mixer";
 import {SoundSettings} from "../audio/Settings";
@@ -146,19 +148,24 @@ export function MobileShell030() {
   },[player.id,state]);
   const [worldMapOpen,setWorldMapOpen]=useState(false);
   const [worldMapMounted,mountWorldMap]=useState(false);
+  const [readOnlyJourneyMap,setReadOnlyJourneyMap]=useState(false);
+  const journeyMapOrigin=useRef<HTMLElement|null>(null);
   const [worldSelection,selectWorld]=useState<string>();
   const returnFromKit=useRef(false);
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
-  function openWorldMap(target?:string){
+  function openWorldMap(target?:string,readOnlyJourney=false){
     if(spirit153){window.dispatchEvent(new Event("sparks153-open"));return;}
-    selectWorld(target);
+    journeyMapOrigin.current=readOnlyJourney?document.querySelector<HTMLElement>('.travel094 button[aria-label="Карта текущего пути"]'):null;
+    selectWorld(target);setReadOnlyJourneyMap(readOnlyJourney);
     performance.mark("shron-map:open");
     mountWorldMap(true);
     setWorldMapOpen(true);
   }
   function closeWorldMap(){
+    const origin=journeyMapOrigin.current; journeyMapOrigin.current=null;
+    if(origin?.isConnected)origin.focus({preventScroll:true});
     returnFromKit.current=false;
-    setWorldMapOpen(false);
+    setWorldMapOpen(false);setReadOnlyJourneyMap(false);
     selectWorld(undefined);
   }
   function prepareGear(warning:GearWarning160){
@@ -206,6 +213,8 @@ export function MobileShell030() {
     const summary=state?.returnSummary;
     if(previous?.done && previous.edge && !state?.edge && summary && summary.revision>previous.revision)
       showReturned(summary);
+    else if(!previous&&state?.done&&!state.edge&&summary?.decisionResult163&&summary.revision===state.revision&&
+      !markedReturn163(player.id,summary.decisionResult163.id))showReturned(summary);
   },[state]);
   const [error,fail] = useState("");
   const phase=useGameStore(s=>s.snapshot!.hut.phase);
@@ -576,11 +585,12 @@ export function MobileShell030() {
   },[postBattle161?.key,postBattle161?.homeReady,adviceAtHome161,foreground,busy,token,player.id]);
   const homeTip161=postBattle161?.homeReady&&adviceAtHome161&&player.in_home===true&&!player.on_road?homeAdvice161(player.inventory):undefined;
   const showHomeTip161=homeTip161&&postBattle161;
+  function closeReturn163(){markReturn163(player.id,returned?.decisionResult163?.id);showReturned(undefined);}
   function followHomeTip161(){
     if(!postBattle161||!homeTip161||!adviceAtHome161||busy||walking||player.status!=="IDLE")return;
     const live=store().snapshot?.me;
     if(live?.id!==player.id||live.status!=="IDLE"||live.in_home!==true||live.on_road||live.sparks153?.spirit)return;
-    dismissAdvice161(postBattle161);showReturned(undefined);openCurrentHomeAdvice161();
+    dismissAdvice161(postBattle161);closeReturn163();openCurrentHomeAdvice161();
   }
   const postBattlePanel161=showHomeTip161&&<HomeAdvice161 pending={postBattle161!} advice={homeTip161!}
     disabled={busy||walking||player.status!=="IDLE"} onOpen={followHomeTip161}/>;
@@ -682,11 +692,11 @@ export function MobileShell030() {
         return;
       }finally{window.clearTimeout(timeout);}
     }
-    showReturned(undefined);
+    closeReturn163();
     store().setActiveModal("BAG");
   }
   const gear=player.inventory.filter(i=>i.equipped_slot && i.durability>0);
-  const kit={weapon:gear.some(i=>i.category==="WEAPON"&&i.template_code!=="knotted_cudgel"),armor:gear.some(i=>i.category==="ARMOR")};
+  const kit={weapon:gear.some(i=>i.category==="WEAPON"&&i.template_code!=="knotted_cudgel"),armor:gear.some(i=>i.category==="ARMOR"&&i.template_code!=="ridge_wind_cloak")};
   const recoveryBlock=state?.recover?"Сначала восстановись у печи.":player.status!=="IDLE"?"Сначала заверши текущее дело.":"";
   const warnings=[
     state?.fever?"Лихорадка: расход сил на действия +25%.":"",
@@ -773,6 +783,25 @@ export function MobileShell030() {
   },[residentTalk,resident]);
   const coopEnabled=useCoop156(s=>s.enabled);
   const fieldRegion=state?.done&&!state.edge?.enemy ? state?.edge?.regionId??state?.edge?.area : undefined;
+  const journeyRegion=state?.done&&state.edge?(state.edge.regionId??state.edge.area??"overgrown_edge"):undefined;
+  const journeyMap:JourneyMap163|undefined=readOnlyJourneyMap&&journeyRegion&&state?.edge?{
+    currentId:journeyRegion,region:state.edge.title??routeArt163(journeyRegion)?.label??"Текущий поход",
+    visited:state.edge.visited,mapVisited163:state.edge.mapVisited163,paths:state.edge.paths,landmarks:state.edge.marsh146?.points,
+    event:state.edge.event,goal,bag:state.edge.bag,
+    progress:!state.edge.mire&&state.edge.limit&&state.edge.solved!==undefined?{value:state.edge.solved,max:state.edge.limit}:undefined
+  }:undefined;
+  if(worldMapOpen&&journeyMap){
+    for(const id of knownJourneyStops163(journeyMap)){
+      if(id==="shelter"||destinations.some(stop=>stop.id===id))continue;
+      const art=routeArt163(id);
+      // A server-confirmed region with no art may still be read, but must
+      // not be assigned fabricated coordinates. Keep the current textual card.
+      if(!art&&id!==journeyMap.currentId)continue;
+      destinations.push({id,title:id===journeyMap.currentId?journeyMap.region:journeyMap.paths?.find(path=>path.regionId===id)?.name??art!.label,
+       label:art?.label,point:art?{x:art.x,y:art.y,object:art.range==="story"?undefined:art.art}:undefined,image:art?.cardArt,intro:art?.short,side:art?.range==="trail"});
+    }
+  }
+
   // While away the authoritative snapshot intentionally has no departure
   // plan. Add only the current route, not gates or undiscovered destinations.
   if(worldMapOpen&&fieldRegion&&!destinations.some(stop=>stop.id===fieldRegion)){
@@ -784,11 +813,11 @@ export function MobileShell030() {
   }
   const coopArea=openRidge?"belltower":openMire?"swamp_gate":fieldRegion??(state?.done&&!state.edge&&!activeHunt?"shelter":undefined);
   useEffect(()=>{if(coopEnabled&&coopArea)void refreshCoop156(token,false,true);},[coopArea,coopEnabled,token]);
-  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!activeHunt);
+  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||journeyMap||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!activeHunt);
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
-      <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={fieldRegion} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
+      <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={goal?.mapId} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         trackedStops={gathering160.stops}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
@@ -874,7 +903,7 @@ export function MobileShell030() {
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
       investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
-      onClose={()=>showReturned(undefined)} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
+      onClose={closeReturn163} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
       <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
@@ -886,7 +915,7 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={goal} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 onJourneyMap={journeyRegion?()=>openWorldMap(journeyRegion,true):undefined} onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={goal} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
