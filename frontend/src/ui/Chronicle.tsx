@@ -11,6 +11,8 @@ import {TravelIcon} from "./TrailIcon095";
 import {useChronicle097,takeRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import "../styles/chronicle097.css";
 import "../styles/chronicle101.css";
+import {takeCampaign171} from "./campaignIntent171";
+import {CampaignBook171} from "./Campaign171";
 import {Adventure164Chronicle} from "./Adventure164Chronicle";
 import {takeBestiaryLink} from "./bestiary084Link";
 const Bestiary084=lazy(()=>import("./Bestiary084"));
@@ -78,7 +80,7 @@ export function HutChronicle({lines}:{lines:string[]}){
 }
 
 const bookmarks=[
- ["goal","Цель","Текущая цель","road"],["chapters","Главы","Сюжетные главы","story"],
+ ["goal","Очаг","Последний очаг","road"],["chapters","Главы","Сюжетные главы","story"],
  ["records","Записи","Записи","craft"],["fate","Нити","Нити судьбы","spark"],["finished","Итоги","Завершённые истории","watch"],
 ] as const;
 const tools=[["traits","Характер","spark"],["recipes","Чертежи","craft"],["bestiary","Бестиарий","watch"]] as const;
@@ -139,9 +141,11 @@ export function ChronicleBookModal(){
  const previous=useRef<Page>("goal");
  const [enemy,chooseEnemy]=useState<string|null>();
  useEffect(()=>{
+  const campaign=takeCampaign171(me?.id);
   const records=takeRecords141(me?.id);
   const linked=takeBestiaryLink();
-  if(linked!==undefined){chooseEnemy(linked);setChapter("bestiary");}
+  if(campaign)setChapter("goal");
+  else if(linked!==undefined){chooseEnemy(linked);setChapter("bestiary");}
   else if(records)setChapter("records");
  },[me?.id]);
  const ref=useRef<HTMLDialogElement>(null);
@@ -179,25 +183,27 @@ export function ChronicleBookModal(){
    <GameButton className="chron097-action chron158-personal-link" data-chron158-open
     icon={<img src="/assets/058/hearth.png" alt=""/>} onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Летопись общины</GameButton>
    <nav className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
-    {bookmarks.map(([id,label,full,icon])=><GameButton key={id} aria-label={full} aria-pressed={id===chapter}
+    {bookmarks.map(([id,label,full,icon])=><GameButton key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter}
       onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</GameButton>)}
    </nav>
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
     {chapter==="goal"?<>
-      <section className="chron097-front" aria-label="Текущая цель">
+      {facts?.campaign171?<CampaignBook171 campaign={facts.campaign171} away={facts.campaignAway171??!!facts.place} follow={facts.followGoal?()=>{close();facts.followGoal?.();}:undefined}/>:<section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
        <div><small>Сейчас</small>{facts?.navigation&&facts.followGoal
         ?<><h3>{facts.navigation.action}</h3><p>{facts.navigation.where} · {facts.projection.detail??facts.navigation.why}</p>
           <GameButton className="chron097-action" data-goal-chronicle141={facts.navigation.id}
             onClick={()=>{close();facts.followGoal?.();}}>К цели</GameButton></>
         :<><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></>}</div>
-      </section>
+      </section>}
       {feedback&&/^https:\/\/t\.me\/\+[A-Za-z0-9_-]{8,64}$/.test(feedback)&&
        <GameButton className="chron097-action" data-feedback151 onClick={()=>{
         const app=telegramWebApp();
         if(app?.openTelegramLink) app.openTelegramLink(feedback);
         else window.open(feedback,"_blank","noopener,noreferrer");
        }}>Оставить отзыв в Telegram</GameButton>}
+      <section className={facts?.campaign171?"campaign171-other-records":undefined} aria-label="Личные записи и поручения">
+      {facts?.campaign171&&<h3 className="chron097-section-title">Личные записи и поручения</h3>}
       {facts?.projection.discovery&&<div className="chron097-latest-fate" data-story-discovery-122><Sigil kind="spark"/><span>{facts.projection.discovery}</span></div>}
       {!!facts?.projection.relationships?.length&&<div className="chron097-latest-fate" data-resident-relations-124>
        <Sigil kind="spark"/><details><summary>Отношения в избе</summary>
@@ -206,6 +212,7 @@ export function ChronicleBookModal(){
       </div>}
       {entries.length?<Leaf entries={entries.slice(0,2)} title="Последние события" per={2}/>:<p className="chronicle-empty">Первые важные события появятся после твоих действий.</p>}
       {facts?.last&&<div className="chron097-latest-fate"><Sigil kind="spark"/><span>{readable(facts.last)}</span><GameButton aria-label="Открыть нити судьбы" onClick={()=>turn("fate")}>К нитям</GameButton></div>}
+      </section>
     </>:chapter==="chapters"?<>
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
     </>:chapter==="records"?<>

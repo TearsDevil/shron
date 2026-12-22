@@ -1,3 +1,4 @@
+import {HearthSigil171} from "../ui/Campaign171";
 import {art045} from "../sparks153/art045";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import {Stride,routes,wakeStride} from "./Stride";
@@ -77,12 +78,12 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number,ela
 type Props = {
   guideHidden?:boolean; interactionDisabled?:boolean; covered:boolean; descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
-  self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; label?:string;
+  self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; campaignElder171?:boolean; label?:string;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,label,visitors,greet}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const [picked,pick]=React.useState<string>();
   const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
@@ -118,13 +119,13 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     const data=resident124Art[id];
     return <button key={id} type="button" className={"elder elder-interact resident124"+(id==="elder"?" mire-npc":"")}
       style={{...feet(data.point),zIndex:data.point[1]}} aria-label={name}
-      aria-description={marker?"Есть поручение":undefined} aria-haspopup="dialog"
-      data-resident124={id} data-resident-quest={marker||undefined} onClick={e=>{
+      aria-description={id==="elder"&&campaignElder171?"Цель основной кампании":marker?"Есть поручение":undefined} aria-haspopup="dialog"
+      data-resident124={id} data-campaign171-npc={id==="elder"&&campaignElder171||undefined} data-resident-quest={marker||undefined} onClick={e=>{
         e.stopPropagation();
         if(old)meetElder?.();else greet?.(id,e.currentTarget);
       }}>
       <img src={contentAsset147(art+"characters/"+data.sprite+".png")} alt=""/>
-      <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{marker?"◆ ":""}{name}</span>
+      <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
   return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>

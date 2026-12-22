@@ -1,3 +1,4 @@
+import {CampaignBook171,CampaignProgress171,HearthSigil171} from "../ui/Campaign171";
 import {DecisionResult163} from "../ui/DecisionResult163";
 import {DuoInvite157} from "../coop157/DuoHost157";
 import {CoopCompanions156} from "../coop156/CoopInvite";
@@ -89,8 +90,9 @@ function ChoiceButtons({choices,busy,send}:{choices:Choice[];busy:boolean;send:(
 }
 function Goal({story,pulse,hideNote=false}:{story:Mire;pulse?:StoryPulse;hideNote?:boolean}){
  return <section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}>
-  <img src="/assets/042/tracks.webp" alt="" decoding="async"/>
-  <div><small>СЕЙЧАС</small><h2>{story.objective}</h2>{!hideNote&&story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}</div>
+  {story.campaign171?<HearthSigil171 className="campaign171-native-sigil"/>:<img src="/assets/042/tracks.webp" alt="" decoding="async"/>}
+  <div><small>{story.campaign171?"ПОСЛЕДНИЙ ОЧАГ · ГЛАВА "+story.campaign171.chapter.number:"СЕЙЧАС"}</small><h2>{story.objective}</h2>{!hideNote&&story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}
+   {story.campaign171&&<><CampaignProgress171 campaign={story.campaign171}/><details className="campaign171-native-book"><summary>Книга «Последний очаг»</summary><div className="campaign171-story-pocket"><CampaignBook171 campaign={story.campaign171}/></div></details></>}</div>
  </section>;
 }
 function Combat({story,battle,blocked,send,command,pending,reaction,pulse,livingCue,finishing}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse;livingCue?:LivingCue;finishing?:"victory"|"defeat"}){
@@ -264,7 +266,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const back=story?.choices.find(choice=>choice.id==="home"||choice.id==="cancel");
  if(story&&routeJournal)return <main ref={root} className="combat-shell mire-shell story-travel094" data-art095="trail" data-chapter094="trail" data-view="prep" aria-label="Хозяин мёртвой гати" data-status={story.status} data-revision={story.revision} data-travel081-mode="story">
   <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy}/>
-  <StoryScene095 key={story.episode+":"+story.status} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
+  <StoryScene095 key={story.episode+":"+story.status} campaign={story.campaign171} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
    note={!story.decisionResult163&&!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
    remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
    outcome={<>{result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:

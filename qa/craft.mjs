@@ -648,6 +648,9 @@ try {
     // real client switches its goal upon receiving the credited projection.
     snapshot.roads.completed=1;
     snapshot.chronicleBook.objective="mire_talk";
+    // The main-campaign projection is now authoritative; simulate the
+    // matching confirmed story update rather than only the legacy caption.
+    if(snapshot.campaign171) snapshot.campaign171.goal={id:"mire_talk",where:"Изба · Борислав",action:"Поговорить о старой гати",why:"Узнать, что искать в Топи.",kind:"elder"};
     await route.fulfill({response,json:snapshot});
   };
   await page.route(snapshotPattern,progressed);
