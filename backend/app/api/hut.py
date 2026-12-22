@@ -123,26 +123,27 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     from app.domains.world import hunt087, ridge067
     if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087)):
         raise HTTPException(409,"Сначала вернись из вылазки")
-    if not hut or char.hut_id != hut.id or phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
+    if not hut or char.hut_id != hut.id or phase != HutPhase.DAY or hut.phase != phase or hut.day_number != day or char.onboarding_step < 5 or not resident_location(char)[1]:
         raise HTTPException(409, "Коробейник торгует днём после обучения")
-    stock = dict(hut.peddler_stock)
+    from app.domains.hut import peddler168
+    definition = peddler168.catalogue().get(body.template_code)
+    stock = peddler168.merged_stock(hut)
     offer = stock.get(body.template_code)
-    if not offer or offer["stock"] < 1:
+    if not definition or not peddler168.personally_visible(raw, definition) or not offer or offer["stock"] < 1:
         raise HTTPException(409, "Товар закончился")
     # A quote is tied to the current day and shared offer count. An identical
     # retry after commit cannot buy a second unit, even if payment remains.
     if body.expected_day != day or body.expected_stock != offer["stock"]:
         raise HTTPException(409, "Предложение изменилось. Обнови лавку")
-    if body.template_code.startswith("riddle_"):
-        riddle = game_data_manager.current.get_riddle(body.template_code)
-        if not riddle:
-            raise HTTPException(409, "Для этой бересты нет чертежа")
-        known = riddle.unlocks_recipe_code in (char.unlocked_recipes or [])
-        held = await db.scalar(select(Item.id).where(Item.owner_char_id == char.id,
-                               Item.template_code == body.template_code, Item.category == ItemCategory.RIDDLE,
-                               Item.quantity > 0).limit(1))
-        if known or held:
-            raise HTTPException(409, "Эта береста уже у тебя или рецепт изучен")
+    held = ()
+    if definition.reward_category == "RIDDLE":
+        held = (await db.scalars(select(Item.template_code).where(
+            Item.owner_char_id == char.id, Item.hut_id == hut.id,
+            Item.template_code == body.template_code, Item.category == ItemCategory.RIDDLE,
+            Item.quantity > 0))).all()
+    reason = peddler168.locked(raw, definition, char.unlocked_recipes or [], held)
+    if reason:
+        raise HTTPException(409, reason)
     from app.domains.hut.stores import depositable
     payments = (await db.scalars(select(Item).where(
         Item.owner_char_id == char.id, Item.hut_id == hut.id,
@@ -160,12 +161,8 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
             await db.delete(payment)
         if not remaining:
             break
-    stock[body.template_code] = {**offer, "stock": offer["stock"] - 1}
-    hut.peddler_stock = stock
-    await grant_item_to_character(
-        db, char.id, hut.id, body.template_code,
-        "RIDDLE" if body.template_code.startswith("riddle_") else "RESOURCE", 1, offer["name"],
-    )
+    peddler168.decrement(hut, body.template_code, offer)
+    await peddler168.grant(db, char, definition, offer["name"])
     await db.commit()
     return await sync_hut(db, user_id, {"message": f"Получено: {offer['name']}"})
 

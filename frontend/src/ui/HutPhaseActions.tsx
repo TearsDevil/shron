@@ -1,4 +1,4 @@
-import { Goods } from "./Artwork";
+import {Peddler168} from "./Peddler168";
 import { useRef, useState } from "react";
 import { gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
@@ -22,10 +22,6 @@ const bosses = [
   { code: "zharovnik", room: "butchery_2", title: "Жаровник", minimum: 2 },
   { code: "leshy_bonebreaker", room: "herbalist_4", title: "Леший-Костолом", minimum: 3 },
 ];
-const priceNames: Record<string, string> = {
-  dry_branch: "сухой сук", bast: "лыко", wolf_fang: "волчий клык", rusty_nails: "ржавые гвозди",
-};
-
 export function HutPhaseActions() {
   const snapshot = useGameStore((state) => state.snapshot);
   const token = useGameStore((state) => state.token);
@@ -62,18 +58,7 @@ export function HutPhaseActions() {
   }
 
   return <section className="council097-duty">
-    {hut.phase === "DAY" ? <>
-      <GameHeading title="Бродячий Коробейник" art={<img alt="" src="/assets/042/basket.webp"/>}/>
-      {Object.entries(hut.peddler_stock).map(([code, offer]) => {
-        const already=code.startsWith("riddle_")&&(me.inventory.some(i=>i.template_code===code&&i.category==="RIDDLE"&&i.quantity>0)||me.unlocked_recipes.includes(code.slice(7)));
-        return (
-        <GameButton key={code} disabled={busy || offer.stock < 1 || already}
-          onClick={() => void perform(() => gameApi.trade(token, code, hut.day_number, offer.stock), (result) => result.message)}>
-          <Goods code={code} name={offer.name}/> · {offer.price_qty} × {priceNames[offer.price_code] ?? "припасы"}
-          {already?" · Уже известно":offer.stock > 0 ? ` · Осталось ${offer.stock}` : " · Раскупили"}
-        </GameButton>
-      )})}
-    </> : <>
+    {hut.phase === "DAY" ? <Peddler168 busy={busy} feedback={feedback} purchase={(code,stock)=>perform(()=>gameApi.trade(token,code,hut.day_number,stock),result=>result.message)}/> : <>
       <GameHeading title="Ночная стража" art={<img alt="" src="/assets/058/watch.png"/>}/>
       <div className="duty-board" role="group" aria-label="Дежурство" aria-busy={busy}>
         {dutyCards.map(({code,image,summary}) => {
@@ -110,6 +95,6 @@ export function HutPhaseActions() {
         </GameButton>)}
       </HutFold>
     </>}
-    {feedback && <GameNotice>{feedback}</GameNotice>}
+    {hut.phase==="NIGHT" && feedback && <GameNotice>{feedback}</GameNotice>}
   </section>;
 }

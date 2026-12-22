@@ -120,9 +120,9 @@ function RangeCell161({value,signed=false}:{value:Bounds161;signed?:boolean}){
  const format=signed?signFmt:fmt;
  return value.minimum===value.maximum?format(value.minimum):<><span className="workshop161-num">{format(value.minimum)}…</span><wbr/><span className="workshop161-num">{format(value.maximum)}</span></>;
 }
-export function RecipeComparison160({stats,slot,items,range,preview,product,upgradeId,wornStats}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
+export function RecipeComparison160({stats,slot,items,range,preview,product,upgradeId,wornStats,productLabel="По рецепту"}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
  range?:{key:string;minimum:number;maximum:number}|null;preview?:Preview161;
- product?:{name:string;art:string;variant?:string;rarity?:string;durability?:number;special?:string};upgradeId?:string;wornStats?:CraftingBook["worn_stats161"]}){
+ product?:{name:string;art:string;variant?:string;rarity?:string;durability?:number;special?:string};upgradeId?:string;wornStats?:CraftingBook["worn_stats161"];productLabel?:string}){
  if(!slot)return null;
  const worn=items.find(i=>i.equipped_slot===slot);
  const upgrading=upgradeId?items.find(i=>i.id===upgradeId):undefined;
@@ -137,13 +137,13 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
   <h4>Сравнение с надетым</h4>
   <div className="workshop161-compare-items">
    <div><small>Сейчас</small>{worn?<><Goods code={artCode160(worn)} variant={worn.equipment160?.id??worn.genetics.equipment160} name={worn.name} rarity={rarity160(worn)}/><GameRarity code={rarity160(worn)}/><small>{broken?"Сломано · бонусов нет":"Прочность "+worn.durability+"/"+worn.max_durability}</small></>:<strong>Пустой слот</strong>}</div>
-   <div><small>По рецепту</small>{product&&<Goods code={product.art} variant={product.variant} name={product.name} rarity={product.rarity}/>}
+   <div><small>{productLabel}</small>{product&&<Goods code={product.art} variant={product.variant} name={product.name} rarity={product.rarity}/>}
    {product?.rarity?<GameRarity code={product.rarity}/>:preview?.rarities.length?<div className="workshop161-rarity-range">{preview.rarities.map(code=><GameRarity key={code} code={code}/>)}</div>:<small>Редкость определится при изготовлении</small>}
    {product?.durability!=null?<small>Прочность {product.durability}/{product.durability}</small>:preview&&<small>Прочность {boundsText(preview.durability)}</small>}
    </div>
   </div>
   {upgrading&&upgrading.id!==worn?.id&&<p className="workshop161-compare-note">Улучшается вещь из рюкзака: {upgrading.name}; сравнение с надетым предметом.</p>}
-  {!!keys.length&&<table role="table" className="workshop161-stat-table"><thead role="rowgroup"><tr role="row"><th role="columnheader" className="workshop161-stat-title">Свойство</th><th role="columnheader">Сейчас</th><th role="columnheader">Получится</th><th role="columnheader">±</th></tr></thead>
+  {!!keys.length&&<table role="table" className="workshop161-stat-table"><thead role="rowgroup"><tr role="row"><th role="columnheader" className="workshop161-stat-title">Свойство</th><th role="columnheader">Сейчас</th><th role="columnheader">{productLabel==="В лавке"?"В лавке":"Получится"}</th><th role="columnheader">±</th></tr></thead>
   <tbody role="rowgroup">{keys.map(key=>{
    const a=current[key]??0,b=values[key]??{minimum:0,maximum:0};const diff={minimum:b.minimum-a,maximum:b.maximum-a};
    // If the server has not yet supplied the preview, only the legacy known
@@ -155,9 +155,9 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
   {(oldPerks?.length||preview?.perks.length||preview?.active_skills||special.length>0||product?.special)&&<div className="workshop161-compare-note">
    <strong>Особые свойства</strong>
    <p>Сейчас: {oldPerks?.length?oldPerks.join(", "):worn?.genetics.active_skill&&!broken?"Активное умение: "+(worn.genetics.active_skill.name??worn.genetics.active_skill.code):"Нет дополнительных наследуемых свойств"}</p>
-   <p>По рецепту: {preview?.perks.length?preview.perks.join(", "):special.length?special.map(k=>labels[k]).join(", "):product?.special??"Нет дополнительных заявленных свойств"}{preview?.active_skills?" · возможно активное умение":""}</p>
+   <p>{productLabel}: {preview?.perks.length?preview.perks.join(", "):special.length?special.map(k=>labels[k]).join(", "):product?.special??"Нет дополнительных заявленных свойств"}{preview?.active_skills?" · возможно активное умение":""}</p>
   </div>}
-  <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою: на него влияют экипировка, состояние и правила встречи.</small>
+  <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?productLabel==="В лавке"?"Свойства предложенного изделия.":"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою: на него влияют экипировка, состояние и правила встречи.</small>
  </section>;
 }
 

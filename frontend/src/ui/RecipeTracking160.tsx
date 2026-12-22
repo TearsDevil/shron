@@ -12,10 +12,11 @@ export function RecipeTracking160({recipeId,name,needs}:{recipeId:string;name:st
  const tracked=useTrackedRecipe160();
  if(!viewer||!needs.length)return null;
  const active=tracked?.recipeId===recipeId;
+ const trade=recipeId.startsWith("trade168:");
  return <GameButton className="recipe160-track-button" type="button" aria-pressed={active}
   data-recipe-track160={recipeId} icon={<TravelIcon name="map"/>}
   onClick={()=>trackRecipe160(viewer,active?null:{recipeId,name,needs})}>
-  {active?"Не отслеживать":"Отслеживать рецепт"}
+  {active?"Не отслеживать":trade?"Отслеживать материалы":"Отслеживать рецепт"}
  </GameButton>;
 }
 const materialTimes:Record<string,string>={day:"день",dusk:"сумерки",night:"ночь",dawn:"рассвет"};
@@ -63,7 +64,7 @@ export function MaterialSource160({code,initiallyOpen=false}:{code:string;initia
        {!!row.time?.length&&row.time.length<3&&<small>Время: {row.time.map(t=>materialTimes[t]??t).join(", ")}.</small>}
       </li>;
     })}</ul>}
-    {stock&&stock.stock>0&&<p><b>Коробейник.</b> В наличии; цена {material(stock.price_code)} ×{stock.price_qty}, торговля днём.</p>}
+    {stock&&stock.stock>0&&<p><b>Коробейник.</b> {stock.locked_reason?stock.locked_reason:"В наличии; цена "+material(stock.price_code)+" ×"+stock.price_qty+", торговля днём."}</p>}
     {fromRecipe.map(r=><p key={r.id}><b>Верстак:</b> {r.name}.</p>)}
     {salvage&&<p><b>Разбор:</b> есть подходящая вещь для частичного возврата компонента. Проверь вкладку «Разобрать».</p>}
     {Object.hasOwn(index.salvage,code)&&<p>{index.salvage[code]?"Может остаться как утиль при разборе подходящего снаряжения.":"Иногда возвращается из вещи с таким исходным компонентом при разборе; без гарантии."}</p>}
@@ -75,11 +76,12 @@ export function MaterialSource160({code,initiallyOpen=false}:{code:string;initia
  </details>;
 }
 export function RecipeGoal160({tracked,collected,quantity,complete,disabled,onFollow}:{tracked:TrackedRecipe160;collected:number;quantity:number;complete:boolean;disabled:boolean;onFollow:()=>void}){
+ const trade=tracked.recipeId.startsWith("trade168:");
  return <button type="button" className="recipe160-goal" data-recipe-goal160={tracked.recipeId} disabled={disabled}
-   aria-label={complete?"Материалы собраны. К верстаку: "+tracked.name:"Сбор для рецепта "+tracked.name+" "+collected+" из "+quantity}
+   aria-label={complete?(trade?"Материалы собраны. К коробейнику: ":"Материалы собраны. К верстаку: ")+tracked.name:(trade?"Сбор для обмена ":"Сбор для рецепта ")+tracked.name+" "+collected+" из "+quantity}
    onClick={onFollow}>
    <TravelIcon name="map"/>
-   <span><small>{complete?"Материалы собраны · К верстаку":"Сбор для рецепта · "+collected+"/"+quantity}</small><strong>{tracked.name}</strong></span>
+   <span><small>{complete?(trade?"Материалы собраны · К коробейнику":"Материалы собраны · К верстаку"):(trade?"Сбор для обмена · ":"Сбор для рецепта · ")+collected+"/"+quantity}</small><strong>{tracked.name}</strong></span>
    <span aria-hidden="true">›</span>
  </button>;
 }

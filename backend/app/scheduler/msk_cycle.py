@@ -30,7 +30,7 @@ async def process_midnight_phase_switch(*, notify: bool = True) -> None:
                 {
                     "phase": hut.phase.value,
                     "day_number": hut.day_number,
-                    "peddler_stock": hut.peddler_stock,
+                    # Personal regional/trust view is fetched through the snapshot.
                 },
             )
             if notify:

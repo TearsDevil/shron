@@ -1,11 +1,11 @@
 {
-  "version": "0.8.17",
-  "name": "Каждая щепка на счету",
+  "version": "0.8.18",
+  "name": "Цена обмена",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.16",
-  "baseline_candidate": "8d7e467df173f3bc77f237b1b95b4f2b73f59633",
-  "changes": "Пропорциональная стоимости износа починка, доступная находка ветоши, защита ценного разбора и повторного обмена, восстановление бересты и источников.",
+  "requires": "0.8.17",
+  "baseline_candidate": "d15e366f9d602c9e7e18077e8252f660098805ce",
+  "changes": "Расширение натурального обмена коробейника без валюты и глобального рынка.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -141,5 +141,22 @@
     "valuable_salvage": "explicit fresh confirmation",
     "peddler": "day + remaining stock quote",
     "migration_required": false
+  },
+  "peddler168": {
+    "flag": "ENABLE_PEDDLER168",
+    "default": true,
+    "catalogue_offers": 21,
+    "preserved_legacy": 4,
+    "base": 8,
+    "rotating": 6,
+    "regional": 4,
+    "trust": 2,
+    "rare": 1,
+    "rare_every_day_number": 4,
+    "currency": false,
+    "p2p": false,
+    "migration_required": false,
+    "storage": "existing hut JSON; legacy stock isolated for rollback",
+    "new_art": false
   }
 }

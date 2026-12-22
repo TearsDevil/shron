@@ -122,6 +122,16 @@ export interface HutRoomState {
   unlock_progress: Record<string, number>;
   stations: Record<string, number>;
 }
+export interface PeddlerOffer168 {
+  name: string; stock: number; price_code: string; price_qty: number;
+  category?: "materials"|"provisions"|"blueprints"|"rare"|"equipment";
+  region?: "home"|"mire"|"ridge";
+  kind?: "basic"|"rotating"|"regional"|"rare"|"trust";
+  rare?: boolean; locked_reason?: string | null; quantity?: number;
+  reward_category?: ItemCategory;
+  owned?: number; description?: string; purpose?: string; rarity?: string;
+  item?: {category?: ItemCategory; slot?: string | null; stats?: Record<string,number>; rarity?: string; art_code?: string; durability?: number; description?: string; purpose?: string};
+}
 export interface HutState {
   id: string;
   name: string;
@@ -134,7 +144,8 @@ export interface HutState {
   hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number};
   shared_storage: Record<string, number>;
   bulk_deposit_materials?: Record<string,number>;
-  peddler_stock: Record<string, { name: string; stock: number; price_code: string; price_qty: number }>;
+  peddler_stock: Record<string, PeddlerOffer168>;
+  msk_countdown?: string;
   next_floor?:{name:string;cost:Record<string,number>};
   allowance?:{reserve:number;available:number;reason:string;day:string};
   world_flags: { repairs053?:Record<string,number>; ledger053?:{line:string;delta:Record<string,number>}[]; bench_parts?:number; gifts?:Record<string,number>; chronicle?:string[]; community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };
