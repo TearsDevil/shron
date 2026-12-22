@@ -60,6 +60,7 @@ try{
  assert.equal(result.title,before.edge.event.title);
  assert.equal(writes.length,1);
  assert.equal(await receipt.getAttribute("data-decision-result163"),result.id);
+ assert.equal(await receipt.locator(".decision163-text").count(),1,"closed reader must not duplicate the result DOM");
  const folder=process.env.SHR163_OUTCOME_PROOF||"/tmp/shr163-travel-proof";mkdirSync(folder,{recursive:true});
  await page.screenshot({path:folder+"/"+width+"-receipt.png"});
  await receipt.getByRole("button",{name:"Прочитать итог полностью"}).click();
@@ -68,6 +69,7 @@ try{
  assert.equal(await reader.locator(".decision163-text").textContent(),await receipt.locator(".decision163-scroll .decision163-text").textContent());
  await page.screenshot({path:folder+"/"+width+"-reader.png"});
  await reader.getByRole("button",{name:"Закрыть итог решения"}).click();
+ assert.equal(await receipt.locator(".decision163-text").count(),1);
  await page.reload({waitUntil:"domcontentloaded"});await receipt.waitFor();
  assert.equal(await receipt.getAttribute("data-decision-result163"),result.id);
  assert.equal(writes.length,1);

@@ -627,7 +627,11 @@ try {
   await page.locator(".forest").waitFor();
   assert.equal(await firstRoad.count(),0);
   await page.getByRole("button",{name:"Отступить",exact:true}).click();
-  await page.getByText(/Отступление ·/).waitFor();
+  const retreatReceipt=page.locator("[data-decision-result163]");
+  await retreatReceipt.locator(".decision163-text").filter({hasText:/Ты оставил опасное место позади/}).waitFor();
+  await retreatReceipt.getByRole("button",{name:"Прочитать итог полностью"}).click();
+  await page.getByRole("dialog",{name:"Полный итог решения"}).getByText(/Выбор: Отступить/).waitFor();
+  await page.getByRole("button",{name:"Закрыть итог решения"}).click();
   await page.getByRole("button",{name:"Вернуться домой",exact:true}).click();
   await returnDialog.waitFor();
   await returnDialog.getByRole("button",{name:"Открыть рюкзак",exact:true}).click();
@@ -705,7 +709,8 @@ try {
 
   await shot("inspect");
   await page.locator(".carry-tabs button").last().click();
-  assert.equal(await page.locator(".kit button").count(),8);
+  assert.equal(await page.locator(".kit button").count(),9);
+  assert.ok(await page.locator('.kit button[data-slot="CLOAK"]').isVisible());
   const portrait=page.getByRole("img",{name:"Портрет героя"});
   await portrait.waitFor();
   assert.equal(await portrait.getAttribute("src"),savedHeroPortrait);

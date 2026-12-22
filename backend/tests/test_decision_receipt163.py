@@ -50,6 +50,9 @@ def test_text_preserves_prose_and_removes_only_legacy_numbers():
     assert data["text"]==long.strip()
     data=receipts.create(1,context,before,after,"Отступление · Потеряно сырья · 1 · Рана −11 · Силы −3")
     assert data["text"].startswith("Ты оставил опасное место позади.") and "добычи потеряна" in data["text"] and "−11" not in data["text"]
+    legacy=receipts.create(1,context,before,after,"Отступление · потеряно сырья 1")
+    assert legacy["text"].startswith("Ты оставил опасное место позади.") and "сырья 1" not in legacy["text"]
+    assert legacy["changes"]==data["changes"]
     assert {(d["kind"],d["delta"]) for d in data["changes"]}=={("hp",-11),("stamina",-3),("bag",-1)}
 @pytest.mark.asyncio
 async def test_side_event_receipt_survives_reload_then_clears(test_client,monkeypatch):

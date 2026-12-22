@@ -133,15 +133,15 @@ def create(revision, context, before, after, text="", *, scope="road", omit_inve
     # Remove only legacy technical notice fragments paired with measured changes.
     # Authored paragraphs remain intact. A legacy notice may mix prose and numbers.
     text = (text or "").strip()
-    if " · " in text or re.fullmatch(r"(?:Рана|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+", text):
+    if " · " in text or re.fullmatch(r"(?:Рана|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+", text, re.IGNORECASE):
         parts=text.split(" · ")
         cleaned=[]
         i=0
         while i<len(parts):
             part=parts[i].strip()
-            if part in {"Утеряно","Потеряно сырья"} and i+1<len(parts) and parts[i+1].isdigit():
+            if part.casefold() in {"утеряно","потеряно сырья"} and i+1<len(parts) and parts[i+1].isdigit():
                 i+=2;continue
-            if re.fullmatch(r"(?:Рана|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+",part):
+            if re.fullmatch(r"(?:Рана|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+",part,re.IGNORECASE):
                 i+=1;continue
             if any(row["name"]==part.rsplit(" ",1)[0] and re.search(r"[+−-]\d+$",part) for row in delta):
                 i+=1;continue
