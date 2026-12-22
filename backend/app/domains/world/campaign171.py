@@ -4,13 +4,14 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
     {"id": "mire", "number": 2, "title": "Гнилая Топь"},
     {"id": "ridge", "number": 3, "title": "Сухой Кряж"},
     {"id": "butchery", "number": 2, "title": "Под половицами"},
+    {"id": "graveyard", "number": 4, "title": "Железо погоста"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -264,6 +265,10 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
     floor_done = bool(floor.get("reported"))
     floor_checks = [bool(floor.get(key)) for key,_,_ in BUTCHERY]
     floor_active = floor_enabled and floor_eligible and not floor_done
+    grave_saved = raw.get(grave173.KEY) or {}
+    grave_eligible = grave173.eligible(raw)
+    grave_active = bool(grave_eligible and (grave173.enabled() or grave173.away(raw)))
+    grave_facts = grave173.campaign_facts(raw) if grave_active or grave_saved else None
     ridge_started = bool(ridge and (ridge.get("step") not in {None,"briefing"} or ridge.get("revision",0)>0))
     pile_reported = prelude.get("state")=="goal" and (prelude.get("outcome") or (prelude.get("receipt") or {}).get("mireOutcome")) in mire060.SUCCESS_OUTCOMES
     mire_checks = [not expedition.lock(raw,mire060.REGION),
@@ -361,7 +366,29 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                 label,text = ridge067.DECISIONS[ridge["choice"]]
                 decisions.append(_clue(label,text))
             steps.extend(_steps(RIDGE,ridge_checks,3))
-        if not mire_done and not (ridge and not ridge_done and ridge067.branch(raw)):
+        if grave_facts:
+            # Native chapter owns the graph and its earned facts. Projection
+            # adds no new story flags and exposes no unseen choices or clues.
+            steps.extend(grave_facts.get("steps",()))
+            clues.extend(grave_facts.get("clues",()))
+            decisions.extend(grave_facts.get("decisions",()))
+            characters.extend(_clue(c["name"],c["text"]) for c in grave_facts.get("characters",()))
+        if grave_facts and (grave_active or grave_saved) and ridge_done and floor_done:
+            chapter=4
+            progress=grave_facts["progress"]
+            checks=[True]*progress["done"]+[False]*(progress["total"]-progress["done"])
+            complete=bool(grave_facts["complete"])
+            active=grave_facts.get("goal") if grave_active and not complete else None
+            blocked=grave_facts.get("blocked") if grave_active else (None if complete else "Расследование Погоста временно недоступно; сведения сохранены.")
+            recap += " " + grave_facts.get("recap", "Сведения с Кряжа и из погреба требуют нового расследования.")
+            if active and not grave173.away(raw):
+                room=view.get("room") or raw.get("room") or "izba"
+                if room in {"cellar_1","butchery_2"}:
+                    active=goal("grave173_up", "Мясницкий погреб · лестница" if room=="butchery_2" else "Сырая клеть · лестница",
+                                "Подняться в Сырую клеть" if room=="butchery_2" else "Подняться в избу",
+                                "Продолжить расследование у очага, не теряя прежние записи.", "fixture",
+                                target="up2" if room=="butchery_2" else "stairs",map_id="shelter")
+        elif not mire_done and not (ridge and not ridge_done and ridge067.branch(raw)):
             chapter=1
             checks=mire_checks
             active,blocked=_mire_goal(raw,{**view,"_campaignMireEligible":mire060.eligible(home_raw,flags)},prelude,mire,mire_open)

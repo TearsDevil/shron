@@ -1,4 +1,6 @@
 """Private, additive chapter 2 state. No inference from inventory or legacy regions."""
+
+from app.domains.world import grave173
 from copy import deepcopy
 from ipaddress import ip_address
 
@@ -65,7 +67,7 @@ def copy_state(raw):
 
 
 def entry(raw, enabled):
-    if not enabled or raw.get("edge") or not branch(raw):
+    if not enabled or raw.get("edge") or grave173.away(raw) or not branch(raw):
         return None
     return {"canOpen": True, "mustResume": away(raw)}
 

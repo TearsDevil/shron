@@ -1,10 +1,10 @@
 import type {ChronicleProjection097} from "./chronicle097Data";
 
 type Step = ChronicleProjection097["objective"];
-type Kind="map"|"elder"|"mire"|"ridge"|"bed"|"fixture"|"dialogue"|"trail"|"floor172";
+type Kind="map"|"elder"|"mire"|"ridge"|"bed"|"fixture"|"dialogue"|"trail"|"floor172"|"grave173";
 export type Objective141={id:string;where:string;action:string;why:string;kind:Kind;target?:string;mapId?:string};
 export type Campaign171={
- chapter:{id:"hearth"|"mire"|"ridge"|"butchery";number:number;title:string};
+ chapter:{id:"hearth"|"mire"|"ridge"|"butchery"|"graveyard";number:number;title:string};
  goal:Objective141|null;progress:{done:number;total:number};recap:string;
  steps:{id:string;title:string;summary?:string;done:true;chapter:number}[];
  clues:{title:string;text:string}[];characters:{title?:string;name:string;text:string}[];

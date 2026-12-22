@@ -7,15 +7,15 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {key118,loadProps118,loadWardrobe118,paint118,type Gear118} from "./equipment118";
 import {battleRendererWarmPolicy,loadBattleRenderer} from "./rendererWarmup";
 
-export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
- look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;
+export function RidgeHero126({look,action,sequence,reaction,result,fallback,allowMale=false}:{
+ look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;allowMale?:boolean;
 }){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
  const latest=useRef({action,sequence,reaction,result});
  latest.current={action,sequence,reaction,result};
  const [ready,setReady]=useState("");
- const key=!lightweight&&look?.model==="female"?key118(look):"";
+ const key=!lightweight&&look&&(look.model==="female"||allowMale)?key118(look):"";
  useEffect(()=>{
   if(!key||!look||!host.current||battleRendererWarmPolicy()==="none")return;
   const root=host.current;
@@ -81,5 +81,5 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback}:{
   })().catch(()=>{release();release=()=>{};hide();});
   return()=>{closed=true;lifetime.abort();release();setReady("")};
  },[key]); // pose and events are carried separately; no canvas restart per turn
- return <><div ref={host} className="ridge-hero126" data-live-heroine={key&&ready===key?"preset_f_scout_0":undefined}/>{(!key||ready!==key)&&fallback}</>;
+ return <><div ref={host} className="ridge-hero126" data-live-heroine={key&&ready===key&&look?.model==="female"?"preset_f_scout_0":undefined} data-live-hero173={allowMale&&key&&ready===key?look?.model:undefined}/>{(!key||ready!==key)&&fallback}</>;
 }

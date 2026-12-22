@@ -1,4 +1,6 @@
 """Versioned personal investigation; the 0.6.0 route remains unchanged."""
+
+from app.domains.world import grave173
 from functools import lru_cache
 import ipaddress
 import json
@@ -102,7 +104,7 @@ def runtime_mode(saved, scope):
 
 
 def entry_flags(raw, flags, biography, scope):
-    if scope is None or raw.get("edge"):
+    if scope is None or raw.get("edge") or grave173.away(raw):
         return None
     saved = raw.get(KEY)
     mode = runtime_mode(saved, scope)

@@ -41,7 +41,7 @@ type Entry={open:boolean; reopen?:boolean; action:()=>void};
 export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string};
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
- details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
+ details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;storyAction?:MapAction;alternatives?:MapAction[]};
 type Props={journey?:JourneyMap163;prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; storyObjective?:Objective141; trackedStops?:string[]; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
@@ -191,10 +191,10 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    if(readOnly){
     // No admission spoilers or action shortcuts from the expedition view.
     // These are current/visited or explicitly offered outgoing map markers.
-    const {locked,primary,alternatives,requirements,enemy,marshPoints,details,...visibleStop}=marked;
+    const {locked,primary,storyAction,alternatives,requirements,enemy,marshPoints,details,...visibleStop}=marked;
     return {...visibleStop,locked:undefined,primary:undefined,alternatives:[],requirements:[],enemy:undefined,marshPoints:undefined,details:[]};
    }
-   return browseRegion?{...marked,primary:undefined,alternatives:[],...(stop.id===browseRegion?{locked:undefined}:{})}:marked;
+   return browseRegion?{...marked,primary:undefined,storyAction:undefined,alternatives:[],...(stop.id===browseRegion?{locked:undefined}:{})}:marked;
   });
 
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
@@ -363,6 +363,8 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     </div>}
    </div>
    <div className="world093__sheet-actions">
+    {current.storyAction&&!readOnly&&!browseRegion&&<button type="button" className="world079__action world173__story-action" data-map-action={current.storyAction.id??"story"} data-world-action={current.storyAction.id??"story"}
+      disabled={busy||current.storyAction.disabled} onClick={current.storyAction.action}><HearthSigil171/>{current.storyAction.label}</button>}
     {current.primary&&<button className="world079__action" type="button" data-map-action={current.primary.id??"primary"} data-world-action={current.primary.id??"primary"} aria-label={current.id==="shelter"?"Вернуться в избу":undefined} onClick={current.primary.action}
      disabled={busy||current.primary.disabled}>{current.primary.label}</button>}
     {current.alternatives?.filter(a=>a.id?.startsWith("hunt:")).map(a=><button type="button" key={a.id} className="world079__action" data-hunt-region={a.id!.slice(5)} data-map-action={a.id} data-world-action={a.id}

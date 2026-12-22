@@ -1,4 +1,6 @@
 """Transactional chapter 2 transport, production-gated independently of the explicit isolated fixture."""
+
+from app.domains.world import grave173
 import time
 import uuid
 
@@ -252,6 +254,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             hut=await db.get(Hut,hut_id,with_for_update=True)
     char = await load_character(db,user_id,lock=True)
     raw = dict(char.narrative or {})
+    require(not grave173.away(raw),"Сначала вернись с Заброшенного погоста")
     require(not hunt087.away(raw), "Сначала заверши охоту")
     mode = mode_for(db, raw)
     require(ch.branch(raw),"Сначала отчитайся после Гатейника")

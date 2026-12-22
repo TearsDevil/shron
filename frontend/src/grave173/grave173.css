@@ -1,0 +1,30 @@
+.grave173{position:relative;isolation:isolate;width:100%;height:var(--tg-viewport-stable-height,100dvh);max-height:100dvh;overflow:hidden;color:#f8eaca;background:#191e16}
+.grave173-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1}
+.grave173-world{position:absolute;inset:0;isolation:isolate}
+.grave173-world .grave173-background{z-index:-2}
+.grave173-world .ridge-art .ridge-terrain{display:none!important}
+.grave173-world .ridge-art{background:none!important}
+.grave173-world .ridge-art::after{display:none!important}
+.grave173-loading{display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:18px;background:radial-gradient(ellipse,#44331d,#141810)}
+.grave173-loading button,.grave173 .story095-sync button{min-height:44px;background:#30261a;border:1px solid #ad8b51;color:#ffe4ad;border-radius:4px;padding:4px 10px}
+.grave173-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:1;min-width:0;max-height:32dvh;overflow:auto;overscroll-behavior:contain}
+.grave173-rail button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-content:center;align-items:center;text-align:left;gap:2px 6px;width:100%;min-width:0;min-height:44px;padding:5px 6px;color:#ffe9bb;border:1px solid #a68b5c;border-radius:5px;background:linear-gradient(112deg,#4c3b25ed,#1f251cef);font:13px/1.2 system-ui,sans-serif}
+.grave173-rail button:only-child{grid-column:1/-1}
+.grave173-rail button:disabled{opacity:.68}
+.grave173-rail button svg,.grave173-rail button img{width:21px;height:21px;object-fit:contain}
+.grave173-rail button span{min-width:0}
+.grave173-rail button b{display:block;font-weight:650;word-break:normal;overflow-wrap:break-word}
+.grave173-rail button small{display:block;color:#ecd1a3;font:11px/1.1 system-ui,sans-serif;margin:2px 0 0}
+.grave173-rail button .grave173-warning{color:#ffd3a0;font-weight:700}
+.grave173-rail button .grave173-cost{font-size:10px;white-space:nowrap;align-self:start;margin:0}
+.grave173-rail button[data-danger173=true]{border-color:#ba835b;background:linear-gradient(120deg,#563729e9,#24231bed)}
+.grave173-rail button:first-child{box-shadow:inset 0 0 0 1px #e4bb6d33}
+.grave173-clues{margin:8px 0}
+.grave173-clues div{border-bottom:1px solid #b68b4f7d;padding:5px 0}
+.grave173-clues dt{font-weight:700}
+.grave173-clues dd{margin:3px 0 0}
+.grave173-area-art{width:100%;max-height:30dvh;object-fit:contain;display:block;margin:auto}
+.grave173 .story095-sheet-content .gear160-warning{min-width:0}
+@media(max-width:350px){.grave173-rail button{grid-template-columns:19px minmax(0,1fr);gap:3px 4px;padding:4px}.grave173-rail button .grave173-cost{grid-column:2}.grave173 .story095-top h1{font-size:16px}}
+
+.grave173 .grave173-avatar{left:10%;width:clamp(78px,32vw,145px)}

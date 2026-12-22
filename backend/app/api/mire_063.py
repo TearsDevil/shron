@@ -1,4 +1,6 @@
 """Transactional story combat; isolated pilot state and opt-in Telegram release."""
+
+from app.domains.world import grave173
 from collections import Counter
 from copy import deepcopy
 import time
@@ -404,6 +406,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     if raw.get("_coopBattle157"):
         from app.domains.combat.coop_mire157 import guard_native
         await guard_native(db, char.id)
+    require(not grave173.away(raw),"Сначала вернись с Заброшенного погоста")
     require(not hunt087.away(raw), "Сначала заверши охоту")
     saved = raw.get(story.KEY)
     draining = mode_for(saved, scope)

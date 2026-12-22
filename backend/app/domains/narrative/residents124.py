@@ -1,4 +1,6 @@
 """Optional personal relationships. Reads canonical history, never writes it."""
+
+from app.domains.world import grave173
 import json
 from copy import deepcopy
 
@@ -40,7 +42,7 @@ def known(raw, who):
 def can_talk(char, raw, *, done, room, active):
     return (done and room == "izba" and not active and not raw.get("edge")
             and getattr(char, "status", None) in (CharacterStatus.IDLE, CharacterStatus.INFIRMARY)
-            and not any(check(raw) for check in (hunt087.away, mire063.away, ridge067.away)))
+            and not any(check(raw) for check in (hunt087.away, mire063.away, ridge067.away, grave173.away)))
 
 
 def saved(raw):

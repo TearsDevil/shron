@@ -1,0 +1,167 @@
+/** A signed client of the native story. The existing battle component draws
+ * only the confirmed Ridge combat state, not a local simulator. */
+import {useEffect,useRef,useState,useCallback} from "react";
+import {request} from "../api/client";
+import {contentAsset147} from "../art/contentAssets147";
+import {useGameStore} from "../store/useGameStore";
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {publishSparks153} from "../sparks153/projection";
+import {BattleReceipt153} from "../sparks153/BattleReceipt153";
+import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
+import {StoryScene095} from "../ui/StoryScene095";
+import {ArtTrailIcon,travelVerb} from "../ui/TrailIcon095";
+import {GearWarning160} from "../ui/GearWarning160";
+import {openGearPrep160} from "../ui/gearPrepIntent160";
+import {DecisionResult163} from "../ui/DecisionResult163";
+import {Battle098,ridgePulses098,type Pulse098} from "../combat061/Battle098";
+import {RidgeHero126} from "../combat061/RidgeHero126";
+import {outfit118} from "../combat061/equipment118";
+import type {HeroIdentity} from "../combat061/heroArt063";
+import {RidgeTerrain} from "../ridge067/RidgeArt";
+import {borderVictoryHold134,isRidgeLive134,ridgeCue134} from "../ridge067/border134";
+import {ridgeAtlasReady134} from "../ridge067/WolfActor133";
+import type {WolfCue133} from "../ridge067/wolf133";
+import {scene} from "../audio/mixer";
+import type {Grave173,GraveBattle173} from "./api";
+import "../ridge067/ridge.css";
+import "../combat061/combat.css";
+import "./grave173.css";
+
+const endpoint="/v173/graveyard";
+const background="/assets/042/bg_burnt_graveyard.webp";
+const areaArt="/assets/102-private/map/02_abandoned_graveyard.webp";
+
+type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string};
+
+export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Props){
+ const [state,set]=useState<Grave173>(),[busy,wait]=useState(false),[error,setError]=useState("");
+ const modal=useGameStore(s=>s.activeModal);
+ const viewer=useGameStore(s=>s.snapshot?.me);
+ const lock=useRef(false),revision=useRef(-1),work=useRef<AbortController>();
+ const [cue,setCue]=useState<WolfCue133>();
+ const [move,setMove]=useState<{revision:number;action:string;pulses:Pulse098[]}>();
+ const [final,setFinal]=useState<{revision:number;battle:GraveBattle173;result:"victory"|"defeat"}>();
+ const alive=useRef(true);
+ const install=(next:Grave173)=>{
+  if(next.revision<revision.current)return;
+  revision.current=next.revision;publishSparks153(next.sparks153);set(next);
+ };
+ const refresh=useCallback(async()=>{
+  if(lock.current||!isForeground136())return;
+  work.current?.abort();
+  const controller=work.current=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),12000);
+  try{
+   const next=await request<Grave173>(endpoint,token,undefined,controller.signal);
+   if(alive.current&&!controller.signal.aborted&&!lock.current){install(next);setMove(undefined);setCue(undefined);setFinal(undefined);setError("");}
+  }catch(e){if(alive.current&&work.current===controller&&!lock.current&&isForeground136())setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
+  finally{clearTimeout(timeout);if(work.current===controller)work.current=undefined;}
+ },[token]);
+ useEffect(()=>{
+  alive.current=true;void refresh();
+  const resume=()=>{if(isForeground136())void refresh();else if(!lock.current)work.current?.abort();};
+  const dispose=subscribeForeground136(resume);window.addEventListener("online",resume);
+  return()=>{alive.current=false;work.current?.abort();work.current=undefined;dispose();window.removeEventListener("online",resume);};
+ },[refresh]);
+ const lastModal=useRef(modal);
+ useEffect(()=>{
+  if(lastModal.current!=="NONE"&&modal==="NONE"&&!state?.away)void refresh();
+  lastModal.current=modal;
+ },[modal,state?.away,refresh]);
+ useEffect(()=>{
+  if(!final)return;
+  const timer=window.setTimeout(()=>setFinal(undefined),borderVictoryHold134);
+  return()=>clearTimeout(timer);
+ },[final]);
+ const fighting=!!state?.battle||!!final;
+ const outside=!!state?.away;
+ useEffect(()=>{if(state)scene(fighting?"06-combat":outside?"05-nav":"12-chronicle",outside?"nav-forest":"campfire");},[fighting,outside,!!state]);
+ async function send(action:string){
+  if(!state||lock.current||final||modal!=="NONE"||!isForeground136())return;
+  lock.current=true;wait(true);setError("");work.current?.abort();
+  const controller=work.current=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),12000);
+  try{
+   const next=await request<Grave173>(endpoint+"/command",token,{action,revision:state.revision},controller.signal);
+   if(!alive.current||controller.signal.aborted||next.revision<revision.current)return;
+   const confirmed=next.applied!==false&&next.revision===state.revision+1;
+   let terminal: "victory"|"defeat"|"retreat"|undefined;
+   if(state.battle&&!next.battle&&next.outcome)terminal=next.outcome.kind;
+   const oldBattle=state.battle??undefined,newBattle=next.battle??undefined;
+   setCue(ridgeCue134(oldBattle,newBattle,next.revision,confirmed,performance.now(),terminal,action));
+   if(confirmed&&oldBattle&&newBattle)setMove({revision:next.revision,action,pulses:ridgePulses098("grave173:"+next.revision,oldBattle,newBattle)});
+   else setMove(undefined);
+   if(confirmed&&oldBattle&&terminal==="victory"&&isRidgeLive134(oldBattle.enemy.id)&&ridgeAtlasReady134(oldBattle.enemy.id)){
+    // Preserve the actual last combat actor until its native fall animation
+    // completes; no additional command or reward is produced.
+    setFinal({revision:next.revision,result:terminal,battle:{...oldBattle,status:"victory",enemy:{...oldBattle.enemy,hp:0},
+      player:{...oldBattle.player,...(next.vitals?{hp:next.vitals.hp,stamina:next.vitals.stamina}:{})}}});
+   }else setFinal(undefined);
+   install(next);
+  }catch(e){if(alive.current)setError(controller.signal.aborted?"Ответ не получен. Сверь сохранённый путь перед повтором.":e instanceof Error?e.message:"Команда не подтверждена.");}
+  finally{clearTimeout(timeout);if(work.current===controller)work.current=undefined;lock.current=false;if(alive.current)wait(false);}
+ }
+ const blocked=busy||!!error||modal!=="NONE";
+ const battle=state?.battle??(final?.revision===state?.revision?final?.battle:undefined);
+ if(state&&battle){
+  const confirmedMove=move?.revision===state.revision?move:undefined;
+  const hero=battle.hero??{model:viewer?.gender==="FEMALE"?"female" as const:"male" as const,preset:heroPreset};
+  const worn=viewer?.inventory.find(i=>i.equipped_slot==="MAIN_HAND"&&i.quantity>0);
+  const shield=viewer?.inventory.find(i=>i.equipped_slot==="OFF_HAND"&&i.quantity>0);
+  const weaponCode=(battle.player.weaponCondition??0)>0?battle.renderKit?.weapon?.code??worn?.template_code??null:null;
+  const identity:HeroIdentity={...hero,weapon:weaponCode,shield:battle.renderKit?.shield?.code??shield?.template_code??null};
+  // Use the existing D6 wardrobe with actual confirmed weapon/shield. Its body
+  // plate has simple footwear; unsupported fitted body armour keeps the exact
+  // saved avatar instead of displaying a different outfit or generic silhouette.
+  const kit=battle.renderKit;
+  const look=kit?outfit118(identity,{loadout:{...kit,armor:kit.armor?.filter(a=>a.code!=="bast_lapti")},player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}}):null;
+  const presets=identity.model==="female"?["preset_f_scout_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_leatherworker_0"]:["preset_m_hunter_0","preset_m_fisherman_0","preset_m_guardsman_0","preset_m_wanderer_0"];
+  const fallbackPreset=identity.preset&&presets.includes(identity.preset)?identity.preset:presets[0];
+  return <main className="grave173" data-grave173-step="battle" data-combat={true} aria-busy={busy}>
+   <Battle098 backdrop={<div className="grave173-world">
+    <img className="grave173-background" src={contentAsset147(background)} alt="" decoding="async"/>
+    <RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>
+    <RidgeHero126 allowMale look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision}
+     reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
+     fallback={<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
+   </div>} region="Железо погоста" enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
+   details={state.knowledge&&<p>{state.knowledge}</p>} condition={battle.player.weaponCondition}
+   traitNotice={battle.trait169_notice} feedback={battle.lastEvent} pulses={confirmedMove?.pulses}
+   error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
+   actions={battle.actions.map(a=>({...a,art:a.id==="attack"||a.id==="heavy"?weaponCode??undefined:a.id==="guard"?identity.shield??undefined:["field_wrap","tonic"].includes(a.id)?a.id:undefined}))}
+   hook="data-action" onAction={id=>void send(id)} locked={blocked||!!final} working={busy}/>
+  </main>;
+ }
+ if(!state)return <main className="grave173 grave173-loading" aria-label="Железо погоста"><p role={error?"alert":"status"}>{error||"Сверяем записи у погоста…"}</p>{error&&<button onClick={()=>void refresh()}>Сверить с сервером</button>}{!forced&&<button onClick={onClose}>В избу</button>}</main>;
+ const choiceButtons=(state.choices??[]).filter(c=>c.id!=="home").map(c=><button type="button" key={c.id}
+  className="grave173-choice" data-grave173-action={c.id} data-danger173={!!c.warning||undefined} disabled={blocked||c.enabled===false}
+  onClick={()=>void send(c.id)}>
+   <ArtTrailIcon name={travelVerb(c.id,c.label)}/><span><b>{c.label}</b>{c.note&&<small>{c.note}</small>}{c.warning&&<small className="grave173-warning">{c.warning}</small>}</span>
+   {c.cost!=null&&c.cost>0&&<small className="grave173-cost">{c.cost} сил</small>}
+ </button>);
+ const home=state.choices.find(c=>c.id==="home");
+ const leave=home?<button type="button" className="story095-medal story095-exit" data-grave173-action="home" aria-label={home.label} title={home.label} disabled={blocked||home.enabled===false} onClick={()=>void send("home")}><ArtTrailIcon name="home"/></button>:
+  !state.away?<button type="button" className="story095-medal story095-exit" aria-label="В избу" title="В избу" disabled={busy} onClick={onClose}><ArtTrailIcon name="back"/></button>:undefined;
+ const clues=state.clues??[];
+ return <main className="grave173 story-travel094" data-art095="trail" data-chapter094="trail" data-grave173-step={state.step} data-combat={false} aria-label="Железо погоста" aria-busy={busy}>
+  <img className="grave173-background" src={contentAsset147(state.away?background:"/assets/052/day.jpg")} alt="" decoding="async"/>
+  <StoryScene095 region={state.away?"Погост":"Изба"} title={state.title} description={state.text}
+   note={!state.decisionResult163&&!state.outcome?state.note??state.blocked:undefined} vitals={state.vitals} campaign={state.campaign171}
+   pressure={error&&<div className="story095-sync"><span role="alert">{error}</span> <button disabled={busy} onClick={()=>void refresh()}>Сверить</button></div>}
+   outcome={<>{state.outcome&&<BattleReceipt153 compact region="edge" receipt={state.outcome} life={state.lifeOutcome153}
+       objective={state.objective} note={state.note} adviceKey={"grave173:"+state.revision} adviceVitals={state.vitals}/>}
+     {state.decisionResult163&&<DecisionResult163 result={state.decisionResult163} hideArt/>}</>}
+   actions={<div className="grave173-rail">{choiceButtons}</div>} exit={leave}
+   remains={state.remains155&&<JourneyRemains155Chapter terrain="forest" data={state.remains155} revision={state.revision} busy={blocked} send={action=>void send(action)}/>}
+   pockets={[
+    {id:"read",label:"Прочитать всё",content:<><h3>{state.title}</h3><p>{state.text}</p>{state.note&&<p>{state.note}</p>}{state.knowledge&&<p>{state.knowledge}</p>}
+      {state.objective&&<p><b>Дальше:</b> {state.objective}</p>}
+      {state.blocked&&<p role="status">{state.blocked}</p>}
+      {state.gearWarnings&&<GearWarning160 warnings={state.gearWarnings} onPrepare={!state.away?openGearPrep160:undefined} disabled={blocked}/>}
+    </>},
+    {id:"clues",label:"Собранные улики",content:<><h3>Улики · {clues.length}</h3>{clues.length?<dl className="grave173-clues">{clues.map(c=><div key={c.id} data-grave173-clue={c.id}><dt>{c.title}</dt><dd>{c.text}</dd></div>)}</dl>:<p>Пока нет подтверждённых находок.</p>}</>},
+    {id:"map",label:"Сведения о месте",content:<><img className="grave173-area-art" alt="Заброшенный погост" src={contentAsset147(areaArt)} decoding="async"/><h3>Заброшенный погост</h3>
+      <p>{state.away?"Ты на месте расследования.":"Путь из избы. Отдельные походы по этой дороге остались доступны."}</p>{state.objective&&<p><b>Текущая цель:</b> {state.objective}</p>}</>}
+   ]}/>
+ </main>;
+}

@@ -1,4 +1,6 @@
 """Optional portraits and a note: no writes outside the chapter's own JSON key."""
+
+from app.domains.world import grave173
 from ipaddress import ip_address
 
 from app.domains.narrative.repository_030 import restore
@@ -62,7 +64,7 @@ def canonical(character, *, ridge_enabled=False):
     story = restore(character)
     flags = story.server_flags
     mire = raw.get(mire063.KEY) or {}
-    home = not raw.get("edge") and not ridge067.away(raw) and not mire063.away(raw)
+    home = not raw.get("edge") and not ridge067.away(raw) and not mire063.away(raw) and not grave173.away(raw)
     ridge = raw.get(ridge067.KEY) or {}
     witness = bool(ridge_enabled and home and ridge067.branch(raw) and ridge.get("step") in {"report", "complete"}
                    and ridge.get("bossDefeated") is True and "watch_ledger" in ridge.get("clues", ()))
