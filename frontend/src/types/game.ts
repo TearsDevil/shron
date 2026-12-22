@@ -14,7 +14,9 @@ export type ItemCategory =
 // Keep persisted legacy rarity independent of the seven visible value tiers.
 export type ItemRarity = "TRASH" | "COMMON" | "FINE" | "ENCHANTED" | "MYTHIC";
 export type DisplayRarity = "TRASH" | "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHIC" | "RELIC";
+export type Trait169 = {id:string;name:string;description?:string;effect:string;condition:string;limit?:string;drawback?:string|null};
 export interface Equipment160 {
+  trait169?: Trait169;
   id: string;
   history?: string;
   source?: string;
@@ -130,7 +132,7 @@ export interface PeddlerOffer168 {
   rare?: boolean; locked_reason?: string | null; quantity?: number;
   reward_category?: ItemCategory;
   owned?: number; description?: string; purpose?: string; rarity?: string;
-  item?: {category?: ItemCategory; slot?: string | null; stats?: Record<string,number>; rarity?: string; art_code?: string; durability?: number; description?: string; purpose?: string};
+  item?: {category?: ItemCategory; slot?: string | null; stats?: Record<string,number>; rarity?: string; art_code?: string; durability?: number; description?: string; purpose?: string; trait169?: Trait169};
 }
 export interface HutState {
   id: string;

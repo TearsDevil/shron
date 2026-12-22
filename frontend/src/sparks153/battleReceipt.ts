@@ -1,3 +1,4 @@
+import type {Trait169} from "../types/game";
 export type LifeOutcome153={
  id:string; severity:"wound"|"heavy_wound"|"death"; lost_spark:boolean; cause:string; place:string;
  enemyId?:string; time:number; epigraph?:string;
@@ -5,7 +6,7 @@ export type LifeOutcome153={
 };
 export type BattleReceipt153={
  kind:"victory"|"defeat"|"retreat"; enemyId?:string; enemyName?:string;
- loot?:{code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string}[]; experience?:number;
+ loot?:{code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string;trait169?:Trait169}[]; experience?:number;
 };
 const opponents:Readonly<Record<string,string>>={
  shishiga:"Шишига",gatekeeper:"Гатейник",deaf_bellringer:"Глухой Звонарь",

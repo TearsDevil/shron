@@ -75,11 +75,11 @@ function BattleMeter100({label,value,max,kind}:{label:string;value:number;max:nu
 type P={
  backdrop:ReactNode;region:string;enemy:{name:string;hp:number;maxHp:number;intent:Intent;hideHP?:boolean};player:Vitals;
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
- phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;
+ phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
  drawerOpen?:boolean;wornGear?:readonly Gear[];hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
 };
-export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,phase,round,opening,details,error,feedback,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
+export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,phase,round,opening,details,error,feedback,traitNotice,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
  const [info,showInfo]=useState(false),id=useId();
  const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage"].includes(enemy.intent.id??"");
  const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard";
@@ -116,7 +116,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
   </aside>}
   <div className="battle098-bottom">
    <div className="battle098-signals" aria-live="polite">
-    {pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
+    {traitNotice?<span className="battle098-feedback battle169-feedback" data-trait169-proc title={traitNotice}>{traitNotice}</span>:pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
    </div>
    {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
    <div className="battle100-instruments">

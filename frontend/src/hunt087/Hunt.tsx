@@ -161,7 +161,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
-     condition={weaponCondition} details={status==="active"&&spoken?<p className="shron129-aside">«{spoken}»</p>:undefined} pulses={move?.pulses} feedback={battle.lastEvent} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
+     condition={weaponCondition} details={status==="active"&&spoken?<p className="shron129-aside">«{spoken}»</p>:undefined} pulses={move?.pulses} feedback={battle.lastEvent} traitNotice={battle.trait169_notice} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
      actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}
      drawer={drawer&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}

@@ -1,3 +1,5 @@
+import type {Trait169} from "../types/game";
+import {TraitCard169,RareReveal169} from "./Trait169";
 import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
 import {displayRarity,rarityLabel160} from "./rarity160";
 import {useEffect,useRef,useState,type ReactNode} from "react";
@@ -7,7 +9,7 @@ import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153}
 import {isStoryTrophy} from "./InventoryArt080";
 import "../styles/expedition-return.css";
 
-type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string};
+type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string;trait169?:Trait169};
 
 export type ReturnSummary={
   decisionResult163?:DecisionResult163Data;
@@ -106,6 +108,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
               <Goods code={item.code} name={item.name} rarity={rarity} artCode={item.art_code} variant={item.variant}/>
               <b className="return-units">×{item.quantity}</b>
               {(story||grade)&&<small>{story?"Сюжетный трофей":grade}</small>}
+              <RareReveal169 rarity={rarity}/><TraitCard169 trait={item.trait169} heading="Свойство находки"/>
             </li>;
           })}</ul>:<p>Ничего не принесено.</p>}
         </section>

@@ -1,0 +1,22 @@
+.trait169-card{display:block;box-sizing:border-box;min-width:0;max-width:100%;margin:7px 0;padding:9px 10px;background:linear-gradient(128deg,#34291a,#201911 75%);border:1px solid #a68b575e;border-radius:4px;color:#ead8ba;overflow-wrap:break-word;text-align:left;}
+.trait169-card .trait169-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#f0d7a1;}
+.trait169-head>span{display:grid;place-items:center;min-width:22px;height:22px;color:#d4ad61;border:1px solid #ad8d58;border-radius:50%;font-size:14px;}
+.trait169-head>div{display:block;min-width:0;}
+.trait169-head small{display:block;color:#bfae8a;font-size:10px;font-weight:600;letter-spacing:.04em;line-height:1.2;}
+.trait169-head strong{display:block;font:700 15px/1.26 Georgia,serif;color:#f5dc9a;}
+.trait169-card p{margin:4px 0!important;font:12px/1.36 system-ui,sans-serif;white-space:normal;}
+.trait169-card .trait169-lore{font:italic 13px/1.35 Georgia,serif;color:#c7b18b;}
+.trait169-card .trait169-effect{font-weight:600;color:#f2dda5;}
+.trait169-card .trait169-cost{color:#f5c69c;}
+.trait169-status{display:block;margin-top:5px;font:11px/1.4 system-ui,sans-serif;color:#d4b8a0;white-space:normal;}
+.trait169-card[data-broken]{border-color:#ad705f;}
+.trait169-card[data-broken] .trait169-status{color:#ffc19d;}
+.trait169-compare{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;}
+.trait169-reveal{position:relative;display:inline-flex;align-items:center;min-height:20px;gap:5px;color:#f2d89e;letter-spacing:.018em;font:600 11px/1.2 system-ui,sans-serif;isolation:isolate;}
+.trait169-reveal>span{position:absolute;inset:-6px -9px;background:radial-gradient(ellipse,#f3cb686e,transparent 70%);opacity:0;pointer-events:none;z-index:-1;animation:trait169-reveal .72s ease-out 1 both;}
+@keyframes trait169-reveal{0%{opacity:0;transform:scale(.75)}30%{opacity:.9}100%{opacity:0;transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.trait169-reveal>span{animation:none}}
+.outcome084-loot li:has(.trait169-card),.return-loot li:has(.trait169-card){display:flex;flex-wrap:wrap;min-width:0;align-items:center;}
+.outcome084-loot li>.trait169-card,.return-loot li>.trait169-card{flex:0 0 100%;min-width:0;}
+.trait169-proc{padding:5px 8px;margin:5px 0;color:#f0d7a1;background:#261b10d4;border-inline-start:2px solid #b9965a;font:13px/1.35 Georgia,serif;}
+.trait169-reveal>span{background-image:url('/assets/160-workshop/sparks.webp'),radial-gradient(ellipse,#f3cb686e,transparent 70%);background-size:cover,100% 100%;background-position:center;background-repeat:no-repeat;}

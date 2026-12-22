@@ -283,6 +283,7 @@ def arrive_deferred(char,raw,edge):
 
 
 async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
+    from app.domains.combat import traits169
     from app.domains.world import survival as core, expedition
     notes=[]
     for effect in effects:
@@ -290,6 +291,7 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
         if kind=="injury":
             _,armor,_,_=mastery.benefits(_worn(items))
             loss=max(1,round(expedition.cfg["wounds"][effect["severity"]]*(1-armor)))
+            loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
             char.hp-=loss
             edge["wounds"]+=1
         elif kind=="poison":
@@ -297,9 +299,13 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
         elif kind=="bleed":
             edge["bleed"]=True
         elif kind=="curse":
-            edge["curse"]=max(edge.get("curse",0),3)
+            if edge.get("curse",0)<3:
+                edge["curse"]=max(edge.get("curse",0),traits169.travel(edge,items,"160_bark_ward",3,cap=1))
         elif kind=="stamina":
-            char.stamina=max(0,min(char.max_stamina,char.stamina+effect["delta"]))
+            delta=effect["delta"]
+            if delta<0 and char.stamina>0:
+                delta=-traits169.travel(edge,items,"160_firm_lapti",min(-delta,char.stamina),cap=1)
+            char.stamina=max(0,min(char.max_stamina,char.stamina+delta))
         elif kind=="hp":
             char.hp=min(char.max_hp,char.hp+effect["delta"])
         elif kind=="medicine":
@@ -389,6 +395,12 @@ async def _reward(db,char,raw,edge,items,saved,story,reward):
         found=await equipment160.grant_story_reward(db,char,raw,items,reward["gear"],story["title"])
         if found:
             notes.append("Найдена вещь: "+found+".")
+            from app.domains.combat import traits169
+            from app.core.game_data import game_data_manager
+            if prop:=traits169.fields(reward["gear"]):
+                entry=equipment160.rows(game_data_manager.current)[reward["gear"]]
+                edge.setdefault("trait169_loot",[]).append(dict(code=entry.base,name=found,
+                    variant=entry.id,rarity=entry.rarity.lower(),quantity=1,**prop))
         else:
             materials.update(reward.get("fallback_materials",{}))
             notes.append("Другого экземпляра этой вещи не будет; тебе достались припасы.")

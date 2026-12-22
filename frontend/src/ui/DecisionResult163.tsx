@@ -1,3 +1,6 @@
+import type {Trait169} from "../types/game";
+import {Goods} from "./Artwork";
+import {TraitCard169,RareReveal169} from "./Trait169";
 import {useEffect,useRef,useState} from "react";
 import {TravelIcon} from "./TrailIcon095";
 import {readable} from "./Artwork";
@@ -5,7 +8,7 @@ import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./A
 import "./decisionResult163.css";
 
 export type DecisionDelta163={kind:"hp"|"stamina"|"heat"|"bag"|"inventory"|"gear"|"xp"|"status"|"wounds"|"spark";name:string;code?:string;before:number;after:number;delta:number};
-export type DecisionResult163Data={id:string;title:string;choice:string;text:string;changes:DecisionDelta163[];eventId?:string;art165?:AdventureArt165Data};
+export type DecisionResult163Data={id:string;title:string;choice:string;text:string;changes:DecisionDelta163[];eventId?:string;art165?:AdventureArt165Data;trait169_loot?:{code:string;name:string;variant:string;rarity:string;trait169:Trait169}[]};
 const label=(row:DecisionDelta163)=>row.kind==="bag"?"Походная сумка · "+row.name:row.kind==="inventory"?"Рюкзак · "+row.name:row.kind==="gear"?"Прочность · "+row.name:row.kind==="xp"?"Опыт · "+row.name:row.name;
 const amount=(row:DecisionDelta163)=>row.kind==="status"?(row.delta>0?"Появилось":"Снято"):(row.delta>0?"+":"−")+Math.abs(row.delta);
 function Content({result,compact=false}:{result:DecisionResult163Data;compact?:boolean}){
@@ -14,6 +17,10 @@ function Content({result,compact=false}:{result:DecisionResult163Data;compact?:b
   {!!result.changes.length&&<ul className="decision163-deltas" aria-label="Что изменилось">{result.changes.map((row,i)=><li key={row.kind+":"+row.code+":"+i} data-change={row.kind} data-delta={row.delta}>
    <span>{readable(label(row))}</span><b data-negative={((row.kind==="status"||row.kind==="wounds")?row.delta>0:row.delta<0)||undefined}>{amount(row)}
     {row.kind==="gear"&&<small> ({row.before} → {row.after})</small>}</b></li>)}</ul>}
+  {!!result.trait169_loot?.length&&<div className="trait169-story-loot">{result.trait169_loot.map(item=><div key={item.variant}>
+   <Goods code={item.code} variant={item.variant} name={item.name} rarity={item.rarity}/><RareReveal169 rarity={item.rarity}/>
+   <TraitCard169 trait={item.trait169} heading="Свойство находки"/>
+  </div>)}</div>}
  </>;
 }
 /** Pure presentation of an already committed server receipt; no new game command. */

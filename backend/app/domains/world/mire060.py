@@ -140,6 +140,7 @@ def add_slime(edge):
 
 
 async def advance(db, char, raw, edge, action, house, *, items=None):
+    from app.domains.combat import traits169
     edge.pop("noticeWithinEvent153", None)
     data = raw[KEY]
     if action in {"home", "mire:return"}:
@@ -194,6 +195,7 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
         add_slime(edge)
         notice = "Свая держится. Ты снял ремень и нашёл крепкий дуб."
     else:
+        harm=traits169.travel(edge,items,"160_road_coat",harm,minimum=1)
         char.hp -= harm
         road.wear(items, extra=2)
         add_slime(edge)

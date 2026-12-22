@@ -191,7 +191,7 @@ def begin_combat(char, saved, items, approach, result):
     saved["gearRows"] = gear_rows(items)
     weapon = tracked_weapon(items, saved["gearRows"].get("weapon"))
     battle = hunt.combat_initial(saved["enemy"], approach, result, hp=char.hp, stamina=char.stamina,
-        max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items, gear160=saved.get("gear160") is True),
+        max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items, gear160=saved.get("gear160") is True, trait169=saved.get("trait169") is True),
         ridge_kit=kit, style=worn(items,gear160=saved.get("gear160") is True)[0], condition=max(0, weapon.durability) if weapon else 0,
         seed=saved["roll"])
     char.hp = battle["hp"]
@@ -331,6 +331,8 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         # Pin both 160 revisions at attempt creation, not the later encounter.
         saved["equipment160"] = bool(settings.enable_equipment160)
         saved["gear160"] = bool(getattr(settings, "enable_gear160", False))
+        from app.domains.combat import traits169
+        saved["trait169"] = traits169.enabled()
         life153.start_marker(saved)
         survival.interrupt_bed_sleep(raw)
         char.status = CharacterStatus.EXPEDITION

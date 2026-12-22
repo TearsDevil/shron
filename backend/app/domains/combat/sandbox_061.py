@@ -1,6 +1,6 @@
 """Deterministic, isolated training battle. No game inventory or quest writes."""
 from __future__ import annotations
-from app.domains.combat import hunt_tactics_088 as hunt
+from app.domains.combat import hunt_tactics_088 as hunt, traits169
 
 from copy import deepcopy
 from app.domains.combat import enemies_063, gatekeeper_063, gear_062, supplies_062
@@ -114,7 +114,7 @@ def view(state):
             "actions": [{"id": a, "label": NAMES[a], "cost": action_cost(state,a), "enabled": (why := reason(state, a)) is None,
                          **({"reason": why} if why else {})}
                         for a in action_ids(state)],
-            "lastEvent": state["lastEvent"], "reward": deepcopy(state["reward"]),
+            "lastEvent": state["lastEvent"], **({traits169.NOTICE: state[traits169.NOTICE]} if state.get(traits169.NOTICE) else {}), "reward": deepcopy(state["reward"]),
             "turnEvents": deepcopy(state.get("turnEvents", [])), "enemyProfiles": options}
     if story:
         label, hint = gatekeeper_063.telegraph(state)
@@ -185,6 +185,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     nxt = deepcopy(state)
     nxt["revision"] += 1
     nxt["turnEvents"] = []
+    nxt.pop(traits169.NOTICE,None)
     if action == "start":
         name = enemies_063.PROFILES.get(enemy_profile, {}).get("name")
         fresh = initial(loadout, enemy_profile)
@@ -292,6 +293,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         nxt["tonics"] -= 1
         action_note = f"Настой вернул {recovered} здоровья"
 
+    if stats.get(traits169.FLAG):
+        nxt["trait169PreviousGuard"]=nxt["revision"] if action=="guard" and intent!="brace" else None
     if action in {"attack", "heavy"} and story_open:
         dealt += {"pierce": 3, "slash": 6, "blunt": 9}[damage_type]
         action_note = "Ты ударил, пока Гатейник искал опору"
@@ -308,6 +311,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         if intent == "heavy" and action in {"attack", "heavy"}:
             dealt = 0  # announced swing interrupts the offensive wind-up
             action_note = "Гатейник сорвал удар замахом. Следовало уклониться или прикрыться."
+    dealt = traits169.outgoing(nxt,stats,condition,hit=dealt,action=action,foe=profile,
+                              intent=intent,opening=bool(state.get("opening")),previous_guard=(type(state.get("trait169PreviousGuard")) is int and state.get("trait169PreviousGuard")==state["revision"]),
+                              enemy_hp=state["enemyHp"],enemy_max=enemy_stats["hp"] if enemy_stats else ENEMY_HP,
+                              hp=state["hp"],max_hp=stats["hp"])
     _set_meter(nxt,"enemyHp",max(0,nxt["enemyHp"]-dealt),"damage","enemy",source=action)
     if dealt and condition["weapon"] is not None:
         old_condition = condition["weapon"]
@@ -327,7 +334,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             nxt["reward"] = dict(REWARD)
         nxt["lastEvent"] = (f"Победа: {name}." if ordinary else "Гатейник повержен.") + (" Получен знак учебного боя." if nxt["reward"] else "")
         _record(nxt,"victory","enemy")
-        return nxt
+        return traits169.append_notice(nxt)
 
     pose = "hurt" if dealt else "idle"
     toxic = 2 if is_062 and nxt.get("poison", 0) else 0
@@ -374,6 +381,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                 raw = gear_062.guard_damage(stats, condition, raw)
                 _record(nxt, "block", "player", amount=before_guard-raw, source="guard")
                 action_note = "Ты сдержал удар"
+                traits169.arm_guard(nxt,stats,condition)
             received = max(1, raw - armor)
             _set_meter(nxt,"hp",max(0,nxt["hp"]-received),"damage","player",source="enemy")
             _armor_hit(nxt, stats, condition, 12 if intent == "heavy" else 7, is_062=is_062, source="enemy")
@@ -384,6 +392,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             if mechanic == "curse" and intent == "heavy":
                 drain = 4 if action == "guard" else 13
                 drain -= drain * gear_062.trait(stats, condition, "morok_resist_pct") // 100
+                drain=traits169.reduction(nxt,stats,condition,"160_bark_ward",drain)
                 _set_meter(nxt, "stamina", max(0, nxt["stamina"] - drain), "stamina", "player", source="curse")
                 if action != "guard":
                     nxt["curse"] = 1
@@ -399,10 +408,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             notice = "Гатейник удержал шлюз. Отступи в избу, восстановись и попробуй снова: улики сохранены."
         nxt.update(status="defeat", pose="attack", effect=None, lastEvent=notice)
         _record(nxt,"defeat","player")
-        return nxt
+        return traits169.append_notice(nxt)
     if nxt["round"] >= (gatekeeper_063.TURN_LIMIT if story else TURN_LIMIT):
         nxt.update(status="retreated", pose="idle", effect=None, lastEvent=("Гать скрылась в тумане; ты отступил." if story else "Учебный бой завершён по лимиту ходов."))
-        return nxt
+        return traits169.append_notice(nxt)
     nxt["round"] += 1
     intents = enemy_stats["pattern"] if enemy_stats else INTENTS
     nxt["intent"] = intents[(nxt["round"] - 1) % len(intents)]
@@ -423,6 +432,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         recovery = 15  # recovering under the cudgel is less efficient than a safe pause
     if state.get("curse"):
         recovery //= 2
+    if action=="dodge" and intent!="brace" and nxt["stamina"]+recovery<stats["stamina"] and traits169.activate(nxt,stats,condition,"160_raven_boots"):
+        recovery += 2
     _set_meter(nxt,"stamina",min(stats["stamina"],nxt["stamina"]+recovery),
                "stamina","player",source="recover")
     nxt["pose"] = "warning" if action in {"guard", "dodge"} and nxt["intent"] == "heavy" else pose
@@ -431,4 +442,4 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     if story and new_phase != phase_num:
         parts.insert(0, f"Новая фаза: {phase.label}")
     nxt["lastEvent"] = " · ".join(parts) or f"{name} выжидает."
-    return nxt
+    return traits169.append_notice(nxt)

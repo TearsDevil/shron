@@ -60,8 +60,8 @@ def here(char, raw):
             and raw.get("arrive_at", 0) <= time.time())
 
 
-def story_loadout(char, items, *, gear160=False, preparation166=False):
-    s = gear.build_loadout(items, gear160=gear160, preparation166=preparation166)
+def story_loadout(char, items, *, gear160=False, preparation166=False, trait169=False):
+    s = gear.build_loadout(items, gear160=gear160, preparation166=preparation166, trait169=trait169)
     # Same costs/gear caps as 0.6.2; actual wounds and fatigue are not reset.
     return {**s, "hp": char.max_hp, "stamina": min(char.max_stamina, s["stamina"])}
 
@@ -85,7 +85,7 @@ def gear_rows(items):
 def combat_public(char, s, items, draining):
     b = s.get("battle")
     if not b and s["status"] == "prepare":
-        b = battle.initial(story_loadout(char, items, gear160=s.get("gear160") is True, preparation166=s.get("preparation166") is True), s["activeEnemy"])
+        b = battle.initial(story_loadout(char, items, gear160=s.get("gear160") is True, preparation166=s.get("preparation166") is True, trait169=s.get("trait169") is True), s["activeEnemy"])
         b.update(hp=max(1,char.hp), stamina=max(0,min(char.stamina,b["loadout"]["stamina"])))
     if not b:
         return None
@@ -457,6 +457,8 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             char.status = CharacterStatus.EXPEDITION
             s["gear160"] = bool(settings.enable_gear160)
             s["preparation166"] = bool(settings.enable_preparation166)
+            from app.domains.combat import traits169
+            s["trait169"] = traits169.enabled()
         if action == "fight":
             life153.ensure_alive(raw)
             s.pop(life153.RECEIPT, None)
@@ -464,7 +466,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             allowed_items = {i.id:i for i in items if supplies.candidate(i)}
             for id, qty in Counter(body.itemIds).items():
                 require(id in allowed_items and allowed_items[id].quantity>=qty,"Припаса нет в сумке")
-            kit = story_loadout(char,items,gear160=s.get("gear160") is True, preparation166=s.get("preparation166") is True)
+            kit = story_loadout(char,items,gear160=s.get("gear160") is True, preparation166=s.get("preparation166") is True, trait169=s.get("trait169") is True)
             start = battle.advance(battle.initial(),"start",kit,s["activeEnemy"])
             start.update(hp=char.hp,stamina=min(char.stamina,kit["stamina"]),
                          selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})

@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     enable_duo_balance159: bool = False
     enable_gear160: bool = False
     enable_peddler168: bool = True
+    enable_traits169: bool = True  # only new solo kits and departures
     enable_preparation166: bool = True  # only new boss expeditions with gear160; set false to stop rollout
     enable_chronicle158: bool = False
     enable_adventure164: bool = False

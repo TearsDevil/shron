@@ -36,8 +36,8 @@ import {Battle098,RidgeActor098,ridgePulses098,type Pulse098} from "../combat061
 import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
-type Battle={hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Battle={trait169_notice?:string;hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
+type Ridge={trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -175,7 +175,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
      :<RidgeHero126 look={ridgeLook126(b.hero,b.renderKit)} action={cue?.action} sequence={cue?.revision}
       reaction={cue?.pulses.find(x=>x.side==="hero")?.kind} result={b.status}
       fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/>}</>}
-     region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent}
+     region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent} traitNotice={b.trait169_notice}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
      hook="data-ridge-action" locked={busy||!!wolfAftermath||!!bellAftermath} working={busy}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void load()}>Сверить</button></>}
@@ -207,7 +207,8 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     remains={s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)}/>}
     outcome={<>{s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
      <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>)}
-     {s.decisionResult163&&<DecisionResult163 result={s.decisionResult163}/>}</>}
+     {s.decisionResult163&&<DecisionResult163 result={s.decisionResult163}/>}
+     {s.trait169_notice&&!s.decisionResult163?.text.includes(s.trait169_notice)&&!s.note?.includes(s.trait169_notice)&&<p className="trait169-proc" role="status">{s.trait169_notice}</p>}</>}
     weather={<div className="ridge-weather" aria-label="Условия на кряжу"><span>☀ Тепло <b>{s.weather.heat}/{s.weather.maxHeat}</b></span>
      {s.weather.sheltered&&<span>⌂ Под укрытием</span>}</div>}
     scene={<>{s.step==="watch"&&ridgeWatchArt&&<img className="story095-watch" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
@@ -257,6 +258,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         {!s.outcome&&s.step==="decision"&&<BattleReceipt153 receipt={{kind:"victory",enemyId:"deaf_bellringer"}} region="ridge" objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         {s.decisionResult163&&<DecisionResult163 result={s.decisionResult163}/>}
+     {s.trait169_notice&&!s.decisionResult163?.text.includes(s.trait169_notice)&&!s.note?.includes(s.trait169_notice)&&<p className="trait169-proc" role="status">{s.trait169_notice}</p>}
         {!s.outcome&&!s.decisionResult163&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
         {s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)} inline/>}
         <GearWarning160 warnings={s?.gearWarnings} onPrepare={!s?.away?openGearPrep160:undefined} disabled={busy}/>{actions}
