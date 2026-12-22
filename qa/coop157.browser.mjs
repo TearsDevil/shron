@@ -95,6 +95,12 @@ function choice(s){
  const own=s.heroes[s.heroIndex], other=s.heroes[1-s.heroIndex];
  if(!s.canAct.length)return;
  if(s.canAct.includes("aid")&&(other.down||other.hp<15))return "aid";
+ if(s.balance159===1&&s.intent==="heavy"){
+  if(own.hp<25||other.hp<25)return "defend";
+  return s.heroIndex===0?(s.canAct.includes("cover")?"cover":"defend"):
+    (s.canAct.includes("attack")?"attack":"defend");
+ }
+ if(s.balance159===1&&s.intent==="brace"&&s.phase===2&&s.heroIndex===0&&s.canAct.includes("distract"))return "distract";
  if(s.intent==="heavy")return s.canAct.includes("distract")&&own.hp>=25&&s.heroIndex===0?"distract":"defend";
  if(s.intent==="strike"&&own.hp<21)return "defend";
  return s.canAct.includes("attack")?"attack":"defend";
@@ -115,6 +121,10 @@ try{
   const offer=await invite(A,b.snapshot.me.id);
   assert.equal(offer.session.status,"invited");
   const started=await send(B,"accept");assert.equal(started.session.status,"active");
+  if(process.env.ENABLE_DUO_BALANCE159==="true"&&i===0){
+   assert.equal(started.session.balance159,1);
+   assert.ok(started.session.tacticalHint&&started.session.costs.attack>0);
+  }else if(i>0)assert.equal(started.session.balance159,undefined);
   await Promise.all([A,B].map(s=>s.page.locator('[data-coop157-status="active"]').waitFor()));
   for(const s of [A,B]){
    const b=await action(s,"attack").boundingBox();

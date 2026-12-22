@@ -136,6 +136,10 @@ async def present(db, char, row, *, include_peers=False):
         "canAct": duo157.available(battle, idx) if row["status"] == "active" and pending[idx] is None else [],
         "events": events, "deadline": row["expires_at"],
     }
+    if battle.get("balance159") == 1:
+        envelope["session"]["balance159"] = 1
+        envelope["session"]["costs"] = {a: duo157.action_cost(battle, idx, a) for a in duo157.ACTIONS}
+        envelope["session"]["tacticalHint"] = duo157.tactical_hint(battle, idx)
     return envelope
 
 async def read(db, char):
@@ -225,7 +229,7 @@ async def command(db, char, sid, round_no, action):
             _, _, foe = await eligible_pair(db, members, *ids)
             require(foe == row["foe"], "Схватка изменилась")
             heroes = [await coop_mire157.reserve(db, p, sid, foe) for p in ids]
-            data = {"battle": duo157.initial(foe, heroes), "pending": [None, None]}
+            data = {"battle": duo157.initial(foe, heroes, balance159=settings.enable_duo_balance159), "pending": [None, None]}
             row = await update(db, row, "active", data, 1, clock() + ROUND_SECONDS)
     else:
         pending, battle = data["pending"], data["battle"]

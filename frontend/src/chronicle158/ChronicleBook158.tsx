@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useId,useRef,useState} from "react";
 import {request} from "../api/client";
 import {Art157a} from "../art/Art157a";
 import {contentAsset147} from "../art/contentAssets147";
@@ -40,12 +40,41 @@ function uniq(rows:Entry[]){return [...new Map(rows.map(row=>[row.id,row])).valu
 function seen(key:string){try{return localStorage.getItem(key);}catch{return null;}}
 function remember(key:string,id:string){try{if(!seen(key)||isNew(id,seen(key)))localStorage.setItem(key,id);}catch{/* Private storage can be disabled. */}}
 
+function ChronicleSigil({kind,fallback,size=52}:{kind:string;fallback:React.ReactNode;size?:number}){
+ const [state,setState]=useState<"waiting"|"loaded"|"failed">("waiting");
+ if(state==="failed"||!shippedMarks158.includes(kind))return <>{fallback}</>;
+ return <span className="chron158-sigil-frame" style={{width:size,height:size}} aria-hidden="true">
+  {state!=="loaded"&&size>18&&<TrailContour095 name="note"/>}
+  <img alt="" className="chron158-sigil-art" width={size} height={size} loading="lazy" decoding="async"
+   style={{visibility:state==="loaded"?"visible":"hidden"}} src={contentAsset147("/assets/art158/"+kind+".webp")} onLoad={()=>setState("loaded")} onError={()=>setState("failed")}/>
+ </span>;
+}
 function Mark({kind}:{kind:Kind}){
  const reused=<Art157a name={kinds[kind]?.[1]??"10_note"} fallback={<TrailContour095 name="note"/>}/>;
- const [failed,setFailed]=useState(false);
- if(failed||!shippedMarks158.includes(kind))return reused;
- return <img alt="" className="chron158-sigil-art" width={52} height={52} loading="lazy" decoding="async"
-  src={contentAsset147("/assets/art158/"+kind+".webp")} onError={()=>setFailed(true)}/>;
+ return <ChronicleSigil key={kind} kind={kind} fallback={reused} size={43}/>;
+}
+function ChronicleFilter({value,options,onChange}:{value:Kind|"";options:Kind[];onChange:(value:Kind|"")=>void}){
+ const [open,setOpen]=useState(false),id=useId(),trigger=useRef<HTMLButtonElement>(null);
+ const label=value?kinds[value][0]:"Все записи";
+ const close=()=>{setOpen(false);trigger.current?.focus({preventScroll:true});};
+ const select=(kind:Kind|"")=>{onChange(kind);close();};
+ return <div className="chron158-filter" onKeyDown={e=>{
+    if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();close();}
+   }} onBlur={e=>{if(e.relatedTarget instanceof Node&&!e.currentTarget.contains(e.relatedTarget))setOpen(false);}}>
+  <span className="chron158-filter-label">Род событий</span>
+  <GameButton ref={trigger} className="chron158-filter-trigger" data-chron158-filter-trigger
+    aria-label={"Род событий: "+label} aria-expanded={open} aria-controls={open?id:undefined}
+    onClick={()=>setOpen(v=>!v)} icon={<TrailContour095 name="note"/>}>
+   <span className="chron158-filter-choice">{label}</span>
+   <span className="chron158-filter-arrow" aria-hidden="true"/>
+  </GameButton>
+  {open&&<div id={id} role="group" aria-label="Род событий" className="chron158-filter-options">
+    {(["",...options] as (Kind|"")[]).map(kind=><button type="button" className="chron158-filter-option" key={kind}
+      data-chron158-filter-kind={kind} aria-pressed={kind===value} onClick={()=>select(kind)}>
+      <span>{kind?kinds[kind][0]:"Все записи"}</span><span className="chron158-filter-selection" aria-hidden="true">{kind===value?"✓":""}</span>
+    </button>)}
+  </div>}
+ </div>;
 }
 function Portrait({actor}:{actor:Actor}){
  const preset=residentPreset(actor);
@@ -109,11 +138,9 @@ export default function ChronicleBook158(){
     }}>{label}</GameButton>)}
    </nav>
    <section ref={paper} className="chron158-paper" aria-label={bookmarks.find(([id])=>id===section)?.[1]}>
-    <label className="chron158-filter"><span>Род событий</span>
-      <select value={filter} onChange={e=>setFilter(e.target.value as Kind|"")}>
-       <option value="">Все записи</option>{input.map(k=><option key={k} value={k}>{kinds[k][0]}</option>)}
-      </select>
-    </label>
+    <ChronicleFilter key={section} value={filter} options={input} onChange={next=>{
+       setFilter(next);paper.current?.scrollTo(0,0);
+    }}/>
     {token&&hut&&me?<ChroniclePage key={key} token={token} hut={hut} me={me} section={section} filter={filter}
       sync={stamp} foreground={foreground} onProfile={setProfile} scroll={paper}/>:
       <p className="chron158-empty">Книга ещё не связана с твоей общиной.</p>}
@@ -199,7 +226,7 @@ function ChroniclePage({token,hut,me,section,filter,sync,foreground,onProfile,sc
    {page?.entries.map(e=><li key={e.id} className="chron158-entry" data-chron158-entry={e.id} data-kind={e.kind} data-great={e.landmark||undefined} data-new={isNew(e.id,openingSeen)||undefined}>
     <div className="chron158-mark" aria-hidden="true"><Mark key={e.kind} kind={e.kind}/></div>
     <div className="chron158-entry-copy">
-     <header><h3>{e.kind==="boss"&&e.subject?"Победа · "+e.subject:kinds[e.kind]?.[0]??"Запись"}</h3><time dateTime={e.createdAt}>{shortDate(e.createdAt)}</time></header>
+     <header><h3>{e.kind==="boss"&&e.subject?"Победа · "+e.subject:kinds[e.kind]?.[0]??"Запись"}</h3><time dateTime={e.createdAt}>{shortDate(e.createdAt)}{e.landmark&&<ChronicleSigil kind="legend" size={18} fallback={null}/>}</time></header>
      {isNew(e.id,openingSeen)&&<span className="chron158-fresh">Новая запись</span>}
      <p>{e.text}</p>
      {e.actors.length>0&&<div className="chron158-actors" aria-label="Участники">

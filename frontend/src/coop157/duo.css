@@ -79,3 +79,6 @@
 @media(max-width:340px){.duo157-vitals{padding-inline:6px}.duo157-vitals .ui096-meter{gap:3px}.duo157-intent{gap:4px;padding-inline:5px;font-size:11px}}
 .duo157 .ui096-control-icon>.art157a,.duo157-emblem>.art157a,.duo157-phase>.art157a{width:100%;height:100%}
 .duo157-phase>.art157a{width:17px;height:17px}
+
+.duo159-action-label{display:grid;justify-items:center;gap:1px}
+.duo159-action-label small{font-size:10px;color:#edca89;line-height:1}

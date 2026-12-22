@@ -34,7 +34,7 @@ async function auth(init){
 const headers=login=>({Authorization:"Bearer "+login.access_token});
 async function client(login,init,width,height){
  const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,
-  reducedMotion:"no-preference",});
+  reducedMotion:"no-preference",serviceWorkers:"block",});
  contexts.push(context);
  await context.route("https://telegram.org/**",r=>r.fulfill({body:""}));
  await context.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:""}));
@@ -78,16 +78,49 @@ try{
  assert.equal(denied.status(),404);
  const A=await client(a,init[0],320,568),B=await client(b,init[1],390,844);
  for(const s of [A,B]){
-  assert.equal(await s.page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/chronicle158?")).length),0);
+  assert.equal(await s.page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/chronicle158?")||e.name.includes("/art158/")).length),0);
   await s.page.locator('.hearth .home [data-chron158-open]').click();
   await book(s).waitFor();
   await list(s,"return").waitFor();
   assert.equal(await list(s).count(),4);
+  const icon=list(s,"return").locator('img.chron158-sigil-art').first();
+  await icon.scrollIntoViewIfNeeded();
+  await icon.waitFor({state:"visible"});
+  assert.match(await icon.getAttribute("src"),/\/assets\/by-content\/[0-9a-f]{24}\/assets\/art158\/return\.webp$/);
+  assert.equal(await icon.evaluate(i=>i.naturalWidth),128);
+  const seal=list(s,"return").locator("time img");
+  await seal.waitFor({state:"visible"});
+  assert.match(await seal.getAttribute("src"),/art158\/legend\.webp$/);
+
   for(const name of ["personal","history","great","fallen"]){
    const b=await tab(s,name).boundingBox();
    assert.ok(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.x+b.width<=s.width+1,JSON.stringify(b));
   }
   assert.equal(await s.page.evaluate(()=>document.documentElement.scrollWidth),s.width);
+  const trigger=book(s).locator('[data-chron158-filter-trigger]');
+  const choices=book(s).getByRole('group',{name:'Род событий'});
+  await trigger.tap();
+  assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+  await choices.waitFor();
+  assert.equal(await choices.locator('[data-chron158-filter-kind]').count(),12);
+  const bounds=await choices.boundingBox();
+  assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=s.width);
+  const targets=await choices.locator('button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+  assert.ok(targets.every(height=>height>=44),JSON.stringify(targets));
+  await shot(s,"filter-open");
+  await trigger.focus();await s.page.keyboard.press("Tab");
+  assert.equal(await choices.locator(':focus').getAttribute('data-chron158-filter-kind'),'');
+  await s.page.keyboard.press("Escape");
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+  assert.ok(await book(s).isVisible());
+  assert.equal(await trigger.evaluate(e=>document.activeElement===e),true);
+  await trigger.tap();await choices.locator('[data-chron158-filter-kind="death"]').tap();
+  await list(s,"death").waitFor();
+  assert.equal(await list(s).count(),1);
+  assert.match(await trigger.getAttribute("aria-label"),/Гибель/);
+  await shot(s,"filter-death");
+  await trigger.tap();await choices.locator('[data-chron158-filter-kind=""]').tap();
+  await list(s,"return").waitFor();assert.equal(await list(s).count(),4);
  }
  const put=async()=>await api.post("/qa-chronicle158/rescue/"+ids[1],{headers:headers(a)});
  const one=await put();assert.equal(one.status(),200,await one.text());assert.equal((await one.json()).created,true);
@@ -102,6 +135,14 @@ try{
   await shot(s,"great");
   await tab(s,"fallen").click();
   await list(s,"death").waitFor();assert.equal(await list(s).count(),2);
+  const filter=book(s).locator('[data-chron158-filter-trigger]');
+  await filter.tap();
+  assert.equal(await book(s).locator('[data-chron158-filter-kind]').count(),3);
+  assert.equal(await book(s).locator('[data-chron158-filter-kind="boss"]').count(),0);
+  await book(s).locator('[data-chron158-filter-kind="return"]').tap();
+  await list(s,"return").waitFor();assert.equal(await list(s).count(),1);
+  await filter.tap();await book(s).locator('[data-chron158-filter-kind=""]').tap();
+  await list(s,"death").waitFor();assert.equal(await list(s).count(),2);
   await shot(s,"fallen");
   await book(s).getByRole("button",{name:"Публичный профиль: Мирослава",exact:true}).first().click();
   const profile=s.page.getByRole("dialog",{name:"Публичный профиль"});
@@ -112,12 +153,14 @@ try{
   await personal.waitFor();await shot(s,"personal");
   await personal.locator('[data-chron158-open]').click();
   await list(s,"rescue").waitFor();assert.equal(await list(s,"rescue").count(),1);
+  if(s===B)await s.context.route("**/art158/return.webp",r=>r.abort());
   await s.page.reload({waitUntil:"domcontentloaded"});
   await s.page.locator('.hearth .home [data-chron158-open]').click();
   await list(s,"rescue").waitFor();assert.equal(await list(s,"rescue").count(),1);
+  if(s===B){await list(s,"return").scrollIntoViewIfNeeded();await list(s,"return").locator("[data-art157a]").waitFor();}
   assert.deepEqual(s.errors,[]);
  }
- console.log("Chronicle 158: two signed player sessions 320/390, same-hut WS, private cross-hut profile, 4 sections, reopen and no duplicates");
+ console.log("Chronicle 158: two signed player sessions 320/390, same-hut WS, private cross-hut profile, 4 sections, accessible artistic filter, reopen and no duplicates");
 }finally{
  for(const context of contexts)await context.close();
  await api.dispose();await browser.close();

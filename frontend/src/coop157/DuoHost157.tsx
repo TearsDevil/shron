@@ -71,7 +71,7 @@ export function DuoHost157(){
  const other=session.heroes.find((_,i)=>i!==session.heroIndex);
  const rescue=!!other?.down&&!other.defeated&&actions.includes("aid");
  const waiting=!session.partnerOnline||session.ownReady;
- let prompt:ReactNode=!session.partnerOnline?"Нет связи с напарником.":session.ownReady?"Ход принят. Ждём напарника.":rescue?"Напарника ещё можно спасти.":"Выбери действие.";
+ let prompt:ReactNode=!session.partnerOnline?"Нет связи с напарником.":session.ownReady?"Ход принят. Ждём напарника.":rescue?"Напарника ещё можно спасти.":session.tacticalHint||"Выбери действие.";
  let promptArt=!session.partnerOnline?"23_disconnect":session.ownReady?"21_wait":rescue?"14_rescue_window":undefined;
  if(retreat&&actions.includes("retreat")){prompt=<>Нажми «Отойти» снова. <button type="button" className="duo157-cancel" onClick={()=>setRetreat(false)}>Отмена</button></>;promptArt="10_retreat_together";}
  return <section className="duo157" role="dialog" aria-modal="true" aria-label="Совместный бой" data-coop157-status={session.status}>
@@ -90,10 +90,11 @@ export function DuoHost157(){
  {!!actions.length&&<footer className={live?"duo157-actions":"duo157-letter-actions"} aria-label="Действия в бою">{actions.map(action=>{
   const [asset,fallback]=action==="aid"&&rescue?["03_rescue","hand"] as const:actionArt[action];
   const label=action==="aid"&&rescue?"Спасти":labels[action];
+  const cost=session.costs?.[action];
   return <GameButton data-coop157-action={action} key={action} tone={action==="retreat"||action==="decline"?"danger":"quiet"}
-   aria-label={action==="retreat"&&retreat?"Подтвердить отступление":undefined}
+   aria-label={action==="retreat"&&retreat?"Подтвердить отступление":cost!==undefined?label+", силы: "+cost:undefined}
    aria-pressed={action==="retreat"?retreat:undefined} icon={emblem(asset,fallback)} disabled={busy}
-   onClick={()=>{if(action==="retreat"&&!retreat){setRetreat(true);return;}setRetreat(false);void commandCoop157(token,session,action)}}>{label}</GameButton>;
+   onClick={()=>{if(action==="retreat"&&!retreat){setRetreat(true);return;}setRetreat(false);void commandCoop157(token,session,action)}}>{cost!==undefined?<span className="duo159-action-label">{label}{cost>0&&<small>−{cost}</small>}</span>:label}</GameButton>;
  })}</footer>}
  {!pending&&!live&&<footer className="duo157-letter-actions"><GameButton data-coop157-continue icon={emblem("07_back","back")} onClick={()=>{hideCoop157();window.dispatchEvent(new Event("shron:duo157-finish"))}}>Продолжить</GameButton></footer>}
  </section>;

@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   signed-chronicle:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/158-chronicle'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/158-chronicle' || github.head_ref == 'feature/158-art067' || github.head_ref == 'feature/159-cost-of-error')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -29,6 +29,7 @@ jobs:
       LEGACY155_ENABLED: 'true'
       ENABLE_COOP156: 'true'
       ENABLE_COOP157: 'true'
+      ENABLE_DUO_BALANCE159: 'true'
       ENABLE_CHRONICLE158: 'true'
       BOT_TOKEN: '123456:LOCAL_TEST_BOT'
     steps:
@@ -50,7 +51,7 @@ jobs:
       - name: Test concurrent records, signed outcomes and compatibility
         run: |
           cd backend
-          pytest -q tests/test_chronicle158.py tests/test_duo157_engine.py tests/test_coop157_orchestration.py tests/test_sparks153_integration.py tests/test_coop156_integration.py
+          pytest -q tests/test_chronicle158.py tests/test_duo157_engine.py tests/test_duo159.py tests/test_coop157_orchestration.py tests/test_sparks153_integration.py tests/test_coop156_integration.py
       - name: Check both mobile clients over the live isolated socket
         run: |
           (cd frontend && npm ci && npm run build)

@@ -275,6 +275,17 @@ async def test_mire_preserves_equipped_armor_when_resuming_then_spends_only_sele
     v=await go(c,h,v,"cautious")
     v=await get(c,h)
     assert v["status"]=="active"
+    # Home-only commands must not change the inventory/equipment of an active
+    # expedition. Genuine selected supply use remains available via the hunt.
+    assert (await c.post("/crafting/equip", headers=h,
+                         json={"item_id":str(armor_id),"equip":False})).status_code == 409
+    assert (await c.post("/crafting/salvage", headers=h,
+                         json={"item_id":str(armor_id)})).status_code == 409
+    snapshot=(await c.get("/hut/snapshot", headers=h)).json()
+    rev=snapshot["hut"]["world_flags"].get("community_rev", 0)
+    assert (await c.post("/hut/community", headers=h,
+                         json={"code":"dry_branch","revision":rev})).status_code == 409
+
     # Taking an ordinary turn must not debit the armor as if it were a supply.
     v=await go(c,h,v,"attack")
     assert (await items_by_code(ss,who))["field_wrap"] == 2
@@ -283,3 +294,9 @@ async def test_mire_preserves_equipped_armor_when_resuming_then_spends_only_sele
     async with ss() as db:
         armor = await db.get(Item,armor_id)
         assert armor is not None and armor.quantity == 1 and armor.equipped_slot == "BODY"
+    v=await go(c,h,v,"retreat")
+    assert v["status"]=="retreated"
+    assert (await c.post("/crafting/equip", headers=h,
+                         json={"item_id":str(armor_id),"equip":False})).status_code == 200
+    assert (await c.post("/crafting/equip", headers=h,
+                         json={"item_id":str(armor_id),"equip":True})).status_code == 200

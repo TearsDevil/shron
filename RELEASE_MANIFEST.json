@@ -1,11 +1,11 @@
 {
-  "version": "0.8.7",
-  "name": "Летопись общины",
+  "version": "0.8.8",
+  "name": "Цена ошибки",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.6",
-  "baseline_candidate": "43c0627b6433c2ba17cbe5a61637c7531d58ea12",
-  "changes": "Общая летопись на основе подтверждённых действий, отдельные великие записи и исправление порядка совместных приглашений.",
+  "requires": "0.8.7",
+  "baseline_candidate": "cdecccf9cfb753a0d550d91e71f85ed1eb691558",
+  "changes": "Знаки и фильтр летописи, исправления общего ларя и домашнего ремесла, версионированная тактика совместного Гатейника.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -48,6 +48,20 @@
   "chronicle158": {
     "feature_flag": "ENABLE_CHRONICLE158",
     "historical_backfill": false,
-    "variant_count": 77
+    "variant_count": 77,
+    "art067": {
+      "manifest": "assets/art158/manifest.json",
+      "webp": 10,
+      "bytes": 64082,
+      "migration_required": false
+    }
+  },
+  "balance159": {
+    "feature_flag": "ENABLE_DUO_BALANCE159",
+    "scope": "new_story_gatekeeper_duo_sessions",
+    "flag_default": false,
+    "solo_unchanged": true,
+    "sparks_unchanged": true,
+    "migration_required": false
   }
 }

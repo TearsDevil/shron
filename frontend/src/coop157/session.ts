@@ -9,6 +9,7 @@ export type CoopSession = {
  id:string;status:"invited"|"active"|"victory"|"defeat"|"retreated"|"expired"|"declined"|"cancelled";
  round:number;foe:string;name:string;enemyHp:number;enemyMaxHp:number;phase:number;intent:string;heroIndex:number;
  heroes:Hero[];canAct:CoopAction[];ownReady:boolean;partnerOnline:boolean;role:"sender"|"recipient";
+ balance159?:1; costs?:Partial<Record<CoopAction,number>>; tacticalHint?:string;
  events:{type:string;actor?:number|"enemy";target?:number|"enemy";value?:number;action?:string}[];deadline:number;
 };
 type Envelope={enabled:boolean;session:CoopSession|null;peers?:{id:string;name:string}[]};
