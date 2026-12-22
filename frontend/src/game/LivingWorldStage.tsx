@@ -1,3 +1,5 @@
+import type {ButcheryState172} from "../ui/Butchery172";
+import "../ui/butchery172.css";
 import {HearthSigil171} from "../ui/Campaign171";
 import {art045} from "../sparks153/art045";
 import {contentAsset147} from "../art/contentAssets147.ts";
@@ -79,11 +81,12 @@ type Props = {
   guideHidden?:boolean; interactionDisabled?:boolean; covered:boolean; descending:boolean; chestOpen:boolean; fire?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; campaignElder171?:boolean; label?:string;
+  floor172?:ButcheryState172;floorTarget172?:string;onFloorGate172?:()=>void;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const [picked,pick]=React.useState<string>();
   const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
@@ -92,9 +95,10 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
   React.useEffect(()=>{if(picked&&!profile)pick(undefined);},[picked,profile]);
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
+  const butchery=room==="butchery_2";
   const [lidReady,setLidReady]=React.useState(false);
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
-  const layered=done&&!cellar;
+  const layered=done&&!cellar&&!butchery;
 
   const stove=fire==="prepared" || fire==="damaged" ? fire : "cold";
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
@@ -114,6 +118,18 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={contentAsset147(art+"effects/fire_0.png")} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
+  // Same feet/anchor projection and native y-order as the hero and neighbors.
+  // Art is composed from already published isolated objects; the backend
+  // owns exact collision polygons and movement endpoints.
+  const floorProp=(id:string,label:string,src:string,x:number,y:number,w:number,h:number,action:()=>void,depth=y,disabled=false,scale?:number)=>
+    <button type="button" className="fixture floor172-fixture" data-goal-fixture141={id} data-floor172-object={id}
+      data-floor172-target={floorTarget172===id||undefined} aria-label={label}
+      disabled={interactionDisabled||disabled} onClick={e=>{e.stopPropagation();action();}}
+      style={{...feet([x,y]),width:w/5.4+"%",height:h/9.6+"%",zIndex:depth}}>
+      <img className="floor172-prop" alt="" src={contentAsset147(src)} style={scale?{width:scale+"%",height:scale+"%",left:(100-scale)/2+"%",top:(100-scale)/2+"%"}:undefined} decoding="async"/>
+      <img className="floor172-pin" alt="" src="/assets/056/marker.png"/>
+      <span className="floor172-object-name" aria-hidden="true">{label}</span>
+    </button>;
   const host=visitors?.find(r=>r.id==="elder");
   const guest=(id:Resident124Id,name:string,marker:boolean,old=false)=>{
     const data=resident124Art[id];
@@ -128,13 +144,24 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} className={["hearth-scene",layered?"layered":"",cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={contentAsset147(cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
-    {cellar ? <>
+  return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} className={["hearth-scene",layered?"layered":"",butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+    <img className="layer" src={contentAsset147(butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
+    {butchery ? <>
+      {floorProp("up2","В Сырую клеть","/assets/056/stairs.png",422,620,87,78,()=>move("up2"))}
+      {floor172?.enabled&&<>
+        {floorProp("ledger172","Книга","/assets/041/book.webp",251,550,76,76,()=>move("floor172:inspect"),550,false,62)}
+        {floorProp("drying172","Сушильная полка","/assets/042/shelf.webp",164,678,95,125,()=>move("floor172:station:drying172"))}
+        {floorProp("vat172","Кожевенный стол","/assets/059/tanner.png",418,748,140,110,()=>move("floor172:station:vat172"))}
+        {floorProp("table172","Разделочный стол","/assets/041/bench.webp",145,769,144,130,()=>move("floor172:station:table172"))}
+        {floorProp("chest172","Общий ларь",chestOpen?"/assets/056/open.png":"/assets/056/chest.png",100,846,91,89,()=>{if(!chestOpen)move("floor172:chest");})}
+        <img className="floor172-occluder" src="/assets/041/lantern.webp" alt="" style={{...feet([344,575]),width:44/5.4+"%",height:55/9.6+"%",zIndex:575,transform:"translate(-50%,-100%)"}} decoding="async"/>
+      </>}
+    </> : cellar ? <>
       <img className="vault-arch" alt="" src={cellarArt.arch}/>
       <span className="forge-light" aria-hidden="true"/>
       {object("stairs",243,735,228,203)}
       {object("workbench",120.5,786,181,178)}
+      {done&&floor172?.enabled&&onFloorGate172&&floorProp("rune_door172",floor172.open&&floor172.eligible&&floor172.marked?"В погреб":"Каменная дверь",floor172.open?"/assets/0.3.0/objects/door_open.png":"/assets/0.3.0/objects/door_closed.png",floor172.open?469:453,683,floor172.open?184:155,95,onFloorGate172)}
     </> : <>
       {layered ? <>
         <img className="rafters" src="/assets/0511/rafters.webp" alt=""/>

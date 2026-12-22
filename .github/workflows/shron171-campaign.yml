@@ -28,6 +28,7 @@ jobs:
       ENABLE_RIDGE067: 'true'
       ENABLE_CHRONICLE158: 'true'
       ENABLE_NEEDS170: 'true'
+      ENABLE_FLOOR172: 'false'
       ENABLE_COOP156: 'true'
       ENABLE_COOP157: 'true'
       BOT_TOKEN: '123456:LOCAL_TEST_BOT'

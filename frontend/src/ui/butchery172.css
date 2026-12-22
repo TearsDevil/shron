@@ -1,0 +1,35 @@
+.floor172-window{max-width:430px;color:#f5e1b5}
+.floor172-window>p{font:15px/1.4 Georgia,serif;color:#f6e5c4;margin:8px 0}
+.floor172-window .ui096-heading-art svg{width:44px;height:44px;color:#e5ba75}
+.floor172-window>.ui096-button{width:100%;margin-top:5px;min-height:44px;white-space:normal;word-break:normal}
+.floor172-cost{display:grid;list-style:none;padding:0;gap:6px;margin:6px 0}
+.floor172-cost li{display:flex;align-items:center;justify-content:space-between;font:13px/1.3 system-ui,sans-serif;gap:6px;border-bottom:1px solid #a87d4b55;padding:5px 0}
+.floor172-cost li span{min-width:0}
+.floor172-note{border-left:2px solid #d5ab61;padding-left:6px}
+.hearth-scene.butchery172{background:#161310}
+.butchery172 .layer{object-fit:fill}
+.hearth .fixture.floor172-fixture{min-width:44px;min-height:44px;display:grid;align-items:end;justify-items:center;outline-offset:3px}
+.floor172-fixture .floor172-prop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill}
+.floor172-fixture .floor172-pin{position:absolute;width:24px;height:24px;object-fit:contain;bottom:2px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 1px 3px #100905)}
+.floor172-fixture .floor172-object-name{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:650 11px/1.12 Georgia,serif;color:#ffdd9b;white-space:nowrap;background:#21170dc9;border-radius:4px;padding:2px 4px;pointer-events:none}
+.hearth-scene[data-fire] button.floor172-fixture::after{display:none}
+.floor172-fixture:focus-visible{outline:2px solid #ffe4a3}
+.butchery172 .floor172-leaving{visibility:hidden}
+.floor172-fixture[data-floor172-target=true] .floor172-pin{filter:drop-shadow(0 0 6px #fbcb68)}
+.floor172-occluder{position:absolute;pointer-events:none;object-fit:fill}
+.hearth .floor172-footer-up{font-size:12px;min-height:44px}
+@media(max-width:350px){.floor172-window>p{font-size:14px}.floor172-fixture .floor172-object-name{font-size:10px}}
+.butchery172 .floor172-prop{filter:brightness(.83) drop-shadow(0 3px 4px #0e0805a8)}
+.butchery172 .floor172-occluder{filter:brightness(.83)}
+.butchery172 .floor172-fixture:active .floor172-prop{filter:brightness(1)}
+.workshop .floor172-fixture .floor172-prop{filter:brightness(.71) drop-shadow(0 3px 4px #0e0805a8)}
+/* Keep labels inside the pictured objects, not under higher-z foreground
+   furniture or in the bottom navigation gradient at 320px. */
+.butchery172 .floor172-fixture .floor172-object-name{max-width:145px;background:#1a110ce8;letter-spacing:0;font:650 11px/1.1 Georgia,serif;text-shadow:0 1px 2px #0f0903}
+.butchery172 [data-floor172-object=drying172] .floor172-object-name{bottom:73%;left:50%}
+.butchery172 [data-floor172-object=table172] .floor172-object-name{bottom:24%;left:50%}
+.butchery172 [data-floor172-object=vat172] .floor172-object-name{bottom:21%;left:50%}
+.butchery172 [data-floor172-object=chest172] .floor172-object-name{bottom:43%;left:53%}
+.butchery172 [data-floor172-object=up2] .floor172-object-name{bottom:69%;left:50%}
+.butchery172 [data-floor172-object=ledger172] .floor172-object-name{bottom:3%;left:50%}
+.workshop [data-floor172-object=rune_door172] .floor172-object-name{bottom:1%;left:50%}

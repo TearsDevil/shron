@@ -1,11 +1,11 @@
 {
-  "version": "0.8.21",
-  "name": "Последний очаг. Возвращение основного сюжета",
+  "version": "0.8.22",
+  "name": "Под половицами",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.20",
-  "baseline_candidate": "3e5fad6615ba57d082376756edf3bb71562eda81",
-  "changes": "Выделение основной кампании, восстановление сюжетной навигации и книги; ранее выпущенные механики сохранены.",
+  "requires": "0.8.21",
+  "baseline_candidate": "479caf90c91487560c2f7f09184bf5dc52fe5ef4",
+  "changes": "Физический Мясницкий погреб, продолжение расследования после Гатейника, три рабочие зоны и общий ларь; ранее выпущенные механики сохранены.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -206,5 +206,16 @@
       "docs/SHRON_FIVE_FLOORS.md",
       "docs/SHRON_FLOOR_2_ART_REQUIREMENTS.md"
     ]
+  },
+  "floor172": {
+    "flag": "ENABLE_FLOOR172",
+    "default": true,
+    "room": "butchery_2",
+    "migration_required": false,
+    "new_art": false,
+    "rollback": "0.8.21",
+    "evacuation": "disable flag before rollback",
+    "story_personal": true,
+    "shared_unlock": true
   }
 }

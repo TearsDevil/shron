@@ -12,6 +12,9 @@ from . import mastery, professions132
 DATA = json.loads((settings.game_data_dir / "workshop_125.json").read_text(encoding="utf-8"))
 RECIPES = DATA["recipes"]
 PRACTICE_RECIPES = professions132.recipes(RECIPES)
+# No new inventory or recipe engine: the existing provision batch service
+# also supports one material conversion at the newly accessible tannery.
+FLOOR172_RECIPES = {"floor172_tan_pelt": {"name": "Выделать волчью шкуру", "out": "rawhide_strap", "qty": 2, "cost": {"hunt_trophy_wolf_pelt": 1, "ash_dust": 1}, "floor172": "vat172"}}
 TROPHIES = {t.code: (foe, t.name) for foe, t in hunt_trophies088.TROPHIES.items()}
 GEAR = {ItemCategory.ARMOR, ItemCategory.WEAPON, ItemCategory.TOOL}
 PEOPLE = {"elder": "Борислав", "savvana": "Саввана", "velta": "Вельта"}
@@ -144,7 +147,16 @@ def name(cfg, code):
     return TROPHIES[code][1] if code in TROPHIES else cfg.get_material(code).name
 
 
-def book(char, cfg, level):
+def floor172_ingredients(items):
+    from app.domains.hut.stores import depositable
+    # Hunt trophies carry a canonical provenance marker; protected/custom
+    # quest objects, gear and noncanonical material stacks are not payments.
+    return [it for it in items if (it.template_code in TROPHIES and it.category == ItemCategory.QUEST
+                       and set((it.genetics or {}).keys()) <= {"custom_name", "huntTrophy", "huntRarity"})
+                       or (depositable(it) and it.rarity in {ItemRarity.COMMON, ItemRarity.TRASH})]
+
+
+def book(char, cfg, level, floor172_room=None):
     if char.onboarding_step < 5 or not level:
         return dict(recipes=[], materials={}, patches={}, salvage={})
     from app.domains.world import hunt087
@@ -156,15 +168,20 @@ def book(char, cfg, level):
             legacy_uses.setdefault(code, []).append(recipe.name)
     receipts = []
     hints = {}
-    for code, row in (RECIPES | PRACTICE_RECIPES).items():
-        out = cfg.recipes_riddles.recipes[row["out"]]
+    from app.domains.world import floor172
+    floor_available = floor172.can_use_station(char, floor172_room, "vat172")
+    for code, row in (RECIPES | PRACTICE_RECIPES | (FLOOR172_RECIPES if floor_available else {})).items():
+        material = cfg.get_material(row["out"]) if row.get("floor172") else None
+        out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
         if row.get("resident") and need and not any(held[k] for k in row["cost"] if k in TROPHIES):
             continue
-        mats = [dict(code=k, name=name(cfg, k), quantity=n, have=held[k]) for k,n in row["cost"].items()]
+        stock = counted(floor172_ingredients(char.items)) if material else held
+        mats = [dict(code=k, name=name(cfg, k), quantity=n, have=stock[k]) for k,n in row["cost"].items()]
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
-                             stats=out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
+                             stats={} if material else out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
+                             floor172=row.get("floor172"),
                              ready=not need and all(m["have"] >= m["quantity"] for m in mats)))
         if job := row.get("profession132"):
             xp = mastery.experience(char, job)
@@ -186,12 +203,24 @@ def book(char, cfg, level):
                 salvage={str(it.id): part for it in char.items if (part := recovered_component(it,cfg))})
 
 
-async def make(db, char, cfg, level, recipe_id):
-    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id)
+async def make(db, char, cfg, level, recipe_id, floor172_room=None):
+    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id)
     if not row:
         raise HTTPException(404, "Такого рецепта нет")
     if why := unlocked(char, row, level):
         raise HTTPException(409, why)
+    if station := row.get("floor172"):
+        from app.domains.world import floor172
+        if not floor172.can_use_station(char, floor172_room, station):
+            raise HTTPException(409, "Подойди к кожевенному столу в Мясницком погребе")
+        # Only authentic hunt trophies and ordinary canonical materials.
+        await spend(db, floor172_ingredients(char.items), row["cost"])
+        material = cfg.get_material(row["out"])
+        item = Item(owner_char_id=char.id, hut_id=char.hut_id, template_code=row["out"],
+                    category=ItemCategory.RESOURCE, quantity=row["qty"], durability=10, max_durability=10,
+                    quality_score=40, rarity=ItemRarity.COMMON, genetics={"custom_name": material.name})
+        db.add(item)
+        return [item]
     await spend(db, char.items, row["cost"])
     recipe = cfg.recipes_riddles.recipes[row["out"]]
     result = []

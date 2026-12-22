@@ -93,12 +93,12 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "genetics": genetics,
     }
 PUBLIC_APPEARANCE_FIELDS = frozenset({"customized", "preset", "hairstyle", "clothing", "headgear"})
-PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1"})
+PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2"})
 
 
 def resident_location(char: Character) -> tuple[str, bool, bool]:
     """Project the current shared-room presence; no coordinates outside the hut."""
-    from app.domains.world import hunt087, mire063, ridge067
+    from app.domains.world import floor172, hunt087, mire063, ridge067
 
     raw = char.narrative or {}
     shared = bool(raw.get("resident")) or char.onboarding_step >= 5
@@ -107,6 +107,10 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
         domain.away(raw) for domain in (hunt087, mire063, ridge067)
     )
     room = raw.get("room") or char.room_location
+    if room==floor172.ROOM and (not floor172.enabled() or not floor172.entitlement(raw)):
+        # Flag-off return projects the safe staircase even before the next
+        # own snapshot persists the relocation.
+        room="cellar_1"
     in_home = shared and room in PRESENCE_HUB_ROOMS and not on_road and status not in {"TUNNEL_NIGHT", "RAID"}
     return room, in_home, on_road
 
@@ -139,6 +143,10 @@ def serialize_character_public(
         izba = LIVING_IZBA_NAVMESH if in_home else DEFAULT_IZBA_NAVMESH
         if not izba.is_point_walkable((x*540, y*960)):
             x, y = 185/540, 765/960
+    if room == "butchery_2":
+        from app.domains.world.navigation_030 import DEFAULT_BUTCHERY_2_NAVMESH as room2
+        if not room2.is_point_walkable((x*540,y*960)):
+            sx,sy=room2.waypoints["wp_stairs"];x,y=sx/540,sy/960
     if room == "cellar_1":
         from app.domains.world.navigation_030 import DEFAULT_CELLAR_1_NAVMESH as cellar
         if not cellar.is_point_walkable((x*540, y*960)):
@@ -402,6 +410,7 @@ class HutService:
         from app.domains.hut.stores import allowance, bulk_deposit_totals
         from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
         from app.domains.hut import needs170
+        from app.domains.world import floor172
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
@@ -415,6 +424,7 @@ class HutService:
                 "day_number": server_day,
                 "msk_countdown": countdown,
                 "season_chapter": hut.season_chapter,
+                "floor172_enabled":floor172.enabled(),
                 "next_floor":next((f for f in floors if f["id"] not in {r.room_code for r in rooms if r.is_unlocked}),None),
                 "door_hp": hut.door_hp,
                 "door_max_hp": hut.door_max_hp,
@@ -629,6 +639,9 @@ class HutService:
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.onboarding_step < 4:
             raise HTTPException(409, "Сначала смастерите дубину")
+        from app.domains.world import floor172
+        if floor172.enabled() and target=="BUTCHERY" and char.onboarding_step>=5:
+            raise HTTPException(409,"Новый проход открывается через старую дверь после поручения Борислава.")
         nails = next(
             (it for it in char.items if it.template_code == "rusty_nails" and it.category == ItemCategory.RESOURCE),
             None,

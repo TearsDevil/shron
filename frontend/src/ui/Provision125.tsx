@@ -9,15 +9,15 @@ import {MaterialSource160,RecipeTracking160} from "./RecipeTracking160";
 import {finishTracked160} from "../workshop160/tracking";
 import {FavoriteButton160,type WorkshopReceipt160} from "./Workshop160";
 
-export function Provision125({book,disabled,lock,expanded=false,onResult,favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusRecipe}:{
+export function Provision125({book,disabled,lock,expanded=false,onResult,favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusRecipe,recipeIds}:{
  book:CraftingBook;disabled:boolean;lock:(v:boolean)=>void;expanded?:boolean;onResult?:(r:WorkshopReceipt160)=>void;
- favorites?:ReadonlySet<string>;toggleFavorite?:(key:string)=>void;favoriteOnly?:boolean;focusRecipe?:string;
+ favorites?:ReadonlySet<string>;toggleFavorite?:(key:string)=>void;favoriteOnly?:boolean;focusRecipe?:string;recipeIds?:readonly string[];
 }){
   const [picked,select]=useState(focusRecipe??"");
   const [confirm,setConfirm]=useState(false);
   const [receipt,setReceipt]=useState("");
   const pending=useRef(false);
-  const all=(book.workshop125?.recipes??[]).filter(r=>!favoriteOnly||favorites.has("supply:"+r.id));
+  const all=(book.workshop125?.recipes??[]).filter(r=>(recipeIds?recipeIds.includes(r.id):!r.floor172)&&(!favoriteOnly||favorites.has("supply:"+r.id)));
   const row=all.find(r=>r.id===picked)??all.find(r=>r.ready)??all[0];
   if(!row)return null;
   const trophies=row.cost.filter(i=>i.code.startsWith("hunt_trophy_"));
@@ -34,7 +34,7 @@ export function Provision125({book,disabled,lock,expanded=false,onResult,favorit
       const item=data.result.items[0];
       if(item){
         finishTracked160(data.snapshot.me.id,"supply:"+row.id);
-        setReceipt("В рюкзаке: "+item.name+" ×"+data.result.items.length);
+        setReceipt("В рюкзаке: "+item.name+" ×"+data.result.items.reduce((sum,it)=>sum+it.quantity,0));
         onResult?.({item,text:"Готово · в рюкзаке",kind:"herbs"});
       }
     }catch(e){s.showToast((e as Error).message)}
@@ -53,7 +53,7 @@ export function Provision125({book,disabled,lock,expanded=false,onResult,favorit
         </select>
       </label>
       <p><Goods code={row.output} name={row.outputName}/> ×{row.quantity}
-        {row.stats.heal?" · здоровье +"+row.stats.heal:row.stats.energy?" · силы +"+row.stats.energy:" · снимает яд"}
+        {row.stats.heal?" · здоровье +"+row.stats.heal:row.stats.energy?" · силы +"+row.stats.energy:row.floor172?" · материал для ремесла":" · снимает яд"}
       </p>
       <ul className="ingredients" aria-label="Материалы для припасов">
         {row.cost.map(i=><li key={i.code} data-missing={i.have<i.quantity}>

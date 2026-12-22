@@ -37,10 +37,10 @@ from app.bot.feedback151 import feedback_invite
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
 from app.core.static_assets import BuildAssets, client_cache_policy
-from app.core.database import engine
+from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
-from app.domains.world import mire063
+from app.domains.world import mire063, floor172
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -55,6 +55,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158:
         await ready()
     await game_data_manager.reload(trigger="startup")
+    if not settings.enable_floor172 and settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await floor172.evacuate_all(db)
     if settings.game_data_auto_watch:
         await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
     if settings.app_env.lower() == "production" and settings.bot_token:
@@ -73,7 +76,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.21",
+    version="0.8.22",
     lifespan=lifespan,
 )
 
@@ -174,6 +177,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "preparation166": settings.enable_gear160 and settings.enable_preparation166,
         "peddler168": settings.enable_peddler168,
         "needs170": needs170.enabled(),
+        "floor172": settings.enable_floor172,
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
