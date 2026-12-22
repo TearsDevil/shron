@@ -11,8 +11,14 @@ def restore(char):
     # without claiming that they actually played the current first-night scene.
     existing_resident = ((getattr(char,"onboarding_step",0) or 0) >= 5 and
                          (not (raw.keys() - {"_combat061"}) or raw.get("resident")))
-    if "first_night_survived" not in state.server_flags and (
-            state.chapter_completed or existing_resident):
+    # A modern narrative record has its own explicit first-night gate. Never
+    # infer that gate from chapter_completed/resident/aggregate stage numbers.
+    legacy_record = "narrative" not in raw and (
+        raw.get("onboarding_completed") is True or existing_resident)
+    migrated_record = state.chapter_completed and any(
+        isinstance(row, dict) and row.get("event") == "MIGRATED_FROM_020"
+        for row in state.chronicle)
+    if "first_night_survived" not in state.server_flags and (legacy_record or migrated_record):
         state.server_flags.add("legacy_prologue_access171")
     return state
 

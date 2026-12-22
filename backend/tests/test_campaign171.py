@@ -194,3 +194,29 @@ def test_pending_mire_receipt_does_not_replace_already_open_ridge_route():
     raw[ridge067.KEY].update(step="complete",away=False,rewardGranted=True)
     book=view(raw)
     assert not book["complete"] and book["goal"]["id"]=="mire_claim"
+
+
+def test_modern_completed_resident_does_not_infer_missing_night_flag():
+    raw={"version":"0.3.0","resident":True,"road_count":1,"narrative":{
+        "chapter_completed":True,"active_stage":8,
+        "completed_stages":list(range(1,9)),"server_flags":[]}}
+    char=SimpleNamespace(id="modern",narrative=raw,onboarding_step=5)
+    before=deepcopy(raw)
+    st=restore(char)
+    assert st.chapter_completed
+    assert "legacy_prologue_access171" not in st.server_flags
+    assert not mire060.eligible(raw,st.server_flags)
+    book=view(raw,st)
+    assert book["goal"] is None and not book["complete"] and "нет подтверждённого" in book["blocked"]
+    assert raw==before
+
+
+def test_recorded_020_migration_preserves_access_after_serialization():
+    raw={"version":"0.3.0","resident":True,"road_count":1,"narrative":{
+        "chapter_completed":True,"active_stage":8,
+        "completed_stages":list(range(1,9)),"server_flags":[],
+        "chronicle":[{"event":"MIGRATED_FROM_020","note":"Странник уже освоился в избе до Чёрного Мора."}]}}
+    st=restore(SimpleNamespace(id="old",narrative=raw,onboarding_step=5))
+    assert "first_night_survived" not in st.server_flags
+    assert "legacy_prologue_access171" in st.server_flags
+    assert mire060.eligible(raw,st.server_flags)

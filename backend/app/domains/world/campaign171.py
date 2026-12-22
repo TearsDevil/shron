@@ -190,7 +190,8 @@ def _ridge_goal(raw, ridge, ridge_open):
 def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=False, biography=()):
     flags = set(st.server_flags)
     legacy = "legacy_prologue_access171" in flags
-    legacy_archive = legacy and raw.get("version")!="0.3.0"
+    legacy_archive = legacy and (raw.get("version")!="0.3.0" or any(
+        isinstance(row,dict) and row.get("event")=="MIGRATED_FROM_020" for row in st.chronicle))
     hearth_checks = [n in st.completed_stages and not legacy_archive for n in range(1,9)]
     prelude = raw.get(mire060.KEY) or {}
     mire = raw.get(mire063.KEY) or {}

@@ -67,7 +67,7 @@ jobs:
         run: |
           (cd backend && pip install . && alembic upgrade head)
           psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
-          (cd backend && pytest -q tests/test_campaign171.py tests/test_mire145.py tests/test_map163.py tests/test_needs170.py tests/test_chronicle097.py tests/test_mire122.py tests/test_ridge122_progression.py)
+          (cd backend && pytest -q tests/test_campaign171.py tests/test_mire060.py tests/test_mire145.py tests/test_map163.py tests/test_needs170.py tests/test_chronicle097.py tests/test_mire122.py tests/test_ridge122_progression.py)
       - name: Build and verify signed campaign navigation
         run: |
           (cd frontend && npm ci && npm run build)
