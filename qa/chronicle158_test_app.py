@@ -24,3 +24,15 @@ async def proof_rescue(partner_id: UUID, user_id: UUID = UserId, db: AsyncSessio
     created = await chronicle158.record(db,"rescue",[me,other],"qa-rescue",landmark="rescue")
     await db.commit()
     return {"created":created}
+
+
+@app.post("/qa-chronicle162/bellringer/{partner_id}")
+async def proof_bellringer(partner_id: UUID, user_id: UUID = UserId, db: AsyncSession = Database):
+    """Only on the isolated signed stand: project a confirmed-type fixture record."""
+    me = await load_character(db,user_id)
+    other = await db.get(Character,partner_id)
+    if not other or other.hut_id != me.hut_id or other.id == me.id:
+        raise HTTPException(404)
+    created = await chronicle158.record(db,"boss",[me,other],"qa-bellringer162",landmark="boss:deaf_bellringer")
+    await db.commit()
+    return {"created":created}

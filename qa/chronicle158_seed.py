@@ -41,6 +41,10 @@ async def run():
             await chronicle158.record(db,"boss",[a,b],"qa-boss",landmark="boss:story_gatekeeper")
             await chronicle158.record(db,"death",[b],"qa-death")
             await chronicle158.record(db,"return",[b],"qa-return",landmark="return")
+        elif mode=="recognize162":
+            # Only disposable stand characters: A has previously met both bosses.
+            cs[0].bestiary084={"story_gatekeeper":{"encounters":1,"wins":1},
+                                 "deaf_bellringer":{"encounters":1,"wins":1}}
         else:
             assert False,mode
         await db.commit()

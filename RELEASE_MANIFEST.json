@@ -1,11 +1,11 @@
 {
-  "version": "0.8.11",
-  "name": "Искусство ремесла",
+  "version": "0.8.12",
+  "name": "Живая летопись",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.10",
-  "baseline_candidate": "55d08d4a9fc26d673c46a39a00d611c179d7edac",
-  "changes": "Прогрессивное раскрытие мастерской, точные советы и сравнение экипировки, мотивация после боя.",
+  "requires": "0.8.11",
+  "baseline_candidate": "a327ef3ab606ec07073994cdb0bc68b39ad93107",
+  "changes": "Художественные миниатюры подтверждённых событий, живая книга и подробная запись великих событий; прежняя история и фильтры сохранены.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -94,5 +94,14 @@
       "160_wolf_coat"
     ],
     "originals_published": false
+  },
+  "art162": {
+    "pack": "SHR-ART-067",
+    "manifest": "assets/162-chronicle/manifest.json",
+    "webp": 6,
+    "bytes": 337158,
+    "originals_published": false,
+    "reserved": 14,
+    "migration_required": false
   }
 }
