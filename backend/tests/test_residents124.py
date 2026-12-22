@@ -104,19 +104,20 @@ def test_residents_are_local_to_completed_tutorial_safe_hut(done, room, active, 
 
 @pytest.mark.asyncio
 async def test_real_route_checks_same_revision_and_hut_state(monkeypatch):
-    hero = SimpleNamespace(narrative={}, status=CharacterStatus.IDLE)
+    hero = SimpleNamespace(narrative={}, status=CharacterStatus.IDLE, room_location="izba", onboarding_step=5)
     home = {"done": True, "room": "izba", "position": [185, 765], "edge": None}
     db = SimpleNamespace(get_bind=lambda: SimpleNamespace(url=None), commit=AsyncMock())
     load = AsyncMock(return_value=hero)
     monkeypatch.setattr(router, "load_character", load)
     monkeypatch.setattr(router, "restore", lambda _hero: SimpleNamespace(prologue_space=None))
-    monkeypatch.setattr(router, "view", lambda *_args: {**home, "revision": hero.narrative.get("revision", 0)})
+    monkeypatch.setattr(router.floor172, "public", AsyncMock(return_value={"enabled": True, "eligible": False}))
+    monkeypatch.setattr(router, "view", lambda *_args, **_kwargs: {**home, "revision": hero.narrative.get("revision", 0)})
     body = Command(revision=0, action=act("elder", "intro", "listen"))
     assert (await router.command(body, user_id="fixture", db=db))["revision"] == 1
     assert (await router.command(body, user_id="fixture", db=db))["revision"] == 1
     assert db.commit.await_count == 1
     assert all(call.kwargs == {"lock": True} for call in load.await_args_list)
-    home["room"] = "cellar_1"
+    home["room"] = hero.room_location = "cellar_1"
     with pytest.raises(HTTPException) as error:
         await router.command(Command(revision=1, action=act("elder", "errand", "private")), user_id="fixture", db=db)
     assert error.value.status_code == 409 and db.commit.await_count == 1
