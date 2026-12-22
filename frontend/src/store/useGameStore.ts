@@ -206,6 +206,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         if(wsInstance!==ws)return;
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
         if(msg.type==="PONG"){stopPong();return;}
+        if(msg.type==="needs170:update"){if(isForeground136()){window.dispatchEvent(new Event("shron:needs170:update"));void refresh();}else missed=true;return;}
         if(msg.type==="chronicle158:update"){if(isForeground136())window.dispatchEvent(new Event("shron:chronicle158:update"));return;}
         if(msg.type==="coop157:update"){if(isForeground136())void refreshCoop157(token,false,true);return;}
         if(msg.type==="coop156:update"){if(isForeground136())void refreshCoop156(token,false,true);return;}

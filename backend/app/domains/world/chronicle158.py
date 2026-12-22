@@ -56,7 +56,7 @@ def _discard(session: Session) -> None:
 
 
 async def record(db: AsyncSession, kind: str, actors: Sequence[Character], source: str, *,
-                 landmark: str | None = None, subject: str | None = None) -> bool:
+                 landmark: str | None = None, subject: str | None = None, _settlement_prose: str | None = None) -> bool:
     """Write from a successful action before committing that action. No raw action text."""
     if not settings.enable_chronicle158:
         return False
@@ -93,7 +93,8 @@ async def record(db: AsyncSession, kind: str, actors: Sequence[Character], sourc
         p["landmark"] = None
     count = int(row["tallies"].get(kind, 0))
     # Do not publish native boss/region/item/choice IDs or arbitrary subject fields.
-    inscription = line(kind, count % len(LINES[kind]), [a["name"] for a in stamps], stamps[0]["gender"] or "", None)
+    inscription = (_settlement_prose if _settlement_prose is not None else
+                   line(kind, count % len(LINES[kind]), [a["name"] for a in stamps], stamps[0]["gender"] or "", None))
     p.update(id=row["head"] + 1, inscription=inscription, actors=json.dumps(stamps),
              tallies=json.dumps({**row["tallies"], kind:count + 1}))
     await db.execute(text("""
@@ -105,6 +106,17 @@ async def record(db: AsyncSession, kind: str, actors: Sequence[Character], sourc
     """), p)
     db.info.setdefault(_NOTIFY,set()).add(hut)
     return True
+
+
+async def record_settlement(db, actors, source, prose):
+    """Server-authored settlement entry; reuse discovery kind and stable ledger.
+
+    No schema change or arbitrary client prose. All callers construct text from
+    the trusted fixed catalogue and measured result.
+    """
+    if not re.fullmatch(r"needs170:[0-9a-f-]{36}:(?:start|half|finish)", source):
+        raise ValueError("Invalid settlement chronicle source")
+    return await record(db,"discovery",actors,source,_settlement_prose=prose)
 
 
 async def page(db: AsyncSession, char: Character, section: str, kind: str | None, before: int | None) -> dict:

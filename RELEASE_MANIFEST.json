@@ -1,11 +1,11 @@
 {
-  "version": "0.8.19",
-  "name": "Вещи с характером",
+  "version": "0.8.20",
+  "name": "Общая беда",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.18",
-  "baseline_candidate": "4f1b8d8d365d4767bde5d8cb94687a999424f17d",
-  "changes": "Фиксированные индивидуальные свойства существующих вариантов экипировки.",
+  "requires": "0.8.19",
+  "baseline_candidate": "a46aa520ea8ad59fe61257acfd7f781082b7b8cc",
+  "changes": "Совместные потребности поселения и добровольный вклад.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -179,5 +179,20 @@
     "existing_item_rows_unchanged": true,
     "migration_required": false,
     "new_art": false
+  },
+  "needs170": {
+    "flag": "ENABLE_NEEDS170",
+    "requires": [
+      "ENABLE_CHRONICLE158"
+    ],
+    "default": true,
+    "events": 8,
+    "capacity": 10,
+    "duration_hours": 48,
+    "calm_hours": 48,
+    "migration_required": false,
+    "storage": "existing hut world_flags / personal biography / existing chronicle",
+    "new_art": false,
+    "currency": false
   }
 }

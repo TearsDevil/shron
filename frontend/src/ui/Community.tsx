@@ -11,6 +11,7 @@ import {Goods,itemName} from "./Artwork";
 import {residentPreset} from "../community152/presence";
 import {contentAsset147} from "../art/contentAssets147";
 import {HutFold} from "./HutPanels";
+import {CommunityNeeds170} from "./CommunityNeeds170";
 import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
 import "../styles/community097.css";
@@ -52,6 +53,7 @@ export function CommunityModal(){
     ].map(([label,art],i)=><GameButton className="council-marker" key={i} aria-pressed={tab===i}
       onClick={()=>pick(i)}><img src={art} alt=""/><span>{label}</span></GameButton>)}</div>
     {tab===0 && <>
+      <CommunityNeeds170/>
       <section className="hut-residents">
       <div className="hut-section-heading"><h3>Жители</h3><span className="hut-chip">На связи · {here}</span>
         {aid>0&&<span className="hut-chip hut-danger">Нужна помощь · {aid}</span>}</div>

@@ -597,6 +597,8 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             char.has_chill = False
         if action in BED_ACTIONS:
             bed_rest_action(char, raw, now, action)
+            from app.domains.hut import needs170
+            needs170.apply_nap(house,char,raw,needs170.now(),action)
         elif action.startswith("mire:"):
             from app.domains.world import mire060
             check(mire060.eligible(raw, story_flags), "Сначала заверши первую дорогу")

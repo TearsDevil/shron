@@ -134,6 +134,14 @@ export interface PeddlerOffer168 {
   owned?: number; description?: string; purpose?: string; rarity?: string;
   item?: {category?: ItemCategory; slot?: string | null; stats?: Record<string,number>; rarity?: string; art_code?: string; durability?: number; description?: string; purpose?: string; trait169?: Trait169};
 }
+export interface NeedState170 {
+  enabled:boolean;
+  event:null|{id:string;code:string;title:string;description:string;cause:string;npc:string;npcLine:string;status:"active"|"success"|"partial"|"failed";deadline:number;
+    needs:{code:string;name:string;target:number;collected:number;owned:number;mine:number}[];
+    participants:{id:string;name:string;quantity:number}[];myContribution:number;activeCount:number;
+    successText:string;partialText:string;failureText:string;reward:{eligible:boolean;claimed:boolean;text:string};effect:null|{text:string;until:number}};
+  nextAt:number|null;serverTime:number;canContribute:boolean;reason:string;pendingRewards?:{eventId:string;title:string;text:string}[];
+}
 export interface HutState {
   id: string;
   name: string;
@@ -147,6 +155,7 @@ export interface HutState {
   shared_storage: Record<string, number>;
   bulk_deposit_materials?: Record<string,number>;
   peddler_stock: Record<string, PeddlerOffer168>;
+  needs170?: {enabled?:boolean;active:boolean;title:string|null;id?:string|null;remaining?:Record<string,number>};
   msk_countdown?: string;
   next_floor?:{name:string;cost:Record<string,number>};
   allowance?:{reserve:number;available:number;reason:string;day:string};

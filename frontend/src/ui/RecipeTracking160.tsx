@@ -12,7 +12,7 @@ export function RecipeTracking160({recipeId,name,needs}:{recipeId:string;name:st
  const tracked=useTrackedRecipe160();
  if(!viewer||!needs.length)return null;
  const active=tracked?.recipeId===recipeId;
- const trade=recipeId.startsWith("trade168:");
+ const trade=recipeId.startsWith("trade168:")||recipeId.startsWith("needs170:");
  return <GameButton className="recipe160-track-button" type="button" aria-pressed={active}
   data-recipe-track160={recipeId} icon={<TravelIcon name="map"/>}
   onClick={()=>trackRecipe160(viewer,active?null:{recipeId,name,needs})}>
@@ -76,12 +76,12 @@ export function MaterialSource160({code,initiallyOpen=false}:{code:string;initia
  </details>;
 }
 export function RecipeGoal160({tracked,collected,quantity,complete,disabled,onFollow}:{tracked:TrackedRecipe160;collected:number;quantity:number;complete:boolean;disabled:boolean;onFollow:()=>void}){
- const trade=tracked.recipeId.startsWith("trade168:");
+ const trade=tracked.recipeId.startsWith("trade168:"),community=tracked.recipeId.startsWith("needs170:");
  return <button type="button" className="recipe160-goal" data-recipe-goal160={tracked.recipeId} disabled={disabled}
-   aria-label={complete?(trade?"Материалы собраны. К коробейнику: ":"Материалы собраны. К верстаку: ")+tracked.name:(trade?"Сбор для обмена ":"Сбор для рецепта ")+tracked.name+" "+collected+" из "+quantity}
+   aria-label={complete?(community?"Материалы собраны. К общине: ":trade?"Материалы собраны. К коробейнику: ":"Материалы собраны. К верстаку: ")+tracked.name:(community?"Сбор для общины ":trade?"Сбор для обмена ":"Сбор для рецепта ")+tracked.name+" "+collected+" из "+quantity}
    onClick={onFollow}>
    <TravelIcon name="map"/>
-   <span><small>{complete?(trade?"Материалы собраны · К коробейнику":"Материалы собраны · К верстаку"):(trade?"Сбор для обмена · ":"Сбор для рецепта · ")+collected+"/"+quantity}</small><strong>{tracked.name}</strong></span>
+   <span><small>{complete?(community?"Материалы собраны · К общине":trade?"Материалы собраны · К коробейнику":"Материалы собраны · К верстаку"):(community?"Сбор для общины · ":trade?"Сбор для обмена · ":"Сбор для рецепта · ")+collected+"/"+quantity}</small><strong>{tracked.name}</strong></span>
    <span aria-hidden="true">›</span>
  </button>;
 }
