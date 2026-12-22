@@ -1,6 +1,6 @@
 import type {Adventure164Record} from "./Adventure164Chronicle";
 import type {MireChapter145} from "../mire063/api";
-import type {Objective141} from "./objective141";
+import type {Objective141,Campaign171} from "./objective141";
 import {useSyncExternalStore} from "react";
 
 export type MarshPoint146={id:string;title:string;body:string};
@@ -16,7 +16,7 @@ export type ChronicleProjection097={
   objective:"return"|"travelling"|"ridge_resume"|"mire_resume"|"ridge_report"|"mire_report"|"mire_claim"|
     "recover"|"ridge"|"mire"|"mire_talk"|"mire_legacy"|"forest"|"free";
 };
-type Reader={viewer:string;projection:ChronicleProjection097;finished:string[];last?:string;place?:string; navigation?:Objective141;followGoal?:()=>void};
+type Reader={viewer:string;projection:ChronicleProjection097;finished:string[];last?:string;place?:string; navigation?:Objective141;followGoal?:()=>void;campaign171?:Campaign171;campaignAway171?:boolean};
 let read:Reader|undefined;
 const listeners=new Set<()=>void>();
 const subscribe=(commit:()=>void)=>{listeners.add(commit);return ()=>{listeners.delete(commit);};};

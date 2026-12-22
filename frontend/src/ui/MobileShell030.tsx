@@ -11,9 +11,10 @@ import {exchange143,fighting143,type Exchange143} from "../combat061/firstSkirmi
 import {compactDialogue142,readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
 import {Goal141} from "./Goal141";
+import {requestCampaign171} from "./campaignIntent171";
 import {RecipeGoal160} from "./RecipeTracking160";
 import {publishAdmission160,useTrackingProgress160} from "../workshop160/tracking";
-import {objective141} from "./objective141";
+import {objective141,campaignObjective171,type Campaign171} from "./objective141";
 import {confirmedDeparture137,confirmsDeparture137,isDeparture137,markTravel137} from "../lifecycle/departure137";
 import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
@@ -100,6 +101,7 @@ type Story = {
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
+  campaign171?:Campaign171;
   chronicleBook?:ChronicleProjection097; roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
@@ -129,7 +131,25 @@ export function MobileShell030() {
     ?state?.action==="stove_inspected"?{id:"skip_stove_inspection142",target:"chest",label:"Взять лучину из сундука"}:
       state?.action==="workbench_inspected"?{id:"skip_bench_inspection142",target:"workbench",label:"Смастерить суковатую дубину"}:undefined
     :undefined;
-  const goal=objective141(concise&&state?{...state,action:concise.id,target:concise.target,label:concise.label}:state);
+  const goalFacts=concise&&state?{...state,action:concise.id,target:concise.target,label:concise.label}:state;
+  const localGoal=objective141(goalFacts);
+  const campaign=state?.campaign171;
+  const goal=campaign?campaignObjective171(goalFacts):localGoal;
+  // A local road or room provides actionable navigation without replacing
+  // the campaign's canonical objective in the book or on the map.
+  const followable=goal&&(state?.edge||state?.room==="cellar_1"?localGoal:goal);
+  const storyMapId=goal?.mapId??(goal&&goal.kind!=="trail"?"shelter":undefined);
+  const campaignSeen=useRef<{chapter:number;done:number}>();
+  const [campaignNews,setCampaignNews]=useState<string>();
+  useEffect(()=>{
+    if(!campaign)return;
+    const previous=campaignSeen.current, current={chapter:campaign.chapter.number,done:campaign.progress.done};
+    campaignSeen.current=current;
+    if(previous&&(current.chapter>previous.chapter||current.chapter===previous.chapter&&current.done>previous.done)){
+      setCampaignNews(current.chapter>previous.chapter?"Открыта новая глава":campaign.steps.at(-1)?.title??"Новый этап завершён");
+    }
+  },[campaign]);
+  const openCampaign=()=>{setCampaignNews(undefined);requestCampaign171(player.id);store().setActiveModal("CHRONICLE");};
   const toggleGuide=()=>{writeGuide142(player.id,!guideOff);setGuideOff(!guideOff);};
   function interactStory(){
     if(opening)void command("approach_stove142");
@@ -141,12 +161,12 @@ export function MobileShell030() {
   const conditions=useWorld130(token,state?.world130);
   const foreground=useForeground136();
   useEffect(()=>{
-    if(state?.chronicleBook){
-      publishChronicle097({viewer:player.id,projection:state.chronicleBook,finished:state.roads?.finished??[],
-        last:state.roads?.last,place:state.edge?.title,navigation:objective141(state),followGoal:()=>latestFollowGoal.current()});
+    if(state&&(state.chronicleBook||state.campaign171)){
+      publishChronicle097({viewer:player.id,projection:state.chronicleBook??{chapters:[],objective:"free"},finished:state.roads?.finished??[],
+        campaign171:state.campaign171,campaignAway171:!!state.edge,last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
     }else publishChronicle097(undefined);
     return ()=>publishChronicle097(undefined);
-  },[player.id,state]);
+  },[player.id,state,guideOff]);
   const [worldMapOpen,setWorldMapOpen]=useState(false);
   const [worldMapMounted,mountWorldMap]=useState(false);
   const [readOnlyJourneyMap,setReadOnlyJourneyMap]=useState(false);
@@ -662,7 +682,8 @@ export function MobileShell030() {
     });
   }
   latestFollowGoal.current=()=>{
-    if(!goal||busy||walking)return;
+    if(!followable||busy||walking)return;
+    const goal=followable;
     switch(goal.kind){
      case "map":openWorldMap(goal.mapId);break;
      case "elder":showMireTalk(true);break;
@@ -720,11 +741,11 @@ export function MobileShell030() {
     destinations.push({id:trail.id,title:"Заросшая опушка",label:trail.label,
       point:{x:trail.x,y:trail.y,object:trail.art},image:trail.cardArt,intro:trail.short,
       details:["Осмотри телегу старосты. Если дорога опасна, проверь межевой камень."],
-      goal:true,side:true,via:trail.via,primary:primary("depart-first142","Выйти на опушку",()=>void command("depart"))});
+      goal:storyMapId===trail.id,side:true,via:trail.via,primary:primary("depart-first142","Выйти на опушку",()=>void command("depart"))});
   }
   if(worldMapOpen && state && roads) {
     const suggested=recommendedRegion(roads.regions,roads.completed);
-    const storyPoint=goal?.mapId;
+    const storyPoint=storyMapId;
     for(const area of ["mire","ridge"] as const){
       const art=world093StoryArt[area];
       const open=area==="mire"?!!state.mireStory?.canOpen:!!state.ridgeStory?.canOpen;
@@ -795,7 +816,7 @@ export function MobileShell030() {
   const journeyMap:JourneyMap163|undefined=readOnlyJourneyMap&&journeyRegion&&state?.edge?{
     currentId:journeyRegion,region:state.edge.title??routeArt163(journeyRegion)?.label??"Текущий поход",
     visited:state.edge.visited,mapVisited163:state.edge.mapVisited163,paths:state.edge.paths,landmarks:state.edge.marsh146?.points,
-    event:state.edge.event,goal,bag:state.edge.bag,
+    event:state.edge.event,goal:localGoal,bag:state.edge.bag,
     progress:!state.edge.mire&&state.edge.limit&&state.edge.solved!==undefined?{value:state.edge.solved,max:state.edge.limit}:undefined
   }:undefined;
   if(worldMapOpen&&journeyMap){
@@ -826,7 +847,7 @@ export function MobileShell030() {
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
       <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
-        storyGoal={goal?.mapId} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
+        storyGoal={storyMapId} storyObjective={goal} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         trackedStops={gathering160.stops}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         prepareGear={prepareGear}
@@ -873,6 +894,7 @@ export function MobileShell030() {
         if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
         else openResident(id);
       }:undefined}
+      campaignElder171={goal?.kind==="elder"}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
@@ -888,8 +910,8 @@ export function MobileShell030() {
         {state&&<SparksHud cabin={state.room==="izba"&&!state.edge}/>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>{setKitView(undefined);read(!journal)}}>{journal?"Назад":"Летопись"}</button>}
-      {goal&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
-        <Goal141 goal={goal} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
+      {(goal||campaign)&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
+        <Goal141 goal={goal} campaign={campaign} announcement={campaignNews} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
       {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
         <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
           complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}
@@ -928,7 +950,7 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 onJourneyMap={journeyRegion?()=>openWorldMap(journeyRegion,true):undefined} onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={goal} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 onJourneyMap={journeyRegion?()=>openWorldMap(journeyRegion,true):undefined} onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={localGoal} campaign={campaign} onCampaign={openCampaign} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}

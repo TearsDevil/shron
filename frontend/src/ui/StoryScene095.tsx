@@ -1,19 +1,22 @@
+import {CampaignBook171,HearthSigil171} from "./Campaign171";
+import type {Campaign171} from "./objective141";
 import {SparksHud} from "../sparks153/SparksHud";
 import {useEffect,useRef,useState,type ReactNode,type SyntheticEvent} from "react";
 import {StoryMeters094,type StoryVitals094} from "./StoryVitals094";
 import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import "./storyScene095.css";
 
-export type StorySceneKey="map"|"read"|"clues"|"weather";
-const iconFor={map:"map",read:"note",clues:"eye",weather:"road",close:"close"} as const;
+export type StorySceneKey="map"|"read"|"clues"|"weather"|"campaign";
+const iconFor={map:"map",read:"note",clues:"eye",weather:"road",campaign:"note",close:"close"} as const;
 export type StoryPocket095={id:StorySceneKey;label:string;content:ReactNode};
-export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure,outcome,remains}:{
+export function StoryScene095({region,title,description,note,vitals,weather,actions,exit,pockets,scene,pressure,outcome,remains,campaign}:{
  region:string;title:string;description?:string;note?:string;vitals?:StoryVitals094;
- weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;outcome?:ReactNode;remains?:ReactNode;
+ campaign?:Campaign171;weather?:ReactNode;actions:ReactNode;exit?:ReactNode;pockets:StoryPocket095[];scene?:ReactNode;pressure?:ReactNode;outcome?:ReactNode;remains?:ReactNode;
 }){
  const [active,setActive]=useState<StorySceneKey>();
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement|null>(null);
- const selected=pockets.find(pocket=>pocket.id===active);
+ const tools:StoryPocket095[]=campaign?[{id:"campaign",label:"Последний очаг",content:<div className="campaign171-story-pocket"><CampaignBook171 campaign={campaign}/></div>},...pockets]:pockets;
+ const selected=tools.find(pocket=>pocket.id===active);
  const reading=pockets.find(pocket=>pocket.id==="read");
  useEffect(()=>{
   if(!selected)return;
@@ -29,9 +32,9 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
  }
  return <div className="story095-stage" data-story095-stage data-remains155={!!remains||undefined}>
   <div className="story095-hud" data-story095-hud>
-   <div className="story095-top"><h1>{region}</h1>
-    <div className="story095-tools" aria-label="Сведения о пути">{pockets.map(pocket=><button type="button" className="story095-medal"
-      key={pocket.id} aria-label={pocket.label} title={pocket.label} aria-haspopup="dialog" aria-expanded={active===pocket.id} data-story095-tool={pocket.id} onClick={event=>open(event,pocket.id)}><TravelIcon name={iconFor[pocket.id]}/></button>)}</div>
+   <div className="story095-top"><h1 data-campaign171-native={!!campaign||undefined}>{campaign&&<small>Очаг · {campaign.progress.done}/{campaign.progress.total}</small>}{region}</h1>
+    <div className="story095-tools" aria-label="Сведения о пути">{tools.map(pocket=><button type="button" className="story095-medal"
+      key={pocket.id} aria-label={pocket.label} title={pocket.label} aria-haspopup="dialog" aria-expanded={active===pocket.id} data-story095-tool={pocket.id} onClick={event=>open(event,pocket.id)}>{pocket.id==="campaign"?<HearthSigil171 className="campaign171-native-sigil"/>:<TravelIcon name={iconFor[pocket.id]}/>}</button>)}</div>
    </div>
    <StoryMeters094 vitals={vitals}/>{weather}
    <SparksHud/>

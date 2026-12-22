@@ -1,11 +1,11 @@
 {
-  "version": "0.8.20",
-  "name": "Общая беда",
+  "version": "0.8.21",
+  "name": "Последний очаг. Возвращение основного сюжета",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.19",
-  "baseline_candidate": "a46aa520ea8ad59fe61257acfd7f781082b7b8cc",
-  "changes": "Совместные потребности поселения и добровольный вклад.",
+  "requires": "0.8.20",
+  "baseline_candidate": "3e5fad6615ba57d082376756edf3bb71562eda81",
+  "changes": "Выделение основной кампании, восстановление сюжетной навигации и книги; ранее выпущенные механики сохранены.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -194,5 +194,17 @@
     "storage": "existing hut world_flags / personal biography / existing chronicle",
     "new_art": false,
     "currency": false
+  },
+  "campaign171": {
+    "source": "SHRON-031/032, SHRON-GEM-021",
+    "migration_required": false,
+    "new_floors": 0,
+    "rollback": "0.8.20",
+    "docs": [
+      "docs/SHRON_MAIN_STORY_CANON.md",
+      "docs/SHRON_MAIN_STORY_PROGRESS.md",
+      "docs/SHRON_FIVE_FLOORS.md",
+      "docs/SHRON_FLOOR_2_ART_REQUIREMENTS.md"
+    ]
   }
 }

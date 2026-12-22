@@ -1,6 +1,6 @@
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
-from app.domains.world import hunt087, mire060, mire063, ridge067, survival, weather130
+from app.domains.world import campaign171, hunt087, mire060, mire063, ridge067, survival, weather130
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -71,6 +71,9 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
                   position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
+    def campaign():
+        return campaign171.project(raw,result,st,mire_scope=mire_scope,ridge_url=ridge_url,
+                                   ridge_enabled=ridge_enabled,biography=char.biography_log or [])
     result["sparks153"] = life153.public(raw)
     if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
         result["position"]=[185,765]
@@ -114,6 +117,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
                 if topics := professions132.topics(char, resident["id"]):
                     resident["practice132"] = topics
             result["residents124"] = residents
+        result["campaign171"] = campaign()
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
         result["position"]=list(cellar.waypoints["wp_stairs"])
@@ -126,6 +130,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
     if st.active_stage==8 and raw.get("night_index",0)<3:
         event=night_events[raw.get("night_index",0)]
         result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=event["choices"])
+        result["campaign171"] = campaign()
         return result
     if not char.customization_completed and not char.onboarding_step:
         result.update(presets=presets, origins=origins, intro=" ".join(lines[0]["lines"]))
@@ -136,6 +141,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
         if action=="cellar_key_found" and not raw.get("key"):
             action,target,label="depart","door","Искать ключ на Заросшей опушке"
         result.update(action=action, target=target, label=label)
+    result["campaign171"] = campaign()
     return result
 
 

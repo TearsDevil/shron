@@ -1,0 +1,77 @@
+/* Replace this optional local source with the commissioned licensed Cyrillic
+   WOFF2. No external font request and no asset is required for the fallback.
+   local() only until an approved font is present in public/assets/fonts/.
+   Then change src to url('/assets/fonts/mezhevitsa.woff2') format('woff2'). */
+@font-face{font-family:Mezhevitsa171;src:local("Межевица"),local("Mezhevitsa");font-style:normal;font-weight:600 800;font-display:swap}
+:root{--campaign171-title:Mezhevitsa171,Georgia,"Times New Roman",serif;--campaign171-gold:#efcb80}
+.campaign171{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-column:1/-1;flex:0 0 min(100%,36rem)!important;width:min(100%,36rem);min-width:0;margin:3px 0 0;border:1px solid #a68a4e;border-radius:6px 6px 4px 4px;background:linear-gradient(108deg,#32251aee,#181710d9);box-shadow:0 1px 5px #0e0906a6,inset 0 0 0 1px #e2bd7120;color:#f8e6bf}
+.hearth .campaign171 .campaign171-open,.hearth .travel094 .campaign171-open{width:auto;min-width:0;min-height:44px;background:transparent;border:0;border-radius:0;color:#f6dfa3;display:grid;grid-template-columns:27px minmax(0,1fr);align-items:center;text-align:left;gap:6px;padding:3px 5px;line-height:1.15;box-shadow:none}
+.campaign171-open svg,.campaign171-book-head svg{width:26px;height:26px;color:var(--campaign171-gold);filter:drop-shadow(0 1px 1px #382316)}
+.campaign171-open strong{font:700 clamp(12px,4vw,16px)/1.12 var(--campaign171-title);letter-spacing:.025em;display:block}
+.campaign171-open small{display:block;color:#ecd3a1;font:600 11px/1.18 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.campaign171-progress{display:flex;align-items:center;gap:5px;margin:2px 0;min-width:0}
+.campaign171-progress progress{display:block;height:4px;width:auto;flex:1;min-width:16px;border:0;border-radius:3px;background:#76634f;color:#e3b25a;accent-color:#e3b25a;appearance:none}
+.campaign171-progress progress::-webkit-progress-bar{background:#76634f;border-radius:3px}
+.campaign171-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#b77d2d,#f7dc93);border-radius:3px}
+.campaign171-progress progress::-moz-progress-bar{background:#e5b961}
+.campaign171-progress small{font:700 10px/1 system-ui,sans-serif;white-space:nowrap;color:inherit}
+.hearth .campaign171 .campaign171-toggle,.hearth .travel094 .campaign171-toggle{width:44px;min-width:44px;min-height:44px;padding:0;background:transparent;border:0;border-inline-start:1px solid #ab8a455c;color:#f3d9a0;box-shadow:none}
+.campaign171-toggle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.hearth .campaign171 button.goal141,.hearth .travel094 .campaign171 button.goal141{width:auto;grid-column:1/-1;margin:0;padding:4px 7px;min-height:44px;border:0;border-top:1px solid #b799635e;border-radius:0;box-shadow:none;background:transparent}
+.campaign171 .goal141 strong{font-family:var(--campaign171-title)}
+.campaign171[data-compact=true]{margin-top:0}
+.hearth .campaign171[data-compact=true] .campaign171-open{grid-template-columns:23px minmax(0,1fr)}
+.campaign171-book{color:#422b16;font:14px/1.38 Georgia,serif}
+.campaign171-book-head{display:flex;align-items:center;gap:8px;color:#68471e;border-bottom:1px solid #9a6b36;padding:3px 0 8px}
+.campaign171-book-head svg{width:38px;height:38px;color:#8f5b1d;filter:none;flex:none}
+.campaign171-book-head h2{margin:0;font:700 clamp(20px,7vw,29px)/1.1 var(--campaign171-title);overflow-wrap:normal}
+.campaign171-book-head small{font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase}
+.campaign171-book h3{margin:8px 0 4px;font:700 19px/1.2 var(--campaign171-title)}
+.campaign171-book h4{margin:7px 0 4px;font:700 16px/1.19 var(--campaign171-title);color:#674419}
+.campaign171-book p{margin:4px 0 7px;overflow-wrap:break-word}
+.campaign171-book .campaign171-progress{margin:7px 0}
+.campaign171-book .campaign171-progress progress{height:6px;background:#b9a17c}
+.campaign171-task{padding:7px 8px;border-block:1px solid #997344;background:#b98c4333;border-radius:3px}
+.campaign171-task .chron097-action{min-height:44px;margin-top:3px}
+.campaign171-condition{border-inline-start:2px solid #9b6530;padding-inline-start:6px}
+.campaign171-book dl{margin:0 0 6px}
+.campaign171-book dl>div{border-bottom:1px dotted #a58251;padding:5px 0}
+.campaign171-book dt{font-weight:700}
+.campaign171-book dd{margin:2px 0 0}
+.campaign171-steps{list-style:none;padding:0;margin:6px 0}
+.campaign171-steps li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 6px;align-items:baseline;padding:4px 0;border-bottom:1px dotted #a58251}
+.campaign171-steps li span{color:#4b6137}
+.campaign171-steps li p{grid-column:2}
+.world079 .world093__point[data-goal-target141] .campaign171-map-sigil{position:absolute;width:24px;height:24px;top:-11px;left:-9px;color:#ffdd85;background:#382814ed;border-radius:50%;filter:drop-shadow(0 1px 3px #20150e);pointer-events:none;z-index:5}
+.world093__campaign-label{display:flex;gap:4px;align-items:center;color:#ffdb8d;font:700 12px/1.2 var(--campaign171-title)}
+.world093__campaign-label svg{width:18px;height:18px;flex:none}
+.chron097-tabs button[data-campaign171-tab]{border-color:#d8aa59;color:#fce0a7}
+.chron097-tabs button[data-campaign171-tab][aria-pressed=true]{color:#2e1e14}
+@media(max-width:350px){.campaign171-open strong{font-size:13px}.campaign171-open small{font-size:10px}.campaign171-book{font-size:13px}.campaign171 .goal141 em{display:none}}
+.campaign171[data-compact=true]:not(:has(.campaign171-toggle)){grid-template-columns:minmax(0,1fr)}
+.campaign171-complete{grid-column:1/-1;padding:5px 7px;border-top:1px solid #a68a4e7a;font:13px/1.2 var(--campaign171-title)}
+.hearth-scene [data-campaign171-npc=true] .voices073-npc-marker{box-shadow:0 0 8px #f4bf66aa}
+.campaign171-npc-sigil{display:inline-block;width:17px;height:17px;vertical-align:middle;margin-inline-end:3px;color:#794c1b}
+.campaign171-news{grid-column:1/-1;color:#eed59e;font:600 11px/1.2 system-ui,sans-serif;padding:3px 7px;border-top:1px solid #a68a4e5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.campaign171-native-sigil{width:24px;height:24px;flex:none;color:#f4cd76}
+.story095-top h1[data-campaign171-native]{font-family:var(--campaign171-title);min-width:0}
+.story095-top h1[data-campaign171-native] small{display:block;color:#f4d293;font:600 10px/1.05 system-ui,sans-serif}
+.story095-tools [data-story095-tool=campaign]{color:#ffdc88}
+.campaign171-story-pocket{padding:9px 10px;background:radial-gradient(ellipse at 42% 23%,#f2dfb6,#dbb783 92%);border:1px solid #aa7745;border-radius:4px;color:#422b16}
+.campaign171-native-book{min-width:0;color:#f6dfa3}
+.campaign171-native-book summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:#f8d68e;font:700 13px/1.2 var(--campaign171-title)}
+.campaign171-native-book summary .campaign171-progress{margin-inline-start:auto;min-width:64px}
+.ridge-campaign171{padding:0 6px;border-bottom:1px solid #96744185}
+.hearth header:has(.campaign171){flex-wrap:wrap}
+.campaign171-story-pocket .campaign171-book h2,.campaign171-story-pocket .campaign171-book h3{color:#68471e;font-family:var(--campaign171-title)}
+.mire-shell .mire-goal .campaign171-story-pocket .campaign171-book p{color:#422b16}
+.mire-shell .mire-goal .campaign171-story-pocket .campaign171-book small{color:#68471e;letter-spacing:normal}
+.campaign171-native-book summary::after{content:"";width:8px;height:8px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-inline-start:auto;flex:none}
+.campaign171-native-book[open] summary::after{transform:rotate(225deg)}
+.campaign171-other-records{margin-top:12px;padding-top:8px;border-top:2px solid #a47743}
+/* Native chapter styles also target generic headers/headings. Keep the
+   campaign's parchment page ink readable regardless of CSS import order. */
+.mire-shell .mire-goal .campaign171-story-pocket .campaign171-book h2,
+.ridge-journey .campaign171-story-pocket .campaign171-book h2{color:#68471e;font-size:clamp(20px,7vw,29px)}
+.ridge-journey .campaign171-story-pocket .campaign171-book-head{background:transparent;padding:3px 0 8px;justify-content:flex-start;border-bottom:1px solid #9a6b36;color:#68471e}
+.ridge-journey .campaign171-story-pocket .campaign171-book .campaign171-progress small{color:#68471e}

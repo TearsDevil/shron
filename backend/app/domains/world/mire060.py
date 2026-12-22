@@ -32,7 +32,7 @@ ANSWERS = {
 
 
 def eligible(raw, flags):
-    return "first_night_survived" in flags and not road.lock(raw, REGION)
+    return bool({"first_night_survived","legacy_prologue_access171"} & set(flags)) and not road.lock(raw, REGION)
 
 
 def state(raw, flags, trust):

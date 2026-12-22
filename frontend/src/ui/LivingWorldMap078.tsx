@@ -1,3 +1,5 @@
+import type {Objective141} from "./objective141";
+import {HearthSigil171} from "./Campaign171";
 import {GearWarning160} from "./GearWarning160";
 import {gearWarnings160,type GearWarning160 as GearWarning} from "./gearPrepIntent160";
 import {CoopInvite156} from "../coop156/CoopInvite";
@@ -41,7 +43,7 @@ export type MapDestination={id:string;title:string;label?:string;point?:{x:numbe
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
 type Props={journey?:JourneyMap163;prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
- conditions?:VisualWeather130; storyGoal?:string; trackedStops?:string[]; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
+ conditions?:VisualWeather130; storyGoal?:string; storyObjective?:Objective141; trackedStops?:string[]; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
 const touches=(a:Rect,b:Rect)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -59,7 +61,7 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  return result;
 }
 
-export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion,journey}:Props){
+export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,storyObjective,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion,journey}:Props){
  const inventory=useGameStore(s=>visible&&!firstRoute&&!browseRegion?s.snapshot?.me.inventory:undefined);
  const roster=useGameStore(state=>visible&&!firstRoute&&!journey?state.mapPresence:absentPresence);
  const [profileId,openProfile]=useState<string>();
@@ -296,6 +298,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
      <span className="world079__marker">{landmark?null:p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} loading={offscreen?"lazy":"eager"} decoding="async" fetchPriority="low" src={p.point.object}/>:
       privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={contentAsset147("/assets/world078-private/world_map_marker_"+mark+".webp")}/>:p.point.marker??(allowed?"◆":"•")}
+      {storyTarget&&<HearthSigil171 className="campaign171-map-sigil"/>}
       {count>0&&<span className="map154-count" aria-hidden="true" data-map-presence-count={count}>{count}</span>}</span>
      {label&&<b className="world093__point-label" style={{left:label.left,top:label.top,width:label.width}}>{p.label??p.title}</b>}
     </button>;
@@ -326,7 +329,9 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     <div className="world093__card-head">
      {current.image&&<img className="world079__sheet-art" alt="" src={current.image} decoding="async"/>}
      <div><h3>{current.title}</h3>
-      {(current.danger||current.goal)&&<div className="world093__badge">{current.goal?"◆ Цель":""}{current.goal&&current.danger?" · ":""}{current.danger}</div>}
+      {current.id===storyGoal&&<span className="world093__campaign-label"><HearthSigil171/>Последний очаг</span>}
+      {(current.danger||current.goal)&&<div className="world093__badge">{current.goal&&current.id!==storyGoal?"◆ Цель":""}{current.goal&&current.id!==storyGoal&&current.danger?" · ":""}{current.danger}</div>}
+      {current.id===storyGoal&&storyObjective&&<p className="world093__intro" data-campaign171-map-objective><b>{storyObjective.action}</b><br/>{storyObjective.where}</p>}
       {current.intro&&<p className="world093__intro">{current.intro}</p>}
      </div>
     </div>

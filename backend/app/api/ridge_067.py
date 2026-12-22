@@ -213,6 +213,13 @@ def view(s, items, *, char, applied=False, mode="on"):
             "note":s["log"][-1] if s["log"] else None,"applied":applied}
 
 
+def chapter_response(s, items, *, char, mode, url, applied=False):
+    from app.domains.world import campaign171
+    response = view(s,items,char=char,mode=mode,applied=applied)
+    response["campaign171"] = campaign171.native_projection(char,s,ch.KEY,url=url)
+    return response
+
+
 @router.get("")
 async def get_state(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     char = await load_character(db,user_id)
@@ -220,7 +227,7 @@ async def get_state(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     mode = mode_for(db, raw)
     if not ch.branch(raw):
         raise HTTPException(404,"Заверши доклад после Гатейника")
-    return view(ch.copy_state(raw),await owned(db,char.id),char=char,mode=mode)
+    return chapter_response(ch.copy_state(raw),await owned(db,char.id),char=char,mode=mode,url=db.get_bind().url)
 
 
 def after(s, step, foe=None):
@@ -251,7 +258,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     s = ch.copy_state(raw)
     items = await owned(db,char.id,lock=True)
     if body.revision < s["revision"]:
-        return view(s,items,char=char,mode=mode)
+        return chapter_response(s,items,char=char,mode=mode,url=db.get_bind().url)
     require(body.revision==s["revision"],"Сверь состояние Кряжа")
     require(not raw.get("edge") and not mire063.away(raw),"Сначала заверши действующий поход")
     action = body.action
@@ -527,7 +534,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         await publish_resident(db, char)
     elif map_before != map_presence154.position(char):
         await map_presence154.try_publish(db, char.hut_id)
-    response = view(s,await owned(db,char.id),char=char,applied=True,mode=mode)
+    response = chapter_response(s,await owned(db,char.id),char=char,applied=True,mode=mode,url=db.get_bind().url)
     if bell_visual:
         response["bellTurn"] = bell_visual
     return response

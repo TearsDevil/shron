@@ -1,0 +1,222 @@
+"""Campaign projection at actual route transitions; no second progression engine."""
+from copy import deepcopy
+from types import SimpleNamespace
+import pytest
+
+from app.domains.narrative.repository_030 import restore
+from app.domains.narrative.story_engine_030 import PlayerNarrativeState
+from app.domains.world import campaign171 as campaign, mire060, mire063, ridge067
+from app.core.config import settings
+
+
+@pytest.fixture(autouse=True)
+def story_on(monkeypatch):
+    monkeypatch.setattr(settings, "mire063_mode", "on")
+
+
+def stage(**kw):
+    base = dict(active_stage=8,chapter_completed=True,completed_stages=set(range(1,9)),
+                server_flags={"first_night_survived"})
+    return PlayerNarrativeState(player_id="test",**(base|kw))
+
+
+def view(raw, st=None, **kw):
+    st=st or stage()
+    before = deepcopy(raw)
+    result = campaign.project(raw,{"done":st.chapter_completed,**kw},st,
+                             mire_scope="isolated",ridge_enabled=True)
+    assert raw == before
+    return result
+
+
+def base():
+    return {"road_count":1,mire060.KEY:{"state":"goal","clue":True,"outcome":"A_FULL"}}
+
+
+def mire_finished(status="complete", reward="granted"):
+    s=mire063.initial()
+    s.update(status=status,rewardStatus=reward,episode="sluice",discovered=True,
+             clues=[*mire063.REQUIRED],defeated=["bog_wraith",mire063.BOSS],
+             atHut=True,decision="restore",readyForNext=True)
+    return {**base(),mire063.KEY:s}
+
+
+def test_new_character_and_prologue_cellar():
+    st=stage(active_stage=1,chapter_completed=False,completed_stages=set(),server_flags=set())
+    book=view({},st,stage=1,opening142=True)
+    assert book["chapter"]["id"]=="hearth" and book["progress"]=={"done":0,"total":8}
+    assert book["goal"]["target"]=="stove"
+    assert not book["steps"] and not book["clues"] and not book["decisions"]
+    assert "Гатейник" not in repr(book) and "Звонарь" not in repr(book)
+    st=stage(active_stage=5,chapter_completed=False,completed_stages=set(range(1,5)),
+             server_flags={"key_riddle_heard","cellar_key_found","hatch_unlocked"})
+    book=view({},st,stage=5,action="first_weapon_crafted",label="Смастерить дубину",target="workbench",room="cellar_1")
+    assert book["progress"]=={"done":4,"total":8}
+    assert book["goal"]["target"]=="workbench"
+    assert {p["name"] for p in book["characters"]}=={"Пропавший староста"}
+    assert "Ключ старосты" in [a["title"] for a in book["clues"]]
+
+
+@pytest.mark.parametrize("key,expected",[ (False,"Отыскать ключ старосты"), (True,"Вернуться с ключом") ])
+def test_training_edge_goal_not_overwritten_by_enemy(key,expected):
+    st=stage(active_stage=3,chapter_completed=False,completed_stages={1,2},server_flags={"key_riddle_heard"})
+    book=view({"edge":{"key":key}},st,stage=3,edge={"enemy":45,"event":{"title":"Шишига"}})
+    assert book["goal"]["action"]==expected
+    assert book["goal"]["mapId"]=="overgrown_edge"
+
+
+def test_first_route_and_intro_never_requires_repeat_training():
+    book=view({})
+    assert book["chapter"]["id"]=="mire"
+    assert book["goal"]["id"]=="forest"
+    assert book["goal"]["mapId"]=="REG_045_BLACKWOODS"
+    assert book["progress"]=={"done":0,"total":8}
+    raw={"road_count":1}
+    book=view(raw)
+    assert book["goal"]["kind"]=="elder" and book["goal"]["mapId"]=="shelter"
+    raw[mire060.KEY]={"state":"prepare"}
+    assert view(raw)["goal"]["id"]=="mire_legacy"
+    raw[mire060.KEY]={"state":"debrief","outcome":"C_RETREAT"}
+    assert view(raw)["goal"]["kind"]=="elder"
+    raw=base()
+    book=view(raw)
+    assert book["goal"]["mapId"]=="swamp_gate"
+    assert book["progress"]=={"done":3,"total":8}
+    assert "Гатейник" not in repr(book)
+
+
+def test_native_mire_progress_recovery_and_boss_disclosure():
+    raw={**base(),mire063.KEY:mire063.initial()}
+    s=raw[mire063.KEY]
+    s.update(status="investigation",atHut=False,episode="backwater",clues=[mire060.CLUE_ID,"patrol_track"])
+    book=view(raw)
+    assert "Болот" in book["goal"]["action"] and book["progress"]["done"]==4
+    s.update(episode="sluice",status="prepare",clues=[*mire063.REQUIRED],
+             defeated=["bog_wraith"],discovered=True,activeEnemy=mire063.BOSS)
+    book=view(raw)
+    assert book["goal"]["id"]=="mire_resume" and book["progress"]["done"]==6
+    assert "Гатейник" in [x["name"] for x in book["characters"]]
+    assert "Еремей" not in repr(book) # no ferryman-name clue
+    s.update(status="decision",defeated=["bog_wraith",mire063.BOSS],rewardStatus="earned")
+    assert view(raw)["goal"]["action"]=="Решить судьбу переправы"
+    s.update(status="report",atHut=True,decision="restore")
+    report=view(raw)
+    assert report["goal"]["id"]=="mire_report" and report["progress"]["done"]==7
+    s.update(status="pending",rewardStatus="waiting",readyForNext=True)
+    book=view(raw,recover=25)
+    assert book["goal"]["id"]=="mire_claim" and "восстанови" in book["blocked"]
+
+
+def test_native_ridge_progress_and_honest_available_end():
+    raw=mire_finished()
+    book=view(raw)
+    assert book["chapter"]["id"]=="ridge" and book["goal"]["action"]=="Узнать о дальнем дозоре"
+    assert book["progress"]=={"done":0,"total":8}
+    s=ridge067.initial("restore")
+    raw[ridge067.KEY]=s
+    s.update(step="paused",checkpoint="witness",visited=["ascent","markers","witness"],clues=["mark_rune"])
+    book=view(raw)
+    assert book["goal"]["action"]==ridge067.GOALS["witness"]
+    assert "Записка сигнальщика" not in repr(book)
+    assert "Глухой Звонарь" not in repr(book)
+    s.update(step="decision",bossDefeated=True,clues=[*ridge067.CLUES])
+    assert view(raw)["progress"]["done"]==6
+    s.update(step="report",choice="silent")
+    assert view(raw)["goal"]["id"]=="ridge_report"
+    s.update(step="complete",rewardGranted=True)
+    book=view(raw)
+    assert book["complete"] is True and book["goal"] is None
+    assert book["progress"]=={"done":8,"total":8}
+    assert "завершена" in book["recap"]
+    assert "Отметить тропу без звона" in repr(book["decisions"])
+
+
+def test_optional_trip_does_not_replace_main_objective_or_reveal_its_content():
+    raw=mire_finished()
+    before=view(raw)
+    raw.update(edge={"road":True,"adventure164":{"event":"secret"}},room="cellar_1")
+    book=view(raw,edge={"enemy":123,"event":{"title":"Тайна незнакомого колодца"}})
+    assert book["goal"]==before["goal"]
+    assert book["progress"]==before["progress"]
+    assert "Тайна незнакомого колодца" not in repr(book)
+
+
+def test_sparse_completed_archive_no_false_clues_and_no_replay():
+    raw=mire_finished()
+    raw[mire063.KEY].pop("clues")
+    raw[ridge067.KEY]={"step":"complete","rewardGranted":True}
+    book=view(raw)
+    assert book["complete"] and book["goal"] is None and book["progress"]["done"]==8
+    assert "подробностей" in book["recap"]
+    assert "Записка сигнальщика" not in repr(book)
+    assert not any(step["id"]=="3:marks" for step in book["steps"])
+
+
+def test_legacy_prologue_admission_without_inventing_flags():
+    raw={"onboarding_completed":True,"road_count":1}
+    char=SimpleNamespace(id="old",narrative=raw,onboarding_step=5)
+    before=deepcopy(raw)
+    st=restore(char)
+    assert "first_night_survived" not in st.server_flags
+    assert "legacy_prologue_access171" in st.server_flags
+    assert mire060.eligible(raw,st.server_flags)
+    book=view(raw,st)
+    assert book["goal"]["id"]=="mire_talk"
+    assert not book["decisions"] and not book["clues"]
+    assert len([r for r in book["steps"] if r["chapter"]==1])==1
+    assert raw==before
+    old_resident=SimpleNamespace(id="resident",narrative={"resident":True,"road_count":1},onboarding_step=5)
+    state=restore(old_resident)
+    assert mire060.eligible(old_resident.narrative,state.server_flags)
+    assert campaign.project(old_resident.narrative,{"done":True},state)["goal"]["id"]=="mire_talk"
+    unfinished=SimpleNamespace(id="new",narrative={"resident":True,"road_count":1},onboarding_step=0)
+    assert not mire060.eligible(unfinished.narrative,restore(unfinished).server_flags)
+
+
+def test_disabled_and_unknown_story_routes_are_not_fabricated():
+    raw=base()
+    book=campaign.project(raw,{"done":True},stage(),mire_scope=None)
+    assert book["goal"] is None and not book["complete"] and "недоступно" in book["blocked"]
+    # Partial save doesn't make a successful Mire report if only a failed retreat was stored.
+    raw[mire060.KEY]={"state":"prepare","outcome":"C_RETREAT"}
+    book=campaign.project(raw,{"done":True},stage())
+    assert book["goal"]["mapId"]=="REG_045_ROTTEN_MIRE"
+    assert book["progress"]["done"]==2
+
+
+def test_pending_mire_receipt_does_not_replace_already_open_ridge_route():
+    raw=mire_finished(status="pending",reward="waiting")
+    assert view(raw)["goal"]["id"]=="mire_claim"
+    raw[ridge067.KEY]=ridge067.initial("restore")
+    raw[ridge067.KEY].update(step="markers",away=True,visited=["ascent","markers"])
+    book=view(raw)
+    assert book["chapter"]["id"]=="ridge" and book["goal"]["action"]==ridge067.GOALS["markers"]
+    raw[ridge067.KEY].update(step="complete",away=False,rewardGranted=True)
+    book=view(raw)
+    assert not book["complete"] and book["goal"]["id"]=="mire_claim"
+
+
+def test_modern_completed_resident_does_not_infer_missing_night_flag():
+    raw={"version":"0.3.0","resident":True,"road_count":1,"narrative":{
+        "chapter_completed":True,"active_stage":8,
+        "completed_stages":list(range(1,9)),"server_flags":[]}}
+    char=SimpleNamespace(id="modern",narrative=raw,onboarding_step=5)
+    before=deepcopy(raw)
+    st=restore(char)
+    assert st.chapter_completed
+    assert "legacy_prologue_access171" not in st.server_flags
+    assert not mire060.eligible(raw,st.server_flags)
+    book=view(raw,st)
+    assert book["goal"] is None and not book["complete"] and "нет подтверждённого" in book["blocked"]
+    assert raw==before
+
+
+def test_recorded_020_migration_preserves_access_after_serialization():
+    raw={"version":"0.3.0","resident":True,"road_count":1,"narrative":{
+        "chapter_completed":True,"active_stage":8,
+        "completed_stages":list(range(1,9)),"server_flags":[],
+        "chronicle":[{"event":"MIGRATED_FROM_020","note":"Странник уже освоился в избе до Чёрного Мора."}]}}
+    st=restore(SimpleNamespace(id="old",narrative=raw,onboarding_step=5))
+    assert "first_night_survived" not in st.server_flags
+    assert "legacy_prologue_access171" in st.server_flags
+    assert mire060.eligible(raw,st.server_flags)

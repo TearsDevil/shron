@@ -17,7 +17,7 @@ from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import chronicle158, decision_receipt163 as receipts, hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
+from app.domains.world import campaign171, chronicle158, decision_receipt163 as receipts, hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -234,6 +234,12 @@ def display(char, s, items, *, draining, applied=False):
     return response
 
 
+def chapter_response(char, s, items, *, draining, url, applied=False):
+    response = display(char,s,items,draining=draining,applied=applied)
+    response["campaign171"] = campaign171.native_projection(char,s,story.KEY,url=url)
+    return response
+
+
 @router.get("")
 async def snapshot(db: AsyncSession = Database, authorization: str | None = Header(default=None)):
     user_id, scope = actor(db, authorization)
@@ -244,7 +250,7 @@ async def snapshot(db: AsyncSession = Database, authorization: str | None = Head
     state = deepcopy(saved) if saved else story.initial()
     if not saved and not complete_old(char,raw):
         state.update(status="locked",clues=[])
-    return display(char,state,await owned(db,char.id),draining=draining)
+    return chapter_response(char,state,await owned(db,char.id),draining=draining,url=db.get_bind().url)
 
 
 def require(ok, msg):
@@ -405,7 +411,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     s = deepcopy(saved) if saved else story.initial()
     items = await owned(db,char.id,lock=True)
     if body.revision < s["revision"]:
-        return display(char,s,items,draining=draining)
+        return chapter_response(char,s,items,draining=draining,url=db.get_bind().url)
     require(body.revision==s["revision"],"Сверь состояние расследования")
     require(not raw.get("edge"),"Сначала заверши действующий поход")
     require(not ridge067.away(raw),"Сначала вернись с Сухого Кряжа")
@@ -513,4 +519,4 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         await publish_resident(db, char)
     elif map_before != map_presence154.position(char):
         await map_presence154.try_publish(db, char.hut_id)
-    return display(char,s,await owned(db,char.id),draining=draining,applied=True)
+    return chapter_response(char,s,await owned(db,char.id),draining=draining,applied=True,url=db.get_bind().url)

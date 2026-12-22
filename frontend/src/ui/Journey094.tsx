@@ -6,7 +6,7 @@ import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./A
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Goal141} from "./Goal141";
-import type {Objective141} from "./objective141";
+import type {Campaign171,Objective141} from "./objective141";
 import {markTravel137} from "../lifecycle/departure137";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import {canShowWeather130,type Conditions130} from "../world130/conditions";
@@ -55,8 +55,8 @@ type Mode="road"|"event"|"enemy"|"return";
 type FoundItem={code:string;name:string;qty:number;rarity?:string;trait169?:Trait169};
 // Art is an already published local path; never load arbitrary URLs from a story.
 const adventureArt164=(art?:string)=>art&&/^\/assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$/.test(art)?contentAsset147(art):undefined;
-export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId,onValleyMap,onJourneyMap}:{
- edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;onJourneyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,campaign,onCampaign,onGoal,onRecords,viewerId,onValleyMap,onJourneyMap}:{
+ edge:JourneyEdge;goal?:Objective141;campaign?:Campaign171;onCampaign?:()=>void;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;onJourneyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  useLayoutEffect(()=>{markTravel137("controls");},[]);
  const loreId=!e.mire&&!e.chapter&&!e.event?.clueId&&!e.enemy&&viewerId&&eventFlavor144(e.event?.id)?e.event?.id:undefined;
@@ -169,7 +169,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <div className="travel094-progress">{meter}</div>
      </div>
      {adventure&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b>Сцена {adventure.stageNumber}</b>}</div>}
-     {!adventure&&goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
+     {(mode==="road"||mode==="return")&&campaign&&onCampaign?<Goal141 campaign={campaign} compact onDetails={onCampaign} onFollow={()=>{}}/>:
+       !campaign&&!adventure&&goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
    <div className="travel094-view" key={sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
