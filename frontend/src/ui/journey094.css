@@ -215,3 +215,11 @@
 .travel094[data-journey155] .travel094-view > .event095 figure { border-radius:12px }
 .hearth .journey-scene.travel094[data-journey155] .travel094-actions { max-height:min(22dvh,150px) }
 .travel094[data-journey155] .travel094-notice { max-height:9dvh }
+
+.travel094 .trail157a-art,.travel094-kit .trail157a-art{inline-size:26px;block-size:26px}
+.travel094-progress .trail157a-art{inline-size:15px;block-size:15px}
+.travel094 .travel094-medallion,.travel094-kit .travel094-medallion{overflow:visible}
+.travel094-action small>b:first-child:not(.travel095-cost-item){
+ padding:1px 4px;color:#f3dfa8;border-bottom:1px solid #b59b5c7a;
+}
+.travel094 .journey155-actions .travel094-medallion .trail157a-art{inline-size:22px;block-size:22px}

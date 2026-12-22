@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   signed-battles:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/157-coop-battle'
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["feature/157-coop-battle","feature/157a-artful-world"]'), github.head_ref)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -44,6 +44,7 @@ jobs:
       - name: Provision isolated database and verify release assets
         run: |
           python qa/release_contract085.py
+          if [ -f qa/art157a_contract.py ]; then python qa/art157a_contract.py; fi
           (cd backend && pip install . && alembic upgrade head)
           psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql
       - name: Test rules, concurrent commands and signed API
@@ -55,6 +56,7 @@ jobs:
           (cd frontend && npm ci && npm run build)
           npm install --no-save playwright-core
           export SHRON_COOP157_CLOCK="$RUNNER_TEMP/duo-clock"
+          if [ -d frontend/public/assets/art157a ]; then export SHRON_COOP157_SCREENSHOTS="$RUNNER_TEMP/art157a"; fi
           python -m uvicorn coop157_test_app:app --host 127.0.0.1 --port 58457 >"$RUNNER_TEMP/coop157.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT

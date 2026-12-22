@@ -1,0 +1,311 @@
+{
+  "packs": [
+    "SHR-ART-065",
+    "SHR-ART-066"
+  ],
+  "assets": {
+    "01_cover": {
+      "file": "01_cover.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6730,
+      "sha256": "84e8096726e2e097e3d76fc176e8f6376c8a0a8f30bfcaca1d9404e3beacd4b3"
+    },
+    "01_road": {
+      "file": "01_road.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 9208,
+      "sha256": "95725b33132fb6a3273796c471724fa53ba714502ff83c2dee9659c21791e2ce"
+    },
+    "02_bag": {
+      "file": "02_bag.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6228,
+      "sha256": "171e5404402f94d9b4bead4e23d8e9e1510af035cc202a24ef96abff499d0d07"
+    },
+    "03_blade": {
+      "file": "03_blade.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 3892,
+      "sha256": "5d0aa3dfc3a084104cf7b4ce2dc96efb0bd5b20092d1c9b55051902e4a2b190a"
+    },
+    "03_rescue": {
+      "file": "03_rescue.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4568,
+      "sha256": "334f1cc8703c7112d4a142c12985332fada20ab0decb1731815b400fd01d8cb1"
+    },
+    "04_bandage": {
+      "file": "04_bandage.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5376,
+      "sha256": "115782cf3c6153062c68ed79b374405ff83dc1cbcaa254beb32616e2e714d639"
+    },
+    "04_home": {
+      "file": "04_home.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6838,
+      "sha256": "3ce9d69a87e8810af79b162e01b6c1b93d817336b35374485b428dd06cbb938b"
+    },
+    "05_fire": {
+      "file": "05_fire.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4052,
+      "sha256": "fc0f6291798ca3956ad1236310a87ad1c06db91255c9b92958c5a409c4032739"
+    },
+    "06_eye": {
+      "file": "06_eye.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 10214,
+      "sha256": "681634722c2ebb3301dc2d2917b68e7a611ea0ffdd6d9e64a7b355e7aea6829e"
+    },
+    "07_back": {
+      "file": "07_back.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5218,
+      "sha256": "18ad750daf40909699c7ca409a93b3616e0d9ece0df429bdeed3b9b1214783ce"
+    },
+    "07_distract": {
+      "file": "07_distract.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 12634,
+      "sha256": "8d641cea644b0e3162bec627762f35cbe39c03a4e8b3c7686dd6096db82d35d6"
+    },
+    "08_close": {
+      "file": "08_close.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6720,
+      "sha256": "5af6f992a585dc3164c5831a85466be9a2f305f5032512c143bb984d92985913"
+    },
+    "09_map": {
+      "file": "09_map.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6526,
+      "sha256": "c69feada3faf137f8196d37bbc70fff2f6fdf9881a93c8b6cb96c884d6b7f8e3"
+    },
+    "10_note": {
+      "file": "10_note.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4698,
+      "sha256": "ac429e4d875fdbdf745e7a3a160597481b9c3e98365f439330e7329e8508c4ba"
+    },
+    "10_retreat_together": {
+      "file": "10_retreat_together.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 8946,
+      "sha256": "2d86d9910ecbb3b3231410c7c4e75a26084be5a4eab400c204cf4db242e0af27"
+    },
+    "11_enemy_target": {
+      "file": "11_enemy_target.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 8844,
+      "sha256": "6c5a39c48b2b2ba3d0d06ff7af45cf654da7c6084eb5ef379e07920ba03c75cf"
+    },
+    "11_hand": {
+      "file": "11_hand.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5240,
+      "sha256": "cb719c1cd82209b3e59a9eb8ba8cbea7f26091dd2024a41813db1696e207a865"
+    },
+    "12_ear": {
+      "file": "12_ear.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 7040,
+      "sha256": "51eb85eff5249fdf899e6f6c43a07179ce3a2d02f6de2e6e174876f3dab268af"
+    },
+    "12_partner_wounded": {
+      "file": "12_partner_wounded.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6124,
+      "sha256": "bc0e1e2e94d0d1c1cb62ceca5743ab7e5d009fbb9a8d224d88bddc321bb22a3a"
+    },
+    "13_flask": {
+      "file": "13_flask.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5328,
+      "sha256": "49cc4f382cd0572cd99522b5497f228256c8c75c24711112331e90583fc6504b"
+    },
+    "13_partner_down": {
+      "file": "13_partner_down.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4204,
+      "sha256": "ce5dffdd070132107c95db381ad0bf9dee2595a105db448499e1647d41b6e5e3"
+    },
+    "14_invite": {
+      "file": "14_invite.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 7648,
+      "sha256": "8d7c1b970984ff07df3fff074e747c8c6d48700858993cb67fc8efbe45579567"
+    },
+    "14_rescue_window": {
+      "file": "14_rescue_window.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6936,
+      "sha256": "b791f6c05f9f083ca33eba23a9a980099abad3dbecef37f1073c3d6b22666d48"
+    },
+    "15_accept": {
+      "file": "15_accept.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4474,
+      "sha256": "dbdc610e9e533924d726b7a6e6a24dcf05c4c8f8d7cd14bcbe5be239b9baac3a"
+    },
+    "16_decline": {
+      "file": "16_decline.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5028,
+      "sha256": "52d7834fed437649023c3bf8491da3aa28611af326e9862cc2a33e95a486df5a"
+    },
+    "16_defence_active": {
+      "file": "16_defence_active.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 9092,
+      "sha256": "f2ed3a7a2a2f80fa606e4ec7fd2a6864d39e2bcc8e4259aaa844e6ea1c81cff4"
+    },
+    "17_enemy_rage": {
+      "file": "17_enemy_rage.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 9330,
+      "sha256": "9c1746bb1dee925e2a9e0a400760fb9a42e2a6c659d8244efb341a4035af22ab"
+    },
+    "17_partner": {
+      "file": "17_partner.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6996,
+      "sha256": "b581db12fb4c2b99ca521b25b32afe6c165893da2e558358036242fd24b5b747"
+    },
+    "18_boss_phase": {
+      "file": "18_boss_phase.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6970,
+      "sha256": "c6916cef9484c6373f47f154b8928eef88c409f319c99633991e91daafab3abe"
+    },
+    "18_help": {
+      "file": "18_help.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5984,
+      "sha256": "02116431a6748f9083a6cd3404f51cbbea75b481df7f0a78f117c155f592dc4f"
+    },
+    "19_battle_victory": {
+      "file": "19_battle_victory.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 10606,
+      "sha256": "84d3241c3e97c375b0d6f94cf6b89f2e4a817d06253b5dd974728642eeaa2c1a"
+    },
+    "19_whisper": {
+      "file": "19_whisper.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6494,
+      "sha256": "0ef9674b1cbbbd42833c91346e006ebb19fe4b4837d8e09cfcb95a2222b99572"
+    },
+    "20_battle_defeat": {
+      "file": "20_battle_defeat.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 7404,
+      "sha256": "6d3ad6658c7e216a084d917b3d2dbf4bab027316f6a7106a167cfd091bd211dc"
+    },
+    "20_secret": {
+      "file": "20_secret.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5592,
+      "sha256": "32ac46c14ff9c904c30dea0b60647aac6156f1e994c15486f7d3ccac738d9ce7"
+    },
+    "21_wait": {
+      "file": "21_wait.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6218,
+      "sha256": "96d6201d91195ab24ca700f6e962b6c131163956b6f16a5e043f7f38213e6329"
+    },
+    "22_ready": {
+      "file": "22_ready.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4688,
+      "sha256": "7c730a908e64d8d55f80129f25b3978e041242b7ec36ca255aa8b5813b24c01e"
+    },
+    "23_disconnect": {
+      "file": "23_disconnect.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5090,
+      "sha256": "4415053a0620f3d31d9deacf54524132eb4a1f28d8a47cd7eefb747a8c442911"
+    },
+    "24_betrayal": {
+      "file": "24_betrayal.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5694,
+      "sha256": "ed8fee9f2e6520a7b9fcd154b1fd3bcf0e83c2e7feb60ae7aac4c553b8e1b46b"
+    },
+    "25_trust": {
+      "file": "25_trust.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6802,
+      "sha256": "7a38ce41c8475c28f196d1b3b655e5502223de042b1d6b6e79c95314c42e43b7"
+    },
+    "26_fallen_swamp": {
+      "file": "26_fallen_swamp.webp",
+      "width": 504,
+      "height": 896,
+      "bytes": 106204,
+      "sha256": "af1b6dbf3c02574501fdd64e5b5b2e4510c3d8ebd5398ddffea02c9c16cb777c"
+    },
+    "27_fallen_ridge": {
+      "file": "27_fallen_ridge.webp",
+      "width": 504,
+      "height": 896,
+      "bytes": 129926,
+      "sha256": "d27ebd56e72f14eed1f75ad88ead464943f80aafa101eeb3b54769b354cff803"
+    },
+    "28_fallen_forest": {
+      "file": "28_fallen_forest.webp",
+      "width": 504,
+      "height": 896,
+      "bytes": 130224,
+      "sha256": "9a931084e7e112bda6cd738392941737194a23be993f6d0d6feeec471cfad3c2"
+    },
+    "29_fallen_searched": {
+      "file": "29_fallen_searched.webp",
+      "width": 504,
+      "height": 896,
+      "bytes": 128094,
+      "sha256": "3d01d4154c7d2778dd16127812feb978168cfe7698aa1fae45c946b21d8cec21"
+    }
+  },
+  "total_files": 43,
+  "total_bytes": 754122
+}

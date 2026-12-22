@@ -17,10 +17,10 @@
 .coop156-heading small,.coop156-party small {color:#e7c887;font-size:11px;display:block}
 .coop156-party {padding:4px 6px;border:1px solid #826b48;border-radius:10px 4px;background:#1c2116d9;max-width:100%}
 .coop156-party b {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.coop156-stage {margin-left:auto;padding:1px 4px;flex:none;color:#f6dda9;font-size:12px}
+.coop156-stage {color:#f6dda9;white-space:nowrap}
 .coop156-portrait {width:38px;height:38px;display:grid;place-items:center;flex:none;background:#252319;border:1px solid #af8f5a;border-radius:50%;overflow:hidden}
 .coop156-portrait {position:relative}
-.coop156-portrait img {position:absolute;inset:0;object-fit:cover}
+.coop156-portrait>img {position:absolute;inset:0;object-fit:cover}
 .coop156-person {display:flex;align-items:center;gap:5px;min-width:0;flex:1}
 .coop156-person>div{min-width:0;line-height:1.14}
 .coop156-person small {overflow-wrap:break-word}
@@ -44,5 +44,38 @@
 .coop156-wait {font-size:13px;color:#ffdb9a}
 @media (max-width: 350px){
  .coop156-person b{font-size:13px}
- .coop156-portrait,.coop156-portrait img{width:34px;height:34px}
+ .coop156-portrait,.coop156-portrait>img{width:34px;height:34px}
+}
+/* Reuse the D1 engraved frame over the scene, without a new opaque action tray. */
+.coop156-scene .coop156-action,.coop156-scene .coop156-error button {
+ justify-content:flex-start;gap:6px;padding:5px 9px;
+ border-image:url("../combat061/art/r1/d1-iron-plate.webp") 32 40 fill / 11px 14px;
+ background:#252016a0;box-shadow:none;text-shadow:0 1px 3px #080605;
+}
+.coop156-scene .coop156-action[data-ui096-tone=primary] {color:#ffeab3;background:#4a351fa8}
+.coop156-scene .coop156-secondary .coop156-action {background:#20251da8}
+.coop156-scene .coop156-close {
+ border:0;border-radius:50%;background:url("../combat061/art/r1/d1-iron-ring.webp") center/100% 100% no-repeat;
+ text-shadow:0 1px 3px black;box-shadow:none;width:44px;
+}
+.coop156-scene :is(.coop156-icon,.coop156-status-icon) {
+ display:inline-grid;place-items:center;flex:none;vertical-align:middle;
+}
+.coop156-scene .coop156-icon,.coop156-scene .coop156-action .ui096-control-icon {width:28px;height:28px}
+.coop156-scene .coop156-portrait .coop156-icon {width:25px;height:25px}
+.coop156-scene .coop156-status-icon {height:16px;width:16px;margin-inline-end:3px}
+.coop156-scene :is(.coop156-icon,.coop156-status-icon)>.art157a {width:100%;height:100%}
+.coop156-scene :is(.coop156-icon,.coop156-status-icon) :is(img,svg){
+ width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px #000b);
+}
+.coop156-scene .coop156-action>span:last-child {min-width:0;overflow-wrap:break-word}
+.coop156-scene .coop156-party {
+ background:linear-gradient(90deg,#201a14cb,#2220179e);
+ border-color:#98745399;border-radius:0;
+}
+.coop156-scene .coop156-story {background:linear-gradient(90deg,#1a1813e9,#1a1813c0 76%,#1a1813a2)}
+.coop156-scene .coop156-wrap:before {background:linear-gradient(#121510cb 0%,#161a1426 25%,#161a1410 45%,#15130ebd 100%)}
+@media (max-width:350px) {
+ .coop156-scene .coop156-action {padding-inline:7px;gap:4px}
+ .coop156-scene .coop156-action :is(.coop156-icon,.ui096-control-icon){width:24px;height:24px}
 }

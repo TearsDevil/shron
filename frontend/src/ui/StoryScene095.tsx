@@ -1,7 +1,7 @@
 import {SparksHud} from "../sparks153/SparksHud";
 import {useEffect,useRef,useState,type ReactNode,type SyntheticEvent} from "react";
 import {StoryMeters094,type StoryVitals094} from "./StoryVitals094";
-import {TravelIcon} from "./TrailIcon095";
+import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import "./storyScene095.css";
 
 export type StorySceneKey="map"|"read"|"clues"|"weather";

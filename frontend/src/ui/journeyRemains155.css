@@ -58,3 +58,23 @@
 .journey155-heading h3,.journey155-heading > span { grid-column:1 }
 .journey155-find,.journey155-reading dd { color:#f8ebd1 }
 :is(.hearth .travel094,.story095-stage,.mire-book,.mire-preparing,.ridge-body) .journey155-reading p { color:#f8ebd1 }
+
+/* 157A: art gets its own column. The scrollable reading and choice area
+   stay legible even when a portrait is very bright or cannot load. */
+.journey155-find{
+  grid-template-columns:clamp(58px,24%,108px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  position:relative;background:#201d16ee;
+}
+.journey155-find .journey155-illustration{
+  grid-row:1;grid-column:1;inline-size:100%;block-size:100%;
+  min-height:0;align-self:stretch;background:#241f18;
+  mask-image:linear-gradient(to right,#000 82%,transparent);
+}
+.journey155-illustration[data-art-ready="failed"]{display:none}
+.journey155-find:has(.journey155-illustration[data-art-ready="failed"]){grid-template-columns:0 minmax(0,1fr)}
+.journey155-find .journey155-illustration>img{object-fit:cover;object-position:center 58%;filter:none}
+.journey155-reading{grid-row:1;grid-column:2;padding-inline:5px 8px;min-width:0}
+.journey155-actions{grid-column:1/-1;grid-row:2;background:#221c14e6}
+.journey155-actions .journey155-button .trail157a-art{inline-size:25px;block-size:25px}
+.journey155-reading:focus-visible{outline:1px solid #e6be86;outline-offset:-2px}

@@ -2,7 +2,7 @@ import {contentAsset147} from "../art/contentAssets147.ts";
 import {markTravel137} from "../lifecycle/departure137";
 import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
-import {TravelIcon} from "./TrailIcon095";
+import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import {JourneyReading153} from "./JourneyReading153";
 import {Gauge} from "./Artwork";
 import {useGameStore} from "../store/useGameStore";

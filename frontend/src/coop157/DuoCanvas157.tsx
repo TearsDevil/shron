@@ -6,6 +6,7 @@ import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {subscribeForeground136,isForeground136} from "../lifecycle/foreground136";
 import {buildLiving117,paintLiving117} from "../combat061/living117";
+import {gateRate140,phase140,type GateClip140} from "../combat061/gatekeeper140";
 import {outfit118,loadWardrobe118,loadProps118,paint118} from "../combat061/equipment118";
 import type {CoopSession,Hero} from "./session";
 const lookFor=(h:Hero)=>{
@@ -53,27 +54,54 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
  for(const a of layers)app.stage.addChild(a.body,a.shield,a.weapon,a.hand);
  app.stage.addChild(enemies);
  let ready=false, round=current.current.round, began=performance.now(), fresh=false;
+ let previous=current.current, consumed=previous;
  app.ticker.maxFPS=30;
  app.ticker.add(()=>{
   if(closed||!isForeground136()||!root.clientWidth||!root.clientHeight)return;
   const t=performance.now(),s=current.current;
   if(budget.frame(t)){shedCombat138();return;}
-  if(s.round!==round){round=s.round;began=t;fresh=true;}
-  const ms=t-began,w=root.clientWidth,h=root.clientHeight,k=Math.min(w/900,h/460,.84), floor=h*.79;
-  const ev=fresh&&ms<850?s.events??[]:[];
+  if(s.round!==round){round=s.round;began=t;fresh=s.round===previous.round+1;consumed=previous;}
+  previous=s;
+  const ms=t-began,w=root.clientWidth,h=root.clientHeight, floor=h*.76;
+  const heroScale=Math.min(w/565,h/410,.94), foeScale=Math.min(w/595,h/490,.94);
+  const ev=fresh&&ms<950?s.events??[]:[];
+  const phase=phase140(s.phase), previousPhase=phase140(consumed.phase);
+  const variant=(base:"idle"|"ready"|"incoming"|"heavy"|"guard",n:1|2|3):GateClip140=>
+   foe!=="gatekeeper"||n===1?base:`${base}${n}`;
+  const reply=ev.some(e=>e.type==="hurt"&&e.actor==="enemy");
+  const replyClip=variant(consumed.intent==="heavy"?"heavy":"incoming",previousPhase);
+  const replyMs=reply?(pack[replyClip]?.duration??1.4)*1000/gateRate140:0;
+  const mark=(pack[replyClip]?.impact??.73)*1000/gateRate140;
+  // 157 resolves the enemy's move first, followed by attacks from standing
+  // heroes. Animate that already confirmed result; reloaded turns never replay.
+  const swingMs=reply?replyMs*.84:0, struck=ev.some(e=>e.type==="damage"&&e.target==="enemy");
   actors.forEach((a,i)=>{
    if(!a)return;
-   const hero=s.heroes[i], stance=ev.find(e=>e.actor===i&&["attack","defend","aid","cover","distract","retreat"].includes(e.type))?.type;
-   const pose=hero.defeated||hero.down?"fall":ev.some(e=>e.type==="hurt"&&e.target===i)?"hurt":
-     stance==="attack"||stance==="distract"?"attack":stance==="aid"?"consume":stance?"guard":"idle";
-   const x=w*(.19+.23*i), y=floor+i*14;
-   paint118(layers[i],a.wardrobe,a.look,a.props,pose,ms,x-450*k,y-591*k,k,false);
+   const hero=s.heroes[i];if(!hero)return;
+   const layer=layers[i];
+   if(hero.retreated){layer.body.visible=layer.shield.visible=layer.weapon.visible=layer.hand.visible=false;return;}
+   const stance=ev.find(e=>e.actor===i&&["attack","defend","aid","cover","distract","retreat"].includes(e.type))?.type;
+   const hit=ev.some(e=>e.type==="hurt"&&e.target===i);
+   const falling=hero.defeated||hero.down;
+   const attacking=stance==="attack"&&ms>=swingMs;
+   const pose=falling?(hit&&ms<mark?"idle":"fall"):attacking?"attack":stance==="aid"?"consume":
+     hit&&ms>=mark?"hurt":stance==="defend"||stance==="cover"||stance==="distract"?"guard":"idle";
+   const age=pose==="attack"?Math.max(0,ms-swingMs):(pose==="hurt"||pose==="fall")&&hit?Math.max(0,ms-mark):ms;
+   // Layout anchors are the centres of authored sprites, rather than the
+   // centre of the 900px atlas coordinates. Keep the first fall in frame.
+   const fallMargin=i===0&&falling?Math.min(1,age/320)*heroScale*48:0;
+   const heroAnchor=a.look.model==="female"?452:464;
+   const x=w*(.19+.23*i)+fallMargin, y=floor+i*11;
+   paint118(layer,a.wardrobe,a.look,a.props,pose,age,x-heroAnchor*heroScale,y-591*heroScale,heroScale,false);
   });
-  const reply=ev.some(e=>e.type==="hurt"&&e.actor==="enemy");
-  const clip=s.status==="victory"?"fall":reply?"incoming":ev.some(e=>e.type==="damage"&&e.target==="enemy")?"hurt":s.intent==="heavy"?"ready":"idle";
-  const n=s.phase===2||s.phase===3?s.phase:1;
-  const phased=foe==="gatekeeper"&&n!==1&&["idle","ready","incoming"].includes(clip)?`${clip}${n}` as "idle2"|"idle3":clip;
-  paintLiving117(enemies,pack,phased,ms,w*.75-450*k,floor-591*k,k,false);
+  const impact=swingMs+150;
+  const clip=s.status==="victory"&&(!fresh||ms>=impact)?"fall":
+   reply&&ms<replyMs?replyClip:struck&&ms>=impact&&ms<impact+220?"hurt":
+   variant(s.intent==="heavy"?"ready":s.intent==="brace"&&foe==="gatekeeper"?"guard":"idle",phase);
+  const clipMs=fresh&&(clip==="hurt"||clip==="fall")?Math.max(0,ms-impact):ms;
+  // Atlas idle centre is around x619 (Gatekeeper) / x580 (Bog Wraith).
+  // Their widest attacks and the Gatekeeper's fall fit inside this margin.
+  paintLiving117(enemies,pack,clip,clipMs,w*.73-(foe==="gatekeeper"?618:578)*foeScale,floor-582*foeScale,foeScale,false);
   if(!ready){ready=true;onReady(1|actors.reduce((bits,a,i)=>a?bits|(2<<i):bits,0));}
  });
  visibility();

@@ -1,7 +1,16 @@
 import {useState,type ReactNode} from "react";
-import {TravelIcon} from "./TrailIcon095";
+import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import "./journeyRemains155.css";
 import {Goods} from "./Artwork";
+import {Art157a} from "../art/Art157a";
+
+export type RemainsTerrain = "swamp" | "ridge" | "forest";
+export function remainsTerrain157a(region?:string):RemainsTerrain {
+  if (/mire|marsh|swamp|bog|top[iy]/i.test(region??"")) return "swamp";
+  if (/ridge|highland|mezha|bell|kryazh/i.test(region??"")) return "ridge";
+  return "forest";
+}
+const setting={swamp:"26_fallen_swamp",ridge:"27_fallen_ridge",forest:"28_fallen_forest"} as const;
 
 export type JourneyRemains155Data = {
   name: string;
@@ -31,10 +40,11 @@ function ageText(hours: number) {
   return `${count} ${unit} назад`;
 }
 
-export function JourneyRemains155({data, actions, onHide}: {data: JourneyRemains155Data; actions: ReactNode; onHide: () => void}) {
+export function JourneyRemains155({data, actions, onHide, terrain="forest"}: {data: JourneyRemains155Data; actions: ReactNode; onHide: () => void; terrain?:RemainsTerrain}) {
   const interactive = data.status === "offered" || data.status === "full";
   return <aside className="journey155-find" aria-label="Останки выжившего" data-remains155-state={data.status}>
-    <div className="journey155-reading">
+    <Art157a name={data.status==="claimed"||data.status==="empty"?"29_fallen_searched":setting[terrain]} className="journey155-illustration"/>
+    <div className="journey155-reading" tabIndex={0} aria-label="Имя, обстоятельства и эпитафия">
       <div className="journey155-heading">
         <h3>Последний след</h3>
         <span>{ageText(data.ageHours)}</span>
@@ -58,18 +68,18 @@ export function JourneyRemains155({data, actions, onHide}: {data: JourneyRemains
   </aside>;
 }
 
-export function JourneyRemains155Chapter({data, revision, busy, send, inline=false}: {
-  data: JourneyRemains155Data; revision: number; busy: boolean; send: (action: string) => void; inline?: boolean;
+export function JourneyRemains155Chapter({data, revision, busy, send, terrain, inline=false}: {
+  data: JourneyRemains155Data; revision: number; busy: boolean; send: (action: string) => void; terrain?:RemainsTerrain; inline?: boolean;
 }) {
   const [folded,fold]=useState<number>();
   return <div className={inline?"journey155-inline":"journey155-scene"}>
     {folded===revision
       ? <button className="journey155-fold journey155-reopen" type="button" onClick={()=>fold(undefined)}>Последний след</button>
-      : <JourneyRemains155 data={data} onHide={()=>fold(revision)} actions={<>
+      : <JourneyRemains155 data={data} terrain={terrain} onHide={()=>fold(revision)} actions={<>
         <button className="journey155-button" type="button" data-remains155-action="search" disabled={busy}
-          onClick={()=>send("expedition.remains.search")}><TravelIcon name="eye"/>Обыскать останки</button>
+          onClick={()=>send("expedition.remains.search")}><TravelIcon name="hand"/>Обыскать останки</button>
         <button className="journey155-button" type="button" data-remains155-action="pass" disabled={busy}
-          onClick={()=>send("expedition.remains.pass")}><TravelIcon name="road"/>Пройти мимо</button>
+          onClick={()=>send("expedition.remains.pass")}><TravelIcon name="back"/>Пройти мимо</button>
       </>}/>}
   </div>;
 }

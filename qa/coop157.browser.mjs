@@ -12,6 +12,8 @@ assert.equal(process.env.APP_ENV,"development");assert.equal(process.env.BOT_TOK
 assert.equal(db.hostname,"127.0.0.1");assert.equal(db.pathname,"/shron_mire063_coop157");
 assert.equal(new URL(url).hostname,"127.0.0.1");
 const proof=process.env.SHRON_COOP157_PROOF;
+const shots=process.env.SHRON_COOP157_SCREENSHOTS;
+if(shots)mkdirSync(shots,{recursive:true});
 if(proof)mkdirSync(proof,{recursive:true});
 const portable=process.env.SHRON_PORTABLE_CHROME?(await import("@sparticuz/chromium")).default:null;
 const browser=await chromium.launch({
@@ -122,6 +124,10 @@ try{
   for(const s of [A,B]){
    await s.page.locator('[data-coop157-art="7"] canvas').waitFor({timeout:18000});
    assert.equal(await s.page.locator('[data-coop157-canvas] canvas').count(),1);
+  }
+  if(i===0&&shots)for(const s of [A,B]){
+   await s.page.locator('.duo157-actions [data-art-ready="loaded"]').first().waitFor({state:"attached"});
+   await s.page.screenshot({path:join(shots,s.width+"-boss.png")});
   }
   if(i===1){
    const pixelSig=async s=>s.page.locator('[data-coop157-canvas] canvas').evaluate(c=>c.toDataURL());

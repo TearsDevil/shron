@@ -1,11 +1,11 @@
 {
-  "version": "0.8.5",
-  "name": "Плечом к плечу",
+  "version": "0.8.6",
+  "name": "Художественный мир",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.4",
-  "baseline_candidate": "0969847506ff290feea7a6a9d70a23da8b4d3b5b",
-  "changes": "Совместные схватки для двух отдельно согласившихся героев.",
+  "requires": "0.8.5",
+  "baseline_candidate": "d74bfb99ef469e3d251adb0f6ea4a5b96774f94e",
+  "changes": "Художественный интерфейс путешествий, находок, совместных приключений и боя. Новых миграций нет.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -37,5 +37,11 @@
     ],
     "players": 2,
     "flag_default": false
+  },
+  "art157a": {
+    "manifest": "assets/art157a/manifest.json",
+    "webp": 43,
+    "bytes": 754122,
+    "migration_required": false
   }
 }

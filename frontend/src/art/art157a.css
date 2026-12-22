@@ -1,0 +1,4 @@
+.art157a{display:inline-grid;position:relative;flex:none;place-items:center;vertical-align:middle;inline-size:1.6em;block-size:1.6em;overflow:hidden;pointer-events:none}
+.art157a>img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain;visibility:hidden;filter:drop-shadow(0 1px 2px #050302b3)}
+.art157a[data-art-ready="loaded"]>img{visibility:visible}
+.art157a>svg{max-inline-size:100%;max-block-size:100%}

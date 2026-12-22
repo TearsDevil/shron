@@ -9,7 +9,7 @@ export default function DuoStage157({session}:{session:CoopSession}){
  const foe=enemyFrame(session.foe==="story_gatekeeper"?"gatekeeper":"bog_wraith",session.status==="victory"?"defeated":session.intent==="heavy"?"warning":"idle",session.phase);
  return <div className="duo157-field" data-coop157-art={ready} style={{backgroundImage:`url(${contentAsset147(session.foe==="story_gatekeeper"?"/assets/travel081-private/travel_gatekeeper_approach.webp":"/assets/042/bg_rotting_marsh.webp")})`}} aria-label="Поле боя">
  <DuoCanvas157 session={session} onReady={setReady}/>
- <div className="duo157-figures">{session.heroes.map((h,i)=><figure hidden={!!(ready&(2<<i))} key={h.id} data-down={h.down||h.defeated}>
+ <div className="duo157-figures">{session.heroes.map((h,i)=><figure hidden={h.retreated||!!(ready&(2<<i))} key={h.id} data-down={h.down||h.defeated}>
  {h.art?.preset&&/^preset_[mf]_[a-z_]+_[0-9]+$/.test(h.art.preset)?<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+h.art.preset.slice(7,-2)+".png")} alt="" onError={e=>e.currentTarget.hidden=true}/>:null}
  <figcaption>{h.name}</figcaption>
  <div>{[h.art?.weapon?.code,h.art?.shield?.code,...(h.art?.armor??[]).map(a=>a.code)].filter((v):v is string=>typeof v==="string").map((code,i)=><Goods key={i} code={code}/>)}</div>
