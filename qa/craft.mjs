@@ -947,7 +947,8 @@ try {
     }catch(e){console.warn("Optional recording export unavailable:",e.message)}
     finally{fs.rmSync(dir,{recursive:true,force:true})}
   }
-  await receipt.getByRole("button",{name:"Открыть рюкзак"}).click();
+  // 0.8.10 keeps the same action, with the compact visible label "В рюкзак".
+  await receipt.getByRole("button",{name:/^(Открыть рюкзак|В рюкзак)$/}).click();
   await page.locator(".pack-grid").waitFor();
   await page.locator(".wax-close").click();
   await page.locator(".stairs").click();
