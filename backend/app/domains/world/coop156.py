@@ -1,6 +1,8 @@
 """Private two-person, server-authoritative optional narrative sessions."""
 from __future__ import annotations
 
+from app.domains.world import grave173
+
 import asyncio
 import json
 import logging
@@ -90,6 +92,7 @@ async def eligible(db, a, b, region, *, must_online):
     hut = await db.get(Hut, a.hut_id)
     require(hut is not None, "Приглашение недоступно")
     for p in (a, b):
+        require(not grave173.away(p.narrative),"Сначала заверши личное расследование Погоста")
         location, activity, _ = map_presence154.position(p)
         permitted = map_presence154.allowed_locations(p, hut.season_chapter, db.get_bind().url)
         require(region == location and region in permitted and activity not in {"combat", "rest", "wounded"}

@@ -1,11 +1,11 @@
 {
-  "version": "0.8.22",
-  "name": "Под половицами",
+  "version": "0.8.23",
+  "name": "Железо погоста",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.21",
-  "baseline_candidate": "479caf90c91487560c2f7f09184bf5dc52fe5ef4",
-  "changes": "Физический Мясницкий погреб, продолжение расследования после Гатейника, три рабочие зоны и общий ларь; ранее выпущенные механики сохранены.",
+  "requires": "0.8.22",
+  "baseline_candidate": "35a8fd9482d5402d3c46254f5eacef1d02cfb366",
+  "changes": "Четвёртая основная глава после Звонаря и исследования погреба; личное расследование, существующий сюжетный противник и право на дальнейшее исследование Старой плавильни.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -217,5 +217,15 @@
     "evacuation": "disable flag before rollback",
     "story_personal": true,
     "shared_unlock": true
+  },
+  "grave173": {
+    "flag": "ENABLE_GRAVE173",
+    "default": true,
+    "region": "REG_045_ABANDONED_GRAVEYARD",
+    "chapter": 4,
+    "migration_required": false,
+    "new_art": false,
+    "rollback": "0.8.22",
+    "physical_floor_3": false
   }
 }

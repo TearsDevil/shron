@@ -1,5 +1,7 @@
 """Adapter from a locked, authentic Mire encounter to the duo turn engine."""
 
+from app.domains.world import grave173
+
 from copy import deepcopy
 
 from fastapi import HTTPException
@@ -21,7 +23,7 @@ def encounter(char, db):
     foe = s.get("activeEnemy")
     if (foe not in ENCOUNTERS or s.get("episode") != ENCOUNTERS[foe] or s.get("atHut", True)
             or s.get("status") != "prepare" or s.get("battle") or foe in s.get("defeated", ())
-            or hunt087.away(raw) or ridge067.away(raw) or raw.get("edge")
+            or grave173.away(raw) or hunt087.away(raw) or ridge067.away(raw) or raw.get("edge")
             or story.runtime_mode(s, story.binding_scope(db.get_bind().url)) != "on"):
         return None
     if foe == story.BOSS and (not s.get("discovered") or not story.may_discover(s)

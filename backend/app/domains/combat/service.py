@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+from app.domains.world import grave173
 import random
 import uuid
 from dataclasses import dataclass
@@ -29,7 +31,7 @@ async def set_character_night_duty(
     if not char:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
     from app.domains.world import mire063
-    if mire063.away(char.narrative or {}):
+    if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись из расследования на старой гати")
     if char.status == CharacterStatus.INFIRMARY and duty != "SLEEP":
         raise HTTPException(
@@ -170,7 +172,7 @@ async def resolve_siege_wave_for_hut(
         guards: list[Character] = []
         for c in chars:
             raw=c.narrative or {}
-            if raw.get("edge") or mire063.away(raw) or hunt087.away(raw):
+            if raw.get("edge") or mire063.away(raw) or hunt087.away(raw) or grave173.away(raw):
                 continue
             if raw.get("defense") and c.onboarding_step>=5:
                 total_defense+=raw["defense"]
@@ -322,7 +324,7 @@ async def run_cooperative_raid(
         from app.domains.world import life153, mire063
         for c in chars:
             life153.ensure_alive(c.narrative or {})
-            if mire063.away(c.narrative or {}):
+            if mire063.away(c.narrative or {}) or grave173.away(c.narrative or {}):
                 raise HTTPException(409,"Участник расследует события на старой гати")
             if (c.narrative or {}).get("edge") or c.status != CharacterStatus.IDLE or c.hp <= 15:
                 raise HTTPException(

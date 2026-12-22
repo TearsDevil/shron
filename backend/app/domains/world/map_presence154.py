@@ -1,6 +1,8 @@
 """A personalized, deliberately coarse map roster on the existing hut socket."""
 from __future__ import annotations
 
+from app.domains.world import grave173
+
 import asyncio
 import json
 import logging
@@ -36,6 +38,8 @@ def position(char, *, stamp=None):
     raw = char.narrative or {}
     if char.onboarding_step < 5:
         return _HIDDEN
+    if grave173.away(raw):
+        return grave173.REGION, "combat" if grave173.saved(raw).get("step")=="battle" else "explore",None
     hunt = raw.get(hunt087.KEY) or {}
     if hunt087.away(raw):
         marker = {"mire": "REG_045_ROTTEN_MIRE", "ridge": "belltower"}.get(hunt.get("region"))
@@ -87,6 +91,8 @@ def allowed_locations(viewer, season_chapter, url):
         allowed.add("swamp_gate")
     if ridge067.entry_flags(raw, url):
         allowed.add("belltower")
+    if grave173.entry(raw):
+        allowed.add(grave173.REGION)
     return allowed
 
 

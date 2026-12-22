@@ -19,7 +19,7 @@ export function CampaignProgress171({campaign}:{campaign:Campaign171}){
    <small>{done}/{total}</small>
  </span>;
 }
-const roman=["","I","II","III"];
+const roman=["","I","II","III","IV"];
 export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
  const c=campaign;
  return <article className="campaign171-book" aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>

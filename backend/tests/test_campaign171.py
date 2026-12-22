@@ -13,6 +13,7 @@ from app.core.config import settings
 def story_on(monkeypatch):
     monkeypatch.setattr(settings, "mire063_mode", "on")
     monkeypatch.setattr(campaign.floor172, "enabled",lambda:False)
+    monkeypatch.setattr(campaign.grave173, "enabled",lambda:False)
 
 
 def stage(**kw):
@@ -295,3 +296,52 @@ def test_floor172_facts_remain_private_and_visible_after_flag_disabled(decision,
     assert label in [d["text"] for d in book["decisions"]]
     assert campaign.floor172.LEDGER in [row["text"] for row in book["clues"]]
     assert len([r for r in book["steps"] if r["id"].startswith("2-floor:")])==5
+
+
+def grave_prereq():
+    raw=mire_finished()
+    r=ridge067.initial('restore')
+    r.update(step='complete',away=False,bossDefeated=True,choice='silent',rewardGranted=True)
+    raw[ridge067.KEY]=r
+    raw['floor172']={k:True for k in ('briefed','marked','visited','ledger','reported')}
+    raw['floor172']['decision']='preserve'
+    raw['room']='izba'
+    return raw
+
+
+@pytest.mark.parametrize('missing',['ridge_report','ridge_boss','floor_ledger','floor_report'])
+def test_grave173_never_starts_before_both_personal_reports(missing,monkeypatch):
+    monkeypatch.setattr(campaign.grave173,'enabled',lambda:True)
+    monkeypatch.setattr(campaign.floor172,'enabled',lambda:True)
+    raw=grave_prereq()
+    if missing=='ridge_report': raw[ridge067.KEY]['rewardGranted']=False
+    if missing=='ridge_boss': raw[ridge067.KEY]['bossDefeated']=False
+    if missing=='floor_ledger': raw['floor172']['ledger']=False
+    if missing=='floor_report': raw['floor172']['reported']=False
+    assert not campaign.grave173.eligible(raw)
+    book=view(raw)
+    assert book['chapter']['id']!='graveyard'
+    assert not any(s['chapter']==4 for s in book['steps'])
+    assert 'Ермил' not in repr(book)
+
+
+def test_grave173_automatically_replaces_completed_old_campaign_not_side_trip(monkeypatch):
+    monkeypatch.setattr(campaign.grave173,'enabled',lambda:True)
+    monkeypatch.setattr(campaign.floor172,'enabled',lambda:True)
+    raw=grave_prereq()
+    assert campaign.grave173.eligible(raw)
+    book=view(raw)
+    assert book['chapter']=={'id':'graveyard','number':4,'title':'Железо погоста'}
+    assert not book['complete'] and book['goal']
+    assert book['progress']['total']>=10 and book['progress']['done']==0
+    assert 'Ермил' not in repr(book['clues'])
+    # Personal completion and secret record do not change during an unrelated road.
+    raw['edge']={'region':0,'solved':['some_event']}
+    away=view(raw,edge={'area':'overgrown_edge'})
+    assert away['goal']==book['goal'] and away['progress']==book['progress']
+    del raw['edge']
+    raw['room']='butchery_2'
+    lower=view(raw)
+    assert lower['goal']['target']=='up2' and lower['goal']['mapId']=='shelter'
+    monkeypatch.setattr(campaign.grave173,'enabled',lambda:False)
+    assert view(raw)['complete']

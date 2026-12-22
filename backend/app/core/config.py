@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     enable_duo_balance159: bool = False
     enable_gear160: bool = False
     enable_peddler168: bool = True
+    enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
     enable_floor172: bool = True  # false evacuates to cellar; keep personal and shared progress
     enable_needs170: bool = True  # optional, additive hut aggregate; false pauses
     enable_traits169: bool = True  # only new solo kits and departures

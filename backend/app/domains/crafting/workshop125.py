@@ -1,4 +1,6 @@
 """Fixed workbench batches, intentional component recovery and bounded patching."""
+
+from app.domains.world import grave173
 import json
 from collections import Counter
 
@@ -36,7 +38,7 @@ def unlocked(char, entry, level):
         from app.domains.world import mire063, ridge067
 
         raw = char.narrative or {}
-        if raw.get("edge") or mire063.away(raw) or ridge067.away(raw):
+        if raw.get("edge") or mire063.away(raw) or ridge067.away(raw) or grave173.away(raw):
             return "Сначала вернись к верстаку"
         if professions132.rank(char, job) < professions132.RECIPE_RANK:
             return f"{mastery.rules['names'][job]} · ранг {professions132.RECIPE_RANK}"
@@ -53,7 +55,7 @@ def require_home(char, rooms, version):
     from app.domains.world import hunt087
     room = rooms.get("cellar_1")
     if (char.onboarding_step < 5 or char.status != CharacterStatus.IDLE
-            or char.expedition_ends_at is not None or hunt087.away(char.narrative or {})
+            or char.expedition_ends_at is not None or hunt087.away(char.narrative or {}) or grave173.away(char.narrative or {})
             or not room or not room.is_unlocked):
         raise HTTPException(409, "Сначала вернись к верстаку")
     if inventory_version(char) != version:

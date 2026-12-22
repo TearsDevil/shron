@@ -26,6 +26,7 @@ from app.api.crafting import router as crafting_router
 from app.api.combat_061 import router as combat_061_router
 from app.api.mire_063 import router as mire_063_router
 from app.api.ridge_067 import router as ridge_067_router
+from app.api.grave_173 import router as grave_173_router
 from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
@@ -40,7 +41,7 @@ from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
-from app.domains.world import mire063, floor172
+from app.domains.world import mire063, floor172, grave173
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -58,6 +59,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if not settings.enable_floor172 and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await floor172.evacuate_all(db)
+    if not settings.enable_grave173 and settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await grave173.evacuate_all(db)
     if settings.game_data_auto_watch:
         await game_data_manager.start_watcher(interval_sec=settings.game_data_watch_interval_sec)
     if settings.app_env.lower() == "production" and settings.bot_token:
@@ -76,7 +80,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.22",
+    version="0.8.23",
     lifespan=lifespan,
 )
 
@@ -101,6 +105,7 @@ if settings.app_env.lower() in {"development","test"}:
     app.include_router(combat_061_router)
 app.include_router(mire_063_router)
 app.include_router(ridge_067_router)
+app.include_router(grave_173_router)
 app.include_router(voices_072_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
@@ -178,6 +183,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "peddler168": settings.enable_peddler168,
         "needs170": needs170.enabled(),
         "floor172": settings.enable_floor172,
+        "grave173": settings.enable_grave173,
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
