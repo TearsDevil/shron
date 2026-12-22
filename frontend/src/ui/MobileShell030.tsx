@@ -819,7 +819,7 @@ export function MobileShell030() {
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button>
-      {state.room==="izba"&&<button className="book chron158-entrance" type="button" data-chron158-open aria-label="Летопись общины"
+      {state.room==="izba"&&<button className="chron158-entrance" type="button" data-chron158-open aria-label="Летопись общины"
         onClick={()=>store().setActiveModal("COMMUNITY_CHRONICLE")}>Общая</button>}</footer>
     : talk ? <section key={state.revision} className={"story-panel"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141>
         <img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>
