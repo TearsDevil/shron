@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "light_repair_quote",
+      "code": "forest_snare",
+      "before": 28,
+      "after": 40,
+      "oldFullTariff": {
+        "hazel_rod": 1,
+        "bast": 1
+      },
+      "quote": {
+        "bast": 1
+      },
+      "delta": {
+        "bast": -1
+      }
+    },
+    {
+      "name": "valuable_salvage_refused_without_confirmation",
+      "code": "hunter_spear",
+      "rarity": "RARE",
+      "component": false,
+      "status": 409
+    },
+    {
+      "name": "valuable_salvage_refused_without_confirmation",
+      "code": "hunter_spear",
+      "rarity": "RARE",
+      "component": true,
+      "status": 409
+    },
+    {
+      "name": "real_peddler_trade_and_retry",
+      "code": "riddle_iron_cleaver",
+      "delta": {
+        "riddle_iron_cleaver": 1,
+        "rusty_nails": -4
+      },
+      "stockBefore": 2,
+      "stockAfter": 1,
+      "stale": 409,
+      "fresh_duplicate_blueprint": 409
+    }
+  ],
+  "errors": [],
+  "extraTrips": 2
+}

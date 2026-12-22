@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
 from app.core.game_data import game_data_manager
-from app.domains.crafting import equipment160, workshop125, ridge_gear163
+from app.domains.crafting import equipment160, workshop125, ridge_gear163, economy167
 from app.domains.crafting.service import CraftingService, _add_resource_stack
 from app.domains.hut.service import HutService, publish_resident, serialize_item
 from app.models.game import Character
@@ -24,6 +24,7 @@ class SalvageRequest(BaseModel):
     item_id: uuid.UUID
     component: bool = False
     version: str | None = None
+    confirm_valuable: bool = False
 
 
 class ProvisionRequest(BaseModel):
@@ -80,6 +81,8 @@ async def salvage_item(
         workshop125.require_home(char, rooms, body.version)
         target = next((item for item in char.items if item.id == body.item_id), None)
         cfg = game_data_manager.current
+        if target and economy167.salvage_policy(target) == "valuable" and not body.confirm_valuable:
+            raise HTTPException(409, "Подтверди разбор ценной вещи")
         part = target and workshop125.recovered_component(target, cfg)
         if not part:
             raise HTTPException(409, "Из этой вещи нельзя снять целую деталь")
@@ -87,7 +90,7 @@ async def salvage_item(
         await db.delete(target)
         await db.commit()
         return await _with_hut_sync(db, user_id, {"recovered_component": part})
-    res = await CraftingService.salvage_item(db, user_id, body.item_id)
+    res = await CraftingService.salvage_item(db, user_id, body.item_id, version=body.version, confirm_valuable=body.confirm_valuable)
     return await _with_hut_sync(db, user_id, res)
 @router.post("/provisions")
 async def prepare_provisions(body: ProvisionRequest,
@@ -157,6 +160,12 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
     if not room or not room.is_unlocked or char.onboarding_step < 3 or hunt087.away(char.narrative or {}):
         raise HTTPException(409, "Мастерская недоступна")
     cfg = game_data_manager.current
+    from app.models.game import CharacterStatus
+    from app.domains.crafting.service import inventory_version
+    if char.status != CharacterStatus.IDLE or char.expedition_ends_at is not None:
+        raise HTTPException(409, "Сначала закончи вылазку")
+    if body.version is not None and inventory_version(char) != body.version:
+        raise HTTPException(409, "Сумка изменилась. Проверь стоимость починки")
     if body.item_id:
         item = next((i for i in char.items if i.id == body.item_id), None)
         rec = item and cfg.recipes_riddles.recipes.get(item.template_code)
@@ -171,7 +180,9 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
             item.durability = plan["target"]
             item.genetics = {**(item.genetics or {}), "workshop125Patched": True}
         else:
-            cost = ridge_gear163.REPAIR if item.template_code == ridge_gear163.CLOAK else equipment160.repair_cost(item, rec)
+            cost = economy167.repair_quote(item, cfg)
+            if not cost:
+                raise HTTPException(409, "Нет доступной починки для этой вещи")
             ridge_gear163.normalize_cloak(item)
             item.durability = item.max_durability
             if (item.genetics or {}).get("workshop125Patched"):

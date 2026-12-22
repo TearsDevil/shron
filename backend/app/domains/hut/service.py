@@ -61,8 +61,11 @@ def synchronize_hut_phase(hut: Hut) -> bool:
 
 
 def serialize_item(item: Item) -> dict[str, Any]:
-    from app.domains.crafting import equipment160, ridge_gear163
+    from app.domains.crafting import equipment160, ridge_gear163, economy167
     genetics = dict(item.genetics or {})
+    repair = economy167.repair_quote(item, game_data_manager.current)
+    if not repair and item.template_code == ridge_gear163.CLOAK:
+        repair = dict(ridge_gear163.REPAIR)  # retain legacy healthy-cloak metadata
     return {
         "id": str(item.id),
         "template_code": item.template_code,
@@ -71,8 +74,10 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "quantity": item.quantity,
         "equipped_slot": item.equipped_slot,
         **({"equip_slot": ridge_gear163.equip_slot(item), "expedition_item": True,
-           **({"repair_cost": ridge_gear163.REPAIR} if item.template_code == ridge_gear163.CLOAK else {})}
+           }
            if item.template_code in ridge_gear163.SPECIAL else {}),
+        **({"repair_cost": repair} if repair else {}),
+        **({"salvage_policy": economy167.salvage_policy(item)} if item.category in economy167.GEAR else {}),
         "durability": item.durability,
         "max_durability": item.max_durability,
         "quality_score": item.quality_score,

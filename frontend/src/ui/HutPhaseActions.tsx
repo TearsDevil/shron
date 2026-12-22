@@ -53,6 +53,8 @@ export function HutPhaseActions() {
       setFeedback(describe(result));
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : "Действие не удалось");
+      const fresh=token?await gameApi.getSnapshot(token).catch(()=>null):null;
+      if(fresh)useGameStore.setState({snapshot:fresh});
     } finally {
       pending.current = false;
       setBusy(false);
@@ -62,13 +64,15 @@ export function HutPhaseActions() {
   return <section className="council097-duty">
     {hut.phase === "DAY" ? <>
       <GameHeading title="Бродячий Коробейник" art={<img alt="" src="/assets/042/basket.webp"/>}/>
-      {Object.entries(hut.peddler_stock).map(([code, offer]) => (
-        <GameButton key={code} disabled={busy || offer.stock < 1}
-          onClick={() => void perform(() => gameApi.trade(token, code), (result) => result.message)}>
+      {Object.entries(hut.peddler_stock).map(([code, offer]) => {
+        const already=code.startsWith("riddle_")&&(me.inventory.some(i=>i.template_code===code&&i.category==="RIDDLE"&&i.quantity>0)||me.unlocked_recipes.includes(code.slice(7)));
+        return (
+        <GameButton key={code} disabled={busy || offer.stock < 1 || already}
+          onClick={() => void perform(() => gameApi.trade(token, code, hut.day_number, offer.stock), (result) => result.message)}>
           <Goods code={code} name={offer.name}/> · {offer.price_qty} × {priceNames[offer.price_code] ?? "припасы"}
-          {offer.stock > 0 ? ` · Осталось ${offer.stock}` : " · Раскупили"}
+          {already?" · Уже известно":offer.stock > 0 ? ` · Осталось ${offer.stock}` : " · Раскупили"}
         </GameButton>
-      ))}
+      )})}
     </> : <>
       <GameHeading title="Ночная стража" art={<img alt="" src="/assets/058/watch.png"/>}/>
       <div className="duty-board" role="group" aria-label="Дежурство" aria-busy={busy}>

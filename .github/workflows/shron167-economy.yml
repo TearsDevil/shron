@@ -1,0 +1,104 @@
+name: SHR-DEV-167 resource economy
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  economy-contracts:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/167-economy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Source catalogues, prior assets and release
+        run: |
+          python qa/release_contract085.py
+          python qa/material_sources160.py --check
+          python qa/art165_contract.py
+          python qa/validate_stories164.py
+          python -m py_compile qa/economy167_model.py
+          node --check qa/economy167_route.mjs
+          node --check qa/economy167_natural.mjs
+      - name: Actual economy and replay guards on disposable PostgreSQL
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+          cd backend
+          pytest -q tests/test_economy167.py tests/test_workshop125.py tests/test_equipment160.py tests/test_professions132.py tests/test_craft_043.py tests/test_ridge_gear163.py tests/test_package5_integration.py tests/test_hunt090a_economy.py tests/test_adventure164.py tests/test_preparation166.py tests/test_preparation166_api.py tests/test_bulk_deposit153.py
+  mobile-economy:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/167-economy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_ui096
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_ui096
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_GEAR160: 'true'
+      ENABLE_EQUIPMENT160: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build client and start signed test server
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          # Test-only daytime, independent of the calendar's hut phase. No production clock changes.
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_ui096 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+          python -c 'from datetime import datetime, timezone; from app.domains.hut import service as h; f=h.compute_msk_cycle; h.compute_msk_cycle=lambda now_utc=None:f(now_utc or datetime(2026,12,22,12,tzinfo=timezone.utc)); import uvicorn; uvicorn.run("app.main:app",host="127.0.0.1",port=58677)' >"$RUNNER_TEMP/167.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58677/ready
+          export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58677 SHRON_UI096_PROOF="$RUNNER_TEMP/167-mobile"
+          for width in 320 390; do node qa/economy167.browser.mjs "$width"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shr167-mobile
+          path: ${{ runner.temp }}/167-mobile

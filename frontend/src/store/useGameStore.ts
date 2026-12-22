@@ -53,7 +53,7 @@ interface GameStore {
     working_part_item_id: string | null;
     catalyst_item_id: string | null;
   }) => Promise<CraftResult | null>;
-  salvageItem: (itemId: string, component?:boolean) => Promise<void>;
+  salvageItem: (itemId: string, component?:boolean, confirmValuable?:boolean) => Promise<void>;
   transcribeRiddle: (recipeCode: string) => Promise<void>;
   toggleEquip: (itemId: string, equip: boolean) => Promise<void>;
 }
@@ -495,11 +495,11 @@ export const useGameStore = create<GameStore>((set, get) => {
         return null;
       }
     },
-    salvageItem: async (itemId,component=false) => {
+    salvageItem: async (itemId,component=false,confirmValuable=false) => {
       const token = get().token;
       if (!token) return;
       try {
-        const res = await gameApi.salvageItem(token, itemId, component, get().craftingBook?.inventory_version);
+        const res = await gameApi.salvageItem(token, itemId, component, get().craftingBook?.inventory_version,confirmValuable);
         set({ snapshot: res.snapshot });
         get().showToast(res.result.recovered_component ? "Снята деталь: "+res.result.recovered_component.name : "Предмет разобран на утиль и материалы.");
         void get().loadCraftingBook(true);

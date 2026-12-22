@@ -130,7 +130,7 @@ export const WorkbenchModal: React.FC = () => {
   const newRecipe=[...(equipmentBook160(craftingBook)?.recipes??[]),...(equipmentBook160(craftingBook)?.loot??[])].find(r=>r.id===itemGear?.id);
   const metaRepair=repairItem?.repair_cost??itemGear?.repair_cost;
   const persistedRepair=metaRepair?Object.entries(metaRepair).map(([code,quantity])=>({code,name:materialLabels[code as keyof typeof materialLabels]??code,quantity,have:resources.filter(i=>i.template_code===code).reduce((sum,i)=>sum+i.quantity,0)})):undefined;
-  const repairRows=newRecipe?.repair_cost??persistedRepair??repairCost.map(cost=>{
+  const repairRows=persistedRepair??newRecipe?.repair_cost??repairCost.map(cost=>{
     const [name,quantity]=cost.split(/\s*×\s*/);
     const code=Object.entries(materialLabels).find(([,label])=>label===name)?.[0]??resources.find(i=>i.name===name)?.template_code;
     const have=resources.filter(i=>code?i.template_code===code:i.name===name).reduce((sum,i)=>sum+i.quantity,0);
@@ -139,7 +139,7 @@ export const WorkbenchModal: React.FC = () => {
   const repairMissing=repairRows.some(row=>!!row.code&&Number.isFinite(row.quantity)&&row.have<row.quantity);
   const patch = repairItem && craftingBook?.workshop125?.patches[repairItem.id];
   const patchStock = patch ? resources.filter(i=>i.template_code===patch.code).reduce((sum,i)=>sum+i.quantity,0):0;
-  const firstRiddle = craftingBook?.riddles?.[0];
+  const riddles = craftingBook?.riddles??[];
   const gearBook=equipmentBook160(craftingBook);
   const recipeActive=(mode==="craft"||mode==="favorite"||mode==="upgrade");
   const advice=advice161(inventory,craftingBook,gearBook,wbLevel);
@@ -244,14 +244,14 @@ export const WorkbenchModal: React.FC = () => {
           </div>)}
         </div>
         <div className="bench-tools">
-          {expanded&&mode==="craft"&&area==="native"&&firstRiddle&&(
+          {expanded&&mode==="craft"&&area==="native"&&riddles.length>0&&(
             <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>Береста</summary>
-            <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
-              <strong>Береста: {firstRiddle.title}</strong>
-              <p style={{ margin: "4px 0", fontStyle: "italic" }}>«{firstRiddle.folklore_text}»</p>
-              {firstRiddle.is_solved&&<button type="button" disabled={busy} className="birch-choice"
-                onClick={()=>void transcribeRiddle(firstRiddle.recipe_code)}>Сделать копию свитка за 1 лыко</button>}
-            </div></details>
+            <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>{[...new Map(riddles.map(r=>[r.recipe_code,r])).values()].map(riddle=><div key={riddle.recipe_code}>
+              <strong>Береста: {riddle.title}</strong>
+              <p style={{ margin: "4px 0", fontStyle: "italic" }}>«{riddle.folklore_text}»</p>
+              {riddle.is_solved&&<button type="button" disabled={busy} className="birch-choice"
+                onClick={()=>void transcribeRiddle(riddle.recipe_code)}>Сделать копию свитка за 1 лыко</button>}
+            </div>)}</div></details>
           )}
         </div>
         {isStep3Tutorial ? (

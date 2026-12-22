@@ -4,9 +4,15 @@ import {useRef,useState} from "react";
 import {request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import type {HutSnapshot,WorkshopPatch} from "../types/game";
-export function Maintain({level,item_id,disabled=false,onSuccess,patch,onBusy}:{level?:number;item_id?:string;disabled?:boolean;onSuccess?:()=>void;patch?:WorkshopPatch;onBusy?:(busy:boolean)=>void}){
+import materialLabels from "./labels042.json";
+export function Maintain({level,item_id,disabled=false,onSuccess,patch,onBusy,showCost=false}:{level?:number;item_id?:string;disabled?:boolean;onSuccess?:()=>void;patch?:WorkshopPatch;onBusy?:(busy:boolean)=>void;showCost?:boolean}){
   const [busy,lock]=useState(false);
   const pending=useRef(false);
+  const items=useGameStore(s=>s.snapshot?.me.inventory);
+  const item=items?.find(i=>i.id===item_id);
+  const cost=item?.repair_cost;
+  const price=showCost&&cost?Object.entries(cost).map(([code,qty])=>(materialLabels[code as keyof typeof materialLabels]??code)+" ×"+qty).join(" · "):undefined;
+  const missing=showCost&&cost?Object.entries(cost).some(([code,qty])=>(items??[]).filter(i=>i.category==="RESOURCE"&&!i.equipped_slot&&i.template_code===code).reduce((a,i)=>a+i.quantity,0)<qty):false;
   async function apply(){
     if(pending.current||disabled)return;
     pending.current=true;
@@ -22,5 +28,5 @@ export function Maintain({level,item_id,disabled=false,onSuccess,patch,onBusy}:{
     }catch(err){s.showToast((err as Error).message);void s.loadCraftingBook(true)}
     finally{pending.current=false;lock(false);onBusy?.(false)}
   }
-  return <GameButton type="button" disabled={busy||disabled} className="iron-btn" icon={<TravelIcon name="hand"/>} onClick={apply}>{level?"Улучшить · сук × "+2*level+" · гвозди × "+level :patch ? (patch.guided?"Заплата Борислава":"Поставить заплату") : "Починить"}</GameButton>
+  return <GameButton type="button" disabled={busy||disabled||missing} className="iron-btn" icon={<TravelIcon name="hand"/>} onClick={apply}>{level?"Улучшить · сук × "+2*level+" · гвозди × "+level :patch ? (patch.guided?"Заплата Борислава":"Поставить заплату") :price?"Починить · "+price:"Починить"}</GameButton>
 }
