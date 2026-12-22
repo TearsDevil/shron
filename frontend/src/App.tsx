@@ -13,6 +13,7 @@ import {loadBag148} from "./ui/loadBag148";
 const BagModal=lazy(()=>loadBag148().then(m=>({default:m.BagModal})));
 const ChestModal=lazy(()=>modals().then(m=>({default:m.ChestModal})));
 const ChronicleBookModal=lazy(()=>import("./ui/Chronicle").then(m=>({default:m.ChronicleBookModal})));
+const ChronicleBook158=lazy(()=>import("./chronicle158/ChronicleBook158"));
 const MapModal=lazy(()=>modals().then(m=>({default:m.MapModal})));
 const StoveModal=lazy(()=>modals().then(m=>({default:m.StoveModal})));
 const CommunityModal=lazy(()=>import("./ui/Community").then(m=>({default:m.CommunityModal})));
@@ -67,6 +68,7 @@ export const App: React.FC = () => {
       {!scouting && activeModal === "BAG" && <BagModal />}
       {!scouting && activeModal === "CHEST" && <ChestModal />}
       {!scouting && activeModal === "CHRONICLE" && <ChronicleBookModal />}
+      {!scouting && activeModal === "COMMUNITY_CHRONICLE" && <ChronicleBook158 key={activeModal}/>}
       </Suspense></ModalAssetBoundary>
       {chroniclePopup && (
         <div className="modal-backdrop" onClick={closeChroniclePopup}>

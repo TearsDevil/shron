@@ -162,8 +162,10 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
         raw[REMAINS] = [*(
             row for row in raw.get(REMAINS, []) if row["expiresAt"] > timestamp
         ), record]
-        from app.domains.world import legacy155
+        from app.domains.world import chronicle158, legacy155
         await legacy155.publish_death(db, char, raw, loc=location155, record=record)
+        # Only a final real death (not wound, retreat, duplicate or interrupted app).
+        await chronicle158.record(db, "death", [char], f"death:{char.id}:{key}")
         char.biography_log = [*(char.biography_log or ()),
             {"ts": str(timestamp), "text": f"{place} · {cause}. Потеряна искра. «{epigraph}»"}]
     raw[sparks153.KEY]["last"] = {**raw[sparks153.KEY]["last"], **outcome}

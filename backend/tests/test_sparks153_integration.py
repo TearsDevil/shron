@@ -131,6 +131,15 @@ async def test_hunt_death_replay_zero_spirit_and_timed_resurrection(test_client,
         assert (await take_state())["sparks"] == target
         assert not {x["template_code"] for x in copies[0].json()["snapshot"]["me"]["inventory"]} & set(sparks153.ritual_cost(target))
 
+    if settings.enable_chronicle158:
+        response = await client.get("/chronicle158", headers=headers, params={"section": "fallen"})
+        assert response.status_code == 200, response.text
+        rows = [e for e in response.json()["entries"] if any(a["id"] == str(cid) for a in e["actors"])]
+        assert [x["kind"] for x in rows] == ["return", *["death"] * 5]
+        assert rows[0]["landmark"] is True
+        assert all(not x["landmark"] for x in rows[1:])
+        assert len({x["id"] for x in rows}) == 6
+
     monkeypatch.setattr(settings, "five_sparks153_enabled", False)
     assert (await take_state()) == {"enabled": False}
     monkeypatch.setattr(settings, "five_sparks153_enabled", True)

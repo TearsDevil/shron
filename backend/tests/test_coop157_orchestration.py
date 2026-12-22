@@ -170,6 +170,28 @@ async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypa
         assert result.status_code == 200, result.text
         assert any(e["type"] == "rescue" for e in result.json()["session"]["events"])
         assert (await get(sender))["session"]["canAct"]
+        if settings.enable_chronicle158:
+            async def chronicles(section="history"):
+                responses = await asyncio.gather(*(client.get(
+                    "/chronicle158", params={"section": section}, headers=rows[i][1]
+                ) for i in (0, 1)))
+                assert all(response.status_code == 200 for response in responses)
+                aa, bb = (response.json() for response in responses)
+                assert aa == bb
+                return aa["entries"]
+
+            def ours(entries, kind):
+                participants = {str(r[0]) for r in rows[:2]}
+                return [entry for entry in entries if entry["kind"] == kind and
+                        any(a["id"] in participants for a in entry["actors"])]
+
+            rescue_rows = ours(await chronicles(), "rescue")
+            assert len(rescue_rows) == 1
+            assert [a["id"] for a in rescue_rows[0]["actors"]] == [
+                str(rows[recipient][0]), str(rows[sender][0])
+            ]
+            assert (await act(recipient, rescued, 2, "aid")).status_code == 200
+            assert ours(await chronicles(), "rescue") == rescue_rows
         await asyncio.gather(act(sender, rescued, 3, "retreat"), act(recipient, rescued, 3, "retreat"))
         async with dbs() as db:
             assert not (await db.scalar(select(Item.quantity).where(
@@ -192,6 +214,60 @@ async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypa
             assert life153.public(partner.narrative)["sparks"] == 5
             assert hero.narrative[mire063.KEY]["battle"]["status"] == "defeat"
             assert partner.narrative[mire063.KEY]["battle"]["status"] == "retreated"
+        if settings.enable_chronicle158:
+            deaths = ours(await chronicles("fallen"), "death")
+            assert len(deaths) == 1
+            assert [a["id"] for a in deaths[0]["actors"]] == [str(rows[sender][0])]
+            assert "eventId" not in deaths[0] and "loss_percent" not in deaths[0]
+
+            # A different native checkpoint tests a regular earned boss win.
+            # Only setup (health, basic gear, already discovered boss) is seeded.
+            await boss_checkpoint()
+            async with dbs() as db:
+                for cid, _ in rows[:2]:
+                    hero = await db.get(Character, cid)
+                    hero.hp, hero.stamina, hero.has_chill = hero.max_hp, hero.max_stamina, False
+                    for code, slot, kind in (
+                        ("spiked_club", "MAIN_HAND", ItemCategory.WEAPON),
+                        ("bark_buckler", "OFF_HAND", ItemCategory.ARMOR),
+                    ):
+                        db.add(Item(owner_char_id=cid, hut_id=hero.hut_id, template_code=code,
+                                    category=kind, equipped_slot=slot, quantity=1, quality_score=90,
+                                    durability=50, max_durability=50))
+                await db.commit()
+            stamp[0] += 46
+            offered = await invite(sender, recipient)
+            assert offered.status_code == 200, offered.text
+            won_id = offered.json()["session"]["id"]
+            assert (await act(recipient, won_id, 0, "accept")).status_code == 200
+            for _ in range(40):
+                views = [(await get(i))["session"] for i in range(2)]
+                if views[0]["status"] != "active":
+                    break
+                commands = []
+                for i, view in enumerate(views):
+                    allowed, pos = view["canAct"], view["heroIndex"]
+                    if not allowed:
+                        continue
+                    me, other = view["heroes"][pos], view["heroes"][1-pos]
+                    intent = view["intent"]
+                    if "aid" in allowed and (other["down"] or other["hp"] < 15):
+                        move = "aid"
+                    elif intent == "heavy":
+                        move = "distract" if "distract" in allowed and me["hp"] >= 25 and pos == 0 else "defend"
+                    elif intent == "strike" and me["hp"] < 21:
+                        move = "defend"
+                    else:
+                        move = "attack" if "attack" in allowed else "defend"
+                    commands.append(act(i, won_id, view["round"], move))
+                result = await asyncio.gather(*commands)
+                assert all(x.status_code == 200 for x in result), [x.text for x in result]
+            boss_result = (await get(sender))["session"]
+            assert boss_result["status"] == "victory", boss_result
+            observed = ours(await chronicles(), "victory")
+            assert len(observed) == 1 and len(observed[0]["actors"]) == 2
+            top_boss = ours(await chronicles("great"), "boss")
+            assert len(top_boss) == 1 and top_boss[0]["landmark"] and len(top_boss[0]["actors"]) == 2
     finally:
         for hut, char, sid, _ in sessions:
             await ws_manager.close_session(hut, char, sid)

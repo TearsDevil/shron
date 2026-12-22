@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.hut import Database, UserId, load_character, snapshot_for
 from app.domains.hut.service import publish_resident, resident_location
-from app.domains.world import life153, sparks153
+from app.domains.world import chronicle158, life153, sparks153
 from app.models.game import Item
 
 router = APIRouter(prefix="/sparks153", tags=["Пять искр"])
@@ -68,6 +68,9 @@ async def action(body: Action, response: Response, user_id: UUID = UserId, db: A
             updated.pop("recover_until", None)
             char.hp = max(char.hp, max(1, char.max_hp // 3))
             char.stamina = max(char.stamina, max(1, char.max_stamina // 3))
+            # Command revisions increment only on genuinely accepted commands.
+            await chronicle158.record(db, "return", [char], f"return:{char.id}:{body.revision}",
+                                      landmark="return")
         if body.action == "resurrect" or body.action.startswith("ritual"):
             char.biography_log = [*(char.biography_log or ()),
                 {"ts": datetime.fromtimestamp(now, timezone.utc).isoformat(), "text": text}]

@@ -131,3 +131,5 @@
  .hearth .create select {margin:4px 0;padding:4px}
  .hearth .create small {line-height:1.1;display:block}
 }
+
+.home button.chron158-entrance{--symbol:url(/assets/bestiary084-private/01_bestiary_book_closed.webp);min-height:44px;min-width:44px;color:#ffe4a8}

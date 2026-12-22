@@ -622,6 +622,8 @@ class HutService:
             msg = "Дубовая дверь избы укреплена (+15 прочности)."
         if char.onboarding_step < 5:
             char.onboarding_step = 5
+            from app.domains.world import chronicle158
+            await chronicle158.record(db, "arrival", [char], f"arrival:{char.id}")
         char.biography_log = [
             *(char.biography_log or []),
             {"ts": datetime.now(timezone.utc).isoformat(), "text": msg},

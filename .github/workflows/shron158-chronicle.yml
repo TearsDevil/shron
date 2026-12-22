@@ -1,0 +1,68 @@
+name: SHR-DEV-158 community chronicle
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-chronicle:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/158-chronicle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_coop157
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      FIVE_SPARKS153_ENABLED: 'true'
+      LEGACY155_ENABLED: 'true'
+      ENABLE_COOP156: 'true'
+      ENABLE_COOP157: 'true'
+      ENABLE_CHRONICLE158: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate release and provision isolated PostgreSQL
+        run: |
+          python qa/release_contract085.py
+          if [ -f qa/art158_contract.py ]; then python qa/art158_contract.py; fi
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+      - name: Test concurrent records, signed outcomes and compatibility
+        run: |
+          cd backend
+          pytest -q tests/test_chronicle158.py tests/test_duo157_engine.py tests/test_coop157_orchestration.py tests/test_sparks153_integration.py tests/test_coop156_integration.py
+      - name: Check both mobile clients over the live isolated socket
+        run: |
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          python -m uvicorn chronicle158_test_app:app --host 127.0.0.1 --port 58458 >"$RUNNER_TEMP/chron158.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58458/ready
+          export SHRON_CHRONICLE158_SHOTS="$RUNNER_TEMP/chronicle158-screens"
+          CHROME="$(command -v google-chrome)" node qa/chronicle158.browser.mjs || { tail -100 "$RUNNER_TEMP/chron158.log"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chronicle158-mobile
+          path: ${{ runner.temp }}/chronicle158-screens

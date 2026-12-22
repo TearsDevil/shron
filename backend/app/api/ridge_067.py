@@ -14,7 +14,7 @@ from app.domains.combat.appearance_120 import combat_appearance, ridge_render_ki
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087, legacy155, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.domains.world import chronicle158, hunt087, legacy155, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -299,6 +299,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 s["checkpoint"]="decision"
                 after(s,"decision")
                 remember_log(s,"Глухой Звонарь повержен. Теперь реши, кому доверить дорогу.")
+                await chronicle158.record(db, "boss", [char], f"boss:{char.id}:{b['foe']}",
+                                          landmark=f"boss:{b['foe']}")
             else:
                 ch.remember(s,"settled",b["foe"])
                 after(s,s["battleReturn"])

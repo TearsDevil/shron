@@ -20,7 +20,8 @@ export type ModalKind =
   | "BAG"
   | "CHEST"
   | "COMMUNITY"
-  | "CHRONICLE";
+  | "CHRONICLE"
+  | "COMMUNITY_CHRONICLE";
 export interface InventoryItem {
   id: string;
   template_code: string;

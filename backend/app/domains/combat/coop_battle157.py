@@ -200,6 +200,7 @@ async def invite(db, char, target_id):
 
 async def command(db, char, sid, round_no, action):
     from app.domains.combat import coop_mire157, duo157
+    from app.domains.world import chronicle158
     cid = char.id
     initial = await by_member(db, sid, cid)
     require(initial is not None, "Схватка недоступна")
@@ -236,6 +237,11 @@ async def command(db, char, sid, round_no, action):
         if all(pending[pos] is not None or not duo157.available(battle, pos)
                for pos in range(2)):
             battle = duo157.turn(battle, pending)
+            for event in battle["events"]:
+                if event["type"] == "rescue":
+                    actor, target = event["actor"], event["target"]
+                    await chronicle158.record(db, "rescue", [members[ids[actor]], members[ids[target]]],
+                                              f"rescue:{sid}:{current}:{actor}", landmark="rescue")
             data = {"battle": battle, "pending": [None, None]}
             status = battle["status"]
             if status == "active":
@@ -243,6 +249,14 @@ async def command(db, char, sid, round_no, action):
             else:
                 require(status in ("victory", "defeat", "retreated"), "Неизвестный исход")
                 row = await finish(db, row, status, data, current + 1)
+                if status == "victory":
+                    victors = [members[ids[i]] for i, h in enumerate(battle["heroes"])
+                               if not (h.get("retreated") or h.get("defeated") or h.get("down"))]
+                    if len(victors) == 2:
+                        await chronicle158.record(db, "victory", victors, f"victory:{sid}")
+                    if row["foe"] == "story_gatekeeper" and victors:
+                        await chronicle158.record(db, "boss", victors, f"boss:duo:{sid}",
+                                                  landmark=f"boss:{row['foe']}")
         else:
             row = await update(db, row, status, data, current, row["expires_at"])
     out = await present(db, char, row)

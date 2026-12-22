@@ -185,9 +185,13 @@ async def read(db, char, catalogue):
             await db.commit()
             await notify(row)
     if not row:
-        row = (await db.execute(text("""
+        # Project only the newest terminal result, even if contemporary
+        # invitations were created in the same server second.
+        order = ("created_at DESC, creation_order DESC NULLS LAST, id DESC"
+                 if settings.enable_chronicle158 else "created_at DESC, id DESC")
+        row = (await db.execute(text(f"""
             SELECT * FROM public.shron_coop156 WHERE a_id=:actor OR b_id=:actor
-            ORDER BY created_at DESC, id DESC LIMIT 1
+            ORDER BY {order} LIMIT 1
         """), {"actor": char.id})).mappings().one_or_none()
     return await present(db, char, row, catalogue)
 
@@ -299,6 +303,9 @@ async def command(db, char, session_id, stage_no, action, choice, catalogue):
                             member.biography_log = [*(member.biography_log or ()), {
                                 "ts": datetime.fromtimestamp(now, timezone.utc).isoformat(), "text": entry,
                             }]
+                    from app.domains.world import chronicle158
+                    pair = ":".join(sorted((str(a.id), str(b.id))))
+                    await chronicle158.record(db, "adventure", [a, b], f"adventure:{pair}:{row['story']}")
                     row = await update(db, row, status="finished", state={
                         "version": state["version"], "flags": sorted(flags), "ending": ending,
                         **({"results": results} if results else {}),

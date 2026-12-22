@@ -175,6 +175,8 @@ export function ChronicleBookModal(){
     art={<img src="/assets/041/book.webp" alt="" width={65} height={59} decoding="async"/>}>
      <GameMedallion className="wax-close" aria-label="Закрыть" autoFocus icon={<TravelIcon name="close"/>} onClick={close}/>
    </GameHeading>
+   <GameButton className="chron097-action chron158-personal-link" data-chron158-open
+    icon={<img src="/assets/058/hearth.png" alt=""/>} onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Летопись общины</GameButton>
    <nav className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
     {bookmarks.map(([id,label,full,icon])=><GameButton key={id} aria-label={full} aria-pressed={id===chapter}
       onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</GameButton>)}

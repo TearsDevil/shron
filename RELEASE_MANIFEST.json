@@ -1,11 +1,11 @@
 {
-  "version": "0.8.6",
-  "name": "Художественный мир",
+  "version": "0.8.7",
+  "name": "Летопись общины",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.5",
-  "baseline_candidate": "d74bfb99ef469e3d251adb0f6ea4a5b96774f94e",
-  "changes": "Художественный интерфейс путешествий, находок, совместных приключений и боя. Новых миграций нет.",
+  "requires": "0.8.6",
+  "baseline_candidate": "43c0627b6433c2ba17cbe5a61637c7531d58ea12",
+  "changes": "Общая летопись на основе подтверждённых действий, отдельные великие записи и исправление порядка совместных приглашений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -18,7 +18,8 @@
     "ops/shron155_remains.sql",
     "ops/shron155_backfill.sql",
     "ops/shron156_coop.sql",
-    "ops/shron157_battles.sql"
+    "ops/shron157_battles.sql",
+    "ops/shron158_chronicle.sql"
   ],
   "coop156": {
     "adventures": 30,
@@ -43,5 +44,10 @@
     "webp": 43,
     "bytes": 754122,
     "migration_required": false
+  },
+  "chronicle158": {
+    "feature_flag": "ENABLE_CHRONICLE158",
+    "historical_backfill": false,
+    "variant_count": 77
   }
 }

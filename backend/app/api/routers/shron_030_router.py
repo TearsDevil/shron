@@ -19,7 +19,7 @@ from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
-from app.domains.world import legacy155, life153
+from app.domains.world import chronicle158, legacy155, life153
 from app.domains.world import map_presence154
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
@@ -369,6 +369,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                     template_code="knotted_cudgel", equipped_slot="MAIN_HAND", durability=35,
                     max_durability=35, genetics={"custom_name": "Суковатая дубина"}))
         char.biography_log = [*char.biography_log, {"ts": "chapter_1", "text": "Последний очаг. Первая ночь позади."}]
+        await chronicle158.record(db, "arrival", [char], f"arrival:{char.id}")
     save(char, st, body.revision + 1, pos)
     await db.commit()
     if st.chapter_completed:

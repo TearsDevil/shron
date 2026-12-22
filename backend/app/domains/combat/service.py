@@ -426,6 +426,13 @@ async def run_cooperative_raid(
         for char_id in unique_ids:
             ready.pop(str(char_id), None)
         hut.world_flags = {**world_flags, "raid_ready": ready}
+        if victory:
+            from app.domains.world import chronicle158
+            # The actual round resolver, membership and every hero's
+            # ready flag were checked above. Record this raid boss once
+            # per hut, regardless of later repeats or roster changes.
+            await chronicle158.record(db, "boss", sorted(chars, key=lambda c: c.id),
+                                      f"raid:{boss_code}", landmark=f"boss:raid_{boss_code}")
         await db.commit()
         payload = {
             "boss_code": boss_code,

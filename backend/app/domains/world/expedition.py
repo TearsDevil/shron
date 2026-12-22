@@ -500,6 +500,9 @@ async def advance(db,char,raw,edge,action):
         stage = secrets131.current(raw, edge, region)
         core.check(stage is not None, "Эта находка уже изучена")
         secrets131.choose(raw, edge, stage, action, char)
+        if "riddle" in stage and stage["id"] in secrets131.found(raw):
+            from app.domains.world import chronicle158
+            await chronicle158.record(db, "discovery", [char], f"discovery:{char.id}:{stage['id']}")
     elif action == "retreat" and edge.get(secrets131.SCENE):
         edge.pop(secrets131.SCENE)
         edge["notice"] = "Ты оставил этот след на потом."

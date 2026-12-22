@@ -17,7 +17,7 @@ from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
-from app.domains.world import hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
+from app.domains.world import chronicle158, hunt087, legacy155, life153, mire063 as story, mire060, mire145, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -283,7 +283,7 @@ async def combat_step(db,char,raw,s,body,items):
     await settle_combat_result(db,char,raw,s,old,nxt,items)
 
 
-async def settle_combat_result(db,char,raw,s,old,nxt,items):
+async def settle_combat_result(db,char,raw,s,old,nxt,items,*,joint=False):
     """Apply the existing Mire encounter outcome, independent of turn engine."""
     bestiary084.observe(char, s["activeEnemy"], nxt, won=nxt["status"] == "victory")
     if nxt["status"] == "victory":
@@ -292,6 +292,10 @@ async def settle_combat_result(db,char,raw,s,old,nxt,items):
         if enemy == story.BOSS:
             s.update(status="decision",rewardStatus="earned",note="Гатейник пал. Что делать со старой переправой?")
             story.remember(s,"chronicle","Последний приказ смолк у мёртвого шлюза.")
+            # Shared settlement writes a single multi-actor record elsewhere.
+            if not joint:
+                await chronicle158.record(db, "boss", [char], f"boss:{char.id}:{enemy}",
+                                          landmark=f"boss:{enemy}")
         else:
             s.setdefault("loot",{})[enemy] = story.VICTORY_LOOT[enemy]
             if enemy == "mavka":

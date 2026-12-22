@@ -130,7 +130,7 @@ async def settle(db, char_id, session_id, state, position, status):
     s.update(attempt=s["attempt"] + 1, battle=nxt)
     s.pop(life153.RECEIPT, None)
     before = set(s["chronicle"])
-    await settle_combat_result(db, char, raw, s, old, nxt, items)
+    await settle_combat_result(db, char, raw, s, old, nxt, items, joint=True)
     story.remember(s, "chronicle", {"victory": "Победа плечом к плечу.",
         "defeat": "Совместная схватка закончилась поражением.",
         "retreated": "Отступление из совместной схватки."}[personal])
