@@ -199,3 +199,22 @@ def ritual(raw, *, now, target):
         return _return(raw, saved, now, "ritual_unavailable")
     saved["sparks"] = target
     return _return(raw, saved, now, "ritual_done", applied=True, cost=cost)
+
+
+def story_restore(raw, *, now):
+    """One already-authorized story reward; the caller owns its durable claim.
+
+    Only the living natural-regeneration band may be replenished. Existing
+    pending regeneration isn't accelerated to a fourth spark and no spirit
+    is resurrected by a reward. No additional public command or ritual.
+    """
+    saved, now = _state(raw, now)
+    cfg = _config()
+    if not 0 < saved["sparks"] < cfg["natural_regen_cap"]:
+        return _return(raw,saved,now,"story_cap")
+    saved["sparks"] += 1
+    if saved["sparks"] >= cfg["natural_regen_cap"]:
+        saved.pop("regen_at",None)
+    else:
+        saved.setdefault("regen_at", now + cfg["natural_regen_hours"] * _HOUR)
+    return _return(raw,saved,now,"story_restored",applied=True)

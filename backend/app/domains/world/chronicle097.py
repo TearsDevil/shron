@@ -1,5 +1,5 @@
 """A read-only journal view derived from established story flags."""
-from app.domains.world import choices123, mire063, mire145, mire146, ridge067, secrets131
+from app.domains.world import choices123, mire063, mire145, mire146, ridge067, secrets131, adventure164
 
 
 def public_chronicle(raw, view):
@@ -19,7 +19,7 @@ def public_chronicle(raw, view):
     edge = view.get("edge") or {}
     if edge:
         spent_road = (edge.get("road") and not edge.get("mire") and not edge.get("event")
-                      and not edge.get("enemy") and not edge.get("sideStory") and edge.get("paths") == [])
+                      and not edge.get("enemy") and not edge.get("sideStory") and not edge.get("adventureOffer164") and edge.get("paths") == [])
         active = ("return" if not edge.get("event") and (
             edge.get("complete") or edge.get("mire") == "return" or spent_road
         ) else "travelling")
@@ -48,6 +48,8 @@ def public_chronicle(raw, view):
         book["chapter145"] = chapter
     if marsh := mire146.collection(raw):
         book["mire146"] = marsh
+    if adventures := adventure164.chronicle(raw):
+        book["adventure164"] = adventures
     if collected := secrets131.collection(raw):
         book["secrets131"] = collected
     if active == "travelling":

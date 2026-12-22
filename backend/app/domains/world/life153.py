@@ -131,14 +131,14 @@ async def equipped(db, char):
 
 
 async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_id=None,
-                 enemy=None, items=None, bag=None, location155=None):
+                 enemy=None, items=None, bag=None, location155=None, deep_wound=False):
     if not enabled() or not context.get(MARK):
         return None
     from app.domains.world import sparks153
 
     timestamp = now()
     updated, result = sparks153.resolve_defeat(raw, now=timestamp, outcome_id=key,
-                                               encounter=encounter, roll=randbelow(100))
+                                               encounter=encounter, roll=randbelow(100), deep_wound=deep_wound)
     if not result.get("applied"):
         return None
     raw.update(updated)

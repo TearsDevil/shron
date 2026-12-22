@@ -1,3 +1,4 @@
+import {contentAsset147} from "../art/contentAssets147";
 import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
@@ -19,9 +20,12 @@ import {JourneyRemains155,remainsTerrain157a,type JourneyRemains155Data} from ".
 import {JourneyMapNotes163} from "./JourneyMapNotes163";
 import type {JourneyVisited163} from "./journeyMap163";
 import "./journey094.css";
+import "./adventure164.css";
 
 export type JourneyEdge={
  decisionResult163?:DecisionResult163Data;
+ adventure164?:{title:string;stage:string;stageNumber?:number;art?:string};
+ adventureOffer164?:{id:string;name:string};
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
  marsh146?:{id?:string;name?:string;survey?:{id:string;name:string};memory?:{id:string;name:string};points:{id:string;title:string}[]};
@@ -39,13 +43,15 @@ export type JourneyEdge={
  shishigaOutcome143?:"victory"|"retreat"|"escape";shishigaWear143?:{code:string;condition:number};
  enemy:number;energy:number;hp:number;key:boolean;bag:Record<string,{name:string;qty:number;rarity?:string}>;
  event?:{id?:string;art?:string;background?:string;clueId?:string;description:string;title?:string;sign?:string;
- choices:{id:string;label:string;stamina_cost:number;risk?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};
+ choices:{id:string;label:string;stamina_cost:number;risk?:string;warning?:string;requirements?:string[];unavailable?:string;supplies?:Record<string,number>}[]};
 };
 import {ArtTrailIcon as TravelIcon,travelVerb,type TrailIconName as Icon} from "./TrailIcon095";
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
 type FoundItem={code:string;name:string;qty:number;rarity?:string};
+// Art is an already published local path; never load arbitrary URLs from a story.
+const adventureArt164=(art?:string)=>art&&/^\/assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$/.test(art)?contentAsset147(art):undefined;
 export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId,onValleyMap,onJourneyMap}:{
  edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;onJourneyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
@@ -55,6 +61,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const kitFocus=useRef<HTMLButtonElement>(null);
  const mapFocus=useRef<HTMLButtonElement>(null);
  const origin=useRef<HTMLButtonElement|null>(null);
+ const adventureDeck=useRef<HTMLDivElement>(null);
  const sheet=useRef<HTMLDialogElement>(null);
  function showDrawer(kind:"kit"|"map"){
    origin.current=(kind==="kit"?kitFocus:mapFocus).current;
@@ -65,7 +72,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const [foldedRemains,foldRemains]=useState<number>();
  const showRemains=!!remains155&&foldedRemains!==revision;
  const terminalFight=mode!=="enemy"?e.battleOutcome153:undefined;
+ const adventure=e.event&&mode==="event"?e.adventure164:undefined;
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
+ useLayoutEffect(()=>{if(adventure&&adventureDeck.current)adventureDeck.current.scrollTop=0;},[adventure?.stage,sceneKey]);
  const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
  const currentResult=result?.revision===revision&&result.sceneKey===sceneKey?result:undefined;
  const changes=e.decisionResult163?[]:currentResult?.changes??[], found=e.decisionResult163?[]:currentResult?.found??[];
@@ -102,13 +111,13 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const loot=Object.entries(e.bag);
  const home=e.mire?"mire:return":"home";
  const homeLabel="Вернуться домой";
- function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false){
+ function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false,warning?:string,risk?:string){
    const entries=Object.entries(supplies);
    const missing=entries.some(([code,qty])=>(e.stock?.[code]??0)<qty);
    const disabled=reason||(cost>e.energy?"Не хватает сил":missing?"Не хватает припасов":"");
    const tag=id.startsWith("path:")||id==="mire:approach"?"path":id===home?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined;
    return <button type="button" className="journey-choice travel094-action" data-lite={lite||undefined} data-primary={primary||undefined} key={id}
-     data-journey-action={tag} data-travel094-action={id} disabled={busy||!!disabled} onClick={()=>send(id)}>
+     data-journey-action={tag} data-travel094-action={id} data-adventure164-warning={!!warning||undefined} disabled={busy||!!disabled} onClick={()=>send(id)}>
      <span className="travel094-medallion" aria-hidden="true"><TravelIcon name={icon}/></span>
      <span className="travel095-action-copy"><strong>{label}</strong>
        {(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
@@ -117,6 +126,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
          {requirements?.map(tool=><b key={tool}>{tool}</b>)}
          {disabled&&<span>{readable(disabled)}</span>}
        </small>}
+       {risk&&risk!==warning&&<small className="travel164-risk">{readable(risk)}</small>}
+       {warning&&<small className="travel164-warning">{readable(warning)}</small>}
      </span>
    </button>
  }
@@ -124,7 +135,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    {action("strike","Ударить","blade",2,{},undefined,undefined,true)}
    {e.ambushChoices?.map(c=>action(c.id,c.label,c.mark,c.staminaCost,{},undefined,c.requirements))}
  </>:
-   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true)):
+   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true,false,adventure?c.warning:undefined,adventure?c.risk:undefined)):
    mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,"Идти · "+p.name,"road",e.step,{},undefined,undefined,true)):
    e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):
    places.map((id,i)=>action(id,labels[i],"road",3,{},e.visited.includes(id)?"Уже осмотрено":undefined,undefined,true)):null;
@@ -134,7 +145,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
    <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
-    data-travel094-mode={mode} data-journey155={showRemains||undefined} aria-label="Путешествие">
+    data-travel094-mode={mode} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
    <div className="travel094-hud">
      <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
@@ -149,11 +160,12 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <SparksHud/>
        <div className="travel094-progress">{meter}</div>
      </div>
-     {goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
+     {adventure&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b>Сцена {adventure.stageNumber}</b>}</div>}
+     {!adventure&&goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
    <div className="travel094-view" key={sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
-       onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
+       onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
@@ -162,7 +174,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {action("expedition.remains.pass","Пройти мимо","back")}
      </>}/>}
    </div>
-   <div className="travel094-deck">
+   <div className="travel094-deck" ref={adventureDeck} tabIndex={adventure?0:undefined} role={adventure?"region":undefined} aria-label={adventure?"Решения и последствия":undefined}>
      {e.decisionResult163&&<DecisionResult163 result={e.decisionResult163}/>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
@@ -179,7 +191,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {quip&&<small className="shron129-aside">«{quip}»</small>}
      </div>}
      <div className="travel095-dock">
+     {adventure&&<h3 className="travel164-choices-title">Как поступить? <span>{e.event?.choices.length} варианта</span></h3>}
      <div className="trail-choices travel094-actions">{transitions}
+       {(mode==="road"||mode==="return")&&e.adventureOffer164&&action(e.adventureOffer164.id,e.adventureOffer164.name,"note")}
        {(mode==="road"||mode==="return")&&e.marsh146?.id&&action(e.marsh146.id,e.marsh146.name??"Болотная история","note")}
        {(mode==="road"||mode==="return")&&e.marsh146?.survey&&action(e.marsh146.survey.id,e.marsh146.survey.name,"eye")}
        {(mode==="road"||mode==="return")&&e.marsh146?.memory&&action(e.marsh146.memory.id,e.marsh146.memory.name,"note")}
@@ -197,7 +211,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        </div>
      </details>}
      <div className="travel094-exits">
-       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",(e.event?.id?.startsWith("EVT_131_")||e.event?.id?.startsWith("EVT_146_"))?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
+       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",(adventure||e.event?.id?.startsWith("EVT_131_")||e.event?.id?.startsWith("EVT_146_"))?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
        {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return",mode!=="return")}
      </div>
    </div></div>

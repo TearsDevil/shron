@@ -1,3 +1,4 @@
+import type {Adventure164Record} from "./Adventure164Chronicle";
 import type {MireChapter145} from "../mire063/api";
 import type {Objective141} from "./objective141";
 import {useSyncExternalStore} from "react";
@@ -5,6 +6,7 @@ import {useSyncExternalStore} from "react";
 export type MarshPoint146={id:string;title:string;body:string};
 type MarshRecord146={id:string;title:string;result:string;followup?:string|null};
 export type ChronicleProjection097={
+  adventure164?:Adventure164Record[];
   mire146?:{points:MarshPoint146[];quests:(MarshRecord146&{done:boolean;place:string})[];records:MarshRecord146[]};
   chapter145?:MireChapter145;
   secrets131?:{id:string;title:string;history:string}[];

@@ -1,11 +1,11 @@
 {
-  "version": "0.8.13",
-  "name": "Путешествие имеет последствия",
+  "version": "0.8.14",
+  "name": "Цена пути",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.12",
-  "baseline_candidate": "c3d32c540ee8c171ad84b1e22f79988effa62051",
-  "changes": "Исправление экипировки, интерактивные сведения о добыче на карте, карта в походе и читаемые сюжетные последствия решений.",
+  "requires": "0.8.13",
+  "baseline_candidate": "2ce162373eae6143de28164a077c52945647e62d",
+  "changes": "Восемь нелинейных одиночных приключений в действующих путешествиях, последствия, награды и личная летопись.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -102,6 +102,14 @@
     "bytes": 337158,
     "originals_published": false,
     "reserved": 14,
+    "migration_required": false
+  },
+  "adventure164": {
+    "stories": 8,
+    "scenes": 84,
+    "choices": 336,
+    "endings": 53,
+    "flag": "ENABLE_ADVENTURE164",
     "migration_required": false
   }
 }

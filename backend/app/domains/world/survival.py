@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.crafting import mastery
-from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163
+from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163, adventure164, sparks153
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -331,6 +331,7 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
                 db, char, raw, edge, key=f"road:{raw.get('revision', 0)+1}",
                 encounter=risk["kind"], place=place, cause=risk["cause"],
                 event_id=risk.get("event"), enemy=risk.get("enemyId"), bag=edge["bag"], location155=loc155,
+                deep_wound=bool(risk.get("deep_wound")),
             )
             if consequence:
                 lost_on_return += sum(row["quantity"] for row in consequence.get("loot", []))
@@ -540,6 +541,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     selected_items = await inventory(db, char) if context else None
     before_result = receipts.capture(char, edge, selected_items) if context else None
     old_notice = edge.get("notice") if edge else None
+    spark_before = sparks153.public(raw, now=life153.now())["sparks"] if context and action.startswith(adventure164.PREFIX) and life153.enabled() else None
     if edge:
         edge.pop(receipts.KEY, None)
         edge.pop(receipts.PROSE, None)
@@ -625,6 +627,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                     mire060.start(raw, edge, await inventory(db, char), warm=not char.has_chill)
                 else:
                     expedition.start(raw,edge,route,await inventory(db,char))
+                    adventure164.arrive_deferred(char,raw,edge)
             check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             interrupt_bed_sleep(raw)
             raw["edge"] = edge
@@ -679,6 +682,11 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         result = receipts.create(raw.get("revision",0)+1, context, before_result, after_result,
                                  text=text, omit_inventory_gains=returned)
         if result:
+            if spark_before is not None:
+                spark_after=sparks153.public(raw,now=life153.now())["sparks"]
+                if spark_after!=spark_before:
+                    result["changes"].append(dict(kind="spark",name="Искры жизни",before=spark_before,
+                                                  after=spark_after,delta=spark_after-spark_before))
             if returned:
                 raw["return_summary"][receipts.KEY] = result
                 if edge.get("mire") and raw.get("mire060", {}).get("receipt"):

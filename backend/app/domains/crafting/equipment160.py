@@ -354,3 +354,35 @@ def scrap_for(item, cfg):
     recipe = cfg.recipes_riddles.recipes.get(item.template_code)
     base = cfg.get_material(recipe.slots.base) if recipe else None
     return SCRAP.get(base.group, "scrap_metal") if base else None
+
+
+async def grant_story_reward(db,char,raw,items,code,story_title):
+    """A recovered real catalogue variant in the caller's locked transaction.
+
+    Never open a locked hunt, reveal hidden recipe IDs, replace equipped gear
+    or mint a second unique item. Use native fixed stats and storage rarity.
+    """
+    if not settings.enable_equipment160:
+        return None
+    from app.core.game_data import game_data_manager
+    from app.domains.world import hunt087
+    from . import workshop125
+    cfg=game_data_manager.current
+    entry=rows(cfg).get(code)
+    if entry is None or entry.drop or not entry.craft:
+        return None
+    if raw.get("road_count",0)<entry.craft.level:
+        return None
+    if not _view_allowed(entry,hunt087.availability(raw,db.get_bind().url),workshop125.counted(items)):
+        return None
+    if any(i.quantity>0 and (i.genetics or {}).get(KEY)==entry.id for i in items):
+        return None
+    if not _hold_claim(raw,entry):
+        return None
+    base=cfg.recipes_riddles.recipes[entry.base]
+    genetics=_genetics(entry,base)
+    genetics[META]={**genetics[META],"source":"Находка в истории: "+story_title}
+    db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=entry.base,
+                category=ItemCategory(base.category),quantity=1,rarity=ItemRarity(STORAGE[entry.rarity]),
+                durability=entry.durability,max_durability=entry.durability,quality_score=60,genetics=genetics))
+    return entry.name

@@ -1,0 +1,62 @@
+/* An ordinary journey with a multi-stage encounter: keep the current illustration
+   and its reader reachable, even when the previous decision fills several lines. */
+.travel094[data-adventure164] .travel164-chapter{
+ grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:6px;padding:3px 6px;
+ background:linear-gradient(90deg,#282119e6,#18170f7a,transparent);border-left:2px solid #bf9a61;
+ font:700 13px/1.2 Georgia,serif;color:#f6dfa9;
+}
+.travel164-chapter span{min-width:0;overflow-wrap:anywhere;flex:1}
+.travel164-chapter b{font:600 11px/1.25 system-ui,sans-serif;white-space:nowrap;color:#e4c185}
+.travel094[data-adventure164]{grid-template-rows:auto minmax(110px,1fr) minmax(0,auto)}
+.travel094[data-adventure164] .travel094-deck{
+ max-height:min(49dvh,430px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ touch-action:pan-y;align-content:start;scroll-padding-block:4px;min-width:0
+}
+.hearth .journey-scene.travel094[data-adventure164] .travel094-actions{
+ max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch
+}
+.travel164-choices-title{display:flex;justify-content:space-between;align-items:center;margin:0;padding:2px 6px;font:700 14px/1.2 Georgia,serif;color:#f9e4b7;text-shadow:0 2px 3px #22190e}
+.travel164-choices-title span{font:600 11px/1.2 system-ui,sans-serif;color:#e8c788}
+.travel094[data-adventure164] .travel094-action strong{overflow-wrap:anywhere}
+.travel094[data-adventure164] .travel094-action .travel164-warning{
+ display:block;width:100%;margin-top:3px;color:#ffdfab;font-weight:650;line-height:1.28;
+ border-left:2px solid #cf9063;padding-inline-start:5px;box-sizing:border-box;overflow-wrap:anywhere
+}
+.travel094[data-adventure164] .travel094-action .travel164-risk{display:block;color:#ecd1a3;line-height:1.28;overflow-wrap:anywhere}
+.travel094[data-adventure164] .travel094-action small>span{min-width:0;overflow-wrap:anywhere}
+.travel094[data-adventure164] .event095-story{min-width:0;align-items:end}
+.travel094[data-adventure164] .event095-story h2{overflow-wrap:anywhere}
+.travel094[data-adventure164] .decision163-scroll{max-height:min(19dvh,146px)}
+.travel094[data-adventure164] .travel094-exits{justify-content:end}
+.travel094[data-adventure164] .travel094-exits button.travel094-action[data-travel094-action="retreat"]{flex:none}
+@media(max-width:350px){
+ .hearth .journey-scene.travel094[data-adventure164] .travel094-actions{grid-template-columns:minmax(0,1fr)}
+ .travel094[data-adventure164]{grid-template-rows:auto minmax(110px,1fr) minmax(0,auto)}
+ .travel094[data-adventure164] .travel094-deck{max-height:min(52dvh,325px)}
+ .travel094[data-adventure164] .decision163-scroll{max-height:9dvh}
+ .hearth .travel094[data-adventure164] .event095-story>div>p{-webkit-line-clamp:2}
+ .travel164-chapter{font-size:12px!important}
+}
+/* Collection is part of the current personal book, not a second journal UI. */
+.chron164-collection{display:grid;min-width:0;gap:8px;margin-block:8px 14px}
+.chron164-entry{background:#c9ae7760;border:1px solid #64482265;border-radius:4px;color:#321e11;min-width:0;padding:0 10px}
+.chron164-entry summary{
+ list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;
+ padding:7px 0;overflow-wrap:anywhere;color:#392516
+}
+.chron164-entry summary::-webkit-details-marker{display:none}
+.chron164-entry summary:after{content:"";flex:none;width:7px;height:7px;border-right:2px solid #654421;border-bottom:2px solid #654421;transform:rotate(45deg);align-self:center;margin:0 2px 3px}
+.chron164-entry[open] summary:after{transform:rotate(225deg);margin:3px 2px 0}
+.chron164-entry summary>span{min-width:0;flex:1;display:grid;gap:3px}
+.chron164-entry summary strong{font:700 16px/1.15 Georgia,serif}
+.chron164-entry summary small,.chron164-entry p>time{font:600 11px/1.3 system-ui,sans-serif;color:#654320}
+.chron164-entry .chron164-count{font:700 12px/1.25 system-ui,sans-serif;color:#512f17;text-align:right;white-space:nowrap}
+.chron164-entry>p,.chron164-entry .chron164-end p{font:15px/1.42 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.chron164-entry h4{font:700 14px/1.2 Georgia,serif;color:#4b2b15;margin:10px 0 4px}
+.chron164-end{border:1px solid #9a7138;border-left:3px solid #9a7138;padding:5px 8px;margin:6px 0 10px;background:#d3b98064}
+.chron164-end h4{margin:0 0 4px}
+.chron164-decisions{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:4px}
+.chron164-decisions>li{border-top:1px solid #77552f44;padding:4px 0;overflow-wrap:anywhere}
+.chron164-decisions summary strong{font-size:14px}
+.chron164-decisions p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:14px/1.4 Georgia,serif}
+.chron164-entry summary:focus-visible{outline:2px solid #66441e;outline-offset:1px}
