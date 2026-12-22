@@ -119,7 +119,18 @@ try{
    assert.ok(b&&b.height>=40&&b.x>=0&&b.y>=0&&b.x+b.width<=s.width+1&&b.y+b.height<=s.height+1,JSON.stringify(b));
    assert.ok(await s.page.evaluate(()=>window.__coopProof.sockets.filter(s=>s.readyState===1).length===1));
   }
+  for(const s of [A,B]){
+   await s.page.locator('[data-coop157-art="7"] canvas').waitFor({timeout:18000});
+   assert.equal(await s.page.locator('[data-coop157-canvas] canvas').count(),1);
+  }
   if(i===1){
+   const pixelSig=async s=>s.page.locator('[data-coop157-canvas] canvas').evaluate(c=>c.toDataURL());
+   await A.page.evaluate(()=>window.__coopProof.emit("deactivated"));
+   const frozen=await pixelSig(A);
+   await new Promise(resolve=>setTimeout(resolve,240));
+   assert.equal(await pixelSig(A),frozen,"inactive combat continued to animate");
+   await A.page.evaluate(()=>window.__coopProof.emit("activated"));
+   await A.page.waitForFunction(old=>document.querySelector('[data-coop157-canvas] canvas')?.toDataURL()!==old,frozen);
    await B.context.setOffline(true);
    await B.page.evaluate(()=>window.__coopProof.sockets.at(-1)?.close());
    await A.page.locator('[data-coop157-partner-online="false"]').waitFor();
@@ -130,7 +141,6 @@ try{
    const [sa,sb]=await both(a,b);assert.equal(sa.id,sb.id);assert.equal(sa.round,1);
   }
   if(i===0){
-   await Promise.all([A,B].map(s=>s.page.locator('[data-coop157-art="7"] canvas').waitFor({timeout:18000})));
    const seen=new Set();let status;
    for(let j=0;j<40;j++){
     const [sa,sb]=await both(a,b);
