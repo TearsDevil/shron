@@ -1,3 +1,5 @@
+import {GearWarning160} from "./GearWarning160";
+import {gearWarnings160,type GearWarning160 as GearWarning} from "./gearPrepIntent160";
 import {CoopInvite156} from "../coop156/CoopInvite";
 import {landmarkBox,world102Enabled} from "./world102Art";
 import {useGameStore} from "../store/useGameStore";
@@ -35,7 +37,7 @@ export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
-type Props={browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
+type Props={prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
@@ -54,7 +56,8 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  return result;
 }
 
-export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion}:Props){
+export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion}:Props){
+ const inventory=useGameStore(s=>visible&&!firstRoute&&!browseRegion?s.snapshot?.me.inventory:undefined);
  const roster=useGameStore(state=>visible&&!firstRoute?state.mapPresence:absentPresence);
  const [profileId,openProfile]=useState<string>();
  const [loadedLandmarks,setLoadedLandmarks]=useState(new Set<string>());
@@ -312,6 +315,7 @@ export default function LivingWorldMap({token,home,trails,mire,ridge,busy,hunt,c
       <span aria-hidden="true">{label}</span>
      </li>)}</ul>
     </section>}
+    {visible&&!firstRoute&&!browseRegion&&current.id!=="shelter"&&!current.locked&&current.primary&&inventory&&!current.primary.disabled&&!current.primary.id?.includes("resume")&&!/продолжить|вернуть|отдохнуть|сверить|оборудовать/iu.test(current.primary.label)&&<GearWarning160 warnings={gearWarnings160(inventory)} onPrepare={prepareGear} disabled={busy}/>}
     {current.enemy&&<p className="world093__enemy">Противники: {current.enemy}</p>}
     {!!current.loot?.length&&<div className="world093__loot"><small>Возможная добыча</small><ul>{current.loot.map(item=><li key={item.code} aria-label={item.name}><Goods code={item.code} name={item.name}/></li>)}</ul></div>}
     {details&&<div className="world093__details">

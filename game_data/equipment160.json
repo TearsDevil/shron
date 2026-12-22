@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "160_grip_club",
+      "base": "knotted_cudgel",
+      "name": "Дубина с плотным хватом",
+      "rarity": "UNCOMMON",
+      "history": "Плотник обмотал рукоять так, чтобы она не выскальзывала из мокрой ладони.",
+      "stats": {
+        "dmg_min": 8,
+        "dmg_max": 13,
+        "stamina_save_pct": 5
+      },
+      "durability": 48,
+      "craft": {
+        "profession": "carpenter",
+        "rank": 1,
+        "level": 1,
+        "cost": {
+          "dry_branch": 2,
+          "bast": 3
+        }
+      }
+    },
+    {
+      "id": "160_road_coat",
+      "base": "hide_coat",
+      "name": "Дорожный кожаный поддоспешник",
+      "rarity": "UNCOMMON",
+      "history": "Сшит внахлёст из выделанных обрезков: можно идти долго, а швы не режут плечи.",
+      "stats": {
+        "armor": 5,
+        "stamina_save_pct": 6
+      },
+      "durability": 55,
+      "craft": {
+        "profession": "tanner",
+        "rank": 2,
+        "level": 1,
+        "cost": {
+          "rawhide_strap": 2,
+          "bast": 2,
+          "rags": 2
+        }
+      }
+    },
+    {
+      "id": "160_firm_lapti",
+      "base": "bast_lapti",
+      "name": "Двойные ходовые лапти",
+      "rarity": "UNCOMMON",
+      "history": "Двойное плетение и ремень берегут ноги на мокром настиле.",
+      "stats": {
+        "armor": 2,
+        "stamina_save_pct": 14
+      },
+      "durability": 60,
+      "craft": {
+        "profession": "tanner",
+        "rank": 1,
+        "level": 1,
+        "cost": {
+          "bast": 3,
+          "rawhide_strap": 1
+        }
+      }
+    },
+    {
+      "id": "160_bark_ward",
+      "base": "bark_sign",
+      "name": "Берестяной знак очага",
+      "rarity": "UNCOMMON",
+      "history": "Знаки, выведенные золой родного очага, помогают не поддаться мороку.",
+      "stats": {
+        "morok_resist_pct": 18,
+        "chill_resist_pct": 6
+      },
+      "durability": 48,
+      "craft": {
+        "profession": "seer",
+        "rank": 1,
+        "level": 1,
+        "cost": {
+          "dry_branch": 1,
+          "bog_oak": 1,
+          "bast": 2,
+          "ash_dust": 1
+        }
+      }
+    },
+    {
+      "id": "160_leech_spear",
+      "base": "hunter_spear",
+      "name": "Копьё болотного промысловика",
+      "rarity": "RARE",
+      "history": "Копьё прежнего охотника, сохранившееся в сетях Пиявочника. Длинное острие держит угрозу на расстоянии.",
+      "stats": {
+        "dmg_min": 12,
+        "dmg_max": 19,
+        "stamina_save_pct": 6
+      },
+      "durability": 60,
+      "drop": "pilot_leech",
+      "quality": 72
+    },
+    {
+      "id": "160_hunter_buckler",
+      "base": "bark_buckler",
+      "name": "Щиток костяного зацепа",
+      "rarity": "RARE",
+      "history": "Костяной крюк ловчего закреплён на ободе щита и не даёт оружию соскользнуть при блоке.",
+      "stats": {
+        "armor": 6,
+        "block_chance_pct": 16
+      },
+      "durability": 80,
+      "craft": {
+        "profession": "tanner",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_hunter_bone_hook": 1,
+          "bog_oak": 2,
+          "rawhide_strap": 1,
+          "rusty_nails": 2
+        }
+      }
+    },
+    {
+      "id": "160_wolf_coat",
+      "base": "hide_coat",
+      "name": "Куртка волчьей тропы",
+      "rarity": "RARE",
+      "history": "Плотная шкура крутового волка защищает от ветра и когтей.",
+      "stats": {
+        "armor": 7,
+        "chill_resist_pct": 18,
+        "stamina_save_pct": 4
+      },
+      "durability": 80,
+      "craft": {
+        "profession": "tanner",
+        "rank": 3,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_wolf_pelt": 1,
+          "rawhide_strap": 2,
+          "bast": 2,
+          "wolf_sinew": 2
+        }
+      }
+    },
+    {
+      "id": "160_raven_boots",
+      "base": "marsh_boots",
+      "name": "Сапоги обходчика колоколов",
+      "rarity": "RARE",
+      "history": "В вороньем тайнике нашлись сапоги на мягкой подкладке, не сковывающей шаг.",
+      "stats": {
+        "armor": 4,
+        "stamina_save_pct": 17
+      },
+      "durability": 72,
+      "drop": "bell_raven",
+      "quality": 72
+    },
+    {
+      "id": "160_marsh_crusher",
+      "base": "marsh_crusher",
+      "name": "Костолом тлеющей гати",
+      "rarity": "EPIC",
+      "history": "В прожилках морёного дерева светится болотный огонёк; увядший венок укрепляет обмотку.",
+      "stats": {
+        "dmg_min": 17,
+        "dmg_max": 24,
+        "wear_reduction_pct": 12
+      },
+      "durability": 90,
+      "craft": {
+        "profession": "carpenter",
+        "rank": 3,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_marsh_light": 1,
+          "hunt_trophy_mavka_wreath": 1,
+          "bog_oak": 2,
+          "marsh_bone": 1,
+          "bast": 2
+        }
+      }
+    },
+    {
+      "id": "160_boundary_pike",
+      "base": "polearm_pike",
+      "name": "Рогатина каменной межи",
+      "rarity": "EPIC",
+      "history": "Закалённый осколок сторожа и промысловая пропитка делают древко прочным и упругим.",
+      "stats": {
+        "dmg_min": 15,
+        "dmg_max": 24,
+        "stamina_save_pct": 8
+      },
+      "durability": 100,
+      "craft": {
+        "profession": "smith",
+        "rank": 4,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_guard_shard": 1,
+          "hunt_trophy_leech_gland": 1,
+          "hazel_rod": 2,
+          "iron_strip": 1,
+          "rawhide_strap": 1
+        }
+      }
+    },
+    {
+      "id": "160_watch_cleaver",
+      "base": "iron_cleaver",
+      "name": "Последний караул",
+      "rarity": "LEGENDARY",
+      "unique": true,
+      "history": "На клинке выбиты фамилии дозорных. Бережная рукоять напоминает: вернуться важнее, чем победить.",
+      "stats": {
+        "dmg_min": 19,
+        "dmg_max": 28,
+        "stamina_save_pct": 6,
+        "wear_reduction_pct": 12
+      },
+      "durability": 110,
+      "craft": {
+        "profession": "smith",
+        "rank": 5,
+        "level": 3,
+        "cost": {
+          "hunt_trophy_watch_badge": 1,
+          "hunt_trophy_bell_raven_feather": 1,
+          "iron_strip": 2,
+          "bog_oak": 2,
+          "rawhide_strap": 2
+        }
+      }
+    },
+    {
+      "id": "160_frost_ward",
+      "base": "amber_ward_talisman",
+      "name": "Оберег последней оттепели",
+      "rarity": "RELIC",
+      "unique": true,
+      "history": "Холод, в котором странник провёл долгие годы, застыл вокруг крошечной янтарной искры. Она указывает дорогу из морока.",
+      "stats": {
+        "morok_resist_pct": 25,
+        "chill_resist_pct": 30
+      },
+      "durability": 80,
+      "drop": "frost_wanderer",
+      "quality": 82
+    }
+  ]
+}

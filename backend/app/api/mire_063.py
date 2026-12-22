@@ -60,8 +60,8 @@ def here(char, raw):
             and raw.get("arrive_at", 0) <= time.time())
 
 
-def story_loadout(char, items):
-    s = gear.build_loadout(items)
+def story_loadout(char, items, *, gear160=False):
+    s = gear.build_loadout(items, gear160=gear160)
     # Same costs/gear caps as 0.6.2; actual wounds and fatigue are not reset.
     return {**s, "hp": char.max_hp, "stamina": min(char.max_stamina, s["stamina"])}
 
@@ -85,7 +85,7 @@ def gear_rows(items):
 def combat_public(char, s, items, draining):
     b = s.get("battle")
     if not b and s["status"] == "prepare":
-        b = battle.initial(story_loadout(char, items), s["activeEnemy"])
+        b = battle.initial(story_loadout(char, items, gear160=s.get("gear160") is True), s["activeEnemy"])
         b.update(hp=max(1,char.hp), stamina=max(0,min(char.stamina,b["loadout"]["stamina"])))
     if not b:
         return None
@@ -175,6 +175,10 @@ def display(char, s, items, *, draining, applied=False):
     recovery = survival.recovery(char.narrative or {}) if s["atHut"] else 0
     response.update(status=sstatus, objective=current_goal(sstatus,s,names,episode,recovery),
                     note=s["note"], choices=choices, commandApplied=applied, vitals=story_vitals(char))
+    from app.core.config import settings
+    if (sstatus in {"available", "investigation", "prepare", "paused"} and
+            (settings.enable_gear160 if s["atHut"] else s.get("gear160") is True)):
+        response["gearWarnings"] = gear.warnings(items)
     if recovery:
         response["recoverySeconds"] = recovery
     decision = data["decisions"].get(s.get("decision"))
@@ -265,6 +269,9 @@ async def combat_step(db,char,raw,s,body,items):
     if body.itemId:
         require(chosen and supplies.candidate(chosen) and old["selectedSupplies"].get(str(chosen.id),0)>0,
                 "Припас не взят в бой или закончился")
+    if gear.is_versioned(old["loadout"]):
+        old = deepcopy(old)
+        gear.reconcile(old["loadout"], old["condition"], s["gearRows"], gear_rows(items), items)
     try:
         nxt = battle.advance(old,body.action,consumable=chosen.template_code if chosen else None,
                              debit={"before":chosen.quantity,"after":chosen.quantity-1} if chosen else None)
@@ -431,6 +438,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             survival.rest(char,raw,int(time.time()))
             require(char.status == CharacterStatus.IDLE and char.hp>1,"Сначала восстановись у печи")
             char.status = CharacterStatus.EXPEDITION
+            s["gear160"] = bool(settings.enable_gear160)
         if action == "fight":
             life153.ensure_alive(raw)
             s.pop(life153.RECEIPT, None)
@@ -438,7 +446,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             allowed_items = {i.id:i for i in items if supplies.candidate(i)}
             for id, qty in Counter(body.itemIds).items():
                 require(id in allowed_items and allowed_items[id].quantity>=qty,"Припаса нет в сумке")
-            kit = story_loadout(char,items)
+            kit = story_loadout(char,items,gear160=s.get("gear160") is True)
             start = battle.advance(battle.initial(),"start",kit,s["activeEnemy"])
             start.update(hp=char.hp,stamina=min(char.stamina,kit["stamina"]),
                          selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})

@@ -1,3 +1,4 @@
+import {displayRarity} from "./rarity160";
 import {localMoment,remark} from "../narrative129/engine";
 import {ArtMark, inventoryTheme} from "./InventoryArt080";
 import {GameButton, GameHeading, GameMedallion, GameMeter, GameNotice, GameWindow} from "./GameUi096";
@@ -6,6 +7,7 @@ import {VoicePoint} from "../voices072/VoicePoint";
 import {Practice,forecast} from "./Practice";
 import {Goods} from "./Artwork";
 import {Provision125} from "./Provision125";
+import {EquipmentCatalog160} from "./EquipmentCatalog160";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useGameStore } from "../store/useGameStore";
@@ -96,7 +98,8 @@ export const WorkbenchModal: React.FC = () => {
   const job=craftingBook?.jobs.find(j=>j.id===current?.job);
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
   const repairItem=damaged.find(i=>i.id===repairId)??damaged[0];
-  const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
+  const variantRepair=repairItem?.equipment160?.repair_cost;
+  const repairCost=variantRepair?Object.entries(variantRepair).map(([code,n])=>(materialLabels[code as keyof typeof materialLabels]??code)+" × "+n):(craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[]);
   const patch = repairItem && craftingBook?.workshop125?.patches[repairItem.id];
   const patchStock = patch ? resources.filter(i=>i.template_code===patch.code).reduce((sum,i)=>sum+i.quantity,0):0;
   const firstRiddle = craftingBook?.riddles?.[0];
@@ -116,15 +119,15 @@ export const WorkbenchModal: React.FC = () => {
         </div>}
         {receipt&&!repair&&<div className="bench-receipt" ref={receiptRef}>
           <GameNotice tone={receipt.item?"quiet":"danger"}><strong>{receipt.text}</strong>
-            {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={receipt.item.rarity}/>}</GameNotice>
+            {receipt.item&&<Goods code={receipt.item.template_code} name={receipt.item.name} rarity={displayRarity(receipt.item)} artCode={receipt.item.art_code}/>}</GameNotice>
           {receipt.quip&&<p className="shron129-aside">«{receipt.quip}»</p>}
           {receipt.item&&<GameButton type="button" tone="quiet" onClick={()=>setActiveModal("BAG")}>Открыть рюкзак</GameButton>}
         </div>}
         {repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
           {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена{repaired.quip&&<p className="shron129-aside">«{repaired.quip}»</p>}</div>}
-          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name}/></button>)}</div>}
+          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={i.template_code} name={i.name} rarity={displayRarity(i)} artCode={i.art_code}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
-            <div className="inv080-repair-art"><Goods code={repairItem.template_code} name={repairItem.name}/>
+            <div className="inv080-repair-art"><Goods code={repairItem.template_code} name={repairItem.name} rarity={displayRarity(repairItem)} artCode={repairItem.art_code}/>
              <GameMeter label="Прочность" value={repairItem.durability} max={repairItem.max_durability}/>
              <p>Прочность · {repairItem.durability} → {repairItem.max_durability}</p>
             </div>
@@ -157,6 +160,7 @@ export const WorkbenchModal: React.FC = () => {
         <div className="bench-tools">
           {!repair&&!isStep3Tutorial&&craftingBook?.workshop125&&
             <Provision125 book={craftingBook} disabled={busy||bookStatus!=="ready"} lock={setBusy}/>}
+          {!repair&&!isStep3Tutorial&&craftingBook&&<EquipmentCatalog160 book={craftingBook} disabled={busy||bookStatus!=="ready"} lock={setBusy}/>}
           {!isStep3Tutorial&&wbLevel<3&&<details className="bench-extra"><summary><img src="/assets/059/anvil.png" alt="" decoding="async"/>Улучшить верстак</summary><Maintain level={wbLevel}/></details>}
           {repair ? null : firstRiddle ? (
             <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>Береста</summary>

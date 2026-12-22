@@ -119,7 +119,7 @@ def combat_initial(foe, approach, result, *, hp, stamina, max_hp, max_stamina,
         return battle
     route = "shelter" if approach == "cautious" and result != "forced" else "main"
     battle = ridge_fight.start(foe, hp=hp, stamina=max(1, max_stamina), route=route, style=style,
-                              seed=seed, supplies=ridge_kit or {}, weapon_condition=condition)
+                              seed=seed, supplies=ridge_kit or {}, weapon_condition=condition, gear_loadout=mire_loadout)
     battle.update(hp=hp, maxHp=max_hp, stamina=stamina, opening=result == "ambush")
     battle[tactics.KEY] = 1
     if mire_loadout:

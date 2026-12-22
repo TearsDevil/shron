@@ -1,6 +1,8 @@
 import {forwardRef,memo,useEffect,useId,useRef,useState,type ButtonHTMLAttributes,type HTMLAttributes,type ReactNode} from "react";
 import {TravelIcon} from "./TrailIcon095";
 import "./gameUi096.css";
+import {rarity160 as rank,rarityLabels160} from "./rarity160";
+import "./rarity160.css";
 
 type Tone="primary"|"quiet"|"danger";
 type Control=ButtonHTMLAttributes<HTMLButtonElement>&{tone?:Tone;icon?:ReactNode};
@@ -37,11 +39,9 @@ export function GameMeter({value,max,label,kind="wear",compact=false}:{
   <meter min={0} value={clamped} max={max} aria-label={label}>{value} / {max}</meter>
  </span>;
 }
-const rarities:Readonly<Record<string,string>>={TRASH:"Низкое качество",COMMON:"Обычное",FINE:"Добротное",ENCHANTED:"Зачарованное",MYTHIC:"Мифическое"};
-function rank(code?:string){return code&&Object.hasOwn(rarities,code)?code:undefined;}
 export function GameRarity({code}:{code?:string}){
  const value=rank(code);
- return value?<span className="ui096-rarity" data-rarity={value}>{rarities[value]}</span>:null;
+ return value?<span className="ui096-rarity" data-rarity={value}>{rarityLabels160[value]}</span>:null;
 }
 type Tile=ButtonHTMLAttributes<HTMLButtonElement>&{
  art:ReactNode;count?:number;rarity?:string;equipped?:boolean;durability?:{value:number;max:number};

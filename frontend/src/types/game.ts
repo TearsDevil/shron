@@ -11,7 +11,20 @@ export type ItemCategory =
   | "CONSUMABLE"
   | "RIDDLE"
   | "QUEST";
+// Keep persisted legacy rarity independent of the seven visible value tiers.
 export type ItemRarity = "TRASH" | "COMMON" | "FINE" | "ENCHANTED" | "MYTHIC";
+export type DisplayRarity = "TRASH" | "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHIC" | "RELIC";
+export interface Equipment160 {
+  id: string;
+  history?: string;
+  source?: string;
+  unique?: boolean;
+  protected?: boolean;
+  repair_cost?: Record<string,number>;
+  rarity?: DisplayRarity;
+  properties?: Record<string,number> | string[];
+  art_code?: string;
+}
 export type ModalKind =
   | "NONE"
   | "STOVE"
@@ -32,9 +45,13 @@ export interface InventoryItem {
   max_durability: number;
   quality_score: number;
   rarity: ItemRarity;
+  display_rarity?: DisplayRarity;
+  art_code?: string;
+  equipment160?: Equipment160;
   name: string;
   genetics: {
     custom_name?: string;
+    equipment160?: string;
     huntTrophy?: string;
     materials?: string[];
     stats?: Record<string, number>;

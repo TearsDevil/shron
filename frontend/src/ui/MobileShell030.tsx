@@ -1,3 +1,4 @@
+import {openGearPrep160,type GearWarning160} from "./gearPrepIntent160";
 import {refreshCoop156,useCoop156} from "../coop156/session";
 import {SparksHud} from "../sparks153/SparksHud";
 import {publishSparks153} from "../sparks153/projection";
@@ -152,6 +153,9 @@ export function MobileShell030() {
     returnFromKit.current=false;
     setWorldMapOpen(false);
     selectWorld(undefined);
+  }
+  function prepareGear(warning:GearWarning160){
+    returnFromKit.current=true;setWorldMapOpen(false);openGearPrep160(warning);
   }
   function prepareKit(){
     returnFromKit.current=true;
@@ -709,6 +713,7 @@ export function MobileShell030() {
       <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={fieldRegion} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={goal?.mapId} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
+        prepareGear={prepareGear}
         mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
         ridge={{open:!!state?.ridgeStory?.canOpen,reopen:state?.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}{screen}</>;

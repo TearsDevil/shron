@@ -1,3 +1,5 @@
+import {displayRarity} from "./rarity160";
+import {GameRarity} from "./GameUi096";
 import {useState,type ReactNode} from "react";
 import ridgeVictory from "../ridge067/art/ridge_terrain_main.webp";
 import type {Battle,TurnEvent} from "../combat061/api";
@@ -70,11 +72,11 @@ export function OutcomeAward084({name,art,granted,children,className,theme}:{
   </div>
  </section>;
 }
-export function OutcomeLoot084({items}:{items:readonly {code:string;name:string;quantity:number}[]}){
+export function OutcomeLoot084({items}:{items:readonly {code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string}[]}){
  const rows=items.filter(item=>item.quantity>0);
  return rows.length>0&&<section className="outcome084-loot" aria-label="Добыча">
-   <h3>Добыча</h3><ul>{rows.map(item=><li key={item.code}>
-    <Goods code={item.code} name={item.name}/> <b>×{item.quantity}</b>
+   <h3>Добыча</h3><ul>{rows.map(item=><li key={item.variant??item.code}>
+    <Goods code={item.code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code}/> <b>×{item.quantity}</b><GameRarity code={displayRarity(item)}/>
    </li>)}</ul>
  </section>;
 }

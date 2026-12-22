@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
 from app.core.game_data import game_data_manager
-from app.domains.crafting import workshop125
+from app.domains.crafting import equipment160, workshop125
 from app.domains.crafting.service import CraftingService, _add_resource_stack
 from app.domains.hut.service import HutService, publish_resident, serialize_item
 from app.models.game import Character
@@ -102,6 +102,25 @@ async def prepare_provisions(body: ProvisionRequest,
     return await _with_hut_sync(db, user_id, result, "craft")
 
 
+class Equipment160Request(BaseModel):
+    recipe_id: str = Field(max_length=64, pattern=r"^160_[a-z_]+$")
+    version: str = Field(max_length=64)
+    upgrade_item_id: uuid.UUID | None = None
+
+
+@router.post("/gear160")
+async def forge_gear160(body: Equipment160Request,
+                        user_id: uuid.UUID = Depends(get_current_user_id),
+                        db: AsyncSession = Depends(get_db)):
+    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    level = workshop125.require_home(char, rooms, body.version)
+    item = await equipment160.make(db, char, game_data_manager.current, level, body.recipe_id, body.upgrade_item_id)
+    await db.flush()
+    result = {"items": [serialize_item(item)]}
+    await db.commit()
+    return await _with_hut_sync(db, user_id, result, "craft")
+
+
 @router.post("/transcribe")
 async def transcribe_riddle_scroll(
     body: TranscribeRequest,
@@ -152,7 +171,7 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
             item.durability = plan["target"]
             item.genetics = {**(item.genetics or {}), "workshop125Patched": True}
         else:
-            cost = rec.repair_cost
+            cost = equipment160.repair_cost(item, rec)
             item.durability = item.max_durability
             if (item.genetics or {}).get("workshop125Patched"):
                 item.genetics = {k:v for k,v in item.genetics.items() if k != "workshop125Patched"}

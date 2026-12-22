@@ -61,6 +61,7 @@ def synchronize_hut_phase(hut: Hut) -> bool:
 
 
 def serialize_item(item: Item) -> dict[str, Any]:
+    from app.domains.crafting import equipment160
     genetics = dict(item.genetics or {})
     return {
         "id": str(item.id),
@@ -73,6 +74,9 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "max_durability": item.max_durability,
         "quality_score": item.quality_score,
         "rarity": item.rarity.value,
+        "display_rarity": equipment160.display(item),
+        "art_code": item.template_code,
+        "equipment160": equipment160.metadata(item),
         "genetics": genetics,
     }
 PUBLIC_APPEARANCE_FIELDS = frozenset({"customized", "preset", "hairstyle", "clothing", "headgear"})

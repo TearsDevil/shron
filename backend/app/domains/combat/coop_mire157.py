@@ -53,7 +53,7 @@ async def reserve(db, char_id, session_id, foe):
     raw = dict(char.narrative or {})
     s = raw[story.KEY]
     items = await owned(db, char_id, lock=True)
-    kit = story_loadout(char, items)
+    kit = story_loadout(char, items, gear160=s.get("gear160") is True)
     native = combat.advance(combat.initial(), "start", kit, foe)
     life153.start_marker(native)
     medicine = next((item for item in items if supplies.candidate(item)
@@ -70,7 +70,7 @@ async def reserve(db, char_id, session_id, foe):
     return {"id": str(char_id), "name": char.name, "hp": char.hp, "maxHp": char.max_hp,
             "stamina": min(char.stamina, kit["stamina"]), "maxStamina": kit["stamina"],
             "attack": shown["attack"], "armor": shown["defense"], "damageType": shown["damageType"],
-            "attackCost": kit["costs"]["attack"], "aidCharges": int(bool(medicine)), "aidPower": med_amount,
+            "attackCost": kit["costs"]["attack"], **({"gearKit": kit} if gear.is_versioned(kit) else {}), "aidCharges": int(bool(medicine)), "aidPower": med_amount,
             "art": {**combat_appearance(char), "weapon": shown["weapon"], "armor": shown["armor"],
                     "shield": shown["shield"]}}
 

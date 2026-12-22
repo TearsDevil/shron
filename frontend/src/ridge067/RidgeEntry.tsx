@@ -1,3 +1,5 @@
+import {GearWarning160} from "../ui/GearWarning160";
+import {openGearPrep160,type GearWarning160 as GearWarning} from "../ui/gearPrepIntent160";
 import {CoopCompanions156} from "../coop156/CoopInvite";
 import {JourneyRemains155Chapter,type JourneyRemains155Data} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
@@ -34,7 +36,7 @@ import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Ridge={gearWarnings?:GearWarning[];remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -209,7 +211,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     scene={<>{s.step==="watch"&&ridgeWatchArt&&<img className="story095-watch" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
      {s.encounter&&<RidgeTerrain step={s.step} enemy={s.encounter} sheltered={s.weather.sheltered} strongWind={false}/>}</>}
     pressure={error&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void load()} disabled={busy}>Сверить</button></div>}
-    actions={actions}
+    actions={<><GearWarning160 warnings={s.gearWarnings}/>{actions}</>}
     exit={back&&<button type="button" className="story095-medal story095-exit" data-ridge-action="home" disabled={busy||back.enabled===false} aria-label={back.label} title={back.label} onClick={()=>void send(back.id)}><TravelIcon name="home"/></button>}
     pockets={[
      {id:"map",label:"Открыть рисунок карты",content:<><RidgeMap current={routeIndex} route={s.weather.route} hideFuture/><CoopCompanions156 regionId="belltower"/>{routeIndex>=4&&<RidgeMapPlate current={routeIndex}/>}</>},
@@ -254,7 +256,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         {!s.outcome&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
         {s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)} inline/>}
-        {actions}
+        <GearWarning160 warnings={s?.gearWarnings} onPrepare={!s?.away?openGearPrep160:undefined} disabled={busy}/>{actions}
         {<details className="ridge-clues ridge-map-details story094-context" onToggle={e=>setMapOpen(e.currentTarget.open)}>
           <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}
         </details>}

@@ -1,0 +1,189 @@
+{
+  "commands": 211,
+  "trips": 10,
+  "restSeconds": 9800,
+  "crafted": [
+    {
+      "code": "knotted_cudgel",
+      "quality": 28,
+      "durability": 21
+    },
+    {
+      "code": "bast_lapti",
+      "quality": 52,
+      "durability": 45
+    },
+    {
+      "code": "field_wrap",
+      "quality": 32,
+      "durability": 8
+    },
+    {
+      "code": "field_wrap",
+      "quality": 32,
+      "durability": 8
+    },
+    {
+      "code": "field_wrap",
+      "quality": 40,
+      "durability": 8
+    }
+  ],
+  "battles": [
+    {
+      "boss": false,
+      "status": "aftermath",
+      "phases": []
+    },
+    {
+      "boss": true,
+      "status": "decision",
+      "phases": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "hunts": [
+    {
+      "status": "found",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "status": "victory",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "where": "after_training",
+      "hp": 100,
+      "stamina": 100,
+      "gear": [
+        [
+          "knotted_cudgel",
+          35,
+          35
+        ]
+      ],
+      "inventory": 1
+    },
+    {
+      "where": "prepared",
+      "hp": 100,
+      "stamina": 100,
+      "gear": [
+        [
+          "knotted_cudgel",
+          21,
+          21
+        ],
+        [
+          "bast_lapti",
+          45,
+          45
+        ]
+      ],
+      "inventory": 16
+    },
+    {
+      "where": "bog_wraith",
+      "status": "aftermath",
+      "commands": 6,
+      "phases": [],
+      "vitals": {
+        "hp": 85,
+        "maxHp": 100,
+        "stamina": 8,
+        "maxStamina": 100
+      }
+    },
+    {
+      "where": "weakness",
+      "knowledge": null,
+      "clues": [
+        "clue_starosta_pile_found",
+        "patrol_track",
+        "sluice_marks"
+      ]
+    },
+    {
+      "where": "gatekeeper",
+      "status": "decision",
+      "commands": 15,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "vitals": {
+        "hp": 13,
+        "maxHp": 100,
+        "stamina": 5,
+        "maxStamina": 100
+      }
+    },
+    {
+      "where": "first_boss_reported",
+      "hp": 13,
+      "stamina": 5,
+      "gear": [
+        [
+          "knotted_cudgel",
+          0,
+          21
+        ],
+        [
+          "bast_lapti",
+          12,
+          45
+        ]
+      ],
+      "inventory": 17
+    },
+    {
+      "where": "hunt",
+      "status": "found",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "where": "hunt",
+      "status": "victory",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

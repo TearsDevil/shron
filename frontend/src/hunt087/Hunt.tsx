@@ -1,3 +1,6 @@
+import {GearWarning160} from "../ui/GearWarning160";
+import {openGearPrep160} from "../ui/gearPrepIntent160";
+import {displayRarity} from "../ui/rarity160";
 import {publishSparks153} from "../sparks153/projection";
 import {borderVictoryHold134,isRidgeLive134,ridgeCue134} from "../ridge067/border134";
 import {ridgeAtlasReady134} from "../ridge067/WolfActor133";
@@ -111,7 +114,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const status=state?.status;
  const kitPreset=heroGender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
  useEffect(()=>{
-  if(lastModal.current==="BAG"&&modal==="NONE"&&status==="idle")void refresh();
+  if((lastModal.current==="BAG"||lastModal.current==="WORKBENCH")&&modal==="NONE"&&status==="idle")void refresh();
   lastModal.current=modal;
  },[modal,status]);
  useEffect(()=>{heading.current?.focus({preventScroll:true});},[status]);
@@ -133,7 +136,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const tip=battle?.enemy.tacticHint??(battle?.enemy.intent as {tip?:string}|undefined)?.tip;
  const prepSupplies=(state?.supplies??[]).filter(item=>region==="mire"||["field_wrap","tonic"].includes(item.code));
  const supplies=battle?.supplies?.filter(item=>item.selected>0)??[];
- const locked=busy||!!error||modal==="BAG";
+ const locked=busy||!!error||modal==="BAG"||modal==="WORKBENCH";
  const closed=state?.acceptingNew===false;
  const landing=()=>status==="idle"||!state?onClose():void send("dismiss");
  const used=(id:string)=>kit.filter(x=>x===id).length;
@@ -181,10 +184,11 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     <ul>{gearSlots.map(([slot,label])=>{
       const item=inventory.find(i=>i.equipped_slot===slot&&i.quantity>0);
       return <li key={slot} data-hunt-equipped={slot}><small>{label}</small>
-       {item?<><Goods code={item.template_code} name={item.name}/>{item.max_durability>0&&<small>Прочность {item.durability}/{item.max_durability}</small>}</>:<span>Нет</span>}</li>
+       {item?<><Goods code={item.template_code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code}/>{item.max_durability>0&&<small>Прочность {item.durability}/{item.max_durability}</small>}</>:<span>Нет</span>}</li>
     })}</ul>
     <button type="button" className="hunt087-gear-link" disabled={locked||!!state.blocked} onClick={()=>useGameStore.getState().setActiveModal("BAG")}>Открыть сумку и снаряжение</button>
    </div>}
+   <GearWarning160 warnings={state.gearWarnings} onPrepare={openGearPrep160} disabled={locked||!!state.blocked}/>
    {enemies.length>0?<fieldset><legend>За кем пойдём?</legend><div className="hunt087-enemies">
     {enemies.map(e=><button type="button" key={e.id} data-hunt-enemy={e.id} aria-pressed={enemy===e.id} disabled={locked||!!state.blocked} onClick={()=>choose(e.id)}>{e.name}</button>)}
    </div></fieldset>:<p>В этой области пока нет доступной охоты.</p>}
@@ -203,6 +207,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     <h2>{state.enemyName??foe?.name??"Как подойти?"}</h2>
     {state.note&&state.note!=="Впереди свежий след. Как подойти?"&&<p role="status">{state.note}</p>}
    </div>
+   <GearWarning160 warnings={state.gearWarnings}/>
    <div className="hunt087-approaches hunt095-actions">{state.approaches?.map(action=>{
     const plan=trailPlan[action.id];
     const reason=action.enabled===false?"Не хватает сил":"";

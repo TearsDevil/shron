@@ -1,3 +1,5 @@
+import {GearWarning160} from "../ui/GearWarning160";
+import type {GearWarning160 as GearWarning} from "../ui/gearPrepIntent160";
 import {useState} from "react";
 import type {Battle, EnemyProfile, Gear} from "./api";
 import {heroFrame,heroIdentity} from "./heroArt063";
@@ -19,7 +21,7 @@ function GearSlot({gear,label,condition,fallback}:{gear?:Gear|null;label:string;
   <small>{label}</small><strong>{gear?.name??"Не надето"}</strong>{wear!=null&&<><progress max={100} value={wear} aria-label={`Состояние ${gear?.name??label}`}/><span>Состояние {wear}%</span></>}
  </div></div>;
 }
-export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,story}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void;story?:{enemyName:string;portrait?:string;note?:string;startLabel:string;canStart:boolean}}){
+export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,story}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void;story?:{warnings?:GearWarning[];enemyName:string;portrait?:string;note?:string;startLabel:string;canStart:boolean}}){
  const load=battle.loadout, action=battle.actions.find(a=>a.id==="start");
  const opponent=battle.enemyProfiles?.find(mode=>mode.id===profile);
  const appearance=opponent?.ordinary&&opponent.id!=="pressure"&&opponent.id!=="bulwark"?opponent.id:"gatekeeper";
@@ -33,6 +35,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
    {battle.enemyProfiles.map(mode=><label key={mode.id}><input type="radio" name="enemy-profile" value={mode.id} checked={profile===mode.id}
     onChange={()=>chooseProfile(mode.id)} disabled={busy}/><span><b>{mode.label}</b>{!mode.ordinary&&<small>{mode.note}</small>}</span></label>)}
   </fieldset>}
+  <GearWarning160 warnings={story?.warnings}/>
   <div className="prep-chest"><section className="prep-kit" aria-label="Снаряжение героя">
    <div className="prep-section-title"><h2>Снаряжение героя</h2>{load&&<span>{profileNames[load.profile]}</span>}</div>
    <div className="prep-kit-body"><img className="prep-hero" src={heroFrame(heroIdentity(battle),"right","idle").url} alt=""/>

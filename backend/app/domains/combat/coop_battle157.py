@@ -138,8 +138,9 @@ async def present(db, char, row, *, include_peers=False):
     }
     if battle.get("balance159") == 1:
         envelope["session"]["balance159"] = 1
-        envelope["session"]["costs"] = {a: duo157.action_cost(battle, idx, a) for a in duo157.ACTIONS}
         envelope["session"]["tacticalHint"] = duo157.tactical_hint(battle, idx)
+    if battle.get("balance159") == 1 or ("heroes" in battle and duo157.equipment_condition(battle["heroes"][idx]) is not None):
+        envelope["session"]["costs"] = {a: duo157.action_cost(battle, idx, a) for a in duo157.ACTIONS}
     return envelope
 
 async def read(db, char):

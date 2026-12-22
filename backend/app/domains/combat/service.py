@@ -59,18 +59,22 @@ async def grant_item_to_character(
     if quantity <= 0:
         return
     cat_enum = ItemCategory(category)
-    existing = (
-        await db.execute(
-            select(Item)
-            .where(
-                Item.owner_char_id == char_id,
-                Item.template_code == template_code,
-                Item.category == cat_enum,
+    # Equipment variants keep canonical template codes and are independent
+    # instances: never run a scalar stack lookup over several gear rows.
+    existing = None
+    if cat_enum in {ItemCategory.RESOURCE, ItemCategory.CONSUMABLE, ItemCategory.RIDDLE, ItemCategory.QUEST}:
+        existing = (
+            await db.execute(
+                select(Item)
+                .where(
+                    Item.owner_char_id == char_id,
+                    Item.template_code == template_code,
+                    Item.category == cat_enum,
+                )
+                .order_by(Item.id).limit(1).with_for_update()
             )
-            .with_for_update()
-        )
-    ).scalar_one_or_none()
-    if existing and cat_enum in {ItemCategory.RESOURCE, ItemCategory.CONSUMABLE, ItemCategory.RIDDLE, ItemCategory.QUEST}:
+        ).scalar_one_or_none()
+    if existing:
         existing.quantity += quantity
     else:
         db.add(

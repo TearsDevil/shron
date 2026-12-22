@@ -78,6 +78,8 @@ def public(char, raw, saved, items, url, *, applied=False):
                         for foe, region in hunt.REGIONS.items() if available[region]],
             "supplies": [], "applied": applied, "note": saved.get("note", "")}
     data["sparks153"] = life153.public(raw)
+    if (status=="idle" and settings.enable_gear160) or (status=="tracks" and saved.get("gear160") is True):
+        data["gearWarnings"] = gear_062.warnings(items)
     if status == "idle":
         data["blocked"] = blocked(char, raw)
         data["supplies"] = [supplies_062.describe(item) for item in items if candidate(item)]
@@ -162,6 +164,11 @@ async def finish(db, char, raw, saved, status, note):
         # material or an inventory count. Keep the specific item private.
         await chronicle158.record(db, "rare", [char], f"rare:{char.id}:{drop['code']}",
                                   landmark=f"rare:{drop['code']}")
+        from app.domains.crafting import equipment160
+        if found := await equipment160.settle_hunt(db, char, raw, saved, drop):
+            loot.append(found)
+            await chronicle158.record(db, "rare", [char], f"rare:{char.id}:{found['variant']}",
+                                      landmark=f"rare:{found['variant']}")
     saved.update(status=status, note=note, receipt={"loot": loot})
 
 
@@ -184,8 +191,8 @@ def begin_combat(char, saved, items, approach, result):
     saved["gearRows"] = gear_rows(items)
     weapon = tracked_weapon(items, saved["gearRows"].get("weapon"))
     battle = hunt.combat_initial(saved["enemy"], approach, result, hp=char.hp, stamina=char.stamina,
-        max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items),
-        ridge_kit=kit, style=worn(items)[0], condition=max(0, weapon.durability) if weapon else 0,
+        max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items, gear160=saved.get("gear160") is True),
+        ridge_kit=kit, style=worn(items,gear160=saved.get("gear160") is True)[0], condition=max(0, weapon.durability) if weapon else 0,
         seed=saved["roll"])
     char.hp = battle["hp"]
     char.stamina = battle["stamina"]
@@ -237,12 +244,17 @@ async def combat_turn(db, char, raw, saved, items, body):
     else:
         weapon = tracked_weapon(items, saved["gearRows"].get("weapon"))
         battle = {**battle, "weaponCondition":min(battle["weaponCondition"], max(0, weapon.durability) if weapon else 0)}
+        if kit := battle.get("gearKit"):
+            battle = deepcopy(battle)
+            gear_062.reconcile(kit,battle["gearCondition"],saved["gearRows"],active,items)
         try:
             next_ = ridge_fight.advance(battle, row.template_code if row else body.action)
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
         if weapon is not None:
             weapon.durability = min(weapon.durability, next_["weaponCondition"])
+        if next_.get("gearKit"):
+            gear_062.persist_ridge_armor(next_,saved["gearRows"],active,items)
     if row:
         saved["selected"][str(row.id)] -= 1
         row.quantity -= 1
@@ -316,6 +328,9 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         saved.update(status="tracks", region=region, enemy=body.enemyId, roll=randbelow(100),
                      selected={str(k):v for k,v in picks.items()}, dailyDay=stamp,
                      dailyUsed=hunt.DAILY_CAP-left+1, note="Впереди свежий след. Как подойти?")
+        # Pin both 160 revisions at attempt creation, not the later encounter.
+        saved["equipment160"] = bool(settings.enable_equipment160)
+        saved["gear160"] = bool(getattr(settings, "enable_gear160", False))
         life153.start_marker(saved)
         survival.interrupt_bed_sleep(raw)
         char.status = CharacterStatus.EXPEDITION
