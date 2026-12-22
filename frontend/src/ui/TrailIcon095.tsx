@@ -22,7 +22,8 @@ const art = {road:"01_road", bag:"02_bag", blade:"03_blade", home:"04_home", fir
 export function TrailContour095({name}:{name:TrailIconName}){
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
-export function TravelIcon({name,fallback}:{name:TrailIconName;fallback?:ReactNode}){
+export const TravelIcon=TrailContour095;
+export function ArtTrailIcon({name,fallback}:{name:TrailIconName;fallback?:ReactNode}){
  return <Art157a name={art[name]} className="trail157a-art" fallback={fallback??<TrailContour095 name={name}/>}/>;
 }
 

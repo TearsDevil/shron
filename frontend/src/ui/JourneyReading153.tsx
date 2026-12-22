@@ -1,5 +1,5 @@
 import {useRef,useState} from "react";
-import {TravelIcon} from "./TrailIcon095";
+import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 
 export function JourneyReading153({title,text,sign,result=false,onReadFlavor}:{
  title:string;text:string;sign?:string;result?:boolean;

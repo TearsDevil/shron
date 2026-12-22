@@ -1,5 +1,5 @@
 import {useState,type ReactNode} from "react";
-import {TravelIcon} from "./TrailIcon095";
+import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import "./journeyRemains155.css";
 import {Goods} from "./Artwork";
 import {Art157a} from "../art/Art157a";

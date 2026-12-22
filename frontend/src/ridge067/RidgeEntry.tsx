@@ -27,7 +27,7 @@ import {request} from "../api/client";
 import "./ridge.css";
 import type {StoryVitals094} from "../ui/StoryVitals094";
 import {StoryScene095} from "../ui/StoryScene095";
-import {TravelIcon,travelVerb,type TrailIconName} from "../ui/TrailIcon095";
+import {ArtTrailIcon as TravelIcon,travelVerb,type TrailIconName} from "../ui/TrailIcon095";
 import {RidgeMapPlate,RidgeTerrain,RidgeTrophy} from "./RidgeArt";
 import {Battle098,RidgeActor098,ridgePulses098,type Pulse098} from "../combat061/Battle098";
 import {useGameStore} from "../store/useGameStore";

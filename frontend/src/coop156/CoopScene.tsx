@@ -5,7 +5,7 @@ import {useGameStore} from "../store/useGameStore";
 import {residentPreset} from "../community152/presence";
 import {Art157a} from "../art/Art157a";
 import {GameButton, GameMedallion} from "../ui/GameUi096";
-import {TravelIcon,TrailContour095,type TrailIconName} from "../ui/TrailIcon095";
+import {ArtTrailIcon as TravelIcon,TrailContour095,type TrailIconName} from "../ui/TrailIcon095";
 import {commandCoop156,hideCoop156,refreshCoop156,useCoop156,type CoopAction,type CoopSession} from "./session";
 import {coopChoiceArt157a,type CoopArt} from "./choiceArt157a";
 import "./coopScene.css";

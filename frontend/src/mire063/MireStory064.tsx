@@ -26,7 +26,7 @@ import {scene} from "../audio/mixer";
 import "../combat061/combat.css";
 import "./mire.css";
 import {StoryScene095} from "../ui/StoryScene095";
-import {TravelIcon,travelVerb,type TrailIconName} from "../ui/TrailIcon095";
+import {ArtTrailIcon as TravelIcon,travelVerb,type TrailIconName} from "../ui/TrailIcon095";
 import {ChapterDialogue145,ChapterGoal145,ChapterNotes145,ChapterPreparation145} from "./MireChapter145";
 
 
