@@ -1,0 +1,127 @@
+import {useEffect,useMemo,useRef,useState} from "react";
+import type {PeddlerOffer168} from "../types/game";
+import {gameApi} from "../api/client";
+import {useForeground136} from "../lifecycle/foreground136";
+import {useGameStore} from "../store/useGameStore";
+import {Goods,itemName} from "./Artwork";
+import {GameButton,GameHeading,GameNotice,GameRarity} from "./GameUi096";
+import {RecipeComparison160} from "./Workshop160";
+import {MapMaterialCard163} from "./MapMaterialCard163";
+import {RecipeTracking160,useTrackedRecipe160} from "./RecipeTracking160";
+import {finishTracked160} from "../workshop160/tracking";
+import "../styles/workshop160.css";
+import "../styles/peddler168.css";
+
+const groups=[
+ ["all","Все товары"],["basic","Основные"],["rotating","Сменные"],["regional","Местные"],["rare","Редкости"],["trust","Особый обмен"],
+] as const;
+type Group=typeof groups[number][0];
+const regionNames={home:"Схрон",mire:"Гнилая Топь",ridge:"Сухой Кряж"};
+const fallbackKind=(offer:PeddlerOffer168):Exclude<Group,"all">=>offer.kind??(offer.rare?"rare":offer.region&&offer.region!=="home"?"regional":"basic");
+function knownRiddle(code:string,me:NonNullable<ReturnType<typeof useGameStore.getState>["snapshot"]>["me"]){
+ return code.startsWith("riddle_")&&(me.inventory.some(i=>i.template_code===code&&i.category==="RIDDLE"&&i.quantity>0)||me.unlocked_recipes.includes(code.slice(7)));
+}
+function remainingMinutes(value?:string){
+ const m=value?.match(/^(\d+):(\d+)/);return m?Number(m[1])*60+Number(m[2]):null;
+}
+function useCountdown(value?:string){
+ const [minutes,setMinutes]=useState(()=>remainingMinutes(value));
+ const foreground=useForeground136();
+ useEffect(()=>{
+  const initial=remainingMinutes(value),started=Date.now();
+  let timer:number|undefined;
+  const tick=()=>{
+   if(timer!==undefined)clearTimeout(timer);
+   if(initial===null)return;
+   const remaining=Math.max(0,initial-Math.floor((Date.now()-started)/60000));
+   setMinutes(remaining);
+   if(foreground&&remaining>0)timer=window.setTimeout(tick,60000);
+  };
+  tick();document.addEventListener("visibilitychange",tick);
+  return()=>{document.removeEventListener("visibilitychange",tick);if(timer!==undefined)clearTimeout(timer);};
+ },[value,foreground]);
+ return minutes===null?"С рассветом меняются предложения":minutes===0?"Пора обновить лавку":`До смены: ${Math.floor(minutes/60)} ч ${minutes%60} мин`;
+}
+export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:string;purchase:(code:string,stock:number)=>Promise<void>}){
+ const snapshot=useGameStore(s=>s.snapshot!);
+ const token=useGameStore(s=>s.token);
+ const foreground=useForeground136();
+ useEffect(()=>{
+  if(!foreground||!token)return;
+  const prior=useGameStore.getState().snapshot,controller=new AbortController();
+  void gameApi.getSnapshot(token,controller.signal).then(fresh=>{
+   if(!controller.signal.aborted&&useGameStore.getState().snapshot===prior)useGameStore.setState({snapshot:fresh});
+  }).catch(()=>{});
+  return()=>controller.abort();
+ },[foreground,token]);
+ const {hut,me}=snapshot;
+ const tracked=useTrackedRecipe160();
+ const book=useGameStore(s=>s.craftingBook);
+ const loadBook=useGameStore(s=>s.loadCraftingBook);
+ const [group,chooseGroup]=useState<Group>("all");
+ const [selected,select]=useState<string|null>(null);
+ const [source,showSource]=useState<string|null>(null);
+ const pane=useRef<HTMLElement>(null);
+ useEffect(()=>{pane.current?.scrollIntoView({block:"start",behavior:"instant"});},[selected]);
+ const [lastPurchase,setLastPurchase]=useState<string|null>(null);
+ const offers=useMemo(()=>Object.entries(hut.peddler_stock),[hut.peddler_stock]);
+ const offer=selected?hut.peddler_stock[selected]:undefined;
+ const countdown=useCountdown(hut.msk_countdown);
+ const already=!!selected&&knownRiddle(selected,me);
+ const available=offer?.owned??(offer?(hut.bulk_deposit_materials?.[offer.price_code]??0):0);
+ const required=offer?.price_qty??0,shortage=Math.max(0,required-available);
+ const payName=offer?itemName(offer.price_code):"";
+ const meta=offer?.item;
+ const rarity=meta?.rarity??offer?.rarity??(!offer?.kind?"COMMON":undefined);
+ const art=meta?.art_code??selected??"";
+ const actualCategory=meta?.category??offer?.reward_category;
+ const visible=offers.filter(([,row])=>group==="all"||fallbackKind(row)===group).sort((a,b)=>Number(!!b[1].rare)-Number(!!a[1].rare));
+ const special=offers.filter(([,row])=>row.rare&&row.stock>0&&!row.locked_reason).length;
+ const selectedId=selected?"trade168:"+selected:null;
+ const pendingTitle=selectedId&&tracked?.recipeId===selectedId;
+ useEffect(()=>{if(meta?.slot)void loadBook();},[meta?.slot,loadBook]);
+ useEffect(()=>{
+   // When a purchase has returned successfully and the server quantity/stock
+   // has changed, remove only this trade's collection goal, not a tracked recipe.
+   if(lastPurchase&&feedback.startsWith("Получено:")){
+    finishTracked160(me.id,"trade168:"+lastPurchase);setLastPurchase(null);
+   }
+ },[feedback,lastPurchase,me.id]);
+ const note=actualCategory==="RIDDLE"?"Береста поможет изучить рецепт на верстаке.":actualCategory==="CONSUMABLE"?"Расходуется в подходящей игровой ситуации.":actualCategory==="RESOURCE"?"Материал для ремесла.":undefined;
+ return <section className="peddler168" aria-label="Лавка коробейника" aria-busy={busy} ref={pane}>
+   <GameHeading title="Бродячий коробейник" eyebrow={`День ${hut.day_number} · ${offers.length} предложений`} art={<img alt="" src="/assets/042/basket.webp"/>}/>
+   <div className="peddler168-time"><span>{countdown}</span>{special>0&&<span className="peddler168-rare-mark">Редкое в продаже · {special}</span>}</div>
+   {feedback&&!offer&&<GameNotice className="peddler168-reaction">Коробейник: {feedback.startsWith("Получено:")?`«По рукам. ${feedback}»`:feedback}</GameNotice>}
+   {!offer||!selected?<><details className="peddler168-filter"><summary>Раздел · {groups.find(([id])=>id===group)?.[1]}</summary><div role="group" aria-label="Разделы лавки">{groups.map(([id,label])=><GameButton key={id} aria-pressed={id===group} onClick={e=>{chooseGroup(id);const d=e.currentTarget.closest("details");if(d)d.open=false;}}>{label} · {id==="all"?offers.length:offers.filter(([,row])=>fallbackKind(row)===id).length}</GameButton>)}</div></details>
+    {!visible.length&&<p>В этом разделе сегодня ничего нет.</p>}
+    <div className="peddler168-list">{visible.map(([code,row])=>{
+      const known=knownRiddle(code,me);
+      const level=row.item?.rarity??row.rarity;
+      return <GameButton key={code} data-peddler168-offer={code} className="peddler168-offer" onClick={()=>{select(code);setLastPurchase(null);}}>
+       <Goods code={code} artCode={row.item?.art_code} variant={code} name={row.name} rarity={level} defer/>
+       <span className="peddler168-offer-meta"><GameRarity code={level}/><b>{row.price_qty} × {itemName(row.price_code)}</b><small>{known?"Уже известно":row.locked_reason?"Особое условие":row.stock>0?"Осталось "+row.stock:"Раскупили"}</small></span>
+      </GameButton>;
+    })}</div>
+   </>:<article className="peddler168-detail" aria-label={offer.name} data-peddler168-detail={selected}>
+    <GameButton className="peddler168-back" onClick={()=>{select(null);showSource(null);}}>‹ Все предложения</GameButton>
+    <div className="peddler168-detail-head">{actualCategory==="RESOURCE"?<GameButton className="peddler168-item-info" aria-label={"Применение и источники: "+offer.name} onClick={()=>showSource(selected)}><Goods code={selected} artCode={art} variant={selected} name={offer.name} rarity={rarity}/></GameButton>:<Goods code={selected} artCode={art} variant={selected} name={offer.name} rarity={rarity}/>}
+     <div><GameRarity code={rarity}/><small>{offer.region?regionNames[offer.region]:"Схрон"} · {groups.find(([id])=>id===fallbackKind(offer))?.[1]}</small><b>Осталось: {offer.stock}</b></div></div>
+    {meta?.description||offer.description?<p>{meta?.description??offer.description}</p>:null}
+    {meta?.purpose||offer.purpose||note?<p className="peddler168-purpose">{meta?.purpose??offer.purpose??note}</p>:null}
+    {meta?.slot&&<RecipeComparison160 productLabel="В лавке" stats={meta.stats??{}} slot={meta.slot} items={me.inventory} wornStats={book?.worn_stats161}
+      product={{name:offer.name,art,variant:selected,rarity,durability:meta.durability}}/>}
+    <section className="peddler168-price" aria-label="Цена обмена">
+     <h3>За товар нужно</h3>
+     <GameButton className="peddler168-material" data-peddler168-source={offer.price_code} onClick={()=>showSource(offer.price_code)}><Goods code={offer.price_code}/><span>×{required}<small>Где добыть?</small></span></GameButton>
+     <div className="peddler168-counts"><span>У тебя: <b data-peddler168-owned>{available}</b></span><span>Не хватает: <b data-peddler168-shortage>{shortage}</b></span></div>
+     {(shortage>0||pendingTitle)&&selectedId&&<RecipeTracking160 recipeId={selectedId} name={offer.name} needs={[{code:offer.price_code,quantity:required}]}/>}
+    </section>
+    {offer.locked_reason&&<GameNotice>{offer.locked_reason}</GameNotice>}
+    {already&&<GameNotice>Уже известно. Повторный обмен не нужен.</GameNotice>}
+    {offer.stock===0&&<GameNotice>Раскупили. Выбери другой товар.</GameNotice>}
+    {feedback&&<GameNotice className="peddler168-reaction">Коробейник: {feedback.startsWith("Получено:")?`«По рукам. ${feedback}»`:feedback}</GameNotice>}
+    <GameButton tone="primary" data-peddler168-buy={selected} disabled={busy||!token||already||!!offer.locked_reason||shortage>0||offer.stock<1} onClick={()=>{setLastPurchase(selected);void purchase(selected,offer.stock);}}>Обменять · {required} × {payName}</GameButton>
+   </article>}
+   {source&&<MapMaterialCard163 item={{code:source,name:itemName(source)}} location="Коробейник" trade close={()=>showSource(null)}/>}
+ </section>;
+}

@@ -59,7 +59,23 @@ export function useTrackingProgress160(){
  const items=useGameStore(s=>tracked?s.snapshot?.me.inventory??emptyInventory:emptyInventory);
  const {index}=useSourceIndex160(!!tracked);
  const admission=useAdmission160();
- const progress=useMemo(()=>needProgress160(tracked?.needs??[],tracked?items:emptyInventory,index?.trophyFoes),[tracked,items,index]);
+ const offers=useGameStore(s=>tracked?.recipeId.startsWith("trade168:")?s.snapshot?.hut.peddler_stock:undefined);
+ const deposit=useGameStore(s=>tracked?.recipeId.startsWith("trade168:")?s.snapshot?.hut.bulk_deposit_materials:undefined);
+ const progress=useMemo(()=>{
+  const needs=tracked?.needs??[];
+  if(!tracked?.recipeId.startsWith("trade168:"))return needProgress160(needs,tracked?items:emptyInventory,index?.trophyFoes);
+  // Server quote is the exact transactional ordinary-stack count. If the
+  // rotating offer has disappeared, use depositable totals, never custom gear.
+  const offer=offers?.[tracked.recipeId.slice(9)];
+  const rows=needs.map(part=>{
+   const ordinary=items.filter(i=>i.template_code===part.code&&i.category==="RESOURCE"&&!i.equipped_slot&&i.quantity>0
+    &&Object.keys(i.genetics??{}).every(k=>k==="custom_name")&&(!i.genetics.custom_name||i.genetics.custom_name===part.code||i.genetics.custom_name===index?.labels[part.code]
+       ||part.code==="bast"&&i.genetics.custom_name==="Лыко")).reduce((n,i)=>n+i.quantity,0);
+   return {...part,have:offer?.price_code===part.code&&offer.owned!==undefined?offer.owned:deposit?.[part.code]??ordinary};
+  });
+  const quantity=rows.reduce((n,r)=>n+r.quantity,0),collected=rows.reduce((n,r)=>n+Math.min(r.have,r.quantity),0);
+  return {rows,quantity,collected,complete:quantity>0&&quantity===collected};
+ },[tracked,items,index,offers,deposit]);
  const stops=useMemo(()=>[...new Set(progress.rows.filter(r=>r.have<r.quantity).flatMap(r=>accessibleSources160(index,admission,r.code).map(s=>s.location)))],[index,admission,progress]);
  return {tracked,index,admission,progress,stops};
 }

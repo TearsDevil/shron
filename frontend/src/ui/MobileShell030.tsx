@@ -610,6 +610,10 @@ export function MobileShell030() {
     if(!state?.done||state.edge||spirit153||busy||walking)return;
     const find="button[data-goal-fixture141]";
     if(gathering160.progress.complete||!gathering160.stops.length){
+      if(gathering160.tracked?.recipeId.startsWith("trade168:")){
+        if(state.room==="izba")openWatch093();else showGoalTarget(find,"stairs");
+        return;
+      }
       // Highlight the normal interaction; do not jump floors or open a
       // station without the existing authoritative approach/arrival command.
       showGoalTarget(find,state.room==="izba"?"hatch_stand":"workbench");

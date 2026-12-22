@@ -43,20 +43,25 @@ import json
 floors=json.loads((settings.game_data_dir/"floors.json").read_text())["floors"]
 
 
-def peddler_stock_for_day() -> dict:
-    return {
-        offer.template_code: offer.model_dump(exclude={"template_code"})
-        for offer in game_data_manager.current.monsters_bosses.peddler_day_pool
-    }
+def peddler_stock_for_day(day: int | None = None) -> dict:
+    from app.domains.hut.peddler168 import stock_for_day, LEGACY
+    return {code: offer for code, offer in stock_for_day(compute_msk_cycle()[1] if day is None else day).items()
+            if code in LEGACY}
 
 
 def synchronize_hut_phase(hut: Hut) -> bool:
+    from app.domains.hut import peddler168
     phase, day, _ = compute_msk_cycle()
     if hut.phase == phase and hut.day_number == day:
-        return False
+        return peddler168.initialize_day(hut, day) if phase == HutPhase.DAY else False
     hut.phase, hut.day_number = phase, day
-    hut.peddler_stock = peddler_stock_for_day() if phase == HutPhase.DAY else {}
-    hut.world_flags = {**hut.world_flags, "raid_ready": {}}
+    hut.peddler_stock = peddler_stock_for_day(day) if phase == HutPhase.DAY else {}
+    flags = {**(hut.world_flags or {}), "raid_ready": {}}
+    if phase == HutPhase.NIGHT:
+        flags.pop(peddler168.KEY, None)
+    hut.world_flags = flags
+    if phase == HutPhase.DAY:
+        peddler168.initialize_day(hut, day)
     return True
 
 
@@ -275,9 +280,12 @@ async def _allocate_hut_with_lock(db: AsyncSession, max_players: int) -> Hut:
         door_max_hp=250,
         tunnel_level=1,
         shared_storage={"scrap_metal": 0, "wood_chips": 0, "rags": 0},
-        peddler_stock=peddler_stock_for_day() if phase == HutPhase.DAY else {},
+        peddler_stock=peddler_stock_for_day(day_number) if phase == HutPhase.DAY else {},
         world_flags={},
     )
+    if phase == HutPhase.DAY:
+        from app.domains.hut.peddler168 import initialize_day
+        initialize_day(new_hut, day_number)
     db.add(new_hut)
     await db.flush()
     for code in DEFAULT_ROOMS_ORDER:
@@ -392,6 +400,7 @@ class HutService:
         import time as clock
         from app.domains.hut.hearth import public
         from app.domains.hut.stores import allowance, bulk_deposit_totals
+        from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
@@ -410,8 +419,10 @@ class HutService:
                 "door_max_hp": hut.door_max_hp,
                 "tunnel_level": hut.tunnel_level,
                 "shared_storage": dict(hut.shared_storage or {}),
-                "peddler_stock": dict(hut.peddler_stock or {}),
-                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053")},
+                "peddler_stock": public_stock(merged_stock(hut), char) if (
+                    server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
+                ) else {},
+                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY)},
                 "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
                 "bulk_deposit_materials": bulk_deposit_totals(i for i in char.items if i.hut_id == char.hut_id) if (
                     char.onboarding_step >= 5 and resident_location(char)[1]

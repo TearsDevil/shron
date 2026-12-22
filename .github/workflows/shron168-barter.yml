@@ -1,0 +1,106 @@
+name: SHR-DEV-168 natural barter
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  barter-contracts:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/168-barter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Source catalogues, prior assets and release
+        run: |
+          python qa/release_contract085.py
+          python qa/material_sources160.py --check
+          python qa/art165_contract.py
+          python qa/validate_stories164.py
+          python -m py_compile qa/economy167_model.py qa/model168.py
+          node --check qa/peddler168.browser.mjs
+          python -m py_compile qa/peddler168_app.py
+      - name: Actual economy and replay guards on disposable PostgreSQL
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+          cd backend
+          pytest -q tests/test_peddler168.py tests/test_economy167.py tests/test_workshop125.py tests/test_equipment160.py tests/test_professions132.py tests/test_craft_043.py tests/test_ridge_gear163.py tests/test_package5_integration.py tests/test_hunt090a_economy.py tests/test_adventure164.py tests/test_preparation166.py tests/test_preparation166_api.py tests/test_bulk_deposit153.py
+  mobile-barter:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/168-barter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_ui096
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_ui096
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_GEAR160: 'true'
+      ENABLE_EQUIPMENT160: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build client and start signed test server
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          # Loopback QA clock only, no production clock changes.
+          export SHRON168_TEST_CLOCK=/tmp/shron168-ci-clock
+          printf '2027-03-02T12:00:00+00:00' > "$SHRON168_TEST_CLOCK"
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_ui096 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+          python -m uvicorn peddler168_app:app --host 127.0.0.1 --port 58677 >"$RUNNER_TEMP/168.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58677/ready
+          export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58677 SHRON_UI096_PROOF="$RUNNER_TEMP/168-mobile"
+          for width in 320 390; do node qa/peddler168.browser.mjs "$width"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shr168-mobile
+          path: ${{ runner.temp }}/168-mobile

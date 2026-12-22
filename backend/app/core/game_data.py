@@ -398,9 +398,16 @@ class RaidBoss(BaseModel):
 class PeddlerOffer(BaseModel):
     template_code: str
     name: str
-    stock: int
+    stock: int = Field(gt=0)
     price_code: str
-    price_qty: int
+    price_qty: int = Field(gt=1)
+    category: Literal["materials", "provisions", "blueprints", "rare"] = "materials"
+    kind: Literal["basic", "rotating", "regional", "rare", "trust"] = "basic"
+    region: Literal["home", "mire", "ridge"] = "home"
+    rotation: int | None = Field(default=None, ge=0, le=2)
+    resident: Literal["elder", "savvana", "velta"] | None = None
+    rare: bool = False
+    reward_category: Literal["RESOURCE", "CONSUMABLE", "RIDDLE", "ARMOR"] = "RESOURCE"
 
 
 class MonstersBosses(BaseModel):

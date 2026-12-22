@@ -276,28 +276,217 @@
       "name": "Ржавые гвозди",
       "stock": 6,
       "price_code": "dry_branch",
-      "price_qty": 4
+      "price_qty": 4,
+      "category": "materials"
     },
     {
       "template_code": "wolf_sinew",
       "name": "Волчья жила",
       "stock": 3,
       "price_code": "bast",
-      "price_qty": 5
+      "price_qty": 5,
+      "category": "materials"
     },
     {
       "template_code": "bog_amber",
       "name": "Болотный янтарь",
       "stock": 2,
       "price_code": "wolf_fang",
-      "price_qty": 3
+      "price_qty": 3,
+      "category": "materials"
     },
     {
       "template_code": "riddle_iron_cleaver",
       "name": "Береста кованого тесака",
       "stock": 2,
       "price_code": "rusty_nails",
-      "price_qty": 4
+      "price_qty": 4,
+      "category": "blueprints",
+      "reward_category": "RIDDLE"
+    },
+    {
+      "template_code": "rags",
+      "name": "Ветошь",
+      "stock": 5,
+      "price_code": "dry_branch",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "basic",
+      "region": "home"
+    },
+    {
+      "template_code": "rawhide_strap",
+      "name": "Сыромятный ремень",
+      "stock": 4,
+      "price_code": "wolf_sinew",
+      "price_qty": 2,
+      "category": "materials",
+      "kind": "basic",
+      "region": "home"
+    },
+    {
+      "template_code": "bast",
+      "name": "Пучок лыка",
+      "stock": 5,
+      "price_code": "dry_branch",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "basic",
+      "region": "home"
+    },
+    {
+      "template_code": "field_wrap",
+      "name": "Лыковая повязка",
+      "stock": 3,
+      "price_code": "bast",
+      "price_qty": 3,
+      "category": "provisions",
+      "kind": "basic",
+      "region": "home",
+      "reward_category": "CONSUMABLE"
+    },
+    {
+      "template_code": "ash_dust",
+      "name": "Зола",
+      "stock": 3,
+      "price_code": "dry_branch",
+      "price_qty": 4,
+      "category": "materials",
+      "kind": "rotating",
+      "region": "home",
+      "rotation": 0
+    },
+    {
+      "template_code": "hazel_rod",
+      "name": "Гибкий орешник",
+      "stock": 3,
+      "price_code": "dry_branch",
+      "price_qty": 4,
+      "category": "materials",
+      "kind": "rotating",
+      "region": "home",
+      "rotation": 0
+    },
+    {
+      "template_code": "scrap_metal",
+      "name": "Лом",
+      "stock": 3,
+      "price_code": "rusty_nails",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "rotating",
+      "region": "home",
+      "rotation": 1
+    },
+    {
+      "template_code": "wood_chips",
+      "name": "Щепа",
+      "stock": 3,
+      "price_code": "dry_branch",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "rotating",
+      "region": "home",
+      "rotation": 1
+    },
+    {
+      "template_code": "bone_splinters",
+      "name": "Костяные осколки",
+      "stock": 3,
+      "price_code": "bast",
+      "price_qty": 4,
+      "category": "materials",
+      "kind": "rotating",
+      "region": "home",
+      "rotation": 2
+    },
+    {
+      "template_code": "raw_firewood",
+      "name": "Дрова",
+      "stock": 3,
+      "price_code": "dry_branch",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "rotating",
+      "region": "home",
+      "rotation": 2
+    },
+    {
+      "template_code": "bog_oak",
+      "name": "Морёный дуб",
+      "stock": 2,
+      "price_code": "bast",
+      "price_qty": 5,
+      "category": "materials",
+      "kind": "regional",
+      "region": "mire"
+    },
+    {
+      "template_code": "iron_strip",
+      "name": "Железная полоса",
+      "stock": 2,
+      "price_code": "rusty_nails",
+      "price_qty": 4,
+      "category": "materials",
+      "kind": "regional",
+      "region": "mire"
+    },
+    {
+      "template_code": "marsh_bone",
+      "name": "Кость Болотника",
+      "stock": 2,
+      "price_code": "wolf_sinew",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "regional",
+      "region": "mire"
+    },
+    {
+      "template_code": "forged_spike",
+      "name": "Кованый костыль",
+      "stock": 2,
+      "price_code": "wolf_fang",
+      "price_qty": 3,
+      "category": "materials",
+      "kind": "regional",
+      "region": "ridge"
+    },
+    {
+      "template_code": "antivenom",
+      "name": "Отвар от яда",
+      "stock": 2,
+      "price_code": "bog_amber",
+      "price_qty": 2,
+      "category": "provisions",
+      "kind": "trust",
+      "region": "mire",
+      "reward_category": "CONSUMABLE",
+      "resident": "velta"
+    },
+    {
+      "template_code": "tonic",
+      "name": "Знахарский настой",
+      "stock": 1,
+      "price_code": "bog_oak",
+      "price_qty": 3,
+      "category": "provisions",
+      "kind": "trust",
+      "region": "mire",
+      "reward_category": "CONSUMABLE",
+      "resident": "savvana"
+    },
+    {
+      "template_code": "160_firm_lapti",
+      "name": "Двойные ходовые лапти",
+      "stock": 1,
+      "price_code": "bast",
+      "price_qty": 9,
+      "category": "rare",
+      "kind": "rare",
+      "region": "mire",
+      "reward_category": "ARMOR",
+      "rare": true,
+      "resident": "elder"
     }
   ]
 }

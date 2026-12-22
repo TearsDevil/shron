@@ -1,0 +1,44 @@
+.peddler168{display:grid;gap:7px;min-width:0;color:#f6e4c5}
+.peddler168 .ui096-heading h2{overflow-wrap:normal}
+.peddler168 .peddler168-time{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center;color:#d4b990;font:600 12px/1.25 system-ui,sans-serif}
+.peddler168-rare-mark{color:#f6d48b;border-bottom:1px solid #f6d48b70}
+.peddler168-filter{border:1px solid #8f704d8c;border-radius:6px;padding:0 7px;background:#2b2016}
+.peddler168-filter summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#f3d2a4;font:700 13px/1.2 Georgia,serif}
+.peddler168-filter>div{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding-bottom:5px}
+.peddler168-filter button{min-height:44px;width:100%;min-width:0;white-space:normal}
+.peddler168-list{display:grid;gap:5px;min-width:0}
+.peddler168 .peddler168-offer{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.82fr);gap:8px;align-items:center;text-align:left;min-height:55px;padding:5px 6px;min-width:0;white-space:normal}
+.peddler168 .peddler168-offer .goods{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:7px;white-space:normal;min-width:0;padding:0}
+.peddler168 .peddler168-offer .socket{width:36px;height:36px;flex:none}
+.peddler168 .peddler168-offer .goods-label{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.peddler168-offer-meta{display:grid;justify-items:start;gap:3px;min-width:0;font:12px/1.25 system-ui,sans-serif}
+.peddler168-offer-meta small{font:11px/1.2 system-ui,sans-serif;color:#dfc8a3}
+.peddler168-offer-meta b{font-weight:600}
+.peddler168-detail{display:grid;gap:7px;min-width:0}
+.peddler168-detail p{margin:0;font:14px/1.4 Georgia,serif}
+.peddler168-detail .peddler168-purpose{color:#dfc5a0;font:12px/1.4 system-ui,sans-serif}
+.peddler168-detail-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,.8fr);align-items:center;gap:8px;padding:7px;border:1px solid #a684515e;background:radial-gradient(ellipse at 20% 25%,#5a4223a0,transparent 70%),#2a2118}
+.peddler168-detail-head>.goods,.peddler168-item-info>.goods{display:grid;gap:5px;white-space:normal;justify-items:center;text-align:center;min-width:0}
+.peddler168-detail-head>.goods>.socket,.peddler168-item-info>.goods>.socket{width:72px;height:72px}
+.peddler168-detail-head>.goods .goods-label,.peddler168-item-info .goods-label{font:bold 15px/1.25 Georgia,serif;overflow-wrap:anywhere}
+.peddler168-detail-head>div{display:grid;gap:5px;min-width:0;font:12px/1.25 system-ui,sans-serif}
+.peddler168-detail-head>div small{font-size:11px;color:#e2c498}
+.peddler168-price{display:grid;gap:4px;border-top:1px solid #a684515e;padding-top:7px}
+.peddler168-price h3{font:700 15px/1.3 Georgia,serif;margin:0}
+.peddler168 .peddler168-material{display:flex;justify-content:space-between;gap:5px;min-height:48px;text-align:left}
+.peddler168-material>.goods{white-space:normal}
+.peddler168-material>span:last-child{display:grid;justify-items:end;font:700 13px/1.3 system-ui,sans-serif;min-width:70px}
+.peddler168-material small{font-size:10px;color:#e9cf9d}
+.peddler168-counts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font:12px/1.3 system-ui,sans-serif}
+.peddler168 .peddler168-back,.peddler168 [data-peddler168-buy]{min-height:44px;width:100%;white-space:normal;overflow-wrap:normal}
+.peddler168 .workshop160-comparison{min-width:0;margin:0}
+.peddler168 .workshop161-compare-items .goods{display:grid;justify-items:center;text-align:center;gap:3px;white-space:normal;overflow-wrap:anywhere}
+.peddler168 .workshop161-compare-items .socket{width:44px;height:44px}
+.peddler168 .workshop161-compare-items .goods-label{font-size:13px}
+.peddler168 .workshop161-stat-table{table-layout:auto;width:100%;font-size:11px}
+.peddler168 .workshop161-stat-table th,.peddler168 .workshop161-stat-table td{padding:4px 2px;overflow-wrap:normal}
+.peddler168 .workshop161-stat-table td{white-space:nowrap}
+.peddler168-reaction{overflow-wrap:anywhere}
+@media(max-width:345px){.peddler168 .peddler168-offer .goods{grid-template-columns:29px minmax(0,1fr);gap:4px}.peddler168 .peddler168-offer .socket{width:29px;height:29px}.peddler168-detail-head>.goods>.socket,.peddler168-item-info>.goods>.socket{width:60px;height:60px}}
+
+.peddler168 .peddler168-item-info{min-width:0;min-height:44px;border-color:#9b7b4677;background:#261a1250;padding:3px 1px;text-align:center;white-space:normal}
