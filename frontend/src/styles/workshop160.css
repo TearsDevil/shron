@@ -1,0 +1,103 @@
+/* D4 Living workshop. All coordinates refer to the un-cropped 756×567
+   derivative. Keep image and buttons in the same 4:3 view; no Pixi ticker. */
+.tma-shell .workbench-modal .workshop160-scene{
+  position:relative;margin:7px 0 0;padding:0;isolation:isolate;overflow:hidden;
+  width:100%;aspect-ratio:4/3;background:#1a140e;border:1px solid #9a734a;
+  box-shadow:inset 0 0 12px #080604;border-radius:4px;
+}
+.workshop160-scene .workshop160-room{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+  filter:brightness(.91);pointer-events:none;
+}
+.workshop160-scene .workshop160-stations{position:absolute;inset:0}
+.workshop160-hotspot{
+  position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;
+  max-width:76px;padding:3px;display:grid;place-items:center;gap:0;z-index:2;
+  background:radial-gradient(ellipse,#2c1a08bb,transparent 71%);border:0;
+  color:#ffe8b5;text-shadow:0 1px 2px #0e0702,0 1px 4px #0a0501;
+  font:700 10px/1.05 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;
+}
+.workshop160-hotspot>.workshop160-pin{
+ width:25px;height:25px;border:1px solid #d5a967;border-radius:50%;
+ background:#25180be0;display:grid;place-items:center;color:#ffdf91;font-size:19px;
+ box-shadow:0 0 8px #dca35b87;
+}
+.workshop160-hotspot>[aria-hidden]+span{background:#241708e8;padding:2px 4px;border-radius:3px;white-space:nowrap}
+.workshop160-hotspot:focus-visible,.workshop160-hotspot[data-selected]{outline:2px solid #ffd693;outline-offset:-1px}
+.workshop160-hotspot:disabled{opacity:.6}
+.workshop160-scene figcaption{position:absolute;top:0;right:0;background:#201509e0;color:#ead0a1;padding:2px 5px;font:600 10px/1.2 system-ui,sans-serif;border-radius:0 3px 0 3px}
+.workshop160-scene[data-fallback]{aspect-ratio:auto;min-height:126px}
+.workshop160-scene[data-fallback] .workshop160-room{object-fit:cover;opacity:.35}
+.workshop160-scene[data-fallback] .workshop160-stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;position:relative;padding:14px 4px 4px}
+.workshop160-scene[data-fallback] .workshop160-hotspot{position:static;transform:none;max-width:none;min-height:44px;background:#231b12c8;border:1px solid #957240}
+.tma-shell .workbench-modal .workshop160-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding-block:4px}
+.tma-shell .workbench-modal .workshop160-modes button{min-width:0;min-height:44px;gap:2px;padding:3px;color:#fae3b4;font-size:12px;line-height:1.04}
+.tma-shell .workbench-modal .workshop160-modes button img{width:20px;height:20px;object-fit:contain}
+.tma-shell .workbench-modal .workshop160-modes button[aria-pressed=true]{color:#fff3d4;outline:1px solid #e6b974;outline-offset:-2px}
+.workshop160-book-tabs,.workshop160-categories,.workshop160-recipe-tools,.workshop160-receipt-actions{
+ display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;
+}
+.workshop160-book-tabs button,.workshop160-categories button{flex:1 1 auto;padding:4px;min-width:0;min-height:44px;font:650 12px/1.15 system-ui,sans-serif}
+.workshop160-book-tabs button[aria-pressed=true],.workshop160-categories button[aria-pressed=true]{outline:1px solid #e9b873;color:#ffe9b7;background:#543721}
+.workshop160-categories{margin-top:0}
+.workshop160-categories button{font-size:11px;flex:0 1 auto}
+.workshop160-recipe-tools>*{flex:1 1 43%;min-width:0}
+.workshop160-recipe-tools button{min-height:44px;width:100%;font-size:12px}
+.workshop160-favorite-button img{width:18px;height:18px;object-fit:contain}
+.workshop160-favorite-button[aria-pressed=true]{color:#ffdc91;outline:1px solid #c79953}
+.workshop160-recipe-detail .bench-product{justify-items:center;text-align:center;align-content:center;min-height:126px}
+.tma-shell .workbench-modal .workshop160-recipe-detail .bench-product .goods{display:grid;justify-items:center;gap:4px}
+.tma-shell .workbench-modal .workshop160-recipe-detail .bench-product .socket,.tma-shell .workbench-modal .workshop160-recipe-detail .bench-product .socket>img{
+ width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 3px 3px #100904)
+}
+.workshop160-lore{margin:2px 2px 5px;font:italic 13px/1.3 Georgia,serif;color:#efcea2}
+.workshop160-requirements{display:grid;padding:5px 7px;gap:3px;border-block:1px solid #9d77454d;margin:5px 0 7px;line-height:1.25;color:#edcf9f}
+.workshop160-requirements h3,.workshop160-requirements p{margin:3px 0}
+.workshop160-requirements strong{font-size:12px;color:#ffe7b5}
+.workshop160-requirements small{font-size:12px;color:#e3c9a5}
+.workshop160-comparison{padding:5px 6px;margin:4px 0;background:#1c160fd9;border:1px solid #a87e4c6b}
+.workshop160-comparison h4{margin:0 0 4px;color:#ffe6b0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.workshop160-comparison table{border-collapse:collapse;width:100%;font:12px/1.24 system-ui,sans-serif;color:#f0d8ad}
+.workshop160-comparison th,.workshop160-comparison td{padding:4px 3px;border-bottom:1px solid #9d73403c;text-align:right;font-weight:500;overflow-wrap:anywhere}
+.workshop160-comparison th:first-child{text-align:left}
+.workshop160-comparison td[data-change="1"]{color:#d7e49c;font-weight:700}
+.workshop160-comparison td[data-change="-1"]{color:#ffc1a8;font-weight:650}
+.workshop160-comparison>small{font-size:10px;color:#d4b68f;margin-top:3px}
+.workshop160-selection-hint{margin:5px 0;color:#e3cba6}
+.workshop160-salvage h3{margin:4px 0 6px}
+.workshop160-salvage>p{margin:5px 0;line-height:1.35;color:#e2c7a1}
+.workshop160-salvage .inv080-repair-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:210px;overflow:auto}
+.workshop160-salvage .inv080-repair-pick button{min-width:0;min-height:72px}
+.workshop160-salvage .inv080-repair-pick .socket{width:38px;height:38px}
+.workshop160-salvage .inv080-repair-pick .goods{display:grid;justify-items:center;gap:2px;font-size:11px}
+.workshop160-salvage .bench-product{justify-items:center}
+.workshop160-receipt{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px}
+.workshop160-receipt [role=status]{width:100%;display:grid!important;justify-items:center!important;text-align:center}
+.workshop160-receipt-actions{justify-content:center;width:100%}
+.workshop160-receipt-actions .ui096-button{min-height:44px;flex:1 1 28%;font-size:12px;min-width:0;padding:6px 4px}
+.workshop160-result-art{position:relative;min-width:106px;min-height:108px;padding:6px;isolation:isolate;display:grid;place-items:center}
+.workshop160-result-art .goods{display:grid;justify-items:center;gap:3px}
+.workshop160-result-art .socket,.workshop160-result-art .socket>img{width:82px;height:82px;object-fit:contain}
+.workshop160-result-art[data-animating=true]::before{content:"";position:absolute;inset:5px;z-index:-1;
+ background:radial-gradient(circle,#ffc46277 0,transparent 68%);animation:workshop160-glow .7s ease-out both}
+.workshop160-craft-motion{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.workshop160-craft-tool{position:absolute;width:62px!important;height:62px!important;object-fit:contain;top:-2px;right:0;transform-origin:90% 90%;animation:workshop160-tool .66s cubic-bezier(.35,.03,.35,1) both}
+.workshop160-craft-sparks{position:absolute;inset:10%;width:80%!important;height:80%!important;object-fit:contain;animation:workshop160-glow .7s .04s ease-out both}
+.workshop160-craft-motion span{position:absolute;top:48%;left:49%;width:5px;height:5px;background:#ffdc8d;border-radius:50%;
+ animation:workshop160-spark .52s .17s ease-out both;box-shadow:0 0 6px #ffc45a;--sx:34px;--sy:-20px}
+.workshop160-craft-motion span:nth-of-type(2){--sx:-39px;--sy:-14px}
+.workshop160-craft-motion span:nth-of-type(3){--sx:37px;--sy:25px}
+.workshop160-craft-motion span:nth-of-type(4){--sx:-23px;--sy:25px}
+.workshop160-result-art[data-animation=leather] .workshop160-craft-tool{animation:workshop160-stroke .66s ease-in-out both}
+.workshop160-result-art[data-animation=herbs] .workshop160-craft-tool{animation:workshop160-stroke .66s ease-in-out both}
+.workshop160-result-art[data-animation=leather] .workshop160-craft-motion span,.workshop160-result-art[data-animation=herbs] .workshop160-craft-motion span{background:#d9cba5;box-shadow:none}
+@keyframes workshop160-tool {0%{opacity:0;transform:rotate(-60deg) translateY(-18px)}25%{opacity:1}55%{transform:rotate(-4deg) translateY(28px)}100%{opacity:0;transform:rotate(-32deg) translateY(3px)}}
+@keyframes workshop160-stroke {0%{opacity:0;transform:translate(24px,-12px)}30%{opacity:1}75%{transform:translate(-28px,24px)}100%{opacity:0}}
+@keyframes workshop160-spark {0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--sx),var(--sy))}}
+@keyframes workshop160-glow {0%{opacity:0;transform:scale(.7)}25%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@media(max-width:350px){
+ .tma-shell .workbench-modal .workshop160-modes button{font-size:11px;gap:1px;padding:2px}
+ .tma-shell .workbench-modal .workshop160-modes button img{width:17px;height:17px}
+ .workshop160-categories button{padding:3px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.workshop160-craft-motion{display:none}.workshop160-result-art[data-animating=true]::before{animation:none}}

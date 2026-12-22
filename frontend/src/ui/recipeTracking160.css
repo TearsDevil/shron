@@ -1,0 +1,18 @@
+.recipe160-track-button{min-height:44px;max-width:100%;margin:5px 0}
+.material160-source{grid-column:1/-1;width:100%;min-width:0;text-align:left;color:#f5e4bd}
+.material160-source summary{display:flex;align-items:center;min-height:44px;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;color:#f1d29a;padding:3px 4px;box-sizing:border-box}
+.material160-source summary:focus-visible,.recipe160-goal:focus-visible{outline:2px solid #ffdc91;outline-offset:2px;border-radius:4px}
+.material160-info{font:12px/1.4 system-ui,sans-serif;color:#f9e9c9;margin-block:0 6px;padding:5px 6px;background:#302819;border:1px solid #876844;border-radius:6px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.material160-info p{margin:4px 0;font-size:12px;line-height:1.35}
+.material160-info .material160-source-list{display:grid;grid-template-columns:1fr;gap:7px;list-style:none;padding:0;margin:0}
+.material160-info .material160-source-list>li{display:grid;gap:3px;grid-template-columns:1fr;align-items:start;padding:4px 0;border:0;border-bottom:1px solid #ac925244;background:transparent;text-align:left;min-width:0}
+.material160-info small{color:#e8d2a4;font-size:11px;line-height:1.35}
+.hearth header:has(.recipe160-goal){flex-wrap:wrap}
+.hearth button.recipe160-goal{display:grid;grid-template-columns:20px minmax(0,1fr) 12px;gap:6px;align-items:center;text-align:left;min-height:44px;min-width:0;width:min(100%,36rem);flex:0 0 min(100%,36rem);margin:3px 0 0;padding:4px 8px;line-height:1.1;background:#243326dc;color:#e3efcc;border:1px solid #87935b;border-radius:5px}
+.recipe160-goal svg{width:18px;height:18px;color:#b9d796}
+.recipe160-goal span:nth-child(2){min-width:0;display:grid;gap:2px}
+.hearth .recipe160-goal small{font:600 10px/1.1 system-ui,sans-serif;color:#c6dab2;letter-spacing:0;text-transform:none}
+.recipe160-goal strong{font:700 clamp(12px,3.8vw,15px)/1.1 Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.world079__point[data-material-goal160=true] .world079__marker{outline:2px dashed #b6d59a;outline-offset:2px;background:#435d323d}
+.world079__point[data-material-goal160=true][data-goal=true] .world079__marker{outline-offset:5px}
+.world079 .world160__gather{font:600 11px/1.2 system-ui,sans-serif;color:#e4efcd;margin:2px 0;padding:4px;border-left:2px dashed #b6d59a;background:#283c25aa}

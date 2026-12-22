@@ -1,11 +1,11 @@
 {
-  "version": "0.8.9",
-  "name": "Мастерская выжившего · Экипировка",
+  "version": "0.8.10",
+  "name": "Мастерская выжившего · Интерактивный верстак",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.8",
-  "baseline_candidate": "0a6a3cc47600bd74b267d17116987d34e6d6a2fb",
-  "changes": "Реальное влияние экипировки, семь ступеней редкости, двенадцать однозначно получаемых изделий, предупреждения и каталог.",
+  "requires": "0.8.9",
+  "baseline_candidate": "f30a4a3e0b4baa5c5a7674e170ccb919027e4815",
+  "changes": "Интерактивная D4 мастерская: выбор рецепта и материала, отслеживание на карте, сравнение, обработка и подтверждённый результат.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -80,8 +80,9 @@
   },
   "art160": {
     "rarity_webp": 7,
-    "workshop_webp": 0,
+    "workshop_webp": 3,
     "rarity_bytes": 119864,
-    "private_originals_published": false
+    "private_originals_published": false,
+    "workshop_bytes": 102458
   }
 }

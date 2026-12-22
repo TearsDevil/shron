@@ -1,0 +1,2745 @@
+{
+  "labels": {
+    "dry_branch": "Сухой сук",
+    "bast": "Пучок лыка",
+    "rusty_nails": "Ржавые гвозди",
+    "bog_amber": "Болотный янтарь",
+    "wood_chips": "Щепа",
+    "scrap_metal": "Лом",
+    "rags": "Ветошь",
+    "bone_splinters": "Костяные осколки",
+    "hazel_rod": "Гибкий орешник",
+    "wolf_sinew": "Волчья жила",
+    "rawhide_strap": "Сыромятный ремень",
+    "forged_spike": "Кованый костыль",
+    "bog_oak": "Морёный дуб",
+    "marsh_bone": "Кость Болотника",
+    "iron_strip": "Железная полоса",
+    "eternal_ember": "Угли вечного горна",
+    "bone_hook": "Костяной крючок",
+    "wolf_fang": "Волчий клык",
+    "ash_dust": "Зола",
+    "raw_firewood": "Дрова",
+    "wild_game": "Мелкая дичь",
+    "fresh_fish": "Свежая рыба",
+    "hunt_trophy_wolf_pelt": "Шкура крутового волка",
+    "hunt_trophy_leech_gland": "Железа Пиявочника",
+    "hunt_trophy_bell_raven_feather": "Перо колокольного ворона",
+    "hunt_trophy_hunter_bone_hook": "Костяной крюк ловчего",
+    "hunt_trophy_mavka_wreath": "Увядший венок Мавки",
+    "hunt_trophy_guard_shard": "Осколок межевого сторожа",
+    "hunt_trophy_marsh_light": "Болотный огонёк",
+    "hunt_trophy_frost_heart": "Ледяное сердце",
+    "hunt_trophy_watch_badge": "Сломанный знак дозора"
+  },
+  "locations": {
+    "REG_045_BLACKWOODS": "Чернолесье",
+    "REG_045_ROTTEN_MIRE": "Гнилая топь",
+    "REG_045_ABANDONED_GRAVEYARD": "Заброшенный погост",
+    "REG_045_DEAD_VILLAGE": "Мёртвая деревня",
+    "REG_045_STONE_MEZHA": "Каменная межа",
+    "REG_045_DROWNED_MILL": "Затопленная мельница",
+    "REG_045_SHATTERED_IDOL_SHRINE": "Капище расколотого Идола",
+    "REG_045_ROOT_RIFT": "Разлом под корнями",
+    "overgrown_edge": "Заросшая опушка",
+    "rotting_marsh": "Гнилая топь",
+    "burnt_graveyard": "Горелый погост",
+    "ancient_sanctum": "Древнее капище",
+    "swamp_gate": "Болотные земли",
+    "belltower": "Сухой Кряж"
+  },
+  "sources": {
+    "ash_dust": [
+      {
+        "location": "REG_045_ABANDONED_GRAVEYARD",
+        "kind": "road",
+        "title": "Тёмный склеп с вырезанной плитой",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Алтарь у расколотого Идола",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "hazel_rod": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Дозорный круг исчезнувших хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Солнечный столб в безвременье святилища",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "bone_hook": 1,
+          "wolf_sinew": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Жертвенная чаша, помнящая чужую кровь",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "fresh_fish": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Плавильная яма до-моровых мастеров",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 3,
+        "cost": {
+          "bast": 2,
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Плавильная яма до-моровых мастеров",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 3,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "success"
+      }
+    ],
+    "bast": [
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Волчья лежка под выворотнем",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "wild_game": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Межевой дуб с зарубкой Хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bone_splinters": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Межевой дуб с зарубкой Хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Завал из смолистого валежника",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Завал из смолистого валежника",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Шёпот в кронах после заката",
+        "time": [
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "hazel_rod": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Лосиный брод с порванной упряжью",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bone_hook": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Гнездо гадюк в зарослях горькой полыни",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Гнездо гадюк в зарослях горькой полыни",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Полузатопленная долблёнка в камышах",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "bone_hook": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Полузатопленная долблёнка в камышах",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Блуждающие огоньки над старой гатью",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Капище на сваях посреди трясины",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "bast": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Капище на сваях посреди трясины",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Ольховый омут со сладковатым угаром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Шалаш сгинувшего травника на кочке",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_STONE_MEZHA",
+        "kind": "road",
+        "title": "Расколотый столб на Каменной меже",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Жертвенная чаша, помнящая чужую кровь",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "fresh_fish": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Блуждающие столбы внутреннего круга",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "wood_chips": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Слепой копатель-землерой в гроте капели",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "wood_chips": 1
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Гнилой сруб у колодца",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Опрокинутый воз у плетня",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 7,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Трутовая шляпка на старом пне",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 5,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Дупло с восковыми сотами",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 7,
+        "cost": {
+          "dry_branch": 1
+        }
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Блуждающий огонёк над осокой",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "swamp_gate",
+        "kind": "hunt",
+        "foe": "mavka"
+      }
+    ],
+    "bog_amber": [
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Ослабевший путник у топкой гати",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Пузырящееся окно с ржавой рудой",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Полузатопленная долблёнка в камышах",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "bone_hook": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Полузатопленная долблёнка в камышах",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Блуждающие огоньки над старой гатью",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Застрявший обозный передок в торфянике",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {
+          "wolf_sinew": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Капище на сваях посреди трясины",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "bast": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Капище на сваях посреди трясины",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Шалаш сгинувшего травника на кочке",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Каменный брод через торфяную протоку",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_STONE_MEZHA",
+        "kind": "road",
+        "title": "Расколотый столб на Каменной меже",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bog_amber": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Алтарь у расколотого Идола",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "hazel_rod": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Алтарь у расколотого Идола",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Повернувшийся обломок лика Идола",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "hazel_rod": 1,
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Повернувшийся обломок лика Идола",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Дозорный круг исчезнувших хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "bog_amber": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Солнечный столб в безвременье святилища",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "dry_branch": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Окованный реликварий в трещине постамента",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "rusty_nails": 1,
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Плавильная яма до-моровых мастеров",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 3,
+        "cost": {
+          "bast": 2,
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Свежая зарубка вашей собственной рукой на обожжённом столбе",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Бронзовый затворный шлюз в глубине породы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Кислотный конденсат в сводчатой галерее",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Кислотный конденсат в сводчатой галерее",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Кислотный конденсат в сводчатой галерее",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bone_hook": 1,
+          "bast": 2
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Гнилой сруб у колодца",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 5,
+        "cost": {
+          "dry_branch": 1
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Туманный провал на тропе",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Блуждающий огонёк над осокой",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 10,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Кислая роса на болотном вереске",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Гнездо болотной птицы на кочке",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 7,
+        "cost": {}
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "trail",
+        "title": "Перекошенный крест у ограды",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 12,
+        "cost": {}
+      },
+      {
+        "location": "ancient_sanctum",
+        "kind": "trail",
+        "title": "Замшелый круг из валунов",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 13,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "ancient_sanctum",
+        "kind": "rareSearch"
+      }
+    ],
+    "bog_oak": [
+      {
+        "location": "REG_045_DROWNED_MILL",
+        "kind": "road",
+        "title": "Застрявший в запруде ларец смотрителя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пропасть под сплетением корней",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пульсирующий корень над бездонным колодцем",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "wolf_sinew": 1,
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пульсирующий корень над бездонным колодцем",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Шёпот из трещины с костяными весами",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Вздох спящей глубины и обвал карниза",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "rags": 1
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "success"
+      },
+      {
+        "location": "swamp_gate",
+        "kind": "hunt",
+        "foe": "bog_wraith"
+      },
+      {
+        "location": "swamp_gate",
+        "kind": "huntTrack"
+      }
+    ],
+    "bone_hook": [
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Хруст за берёзовым валежником",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 12,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Ржавый капкан в ежевике",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 11,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Ручей с мутной отмелью",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Коряга в форме согнутой спины",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 9,
+        "cost": {}
+      },
+      {
+        "location": "ancient_sanctum",
+        "kind": "trail",
+        "title": "Замшелый круг из валунов",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 13,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "ancient_sanctum",
+        "kind": "rareSearch"
+      }
+    ],
+    "bone_splinters": [
+      {
+        "location": "REG_045_ABANDONED_GRAVEYARD",
+        "kind": "road",
+        "title": "Тёмный склеп с вырезанной плитой",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Пепельный волкодлак, стерегущий обломок кости",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "wild_game": 2
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Пепельный волкодлак, стерегущий обломок кости",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Слепой копатель-землерой в гроте капели",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Шёпот из трещины с костяными весами",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "swamp_gate",
+        "kind": "hunt",
+        "foe": "pilot_marsh_hunter"
+      },
+      {
+        "location": "belltower",
+        "kind": "hunt",
+        "foe": "bell_raven"
+      }
+    ],
+    "dry_branch": [
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Истекающая чёрной живицей сосна",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Истекающая чёрной живицей сосна",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Волчья лежка под выворотнем",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Завал из смолистого валежника",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Завал из смолистого валежника",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Бродячий углежог у дымящейся кучи",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "wild_game": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Бродячий углежог у дымящейся кучи",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Схрон беглого дозорного под мшистым камнем",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "rusty_nails": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Схрон беглого дозорного под мшистым камнем",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Лосиный брод с порванной упряжью",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Блуждающие столбы внутреннего круга",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "wood_chips": 1
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Гнилой сруб у колодца",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 2,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Опрокинутый воз у плетня",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 9,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Опрокинутый воз у плетня",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 7,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Туманный провал на тропе",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 6,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Трутовая шляпка на старом пне",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 5,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Трутовая шляпка на старом пне",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Дупло с восковыми сотами",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "stamina": 6,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Следы волочения к оврагу",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 5,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Пустой силок у тропы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 6,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Просевшая тропа у мертвого леса",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 9,
+        "cost": {}
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "trail",
+        "title": "Перекошенный крест у ограды",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 7,
+        "cost": {}
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "trail",
+        "title": "Скелет телеги посреди пепелища",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "belltower",
+        "kind": "huntTrack"
+      }
+    ],
+    "eternal_ember": [
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Дозорный круг исчезнувших хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "bog_amber": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Солнечный столб в безвременье святилища",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "bone_hook": 1,
+          "wolf_sinew": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Жертвенная чаша, помнящая чужую кровь",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Окованный реликварий в трещине постамента",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "rusty_nails": 1,
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Окованный реликварий в трещине постамента",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Пепельный волкодлак, стерегущий обломок кости",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Слепой копатель-землерой в гроте капели",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Бронзовый затворный шлюз в глубине породы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "success"
+      }
+    ],
+    "forged_spike": [
+      {
+        "location": "REG_045_STONE_MEZHA",
+        "kind": "road",
+        "title": "Расколотый столб на Каменной меже",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bog_amber": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пропасть под сплетением корней",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пропасть под сплетением корней",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пульсирующий корень над бездонным колодцем",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Слепой копатель-землерой в гроте капели",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "wood_chips": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Слепой копатель-землерой в гроте капели",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Бронзовый затворный шлюз в глубине породы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Шёпот из трещины с костяными весами",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Серная расщелина с горячим паром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bast": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Серная расщелина с горячим паром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Кислотный конденсат в сводчатой галерее",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Каменный должник у расщелины клятв",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "success"
+      }
+    ],
+    "fresh_fish": [
+      {
+        "location": "rotting_marsh",
+        "kind": "forage",
+        "tool": "Костяная удочка"
+      }
+    ],
+    "hazel_rod": [
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Опрокинутый воз у плетня",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 9,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Сломанная ветвь с синеватым изломом",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "stamina": 6,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "rareSearch"
+      }
+    ],
+    "hunt_trophy_bell_raven_feather": [
+      {
+        "location": "belltower",
+        "kind": "trophy",
+        "foe": "bell_raven"
+      }
+    ],
+    "hunt_trophy_frost_heart": [
+      {
+        "location": "belltower",
+        "kind": "trophy",
+        "foe": "frost_wanderer"
+      }
+    ],
+    "hunt_trophy_guard_shard": [
+      {
+        "location": "belltower",
+        "kind": "trophy",
+        "foe": "boundary_guard"
+      }
+    ],
+    "hunt_trophy_hunter_bone_hook": [
+      {
+        "location": "swamp_gate",
+        "kind": "trophy",
+        "foe": "pilot_marsh_hunter"
+      }
+    ],
+    "hunt_trophy_leech_gland": [
+      {
+        "location": "swamp_gate",
+        "kind": "trophy",
+        "foe": "pilot_leech"
+      }
+    ],
+    "hunt_trophy_marsh_light": [
+      {
+        "location": "swamp_gate",
+        "kind": "trophy",
+        "foe": "bog_wraith"
+      }
+    ],
+    "hunt_trophy_mavka_wreath": [
+      {
+        "location": "swamp_gate",
+        "kind": "trophy",
+        "foe": "mavka"
+      }
+    ],
+    "hunt_trophy_watch_badge": [
+      {
+        "location": "belltower",
+        "kind": "trophy",
+        "foe": "lost_watchman"
+      }
+    ],
+    "hunt_trophy_wolf_pelt": [
+      {
+        "location": "belltower",
+        "kind": "trophy",
+        "foe": "slope_wolf"
+      }
+    ],
+    "iron_strip": [
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Пузырящееся окно с ржавой рудой",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Пузырящееся окно с ржавой рудой",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Блуждающие огоньки над старой гатью",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Застрявший обозный передок в торфянике",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {
+          "wolf_sinew": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Застрявший обозный передок в торфянике",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Ольховый омут со сладковатым угаром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "ash_dust": 1
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Ольховый омут со сладковатым угаром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Каменный брод через торфяную протоку",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Каменный брод через торфяную протоку",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 1,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_DROWNED_MILL",
+        "kind": "road",
+        "title": "Застрявший в запруде ларец смотрителя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bone_hook": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Плавильная яма до-моровых мастеров",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 3,
+        "cost": {
+          "bast": 2,
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Плавильная яма до-моровых мастеров",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Бронзовый затворный шлюз в глубине породы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Серная расщелина с горячим паром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bast": 1
+        }
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "success"
+      }
+    ],
+    "marsh_bone": [
+      {
+        "location": "REG_045_DROWNED_MILL",
+        "kind": "road",
+        "title": "Застрявший в запруде ларец смотрителя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "ancient_sanctum",
+        "kind": "success"
+      }
+    ],
+    "rags": [
+      {
+        "location": "REG_045_DEAD_VILLAGE",
+        "kind": "road",
+        "title": "Окованный сундук в подполье избы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "rusty_nails": 1
+        }
+      },
+      {
+        "location": "REG_045_DEAD_VILLAGE",
+        "kind": "road",
+        "title": "Окованный сундук в подполье избы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "belltower",
+        "kind": "hunt",
+        "foe": "frost_wanderer"
+      }
+    ],
+    "raw_firewood": [
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Истекающая чёрной живицей сосна",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "scrap_metal": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Истекающая чёрной живицей сосна",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Крутой обрыв над лесным оврагом",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Крутой обрыв над лесным оврагом",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Межевой дуб с зарубкой Хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Бродячий углежог у дымящейся кучи",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "wild_game": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Шёпот в кронах после заката",
+        "time": [
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "hazel_rod": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Шёпот в кронах после заката",
+        "time": [
+          "night"
+        ],
+        "completed": 1,
+        "cost": {
+          "wood_chips": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Схрон беглого дозорного под мшистым камнем",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "rusty_nails": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Схрон беглого дозорного под мшистым камнем",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Свежая зарубка вашей собственной рукой на обожжённом столбе",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Пульсирующий корень над бездонным колодцем",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "wolf_sinew": 1,
+          "scrap_metal": 1
+        }
+      }
+    ],
+    "rawhide_strap": [
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Хруст за берёзовым валежником",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 12,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "success"
+      }
+    ],
+    "rusty_nails": [
+      {
+        "location": "REG_045_DEAD_VILLAGE",
+        "kind": "road",
+        "title": "Окованный сундук в подполье избы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "rusty_nails": 1
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Гнилой сруб у колодца",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Ржавый капкан в ежевике",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 7,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Ржавый капкан в ежевике",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 11,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Следы волочения к оврагу",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 11,
+        "cost": {}
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "trail",
+        "title": "Трухлявая гать через трясину",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 9,
+        "cost": {
+          "dry_branch": 1
+        }
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "trail",
+        "title": "Перекошенный крест у ограды",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 12,
+        "cost": {}
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "trail",
+        "title": "Скелет телеги посреди пепелища",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 8,
+        "cost": {}
+      },
+      {
+        "location": "burnt_graveyard",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "belltower",
+        "kind": "hunt",
+        "foe": "lost_watchman"
+      }
+    ],
+    "scrap_metal": [
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Капкан в папоротнике у звериного водопоя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROTTEN_MIRE",
+        "kind": "road",
+        "title": "Застрявший обозный передок в торфянике",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 1,
+        "cost": {
+          "wolf_sinew": 1
+        }
+      },
+      {
+        "location": "REG_045_ABANDONED_GRAVEYARD",
+        "kind": "road",
+        "title": "Тёмный склеп с вырезанной плитой",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_DROWNED_MILL",
+        "kind": "road",
+        "title": "Застрявший в запруде ларец смотрителя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bone_hook": 1
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Дозорный круг исчезнувших хранителей",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Окованный реликварий в трещине постамента",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Бронзовый затворный шлюз в глубине породы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Серная расщелина с горячим паром",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "bast": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Замурованная сторожка нижнего рубежа",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Замурованная сторожка нижнего рубежа",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Каменный должник у расщелины клятв",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {}
+      },
+      {
+        "location": "belltower",
+        "kind": "hunt",
+        "foe": "boundary_guard"
+      }
+    ],
+    "wild_game": [
+      {
+        "location": "overgrown_edge",
+        "kind": "forage",
+        "tool": "Лесной силок"
+      }
+    ],
+    "wolf_fang": [
+      {
+        "location": "overgrown_edge",
+        "kind": "success"
+      }
+    ],
+    "wolf_sinew": [
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Истекающая чёрной живицей сосна",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Волчья лежка под выворотнем",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "wild_game": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Волчья лежка под выворотнем",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Волчья лежка под выворотнем",
+        "time": [
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Крутой обрыв над лесным оврагом",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bast": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Капкан в папоротнике у звериного водопоя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Капкан в папоротнике у звериного водопоя",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Схрон беглого дозорного под мшистым камнем",
+        "time": [
+          "day",
+          "dusk"
+        ],
+        "completed": 0,
+        "cost": {
+          "rusty_nails": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Лосиный брод с порванной упряжью",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {
+          "bone_hook": 1
+        }
+      },
+      {
+        "location": "REG_045_BLACKWOODS",
+        "kind": "road",
+        "title": "Лосиный брод с порванной упряжью",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Пепельный волкодлак, стерегущий обломок кости",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "wild_game": 2
+        }
+      },
+      {
+        "location": "REG_045_SHATTERED_IDOL_SHRINE",
+        "kind": "road",
+        "title": "Пепельный волкодлак, стерегущий обломок кости",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 3,
+        "cost": {
+          "iron_strip": 1
+        }
+      },
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Замурованная сторожка нижнего рубежа",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "dry_branch": 2
+        }
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Хруст за берёзовым валежником",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 4,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Следы волочения к оврагу",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 11,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Пустой силок у тропы",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 6,
+        "cost": {}
+      },
+      {
+        "location": "overgrown_edge",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "rotting_marsh",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "ancient_sanctum",
+        "kind": "rareSearch"
+      },
+      {
+        "location": "belltower",
+        "kind": "hunt",
+        "foe": "slope_wolf"
+      }
+    ],
+    "wood_chips": [
+      {
+        "location": "REG_045_ROOT_RIFT",
+        "kind": "road",
+        "title": "Замурованная сторожка нижнего рубежа",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 4,
+        "cost": {
+          "dry_branch": 2
+        }
+      }
+    ]
+  },
+  "trophyFoes": {
+    "hunt_trophy_wolf_pelt": "slope_wolf",
+    "hunt_trophy_leech_gland": "pilot_leech",
+    "hunt_trophy_bell_raven_feather": "bell_raven",
+    "hunt_trophy_hunter_bone_hook": "pilot_marsh_hunter",
+    "hunt_trophy_mavka_wreath": "mavka",
+    "hunt_trophy_guard_shard": "boundary_guard",
+    "hunt_trophy_marsh_light": "bog_wraith",
+    "hunt_trophy_frost_heart": "frost_wanderer",
+    "hunt_trophy_watch_badge": "lost_watchman"
+  },
+  "salvage": {
+    "wood_chips": true,
+    "scrap_metal": true,
+    "rags": true,
+    "bone_splinters": true
+  }
+}
