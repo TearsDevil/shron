@@ -51,6 +51,16 @@ async def hut_websocket_endpoint(
                 session_id=active_sid if force else None, only_recipient=only,
             )
 
+    async def refresh_needs():
+        from app.domains.hut import needs170
+        if not needs170.enabled():
+            return
+        async with AsyncSessionLocal() as db:
+            house = await db.get(Hut,hut_id,with_for_update=True)
+            if house and await needs170.advance(db,house,needs170.now()):
+                await db.commit()
+                await needs170.broadcast(hut_id)
+
     async def publish_coop_presence():
         if coop156.stories():
             async with AsyncSessionLocal() as db:
@@ -60,6 +70,7 @@ async def hut_websocket_endpoint(
                 await coop_battle157.presence_change(db, char_id)
 
     try:
+        await refresh_needs()
         online_ids = await ws_manager.get_online_char_ids(hut_id)
         async with AsyncSessionLocal() as db:
             snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
@@ -97,6 +108,8 @@ async def hut_websocket_endpoint(
                 if changed or force:
                     await publish_map(force=force, only=not changed)
                 if changed:
+                    if not hidden:
+                        await refresh_needs()
                     await publish_coop_presence()
     except (TimeoutError, ValueError, KeyError):
         try:

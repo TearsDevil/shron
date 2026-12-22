@@ -20,6 +20,8 @@ from app.api.auth import router as auth_router
 from app.api.hunt_087 import router as hunt_087_router
 from app.api.bestiary_084 import router as bestiary_084_router
 from app.api.hut import router as hut_router
+from app.api.needs_170 import router as needs_170_router
+from app.domains.hut import needs170
 from app.api.crafting import router as crafting_router
 from app.api.combat_061 import router as combat_061_router
 from app.api.mire_063 import router as mire_063_router
@@ -71,7 +73,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.19",
+    version="0.8.20",
     lifespan=lifespan,
 )
 
@@ -90,6 +92,7 @@ app.include_router(auth_router)
 app.include_router(hunt_087_router)
 app.include_router(bestiary_084_router)
 app.include_router(hut_router)
+app.include_router(needs_170_router)
 app.include_router(crafting_router)
 if settings.app_env.lower() in {"development","test"}:
     app.include_router(combat_061_router)
@@ -170,6 +173,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "gear160": settings.enable_gear160,
         "preparation166": settings.enable_gear160 and settings.enable_preparation166,
         "peddler168": settings.enable_peddler168,
+        "needs170": needs170.enabled(),
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,

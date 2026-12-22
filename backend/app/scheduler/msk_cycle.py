@@ -4,6 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy import select
 from app.bot.notifier import notify_hut_players
 from app.core.config import settings
@@ -21,9 +22,18 @@ async def process_midnight_phase_switch(*, notify: bool = True) -> None:
     for hut_id in hut_ids:
         async with AsyncSessionLocal() as db:
             hut = await db.scalar(select(Hut).where(Hut.id == hut_id).with_for_update())
-            if hut is None or not synchronize_hut_phase(hut):
+            if hut is None:
+                continue
+            phase_changed = synchronize_hut_phase(hut)
+            from app.domains.hut import needs170
+            needs_changed = await needs170.advance(db,hut,needs170.now())
+            if not phase_changed and not needs_changed:
                 continue
             await db.commit()
+            if needs_changed:
+                await needs170.broadcast(hut.id)
+            if not phase_changed:
+                continue
             await ws_manager.broadcast_hut(
                 hut.id,
                 "PHASE_CHANGED",
@@ -36,6 +46,23 @@ async def process_midnight_phase_switch(*, notify: bool = True) -> None:
             if notify:
                 phase_name = "День" if hut.phase == HutPhase.DAY else "Ночь"
                 await notify_hut_players(db, hut.id, f"{phase_name} в «{hut.name}». Проверьте избу в игре.")
+
+
+async def process_settlement_expiry() -> None:
+    from app.domains.hut import needs170
+    if not needs170.enabled():
+        return
+    stamp=needs170.now()
+    async with AsyncSessionLocal() as db:
+        event=Hut.world_flags[needs170.KEY]["event"]
+        hut_ids=(await db.scalars(select(Hut.id).where(
+            event["status"].astext=="active", event["deadline"].as_integer()<=stamp))).all()
+    for hut_id in hut_ids:
+        async with AsyncSessionLocal() as db:
+            hut=await db.get(Hut,hut_id,with_for_update=True)
+            if hut and await needs170.advance(db,hut,stamp):
+                await db.commit()
+                await needs170.broadcast(hut.id)
 
 
 async def process_siege_wave(wave_hour_msk: int, *, notify: bool = True) -> None:
@@ -77,6 +104,11 @@ class MskCycleScheduler:
                 id=f"msk_siege_wave_{hour}",
                 replace_existing=True,
             )
+        self.scheduler.add_job(
+            process_settlement_expiry,
+            IntervalTrigger(minutes=5, timezone=MSK_TZ),
+            id="settlement170_expiry", replace_existing=True, max_instances=1,
+        )
         self.scheduler.start()
         logger.info("Планировщик цикла МСК запущен (00:00 смена фаз; волны 03:00, 13:00, 21:00 МСК)")
     def stop(self) -> None:

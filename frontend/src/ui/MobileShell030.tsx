@@ -25,7 +25,7 @@ import {TravelIcon} from "./TrailIcon095";
 import {Skirmish098} from "./Skirmish098";
 import {GameButton} from "./GameUi096";
 import {publishChronicle097,requestRecords141,type ChronicleProjection097} from "./chronicle097Data";
-import {openWatch093,openEquipment093} from "./modalIntent128";
+import {openWatch093,openEquipment093,openNeeds170} from "./modalIntent128";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {RecentJourneyStage148,edgeLand} from "./Travel081";
 import {warmBag148} from "./loadBag148";
@@ -610,6 +610,9 @@ export function MobileShell030() {
     if(!state?.done||state.edge||spirit153||busy||walking)return;
     const find="button[data-goal-fixture141]";
     if(gathering160.progress.complete||!gathering160.stops.length){
+      if(gathering160.tracked?.recipeId.startsWith("needs170:")){
+        openNeeds170();return;
+      }
       if(gathering160.tracked?.recipeId.startsWith("trade168:")){
         if(state.room==="izba")openWatch093();else showGoalTarget(find,"stairs");
         return;
@@ -943,7 +946,7 @@ export function MobileShell030() {
         <button type="button" onClick={()=>setKitView(undefined)}>К делу</button>
       </section>
     : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
-      <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
+      <button className="hut" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button>
       {state.room==="izba"&&<button className="chron158-entrance" type="button" data-chron158-open aria-label="Летопись общины"

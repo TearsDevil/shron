@@ -401,6 +401,7 @@ class HutService:
         from app.domains.hut.hearth import public
         from app.domains.hut.stores import allowance, bulk_deposit_totals
         from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
+        from app.domains.hut import needs170
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
@@ -422,13 +423,14 @@ class HutService:
                 "peddler_stock": public_stock(merged_stock(hut), char) if (
                     server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
                 ) else {},
-                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY)},
+                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY, needs170.KEY)},
                 "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
                 "bulk_deposit_materials": bulk_deposit_totals(i for i in char.items if i.hut_id == char.hut_id) if (
                     char.onboarding_step >= 5 and resident_location(char)[1]
                 ) else {},
                 "hearth": public(hut.world_flags or {}, int(clock.time())),
                 "max_players": snapshot.balance.hut.max_players,
+                "needs170": needs170.indicator(hut),
             },
             "rooms": [
                 {

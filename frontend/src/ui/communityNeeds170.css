@@ -1,0 +1,32 @@
+/* One folded panel on the carved community board; no new window or ticker. */
+.community097 .needs170{min-width:0;margin:0 0 12px;color:#f8e4bf;border:1px solid #a68a56;border-radius:10px 3px;background:#302219c9;padding:5px;overflow-wrap:anywhere;}
+.community097 .needs170 .needs170-summary{min-width:0;width:100%;display:flex;align-items:center;text-align:left;gap:8px;padding:5px 8px;min-height:50px;justify-content:space-between;}
+.needs170-summary img{width:37px;height:40px;object-fit:contain;flex:0 0 auto;}
+.needs170-summary span:nth-child(2){min-width:0;flex:1;display:grid;gap:3px;}
+.needs170-summary small,.needs170-detail small{font-size:12px;line-height:1.35;color:#e8c89b;}
+.needs170-summary strong{font:700 16px/1.2 Georgia,serif;color:#fff0d4;}
+.needs170-detail{padding:7px 3px 4px;display:grid;gap:8px;min-width:0;font:14px/1.45 system-ui,sans-serif;}
+.needs170-detail p{margin:0;}
+.needs170-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;color:#f9d99d;font-size:13px;}
+.needs170-cause{color:#d7bf9c;font-size:13px;}
+.needs170-detail blockquote{margin:0;padding:5px 8px;border-left:2px solid #c6a56a;font-style:italic;color:#f8d7a3;}
+.needs170-resources{display:grid;gap:6px;min-width:0;}
+.needs170-resource{display:grid;gap:4px;padding:4px 0 6px;border-bottom:1px solid #98774c77;min-width:0;}
+.community097 .needs170-material{width:100%;display:flex;min-width:0;align-items:center;justify-content:flex-start;gap:6px;text-align:left;min-height:54px;padding:3px 5px;}
+.needs170-material>.goods{width:46px;flex:none;}
+.needs170-material>span:last-child{min-width:0;display:grid;gap:2px;}
+.needs170-material small{display:block;color:#ecd5b4;}
+.needs170-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+.community097 .needs170-choices button{min-width:0;padding:5px 3px;line-height:1.2;min-height:44px;font:600 13px/1.2 system-ui,sans-serif;}
+.community097 .needs170-choices button:last-child{grid-column:1/-1;}
+.needs170-participants ul{margin:5px 0;padding:0;list-style:none;}
+.needs170-participants li{display:flex;justify-content:space-between;padding:3px 5px;border-bottom:1px solid #876f494d;}
+.needs170-detail .needs170-effect{color:#f9e3b2;border-left:2px solid #cfaa60;padding-left:7px;}
+.home .hut[data-needs170-active=true]{position:relative;}
+.home .hut[data-needs170-active=true]::after{content:"";position:absolute;inset:1px;border-radius:8px;box-shadow:inset 0 0 0 2px #e6bc62,0 0 9px #efb94990;pointer-events:none;}
+.needs170-material .goods-label{display:none;}
+.needs170-material .socket{width:44px;height:44px;}
+.needs170-detail .needs170-voluntary{font-size:12px;color:#dac6a8;}
+.needs170-story>summary{min-height:44px;}
+.needs170-story[open]>p{margin:5px 6px;}
+.needs170-story[open]>blockquote{margin:5px 6px;}

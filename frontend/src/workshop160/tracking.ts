@@ -60,13 +60,19 @@ export function useTrackingProgress160(){
  const {index}=useSourceIndex160(!!tracked);
  const admission=useAdmission160();
  const offers=useGameStore(s=>tracked?.recipeId.startsWith("trade168:")?s.snapshot?.hut.peddler_stock:undefined);
- const deposit=useGameStore(s=>tracked?.recipeId.startsWith("trade168:")?s.snapshot?.hut.bulk_deposit_materials:undefined);
+ const community=tracked?.recipeId.startsWith("needs170:");
+ const deposit=useGameStore(s=>tracked?.recipeId.startsWith("trade168:")||community?s.snapshot?.hut.bulk_deposit_materials:undefined);
+ const needState=useGameStore(s=>community?s.snapshot?.hut.needs170:undefined);
+ useEffect(()=>{
+  if(!community||!tracked||!admission?.owner)return;
+  if(!needState?.active||needState.id!==tracked.recipeId.slice(9)){finishTracked160(admission.owner,tracked.recipeId);}
+ },[community,tracked,needState,admission?.owner]);
  const progress=useMemo(()=>{
-  const needs=tracked?.needs??[];
-  if(!tracked?.recipeId.startsWith("trade168:"))return needProgress160(needs,tracked?items:emptyInventory,index?.trophyFoes);
+  const needs=community&&needState&&needState.id===tracked?.recipeId.slice(9)&&needState.remaining?Object.entries(needState.remaining).filter(([,n])=>n>0).map(([code,quantity])=>({code,quantity})):tracked?.needs??[];
+  if(!tracked?.recipeId.startsWith("trade168:")&&!community)return needProgress160(needs,tracked?items:emptyInventory,index?.trophyFoes);
   // Server quote is the exact transactional ordinary-stack count. If the
   // rotating offer has disappeared, use depositable totals, never custom gear.
-  const offer=offers?.[tracked.recipeId.slice(9)];
+  const offer=offers?.[tracked!.recipeId.slice(9)];
   const rows=needs.map(part=>{
    const ordinary=items.filter(i=>i.template_code===part.code&&i.category==="RESOURCE"&&!i.equipped_slot&&i.quantity>0
     &&Object.keys(i.genetics??{}).every(k=>k==="custom_name")&&(!i.genetics.custom_name||i.genetics.custom_name===part.code||i.genetics.custom_name===index?.labels[part.code]
@@ -75,7 +81,7 @@ export function useTrackingProgress160(){
   });
   const quantity=rows.reduce((n,r)=>n+r.quantity,0),collected=rows.reduce((n,r)=>n+Math.min(r.have,r.quantity),0);
   return {rows,quantity,collected,complete:quantity>0&&quantity===collected};
- },[tracked,items,index,offers,deposit]);
+ },[tracked,items,index,offers,deposit,community,needState]);
  const stops=useMemo(()=>[...new Set(progress.rows.filter(r=>r.have<r.quantity).flatMap(r=>accessibleSources160(index,admission,r.code).map(s=>s.location)))],[index,admission,progress]);
  return {tracked,index,admission,progress,stops};
 }
