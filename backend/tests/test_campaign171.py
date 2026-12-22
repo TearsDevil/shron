@@ -12,6 +12,7 @@ from app.core.config import settings
 @pytest.fixture(autouse=True)
 def story_on(monkeypatch):
     monkeypatch.setattr(settings, "mire063_mode", "on")
+    monkeypatch.setattr(campaign.floor172, "enabled",lambda:False)
 
 
 def stage(**kw):
@@ -220,3 +221,77 @@ def test_recorded_020_migration_preserves_access_after_serialization():
     assert "first_night_survived" not in st.server_flags
     assert "legacy_prologue_access171" in st.server_flags
     assert mire060.eligible(raw,st.server_flags)
+
+
+@pytest.mark.parametrize("old_choice",["restore","burn","secret"])
+def test_floor172_follows_mire_only_after_real_report_and_preserves_receipt(old_choice, monkeypatch):
+    from app.domains.world import floor172
+    monkeypatch.setattr(floor172,"enabled",lambda:True)
+    raw=mire_finished(status="pending",reward="waiting")
+    raw[mire063.KEY]["decision"]=old_choice
+    assert view(raw)["goal"]["id"]=="mire_claim"
+    raw[mire063.KEY].update(status="complete",rewardStatus="granted")
+    book=view(raw)
+    assert book["chapter"]=={"id":"butchery","number":2,"title":"Под половицами"}
+    assert book["goal"]["target"]=="elder"
+    assert book["progress"]=={"done":0,"total":6}
+    assert not any(row["id"].startswith("2-floor:") for row in book["steps"])
+    assert "Запись в Мясницком погребе" not in repr(book)
+
+
+def test_floor172_projection_is_personal_and_keeps_old_ridge_progress(monkeypatch):
+    from app.domains.world import floor172
+    monkeypatch.setattr(floor172,"enabled",lambda:True)
+    raw=mire_finished()
+    raw["floor172"]={"briefed":True}
+    raw.update(room="cellar_1")
+    floor_view=dict(enabled=True,open=True,eligible=True)
+    first=view(raw,butchery172=floor_view)
+    assert first["goal"]["id"]=="floor172_mark" and first["goal"]["target"]=="rune_door172"
+    assert first["progress"]["done"]==1 # communal construction does not grant personal progress
+    raw["floor172"]["marked"]=True
+    assert view(raw,butchery172={**floor_view,"open":False})["goal"]["id"]=="floor172_unlock"
+    assert view(raw,butchery172=floor_view)["goal"]["id"]=="floor172_enter"
+    raw["floor172"]["visited"]=True
+    raw["room"]="butchery_2"
+    assert view(raw,butchery172=floor_view)["goal"]["target"]=="ledger172"
+    raw["floor172"]["ledger"]=True
+    assert view(raw,butchery172=floor_view)["goal"]["id"]=="floor172_decide"
+    raw["floor172"]["decision"]="preserve"
+    assert view(raw,butchery172=floor_view)["goal"]["target"]=="up2"
+    raw["room"]="cellar_1"
+    assert view(raw,butchery172=floor_view)["goal"]["target"]=="stairs"
+    raw["room"]="izba"
+    assert view(raw,butchery172=floor_view)["goal"]["id"]=="floor172_report"
+    raw["floor172"]["reported"]=True
+    book=view(raw,butchery172=floor_view)
+    assert book["chapter"]["id"]=="ridge" and book["goal"]["id"]=="ridge"
+    assert len([r for r in book["steps"] if r["id"].startswith("2-floor:")])==6
+    # In-progress Ridge is never displaced by the new optional room.
+    del raw["floor172"]
+    raw[ridge067.KEY]=ridge067.initial("restore")
+    raw[ridge067.KEY].update(step="markers",away=True,visited=["ascent","markers"])
+    book=view(raw)
+    assert book["chapter"]["id"]=="ridge" and book["goal"]["action"]==ridge067.GOALS["markers"]
+    raw[ridge067.KEY].update(step="complete",away=False,rewardGranted=True)
+    book=view(raw)
+    assert book["chapter"]["id"]=="butchery" and not book["complete"]
+    raw["floor172"]={k:True for k in ("briefed","marked","visited","ledger","reported")}
+    raw["floor172"]["decision"]="share"
+    assert view(raw)["complete"]
+
+
+@pytest.mark.parametrize("decision,label",[
+    ("preserve","Сохранить страницу нетронутой"),
+    ("share","Сделать копию для общины"),
+    ("question","Отметить несходящуюся дату")])
+def test_floor172_facts_remain_private_and_visible_after_flag_disabled(decision,label):
+    raw=mire_finished()
+    raw["floor172"]={"briefed":True,"marked":True,"visited":True,"ledger":True,"decision":decision}
+    # The fixture has disabled the flag. Existing facts remain truthful and
+    # archived; no new goal or room access is projected.
+    book=view(raw,butchery172={"enabled":False,"open":True,"eligible":True})
+    assert book["chapter"]["id"]=="ridge"
+    assert label in [d["text"] for d in book["decisions"]]
+    assert campaign.floor172.LEDGER in [row["text"] for row in book["clues"]]
+    assert len([r for r in book["steps"] if r["id"].startswith("2-floor:")])==5

@@ -43,6 +43,6 @@ export function finishWalk(r:ResidentPublic,rev:number):ResidentPublic{
   const w=r.walk;
   if(!w||w.rev!==rev)return r;
   return {...r,walk:undefined,room_location:w.room,pos_x:w.end[0]/540,pos_y:w.end[1]/960,
-    activity:({bed:"Отдохнул",bench:"У верстака",stove:"У печи",chest:"У ларя",door:"У двери"} as Record<string,string>)[w.action]};
+    activity:({bed:"Отдохнул",bench:"У верстака",stove:"У печи",chest:"У ларя",door:"У двери","floor172:station:table172":"У разделочного стола","floor172:station:vat172":"У кожевенного стола","floor172:station:drying172":"У сушильной полки","floor172:chest":"У ларя","floor172:inspect":"У книги"} as Record<string,string>)[w.action]};
 }
 export function elapsedWalk(w:ResidentWalk,now:number){return Math.max(0,Math.min(w.ms,now-w.startedAt));}

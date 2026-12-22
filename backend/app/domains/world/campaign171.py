@@ -4,12 +4,13 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
     {"id": "mire", "number": 2, "title": "Гнилая Топь"},
     {"id": "ridge", "number": 3, "title": "Сухой Кряж"},
+    {"id": "butchery", "number": 2, "title": "Под половицами"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -41,6 +42,14 @@ RIDGE = (
     ("choice", "Судьба свидетелей", "Выбран способ помочь людям на Кряже."),
     ("report", "Доклад у очага", "Доклад завершён, расколотое било получено."),
 )
+BUTCHERY = (
+    ("briefed", "Рассказ Борислава", "Получено поручение проверить нижний проход."),
+    ("marked", "Знак на двери", "Осмотрена дверь второго подземного яруса."),
+    ("visited", "Под половицами", "Совершён первый спуск в Мясницкий погреб."),
+    ("ledger", "Старая запись", "Прочитана запись в погребе."),
+    ("decision", "Судьба записи", "Принято решение о найденной записи."),
+    ("reported", "Доклад у очага", "Сведения о погребе переданы Бориславу."),
+)
 WHY = ("Межевой Идол треснул, по долине пошёл Чёрный Мор. "
        "Очаг укрывает выживших; нужно понять, что осталось от прежней защиты долины, "
        "и найти дорогу для живых.")
@@ -68,8 +77,8 @@ def goal(id_, where, action, why, kind, *, target=None, map_id=None):
     return result
 
 
-def _steps(rows, checks, chapter):
-    return [dict(id=f"{chapter}:{key}", title=title, summary=summary, done=True, chapter=chapter)
+def _steps(rows, checks, chapter, prefix=None):
+    return [dict(id=f"{prefix or chapter}:{key}", title=title, summary=summary, done=True, chapter=chapter)
             for (key,title,summary), completed in zip(rows,checks) if completed]
 
 
@@ -187,6 +196,45 @@ def _ridge_goal(raw, ridge, ridge_open):
     return goal("ridge_resume",where,action,why,"ridge",map_id="belltower"),None
 
 
+def _floor_goal(raw, view, state):
+    # The book can also be opened from native Mire/Ridge endpoints, where
+    # shared room stock is not part of the view. Never invent its status there.
+    room = view.get("room") or raw.get("room") or "izba"
+    need_borislav = not state.get("briefed") or bool(state.get("decision"))
+    why = ("Под избой есть нижние помещения. Сведения из Топи помогут понять, "
+           "как прежние хозяева защищали запасы и очаг.")
+    if need_borislav:
+        if room == "butchery_2":
+            return goal("floor172_up", "Мясницкий погреб · лестница", "Подняться в Сырую клеть",
+                        "Борислав ждёт в избе.", "floor172",target="up2",map_id="shelter")
+        if room == "cellar_1":
+            return goal("floor172_up", "Сырая клеть · лестница", "Подняться в избу",
+                        "Борислав ждёт у очага.", "floor172",target="stairs",map_id="shelter")
+        if state.get("decision"):
+            return goal("floor172_report", "Изба · Борислав", "Доложить о находке",
+                        "Передай Бориславу сведения и своё решение.", "floor172",target="elder",map_id="shelter")
+        return goal("floor172_brief", "Изба · Борислав", "Спросить о нижнем проходе",
+                    why,"floor172",target="elder",map_id="shelter")
+    if room == "izba":
+        return goal("floor172_down", "Изба · люк", "Спуститься в Сырую клеть",
+                    "В клети находится вход в нижний погреб.", "floor172",target="hatch_stand",map_id="shelter")
+    if room == "cellar_1":
+        if not state.get("marked"):
+            return goal("floor172_mark", "Сырая клеть · дверь", "Осмотреть нижнюю дверь",
+                        "Проверь знак и выясни, что мешает проходу.", "floor172",target="rune_door172",map_id="shelter")
+        floor_view=view.get("butchery172") or {}
+        if floor_view.get("open") is False:
+            return goal("floor172_unlock", "Сырая клеть · дверь", "Проверить припасы для прохода",
+                        "Уточни, каких материалов не хватает для расчистки.", "floor172",target="rune_door172",map_id="shelter")
+        return goal("floor172_enter", "Сырая клеть · дверь", "Проверить проход в погреб",
+                    "Если дверь уже открыта, спустись.", "floor172",target="rune_door172",map_id="shelter")
+    if not state.get("ledger"):
+        return goal("floor172_ledger", "Мясницкий погреб", "Осмотреть старую запись",
+                    "Сохрани сведения о нижнем ярусе.", "floor172",target="ledger172",map_id="shelter")
+    return goal("floor172_decide", "Мясницкий погреб", "Решить судьбу найденной записи",
+                "Выбери, как распорядиться найденными сведениями.", "floor172",target="ledger172",map_id="shelter")
+
+
 def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=False, biography=()):
     flags = set(st.server_flags)
     legacy = "legacy_prologue_access171" in flags
@@ -207,6 +255,16 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
     ridge_clues = set(ridge.get("clues", ()))
     mire_done = _mire_done(mire)
     ridge_done = _ridge_done(ridge)
+    floor = floor172.personal(raw)
+    floor_view = view.get("butchery172") or {}
+    # feature flag is the authoritative admission to new scenes; existing
+    # chapter data remains visible even when operational access is disabled.
+    floor_enabled = floor_view.get("enabled", floor172.enabled())
+    floor_eligible = floor172.eligible(raw)
+    floor_done = bool(floor.get("reported"))
+    floor_checks = [bool(floor.get(key)) for key,_,_ in BUTCHERY]
+    floor_active = floor_enabled and floor_eligible and not floor_done
+    ridge_started = bool(ridge and (ridge.get("step") not in {None,"briefing"} or ridge.get("revision",0)>0))
     pile_reported = prelude.get("state")=="goal" and (prelude.get("outcome") or (prelude.get("receipt") or {}).get("mireOutcome")) in mire060.SUCCESS_OUTCOMES
     mire_checks = [not expedition.lock(raw,mire060.REGION),
                    bool(prelude.get("state")),
@@ -276,6 +334,17 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
         if legacy_archive:
             steps.append(dict(id="1:legacy",title="Ранний путь завершён",summary="Старое сохранение не содержит всех подробностей пролога.",done=True,chapter=1))
         steps.extend(_steps(MIRE,mire_checks,2))
+        if floor.get("briefed"):
+            steps.extend(_steps(BUTCHERY,floor_checks,2,prefix="2-floor"))
+        if floor.get("marked"):
+            clues.append(_clue("Знак на двери", "На старой двери обнаружена тройная межевая насечка Хранителей."))
+        if floor.get("ledger"):
+            clues.append(_clue("Запись в Мясницком погребе",floor172.LEDGER))
+        if floor.get("decision") in floor172.DECISIONS:
+            label, report = floor172.DECISIONS[floor["decision"]]
+            decisions.append(_clue("Решение о записи",label + (". " + report if floor_done else "")))
+        if floor_done:
+            recap += " Осмотрен Мясницкий погреб. Старая запись передана Бориславу; способ обращения с ней сохранён."
         if ridge067.branch(raw) or ridge_done:
             recap += " Расследование гати привело к дальней дозорной точке."
             for code,info in ridge067.CLUES.items():
@@ -298,8 +367,16 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
             active,blocked=_mire_goal(raw,{**view,"_campaignMireEligible":mire060.eligible(home_raw,flags)},prelude,mire,mire_open)
             complete=False
         else:
-            complete=ridge_done
-            if complete or ridge067.branch(raw):
+            complete=ridge_done and not floor_active
+            if floor_active and (not ridge_started or ridge_done):
+                chapter=3
+                checks=floor_checks
+                active,blocked=_floor_goal(raw,view,floor),None
+                if ridge_done:
+                    recap += " Тропа с Кряжа отмечена. Сведения о нижнем погребе ещё предстоит проверить."
+                if floor.get("ledger"):
+                    recap += " В погребе найдена старая запись."
+            elif complete or ridge067.branch(raw):
                 chapter=2
                 checks=ridge_checks
                 active,blocked=(None,None) if complete else _ridge_goal(raw,ridge,ridge_open)

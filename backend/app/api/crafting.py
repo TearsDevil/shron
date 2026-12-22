@@ -98,7 +98,7 @@ async def prepare_provisions(body: ProvisionRequest,
                              db: AsyncSession = Depends(get_db)):
     char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
     level = workshop125.require_home(char, rooms, body.version)
-    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id)
+    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id, rooms.get("butchery_2"))
     await db.flush()
     result = {"items": [serialize_item(item) for item in items]}
     await db.commit()

@@ -158,7 +158,7 @@ class CraftingService:
             )
         return {
             "inventory_version": inventory_version(char),
-            "workshop125": workshop125.book(char, snapshot, workbench_level),
+            "workshop125": workshop125.book(char, snapshot, workbench_level, rooms_map.get("butchery_2")),
             "equipment160": equipment160.book(char, snapshot, workbench_level, db.get_bind().url),
             **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,

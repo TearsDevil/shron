@@ -242,9 +242,33 @@ DEFAULT_CELLAR_1_NAVMESH = RoomNavMesh(
     ],
 )
 
+DEFAULT_BUTCHERY_2_NAVMESH = RoomNavMesh(
+    room_id="butchery_2",
+    # Verified against published 041/cellar.webp and reused layered props.
+    walkable_polygon=[(292.,620.),(385.,607.),(465.,626.),(487.,665.),(487.,722.),
+                      (469.,774.),(448.,862.),(351.,895.),(140.,881.),(78.,852.),
+                      (68.,798.),(112.,733.),(194.,682.),(239.,659.)],
+    obstacles=[
+        [(383.,602.),(454.,602.),(461.,625.),(435.,638.),(386.,625.)], # stairs
+        [(77.,715.),(208.,715.),(208.,752.),(175.,769.),(82.,767.)], # cut table
+        [(350.,705.),(482.,704.),(482.,733.),(441.,750.),(352.,748.)], # leatherwork
+        [(58.,800.),(145.,800.),(145.,836.),(102.,846.),(55.,835.)], # chest
+        [(116.,643.),(211.,643.),(211.,671.),(188.,678.),(118.,678.)], # drying shelf
+    ],
+    waypoints={"wp_stairs":(402.,647.),"wp_ledger":(275.,677.),"wp_table172":(230.,774.),
+               "wp_vat172":(326.,767.),"wp_drying172":(225.,702.),"wp_chest":(172.,847.),
+               "wp_center":(275.,820.)},
+    edges=[("wp_stairs","wp_ledger"),("wp_stairs","wp_vat172"),("wp_ledger","wp_table172"),
+           ("wp_ledger","wp_vat172"),("wp_table172","wp_center"),("wp_vat172","wp_center"),
+           ("wp_chest","wp_center"),("wp_table172","wp_chest"),("wp_drying172","wp_ledger"),
+           ("wp_drying172","wp_table172")],
+)
+
 FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
     ("izba", "cellar_1"): FloorTransition("izba", "cellar_1", 1, "izba_hatch", (285.0, 735.0)),
     ("cellar_1", "izba"): FloorTransition("cellar_1", "izba", 1, "cellar1_stairs_up", (309., 806.)),
+    ("cellar_1", "butchery_2"): FloorTransition("cellar_1", "butchery_2", 2, "rune_door172", (380.,791.)),
+    ("butchery_2", "cellar_1"): FloorTransition("butchery_2", "cellar_1", 1, "butchery2_stairs_up", (402.,647.)),
 }
 
 

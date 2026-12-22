@@ -8,3 +8,4 @@ class Command(BaseModel):
     goal: tuple[FiniteFloat, FiniteFloat] | None = None
     origin: str = "hunter"
     motive: str = "Вернуть близких"
+    floorQuote: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")

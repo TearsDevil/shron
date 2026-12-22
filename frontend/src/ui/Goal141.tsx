@@ -4,8 +4,9 @@ import type {Campaign171,Objective141} from "./objective141";
 import {CampaignProgress171,HearthSigil171} from "./Campaign171";
 import "./goal141.css";
 
-export function Goal141({goal,campaign,disabled,onFollow,onDetails,compact=false,announcement}:{goal?:Objective141;campaign?:Campaign171;disabled?:boolean;onFollow:()=>void;onDetails?:()=>void;compact?:boolean;announcement?:string}){
- const [folded,setFolded]=useState(false);
+export function Goal141({goal,campaign,disabled,onFollow,onDetails,compact=false,announcement,defaultFolded=false}:{goal?:Objective141;campaign?:Campaign171;disabled?:boolean;onFollow:()=>void;onDetails?:()=>void;compact?:boolean;announcement?:string;defaultFolded?:boolean}){
+ const [foldChoice,setFolded]=useState<boolean>();
+ const folded=foldChoice??defaultFolded;
  const hidden=compact||folded;
  const action=goal&&<button type="button" className="goal141" data-goal141={goal.id} disabled={disabled}
    aria-label={`Текущая цель: ${goal.action}. ${goal.where}. ${goal.why}`} onClick={onFollow}>
@@ -18,7 +19,7 @@ export function Goal141({goal,campaign,disabled,onFollow,onDetails,compact=false
    <button type="button" className="campaign171-open" data-campaign171-open onClick={onDetails} aria-label="Открыть книгу «Последний очаг»">
      <HearthSigil171/><span><strong>ПОСЛЕДНИЙ ОЧАГ</strong><small>Глава {campaign.chapter.number} · {campaign.chapter.title}</small><CampaignProgress171 campaign={campaign}/></span>
    </button>
-   {!compact&&<button type="button" className="campaign171-toggle" aria-expanded={!folded} aria-label={folded?"Развернуть сюжетную цель":"Свернуть сюжетную цель"} onClick={()=>setFolded(v=>!v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded?"m5 9 7 7 7-7":"m5 15 7-7 7 7"}/></svg></button>}
+   {!compact&&<button type="button" className="campaign171-toggle" aria-expanded={!folded} aria-label={folded?"Развернуть сюжетную цель":"Свернуть сюжетную цель"} onClick={()=>setFolded(!folded)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded?"m5 9 7 7 7-7":"m5 15 7-7 7 7"}/></svg></button>}
    {!hidden&&announcement&&<span className="campaign171-news" role="status">Новая запись: {announcement}</span>}
    {!hidden&&(action??<span className="campaign171-complete">{campaign.complete?"Доступная история завершена":campaign.blocked??"Продолжение пока недоступно"}</span>)}
  </section>;

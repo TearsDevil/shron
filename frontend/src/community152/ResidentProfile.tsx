@@ -12,7 +12,7 @@ const slots:Record<string,string>={MAIN_HAND:"В руке",OFF_HAND:"Друга�
 type Subject=Pick<ResidentPublic,"id"|"name"|"gender"|"equipment"> & Partial<Pick<ResidentPublic,"room_location"|"away">>;
 export function ResidentProfile({r,preset,close,statusLabel,profession,extra}:{r:Subject;preset?:string;close:()=>void;statusLabel?:string;profession?:string;extra?:ReactNode}){
   const gender=r.gender==="FEMALE"?"Героиня":r.gender==="MALE"?"Герой":undefined;
-  const place=r.room_location==="cellar_1"?"Мастерская":"Общий сруб";
+  const place=r.room_location==="butchery_2"?"Мясницкий погреб":r.room_location==="cellar_1"?"Мастерская":"Общий сруб";
   const presence=statusLabel??(r.away?"Отошёл":place);
   return createPortal(<div className={statusLabel?"map154-profile-overlay":undefined} onClick={e=>e.stopPropagation()}>
     <GameWindow data-remote-profile={r.id} className={"resident152-profile"+(statusLabel?" map154-profile":"")} label={r.name} onClose={close}>{dismiss=><>
