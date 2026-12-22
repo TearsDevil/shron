@@ -1,11 +1,11 @@
 {
-  "version": "0.8.15",
-  "name": "Ожившие предания",
+  "version": "0.8.16",
+  "name": "Цена беспечности",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.14",
-  "baseline_candidate": "0057e8dcf65110f0046e2d12949605d53ba1e7a9",
-  "changes": "Иллюстрации SHR-ART-069 и независимые эффекты в историях 01/02; художественный просмотр без изменения игровой логики.",
+  "requires": "0.8.15",
+  "baseline_candidate": "7b9df904d9c291f37e65200b7fc92ace8c40fd65",
+  "changes": "Проверенная подготовка к одиночным боссам: реальный износ, защита щитом, окна атак и последствия неосторожности.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -122,5 +122,17 @@
     "manifest": "assets/069-adventures/manifest.json",
     "originals_published": false,
     "migration_required": false
+  },
+  "preparation166": {
+    "flag": "ENABLE_PREPARATION166",
+    "default": true,
+    "requires_gear160": true,
+    "scope": [
+      "story_gatekeeper",
+      "deaf_bellringer"
+    ],
+    "pin": "expedition departure",
+    "migration_required": false,
+    "models": 61600
   }
 }

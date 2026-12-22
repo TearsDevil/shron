@@ -113,6 +113,11 @@ def view(state):
     phase = state["phase"]
     if hunt.live(state, foe):
         tip = hunt.hint(foe, intent_id, state["opening"])
+    if foe == BOSS and (state.get("gearKit") or {}).get("preparation166"):
+        if state["opening"] and intent_id != "rest":
+            tip += " Брешь позволяет ударить, но не защищает от ответного удара."
+        elif intent_id in ("bell", "rampage"):
+            tip += " Звон сорвёт неподготовленный удар."
     if foe == BOSS and state.get("readableGuard") and not state["opening"] and intent_id != "rest":
         tip += " Усиленный удар сейчас встретит стойку. Дождись передышки или открой брешь."
     story_tell = _story_tell(state, foe, intent_id)
@@ -129,7 +134,7 @@ def view(state):
             "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
                        "weaponCondition": state.get("weaponCondition")},
             "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
-            **({"loadout":gear.show(state["gearKit"],state["gearCondition"])} if state.get("gearKit") else {}),
+            **({"loadout":gear.show(state["gearKit"],state["gearCondition"],boss166=foe==BOSS)} if state.get("gearKit") else {}),
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
 
@@ -159,6 +164,8 @@ def advance(state, action, *, bell_visual=None):
     kit_condition = next_.get("gearCondition")
     if kit:
         power, armor, damage_type = gear.effective(kit, kit_condition)
+        if foe == BOSS and kit.get("preparation166"):
+            armor = gear.boss_body_armor166(kit, kit_condition)
         # Keep the original damage scale near the starter weapon; prepared
         # weapons contribute bounded true power rather than the old style bonus.
         bonus = max(0, power - 3)
@@ -192,6 +199,8 @@ def advance(state, action, *, bell_visual=None):
             incoming = max(0, incoming - (3 if route == "shelter" else 1))
     elif state["opening"] and (attack or action in _HEALS):
         incoming = (incoming + 1) // 2
+        if foe == BOSS and kit and kit.get("preparation166") and attack:
+            incoming = _INTENTS[intent_id][2]
     if hunt.live(state, foe):
         hit, tactical_opening, recoil = hunt.rule(foe,intent_id,action,state["opening"],hit,
                                                   damage_type if kit else state.get("huntDamageType") if condition!=0 else "blunt")
@@ -201,6 +210,18 @@ def advance(state, action, *, bell_visual=None):
     if foe == BOSS and intent_id == "listen" and not reaction and action == "heavy":
         incoming += 6 + 2 * state["noise"]
     if kit:
+        if foe == BOSS and kit.get("preparation166"):
+            # Noise and positioning open a real attack, not phantom weapon damage.
+            if reaction and action in ("flank", "lure"):
+                hit = 0
+            else:
+                # The bell's protection absorbs weak hits even after an opening;
+                # proper weapon power, rather than a fixed opening bonus, determines impact.
+                hit = (6 if action == "attack" else 12) + power + (4 if state["opening"] else 3 if intent_id == "rest" else 0) if attack else 0
+                if attack and not state["opening"] and intent_id != "rest" and action == "heavy":
+                    hit = min(hit, 9)
+                if attack and not state["opening"] and intent_id in ("bell", "rampage"):
+                    hit = 0  # the disclosed shock wave interrupts an unprepared attack
         hit = gear.scale_damage(kit,kit_condition,hit)
         if foe == BOSS and not kit_condition.get("weapon") and hit:
             # Unarmed strikes against the bell and armour are particularly weak.
@@ -213,6 +234,10 @@ def advance(state, action, *, bell_visual=None):
             max_durability = kit.get("weaponMaxDurability") or 1
             kit_condition["weapon"] = min(kit_condition.get("weapon") or 0, 100*next_["weaponCondition"]//max_durability)
     stamina_delta = {"guard": 7, "cover": 6}.get(action, -_cost(state, action))
+    if foe == BOSS and kit and kit.get("preparation166") and intent_id in ("bell", "rampage"):
+        # Even a correct move under the ringing bell consumes effort; safe
+        # rest/guard windows and real supplies remain available.
+        stamina_delta -= 4
     healed = 0
     if action in _HEALS:
         healed = min(_HEALS[action][1], state["maxHp"] - state["hp"])

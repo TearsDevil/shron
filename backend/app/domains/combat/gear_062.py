@@ -80,7 +80,7 @@ def projected(item, fallback):
             "quality": bounded(item.quality_score, 100), "condition": condition(item)}
 
 
-def build_loadout(items, *, gear160=False):
+def build_loadout(items, *, gear160=False, preparation166=False):
     def item_quality(item):
         return (condition(item) > 0, bounded(item.quality_score, 100), condition(item), str(item.id))
     equipped = {}
@@ -135,7 +135,8 @@ def build_loadout(items, *, gear160=False):
             "weaponCondition": condition(weapon) if weapon else None, "armorCondition": armor_condition,
             "hp": 90, "stamina": stamina, "costs": costs,
             **({"gearRevision": VERSION, "weaponMaxDurability": max(1, weapon.max_durability) if weapon else None,
-                "weaponTraits": traits_for(weapon) if weapon else {}} if gear160 else {})}
+                "weaponTraits": traits_for(weapon) if weapon else {}} if gear160 else {}),
+            **({"preparation166": True} if gear160 and preparation166 else {})}
 
 
 def condition_bonus(stat, pct):
@@ -183,8 +184,10 @@ def effective(loadout, condition_snapshot):
             loadout["damageType"] if (weapon is None or weapon > 0) and (not is_versioned(loadout) or weapon) else "blunt")
 
 
-def show(loadout, condition_snapshot):
+def show(loadout, condition_snapshot, *, boss166=False):
     power, defense, damage_type = effective(loadout, condition_snapshot)
+    if boss166 and loadout.get("preparation166"):
+        defense = boss_body_armor166(loadout, condition_snapshot)
     weapon=loadout["weapon"]
     if weapon is not None:
         weapon = {**weapon, "initialCondition": weapon["condition"], "condition": condition_snapshot.get("weapon")}
@@ -210,6 +213,27 @@ def scale_damage(loadout, snapshot, damage):
         return max(1, damage * 5 // 11)
     # A worn blade or cracked haft cannot land the same blow as a repaired one.
     return max(1, damage * (100 if pct >= 65 else 95 if pct >= 35 else 85) // 100)
+
+
+def boss_body_armor166(loadout, snapshot):
+    """The shield is a deliberate guard, not a second passive body plate."""
+    return min(10, sum(p["contribution"] for p in armor_pieces(loadout, snapshot) if p["slot"] != "OFF_HAND"))
+
+
+def boss_damage166(loadout, snapshot, damage, *, guarded=False):
+    """Two armoured bosses: a serviceable weapon and a genuine opening matter.
+
+    This is an outgoing damage modifier, not a second power bonus. The
+    ordinary 160 damage/condition calculation still applies once upstream.
+    No rarity tiers, random rolls or changes to enemy health.
+    """
+    if damage <= 0 or not loadout.get("preparation166"):
+        return damage
+    _, _, damage_type = effective(loadout, snapshot)
+    resistance = 1 if damage_type == "pierce" else 2
+    if guarded:
+        resistance += 1
+    return max(1, damage - resistance)
 
 
 def trait(loadout, snapshot, key):
@@ -249,7 +273,7 @@ def guard_damage(loadout, snapshot, raw):
     return raw * (42 if shield else 55) // 100
 
 
-def warnings(items):
+def warnings(items, *, boss166=False, equipment160=False):
     kit = build_loadout(items, gear160=True)
     out = []
     def add(code, text, recipe, action):
@@ -279,6 +303,12 @@ def warnings(items):
         add("shield_missing", "Щит делает защитную стойку надёжнее.", "bark_buckler", "craft")
     elif not shield["condition"]:
         add("armor_broken", "Щит сломан: защита слабее.", shield["code"], "repair")
+    if boss166:
+        if weapon and weapon["condition"] >= 65 and kit["power"] <= 4 and len(out)<3:
+            add("boss_weapon", "Простое оружие быстро изнашивается в долгом бою. Улучшенная дубина или копьё надёжнее.",
+                "160_grip_club" if equipment160 else "hunter_spear", "craft")
+        if not any(i.quantity > 0 and i.category == "CONSUMABLE" and i.template_code in {"field_wrap","tonic"} for i in items) and len(out)<3:
+            add("boss_medicine", "Нет перевязей или настоя. Запасись лечением до схватки.", "field_wrap", "craft")
     return out
 
 

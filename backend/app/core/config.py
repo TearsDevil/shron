@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     enable_coop157: bool = False
     enable_duo_balance159: bool = False
     enable_gear160: bool = False
+    enable_preparation166: bool = True  # only new boss expeditions with gear160; set false to stop rollout
     enable_chronicle158: bool = False
     enable_adventure164: bool = False
 
