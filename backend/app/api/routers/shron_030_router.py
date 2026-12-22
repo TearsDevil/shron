@@ -19,7 +19,7 @@ from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut
-from app.domains.world import chronicle158, legacy155, life153, adventure164
+from app.domains.world import chronicle158, legacy155, life153, adventure164, adventure_art165
 from app.domains.world import map_presence154
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
@@ -80,7 +80,10 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False):
             from app.domains.world.expedition import plan
             result["roads"] = plan(raw)
             if raw.get("return_summary"):
-                result["returnSummary"] = raw["return_summary"]
+                summary=raw["return_summary"]
+                receipt=summary.get("decisionResult163")
+                result["returnSummary"] = ({**summary,"decisionResult163":adventure_art165.project_receipt(receipt)}
+                                           if receipt else summary)
         result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
         mire = mire060.state(raw, st.server_flags, result["trust"])
         if mire:

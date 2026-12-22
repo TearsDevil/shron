@@ -1,0 +1,126 @@
+"""Presentation-only SHR-ART-069.
+
+The scene selector receives only the current server-admitted stage and flags.
+The receipt selector derives from a committed 163 receipt; no new persistent
+field, reward, roll, or transition. In particular, a filename is not a
+discovery: the DEPTH painting contains a visible ghost face, and the cellar,
+cache and medallion paintings reveal objects.
+"""
+ONE = "ADV_164_01_EXTRA_SEAT"
+TWO = "ADV_164_02_NAMING_WELL"
+ROOT = "/assets/069-adventures/"
+HUT = "069_01_01_FOREST_HUT"
+SUPPER = "069_01_02_SUPPER"
+BUCKLE = "069_01_03_BUCKLE"
+CELLAR = "069_01_04_CELLAR"
+ESCAPE = "069_01_05_ESCAPE"
+SECRET = "069_01_06_SECRET"
+WELL = "069_02_01_WELL"
+DEPTH = "069_02_02_DEPTH"
+VOICE = "069_02_03_VOICE"
+ROPE = "069_02_04_ROPE"
+SHADOW = "069_02_05_SHADOW"
+MEDALLION = "069_02_06_MEDALLION"
+ART = {
+    HUT: ("fog",),
+    SUPPER: ("candle", "stove", "dust"),
+    BUCKLE: ("dust", "stove"),
+    CELLAR: ("candle", "dust"),
+    ESCAPE: ("fog",),
+    SECRET: ("candle", "dust"),
+    WELL: ("fog",),
+    DEPTH: ("water", "apparition"),
+    VOICE: ("fog",),
+    ROPE: ("dust", "fog"),
+    SHADOW: ("fog", "apparition"),
+    MEDALLION: ("dust",),
+}
+ONE_SCENES = {
+    "S01": HUT,      # Establish the exterior, then the accepted choice's supper/buckle.
+    "S02": SUPPER, "S03": SUPPER, "S04": SUPPER,
+    "S05": CELLAR, "S06": CELLAR,  # Explicit capture; the hatch is now discovered.
+    "S07": HUT, "S08": ESCAPE, "S09": ESCAPE,
+    "S10": CELLAR,   # Only here the scene text explicitly names the opened storage.
+}
+TWO_SCENES = {
+    "S01": WELL, "S02": VOICE, "S03": ROPE, "S04": ROPE, "S05": ROPE,
+    "S06": SHADOW, "S07": VOICE, "S08": WELL, "S09": SHADOW, "S10": WELL,
+}
+# S07 may also be reached by breaking open the chest, without seeing any ghost.
+SHADOW_SEEN = frozenset({"FLAG_164_02_SHADOW_HOSTILE", "FLAG_164_02_STRUCK_MIST"})
+
+
+def descriptor(key):
+    return {"src": ROOT + key + ".webp", "effects": list(ART[key])} if key else None
+
+
+def scene_key(story_id, stage, flags=()):
+    if story_id == ONE:
+        return ONE_SCENES.get(stage)
+    if story_id == TWO:
+        if stage == "S07" and SHADOW_SEEN.intersection(flags):
+            return DEPTH
+        return TWO_SCENES.get(stage)
+    return None
+
+
+def scene(story_id, stage, flags=()):
+    return descriptor(scene_key(story_id, stage, flags))
+
+
+def fresh_find(receipt):
+    """Only real positive loot/inventory changes, not interpretive prose."""
+    return any(row.get("kind") in {"bag", "inventory"} and row.get("delta", 0) > 0
+               for row in receipt.get("changes", ()))
+
+
+def result_key(story_id, stage, action_id, ending, receipt):
+    # The result is projected only if the matching authoritative receipt exists.
+    # A jackpot picture specifically requires confirmed material/item change.
+    if story_id == ONE:
+        if action_id == "C01_A":
+            return BUCKLE
+        if stage == "S01":
+            return SUPPER
+        if ending == "END_164_01_JACKPOT_RECIPE" and fresh_find(receipt):
+            return SECRET
+        if action_id in {"C04_C", "C06_A", "C06_B", "C07_A", "C07_B", "C07_C"}:
+            return ESCAPE
+        if stage == "S03":
+            # Lifting one floorboard is not the wide-open hatch in the painting.
+            return HUT if action_id == "C03_C" else SUPPER
+        return ONE_SCENES.get(stage)
+    if story_id == TWO:
+        if ending == "END_164_02_JACKPOT_TROPHY" and fresh_find(receipt):
+            return MEDALLION
+        if action_id in {"C06_B", "C06_D"}:
+            # The figure was explicitly present in S06 before this choice.
+            return DEPTH
+        if stage == "S01" and action_id in {"C01_A", "C01_B", "C01_C"}:
+            # The DEPTH illustration has a full face. A heard voice or fleeting
+            # shape is not the later confirmed apparition, so use VOICE here.
+            return VOICE
+        return TWO_SCENES.get(stage)
+    return None
+
+
+def project_receipt(receipt):
+    """Copy only when decorating known 163 adventure results; never mutate."""
+    if not isinstance(receipt, dict):
+        return receipt
+    event_id=receipt.get("eventId")
+    if not isinstance(event_id,str):
+        return receipt
+    story_id, sep, stage = event_id.partition(":")
+    if not sep or story_id not in {ONE, TWO}:
+        return receipt
+    from app.domains.world import adventure164
+    story=adventure164.catalogue().get(story_id)
+    current=next((s for s in (story or {}).get("scenes", []) if s["id"]==stage),None)
+    if not current:
+        return receipt
+    choice=next((c for c in current["choices"] if c["label"]==receipt.get("choice")),None)
+    if not choice:
+        return receipt
+    art=descriptor(result_key(story_id,stage,choice["id"],choice["ending_id"],receipt))
+    return {**receipt,"art165": art} if art else receipt

@@ -1,11 +1,11 @@
 {
-  "version": "0.8.14",
-  "name": "Цена пути",
+  "version": "0.8.15",
+  "name": "Ожившие предания",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.13",
-  "baseline_candidate": "2ce162373eae6143de28164a077c52945647e62d",
-  "changes": "Восемь нелинейных одиночных приключений в действующих путешествиях, последствия, награды и личная летопись.",
+  "requires": "0.8.14",
+  "baseline_candidate": "0057e8dcf65110f0046e2d12949605d53ba1e7a9",
+  "changes": "Иллюстрации SHR-ART-069 и независимые эффекты в историях 01/02; художественный просмотр без изменения игровой логики.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -110,6 +110,17 @@
     "choices": 336,
     "endings": 53,
     "flag": "ENABLE_ADVENTURE164",
+    "migration_required": false
+  },
+  "art165": {
+    "pack": "SHR-ART-069",
+    "webp": 12,
+    "bytes": 2040136,
+    "source_bytes": 36077849,
+    "width": 1440,
+    "height": 810,
+    "manifest": "assets/069-adventures/manifest.json",
+    "originals_published": false,
     "migration_required": false
   }
 }

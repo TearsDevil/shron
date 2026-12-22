@@ -1,0 +1,88 @@
+/* One image per currently shown scene, separate subtle opacity/translate layers.
+   No image transforms, canvas, JS tick, preloading, or fixed playback time. */
+.art165{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;isolation:isolate}
+.art165 .art165-open,.hearth .art165 .art165-open{position:relative;display:block;width:100%;height:100%;min-width:44px;min-height:44px;padding:0;margin:0;border:1px solid #a87d4d;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse at 48% 42%,#353b2a,#161811 78%);box-shadow:none;color:#f8e5b7}
+.art165 .art165-frame{position:absolute;inset:0;overflow:hidden;isolation:isolate;display:grid;place-items:center;pointer-events:none;container-type:size}
+.art165-picture{position:relative;display:block;width:min(100%,177.777cqh);aspect-ratio:16/9;max-height:100%;overflow:hidden;isolation:isolate}
+.art165[data-art165-compact] .art165-picture{width:100%;height:100%;aspect-ratio:auto}
+.art165 .art165-frame img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center;opacity:1;transform:none}
+.art165[data-art165-ready] .art165-frame img{animation:art165-enter .22s ease-out both}
+.art165 .art165-enlarge{position:absolute;right:5px;bottom:5px;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:3px 7px;border-radius:4px;border:1px solid #ab8b59;background:#17160ee8;color:#ffe1a0;font:650 11px/1.1 system-ui,sans-serif;pointer-events:none}
+.art165-enlarge svg{width:17px!important;height:17px!important}
+.art165[data-art165-compact]{width:68px;height:44px;flex:none}
+.art165[data-art165-compact] .art165-open{min-height:44px}
+.art165[data-art165-compact] .art165-frame img{object-fit:cover}
+.art165[data-art165-compact] .art165-enlarge{right:1px;bottom:1px;min-height:0;padding:2px;background:#1c1a13d9}
+.art165[data-art165-compact] .art165-enlarge svg{width:14px!important;height:14px!important}
+.art165 .art165-open:focus-visible,.art165-reader button:focus-visible{outline:2px solid #ffe4a3;outline-offset:-2px}
+.art165 .art165-open::before,.art165 .art165-open::after{display:none!important}
+/* Use the entire authored scene as the main painting instead of a tiny
+   preview row. Text remains a concise translucent reading band; the full
+   text and undistorted full illustration each open in one tap. */
+.hearth.active-travel081 .forest.travel094[data-art165]{background:radial-gradient(ellipse at 50% 35%,#30291d,#141812 72%)}
+.travel094[data-adventure164][data-art165="scene"],.hearth .travel094[data-art165="outcome"]{grid-template-rows:auto minmax(150px,1fr) minmax(0,auto)}
+.travel094[data-adventure164][data-art165="scene"] .travel094-deck,.hearth .travel094[data-art165="outcome"] .travel094-deck{max-height:min(44dvh,372px)}
+.hearth .travel094 .event095[data-art165]{display:flex;align-items:flex-end;align-self:stretch;position:relative;overflow:hidden;background:#171912}
+.hearth .travel094 .event095[data-art165] figure{position:absolute;inset:0;margin:0;z-index:0;mask-image:none;-webkit-mask-image:none;min-height:0;border-radius:3px;border:0;background:#181b13;overflow:hidden}
+.hearth .travel094 .event095[data-art165] figure>.art165,.travel094[data-art165="outcome"] .art165-outcome>.art165{position:absolute;inset:0;width:100%;height:100%}
+.hearth .travel094 .event095[data-art165] figure .art165-open,.hearth .travel094[data-art165="outcome"] .art165-outcome .art165-open{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0}
+.hearth .travel094 .event095[data-art165] figure .art165-frame img{height:100%;width:100%;object-fit:contain;object-position:center}
+.hearth .travel094 .event095[data-art165] .art165-enlarge{top:5px;bottom:auto}
+.hearth .travel094 .event095[data-art165]::after{display:none}
+.hearth .travel094 .event095[data-art165] .event095-story{position:relative;z-index:1;background:linear-gradient(0deg,#15140eec,#15140eb8 72%,#15140e28);padding:4px 7px;min-height:44px;border-bottom:1px solid #8e6e42;pointer-events:none}
+.hearth .travel094 .event095[data-art165] .event095-story .travel153-read{pointer-events:auto}
+.hearth .travel094 .event095[data-art165] .event095-story .travel153-reader{pointer-events:auto}
+.hearth .travel094 .event095[data-art165] h2{font-size:clamp(16px,4.4vw,23px)}
+.hearth .travel094 .event095[data-art165] h2::after{margin:2px 0;width:54px;height:2px}
+.hearth .travel094 .event095[data-art165] .event095-story>div>p{-webkit-line-clamp:2}
+.travel094[data-art165="outcome"] .travel094-view{pointer-events:auto;min-height:120px;align-items:stretch}
+.travel094[data-art165="outcome"] .art165-outcome{position:relative;min-width:0;width:100%;height:100%;max-width:600px;margin-top:6px;min-height:120px;align-self:stretch}
+.travel094[data-art165="outcome"] .travel094-deck{overflow:auto;overscroll-behavior:contain}
+.decision163 .decision163-controls{display:flex;align-items:center;gap:4px;flex:none}
+.decision163 .decision163-controls .art165{margin:0}
+.decision163 .decision163-controls .art165 img{display:block;margin:0;max-width:none}
+@media(max-width:350px){
+ .travel094[data-adventure164][data-art165="scene"],.hearth .travel094[data-art165="outcome"]{grid-template-rows:auto minmax(136px,1fr) minmax(0,auto)}
+ .travel094[data-adventure164][data-art165="scene"] .travel094-deck,.hearth .travel094[data-art165="outcome"] .travel094-deck{max-height:min(43dvh,246px)}
+ .hearth .travel094 .event095[data-art165] .event095-story>div>p{-webkit-line-clamp:1}
+ .hearth .travel094 .event095[data-art165] .art165-picture{width:100%;height:100%;aspect-ratio:auto}
+ .hearth .travel094 .event095[data-art165] figure .art165-frame img{object-fit:cover}
+ .art165[data-art165-compact]{width:49px}
+ .art165 .art165-enlarge{padding:3px 5px;min-height:24px}
+}
+/* Native top-layer dialog, mounted only after a tap, returns focus to exact opener. */
+.art165-reader{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px) + 10px) 8px calc(max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)) + 10px);border:0;background:#11130de8;color:#f7e6bf;overflow:hidden}
+.art165-reader[open]{display:grid;place-items:center}
+.art165-reader::backdrop{background:#0d0e0be8}
+.art165-reader-inner{width:min(100%,1000px);max-height:100%;min-width:0;display:grid;gap:8px;align-items:center}
+.art165-reader header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.art165-reader h2{margin:0;min-width:0;overflow-wrap:anywhere;font:700 clamp(18px,5vw,25px)/1.1 Georgia,serif;color:#ffe3a3}
+.art165-reader header button{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;border:1px solid #ae8b56;border-radius:50%;background:#30271b;color:#ffe3a3}
+.art165-reader header svg{width:24px;height:24px}
+.art165-reader-art{position:relative;aspect-ratio:16/9;max-width:100%;width:min(100%,calc(177.777dvh - 195.55px));margin:auto;overflow:hidden;isolation:isolate;border:1px solid #ae8b56;background:#13180f}
+.art165-reader .art165-reader-art img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;transform:none}
+.art165-layers{position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate}
+.art165-layers i{display:block;position:absolute;pointer-events:none;inset:0;background-repeat:no-repeat;transform:none}
+.art165-layers i[data-art165-effect=candle]{background:radial-gradient(ellipse at var(--art165-candle-x,70%) var(--art165-candle-y,53%),#ffd38334 0%,#e6944a17 20%,transparent 42%);animation:art165-candle 2.7s ease-in-out infinite alternate}
+.art165-layers i[data-art165-effect=stove]{background:radial-gradient(ellipse at var(--art165-stove-x,32%) var(--art165-stove-y,56%),#ffb25436,#f0943817 28%,transparent 59%);animation:art165-stove 4.9s ease-in-out infinite alternate}
+.art165-layers i[data-art165-effect=fog]{inset:32% -12% 2%;background:radial-gradient(ellipse at 25% 65%,#c7cdbc38 1%,transparent 55%),radial-gradient(ellipse at 78% 72%,#bec8bb29 1%,transparent 45%);animation:art165-fog 18s ease-in-out infinite alternate}
+.art165-layers i[data-art165-effect=dust]{inset:20% 5% 12%;background:radial-gradient(circle at 21% 32%,#efd3a66a .7px,transparent 1.8px),radial-gradient(circle at 38% 55%,#eacda97d 1px,transparent 2.2px),radial-gradient(circle at 71% 21%,#e9d8bd8a .5px,transparent 2px),radial-gradient(circle at 82% 72%,#e7d0ac72 1px,transparent 2px);animation:art165-dust 15s ease-in-out infinite alternate}
+.art165-layers i[data-art165-effect=water]{inset:48% 13% 7%;background:radial-gradient(ellipse at 51% 49%,transparent 31%,#d1e4dc2e 32%,transparent 35%,transparent 43%,#c0d8ce23 44%,transparent 46%);animation:art165-water 6.4s ease-in-out infinite alternate}
+.art165-layers i[data-art165-effect=apparition]{inset:0;background:radial-gradient(ellipse at var(--art165-ghost-x,53%) var(--art165-ghost-y,65%),#daebd927,transparent 43%);animation:art165-apparition .95s ease-out both}
+@keyframes art165-enter{from{opacity:.68}to{opacity:1}}
+@keyframes art165-candle{0%{opacity:.24}45%{opacity:.67}65%{opacity:.39}100%{opacity:.61}}
+@keyframes art165-stove{from{opacity:.33}to{opacity:.68}}
+@keyframes art165-fog{from{transform:translate3d(-4%,0,0);opacity:.28}to{transform:translate3d(5%,1%,0);opacity:.64}}
+@keyframes art165-dust{from{transform:translate3d(0,2%,0);opacity:.18}to{transform:translate3d(2%,-3%,0);opacity:.58}}
+@keyframes art165-water{from{transform:scale(.92);opacity:.25}to{transform:scale(1.09);opacity:.61}}
+@keyframes art165-apparition{from{opacity:0}to{opacity:.58}}
+.art165[data-art165-motion=light] img,.art165[data-art165-motion=paused] img{animation:none!important}
+@media(prefers-reduced-motion:reduce){.art165 *,.art165-reader *{animation:none!important}}
+
+/* Locate light only on the already selected illustration. These selectors
+   never map story state, preload art, or create a synthetic apparition. */
+.art165[data-art165-src$="_BUCKLE.webp"]{--art165-stove-x:38%;--art165-stove-y:26%}
+.art165[data-art165-src$="_FOREST_HUT.webp"]{--art165-candle-x:67%;--art165-candle-y:53%;--art165-stove-x:46%;--art165-stove-y:53%}
+.art165[data-art165-src$="_ESCAPE.webp"]{--art165-candle-x:50%;--art165-candle-y:32%}
+.art165[data-art165-src$="_SHADOW.webp"]{--art165-ghost-x:29%;--art165-ghost-y:58%}
+.art165[data-art165-src$="_DEPTH.webp"]{--art165-ghost-x:50%;--art165-ghost-y:70%}

@@ -134,3 +134,19 @@ node_modules/
 /frontend/public/assets/live154/*
 !/frontend/public/assets/live154/foe.json
 !/frontend/public/assets/live154/foe-0.webp
+
+# SHR-ART-069: only twelve owner-approved gameplay WebPs and derivative manifest.
+frontend/public/assets/069-adventures/*
+!frontend/public/assets/069-adventures/manifest.json
+!frontend/public/assets/069-adventures/069_01_01_FOREST_HUT.webp
+!frontend/public/assets/069-adventures/069_01_02_SUPPER.webp
+!frontend/public/assets/069-adventures/069_01_03_BUCKLE.webp
+!frontend/public/assets/069-adventures/069_01_04_CELLAR.webp
+!frontend/public/assets/069-adventures/069_01_05_ESCAPE.webp
+!frontend/public/assets/069-adventures/069_01_06_SECRET.webp
+!frontend/public/assets/069-adventures/069_02_01_WELL.webp
+!frontend/public/assets/069-adventures/069_02_02_DEPTH.webp
+!frontend/public/assets/069-adventures/069_02_03_VOICE.webp
+!frontend/public/assets/069-adventures/069_02_04_ROPE.webp
+!frontend/public/assets/069-adventures/069_02_05_SHADOW.webp
+!frontend/public/assets/069-adventures/069_02_06_MEDALLION.webp

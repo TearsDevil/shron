@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.crafting import mastery
-from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163, adventure164, sparks153
+from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163, adventure164, sparks153, adventure_art165
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -261,7 +261,7 @@ def present(char, edge, *, air=None):
             expedition.restore_scene(visible)
             view = expedition.present(char,visible,air=air)
         if edge.get(receipts.KEY):
-            view[receipts.KEY] = edge[receipts.KEY]
+            view[receipts.KEY] = adventure_art165.project_receipt(edge[receipts.KEY])
         return view
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
