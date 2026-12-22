@@ -168,8 +168,17 @@ async def test_all_endings_real_combat_delayed_clues_and_single_reward(pg,final,
     a,b=await asyncio.gather(act(c,h,s,"report_"+expected),act(c,h,s,"report_"+expected))
     assert a.status_code==b.status_code==200,(a.text,b.text)
     result=a.json()
-    assert result["complete"] and result["campaign171"]["complete"]
-    assert result["campaign171"]["progress"]=={"done":12,"total":12}
+    assert result["complete"]  # Chapter IV proper remains finished and rewarded.
+    from app.domains.world import floor174
+    if floor174.enabled():
+        assert not result["campaign171"]["complete"]
+        assert result["campaign171"]["chapter"]["id"]=="smeltery"
+        assert result["campaign171"]["progress"]=={"done":0,"total":11}
+        assert result["campaign171"]["goal"]["id"]=="floor174_brief"
+        assert len([r for r in result["campaign171"]["steps"] if r["id"].startswith("4:s")])==12
+    else:
+        assert result["campaign171"]["complete"]
+        assert result["campaign171"]["progress"]=={"done":12,"total":12}
     async with ss() as db:
         char=await db.get(Character,cid)
         raw=deepcopy(char.narrative)

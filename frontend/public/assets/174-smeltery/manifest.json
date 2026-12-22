@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "sceneId": "smeltery_3",
+  "designSize": [
+    540,
+    960
+  ],
+  "files": [
+    {
+      "file": "bg.webp",
+      "sha256": "bae81933b15d2892ec37129284733311499b49c236bbc02a27f53842540431dd",
+      "bytes": 247866,
+      "width": 756,
+      "height": 1344,
+      "alpha": false
+    },
+    {
+      "file": "forge-cold.webp",
+      "sha256": "69cf54faf05de979d2059081b8f609556dda737c3892fe42e4ed3efd38cd3f92",
+      "bytes": 41188,
+      "width": 360,
+      "height": 480,
+      "alpha": true
+    },
+    {
+      "file": "forge-hot.webp",
+      "sha256": "16f95a09f7f0933a2fc6b62a8fa5a59089d5e2340973de1031d2b87fd05442a8",
+      "bytes": 44446,
+      "width": 360,
+      "height": 480,
+      "alpha": true
+    },
+    {
+      "file": "grindstone.webp",
+      "sha256": "fd3d6c744476f8218581c872fa7ee7744e3f588572d94870774b74bb575c93af",
+      "bytes": 13780,
+      "width": 196,
+      "height": 196,
+      "alpha": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "background",
+      "asset": "bg.webp",
+      "rect": [
+        0,
+        0,
+        540,
+        960
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "depthY": 0,
+      "occludes": false
+    },
+    {
+      "id": "stairs",
+      "asset": "/assets/056/stairs.png",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "rect": [
+        308.5,
+        533,
+        103,
+        92
+      ],
+      "depthY": 625,
+      "occludes": true
+    },
+    {
+      "id": "forge",
+      "asset": "forge-cold.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "rect": [
+        28.0,
+        540,
+        180,
+        240
+      ],
+      "depthY": 780,
+      "occludes": true,
+      "workingAsset": "forge-hot.webp"
+    },
+    {
+      "id": "anvil",
+      "asset": "/assets/059/anvil.png",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "rect": [
+        364.0,
+        665,
+        96,
+        126
+      ],
+      "depthY": 791,
+      "occludes": true
+    },
+    {
+      "id": "grindstone",
+      "asset": "grindstone.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "rect": [
+        369.0,
+        603,
+        98,
+        98
+      ],
+      "depthY": 701,
+      "occludes": true
+    },
+    {
+      "id": "chest",
+      "asset": "/assets/056/chest.png",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "rect": [
+        48.5,
+        776,
+        91,
+        89
+      ],
+      "depthY": 865,
+      "occludes": true,
+      "openAsset": "/assets/056/open.png"
+    },
+    {
+      "id": "lantern",
+      "asset": "/assets/041/lantern.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "rect": [
+        318.0,
+        557,
+        44,
+        55
+      ],
+      "depthY": 612,
+      "occludes": true
+    }
+  ],
+  "lowerPassage": {
+    "room": "butchery_2",
+    "centerBottom": [
+      382,
+      868
+    ],
+    "closedAsset": "/assets/0511/closed.webp",
+    "openAsset": "/assets/0511/descent.webp",
+    "closedSize": [
+      120,
+      88
+    ],
+    "openSize": [
+      120,
+      134
+    ],
+    "obstacle": [
+      [
+        370,
+        805
+      ],
+      [
+        441,
+        827
+      ],
+      [
+        411,
+        868
+      ],
+      [
+        324,
+        840
+      ]
+    ],
+    "waypoint": [
+      315,
+      818
+    ]
+  },
+  "forgeAlignment": {
+    "commonCanvas": [
+      864,
+      1152
+    ],
+    "stoneBottom": 1152,
+    "translationBetweenStates": [
+      0,
+      0
+    ],
+    "physicalScale": [
+      360,
+      480
+    ]
+  },
+  "walkablePolygon": [
+    [
+      292,
+      630
+    ],
+    [
+      358,
+      610
+    ],
+    [
+      403,
+      618
+    ],
+    [
+      440,
+      660
+    ],
+    [
+      478,
+      714
+    ],
+    [
+      485,
+      820
+    ],
+    [
+      450,
+      889
+    ],
+    [
+      152,
+      905
+    ],
+    [
+      55,
+      860
+    ],
+    [
+      45,
+      813
+    ],
+    [
+      66,
+      762
+    ],
+    [
+      166,
+      710
+    ],
+    [
+      230,
+      680
+    ],
+    [
+      268,
+      644
+    ]
+  ],
+  "obstaclePolygons": {
+    "stairs": [
+      [
+        310,
+        590
+      ],
+      [
+        405,
+        590
+      ],
+      [
+        410,
+        616
+      ],
+      [
+        388,
+        635
+      ],
+      [
+        319,
+        626
+      ]
+    ],
+    "forge": [
+      [
+        45,
+        713
+      ],
+      [
+        185,
+        713
+      ],
+      [
+        197,
+        752
+      ],
+      [
+        162,
+        779
+      ],
+      [
+        67,
+        775
+      ]
+    ],
+    "grindstone": [
+      [
+        380,
+        668
+      ],
+      [
+        465,
+        668
+      ],
+      [
+        459,
+        699
+      ],
+      [
+        408,
+        709
+      ],
+      [
+        380,
+        699
+      ]
+    ],
+    "anvil": [
+      [
+        370,
+        757
+      ],
+      [
+        461,
+        757
+      ],
+      [
+        460,
+        782
+      ],
+      [
+        423,
+        793
+      ],
+      [
+        370,
+        786
+      ]
+    ],
+    "chest": [
+      [
+        51,
+        825
+      ],
+      [
+        142,
+        825
+      ],
+      [
+        140,
+        855
+      ],
+      [
+        96,
+        865
+      ],
+      [
+        52,
+        850
+      ]
+    ]
+  },
+  "waypoints": {
+    "stairs": [
+      365,
+      648
+    ],
+    "ledger": [
+      270,
+      668
+    ],
+    "forge": [
+      209,
+      785
+    ],
+    "anvil": [
+      335,
+      786
+    ],
+    "grindstone": [
+      349,
+      716
+    ],
+    "chest": [
+      169,
+      871
+    ],
+    "center": [
+      272,
+      840
+    ]
+  },
+  "edges": [
+    [
+      "stairs",
+      "ledger"
+    ],
+    [
+      "stairs",
+      "grindstone"
+    ],
+    [
+      "ledger",
+      "forge"
+    ],
+    [
+      "ledger",
+      "grindstone"
+    ],
+    [
+      "forge",
+      "center"
+    ],
+    [
+      "forge",
+      "chest"
+    ],
+    [
+      "anvil",
+      "center"
+    ],
+    [
+      "chest",
+      "center"
+    ],
+    [
+      "grindstone",
+      "anvil"
+    ]
+  ],
+  "existingForegroundNote": "Existing stone backdrop, Y-sorted props. Structural side walls outside walkable polygon."
+}

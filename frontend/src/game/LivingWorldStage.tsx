@@ -1,3 +1,5 @@
+import type {SmelteryState174} from "../ui/Smeltery174";
+import "../ui/smeltery174.css";
 import type {ButcheryState172} from "../ui/Butchery172";
 import "../ui/butchery172.css";
 import {HearthSigil171} from "../ui/Campaign171";
@@ -82,11 +84,12 @@ type Props = {
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; campaignElder171?:boolean; label?:string;
   floor172?:ButcheryState172;floorTarget172?:string;onFloorGate172?:()=>void;
+  floor174?:SmelteryState174;floorTarget174?:string;onFloorGate174?:()=>void;forgeEffect174?:number;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const [picked,pick]=React.useState<string>();
   const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
@@ -96,9 +99,12 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
   const butchery=room==="butchery_2";
+  const smeltery=room==="smeltery_3";
   const [lidReady,setLidReady]=React.useState(false);
+  const [forgeHotReady174,setForgeHotReady174]=React.useState(false);
+  React.useEffect(()=>{if(!smeltery)setForgeHotReady174(false)},[smeltery]);
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
-  const layered=done&&!cellar&&!butchery;
+  const layered=done&&!cellar&&!butchery&&!smeltery;
 
   const stove=fire==="prepared" || fire==="damaged" ? fire : "cold";
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
@@ -123,10 +129,13 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
   // owns exact collision polygons and movement endpoints.
   const floorProp=(id:string,label:string,src:string,x:number,y:number,w:number,h:number,action:()=>void,depth=y,disabled=false,scale?:number)=>
     <button type="button" className="fixture floor172-fixture" data-goal-fixture141={id} data-floor172-object={id}
-      data-floor172-target={floorTarget172===id||undefined} aria-label={label}
+      data-floor172-target={floorTarget172===id||undefined} data-floor174-object={(smeltery||id==="lower_hatch174")?id:undefined} data-floor174-target={floorTarget174===id||undefined} aria-label={label}
       disabled={interactionDisabled||disabled} onClick={e=>{e.stopPropagation();action();}}
       style={{...feet([x,y]),width:w/5.4+"%",height:h/9.6+"%",zIndex:depth}}>
-      <img className="floor172-prop" alt="" src={contentAsset147(src)} style={scale?{width:scale+"%",height:scale+"%",left:(100-scale)/2+"%",top:(100-scale)/2+"%"}:undefined} decoding="async"/>
+      <img className="floor172-prop" alt="" src={contentAsset147(src)} data-forge174-replaced={id==="forge174"&&floor174?.restored&&forgeHotReady174||undefined} style={scale?{width:scale+"%",height:scale+"%",left:(100-scale)/2+"%",top:(100-scale)/2+"%"}:undefined} decoding="async"/>
+      {id==="forge174"&&<img className="forge174-hot" alt="" src={contentAsset147("/assets/174-smeltery/forge-hot.webp")}
+        data-show={!!floor174?.restored&&forgeHotReady174} decoding="async" fetchPriority="low" onLoad={()=>setForgeHotReady174(true)} onError={()=>setForgeHotReady174(false)} />}
+      {id==="anvil174"&&<span className="floor174-anvil-hit" aria-hidden="true"/>}
       <img className="floor172-pin" alt="" src="/assets/056/marker.png"/>
       <span className="floor172-object-name" aria-hidden="true">{label}</span>
     </button>;
@@ -144,9 +153,20 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} className={["hearth-scene",layered?"layered":"",butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={contentAsset147(butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
-    {butchery ? <>
+  return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+    <img className="layer" src={contentAsset147(smeltery?"/assets/174-smeltery/bg.webp":butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
+    {smeltery ? <>
+      {floorProp("up3","В Мясницкий погреб","/assets/056/stairs.png",360,625,103,92,()=>move("up3"))}
+      {floor174?.enabled&&<>
+        {floor174.restored&&<span key={forgeEffect174} className={"forge174-glow"+(forgeEffect174?" flare":"")} aria-hidden="true"/>}
+        {floorProp("forge174","Кузнечный горн","/assets/174-smeltery/forge-cold.webp",118,780,180,240,()=>move("floor174:station:forge174"))}
+        {floorProp("grind174","Точильный круг","/assets/174-smeltery/grindstone.webp",418,701,98,98,()=>move("floor174:station:grind174"),701,!floor174.fired)}
+        {floorProp("anvil174","Наковальня","/assets/059/anvil.png",412,791,96,126,()=>move("floor174:station:anvil174"))}
+        {floorProp("chest174","Общий ларь",chestOpen?"/assets/056/open.png":"/assets/056/chest.png",94,865,91,89,()=>{if(!chestOpen)move("floor174:chest");})}
+        <img className="floor172-occluder" src="/assets/041/lantern.webp" alt="" style={{...feet([340,612]),width:44/5.4+"%",height:55/9.6+"%",zIndex:612,transform:"translate(-50%,-100%)"}} decoding="async"/>
+        {floor174.restored&&!!forgeEffect174&&<span key={forgeEffect174} className="forge174-embers is-live" aria-hidden="true"><i/><i/></span>}
+      </>}
+    </> : butchery ? <>
       {floorProp("up2","В Сырую клеть","/assets/056/stairs.png",422,620,87,78,()=>move("up2"))}
       {floor172?.enabled&&<>
         {floorProp("ledger172","Книга","/assets/041/book.webp",251,550,76,76,()=>move("floor172:inspect"),550,false,62)}
@@ -154,6 +174,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         {floorProp("vat172","Кожевенный стол","/assets/059/tanner.png",418,748,140,110,()=>move("floor172:station:vat172"))}
         {floorProp("table172","Разделочный стол","/assets/041/bench.webp",145,769,144,130,()=>move("floor172:station:table172"))}
         {floorProp("chest172","Общий ларь",chestOpen?"/assets/056/open.png":"/assets/056/chest.png",100,846,91,89,()=>{if(!chestOpen)move("floor172:chest");})}
+        {floor174?.enabled&&onFloorGate174&&floorProp("lower_hatch174",floor174.open&&floor174.marked&&floor174.eligible?"В плавильню":"Запечатанный спуск",floor174.open?"/assets/0511/descent.webp":"/assets/0511/closed.webp",382,868,120,floor174.open?134:88,onFloorGate174)}
         <img className="floor172-occluder" src="/assets/041/lantern.webp" alt="" style={{...feet([344,575]),width:44/5.4+"%",height:55/9.6+"%",zIndex:575,transform:"translate(-50%,-100%)"}} decoding="async"/>
       </>}
     </> : cellar ? <>

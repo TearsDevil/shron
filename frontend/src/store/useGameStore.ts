@@ -260,7 +260,8 @@ export const useGameStore = create<GameStore>((set, get) => {
         }else if(msg.type==="ACTIVITY"){
           const m=msg.payload as {id:string;action:string};
           if(m.action==="floor172:unlock")window.dispatchEvent(new Event("shron:floor172:unlock"));
-          const activity=({"floor172:unlock":"Открыл погреб",craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
+          if(m.action==="floor174:unlock"||m.action==="floor174:restore")window.dispatchEvent(new Event("shron:floor174:changed"));
+          const activity=({"floor172:unlock":"Открыл погреб","floor174:unlock":"Открыл плавильню","floor174:restore":"Восстановил горн",craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
           patch(m.id,r=>({...r,activity}));
           later(m.id+":activity",()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
         }else void refresh();

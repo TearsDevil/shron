@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -12,6 +12,7 @@ CHAPTERS = (
     {"id": "ridge", "number": 3, "title": "Сухой Кряж"},
     {"id": "butchery", "number": 2, "title": "Под половицами"},
     {"id": "graveyard", "number": 4, "title": "Железо погоста"},
+    {"id": "smeltery", "number": 4, "title": "Дым старого горна"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -50,6 +51,19 @@ BUTCHERY = (
     ("ledger", "Старая запись", "Прочитана запись в погребе."),
     ("decision", "Судьба записи", "Принято решение о найденной записи."),
     ("reported", "Доклад у очага", "Сведения о погребе переданы Бориславу."),
+)
+SMELTERY = (
+    ("briefed", "Слово Борислава", "Получено поручение исследовать запечатанную плавильню."),
+    ("inspected", "Запечатанный проход", "Осмотрен нижний проход в Мясницком погребе."),
+    ("marked", "Кузнечное клеймо", "Обнаружен знак на запоре и выяснены условия открытия."),
+    ("opened", "Открытый проход", "Подтверждён открытый проход; прежняя общая оплата не повторяется."),
+    ("visited", "Первая ступень", "Совершён первый спуск в Старую плавильню."),
+    ("surveyed", "Холодный горн", "Осмотрена заброшенная кузница."),
+    ("fired", "Дым старого горна", "Подтверждено восстановление горна."),
+    ("produced", "Первое железо", "Выполнена настоящая производственная операция."),
+    ("clue", "Незаконченный клинок", "Осмотрено кузнечное клеймо."),
+    ("decision", "След прошлого", "Принято решение о найденном знаке."),
+    ("reported", "Доклад у очага", "Бориславу переданы сведения о плавильне."),
 )
 WHY = ("Межевой Идол треснул, по долине пошёл Чёрный Мор. "
        "Очаг укрывает выживших; нужно понять, что осталось от прежней защиты долины, "
@@ -236,6 +250,49 @@ def _floor_goal(raw, view, state):
                 "Выбери, как распорядиться найденными сведениями.", "floor172",target="ledger172",map_id="shelter")
 
 
+def _smeltery_goal(raw, view, state):
+    room = view.get("room") or raw.get("room") or "izba"
+    why = "След Ермила привёл к запечатанной кузнице. Нужно узнать, что осталось от дела Хранителей."
+    def step(code, location, target, action, rationale=why):
+        return goal("floor174_"+code,location,action,rationale,"floor174",target=target,map_id="shelter")
+    if not state.get("briefed") or state.get("decision"):
+        if room=="smeltery_3":
+            return step("up","Старая плавильня · лестница","up3","Подняться в Мясницкий погреб")
+        if room=="butchery_2":
+            return step("up","Мясницкий погреб · лестница","up2","Подняться в Сырую клеть")
+        if room=="cellar_1":
+            return step("up","Сырая клеть · лестница","stairs","Подняться в избу")
+        if state.get("decision"):
+            return step("report","Изба · Борислав","elder","Доложить о клейме","Сохрани свой вывод о кузнице и спроси Борислава.")
+        return step("brief","Изба · Борислав","elder","Спросить о плавильне")
+    if room=="izba":
+        return step("down","Изба · люк","hatch_stand","Спуститься в Сырую клеть")
+    if room=="cellar_1":
+        return step("down","Сырая клеть · дверь","rune_door172","Спуститься в Мясницкий погреб")
+    if room=="butchery_2":
+        where="Мясницкий погреб · нижний проход"
+        if not state.get("inspected"):
+            return step("inspect",where,"lower_hatch174","Осмотреть запечатанный проход")
+        if not state.get("marked"):
+            return step("mark",where,"lower_hatch174","Рассмотреть кузнечное клеймо")
+        shared=view.get("smeltery174") or {}
+        if shared.get("open") is False:
+            return step("unlock",where,"lower_hatch174","Проверить материалы для прохода",
+                        "Руду ищи в ближней Топи; гвозди и янтарь есть в находках и у коробейника. Прежние взносы засчитываются.")
+        return step("enter",where,"lower_hatch174","Проверить проход в плавильню","Если проход открыт, спустись ниже.")
+    if not state.get("surveyed"):
+        return step("survey","Старая плавильня · горн","forge174","Осмотреть заброшенную кузницу")
+    if not state.get("fired"):
+        return step("restore","Старая плавильня · горн","forge174","Восстановить горн",
+                    "Узнай, какие припасы нужны. Уже работающий горн повторно разжигать не нужно.")
+    if not state.get("produced"):
+        return step("produce","Старая плавильня · горн","forge174","Выполнить первую выплавку",
+                    "Обработай настоящую руду: используй рецепты горна.")
+    if not state.get("clue"):
+        return step("clue","Старая плавильня · наковальня","anvil174","Осмотреть незаконченный клинок")
+    return step("decide","Старая плавильня · наковальня","anvil174","Решить, что рассказать о клейме")
+
+
 def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=False, biography=()):
     flags = set(st.server_flags)
     legacy = "legacy_prologue_access171" in flags
@@ -418,6 +475,34 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
             if complete:
                 recap += (" Тропа с Кряжа отмечена, свидетели не забыты. "
                           "Доступная основная кампания завершена. Продолжение истории ещё не открыто.")
+        # Epilogue is personal, never inferred from communal room payment.
+        # Retain its known facts after feature disable, without inventing a chapter.
+        found_smeltery=floor174.personal(raw)
+        has_smeltery=bool(raw.get(floor174.KEY))
+        can_smeltery=floor174.eligible(raw)
+        smeltery_enabled=(view.get("smeltery174") or {}).get("enabled", floor174.enabled())
+        if has_smeltery or (can_smeltery and smeltery_enabled and grave_facts and grave_facts["complete"]):
+            smeltery_checks=[bool(found_smeltery.get(key)) for key,_,_ in SMELTERY]
+            steps.extend(_steps(SMELTERY,smeltery_checks,4,prefix="4-floor"))
+            if found_smeltery.get("marked"):
+                clues.append(_clue("Кузнечное клеймо","У прохода найден старый знак мастера."))
+            if found_smeltery.get("clue"):
+                clues.append(_clue("Незаконченный клинок",floor174.CLUE))
+            if found_smeltery.get("decision") in floor174.DECISIONS:
+                label,report=floor174.DECISIONS[found_smeltery["decision"]]
+                decisions.append(_clue("Решение о клейме",label + (". "+report if found_smeltery.get("reported") else "")))
+            if can_smeltery:
+                chapter=5
+                checks=smeltery_checks
+                complete=bool(found_smeltery.get("reported"))
+                active=_smeltery_goal(raw,view,found_smeltery) if smeltery_enabled and not complete else None
+                blocked=None if smeltery_enabled or complete else "Доступ к плавильне временно отключён. Улики и взносы сохранены."
+                recap = recap.replace(" Доступная история завершена; обнаружен запечатанный проход, а не работающий третий этаж.", "")
+                recap += " После расследования Погоста получено личное право исследовать плавильню."
+                if found_smeltery.get("clue"):
+                    recap += " Знак на незавершённом клинке связан со знаком героя."
+                if complete:
+                    recap += " Дым старого горна: расследование завершено. Следующий ярус физически ещё недоступен."
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):

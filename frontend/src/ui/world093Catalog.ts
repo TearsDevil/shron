@@ -84,7 +84,7 @@ export const world093BossArt={
  */
 export const world093TrailLoot:Record<Area,{code:string;name:string}[]> = {
   overgrown_edge:[{code:"dry_branch",name:"Сухой сук"},{code:"bast",name:"Пучок лыка"},{code:"rusty_nails",name:"Ржавые гвозди"}],
-  rotting_marsh:[{code:"bog_amber",name:"Болотный янтарь"},{code:"wolf_sinew",name:"Волчья жила"},{code:"rusty_nails",name:"Ржавые гвозди"}],
+  rotting_marsh:[{code:"marsh_ore",name:"Болотная руда"},{code:"bog_amber",name:"Болотный янтарь"},{code:"wolf_sinew",name:"Волчья жила"},{code:"rusty_nails",name:"Ржавые гвозди"}],
   burnt_graveyard:[{code:"rusty_nails",name:"Ржавые гвозди"},{code:"bone_hook",name:"Костяной крючок"},{code:"bog_amber",name:"Болотный янтарь"}],
   ancient_sanctum:[{code:"bog_amber",name:"Болотный янтарь"},{code:"wolf_sinew",name:"Волчья жила"},{code:"bone_hook",name:"Костяной крючок"}],
 };

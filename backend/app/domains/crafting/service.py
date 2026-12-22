@@ -160,7 +160,7 @@ class CraftingService:
             )
         return {
             "inventory_version": inventory_version(char),
-            "workshop125": workshop125.book(char, snapshot, workbench_level, rooms_map.get("butchery_2")),
+            "workshop125": workshop125.book(char, snapshot, workbench_level, rooms_map.get("butchery_2"), rooms_map.get("smeltery_3")),
             "equipment160": equipment160.book(char, snapshot, workbench_level, db.get_bind().url),
             **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,
@@ -254,6 +254,16 @@ class CraftingService:
             selected = [items_by_id[slot_ids[k]].template_code if slot_ids[k] else None
                         for k in ("BASE", "BINDING", "WORKING_PART")]
             matched = next(((k, r) for k, r, parts in mastery.patterns(snapshot) if parts == selected), None)
+        at_smeltery = (char.narrative or {}).get("room", char.room_location) == "smeltery_3" or char.room_location == "smeltery_3"
+        if at_smeltery:
+            from app.domains.world import floor174
+            if not floor174.can_use_station(char, rooms_map.get("smeltery_3"), "anvil174"):
+                raise HTTPException(409, "Подойди к наковальне в Старой плавильне")
+            if not matched or matched[0] not in workshop125.FLOOR174_ANVIL:
+                raise HTTPException(409, "Эта кузнечная операция недоступна на наковальне")
+            from app.domains.hut.stores import depositable
+            if any(not depositable(items_by_id[uid]) for uid in usage_counts):
+                raise HTTPException(409, "Особую или экипированную вещь нельзя пустить в заготовку")
         recipe_valid = False
         if matched is not None:
             code, recipe = matched
@@ -419,9 +429,14 @@ class CraftingService:
             char.unlocked_recipes = unlocked_list
         if char.onboarding_step == 3 and recipe_code == "knotted_cudgel":
             char.onboarding_step = 4
-        char.room_location = "cellar_1"
-        char.pos_x = 0.34
-        char.pos_y = 0.72
+        if at_smeltery:
+            floor174.mark_production(char)
+            raw = char.narrative or {}
+            char.narrative = {**raw, "revision":raw.get("revision",0)+1}
+        else:
+            char.room_location = "cellar_1"
+            char.pos_x = 0.34
+            char.pos_y = 0.72
         if rarity_code == "MYTHIC":
             from app.domains.world import chronicle158
             await chronicle158.record(db, "craft", [char], f"craft:{char.id}:{recipe_code}")

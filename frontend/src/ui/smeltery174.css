@@ -1,0 +1,48 @@
+.hearth-scene.smeltery174{background:#15130e}
+.smeltery174 .layer{object-fit:fill}
+.smeltery174 .floor172-prop{filter:brightness(.87) drop-shadow(0 3px 4px #0e0805a8)}
+.smeltery174 .floor172-fixture:active .floor172-prop{filter:brightness(1)}
+.smeltery174[data-forge174-lit=true] .floor172-prop{filter:brightness(.97) saturate(.97) drop-shadow(0 3px 4px #0e0805a8)}
+.smeltery174 [data-floor174-object=forge174] .floor172-object-name{bottom:19%;left:56%}
+.smeltery174 [data-floor174-object=grind174] .floor172-object-name{bottom:50%;left:55%}
+.smeltery174 [data-floor174-object=anvil174] .floor172-object-name{bottom:35%;left:50%}
+.smeltery174 [data-floor174-object=chest174] .floor172-object-name{bottom:43%;left:53%}
+.smeltery174 [data-floor174-object=up3] .floor172-object-name{bottom:52%;left:50%}
+.butchery172 [data-floor174-object=lower_hatch174] .floor172-object-name{bottom:36%}
+.smeltery174 .floor172-object-name{max-width:145px;background:#18130fe6;letter-spacing:0;text-shadow:0 1px 2px #0f0903}
+.smeltery174 .floor172-fixture[data-floor174-target=true] .floor172-pin,.butchery172 .floor172-fixture[data-floor174-target=true] .floor172-pin{filter:drop-shadow(0 0 6px #fbc865)}
+.smeltery174 .forge174-glow{position:absolute;left:2%;top:49%;width:76%;height:43%;background:radial-gradient(ellipse at 22% 53%,#f9ae4437,rgba(148,70,0,.06) 53%,transparent 75%);opacity:.9;pointer-events:none;z-index:2}
+.smeltery174 .forge174-embers{position:absolute;pointer-events:none;left:18%;top:67%;width:12%;height:10%;z-index:779}
+.forge174-embers i{position:absolute;bottom:5%;left:35%;width:2px;height:2px;border-radius:100%;background:#ffcd7c;box-shadow:0 0 3px #ff9300;opacity:0}
+.forge174-embers i:nth-child(2){left:58%}
+.forge174-embers.is-live i{animation:forge174Spark 2.4s ease-out 1 both}
+.forge174-embers.is-live i:nth-child(2){animation-delay:.42s}
+@keyframes forge174Spark{0%{opacity:0;transform:translateY(0)}15%{opacity:.85}75%{opacity:.2}100%{opacity:0;transform:translate(-7px,-32px)}}
+.hearth-scene[data-scene-covered=true] .forge174-embers i{animation:none}
+@media(prefers-reduced-motion:reduce){.forge174-embers i{animation:none!important}}
+.floor174-window .ui096-button small{display:block;font-size:12px}
+.floor174-window .floor172-cost li{align-items:flex-start}
+@media(max-width:350px){.smeltery174 .floor172-object-name{font-size:10px}}
+.smeltery174[data-forge174-lit=false] [data-floor174-object=anvil174] .floor172-prop{filter:saturate(.55) brightness(.82) drop-shadow(0 3px 4px #0e0805a8)}
+.smeltery174 .forge174-hot{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:0;filter:brightness(.97) saturate(.97) drop-shadow(0 3px 4px #0e0805a8)}
+.smeltery174 .forge174-hot[data-show=true]{opacity:1}
+.smeltery174 .floor172-prop[data-forge174-replaced=true]{opacity:0}
+.smeltery174 .forge174-glow.flare{animation:forge174Flicker 2s ease-in-out 1}
+@keyframes forge174Flicker{0%,100%{opacity:.9}25%{opacity:.48}37%{opacity:1}56%{opacity:.72}80%{opacity:1}}
+.hearth-scene[data-scene-covered=true] .forge174-glow.flare{animation:none}
+@media(prefers-reduced-motion:reduce){.forge174-glow.flare{animation:none!important}}
+/* Long Russian names must wrap at spaces rather than split mid-word. */
+.floor174-window .floor172-cost li{display:grid;grid-template-columns:minmax(125px,.95fr) minmax(0,1.05fr);gap:9px}
+.floor174-window .floor172-cost li>.goods .goods-label{word-break:normal;overflow-wrap:normal}
+.floor174-window .ui096-heading-actions>.wax-close{position:static;inset:auto;margin:0;flex:none;width:44px;height:44px;min-width:44px;min-height:44px}
+.floor174-window .ui096-heading-copy>h2{word-break:normal;overflow-wrap:normal;text-wrap:balance}
+/* The transparent footer padding is not an obstacle on the room floor.
+   Only actual footer controls intercept touches. */
+.hearth:has(.smeltery174,.butchery172) footer.home{pointer-events:none}
+.hearth:has(.smeltery174,.butchery172) footer.home>button{pointer-events:auto}
+/* Anvil artwork has transparent upper padding higher than its actual working
+   face. Keep art depth sorting but don't let that padding intercept the
+   grindstone just behind it. Its real working face has a >=44px target. */
+.smeltery174 [data-floor174-object=anvil174]{pointer-events:none}
+.smeltery174 [data-floor174-object=anvil174] .floor174-anvil-hit{position:absolute;left:0;right:0;bottom:0;min-height:44px;height:62%;pointer-events:auto}
+.smeltery174 [data-floor174-object=anvil174] .floor172-pin{pointer-events:auto}
