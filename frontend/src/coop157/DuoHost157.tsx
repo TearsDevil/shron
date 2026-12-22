@@ -1,19 +1,61 @@
-import {lazy,Suspense,useEffect,useState} from "react";
+import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
+import {Art157a} from "../art/Art157a";
 import {useGameStore} from "../store/useGameStore";
-import {commandCoop157,hideCoop157,inviteCoop157,isCoopOpen157,refreshCoop157,reopenCoop157,useCoop157,type CoopAction} from "./session";
+import {GameButton,GameMedallion,GameMeter} from "../ui/GameUi096";
+import {TrailContour095,type TrailIconName} from "../ui/TrailIcon095";
+import {commandCoop157,hideCoop157,inviteCoop157,isCoopOpen157,refreshCoop157,reopenCoop157,useCoop157,type CoopAction,type CoopSession,type Hero} from "./session";
 import "./duo.css";
+
 const Stage=lazy(()=>import("./DuoStage157"));
-const labels:Record<CoopAction,string>={accept:"Принять бой",decline:"Отказаться",cancel:"Отозвать зов",attack:"Ударить",defend:"Защищаться",cover:"Прикрыть",distract:"Отвлечь",aid:"Помочь",retreat:"Отступить"};
+const labels:Record<CoopAction,string>={accept:"Принять бой",decline:"Отказаться",cancel:"Отозвать зов",attack:"Удар",defend:"Защита",cover:"Прикрыть",distract:"Отвлечь",aid:"Помочь",retreat:"Отойти"};
 const intents:Record<string,string>={heavy:"Тяжёлый замах",strike:"Быстрый выпад",brace:"Защитная стойка"};
+const endings:Record<CoopSession["status"],string>={active:"",invited:"",victory:"Победа",defeat:"Поражение",retreated:"Отступление",expired:"Бой завершён по таймауту",declined:"Приглашение отклонено",cancelled:"Приглашение отменено"};
+const actionArt:Record<CoopAction,[asset:string,fallback:TrailIconName]>={
+ accept:["15_accept","hand"],decline:["16_decline","close"],cancel:["07_back","back"],
+ attack:["03_blade","blade"],defend:["16_defence_active","hand"],cover:["01_cover","hand"],
+ distract:["07_distract","ear"],aid:["04_bandage","flask"],retreat:["10_retreat_together","back"],
+};
+const emblem=(name:string,fallback?:TrailIconName)=> <Art157a name={name} fallback={fallback?<TrailContour095 name={fallback}/>:null}/>;
+
+function DuoStats({hero:h,mine}:{hero:Hero;mine:boolean}){
+ const status=h.defeated?"Повержен":h.retreated?"Отступил":h.down?"Нужна помощь":undefined;
+ const mark=h.defeated||h.down?"13_partner_down":!h.retreated&&h.hp*2<h.maxHp?"12_partner_wounded":undefined;
+ return <div className="duo157-vitals" aria-label={h.name}>
+  <div className="duo157-hero-name">
+   {mark&&<span className="duo157-emblem" title={status??"Мало здоровья"}>{emblem(mark)}</span>}
+   <b title={h.name}>{h.name}</b>{mine&&<span>Ты</span>}
+  </div>
+  {status?<div className="duo157-hero-status">{status}</div>:<>
+   <GameMeter label="Здоровье" kind="health" value={h.hp} max={h.maxHp}/>
+   <GameMeter label="Силы" kind="energy" value={h.stamina} max={h.maxStamina}/>
+  </>}
+ </div>;
+}
+function DuoIntent({session:s,live}:{session:CoopSession;live:boolean}){
+ const boss=s.foe==="story_gatekeeper";
+ const mark=s.status==="victory"?"19_battle_victory":s.status==="defeat"?"20_battle_defeat":
+  s.status==="retreated"?"10_retreat_together":!live?undefined:
+  s.intent==="heavy"?"17_enemy_rage":s.intent==="brace"?"16_defence_active":"11_enemy_target";
+ return <div className="duo157-intent" data-danger={live&&s.intent==="heavy"||undefined}>
+  {mark&&<span className="duo157-emblem">{emblem(mark)}</span>}
+  <b>{live?(intents[s.intent]??s.intent):endings[s.status]}</b>
+  {live&&<>
+   <span className="duo157-enemy-life" aria-label={`Здоровье противника: ${s.enemyHp} из ${s.enemyMaxHp}`}>{s.enemyHp}/{s.enemyMaxHp}</span>
+   <span className="duo157-round" aria-label={`Раунд ${s.round}`}>Р. {s.round}</span>
+   {boss&&<span className="duo157-phase" aria-label={`Фаза босса ${s.phase}`}>{emblem("18_boss_phase")}<span>{["I","II","III"][s.phase-1]??s.phase}</span></span>}
+  </>}
+ </div>;
+}
+
 export function DuoInvite157({disabled}:{disabled:boolean}){
  const token=useGameStore(s=>s.token), {enabled,peers,session,busy,error}=useCoop157();
  const [open,setOpen]=useState(false);
  useEffect(()=>{if(token)void refreshCoop157(token)},[token]);
  if(!token||!enabled)return null;
  return <section className="duo157-invite">
- <button type="button" data-coop157-invite-open disabled={disabled||busy} onClick={()=>{if(isCoopOpen157(session)){reopenCoop157();return;}setOpen(!open);if(!open)void refreshCoop157(token)}}>Позвать напарника</button>
+ <GameButton icon={emblem("14_invite","hand")} data-coop157-invite-open disabled={disabled||busy} aria-expanded={open} onClick={()=>{if(isCoopOpen157(session)){reopenCoop157();return;}setOpen(!open);if(!open)void refreshCoop157(token)}}>Позвать напарника</GameButton>
  {open&&!isCoopOpen157(session)&&<><p>Поражение может стоить искры. Напарник сам подтверждает участие.</p>
- {peers?.length?peers.map(p=><button type="button" key={p.id} data-coop157-invite={p.id} disabled={disabled||busy} onClick={()=>void inviteCoop157(token,p.id)}>{p.name}</button>):<p>Пока нет доступных напарников.</p>}
+ {peers?.length?peers.map(p=><GameButton icon={emblem("17_partner","hand")} key={p.id} data-coop157-invite={p.id} disabled={disabled||busy} onClick={()=>void inviteCoop157(token,p.id)}>{p.name}</GameButton>):<p>Пока нет доступных напарников.</p>}
  {error&&<p role="alert">{error}</p>}</>}
  </section>;
 }
@@ -21,21 +63,38 @@ export function DuoHost157(){
  const token=useGameStore(s=>s.token);
  const {session,visible,busy,error}=useCoop157();
  const [retreat,setRetreat]=useState(false);
- useEffect(()=>setRetreat(false),[session?.id,session?.round]);
+ useEffect(()=>setRetreat(false),[session?.id,session?.round,visible]);
  if(!token||!session)return null;
- if(!visible)return isCoopOpen157(session)?<button type="button" className="duo157-open" onClick={reopenCoop157}>Совместный бой</button>:null;
+ if(!visible)return isCoopOpen157(session)?<GameButton className="duo157-open" icon={emblem("17_partner","hand")} onClick={reopenCoop157}>Совместный бой</GameButton>:null;
  const pending=session.status==="invited", live=session.status==="active";
- const actions:CoopAction[]=pending?(session.role==="recipient"?["accept","decline"]:["cancel"]): live&&!session.ownReady?session.canAct??[]:[];
+ const actions:CoopAction[]=pending?(session.role==="recipient"?["accept","decline"]:["cancel"]):live&&!session.ownReady?session.canAct??[]:[];
+ const other=session.heroes.find((_,i)=>i!==session.heroIndex);
+ const rescue=!!other?.down&&!other.defeated&&actions.includes("aid");
+ const waiting=!session.partnerOnline||session.ownReady;
+ let prompt:ReactNode=!session.partnerOnline?"Нет связи с напарником.":session.ownReady?"Ход принят. Ждём напарника.":rescue?"Напарника ещё можно спасти.":"Выбери действие.";
+ let promptArt=!session.partnerOnline?"23_disconnect":session.ownReady?"21_wait":rescue?"14_rescue_window":undefined;
+ if(retreat&&actions.includes("retreat")){prompt=<>Нажми «Отойти» снова. <button type="button" className="duo157-cancel" onClick={()=>setRetreat(false)}>Отмена</button></>;promptArt="10_retreat_together";}
  return <section className="duo157" role="dialog" aria-modal="true" aria-label="Совместный бой" data-coop157-status={session.status}>
- <header><span>{session.name}</span><button aria-label="Свернуть" onClick={hideCoop157}>×</button></header>
- {pending?<p>{session.role==="recipient"?"Тебя зовут на помощь.":"Ждём подтверждения напарника."} Поражение может стоить искры.</p>:<>
- <div className="duo157-meters">{session.heroes.map((h,i)=><div key={h.id}><b>{h.name}</b> {i===session.heroIndex?"(ты)":""}<small>{h.defeated?"Повержен":h.down?"Нужна помощь":h.retreated?"Отступил":`Здоровье ${h.hp}/${h.maxHp} · Силы ${h.stamina}/${h.maxStamina}`}</small></div>)}</div>
- <Suspense fallback={<div className="duo157-field"/>}><Stage session={session}/></Suspense>
- <small>{live?`Раунд ${session.round} · ${intents[session.intent]??session.intent} · ${session.enemyHp}/${session.enemyMaxHp}`:({active:"",invited:"",victory:"Победа",defeat:"Поражение",retreated:"Отступление",expired:"Бой завершён по таймауту",declined:"Приглашение отклонено",cancelled:"Приглашение отменено"}[session.status]??"Бой завершён")}</small>
+ <header className="duo157-header"><h2>{session.name}</h2><GameMedallion aria-label="Свернуть" onClick={hideCoop157} icon={emblem("08_close","close")}/></header>
+ {pending?<p className="duo157-letter"><span className="duo157-emblem">{emblem("14_invite","hand")}</span>{session.role==="recipient"?"Тебя зовут на помощь.":"Ждём подтверждения напарника."} Поражение может стоить искры.</p>:<>
+  <div className="duo157-meters">{session.heroes.map((h,i)=><DuoStats key={h.id} hero={h} mine={i===session.heroIndex}/>)}</div>
+  <div className="duo157-theatre">
+   <Suspense fallback={<div className="duo157-field"/>}><Stage session={session}/></Suspense>
+   <DuoIntent session={session} live={live}/>
+  </div>
  </>}
- {live&&<p data-coop157-own-ready={String(session.ownReady)} data-coop157-partner-online={String(session.partnerOnline)}>{!session.partnerOnline?"Связь с напарником прервалась.":session.ownReady?"Ход принят. Ждём напарника.":"Выбери действие."}</p>}
- {error&&<p role="alert">{error} <button type="button" onClick={()=>void refreshCoop157(token,true)}>Сверить бой</button></p>}
- <footer>{actions.map(action=><button type="button" data-coop157-action={action} key={action} disabled={busy} onClick={()=>{if(action==="retreat"&&!retreat){setRetreat(true);return;}void commandCoop157(token,session,action)}}>{action==="retreat"&&retreat?"Подтвердить отступление":labels[action]}</button>)}
- {!pending&&!live&&<button type="button" data-coop157-continue onClick={()=>{hideCoop157();window.dispatchEvent(new Event("shron:duo157-finish"))}}>Продолжить</button>}</footer>
+ {live&&<div className="duo157-note" data-waiting={waiting||undefined} role="status" data-coop157-own-ready={String(session.ownReady)} data-coop157-partner-online={String(session.partnerOnline)}>
+  {promptArt&&<span className="duo157-emblem">{emblem(promptArt)}</span>}<span>{prompt}</span>
+ </div>}
+ {error&&<div className="duo157-error" role="alert">{error} <GameButton onClick={()=>void refreshCoop157(token,true)}>Сверить бой</GameButton></div>}
+ {!!actions.length&&<footer className={live?"duo157-actions":"duo157-letter-actions"} aria-label="Действия в бою">{actions.map(action=>{
+  const [asset,fallback]=action==="aid"&&rescue?["03_rescue","hand"] as const:actionArt[action];
+  const label=action==="aid"&&rescue?"Спасти":labels[action];
+  return <GameButton data-coop157-action={action} key={action} tone={action==="retreat"||action==="decline"?"danger":"quiet"}
+   aria-label={action==="retreat"&&retreat?"Подтвердить отступление":undefined}
+   aria-pressed={action==="retreat"?retreat:undefined} icon={emblem(asset,fallback)} disabled={busy}
+   onClick={()=>{if(action==="retreat"&&!retreat){setRetreat(true);return;}setRetreat(false);void commandCoop157(token,session,action)}}>{label}</GameButton>;
+ })}</footer>}
+ {!pending&&!live&&<footer className="duo157-letter-actions"><GameButton data-coop157-continue icon={emblem("07_back","back")} onClick={()=>{hideCoop157();window.dispatchEvent(new Event("shron:duo157-finish"))}}>Продолжить</GameButton></footer>}
  </section>;
 }

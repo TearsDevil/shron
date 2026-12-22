@@ -26,7 +26,7 @@ import {scene} from "../audio/mixer";
 import "../combat061/combat.css";
 import "./mire.css";
 import {StoryScene095} from "../ui/StoryScene095";
-import {TravelIcon} from "../ui/TrailIcon095";
+import {TravelIcon,travelVerb,type TrailIconName} from "../ui/TrailIcon095";
 import {ChapterDialogue145,ChapterGoal145,ChapterNotes145,ChapterPreparation145} from "./MireChapter145";
 
 
@@ -77,23 +77,12 @@ function StorySignal({pulse}:{pulse:StoryPulse}){
  </aside>;
 }
 const actions:ActionId[]=["attack","heavy","guard","dodge","use","retreat"];
-const trailArt:Record<string,string>={
- investigate:"/assets/060/mire-strap-art022.webp",resume:"/assets/042/tracks.webp",
- follow:"/assets/042/tracks.webp",read_tracks:"/assets/042/tracks.webp",inspect_patrol:"/assets/042/marsh.webp",
- track_hunter:"/assets/042/tracks.webp",use_torch:"/assets/042/candle.webp",
- read_marks:"/assets/042/palisade.webp",examine_order:"/assets/055/crest.png",
- discover:"/assets/042/palisade.webp",hail_keeper:"/assets/055/crest.png",
- home:"/assets/042/door.webp",cancel:"/assets/042/door.webp",burn:"/assets/042/ashes.webp",
- restore:"/assets/042/logs.webp",secret:"/assets/055/starosta_key.png",
- claim:trophyArt,report:trophyArt,
-};
-const routeEnemies:Record<string,EnemyArtId>={approach_bolotnik:"bog_wraith",listen_mavka:"mavka",
- probe_silt:"pilot_leech",prepare_boss:"gatekeeper"};
-const trailActionArt=(id:string)=>routeEnemies[id]?enemyFrame(routeEnemies[id],"idle").url:trailArt[id]??"/assets/042/marsh.webp";
+const mireIcons:Partial<Record<string,TrailIconName>>={follow:"road",resume:"road",investigate:"hand",inspect_patrol:"eye",read_tracks:"eye",read_marks:"note",examine_order:"note",use_torch:"fire",listen_mavka:"ear",fight:"blade",prepare_boss:"blade",home:"home",cancel:"back",burn:"fire",claim:"hand",report:"note"};
+function mireIcon(id:string,label:string){return mireIcons[id]??travelVerb(id,label);}
 function ChoiceButtons({choices,busy,send}:{choices:Choice[];busy:boolean;send:(action:string)=>void}){
  return <div className="mire063-actions" aria-label="Следующий ход">{choices.map(c=><button key={c.id} type="button"
   className="mire-step" data-choice={c.id} data-leave={c.id==="home"||c.id==="cancel"||undefined} disabled={busy} onClick={()=>send(c.id)}>
-  <span className="mire-step-mark" aria-hidden="true"><img src={trailActionArt(c.id)} alt="" decoding="async"/></span>
+  <span className="mire-step-mark" aria-hidden="true"><TravelIcon name={mireIcon(c.id,c.label)}/></span>
   <span>{c.label}</span><i aria-hidden="true"/>
  </button>)}</div>;
 }
@@ -276,7 +265,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy}/>
   <StoryScene095 key={story.episode+":"+story.status} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
    note={!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
-   remains={remains&&<JourneyRemains155Chapter data={remains} revision={story.revision} busy={blocked} send={send}/>}
+   remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
    outcome={result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective}/>)}
@@ -313,7 +302,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     {!!story.chapter145?.prepared?.length&&<ChapterPreparation145 notes={story.chapter145.prepared}/>}
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
     {voices?.(story.revision)}
-   {remains&&<JourneyRemains155Chapter data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
+   {remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    </div>:
   story&&<div className="mire-book">
    <header key={story.episode+":"+story.status} className="mire-cover" style={{"--mire-cover":`url("${cover}")`} as CSSProperties}>
@@ -326,7 +315,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     <BattleReceipt153 region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective}/>)}
    <Goal story={story} pulse={pulse} hideNote={!!result}/>
-   {remains&&<JourneyRemains155Chapter data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
+   {remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    {!!story.recoverySeconds&&<p role="status">Рана заживает · {story.recoverySeconds} с на момент проверки.</p>}
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:
     <a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>)}

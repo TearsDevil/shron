@@ -173,3 +173,8 @@
  font:600 11px/1.2 system-ui,sans-serif;cursor:pointer;
 }
 .story095-read-full svg{height:16px;width:16px}
+
+.story095-stage .story095-medal .trail157a-art{inline-size:30px;block-size:30px}
+.story095-stage .story095-read-full .trail157a-art{inline-size:20px;block-size:20px}
+.story095-stage .story095-dock :is(.story095-art,.mire-step-mark) .trail157a-art{inline-size:28px;block-size:28px}
+.story095-stage .story095-dock :is(.story095-art,.mire-step-mark) .trail157a-art>img{inline-size:100%;block-size:100%}

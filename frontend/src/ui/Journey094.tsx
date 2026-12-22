@@ -14,7 +14,7 @@ import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
 import {Skirmish098} from "./Skirmish098";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import type {BattleReceipt153 as FightReceipt,LifeOutcome153} from "../sparks153/battleReceipt";
-import {JourneyRemains155,type JourneyRemains155Data} from "./JourneyRemains155";
+import {JourneyRemains155,remainsTerrain157a,type JourneyRemains155Data} from "./JourneyRemains155";
 import "./journey094.css";
 
 export type JourneyEdge={
@@ -107,7 +107,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      <span className="travel094-medallion" aria-hidden="true"><TravelIcon name={icon}/></span>
      <span className="travel095-action-copy"><strong>{label}</strong>
        {(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
-         {cost>0&&<b aria-label={cost+" сил"}>◆ {cost} сил</b>}
+         {cost>0&&<b aria-label={cost+" сил"}>{cost} сил</b>}
          {entries.map(([code,qty])=><b key={code} className="travel095-cost-item"><Goods code={code}/> ×{qty}</b>)}
          {requirements?.map(tool=><b key={tool}>{tool}</b>)}
          {disabled&&<span>{readable(disabled)}</span>}
@@ -152,9 +152,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
-     {remains155&&showRemains&&<JourneyRemains155 data={remains155} onHide={()=>foldRemains(revision)} actions={<>
-       {action("expedition.remains.search","Обыскать останки","eye",0,{},undefined,undefined,true)}
-       {action("expedition.remains.pass","Пройти мимо","road")}
+     {remains155&&showRemains&&<JourneyRemains155 data={remains155} terrain={e.mire?"swamp":remainsTerrain157a(e.regionId)} onHide={()=>foldRemains(revision)} actions={<>
+       {action("expedition.remains.search","Обыскать останки","hand",0,{},undefined,undefined,true)}
+       {action("expedition.remains.pass","Пройти мимо","back")}
      </>}/>}
    </div>
    <div className="travel094-deck">

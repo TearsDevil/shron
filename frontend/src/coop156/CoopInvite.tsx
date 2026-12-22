@@ -4,7 +4,8 @@ import {residentPreset} from "../community152/presence";
 import {MapResidents} from "../community154/MapResidents";
 import {activityLabel154} from "../community154/presence";
 import {useGameStore} from "../store/useGameStore";
-import {TravelIcon} from "../ui/TrailIcon095";
+import {Art157a} from "../art/Art157a";
+import {TrailContour095} from "../ui/TrailIcon095";
 import {inviteCoop156,isCoopOpen156,refreshCoop156,useCoop156} from "./session";
 
 export function CoopInvite156({targetId,regionId,onInvited}:{targetId:string;regionId:string;onInvited?:()=>void}) {
@@ -20,7 +21,7 @@ export function CoopInvite156({targetId,regionId,onInvited}:{targetId:string;reg
     report(undefined);
     if(await inviteCoop156(token,targetId,regionId))onInvited?.();
     else report(useCoop156.getState().error??"Приглашение не удалось отправить.");
-   }}><TravelIcon name="road"/> Позвать в вылазку</button>
+   }}><Art157a className="coop156-entry-icon" name="14_invite" fallback={<TrailContour095 name="note"/>}/> Позвать в вылазку</button>
   {error&&<p role="alert">{error}</p>}
  </div>;
 }

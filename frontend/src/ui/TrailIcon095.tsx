@@ -1,3 +1,6 @@
+import type {ReactNode} from "react";
+import {Art157a} from "../art/Art157a";
+
 const paths={
  road:"M4 20l5-7 5-2 5-7M10 20l3-4 5-2 4-5M4 7l4-3 3 2",
  bag:"M8 5h8l-1 5 5 7v4H4v-4l5-7-1-5zm1 5h6M10 15h4",
@@ -15,17 +18,26 @@ const paths={
 } as const;
 
 export type TrailIconName=keyof typeof paths;
-export function TravelIcon({name}:{name:TrailIconName}){
+const art = {road:"01_road", bag:"02_bag", blade:"03_blade", home:"04_home", fire:"05_fire", eye:"06_eye", back:"07_back", close:"08_close", map:"09_map", note:"10_note", hand:"11_hand", ear:"12_ear", flask:"13_flask"} as const satisfies Record<TrailIconName,string>;
+export function TrailContour095({name}:{name:TrailIconName}){
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
+}
+export function TravelIcon({name,fallback}:{name:TrailIconName;fallback?:ReactNode}){
+ return <Art157a name={art[name]} className="trail157a-art" fallback={fallback??<TrailContour095 name={name}/>}/>;
 }
 
 export function travelVerb(id:string,label:string):TrailIconName{
- if(id==="mire:light"||/подсвет|пламя|факел|фонар|поджечь/.test(label.toLowerCase()))return "fire";
- if(id==="mire:retreat"||/отступ|обойти|оставить/.test(label.toLowerCase()))return "back";
- if(id==="mire:listen"||/прислуш|слушать/.test(label.toLowerCase()))return "ear";
- if(/срубить|удар|разрубить|перерезать/.test(label.toLowerCase()))return "blade";
- if(/выпить|осушить|отвар|настой/.test(label.toLowerCase()))return "flask";
- if(/снять|вытащ|поднять|собрать|обыскать|потянуть/.test(label.toLowerCase()))return "hand";
- if(/идти|перейти|спуститься|подойти/.test(label.toLowerCase()))return "road";
+ const words=label.toLowerCase();
+ if(id==="mire:light"||/подсвет|пламя|факел|фонар|поджечь/.test(words))return "fire";
+ if(id==="mire:retreat"||/отступ|обойти|оставить|пройти мимо|отказ|вернуться назад/.test(words))return "back";
+ if(id==="mire:listen"||/прислуш|слушать|шёпот/.test(words))return "ear";
+ if(/срубить|удар|разрубить|перерезать|атаковать|напасть|оружием/.test(words))return "blade";
+ if(/выпить|осушить|отвар|настой|эликсир/.test(words))return "flask";
+ if(/записк|письм|обет|прочитать|пометк|прочесть/.test(words))return "note";
+ if(/карт[ауе]|начертить/.test(words))return "map";
+ if(/снять|вытащить|поднять|собрать|обыскать|потянуть|взять|помочь|передать|подать|протянуть/.test(words))return "hand";
+ if(/припас|рюкзак|поклаж|вещмешок|мешок/.test(words))return "bag";
+ if(/домой|в избу|в схрон/.test(words))return "home";
+ if(/идти|перейти|спуститься|подойти|пройти/.test(words))return "road";
  return "eye";
 }
