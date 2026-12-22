@@ -1,6 +1,6 @@
 from __future__ import annotations
 import random
-from . import equipment160, mastery, workshop125, ridge_gear163
+from . import equipment160, mastery, workshop125, ridge_gear163, economy167
 import uuid
 from collections import Counter
 from typing import Any
@@ -448,7 +448,7 @@ class CraftingService:
             "item": serialize_item(crafted_item),
         }
     @staticmethod
-    async def salvage_item(db: AsyncSession, user_id: uuid.UUID, item_id: uuid.UUID) -> dict[str, Any]:
+    async def salvage_item(db: AsyncSession, user_id: uuid.UUID, item_id: uuid.UUID, *, version=None, confirm_valuable=False) -> dict[str, Any]:
         char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
         cellar = rooms_map.get("cellar_1")
         if cellar is None or not cellar.is_unlocked:
@@ -469,8 +469,13 @@ class CraftingService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала снимите вещь с персонажа перед разбором",
             )
-        if equipment160.is_protected(target) or ridge_gear163.protected(target):
+        policy = economy167.salvage_policy(target)
+        if policy == "protected":
             raise HTTPException(409, "Уникальную или однажды найденную вещь нельзя разобрать")
+        if policy == "valuable" and (not confirm_valuable or version is None):
+            raise HTTPException(409, "Подтверди разбор ценной вещи по свежей книге рецептов")
+        if version is not None and inventory_version(char) != version:
+            raise HTTPException(409, "Сумка изменилась. Обнови книгу рецептов")
         snapshot = game_data_manager.current
         salvage_cfg = snapshot.balance.crafting.salvage
         fail_cfg = snapshot.balance.crafting.failed_craft

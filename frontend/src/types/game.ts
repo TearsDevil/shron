@@ -43,6 +43,7 @@ export interface InventoryItem {
   equipped_slot: string | null;
   equip_slot?: string | null;
   expedition_item?: boolean;
+  salvage_policy?: "ordinary"|"valuable"|"protected";
   repair_cost?: Record<string,number>;
   durability: number;
   max_durability: number;

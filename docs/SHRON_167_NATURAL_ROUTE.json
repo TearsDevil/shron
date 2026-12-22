@@ -1,0 +1,405 @@
+{
+  "commands": 508,
+  "trips": 30,
+  "restSeconds": 23120,
+  "crafted": [
+    {
+      "code": "knotted_cudgel",
+      "quality": 26,
+      "durability": 21
+    },
+    {
+      "code": "bast_lapti",
+      "quality": 48,
+      "durability": 45
+    },
+    {
+      "code": "field_wrap",
+      "quality": 36,
+      "durability": 8
+    },
+    {
+      "code": "field_wrap",
+      "quality": 28,
+      "durability": 8
+    },
+    {
+      "code": "field_wrap",
+      "quality": 25,
+      "durability": 8
+    },
+    {
+      "code": "160_grip_club",
+      "quality": 57,
+      "durability": 48,
+      "rarity": "UNCOMMON"
+    },
+    {
+      "code": "forest_snare",
+      "quality": 47,
+      "durability": 40
+    },
+    {
+      "code": "bast_lapti",
+      "quality": 48,
+      "durability": 45
+    },
+    {
+      "code": "hide_coat",
+      "quality": 54,
+      "durability": 38
+    },
+    {
+      "code": "bark_buckler",
+      "quality": 64,
+      "durability": 70
+    },
+    {
+      "code": "hunter_spear",
+      "quality": 71,
+      "durability": 48
+    },
+    {
+      "code": "160_firm_lapti",
+      "quality": 65,
+      "durability": 60,
+      "rarity": "UNCOMMON"
+    }
+  ],
+  "battles": [
+    {
+      "boss": false,
+      "status": "aftermath",
+      "phases": []
+    },
+    {
+      "boss": true,
+      "status": "decision",
+      "phases": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "hunts": [
+    {
+      "status": "victory",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "where": "after_training",
+      "hp": 100,
+      "stamina": 100,
+      "gear": [
+        [
+          "knotted_cudgel",
+          35,
+          35
+        ]
+      ],
+      "inventory": 1
+    },
+    {
+      "where": "armor_requirements",
+      "workbench": 1,
+      "jobs": [
+        {
+          "id": "tanner",
+          "name": "Кожевник",
+          "rank": 4,
+          "xp": 50,
+          "target": 56,
+          "next": "Болотные сапоги · ур. 5"
+        },
+        {
+          "id": "hunter",
+          "name": "Охотник",
+          "rank": 4,
+          "xp": 50,
+          "target": 56,
+          "next": "Качество +1"
+        }
+      ],
+      "stock": {
+        "rawhide_strap": 9,
+        "wolf_sinew": 13,
+        "bast": 9,
+        "dry_branch": 10,
+        "rusty_nails": 12,
+        "hazel_rod": 2,
+        "wolf_fang": 12,
+        "bog_oak": 9,
+        "rags": 2
+      },
+      "trips": 25
+    },
+    {
+      "where": "armor_equipped",
+      "trips": 25,
+      "gear": [
+        [
+          "forest_snare",
+          20,
+          40
+        ],
+        [
+          "bark_buckler",
+          70,
+          70
+        ],
+        [
+          "bast_lapti",
+          45,
+          45
+        ],
+        [
+          "hide_coat",
+          38,
+          38
+        ],
+        [
+          "hunter_spear",
+          48,
+          48
+        ]
+      ]
+    },
+    {
+      "where": "prepared",
+      "hp": 100,
+      "stamina": 100,
+      "gear": [
+        [
+          "forest_snare",
+          20,
+          40
+        ],
+        [
+          "bark_buckler",
+          70,
+          70
+        ],
+        [
+          "bast_lapti",
+          45,
+          45
+        ],
+        [
+          "hide_coat",
+          38,
+          38
+        ],
+        [
+          "hunter_spear",
+          48,
+          48
+        ]
+      ],
+      "inventory": 23
+    },
+    {
+      "where": "bog_wraith",
+      "status": "aftermath",
+      "commands": 10,
+      "phases": [],
+      "vitals": {
+        "hp": 83,
+        "maxHp": 100,
+        "stamina": 24,
+        "maxStamina": 100
+      }
+    },
+    {
+      "where": "weakness",
+      "knowledge": "Гатейник: быстрый укол проходит сбоку, пока страж держит корневую палицу поперёк; тяжёлый удар может вызвать ответ.",
+      "clues": [
+        "clue_starosta_pile_found",
+        "patrol_track",
+        "sluice_marks"
+      ],
+      "optional": [
+        "hidden_order",
+        "keeper_guard_notes"
+      ]
+    },
+    {
+      "where": "maintain",
+      "code": "forest_snare",
+      "before": 20,
+      "after": 40
+    },
+    {
+      "where": "maintain",
+      "code": "bark_buckler",
+      "before": 56,
+      "after": 70
+    },
+    {
+      "where": "maintain",
+      "code": "hide_coat",
+      "before": 31,
+      "after": 38
+    },
+    {
+      "where": "maintain",
+      "code": "hunter_spear",
+      "before": 25,
+      "after": 48
+    },
+    {
+      "where": "maintain",
+      "code": "bast_lapti",
+      "before": 36,
+      "after": 45
+    },
+    {
+      "where": "boss_preparation",
+      "rags": 1,
+      "trips": 25,
+      "supplies": 3,
+      "gear": [
+        [
+          "forest_snare",
+          40,
+          40
+        ],
+        [
+          "bark_buckler",
+          70,
+          70
+        ],
+        [
+          "hide_coat",
+          38,
+          38
+        ],
+        [
+          "hunter_spear",
+          48,
+          48
+        ],
+        [
+          "bast_lapti",
+          45,
+          45
+        ]
+      ],
+      "knowledge": "Насечки: пока палица выставлена поперёк груди, полезнее быстрый колющий удар сбоку.",
+      "warnings": []
+    },
+    {
+      "where": "gatekeeper",
+      "status": "decision",
+      "commands": 14,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "vitals": {
+        "hp": 42,
+        "maxHp": 100,
+        "stamina": 15,
+        "maxStamina": 100
+      }
+    },
+    {
+      "where": "first_boss_reported",
+      "hp": 42,
+      "stamina": 15,
+      "gear": [
+        [
+          "forest_snare",
+          40,
+          40
+        ],
+        [
+          "bark_buckler",
+          41,
+          70
+        ],
+        [
+          "hide_coat",
+          23,
+          38
+        ],
+        [
+          "hunter_spear",
+          15,
+          48
+        ],
+        [
+          "bast_lapti",
+          27,
+          45
+        ]
+      ],
+      "inventory": 25
+    },
+    {
+      "where": "hunt",
+      "status": "victory",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "where": "equipped_variant_after_hunt",
+      "hp": 53,
+      "stamina": 52,
+      "gear": [
+        [
+          "forest_snare",
+          6,
+          40
+        ],
+        [
+          "bark_buckler",
+          0,
+          70
+        ],
+        [
+          "hide_coat",
+          0,
+          38
+        ],
+        [
+          "hunter_spear",
+          0,
+          48
+        ],
+        [
+          "bast_lapti",
+          60,
+          60
+        ]
+      ],
+      "inventory": 27
+    },
+    {
+      "where": "repeat_hunt_after_variant",
+      "status": "defeat",
+      "receipt": {
+        "loot": []
+      }
+    }
+  ],
+  "errors": []
+}

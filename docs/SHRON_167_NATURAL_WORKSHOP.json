@@ -1,0 +1,139 @@
+{
+  "checks": [
+    {
+      "name": "naturally_earned_stock",
+      "stock": {
+        "bark_buckler": 1,
+        "bast": 2,
+        "bast_lapti": 3,
+        "bog_amber": 1,
+        "bog_oak": 12,
+        "bone_hook": 13,
+        "dry_branch": 10,
+        "field_wrap": 3,
+        "forest_snare": 1,
+        "hazel_rod": 3,
+        "hide_coat": 1,
+        "hunter_spear": 1,
+        "knotted_cudgel": 3,
+        "marsh_slime": 1,
+        "mire_gatekeeper_sign": 1,
+        "rags": 2,
+        "rawhide_strap": 10,
+        "rusty_nails": 14,
+        "wild_game": 17,
+        "wolf_fang": 19,
+        "wolf_sinew": 14
+      },
+      "gear": [
+        [
+          "forest_snare",
+          6,
+          40,
+          "COMMON"
+        ],
+        [
+          "bark_buckler",
+          0,
+          70,
+          "COMMON"
+        ],
+        [
+          "hide_coat",
+          0,
+          38,
+          "COMMON"
+        ],
+        [
+          "hunter_spear",
+          0,
+          48,
+          "FINE"
+        ],
+        [
+          "bast_lapti",
+          23,
+          60,
+          "FINE"
+        ]
+      ]
+    },
+    {
+      "name": "equipped_salvage_rejected",
+      "code": "forest_snare",
+      "status": 400
+    },
+    {
+      "name": "valuable_salvage_unconfirmed_not_sampled",
+      "reason": "Natural route carried no spare valuable gear; checked by isolated tests separately."
+    },
+    {
+      "name": "real_repair_once",
+      "code": "forest_snare",
+      "durabilityBefore": 6,
+      "durabilityAfter": 40,
+      "quote": {
+        "bast": 1,
+        "hazel_rod": 1
+      },
+      "delta": {
+        "bast": -1,
+        "hazel_rod": -1
+      },
+      "replay": 409
+    },
+    {
+      "name": "craft_replay",
+      "code": "knotted_cudgel",
+      "outcome": "SUCCESS",
+      "delta": {
+        "bast": -1,
+        "dry_branch": -1,
+        "knotted_cudgel": 1
+      },
+      "replay": 409
+    },
+    {
+      "name": "salvage_and_concurrent_replay",
+      "code": "knotted_cudgel",
+      "component": true,
+      "delta": {
+        "dry_branch": 1,
+        "knotted_cudgel": -1
+      },
+      "statuses": [
+        409,
+        200
+      ],
+      "third": 409
+    },
+    {
+      "name": "craft_replay",
+      "code": "knotted_cudgel",
+      "outcome": "SUCCESS",
+      "delta": {
+        "bast": -1,
+        "dry_branch": -1,
+        "knotted_cudgel": 1
+      },
+      "replay": 409
+    },
+    {
+      "name": "normal_salvage_replay",
+      "code": "knotted_cudgel",
+      "delta": {
+        "knotted_cudgel": -1,
+        "wood_chips": 1
+      },
+      "replay": 404
+    },
+    {
+      "name": "completed_story_report_replay",
+      "status": 409,
+      "trophy": "granted",
+      "story": "complete"
+    }
+  ],
+  "errors": [],
+  "extraTrips": 1
+}

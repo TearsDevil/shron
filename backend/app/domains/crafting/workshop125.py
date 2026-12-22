@@ -80,8 +80,8 @@ def patch_plan(char, item, cfg):
 
 
 def recovered_component(item, cfg):
-    from . import equipment160
-    if equipment160.is_variant(item):
+    from . import equipment160, economy167
+    if economy167.salvage_policy(item) == "protected" or equipment160.is_variant(item):
         return None  # fixed variants use the bounded scrap-only path
     recipe = cfg.recipes_riddles.recipes.get(item.template_code)
     if item.category not in GEAR or item.equipped_slot or item.quantity != 1 or not recipe:

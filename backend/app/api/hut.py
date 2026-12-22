@@ -109,6 +109,8 @@ async def contribute(body: CommunityRequest, user_id: uuid.UUID = UserId, db: As
 
 class PeddlerRequest(BaseModel):
     template_code: str = Field(max_length=64)
+    expected_day: int | None = Field(default=None, ge=0)
+    expected_stock: int | None = Field(default=None, ge=1)
 
 
 @router.post("/peddler/trade")
@@ -121,22 +123,43 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     from app.domains.world import hunt087, ridge067
     if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087)):
         raise HTTPException(409,"Сначала вернись из вылазки")
-    if phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
+    if not hut or char.hut_id != hut.id or phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
         raise HTTPException(409, "Коробейник торгует днём после обучения")
     stock = dict(hut.peddler_stock)
     offer = stock.get(body.template_code)
     if not offer or offer["stock"] < 1:
         raise HTTPException(409, "Товар закончился")
-    payment = await db.scalar(select(Item).where(
-        Item.owner_char_id == char.id,
-        Item.template_code == offer["price_code"],
-        Item.category == ItemCategory.RESOURCE,
-    ))
-    if payment is None or payment.quantity < offer["price_qty"]:
-        raise HTTPException(400, "Не хватает сырья для обмена")
-    payment.quantity -= offer["price_qty"]
-    if payment.quantity == 0:
-        await db.delete(payment)
+    # A quote is tied to the current day and shared offer count. An identical
+    # retry after commit cannot buy a second unit, even if payment remains.
+    if body.expected_day != day or body.expected_stock != offer["stock"]:
+        raise HTTPException(409, "Предложение изменилось. Обнови лавку")
+    if body.template_code.startswith("riddle_"):
+        riddle = game_data_manager.current.get_riddle(body.template_code)
+        if not riddle:
+            raise HTTPException(409, "Для этой бересты нет чертежа")
+        known = riddle.unlocks_recipe_code in (char.unlocked_recipes or [])
+        held = await db.scalar(select(Item.id).where(Item.owner_char_id == char.id,
+                               Item.template_code == body.template_code, Item.category == ItemCategory.RIDDLE,
+                               Item.quantity > 0).limit(1))
+        if known or held:
+            raise HTTPException(409, "Эта береста уже у тебя или рецепт изучен")
+    from app.domains.hut.stores import depositable
+    payments = (await db.scalars(select(Item).where(
+        Item.owner_char_id == char.id, Item.hut_id == hut.id,
+        Item.template_code == offer["price_code"], Item.category == ItemCategory.RESOURCE,
+        Item.quantity > 0).order_by(Item.id).with_for_update())).all()
+    usable = [item for item in payments if depositable(item)]
+    remaining = offer["price_qty"]
+    if sum(item.quantity for item in usable) < remaining:
+        raise HTTPException(400, "Не хватает обычного сырья для обмена")
+    for payment in usable:
+        take = min(remaining, payment.quantity)
+        payment.quantity -= take
+        remaining -= take
+        if payment.quantity == 0:
+            await db.delete(payment)
+        if not remaining:
+            break
     stock[body.template_code] = {**offer, "stock": offer["stock"] - 1}
     hut.peddler_stock = stock
     await grant_item_to_character(

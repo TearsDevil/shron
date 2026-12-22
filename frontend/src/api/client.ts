@@ -72,8 +72,8 @@ export const gameApi = {
   firstCraft: (token: string) => onboarding<{ item_name: string }>("first-craft", token),
   contributeCommunity: (token: string, target: "DOOR" | "BUTCHERY") =>
     onboarding<{ completion_text: string }>("contribute", token, { target }),
-  trade: (token: string, template_code: string) =>
-    request<Mutation<{ message: string }>>("/hut/peddler/trade", token, { template_code }),
+  trade: (token: string, template_code: string, expected_day: number, expected_stock: number) =>
+    request<Mutation<{ message: string }>>("/hut/peddler/trade", token, { template_code, expected_day, expected_stock }),
   nightDuty: (token: string, duty: NightDuty) =>
     request<Mutation<{ duty_label: string }>>("/night/duty", token, { duty }),
   tunnel: (token: string, action: TunnelAction) =>
@@ -84,8 +84,8 @@ export const gameApi = {
     request<Mutation<{ chronicle_pages: string[] }>>("/night/raid", token, { boss_code, participant_char_ids }),
   getCraftingBook: (token: string, signal?:AbortSignal) => request<CraftingBook>("/crafting/book", token, undefined, signal),
   craftItem: (token: string, body: CraftRequest) => request<Mutation<CraftResult>>("/crafting/craft", token, body),
-  salvageItem: (token: string, item_id: string, component=false, version?:string) =>
-    request<Mutation<{recovered_component?:{name:string}}>>("/crafting/salvage", token, { item_id,component,version }),
+  salvageItem: (token: string, item_id: string, component=false, version?:string, confirm_valuable=false) =>
+    request<Mutation<{recovered_component?:{name:string}}>>("/crafting/salvage", token, { item_id,component,version,confirm_valuable }),
   prepareProvisions: (token:string, recipe_id:string, version:string) =>
     request<Mutation<{items:InventoryItem[]}>>("/crafting/provisions",token,{recipe_id,version}),
   transcribeRiddle: (token: string, recipe_code: string) =>

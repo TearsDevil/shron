@@ -39,9 +39,9 @@ async def check():
             db.add(Item(owner_char_id=ids[0], hut_id=hut_id, template_code="dry_branch",
                         category=ItemCategory.RESOURCE, quantity=4))
             await db.commit()
-        with patch("app.api.hut.compute_msk_cycle", return_value=(HutPhase.DAY, 12, "")):
+        with patch("app.api.hut.compute_msk_cycle", return_value=(HutPhase.DAY, 12, "")), patch("app.domains.hut.service.compute_msk_cycle", return_value=(HutPhase.DAY, 12, "")):
             exchange = await client.post("/hut/peddler/trade", headers=headers(players[0]),
-                                         json={"template_code": "rusty_nails"})
+                                         json={"template_code": "rusty_nails", "expected_day": 12, "expected_stock": 6})
             exchange.raise_for_status()
             snapshot = exchange.json()["snapshot"]
             assert snapshot["hut"]["peddler_stock"]["rusty_nails"]["stock"] == 5

@@ -94,14 +94,20 @@ async def test_variants_and_single_treatment(test_client, monkeypatch):
         assert gear.equipped_slot == "MAIN_HAND"
         gear.durability -= 3
         await db.commit()
+    # SHR-DEV-167: three points of wear cost only the remaining single bast.
+    assert (await act("maintain")).status_code == 200
+    async with sessions() as db:
+        gear=await db.get(Item,uuid.UUID(uid))
+        assert gear.durability == gear.max_durability
+        assert not await db.get(Item,uuid.UUID(ids["bast"]))
+        gear.durability=1
+        await db.commit()
     assert (await act("maintain")).status_code == 409
     async with sessions() as db:
         gear=await db.get(Item,uuid.UUID(uid))
-        assert gear.durability == gear.max_durability-3
-        bast=await db.get(Item,uuid.UUID(ids["bast"]))
-        assert bast.quantity==1
-        bast.quantity+=1
-        db.add(Item(owner_char_id=cid,hut_id=gear.hut_id,category=ItemCategory.RESOURCE,template_code="dry_branch",quantity=2))
+        assert gear.durability==1
+        for code in ("dry_branch","bast"):
+            db.add(Item(owner_char_id=cid,hut_id=gear.hut_id,category=ItemCategory.RESOURCE,template_code=code,quantity=2))
         await db.commit()
     assert sorted(r.status_code for r in await asyncio.gather(act("maintain"),act("maintain")))==[200,409]
     async with sessions() as db:

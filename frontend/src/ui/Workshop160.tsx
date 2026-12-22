@@ -273,8 +273,9 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
  const [confirm,setConfirm]=useState<"scrap"|"part"|null>(null);
  const [done,setDone]=useState("");
  const pending=useRef(false);
- const candidates=items.filter(i=>!i.equipped_slot&&!i.expedition_item&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
- const item=candidates.find(i=>i.id===picked)??candidates[0];
+ const candidates=items.filter(i=>!i.equipped_slot&&!i.expedition_item&&i.salvage_policy!=="protected"&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
+ const item=candidates.find(i=>i.id===picked)??candidates.find(i=>i.salvage_policy!=="valuable");
+ const valuable=item?.salvage_policy==="valuable";
  const part=item&&book.workshop125?.salvage[item.id];
  async function dismantle(){
   if(!item||!confirm||busy||pending.current)return;
@@ -283,7 +284,7 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
   const id=item.id,component=confirm==="part",name=item.name;
   pending.current=true;lock(true);setDone("");setConfirm(null);
   try{
-   const result=await request<{result:{recovered_component?:{name:string}};snapshot:HutSnapshot}>("/crafting/salvage",store.token,{item_id:id,component,version:book.inventory_version});
+   const result=await request<{result:{recovered_component?:{name:string}};snapshot:HutSnapshot}>("/crafting/salvage",store.token,{item_id:id,component,version:book.inventory_version,confirm_valuable:valuable});
    useGameStore.setState({snapshot:result.snapshot});
    setDone(result.result.recovered_component?"Снята деталь: "+result.result.recovered_component.name:"Разобрано · "+name);
    select("");
@@ -301,7 +302,7 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
     {part&&<p>Проверенная деталь: {part.name} ×{part.quantity}.</p>}
     <div className="workshop160-receipt-actions"><GameButton tone="danger" disabled={busy} onClick={()=>setConfirm("scrap")}>На утиль</GameButton>
     {part&&<GameButton disabled={busy} onClick={()=>setConfirm("part")}>Снять деталь</GameButton>}</div>
-  </>:<p>Нет ненадетых обычных вещей для разбора.</p>}
-  {confirm&&item&&<GameConfirm title="Разобрать вещь?" description={item.name+(confirm==="part"&&part?". Вернётся: "+part.name+" ×"+part.quantity+". Остальное пропадёт.":". Предмет будет разобран. Возврат части материалов зависит от ремесла.")} ok="Разобрать" busy={busy} onConfirm={()=>void dismantle()} onCancel={()=>setConfirm(null)}/>}
+  </>:<p>{candidates.length?"Выбери ценную вещь только если действительно хочешь её разобрать.":"Нет ненадетых вещей для разбора."}</p>}
+  {confirm&&item&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"} description={(valuable?"Редкий предмет восстановить нельзя. ":"")+item.name+(confirm==="part"&&part?". Вернётся: "+part.name+" ×"+part.quantity+". Остальное пропадёт.":". Предмет будет разобран. Возврат части материалов зависит от ремесла.")} ok={valuable?"Разобрать редкую":"Разобрать"} busy={busy} onConfirm={()=>void dismantle()} onCancel={()=>setConfirm(null)}/>}
  </section>;
 }

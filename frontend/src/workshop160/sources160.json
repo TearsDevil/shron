@@ -2031,6 +2031,18 @@
         "cost": {}
       },
       {
+        "location": "overgrown_edge",
+        "kind": "trail",
+        "title": "Опрокинутый воз у плетня",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "stamina": 9,
+        "cost": {}
+      },
+      {
         "location": "belltower",
         "kind": "hunt",
         "foe": "frost_wanderer"

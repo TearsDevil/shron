@@ -506,6 +506,12 @@
       "tier": 1,
       "unlocks_recipe_code": "bone_fishing_rod",
       "folklore_text": "Добыча припасов у лесной воды и ручьёв"
+    },
+    "riddle_iron_cleaver": {
+      "title": "Береста кованого тесака",
+      "tier": 3,
+      "unlocks_recipe_code": "iron_cleaver",
+      "folklore_text": "Морёный дуб держит рукоять, сыромятный ремень стягивает её, железная полоса становится лезвием. Без третьей ступени верстака ковать рано."
     }
   }
 }

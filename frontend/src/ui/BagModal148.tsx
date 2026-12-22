@@ -93,7 +93,8 @@ export const BagModal: React.FC = () => {
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
-  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item;
+  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item&&item.salvage_policy!=="protected";
+  const valuable=item?.salvage_policy==="valuable";
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
     askConfirm(null);select(null);
@@ -178,7 +179,7 @@ export const BagModal: React.FC = () => {
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
         </div>}
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
-          {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id}/>}
+          {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
           {(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
            disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(()=>toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot))}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
@@ -186,9 +187,9 @@ export const BagModal: React.FC = () => {
           {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}
         </div>}
         {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
-        {confirm&&salvageable&&<GameConfirm title="Разобрать вещь?"
-          description={itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
-          ok="Разобрать" busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component");askConfirm(null)})}/>}
+        {confirm&&salvageable&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"}
+          description={(valuable?"Редкий предмет восстановить нельзя. ":"")+itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
+          ok={valuable?"Разобрать редкую":"Разобрать"} busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component",valuable);askConfirm(null)})}/>}
       </div>}
     </div>}
   </GameWindow>;
