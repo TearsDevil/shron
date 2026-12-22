@@ -1,3 +1,4 @@
+import {DuoHost157} from "./coop157/DuoHost157";
 import {CoopHost156} from "./coop156/CoopHost";
 import { NightGate, LinkStatus } from "./ui/NightGate";
 import {GameNotice} from "./ui/GameUi096";
@@ -57,7 +58,7 @@ export const App: React.FC = () => {
     <div className="tma-shell">
       {scouting?<ScoutTravel081/>:<MobileShell030 />}
       <LinkStatus/>
-      <ModalAssetBoundary><CoopHost156 /></ModalAssetBoundary>
+      <ModalAssetBoundary><CoopHost156 /><DuoHost157 /></ModalAssetBoundary>
       <ModalAssetBoundary key={activeModal}><Suspense fallback={null}>
       {!scouting && activeModal === "COMMUNITY" && <CommunityModal />}
       {!scouting && activeModal === "STOVE" && <StoveModal />}

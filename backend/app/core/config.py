@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     init_data_ttl_seconds: int = 86400
     enable_asset_pilot150: bool = True
     enable_coop156: bool = False
+    enable_coop157: bool = False
 
     database_session_pooler_host: str = ""
     database_url: str = "postgresql+asyncpg://skhron_user:skhron_pass@localhost:5432/skhron_db"

@@ -280,6 +280,11 @@ async def combat_step(db,char,raw,s,body,items):
     # The battle's recovery cap is ergonomic, not a free gain of real stamina.
     char.stamina = min(char.max_stamina,nxt["stamina"])
     s["battle"] = nxt
+    await settle_combat_result(db,char,raw,s,old,nxt,items)
+
+
+async def settle_combat_result(db,char,raw,s,old,nxt,items):
+    """Apply the existing Mire encounter outcome, independent of turn engine."""
     bestiary084.observe(char, s["activeEnemy"], nxt, won=nxt["status"] == "victory")
     if nxt["status"] == "victory":
         enemy = s["activeEnemy"]
@@ -357,6 +362,14 @@ async def reward(db,char,s,items,action):
 @router.post("/command")
 async def command(body: Command, db: AsyncSession = Database, authorization: str | None = Header(default=None)):
     user_id, scope = actor(db, authorization)
+    # Resolve any expired shared fight before acquiring the native character lock.
+    # Shared expiry locks both participants in a stable order.
+    from app.core.config import settings
+    if settings.enable_coop157:
+        identity = await db.scalar(select(Character.id).where(Character.user_id == user_id))
+        if identity:
+            from app.domains.combat.coop_battle157 import expire
+            await expire(db, identity)
     # A new loot or trophy row references the hut. Keep the existing hut →
     # character → items lock order rather than acquiring FK locks backwards.
     hut = None
@@ -368,6 +381,9 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     if body.action in {"home", "report", "claim", legacy155.SEARCH}:
         require(hut is not None and hut.id == char.hut_id,"Состав избы изменился")
     raw = dict(char.narrative or {})
+    if raw.get("_coopBattle157"):
+        from app.domains.combat.coop_mire157 import guard_native
+        await guard_native(db, char.id)
     require(not hunt087.away(raw), "Сначала заверши охоту")
     saved = raw.get(story.KEY)
     draining = mode_for(saved, scope)

@@ -28,6 +28,7 @@ from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
 from app.api.coop_156 import router as coop_156_router
+from app.api.coop_battle_157 import router as coop_battle_157_router
 from app.domains.world import coop156
 from app.bot.feedback151 import feedback_invite
 from app.bot.telegram import router as telegram_router, run_telegram
@@ -48,7 +49,7 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.legacy155_enabled or coop156.stories():
+    if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157:
         await ready()
     await game_data_manager.reload(trigger="startup")
     if settings.game_data_auto_watch:
@@ -69,7 +70,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.4",
+    version="0.8.5",
     lifespan=lifespan,
 )
 
@@ -97,6 +98,7 @@ app.include_router(voices_072_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
 app.include_router(coop_156_router)
+app.include_router(coop_battle_157_router)
 app.include_router(telegram_router)
 
 
@@ -123,6 +125,10 @@ async def ready() -> dict[str, str]:
                     "SELECT to_regclass('public.shron_coop156') IS NOT NULL AND "
                     "to_regclass('public.shron_coop_actor156') IS NOT NULL")):
                 raise HTTPException(503, "Не завершена установка совместных историй")
+            if settings.enable_coop157 and not await connection.scalar(text(
+                    "SELECT to_regclass('public.shron_coop_battle157') IS NOT NULL AND "
+                    "to_regclass('public.shron_coop_battle_actor157') IS NOT NULL")):
+                raise HTTPException(503, "Не завершена установка совместных боёв")
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
     if revision != "0004_bestiary084":
@@ -151,6 +157,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "five_sparks153": settings.five_sparks153_enabled,
         "legacy155": settings.five_sparks153_enabled and settings.legacy155_enabled,
         "coop156": bool(coop_stories),
+        "coop157": settings.enable_coop157,
         "coop156_adventures": len(coop_stories),
     }
 

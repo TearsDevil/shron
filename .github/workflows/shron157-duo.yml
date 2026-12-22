@@ -1,0 +1,62 @@
+name: SHR-DEV-157 cooperative battles
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-battles:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/157-coop-battle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_coop157
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      VITE_SHRON_GATEKEEPER140: "1"
+      FIVE_SPARKS153_ENABLED: 'true'
+      LEGACY155_ENABLED: 'true'
+      ENABLE_COOP156: 'true'
+      ENABLE_COOP157: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Provision isolated database and verify release assets
+        run: |
+          python qa/release_contract085.py
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql
+      - name: Test rules, concurrent commands and signed API
+        run: |
+          (cd backend && python -m pytest -q tests/test_duo157_engine.py tests/test_coop157_orchestration.py)
+          python qa/duo157_balance.py
+      - name: Exercise five mobile encounters with two independent signed clients
+        run: |
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          export SHRON_COOP157_CLOCK="$RUNNER_TEMP/duo-clock"
+          python -m uvicorn coop157_test_app:app --host 127.0.0.1 --port 58457 >"$RUNNER_TEMP/coop157.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58457/ready
+          CHROME="$(command -v google-chrome)" node qa/coop157.browser.mjs || { tail -100 "$RUNNER_TEMP/coop157.log"; exit 1; }

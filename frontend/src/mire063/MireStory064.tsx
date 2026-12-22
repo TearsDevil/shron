@@ -1,3 +1,4 @@
+import {DuoInvite157} from "../coop157/DuoHost157";
 import {CoopCompanions156} from "../coop156/CoopInvite";
 import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
@@ -233,8 +234,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   const online=()=>void refresh();
   const visible=()=>{if(!document.hidden)void refresh();};
   window.addEventListener("online",online);
+  window.addEventListener("shron:duo157-finish",online);
   document.addEventListener("visibilitychange",visible);
-  return ()=>{live.current=false;running.current?.abort();running.current=undefined;window.removeEventListener("online",online);document.removeEventListener("visibilitychange",visible);};
+  return ()=>{live.current=false;running.current?.abort();running.current=undefined;window.removeEventListener("online",online);window.removeEventListener("shron:duo157-finish",online);document.removeEventListener("visibilitychange",visible);};
  },[]);
  useEffect(()=>{root.current?.scrollTo({top:0,behavior:"instant"});},[story?.status,story?.episode]);
  useEffect(()=>{
@@ -307,6 +309,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     })} start={()=>send("fight",{itemIds:picked})}
     story={{enemyName:prepare.enemy.name,portrait:enemyFrame(art,"warning").url,
       note:story.knowledge??prepare.enemy.tacticHint,startLabel:fight?.label??"Начать бой",canStart:!!fight}}/>
+    {!!fight&&["backwater","sluice"].includes(story.episode??"")&&<DuoInvite157 disabled={blocked}/>}
     {!!story.chapter145?.prepared?.length&&<ChapterPreparation145 notes={story.chapter145.prepared}/>}
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
     {voices?.(story.revision)}

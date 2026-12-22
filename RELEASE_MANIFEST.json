@@ -1,11 +1,11 @@
 {
-  "version": "0.8.4",
-  "name": "Вдвоём страшнее",
+  "version": "0.8.5",
+  "name": "Плечом к плечу",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.3",
-  "baseline_candidate": "1ef95daded7a2981e42d5c7f6518c570380eef54",
-  "changes": "30 парных сюжетных приключений: 90 этапов, 132 достижимых финала и отдельный итог каждого игрока.",
+  "requires": "0.8.4",
+  "baseline_candidate": "0969847506ff290feea7a6a9d70a23da8b4d3b5b",
+  "changes": "Совместные схватки для двух отдельно согласившихся героев.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -17,7 +17,8 @@
   "additive_schema": [
     "ops/shron155_remains.sql",
     "ops/shron155_backfill.sql",
-    "ops/shron156_coop.sql"
+    "ops/shron156_coop.sql",
+    "ops/shron157_battles.sql"
   ],
   "coop156": {
     "adventures": 30,
@@ -27,5 +28,14 @@
     "stages": 90,
     "endings": 132,
     "feature_flag": "ENABLE_COOP156"
+  },
+  "coop157": {
+    "feature_flag": "ENABLE_COOP157",
+    "opponents": [
+      "bog_wraith",
+      "story_gatekeeper"
+    ],
+    "players": 2,
+    "flag_default": false
   }
 }
