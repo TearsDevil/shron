@@ -75,7 +75,7 @@ export const WorkbenchModal: React.FC = () => {
   );
   const damaged=useMemo(()=>{
     const repairable=new Set(craftingBook?.catalog.filter(r=>r.cost?.length).map(r=>r.code));
-    return (inventory??[]).filter(i=>i.durability<i.max_durability&&(repairable.has(i.template_code)||Boolean(i.equipment160?.repair_cost)));
+    return (inventory??[]).filter(i=>i.durability<i.max_durability&&(repairable.has(i.template_code)||Boolean(i.equipment160?.repair_cost)||Boolean(i.repair_cost)));
   },[craftingBook?.catalog,inventory]);
   if(!inventory)return null;
   const catalystUnlocked=wbLevel>=2;
@@ -128,7 +128,7 @@ export const WorkbenchModal: React.FC = () => {
   const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
   const itemGear=repairItem&&gearMetadata160(repairItem);
   const newRecipe=[...(equipmentBook160(craftingBook)?.recipes??[]),...(equipmentBook160(craftingBook)?.loot??[])].find(r=>r.id===itemGear?.id);
-  const metaRepair=itemGear?.repair_cost;
+  const metaRepair=repairItem?.repair_cost??itemGear?.repair_cost;
   const persistedRepair=metaRepair?Object.entries(metaRepair).map(([code,quantity])=>({code,name:materialLabels[code as keyof typeof materialLabels]??code,quantity,have:resources.filter(i=>i.template_code===code).reduce((sum,i)=>sum+i.quantity,0)})):undefined;
   const repairRows=newRecipe?.repair_cost??persistedRepair??repairCost.map(cost=>{
     const [name,quantity]=cost.split(/\s*×\s*/);

@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
 from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131, mire146
-from app.domains.world import legacy155, life153
+from app.domains.world import legacy155, life153, map163
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -99,7 +99,7 @@ def equipped(items):
 def prepared(items, tier):
     gear = equipped(items)
     weapon = any(i.category == ItemCategory.WEAPON and i.template_code != "knotted_cudgel" for i in gear)
-    armor = any(i.category == ItemCategory.ARMOR for i in gear)
+    armor = any(i.category == ItemCategory.ARMOR and getattr(i,"template_code",None) != "ridge_wind_cloak" for i in gear)
     return tier < 3 or (weapon and (tier == 3 or armor))
 
 
@@ -114,7 +114,7 @@ def resources(items):
 def ambush_kit122(items):
     bait = next((item for code in AMBUSH_BAIT_122 for item in items
                  if item.template_code == code and item.category == ItemCategory.CONSUMABLE and item.quantity > 0), None)
-    armor = next((item for item in items if item.equipped_slot == "BODY" and item.category == ItemCategory.ARMOR
+    armor = next((item for item in items if item.equipped_slot == "BODY" and item.category == ItemCategory.ARMOR and item.template_code != "ridge_wind_cloak"
                   and item.quantity > 0 and item.durability >= AMBUSH_ARMOR_COST_122), None)
     return bait, armor
 
@@ -269,6 +269,7 @@ def present(char, edge, *, air=None):
     visible.update(road=True,regionId=r["id"],title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
                    step=step_cost(edge),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
                    paths=[],complete=edge["solved"] >= edge["limit"])
+    visible["mapVisited163"] = map163.visited_notes(edge["visited"], events, alternate=saga.scenes)
     if remains := legacy155.public(edge):
         visible["remains155"] = remains
     if life153.enabled() and edge.get("battleOutcome153"):
@@ -314,7 +315,7 @@ def present(char, edge, *, air=None):
         if weather := weather130.offer(raw, edge, r["id"], air):
             visible["weatherScene130"] = dict(id=weather130.opening(weather), name=weather["label"],
                                               part=air.part, weather=air.weather, slot=air.slot)
-        visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"]) for n in destinations(raw,edge)]
+        visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"],regionId=regions[n]["id"]) for n in destinations(raw,edge)]
     # Earlier saves may already hold a new encounter alongside the previous
     # encounter's result. Keep prose only if it was produced inside this scene.
     if "event" in visible and not edge.get("noticeWithinEvent153"):
@@ -394,10 +395,12 @@ async def resolve(db,char,raw,edge,items,action):
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
     _,armor,ward,thrift = mastery.benefits(equipped(items))
     notes = [outcome["narrative"]]
+    prose = [outcome["narrative"]]
     region=event["region_id"]
     if event["id"] in saga.scenes:
         note=saga.apply(raw,event,choice,outcome)
         notes.append(note)
+        prose.append(note)
         record(char,note,outcome)
     elif event["id"] in SCENES_122:
         record(char,event["title"],outcome)
@@ -441,6 +444,9 @@ async def resolve(db,char,raw,edge,items,action):
     if outcome.get("force_early_return_recommended"):
         edge["stop"] = True
         edge["notice"] += " · Тропа закрылась. Пора домой."
+        prose.append("Тропа закрылась. Пора домой.")
+    from app.domains.world.decision_receipt163 import PROSE
+    edge[PROSE] = " ".join(prose)
 
 
 def settle(char,raw,edge,defeated):
@@ -467,9 +473,9 @@ def settle(char,raw,edge,defeated):
     return notes
 
 
-async def advance(db,char,raw,edge,action):
+async def advance(db,char,raw,edge,action,*,items=None):
     edge.pop("noticeWithinEvent153", None)
-    items = await core.inventory(db,char)
+    items = await core.inventory(db,char) if items is None else items
     refresh(items,edge)
     if action == "home":
         # No active event is resolved by returning.

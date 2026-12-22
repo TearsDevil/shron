@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.crafting import mastery
-from app.domains.world import legacy155, life153
+from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -256,17 +256,24 @@ def present(char, edge, *, air=None):
         visible = dict(edge)
         if edge.get("mire"):
             from app.domains.world import mire060
-            return mire060.present(char, visible)
-        expedition.restore_scene(visible)
-        return expedition.present(char,visible,air=air)
+            view = mire060.present(char, visible)
+        else:
+            expedition.restore_scene(visible)
+            view = expedition.present(char,visible,air=air)
+        if edge.get(receipts.KEY):
+            view[receipts.KEY] = edge[receipts.KEY]
+        return view
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
                    exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
+    visible["mapVisited163"] = map163.visited_notes(edge["visited"],catalog)
     if life153.enabled() and edge.get("battleOutcome153"):
         visible["battleOutcome153"] = edge["battleOutcome153"]
     if remains := legacy155.public(edge):
         visible["remains155"] = remains
+    if edge.get(receipts.KEY):
+        visible[receipts.KEY] = edge[receipts.KEY]
     if event:
         visible["notice"] = ""
         if event["id"] in stages:
@@ -414,8 +421,8 @@ async def consume(db, items, supplies, optional=False, *, edge=None):
                     await db.delete(item)
 
 
-async def resolve(db, char, raw, edge, choice):
-    items = await inventory(db, char)
+async def resolve(db, char, raw, edge, choice, *, items=None):
+    items = await inventory(db, char) if items is None else items
     await consume(db, items, choice["action_cost"].get("supplies", {}), edge=edge)
     gear = [i for i in items if i.equipped_slot and i.durability > 0]
     _, armor, _, thrift = mastery.benefits(gear)
@@ -423,6 +430,7 @@ async def resolve(db, char, raw, edge, choice):
     weights = odds(char, edge, choice, items, raw.get("trail_flags", []))
     outcome = random.choices(options, weights=weights)[0]
     notes = []
+    prose = [outcome["narrative"]] if outcome.get("narrative") else []
     for code in outcome.get("loot_gain", []):
         notes.append(add_material(edge, code, 1))
     if outcome.get("loot_gain") and len(options) > 1 and random.random() < trails["rare_chance"]:
@@ -498,6 +506,8 @@ async def resolve(db, char, raw, edge, choice):
         chain, step = stages[edge["event"]]
         if step["sets_flag"] in outcome.get("set_flags", []) and step["sets_flag"] not in flags:
             final = step == chain["stages"][-1]
+            note = ("Завершено: " if final else "След: ") + chain["title"] + ". " + step["summary"]
+            prose.append(note)
             notes.append(("Завершено · " if final else "След · ") + chain["title"])
             char.biography_log = [*(char.biography_log or []), {"ts":str(int(time.time())),
                 "text":chain["title"] + ". " + step["summary"] + " — " + choice["label"]}]
@@ -511,6 +521,8 @@ async def resolve(db, char, raw, edge, choice):
         else:
             raw.setdefault("pending", {}).setdefault(effect["flag"], raw.get("journeys",0)+effect["in_expeditions"])
         notes.append("След проявится позже")
+        prose.append("След проявится позже.")
+    edge[receipts.PROSE] = " ".join(prose)
     if char.hp <= 0 and (edge.get("event"), choice["id"]) in DANGEROUS_153:
         incident = edge["event"]
         edge["defeatContext153"] = {"kind": "story", "cause": "Опасный выбор: " + choice["label"],
@@ -520,13 +532,20 @@ async def resolve(db, char, raw, edge, choice):
         await finish(db,char,raw,edge,True)
 
 
-async def advance(db, char, action, *, story_flags=(), mire_house=None):
+async def advance(db, char, action, *, story_flags=(), mire_house=None, public_before=None):
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
+    context = receipts.locate(public_before if public_before is not None else present(char, edge), action) if edge else None
+    selected_items = await inventory(db, char) if context else None
+    before_result = receipts.capture(char, edge, selected_items) if context else None
+    old_notice = edge.get("notice") if edge else None
+    if edge:
+        edge.pop(receipts.KEY, None)
+        edge.pop(receipts.PROSE, None)
     if edge and action in legacy155.ACTIONS and edge.get(legacy155.KEY):
         previous_status = edge[legacy155.KEY]["status"]
-        await legacy155.act(db, char, edge, action=action, now=life153.now(), items=await inventory(db,char))
+        await legacy155.act(db, char, edge, action=action, now=life153.now(), items=selected_items if context else await inventory(db,char))
         if previous_status in legacy155.PENDING and edge[legacy155.KEY]["status"] == "claimed":
             from app.domains.world import expedition
             fresh = await inventory(db,char)
@@ -535,6 +554,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
             else:
                 edge["stock"] = stock(fresh)
         raw["revision"] = raw.get("revision", 0) + 1
+        if context:
+            after_result=receipts.capture(char,edge,receipts.rows_after(db,char,await inventory(db,char)))
+            edge[receipts.KEY]=receipts.create(raw["revision"],context,before_result,after_result,
+                edge[legacy155.KEY].get("detail", ""))
         char.narrative = raw
         await db.commit()
         return
@@ -607,12 +630,12 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
             raw["edge"] = edge
     elif edge.get("mire"):
         from app.domains.world import mire060
-        await mire060.advance(db, char, raw, edge, action, mire_house)
+        await mire060.advance(db, char, raw, edge, action, mire_house, items=selected_items)
     elif "region" in edge:
         from app.domains.world import expedition
         expedition.restore_scene(edge)
         was_fighting = bool(edge.get("foe"))
-        await expedition.advance(db,char,raw,edge,action)
+        await expedition.advance(db,char,raw,edge,action,items=selected_items)
         if raw.get("edge"):
             if not edge.get("foe") and (action.startswith("path:") or (was_fighting and action == "strike")):
                 loc = "road:" + expedition.regions[edge["region"]]["id"]
@@ -629,7 +652,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
         amount = cost(edge, choice)
         check(char.stamina >= amount, "Не хватает сил")
         char.stamina -= amount
-        await resolve(db,char,raw,edge,choice)
+        await resolve(db,char,raw,edge,choice,items=selected_items)
     else:
         check(action == "explore" and len(edge["visited"]) < 5, "Путь закрыт")
         available = pool(raw,edge,char.stamina-3)
@@ -643,6 +666,27 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None):
         totals = journey_vitals(edge, before, char, defeated=not raw.get("edge") and raw["return_summary"]["defeated"])
         if totals is not None and not raw.get("edge"):
             raw["return_summary"]["journey"].update(totals)
+    if context and before_result is not None:
+        returned = not raw.get("edge")
+        defeated = returned and raw.get("return_summary", {}).get("defeated")
+        after_result = receipts.capture(char, edge, receipts.rows_after(db,char,selected_items), hp=0 if defeated else None)
+        text = edge.pop(receipts.PROSE, None)
+        if text is None:
+            current_notice = edge.get("notice") or ""
+            secret = edge.get("roadSecretScene131") or {}
+            text = secret.get("feedback") if action.startswith("secret131:") and secret.get("feedback") else (
+                current_notice if current_notice != old_notice else "")
+        result = receipts.create(raw.get("revision",0)+1, context, before_result, after_result,
+                                 text=text, omit_inventory_gains=returned)
+        if result:
+            if returned:
+                raw["return_summary"][receipts.KEY] = result
+                if edge.get("mire") and raw.get("mire060", {}).get("receipt"):
+                    raw["mire060"]["receipt"][receipts.KEY] = result
+            else:
+                edge[receipts.KEY] = result
+    elif edge:
+        edge.pop(receipts.PROSE, None)
     raw.update(resident=True, revision=raw.get("revision",0)+1)
     char.narrative = raw
     await db.commit()

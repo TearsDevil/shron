@@ -1,3 +1,4 @@
+import {DecisionResult163,type DecisionResult163Data} from "../ui/DecisionResult163";
 import {GearWarning160} from "../ui/GearWarning160";
 import {openGearPrep160,type GearWarning160 as GearWarning} from "../ui/gearPrepIntent160";
 import {CoopCompanions156} from "../coop156/CoopInvite";
@@ -36,7 +37,7 @@ import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={gearWarnings?:GearWarning[];remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Ridge={gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -202,10 +203,11 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   </button>)}</div>;
   if(showTravel&&s)return <main className="ridge-journey story-travel094" data-art095="trail" data-chapter094="trail" data-combat={false} data-travel081-mode="story">
    <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>
-   <StoryScene095 region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome?s.note:undefined} vitals={s.vitals}
+   <StoryScene095 region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome&&!s.decisionResult163?s.note:undefined} vitals={s.vitals}
     remains={s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)}/>}
-    outcome={s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
+    outcome={<>{s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
      <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>)}
+     {s.decisionResult163&&<DecisionResult163 result={s.decisionResult163}/>}</>}
     weather={<div className="ridge-weather" aria-label="Условия на кряжу"><span>☀ Тепло <b>{s.weather.heat}/{s.weather.maxHeat}</b></span>
      {s.weather.sheltered&&<span>⌂ Под укрытием</span>}</div>}
     scene={<>{s.step==="watch"&&ridgeWatchArt&&<img className="story095-watch" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
@@ -215,7 +217,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     exit={back&&<button type="button" className="story095-medal story095-exit" data-ridge-action="home" disabled={busy||back.enabled===false} aria-label={back.label} title={back.label} onClick={()=>void send(back.id)}><TravelIcon name="home"/></button>}
     pockets={[
      {id:"map",label:"Открыть рисунок карты",content:<><RidgeMap current={routeIndex} route={s.weather.route} hideFuture/><CoopCompanions156 regionId="belltower"/>{routeIndex>=4&&<RidgeMapPlate current={routeIndex}/>}</>},
-     {id:"read",label:"Прочитать об этом месте",content:<><h3>{s.encounter?.name??s.title}</h3><p>{s.text}</p>{s.note&&<p>{s.note}</p>}<p><b>Цель:</b> {goal}</p>
+     {id:"read",label:"Прочитать об этом месте",content:<><h3>{s.encounter?.name??s.title}</h3><p>{s.text}</p>{!s.decisionResult163&&s.note&&<p>{s.note}</p>}<p><b>Цель:</b> {goal}</p>
        <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>
        {s.discovery&&<p className="ridge-hint" data-story-discovery-122>{s.discovery}</p>}
        {s.clues.length>0&&<><h3>Свидетельства</h3><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></>}</>},
@@ -254,7 +256,8 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
      <BattleReceipt153 region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>)}
         {!s.outcome&&s.step==="decision"&&<BattleReceipt153 receipt={{kind:"victory",enemyId:"deaf_bellringer"}} region="ridge" objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
-        {!s.outcome&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
+        {s.decisionResult163&&<DecisionResult163 result={s.decisionResult163}/>}
+        {!s.outcome&&!s.decisionResult163&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
         {s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)} inline/>}
         <GearWarning160 warnings={s?.gearWarnings} onPrepare={!s?.away?openGearPrep160:undefined} disabled={busy}/>{actions}
         {<details className="ridge-clues ridge-map-details story094-context" onToggle={e=>setMapOpen(e.currentTarget.open)}>

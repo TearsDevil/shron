@@ -1,6 +1,6 @@
 from __future__ import annotations
 import random
-from . import equipment160, mastery, workshop125
+from . import equipment160, mastery, workshop125, ridge_gear163
 import uuid
 from collections import Counter
 from typing import Any
@@ -469,7 +469,7 @@ class CraftingService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала снимите вещь с персонажа перед разбором",
             )
-        if equipment160.is_protected(target):
+        if equipment160.is_protected(target) or ridge_gear163.protected(target):
             raise HTTPException(409, "Уникальную или однажды найденную вещь нельзя разобрать")
         snapshot = game_data_manager.current
         salvage_cfg = snapshot.balance.crafting.salvage
@@ -617,6 +617,16 @@ class CraftingService:
         target = next((it for it in (char.items or []) if it.id == item_id), None)
         if target is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
+        if target.template_code == ridge_gear163.CLOAK:
+            slot_name = ridge_gear163.set_cloak(char.items, target, equip)
+            await db.commit()
+            return {"item_id": str(target.id), "equipped_slot": slot_name}
+        if target.template_code in ridge_gear163.CARRIED_TOOLS:
+            if equip:
+                raise HTTPException(409, "Этот путевой инструмент используется из рюкзака")
+            ridge_gear163.clear_misplaced_tools(char.items, target)
+            await db.commit()
+            return {"item_id": str(target.id), "equipped_slot": None}
         if not equip:
             target.equipped_slot = None
             await db.commit()
@@ -630,7 +640,18 @@ class CraftingService:
         slot_name = recipe.equipped_slot if (recipe and recipe.equipped_slot) else "MAIN_HAND"
         for other in char.items or []:
             if other.id != target.id and other.equipped_slot == slot_name:
-                other.equipped_slot = None
+                if other.template_code == ridge_gear163.CLOAK:
+                    ridge_gear163.normalize_cloak(other)
+                    # Migrate the misplaced cloak only when its own slot is free.
+                    # If occupied, ordinary replacement puts it in the pack.
+                    occupied = any(i.equipped_slot == ridge_gear163.SLOT for i in char.items)
+                    if occupied and target.equipped_slot:
+                        from app.domains.world.mire063 import CARRY_LIMIT
+                        if sum(i.quantity > 0 and not i.equipped_slot for i in char.items) >= CARRY_LIMIT:
+                            raise HTTPException(409, "Освободи место в рюкзаке для прежней накидки")
+                    other.equipped_slot = None if occupied else ridge_gear163.SLOT
+                else:
+                    other.equipped_slot = None
         target.equipped_slot = slot_name
         await db.commit()
         return {"item_id": str(target.id), "equipped_slot": slot_name}

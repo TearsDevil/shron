@@ -1,0 +1,35 @@
+import {useEffect,useRef} from "react";
+import {TravelIcon} from "./TrailIcon095";
+import {readable} from "./Artwork";
+import "./decisionResult163.css";
+
+export type DecisionDelta163={kind:"hp"|"stamina"|"heat"|"bag"|"inventory"|"gear"|"xp"|"status"|"wounds";name:string;code?:string;before:number;after:number;delta:number};
+export type DecisionResult163Data={id:string;title:string;choice:string;text:string;changes:DecisionDelta163[];eventId?:string};
+const label=(row:DecisionDelta163)=>row.kind==="bag"?"Походная сумка · "+row.name:row.kind==="inventory"?"Рюкзак · "+row.name:row.kind==="gear"?"Прочность · "+row.name:row.kind==="xp"?"Опыт · "+row.name:row.name;
+const amount=(row:DecisionDelta163)=>row.kind==="status"?(row.delta>0?"Появилось":"Снято"):(row.delta>0?"+":"−")+Math.abs(row.delta);
+function Content({result,compact=false}:{result:DecisionResult163Data;compact?:boolean}){
+ return <>{!compact&&<p className="decision163-choice"><b>Выбор:</b> {readable(result.choice)}</p>}
+  <p className="decision163-text">{readable(result.text)}</p>
+  {!!result.changes.length&&<ul className="decision163-deltas" aria-label="Что изменилось">{result.changes.map((row,i)=><li key={row.kind+":"+row.code+":"+i} data-change={row.kind} data-delta={row.delta}>
+   <span>{readable(label(row))}</span><b data-negative={((row.kind==="status"||row.kind==="wounds")?row.delta>0:row.delta<0)||undefined}>{amount(row)}
+    {row.kind==="gear"&&<small> ({row.before} → {row.after})</small>}</b></li>)}</ul>}
+ </>;
+}
+/** Pure presentation of an already committed server receipt; no new game command. */
+export function DecisionResult163({result}:{result:DecisionResult163Data}){
+ const reader=useRef<HTMLDialogElement>(null), button=useRef<HTMLButtonElement>(null), scroll=useRef<HTMLDivElement>(null);
+ function close(){reader.current?.close();button.current?.focus()}
+ useEffect(()=>{if(scroll.current)scroll.current.scrollTop=0;reader.current?.close()},[result.id]);
+ return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения">
+   <div className="decision163-head"><div><small>Итог решения</small><h3>{readable(result.title)}</h3></div>
+    <button ref={button} type="button" className="decision163-read" aria-label="Прочитать итог полностью" onClick={()=>{const dialog=reader.current;if(dialog&&!dialog.open){dialog.showModal();const area=dialog.querySelector(".decision163-reader-scroll");if(area)area.scrollTop=0}}}><TravelIcon name="note"/><span>Читать</span></button></div>
+   <div ref={scroll} className="decision163-scroll" tabIndex={0} role="region" aria-label="Последствия решения"><Content result={result} compact/></div>
+   <dialog ref={reader} className="decision163-reader" aria-label="Полный итог решения" onCancel={event=>{event.preventDefault();close()}}>
+    <div className="decision163-head"><h3>{readable(result.title)}</h3><button type="button" autoFocus aria-label="Закрыть итог решения" onClick={close}><TravelIcon name="close"/></button></div>
+    <div className="decision163-reader-scroll" role="region" aria-label="Полный текст итога" tabIndex={0}><Content result={result}/></div>
+   </dialog>
+ </section>;
+}
+const returnedKey=(viewer:string)=>"shron:decision163:return:"+viewer;
+export function markedReturn163(viewer:string,id:string){try{return localStorage.getItem(returnedKey(viewer))===id}catch{return false}}
+export function markReturn163(viewer:string,id?:string){if(id)try{localStorage.setItem(returnedKey(viewer),id)}catch{/* No write to game state; a reload may show the result again. */}}

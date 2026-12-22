@@ -17,6 +17,9 @@ import { createPortal } from "react-dom";
 import { useWorldCamera } from "./world079Camera";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Goods } from "./Artwork";
+import {MapMaterialCard163} from "./MapMaterialCard163";
+import {JourneyMapNotes163} from "./JourneyMapNotes163";
+import {knownJourneyStops163,observedLinks163,type JourneyMap163} from "./journeyMap163";
 import { world093Routes, world093Trails, world093StoryArt, world093BossArt } from "./world093Catalog";
 import { request } from "../api/client";
 import type { Mire } from "../mire063/api";
@@ -37,7 +40,7 @@ export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string
 export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
-type Props={prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
+type Props={journey?:JourneyMap163;prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; trackedStops?:string[]; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
@@ -56,10 +59,12 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  return result;
 }
 
-export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion}:Props){
+export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion,journey}:Props){
  const inventory=useGameStore(s=>visible&&!firstRoute&&!browseRegion?s.snapshot?.me.inventory:undefined);
- const roster=useGameStore(state=>visible&&!firstRoute?state.mapPresence:absentPresence);
+ const roster=useGameStore(state=>visible&&!firstRoute&&!journey?state.mapPresence:absentPresence);
  const [profileId,openProfile]=useState<string>();
+ const [material,setMaterial]=useState<{code:string;name:string}>();
+ const readOnly=!!journey;
  const [loadedLandmarks,setLoadedLandmarks]=useState(new Set<string>());
  const profileEquipment=useGameStore(state=>visible&&profileId?
    (state.liveResidents??state.snapshot?.residents)?.find(p=>p.id===profileId)?.equipment:undefined);
@@ -105,7 +110,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
   }).catch(()=>{});}
   return()=>abort.abort();
  },[visible,active,token,mire.open,ridge.open,browseRegion]);
- admission.current={mire:mire.open,ridge:ridge.open};
+ admission.current={mire:mire.open&&(!journey||knownJourneyStops163(journey).includes("swamp_gate")),ridge:ridge.open&&(!journey||knownJourneyStops163(journey).includes("belltower"))};
  // The ground, destinations and route controls are independently useful.
  // Don't let decorative module parse, Canvas init or optional decodes take
  // the first interaction frame, including when the existing map is parked.
@@ -162,7 +167,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
   const ro=new ResizeObserver(measure);ro.observe(top);ro.observe(foot);measure();
   return()=>ro.disconnect();
  },[]);
- useEffect(()=>setDetails(false),[activeId]);
+ useEffect(()=>{setDetails(false);setMaterial(undefined);},[activeId]);
  const fixed:MapDestination[]=points.map((p,i)=>{
   const entry=i===1?mire:ridge,huntKey=i===2?"ridge":"mire";
   const state=status[i], title=p.title, known=entry.open?state?.knownEnemy:undefined;
@@ -176,11 +181,20 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    alternatives:i>0&&hunt?.[huntKey]?[{id:"hunt:"+huntKey,label:"Выйти на охоту",action:hunt[huntKey]!}]:[],
   };
  });
+ const knownIds=readOnly&&journey?new Set(knownJourneyStops163(journey)):undefined;
  const stops=[...(firstRoute?fixed.slice(0,1):fixed).map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
+  .filter(stop=>!knownIds||knownIds.has(stop.id))
   .map(stop=>{
    const marked=stop.id===storyGoal?{...stop,goal:true}:stop;
+   if(readOnly){
+    // No admission spoilers or action shortcuts from the expedition view.
+    // These are current/visited or explicitly offered outgoing map markers.
+    const {locked,primary,alternatives,requirements,enemy,marshPoints,details,...visibleStop}=marked;
+    return {...visibleStop,locked:undefined,primary:undefined,alternatives:[],requirements:[],enemy:undefined,marshPoints:undefined,details:[]};
+   }
    return browseRegion?{...marked,primary:undefined,alternatives:[],...(stop.id===browseRegion?{locked:undefined}:{})}:marked;
   });
+
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
  const objects:Record<string,NonNullable<ReturnType<typeof landmarkBox>>>={};
  if(visible&&world102Enabled){
@@ -225,18 +239,18 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    map.center(point.point.x*W,point.point.y*H,Math.max(1.28,map.view.zoom),.43);
   // Only selection and viewport resize refocus the camera, never a pan/pinch frame.
  },[visible,activeId,map.view.width,map.view.height]);
- const closeSheet=()=>{openProfile(undefined);setSelection(undefined);setSheetDrag(0);swipe.current=undefined;};
+ const closeSheet=()=>{setMaterial(undefined);openProfile(undefined);setSelection(undefined);setSheetDrag(0);swipe.current=undefined;};
  const select=(point:ScreenPoint)=>setSelection(point.id);
- const onCancel=()=>{if(current)closeSheet();else home();};
- const closeMap=()=>{setSelection(undefined);home();};
+ const onCancel=()=>{if(material)setMaterial(undefined);else if(current)closeSheet();else home();};
+ const closeMap=()=>{setMaterial(undefined);setSelection(undefined);home();};
  const markBaseReady=()=>{
   if(basePainted.current)return;
   basePainted.current=true;
   performance.mark("shron-map:base-paint");
   setBaseReady(true);
  };
- return createPortal(<section hidden={!visible} className="world079" data-first-route142={firstRoute||undefined} aria-label="Живая карта долины" role="dialog" aria-modal={visible||undefined} tabIndex={-1}
-  onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onCancel();}}}>
+ return createPortal(<section hidden={!visible} className="world079" data-first-route142={firstRoute||undefined} data-world-readonly163={readOnly||undefined} aria-label={readOnly?"Карта текущего пути":"Живая карта долины"} role="dialog" aria-modal={visible||undefined} tabIndex={-1}
+  onKeyDown={e=>{if(e.key==="Escape"&&!(e.target as HTMLElement).closest("dialog[open]")){e.stopPropagation();onCancel();}}}>
   <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-world-part={conditions?.part} data-world-weather={conditions?.weather} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
    {privateAssets&&<img className="world079__ground" src={baseUrl} alt="" draggable={false} width={W} height={H}
@@ -244,13 +258,18 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     style={{opacity:baseReady?1:0,transform:`translate3d(${map.view.x}px,${map.view.y}px,0) scale(${map.view.scale})`}}/>}
    <div ref={mount} className="world079__canvas" aria-hidden="true"/>
    <svg className="world093__routes" aria-hidden="true" width={map.view.width} height={map.view.height}>
-    {located.filter(p=>p.id!=="shelter").map(p=>{
+    {readOnly&&journey?observedLinks163(journey).map(link=>{
+      const from=located.find(o=>o.id===link.from),to=located.find(o=>o.id===link.to);
+      return from&&to?<path key={link.to} data-journey-link163={link.to}
+       d={`M ${from.cx} ${from.cy} L ${to.cx} ${to.cy}`}/>:null;
+    }):located.filter(p=>p.id!=="shelter").map(p=>{
      const from=located.find(o=>o.id===(p.via??"shelter"));
      if(!from||from===p)return null;
      const bend=Math.max(-36,Math.min(36,(p.cx-from.cx)*.33));
      return <path key={p.id} data-closed={!!p.locked} data-side={!!p.side} data-goal={!!p.goal}
       d={`M ${from.cx} ${from.cy} Q ${(from.cx+p.cx)/2+bend} ${(from.cy+p.cy)/2+bend} ${p.cx} ${p.cy}`}/>;
     })}
+
    </svg>
    {world102Enabled&&<div className="world102__landmarks" aria-hidden="true">
      {Object.entries(objects).map(([id,a])=><img key={id} src={a.src} alt="" draggable={false} decoding="async" fetchPriority="low"
@@ -265,12 +284,13 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     const materialTarget=allowed&&!browseRegion&&trackedStops.includes(p.id);
     const count=presence.get(p.id)?.length??0;
     const landmark=!!objects[p.id]&&loadedLandmarks.has(p.id);
-    const state=p.id==="shelter"?"Здесь":!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
+    const currentHero=journey?.currentId===p.id;
+    const state=currentHero?"Ты здесь":p.id==="shelter"?(readOnly?"Изба":"Здесь"):readOnly?(journey?.mapVisited163?.some(v=>v.regionId===p.id)?"Посещено":"Известная тропа"):!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
     const mark=state==="Босс обнаружен"?"danger":p.goal?"quest":"available";
     const label=labels[p.id];
     const offscreen=p.cx<10||p.cx>map.view.width-10||p.cy<insets.top-13||p.cy>map.view.height-insets.bottom+12;
     return <button key={p.id} type="button" className="world079__point world093__point" data-area={p.id} data-world-location={p.id} data-locked={!allowed}
-     data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-material-goal160={materialTarget||undefined} data-side={!!p.side} data-object={!!p.point.object} data-landmark={landmark||undefined} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
+     data-current163={currentHero||undefined} data-visited163={journey?.mapVisited163?.some(v=>v.regionId===p.id)||undefined} data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-material-goal160={materialTarget||undefined} data-side={!!p.side} data-object={!!p.point.object} data-landmark={landmark||undefined} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
      style={{"--x":p.cx+"px","--y":p.cy+"px"} as CSSProperties}
      aria-label={p.title+" · "+(storyTarget?"Сюжетная цель · ":"")+(materialTarget?"Сырьё для рецепта · ":"")+state+(count?" · Игроков: "+count:"")} aria-pressed={p.id===activeId}
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
@@ -282,14 +302,17 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    })}
   </div>
   <div ref={topBar} className="world079__top">
-   <h2>Карта долины</h2>
+   <h2>Карта долины{readOnly&&<small>Текущий поход · просмотр</small>}</h2>
    {conditions&&<WorldBadge130 conditions={conditions} location="map"/>}
-   <button ref={closeButton} type="button" aria-label="Закрыть карту" onClick={closeMap}>✕</button>
+   <button ref={closeButton} type="button" aria-label={readOnly?"Закрыть карту пути":"Закрыть карту"} onClick={closeMap}>✕</button>
   </div>
   <div ref={controls} className="world079__controls">
-   <button type="button" onClick={()=>{closeSheet();map.center(points[0].x*W,points[0].y*H);}} aria-label="Центрировать на избе">⌂</button>
-   {trails&&<button type="button" onClick={trails}>Ближние тропы</button>}
-   {!browseRegion&&extraActions.map(a=><button type="button" key={a.id??a.label} data-map-action={a.id} data-world-action={a.id} onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
+   {readOnly&&journey?<button type="button" onClick={()=>{
+      const place=located.find(p=>p.id===journey.currentId);if(place){setSelection(place.id);map.center(place.point.x*W,place.point.y*H,Math.max(1.28,map.view.zoom),.43);}
+    }} aria-label="Показать текущее место">◆ Здесь</button>:
+    <button type="button" onClick={()=>{closeSheet();map.center(points[0].x*W,points[0].y*H);}} aria-label="Центрировать на избе">⌂</button>}
+   {!readOnly&&trails&&<button type="button" onClick={trails}>Ближние тропы</button>}
+   {!readOnly&&!browseRegion&&extraActions.map(a=><button type="button" key={a.id??a.label} data-map-action={a.id} data-world-action={a.id} onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
   </div>
   {current&&<section className="world079__sheet world078-sheet world093__sheet" data-area-sheet={current.id}
    style={{"--drag":sheetDrag+"px"} as CSSProperties} aria-label={current.title}>
@@ -307,7 +330,8 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
       {current.intro&&<p className="world093__intro">{current.intro}</p>}
      </div>
     </div>
-    {!!here?.length&&<MapResidents players={here} onPick={openProfile}/>}
+    {!readOnly&&!!here?.length&&<MapResidents players={here} onPick={openProfile}/>}
+    {journey&&<JourneyMapNotes163 journey={journey} selection={current.id}/>}
     {current.locked&&<p className="world093__lock">{current.locked}</p>}
     {!current.locked&&!browseRegion&&trackedStops.includes(current.id)&&<p className="world160__gather" data-material-sheet160>Здесь можно искать сырьё для отслеживаемого рецепта.</p>}
     {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута">
@@ -319,7 +343,10 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     </section>}
     {visible&&!firstRoute&&!browseRegion&&current.id!=="shelter"&&!current.locked&&current.primary&&inventory&&!current.primary.disabled&&!current.primary.id?.includes("resume")&&!/продолжить|вернуть|отдохнуть|сверить|оборудовать/iu.test(current.primary.label)&&<GearWarning160 warnings={gearWarnings160(inventory)} onPrepare={prepareGear} disabled={busy}/>}
     {current.enemy&&<p className="world093__enemy">Противники: {current.enemy}</p>}
-    {!!current.loot?.length&&<div className="world093__loot"><small>Возможная добыча</small><ul>{current.loot.map(item=><li key={item.code} aria-label={item.name}><Goods code={item.code} name={item.name}/></li>)}</ul></div>}
+    {!!current.loot?.length&&<div className="world093__loot world163-resource-icons"><small>Возможная добыча</small><ul>{current.loot.map(item=><li key={item.code}>
+      <button type="button" data-map-resource163={item.code} aria-label={"Подробнее: "+item.name} onClick={()=>setMaterial(item)}>
+        <Goods code={item.code} name={item.name}/>
+      </button></li>)}</ul></div>}
     {details&&<div className="world093__details">
      {current.details?.map((t,i)=><p key={i}>{t}</p>)}
      {!!current.marshPoints?.length&&<section className="world146-points" data-mire146-map aria-label="Болотные отметки">
@@ -339,7 +366,8 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
      <button className="world093__details-toggle" type="button" data-map-action="details" data-world-action="details" aria-expanded={details} onClick={()=>setDetails(!details)}>{details?"Скрыть":"Подробности"}</button>}
    </div>
   </section>}
-  {profile&&<ResidentProfile key={profile.id} r={{...profile,equipment:profileEquipment}} preset={residentPreset(profile)}
+  {visible&&current&&material&&<MapMaterialCard163 key={material.code} item={material} location={current.title} bagQty={journey?journey.bag?.[material.code]?.qty??0:undefined} close={()=>setMaterial(undefined)}/>}
+  {profile&&!readOnly&&<ResidentProfile key={profile.id} r={{...profile,equipment:profileEquipment}} preset={residentPreset(profile)}
     statusLabel={[activityLabel154(profile.activity),current?.title].filter(Boolean).join(" · ")}
     profession={profile.profession?.name} close={()=>openProfile(undefined)}
     extra={current&&(!browseRegion||browseRegion===current.id)&&!["combat","spirit","rest","wounded"].includes(profile.activity??"")&&

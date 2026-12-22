@@ -17,7 +17,7 @@ import "./inventory096.css";
 import "./bag100.css";
 import type {InventoryItem} from "../types/game";
 import { useGameStore } from "../store/useGameStore";
-const itemSlots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь"};
+const itemSlots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь",CLOAK:"Накидка"};
 const packCategories:Record<string,string>={RESOURCE:"Сырьё",WEAPON:"Оружие",ARMOR:"Броня",TOOL:"Инструменты",CONSUMABLE:"Припасы",RIDDLE:"Береста",QUEST:"Сюжетные",HUNT_TROPHY:"Трофеи"};
 const categoryArt:Record<string,string>={HUNT_TROPHY:"wolf_fang",RESOURCE:"dry_branch",WEAPON:"knotted_cudgel",ARMOR:"bast_lapti",TOOL:"bone_hook",CONSUMABLE:"field_wrap"};
 const equipmentTypes=new Set(["WEAPON","ARMOR","TOOL"]);
@@ -74,10 +74,11 @@ export const BagModal: React.FC = () => {
   const equipmentSlots=useMemo(()=>{const byCode=new Map<string,(NonNullable<typeof catalog>)[number]["slot"]>();
     for(const recipe of catalog??[])if(!byCode.has(recipe.code))byCode.set(recipe.code,recipe.slot);return byCode;},[catalog]);
   const equippedBySlot=useMemo(()=>{const map=new Map<string,InventoryItem>();
-    for(const item of items)if(item.equipped_slot&&!map.has(item.equipped_slot))map.set(item.equipped_slot,item);return map;},[items]);
+    for(const item of items)if(item.equipped_slot&&!map.has(item.equipped_slot)&&!item.expedition_item)map.set(item.equipped_slot,item);
+    for(const item of items)if(item.expedition_item&&item.equip_slot&&item.equipped_slot===item.equip_slot&&!map.has(item.equip_slot))map.set(item.equip_slot,item);return map;},[items]);
   const categories=useMemo(()=>["",...new Set(items.map(categoryOf))],[items]);
   // Use the same slot lookup and fallback as the previous inventory.
-  const slotOf=React.useCallback((i:InventoryItem)=>i.equipped_slot||
+  const slotOf=React.useCallback((i:InventoryItem)=>i.expedition_item?i.equip_slot??null:i.equipped_slot||
     (equipmentTypes.has(i.category)?equipmentSlots.get(i.template_code)||"MAIN_HAND":null),[equipmentSlots]);
   const pick=React.useCallback((id:string)=>{
     selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -92,7 +93,7 @@ export const BagModal: React.FC = () => {
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
-  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected;
+  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item;
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
     askConfirm(null);select(null);
@@ -127,7 +128,7 @@ export const BagModal: React.FC = () => {
           return <GameButton key={id} data-slot={id} data-rarity={worn?displayRarity(worn):undefined}
             aria-label={name+" · "+(worn?itemCaption(worn):"пусто")} aria-pressed={slot===id}
             onClick={()=>{selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;filter(slot===id?"":id);askConfirm(null);select(slot===id?null:worn?.id||null)}}>
-            {worn?<ItemArt096 item={worn}/>:<AtlasCell cell={index}/>}<span>{name}</span>
+            {worn?<ItemArt096 item={worn}/>:id==="CLOAK"?<Goods code="ridge_wind_cloak" name="Накидка"/>:<AtlasCell cell={index}/>}<span>{name}</span>
           </GameButton>;
         })}
       </div>
@@ -151,12 +152,14 @@ export const BagModal: React.FC = () => {
         <div className="item-note-heading inv081-item-heading">
           <div className="item-note-title">
             <strong className={`rarity-${displayRarity(item)}`}><ItemArt096 item={item}/>{item.quantity>1&&<b> ×{item.quantity}</b>}</strong>
-            <div className="ui096-item-stamps"><GameRarity code={displayRarity(item)}/>{item.equipped_slot&&<small className="worn-mark">Надето</small>}</div>
+            <div className="ui096-item-stamps"><GameRarity code={displayRarity(item)}/>{item.equipped_slot&&<small className="worn-mark">{item.expedition_item&&item.equipped_slot!==item.equip_slot?"Прежнее размещение":"Надето"}</small>}</div>
           </div>
           <GameMedallion className="fold-item" aria-label="Свернуть описание" title="Свернуть описание" icon={<TravelIcon name="close"/>} onClick={fold}/>
         </div>
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
+        {item.expedition_item&&item.equipped_slot&&item.equipped_slot!==item.equip_slot&&<GameHint label="Прежнее размещение">Освободи место в рюкзаке и перемести вещь в правильный слот.</GameHint>}
+        {item.expedition_item&&<p className="item-note-summary">{item.equip_slot?"Защищает от ветра на Кряже, пока не сломана; не занимает руку, место брони или сумы.":"Используется из рюкзака в сюжетном событии."}</p>}
         {item.equipment160?.history&&<details className="bench-extra"><summary>История и происхождение</summary><p>{item.equipment160.history}</p>{item.equipment160.source&&<p>{item.equipment160.source}</p>}</details>}
         {item.equipment160?.unique&&<small>Именное изделие · не разбирается</small>}
         {itemFlavor144(item.template_code)&&<details className="bench-extra" data-item-lore144>
@@ -174,11 +177,11 @@ export const BagModal: React.FC = () => {
         {!!item.genetics.perks?.length&&<div className="ui096-perks">
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
         </div>}
-        {(equippable||salvageable)&&<div className="inv081-item-actions">
+        {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id}/>}
-          {equippable&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
-           disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(()=>toggleEquip(item.id,!item.equipped_slot))}>
-            {item.equipped_slot?"Снять":"Надеть"}
+          {(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
+           disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(()=>toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot))}>
+            {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
           </GameButton>}
           {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}
         </div>}

@@ -1,0 +1,119 @@
+name: SHR-DEV-163 journey consequences
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-journey:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/163-journey-consequences'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      ENABLE_MIRE063_LIVE: 'false'
+      FIVE_SPARKS153_ENABLED: 'true'
+      LEGACY155_ENABLED: 'true'
+      ENABLE_COOP156: 'true'
+      ENABLE_COOP157: 'true'
+      ENABLE_DUO_BALANCE159: 'true'
+      ENABLE_CHRONICLE158: 'true'
+      ENABLE_GEAR160: 'true'
+      ENABLE_EQUIPMENT160: 'true'
+      HUNT087_ACCEPT_NEW: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate release and previous art; provision isolated PostgreSQL
+        run: |
+          python qa/release_contract085.py
+          python qa/art158_contract.py
+          python qa/art162_contract.py
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+      - name: Isolated cloak recipes, equipment, old saves and weather
+        run: |
+          cd backend
+          pytest -q tests/test_ridge_gear163.py tests/test_gear160.py tests/test_ridge_weather067.py
+          ENABLE_GEAR160=false pytest -q tests/test_equipment160.py
+      - name: Existing choices, secrets, marsh stories and lives
+        run: |
+          cd backend
+          pytest -q tests/test_choices123.py tests/test_mire146.py tests/test_expeditions045.py tests/test_sparks153_model.py tests/test_map163.py tests/test_decision_receipt163.py tests/test_mire063.py tests/test_ridge122_http.py
+          ENABLE_CHRONICLE158=false pytest -q tests/test_secrets131.py tests/test_asides129.py tests/test_weather130.py tests/test_professions132.py tests/test_expedition122.py
+      - name: Build mobile client with production graphics
+        env:
+          VITE_WORLD078_PRIVATE_ART: '1'
+          VITE_INVENTORY080_PRIVATE_ART: '1'
+          VITE_RIDGE078_PRIVATE_ICONS: '1'
+          VITE_TRAVEL081_PRIVATE_ART: '1'
+          VITE_SHRON_VOICES072: '1'
+          VITE_SHRON_BESTIARY084_ART: '1'
+          VITE_SHRON_HUNT088_ART: '1'
+          VITE_SHRON_MAVKA119: '1'
+          VITE_SHRON_LEECH121: '1'
+          VITE_SHRON_HUNTER127: '1'
+          VITE_SHRON_WOLF133: '1'
+          VITE_SHRON_BORDER134: '1'
+          VITE_SHRON_GATEKEEPER140: '1'
+          VITE_SHRON_BELLRINGER151: '1'
+          VITE_SHRON_ART102: '1'
+          VITE_SHRON_SHISHIGA154: '1'
+        run: |
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+      - name: Signed new and legacy cloak on 320 and 390 px
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58471 >"$RUNNER_TEMP/163-cloak.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58471/ready
+          export SHR163_RIDGE_PROOF="$RUNNER_TEMP/shr163-cloak" SHR163_SERVER_PORT=58471 CHROME="$(command -v google-chrome)"
+          for width in 320 390; do
+            node qa/ridge_gear163.browser.mjs "$width" new
+            node qa/ridge_gear163.browser.mjs "$width" legacy
+          done
+      - name: Signed living map, all current location's resources, unchanged journey
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58472 >"$RUNNER_TEMP/163-map.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58472/ready
+          export SHRON_163_PRODUCTION_ART=1 SHRON_163_PORT=58472 SHRON_163_PROOF="$RUNNER_TEMP/shr163-map" CHROME="$(command -v google-chrome)"
+          for width in 320 390; do node qa/map163.browser.mjs "$width"; done
+      - name: Signed positive and negative decisions, reading and reload
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58473 >"$RUNNER_TEMP/163-outcome.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58473/ready
+          export SHR163_SERVER_PORT=58473 SHR163_OUTCOME_PROOF="$RUNNER_TEMP/shr163-outcome" CHROME="$(command -v google-chrome)"
+          for width in 320 390; do node qa/outcome163.browser.mjs "$width"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shr163-mobile
+          path: ${{ runner.temp }}/shr163-*

@@ -1,0 +1,63 @@
+/* SHR-DEV-163: informative map without changing the existing travel commands. */
+.world079 .world079__top h2>small{display:block;color:#f5d69c;font:600 11px/1.2 system-ui,sans-serif;margin:3px 0 0;letter-spacing:0}
+.world079[data-world-readonly163] .world093__sheet{max-height:min(56dvh,460px);min-height:0}
+.world079[data-world-readonly163] .world093__card-head{min-height:48px}
+.world079[data-world-readonly163] .world093__sheet-actions:empty{display:none}
+.world079 .world093__point[data-current163] .world079__marker{outline:2px solid #fff4bb;outline-offset:3px;box-shadow:0 0 10px #e6c374}
+.world079 .world093__point[data-current163] .world079__point-label{color:#fff3c8;background:#654d20ee}
+.world079 .world093__point[data-visited163]:not([data-current163]) .world079__marker{outline:1px solid #aebf8c;outline-offset:2px}
+.world093__routes path[data-journey-link163]{stroke:#f2dfa3;opacity:.72;stroke-dasharray:3 7;stroke-width:2}
+.world163-journey-notes{display:grid;gap:7px;min-width:0;padding:5px 0}
+.world163-current-label{font:700 14px/1.25 Georgia,serif;color:#fff0bf}
+.world163-objective{display:grid;gap:2px;background:#1a2119;border:1px solid #bba06a81;border-radius:6px;padding:7px;color:#ffe4ad}
+.world163-objective strong,.world163-journey-notes h4{margin:0;color:#eacb8c;font:700 13px/1.2 Georgia,serif}
+.world079 .world163-objective p,.world163-journey-notes p{font-size:13px!important;line-height:1.28!important;margin:2px 0!important}
+.world163-objective small{font-size:12px;line-height:1.2;color:#decba3}
+.world163-history ol{margin:4px 0 0;padding-inline-start:24px;color:#f3e7cc;display:grid;gap:4px}
+.world163-history li{padding:3px 0 3px 1px;font:14px/1.24 Georgia,serif;overflow-wrap:normal;word-break:normal}
+.world163-history li small{display:block;color:#d4be96;font:11px/1.2 system-ui,sans-serif}
+.world163-plain-list{margin:4px 0 0;padding-inline-start:18px;font:14px/1.24 Georgia,serif;color:#e7dabf}
+.world163-plain-list li{padding:3px 0}
+.world163-journey-notes .world163-map-caption{color:#d3bc98!important;font-size:12px!important;font-style:italic}
+.world079 .world163-resource-icons{align-items:flex-start;display:grid;gap:5px;margin:6px 0}
+.world079 .world163-resource-icons>small{font-size:12px}
+.world079 .world163-resource-icons li{width:44px;height:44px;border:0;background:none;position:relative}
+.world079 .world163-resource-icons li::after{display:none}
+.world079 .world163-resource-icons li>button{
+ box-sizing:border-box;display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;height:44px;padding:3px;
+ border:1px solid #bda36d;border-radius:7px;background:linear-gradient(#2c3020,#111711);cursor:pointer
+}
+.world079 .world163-resource-icons button .goods{width:33px;height:33px}
+.world079 .world163-resource-icons button .goods .socket,.world079 .world163-resource-icons button .goods .atlas-cell{width:30px;height:30px}
+.world079 .world163-resource-icons button .goods .socket>img{width:28px;height:28px}
+.world163-material-card[open]{
+ width:min(440px,calc(100vw - 16px));max-width:100%;max-height:min(680px,calc(100dvh - var(--headroom,0px) - var(--footroom,0px) - 16px));box-sizing:border-box;
+ margin:auto;padding:7px;border:1px solid #ac925d;border-radius:10px;background:#2c2317;color:#f6e5c4;
+ overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-shadow:0 7px 25px #0e0a07c4
+}
+.world163-material-card::backdrop{background:#0b0f0b9e}
+.world163-material-card article{border:1px solid #8e7349;border-radius:6px;padding:9px;min-width:0;background:linear-gradient(145deg,#392c1f,#221e14)}
+.world163-material-card .world163-material-heading{min-height:55px;gap:6px}
+.world163-material-card .world163-material-heading .ui096-heading-art{width:57px;height:57px}
+.world163-material-card .world163-material-heading .ui096-heading-art .goods{display:grid;place-items:center}
+.world163-material-card .world163-material-heading .ui096-heading-art .goods-label{display:none}
+.world163-material-card .world163-material-heading .ui096-heading-art .socket{width:52px;height:52px}
+.world163-material-card .ui096-heading-copy h2{font-size:clamp(18px,5.6vw,24px);overflow-wrap:normal;word-break:normal}
+.world163-material-card .ui096-heading-copy>small{font-size:11px;letter-spacing:0}
+.world163-material-card .ui096-heading-actions>button{width:44px;height:44px;min-width:44px;min-height:44px}
+.world163-stock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;border-block:1px solid #b39a5360;padding:6px 5px}
+.world163-stock strong{font:700 14px/1.2 Georgia,serif;color:#f1dcae}
+.world163-stock b{font:700 15px/1.2 system-ui,sans-serif;color:#fff2c5}
+.world163-material-card p{margin:5px 0;font:14px/1.32 Georgia,serif;color:#f0d9b2;overflow-wrap:normal;word-break:normal}
+.world163-material-card p.world163-material-rarity{font-size:13px;color:#e6c991}
+.world163-material-card p.world163-caution{font:12px/1.25 system-ui,sans-serif;color:#d7bc91}
+.world163-material-use h3{margin:7px 0 4px;color:#f3d9a8;font:700 15px/1.2 Georgia,serif}
+.world163-material-use ul{margin:4px 0;padding:0;list-style:none;border-top:1px solid #795e36}
+.world163-material-use li{display:flex;align-items:start;gap:8px;justify-content:space-between;padding:5px 1px;border-bottom:1px solid #795e3655;font:14px/1.3 Georgia,serif;color:#f0dbba}
+.world163-material-use li>b{white-space:nowrap;color:#f8deb4;font:700 12px/1.4 system-ui,sans-serif}
+.world163-material-card .material160-source summary{min-height:44px;display:flex;align-items:center;padding:5px 3px}
+.world163-material-card .material160-info{max-width:100%}
+.world163-material-card .world163-material-back{min-height:44px;width:100%;margin-top:7px}
+.travel094 .travel163-known-points{margin:4px 0;border:1px solid #9a7d4d80;border-radius:6px;background:#211e16e8}
+.travel094 .travel163-known-points>summary{min-height:44px;padding:8px;box-sizing:border-box;display:flex;align-items:center;color:#eddebc;cursor:pointer;font:700 13px/1.2 Georgia,serif}
+.travel094 .travel163-known-points>.travel094-actions{padding:4px}

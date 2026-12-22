@@ -14,8 +14,9 @@ from app.api.mire_063 import gear_rows, here, require, story_vitals
 from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
+from app.domains.crafting import ridge_gear163
 from app.domains.narrative import bestiary084
-from app.domains.world import chronicle158, hunt087, legacy155, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
+from app.domains.world import chronicle158, decision_receipt163 as receipts, hunt087, legacy155, life153, mire063, ridge067 as ch, ridge_weather067 as weather, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, Item, ItemCategory
@@ -26,7 +27,7 @@ LOOT = ch.LOOT
 
 
 RECIPES = {
-    "craft_cloak": ("ridge_wind_cloak","Ветровая накидка",("ridge_watch_felt","bast"),"Сохраняет тепло на ветру."),
+    "craft_cloak": ("ridge_wind_cloak","Ветровая накидка",("ridge_watch_felt","bast"),"Сохраняет тепло на ветру даже в рюкзаке, пока не повреждена полностью."),
     "craft_mallet": ("ridge_signal_mallet","Сигнальный молоточек",("hazel_rod","ridge_bell_bronze"),"Тихий сигнал отвлекает дозорного у башни."),
     "craft_marker": ("ridge_trail_marker","Метка сухой тропы",("ridge_slate","bast"),"Отмечает пройденный подход на карте."),
 }
@@ -72,11 +73,12 @@ async def craft(db,char,action,items):
                    not i.equipped_slot and i.quantity>0),None)
         require(item,"Не хватает материала для ремесла")
         selected.append(item)
+    require(sum(i.quantity>0 and not i.equipped_slot for i in items) - sum(i.quantity==1 for i in selected) < mire063.CARRY_LIMIT, "Освободи место в рюкзаке")
     for i in selected:
         i.quantity-=1
         if not i.quantity:
             await db.delete(i)
-    db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=code,category=ItemCategory.TOOL,
+    db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=code,category=ItemCategory.ARMOR if code==ridge_gear163.CLOAK else ItemCategory.TOOL,
                 quantity=1,durability=100,max_durability=100,
                 genetics={"custom_name":name,"ridgeCraft":True}))
 
@@ -204,6 +206,7 @@ def view(s, items, *, char, applied=False, mode="on"):
             **({life153.RECEIPT:s[life153.RECEIPT]} if life153.enabled() and s.get(life153.RECEIPT) else {}),
             "vitals":story_vitals(char),"encounter":encounter,
             **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
+            **({receipts.KEY:s[receipts.KEY]} if s.get(receipts.KEY) else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
             "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
             "note":s["log"][-1] if s["log"] else None,"applied":applied}
@@ -258,6 +261,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     if action in reserved:
         require(hut is not None and hut.id==char.hut_id,"Состав избы изменился")
     from_step = s["step"]
+    receipt_context = None
+    def receipt_state():
+        return {**s, "bag": {LOOT[key][0]: {"name":LOOT[key][1], "qty":1}
+                            for key in s.get("gathered", ()) if key in LOOT and key not in s.get("delivered", ())}}
+    s.pop(receipts.KEY, None)
     if action not in legacy155.ACTIONS:
         s.pop(legacy155.KEY, None)
         if action in {"depart", "resume"}:
@@ -341,6 +349,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         wx=s["weather"] or weather.initial_weather()
         allowed = available_choices(s, wx, items, burdened=burdened, windproof=windproof)
         require(action in {c["id"] for c in allowed}, "Действие недоступно")
+        if action not in {"face","prepare_boss","home","depart","resume"}:
+            receipt_context = receipts.chapter_choice(ch.SCENES[s["step"]][0], allowed, action)
+            result_before = receipts.capture(char,receipt_state(),items)
+            prior_log = tuple(s["log"])
+            prior_clues = set(s["clues"])
         s.pop("presentationOutcome",None)  # render-only receipt for the latest accepted action
         if s["step"] in HOME_STEPS:
             require(here(char,raw),"Сначала вернись к Бориславу в избу")
@@ -477,6 +490,32 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     if action not in legacy155.ACTIONS and s["away"] and s["step"] not in {"battle", "return"} and (
             from_step != s["step"] or action in {"depart", "resume"}):
         await legacy155.offer(db, char, raw, s, loc=legacy155.RIDGE, event=s["step"], now=life153.now())
+    if receipt_context:
+        prose = s["log"][-1] if s["log"] and tuple(s["log"]) != prior_log else ""
+        if action == "ridge_high":
+            prose = "Ты прошёл по открытому гребню."
+        elif action == "ridge_low":
+            prose = "Ты держался подветренной тропы."
+        elif action == "ridge_shelter":
+            prose = "Удалось укрыться у камней."
+        elif action == "prepare_shelter":
+            prose = "Перед боем занято каменное укрытие."
+        elif action == "prepare_ledge":
+            prose = "Перед боем занят уступ."
+        elif action == "inspect_tower":
+            prose = "Основание Звонницы осмотрено. Можно выбрать позицию перед боем."
+        elif action == "read_signal_track":
+            prose = ch.TRACKS[s["firstDecision"]]
+        elif not prose:
+            clues = [ch.CLUES.get(key,key) for key in s["clues"] if key not in prior_clues and key in ch.CLUES]
+            if clues:
+                prose = "Новые свидетельства: " + ", ".join(clues) + "."
+        # Craft and direct rewards can create rows under the existing lock.
+        # The existing list plus pending new rows is sufficient except bulk delivery,
+        # which may flush new stacks before returning; query once in that rare path.
+        final_items = receipts.rows_after(db,char,await owned(db,char.id,lock=True) if action=="store_findings" else items)
+        result_after = receipts.capture(char,receipt_state(),final_items)
+        s[receipts.KEY] = receipts.create(s["revision"]+1, receipt_context, result_before, result_after, prose, scope="ridge")
     s["revision"]+=1
     char.narrative={**raw,ch.KEY:s}
     await db.commit()

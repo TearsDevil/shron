@@ -65,7 +65,7 @@ try{
   const surveyed=await read();
   const point=surveyed.edge.marsh146?.points?.[0];
   const openPoint=async id=>{
-   await page.getByRole("button",{name:"Карта текущего пути",exact:true}).click();
+   await page.locator(".travel163-known-points>summary").click();
    await post(id);
   };
   assert.ok(point);

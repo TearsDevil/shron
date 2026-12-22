@@ -1,3 +1,4 @@
+import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Goal141} from "./Goal141";
@@ -15,9 +16,12 @@ import {Skirmish098} from "./Skirmish098";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import type {BattleReceipt153 as FightReceipt,LifeOutcome153} from "../sparks153/battleReceipt";
 import {JourneyRemains155,remainsTerrain157a,type JourneyRemains155Data} from "./JourneyRemains155";
+import {JourneyMapNotes163} from "./JourneyMapNotes163";
+import type {JourneyVisited163} from "./journeyMap163";
 import "./journey094.css";
 
 export type JourneyEdge={
+ decisionResult163?:DecisionResult163Data;
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
  marsh146?:{id?:string;name?:string;survey?:{id:string;name:string};memory?:{id:string;name:string};points:{id:string;title:string}[]};
@@ -26,7 +30,8 @@ export type JourneyEdge={
  sideStory?:{id:string;name:string};
  aside129?:{id:string;name:string};
  weatherScene130?:{id:string;name:string;part:Conditions130["part"];weather:Conditions130["weather"];slot:number};
- paths?:{id:string;name:string}[];gear?:{name:string;now:number;maximum:number}[];
+ mapVisited163?:JourneyVisited163[];
+ paths?:{id:string;name:string;regionId?:string}[];gear?:{name:string;now:number;maximum:number}[];
  supplies?:{id:string;name:string}[];limit?:number;solved?:number;step?:number;camp?:boolean;
  battleOutcome153?:FightReceipt;lifeOutcome153?:LifeOutcome153;
  bleed?:boolean;curse?:number;wounds?:number;complete?:boolean;phase?:string;scene?:string;chapter?:string;area?:string;
@@ -41,8 +46,8 @@ const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
 type FoundItem={code:string;name:string;qty:number;rarity?:string};
-export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId,onValleyMap}:{
- edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
+export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,onGoal,onRecords,viewerId,onValleyMap,onJourneyMap}:{
+ edge:JourneyEdge;goal?:Objective141;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;onJourneyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  useLayoutEffect(()=>{markTravel137("controls");},[]);
  const loreId=!e.mire&&!e.chapter&&!e.event?.clueId&&!e.enemy&&viewerId&&eventFlavor144(e.event?.id)?e.event?.id:undefined;
@@ -63,7 +68,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
  const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
  const currentResult=result?.revision===revision&&result.sceneKey===sceneKey?result:undefined;
- const changes=currentResult?.changes??[], found=currentResult?.found??[];
+ const changes=e.decisionResult163?[]:currentResult?.changes??[], found=e.decisionResult163?[]:currentResult?.found??[];
  const previous=useRef<{e:JourneyEdge;revision:number}>();
  useEffect(()=>{
    const old=previous.current;
@@ -135,7 +140,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      <nav className="travel095-tools" aria-label="Путевые инструменты">
        {onValleyMap&&<button type="button" className="travel094-bag" data-coop156-world-map onClick={onValleyMap} aria-label="Живая карта долины"><TravelIcon name="eye"/></button>}
        {onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
-       <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
+       <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>onJourneyMap?onJourneyMap():showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
        <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
          <TravelIcon name="bag"/>{loot.length>0&&<b>{loot.length}</b>}</button>
      </nav>
@@ -158,13 +163,14 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </>}/>}
    </div>
    <div className="travel094-deck">
+     {e.decisionResult163&&<DecisionResult163 result={e.decisionResult163}/>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
-       region={e.mire?"mire":"edge"} note={e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}
+       region={e.mire?"mire":"edge"} note={!e.decisionResult163&&e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}
      {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b></span>)}</div>}
-     {(hazards.length>0||(!terminalFight&&e.notice)||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
+     {(hazards.length>0||(!e.decisionResult163&&!terminalFight&&e.notice)||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
        {mode==="return"&&<h3>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":"Маршрут пройден"}</h3>}
-       {e.notice&&!terminalFight&&(longJourneyText153(e.notice)?<div className="travel153-result">
+       {!e.decisionResult163&&e.notice&&!terminalFight&&(longJourneyText153(e.notice)?<div className="travel153-result">
          <span>{readable(e.notice)}</span>
          <JourneyReading153 key={revision+"-"+sceneKey} result title="Итог события" text={readable(e.notice)}/>
        </div>:<span>{readable(e.notice)}</span>)}
@@ -184,6 +190,12 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
          action(e.weatherScene130.id,e.weatherScene130.name,"eye")}
        {mode==="road"&&e.camp&&action("camp","Привал","fire",0,{dry_branch:1})}
      </div>
+     {(mode==="road"||mode==="return")&&!!e.marsh146?.points?.length&&<details className="travel163-known-points">
+       <summary>Отмеченные места в Топи · {e.marsh146.points.length}</summary>
+       <div className="trail-choices travel094-actions">
+        {e.marsh146.points.filter(point=>![e.marsh146?.id,e.marsh146?.survey?.id,e.marsh146?.memory?.id].includes(point.id)).map(point=>action(point.id,point.title,"map"))}
+       </div>
+     </details>}
      <div className="travel094-exits">
        {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",(e.event?.id?.startsWith("EVT_131_")||e.event?.id?.startsWith("EVT_146_"))?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
        {action(home,homeLabel,"home",0,{},undefined,undefined,mode==="return",mode!=="return")}
@@ -192,18 +204,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    <dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setDrawer(null)}} aria-label={drawer==="map"?mapTitle:kitTitle}>
      <div className="travel094-kit-head"><h3>{drawer==="map"?mapTitle:kitTitle}</h3><button type="button" className="travel094-bag" autoFocus onClick={()=>setDrawer(null)} aria-label={drawer==="map"?"Закрыть карту пути":"Закрыть снаряжение"}><TravelIcon name="close"/></button></div>
      {drawer==="map"?<div className="travel094-kit-scroll travel095-map">
-       <p><TravelIcon name="road"/> {e.title||"Заросшая опушка"}</p>
-       {step!==undefined?<ol aria-label="Этапы старой гати">{["Подход","Свая","Возвращение"].map((stage,i)=><li data-passed={i<step||undefined} aria-current={i===step?"step":undefined} key={stage}>{i<=step?stage:"Дальше по гати"}</li>)}</ol>:
-        progress?<ol aria-label="Участки маршрута">{Array.from({length:progress.max},(_,i)=><li aria-label={"Участок "+(i+1)} data-passed={i<progress.value||undefined} aria-current={i===progress.value?"step":undefined} key={i}/>)}</ol>:<p>Осмотрено мест: <b>{e.visited.length}</b></p>}
-       {!!e.marsh146?.points?.length&&<section aria-label="Болотные отметки" className="travel146-points">
-        <h4>К отмеченным местам</h4>
-        {e.marsh146.points.map(point=><button type="button" className="journey-choice travel094-action" key={point.id}
-          data-travel094-action={point.id} disabled={busy} onClick={()=>{setDrawer(null);send(point.id);}}>
-         <span className="travel094-medallion" aria-hidden="true"><TravelIcon name="map"/></span>
-         <span className="travel095-action-copy"><strong>{point.title}</strong></span>
-        </button>)}
-       </section>}
-       {!!e.paths?.length&&<p>Доступные тропы: {e.paths.map(path=>path.name).join(" · ")}</p>}
+       <JourneyMapNotes163 journey={{currentId:e.regionId??e.area??"overgrown_edge",region:e.title??"Заросшая опушка",
+        visited:e.visited,mapVisited163:e.mapVisited163,paths:e.paths,landmarks:e.marsh146?.points,event:e.event,goal,progress,bag:e.bag}}/>
      </div>:<div className="travel094-kit-scroll">
        {!!e.gear?.length&&<ul>{e.gear.map((g,i)=><li key={i}>{g.name}<Gauge type="wear" value={g.now} max={g.maximum}/></li>)}</ul>}
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}

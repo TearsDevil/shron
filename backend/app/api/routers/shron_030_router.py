@@ -205,7 +205,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                             (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:","mire:"))))):
         map_before = map_presence154.position(char)
         await survival.advance(db, char, "depart:overgrown_edge" if action=="depart" else action,
-                               story_flags=st.server_flags, mire_house=house)
+                               story_flags=st.server_flags, mire_house=house, public_before=active)
         if not active or not (char.narrative or {}).get("edge"):
             await publish_resident(db, char)
         elif map_before != map_presence154.position(char):

@@ -41,6 +41,9 @@ export interface InventoryItem {
   category: ItemCategory;
   quantity: number;
   equipped_slot: string | null;
+  equip_slot?: string | null;
+  expedition_item?: boolean;
+  repair_cost?: Record<string,number>;
   durability: number;
   max_durability: number;
   quality_score: number;

@@ -99,7 +99,7 @@ def _calc_character_combat_power(char: Character, equipped_items: list[Item]) ->
     power = 12 + blunt_lvl * 3
     active_skill_name: str | None = None
     for item in equipped_items:
-        if (item.durability or 0) <= 0:
+        if item.template_code == "ridge_wind_cloak" or (item.durability or 0) <= 0:
             continue
         genetics = item.genetics or {}
         stats = genetics.get("stats") or {}

@@ -1,3 +1,4 @@
+import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
 import {displayRarity,rarityLabel160} from "./rarity160";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods} from "./Artwork";
@@ -9,6 +10,7 @@ import "../styles/expedition-return.css";
 type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string};
 
 export type ReturnSummary={
+  decisionResult163?:DecisionResult163Data;
   revision:number;
   location:string;
   loot:ReturnLoot[];
@@ -84,6 +86,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
         <div className="return-caption"><small>Итоги пути</small><h2 id="return-title">Вернулся в схрон</h2><p>{badge}</p></div>
       </header>
       <div className="return-scroll" tabIndex={0} role="region" aria-label="Итоги путешествия">
+        {summary.decisionResult163&&<DecisionResult163 result={summary.decisionResult163}/>}
         <div className="return-trail" aria-label="Пройденный путь">
           <span><i aria-hidden="true">◈</i><b>{summary.location}</b></span>
           <span className="return-trail-line" aria-hidden="true"/>

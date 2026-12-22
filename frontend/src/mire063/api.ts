@@ -1,3 +1,4 @@
+import type {DecisionResult163Data} from "../ui/DecisionResult163";
 import type {GearWarning160} from "../ui/gearPrepIntent160";
 import type {JourneyRemains155Data} from "../ui/JourneyRemains155";
 import type {SparksState153} from "../sparks153/model";
@@ -24,7 +25,7 @@ export type MireChapter145 = {
  prepared?:string[];
  archive?:{id:string;speaker:string;turns:MireTurn145[]}[];
 };
-export type Mire={gearWarnings?:GearWarning160[];
+export type Mire={gearWarnings?:GearWarning160[];decisionResult163?:DecisionResult163Data;
  remains155?:JourneyRemains155Data;
  sparks153?:SparksState153;
  vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];
