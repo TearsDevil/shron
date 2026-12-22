@@ -97,6 +97,30 @@ try{
    assert.ok(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.x+b.width<=s.width+1,JSON.stringify(b));
   }
   assert.equal(await s.page.evaluate(()=>document.documentElement.scrollWidth),s.width);
+  const trigger=book(s).locator('[data-chron158-filter-trigger]');
+  const choices=book(s).getByRole('group',{name:'Род событий'});
+  await trigger.tap();
+  assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+  await choices.waitFor();
+  assert.equal(await choices.locator('[data-chron158-filter-kind]').count(),12);
+  const bounds=await choices.boundingBox();
+  assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=s.width);
+  const targets=await choices.locator('button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+  assert.ok(targets.every(height=>height>=44),JSON.stringify(targets));
+  await shot(s,"filter-open");
+  await trigger.focus();await s.page.keyboard.press("Tab");
+  assert.equal(await choices.locator(':focus').getAttribute('data-chron158-filter-kind'),'');
+  await s.page.keyboard.press("Escape");
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+  assert.ok(await book(s).isVisible());
+  assert.equal(await trigger.evaluate(e=>document.activeElement===e),true);
+  await trigger.tap();await choices.locator('[data-chron158-filter-kind="death"]').tap();
+  await list(s,"death").waitFor();
+  assert.equal(await list(s).count(),1);
+  assert.match(await trigger.getAttribute("aria-label"),/Гибель/);
+  await shot(s,"filter-death");
+  await trigger.tap();await choices.locator('[data-chron158-filter-kind=""]').tap();
+  await list(s,"return").waitFor();assert.equal(await list(s).count(),4);
  }
  const put=async()=>await api.post("/qa-chronicle158/rescue/"+ids[1],{headers:headers(a)});
  const one=await put();assert.equal(one.status(),200,await one.text());assert.equal((await one.json()).created,true);
@@ -110,6 +134,14 @@ try{
   assert.doesNotMatch(await book(s).innerText(),/Гатейник|ТестА|ТестБ/);
   await shot(s,"great");
   await tab(s,"fallen").click();
+  await list(s,"death").waitFor();assert.equal(await list(s).count(),2);
+  const filter=book(s).locator('[data-chron158-filter-trigger]');
+  await filter.tap();
+  assert.equal(await book(s).locator('[data-chron158-filter-kind]').count(),3);
+  assert.equal(await book(s).locator('[data-chron158-filter-kind="boss"]').count(),0);
+  await book(s).locator('[data-chron158-filter-kind="return"]').tap();
+  await list(s,"return").waitFor();assert.equal(await list(s).count(),1);
+  await filter.tap();await book(s).locator('[data-chron158-filter-kind=""]').tap();
   await list(s,"death").waitFor();assert.equal(await list(s).count(),2);
   await shot(s,"fallen");
   await book(s).getByRole("button",{name:"Публичный профиль: Мирослава",exact:true}).first().click();
@@ -128,7 +160,7 @@ try{
   if(s===B){await list(s,"return").scrollIntoViewIfNeeded();await list(s,"return").locator("[data-art157a]").waitFor();}
   assert.deepEqual(s.errors,[]);
  }
- console.log("Chronicle 158: two signed player sessions 320/390, same-hut WS, private cross-hut profile, 4 sections, reopen and no duplicates");
+ console.log("Chronicle 158: two signed player sessions 320/390, same-hut WS, private cross-hut profile, 4 sections, accessible artistic filter, reopen and no duplicates");
 }finally{
  for(const context of contexts)await context.close();
  await api.dispose();await browser.close();
