@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   signed-chronicle:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/158-chronicle'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/158-chronicle' || github.head_ref == 'feature/158-art067')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:

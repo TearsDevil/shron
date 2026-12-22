@@ -1,0 +1,76 @@
+{
+  "pack": "SHR-ART-067",
+  "assets": {
+    "arrival": {
+      "file": "arrival.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5244,
+      "sha256": "38d1bd8a88f9b05c307ea0f4849ec1666cf02902bf8992bac6a68edf285e1e2a"
+    },
+    "hunt": {
+      "file": "hunt.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 6620,
+      "sha256": "814c08e95d6803c41e9ab1e8001b8af493ed540c3c56be824a48e00d20227e93"
+    },
+    "boss": {
+      "file": "boss.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5230,
+      "sha256": "b34bd181454303c65e0d613f23c13201864a4b331508dd01aa49de651a3a8a4a"
+    },
+    "death": {
+      "file": "death.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4248,
+      "sha256": "0877f469841a82ed57f83ca4ce19c5c35ab126717b598b5518089d00a49f12b8"
+    },
+    "return": {
+      "file": "return.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 7062,
+      "sha256": "05837d3fe81fa972dfb40f913038d3a942747f3c0c52f0484585d6ced1eab2a6"
+    },
+    "rare": {
+      "file": "rare.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 4978,
+      "sha256": "052ea75649160b5218244d0525b40a0a81ee39f582be450852e928b4e12a892f"
+    },
+    "discovery": {
+      "file": "discovery.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5372,
+      "sha256": "40bd1df3950a5dbfb99aac8cbd629f25f3ab49335bf1a7c04a572fdb5d473299"
+    },
+    "craft": {
+      "file": "craft.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 11102,
+      "sha256": "02fa0dbbf373c0896715ccacbd5188dae071d584b9a08245f9e989e36299ed76"
+    },
+    "victory": {
+      "file": "victory.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 5672,
+      "sha256": "1d690285e74360b25f9d00f914c37036e41179dbdb1181f08874a64c46270ee0"
+    },
+    "legend": {
+      "file": "legend.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 8554,
+      "sha256": "3a1b9a8fafaafb92371666c42493a7953ec20c0553f95c24d91a2f95290694e7"
+    }
+  },
+  "total_bytes": 64082
+}

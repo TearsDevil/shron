@@ -48,6 +48,12 @@
   "chronicle158": {
     "feature_flag": "ENABLE_CHRONICLE158",
     "historical_backfill": false,
-    "variant_count": 77
+    "variant_count": 77,
+    "art067": {
+      "manifest": "assets/art158/manifest.json",
+      "webp": 10,
+      "bytes": 64082,
+      "migration_required": false
+    }
   }
 }

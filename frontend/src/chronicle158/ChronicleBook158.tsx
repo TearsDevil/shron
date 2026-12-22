@@ -40,12 +40,18 @@ function uniq(rows:Entry[]){return [...new Map(rows.map(row=>[row.id,row])).valu
 function seen(key:string){try{return localStorage.getItem(key);}catch{return null;}}
 function remember(key:string,id:string){try{if(!seen(key)||isNew(id,seen(key)))localStorage.setItem(key,id);}catch{/* Private storage can be disabled. */}}
 
+function ChronicleSigil({kind,fallback,size=52}:{kind:string;fallback:React.ReactNode;size?:number}){
+ const [state,setState]=useState<"waiting"|"loaded"|"failed">("waiting");
+ if(state==="failed"||!shippedMarks158.includes(kind))return <>{fallback}</>;
+ return <span className="chron158-sigil-frame" style={{width:size,height:size}} aria-hidden="true">
+  {state!=="loaded"&&size>18&&<TrailContour095 name="note"/>}
+  <img alt="" className="chron158-sigil-art" width={size} height={size} loading="lazy" decoding="async"
+   style={{visibility:state==="loaded"?"visible":"hidden"}} src={contentAsset147("/assets/art158/"+kind+".webp")} onLoad={()=>setState("loaded")} onError={()=>setState("failed")}/>
+ </span>;
+}
 function Mark({kind}:{kind:Kind}){
  const reused=<Art157a name={kinds[kind]?.[1]??"10_note"} fallback={<TrailContour095 name="note"/>}/>;
- const [failed,setFailed]=useState(false);
- if(failed||!shippedMarks158.includes(kind))return reused;
- return <img alt="" className="chron158-sigil-art" width={52} height={52} loading="lazy" decoding="async"
-  src={contentAsset147("/assets/art158/"+kind+".webp")} onError={()=>setFailed(true)}/>;
+ return <ChronicleSigil key={kind} kind={kind} fallback={reused} size={43}/>;
 }
 function Portrait({actor}:{actor:Actor}){
  const preset=residentPreset(actor);
@@ -199,7 +205,7 @@ function ChroniclePage({token,hut,me,section,filter,sync,foreground,onProfile,sc
    {page?.entries.map(e=><li key={e.id} className="chron158-entry" data-chron158-entry={e.id} data-kind={e.kind} data-great={e.landmark||undefined} data-new={isNew(e.id,openingSeen)||undefined}>
     <div className="chron158-mark" aria-hidden="true"><Mark key={e.kind} kind={e.kind}/></div>
     <div className="chron158-entry-copy">
-     <header><h3>{e.kind==="boss"&&e.subject?"Победа · "+e.subject:kinds[e.kind]?.[0]??"Запись"}</h3><time dateTime={e.createdAt}>{shortDate(e.createdAt)}</time></header>
+     <header><h3>{e.kind==="boss"&&e.subject?"Победа · "+e.subject:kinds[e.kind]?.[0]??"Запись"}</h3><time dateTime={e.createdAt}>{shortDate(e.createdAt)}{e.landmark&&<ChronicleSigil kind="legend" size={18} fallback={null}/>}</time></header>
      {isNew(e.id,openingSeen)&&<span className="chron158-fresh">Новая запись</span>}
      <p>{e.text}</p>
      {e.actors.length>0&&<div className="chron158-actors" aria-label="Участники">

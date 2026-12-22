@@ -65,3 +65,8 @@
 @media(prefers-reduced-motion:no-preference){.chron158-entry[data-new]{animation:chron158-ink .22s ease-out both}
  @keyframes chron158-ink {from{opacity:.55}to{opacity:1}}}
 .chron158-paper .chron158-new{position:sticky;inset-block-start:2px;z-index:2;box-shadow:0 2px 6px #371b1188}
+
+.chron158-sigil-frame{position:relative;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.chron158-sigil-frame>.chron158-sigil-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.chron158-entry-copy time .chron158-sigil-frame{margin-inline-start:3px}
+.chron158-sigil-frame>svg{width:24px;height:24px;max-width:100%;max-height:100%}
