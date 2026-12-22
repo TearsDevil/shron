@@ -296,7 +296,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
      const supply=prepare.supplies?.find(item=>item.id===id);
      return supply?.enabled&&values.length<3&&values.filter(x=>x===id).length<supply.quantity?[...values,id]:values;
     })} start={()=>send("fight",{itemIds:picked})}
-    story={{enemyName:prepare.enemy.name,portrait:enemyFrame(art,"warning").url,
+    story={{warnings:story.gearWarnings,enemyName:prepare.enemy.name,portrait:enemyFrame(art,"warning").url,
       note:story.knowledge??prepare.enemy.tacticHint,startLabel:fight?.label??"Начать бой",canStart:!!fight}}/>
     {!!fight&&["backwater","sluice"].includes(story.episode??"")&&<DuoInvite157 disabled={blocked}/>}
     {!!story.chapter145?.prepared?.length&&<ChapterPreparation145 notes={story.chapter145.prepared}/>}

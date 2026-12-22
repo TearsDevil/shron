@@ -1,11 +1,11 @@
 {
-  "version": "0.8.8",
-  "name": "Цена ошибки",
+  "version": "0.8.9",
+  "name": "Мастерская выжившего · Экипировка",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.7",
-  "baseline_candidate": "cdecccf9cfb753a0d550d91e71f85ed1eb691558",
-  "changes": "Знаки и фильтр летописи, исправления общего ларя и домашнего ремесла, версионированная тактика совместного Гатейника.",
+  "requires": "0.8.8",
+  "baseline_candidate": "0a6a3cc47600bd74b267d17116987d34e6d6a2fb",
+  "changes": "Реальное влияние экипировки, семь ступеней редкости, двенадцать однозначно получаемых изделий, предупреждения и каталог.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -63,5 +63,25 @@
     "solo_unchanged": true,
     "sparks_unchanged": true,
     "migration_required": false
+  },
+  "equipment160": {
+    "feature_flag": "ENABLE_EQUIPMENT160",
+    "items": 12,
+    "craft": 9,
+    "hunt_direct": 3,
+    "legacy_storage": true,
+    "migration_required": false
+  },
+  "gear160": {
+    "feature_flag": "ENABLE_GEAR160",
+    "scope": "new_mire_ridge_hunts_and_duo",
+    "active_snapshots_preserved": true,
+    "migration_required": false
+  },
+  "art160": {
+    "rarity_webp": 7,
+    "workshop_webp": 0,
+    "rarity_bytes": 119864,
+    "private_originals_published": false
   }
 }

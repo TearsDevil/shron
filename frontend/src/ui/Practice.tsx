@@ -1,3 +1,4 @@
+import {pendingWorkbenchFocus160} from "./gearPrepIntent160";
 import {createPortal} from "react-dom";
 import { ArtMark } from "./InventoryArt080";
 import {GameButton, GameHint, GameItemTile, GameMedallion} from "./GameUi096";
@@ -25,8 +26,10 @@ export function forecast(r:Pattern,amber=false){
 }
 const recipeKey=(r:Pattern)=>r.code+":"+r.slots.join(",");
 export function Practice({book,resources,bench,busy,craft,actionDock}:{book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[])=>void;actionDock?:HTMLElement|null}){
-  const [id,choose]=useState("carpenter");
-  const [pattern,select]=useState("");
+  const [focus]=useState(pendingWorkbenchFocus160);
+  const preferred=focus?.action==="craft"?book.catalog.find(r=>r.code===focus.recipeCode):undefined;
+  const [id,choose]=useState(preferred?.job??"carpenter");
+  const [pattern,select]=useState(preferred?recipeKey(preferred):"");
   const activeJob=book.jobs.find(j=>j.id===id)||book.jobs[0];
   const recipes=useMemo(()=>book.catalog.filter(r=>r.job===activeJob?.id),[book.catalog,activeJob?.id]);
   const stock=useMemo(()=>{

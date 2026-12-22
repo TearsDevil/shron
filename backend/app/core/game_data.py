@@ -12,6 +12,7 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.config import settings
+from app.core.equipment160_config import Equipment160Config
 
 logger = logging.getLogger("skhron.game_data")
 
@@ -423,6 +424,7 @@ class GameDataSnapshot(BaseModel):
     appearance_catalog: AppearanceCatalog
     world_rules: WorldRules
     monsters_bosses: MonstersBosses
+    equipment160: Equipment160Config
 
     def get_material(self, code: str) -> MaterialDefinition | None:
         return self.materials_genes.materials.get(code)
@@ -478,6 +480,23 @@ class GameDataSnapshot(BaseModel):
                         f"Материал '{mat_code}' в рецепте '{recipe_code}' не разрешён для слота '{expected_slot}'"
                     )
 
+        # Variant instances always retain a genuine canonical base recipe. Fixed
+        # workshop purchases never match the old material-slot combinations.
+        from app.domains.world.hunt_trophies088 import TROPHIES
+        trophy_codes = {t.code for t in TROPHIES.values()}
+        for entry in self.equipment160.items:
+            baseline = self.recipes_riddles.recipes.get(entry.base)
+            if baseline is None or baseline.category not in {"WEAPON", "ARMOR"} or not baseline.repair_cost:
+                raise ValueError(f"{entry.id}: invalid equipment base")
+            if entry.drop is not None and entry.drop not in TROPHIES:
+                raise ValueError(f"{entry.id}: no such hunt target")
+            if entry.craft:
+                if set(entry.craft.cost) - materials.keys() - trophy_codes:
+                    raise ValueError(f"{entry.id}: unknown material")
+                if entry.rarity != "UNCOMMON" and not set(entry.craft.cost) & trophy_codes:
+                    raise ValueError(f"{entry.id}: high-tier recipe requires rare personal trophy")
+                if sum(n for code, n in entry.craft.cost.items() if code in materials) < 3:
+                    raise ValueError(f"{entry.id}: needs ordinary components")
         if self.onboarding.steps.step_4_craft.target_recipe_code not in self.recipes_riddles.recipes:
             raise ValueError("Онбординг ссылается на несуществующий рецепт")
         if self.onboarding.steps.step_4_craft.riddle_code not in self.recipes_riddles.riddles:
@@ -494,6 +513,7 @@ class GameDataManager:
         "appearance_catalog.json",
         "world_rules.json",
         "monsters_bosses.json",
+        "equipment160.json",
     )
 
     def __init__(self, data_dir: Path) -> None:
@@ -548,6 +568,7 @@ class GameDataManager:
             appearance_catalog=AppearanceCatalog.model_validate_json(raw_texts["appearance_catalog.json"]),
             world_rules=WorldRules.model_validate_json(raw_texts["world_rules.json"]),
             monsters_bosses=MonstersBosses.model_validate_json(raw_texts["monsters_bosses.json"]),
+            equipment160=Equipment160Config.model_validate_json(raw_texts["equipment160.json"]),
         )
         return snapshot, mtimes
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 import random
-from . import mastery, workshop125
+from . import equipment160, mastery, workshop125
 import uuid
 from collections import Counter
 from typing import Any
@@ -159,6 +159,7 @@ class CraftingService:
         return {
             "inventory_version": inventory_version(char),
             "workshop125": workshop125.book(char, snapshot, workbench_level),
+            "equipment160": equipment160.book(char, snapshot, workbench_level, db.get_bind().url),
             **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,
             "catalyst_slot_unlocked": workbench_level >= 2,
@@ -468,6 +469,8 @@ class CraftingService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала снимите вещь с персонажа перед разбором",
             )
+        if equipment160.is_protected(target):
+            raise HTTPException(409, "Уникальную или однажды найденную вещь нельзя разобрать")
         snapshot = game_data_manager.current
         salvage_cfg = snapshot.balance.crafting.salvage
         fail_cfg = snapshot.balance.crafting.failed_craft
@@ -489,7 +492,10 @@ class CraftingService:
             salvage_cfg.rare_component_recover_max,
             salvage_cfg.rare_component_recover_base + s_craft * 0.003,
         )
-        eligible = [c for c in mat_codes if snapshot.get_material(c) and not snapshot.get_material(c).is_catalyst]
+        variant = equipment160.is_variant(target)
+        eligible = [] if variant else [c for c in mat_codes if snapshot.get_material(c) and not snapshot.get_material(c).is_catalyst]
+        if variant and (scrap := equipment160.scrap_for(target, snapshot)):
+            scrap_gained[scrap] += 1
         random.shuffle(eligible)
         for code in eligible[:mastery.salvage_limit(len(mat_codes), return_ratio)]:
             mat_def = snapshot.get_material(code)
@@ -505,7 +511,7 @@ class CraftingService:
             await _add_resource_stack(db, char, snapshot, scrap_code, qty)
         discovered_recipe: str | None = None
         if (
-            target.template_code in snapshot.recipes_riddles.recipes
+            not variant and target.template_code in snapshot.recipes_riddles.recipes
             and target.template_code not in (char.unlocked_recipes or [])
         ):
             discover_chance = min(0.45, 0.12 + s_craft * 0.01)

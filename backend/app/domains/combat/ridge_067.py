@@ -3,6 +3,7 @@ from copy import deepcopy
 
 from .supplies_062 import CATALOG
 from . import hunt_tactics_088 as hunt
+from . import gear_062 as gear
 
 BOSS = "deaf_bellringer"
 PROFILES = {
@@ -58,7 +59,7 @@ def _story_tell(state, foe, intent):
     return entry[1] if state.get("combatBalance") == STORY_BALANCE and entry and intent == entry[0] else None
 
 
-def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None, combat_balance=None):
+def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None, combat_balance=None, gear_loadout=None):
     if foe_id not in PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
         raise ValueError("Неизвестный боевой профиль, маршрут или стиль")
     if type(hp) is not int or hp <= 0 or type(stamina) is not int or stamina <= 0 or type(seed) is not int:
@@ -71,7 +72,10 @@ def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", sup
     max_hp = PROFILES[foe_id][1]
     return {"foe": foe_id, "enemyHp": max_hp, "hp": hp, "maxHp": hp, "stamina": stamina, "maxStamina": stamina,
             "status": "active", "revision": 0, "phase": 1, "phaseTurn": 0, "seed": seed % 12,
-            "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True, **({"combatBalance": STORY_BALANCE} if combat_balance == STORY_BALANCE else {}), "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
+            "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True,
+            **({"gearKit":deepcopy(gear_loadout), "gearCondition":gear.initial_condition(gear_loadout)}
+               if gear_loadout and gear.is_versioned(gear_loadout) else {}),
+            **({"combatBalance": STORY_BALANCE} if combat_balance == STORY_BALANCE else {}), "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
 
 
 def _intent(state):
@@ -85,9 +89,12 @@ def _intent(state):
 
 
 def _cost(state, action):
-    if action == "dodge":
-        return {"quick": 3, "balanced": 5, "heavy": 7}[state["style"]]
-    return _COST.get(action, 0)
+    base = {"quick": 3, "balanced": 5, "heavy": 7}[state["style"]] if action == "dodge" else _COST.get(action, 0)
+    if kit := state.get("gearKit"):
+        if action in ("attack", "heavy"):
+            base = (kit["costs"][action] + 1) // 2
+        return gear.stamina_cost(kit, state["gearCondition"], base)
+    return base
 
 
 def _enabled(state, action):
@@ -122,6 +129,7 @@ def view(state):
             "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
                        "weaponCondition": state.get("weaponCondition")},
             "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
+            **({"loadout":gear.show(state["gearKit"],state["gearCondition"])} if state.get("gearKit") else {}),
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
 
@@ -147,6 +155,13 @@ def advance(state, action, *, bell_visual=None):
     condition = state.get("weaponCondition")
     # Keep pre-069 saved fights identical when condition is unknown.
     bonus = {"quick": 0, "balanced": 1, "heavy": 2}[state["style"]] if condition != 0 else 0
+    kit = state.get("gearKit")
+    kit_condition = next_.get("gearCondition")
+    if kit:
+        power, armor, damage_type = gear.effective(kit, kit_condition)
+        # Keep the original damage scale near the starter weapon; prepared
+        # weapons contribute bounded true power rather than the old style bonus.
+        bonus = max(0, power - 3)
     hit = ((12 if action == "attack" else 21) + bonus) if attack else 0
     wear = min(condition, 1 if action == "attack" else 2) if attack and condition else 0
     if wear:
@@ -167,28 +182,46 @@ def advance(state, action, *, bell_visual=None):
         hit = 6 + (2 if route == "ledge" and action == "flank" else 0)
 
     if reaction:
-        incoming = 0
+        if kit and action == "guard" and not gear.shield_condition(kit,kit_condition):
+            incoming = (incoming + 3) // 4
+        else:
+            incoming = 0
     elif action in ("cover", "guard"):
-        incoming = (incoming + 2) // 3
+        incoming = gear.guard_damage(kit,kit_condition,incoming) if kit and action=="guard" else (incoming + 2) // 3
         if action == "cover":
             incoming = max(0, incoming - (3 if route == "shelter" else 1))
     elif state["opening"] and (attack or action in _HEALS):
         incoming = (incoming + 1) // 2
     if hunt.live(state, foe):
         hit, tactical_opening, recoil = hunt.rule(foe,intent_id,action,state["opening"],hit,
-                                                  state.get("huntDamageType") if condition!=0 else "blunt")
+                                                  damage_type if kit else state.get("huntDamageType") if condition!=0 else "blunt")
         reaction = reaction or tactical_opening
-        incoming = max(0, incoming + recoil - state.get("huntArmor", 0))
+        incoming = max(0, incoming + recoil - (0 if kit else state.get("huntArmor", 0)))
     noise = 2 if action == "heavy" else max(0, state["noise"] - 1)
     if foe == BOSS and intent_id == "listen" and not reaction and action == "heavy":
         incoming += 6 + 2 * state["noise"]
+    if kit:
+        hit = gear.scale_damage(kit,kit_condition,hit)
+        if foe == BOSS and not kit_condition.get("weapon") and hit:
+            # Unarmed strikes against the bell and armour are particularly weak.
+            # Repeated successful cover remains safe but cannot quickly damage the boss.
+            hit = max(1, hit // 2)
+        incoming = max(0,incoming - armor)
+        if incoming:
+            gear.armor_wear(kit,kit_condition,gear.wear_cost(kit,kit_condition,7 if intent_id in ("swing","bell","rampage","pounce","thrust") else 4))
+        if wear:
+            max_durability = kit.get("weaponMaxDurability") or 1
+            kit_condition["weapon"] = min(kit_condition.get("weapon") or 0, 100*next_["weaponCondition"]//max_durability)
     stamina_delta = {"guard": 7, "cover": 6}.get(action, -_cost(state, action))
     healed = 0
     if action in _HEALS:
         healed = min(_HEALS[action][1], state["maxHp"] - state["hp"])
         next_["supplies"][action] -= 1
     if intent_id == "freeze" and not reaction:
-        stamina_delta -= 4
+        drain = 4
+        if kit:
+            drain -= 4 * gear.trait(kit,kit_condition,"chill_resist_pct") // 100
+        stamina_delta -= drain
     if intent_id == "screech" and not reaction:
         stamina_delta -= 3
     next_.update(enemyHp=max(0, state["enemyHp"] - hit), hp=max(0, state["hp"] + healed - incoming),
@@ -211,7 +244,7 @@ def advance(state, action, *, bell_visual=None):
     elif next_["enemyHp"] <= 0:
         next_.update(status="victory", lastEvent="Противник повержен.")
     elif next_["revision"] >= _MAX_TURNS:
-        next_.update(status="defeat", lastEvent="Слишком долгий бой. Пришлось оставить тропу.")
+        next_.update(status="retreated" if kit else "defeat", lastEvent="Слишком долгий бой. Пришлось оставить тропу.")
     else:
         notes = ([f"+{healed} здоровья"] if healed else []) + ([f"Противнику −{hit}"] if hit else []) + ([f"Тебе −{incoming}"] if incoming else []) + (["Есть брешь"] if reaction else [])
         if wear and next_["weaponCondition"] == 0:

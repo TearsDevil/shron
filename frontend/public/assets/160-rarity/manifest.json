@@ -1,0 +1,62 @@
+{
+  "pack": "SHR-ART-046",
+  "version": 1,
+  "variant": "256px transparent UI overlay",
+  "css_sizes_px": [
+    48,
+    64,
+    256
+  ],
+  "assets": {
+    "common": {
+      "file": "common.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 18532,
+      "sha256": "399062d2c53937a6181a120fb2f29e836d642d5dcfa7e877c1c44552977c8158"
+    },
+    "uncommon": {
+      "file": "uncommon.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 16254,
+      "sha256": "fc0c2d2f1a4652e23cc66801e40173e5400d63b2eb5159bd39d7b0c1acde4d4e"
+    },
+    "rare": {
+      "file": "rare.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 14478,
+      "sha256": "473c9c8147da7ef5fa03c6d7d824d6adfc29c1d73d43dc705e61a2a45fb6d527"
+    },
+    "epic": {
+      "file": "epic.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 15718,
+      "sha256": "0547d1a89cf1d0a29e2263f976cae573d51c18c19a71fb7639009015c8046c55"
+    },
+    "legendary": {
+      "file": "legendary.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 20276,
+      "sha256": "24388810007ee5ff2415a092c70c6d18b5ac035511cd5e4903b312a423ca56d3"
+    },
+    "mythic": {
+      "file": "mythic.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 16082,
+      "sha256": "9292098425fa6744f1c349be439dd6f79cab62f43e2ebe3d5bf246cdf9d7caac"
+    },
+    "relic": {
+      "file": "relic.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 18524,
+      "sha256": "de8c92513a45602d0ef82945d621a1a6a0b1bddbb3fd74c1e2af3c66dc61807c"
+    }
+  },
+  "total_bytes": 119864
+}

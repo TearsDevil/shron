@@ -5,7 +5,7 @@ export type LifeOutcome153={
 };
 export type BattleReceipt153={
  kind:"victory"|"defeat"|"retreat"; enemyId?:string; enemyName?:string;
- loot?:{code:string;name:string;quantity:number}[]; experience?:number;
+ loot?:{code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string}[]; experience?:number;
 };
 const opponents:Readonly<Record<string,string>>={
  shishiga:"Шишига",gatekeeper:"Гатейник",deaf_bellringer:"Глухой Звонарь",

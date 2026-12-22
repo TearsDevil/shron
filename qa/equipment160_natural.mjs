@@ -22,6 +22,7 @@ const init=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),us
 init.set("hash",createHmac("sha256",createHmac("sha256","WebAppData").update(bot).digest()).update([...init].sort().map(([k,v])=>k+"="+v).join("\n")).digest("hex"));
 const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});assert.equal(auth.status(),200,await auth.text());
 const login=await auth.json(), headers={Authorization:"Bearer "+login.access_token};
+const candidate=process.env.ENABLE_GEAR160==="true"&&process.env.ENABLE_EQUIPMENT160==="true";
 const metrics={commands:0,trips:0,restSeconds:0,crafted:[],battles:[],hunts:[],checkpoints:[],errors:[]};
 const out=process.env.SHRON_NATURAL_METRICS;
 function proof(where,fields){metrics.checkpoints.push({where,...fields}); console.log(where,JSON.stringify(fields));if(out)writeFileSync(out,JSON.stringify(metrics,null,2))}
@@ -86,6 +87,15 @@ async function craft(code){
  assert.ok(item,code);metrics.crafted.push({code,quality:item.quality_score,durability:item.durability});return item;
 }
 const canCraft=async code=>{const m=await hut(),req={};for(const k of Object.values(recipes[code].slots).filter(Boolean))req[k]=(req[k]??0)+1;return Object.entries(req).every(([k,n])=>quant(m,k)>=n)};
+async function variant(code){
+ const book=await read("/crafting/book");
+ const recipe=book.equipment160?.recipes?.find(r=>r.id===code);
+ if(!recipe?.ready)return null;
+ const response=await post("/crafting/gear160",{recipe_id:code,version:book.inventory_version});
+ const item=response.result.items[0];
+ assert.equal(item.equipment160.id,code);metrics.crafted.push({code,quality:item.quality_score,durability:item.durability,rarity:item.display_rarity});
+ return item;
+}
 const equip=async item=>item?post("/crafting/equip",{item_id:item.id,equip:true}):null;
 async function healthProof(where){const m=await hut();proof(where,{hp:m.hp,stamina:m.stamina,gear:m.inventory.filter(i=>i.equipped_slot).map(x=>[x.template_code,x.durability,x.max_durability]),inventory:m.inventory.length})}
 let story;
@@ -100,7 +110,10 @@ async function fight(boss=false){
   if(heal&&p.hp<=45&&(e.intent.id==="brace"||e.opening)&&moves.includes("use")){
    await s("use",{itemId:heal.id??heal.itemId});continue;
   }
-  let action=e.opening?"heavy":e.intent.id==="heavy"?"dodge":e.intent.id==="brace"?(boss&&e.phase?.number===2?"guard":"heavy"):boss?"heavy":"attack";
+  let action=candidate?(e.intent.id==="heavy"?"dodge":
+    p.stamina<16||(boss&&e.phase?.number===2&&e.intent.id==="brace")?"guard":
+    boss&&e.phase?.number===3&&e.intent.id==="brace"?"heavy":"attack"):
+    e.opening?"heavy":e.intent.id==="heavy"?"dodge":e.intent.id==="brace"?(boss&&e.phase?.number===2?"guard":"heavy"):boss?"heavy":"attack";
   if(!moves.includes(action))action=moves.includes("guard")?"guard":moves.includes("attack")?"attack":moves[0];
   assert.ok(action);await s(action);
  }
@@ -120,8 +133,9 @@ try{
  for(let i=0;i<5&&main.roads.completed===0;i++)await collect("depart:road:0:0",{dry_branch:12,bast:16,wolf_sinew:3},19);
  assert.ok(main.roads.completed>0,"A normal expedition must be credited");
  for(let i=0;i<20;i++){
-  const m=await hut();if(quant(m,"rawhide_strap")&&quant(m,"dry_branch")>=3&&quant(m,"bast")>=11)break;
-  await collect("depart:overgrown_edge",{rawhide_strap:!quant(m,"rawhide_strap")?140:2,dry_branch:quant(m,"dry_branch")<3?18:1,bast:quant(m,"bast")<11?23:2,hazel_rod:2,bog_amber:7},8);
+  const m=await hut(),branch=candidate?5:3,bast=candidate?14:11;
+  if(quant(m,"rawhide_strap")&&quant(m,"dry_branch")>=branch&&quant(m,"bast")>=bast)break;
+  await collect("depart:overgrown_edge",{rawhide_strap:!quant(m,"rawhide_strap")?140:2,dry_branch:quant(m,"dry_branch")<branch?18:1,bast:quant(m,"bast")<bast?23:2,hazel_rod:2,bog_amber:7},8);
  }
  let m=await hut();assert.ok(quant(m,"dry_branch")>=2&&quant(m,"bast")>=11&&quant(m,"rawhide_strap"),"Gathering budget exhausted");
  await moveFloor("cellar_1");
@@ -131,7 +145,8 @@ try{
  // A safe first chapter must be feasible from basic recipes.
  for(let n=0;n<3&&await canCraft("field_wrap");n++)await craft("field_wrap");
  m=await hut();
- const best=m.inventory.filter(i=>i.template_code==="knotted_cudgel"&&i.durability>0).sort((a,b)=>b.quality_score-a.quality_score)[0];assert.ok(best);await equip(best);
+ const better=candidate?await variant("160_grip_club"):null;
+ const best=better??m.inventory.filter(i=>i.template_code==="knotted_cudgel"&&i.durability>0).sort((a,b)=>b.quality_score-a.quality_score)[0];assert.ok(best);await equip(best);
  await moveFloor("izba");await rest();await healthProof("prepared");
  for(const action of ["mire:brief:daring","depart:mire","mire:approach","mire:force","mire:return","mire:debrief:ask"])await v(action);
  assert.equal(main.mire.stage,"goal");await rest();
@@ -139,17 +154,27 @@ try{
  for(const action of ["investigate","follow","read_tracks","inspect_patrol","approach_bolotnik"])await s(action);
  await fight();
  assert.equal(story.status,"aftermath",JSON.stringify(story));await s("proceed");await s("read_marks");await s("examine_order");await s("discover");
- assert.ok(story.bossDiscovered);proof("weakness",{knowledge:story.knowledge??story.discovery??null,clues:story.clues});
+ assert.ok(story.bossDiscovered);
+ if(story.choices.some(c=>c.id==="trace_keeper"))await s("trace_keeper");
+ proof("weakness",{knowledge:story.knowledge??story.discovery??null,clues:story.clues,optional:story.optional});
  await s("home");
  // Repair and replenish from the actual backpack; no injected materials.
  const weapon=(await hut()).inventory.find(i=>i.id===best.id);
  if(weapon?.durability<weapon?.max_durability&&await amount("dry_branch")&&await amount("bast"))await post("/crafting/maintain",{item_id:best.id});
  if((await supplies()).length<2&&await canCraft("field_wrap")){await moveFloor("cellar_1");await craft("field_wrap");await moveFloor("izba")}
- await rest();await s("resume");await s("prepare_boss");await fight(true);
+ await rest();await s("resume");await s("prepare_boss");proof("boss_preparation",{knowledge:story.knowledge??null,warnings:story.gearWarnings??[]});await fight(true);
  assert.equal(story.status,"decision",JSON.stringify(story));assert.equal(story.trophy.status,"earned");
  await s("restore");await s("home");await s("report");assert.equal(story.status,"complete");assert.equal(story.trophy.status,"granted");await healthProof("first_boss_reported");
  // At least exercise a real unlocked hunt; the follow-up recipe/material loop
  // is conditional on actual loot rather than manufacturing a desired reward.
+ if(candidate){
+  const w=(await hut()).inventory.find(i=>i.id===best.id);
+  if(w&&w.durability<w.max_durability){
+   if(!(await amount("dry_branch"))||!(await amount("bast")))await collect("depart:overgrown_edge",{dry_branch:20,bast:20},8);
+   if(await amount("dry_branch")&&await amount("bast"))await post("/crafting/maintain",{item_id:best.id});
+   await moveFloor("izba");
+  }
+ }
  for(let attempt=0;attempt<3;attempt++){
   await rest();
   let h=await read("/v087/hunt");assert.ok(h.regions.mire);assert.equal(h.status,"idle");
@@ -165,6 +190,35 @@ try{
   proof("hunt",{status:h.status,receipt:h.receipt??null});metrics.hunts.push({status:h.status,receipt:h.receipt??null});
   await post("/v087/hunt/command",{revision:h.revision,action:"dismiss"});
   if(h.status==="victory")break;
+ }
+ if(candidate){
+  // The actual successful hunt usually produces bog_oak. Craft the uncommon
+  // ward from ordinary inventory, still requiring all other real materials.
+  for(let i=0;i<5;i++){
+   const b=await read("/crafting/book"),r=b.equipment160?.recipes?.find(r=>r.id==="160_bark_ward");
+   if(r?.ready)break;if(r?.lock)break;
+   const deficits=Object.fromEntries((r?.cost??[]).filter(m=>m.have<m.quantity).map(m=>[m.code,30]));
+   if(!Object.keys(deficits).length)break;
+   await collect("depart:overgrown_edge",deficits,8);
+  }
+  await moveFloor("cellar_1");
+  const piece=await variant("160_bark_ward")??await variant("160_firm_lapti")??await variant("160_grip_club");
+  if(piece){
+   await equip(piece);await moveFloor("izba");await healthProof("equipped_variant_after_hunt");
+   await rest();let h=await read("/v087/hunt");
+   if(h.status==="idle"&&h.remaining>0&&!h.blocked){
+    h=await post("/v087/hunt/command",{revision:h.revision,action:"start",enemyId:"bog_wraith",itemIds:await supplies()});
+    const approach=h.approaches.find(a=>a.enabled&&a.id==="ambush")??h.approaches.find(a=>a.enabled&&a.id!=="abort");
+    h=await post("/v087/hunt/command",{revision:h.revision,action:approach.id});
+    for(let n=0;n<40&&h.status==="active";n++){
+     const e=h.combat.enemy,p=h.combat.player,opts=h.combat.actions.filter(a=>a.enabled).map(a=>a.id);
+     let action=e.intent.id==="heavy"?"dodge":p.stamina<16?"guard":e.opening?"heavy":"attack";
+     if(!opts.includes(action))action=opts.includes("guard")?"guard":opts.includes("retreat")?"retreat":opts[0];
+     h=await post("/v087/hunt/command",{revision:h.revision,action});
+    }
+    proof("repeat_hunt_after_variant",{status:h.status,receipt:h.receipt??null});await post("/v087/hunt/command",{revision:h.revision,action:"dismiss"});
+   }
+  }else proof("variant_not_ready",{reason:"Material or profession requirements not met after bounded gathering."});
  }
  console.log("NATURAL COMPLETE",JSON.stringify(metrics));
 } catch(e){metrics.errors.push(String(e));throw e}

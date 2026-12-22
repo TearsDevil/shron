@@ -1,3 +1,4 @@
+import {displayRarity,rarityLabel160} from "./rarity160";
 import {useEffect,useRef,useState} from "react";
 import {Goods} from "./Artwork";
 import {BattleConsequences153} from "../sparks153/BattleReceipt153";
@@ -5,7 +6,7 @@ import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153}
 import {isStoryTrophy} from "./InventoryArt080";
 import "../styles/expedition-return.css";
 
-type ReturnLoot={code:string;name:string;quantity:number;rarity?:string};
+type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string};
 
 export type ReturnSummary={
   revision:number;
@@ -31,10 +32,6 @@ const art={
 const outcomes:Readonly<Record<string,string>>={
   A_FULL:"Добыта весть и сырьё", B_PARTIAL:"Ранение и часть добычи",
   C_RETREAT:"Отступление с гати", D_DEFEAT:"Поражение в трясине",
-};
-const rarities:Readonly<Record<string,string>>={
-  TRASH:"Низкое качество",COMMON:"Обычный",FINE:"Добротный",ENCHANTED:"Зачарованный",MYTHIC:"Мифический",
-  RARE:"Редкий", // confirmed hunt reward descriptor, distinct from inventory quality
 };
 
 function ReturnBackdrop({kind}:{kind:keyof typeof art}){
@@ -100,10 +97,10 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
           <h3>В рюкзаке</h3>
           {loot.length?<ul className="return-loot">{loot.map(item=>{
             const story=isStoryTrophy(item.code);
-            const rarity=item.rarity?.toUpperCase();
-            const grade=rarity&&Object.hasOwn(rarities,rarity)?rarities[rarity]:undefined;
+            const rarity=displayRarity(item);
+            const grade=rarityLabel160(rarity);
             return <li data-trophy={story||undefined} key={item.code}>
-              <Goods code={item.code} name={item.name} rarity={grade?rarity:undefined}/>
+              <Goods code={item.code} name={item.name} rarity={rarity} artCode={item.art_code}/>
               <b className="return-units">×{item.quantity}</b>
               {(story||grade)&&<small>{story?"Сюжетный трофей":grade}</small>}
             </li>;

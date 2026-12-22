@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.combat_061 import owned
+from app.core.config import settings
 from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import gear_rows, here, require, story_vitals
 from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
@@ -130,8 +131,8 @@ def mode_for(db, raw):
     return mode
 
 
-def worn(items):
-    loadout = gear_062.build_loadout(items)
+def worn(items, *, gear160=False):
+    loadout = gear_062.build_loadout(items, gear160=gear160)
     actual = loadout.get("weapon")
     kind = loadout.get("damageType")
     style = "quick" if actual and kind == "pierce" else "heavy" if actual and kind in {"slash","cleave"} else "balanced"
@@ -149,7 +150,7 @@ def tracked_weapon(items, item_id):
 
 
 def view(s, items, *, char, applied=False, mode="on"):
-    _, burdened, windproof = worn(items)
+    _, burdened, windproof = worn(items,gear160=s.get("gear160") is True if s["away"] else settings.enable_gear160)
     wx = s["weather"] or weather.initial_weather()
     hud = weather.weather_hud(wx,burdened=burdened,windproof=windproof)
     allowed = available_choices(s, wx, items, burdened=burdened, windproof=windproof)
@@ -196,6 +197,9 @@ def view(s, items, *, char, applied=False, mode="on"):
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             **({"remains155": remains} if (remains := legacy155.public(s)) else {}),
+            **({"gearWarnings":gear_062.warnings(items)} if (
+                (settings.enable_gear160 if not s["away"] else s.get("gear160") is True) and
+                (s["step"] in HOME_STEPS or any(c["id"] in {"face","prepare_boss"} for c in allowed))) else {}),
             "battle":battle_view, "sparks153":life153.public(getattr(char, "narrative", None)),
             **({life153.RECEIPT:s[life153.RECEIPT]} if life153.enabled() and s.get(life153.RECEIPT) else {}),
             "vitals":story_vitals(char),"encounter":encounter,
@@ -273,6 +277,10 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         if slot and previous.get("weaponCondition") is not None:
             current=max(0,weapon.durability) if weapon is not None else 0
             previous={**previous,"weaponCondition":min(previous["weaponCondition"],current)}
+        if kit := previous.get("gearKit"):
+            from copy import deepcopy
+            previous = deepcopy(previous)
+            gear_062.reconcile(kit, previous["gearCondition"], previous["gearRows"], gear_rows(items), items)
         try:
             bell_visual = {} if previous["foe"] == fight.BOSS and action != "retreat" else None
             s["battle"] = fight.advance(previous,action,bell_visual=bell_visual)
@@ -288,6 +296,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             # Validated under the same character/item locks as the authoritative
             # revision and the consumable. A repeated POST never gets this far.
             weapon.durability=min(weapon.durability,b["weaponCondition"])
+        if b.get("gearKit"):
+            gear_062.persist_ridge_armor(b,b["gearRows"],gear_rows(items),items)
         char.hp=min(char.max_hp,max(1,b["hp"]))
         char.stamina=min(char.max_stamina,b["stamina"])
         if b["status"] in {"victory","defeat","retreated"}:
@@ -327,7 +337,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             after(s,"return")
             remember_log(s,"Возвращайся в избу. Все собранные свидетельства сохранены.")
     else:
-        style,burdened,windproof=worn(items)
+        style,burdened,windproof=worn(items,gear160=s.get("gear160") is True if s["away"] else settings.enable_gear160)
         wx=s["weather"] or weather.initial_weather()
         allowed = available_choices(s, wx, items, burdened=burdened, windproof=windproof)
         require(action in {c["id"] for c in allowed}, "Действие недоступно")
@@ -350,6 +360,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             require(char.status==CharacterStatus.IDLE and char.hp>1,"Восстанови силы у очага")
             char.status=CharacterStatus.EXPEDITION
             s["away"]=True
+            s["gear160"]=bool(settings.enable_gear160)
             s["weather"]=weather.initial_weather()
             ch.change(s,s["checkpoint"] if action=="resume" else "ascent")
             if foe:=s.pop("resumeFoe",None):
@@ -389,12 +400,16 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if action=="prepare_boss":
                 route=s.get("battleApproach",route)
             cold_cost=2 if env["heat"]==0 else 0
-            slot=gear_rows(items).get("weapon")
+            rows=gear_rows(items)
+            slot=rows.get("weapon")
             equipped=tracked_weapon(items,slot)
+            kit=gear_062.build_loadout(items,gear160=s.get("gear160") is True)
             s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
                                    seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items),
                                    weapon_condition=max(0,equipped.durability) if equipped is not None else None,
-                                   combat_balance=fight.STORY_BALANCE if foe != fight.BOSS else None)
+                                   combat_balance=fight.STORY_BALANCE if foe != fight.BOSS else None,gear_loadout=kit)
+            if gear_062.is_versioned(kit):
+                s["battle"]["gearRows"]=rows
             if equipped is not None:
                 s["battle"]["weaponItemId"]=slot
             s["battle"]["maxHp"]=char.max_hp

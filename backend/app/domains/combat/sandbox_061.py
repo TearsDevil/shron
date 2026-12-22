@@ -57,7 +57,10 @@ def initial(loadout=None, enemy_profile="pressure"):
 
 
 def action_cost(state, action):
-    return state["loadout"].get("costs", {}).get(action, COST[action])
+    base = state["loadout"].get("costs", {}).get(action, COST[action])
+    if gear_062.is_versioned(state["loadout"]):
+        return gear_062.stamina_cost(state["loadout"], state.get("condition") or {}, base)
+    return base
 
 
 def action_ids(state):
@@ -163,7 +166,7 @@ def _set_meter(state, meter, value, kind, target, **data):
 
 def _armor_hit(state, stats, condition, amount, *, is_062, source):
     if is_062:
-        for changed in gear_062.armor_wear(stats, condition, amount):
+        for changed in gear_062.armor_wear(stats, condition, gear_062.wear_cost(stats, condition, amount)):
             _movement(state, "wear", "item", changed["before"], changed["after"],
                       source=source, slot=changed["slot"], code=changed["code"])
     elif condition["armor"] is not None:
@@ -295,10 +298,11 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         dealt, nxt["opening"], hunt_recoil = hunt.rule(profile,intent,action,bool(state.get("opening")),dealt,damage_type)
     else:
         hunt_recoil = 0
+    dealt = gear_062.scale_damage(stats, condition, dealt)
     _set_meter(nxt,"enemyHp",max(0,nxt["enemyHp"]-dealt),"damage","enemy",source=action)
     if dealt and condition["weapon"] is not None:
         old_condition = condition["weapon"]
-        condition["weapon"] = max(0, old_condition - (16 if action == "heavy" else 8))
+        condition["weapon"] = max(0, old_condition - gear_062.wear_cost(stats, condition, 16 if action == "heavy" else 8))
         weapon = stats.get("weapon") or {}
         _movement(nxt,"wear","item",old_condition,condition["weapon"],source=action,slot="weapon",code=weapon.get("code"))
     if not nxt["enemyHp"]:
@@ -352,7 +356,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         else:
             if action == "guard":
                 before_guard = raw
-                raw //= 3
+                raw = gear_062.guard_damage(stats, condition, raw)
                 _record(nxt, "block", "player", amount=before_guard-raw, source="guard")
                 action_note = "Ты сдержал удар"
             received = max(1, raw - armor)
@@ -364,6 +368,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                 _set_meter(nxt, "poison", 2, "poison", "player", source="enemy")
             if mechanic == "curse" and intent == "heavy":
                 drain = 4 if action == "guard" else 13
+                drain -= drain * gear_062.trait(stats, condition, "morok_resist_pct") // 100
                 _set_meter(nxt, "stamina", max(0, nxt["stamina"] - drain), "stamina", "player", source="curse")
                 if action != "guard":
                     nxt["curse"] = 1

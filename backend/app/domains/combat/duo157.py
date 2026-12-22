@@ -1,7 +1,7 @@
 """Pure authoritative turn resolver for two-player Mire encounters."""
 from copy import deepcopy
 
-from . import enemies_063, gatekeeper_063 as boss
+from . import enemies_063, gatekeeper_063 as boss, gear_062 as gear
 
 ACTIONS = ("attack", "defend", "cover", "distract", "aid", "retreat")
 COST = {"attack": 9, "defend": 0, "cover": 8, "distract": 9, "aid": 7, "retreat": 0}
@@ -39,7 +39,24 @@ def standing(h):
     return not (h["down"] or h["defeated"] or h["retreated"])
 
 
+def equipment_condition(hero):
+    kit = hero.get("gearKit")
+    if not kit or not gear.is_versioned(kit):
+        return None
+    snapshot = gear.initial_condition(kit)
+    if snapshot["weapon"] is not None:
+        snapshot["weapon"] = max(0, snapshot["weapon"] - hero.get("weaponWear", 0))
+    gear.armor_wear(kit, snapshot, hero.get("armorWear", 0))
+    return snapshot
+
+
 def action_cost(state, position, action):
+    hero = state["heroes"][position]
+    kit = hero.get("gearKit")
+    snap = equipment_condition(hero)
+    if snap is not None:
+        base = kit["costs"]["attack"] if action == "attack" else COST[action]
+        return gear.stamina_cost(kit,snap,base)
     if state.get("balance159") == 1 and action == "attack":
         return max(7, min(9, int(state["heroes"][position].get("attackCost", COST["attack"]))))
     return COST[action]
@@ -109,7 +126,7 @@ def turn(state, actions):
             continue
         h, other = hs[i], hs[1-i]
         if other["retreated"]:
-            h["stamina"] += COST["aid"]
+            h["stamina"] += action_cost(state, i, "aid")
             continue
         power = h["aidPower"]
         h["aidUsed"] += 1
@@ -142,17 +159,19 @@ def turn(state, actions):
 
         def hit(index, raw, *, splash=False):
             h = hs[index]
-            armor = max(0, h.get("armor", 0) - h["armorWear"] // 4)
+            kit = h.get("gearKit")
+            snap = equipment_condition(h)
+            armor = gear.effective(kit,snap)[1] if snap is not None else max(0, h.get("armor", 0) - h["armorWear"] // 4)
             damage = max(1, raw - armor)
             if actions[index] == "defend":
-                damage = max(1, damage * 2 // 5)
+                damage = max(1, gear.guard_damage(kit,snap,damage) if snap is not None else damage * 2 // 5)
             if actions[index] == "distract":
                 damage = max(1, damage * 4 // 5)
             if cover and not splash:
-                damage = max(1, damage * 2 // 3)
+                damage = max(1, damage // 2 if snap is not None and gear.shield_condition(kit,snap) else damage * 2 // 3)
             h["hp"] = max(0, h["hp"] - damage)
             if armor:
-                h["armorWear"] += 2 if intent == "heavy" else 1
+                h["armorWear"] += gear.wear_cost(kit,snap,6 if intent == "heavy" else 4) if snap is not None else 2 if intent == "heavy" else 1
             event("hurt", "enemy", index, damage)
             if revised and intent == "heavy" and actions[index] == "attack":
                 staggered.add(index)
@@ -174,7 +193,9 @@ def turn(state, actions):
         h = hs[i]
         if action != "attack" or not standing(h) or i in staggered:
             continue
-        damage = max(2, h.get("attack", 8) - h["weaponWear"] // 4)
+        kit = h.get("gearKit")
+        snap = equipment_condition(h)
+        damage = 11 + (2 * gear.effective(kit,snap)[0] // 3) if snap is not None else max(2, h.get("attack", 8) - h["weaponWear"] // 4)
         other = actions[1-i]
         if other == "distract" and standing(hs[1-i]):
             damage += max(2, damage // 3)
@@ -185,10 +206,15 @@ def turn(state, actions):
                 damage = max(1, damage * (1 if revised and other == "attack" else 2) // 3)
         if intent == "brace" and phase != 2:
             damage += 2
+        if snap is not None:
+            damage = gear.scale_damage(kit,snap,damage)
         floor = {1: 92, 2: 44, 3: 0}[phase] if is_boss else 0
         actual = min(damage, max(0, state["enemyHp"] - floor))
         state["enemyHp"] -= actual
-        h["weaponWear"] += 1
+        if snap is None:
+            h["weaponWear"] += 1
+        elif snap["weapon"] and actual:
+            h["weaponWear"] += min(snap["weapon"],gear.wear_cost(kit,snap,5))
         if actual:
             event("damage", i, "enemy", actual)
 
@@ -200,7 +226,7 @@ def turn(state, actions):
             h["defeated"] = True
             event("defeated", "enemy", i, 0)
         if standing(h) and actions[i] != "defend":
-            recovery = (0 if actions[i] == "attack" else 3) if revised else 5
+            recovery = (0 if actions[i] == "attack" else 3) if revised else 2 if actions[i] == "attack" and equipment_condition(h) is not None else 5
             h["stamina"] = min(h["maxStamina"], h["stamina"] + recovery)
     if not state["enemyHp"]:
         state["status"] = "victory"

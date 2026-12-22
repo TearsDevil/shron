@@ -1,3 +1,4 @@
+import {RarityArt160} from "./RarityArt160";
 import {useState} from "react";
 import type {InventoryItem} from "../types/game";
 import "./huntTrophy088.css";
@@ -12,8 +13,8 @@ const verified=new Set([
 export function HuntTrophyMark({code,name}:{code:string;name:string}){
  const [failed,fail]=useState(false);
  const url=optIn&&!failed&&verified.has(code)?"/assets/hunt088-private/"+code+".webp":"/assets/055/crest.png";
- return <span className="hunt088-trophy-mark"><img key={url} alt="" src={url} decoding="async" loading="lazy"
-    onError={e=>{if(url.endsWith(".webp"))fail(true);else e.currentTarget.hidden=true;}}/><span>{name}</span></span>;
+ return <span className="hunt088-trophy-mark"><span className="rarity160-trophy" data-rarity="RARE"><img key={url} alt="" src={url} decoding="async" loading="lazy"
+    onError={e=>{if(url.endsWith(".webp"))fail(true);else e.currentTarget.hidden=true;}}/><RarityArt160 rarity="RARE"/></span><span>{name}</span></span>;
 }
 
 export function HuntTrophyProgress({progress}:{progress:TrophyProgress}){

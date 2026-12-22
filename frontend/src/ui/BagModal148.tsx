@@ -1,3 +1,5 @@
+import {displayRarity,raritySort160} from "./rarity160";
+import {pendingBagFocus160} from "./gearPrepIntent160";
 import {itemFlavor144} from "../narrative129/reading144";
 import {wantsEquipment,resetEquipment} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
@@ -24,13 +26,13 @@ const itemCaption=(item:InventoryItem)=>itemName(item.template_code,item.genetic
 const emptyItems:InventoryItem[]=[];
 function ItemArt096({item,defer=false}:{item:InventoryItem;defer?:boolean}) {
  return isHuntTrophy(item)?<HuntTrophyMark code={item.template_code} name={itemCaption(item)}/>:
-   <Goods code={item.template_code} name={itemCaption(item)} rarity={item.rarity} defer={defer}/>;
+   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} artCode={item.art_code} defer={defer}/>;
 }
 const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryItem;current:boolean;onPick:(id:string)=>void}){
  const wearing=equipmentTypes.has(item.category)&&item.max_durability>0;
  return <GameItemTile className="pack-tile" data-equipped={!!item.equipped_slot}
    data-trophy={isStoryTrophy(item.template_code)||isHuntTrophy(item)} data-broken={wearing&&item.durability===0}
-   art={<ItemArt096 item={item} defer/>} count={item.quantity} rarity={item.rarity} equipped={!!item.equipped_slot}
+   art={<ItemArt096 item={item} defer/>} count={item.quantity} rarity={displayRarity(item)} equipped={!!item.equipped_slot}
    durability={wearing?{value:item.durability,max:item.max_durability}:undefined}
    aria-label={itemCaption(item)+" ×"+item.quantity} aria-pressed={current} onClick={()=>onPick(item.id)}/>;
 });
@@ -45,7 +47,7 @@ export const BagModal: React.FC = () => {
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const toggleEquip = useGameStore((s) => s.toggleEquip);
   const salvageItem = useGameStore((s) => s.salvageItem);
-  const [selected,select]=useState<string|null>(null);
+  const [selected,select]=useState<string|null>(()=>pendingBagFocus160()??null);
   const [confirm,askConfirm]=useState<"component"|"scrap"|null>(null);
   const inspection=React.useRef<HTMLDivElement>(null);
   const selectionSource=React.useRef<HTMLElement|null>(null);
@@ -84,13 +86,13 @@ export const BagModal: React.FC = () => {
   },[]);
   const visible=useMemo(()=>(gear?items.filter(i=>slot?slotOf(i)===slot:equipmentTypes.has(i.category)):
     items.filter(i=>!category||categoryOf(i)===category)).sort((a,b)=>
-    sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id)
+    sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:sort==="rarity"?raritySort160(b)-raritySort160(a):0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id)
   ),[items,slotOf,gear,slot,category,sort]);
   const item=visible.find(i=>i.id===selected);
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
-  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot;
+  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected;
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
     askConfirm(null);select(null);
@@ -122,7 +124,7 @@ export const BagModal: React.FC = () => {
         <EquipmentHero097 key={preset} preset={preset} gender={gender} silhouette={art}/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
           const worn=equippedBySlot.get(id);
-          return <GameButton key={id} data-slot={id} data-rarity={worn?.rarity}
+          return <GameButton key={id} data-slot={id} data-rarity={worn?displayRarity(worn):undefined}
             aria-label={name+" · "+(worn?itemCaption(worn):"пусто")} aria-pressed={slot===id}
             onClick={()=>{selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;filter(slot===id?"":id);askConfirm(null);select(slot===id?null:worn?.id||null)}}>
             {worn?<ItemArt096 item={worn}/>:<AtlasCell cell={index}/>}<span>{name}</span>
@@ -140,7 +142,7 @@ export const BagModal: React.FC = () => {
         </nav>
         <GameMedallion aria-label="Порядок предметов" aria-expanded={options} icon={<TravelIcon name="road"/>} onClick={()=>setOptions(!options)}/>
         {options&&<label className="inv080-sort">Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
-          <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option>
+          <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option><option value="rarity">По редкости</option>
         </select></label>}
       </div>}
       {!!visible.length&&<div className="pack-grid">{visible.map(entry=><BagTile096 key={entry.id} item={entry} onPick={pick} current={item?.id===entry.id}/>)}</div>}
@@ -148,13 +150,15 @@ export const BagModal: React.FC = () => {
       {item&&<div key={item.id} ref={inspection} className="inspect-item" role="region" aria-label="Карточка предмета">
         <div className="item-note-heading inv081-item-heading">
           <div className="item-note-title">
-            <strong className={`rarity-${item.rarity}`}><ItemArt096 item={item}/>{item.quantity>1&&<b> ×{item.quantity}</b>}</strong>
-            <div className="ui096-item-stamps"><GameRarity code={item.rarity}/>{item.equipped_slot&&<small className="worn-mark">Надето</small>}</div>
+            <strong className={`rarity-${displayRarity(item)}`}><ItemArt096 item={item}/>{item.quantity>1&&<b> ×{item.quantity}</b>}</strong>
+            <div className="ui096-item-stamps"><GameRarity code={displayRarity(item)}/>{item.equipped_slot&&<small className="worn-mark">Надето</small>}</div>
           </div>
           <GameMedallion className="fold-item" aria-label="Свернуть описание" title="Свернуть описание" icon={<TravelIcon name="close"/>} onClick={fold}/>
         </div>
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
+        {item.equipment160?.history&&<details className="bench-extra"><summary>История и происхождение</summary><p>{item.equipment160.history}</p>{item.equipment160.source&&<p>{item.equipment160.source}</p>}</details>}
+        {item.equipment160?.unique&&<small>Именное изделие · не разбирается</small>}
         {itemFlavor144(item.template_code)&&<details className="bench-extra" data-item-lore144>
           <summary>О предмете</summary><p>{itemFlavor144(item.template_code)}</p>
         </details>}

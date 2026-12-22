@@ -1,3 +1,5 @@
+import {RarityArt160} from "./RarityArt160";
+import {rarity160,rarityLabel160} from "./rarity160";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import mireTrophy074 from "../mire063/art/gatekeeper-trophy.webp";
 import ridgeTrophy074 from "../ridge067/art/ridge_trophy_clapper.webp";
@@ -37,8 +39,9 @@ export function AtlasCell({cell,defer=false}:{cell:number;defer?:boolean}){
 export function itemName(code:string,name?:string){
   return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||(/[а-яё]/i.test(code)?code:"Находка");
 }
-export function Goods({code,name,rarity,defer=false}:{code:string;name?:string;rarity?:string;defer?:boolean}) {
-  const key = aliases[code] || code;
+export function Goods({code,name,rarity,artCode,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;defer?:boolean}) {
+  const key = aliases[artCode||code] || artCode || code;
+  const level=rarity160(rarity);
   const label=itemName(code,name);
   const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
@@ -48,9 +51,9 @@ export function Goods({code,name,rarity,defer=false}:{code:string;name?:string;r
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
   const privateSrc=privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":null;
   const src=(privateSrc??fallback)?contentAsset147((privateSrc??fallback)!):null;
-  return <span className="goods" title={label}>
-    {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(rarity || "COMMON")}><AtlasCell cell={cells[key]} defer={defer}/></span>:src && <span className={"socket rarity-"+(rarity || "COMMON")}>
-      <img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={e=>{const img=e.currentTarget;if(privateSrc&&fallback&&!img.dataset.fallback){img.dataset.fallback="1";img.src=contentAsset147(fallback);}else img.hidden=true;}}/>
+  return <span className="goods" title={[label,rarityLabel160(level)].filter(Boolean).join(" · ")}>
+    {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}><AtlasCell cell={cells[key]} defer={defer}/><RarityArt160 rarity={level}/></span>:src && <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
+      <img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={e=>{const img=e.currentTarget;if(privateSrc&&fallback&&!img.dataset.fallback){img.dataset.fallback="1";img.src=contentAsset147(fallback);}else img.hidden=true;}}/><RarityArt160 rarity={level}/>
     </span>}
     <span className="goods-label">{label}</span>
   </span>;
