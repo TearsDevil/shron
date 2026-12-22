@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from "react";
 import {TravelIcon} from "./TrailIcon095";
 import {readable} from "./Artwork";
+import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
 import "./decisionResult163.css";
 
 export type DecisionDelta163={kind:"hp"|"stamina"|"heat"|"bag"|"inventory"|"gear"|"xp"|"status"|"wounds"|"spark";name:string;code?:string;before:number;after:number;delta:number};
-export type DecisionResult163Data={id:string;title:string;choice:string;text:string;changes:DecisionDelta163[];eventId?:string};
+export type DecisionResult163Data={id:string;title:string;choice:string;text:string;changes:DecisionDelta163[];eventId?:string;art165?:AdventureArt165Data};
 const label=(row:DecisionDelta163)=>row.kind==="bag"?"Походная сумка · "+row.name:row.kind==="inventory"?"Рюкзак · "+row.name:row.kind==="gear"?"Прочность · "+row.name:row.kind==="xp"?"Опыт · "+row.name:row.name;
 const amount=(row:DecisionDelta163)=>row.kind==="status"?(row.delta>0?"Появилось":"Снято"):(row.delta>0?"+":"−")+Math.abs(row.delta);
 function Content({result,compact=false}:{result:DecisionResult163Data;compact?:boolean}){
@@ -16,14 +17,15 @@ function Content({result,compact=false}:{result:DecisionResult163Data;compact?:b
  </>;
 }
 /** Pure presentation of an already committed server receipt; no new game command. */
-export function DecisionResult163({result}:{result:DecisionResult163Data}){
+export function DecisionResult163({result,hideArt=false,artFallback="/assets/041/forest.webp"}:{result:DecisionResult163Data;hideArt?:boolean;artFallback?:string}){
  const reader=useRef<HTMLDialogElement>(null), button=useRef<HTMLButtonElement>(null), scroll=useRef<HTMLDivElement>(null);
  const [readerOpen,setReaderOpen]=useState(false);
  function close(){reader.current?.close();setReaderOpen(false);button.current?.focus()}
  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=0;reader.current?.close();setReaderOpen(false)},[result.id]);
  return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения">
    <div className="decision163-head"><div><small>Итог решения</small><h3>{readable(result.title)}</h3></div>
-    <button ref={button} type="button" className="decision163-read" aria-label="Прочитать итог полностью" onClick={()=>{const dialog=reader.current;if(dialog&&!dialog.open){setReaderOpen(true);dialog.showModal();const area=dialog.querySelector(".decision163-reader-scroll");if(area)area.scrollTop=0}}}><TravelIcon name="note"/><span>Читать</span></button></div>
+    <div className="decision163-controls">{!hideArt&&validAdventureArt165(result.art165)&&<AdventureArt165 key={result.id} art={result.art165} fallback={artFallback} title={readable(result.title)} compact/>}
+    <button ref={button} type="button" className="decision163-read" aria-label="Прочитать итог полностью" onClick={()=>{const dialog=reader.current;if(dialog&&!dialog.open){setReaderOpen(true);dialog.showModal();const area=dialog.querySelector(".decision163-reader-scroll");if(area)area.scrollTop=0}}}><TravelIcon name="note"/><span>Читать</span></button></div></div>
    <div ref={scroll} className="decision163-scroll" tabIndex={0} role="region" aria-label="Последствия решения"><Content result={result} compact/></div>
    <dialog ref={reader} className="decision163-reader" aria-label="Полный итог решения" onCancel={event=>{event.preventDefault();close()}}>
     <div className="decision163-head"><h3>{readable(result.title)}</h3><button type="button" autoFocus aria-label="Закрыть итог решения" onClick={close}><TravelIcon name="close"/></button></div>

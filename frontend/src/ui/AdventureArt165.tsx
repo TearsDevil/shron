@@ -1,0 +1,67 @@
+import {useLayoutEffect,useRef,useState} from "react";
+import {contentAsset147} from "../art/contentAssets147";
+import {useForeground136} from "../lifecycle/foreground136";
+import {markTravel137} from "../lifecycle/departure137";
+import {useLightCombat138} from "../combat061/combatBudget138";
+import {TravelIcon} from "./TrailIcon095";
+import "./adventure165.css";
+
+// Only the authoritative, current scene or already-committed receipt provides art.
+// This client never knows the future illustration catalogue or choice->asset mapping.
+export type AdventureArt165Data={src:string;effects:string[]};
+const aliases={candle:"candle",flame:"candle",stove:"stove",warmth:"stove",warm:"stove",fire:"stove",fog:"fog",mist:"fog",dust:"dust",water:"water",ripple:"water",apparition:"apparition",ghost:"apparition"} as const;
+type Effect=typeof aliases[keyof typeof aliases];
+export function validAdventureArt165(art?:AdventureArt165Data):art is AdventureArt165Data{
+ return !!art&&typeof art.src==="string"&&/^\/assets\/069-adventures\/069_\d{2}_\d{2}_[a-z0-9_]+\.webp$/i.test(art.src);
+}
+function permittedEffects(art:AdventureArt165Data):Effect[]{
+ return [...new Set((Array.isArray(art.effects)?art.effects:[]).filter((effect):effect is keyof typeof aliases=>typeof effect==="string"&&Object.hasOwn(aliases,effect)).map(effect=>aliases[effect]))].slice(0,3);
+}
+
+function Layers({effects}:{effects:Effect[]}){
+ return <span className="art165-layers" aria-hidden="true">{effects.map(effect=><i key={effect} data-art165-effect={effect}/>)}</span>;
+}
+
+/** A single cached WebP with separate compositor-only overlays; no prefetch or JS ticker. */
+export function AdventureArt165({art,fallback,secondary,title,compact=false}:{art:AdventureArt165Data;fallback?:string;secondary?:string;title:string;compact?:boolean}){
+ const opener=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLDialogElement>(null);
+ const foreground=useForeground136(),light=useLightCombat138();
+ const [failed,fail]=useState<string[]>([]),[loaded,setLoaded]=useState<string>();
+ const [expanded,setExpanded]=useState(false);
+ const primary=contentAsset147(art.src);
+ const src=[primary,fallback,secondary].find((path):path is string=>!!path&&!failed.includes(path));
+ const display=!!src;
+ const ready=display&&loaded===src;
+ const animate=ready&&src===primary&&foreground&&!light;
+ const effects=animate?permittedEffects(art):[];
+ useLayoutEffect(()=>{if(ready&&foreground&&!compact)markTravel137("background")},[ready,foreground,compact]);
+ const mode=!foreground?"paused":light?"light":"full";
+ const caption="Иллюстрация: "+title;
+ function error(){if(src)fail(previous=>previous.includes(src)?previous:[...previous,src])}
+ function close(){dialog.current?.close();setExpanded(false);opener.current?.focus({preventScroll:true})}
+ useLayoutEffect(()=>{
+  const node=dialog.current;if(!expanded||!node)return;
+  if(!node.open)node.showModal();
+  return()=>{if(node.open)node.close()};
+ },[expanded]);
+ return <div className="art165" data-art165-src={art.src} data-art165-motion={mode} data-art165-ready={ready||undefined}
+  data-art165-fallback={failed.includes(primary)||undefined} data-art165-compact={compact||undefined}>
+  <button type="button" className="art165-open" ref={opener} aria-label="Увеличить иллюстрацию" disabled={!display} onClick={()=>setExpanded(true)}>
+   <span className="art165-frame"><span className="art165-picture">
+    {display&&<img key={src} src={src} alt={caption} width={1440} height={810} loading={compact?"lazy":"eager"} decoding="async" onLoad={()=>setLoaded(src)} onError={error}/>}
+    {!expanded&&!compact&&effects.length>0&&<Layers effects={effects}/>}
+   </span></span>
+   <span aria-hidden="true" className="art165-enlarge"><TravelIcon name="eye"/>{!compact&&<span>Рассмотреть</span>}</span>
+  </button>
+  {expanded&&<dialog className="art165-reader" ref={dialog} aria-label={caption} onCancel={e=>{e.preventDefault();close()}}
+    onClick={e=>{if(e.target===e.currentTarget)close()}}>
+   <div className="art165-reader-inner">
+    <header><h2>{title}</h2><button type="button" autoFocus aria-label="Закрыть иллюстрацию" onClick={close}><TravelIcon name="close"/></button></header>
+    <div className="art165-reader-art">
+     {display&&<img src={src} alt={caption} width={1440} height={810} decoding="async" onError={error}/>}
+     {effects.length>0&&<Layers effects={effects}/>}
+    </div>
+   </div>
+  </dialog>}
+ </div>;
+}

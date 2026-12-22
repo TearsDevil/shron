@@ -1,5 +1,6 @@
 import {contentAsset147} from "../art/contentAssets147";
 import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
+import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Goal141} from "./Goal141";
@@ -24,7 +25,7 @@ import "./adventure164.css";
 
 export type JourneyEdge={
  decisionResult163?:DecisionResult163Data;
- adventure164?:{title:string;stage:string;stageNumber?:number;art?:string};
+ adventure164?:{title:string;stage:string;stageNumber?:number;art?:string;art165?:AdventureArt165Data};
  adventureOffer164?:{id:string;name:string};
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
@@ -73,6 +74,11 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const showRemains=!!remains155&&foldedRemains!==revision;
  const terminalFight=mode!=="enemy"?e.battleOutcome153:undefined;
  const adventure=e.event&&mode==="event"?e.adventure164:undefined;
+ const activeArt165=validAdventureArt165(adventure?.art165)?adventure.art165:undefined;
+ const resultArt165=validAdventureArt165(e.decisionResult163?.art165)?e.decisionResult163.art165:undefined;
+ const outcomeArt165=!adventure&&mode!=="event"&&mode!=="enemy"&&!showRemains?resultArt165:undefined;
+ const artFallback165=adventureArt164(adventure?.art)??(/^[a-z0-9_]+$/.test(e.scene??"")?contentAsset147("/assets/042/bg_"+e.scene+".webp"):"/assets/041/forest.webp");
+ const showReceiptArt165=!!resultArt165&&!outcomeArt165&&resultArt165.src!==activeArt165?.src;
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
  useLayoutEffect(()=>{if(adventure&&adventureDeck.current)adventureDeck.current.scrollTop=0;},[adventure?.stage,sceneKey]);
  const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
@@ -145,7 +151,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
    <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
-    data-travel094-mode={mode} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
+    data-travel094-mode={mode} data-art165={activeArt165?"scene":outcomeArt165?"outcome":undefined} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
    <div className="travel094-hud">
      <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
@@ -165,9 +171,10 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    </div>
    <div className="travel094-view" key={sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
-       onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
+       art165={activeArt165} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
+     {outcomeArt165&&<div className="art165-outcome"><AdventureArt165 key={outcomeArt165.src} art={outcomeArt165} fallback={artFallback165} title={e.decisionResult163?.title??"Итог событий"}/></div>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
      {remains155&&showRemains&&<JourneyRemains155 data={remains155} terrain={e.mire?"swamp":remainsTerrain157a(e.regionId)} onHide={()=>foldRemains(revision)} actions={<>
        {action("expedition.remains.search","Обыскать останки","hand",0,{},undefined,undefined,true)}
@@ -175,7 +182,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </>}/>}
    </div>
    <div className="travel094-deck" ref={adventureDeck} tabIndex={adventure?0:undefined} role={adventure?"region":undefined} aria-label={adventure?"Решения и последствия":undefined}>
-     {e.decisionResult163&&<DecisionResult163 result={e.decisionResult163}/>}
+     {e.decisionResult163&&<DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
        region={e.mire?"mire":"edge"} note={!e.decisionResult163&&e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}

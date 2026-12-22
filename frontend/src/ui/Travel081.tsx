@@ -4,6 +4,7 @@ import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import {JourneyReading153} from "./JourneyReading153";
+import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
 import {Gauge} from "./Artwork";
 import {useGameStore} from "../store/useGameStore";
 import "./travel081.css";
@@ -131,16 +132,17 @@ export function RecentJourneyStage148({current}:{current?:JourneyBackdrop148}){
  const art=current??last.current;
  return art?<JourneyStage {...art} parked={!active}/>:null;
 }
-export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor}:{
- id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;
+export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165}:{
+ id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;art165?:AdventureArt165Data;
  onReadFlavor?:()=>{label:string;text:string}|undefined;
 }){
  const primary=priority??event081Art(id);
  const [failed,setFailed]=useState(false);
  useEffect(()=>setFailed(false),[primary]);
  const fallbackSafe=background(scene);
- return <section className="event081-panel event095" data-event-id={id} aria-label={title||"Событие в пути"}>
-  <figure><img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/></figure>
+ const illustrated=validAdventureArt165(art165);
+ return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} aria-label={title||"Событие в пути"}>
+  <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/>}</figure>
   <div className="event095-story">
    <div>{title&&<h2>{title}</h2>}<p>{description}</p>{sign&&<small className="event095-omen">{sign.split(" · ")[0]}</small>}{children}</div>
    <JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>

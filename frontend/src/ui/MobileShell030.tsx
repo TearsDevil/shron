@@ -30,6 +30,7 @@ import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
 import {RecentJourneyStage148,edgeLand} from "./Travel081";
 import {warmBag148} from "./loadBag148";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
+import {validAdventureArt165} from "./AdventureArt165";
 import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
 import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
@@ -845,8 +846,13 @@ export function MobileShell030() {
         model={preset.startsWith("preset_f_")?"female":"male"} preset={preset}/>
     </Suspense>);
   }
+  // The committed authored illustration is its own backdrop. Park the old
+  // regional stage (including its actor/effects) while this art is active.
+  const authoredJourneyArt=!!state?.done&&!!state.edge&&!state.edge.enemy&&
+    (state.edge.event?validAdventureArt165(state.edge.adventure164?.art165):
+      !state.edge.remains155&&validAdventureArt165(state.edge.decisionResult163?.art165));
   return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
-    {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge?{
+    {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge&&!authoredJourneyArt?{
       conditions:state.edge.mire?undefined:conditions,land:edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId),
       scene:state.edge.scene,preset:state.preset??player.appearance?.preset??fallbackPreset,phase:state.edge.phase,
       move:busy&&!state.edge.event&&!state.edge.enemy,

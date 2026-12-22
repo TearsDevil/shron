@@ -188,9 +188,12 @@ def present(char, edge, opened):
         if warning:
             row["warning"]=warning
         choices.append(row)
+    from app.domains.world import adventure_art165
+    meta=dict(title=story["title"],stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"])
+    if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",())):
+        meta["art165"]=illustration
     return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=scene["text"],
-                 art=story["art"],choices=choices),
-            dict(title=story["title"],stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"]))
+                 art=story["art"],choices=choices),meta)
 
 
 def open_scene(char, raw, edge, region, action):

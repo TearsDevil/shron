@@ -1,0 +1,106 @@
+{
+  "package": "SHR-ART-069",
+  "schema": 1,
+  "format": "webp",
+  "count": 12,
+  "sourceBytesTotal": 36077849,
+  "bytesTotal": 2040136,
+  "files": [
+    {
+      "key": "069_01_01_FOREST_HUT",
+      "path": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 134592,
+      "sha256": "3d78c3e8acbf5fab0ea8fc4e4a28aebdb9e4f598457fe3d86e55ecaf8c24af66"
+    },
+    {
+      "key": "069_01_02_SUPPER",
+      "path": "/assets/069-adventures/069_01_02_SUPPER.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 121128,
+      "sha256": "58f4ae9d8c2115cdf7b4fd060106d23ad1efde8905c809cf89b9801fcd4e377b"
+    },
+    {
+      "key": "069_01_03_BUCKLE",
+      "path": "/assets/069-adventures/069_01_03_BUCKLE.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 168612,
+      "sha256": "f90d6da26c9abfb05d0d2aaa96eecdf52b8569aa8eafd5ae0cd4d9c327a23838"
+    },
+    {
+      "key": "069_01_04_CELLAR",
+      "path": "/assets/069-adventures/069_01_04_CELLAR.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 134180,
+      "sha256": "8b0675c1b3c02c2b610a36eabe70cfb80e42bc7605b0185c11559c5cf5c44be6"
+    },
+    {
+      "key": "069_01_05_ESCAPE",
+      "path": "/assets/069-adventures/069_01_05_ESCAPE.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 126604,
+      "sha256": "fdea10b3845713972ad35b9e653837de4068f93809e4e4e5bde67f417da8d9de"
+    },
+    {
+      "key": "069_01_06_SECRET",
+      "path": "/assets/069-adventures/069_01_06_SECRET.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 146352,
+      "sha256": "feb8821ae75312b8ecaf1c6b9a87136004079b66cce69041df78ca7900227b5e"
+    },
+    {
+      "key": "069_02_01_WELL",
+      "path": "/assets/069-adventures/069_02_01_WELL.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 198856,
+      "sha256": "b6973d890178cab98ed39ff3be1b8e53b5b32b1f9b197ebe1652e30ca340daed"
+    },
+    {
+      "key": "069_02_02_DEPTH",
+      "path": "/assets/069-adventures/069_02_02_DEPTH.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 258408,
+      "sha256": "da33e6567ba96e699dd7e6c81c8857211fcb785b479d86913e221838e49bee1f"
+    },
+    {
+      "key": "069_02_03_VOICE",
+      "path": "/assets/069-adventures/069_02_03_VOICE.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 187384,
+      "sha256": "31f740236452daf476bfa37fc47c1381273ad4ebd3b77f0082624a99e064da44"
+    },
+    {
+      "key": "069_02_04_ROPE",
+      "path": "/assets/069-adventures/069_02_04_ROPE.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 161994,
+      "sha256": "746caa96e8e58c986f10bf148ac3d31d5cc81c176bfa9e78432a69e7ef6b114b"
+    },
+    {
+      "key": "069_02_05_SHADOW",
+      "path": "/assets/069-adventures/069_02_05_SHADOW.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 189012,
+      "sha256": "ae12f5e7f90d7d3410530226451d5c0698e1df59386a13895acbb35e6d36673a"
+    },
+    {
+      "key": "069_02_06_MEDALLION",
+      "path": "/assets/069-adventures/069_02_06_MEDALLION.webp",
+      "width": 1440,
+      "height": 810,
+      "bytes": 213014,
+      "sha256": "216d5ceec4cd8f78ebf463e4e18b4c63ce81b0f115f1dbf45f9eb27d7d5b1ebd"
+    }
+  ]
+}

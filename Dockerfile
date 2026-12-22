@@ -47,7 +47,7 @@ COPY qa/shron083_assets_manifest.json qa/verify_shron083_assets.py \
      qa/shron086_assets_manifest.json qa/verify_shron086_assets.py \
      qa/shron091_assets_manifest.json qa/verify_shron091_assets.py \
      qa/verify_wolf133.py qa/verify_border134.py qa/verify_gatekeeper140.py qa/verify_bellringer151.py \
-     qa/map154_art_assets.sha256 qa/verify_map154_art.py qa/verify_shishiga154a.py /tmp/shron-release-assets/
+     qa/map154_art_assets.sha256 qa/verify_map154_art.py qa/verify_shishiga154a.py qa/art165_contract.py /tmp/shron-release-assets/
 RUN python /tmp/shron-release-assets/verify_shron083_assets.py --root /app/frontend_dist/assets \
     && python /tmp/shron-release-assets/verify_shron086_assets.py --root /app/frontend_dist/assets \
     && python /tmp/shron-release-assets/verify_shron091_assets.py --root /app/frontend_dist/assets \
@@ -57,6 +57,7 @@ RUN python /tmp/shron-release-assets/verify_shron083_assets.py --root /app/front
     && python /tmp/shron-release-assets/verify_bellringer151.py /app/frontend_dist/assets/live151 \
     && python /tmp/shron-release-assets/verify_map154_art.py --root /app/frontend_dist/assets/102-private \
     && python /tmp/shron-release-assets/verify_shishiga154a.py /app/frontend_dist/assets/live154 \
+    && python /tmp/shron-release-assets/art165_contract.py --root /app/frontend_dist/assets \
     && rm -rf /tmp/shron-release-assets
 
 # Render starts only against an explicitly migrated schema. No automatic re-upgrade after rollback.
