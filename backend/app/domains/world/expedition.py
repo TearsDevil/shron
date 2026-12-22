@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
 from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131, mire146
-from app.domains.world import legacy155, life153, map163
+from app.domains.world import legacy155, life153, map163, adventure164
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -163,6 +163,7 @@ def refresh(items, edge):
     edge["supplies"] = [dict(id=str(i.id), name=supplies[i.template_code]) for i in items
                         if i.template_code in supplies and i.category == ItemCategory.CONSUMABLE and i.quantity == 1]
     edge["routes"] = [n for n,r in enumerate(regions) if prepared(items,r["tier"])]
+    adventure164.refresh(items,edge)
     if edge.get("choices123"):
         edge["sideGear123"] = [i.template_code for i in equipped(items) if i.quantity > 0]
     if edge.get("secrets131"):
@@ -234,6 +235,9 @@ def start(raw, edge, code, items):
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
     edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True, mire146=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
+    if adventure164.enabled():
+        edge[adventure164.MARK]=True
+        edge["adventureAir164"]=weather130.conditions().public()
     refresh(items,edge)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
     core.check(capacity >= edge["limit"], "Мало открытых троп. Выбери более короткий путь")
@@ -291,6 +295,8 @@ def present(char, edge, *, air=None):
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,risk=hint,supplies=costs,requirements=tools))
         visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
+    elif opened164 := adventure164.current(raw, edge, r["id"]):
+        visible["event"],visible["adventure164"] = adventure164.present(char,edge,opened164)
     elif opened_mire := mire146.current(raw, edge, r["id"]):
         visible["event"] = mire146.present(raw, opened_mire)
     elif opened := choices123.current(raw, edge, r["id"]):
@@ -303,6 +309,8 @@ def present(char, edge, *, air=None):
     elif opened_secret := secrets131.current(raw, edge, r["id"]):
         visible["event"] = secrets131.present(edge, opened_secret, char)
     else:
+        if adventure := adventure164.offer(char,raw,edge,r["id"]):
+            visible["adventureOffer164"] = adventure164.public_offer(adventure)
         if marsh := mire146.offer(raw, edge, r["id"]):
             visible["marsh146"] = marsh
         if offered := choices123.offer(raw, edge, r["id"]):
@@ -485,6 +493,19 @@ async def advance(db,char,raw,edge,action,*,items=None):
         await core.finish(db,char,raw,edge,lost_on_return=loss)
         return
     region = regions[edge["region"]]["id"]
+    if edge.get(adventure164.SCENE) and not adventure164.current(raw,edge,region):
+        edge.pop(adventure164.SCENE,None)
+    if edge.get(adventure164.SCENE):
+        if action=="retreat":
+            adventure164.retreat(raw,edge)
+        else:
+            await adventure164.choose(db,char,raw,edge,region,action,items)
+        return
+    if action.startswith(adventure164.OPEN):
+        adventure164.open_scene(char,raw,edge,region,action)
+        return
+    if action.startswith(adventure164.PREFIX):
+        core.check(False,"Этот рассказ уже закончился")
     # A previous release can ignore this optional scene and continue its route.
     # After restoring the new build, never block such an already changed route.
     if edge.get(mire146.SCENE) and not mire146.current(raw, edge, region):
@@ -588,6 +609,10 @@ async def advance(db,char,raw,edge,action,*,items=None):
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
         core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
         char.stamina-=step_cost(edge)
+        delayed164=adventure164.consume_deferred_poison(raw,edge)
+        if delayed164:
+            from app.domains.world.decision_receipt163 import PROSE
+            edge[PROSE]=delayed164
         edge["curse"]=max(0,edge["curse"]-1)
         if edge["bleed"]:
             char.hp-=2

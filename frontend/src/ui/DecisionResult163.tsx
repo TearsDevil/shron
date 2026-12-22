@@ -3,7 +3,7 @@ import {TravelIcon} from "./TrailIcon095";
 import {readable} from "./Artwork";
 import "./decisionResult163.css";
 
-export type DecisionDelta163={kind:"hp"|"stamina"|"heat"|"bag"|"inventory"|"gear"|"xp"|"status"|"wounds";name:string;code?:string;before:number;after:number;delta:number};
+export type DecisionDelta163={kind:"hp"|"stamina"|"heat"|"bag"|"inventory"|"gear"|"xp"|"status"|"wounds"|"spark";name:string;code?:string;before:number;after:number;delta:number};
 export type DecisionResult163Data={id:string;title:string;choice:string;text:string;changes:DecisionDelta163[];eventId?:string};
 const label=(row:DecisionDelta163)=>row.kind==="bag"?"Походная сумка · "+row.name:row.kind==="inventory"?"Рюкзак · "+row.name:row.kind==="gear"?"Прочность · "+row.name:row.kind==="xp"?"Опыт · "+row.name:row.name;
 const amount=(row:DecisionDelta163)=>row.kind==="status"?(row.delta>0?"Появилось":"Снято"):(row.delta>0?"+":"−")+Math.abs(row.delta);

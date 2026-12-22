@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     enable_duo_balance159: bool = False
     enable_gear160: bool = False
     enable_chronicle158: bool = False
+    enable_adventure164: bool = False
 
     database_session_pooler_host: str = ""
     database_url: str = "postgresql+asyncpg://skhron_user:skhron_pass@localhost:5432/skhron_db"

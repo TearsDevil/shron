@@ -30,7 +30,7 @@ from app.api.ws_hut import router as ws_hut_router
 from app.api.coop_156 import router as coop_156_router
 from app.api.chronicle_158 import router as chronicle_158_router
 from app.api.coop_battle_157 import router as coop_battle_157_router
-from app.domains.world import coop156
+from app.domains.world import coop156, adventure164
 from app.bot.feedback151 import feedback_invite
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
@@ -71,7 +71,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.13",
+    version="0.8.14",
     lifespan=lifespan,
 )
 
@@ -171,6 +171,8 @@ async def health_check() -> dict[str, str | bool | int]:
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
         "coop156_adventures": len(coop_stories),
+        "adventure164": adventure164.enabled(),
+        "adventure164_stories": len(adventure164.catalogue()) if adventure164.enabled() else 0,
     }
 
 

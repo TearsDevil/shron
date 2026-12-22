@@ -11,6 +11,7 @@ import {TravelIcon} from "./TrailIcon095";
 import {useChronicle097,takeRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import "../styles/chronicle097.css";
 import "../styles/chronicle101.css";
+import {Adventure164Chronicle} from "./Adventure164Chronicle";
 import {takeBestiaryLink} from "./bestiary084Link";
 const Bestiary084=lazy(()=>import("./Bestiary084"));
 
@@ -208,6 +209,7 @@ export function ChronicleBookModal(){
     </>:chapter==="chapters"?<>
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
     </>:chapter==="records"?<>
+      {!!facts?.projection.adventure164?.length&&<Adventure164Chronicle records={facts.projection.adventure164}/>}
       {facts?.projection.chapter145&&<details className="chron097-latest-fate" data-mire145-chronicle>
         <summary>Тайны Гнилой Топи</summary>
         <ChapterGoal145 chapter={facts.projection.chapter145}/>
@@ -232,6 +234,7 @@ export function ChronicleBookModal(){
     </>:chapter==="finished"?<>
       <h3 className="chron097-section-title">Завершённые истории</h3>
       <ChapterLeaf rows={known.filter(row=>row.state==="complete")} finished/>
+      {!!facts?.projection.adventure164?.length&&<Adventure164Chronicle records={facts.projection.adventure164} finished/>}
       {!!facts?.finished.length&&<Leaf title="Завершённые нити" entries={facts.finished.map(text=>({text}))}/>}
     </>:chapter==="traits"?<dl className="chronicle-traits">
       {traits.map(([code,label,icon])=><div key={code}><dt><Sigil kind={icon}/>{label}</dt><dd>{me.traits?.[code]??0}</dd></div>)}

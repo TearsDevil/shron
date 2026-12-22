@@ -1,0 +1,485 @@
+"""One-player authored branches inside the existing road transaction.
+
+No new API, scheduler, wallet or commit. The current edge owns the visible
+scene and the character narrative owns durable progress/one-time claims.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from functools import lru_cache
+
+from app.core.config import settings
+from app.domains.crafting import mastery
+from app.models.game import ItemCategory
+
+STATE = "roadStories164"
+SCENE = "adventure164"
+PREFIX = "side164:"
+OPEN = PREFIX + "open:"
+MARK = "stories164"
+DEFER = "roadStories164Deferred"
+FATAL = {"fatal", "captured_fatal", "cursed_fatal"}
+PROFESSIONS = {
+    "PROFESSION_CRAFTSMAN": ("smith", "carpenter", "tanner"),
+    "PROFESSION_HERBALIST": ("herbalist",),
+    "PROFESSION_TRACKER": ("hunter",),
+}
+REQ_NAMES = {
+    "EQUIP_ARMOR": "Нужна целая броня", "EQUIP_GLOVES": "Нужна защитная одежда",
+    "EQUIP_LIGHT_SOURCE": "Нужен горящий факел", "EQUIP_MEDICINE": "Нужно лекарство в рюкзаке",
+    "EQUIP_ANTIVENOM": "Нужно противоядие в рюкзаке",
+    "EQUIP_TOOL": "Нужен исправный инструмент", "EQUIP_WARD": "Нужен надетый оберег",
+    "EQUIP_WEAPON": "Нужно исправное оружие", "PROFESSION_CRAFTSMAN": "Нужно мастерство ремесленника",
+    "PROFESSION_HERBALIST": "Нужно мастерство знахаря", "PROFESSION_TRACKER": "Нужно мастерство охотника",
+}
+MEDICINE = ("tonic", "antivenom")
+CUES = {
+    "ADV_164_01_EXTRA_SEAT":"Подойти к освещённому дому",
+    "ADV_164_02_NAMING_WELL":"Прислушаться к голосу из колодца",
+    "ADV_164_03_LIVING_FUNERAL":"Узнать, кто идёт с погребальными носилками",
+    "ADV_164_04_EYES_MERCHANT":"Остановиться у странного торговца",
+    "ADV_164_05_LAST_FIRE":"Подойти к далёкому костру",
+    "ADV_164_06_HONEY_APIARY":"Заглянуть на заброшенную пасеку",
+    "ADV_164_07_DEAD_DOUBLE":"Рассмотреть знакомый силуэт",
+    "ADV_164_08_GALLOWS_HOARD":"Осмотреть старые виселицы",
+}
+LIGHT = {"hearth_torch", "pitch_torch", "lichen_torch"}
+
+@lru_cache(maxsize=1)
+def catalogue():
+    data = json.loads((settings.game_data_dir / "road_stories_164.json").read_text(encoding="utf-8"))
+    if data["schema"] != 1:
+        raise ValueError("Unsupported adventure schema")
+    return {story["id"]: story for story in data["stories"]}
+
+
+def enabled():
+    from app.domains.world import life153
+    return settings.enable_adventure164 and life153.enabled()
+
+
+def progress(raw, story_id):
+    return (raw.get(STATE) or {}).get(story_id, {})
+
+
+def encounter_roll(char, raw, region):
+    # A refresh or repeated command cannot reroll the offer. No external
+    # time dependence or client-provided RNG; a new real trip changes the key.
+    seed = f"{char.id}:{raw.get('journeys',0)}:{raw.get('road_turn',0)}:{region}"
+    return int.from_bytes(hashlib.sha256(seed.encode()).digest()[:4], "big") % 100
+
+
+def current(raw, edge, region):
+    marker = edge.get(SCENE)
+    if not isinstance(marker, dict) or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122"):
+        return None
+    story = catalogue().get(marker.get("id"))
+    if not story or story["region"] != region:
+        return None
+    saved = progress(raw, story["id"])
+    if saved.get("stage") != marker.get("stage"):
+        return None
+    scene = next((s for s in story["scenes"] if s["id"] == saved.get("stage")), None)
+    return (story, saved, scene) if scene else None
+
+
+def offer(char, raw, edge, region):
+    if (not enabled() or not edge.get(MARK) or edge.get("sideUsed164") or not raw.get("road_count")
+            or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122")
+            or edge.get(SCENE) or edge.get("stop")
+            or any(edge.get(key) for key in ("sideScene123", "roadAsideScene129", "roadWeatherScene130",
+                                             "roadSecretScene131", "mireScene146"))
+            or (edge.get("_remains155") or {}).get("status") in {"offered", "full"}):
+        return None
+    candidates = [s for s in catalogue().values() if s["region"] == region]
+    pending = [s for s in candidates if progress(raw, s["id"]).get("stage")]
+    if pending:
+        return pending[0]
+    if not edge.get("solved"):
+        return None
+    turn = raw.get("journeys", 0)
+    initial = [s for s in candidates if not progress(raw,s["id"]).get("firstSeenAt")]
+    repeat = [s for s in candidates if progress(raw,s["id"]).get("firstSeenAt")
+              and turn - progress(raw,s["id"]).get("lastTurn", turn) >= 8
+              and len(progress(raw,s["id"]).get("endings", [])) < len(s["endings"])]
+    roll = encounter_roll(char, raw, region)
+    # Atmospheric conditions affect the chance gently but are never a
+    # requirement. Departure captures them once; reopening cannot reroll.
+    air=edge.get("adventureAir164") or {}
+    bonus=5 if air.get("part") in {"dusk","night"} or air.get("weather") in {"fog","rain"} else 0
+    if initial and roll < 22+bonus:
+        return initial[roll % len(initial)]
+    if not initial and repeat and roll < 8+bonus:
+        return repeat[roll % len(repeat)]
+    return None
+
+
+def refresh(items, edge):
+    if not edge.get(MARK) and not edge.get(SCENE):
+        return
+    worn = [i for i in items if i.quantity > 0 and i.equipped_slot and i.durability > 0]
+    codes = {i.template_code for i in worn}
+    tags = set()
+    if any(i.equipped_slot == "BODY" and i.category == ItemCategory.ARMOR for i in worn):
+        tags.update(("EQUIP_ARMOR", "EQUIP_GLOVES"))
+    if codes & LIGHT:
+        tags.add("EQUIP_LIGHT_SOURCE")
+    medicines={i.template_code for i in items if i.category==ItemCategory.CONSUMABLE and i.quantity>0}
+    if medicines.intersection(MEDICINE):
+        tags.add("EQUIP_MEDICINE")
+    if "antivenom" in medicines:
+        tags.add("EQUIP_ANTIVENOM")
+    if any(i.category == ItemCategory.TOOL and i.template_code not in LIGHT for i in worn):
+        tags.add("EQUIP_TOOL")
+    if codes & {"bark_sign", "amber_ward_talisman"}:
+        tags.add("EQUIP_WARD")
+    if any(i.equipped_slot == "MAIN_HAND" and i.category == ItemCategory.WEAPON for i in worn):
+        tags.add("EQUIP_WEAPON")
+    edge["adventureGear164"] = sorted(tags)
+
+
+def requirement(char, edge, saved, choice):
+    flags = set(saved.get("flags", ()))
+    gear = set(edge.get("adventureGear164", ()))
+    for req in choice["requirements"]:
+        if req.startswith("FLAG_"):
+            if req not in flags:
+                return "Не хватает сведений из предыдущих событий"
+        elif req in PROFESSIONS:
+            origin = (getattr(char,"appearance",None) or {}).get("origin")
+            if not any(origin == job or mastery.level(mastery.experience(char, job)) >= 2 for job in PROFESSIONS[req]):
+                return REQ_NAMES[req]
+        elif req in REQ_NAMES:
+            if req not in gear:
+                return REQ_NAMES[req]
+        else:
+            return "Условие пока не выполнено"
+    return ""
+
+
+def action_id(story, scene, choice):
+    return f"{PREFIX}{story['id']}:{scene['id']}:{choice['id']}"
+
+
+def public_offer(story):
+    return {"id": OPEN + story["id"], "name": CUES.get(story["id"], "Осмотреть необычный след")}
+
+
+def present(char, edge, opened):
+    story, saved, scene = opened
+    choices=[]
+    for c in scene["choices"]:
+        row = dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0)
+        if why:=requirement(char,edge,saved,c):
+            row["unavailable"]=why
+        elif any(req.startswith("PROFESSION_") for req in c["requirements"]):
+            row["risk"]="Доступно благодаря мастерству"
+        elif any(req.startswith("EQUIP_") for req in c["requirements"]):
+            row["risk"]="Доступно благодаря снаряжению"
+        if any(e["type"]=="medicine" for e in c["effects"]):
+            row["risk"]="Расходуется лекарство"
+        warning=c.get("warning")
+        ending=next((e for e in story["endings"] if e["id"]==c.get("ending_id")),None)
+        effects=[*c["effects"], *((ending or {}).get("effects",[]))]
+        if not warning and any(e["type"]=="injury" for e in effects):
+            warning="Опасное действие: возможны ранения и поражение."
+        if warning:
+            row["warning"]=warning
+        choices.append(row)
+    return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=scene["text"],
+                 art=story["art"],choices=choices),
+            dict(title=story["title"],stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"]))
+
+
+def open_scene(char, raw, edge, region, action):
+    from app.domains.world import survival as core
+    story=offer(char,raw,edge,region)
+    core.check(story is not None and action==OPEN+story["id"],"На этой тропе нет нового следа")
+    now=int(time.time())
+    rows=raw.setdefault(STATE,{})
+    saved=rows.setdefault(story["id"],{"firstSeenAt":now,"endings":[]})
+    if not saved.get("stage"):
+        saved.update(stage=story["start_scene"],flags=[],decisions=[])
+    saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
+    edge.update({SCENE:{"id":story["id"],"stage":saved["stage"]},"sideUsed164":True,"notice":""})
+
+
+def _worn(items):
+    return [i for i in items if i.quantity > 0 and i.equipped_slot and i.durability > 0]
+
+
+def _consume_loot(edge, quantity):
+    from app.domains.world import life153
+    remaining=quantity
+    for code,row in list(edge["bag"].items()):
+        if not remaining:
+            break
+        if life153.eligible_material(code,row):
+            take=min(remaining,row["qty"])
+            row["qty"]-=take
+            remaining-=take
+            if row["qty"]==0:
+                del edge["bag"][code]
+    return remaining
+
+
+async def _lose_supplies(db,items,edge,quantity):
+    from app.domains.world import survival as core
+    remaining=_consume_loot(edge,quantity)
+    for item in items:
+        if not remaining:
+            break
+        if item.category!=ItemCategory.RESOURCE or item.equipped_slot or item.quantity<=0:
+            continue
+        if item.template_code.startswith(("hunt_trophy_","quest_","story_","riddle_")):
+            continue
+        if item.template_code not in core.materials or (item.genetics or {}).get("unique"):
+            continue
+        take=min(remaining,item.quantity)
+        item.quantity-=take
+        remaining-=take
+        core.journey_spend(edge,item.template_code,take)
+        if not item.quantity:
+            await db.delete(item)
+    return remaining
+
+
+def apply_poison(raw,edge):
+    # Antidotal story endings must not clear an unrelated old poisoning.
+    edge.setdefault("adventurePoison164", {"poison":edge.get("poison",0),"sick":bool(edge.get("sick")),
+                                              "raw":raw.get("poison",0)})
+    edge.update(poison=max(edge.get("poison",0),2),sick=True)
+
+
+def consume_deferred_poison(raw,edge):
+    state=raw.get(DEFER) or {}
+    if not state.pop("poison",False):
+        return ""
+    apply_poison(raw,edge)
+    return "Отложенное недомогание настигло тебя на тропе."
+
+
+def arrive_deferred(char,raw,edge):
+    """Narrative hooks take effect only on a subsequent actual departure."""
+    state=raw.get(DEFER) or {}
+    pending=state.get("echoes",{})
+    if not pending:
+        return
+    due=raw.get("journeys",0)
+    notices=[]
+    for key,row in list(pending.items()):
+        if row["due"]<=due:
+            notices.append(row["text"])
+            del pending[key]
+            if hasattr(char,"biography_log"):
+                char.biography_log=[*(char.biography_log or []),{"ts":str(int(time.time())),"text":row["text"]}]
+    if notices:
+        edge["notice"]=" ".join(notices)
+
+
+async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
+    from app.domains.world import survival as core, expedition
+    notes=[]
+    for effect in effects:
+        kind=effect["type"]
+        if kind=="injury":
+            _,armor,_,_=mastery.benefits(_worn(items))
+            loss=max(1,round(expedition.cfg["wounds"][effect["severity"]]*(1-armor)))
+            char.hp-=loss
+            edge["wounds"]+=1
+        elif kind=="poison":
+            apply_poison(raw,edge)
+        elif kind=="bleed":
+            edge["bleed"]=True
+        elif kind=="curse":
+            edge["curse"]=max(edge.get("curse",0),3)
+        elif kind=="stamina":
+            char.stamina=max(0,min(char.max_stamina,char.stamina+effect["delta"]))
+        elif kind=="hp":
+            char.hp=min(char.max_hp,char.hp+effect["delta"])
+        elif kind=="medicine":
+            choices=MEDICINE if effect["code"]=="any" else (effect["code"],)
+            item=next((i for code in choices for i in items
+                       if i.template_code==code and i.category==ItemCategory.CONSUMABLE and i.quantity>0),None)
+            core.check(item is not None,"Лекарства больше нет в рюкзаке")
+            item.quantity-=1
+            core.journey_spend(edge,item.template_code,1)
+            if effect["code"]=="antivenom":
+                edge.pop("adventurePoison164",None)
+                edge["poison"]=0
+                edge["sick"]=False
+                raw["poison"]=0
+            if not item.quantity:
+                await db.delete(item)
+        elif kind=="supply_loss":
+            left=await _lose_supplies(db,items,edge,effect["quantity"])
+            if left==effect["quantity"]:
+                notes.append("В этот раз потерять из припасов было нечего.")
+        elif kind=="gear_damage":
+            slot=effect["slot"]
+            target=next((i for i in _worn(items) if slot=="ANY" or i.equipped_slot==slot),None)
+            if target:
+                target.durability=max(0,target.durability-effect["amount"])
+            else:
+                notes.append("Надетой вещи, которую можно было повредить, не оказалось.")
+        elif kind=="delayed":
+            state=raw.setdefault(DEFER,{})
+            seen=state.setdefault("seen",[])
+            key=story["id"]+":"+effect["id"]
+            if key not in seen:
+                seen.append(key)
+                state.setdefault("echoes",{})[key]={"due":raw.get("journeys",0)+1,"text":effect["text"]}
+        elif kind=="delayed_poison":
+            raw.setdefault(DEFER,{})["poison"]=True
+        elif kind=="clear_story_poison":
+            if prior:=edge.pop("adventurePoison164",None):
+                edge["poison"]=prior["poison"]
+                edge["sick"]=prior["sick"]
+                raw["poison"]=prior["raw"]
+            (raw.get(DEFER) or {}).pop("poison",None)
+        elif kind=="supply_gain":
+            # Never grant a second journey's copy, even if the player leaves
+            # midway, completes another ending or reconnects after a commit.
+            claimed=saved.setdefault("stepClaims",[])
+            if saved.get("rewarded") or choice_key in claimed:
+                notes.append("Повторная находка уже не принесла новых припасов.")
+                continue
+            claimed.append(choice_key)
+            for code,qty in effect["materials"].items():
+                core.add_material(edge,code,qty)
+        else:
+            raise ValueError(f"Unknown normalized effect {kind}")
+    return notes
+
+
+async def _reward(db,char,raw,edge,items,saved,story,reward):
+    from app.domains.world import survival as core, sparks153, life153
+    from app.domains.crafting import equipment160
+    if not reward:
+        return ""
+    if saved.get("rewarded"):
+        return "Эта история уже была записана. Уникальная награда не появляется снова."
+    notes=[]
+    materials=dict(reward.get("materials",{}))
+    if reward.get("spark"):
+        updated,result=sparks153.story_restore(raw,now=life153.now())
+        if result["applied"]:
+            raw.update(updated)
+            notes.append("У очага разгорелась ещё одна искра жизни.")
+        else:
+            materials.update(reward.get("fallback_materials",{}))
+            notes.append("Огонь не может вернуть ещё одну искру. Вместо неё тебе достались припасы.")
+    if reward.get("recipe"):
+        # The same learned-recipe field used by native salvage discovery.
+        # The recipe keeps all existing workshop/material requirements.
+        from app.core.game_data import game_data_manager
+        code=reward["recipe"]
+        recipe=game_data_manager.current.recipes_riddles.recipes[code]
+        if code not in (char.unlocked_recipes or []):
+            char.unlocked_recipes=[*(char.unlocked_recipes or []),code]
+            notes.append("В мастерской записан рецепт: "+recipe.name+".")
+        else:
+            notes.append("Ты уже знаешь этот рецепт; записка напомнила его состав.")
+    if reward.get("gear"):
+        found=await equipment160.grant_story_reward(db,char,raw,items,reward["gear"],story["title"])
+        if found:
+            notes.append("Найдена вещь: "+found+".")
+        else:
+            materials.update(reward.get("fallback_materials",{}))
+            notes.append("Другого экземпляра этой вещи не будет; тебе достались припасы.")
+    for code,qty in materials.items():
+        core.add_material(edge,code,qty)
+    return " ".join(notes)
+
+
+async def choose(db,char,raw,edge,region,action,items):
+    from app.domains.world import survival as core, expedition, life153
+    from app.domains.world.decision_receipt163 import PROSE
+    opened=current(raw,edge,region)
+    core.check(opened is not None,"Этот рассказ уже закончился")
+    story,saved,scene=opened
+    choice=next((c for c in scene["choices"] if action_id(story,scene,c)==action),None)
+    core.check(choice is not None,"Такого решения нет")
+    refresh(items,edge)
+    core.check(not requirement(char,edge,saved,choice),"Условие действия не выполнено")
+    candidate_ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
+    if candidate_ending and candidate_ending["outcome_type"] in FATAL:
+        core.check(life153.enabled() and edge.get(life153.MARK),"Опасный исход сейчас недоступен. Можно вернуться домой.")
+    delayed=consume_deferred_poison(raw,edge)
+    effect_notes=await _effects(db,char,raw,edge,items,saved,story,choice["id"],choice["effects"])
+    saved["flags"]=sorted(set(saved.get("flags",())) | set(choice["set_flags"]))
+    now=int(time.time())
+    saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
+    saved.setdefault("decisions",[]).append({"stage":scene["title"],"choice":choice["label"],"result":choice["result_text"]})
+    prose=[part for part in (delayed,choice["result_text"],*effect_notes) if part]
+    ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
+    if ending:
+        end_notes=await _effects(db,char,raw,edge,items,saved,story,ending["id"],ending.get("effects",[]))
+        fatal=ending["outcome_type"] in FATAL
+        if fatal:
+            # Explicitly warned fatal outcomes are actual terminal deep wounds
+            # through the existing Five Sparks machinery, not a second debit.
+            char.hp=0
+        if char.hp<=0:
+            edge["defeatContext153"]={"kind":"story","cause":ending["title"],"event":story["id"]+":"+scene["id"],"deep_wound":fatal}
+        if char.hp>0:
+            reward_note=await _reward(db,char,raw,edge,items,saved,story,ending.get("reward"))
+        else:
+            reward_note=""
+        saved.setdefault("endings",[])
+        if ending["id"] not in saved["endings"]:
+            saved["endings"].append(ending["id"])
+        saved["lastEnding"]=ending["id"]
+        saved["lastDecisions"]=list(saved["decisions"])
+        saved.setdefault("endingDecisions",{}).setdefault(ending["id"],[
+            {"stage":d["stage"],"choice":d["choice"]} for d in saved["decisions"]])
+        # An alternative ending is exploration, never a new wallet.
+        saved["rewarded"]=True
+        saved.pop("stage",None)
+        saved.pop("flags",None)
+        edge.pop(SCENE,None)
+        prose += [ending["description"],*end_notes,reward_note]
+        expedition.record(char,story["title"],{"narrative":ending["chronicle_text"]})
+    elif char.hp<=0:
+        edge["defeatContext153"]={"kind":"story","cause":scene["title"],"event":story["id"]+":"+scene["id"]}
+        # No ending claimed if an incidental injury stopped the trip before
+        # its explicit transition. Resume the next authored scene, without
+        # reapplying the already-committed choice.
+        saved["stage"]=choice["next_scene"]
+        edge.pop(SCENE,None)
+    else:
+        saved["stage"]=choice["next_scene"]
+        edge[SCENE]["stage"]=saved["stage"]
+    edge[PROSE]=" ".join(part for part in prose if part)
+    edge["notice"]=edge[PROSE]
+    if char.hp<=0:
+        await core.finish(db,char,raw,edge,True)
+    else:
+        expedition.refresh(items,edge)
+
+
+def retreat(raw,edge):
+    edge.pop(SCENE,None)
+    edge["notice"]="Ты оставил этот след. К истории можно вернуться позднее."
+
+
+def chronicle(raw):
+    saved=raw.get(STATE) or {}
+    if not saved:
+        return []
+    result=[]
+    for story_id,progress_data in saved.items():
+        story=catalogue().get(story_id)
+        if not story or not progress_data.get("firstSeenAt"):
+            continue
+        ending=next((e for e in story["endings"] if e["id"]==progress_data.get("lastEnding")),None)
+        known=[{"id":e["id"],"title":e["title"],"text":e["chronicle_text"]}
+               for e in story["endings"] if e["id"] in progress_data.get("endings",())]
+        result.append(dict(id=story_id,title=story["title"],description=story["description"],
+                           firstSeenAt=progress_data["firstSeenAt"],lastSeenAt=progress_data.get("lastSeenAt"),
+                           decisions=progress_data.get("decisions") if progress_data.get("stage") else progress_data.get("lastDecisions",[]),
+                           ending={"id":ending["id"],"title":ending["title"],"text":ending["chronicle_text"]} if ending else None,
+                           endings=known,openedEndings=len(known),totalEndings=len(story["endings"])))
+    return sorted(result,key=lambda r:r["lastSeenAt"] or r["firstSeenAt"], reverse=True)

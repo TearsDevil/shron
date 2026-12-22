@@ -33,6 +33,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Release 0.8.0 enables the verified rules; a Render environment override
 # FIVE_SPARKS153_ENABLED=false disables them without rewriting saves.
 ENV FIVE_SPARKS153_ENABLED=true
+# Operator may disable new encounters while existing stories remain resumable.
+ENV ENABLE_ADVENTURE164=true
 
 WORKDIR /app
 COPY backend/app/ ./app/
