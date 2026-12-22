@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   signed-battles:
-    if: github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["feature/157-coop-battle","feature/157a-artful-world"]'), github.head_ref)
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["feature/157-coop-battle","feature/157a-artful-world","feature/159-cost-of-error"]'), github.head_ref)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -30,6 +30,7 @@ jobs:
       LEGACY155_ENABLED: 'true'
       ENABLE_COOP156: 'true'
       ENABLE_COOP157: 'true'
+      ENABLE_DUO_BALANCE159: 'true'
       BOT_TOKEN: '123456:LOCAL_TEST_BOT'
     steps:
       - uses: actions/checkout@v4
@@ -49,8 +50,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_coop157 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql
       - name: Test rules, concurrent commands and signed API
         run: |
-          (cd backend && python -m pytest -q tests/test_duo157_engine.py tests/test_coop157_orchestration.py)
+          (cd backend && python -m pytest -q tests/test_duo157_engine.py tests/test_duo159.py tests/test_coop157_orchestration.py)
           python qa/duo157_balance.py
+          python qa/duo159_balance.py
       - name: Exercise five mobile encounters with two independent signed clients
         run: |
           (cd frontend && npm ci && npm run build)

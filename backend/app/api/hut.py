@@ -118,7 +118,8 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     char = await load_character(db, user_id, lock=True)
     phase, day, _ = compute_msk_cycle()
     raw = char.narrative or {}
-    if raw.get("edge") or mire063.away(raw):
+    from app.domains.world import hunt087, ridge067
+    if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087)):
         raise HTTPException(409,"Сначала вернись из вылазки")
     if phase != HutPhase.DAY or hut.day_number != day or char.onboarding_step < 5:
         raise HTTPException(409, "Коробейник торгует днём после обучения")
@@ -166,7 +167,8 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     if not house or char.hut_id != hut_id:
         raise HTTPException(409,"Состав избы изменился")
     raw = char.narrative or {}
-    if char.onboarding_step<5 or raw.get("edge") or mire063.away(raw):
+    from app.domains.world import hunt087, ridge067
+    if char.onboarding_step<5 or raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087)):
         raise HTTPException(409,"Вернитесь в общую избу")
     flags=dict(house.world_flags)
     if body.revision!=flags.get("community_rev",0):
@@ -267,10 +269,13 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         if bench and flags.get("bench_parts", 0) >= 3:
             raise HTTPException(409, "Лавка уже готова")
         material = "dry_branch" if bench else body.code
-        item=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.template_code==material,
-                              Item.category==ItemCategory.RESOURCE,Item.quantity>0).limit(1).with_for_update())
+        from app.domains.hut.stores import depositable
+        items = (await db.scalars(select(Item).where(Item.owner_char_id==char.id,Item.hut_id==hut_id,
+                Item.template_code==material, Item.category==ItemCategory.RESOURCE,Item.quantity>0)
+                .order_by(Item.id).with_for_update())).all()
+        item = next((row for row in items if depositable(row)), None)
         if not item:
-            raise HTTPException(409,"В сумке нет материала")
+            raise HTTPException(409,"В сумке нет материала, доступного для общего ларя")
         if bench:
             flags["bench_parts"] = flags.get("bench_parts", 0) + 1
         else:

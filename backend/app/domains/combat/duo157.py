@@ -8,7 +8,7 @@ COST = {"attack": 9, "defend": 0, "cover": 8, "distract": 9, "aid": 7, "retreat"
 BOSS = boss.ID
 
 
-def initial(foe, heroes, *, seed=None):
+def initial(foe, heroes, *, seed=None, balance159=False):
     if len(heroes) != 2 or heroes[0]["id"] == heroes[1]["id"]:
         raise ValueError("two different heroes required")
     if foe == BOSS:
@@ -21,6 +21,10 @@ def initial(foe, heroes, *, seed=None):
     state = dict(foe=foe, name=name, enemyHp=hp, enemyMaxHp=hp, phase=1,
                  intent="brace", heroes=deepcopy(heroes), events=[], round=1,
                  status="active", previousTarget=None, phaseTurn=0)
+    # Version belongs to the battle, not to the current process configuration.
+    # An old active session keeps its original rules even after rollout.
+    if foe == BOSS and balance159:
+        state["balance159"] = 1
     for h in state["heroes"]:
         if not 0 < h["hp"] <= h["maxHp"] or not 0 <= h["stamina"] <= h["maxStamina"]:
             raise ValueError("invalid hero vitals")
@@ -35,12 +39,18 @@ def standing(h):
     return not (h["down"] or h["defeated"] or h["retreated"])
 
 
+def action_cost(state, position, action):
+    if state.get("balance159") == 1 and action == "attack":
+        return max(7, min(9, int(state["heroes"][position].get("attackCost", COST["attack"]))))
+    return COST[action]
+
+
 def available(state, position):
     h = state["heroes"][position]
     other = state["heroes"][1 - position]
     if state["status"] != "active" or not standing(h):
         return []
-    return [a for a in ACTIONS if h["stamina"] >= COST[a]
+    return [a for a in ACTIONS if h["stamina"] >= action_cost(state, position, a)
             and (a not in {"cover", "distract"} or standing(other))
             and (a != "aid" or (
                 not other["retreated"] and not other["defeated"]
@@ -48,6 +58,20 @@ def available(state, position):
                 and not (other["down"] and other["rescued"])
                 and h["aidUsed"] < h.get("aidCharges", 0)
                 and h.get("aidPower", 0) > 0))]
+
+
+def tactical_hint(state, position):
+    if state.get("balance159") != 1 or state["status"] != "active":
+        return ""
+    if state["intent"] == "heavy":
+        return "Замах сорвёт удар. Прикрой напарника или защищайся."
+    if state["intent"] == "brace" and state["phase"] == 2:
+        return "Палица закрывает цель. Отвлеки, пока товарищ бьёт."
+    if state["intent"] == "brace":
+        return "Передышка: время ударить или восстановить силы."
+    if any(e["type"] == "stagger" and e["target"] == position for e in state["events"]):
+        return "Твой удар сорван замахом. Следи за намерением."
+    return "Береги силы. При ранении можно безопасно отойти."
 
 
 def turn(state, actions):
@@ -62,6 +86,8 @@ def turn(state, actions):
     state["events"] = events
     rnd, phase, intent = state["round"], state["phase"], state["intent"]
     is_boss = state["foe"] == BOSS
+    revised = is_boss and state.get("balance159") == 1
+    staggered = set()
 
     def event(kind, actor, target, value):
         events.append(dict(type=kind, actor=actor, target=target, value=value))
@@ -69,7 +95,7 @@ def turn(state, actions):
     for i, (h, action) in enumerate(zip(hs, actions, strict=True)):
         if not action:
             continue
-        h["stamina"] -= COST[action]
+        h["stamina"] -= action_cost(state, i, action)
         h["threat"] = h["threat"] // 2 + {"attack": 6, "defend": 0, "cover": 4,
                                            "distract": 12, "aid": 3, "retreat": 0}[action]
         event(action, i, 1 - i if action in {"aid", "cover"} else "enemy", 0)
@@ -101,6 +127,13 @@ def turn(state, actions):
                      key=lambda i: (hs[i]["threat"] +
                                     4 * (hs[i]["hp"] * 2 < hs[i]["maxHp"]) -
                                     3 * (i == state["previousTarget"]), -i))
+        # A committed cover/diversion on the announced heavy swing makes
+        # room for the partner's attack. Both attacking leaves both exposed.
+        protection = next((i for i in range(2) if revised and intent == "heavy"
+                           and actions[i] in {"cover", "distract"} and standing(hs[i])
+                           and actions[1-i] == "attack"), None)
+        if protection is not None:
+            target = 1 - protection if actions[protection] == "cover" else protection
         state["previousTarget"] = target
         cover = actions[1-target] == "cover" and standing(hs[1-target])
         receiver = 1-target if cover else target
@@ -121,11 +154,17 @@ def turn(state, actions):
             if armor:
                 h["armorWear"] += 2 if intent == "heavy" else 1
             event("hurt", "enemy", index, damage)
+            if revised and intent == "heavy" and actions[index] == "attack":
+                staggered.add(index)
+                event("stagger", "enemy", index, 0)
             if not h["hp"]:
                 h.update(down=True, downRound=rnd)
                 event("down", "enemy", index, 0)
         hit(receiver, base)
-        if is_boss and intent == "heavy" and phase == 3 and standing(hs[1-receiver]):
+        if revised and intent == "heavy" and all(a == "attack" for a in actions) and standing(hs[1-receiver]):
+            # Only the reckless double attack takes the full sweep in the last phase; avoidable on the announced heavy turn, no extra RNG.
+            hit(1-receiver, base if phase == 3 else base * (3 if phase == 2 else 2) // 4, splash=True)
+        elif is_boss and intent == "heavy" and phase == 3 and protection is None and standing(hs[1-receiver]):
             # Two attacking heroes both stay in the sweep; one defensive
             # action breaks exposure. This rule is specific to co-op.
             splash = base * (3 if all(a == "attack" for a in actions) else 2) // 5
@@ -133,14 +172,17 @@ def turn(state, actions):
 
     for i, action in enumerate(actions):
         h = hs[i]
-        if action != "attack" or not standing(h):
+        if action != "attack" or not standing(h) or i in staggered:
             continue
         damage = max(2, h.get("attack", 8) - h["weaponWear"] // 4)
         other = actions[1-i]
         if other == "distract" and standing(hs[1-i]):
             damage += max(2, damage // 3)
         if is_boss and phase == 2 and intent == "brace":
-            damage = max(1, damage * 2 // 3)
+            if revised and other == "distract" and standing(hs[1-i]):
+                pass  # The partner pulls the guard away.
+            else:
+                damage = max(1, damage * (1 if revised and other == "attack" else 2) // 3)
         if intent == "brace" and phase != 2:
             damage += 2
         floor = {1: 92, 2: 44, 3: 0}[phase] if is_boss else 0
@@ -158,7 +200,8 @@ def turn(state, actions):
             h["defeated"] = True
             event("defeated", "enemy", i, 0)
         if standing(h) and actions[i] != "defend":
-            h["stamina"] = min(h["maxStamina"], h["stamina"] + 5)
+            recovery = (0 if actions[i] == "attack" else 3) if revised else 5
+            h["stamina"] = min(h["maxStamina"], h["stamina"] + recovery)
     if not state["enemyHp"]:
         state["status"] = "victory"
     elif rnd >= 40 and survivors:

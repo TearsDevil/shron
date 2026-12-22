@@ -133,7 +133,8 @@ async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypa
         # Exact native boss checkpoint, genuine boss turns, complementary inputs.
         # Only the seed is fixed; this is the same engine used by the endpoint.
         real_initial = duo157.initial
-        monkeypatch.setattr(duo157, "initial", lambda foe, heroes: real_initial(foe, heroes, seed=2))
+        monkeypatch.setattr(duo157, "initial", lambda foe, heroes, **options: real_initial(foe, heroes, seed=2, **options))
+        monkeypatch.setattr(settings, "enable_duo_balance159", True)
 
         async def boss_checkpoint():
             async with dbs() as db:
@@ -160,9 +161,16 @@ async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypa
             sid = response.json()["session"]["id"]
             r = await act(recipient, sid, 0, "accept")
             assert r.status_code == 200 and r.json()["session"]["intent"] == "heavy", r.text
+            assert r.json()["session"]["balance159"] == 1
+            assert "Замах" in r.json()["session"]["tacticalHint"]
+            assert r.json()["session"]["costs"]["attack"] > 0
+            # Disable rollout while a versioned encounter is in progress.
+            monkeypatch.setattr(settings, "enable_duo_balance159", False)
+            assert (await get(sender))["session"]["balance159"] == 1
             turns = await asyncio.gather(act(sender, sid, 1, "attack"), act(recipient, sid, 1, "defend"))
             assert all(x.status_code == 200 for x in turns), [x.text for x in turns]
             assert (await get(sender))["session"]["heroes"][0]["down"]
+            monkeypatch.setattr(settings, "enable_duo_balance159", True)
             return sid
 
         rescued = await boss_start()

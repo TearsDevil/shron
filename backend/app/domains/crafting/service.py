@@ -86,8 +86,9 @@ class CraftingService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         if lock:
-            from app.domains.world import mire063, ridge067
-            if (char.narrative or {}).get("edge") or mire063.away(char.narrative or {}) or ridge067.away(char.narrative or {}):
+            from app.domains.world import hunt087, mire063, ridge067
+            raw = char.narrative or {}
+            if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087)):
                 raise HTTPException(409, "Сначала вернись из вылазки")
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == char.hut_id))).scalars().all()
         return char, {r.room_code: r for r in rooms}
