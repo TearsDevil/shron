@@ -860,7 +860,8 @@ try {
     unblockVault();
     console.log("Cellar controls remain usable while the backdrop is still loading");
   }
-  const workshop=page.locator(".workshop img[src*='/assets/056/']");
+  // Verify all four original cellar art layers independently of the new door marker.
+  const workshop=page.locator(".workshop img[src*='/assets/056/']:not(.floor172-fixture img)");
   assert.equal(await workshop.count(),4);
   await workshop.evaluateAll(list=>Promise.all(list.map(img=>img.decode())));
   for(const id of ["stairs","workbench"]){
