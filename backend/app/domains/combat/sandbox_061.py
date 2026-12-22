@@ -30,7 +30,7 @@ def training_loadout(items):
     equipped = [i for i in items if i.equipped_slot and i.durability > 0 and i.quantity > 0]
     weapon = max((i for i in equipped if i.category == "WEAPON"),
                  key=lambda i: (i.quality_score, i.durability), default=None)
-    armor = max((i for i in equipped if i.category == "ARMOR" and i.template_code != "ridge_wind_cloak"),
+    armor = max((i for i in equipped if i.category == "ARMOR" and getattr(i,"template_code",None) != "ridge_wind_cloak"),
                 key=lambda i: (i.quality_score, i.durability), default=None)
     condition = lambda item: max(1, min(100, 100 * item.durability // max(1, item.max_durability)))
     return {**BASE_LOADOUT,
