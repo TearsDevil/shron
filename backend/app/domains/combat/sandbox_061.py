@@ -123,7 +123,9 @@ def view(state):
         payload["enemy"]["tacticHint"] = hint
         payload["enemy"]["opening"] = bool(state.get("opening", False) and state["status"] == "active")
         payload["enemyProfiles"] = []
-        payload["loadout"] = gear_062.show(state["loadout"], state["condition"])
+        payload["loadout"] = gear_062.show(state["loadout"], state["condition"], boss166=True)
+        if state["loadout"].get("preparation166") and state["intent"] == "heavy":
+            payload["enemy"]["tacticHint"] += " Замах сорвёт твою атаку."
     elif is_062:
         if state["status"] == "active":
             openings = state.get("opening", False)
@@ -216,6 +218,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     story_open = story and phase_num == 3 and intent == "brace"
     if is_062:
         power, armor, damage_type = gear_062.effective(stats, condition)
+        if story and stats.get("preparation166"):
+            armor = gear_062.boss_body_armor166(stats, condition)
     else:
         power = condition_bonus(stats["power"], condition["weapon"])
         armor = condition_bonus(stats["armor"], condition["armor"])
@@ -299,10 +303,21 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     else:
         hunt_recoil = 0
     dealt = gear_062.scale_damage(stats, condition, dealt)
+    if story and stats.get("preparation166"):
+        dealt = gear_062.boss_damage166(stats, condition, dealt, guarded=braced)
+        if intent == "heavy" and action in {"attack", "heavy"}:
+            dealt = 0  # announced swing interrupts the offensive wind-up
+            action_note = "Гатейник сорвал удар замахом. Следовало уклониться или прикрыться."
     _set_meter(nxt,"enemyHp",max(0,nxt["enemyHp"]-dealt),"damage","enemy",source=action)
     if dealt and condition["weapon"] is not None:
         old_condition = condition["weapon"]
-        condition["weapon"] = max(0, old_condition - gear_062.wear_cost(stats, condition, 16 if action == "heavy" else 8))
+        base_wear = 16 if action == "heavy" else 8
+        if story and stats.get("preparation166") and stats.get("weaponMaxDurability"):
+            # Three actual durability units (six on heavy): a durable crafted
+            # haft lasts longer, instead of every weapon losing a fixed percentage.
+            max_dur = stats["weaponMaxDurability"]
+            base_wear = ((6 if action == "heavy" else 3) * 100 + max_dur - 1) // max_dur
+        condition["weapon"] = max(0, old_condition - gear_062.wear_cost(stats, condition, base_wear))
         weapon = stats.get("weapon") or {}
         _movement(nxt,"wear","item",old_condition,condition["weapon"],source=action,slot="weapon",code=weapon.get("code"))
     if not nxt["enemyHp"]:
@@ -404,6 +419,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         if nxt["opening"]:
             _record(nxt, "opening", "enemy", source="recovery", after=1)
     recovery = 18 if action == "guard" else 5
+    if story and stats.get("preparation166") and action == "guard" and intent != "brace":
+        recovery = 15  # recovering under the cudgel is less efficient than a safe pause
     if state.get("curse"):
         recovery //= 2
     _set_meter(nxt,"stamina",min(stats["stamina"],nxt["stamina"]+recovery),

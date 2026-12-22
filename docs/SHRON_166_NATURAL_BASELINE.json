@@ -1,0 +1,196 @@
+{
+  "commands": 313,
+  "trips": 19,
+  "restSeconds": 14806,
+  "crafted": [
+    {
+      "code": "knotted_cudgel",
+      "quality": 24,
+      "durability": 21
+    },
+    {
+      "code": "bast_lapti",
+      "quality": 36,
+      "durability": 45
+    },
+    {
+      "code": "field_wrap",
+      "quality": 37,
+      "durability": 8
+    },
+    {
+      "code": "field_wrap",
+      "quality": 36,
+      "durability": 8
+    },
+    {
+      "code": "field_wrap",
+      "quality": 36,
+      "durability": 8
+    },
+    {
+      "code": "160_grip_club",
+      "quality": 65,
+      "durability": 48,
+      "rarity": "UNCOMMON"
+    }
+  ],
+  "battles": [
+    {
+      "boss": false,
+      "status": "aftermath",
+      "phases": []
+    },
+    {
+      "boss": true,
+      "status": "decision",
+      "phases": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "hunts": [
+    {
+      "status": "victory",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "where": "after_training",
+      "hp": 100,
+      "stamina": 100,
+      "gear": [
+        [
+          "knotted_cudgel",
+          35,
+          35
+        ]
+      ],
+      "inventory": 1
+    },
+    {
+      "where": "prepared",
+      "hp": 100,
+      "stamina": 100,
+      "gear": [
+        [
+          "bast_lapti",
+          45,
+          45
+        ],
+        [
+          "knotted_cudgel",
+          48,
+          48
+        ]
+      ],
+      "inventory": 18
+    },
+    {
+      "where": "bog_wraith",
+      "status": "aftermath",
+      "commands": 9,
+      "phases": [],
+      "vitals": {
+        "hp": 74,
+        "maxHp": 100,
+        "stamina": 33,
+        "maxStamina": 100
+      }
+    },
+    {
+      "where": "weakness",
+      "knowledge": "Гатейник: быстрый укол проходит сбоку, пока страж держит корневую палицу поперёк; тяжёлый удар может вызвать ответ.",
+      "clues": [
+        "clue_starosta_pile_found",
+        "patrol_track",
+        "sluice_marks"
+      ],
+      "optional": [
+        "hidden_order",
+        "keeper_guard_notes"
+      ]
+    },
+    {
+      "where": "boss_preparation",
+      "knowledge": "Насечки: пока палица выставлена поперёк груди, полезнее быстрый колющий удар сбоку.",
+      "warnings": [
+        {
+          "code": "armor_missing",
+          "label": "Без брони удары опаснее. Подготовь куртку ходока.",
+          "recipeCode": "hide_coat",
+          "action": "craft"
+        },
+        {
+          "code": "shield_missing",
+          "label": "Щит делает защитную стойку надёжнее.",
+          "recipeCode": "bark_buckler",
+          "action": "craft"
+        }
+      ]
+    },
+    {
+      "where": "gatekeeper",
+      "status": "decision",
+      "commands": 16,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "vitals": {
+        "hp": 12,
+        "maxHp": 100,
+        "stamina": 22,
+        "maxStamina": 100
+      }
+    },
+    {
+      "where": "first_boss_reported",
+      "hp": 12,
+      "stamina": 22,
+      "gear": [
+        [
+          "bast_lapti",
+          14,
+          45
+        ],
+        [
+          "knotted_cudgel",
+          6,
+          48
+        ]
+      ],
+      "inventory": 20
+    },
+    {
+      "where": "hunt",
+      "status": "victory",
+      "receipt": {
+        "loot": [
+          {
+            "code": "bog_oak",
+            "name": "Морёный дуб",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "where": "variant_not_ready",
+      "reason": "Material or profession requirements not met after bounded gathering."
+    }
+  ],
+  "errors": []
+}

@@ -23,6 +23,8 @@ init.set("hash",createHmac("sha256",createHmac("sha256","WebAppData").update(bot
 const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});assert.equal(auth.status(),200,await auth.text());
 const login=await auth.json(), headers={Authorization:"Bearer "+login.access_token};
 const candidate=process.env.ENABLE_GEAR160==="true"&&process.env.ENABLE_EQUIPMENT160==="true";
+const prep166=process.env.ENABLE_PREPARATION166==="true";
+if(prep166){assert.ok(candidate); const r=await api.get("/health");assert.equal(r.status(),200);assert.equal((await r.json()).preparation166,true,"Preparation flag not active on test server.");}
 const metrics={commands:0,trips:0,restSeconds:0,crafted:[],battles:[],hunts:[],checkpoints:[],errors:[]};
 const out=process.env.SHRON_NATURAL_METRICS;
 function proof(where,fields){metrics.checkpoints.push({where,...fields}); console.log(where,JSON.stringify(fields));if(out)writeFileSync(out,JSON.stringify(metrics,null,2))}
@@ -98,20 +100,73 @@ async function variant(code){
 }
 const equip=async item=>item?post("/crafting/equip",{item_id:item.id,equip:true}):null;
 async function healthProof(where){const m=await hut();proof(where,{hp:m.hp,stamina:m.stamina,gear:m.inventory.filter(i=>i.equipped_slot).map(x=>[x.template_code,x.durability,x.max_durability]),inventory:m.inventory.length})}
+async function prepareGear(best) {
+ // Train through real crafting and gathering; no skills or inventory fixtures.
+ let book=await read("/crafting/book");
+ const goal={rawhide_strap:4,wolf_sinew:3,bast:10,dry_branch:5,rusty_nails:2,hazel_rod:2,wolf_fang:1,bog_oak:1};
+ const equipped=async(slot)=>(await hut()).inventory.find(i=>i.equipped_slot===slot);
+ const missing=(m)=>Object.fromEntries(Object.entries(goal).map(([k,n])=>[k,quant(m,k)<n?70:1]));
+ for(let t=0;t<10;t++) {
+  const m=await hut();book=await read("/crafting/book");
+  const rank=j=>book.jobs.find(s=>s.id===j).rank;
+  if(rank("hunter")>=3&&rank("tanner")>=3&&Object.entries(goal).every(([k,n])=>quant(m,k)>=n))break;
+  await moveFloor("cellar_1");
+  let snare=await equipped("TRAP");
+  if(!snare&&await canCraft("forest_snare"))await equip(await craft("forest_snare"));
+  if(snare&&snare.durability<snare.max_durability/2&&await amount("hazel_rod")&&await amount("bast"))await post("/crafting/maintain",{item_id:snare.id});
+  let shoes=await equipped("BOOTS");
+  if(shoes&&shoes.durability<=3&&await canCraft("bast_lapti"))await equip(await craft("bast_lapti"));
+  await collect("depart:overgrown_edge",missing(m),8);
+ }
+ await moveFloor("cellar_1");
+ book=await read("/crafting/book"); const stock=await hut();
+ proof("armor_requirements",{workbench:book.workbench_level,jobs:book.jobs.filter(j=>['tanner','hunter'].includes(j.id)),stock:Object.fromEntries(Object.keys(goal).map(k=>[k,quant(stock,k)])),trips:metrics.trips});
+ if(book.workbench_level===1&&await amount("dry_branch")>=2&&await amount("rusty_nails"))await post("/crafting/maintain",{level:1});
+ if(book.jobs.find(j=>j.id==="tanner").rank>=2&&await canCraft("hide_coat")){const coat=await craft("hide_coat");await equip(coat)}
+ if(book.jobs.find(j=>j.id==="tanner").rank>=3&&await canCraft("bark_buckler")){const shield=await craft("bark_buckler");await equip(shield)}
+ if(book.jobs.find(j=>j.id==="hunter").rank>=3&&await canCraft("hunter_spear")){const spear=await craft("hunter_spear");if(spear){await equip(spear);best=spear}}
+ const shoes=await equipped("BOOTS");
+ if(shoes&&shoes.durability<shoes.max_durability*0.8){
+   if(await amount("bast")&&await amount("rags"))await post("/crafting/maintain",{item_id:shoes.id});
+   else if(await canCraft("bast_lapti"))await equip(await craft("bast_lapti"));
+ }
+ if(await amount("bast")&&await amount("dry_branch")){
+  const weapon=(await hut()).inventory.find(i=>i.id===best.id);
+  if(weapon&&weapon.durability<weapon.max_durability)await post("/crafting/maintain",{item_id:weapon.id});
+ }
+ for(let n=(await supplies()).length;n<3&&await canCraft("field_wrap");n++)await craft("field_wrap");
+ proof("armor_equipped",{trips:metrics.trips,gear:(await hut()).inventory.filter(i=>i.equipped_slot).map(x=>[x.template_code,x.durability,x.max_durability])});
+ return best;
+}
+async function repairReady() {
+ await moveFloor("cellar_1");
+ for (const piece of (await hut()).inventory.filter(i=>i.equipped_slot&&i.durability<i.max_durability)) {
+   const recipe=recipes[piece.template_code]; if(!recipe)continue;
+   const costs=piece.equipment160?.repair_cost??recipe.repair_cost;
+   let m=await hut();
+   if(Object.keys(costs).length&&Object.entries(costs).every(([k,n])=>quant(m,k)>=n)) {
+    await post("/crafting/maintain",{item_id:piece.id});
+    proof("maintain",{code:piece.template_code,before:piece.durability,after:piece.max_durability});
+   }else if(piece.equipped_slot==="BOOTS"&&piece.durability*3<piece.max_durability&&await canCraft("bast_lapti"))await equip(await craft("bast_lapti"));
+ }
+ for(let n=(await supplies()).length;n<3&&await canCraft("field_wrap");n++)await craft("field_wrap");
+ await moveFloor("izba");
+}
 let story;
 const s=async(action,extra={})=>story=await post("/v063/mire/command",{revision:story.revision,action,...extra});
 const supplies=async()=> (await hut()).inventory.filter(i=>i.template_code==="field_wrap").flatMap(i=>Array(Math.min(i.quantity,3)).fill(i.id)).slice(0,3);
 async function fight(boss=false){
+ const weapon=(await hut()).inventory.find(i=>i.equipped_slot==="MAIN_HAND");
  const ids=await supplies();await s("fight",{itemIds:ids});const phases=new Set(),n0=metrics.commands;
  while(story.status==="combat"&&metrics.commands-n0<40){
   const c=story.combat, e=c.enemy, p=c.player, moves=c.actions.filter(a=>a.enabled).map(a=>a.id);
   if(e.phase)phases.add(e.phase.number);
   const heal=c.supplies?.find(i=>i.selected>0&&i.enabled);
-  if(heal&&p.hp<=45&&(e.intent.id==="brace"||e.opening)&&moves.includes("use")){
+  if(heal&&p.hp<=(prep166?55:45)&&(e.intent.id==="brace"||e.opening)&&moves.includes("use")){
    await s("use",{itemId:heal.id??heal.itemId});continue;
   }
   let action=candidate?(e.intent.id==="heavy"?"dodge":
-    p.stamina<16||(boss&&e.phase?.number===2&&e.intent.id==="brace")?"guard":
+    p.stamina<16||(boss&&e.phase?.number===2&&e.intent.id==="brace"&&(!prep166||weapon?.template_code!=="hunter_spear"))?"guard":
     boss&&e.phase?.number===3&&e.intent.id==="brace"?"heavy":"attack"):
     e.opening?"heavy":e.intent.id==="heavy"?"dodge":e.intent.id==="brace"?(boss&&e.phase?.number===2?"guard":"heavy"):boss?"heavy":"attack";
   if(!moves.includes(action))action=moves.includes("guard")?"guard":moves.includes("attack")?"attack":moves[0];
@@ -146,7 +201,8 @@ try{
  for(let n=0;n<3&&await canCraft("field_wrap");n++)await craft("field_wrap");
  m=await hut();
  const better=candidate?await variant("160_grip_club"):null;
- const best=better??m.inventory.filter(i=>i.template_code==="knotted_cudgel"&&i.durability>0).sort((a,b)=>b.quality_score-a.quality_score)[0];assert.ok(best);await equip(best);
+ let best=better??m.inventory.filter(i=>i.template_code==="knotted_cudgel"&&i.durability>0).sort((a,b)=>b.quality_score-a.quality_score)[0];assert.ok(best);await equip(best);
+ if(prep166)best=await prepareGear(best);
  await moveFloor("izba");await rest();await healthProof("prepared");
  for(const action of ["mire:brief:daring","depart:mire","mire:approach","mire:force","mire:return","mire:debrief:ask"])await v(action);
  assert.equal(main.mire.stage,"goal");await rest();
@@ -158,11 +214,14 @@ try{
  if(story.choices.some(c=>c.id==="trace_keeper"))await s("trace_keeper");
  proof("weakness",{knowledge:story.knowledge??story.discovery??null,clues:story.clues,optional:story.optional});
  await s("home");
- // Repair and replenish from the actual backpack; no injected materials.
- const weapon=(await hut()).inventory.find(i=>i.id===best.id);
- if(weapon?.durability<weapon?.max_durability&&await amount("dry_branch")&&await amount("bast"))await post("/crafting/maintain",{item_id:best.id});
- if((await supplies()).length<2&&await canCraft("field_wrap")){await moveFloor("cellar_1");await craft("field_wrap");await moveFloor("izba")}
- await rest();await s("resume");await s("prepare_boss");proof("boss_preparation",{knowledge:story.knowledge??null,warnings:story.gearWarnings??[]});await fight(true);
+ // Repair and replenish the actual backpack; no injected materials.
+ if(prep166)await repairReady();
+ else {
+  const weapon=(await hut()).inventory.find(i=>i.id===best.id);
+  if(weapon?.durability<weapon?.max_durability&&await amount("dry_branch")&&await amount("bast"))await post("/crafting/maintain",{item_id:best.id});
+  if((await supplies()).length<2&&await canCraft("field_wrap")){await moveFloor("cellar_1");await craft("field_wrap");await moveFloor("izba")}
+ }
+ await rest();await s("resume");await s("prepare_boss");proof("boss_preparation",{trips:metrics.trips,supplies:(await supplies()).length,gear:(await hut()).inventory.filter(i=>i.equipped_slot).map(x=>[x.template_code,x.durability,x.max_durability]),knowledge:story.knowledge??null,warnings:story.gearWarnings??[]});await fight(true);
  assert.equal(story.status,"decision",JSON.stringify(story));assert.equal(story.trophy.status,"earned");
  await s("restore");await s("home");await s("report");assert.equal(story.status,"complete");assert.equal(story.trophy.status,"granted");await healthProof("first_boss_reported");
  // At least exercise a real unlocked hunt; the follow-up recipe/material loop

@@ -199,7 +199,8 @@ def view(s, items, *, char, applied=False, mode="on"):
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
             "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
             **({"remains155": remains} if (remains := legacy155.public(s)) else {}),
-            **({"gearWarnings":gear_062.warnings(items)} if (
+            **({"gearWarnings":gear_062.warnings(items, boss166=s.get("preparation166") is True and any(c["id"] == "prepare_boss" for c in allowed),
+                                                   equipment160=settings.enable_equipment160)} if (
                 (settings.enable_gear160 if not s["away"] else s.get("gear160") is True) and
                 (s["step"] in HOME_STEPS or any(c["id"] in {"face","prepare_boss"} for c in allowed))) else {}),
             "battle":battle_view, "sparks153":life153.public(getattr(char, "narrative", None)),
@@ -374,6 +375,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             char.status=CharacterStatus.EXPEDITION
             s["away"]=True
             s["gear160"]=bool(settings.enable_gear160)
+            s["preparation166"]=bool(settings.enable_preparation166)
             s["weather"]=weather.initial_weather()
             ch.change(s,s["checkpoint"] if action=="resume" else "ascent")
             if foe:=s.pop("resumeFoe",None):
@@ -416,7 +418,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             rows=gear_rows(items)
             slot=rows.get("weapon")
             equipped=tracked_weapon(items,slot)
-            kit=gear_062.build_loadout(items,gear160=s.get("gear160") is True)
+            kit=gear_062.build_loadout(items,gear160=s.get("gear160") is True, preparation166=s.get("preparation166") is True)
             s["battle"]=fight.start(foe,hp=char.hp,stamina=max(1,char.stamina-cold_cost),route=route,
                                    seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items),
                                    weapon_condition=max(0,equipped.durability) if equipped is not None else None,

@@ -1,0 +1,12 @@
+# SHR-DEV-166 / 0.8.16 «Цена беспечности»
+
+Baseline production: `7b9df904d9c291f37e65200b7fc92ace8c40fd65` via Render deploy `dep-dcl6ibfavr4c73enoci0` (0.8.15). Rollback is the prior application deploy, never overwrite player saves. No new DB table, migration, asset, paid service or CDN change. Existing SQL schema `0004_bestiary084`, item/rarity/profession/loot/spark data unchanged. The new flag `ENABLE_PREPARATION166` defaults true only in conjunction with `ENABLE_GEAR160`; explicit false disables the new calculation at subsequent expeditions. Start snapshots pin validation independently of process flag, and old saves omit the new marker. The two existing solo boss encounters use the new rules; ordinary opponents, hunts, training, co-op and older encounters keep their current rules. In-flight rollback to 0.8.15 can safely read the additional marker but its old battle resolver will resume the old version; prefer disabling the flag for new departures and draining in-flight battles if emergency rollback is not required.
+
+## Release evidence
+
+- [Paired balance tables](SHRON_166_BALANCE.md), [economy/accessibility](SHRON_166_ECONOMY.md), [natural signed HTTP trace](SHRON_166_NATURAL.md).
+- 97 isolated PostgreSQL tests passed, including old and new expedition marker pinning, retreat, duplicate commands, Five Sparks, regular encounters and workshop; additional targeted recipe-advice test passed (7/7 pure preparation tests). No live player test fixtures or production state mutations.
+- Natural final route from a genuinely new character: all three phases of Gatekeeper, chapter report, unique reward, first hunt. Replicated on isolated test DB; a second hunt with broken gear was lost without losing a spark. Physical iPhone not separately tested; client code and assets unchanged (version only).
+- Current model shows intended effect without increasing enemy HP/damage base, adding random deaths or restructuring the economy. Perfect tactical play with full gear can still win every tested fight; the separate error sensitivity reaches 57.8%/64.6% ordinary kit vs both bosses, rare 95.8% against Bellringer. Do not treat perfect-play percentages as real player statistics. Do not tune further until actual playtest observations.
+
+After green targeted and general CI, deploy the exact tested tree to the existing free Render service; verify `/health` version + commit + `preparation166:true`, `/ready`, old features and schema. Record actual deployment in release handoff.
