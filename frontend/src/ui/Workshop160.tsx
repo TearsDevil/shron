@@ -115,6 +115,11 @@ type Bounds161={minimum:number;maximum:number};
 type Preview161=NonNullable<CraftingBook["catalog"][number]["preview161"]>;
 const signFmt=(v:number)=>(v>0?"+":"")+fmt(v);
 const boundsText=(b:Bounds161,signed=false)=>{const format=signed?signFmt:fmt;return b.minimum===b.maximum?format(b.minimum):format(b.minimum)+"…"+format(b.maximum);};
+// Allow a range to break only between whole numbers on compact phone widths.
+function RangeCell161({value,signed=false}:{value:Bounds161;signed?:boolean}){
+ const format=signed?signFmt:fmt;
+ return value.minimum===value.maximum?format(value.minimum):<><span className="workshop161-num">{format(value.minimum)}…</span><wbr/><span className="workshop161-num">{format(value.maximum)}</span></>;
+}
 export function RecipeComparison160({stats,slot,items,range,preview,product,upgradeId,wornStats}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
  range?:{key:string;minimum:number;maximum:number}|null;preview?:Preview161;
  product?:{name:string;art:string;variant?:string;rarity?:string;durability?:number;special?:string};upgradeId?:string;wornStats?:CraftingBook["worn_stats161"]}){
@@ -138,13 +143,13 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
    </div>
   </div>
   {upgrading&&upgrading.id!==worn?.id&&<p className="workshop161-compare-note">Улучшается вещь из рюкзака: {upgrading.name}; сравнение с надетым предметом.</p>}
-  {!!keys.length&&<table><thead><tr><th>Свойство</th><th>Сейчас</th><th>Получится</th><th>±</th></tr></thead>
-  <tbody>{keys.map(key=>{
+  {!!keys.length&&<table role="table" className="workshop161-stat-table"><thead role="rowgroup"><tr role="row"><th role="columnheader" className="workshop161-stat-title">Свойство</th><th role="columnheader">Сейчас</th><th role="columnheader">Получится</th><th role="columnheader">±</th></tr></thead>
+  <tbody role="rowgroup">{keys.map(key=>{
    const a=current[key]??0,b=values[key]??{minimum:0,maximum:0};const diff={minimum:b.minimum-a,maximum:b.maximum-a};
    // If the server has not yet supplied the preview, only the legacy known
    // bound is a forecast; do not present other base stats as guaranteed rolls.
    const unknown=!preview&&!product?.rarity&&range?.key!==key&&Object.hasOwn(stats,key);
-   return <tr key={key}><th scope="row">{labels[key]}</th><td>{fmt(a)}</td><td>{unknown?"—":boundsText(b)}</td><td data-change={unknown?undefined:diff.minimum>0?1:diff.maximum<0?-1:0}>{unknown?"—":boundsText(diff,true)}</td></tr>;
+   return <tr role="row" key={key}><th scope="row" role="rowheader">{labels[key]}</th><td role="cell">{fmt(a)}</td><td role="cell">{unknown?"—":<RangeCell161 value={b}/>}</td><td role="cell" data-change={unknown?undefined:diff.minimum>0?1:diff.maximum<0?-1:0}>{unknown?"—":<RangeCell161 value={diff} signed/>}</td></tr>;
   })}</tbody></table>}
   {(product?.durability!=null||preview)&&<p className="workshop161-compare-note">Макс. прочность: {worn?.max_durability??0} → {product?.durability??boundsText(preview!.durability)}{worn&&worn.durability<worn.max_durability?" · надетое сейчас изношено":""}.</p>}
   {(oldPerks?.length||preview?.perks.length||preview?.active_skills||special.length>0||product?.special)&&<div className="workshop161-compare-note">

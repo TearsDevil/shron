@@ -161,3 +161,23 @@
 .tma-shell .workbench-modal :is(.workshop160-recipe-detail,.workshop160-comparison,.workshop160-recipe-tools,.workshop160-selected-pane){min-width:0}
 .tma-shell .workbench-modal .workshop160-recipe-tools button{font-size:13px;overflow-wrap:normal;word-break:normal;white-space:normal}
 .tma-shell .workbench-modal .workshop160-recipe-tools>*{flex-basis:100%}
+
+
+/* A compact two-line stat row keeps names and exact numerical ranges intact
+   with wider system fonts as well as the bundled mobile fonts. */
+.tma-shell .workbench-modal .workshop160-comparison .workshop161-stat-table{
+ display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box
+}
+.tma-shell .workbench-modal .workshop161-stat-table :is(thead,tbody){display:block;width:100%;min-width:0}
+.tma-shell .workbench-modal .workshop161-stat-table tr{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;min-width:0
+}
+.tma-shell .workbench-modal .workshop161-stat-table thead .workshop161-stat-title{display:none}
+.tma-shell .workbench-modal .workshop161-stat-table tbody th{
+ grid-column:1/-1;text-align:left;white-space:normal;padding:5px 3px 1px;border-bottom:0
+}
+.tma-shell .workbench-modal .workshop161-stat-table :is(th,td){
+ min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal;
+}
+.tma-shell .workbench-modal .workshop161-stat-table td{text-align:center;padding:3px 2px 6px}
+.workshop161-num{white-space:nowrap;display:inline-block}
