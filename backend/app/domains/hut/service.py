@@ -95,12 +95,12 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "genetics": genetics,
     }
 PUBLIC_APPEARANCE_FIELDS = frozenset({"customized", "preset", "hairstyle", "clothing", "headgear"})
-PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2"})
+PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2", "smeltery_3"})
 
 
 def resident_location(char: Character) -> tuple[str, bool, bool]:
     """Project the current shared-room presence; no coordinates outside the hut."""
-    from app.domains.world import floor172, hunt087, mire063, ridge067
+    from app.domains.world import floor172, floor174, hunt087, mire063, ridge067
 
     raw = char.narrative or {}
     shared = bool(raw.get("resident")) or char.onboarding_step >= 5
@@ -109,6 +109,8 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
         domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173)
     )
     room = raw.get("room") or char.room_location
+    if room==floor174.ROOM and (not floor174.enabled() or not floor174.entitlement(raw)):
+        room=floor172.ROOM if floor172.enabled() and floor172.entitlement(raw) else "cellar_1"
     if room==floor172.ROOM and (not floor172.enabled() or not floor172.entitlement(raw)):
         # Flag-off return projects the safe staircase even before the next
         # own snapshot persists the relocation.
@@ -149,6 +151,10 @@ def serialize_character_public(
         from app.domains.world.navigation_030 import DEFAULT_BUTCHERY_2_NAVMESH as room2
         if not room2.is_point_walkable((x*540,y*960)):
             sx,sy=room2.waypoints["wp_stairs"];x,y=sx/540,sy/960
+    if room == "smeltery_3":
+        from app.domains.world.navigation_030 import DEFAULT_SMELTERY_3_NAVMESH as room3
+        if not room3.is_point_walkable((x*540,y*960)):
+            sx,sy=room3.waypoints["wp_stairs"];x,y=sx/540,sy/960
     if room == "cellar_1":
         from app.domains.world.navigation_030 import DEFAULT_CELLAR_1_NAVMESH as cellar
         if not cellar.is_point_walkable((x*540, y*960)):
@@ -412,7 +418,7 @@ class HutService:
         from app.domains.hut.stores import allowance, bulk_deposit_totals
         from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
         from app.domains.hut import needs170
-        from app.domains.world import floor172
+        from app.domains.world import floor172, floor174, ore174
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
@@ -426,7 +432,9 @@ class HutService:
                 "day_number": server_day,
                 "msk_countdown": countdown,
                 "season_chapter": hut.season_chapter,
+                "short_mire_174": ore174.legacy_right(char.narrative or {}, any(r.room_code=="butchery_2" and r.is_unlocked for r in rooms), char.onboarding_step),
                 "floor172_enabled":floor172.enabled(),
+                "floor174_enabled":floor174.enabled(),
                 "next_floor":next((f for f in floors if f["id"] not in {r.room_code for r in rooms if r.is_unlocked}),None),
                 "door_hp": hut.door_hp,
                 "door_max_hp": hut.door_max_hp,

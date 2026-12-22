@@ -17,6 +17,15 @@ PRACTICE_RECIPES = professions132.recipes(RECIPES)
 # No new inventory or recipe engine: the existing provision batch service
 # also supports one material conversion at the newly accessible tannery.
 FLOOR172_RECIPES = {"floor172_tan_pelt": {"name": "Выделать волчью шкуру", "out": "rawhide_strap", "qty": 2, "cost": {"hunt_trophy_wolf_pelt": 1, "ash_dust": 1}, "floor172": "vat172"}}
+# Each batch consumes actual ordinary material and fuel. No quality or
+# rarity roll, and no path to turn iron back into raw ore.
+FLOOR174_RECIPES = {
+    "floor174_smelt_iron": {"name": "Выплавить железную полосу", "out": "iron_strip", "qty": 1,
+                            "cost": {"marsh_ore": 2, "dry_branch": 1}, "floor174": "forge174"},
+    "floor174_forge_spike": {"name": "Выковать костыль", "out": "forged_spike", "qty": 1,
+                             "cost": {"iron_strip": 1, "dry_branch": 1}, "floor174": "forge174"},
+}
+FLOOR174_ANVIL = frozenset({"smith_hammer", "spiked_club", "iron_pick_axe", "polearm_pike", "iron_cleaver"})
 TROPHIES = {t.code: (foe, t.name) for foe, t in hunt_trophies088.TROPHIES.items()}
 GEAR = {ItemCategory.ARMOR, ItemCategory.WEAPON, ItemCategory.TOOL}
 PEOPLE = {"elder": "Борислав", "savvana": "Саввана", "velta": "Вельта"}
@@ -146,7 +155,10 @@ async def spend(db, items, cost):
 
 
 def name(cfg, code):
-    return TROPHIES[code][1] if code in TROPHIES else cfg.get_material(code).name
+    if code in TROPHIES:
+        return TROPHIES[code][1]
+    material = cfg.get_material(code)
+    return material.name if material else {"marsh_ore":"Болотная руда"}.get(code, code)
 
 
 def floor172_ingredients(items):
@@ -158,7 +170,7 @@ def floor172_ingredients(items):
                        or (depositable(it) and it.rarity in {ItemRarity.COMMON, ItemRarity.TRASH})]
 
 
-def book(char, cfg, level, floor172_room=None):
+def book(char, cfg, level, floor172_room=None, floor174_room=None):
     if char.onboarding_step < 5 or not level:
         return dict(recipes=[], materials={}, patches={}, salvage={})
     from app.domains.world import hunt087
@@ -172,8 +184,11 @@ def book(char, cfg, level, floor172_room=None):
     hints = {}
     from app.domains.world import floor172
     floor_available = floor172.can_use_station(char, floor172_room, "vat172")
-    for code, row in (RECIPES | PRACTICE_RECIPES | (FLOOR172_RECIPES if floor_available else {})).items():
-        material = cfg.get_material(row["out"]) if row.get("floor172") else None
+    from app.domains.world import floor174
+    forge_available = floor174.can_use_station(char, floor174_room, "forge174")
+    for code, row in (RECIPES | PRACTICE_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
+                     (FLOOR174_RECIPES if forge_available else {})).items():
+        material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") else None
         out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
@@ -183,7 +198,7 @@ def book(char, cfg, level, floor172_room=None):
         mats = [dict(code=k, name=name(cfg, k), quantity=n, have=stock[k]) for k,n in row["cost"].items()]
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
                              stats={} if material else out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
-                             floor172=row.get("floor172"),
+                             floor172=row.get("floor172"), floor174=row.get("floor174"),
                              ready=not need and all(m["have"] >= m["quantity"] for m in mats)))
         if job := row.get("profession132"):
             xp = mastery.experience(char, job)
@@ -193,6 +208,8 @@ def book(char, cfg, level, floor172_room=None):
             hints.setdefault(k, []).append(row["name"])
     for k in held:
         source = DATA["sources"].get(k)
+        if k == "marsh_ore":
+            source = "Ближняя тропа в Гнилую Топь: успешный поиск среди болотных следов."
         if k in TROPHIES:
             source = f"Редкая добыча на охоте: {hunt087.label(TROPHIES[k][0])}."
         legacy = legacy_uses.get(k, [])
@@ -205,12 +222,29 @@ def book(char, cfg, level, floor172_room=None):
                 salvage={str(it.id): part for it in char.items if (part := recovered_component(it,cfg))})
 
 
-async def make(db, char, cfg, level, recipe_id, floor172_room=None):
-    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id)
+async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_room=None):
+    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id)
+    from app.domains.world import floor174
     if not row:
         raise HTTPException(404, "Такого рецепта нет")
     if why := unlocked(char, row, level):
         raise HTTPException(409, why)
+    if station := row.get("floor174"):
+        if not floor174.can_use_station(char, floor174_room, station):
+            raise HTTPException(409, "Подойди к восстановленному горну в Старой плавильне")
+        # Same depositable ordinary stack/provenance policy used by F2.
+        await spend(db, floor172_ingredients(char.items), row["cost"])
+        material = cfg.get_material(row["out"])
+        item = Item(owner_char_id=char.id, hut_id=char.hut_id, template_code=row["out"],
+                    category=ItemCategory.RESOURCE, quantity=row["qty"], durability=10, max_durability=10,
+                    quality_score=40, rarity=ItemRarity.COMMON, genetics={"custom_name": material.name})
+        db.add(item)
+        floor174.mark_production(char)
+        raw = char.narrative or {}
+        char.narrative = {**raw, "revision": raw.get("revision",0)+1}
+        return [item]
+    if (char.narrative or {}).get("room", char.room_location) == "smeltery_3" or char.room_location == "smeltery_3":
+        raise HTTPException(409, "Этот рецепт готовят в обычной мастерской")
     if station := row.get("floor172"):
         from app.domains.world import floor172
         if not floor172.can_use_station(char, floor172_room, station):

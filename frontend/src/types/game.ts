@@ -159,6 +159,8 @@ export interface HutState {
   msk_countdown?: string;
   next_floor?:{id?:string;name:string;cost:Record<string,number>};
   floor172_enabled?:boolean;
+  floor174_enabled?:boolean;
+  short_mire_174?:boolean;
   allowance?:{reserve:number;available:number;reason:string;day:string};
   world_flags: { repairs053?:Record<string,number>; ledger053?:{line:string;delta:Record<string,number>}[]; bench_parts?:number; gifts?:Record<string,number>; chronicle?:string[]; community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };
 }
@@ -173,6 +175,7 @@ export interface WorkshopPart {code:string;name:string;quantity:number}
 export interface WorkshopPatch extends WorkshopPart {target:number;guided:boolean}
 export interface WorkshopRecipe {
   floor172?: string | null;
+  floor174?: string | null;
   practice132?:{name:string;xp:number};
   id:string;name:string;output:string;outputName:string;quantity:number;stats:Record<string,number>;
   cost:(WorkshopPart & {have:number})[];lock:string|null;resident:string|null;ready:boolean;

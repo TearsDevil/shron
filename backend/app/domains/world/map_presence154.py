@@ -75,7 +75,7 @@ def position(char, *, stamp=None):
     return "shelter", None, None
 
 
-def allowed_locations(viewer, season_chapter, url):
+def allowed_locations(viewer, season_chapter, url, *, butchery_open=False):
     """Use the recipient's discovery gates before serializing any peer."""
     from app.domains.narrative.repository_030 import restore
     from app.domains.world import expedition, mire063, ridge067
@@ -83,6 +83,9 @@ def allowed_locations(viewer, season_chapter, url):
         return set()
     raw = viewer.narrative or {}
     allowed = {"shelter", *_TRAILS[:season_chapter]}
+    from app.domains.world import ore174
+    if ore174.legacy_right(raw, butchery_open, viewer.onboarding_step):
+        allowed.add("rotting_marsh")
     allowed.update(region["id"] for region in expedition.regions if not expedition.lock(raw, region))
     # Keep story markers unknown unless this recipient has actually opened them.
     flags = restore(viewer).server_flags
@@ -136,11 +139,15 @@ async def publish(db, hut_id, *, force_char=None, session_id=None, only_recipien
         current = set(await ws_manager.get_online_char_ids(hut_id))
         rows = [row for row in rows if str(row.id) in current and not ws_manager.away(hut_id, row.id)]
         peers = [(row.id, public_player(row, where)) for row in rows if (where := position(row))[0] is not None]
+        from app.domains.world import ore174
+        butchery_open = await ore174.room_open(db, hut_id) if any(
+            v.season_chapter < 2 and ore174.legacy_right(v.narrative, True, v.onboarding_step) for v in rows
+        ) else False
         deliveries = []
         for viewer in rows:
             if only_recipient and viewer.id != force_char:
                 continue
-            allowed = allowed_locations(viewer, viewer.season_chapter, db.get_bind().url)
+            allowed = allowed_locations(viewer, viewer.season_chapter, db.get_bind().url, butchery_open=butchery_open)
             payload = [player for char_id, player in peers if char_id != viewer.id and player["location"] in allowed]
             deliveries.append(ws_manager.send_map(
                 hut_id, viewer.id, payload,

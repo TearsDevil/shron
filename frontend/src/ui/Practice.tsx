@@ -27,10 +27,10 @@ export function forecast(r:Pattern,amber=false){
   return key+" "+Math.round(f.minimum)+"–"+Math.round(f.maximum);
 }
 const recipeKey=(r:Pattern)=>r.code+":"+r.slots.join(",");
-export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe,focusMaterial}:{
+export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe,focusMaterial,respectKnownRecipes=false}:{
  book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[],recipe?:Pattern)=>void;actionDock?:HTMLElement|null;
  items?:InventoryItem[];category?:WorkshopCategory160;favorites?:ReadonlySet<string>;toggleFavorite?:(key:string)=>void;
- favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;focusMaterial?:string;
+ favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;focusMaterial?:string;respectKnownRecipes?:boolean;
 }){
  const initial=book.catalog.find(r=>r.code===focusRecipe||recipeKey(r)===focusRecipe);
  const [id,choose]=useState(initial?.job??focusJob??"carpenter");
@@ -68,13 +68,13 @@ export function Practice({book,resources,bench,busy,craft,actionDock,items=resou
    });
    const job=book.jobs.find(j=>j.id===recipe.job);
    const blockers=[
-    ...((job?.rank??0)<recipe.need?["Ранг "+recipe.need]:[]),
+    ...((job?.rank??0)<recipe.need&&!(respectKnownRecipes&&book.unlocked_recipes.some(x=>x.recipe_code===recipe.code))?["Ранг "+recipe.need]:[]),
     ...(bench<recipe.level?["Верстак "+recipe.level]:[]),
     ...(recipe.slots.some((code,i)=>code&&!ids[i])?["Не хватает сырья"]:[]),
    ];
    return {recipe,key:recipeKey(recipe),ids,blockers,variant:(variants.get(recipe.code)??0)>1};
   }).sort((a,b)=>a.blockers.length-b.blockers.length);
- },[bench,recipes,stock,book.jobs]);
+ },[bench,recipes,stock,book.jobs,book.unlocked_recipes,respectKnownRecipes]);
  if(!activeJob)return <p>Рецептов пока нет.</p>;
  const card=cards.find(r=>r.key===pattern)||cards[0];
  const selected=card?.recipe;

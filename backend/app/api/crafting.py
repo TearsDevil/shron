@@ -100,7 +100,11 @@ async def prepare_provisions(body: ProvisionRequest,
                              db: AsyncSession = Depends(get_db)):
     char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
     level = workshop125.require_home(char, rooms, body.version)
-    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id, rooms.get("butchery_2"))
+    floor = rooms.get("smeltery_3")
+    if body.recipe_id in workshop125.FLOOR174_RECIPES:
+        from app.domains.world import floor174
+        floor = await floor174.load_room(db, char, lock=True)
+    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id, rooms.get("butchery_2"), floor)
     await db.flush()
     result = {"items": [serialize_item(item) for item in items]}
     await db.commit()
@@ -168,9 +172,19 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
         raise HTTPException(409, "Сначала закончи вылазку")
     if body.version is not None and inventory_version(char) != body.version:
         raise HTTPException(409, "Сумка изменилась. Проверь стоимость починки")
+    at_smeltery = (char.narrative or {}).get("room",char.room_location) == "smeltery_3" or char.room_location == "smeltery_3"
+    if at_smeltery:
+        from app.domains.world import floor174
+        if not floor174.can_use_station(char,rooms.get("smeltery_3"),"grind174") or body.patch or not body.item_id or body.version is None:
+            raise HTTPException(409,"Подойди к точильному кругу и выбери полную починку")
     if body.item_id:
         item = next((i for i in char.items if i.id == body.item_id), None)
         rec = item and cfg.recipes_riddles.recipes.get(item.template_code)
+        if at_smeltery:
+            if (not rec or not any(mat and mat.group == "METAL" for mat in
+                    [cfg.get_material(code) for code in (rec.slots.base, rec.slots.working_part) if code])):
+                raise HTTPException(409, "На круге можно починить только металлическое снаряжение")
+
         if not item or (not (rec and rec.repair_cost) and item.template_code != ridge_gear163.CLOAK) or item.durability >= item.max_durability:
             raise HTTPException(409, "Ремонт не требуется")
         if body.patch:
@@ -197,7 +211,10 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
             raise HTTPException(409, "Уровень верстака изменился")
         cost = {"dry_branch": level * 2, "rusty_nails": level}
         room.stations = {**room.stations, "workbench": level + 1}
-    await workshop125.spend(db, char.items, cost)
+    await workshop125.spend(db, workshop125.floor172_ingredients(char.items) if at_smeltery else char.items, cost)
+    if at_smeltery:
+        raw=char.narrative or {}
+        char.narrative={**raw,"revision":raw.get("revision",0)+1}
     await db.commit()
     return await _with_hut_sync(db,user_id,{"ok":True},"repair")
 

@@ -459,6 +459,11 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
             item = edge["bag"].setdefault(bonus["template_code"], dict(name=bonus["name"], category=bonus["category"], qty=0))
             item["qty"] += qty
             notes.append(f"{item['name']} +{qty}")
+        # Chapter IV's informed prospecting supplements the first successful
+        # short-Mire find, never a failed choice or a remote main-story route.
+        from app.domains.world import ore174
+        if extra := ore174.minimum_find(edge):
+            notes.append(f"По кузнечному клейму найдена болотная руда +{extra}")
     if outcome.get("supplies_loss"):
         await consume(db, items, outcome["supplies_loss"], True, edge=edge)
     if outcome.get("loot_gain") and edge["area"] == "burnt_graveyard":
@@ -620,7 +625,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             if road:
                 route = area
                 area = "overgrown_edge"
-            check(area in list(areas)[:house.season_chapter], "Открой соответствующий этаж")
+            from app.domains.world import ore174
+            f2_open = await ore174.room_open(db, house.id) if area == "rotting_marsh" and ore174.legacy_right(raw, True, char.onboarding_step) else False
+            legacy_mire = area == "rotting_marsh" and ore174.legacy_right(raw, f2_open, char.onboarding_step)
+            check(area in list(areas)[:house.season_chapter] or legacy_mire, "Открой соответствующий этаж")
             flags = set(raw.get("trail_flags", []))
             pending = dict(raw.get("pending", {}))
             for flag, turn in list(pending.items()):
@@ -638,6 +646,8 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                         journey094=dict(hpLost=0, staminaSpent=0, spent={}),
                         stock=stock(departure_items), sick=bool(raw.get("poison")),
                         notice="По следам можно идти дальше. Возвращение бесплатно.")
+            if area == "rotting_marsh" and ore174.prospect_right(raw, f2_open, char.onboarding_step):
+                edge["prospect174"] = True
             life153.start_marker(edge)
             traits169.pin_journey(edge,departure_items)
             if raw.get("fever"):

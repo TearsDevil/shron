@@ -200,13 +200,19 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     now = datetime.now(timezone(timedelta(hours=3)))
     key = str(char.id)
     tally = dict(flags.get("gifts", {}))
-    from app.domains.world import floor172
+    from app.domains.world import floor172, floor174
     if floor172.current_room(char)==floor172.ROOM and (
             body.code in {"deposit_bulk","take_branch"} or
             game_data_manager.current.get_material(body.code)):
         floor172.require(floor172.accessible(char,await floor172.load_room(db,char)) and
                          floor172.idle(char) and floor172.at(char,"wp_chest"),
                          "Подойди к общему ларю в погребе.")
+    if floor174.current_room(char)==floor174.ROOM:
+        from app.domains.hut.stores import LEGACY_LABELS
+        floor172.require(body.code in {"deposit_bulk","take_branch"} or game_data_manager.current.get_material(body.code) or
+                         body.code in LEGACY_LABELS,"Поднимись в избу для этого действия.")
+        floor172.require(floor174.chest_access(char,await floor174.load_room(db,char)) and await floor174.lower_open(db,char),
+                         "Подойди к общему ларю в плавильне.")
     if body.code == "deposit_bulk":
         from app.domains.hut.stores import bulk_deposit_totals, depositable
 
@@ -284,6 +290,10 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         rooms={r.room_code:r for r in (await db.scalars(select(HutRoom).where(HutRoom.hut_id==hut_id).with_for_update())).all()}
         floor=next((f for f in floors if not rooms[f["id"]].is_unlocked),None)
         from app.domains.world import floor172
+        # Lower-story floors never use generic payment: disabling a scene
+        # must not spend resources on an inaccessible room.
+        if floor and floor["floor"]>=3:
+            raise HTTPException(409,"Нижние этажи открываются через сюжетные проходы.")
         if floor172.enabled() and floor and floor["id"]==floor172.ROOM:
             raise HTTPException(409,"Мясницкий погреб открывается у старой двери после поручения Борислава.")
         if not floor or any(stock.get(k,0)<v for k,v in floor["cost"].items()):

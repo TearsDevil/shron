@@ -254,14 +254,37 @@ DEFAULT_BUTCHERY_2_NAVMESH = RoomNavMesh(
         [(350.,705.),(482.,704.),(482.,733.),(441.,750.),(352.,748.)], # leatherwork
         [(58.,800.),(145.,800.),(145.,836.),(102.,846.),(55.,835.)], # chest
         [(116.,643.),(211.,643.),(211.,671.),(188.,678.),(118.,678.)], # drying shelf
+        [(370.,805.),(441.,827.),(411.,868.),(324.,840.)], # sealed/actual lower hatch
     ],
     waypoints={"wp_stairs":(402.,647.),"wp_ledger":(275.,677.),"wp_table172":(230.,774.),
                "wp_vat172":(326.,767.),"wp_drying172":(225.,702.),"wp_chest":(172.,847.),
-               "wp_center":(275.,820.)},
+               "wp_center":(275.,820.),"wp_lower_hatch174":(315.,818.)},
     edges=[("wp_stairs","wp_ledger"),("wp_stairs","wp_vat172"),("wp_ledger","wp_table172"),
            ("wp_ledger","wp_vat172"),("wp_table172","wp_center"),("wp_vat172","wp_center"),
            ("wp_chest","wp_center"),("wp_table172","wp_chest"),("wp_drying172","wp_ledger"),
-           ("wp_drying172","wp_table172")],
+           ("wp_drying172","wp_table172"),("wp_lower_hatch174","wp_center"),("wp_lower_hatch174","wp_vat172")],
+)
+
+DEFAULT_SMELTERY_3_NAVMESH = RoomNavMesh(
+    room_id="smeltery_3",
+    walkable_polygon=[(292.,630.),(358.,610.),(403.,618.),(440.,660.),(478.,714.),
+                      (485.,820.),(450.,889.),(152.,905.),(55.,860.),(45.,813.),
+                      (66.,762.),(166.,710.),(230.,680.),(268.,644.)],
+    obstacles=[
+        [(310.,590.),(405.,590.),(410.,616.),(388.,635.),(319.,626.)], # stairs
+        [(45.,713.),(185.,713.),(197.,752.),(162.,779.),(67.,775.)], # forge
+        [(380.,668.),(465.,668.),(459.,699.),(408.,709.),(380.,699.)], # grindstone
+        [(370.,757.),(461.,757.),(460.,782.),(423.,793.),(370.,786.)], # anvil
+        [(51.,825.),(142.,825.),(140.,855.),(96.,865.),(52.,850.)], # common chest
+    ],
+    waypoints={"wp_stairs":(365.,648.),"wp_ledge":(270.,668.),"wp_forge174":(209.,785.),
+               "wp_anvil174":(335.,786.),"wp_grind174":(349.,716.),
+               "wp_chest":(169.,871.),"wp_center":(272.,840.)},
+    edges=[("wp_stairs","wp_ledge"),("wp_stairs","wp_grind174"),
+           ("wp_ledge","wp_forge174"),("wp_ledge","wp_grind174"),
+           ("wp_forge174","wp_center"),("wp_forge174","wp_chest"),
+           ("wp_anvil174","wp_center"),("wp_chest","wp_center"),
+           ("wp_grind174","wp_anvil174")],
 )
 
 FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
@@ -269,6 +292,8 @@ FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
     ("cellar_1", "izba"): FloorTransition("cellar_1", "izba", 1, "cellar1_stairs_up", (309., 806.)),
     ("cellar_1", "butchery_2"): FloorTransition("cellar_1", "butchery_2", 2, "rune_door172", (380.,791.)),
     ("butchery_2", "cellar_1"): FloorTransition("butchery_2", "cellar_1", 1, "butchery2_stairs_up", (402.,647.)),
+    ("butchery_2", "smeltery_3"): FloorTransition("butchery_2", "smeltery_3", 3, "lower_hatch174", (315.,818.)),
+    ("smeltery_3", "butchery_2"): FloorTransition("smeltery_3", "butchery_2", 2, "smeltery3_stairs_up", (365.,648.)),
 }
 
 

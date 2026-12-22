@@ -91,10 +91,13 @@ async def eligible(db, a, b, region, *, must_online):
             "Приглашение недоступно")
     hut = await db.get(Hut, a.hut_id)
     require(hut is not None, "Приглашение недоступно")
+    from app.domains.world import ore174
+    butchery_open = await ore174.room_open(db, hut.id) if hut.season_chapter < 2 and any(
+        ore174.legacy_right(p.narrative, True, p.onboarding_step) for p in (a,b)) else False
     for p in (a, b):
         require(not grave173.away(p.narrative),"Сначала заверши личное расследование Погоста")
         location, activity, _ = map_presence154.position(p)
-        permitted = map_presence154.allowed_locations(p, hut.season_chapter, db.get_bind().url)
+        permitted = map_presence154.allowed_locations(p, hut.season_chapter, db.get_bind().url, butchery_open=butchery_open)
         require(region == location and region in permitted and activity not in {"combat", "rest", "wounded"}
                 and not life153.spirit(p.narrative), "Участники должны быть в одной доступной области и вне боя")
         if must_online:
@@ -132,7 +135,10 @@ async def by_member(db, session_id, char_id, *, locked=False):
 async def present(db, char, row, catalogue, *, partner=None):
     location, activity, _ = map_presence154.position(char)
     hut = await db.get(Hut, char.hut_id)
-    allowed = map_presence154.allowed_locations(char, hut.season_chapter, db.get_bind().url) if hut else set()
+    from app.domains.world import ore174
+    butchery_open = await ore174.room_open(db, hut.id) if (hut and hut.season_chapter < 2
+        and ore174.legacy_right(char.narrative, True, char.onboarding_step)) else False
+    allowed = map_presence154.allowed_locations(char, hut.season_chapter, db.get_bind().url, butchery_open=butchery_open) if hut else set()
     launchable = (
         location in allowed and activity not in {"combat", "rest", "wounded"}
         and not life153.spirit(char.narrative)

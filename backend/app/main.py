@@ -41,7 +41,7 @@ from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
-from app.domains.world import mire063, floor172, grave173
+from app.domains.world import mire063, floor172, grave173, floor174
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -56,6 +56,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158:
         await ready()
     await game_data_manager.reload(trigger="startup")
+    if not floor174.enabled() and settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await floor174.evacuate_all(db)
     if not settings.enable_floor172 and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await floor172.evacuate_all(db)
@@ -80,7 +83,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.23",
+    version="0.8.24",
     lifespan=lifespan,
 )
 
@@ -183,6 +186,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "peddler168": settings.enable_peddler168,
         "needs170": needs170.enabled(),
         "floor172": settings.enable_floor172,
+        "floor174": floor174.enabled(),
         "grave173": settings.enable_grave173,
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,

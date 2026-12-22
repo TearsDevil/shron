@@ -1,11 +1,11 @@
 {
-  "version": "0.8.23",
-  "name": "Железо погоста",
+  "version": "0.8.24",
+  "name": "Дым старого горна",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.22",
-  "baseline_candidate": "35a8fd9482d5402d3c46254f5eacef1d02cfb366",
-  "changes": "Четвёртая основная глава после Звонаря и исследования погреба; личное расследование, существующий сюжетный противник и право на дальнейшее исследование Старой плавильни.",
+  "requires": "0.8.23",
+  "baseline_candidate": "bbfbfc0e8cf1912d459a37a150052e8eca1c9b51",
+  "changes": "Физическая Старая плавильня, личный эпилог четвёртой главы и действующие кузнечные операции.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -227,5 +227,16 @@
     "new_art": false,
     "rollback": "0.8.22",
     "physical_floor_3": false
+  },
+  "floor174": {
+    "flag": "ENABLE_FLOOR174",
+    "default": true,
+    "room": "smeltery_3",
+    "migration_required": false,
+    "rollback": "0.8.23",
+    "new_art": "assets/174-smeltery/manifest.json",
+    "story_personal": true,
+    "shared_unlock": true,
+    "evacuation": "disable flag before rollback"
   }
 }

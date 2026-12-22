@@ -1,7 +1,7 @@
 from itertools import product
 from app.domains.world.navigation_030 import (
     DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar,
-    DEFAULT_BUTCHERY_2_NAVMESH as butchery, FLOOR_TRANSITIONS,
+    DEFAULT_BUTCHERY_2_NAVMESH as butchery, DEFAULT_SMELTERY_3_NAVMESH as smeltery, FLOOR_TRANSITIONS,
 )
 
 
@@ -13,7 +13,7 @@ def test_furniture_and_thresholds():
     assert hut.find_path((320, 645), (425, 645))
     for x in range(180, 231, 10):
         assert not hut.is_point_walkable((x, x+620))
-    meshes = {mesh.room_id: mesh for mesh in (hut, cellar, butchery)}
+    meshes = {mesh.room_id: mesh for mesh in (hut, cellar, butchery, smeltery)}
     for (room, _), transition in FLOOR_TRANSITIONS.items():
         assert meshes[room].is_point_walkable(transition.stand_point)
 

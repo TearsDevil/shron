@@ -14,6 +14,7 @@ def story_on(monkeypatch):
     monkeypatch.setattr(settings, "mire063_mode", "on")
     monkeypatch.setattr(campaign.floor172, "enabled",lambda:False)
     monkeypatch.setattr(campaign.grave173, "enabled",lambda:False)
+    monkeypatch.setattr(campaign.floor174, "enabled",lambda:False)
 
 
 def stage(**kw):
@@ -345,3 +346,65 @@ def test_grave173_automatically_replaces_completed_old_campaign_not_side_trip(mo
     assert lower['goal']['target']=='up2' and lower['goal']['mapId']=='shelter'
     monkeypatch.setattr(campaign.grave173,'enabled',lambda:False)
     assert view(raw)['complete']
+
+def smeltery_ready(ending="open"):
+    raw=grave_prereq()
+    raw[campaign.grave173.KEY]={"step":"complete","rewarded":True,"smelteryRight":True,
+                                "ending":ending,"away":False,"completedStages":[f"s{i:02}" for i in range(1,13)]}
+    return raw
+
+
+@pytest.mark.parametrize("ending",["open","sealed","release"])
+def test_smeltery_epilogue_starts_from_real_personal_right_not_shared_room(ending,monkeypatch):
+    monkeypatch.setattr(campaign.floor174,"enabled",lambda:True)
+    monkeypatch.setattr(campaign.grave173,"enabled",lambda:True)
+    raw=smeltery_ready(ending)
+    assert campaign.floor174.eligible(raw)
+    book=view(raw,smeltery174={"enabled":True,"open":True,"restored":True})
+    assert book["chapter"]["id"]=="smeltery" and book["progress"]=={"done":0,"total":11}
+    assert book["goal"]["id"]=="floor174_brief" and book["goal"]["target"]=="elder"
+    assert not book["complete"] and not any(c["title"]=="Незаконченный клинок" for c in book["clues"])
+    # Shared unlock cannot substitute for personal completion of the prior story.
+    raw[campaign.grave173.KEY]["smelteryRight"]=False
+    book=view(raw,smeltery174={"enabled":True,"open":True,"restored":True})
+    assert book["chapter"]["id"]!="smeltery"
+
+
+def test_smeltery_goal_sequence_and_toggle_preserve_discovered_facts(monkeypatch):
+    monkeypatch.setattr(campaign.floor174,"enabled",lambda:True)
+    raw=smeltery_ready()
+    state={}
+    raw[campaign.floor174.KEY]=state
+    def goal_at(room,id_,target):
+        raw["room"]=room
+        book=view(raw,smeltery174={"enabled":True,"open":False})
+        assert (book["goal"]["id"], book["goal"]["target"])==(id_,target)
+        return book
+    goal_at("izba","floor174_brief","elder")
+    state["briefed"]=True
+    goal_at("cellar_1","floor174_down","rune_door172")
+    goal_at("butchery_2","floor174_inspect","lower_hatch174")
+    state["inspected"]=True
+    goal_at("butchery_2","floor174_mark","lower_hatch174")
+    state["marked"]=True
+    goal_at("butchery_2","floor174_unlock","lower_hatch174")
+    state.update(opened=True,visited=True)
+    goal_at("smeltery_3","floor174_survey","forge174")
+    state["surveyed"]=True
+    goal_at("smeltery_3","floor174_restore","forge174")
+    state["fired"]=True
+    goal_at("smeltery_3","floor174_produce","forge174")
+    state["produced"]=True
+    goal_at("smeltery_3","floor174_clue","anvil174")
+    state["clue"]=True
+    book=goal_at("smeltery_3","floor174_decide","anvil174")
+    assert any(c["text"]==campaign.floor174.CLUE for c in book["clues"])
+    state["decision"]=next(iter(campaign.floor174.DECISIONS))
+    goal_at("smeltery_3","floor174_up","up3")
+    goal_at("izba","floor174_report","elder")
+    off=view(raw,smeltery174={"enabled":False,"open":True})
+    assert off["goal"] is None and not off["complete"] and off["progress"]["done"]==10
+    state["reported"]=True
+    result=view(raw,smeltery174={"enabled":True,"open":True})
+    assert result["complete"] and result["goal"] is None and result["progress"]=={"done":11,"total":11}
+    assert any("4-floor:" in step["id"] for step in result["steps"])
