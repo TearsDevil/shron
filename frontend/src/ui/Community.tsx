@@ -75,6 +75,8 @@ export function CommunityModal(){
         <p>Ночная осада · 03, 13 и 21 ч по Москве</p>
         <p>Открыто · {open.map(r=>r.name).join(", ")||"Нет открытых ярусов"}</p>
       </HutFold>
+      <GameButton data-chron158-open icon={<img src="/assets/041/book.webp" alt=""/>}
+       onClick={()=>useGameStore.getState().setActiveModal("COMMUNITY_CHRONICLE")}>Летопись общины</GameButton>
       <HutChronicle lines={chronicle}/>
     </>}
     {tab===1 && <>

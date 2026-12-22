@@ -418,6 +418,9 @@ class CraftingService:
         char.room_location = "cellar_1"
         char.pos_x = 0.34
         char.pos_y = 0.72
+        if rarity_code == "MYTHIC":
+            from app.domains.world import chronicle158
+            await chronicle158.record(db, "craft", [char], f"craft:{char.id}:{recipe_code}")
         await db.commit()
         await db.refresh(crafted_item)
         await event_bus.publish(

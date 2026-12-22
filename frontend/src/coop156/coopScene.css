@@ -79,3 +79,10 @@
  .coop156-scene .coop156-action {padding-inline:7px;gap:4px}
  .coop156-scene .coop156-action :is(.coop156-icon,.ui096-control-icon){width:24px;height:24px}
 }
+/* Keep the engraved edge, not its light center, behind the story choices. */
+.coop156-scene .coop156-action,.coop156-scene .coop156-error button {
+ color:#ffecca;background:#2b2118;border-image-slice:32 40;text-shadow:0 1px 2px #050403;
+}
+.coop156-scene .coop156-action[data-ui096-tone=primary]{background:#51351f;color:#fff5da}
+.coop156-scene .coop156-secondary .coop156-action{background:#20261b;color:#ffefc9}
+.coop156-scene .coop156-action:disabled,.coop156-scene .coop156-error button:disabled{opacity:1;color:#dfca9f;background:#393127}

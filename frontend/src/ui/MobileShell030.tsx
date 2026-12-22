@@ -481,7 +481,7 @@ export function MobileShell030() {
   useEffect(()=>{
     if(panel!==prior.current){
       if(panel==="BAG")cue("ui-inventory");
-      if(panel==="CHRONICLE")cue("book-open");
+      if(panel==="CHRONICLE"||panel==="COMMUNITY_CHRONICLE")cue("book-open");
       if(panel==="NONE")cue("ui-close");
       prior.current=panel;
     }
@@ -492,7 +492,7 @@ export function MobileShell030() {
     const place:Record<string,string>={"Чернолесье":"forest","Гнилая топь":"pond","Заброшенный погост":"nav-forest",
       "Мёртвая деревня":"rain","Каменная межа":"mine","Затопленная мельница":"mill",
       "Капище расколотого Идола":"nav-presence","Разлом под корнями":"nav-dungeon"};
-    if(panel==="CHRONICLE")scene("12-chronicle","tavern");
+    if(panel==="CHRONICLE"||panel==="COMMUNITY_CHRONICLE")scene("12-chronicle","tavern");
     else if(panel==="WORKBENCH")scene("01-yav","forge");
     else if(trip?.enemy || (state?.stage===8&&!state.done))scene("06-combat","night");
     else if(trip)scene(danger?"05-nav":trip.event?"12-chronicle":"01-yav",place[trip.title||""]||"forest");
@@ -818,7 +818,9 @@ export function MobileShell030() {
     : state.done ? <footer className="home">{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
-      <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button></footer>
+      <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button>
+      {state.room==="izba"&&<button className="chron158-entrance" type="button" data-chron158-open aria-label="Летопись общины"
+        onClick={()=>store().setActiveModal("COMMUNITY_CHRONICLE")}>Общая</button>}</footer>
     : talk ? <section key={state.revision} className={"story-panel"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141>
         <img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>
         <h2>{talk.speaker}</h2>

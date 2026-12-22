@@ -19,7 +19,7 @@ from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 a
 from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
 from app.domains.narrative import bestiary084
-from app.domains.world import hunt087 as hunt, hunt_trophies088 as trophies, life153, mire063, ridge067, survival
+from app.domains.world import chronicle158, hunt087 as hunt, hunt_trophies088 as trophies, life153, mire063, ridge067, survival
 from app.domains.hut.service import publish_resident
 from app.domains.world import map_presence154
 from app.models.game import Character, CharacterStatus, Hut, ItemCategory
@@ -158,6 +158,10 @@ async def finish(db, char, raw, saved, status, note):
                                       row["quantity"], row["name"])
     if drop := await trophies.settle(db, char, raw, saved, status):
         loot.append(drop)
+        # One entry per resident and actually granted trophy, never for a normal
+        # material or an inventory count. Keep the specific item private.
+        await chronicle158.record(db, "rare", [char], f"rare:{char.id}:{drop['code']}",
+                                  landmark=f"rare:{drop['code']}")
     saved.update(status=status, note=note, receipt={"loot": loot})
 
 
@@ -250,7 +254,11 @@ async def combat_turn(db, char, raw, saved, items, body):
     status = next_["status"]
     if status in hunt.TERMINAL:
         if status == "victory":
+            history = (char.bestiary084 or {}).get(bestiary084.HUNT_PROGRESS_KEY) or {}
+            first = not any(row.get("wins", 0) > 0 for row in history.values())
             bestiary084.observe_hunt(char, saved["enemy"], saved, won=True)
+            if first and (saved.get(bestiary084.HUNT_ATTEMPT_KEY) or {}).get("won"):
+                await chronicle158.record(db, "hunt", [char], f"hunt:first:{char.id}")
         note = {
             "victory":"Охота завершилась победой. Добыча в сумке.",
             "defeat":"Охота прервана. Отдохни у печи.",
