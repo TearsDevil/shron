@@ -14,7 +14,7 @@ import {displayRarity} from "./rarity160";
 export type WorkshopMode160="craft"|"upgrade"|"repair"|"salvage"|"favorite";
 export type WorkshopCategory160="all"|"weapon"|"armor"|"tool"|"ward"|"supply"|"other";
 export type WorkshopArea160="native"|"gear"|"supplies";
-export type WorkshopFocus160={mode:WorkshopMode160;area?:WorkshopArea160;category?:WorkshopCategory160;job?:string};
+export type WorkshopFocus160={mode:WorkshopMode160;area?:WorkshopArea160;category?:WorkshopCategory160;job?:string;recipe?:string;repairId?:string;material?:string};
 export type EquipmentRecipe160={
  id:string;name:string;rarity:string;art_code:string;category:string;slot?:string|null;
  stats:Record<string,number>;durability:number;history?:string;source?:string;unique?:boolean;region?:string;
@@ -48,9 +48,10 @@ const categories:readonly [WorkshopCategory160,string][]=[
  ["ward","Обереги"],["supply","Расходники"],["other","Прочее"],
 ];
 export function WorkshopCategories160({category,choose,busy}:{category:WorkshopCategory160;choose:(category:WorkshopCategory160)=>void;busy:boolean}){
- return <div className="workshop160-categories" role="group" aria-label="Категории рецептов">
-  {categories.map(([id,label])=><GameButton key={id} disabled={busy} type="button" aria-pressed={id===category} onClick={()=>choose(id)}>{label}</GameButton>)}
- </div>;
+ return <details className="workshop161-recipe-filter"><summary>Категория · {categories.find(([id])=>id===category)?.[1]}</summary>
+  <div className="workshop160-categories" role="group" aria-label="Категории рецептов">
+  {categories.map(([id,label])=><GameButton key={id} disabled={busy} type="button" aria-pressed={id===category} onClick={e=>{choose(id);const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>{label}</GameButton>)}
+ </div></details>;
 }
 
 const favoritesKey=(hero:string)=>"shron:workshop-favorites160:"+hero;
@@ -110,22 +111,53 @@ const labels:Record<string,string>={dmg_min:"Урон от",dmg_max:"Урон д
   heal:"Здоровье",energy:"Силы",antidote:"Снимает яд",fever:"Снимает жар"};
 export function measures160(stats:Record<string,number>={}){return Object.entries(stats).filter(([k])=>labels[k]).map(([k,v])=>["antidote","fever"].includes(k)?labels[k]:labels[k]+" "+Math.round(v)).join(" · ");}
 const fmt=(x:number)=>Number(x.toFixed(2)).toLocaleString("ru-RU");
-export function RecipeComparison160({stats,slot,items,range}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
- range?:{key:string;minimum:number;maximum:number}|null}){
+type Bounds161={minimum:number;maximum:number};
+type Preview161=NonNullable<CraftingBook["catalog"][number]["preview161"]>;
+const signFmt=(v:number)=>(v>0?"+":"")+fmt(v);
+const boundsText=(b:Bounds161,signed=false)=>{const format=signed?signFmt:fmt;return b.minimum===b.maximum?format(b.minimum):format(b.minimum)+"…"+format(b.maximum);};
+// Allow a range to break only between whole numbers on compact phone widths.
+function RangeCell161({value,signed=false}:{value:Bounds161;signed?:boolean}){
+ const format=signed?signFmt:fmt;
+ return value.minimum===value.maximum?format(value.minimum):<><span className="workshop161-num">{format(value.minimum)}…</span><wbr/><span className="workshop161-num">{format(value.maximum)}</span></>;
+}
+export function RecipeComparison160({stats,slot,items,range,preview,product,upgradeId,wornStats}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
+ range?:{key:string;minimum:number;maximum:number}|null;preview?:Preview161;
+ product?:{name:string;art:string;variant?:string;rarity?:string;durability?:number;special?:string};upgradeId?:string;wornStats?:CraftingBook["worn_stats161"]}){
  if(!slot)return null;
  const worn=items.find(i=>i.equipped_slot===slot);
- const current=worn?.durability?(worn.genetics.stats??{}):{};
- const keys=Object.keys(stats).filter(k=>labels[k]&&Number.isFinite(stats[k]));
- if(!keys.length)return null;
- return <section className="workshop160-comparison" aria-label="Сравнить с надетым">
-  <h4>Сейчас: {worn?.name??"пустой слот"}{worn&&!worn.durability?" (сломано)":""}</h4>
-  <table><thead><tr><th>Характеристика</th><th>Сейчас</th><th>По рецепту</th></tr></thead>
-  <tbody>{keys.map(key=>{
-   const value=stats[key],a=current[key]??0;
-   const predicted=range?.key===key?fmt(range.minimum)+"–"+fmt(range.maximum):fmt(value);
-   return <tr key={key}><th scope="row">{labels[key]}</th><td>{fmt(a)}</td><td data-change={range?.key===key?Math.sign(range.minimum-a):Math.sign(value-a)}>{predicted}</td></tr>;
-  })}</tbody></table>
-  <small>{range?"Для другого качества значения могут отличаться.":"Показаны свойства изделия до изготовления."}</small>
+ const upgrading=upgradeId?items.find(i=>i.id===upgradeId):undefined;
+ const broken=!!worn&&worn.max_durability>0&&worn.durability<=0;
+ const rawCurrent=broken?{}:worn?(wornStats?.[worn.id]??worn.genetics.stats??{}):{};
+ const current=Object.fromEntries(Object.entries(rawCurrent).filter(([,v])=>typeof v==="number"&&Number.isFinite(v)));
+ const values=preview?.stats??Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,range?.key===k?range:{minimum:v,maximum:v}]));
+ const keys=[...new Set([...Object.keys(values),...Object.keys(current),"stamina_save_pct"])].filter(k=>labels[k]);
+ const oldPerks=!broken?worn?.genetics.perks?.map(p=>p.name):undefined;
+ const special=keys.filter(k=>!["dmg_min","dmg_max","armor","stamina_save_pct"].includes(k));
+ return <section className="workshop160-comparison" aria-label="Сравнить с надетым" data-comparison161>
+  <h4>Сравнение с надетым</h4>
+  <div className="workshop161-compare-items">
+   <div><small>Сейчас</small>{worn?<><Goods code={artCode160(worn)} variant={worn.equipment160?.id??worn.genetics.equipment160} name={worn.name} rarity={rarity160(worn)}/><GameRarity code={rarity160(worn)}/><small>{broken?"Сломано · бонусов нет":"Прочность "+worn.durability+"/"+worn.max_durability}</small></>:<strong>Пустой слот</strong>}</div>
+   <div><small>По рецепту</small>{product&&<Goods code={product.art} variant={product.variant} name={product.name} rarity={product.rarity}/>}
+   {product?.rarity?<GameRarity code={product.rarity}/>:preview?.rarities.length?<div className="workshop161-rarity-range">{preview.rarities.map(code=><GameRarity key={code} code={code}/>)}</div>:<small>Редкость определится при изготовлении</small>}
+   {product?.durability!=null?<small>Прочность {product.durability}/{product.durability}</small>:preview&&<small>Прочность {boundsText(preview.durability)}</small>}
+   </div>
+  </div>
+  {upgrading&&upgrading.id!==worn?.id&&<p className="workshop161-compare-note">Улучшается вещь из рюкзака: {upgrading.name}; сравнение с надетым предметом.</p>}
+  {!!keys.length&&<table role="table" className="workshop161-stat-table"><thead role="rowgroup"><tr role="row"><th role="columnheader" className="workshop161-stat-title">Свойство</th><th role="columnheader">Сейчас</th><th role="columnheader">Получится</th><th role="columnheader">±</th></tr></thead>
+  <tbody role="rowgroup">{keys.map(key=>{
+   const a=current[key]??0,b=values[key]??{minimum:0,maximum:0};const diff={minimum:b.minimum-a,maximum:b.maximum-a};
+   // If the server has not yet supplied the preview, only the legacy known
+   // bound is a forecast; do not present other base stats as guaranteed rolls.
+   const unknown=!preview&&!product?.rarity&&range?.key!==key&&Object.hasOwn(stats,key);
+   return <tr role="row" key={key}><th scope="row" role="rowheader">{labels[key]}</th><td role="cell">{fmt(a)}</td><td role="cell">{unknown?"—":<RangeCell161 value={b}/>}</td><td role="cell" data-change={unknown?undefined:diff.minimum>0?1:diff.maximum<0?-1:0}>{unknown?"—":<RangeCell161 value={diff} signed/>}</td></tr>;
+  })}</tbody></table>}
+  {(product?.durability!=null||preview)&&<p className="workshop161-compare-note">Макс. прочность: {worn?.max_durability??0} → {product?.durability??boundsText(preview!.durability)}{worn&&worn.durability<worn.max_durability?" · надетое сейчас изношено":""}.</p>}
+  {(oldPerks?.length||preview?.perks.length||preview?.active_skills||special.length>0||product?.special)&&<div className="workshop161-compare-note">
+   <strong>Особые свойства</strong>
+   <p>Сейчас: {oldPerks?.length?oldPerks.join(", "):worn?.genetics.active_skill&&!broken?"Активное умение: "+(worn.genetics.active_skill.name??worn.genetics.active_skill.code):"Нет дополнительных наследуемых свойств"}</p>
+   <p>По рецепту: {preview?.perks.length?preview.perks.join(", "):special.length?special.map(k=>labels[k]).join(", "):product?.special??"Нет дополнительных заявленных свойств"}{preview?.active_skills?" · возможно активное умение":""}</p>
+  </div>}
+  <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою: на него влияют экипировка, состояние и правила встречи.</small>
  </section>;
 }
 
@@ -144,7 +176,7 @@ export function WorkshopReceipt160View({receipt,busy,back,closeBag,equip}:{recei
  return <div className="bench-receipt workshop160-receipt" data-rarity={item?rarity160(item):undefined}>
   <GameNotice tone={item?"quiet":"danger"}><strong>{receipt.text}</strong>
    {item&&<div className="workshop160-result-art" data-animating={playing||undefined} data-animation={kind}>
-    <Goods code={artCode160(item)} name={item.name} rarity={rarity160(item)}/>
+    <Goods code={artCode160(item)} variant={item.equipment160?.id??item.genetics.equipment160} name={item.name} rarity={rarity160(item)}/>
     {playing&&<div className="workshop160-craft-motion" aria-hidden="true">
      <img className="workshop160-craft-tool" src={contentAsset147(kind==="leather"?"/assets/043/knife.webp":kind==="herbs"?"/assets/043/herbs.webp":"/assets/160-workshop/hammer.webp")} alt=""
        onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback="1";e.currentTarget.src="/assets/043/smith_hammer.webp";}else e.currentTarget.hidden=true;}}/>
@@ -166,13 +198,14 @@ export function WorkshopReceipt160View({receipt,busy,back,closeBag,equip}:{recei
  </div>;
 }
 
-export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe}:{
+export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe,focusMaterial}:{
  book:CraftingBook;items:InventoryItem[];category:WorkshopCategory160;busy:boolean;favorites:ReadonlySet<string>;toggle:(id:string)=>void;
- favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;
+ favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;focusMaterial?:string;
 }){
  const recipes=equipmentBook160(book);
  const [id,select]=useState(focusRecipe??"");
  const [confirm,setConfirm]=useState(false);
+ useEffect(()=>{if(focusRecipe)select(focusRecipe)},[focusRecipe]);
  const pending=useRef(false);
  const keyFor=(r:EquipmentRecipe160)=>r.id+(r.upgrade_item_id?":"+r.upgrade_item_id:"");
  const rows=useMemo(()=>[...(upgradeOnly?recipes?.upgrades??[]:[...(recipes?.recipes??[]),...(recipes?.loot??[])])].filter(r=>(category==="all"||workshopCategory160(r.art_code,r.slot,r.category)===category)&&(!favoriteOnly||favorites.has("gear:"+r.id)))
@@ -199,16 +232,17 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
    icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}
    aria-label={chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.upgrade_item_id?"Улучшить":"Смастерить"} · {chosen.name}</span>}</GameButton>;
  return <div className="practice workshop160-gear">
+  <details className="workshop161-recipe-picker"><summary>Выбрать изделие · {rows.length}</summary>
   <div className="patterns inv080-recipes" role="group" aria-label="Трофейные чертежи">
-   {rows.map(r=><GameItemTile key={keyFor(r)} art={<Goods code={r.art_code} name={r.name} rarity={r.rarity} defer/>}
-     rarity={r.rarity} disabled={busy} aria-pressed={chosen===r} onClick={()=>{select(keyFor(r));setConfirm(false)}}>
+   {rows.map(r=><GameItemTile key={keyFor(r)} art={<Goods code={r.art_code} variant={r.id} name={r.name} rarity={r.rarity} defer/>}
+     rarity={r.rarity} disabled={busy} aria-pressed={chosen===r} onClick={e=>{select(keyFor(r));setConfirm(false);const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>
     {r.upgrade_item_name&&<small>Из: {r.upgrade_item_name}</small>}
     <small className="recipe-availability" data-ready={r.ready}>{r.ready?"Можно собрать":r.lock??"Не хватает сырья"}</small>
    </GameItemTile>)}
-  </div>
+  </div></details>
   {chosen?<section className="bench-plan workshop160-recipe-detail" aria-label="Выбранное изделие">
    <header className="bench-product">
-    <Goods code={chosen.art_code} name={chosen.name} rarity={chosen.rarity}/>
+    <Goods code={chosen.art_code} variant={chosen.id} name={chosen.name} rarity={chosen.rarity}/>
     <GameRarity code={chosen.rarity}/><small>{workshopCategory160(chosen.art_code,chosen.slot,chosen.category)==="armor"?"Защитное снаряжение":"Снаряжение для походов"}</small>
     {chosen.upgrade_item_name&&<p>Улучшаем: {chosen.upgrade_item_name}</p>}
     {chosen.history&&<p className="workshop160-lore">{chosen.history}</p>}
@@ -219,10 +253,10 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
     {chosen.profession&&<small>{chosen.profession.name}: ранг {chosen.profession.rank}/{chosen.profession.required} · инструмент +{chosen.profession.tool_bonus}</small>}
     {chosen.estimated_hunt_wins!=null&&<small>Ориентир · {fmt(chosen.estimated_hunt_wins)} побед на охоте</small>}
    </div>
-   <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items}/>
+   <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items} product={{name:chosen.name,art:chosen.art_code,variant:chosen.id,rarity:chosen.rarity,durability:chosen.durability}} upgradeId={chosen.upgrade_item_id} wornStats={book.worn_stats161}/>
    <ul className="ingredients" aria-label="Материалы">{chosen.cost.map(m=><li key={m.code} data-missing={m.have<m.quantity}>
     <Goods code={m.code} name={m.name}/><small>{m.have<m.quantity?"Не хватает · ":""}{m.have} / {m.quantity}</small>
-    {m.have<m.quantity&&<MaterialSource160 code={m.code}/>}
+    {m.have<m.quantity&&<MaterialSource160 code={m.code} initiallyOpen={focusMaterial===m.code}/>}
    </li>)}</ul>
    {chosen.lock&&<p className="bench-missing">{chosen.lock}{chosen.workbench_level===null&&chosen.source?" · "+chosen.source:""}</p>}
    <div className="workshop160-recipe-tools"><FavoriteButton160 id={"gear:"+chosen.id} favorites={favorites} toggle={toggle} busy={busy}/>
@@ -260,9 +294,9 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
   <h3>Разобрать ненужное</h3>
   <p>Надетые и защищённые от разбора вещи не предлагаются. Материалы возвращаются только частично.</p>
   {done&&<GameNotice>{done}</GameNotice>}
-  <div className="inv080-repair-pick" aria-label="Вещи в сумке">{candidates.map(i=><GameItemTile key={i.id} art={<Goods code={artCode160(i)} name={i.name} rarity={rarity160(i)} defer/>}
+  <div className="inv080-repair-pick" aria-label="Вещи в сумке">{candidates.map(i=><GameItemTile key={i.id} art={<Goods code={artCode160(i)} variant={i.equipment160?.id??i.genetics.equipment160} name={i.name} rarity={rarity160(i)} defer/>}
    rarity={rarity160(i)} aria-pressed={i===item} disabled={busy} onClick={()=>{select(i.id);setDone("");setConfirm(null)}}/>)}</div>
-  {item?<><div className="bench-product"><Goods code={artCode160(item)} name={item.name} rarity={rarity160(item)}/><GameRarity code={rarity160(item)}/>
+  {item?<><div className="bench-product"><Goods code={artCode160(item)} variant={item.equipment160?.id??item.genetics.equipment160} name={item.name} rarity={rarity160(item)}/><GameRarity code={rarity160(item)}/>
     <small>Прочность · {item.durability}/{item.max_durability}</small></div>
     {part&&<p>Проверенная деталь: {part.name} ×{part.quantity}.</p>}
     <div className="workshop160-receipt-actions"><GameButton tone="danger" disabled={busy} onClick={()=>setConfirm("scrap")}>На утиль</GameButton>

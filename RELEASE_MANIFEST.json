@@ -1,11 +1,11 @@
 {
-  "version": "0.8.10",
-  "name": "Мастерская выжившего · Интерактивный верстак",
+  "version": "0.8.11",
+  "name": "Искусство ремесла",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.9",
-  "baseline_candidate": "f30a4a3e0b4baa5c5a7674e170ccb919027e4815",
-  "changes": "Интерактивная D4 мастерская: выбор рецепта и материала, отслеживание на карте, сравнение, обработка и подтверждённый результат.",
+  "requires": "0.8.10",
+  "baseline_candidate": "55d08d4a9fc26d673c46a39a00d611c179d7edac",
+  "changes": "Прогрессивное раскрытие мастерской, точные советы и сравнение экипировки, мотивация после боя.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -84,5 +84,15 @@
     "rarity_bytes": 119864,
     "private_originals_published": false,
     "workshop_bytes": 102458
+  },
+  "art161": {
+    "pack": "SHR-ART-068",
+    "webp": 2,
+    "bytes": 34276,
+    "items": [
+      "160_road_coat",
+      "160_wolf_coat"
+    ],
+    "originals_published": false
   }
 }

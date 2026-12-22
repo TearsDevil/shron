@@ -101,3 +101,83 @@
  .workshop160-categories button{padding:3px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.workshop160-craft-motion{display:none}.workshop160-result-art[data-animating=true]::before{animation:none}}
+
+/* SHR-DEV-161: first view is the room, not three permanently open menus. */
+.tma-shell .workbench-modal .workshop161-master-advice{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;
+ margin:7px 0;padding:7px;border:1px solid #ba8f507d;border-radius:7px;
+ background:linear-gradient(135deg,#402c19,#241b12);color:#f5dca9;
+}
+.workshop161-master-advice div{min-width:0}
+.workshop161-master-advice small{display:block;font:700 12px/1.2 system-ui,sans-serif;color:#fce0a7}
+.workshop161-master-advice p{margin:3px 0 0;font:14px/1.25 Georgia,serif;overflow-wrap:normal;word-break:normal}
+.workshop161-master-advice button{max-width:103px;min-height:44px;padding:4px 8px;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:13px}
+.tma-shell .workbench-modal :is(.workshop161-all-sections,.workshop161-recipe-filter,.workshop161-recipe-picker){
+ margin:5px 0;background:#21170ebf;border:1px solid #9a734a8a;border-radius:5px;min-width:0;
+}
+.tma-shell .workbench-modal :is(.workshop161-all-sections,.workshop161-recipe-filter,.workshop161-recipe-picker)>summary{
+ padding:10px 8px;min-height:44px;box-sizing:border-box;font:600 13px/1.23 system-ui,sans-serif;color:#f8deb4;
+ overflow-wrap:normal;word-break:normal;cursor:pointer;touch-action:manipulation;list-style-position:inside
+}
+.tma-shell .workbench-modal .workshop160-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+.tma-shell .workbench-modal .workshop160-modes button{min-height:44px;padding:6px 4px;line-height:1.2;font-size:13px;overflow-wrap:normal;word-break:normal;hyphens:none}
+.workshop160-book-tabs,.workshop160-categories{padding:3px;margin:0}
+.tma-shell .workbench-modal :is(.workshop160-book-tabs,.workshop160-categories) button{
+ font-size:12px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none;max-width:100%;
+}
+.tma-shell .workbench-modal .workshop160-book-tabs button{flex:1 1 100%}
+.tma-shell .workbench-modal .workshop160-categories button{flex:1 1 42%;min-width:0}
+.tma-shell .workbench-modal .bench-practice .guild{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;justify-items:center;gap:4px;
+}
+.tma-shell .workbench-modal .workshop161-recipe-picker .inv080-recipes{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;
+ overflow:visible;overscroll-behavior:initial;scroll-snap-type:none;gap:5px;
+}
+.tma-shell .workbench-modal .workshop161-recipe-picker .inv080-recipes>button{
+ min-width:0;width:100%;height:auto;grid-template-rows:auto auto auto;align-content:center;
+ padding:6px 4px;overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+.tma-shell .workbench-modal .workshop161-recipe-picker .inv080-recipes>button .goods-label{
+ font-size:13px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:pretty;
+}
+.tma-shell .workbench-modal .workshop161-recipe-picker .recipe-availability,
+.tma-shell .workbench-modal .workshop161-recipe-picker .recipe-base{font-size:12px;line-height:1.2}
+.workshop161-compare-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.workshop161-compare-items>div{display:grid;align-content:start;justify-items:center;min-width:0;text-align:center;padding:5px 3px;border:1px solid #a87e4c55}
+.tma-shell .workbench-modal .workshop161-compare-items .goods{display:grid;justify-items:center;gap:3px;white-space:normal;overflow-wrap:normal;word-break:normal}
+.tma-shell .workbench-modal .workshop161-compare-items .goods-label{font-size:14px;line-height:1.18}
+.tma-shell .workbench-modal .workshop161-compare-items .socket{width:44px;height:44px}
+.workshop161-rarity-range{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.workshop161-compare-items small{font-size:12px!important;line-height:1.2}
+.workshop161-compare-note,.workshop161-compare-note p{font-size:13px;line-height:1.3;margin:5px 0;color:#e8cba3;overflow-wrap:normal}
+.tma-shell .workbench-modal .workshop160-comparison table{table-layout:auto;font-size:12px;line-height:1.22}
+.tma-shell .workbench-modal .workshop160-comparison th,.tma-shell .workbench-modal .workshop160-comparison td{
+ padding:4px 2px;word-break:normal;overflow-wrap:normal;white-space:normal;hyphens:none
+}
+.tma-shell .workbench-modal .workshop160-comparison td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tma-shell .workbench-modal .workshop160-comparison>small{font-size:12px;line-height:1.3}
+.tma-shell .workbench-modal .workshop160-requirements :is(small,strong){font-size:13px;line-height:1.25}
+.tma-shell .workbench-modal :is(.workshop160-recipe-detail,.workshop160-comparison,.workshop160-recipe-tools,.workshop160-selected-pane){min-width:0}
+.tma-shell .workbench-modal .workshop160-recipe-tools button{font-size:13px;overflow-wrap:normal;word-break:normal;white-space:normal}
+.tma-shell .workbench-modal .workshop160-recipe-tools>*{flex-basis:100%}
+
+
+/* A compact two-line stat row keeps names and exact numerical ranges intact
+   with wider system fonts as well as the bundled mobile fonts. */
+.tma-shell .workbench-modal .workshop160-comparison .workshop161-stat-table{
+ display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box
+}
+.tma-shell .workbench-modal .workshop161-stat-table :is(thead,tbody){display:block;width:100%;min-width:0}
+.tma-shell .workbench-modal .workshop161-stat-table tr{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;min-width:0
+}
+.tma-shell .workbench-modal .workshop161-stat-table thead .workshop161-stat-title{display:none}
+.tma-shell .workbench-modal .workshop161-stat-table tbody th{
+ grid-column:1/-1;text-align:left;white-space:normal;padding:5px 3px 1px;border-bottom:0
+}
+.tma-shell .workbench-modal .workshop161-stat-table :is(th,td){
+ min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal;
+}
+.tma-shell .workbench-modal .workshop161-stat-table td{text-align:center;padding:3px 2px 6px}
+.workshop161-num{white-space:nowrap;display:inline-block}

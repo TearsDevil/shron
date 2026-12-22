@@ -20,8 +20,8 @@ export function RecipeTracking160({recipeId,name,needs}:{recipeId:string;name:st
 }
 const materialTimes:Record<string,string>={day:"день",dusk:"сумерки",night:"ночь",dawn:"рассвет"};
 const huntTitle=(isTrophy:boolean)=>isTrophy?"Редкий трофей за победу":"Добыча за победу на охоте";
-export function MaterialSource160({code}:{code:string}){
- const [open,setOpen]=useState(false);
+export function MaterialSource160({code,initiallyOpen=false}:{code:string;initiallyOpen?:boolean}){
+ const [open,setOpen]=useState(initiallyOpen);
  const {index,failed,retry}=useSourceIndex160(open);
  const admission=useAdmission160();
  const stock=useGameStore(s=>s.snapshot?.hut.peddler_stock?.[code]);

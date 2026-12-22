@@ -1,3 +1,4 @@
+import {useState} from "react";
 import {RarityArt160} from "./RarityArt160";
 import {rarity160,rarityLabel160} from "./rarity160";
 import {contentAsset147} from "../art/contentAssets147.ts";
@@ -39,7 +40,15 @@ export function AtlasCell({cell,defer=false}:{cell:number;defer?:boolean}){
 export function itemName(code:string,name?:string){
   return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||(/[а-яё]/i.test(code)?code:"Находка");
 }
-export function Goods({code,name,rarity,artCode,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;defer?:boolean}) {
+// Only individually accepted variant artwork, never overwrite a canonical template.
+const variantArt161:Readonly<Record<string,string>> = {
+  "160_road_coat":"/assets/161-items/160_road_coat.webp",
+  "160_wolf_coat":"/assets/161-items/160_wolf_coat.webp",
+};
+export function Goods({code,name,rarity,artCode,variant,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;defer?:boolean}) {
+  const [failedVariant,setFailedVariant]=useState<string|null>(null);
+  const localVariant=variant&&Object.hasOwn(variantArt161,variant)?variantArt161[variant]:null;
+  const variantSrc=localVariant&&failedVariant!==localVariant?contentAsset147(localVariant):null;
   const key = aliases[artCode||code] || artCode || code;
   const level=rarity160(rarity);
   const label=itemName(code,name);
@@ -52,7 +61,9 @@ export function Goods({code,name,rarity,artCode,defer=false}:{code:string;name?:
   const privateSrc=privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":null;
   const src=(privateSrc??fallback)?contentAsset147((privateSrc??fallback)!):null;
   return <span className="goods" title={[label,rarityLabel160(level)].filter(Boolean).join(" · ")}>
-    {Object.hasOwn(cells,key)?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}><AtlasCell cell={cells[key]} defer={defer}/><RarityArt160 rarity={level}/></span>:src && <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
+    {variantSrc?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
+      <img key={variantSrc} src={variantSrc} alt="" decoding="async" loading={defer?"lazy":undefined} onError={()=>setFailedVariant(localVariant)}/><RarityArt160 rarity={level}/>
+    </span>:Object.hasOwn(cells,key)?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}><AtlasCell cell={cells[key]} defer={defer}/><RarityArt160 rarity={level}/></span>:src && <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
       <img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={e=>{const img=e.currentTarget;if(privateSrc&&fallback&&!img.dataset.fallback){img.dataset.fallback="1";img.src=contentAsset147(fallback);}else img.hidden=true;}}/><RarityArt160 rarity={level}/>
     </span>}
     <span className="goods-label">{label}</span>

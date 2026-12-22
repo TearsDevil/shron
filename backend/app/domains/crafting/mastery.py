@@ -47,6 +47,53 @@ def patterns(snapshot):
             yield code, recipe, [base, slots.binding, slots.working_part]
 
 
+def exact_recipe_preview(snapshot, recipe, slots, score, altar):
+    """Read-only bounds for a native, no-catalyst assembly.
+
+    Enumerate the actual quality roll/tier and the jitter endpoints used by
+    craft_item. Perks follow the same slot priority and tier limit. Never
+    sample randomness, mutate inventory or promise a particular roll.
+    """
+    q = snapshot.balance.crafting.quality_formula
+    material_perks = []
+    for i in (0, 2, 1):
+        m = snapshot.get_material(slots[i]) if slots[i] else None
+        if m and m.gene_perk and m.gene_perk not in material_perks:
+            material_perks.append(m.gene_perk)
+    outcomes = {}
+    for rng in range(q.rng_min, q.rng_max + 1):
+        rarity, tier = snapshot.resolve_rarity_tier(round(score + rng), False, altar)
+        if rarity in outcomes:
+            continue
+        perks = [snapshot.get_perk(code) for code in material_perks[:tier.inherited_perks_count]]
+        perks = [p for p in perks if p is not None]
+        durability_bonus = sum(float(p.modifiers.get("durability_mult", 0)) for p in perks)
+        damage_bonus = sum(float(p.modifiers.get("dmg_flat", 0)) for p in perks)
+        def bound(key, base, jitter):
+            value = base * tier.stat_multiplier * jitter
+            if key in {"dmg_min", "dmg_max"}:
+                value += damage_bonus
+            return round(value, 2) if isinstance(base, float) or value < 10 else round(value)
+        outcomes[rarity] = dict(
+            durability=max(8, round(recipe.base_durability * tier.durability_multiplier * (1 + durability_bonus))),
+            stats={k: [bound(k, v, .95), bound(k, v, 1.05)] for k, v in recipe.base_stats.items()},
+            perks=[p.name for p in perks],
+            active_skills=bool(tier.grants_active_skill and recipe.active_skills_pool),
+        )
+    rows = list(outcomes.values())
+    if not rows:
+        return None
+    return dict(
+        rarities=list(outcomes),
+        stats={k: dict(minimum=min(min(r["stats"][k]) for r in rows),
+                       maximum=max(max(r["stats"][k]) for r in rows))
+               for k in recipe.base_stats},
+        durability=dict(minimum=min(r["durability"] for r in rows), maximum=max(r["durability"] for r in rows)),
+        perks=list(dict.fromkeys(name for r in rows for name in r["perks"])),
+        active_skills=any(r["active_skills"] for r in rows),
+    )
+
+
 def book(char, snapshot, seer, altar):
     q = snapshot.balance.crafting.quality_formula
     general = (char.skills or {}).get("crafting", {}).get("level", 1)
@@ -81,12 +128,19 @@ def book(char, snapshot, seer, altar):
         catalog.append(dict(code=code, name=recipe.name, job=job, slots=slots,
                             need=1 if code in (char.unlocked_recipes or []) else need,
                             forecast=preview(0), enhanced=preview(cat),
+                            preview161=exact_recipe_preview(snapshot, recipe, slots, score, altar),
                             level=recipe.required_workbench_level, parts=[m.name for m in mats],
                             low=round(score+q.rng_min), high=round(score+q.rng_max),
                             catLow=round(score+cat+q.rng_min), catHigh=round(score+cat+q.rng_max),
                             slot=recipe.equipped_slot, stats=recipe.base_stats,
                             cost=[f"{snapshot.get_material(k).name} ×{n}" for k,n in recipe.repair_cost.items()]))
-    return dict(jobs=jobs, catalog=catalog)
+    # Existing versioned combat uses these exact template fallbacks only for
+    # really equipped items with incomplete old genetics. Expose read-only
+    # stats so a workshop comparison does not call an old coat "zero armour".
+    from app.domains.combat.gear_062 import stats_for
+    worn_stats = {str(item.id): stats_for(item) for item in char.items
+                  if item.equipped_slot}
+    return dict(jobs=jobs, catalog=catalog, worn_stats161=worn_stats)
 
 
 def salvage_limit(count, ratio):

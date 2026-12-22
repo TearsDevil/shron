@@ -205,7 +205,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
    <StoryScene095 region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome?s.note:undefined} vitals={s.vitals}
     remains={s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)}/>}
     outcome={s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
-     <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal}/>)}
+     <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>)}
     weather={<div className="ridge-weather" aria-label="Условия на кряжу"><span>☀ Тепло <b>{s.weather.heat}/{s.weather.maxHeat}</b></span>
      {s.weather.sheltered&&<span>⌂ Под укрытием</span>}</div>}
     scene={<>{s.step==="watch"&&ridgeWatchArt&&<img className="story095-watch" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
@@ -251,8 +251,8 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
           </div>
         </section>
         {s.outcome&&(s.outcome.kind==="home"?<Outcome084 kind="home" note={s.note}/>:
-     <BattleReceipt153 region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal}/>)}
-        {!s.outcome&&s.step==="decision"&&<BattleReceipt153 receipt={{kind:"victory",enemyId:"deaf_bellringer"}} region="ridge" objective={goal}/>}
+     <BattleReceipt153 region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>)}
+        {!s.outcome&&s.step==="decision"&&<BattleReceipt153 receipt={{kind:"victory",enemyId:"deaf_bellringer"}} region="ridge" objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>}
         {s.suppliesPreview&&<p className="ridge-hint">✚ К бою: повязок {s.suppliesPreview.field_wrap??0}, настоев {s.suppliesPreview.tonic??0}.</p>}
         {!s.outcome&&<p className="ridge-feedback" aria-live="polite">{s.note}</p>}
         {s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)} inline/>}

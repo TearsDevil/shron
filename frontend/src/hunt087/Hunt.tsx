@@ -226,7 +226,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    {status==="found"||status==="lost"?<><h2>{status==="found"?"Находка на тропе":"След потерян"}</h2>
     {state.note&&<p className="outcome084-note">{state.note}</p>}</>:<BattleReceipt153 receipt={{kind:status==="retreated"?"retreat":status,enemyId:state.enemyId,
      enemyName:state.enemyName??foe?.name,loot:resources}} region={region} note={state.note}
-     battle={state.combat} life={state.lifeOutcome153} objective="Вернуться в избу"/>}
+     battle={state.combat} life={state.lifeOutcome153} objective="Вернуться в избу" adviceKey={"hunt:"+state.revision}/>}
    {trophies.map(item=><div key={item.code} data-hunt-rare-trophy={item.code}>
      <Outcome084 kind="trophy" trophy={{name:item.name,art:<HuntTrophyMark code={item.code} name={item.name}/>,
        quantity:item.quantity,guaranteed:item.guaranteed}} compact/>

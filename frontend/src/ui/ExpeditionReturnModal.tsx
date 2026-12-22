@@ -1,12 +1,12 @@
 import {displayRarity,rarityLabel160} from "./rarity160";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods} from "./Artwork";
 import {BattleConsequences153} from "../sparks153/BattleReceipt153";
 import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153} from "../sparks153/battleReceipt";
 import {isStoryTrophy} from "./InventoryArt080";
 import "../styles/expedition-return.css";
 
-type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string};
+type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string};
 
 export type ReturnSummary={
   revision:number;
@@ -42,8 +42,8 @@ function ReturnBackdrop({kind}:{kind:keyof typeof art}){
     onError={e=>{if(optional&&!fallback)setFallback(true);else e.currentTarget.hidden=true}}/>;
 }
 
-export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
-  summary:ReturnSummary; quip?:string; onClose:()=>void; onOpenBackpack:()=>Promise<void>;
+export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postBattleAdvice}:{
+  summary:ReturnSummary; quip?:string; onClose:()=>void; onOpenBackpack:()=>Promise<void>; postBattleAdvice?:ReactNode;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const close=useRef<HTMLButtonElement>(null);
@@ -99,8 +99,8 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
             const story=isStoryTrophy(item.code);
             const rarity=displayRarity(item);
             const grade=rarityLabel160(rarity);
-            return <li data-trophy={story||undefined} key={item.code}>
-              <Goods code={item.code} name={item.name} rarity={rarity} artCode={item.art_code}/>
+            return <li data-trophy={story||undefined} key={item.variant??item.code}>
+              <Goods code={item.code} name={item.name} rarity={rarity} artCode={item.art_code} variant={item.variant}/>
               <b className="return-units">×{item.quantity}</b>
               {(story||grade)&&<small>{story?"Сюжетный трофей":grade}</small>}
             </li>;
@@ -131,6 +131,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip}:{
           {injury&&!life&&<p>{summary.defeated?"Герой ранен. Отдохни перед новым выходом.":"Герой ранен."}</p>}
         </section>}
         {foundClue&&<section className="return-discovery"><h3>Сюжетная находка</h3><p>Весть с межевой сваи. Расскажи о ней Бориславу.</p></section>}
+        {postBattleAdvice}
         {quip&&<p className="shron129-aside">«{quip}»</p>}
         {failed&&<p role="status">Не удалось обновить рюкзак. Попробуй ещё раз.</p>}
       </div>

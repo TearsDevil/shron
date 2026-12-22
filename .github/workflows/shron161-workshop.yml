@@ -1,0 +1,111 @@
+name: SHR-DEV-161 workshop and recommendations
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/161-craft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate release, published art and database
+        run: |
+          python qa/release_contract085.py
+          python qa/art160_contract.py
+          python qa/art161_contract.py
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql
+      - name: Native rules, variant catalogue, old saves and quest progression
+        run: |
+          cd backend
+          pytest -q tests/test_gear160.py tests/test_equipment160.py tests/test_duo157_engine.py tests/test_duo159.py tests/test_hunt087.py tests/test_hunt_trophies088.py tests/test_workshop125.py
+      - name: Verify material sources and recommendation contracts
+        run: |
+          python qa/material_sources160.py --check
+          node --test qa/material160.test.mjs
+          node --experimental-strip-types --test qa/workshop161.test.mjs
+          node --experimental-strip-types --test qa/battle_advice161.test.mjs
+  mobile:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/161-craft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_ui096
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_ui096
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_GEAR160: 'true'
+      ENABLE_EQUIPMENT160: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Signed mobile equipment craft
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          (cd frontend && npm ci && npm run build)
+          npm install --no-save playwright-core
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 58097 >"$RUNNER_TEMP/160.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58097/ready
+          for width in 320 390; do CHROME="$(command -v google-chrome)" node qa/workshop160.browser.mjs "$width"; done
+      - name: Real isolated defeat, safe return and exact repair navigation
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+          ENABLE_RIDGE067: 'true'
+          HUNT087_ACCEPT_NEW: 'true'
+        run: |
+          PGPASSWORD=local-ci createdb -h 127.0.0.1 -U postgres shron_mire063_ridge067
+          (cd backend && alembic upgrade head)
+          python -m uvicorn hunt087_app:app --host 127.0.0.1 --port 58087 >"$RUNNER_TEMP/161-battle.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58087/ready
+          CHROME="$(command -v google-chrome)" node qa/battle_advice161.browser.mjs
