@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "pack": "SHR-ART-067",
+  "items": [
+    {
+      "id": "gatekeeper_fall",
+      "file": "11_gatekeeper_fall.webp",
+      "kind": "miniature",
+      "bytes": 100038,
+      "sha256": "3523ea20e2621a51d45a4553ac6568f75978b4bdedda72747dfea153c75ae1a2",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "bellringer_silence",
+      "file": "12_bellringer_silence.webp",
+      "kind": "miniature",
+      "bytes": 95708,
+      "sha256": "42f97d98c38dc2ad40852e22389bd24fa405c2d81a0bc56b69467d30f5b023f6",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "survivor_rescue",
+      "file": "13_survivor_rescue.webp",
+      "kind": "miniature",
+      "bytes": 84196,
+      "sha256": "16ede24da8c2f0d1a0f04e9b86e4184117c42205826687dedeff1337ba9c067b",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "quill",
+      "file": "21_quill.webp",
+      "kind": "decoration",
+      "bytes": 12084,
+      "sha256": "1d2150f396047de9ab2fe555d4fb1555ffd895ecb6e0abfa98b1e84581a44cdb",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "wax_seal",
+      "file": "25_wax_seal.webp",
+      "kind": "decoration",
+      "bytes": 11988,
+      "sha256": "ade6c8ec3f47af0cb754ac188150709569390f42eb64b90b2056740d5a66392f",
+      "width": 192,
+      "height": 192
+    },
+    {
+      "id": "legend_gold_ornament",
+      "file": "30_legend_gold_ornament.webp",
+      "kind": "decoration",
+      "bytes": 33144,
+      "sha256": "ca2f0df70fd1db4b8ff36bcf54bb0ad9ec872ba0bc0f5f4dff767b47095bd807",
+      "width": 320,
+      "height": 320
+    }
+  ]
+}
