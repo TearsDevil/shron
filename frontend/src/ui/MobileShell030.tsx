@@ -7,6 +7,8 @@ import {exchange143,fighting143,type Exchange143} from "../combat061/firstSkirmi
 import {compactDialogue142,readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
 import {Goal141} from "./Goal141";
+import {RecipeGoal160} from "./RecipeTracking160";
+import {publishAdmission160,useTrackingProgress160} from "../workshop160/tracking";
 import {objective141} from "./objective141";
 import {confirmedDeparture137,confirmsDeparture137,isDeparture137,markTravel137} from "../lifecycle/departure137";
 import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
@@ -530,6 +532,29 @@ export function MobileShell030() {
     return()=>{controller.abort();window.removeEventListener("online",update);};
   },[foreground,token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
+  // The tracking overlay is a read-only view over the signed inventory and
+  // admitted destinations already loaded for travel/hunts. No new polling.
+  const gathering160=useTrackingProgress160();
+  useEffect(()=>{
+    const atHome=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!activeHunt&&!spirit153;
+    publishAdmission160({owner:player.id,
+      roads:atHome?(state?.roads?.regions??[]).filter(r=>!r.lock).flatMap(r=>r.id??world093Routes[r.name]?.id??[]):[],
+      trails:atHome?areas.filter((_,index)=>index<house.season_chapter).map(([id])=>id):[],
+      foes:atHome?(huntState?.enemies??[]).filter(f=>huntState?.regions[f.region]):[],
+      completed:atHome?(state?.roads?.completed??0):0});
+  },[player.id,state?.done,state?.edge,state?.roads,openRidge,openMire,activeHunt,spirit153,house.season_chapter,huntState]);
+  function followGather160(){
+    if(!state?.done||state.edge||spirit153||busy||walking)return;
+    const find="button[data-goal-fixture141]";
+    if(gathering160.progress.complete||!gathering160.stops.length){
+      // Highlight the normal interaction; do not jump floors or open a
+      // station without the existing authoritative approach/arrival command.
+      showGoalTarget(find,state.room==="izba"?"hatch_stand":"workbench");
+    }else if(state.room!=="izba"){
+      showGoalTarget(find,"stairs");
+    }else openWorldMap(gathering160.stops[0]);
+  }
+
   function enterHunt(region:HuntRegion){
     if(busy||!huntState?.regions[region])return;
     store().setActiveModal("NONE");closeWorldMap();showHunt(region);
@@ -712,6 +737,7 @@ export function MobileShell030() {
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
       <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={fieldRegion} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={goal?.mapId} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
+        trackedStops={gathering160.stops}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         prepareGear={prepareGear}
         mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
@@ -769,6 +795,9 @@ export function MobileShell030() {
       {state && !state.done && !state.edge && <button onClick={()=>{setKitView(undefined);read(!journal)}}>{journal?"Назад":"Летопись"}</button>}
       {goal&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
         <Goal141 goal={goal} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
+      {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
+        <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
+          complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}
     </header>}
 
     {resident&&<PortraitDialog key={resident.id} scene={resident.scene}

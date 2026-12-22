@@ -1,13 +1,14 @@
-import {pendingWorkbenchFocus160} from "./gearPrepIntent160";
 import {createPortal} from "react-dom";
 import { ArtMark } from "./InventoryArt080";
 import {GameButton, GameHint, GameItemTile, GameMedallion} from "./GameUi096";
-import {useMemo,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import {Goods,itemName} from "./Artwork";
 import {request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import type {CraftingBook,HutSnapshot,InventoryItem} from "../types/game";
 import "../styles/practice.css";
+import {MaterialSource160,RecipeTracking160} from "./RecipeTracking160";
+import {FavoriteButton160,RecipeComparison160,workshopCategory160,type WorkshopCategory160} from "./Workshop160";
 
 type Pattern=CraftingBook["catalog"][number];
 const labels:Record<string,string>={heal:"Здоровье",energy:"Силы",armor:"Защита",craft:"Качество",
@@ -25,81 +26,106 @@ export function forecast(r:Pattern,amber=false){
   return key+" "+Math.round(f.minimum)+"–"+Math.round(f.maximum);
 }
 const recipeKey=(r:Pattern)=>r.code+":"+r.slots.join(",");
-export function Practice({book,resources,bench,busy,craft,actionDock}:{book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[])=>void;actionDock?:HTMLElement|null}){
-  const [focus]=useState(pendingWorkbenchFocus160);
-  const preferred=focus?.action==="craft"?book.catalog.find(r=>r.code===focus.recipeCode):undefined;
-  const [id,choose]=useState(preferred?.job??"carpenter");
-  const [pattern,select]=useState(preferred?recipeKey(preferred):"");
-  const activeJob=book.jobs.find(j=>j.id===id)||book.jobs[0];
-  const recipes=useMemo(()=>book.catalog.filter(r=>r.job===activeJob?.id),[book.catalog,activeJob?.id]);
-  const stock=useMemo(()=>{
-    const byCode=new Map<string,InventoryItem[]>(), totals=new Map<string,number>();
-    for(const item of resources){
-      const stack=byCode.get(item.template_code)??[];
-      stack.push(item);
-      byCode.set(item.template_code,stack);
-      totals.set(item.template_code,(totals.get(item.template_code)??0)+item.quantity);
-    }
-    return {byCode,totals};
-  },[resources]);
-  const cards=useMemo(()=>{
-    const variants=new Map<string,number>();
-    for(const recipe of recipes)variants.set(recipe.code,(variants.get(recipe.code)??0)+1);
-    return recipes.map(recipe=>{
-      const used=new Map<string,number>();
-      const ids=recipe.slots.map(code=>{
-        if(!code)return "";
-        const item=stock.byCode.get(code)?.find(i=>i.quantity>(used.get(i.id)??0));
-        if(item)used.set(item.id,(used.get(item.id)??0)+1);
-        return item?.id??"";
-      });
-      const blockers=[
-        ...((activeJob?.rank??0)<recipe.need?["Ранг "+recipe.need]:[]),
-        ...(bench<recipe.level?["Верстак "+recipe.level]:[]),
-        ...(recipe.slots.some((code,i)=>code&&!ids[i])?["Не хватает сырья"]:[]),
-      ];
-      return {recipe,key:recipeKey(recipe),ids,blockers,variant:(variants.get(recipe.code)??0)>1};
-    });
-  },[activeJob?.rank,bench,recipes,stock]);
-  if(!activeJob)return <p>Рецептов пока нет.</p>;
-  const card=cards.find(r=>r.key===pattern)||cards[0];
-  const selected=card?.recipe;
-  const blockers=card?.blockers??[];
-  const needs=selected?[...new Set(selected.slots.filter((code):code is string=>!!code))].map(code=>({code,have:stock.totals.get(code)??0,need:selected.slots.filter(i=>i===code).length})):[];
-  const make=card&&<GameButton type="button" className="iron-btn bench-submit" tone="primary" icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>} disabled={busy||blockers.length>0}
-    onClick={()=>craft(card.ids)}>{busy?"Собираем…":"Смастерить предмет"}</GameButton>;
-  return <div className="practice bench-practice">
-    <div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><GameMedallion key={j.id} type="button" aria-label={j.name} title={j.name}
-      disabled={busy} aria-pressed={j.id===activeJob.id} onClick={()=>{choose(j.id);select("")}}>
-      <img alt="" src={"/assets/043/"+j.id+".webp"} decoding="async"/></GameMedallion>)}</div>
-    <div className="bench-trade"><strong>{activeJob.name} · {activeJob.rank}</strong>
-      {!!activeJob.target&&<small>Опыт {activeJob.xp}/{activeJob.target}</small>}</div>
-    <div className="patterns inv080-recipes" role="group" aria-label="Рецепты">
-      {cards.map(({recipe:r,key,blockers:[reason],variant})=>
-        <GameItemTile key={key} type="button" art={<Goods code={r.code} name={r.name}/>} disabled={busy} aria-pressed={selected===r} onClick={()=>select(key)}>
-          {variant&&<small className="recipe-base">Основа · {r.parts[0]}</small>}
-          <small className="recipe-availability" data-ready={!reason}>{reason||"Можно собрать"}</small>
-        </GameItemTile>
-      )}
+export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe}:{
+ book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[],recipe?:Pattern)=>void;actionDock?:HTMLElement|null;
+ items?:InventoryItem[];category?:WorkshopCategory160;favorites?:ReadonlySet<string>;toggleFavorite?:(key:string)=>void;
+ favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;
+}){
+ const initial=book.catalog.find(r=>r.code===focusRecipe||recipeKey(r)===focusRecipe);
+ const [id,choose]=useState(initial?.job??focusJob??"carpenter");
+ const [pattern,select]=useState(initial?recipeKey(initial):"");
+ useEffect(()=>{
+  if(focusRecipe){
+   const match=book.catalog.find(r=>r.code===focusRecipe||recipeKey(r)===focusRecipe);
+   if(match){choose(match.job);select(recipeKey(match));return;}
+  }
+  if(focusJob){choose(focusJob);select("");}
+ },[focusJob,focusRecipe]); // An actual hotspot / warning selects once; do not reset on inventory refresh.
+ const activeJob=book.jobs.find(j=>j.id===id)||book.jobs[0];
+ const recipes=useMemo(()=>book.catalog.filter(r=>(favoriteOnly?favorites.has("native:"+recipeKey(r)):r.job===activeJob?.id)
+   &&(category==="all"||workshopCategory160(r.code,r.slot)===category)),[book.catalog,activeJob?.id,category,favoriteOnly,favorites]);
+ const stock=useMemo(()=>{
+  const byCode=new Map<string,InventoryItem[]>(), totals=new Map<string,number>();
+  for(const item of resources){
+   const stack=byCode.get(item.template_code)??[];
+   stack.push(item);
+   byCode.set(item.template_code,stack);
+   totals.set(item.template_code,(totals.get(item.template_code)??0)+item.quantity);
+  }
+  return {byCode,totals};
+ },[resources]);
+ const cards=useMemo(()=>{
+  const variants=new Map<string,number>();
+  for(const recipe of recipes)variants.set(recipe.code,(variants.get(recipe.code)??0)+1);
+  return recipes.map(recipe=>{
+   const used=new Map<string,number>();
+   const ids=recipe.slots.map(code=>{
+    if(!code)return "";
+    const item=stock.byCode.get(code)?.find(i=>i.quantity>(used.get(i.id)??0));
+    if(item)used.set(item.id,(used.get(item.id)??0)+1);
+    return item?.id??"";
+   });
+   const job=book.jobs.find(j=>j.id===recipe.job);
+   const blockers=[
+    ...((job?.rank??0)<recipe.need?["Ранг "+recipe.need]:[]),
+    ...(bench<recipe.level?["Верстак "+recipe.level]:[]),
+    ...(recipe.slots.some((code,i)=>code&&!ids[i])?["Не хватает сырья"]:[]),
+   ];
+   return {recipe,key:recipeKey(recipe),ids,blockers,variant:(variants.get(recipe.code)??0)>1};
+  }).sort((a,b)=>a.blockers.length-b.blockers.length);
+ },[bench,recipes,stock,book.jobs]);
+ if(!activeJob)return <p>Рецептов пока нет.</p>;
+ const card=cards.find(r=>r.key===pattern)||cards[0];
+ const selected=card?.recipe;
+ const selectedJob=book.jobs.find(j=>j.id===selected?.job)??activeJob;
+ const blockers=card?.blockers??[];
+ const needs=selected?[...new Set(selected.slots.filter((code):code is string=>!!code))].map(code=>({code,have:stock.totals.get(code)??0,need:selected.slots.filter(i=>i===code).length})):[];
+ const hammer=items.find(i=>i.template_code==="smith_hammer"&&i.equipped_slot==="BELT"&&i.durability>0);
+ const bonus=hammer?(hammer.durability*3<hammer.max_durability?Math.floor(Math.round(hammer.genetics.stats?.craft??0)/2):Math.round(hammer.genetics.stats?.craft??0)):0;
+ const make=card&&<GameButton type="button" className="iron-btn bench-submit" aria-label="Смастерить предмет" tone="primary" icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>} disabled={busy||blockers.length>0}
+   onClick={()=>craft(card.ids,card.recipe)}>{busy?"Собираем…":<span>Смастерить · {card.recipe.name}</span>}</GameButton>;
+ return <div className="practice bench-practice">
+  {!favoriteOnly&&<div className="guild" role="group" aria-label="Ремёсла">{book.jobs.map(j=><GameMedallion key={j.id} type="button" aria-label={j.name} title={j.name}
+    disabled={busy} aria-pressed={j.id===activeJob.id} onClick={()=>{choose(j.id);select("")}}>
+    <img alt="" src={"/assets/043/"+j.id+".webp"} decoding="async"/></GameMedallion>)}</div>}
+  {!favoriteOnly&&<div className="bench-trade"><strong>{activeJob.name} · {activeJob.rank}</strong>
+    {!!activeJob.target&&<small>Опыт {activeJob.xp}/{activeJob.target}</small>}</div>}
+  <div className="patterns inv080-recipes" role="group" aria-label="Рецепты">
+   {cards.map(({recipe:r,key,blockers:[reason],variant})=>
+    <GameItemTile key={key} type="button" art={<Goods code={r.code} name={r.name} defer/>} disabled={busy} aria-pressed={selected===r} onClick={()=>select(key)}>
+     {variant&&<small className="recipe-base">Основа · {r.parts[0]}</small>}
+     <small className="recipe-availability" data-ready={!reason}>{reason||"Можно собрать"}</small>
+    </GameItemTile>
+   )}
+  </div>
+  {selected?<section className="pattern bench-plan workshop160-recipe-detail" aria-label="Выбранный рецепт">
+    <header className="bench-product">
+      <Goods code={selected.code} name={selected.name}/>
+      <small className="bench-forecast">Прогноз качества {selected.low}–{selected.high}{forecast(selected)?" · "+forecast(selected):""}</small>
+      <small>Редкость определится при изготовлении; качество и прочность учитываются отдельно.</small>
+    </header>
+    <div className="workshop160-requirements">
+      <small>{selected.slot?"Снаряжение для походов":"Расходуется при использовании"}</small>
+      <strong>Верстак {bench}/{selected.level} · {selectedJob.name} {selectedJob.rank}/{selected.need}</strong>
+      <small>{hammer?"Молот мастера +"+bonus+" к качеству":"Надетый Молот мастера повышает качество"}</small>
+      <small>{measures(selected.stats)}</small>
     </div>
-    {selected?<section className="pattern bench-plan" aria-label="Выбранный рецепт">
-      <div className="inv080-craft-layout"><header className="bench-product">
-        <Goods code={selected.code} name={selected.name}/>
-        <small className="bench-forecast">Прогноз качества {selected.low}–{selected.high}{forecast(selected)?" · "+forecast(selected):""}</small>
-      </header>
-      <ul className="ingredients" aria-label="Материалы">{needs.map(({code,have,need})=>
-        <li key={code} data-missing={have<need}>
-          <Goods code={code}/>
-          <small>{have<need?<><ArtMark asset="craft_material_missing"/>Не хватает · </>:null}{have} / {need}</small>
-        </li>)}</ul></div>
-      {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
-      {actionDock?createPortal(make,actionDock):make}
-    </section>:<p>Рецептов для этого ремесла пока нет.</p>}
-    <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>О ремесле</summary>
-      <small>{activeJob.next}</small>
-      <small>За изготовление дают опыт ремесла. Надетый молот повышает качество и изнашивается при работе.</small>
-    </details>
-  </div>;
+    <RecipeComparison160 slot={selected.slot} stats={selected.stats} items={items} range={selected.forecast}/>
+    <ul className="ingredients" aria-label="Материалы">{needs.map(({code,have,need})=><li key={code} data-missing={have<need}>
+      <Goods code={code}/>
+      <small>{have<need?<><ArtMark asset="craft_material_missing"/>Не хватает · </>:null}{have} / {need}</small>
+      {have<need&&<MaterialSource160 code={code}/>}
+    </li>)}</ul>
+    {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
+    <div className="workshop160-recipe-tools"><FavoriteButton160 id={"native:"+recipeKey(selected)} favorites={favorites} toggle={toggleFavorite} busy={busy}/>
+      <RecipeTracking160 recipeId={"native:"+recipeKey(selected)} name={selected.name} needs={needs.map(({code,need})=>({code,quantity:need}))}/>
+    </div>
+    {actionDock?createPortal(make,actionDock):make}
+  </section>:<p>{favoriteOnly?"Здесь будут избранные обычные рецепты.":"Нет рецептов для этого ремесла и категории."}</p>}
+  {!favoriteOnly&&<details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>О ремесле</summary>
+   <small>{activeJob.next}</small><small>За изготовление дают опыт ремесла. Надетый молот повышает качество и изнашивается при работе.</small>
+  </details>}
+ </div>;
 }
 
 function Compare({worn,next}:{worn:InventoryItem;next:InventoryItem}){

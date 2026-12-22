@@ -1,0 +1,273 @@
+import {createPortal} from "react-dom";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {request} from "../api/client";
+import {contentAsset147} from "../art/contentAssets147";
+import {useGameStore} from "../store/useGameStore";
+import type {CraftingBook,HutSnapshot,InventoryItem} from "../types/game";
+import {Goods} from "./Artwork";
+import {GameButton,GameConfirm,GameItemTile,GameNotice,GameRarity} from "./GameUi096";
+import {MaterialSource160,RecipeTracking160} from "./RecipeTracking160";
+import {finishTracked160} from "../workshop160/tracking";
+import {displayRarity} from "./rarity160";
+
+
+export type WorkshopMode160="craft"|"upgrade"|"repair"|"salvage"|"favorite";
+export type WorkshopCategory160="all"|"weapon"|"armor"|"tool"|"ward"|"supply"|"other";
+export type WorkshopArea160="native"|"gear"|"supplies";
+export type WorkshopFocus160={mode:WorkshopMode160;area?:WorkshopArea160;category?:WorkshopCategory160;job?:string};
+export type EquipmentRecipe160={
+ id:string;name:string;rarity:string;art_code:string;category:string;slot?:string|null;
+ stats:Record<string,number>;durability:number;history?:string;source?:string;unique?:boolean;region?:string;
+ workbench_level:number|null;profession?:{id:string;name:string;rank:number;required:number;tool_bonus:number};
+ quality?:{min:number;max:number};cost:{code:string;name:string;quantity:number;have:number;source?:string}[];
+ repair_cost?:{code:string;name:string;quantity:number;have:number;source?:string}[];
+ upgrade_item_id?:string;upgrade_item_name?:string;
+ lock?:string|null;ready:boolean;estimated_hunt_wins?:number|null;
+};
+export function equipmentBook160(book?:CraftingBook|null){
+ return (book as (CraftingBook & {equipment160?:{recipes:EquipmentRecipe160[];loot:EquipmentRecipe160[];upgrades?:EquipmentRecipe160[]}})|null|undefined)?.equipment160;
+}
+type EquipmentMeta={id:string;unique?:boolean;protected?:boolean;history?:string;source?:string;rarity?:string;art_code?:string;repair_cost?:Record<string,number>};
+export function gearMetadata160(item:InventoryItem){return (item as InventoryItem & {equipment160?:EquipmentMeta}).equipment160;}
+export function rarity160(item:InventoryItem){
+ return displayRarity(item)??item.rarity;
+}
+export function artCode160(item:InventoryItem){
+ return (item as InventoryItem & {art_code?:string}).art_code??gearMetadata160(item)?.art_code??item.template_code;
+}
+const oldTools=new Set(["bone_fishing_rod","hearth_torch","forest_snare","iron_pick_axe","smith_hammer"]);
+export function workshopCategory160(code:string,slot?:string|null,category?:string):WorkshopCategory160{
+ if(slot==="NECK")return "ward";
+ if(category==="TOOL"||oldTools.has(code))return "tool";
+ if(category==="WEAPON"||slot==="MAIN_HAND")return "weapon";
+ if(category==="ARMOR"||slot)return "armor";
+ return category&&category!=="CONSUMABLE"?"other":"supply";
+}
+const categories:readonly [WorkshopCategory160,string][]=[
+ ["all","Все"],["weapon","Оружие"],["armor","Броня и щиты"],["tool","Инструменты"],
+ ["ward","Обереги"],["supply","Расходники"],["other","Прочее"],
+];
+export function WorkshopCategories160({category,choose,busy}:{category:WorkshopCategory160;choose:(category:WorkshopCategory160)=>void;busy:boolean}){
+ return <div className="workshop160-categories" role="group" aria-label="Категории рецептов">
+  {categories.map(([id,label])=><GameButton key={id} disabled={busy} type="button" aria-pressed={id===category} onClick={()=>choose(id)}>{label}</GameButton>)}
+ </div>;
+}
+
+const favoritesKey=(hero:string)=>"shron:workshop-favorites160:"+hero;
+function readFavorites(hero:string):string[]{
+ if(!hero)return [];
+ try{const parsed=JSON.parse(localStorage.getItem(favoritesKey(hero))??"[]");
+ return Array.isArray(parsed)?parsed.filter(id=>typeof id==="string"&&id.length<180).slice(0,100):[];}catch{return [];}
+}
+export function useWorkshopFavorites160(hero?:string){
+ const [saved,setSaved]=useState<{hero:string;ids:string[]}>(()=>({hero:hero??"",ids:readFavorites(hero??"")}));
+ const current=saved.hero===(hero??"")?saved.ids:readFavorites(hero??"");
+ const set=useMemo(()=>new Set(current),[current]);
+ function toggle(id:string){
+  const next=set.has(id)?current.filter(x=>x!==id):[...current,id].slice(-100);
+  setSaved({hero:hero??"",ids:next});
+  try{if(hero)localStorage.setItem(favoritesKey(hero),JSON.stringify(next));}catch{/* privacy mode */}
+ }
+ return {favorites:set,toggle};
+}
+export function FavoriteButton160({id,favorites,toggle,busy=false}:{id:string;favorites:ReadonlySet<string>;toggle:(id:string)=>void;busy?:boolean}){
+ const active=favorites.has(id);
+ return <GameButton className="workshop160-favorite-button" type="button" disabled={busy} aria-pressed={active} onClick={()=>toggle(id)}>
+   <img src="/assets/041/book.webp" alt="" decoding="async"/>{active?"В избранном":"В избранное"}
+ </GameButton>;
+}
+
+const stations:readonly {id:string;name:string;label:string;focus:WorkshopFocus160;x:number;y:number}[]=[
+ {id:"anvil",name:"Наковальня",label:"Ковка",focus:{mode:"craft",area:"native",job:"smith"},x:74.87,y:41.99},
+ {id:"grindstone",name:"Точильный камень",label:"Починка",focus:{mode:"repair"},x:46.69,y:51.13},
+ {id:"tools",name:"Инструменты",label:"Разбор",focus:{mode:"salvage"},x:40.08,y:15.45},
+ {id:"leather",name:"Кожевенное место",label:"Кожа",focus:{mode:"craft",area:"native",job:"tanner"},x:23.28,y:68.53},
+ {id:"materials",name:"Ящик материалов",label:"Припасы",focus:{mode:"craft",area:"supplies"},x:77.12,y:70.73},
+ {id:"book",name:"Стол чертежей",label:"Рецепты",focus:{mode:"craft",area:"native"},x:51.06,y:78.59},
+];
+
+export function WorkshopScene160({choose,busy}:{choose:(focus:WorkshopFocus160)=>void;busy:boolean}){
+ const [fallback,setFallback]=useState(false);
+ const [active,setActive]=useState<string|null>(null);
+ return <figure className="workshop160-scene" data-fallback={fallback||undefined} aria-label="Мастерская выжившего">
+  <img className="workshop160-room" src={contentAsset147(fallback?"/assets/043/forge.webp":"/assets/160-workshop/room.webp")}
+   alt="Старинная мастерская" decoding="async" onError={()=>setFallback(true)}/>
+  <div className="workshop160-stations" role="group" aria-label="Рабочие места">
+   {stations.map(station=><button type="button" key={station.id} className="workshop160-hotspot" disabled={busy}
+     style={{left:station.x+"%",top:station.y+"%"}} aria-label={station.name+": "+station.label}
+     data-station={station.id} data-selected={active===station.id||undefined} onClick={()=>{setActive(station.id);choose(station.focus)}}>
+      <span className="workshop160-pin" aria-hidden="true">✦</span><span>{station.label}</span>
+    </button>)}
+  </div>
+  <figcaption>Коснись рабочего места</figcaption>
+ </figure>;
+}
+
+const labels:Record<string,string>={dmg_min:"Урон от",dmg_max:"Урон до",armor:"Защита",block_chance_pct:"Блок, %",
+  chill_resist_pct:"Защита от холода, %",morok_resist_pct:"Заслон ночью, %",wear_reduction_pct:"Стойкость, %",
+  stamina_save_pct:"Экономия сил, %",craft:"Качество ремесла",speed_bonus:"Скорость",fire_damage_pct:"Огонь, %",
+  fishing_power:"Рыбалка",mining_power:"Добыча",carry_weight:"Поклажа",trap_yield_bonus:"Силки",trap_damage:"Урон силка",
+  heal:"Здоровье",energy:"Силы",antidote:"Снимает яд",fever:"Снимает жар"};
+export function measures160(stats:Record<string,number>={}){return Object.entries(stats).filter(([k])=>labels[k]).map(([k,v])=>["antidote","fever"].includes(k)?labels[k]:labels[k]+" "+Math.round(v)).join(" · ");}
+const fmt=(x:number)=>Number(x.toFixed(2)).toLocaleString("ru-RU");
+export function RecipeComparison160({stats,slot,items,range}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
+ range?:{key:string;minimum:number;maximum:number}|null}){
+ if(!slot)return null;
+ const worn=items.find(i=>i.equipped_slot===slot);
+ const current=worn?.durability?(worn.genetics.stats??{}):{};
+ const keys=Object.keys(stats).filter(k=>labels[k]&&Number.isFinite(stats[k]));
+ if(!keys.length)return null;
+ return <section className="workshop160-comparison" aria-label="Сравнить с надетым">
+  <h4>Сейчас: {worn?.name??"пустой слот"}{worn&&!worn.durability?" (сломано)":""}</h4>
+  <table><thead><tr><th>Характеристика</th><th>Сейчас</th><th>По рецепту</th></tr></thead>
+  <tbody>{keys.map(key=>{
+   const value=stats[key],a=current[key]??0;
+   const predicted=range?.key===key?fmt(range.minimum)+"–"+fmt(range.maximum):fmt(value);
+   return <tr key={key}><th scope="row">{labels[key]}</th><td>{fmt(a)}</td><td data-change={range?.key===key?Math.sign(range.minimum-a):Math.sign(value-a)}>{predicted}</td></tr>;
+  })}</tbody></table>
+  <small>{range?"Для другого качества значения могут отличаться.":"Показаны свойства изделия до изготовления."}</small>
+ </section>;
+}
+
+export type WorkshopReceipt160={item?:InventoryItem;text:string;quip?:string;kind?:"forge"|"leather"|"grind"|"herbs";repeat?:boolean};
+export function WorkshopReceipt160View({receipt,busy,back,closeBag,equip}:{receipt:WorkshopReceipt160;busy:boolean;back:()=>void;closeBag:()=>void;equip:()=>void}){
+ const [playing,setPlaying]=useState(false);
+ const item=receipt.item;
+ const live=useGameStore(s=>s.snapshot?.me.inventory.find(i=>i.id===item?.id));
+ useEffect(()=>{
+  if(!receipt.item||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  setPlaying(true);const t=window.setTimeout(()=>setPlaying(false),710);
+  return()=>{clearTimeout(t);setPlaying(false)};
+ },[receipt]);
+ const eligible=!!live&&["WEAPON","ARMOR","TOOL"].includes(live.category)&&live.durability>0&&!live.equipped_slot;
+ const kind=receipt.kind??(item?.category==="ARMOR"?"leather":item?.category==="CONSUMABLE"?"herbs":"forge");
+ return <div className="bench-receipt workshop160-receipt" data-rarity={item?rarity160(item):undefined}>
+  <GameNotice tone={item?"quiet":"danger"}><strong>{receipt.text}</strong>
+   {item&&<div className="workshop160-result-art" data-animating={playing||undefined} data-animation={kind}>
+    <Goods code={artCode160(item)} name={item.name} rarity={rarity160(item)}/>
+    {playing&&<div className="workshop160-craft-motion" aria-hidden="true">
+     <img className="workshop160-craft-tool" src={contentAsset147(kind==="leather"?"/assets/043/knife.webp":kind==="herbs"?"/assets/043/herbs.webp":"/assets/160-workshop/hammer.webp")} alt=""
+       onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback="1";e.currentTarget.src="/assets/043/smith_hammer.webp";}else e.currentTarget.hidden=true;}}/>
+     {(kind==="forge"||kind==="grind")&&<img className="workshop160-craft-sparks" src={contentAsset147("/assets/160-workshop/sparks.webp")} alt="" onError={e=>e.currentTarget.hidden=true}/>}
+     <span/><span/><span/><span/>
+    </div>}
+   </div>}
+   {item&&<><GameRarity code={rarity160(item)}/><small>Качество {item.quality_score}{item.max_durability>0?" · прочность "+item.durability+"/"+item.max_durability:""}</small>
+     {measures160(item.genetics.stats)&&<small>{measures160(item.genetics.stats)}</small>}</>}
+  </GameNotice>
+  {receipt.quip&&<p className="shron129-aside">«{receipt.quip}»</p>}
+  {playing&&<GameButton disabled={busy} onClick={()=>setPlaying(false)}>Пропустить</GameButton>}
+  {item&&<div className="workshop160-receipt-actions">
+   {eligible&&<GameButton tone="primary" disabled={busy} onClick={equip}>Надеть</GameButton>}
+   {live?.equipped_slot&&<span role="status">Надето</span>}
+   <GameButton disabled={busy} onClick={closeBag}>В рюкзак</GameButton>
+   {receipt.repeat!==false&&<GameButton disabled={busy} onClick={back}>Создать ещё</GameButton>}
+  </div>}
+ </div>;
+}
+
+export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe}:{
+ book:CraftingBook;items:InventoryItem[];category:WorkshopCategory160;busy:boolean;favorites:ReadonlySet<string>;toggle:(id:string)=>void;
+ favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;
+}){
+ const recipes=equipmentBook160(book);
+ const [id,select]=useState(focusRecipe??"");
+ const [confirm,setConfirm]=useState(false);
+ const pending=useRef(false);
+ const keyFor=(r:EquipmentRecipe160)=>r.id+(r.upgrade_item_id?":"+r.upgrade_item_id:"");
+ const rows=useMemo(()=>[...(upgradeOnly?recipes?.upgrades??[]:[...(recipes?.recipes??[]),...(recipes?.loot??[])])].filter(r=>(category==="all"||workshopCategory160(r.art_code,r.slot,r.category)===category)&&(!favoriteOnly||favorites.has("gear:"+r.id)))
+  .sort((a,b)=>Number(b.ready)-Number(a.ready)||(a.workbench_level??99)-(b.workbench_level??99)),[recipes,category,favoriteOnly,favorites,upgradeOnly]);
+ const chosen=rows.find(r=>keyFor(r)===id||r.id===id)??rows[0];
+ const locked=busy||!chosen?.ready;
+ async function make(){
+  const state=useGameStore.getState();
+  if(pending.current||!chosen?.ready||busy||!state.token)return;
+  pending.current=true;lock(true);setConfirm(false);
+  try{
+   const data=await request<{result:{items:InventoryItem[]};snapshot:HutSnapshot}>("/crafting/gear160",state.token,{recipe_id:chosen.id,version:book.inventory_version,...(chosen.upgrade_item_id?{upgrade_item_id:chosen.upgrade_item_id}:{})});
+   useGameStore.setState({snapshot:data.snapshot});
+   const item=data.result.items[0];
+   if(item){
+    finishTracked160(data.snapshot.me.id,chosen.upgrade_item_id?"upgrade:"+keyFor(chosen):"gear:"+chosen.id);
+    receipt({item,text:chosen.upgrade_item_id?"Улучшено · в рюкзаке":"Готово · в рюкзаке",repeat:!chosen.unique&&!chosen.upgrade_item_id,kind:chosen.category==="ARMOR"?"leather":"forge"});
+   }
+  }catch(e){state.showToast((e as Error).message);receipt({text:(e as Error).message||"Изделие не изготовлено"});}
+  finally{await state.loadCraftingBook(true);pending.current=false;lock(false);}
+ }
+ if(!recipes)return <p>Пока нет доступных трофейных чертежей.</p>;
+ const button=chosen&&chosen.workbench_level!==null&&<GameButton type="button" tone="primary" className="iron-btn bench-submit" disabled={locked}
+   icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}
+   aria-label={chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.upgrade_item_id?"Улучшить":"Смастерить"} · {chosen.name}</span>}</GameButton>;
+ return <div className="practice workshop160-gear">
+  <div className="patterns inv080-recipes" role="group" aria-label="Трофейные чертежи">
+   {rows.map(r=><GameItemTile key={keyFor(r)} art={<Goods code={r.art_code} name={r.name} rarity={r.rarity} defer/>}
+     rarity={r.rarity} disabled={busy} aria-pressed={chosen===r} onClick={()=>{select(keyFor(r));setConfirm(false)}}>
+    {r.upgrade_item_name&&<small>Из: {r.upgrade_item_name}</small>}
+    <small className="recipe-availability" data-ready={r.ready}>{r.ready?"Можно собрать":r.lock??"Не хватает сырья"}</small>
+   </GameItemTile>)}
+  </div>
+  {chosen?<section className="bench-plan workshop160-recipe-detail" aria-label="Выбранное изделие">
+   <header className="bench-product">
+    <Goods code={chosen.art_code} name={chosen.name} rarity={chosen.rarity}/>
+    <GameRarity code={chosen.rarity}/><small>{workshopCategory160(chosen.art_code,chosen.slot,chosen.category)==="armor"?"Защитное снаряжение":"Снаряжение для походов"}</small>
+    {chosen.upgrade_item_name&&<p>Улучшаем: {chosen.upgrade_item_name}</p>}
+    {chosen.history&&<p className="workshop160-lore">{chosen.history}</p>}
+   </header>
+   <div className="workshop160-requirements">
+    <strong>Прогноз качества {chosen.quality?chosen.quality.min+"–"+chosen.quality.max:"после изготовления"}</strong>
+    <small>Прочность {chosen.durability}{chosen.workbench_level!==null?" · верстак "+chosen.workbench_level:" · редкая добыча"}</small>
+    {chosen.profession&&<small>{chosen.profession.name}: ранг {chosen.profession.rank}/{chosen.profession.required} · инструмент +{chosen.profession.tool_bonus}</small>}
+    {chosen.estimated_hunt_wins!=null&&<small>Ориентир · {fmt(chosen.estimated_hunt_wins)} побед на охоте</small>}
+   </div>
+   <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items}/>
+   <ul className="ingredients" aria-label="Материалы">{chosen.cost.map(m=><li key={m.code} data-missing={m.have<m.quantity}>
+    <Goods code={m.code} name={m.name}/><small>{m.have<m.quantity?"Не хватает · ":""}{m.have} / {m.quantity}</small>
+    {m.have<m.quantity&&<MaterialSource160 code={m.code}/>}
+   </li>)}</ul>
+   {chosen.lock&&<p className="bench-missing">{chosen.lock}{chosen.workbench_level===null&&chosen.source?" · "+chosen.source:""}</p>}
+   <div className="workshop160-recipe-tools"><FavoriteButton160 id={"gear:"+chosen.id} favorites={favorites} toggle={toggle} busy={busy}/>
+    {chosen.cost.length>0&&<RecipeTracking160 recipeId={chosen.upgrade_item_id?"upgrade:"+keyFor(chosen):"gear:"+chosen.id} name={chosen.name} needs={chosen.cost.map(m=>({code:m.code,quantity:m.quantity}))}/>}
+   </div>
+   {actionDock?createPortal(button,actionDock):button}
+  </section>:<p>{favoriteOnly?"Здесь будут избранные трофейные чертежи.":upgradeOnly?"Нет подходящих ненадетых обычных изделий для улучшения.":"Нет рецептов этой категории."}</p>}
+  {confirm&&chosen&&<GameConfirm title={chosen.upgrade_item_id?"Улучшить вещь?":"Израсходовать редкий трофей?"} description={(chosen.upgrade_item_name?"Изделие "+chosen.upgrade_item_name+" изменится. ":"")+chosen.cost.filter(m=>m.code.startsWith("hunt_trophy_")).map(m=>m.name+" ×"+m.quantity).join(", ")} ok={chosen.upgrade_item_id?"Улучшить":"Изготовить"} busy={busy} onConfirm={()=>void make()} onCancel={()=>setConfirm(false)}/>}
+ </div>;
+}
+
+export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;items:InventoryItem[];busy:boolean;lock:(busy:boolean)=>void}){
+ const [picked,select]=useState("");
+ const [confirm,setConfirm]=useState<"scrap"|"part"|null>(null);
+ const [done,setDone]=useState("");
+ const pending=useRef(false);
+ const candidates=items.filter(i=>!i.equipped_slot&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
+ const item=candidates.find(i=>i.id===picked)??candidates[0];
+ const part=item&&book.workshop125?.salvage[item.id];
+ async function dismantle(){
+  if(!item||!confirm||busy||pending.current)return;
+  const store=useGameStore.getState();
+  if(!store.token)return;
+  const id=item.id,component=confirm==="part",name=item.name;
+  pending.current=true;lock(true);setDone("");setConfirm(null);
+  try{
+   const result=await request<{result:{recovered_component?:{name:string}};snapshot:HutSnapshot}>("/crafting/salvage",store.token,{item_id:id,component,version:book.inventory_version});
+   useGameStore.setState({snapshot:result.snapshot});
+   setDone(result.result.recovered_component?"Снята деталь: "+result.result.recovered_component.name:"Разобрано · "+name);
+   select("");
+  }catch(e){store.showToast((e as Error).message);}
+  finally{await store.loadCraftingBook(true);lock(false);pending.current=false;}
+ }
+ return <section className="bench-plan workshop160-salvage" aria-label="Разбор снаряжения">
+  <h3>Разобрать ненужное</h3>
+  <p>Надетые и защищённые от разбора вещи не предлагаются. Материалы возвращаются только частично.</p>
+  {done&&<GameNotice>{done}</GameNotice>}
+  <div className="inv080-repair-pick" aria-label="Вещи в сумке">{candidates.map(i=><GameItemTile key={i.id} art={<Goods code={artCode160(i)} name={i.name} rarity={rarity160(i)} defer/>}
+   rarity={rarity160(i)} aria-pressed={i===item} disabled={busy} onClick={()=>{select(i.id);setDone("");setConfirm(null)}}/>)}</div>
+  {item?<><div className="bench-product"><Goods code={artCode160(item)} name={item.name} rarity={rarity160(item)}/><GameRarity code={rarity160(item)}/>
+    <small>Прочность · {item.durability}/{item.max_durability}</small></div>
+    {part&&<p>Проверенная деталь: {part.name} ×{part.quantity}.</p>}
+    <div className="workshop160-receipt-actions"><GameButton tone="danger" disabled={busy} onClick={()=>setConfirm("scrap")}>На утиль</GameButton>
+    {part&&<GameButton disabled={busy} onClick={()=>setConfirm("part")}>Снять деталь</GameButton>}</div>
+  </>:<p>Нет ненадетых обычных вещей для разбора.</p>}
+  {confirm&&item&&<GameConfirm title="Разобрать вещь?" description={item.name+(confirm==="part"&&part?". Вернётся: "+part.name+" ×"+part.quantity+". Остальное пропадёт.":". Предмет будет разобран. Возврат части материалов зависит от ремесла.")} ok="Разобрать" busy={busy} onConfirm={()=>void dismantle()} onCancel={()=>setConfirm(null)}/>}
+ </section>;
+}

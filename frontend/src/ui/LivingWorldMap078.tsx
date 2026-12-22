@@ -38,7 +38,7 @@ export type MapDestination={id:string;title:string;label?:string;point?:{x:numbe
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;alternatives?:MapAction[]};
 type Props={prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
- conditions?:VisualWeather130; storyGoal?:string; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
+ conditions?:VisualWeather130; storyGoal?:string; trackedStops?:string[]; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
 const touches=(a:Rect,b:Rect)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -56,7 +56,7 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  return result;
 }
 
-export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion}:Props){
+export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion}:Props){
  const inventory=useGameStore(s=>visible&&!firstRoute&&!browseRegion?s.snapshot?.me.inventory:undefined);
  const roster=useGameStore(state=>visible&&!firstRoute?state.mapPresence:absentPresence);
  const [profileId,openProfile]=useState<string>();
@@ -262,6 +262,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    {located.map(p=>{
     const fixedIndex=points.findIndex(i=>i.art===p.id),allowed=!p.locked;
     const storyTarget=p.id===storyGoal;
+    const materialTarget=allowed&&!browseRegion&&trackedStops.includes(p.id);
     const count=presence.get(p.id)?.length??0;
     const landmark=!!objects[p.id]&&loadedLandmarks.has(p.id);
     const state=p.id==="shelter"?"Здесь":!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
@@ -269,9 +270,9 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     const label=labels[p.id];
     const offscreen=p.cx<10||p.cx>map.view.width-10||p.cy<insets.top-13||p.cy>map.view.height-insets.bottom+12;
     return <button key={p.id} type="button" className="world079__point world093__point" data-area={p.id} data-world-location={p.id} data-locked={!allowed}
-     data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-side={!!p.side} data-object={!!p.point.object} data-landmark={landmark||undefined} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
+     data-goal={!!p.goal} data-goal-target141={storyTarget?p.id:undefined} data-material-goal160={materialTarget||undefined} data-side={!!p.side} data-object={!!p.point.object} data-landmark={landmark||undefined} data-motif={mapMotifs[p.id]} tabIndex={offscreen?-1:0}
      style={{"--x":p.cx+"px","--y":p.cy+"px"} as CSSProperties}
-     aria-label={p.title+" · "+(storyTarget?"Сюжетная цель · ":"")+state+(count?" · Игроков: "+count:"")} aria-pressed={p.id===activeId}
+     aria-label={p.title+" · "+(storyTarget?"Сюжетная цель · ":"")+(materialTarget?"Сырьё для рецепта · ":"")+state+(count?" · Игроков: "+count:"")} aria-pressed={p.id===activeId}
      onClick={e=>{if(e.detail===0||map.allowTap())select(p);}}>
      <span className="world079__marker">{landmark?null:p.point.object?<img className="world093__object" alt="" width="34" height="34" draggable={false} loading={offscreen?"lazy":"eager"} decoding="async" fetchPriority="low" src={p.point.object}/>:
       privateAssets&&allowed?<img alt="" width="28" height="28" draggable={false} src={contentAsset147("/assets/world078-private/world_map_marker_"+mark+".webp")}/>:p.point.marker??(allowed?"◆":"•")}
@@ -308,6 +309,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     </div>
     {!!here?.length&&<MapResidents players={here} onPick={openProfile}/>}
     {current.locked&&<p className="world093__lock">{current.locked}</p>}
+    {!current.locked&&!browseRegion&&trackedStops.includes(current.id)&&<p className="world160__gather" data-material-sheet160>Здесь можно искать сырьё для отслеживаемого рецепта.</p>}
     {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута">
      <header><strong>Условия маршрута</strong><small>Выполнено {complete} · Осталось {requirements.length-complete}</small></header>
      <ul>{requirements.map(({label,met},index)=><li key={index} data-route-requirement141={met?"met":"pending"}>
