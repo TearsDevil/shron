@@ -6,15 +6,17 @@ import pytest
 from sqlalchemy import text
 
 from app.core.config import settings
+from app.core.game_data import game_data_manager
 from app.domains.world import chronicle158, coop156
-from app.models.game import Character, CharacterGender, Hut
+from app.models.game import Character, CharacterGender, Hut, HutRoom
 from tests.test_package5_integration import _build_signed_init_data, test_client  # noqa: F401
 
 
 @pytest.mark.asyncio
 async def test_isolated_chronicle_concurrent_projection_and_profile(test_client, monkeypatch):
     client,sessions = test_client
-    monkeypatch.setattr(settings,"enable_chronicle158",True)
+    if not settings.enable_chronicle158:
+        pytest.skip("SHR-DEV-158: run on the isolated database provisioned with ops/shron158_chronicle.sql")
     monkeypatch.setattr(settings,"bot_token","123456:LOCAL_TEST_BOT")
     published=[]
     async def indicate(hut,typ,payload):
@@ -32,6 +34,10 @@ async def test_isolated_chronicle_concurrent_projection_and_profile(test_client,
     async with sessions() as db:
         h1,h2=Hut(name="Хроника Топи"),Hut(name="Хроника Кряжа")
         db.add_all([h1,h2]);await db.flush()
+        for hut in (h1,h2):
+            for room in game_data_manager.current.onboarding.starter_hut.rooms:
+                db.add(HutRoom(hut_id=hut.id,room_code=room.room_code,
+                               is_unlocked=room.is_unlocked_by_default,stations=dict(room.default_stations)))
         ca,cb,cc=[await db.get(Character,id) for id in (a,b,c)]
         ca.hut_id=cb.hut_id=h1.id
         cc.hut_id=h2.id
