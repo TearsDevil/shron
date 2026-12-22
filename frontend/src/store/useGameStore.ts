@@ -1,3 +1,4 @@
+import {clearCoop157,refreshCoop157} from "../coop157/session";
 import {clearCoop156,markCoopOffline156,refreshCoop156} from "../coop156/session";
 import {mapRoster154} from "../community154/mapWire";
 import type {MapPresencePlayer154} from "../community154/presence";
@@ -132,7 +133,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (wsInstance !== ws) return;
       set({ wsConnected: true, reconnecting:false });
       heartbeatStart();
-      void refreshCoop156(token);
+      void refreshCoop156(token); void refreshCoop157(token);
     };
     const patch=(id:string,fn:(r:ResidentPublic)=>ResidentPublic)=>{
       if(wsInstance!==ws)return;
@@ -188,7 +189,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         if(get().mapPresence.length)set({mapPresence:[]});
       }else if(ws.readyState===WebSocket.OPEN){
         heartbeatStart(true);
-        void refreshCoop156(token,false,true);
+        void refreshCoop156(token,false,true); void refreshCoop157(token,false,true);
         for(const row of rows()){
           if(row.walk)finish(row.id,row.walk.rev,row.walk.ms-elapsedWalk(row.walk,performance.now()));
           if(row.activity)patch(row.id,r=>r.activity?{...r,activity:undefined}:r);
@@ -204,6 +205,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         if(wsInstance!==ws)return;
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
         if(msg.type==="PONG"){stopPong();return;}
+        if(msg.type==="coop157:update"){if(isForeground136())void refreshCoop157(token,false,true);return;}
         if(msg.type==="coop156:update"){if(isForeground136())void refreshCoop156(token,false,true);return;}
         if(msg.type==="MAP_PRESENCE"){
           if(isForeground136())set({mapPresence:mapRoster154(msg.payload,get().snapshot?.me.id)});
@@ -328,7 +330,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       }
     },
     disposeGame: () => {
-      clearCoop156();
+      clearCoop156(); clearCoop157();
       lifecycle++;
       bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
       pending?.abort();

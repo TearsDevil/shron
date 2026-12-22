@@ -362,6 +362,14 @@ async def reward(db,char,s,items,action):
 @router.post("/command")
 async def command(body: Command, db: AsyncSession = Database, authorization: str | None = Header(default=None)):
     user_id, scope = actor(db, authorization)
+    # Resolve any expired shared fight before acquiring the native character lock.
+    # Shared expiry locks both participants in a stable order.
+    from app.core.config import settings
+    if settings.enable_coop157:
+        identity = await db.scalar(select(Character.id).where(Character.user_id == user_id))
+        if identity:
+            from app.domains.combat.coop_battle157 import expire
+            await expire(db, identity)
     # A new loot or trophy row references the hut. Keep the existing hut →
     # character → items lock order rather than acquiring FK locks backwards.
     hut = None

@@ -199,6 +199,9 @@ async def invite(db, char, target_id, region, catalogue):
     members = await member_pair(db, char.id, target_id)
     a, b = members.get(char.id), members.get(target_id)
     await eligible(db, a, b, region, must_online=True)
+    from app.domains.combat import coop_battle157
+    require(not await coop_battle157.busy(db, a.id) and not await coop_battle157.busy(db, b.id),
+            "Участник уже приглашён в совместный бой")
     now = clock()
     bound = (await db.execute(text("""
         SELECT s.* FROM public.shron_coop156 s

@@ -7,7 +7,9 @@ from app.api.talk import history
 from app.models.game import Hut
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
+from app.core.config import settings
 from app.core.database import AsyncSessionLocal
+from app.domains.combat import coop_battle157
 from app.domains.auth.telegram import decode_session_token
 from app.domains.hut.service import HutService
 from app.domains.world import coop156, map_presence154
@@ -53,6 +55,9 @@ async def hut_websocket_endpoint(
         if coop156.stories():
             async with AsyncSessionLocal() as db:
                 await coop156.presence_change(db, char_id)
+        if settings.enable_coop157:
+            async with AsyncSessionLocal() as db:
+                await coop_battle157.presence_change(db, char_id)
 
     try:
         online_ids = await ws_manager.get_online_char_ids(hut_id)
