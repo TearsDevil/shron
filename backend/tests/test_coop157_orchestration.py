@@ -4,21 +4,30 @@ import os
 import uuid
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
 from app.core.config import settings
-from app.domains.combat import coop_battle157, coop_mire157
+from app.domains.combat import coop_battle157, coop_mire157, duo157
 from app.domains.world import life153, mire063
-from app.models.game import Character, CharacterStatus
+from app.models.game import Character, CharacterStatus, Item, ItemCategory
 from app.ws.manager import ws_manager
 from tests.test_coop156_integration import BackSocket
 from tests.test_package5_integration import _build_signed_init_data, test_client
 
 
+def isolated_mire_database():
+    url = os.getenv("SHRON_TEST_DATABASE_URL")
+    if not url:
+        return False
+    parsed = make_url(url)
+    return (parsed.host in {"localhost", "127.0.0.1"}
+            and (parsed.database or "").startswith("shron_mire063_") and not parsed.query)
+
+
+@pytest.mark.skipif(not isolated_mire_database(), reason="requires the isolated Mire test route; run SHR-DEV-157 CI")
 @pytest.mark.asyncio
 async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypatch):
-    assert make_url(os.environ["SHRON_TEST_DATABASE_URL"]).host == "127.0.0.1"
-    assert make_url(os.environ["SHRON_TEST_DATABASE_URL"]).database.startswith("shron_mire063")
     client, dbs = test_client
     token = "123456:LOCAL_TEST_BOT"
     for key, value in {
@@ -121,6 +130,68 @@ async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypa
                 assert coop_mire157.KEY not in char.narrative
                 assert char.narrative[mire063.KEY]["attempt"] == 1
                 assert "sparks153" not in char.narrative
+        # Exact native boss checkpoint, genuine boss turns, complementary inputs.
+        # Only the seed is fixed; this is the same engine used by the endpoint.
+        real_initial = duo157.initial
+        monkeypatch.setattr(duo157, "initial", lambda foe, heroes: real_initial(foe, heroes, seed=2))
+
+        async def boss_checkpoint():
+            async with dbs() as db:
+                for i in range(2):
+                    char = await db.get(Character, rows[i][0])
+                    char.hp = 5 if i == sender else 90
+                    char.stamina = 60
+                    char.status = CharacterStatus.EXPEDITION
+                    state = mire063.initial()
+                    state.update(status="prepare", atHut=False, episode="sluice", discovered=True,
+                                 defeated=["bog_wraith"], clues=sorted(mire063.REQUIRED),
+                                 activeEnemy=mire063.BOSS)
+                    char.narrative = {**(char.narrative or {}), mire063.KEY: state}
+                    if i == recipient:
+                        db.add(Item(owner_char_id=char.id, hut_id=char.hut_id,
+                                    template_code="field_wrap", category=ItemCategory.CONSUMABLE, quantity=1))
+                await db.commit()
+
+        async def boss_start():
+            stamp[0] += 46
+            await boss_checkpoint()
+            response = await invite(sender, recipient)
+            assert response.status_code == 200, response.text
+            sid = response.json()["session"]["id"]
+            r = await act(recipient, sid, 0, "accept")
+            assert r.status_code == 200 and r.json()["session"]["intent"] == "heavy", r.text
+            turns = await asyncio.gather(act(sender, sid, 1, "attack"), act(recipient, sid, 1, "defend"))
+            assert all(x.status_code == 200 for x in turns), [x.text for x in turns]
+            assert (await get(sender))["session"]["heroes"][0]["down"]
+            return sid
+
+        rescued = await boss_start()
+        result = await act(recipient, rescued, 2, "aid")
+        assert result.status_code == 200, result.text
+        assert any(e["type"] == "rescue" for e in result.json()["session"]["events"])
+        assert (await get(sender))["session"]["canAct"]
+        await asyncio.gather(act(sender, rescued, 3, "retreat"), act(recipient, rescued, 3, "retreat"))
+        async with dbs() as db:
+            assert not (await db.scalar(select(Item.quantity).where(
+                Item.owner_char_id == rows[recipient][0], Item.template_code == "field_wrap")))
+            hero = await db.get(Character, rows[sender][0])
+            assert life153.public(hero.narrative)["sparks"] == 5
+
+        lost = await boss_start()
+        one_keeps_fighting = await act(recipient, lost, 2, "defend")
+        assert one_keeps_fighting.status_code == 200, one_keeps_fighting.text
+        assert one_keeps_fighting.json()["session"]["status"] == "active"
+        assert one_keeps_fighting.json()["session"]["heroes"][0]["defeated"]
+        end = await act(recipient, lost, 3, "retreat")
+        assert end.status_code == 200 and end.json()["session"]["status"] == "defeat", end.text
+        assert (await act(recipient, lost, 3, "retreat")).json()["session"]["status"] == "defeat"
+        async with dbs() as db:
+            hero = await db.get(Character, rows[sender][0])
+            partner = await db.get(Character, rows[recipient][0])
+            assert life153.public(hero.narrative)["sparks"] == 4
+            assert life153.public(partner.narrative)["sparks"] == 5
+            assert hero.narrative[mire063.KEY]["battle"]["status"] == "defeat"
+            assert partner.narrative[mire063.KEY]["battle"]["status"] == "retreated"
     finally:
         for hut, char, sid, _ in sessions:
             await ws_manager.close_session(hut, char, sid)

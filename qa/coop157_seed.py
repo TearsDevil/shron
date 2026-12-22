@@ -40,11 +40,10 @@ async def seed():
                 checkpoint["episode"] = "backwater"
             raw = dict(char.narrative or {})
             assert "_coopBattle157" not in raw
+            checkpoint["revision"] = int((raw.get(story.KEY) or {}).get("revision", -1)) + 1
             if not (await db.scalar(select(Item.id).where(Item.owner_char_id == char.id,
                              Item.template_code == "spiked_club").limit(1))):
                 for code, slot, kind in (("spiked_club","MAIN_HAND",ItemCategory.WEAPON),
-                                          ("hide_coat","BODY",ItemCategory.ARMOR),
-                                          ("marsh_boots","FEET",ItemCategory.ARMOR),
                                           ("bark_buckler","OFF_HAND",ItemCategory.ARMOR),
                                           ("field_wrap",None,ItemCategory.CONSUMABLE)):
                     db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=code,category=kind,

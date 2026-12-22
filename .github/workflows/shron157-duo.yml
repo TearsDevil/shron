@@ -25,6 +25,7 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
       GAME_DATA_AUTO_WATCH: 'false'
       MIRE063_MODE: 'on'
+      VITE_SHRON_GATEKEEPER140: "1"
       FIVE_SPARKS153_ENABLED: 'true'
       LEGACY155_ENABLED: 'true'
       ENABLE_COOP156: 'true'

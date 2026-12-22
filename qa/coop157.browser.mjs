@@ -106,8 +106,8 @@ try{
   if(i){
    await seed("bog_wraith",a,b,i);
    for(const s of [A,B]){
-    await s.page.reload({waitUntil:"domcontentloaded"});
-    await s.page.waitForFunction(()=>window.__coopProof.incoming.includes("HUT_SNAPSHOT"));
+    await s.page.evaluate(()=>window.dispatchEvent(new Event("shron:duo157-finish")));
+    await s.page.locator("[data-coop157-invite-open]").waitFor();
    }
   }
   const offer=await invite(A,b.snapshot.me.id);
@@ -130,7 +130,7 @@ try{
    const [sa,sb]=await both(a,b);assert.equal(sa.id,sb.id);assert.equal(sa.round,1);
   }
   if(i===0){
-   if(proof) await Promise.all([A,B].map(s=>s.page.locator('[data-coop157-art="7"] canvas').waitFor({timeout:18000})));
+   await Promise.all([A,B].map(s=>s.page.locator('[data-coop157-art="7"] canvas').waitFor({timeout:18000})));
    const seen=new Set();let status;
    for(let j=0;j<40;j++){
     const [sa,sb]=await both(a,b);
@@ -139,14 +139,28 @@ try{
     seen.add(sa.phase);
     const moves=[[A,choice(sa)],[B,choice(sb)]].filter(([,id])=>id);
     await Promise.all(moves.map(([s,id])=>send(s,id)));
+    if(proof) await new Promise(resolve=>setTimeout(resolve,560));
    }
    assert.deepEqual([...seen].sort(),[1,2,3]);assert.equal(status,"victory");
+   if(proof) await new Promise(resolve=>setTimeout(resolve,1250));
    for(const login of [a,b]){
     const native=await api.get("/v063/mire",{headers:headers(login)});
     assert.equal(native.status(),200,await native.text());
     const m=await native.json();
     assert.equal(m.status,"decision");
     assert.equal(m.trophy.status,"earned");
+    for(const id of ["restore","home","report"]){
+     const latest=await api.get("/v063/mire",{headers:headers(login)});
+     const data={revision:(await latest.json()).revision,action:id};
+     const sent=await api.post("/v063/mire/command",{headers:headers(login),data});
+     assert.equal(sent.status(),200,await sent.text());
+     if(id==="report"){
+      assert.equal((await sent.json()).trophy.status,"granted");
+      const replay=await api.post("/v063/mire/command",{headers:headers(login),data});
+      assert.equal(replay.status(),200,await replay.text());
+      assert.equal((await replay.json()).trophy.status,"granted");
+     }
+    }
    }
   }else{
    await Promise.all([send(A,"retreat"),send(B,"retreat")]);
