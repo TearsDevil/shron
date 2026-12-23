@@ -1,11 +1,11 @@
 {
   "version": "0.8.29",
   "name": "Леший-Костолом",
-  "status": "candidate_179B_visual_review",
+  "status": "candidate_179D_visual_review",
   "revision": "0004_bestiary084",
   "requires": "0.8.28+ux.1",
   "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, Леший V3, 179C композиция и два точных нейтральных облика; полноценные новые герои ожидают мастеров. Production закрыта до отдельной приёмки.",
+  "changes": "VIII глава, Леший V3, две суставные модели 179D, 21 клип на модель и совместимая фактическая экипировка. Production закрыта до отдельной приёмки.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -293,6 +293,16 @@
       "new_hero_clips": 0,
       "visual_acceptance_pending": true,
       "new_hero_art_required": true
+    },
+    "hero179d": {
+      "rigs": 2,
+      "runtime_webp": 2,
+      "runtime_bytes": 352166,
+      "clips_per_rig": 21,
+      "decoded_rgba_bytes": 9874432,
+      "visual_acceptance_pending": true,
+      "physical_iphone_verified": false,
+      "new_equipment_layers_required": true
     }
   },
   "ux179": {

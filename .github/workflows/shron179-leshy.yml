@@ -79,6 +79,7 @@ jobs:
           node --experimental-strip-types --test qa/objective141.mjs
           SHRON_REQUIRE_LESHY_ART=1 node --experimental-strip-types --test qa/leshy179_art.mjs
           node --test qa/hero179c_assets.mjs
+          node --experimental-strip-types qa/hero179d_model.mjs
           node --experimental-strip-types --test qa/leshy179c_composition.mjs
           python qa/validate_survival042_narratives.py
           python qa/validate_179ux_coverage.py
@@ -114,12 +115,12 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:58448/ready
           export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58448 SHR179B_PROOF="$RUNNER_TEMP/179b"
-          node qa/leshy179c.browser.mjs || { tail -100 "$RUNNER_TEMP/179b.log"; exit 1; }
-          SHR179B_MODE=defeat SHR179B_PROOF="$RUNNER_TEMP/179b-defeat" node qa/leshy179c.browser.mjs
+          node qa/leshy179d.browser.mjs || { tail -100 "$RUNNER_TEMP/179b.log"; exit 1; }
+          SHR179B_MODE=defeat SHR179B_PROOF="$RUNNER_TEMP/179b-defeat" node qa/leshy179d.browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: leshy-179c-visual-proof
+          name: leshy-179d-visual-proof
           path: |
             ${{ runner.temp }}/179b
             ${{ runner.temp }}/179b-defeat

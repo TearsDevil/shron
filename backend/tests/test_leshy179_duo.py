@@ -195,3 +195,23 @@ async def test_signed_defeat_then_timeout_and_no_repeat(pg,monkeypatch):
         assert life153.public(raw)["sparks"]==4
     finally:
         for cid,socket in sockets:await ws_manager.close_session(hut,cid,socket)
+
+
+def test_179d_current_render_kit_is_read_only_and_respects_breakage():
+    """The display must not reuse the intact entry props after actual wear."""
+    from copy import deepcopy
+    from .test_leshy179_solo import kit
+
+    loadout = kit()
+    actor = dict(bare(0), gearKit=loadout, weaponWear=0, armorWear=0)
+    before = deepcopy(actor)
+    initial = coop_battle157.leshy_render_kit179d(actor)
+    assert initial["weapon"] and initial["weapon"]["condition"] > 0
+    assert actor == before
+    actor.update(weaponWear=100, armorWear=100)
+    worn = deepcopy(actor)
+    current = coop_battle157.leshy_render_kit179d(actor)
+    assert current["weapon"]["code"] == initial["weapon"]["code"]
+    assert current["weapon"]["condition"] == 0
+    assert actor == worn
+    assert coop_battle157.leshy_render_kit179d(bare(0)) is None

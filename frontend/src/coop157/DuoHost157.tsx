@@ -25,9 +25,10 @@ const emblem=(name:string,fallback?:TrailIconName)=> <Art157a name={name} fallba
 
 function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boolean}){
  const preset=leshy?canonicalHero179(h.art?.model,h.art?.preset):undefined;
- // Art is explicitly the reserved entry kit. Do not display stale wear
- // percentages, infer later repairs or pretend these props are on the body.
- const pieces=[h.art?.weapon,h.art?.shield,...(h.art?.armor??[])].filter((p):p is NonNullable<typeof p>=>!!p).filter((p,i,all)=>all.findIndex(q=>q.code===p.code&&(q.slot===p.slot||!q.slot||!p.slot))===i);
+ // A current public kit projects actual native wear (no client inference).
+ // Legacy entry art remains a labelled fallback, not reported as current.
+ const kit=h.renderKit??h.art;
+ const pieces=[kit?.weapon,kit?.shield,...(kit?.armor??[])].filter((p):p is NonNullable<typeof p>=>!!p).filter((p,i,all)=>all.findIndex(q=>q.code===p.code&&(q.slot===p.slot||!q.slot||!p.slot))===i);
  const status=h.defeated?"Повержен":h.retreated?"Отступил":h.down?"Нужна помощь":undefined;
  const mark=h.defeated||h.down?"13_partner_down":!h.retreated&&h.hp*2<h.maxHp?"12_partner_wounded":undefined;
  return <div className="duo157-vitals" aria-label={h.name}>
@@ -40,8 +41,8 @@ function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boole
    <GameMeter label="Силы" kind="energy" value={h.stamina} max={h.maxStamina}/>
    {h.rooted&&<small className="leshy179-root">Связан корнями</small>}{h.opening&&<small>Открытие для удара</small>}
   </>}
-  {leshy&&<div className="duo179-kit" aria-label="Экипировка при входе в бой, отдельно от облика">
-    {pieces.length?<><small className="duo179-kit-label">Комплект</small>{pieces.map((p,i)=><span className="duo179-kit-piece" data-entry-kit-code={p.code} key={p.code+":"+i} role="img" aria-label={itemName(p.code)} title={itemName(p.code)}><Goods code={p.code}/></span>)}</>:<small>Без снаряжения</small>}
+  {leshy&&<div className="duo179-kit" aria-label={h.renderKit?"Текущая экипировка, отдельно от облика":"Экипировка при входе в бой, отдельно от облика"}>
+    {pieces.length?<><small className="duo179-kit-label">{h.renderKit?"Комплект":"При входе"}</small>{pieces.map((p,i)=><span className="duo179-kit-piece" data-entry-kit-code={p.code} key={p.code+":"+i} role="img" aria-label={itemName(p.code)} title={itemName(p.code)+(h.renderKit?` · прочность ${p.condition}`:"")}><Goods code={p.code}/></span>)}</>:<small>Без снаряжения</small>}
   </div>}
  </div>;
 }

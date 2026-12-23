@@ -20,6 +20,7 @@ import {openGearPrep160} from "../ui/gearPrepIntent160";
 import {DecisionResult163} from "../ui/DecisionResult163";
 import {Battle098,ridgePulses098,type Pulse098} from "../combat061/Battle098";
 import {RidgeHero126} from "../combat061/RidgeHero126";
+import {HeroRig179d,rigModel179d,type Hero179dCue,type Hero179dKit} from "../combat061/hero179d";
 import {HeroBody179,canonicalHero179,useHeroBodies179} from "../combat061/HeroBody179";
 import {leshyComposition179} from "../combat061/leshyComposition179";
 import {outfit118} from "../combat061/equipment118";
@@ -49,7 +50,7 @@ type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string;chap
 
 // A saved exact neutral/reference appearance is not an animated fitted
 // wardrobe. The existing detailed equipment panel remains authoritative.
-function LeshyFallback179({identity,name,down,rooted}:{identity:HeroIdentity;name:string;down:boolean;rooted:boolean}){
+function LeshyFallback179({identity,name,down,rooted,kit,heroCue,light}:{identity:HeroIdentity;name:string;down:boolean;rooted:boolean;kit?:Hero179dKit;heroCue?:Hero179dCue;light:boolean}){
  const host=useRef<HTMLDivElement>(null),[size,setSize]=useState({w:0,h:0});
  const bodies=useHeroBodies179(true),preset=canonicalHero179(identity.model,identity.preset);
  useLayoutEffect(()=>{
@@ -60,8 +61,12 @@ function LeshyFallback179({identity,name,down,rooted}:{identity:HeroIdentity;nam
  },[]);
  const layout=leshyComposition179(size.w,size.h);
  return <div ref={host} className="leshy179-solo-body" data-leshy-hero-height={layout.heroHeight.toFixed(2)} data-leshy-floor={layout.floor.toFixed(2)}>
-  {size.w>0&&size.h>0&&<HeroBody179 model={identity.model} preset={identity.preset} name={name} spec={preset?bodies?.[preset]:undefined}
-    left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} down={down} rooted={rooted}/>}
+  {size.w>0&&size.h>0&&(()=>{
+   const fallback=<HeroBody179 model={identity.model} preset={identity.preset} name={name} spec={preset?bodies?.[preset]:undefined}
+     left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} down={down} rooted={rooted}/>;
+   return leshyArt179&&rigModel179d(identity.model,identity.preset)?<HeroRig179d model={identity.model} preset={identity.preset} name={name}
+      kit={kit??{}} left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} cue={heroCue} light={light} facing={1} fallback={fallback}/>:fallback;
+   })()}
  </div>;
 }
 
@@ -87,6 +92,12 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const [leshyCue,setLeshyCue]=useState<LeshyCue179>();
  const [leshyPainted,markLeshyPainted]=useState(false);
  const [impactRevision,setImpactRevision]=useState(-1);
+ const [heroCue,setHeroCue]=useState<Hero179dCue>();
+ const pendingHeroImpact=useRef<Hero179dCue>();
+ const onLeshyImpact=useCallback((rev:number)=>{
+  setImpactRevision(rev);
+  if(pendingHeroImpact.current?.revision===rev){setHeroCue(pendingHeroImpact.current);pendingHeroImpact.current=undefined;}
+ },[]);
  const light=useLightCombat138();
  const [move,setMove]=useState<{revision:number;action:string;pulses:Pulse098[]}>();
  const [final,setFinal]=useState<{revision:number;battle:GraveBattle173;result:"victory"|"defeat"}>();
@@ -102,13 +113,13 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const timeout=window.setTimeout(()=>controller.abort(),12000);
   try{
    const next=await request<Grave173>(endpoint,token,undefined,controller.signal);
-   if(alive.current&&!controller.signal.aborted&&!lock.current){install(next);setMove(undefined);setCue(undefined);setLeshyCue(undefined);setFinal(undefined);setError("");}
+   if(alive.current&&!controller.signal.aborted&&!lock.current){install(next);setMove(undefined);setCue(undefined);setLeshyCue(undefined);setHeroCue(undefined);pendingHeroImpact.current=undefined;setFinal(undefined);setError("");}
   }catch(e){if(alive.current&&work.current===controller&&!lock.current&&isForeground136())setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
   finally{clearTimeout(timeout);if(work.current===controller)work.current=undefined;}
  },[token,endpoint]);
  useEffect(()=>{
   alive.current=true;void refresh();
-  const resume=()=>{if(isForeground136())void refresh();else if(!lock.current)work.current?.abort();};
+  const resume=()=>{if(isForeground136())void refresh();else {pendingHeroImpact.current=undefined;setHeroCue(undefined);if(!lock.current)work.current?.abort();}};
   const dispose=subscribeForeground136(resume);window.addEventListener("online",resume);if(leshy)window.addEventListener("shron:duo157-finish",resume);
   return()=>{alive.current=false;work.current?.abort();work.current=undefined;dispose();window.removeEventListener("online",resume);if(leshy)window.removeEventListener("shron:duo157-finish",resume);};
  },[refresh,leshy]);
@@ -119,9 +130,9 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  },[modal,state?.away,refresh]);
  useEffect(()=>{
   if(!final)return;
-  const timer=window.setTimeout(()=>setFinal(undefined),borderVictoryHold134);
+  const timer=window.setTimeout(()=>setFinal(undefined),leshy&&leshyArt179?2800:borderVictoryHold134);
   return()=>clearTimeout(timer);
- },[final]);
+ },[final,leshy]);
  const fighting=!!state?.battle||!!final;
  const outside=!!state?.away;
  const location=inquiry&&state?.location&&Object.hasOwn(memoryRooms,state.location)?state.location:undefined;
@@ -146,14 +157,43 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
    let terminal: "victory"|"defeat"|"retreat"|undefined;
    if(state.battle&&!next.battle&&next.outcome)terminal=next.outcome.kind;
    const oldBattle=state.battle??undefined,newBattle=next.battle??undefined;
-   if(leshy)setLeshyCue(leshyCue179(oldBattle,newBattle,next.revision,confirmed,performance.now(),terminal,action));
+   if(leshy){
+    const bossCue=leshyCue179(oldBattle,newBattle,next.revision,confirmed,performance.now(),terminal,action);
+    setLeshyCue(bossCue);pendingHeroImpact.current=undefined;
+    if(bossCue&&oldBattle&&confirmed&&isForeground136()){
+     const oldKit=oldBattle.renderKit;
+     const shield=typeof oldKit?.shield?.condition==="number"&&oldKit.shield.condition>0;
+     const freeing=!!oldBattle.player.rooted&&!!newBattle&&!newBattle.player.rooted;
+     const pose:Hero179dCue["pose"]=freeing?"freeRoots":action==="attack"?"attack":action==="heavy"?"heavy":
+       action==="guard"||action==="cover"?(shield?"shieldGuard":"guard"):action==="dodge"?"dodge":
+       action==="flank"?"dodge":action==="lure"?"stepBack":["field_wrap","tonic"].includes(action)?"consume":"weight";
+     const resultPose:Hero179dCue["pose"]|undefined=terminal==="victory"?"victory":
+       terminal==="defeat"?(next.lifeOutcome153?.severity==="death"?"death":"defeat"):
+       bossCue.taken?(!!newBattle&&newBattle.player.hp*3<=newBattle.player.maxHp?"severeWound":"hurt"):
+       bossCue.rooted?"stagger":undefined;
+     // Native boss actor reports the actual enemy contact frame. The
+     // reaction is tied to that acknowledgement, not to a pending button.
+     const responseAt=bossCue.hit?(action==="heavy"?600:340):0;
+     const replyContact=(bossCue.intent==="leshy_root_grab"||bossCue.intent==="leshy_root_crush"?1350:
+       ["leshy_cleave","leshy_stomp","leshy_shatter","leshy_ravage"].includes(bossCue.intent??"")?1700:1050)/2.65;
+     const resultDelay=terminal==="victory"?(action==="heavy"?630:430):responseAt+replyContact;
+     // A terminal receipt must remain visible even if the renderer sheds its
+     // animation budget between this reply and the enemy's contact callback.
+     // The authored attack clock gives the same confirmed terminal contact.
+     const waitForContact=!!resultPose&&!terminal&&leshyPainted&&!light&&bossCue.intent!=="rest"&&bossCue.intent!=="leshy_support";
+     const timed=resultPose&&!waitForContact?{pose:resultPose,delayMs:resultDelay}:undefined;
+     setHeroCue({pose,revision:next.revision,reaction:timed});
+     if(waitForContact&&resultPose)pendingHeroImpact.current={pose:resultPose,revision:next.revision};
+    }else setHeroCue(undefined);
+   }
    else setCue(ridgeCue134(oldBattle,newBattle,next.revision,confirmed,performance.now(),terminal,action));
    if(confirmed&&oldBattle&&newBattle)setMove({revision:next.revision,action,pulses:ridgePulses098(chapterKey+":"+next.revision,oldBattle,newBattle)});
    else setMove(undefined);
-   if(confirmed&&oldBattle&&terminal==="victory"&&(isRidgeLive134(oldBattle.enemy.id)&&ridgeAtlasReady134(oldBattle.enemy.id)||leshy&&leshyPainted)){
+   if(confirmed&&oldBattle&&(terminal==="victory"&&(isRidgeLive134(oldBattle.enemy.id)&&ridgeAtlasReady134(oldBattle.enemy.id)||leshy&&leshyPainted)||
+      terminal==="defeat"&&leshy&&leshyArt179&&!!rigModel179d(oldBattle.hero?.model,oldBattle.hero?.preset))){
     // Preserve the actual last combat actor until its native fall animation
     // completes; no additional command or reward is produced.
-    setFinal({revision:next.revision,result:terminal,battle:{...oldBattle,status:"victory",enemy:{...oldBattle.enemy,hp:0},
+    setFinal({revision:next.revision,result:terminal,battle:{...oldBattle,status:terminal,enemy:{...oldBattle.enemy,hp:terminal==="victory"?0:oldBattle.enemy.hp},
       player:{...oldBattle.player,...(next.vitals?{hp:next.vitals.hp,stamina:next.vitals.stamina}:{})}}});
    }else setFinal(undefined);
    install(next);
@@ -173,7 +213,8 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   // plate has simple footwear; unsupported fitted body armour keeps the exact
   // saved avatar instead of displaying a different outfit or generic silhouette.
   const kit=battle.renderKit;
-  const look=kit&&(!leshy||canonicalHero179(identity.model,identity.preset)==="preset_f_scout_0")?
+  const newRig=leshy&&leshyArt179&&!!rigModel179d(identity.model,identity.preset);
+ const look=!newRig&&kit&&(!leshy||canonicalHero179(identity.model,identity.preset)==="preset_f_scout_0")?
     outfit118(identity,{loadout:leshy?kit:{...kit,armor:kit.armor?.filter(a=>a.code!=="bast_lapti")},player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}}):null;
   const wornGear=kit?[...new Map([kit.weapon,kit.shield,...(kit.armor??[])].flatMap(piece=>piece?[[piece.code,piece] as const]:[])).values()]:undefined;
   const presets=identity.model==="female"?["preset_f_scout_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_leatherworker_0"]:["preset_m_hunter_0","preset_m_fisherman_0","preset_m_guardsman_0","preset_m_wanderer_0"];
@@ -182,11 +223,12 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
    <Battle098 backdrop={<div className="grave173-world">
     <img className="grave173-background" src={contentAsset147(shrineArt??background)} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
     <div className={leshy?"leshy179-fighters":"grave173-fighters"}>
-    {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onImpact={setImpactRevision}/></Suspense>)
+    {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onImpact={onLeshyImpact}/></Suspense>)
       :<RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>}
     <RidgeHero126 allowMale leshyStage={leshy} look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?(impactRevision??-1):undefined}
      reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
-     fallback={leshy?<LeshyFallback179 identity={identity} name={viewer?.name??"Герой"} down={final?.result==="defeat"} rooted={!!battle.player.rooted}/>:<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
+     fallback={leshy?<LeshyFallback179 identity={identity} name={viewer?.name??"Герой"} down={final?.result==="defeat"} rooted={!!battle.player.rooted}
+       kit={kit?{weapon:kit.weapon,shield:kit.shield}:undefined} heroCue={heroCue?.revision===state.revision?heroCue:undefined} light={light}/>:<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
     </div>
    </div>} region={chapterTitle} enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
    phase={leshy?battle.enemy.phase?.label:undefined} wornGear={leshy?wornGear:undefined} details={<>{state.knowledge&&<p>{state.knowledge}</p>}{leshy&&(!look||light)&&<p>Показан сохранённый облик героя. Фактическое снаряжение указано ниже.</p>}</>}

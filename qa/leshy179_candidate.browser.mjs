@@ -25,7 +25,7 @@ try {
    await ctx.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.fulfill({body:''}));
    await ctx.addInitScript(data=>{Object.defineProperty(window,'Telegram',{configurable:true,get:()=>({WebApp:{initData:data,platform:'ios',ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}}}),set(){}})},init.toString());
    const page=await ctx.newPage();page.setDefaultTimeout(20000);const errors=[],art=[];
-   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if((r.url().includes('/assets/live179/')||r.url().includes('/hero179c/')))art.push(r.url())});
+   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if((r.url().includes('/assets/live179/')||r.url().includes('/hero179c/')||r.url().includes('/hero179d/')))art.push(r.url())});
    await page.goto(origin+'/');
    const snap=await get('/v030/snapshot'),goal=snap.campaign171.goal;
    assert.equal(goal.kind,'leshy179');

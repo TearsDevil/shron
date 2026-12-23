@@ -4,7 +4,7 @@ import {isForeground136} from "../lifecycle/foreground136";
 
 export type CoopAction = "accept"|"decline"|"cancel"|"attack"|"defend"|"cover"|"distract"|"aid"|"free"|"retreat";
 type Piece={code:string;condition:number;slot?:string};
-export type Hero = {id:string;name:string;hp:number;maxHp:number;stamina:number;maxStamina:number;down:boolean;defeated:boolean;retreated:boolean;rooted?:boolean;opening?:boolean;art?:{preset?:string;model?:string;weapon?:Piece|null;shield?:Piece|null;armor?:Piece[]}};
+export type Hero = {id:string;name:string;hp:number;maxHp:number;stamina:number;maxStamina:number;down:boolean;defeated:boolean;retreated:boolean;rooted?:boolean;opening?:boolean;renderKit?:{weapon?:Piece|null;shield?:Piece|null;armor?:Piece[]};art?:{preset?:string;model?:string;weapon?:Piece|null;shield?:Piece|null;armor?:Piece[]}};
 export type CoopSession = {
  id:string;status:"invited"|"active"|"victory"|"defeat"|"retreated"|"expired"|"declined"|"cancelled";
  round:number;foe:string;name:string;enemyHp:number;enemyMaxHp:number;phase:number;intent:string;intentLabel?:string;phaseLabel?:string;heroIndex:number;

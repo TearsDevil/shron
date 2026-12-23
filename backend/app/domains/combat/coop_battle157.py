@@ -134,6 +134,21 @@ async def peers(db, char):
             and not await busy(db, other.id)
             and await coop_mire157.eligible(db, other.id) == own]
 
+def leshy_render_kit179d(actor):
+    """Read-only gear shown at the confirmed turn, never entry wear as current.
+
+    Old/non-versioned checkpoints cannot attest current condition. Return no
+    fitted props in that case; the existing entry art is still the identity
+    and separately labelled kit. Do not persist this derived view.
+    """
+    from app.domains.combat import duo157, gear_062
+    snapshot = duo157.equipment_condition(actor)
+    if snapshot is None:
+        return None
+    shown = gear_062.show(actor["gearKit"], snapshot, boss166=True)
+    return {key: shown[key] for key in ("weapon", "shield", "armor")}
+
+
 async def present(db, char, row, *, include_peers=False):
     from app.domains.combat import duo157
     envelope = {"enabled": True, "session": None, "peers": []}
@@ -152,6 +167,7 @@ async def present(db, char, row, *, include_peers=False):
                     "down", "defeated", "retreated", "art") if key in a}
         if row["foe"]==leshy.ID and "rooted" in a:
             public.update(rooted=bool(a["rooted"]),opening=bool(a.get("opening")))
+            public["renderKit"] = leshy_render_kit179d(a)
         heroes.append({"id": str(both[i]), **public})
     events = [{k: e[k] for k in ("type", "actor", "target", "value", "action", "source",
                   "amount", "hp", "phase", "splash") if k in e} for e in battle.get("events", [])[-20:]]

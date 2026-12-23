@@ -7,6 +7,7 @@ import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {subscribeForeground136,isForeground136} from "../lifecycle/foreground136";
 import {buildLiving117,paintLiving117} from "../combat061/living117";
 import {leshyArt179,leshyProfile179,leshyReply179,leshyRate179,freshLeshyRound179} from "../combat061/leshy179";
+import {rigModel179d} from "../combat061/hero179d";
 import {leshyComposition179} from "../combat061/leshyComposition179";
 import {gateRate140,phase140,type GateClip140} from "../combat061/gatekeeper140";
 import {outfit118,loadWardrobe118,loadProps118,paint118} from "../combat061/equipment118";
@@ -43,6 +44,7 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   // the real weapon/shield and no incompatible fitted body/boots. Generic
   // male D6 is not registered to a saved profession identity. Full kits
   // and any other appearance use the exact static body/reference instead.
+  if(leshy&&leshyArt179&&rigModel179d(h.art?.model,h.art?.preset))return null; // 179D canvas owns this exact identity; no duplicate 126 textures.
   const exactScout=h.art?.model==="female"&&h.art.preset==="preset_f_scout_0";
   const look=leshy&&!exactScout?null:lookFor(h);if(!look)return null;
   const [wardrobe,props]=await Promise.all([loadWardrobe118(p,load,look),loadProps118(look,load)]);
