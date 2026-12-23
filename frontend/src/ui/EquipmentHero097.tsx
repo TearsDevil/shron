@@ -13,6 +13,11 @@ const portraits:Record<string,{asset:string;gender:"FEMALE"|"MALE"}>={
  preset_f_scout_0:{asset:"portrait_f_scout",gender:"FEMALE"},
 };
 
+export function savedPortrait097(preset?:string,gender?:"FEMALE"|"MALE"){
+ const saved=preset&&Object.hasOwn(portraits,preset)?portraits[preset]:null;
+ return saved&&(!gender||saved.gender===gender)?"/assets/0.3.0/portraits/"+saved.asset+".png":undefined;
+}
+
 export function EquipmentHero097({preset,gender,silhouette}:{preset?:string;gender?:"FEMALE"|"MALE";silhouette?:string|null}){
  const [failed,setFailed]=useState(false);
  const [fallbackFailed,failFallback]=useState(false);

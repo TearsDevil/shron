@@ -61,3 +61,16 @@
 .travel094 .travel163-known-points{margin:4px 0;border:1px solid #9a7d4d80;border-radius:6px;background:#211e16e8}
 .travel094 .travel163-known-points>summary{min-height:44px;padding:8px;box-sizing:border-box;display:flex;align-items:center;color:#eddebc;cursor:pointer;font:700 13px/1.2 Georgia,serif}
 .travel094 .travel163-known-points>.travel094-actions{padding:4px}
+
+/* A missing image is a readable label, not a blank/anonymous square.
+   Existing goods names remain hidden only while an actual icon exists. */
+.world079 .world163-resource-icons li:not(:has(img:not([hidden]))){width:auto;min-width:44px;max-width:122px}
+.world079 .world163-resource-icons li:not(:has(img:not([hidden])))>button{width:auto;max-width:122px;padding:4px 7px}
+.world079 .world163-resource-icons li:not(:has(img:not([hidden]))) .goods{width:auto;height:auto}
+.world079 .world163-resource-icons li:not(:has(img:not([hidden]))) .goods .socket{display:none}
+.world079 .world163-resource-icons li:not(:has(img:not([hidden]))) .goods-label{position:static;clip-path:none;width:auto;height:auto;max-width:106px;white-space:normal;overflow-wrap:normal;font:600 12px/1.12 Georgia,serif;text-align:center;color:#f5e3b9}
+.world163-material-card .world163-material-heading{position:sticky;top:-7px;z-index:2;background:#35291d;padding-block:4px}
+.world163-material-card .world163-material-heading .ui096-heading-art:has(.goods:not(:has(img:not([hidden])))){display:none}
+
+.world163-material-card .world179ux-recipes>summary{min-height:44px;display:flex;align-items:center;color:#e8c98d;cursor:pointer;font:700 14px/1.2 Georgia,serif}
+.world163-material-rarity{font-size:13px;color:#e6c991}

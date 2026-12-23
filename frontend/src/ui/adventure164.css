@@ -10,7 +10,7 @@
 .travel094[data-adventure164]{grid-template-rows:auto minmax(110px,1fr) minmax(0,auto)}
 .travel094[data-adventure164] .travel094-deck{
  max-height:min(49dvh,430px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
- touch-action:pan-y;align-content:start;scroll-padding-block:4px;min-width:0
+ touch-action:pan-y;align-content:start;scroll-padding-block:4px;min-width:0;scrollbar-width:thin
 }
 .hearth .journey-scene.travel094[data-adventure164] .travel094-actions{
  max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch
@@ -26,14 +26,13 @@
 .travel094[data-adventure164] .travel094-action small>span{min-width:0;overflow-wrap:anywhere}
 .travel094[data-adventure164] .event095-story{min-width:0;align-items:end}
 .travel094[data-adventure164] .event095-story h2{overflow-wrap:anywhere}
-.travel094[data-adventure164] .decision163-scroll{max-height:min(19dvh,146px)}
+.travel094[data-adventure164] .decision163-scroll{max-height:clamp(60px,13dvh,100px)}
 .travel094[data-adventure164] .travel094-exits{justify-content:end}
 .travel094[data-adventure164] .travel094-exits button.travel094-action[data-travel094-action="retreat"]{flex:none}
 @media(max-width:350px){
  .hearth .journey-scene.travel094[data-adventure164] .travel094-actions{grid-template-columns:minmax(0,1fr)}
  .travel094[data-adventure164]{grid-template-rows:auto minmax(110px,1fr) minmax(0,auto)}
  .travel094[data-adventure164] .travel094-deck{max-height:min(52dvh,325px)}
- .travel094[data-adventure164] .decision163-scroll{max-height:9dvh}
  .hearth .travel094[data-adventure164] .event095-story>div>p{-webkit-line-clamp:2}
  .travel164-chapter{font-size:12px!important}
 }

@@ -609,7 +609,7 @@ try {
   await travelMap(page.locator(".home .map"));
   await choose("Чернолесье");
   await mapAction("depart-road").click();
-  await page.getByText(/Идти · Чернолесье/).click();
+  await page.locator('.travel094 [data-journey-action="path"]').filter({hasText:"Чернолесье"}).click();
   await page.getByRole("button",{name:"Отступить",exact:true}).waitFor();
   await page.locator(".trip-progress").waitFor();
   const tripGear=page.getByRole("dialog",{name:"Снаряжение и припасы",exact:true});
@@ -630,7 +630,8 @@ try {
   const retreatReceipt=page.locator("[data-decision-result163]");
   await retreatReceipt.locator(".decision163-text").filter({hasText:/Ты оставил опасное место позади/}).waitFor();
   await retreatReceipt.getByRole("button",{name:"Прочитать итог полностью"}).click();
-  await page.getByRole("dialog",{name:"Полный итог решения"}).getByText(/Выбор: Отступить/).waitFor();
+  const retreatChoice=page.getByRole("dialog",{name:"Полный итог решения"}).locator(".decision163-choice");
+  await retreatChoice.waitFor();assert.equal((await retreatChoice.textContent()).trim(),"Отступить");
   await page.getByRole("button",{name:"Закрыть итог решения"}).click();
   await page.getByRole("button",{name:"Вернуться домой",exact:true}).click();
   await returnDialog.waitFor();

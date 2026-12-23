@@ -79,13 +79,13 @@ def after_trip(raw, edge):
         flags.add(flag)
         raw.get("pending", {}).pop(flag, None)
         result = effect["consequences"]
-        notes.append(effect["name"])
+        notes.append(effect["description"])
         if "extra_cost" in result:
             raw["fever"] = result["extra_cost"]
-            notes.append("Следующий поход · расход сил +25%")
+            # The authored effect description already explains this consequence.
         if "threat" in result:
             raw["alarm"] = result["threat"]
-            notes.append("На погосте опаснее до следующего возвращения оттуда")
+            # The authored effect description already explains this consequence.
         if "npc_trust_delta" in result:
             delta = result["npc_trust_delta"]["delta"]
             if raw.get("version") == "0.3.0" and "narrative" in raw:
@@ -359,12 +359,15 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         raw["journeys"] = raw.get("journeys", 0) + 1
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
     notes = after_trip(raw, edge) if edge["visited"] else []
+    consequences = list(notes)
     title = areas[edge["area"]]
     roads_before = raw.get("road_count", 0)
     if "region" in edge:
         from app.domains.world import expedition
         title = expedition.regions[edge["region"]]["name"]
-        notes += expedition.settle(char,raw,edge,defeated)
+        road_notes = expedition.settle(char,raw,edge,defeated)
+        notes += road_notes
+        consequences.extend(note for note in road_notes if note != "Маршрут пройден")
         if edge.get("mire"):
             from app.domains.world import mire060
             notes.append(mire060.settle(char, raw, edge, defeated, mire_house))
@@ -380,6 +383,7 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         **({"lifeOutcome153": consequence} if consequence else {}),
         **({"battleOutcome153": edge["battleOutcome153"]} if edge.get("battleOutcome153") else {}),
         "credited": raw.get("road_count", 0) > roads_before,
+        **({"consequences179": consequences} if consequences else {}),
         "journey": {
             "visited": len(edge["visited"]),
             **({k: edge[k] for k in ("solved", "limit")} if "region" in edge and not edge.get("mire") else {}),
@@ -562,11 +566,11 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     context = receipts.locate(public_before if public_before is not None else present(char, edge), action) if edge else None
     selected_items = await inventory(db, char) if context else None
     before_result = receipts.capture(char, edge, selected_items) if context else None
-    old_notice = edge.get("notice") if edge else None
     spark_before = sparks153.public(raw, now=life153.now())["sparks"] if context and action.startswith(adventure164.PREFIX) and life153.enabled() else None
     if edge:
         edge.pop(receipts.KEY, None)
         edge.pop(receipts.PROSE, None)
+        edge["notice"] = ""  # text belongs only to this accepted command
         edge.pop(traits169.NOTICE, None)
         edge.pop("trait169_loot",None)
     if edge and action in legacy155.ACTIONS and edge.get(legacy155.KEY):
@@ -714,7 +718,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             current_notice = edge.get("notice") or ""
             secret = edge.get("roadSecretScene131") or {}
             text = secret.get("feedback") if action.startswith("secret131:") and secret.get("feedback") else (
-                current_notice if current_notice != old_notice else "")
+                current_notice)
         result = receipts.create(raw.get("revision",0)+1, context, before_result, after_result,
                                  text=text, omit_inventory_gains=returned)
         if result:

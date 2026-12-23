@@ -3,11 +3,16 @@
 .voices072-trigger img{flex:none;object-fit:contain;pointer-events:none}
 .elder-interact span.voices073-npc-marker{background:transparent url(/assets/073/voices/npc-marker.webp) center/100% 100% no-repeat;border:0;color:#3a2113;text-shadow:0 1px #ffdf98;font-weight:bold;padding:5px 9px 11px;min-width:66px}
 .voices072-dialog{position:fixed;inset:auto max(6px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));margin:0 auto;padding:0;max-width:none;width:auto;max-height:min(83dvh,690px);border:0;color:#f5e0b8;background:none;font:16px/1.38 Georgia,serif;overscroll-behavior:contain}
-.voices072-dialog::backdrop{background:linear-gradient(#130d0870,#130d08d4)}
+.voices072-dialog::backdrop{background:linear-gradient(#130d0820,#130d0860)}
 .voices072-sheet{display:flex;flex-direction:column;max-height:inherit;width:min(100%,510px);margin:0 auto;position:relative;padding-inline:3px}
 .voices072-hero{position:relative;isolation:isolate;height:clamp(100px,24dvh,196px);flex:none;display:flex;align-items:end}
 .voices072-hero img{position:absolute;right:8%;width:66%;height:120%;bottom:-25%;object-fit:contain;object-position:center top;mask-image:linear-gradient(#000 76%,transparent 99%);pointer-events:none}
-.voices072-hero .voices072-sigil{position:absolute;right:13%;bottom:10%;color:#dcb67b77;font-size:78px;line-height:1;pointer-events:none}
+/* The originating panel is absent visually and from input while the native
+   voice conversation owns the only modal top layer. */
+[data-voice-suspended="true"]{display:none!important}
+.voices072-hero[data-no-portrait]{height:60px}
+.voices072-hero[data-player-speaking] img{right:7%;object-position:center top}
+.voices072-hero [data-voice-portrait="gatekeeper"]{height:110%;bottom:-12%;object-position:center 25%}
 .voices072-nameplate{position:relative;z-index:2;margin:0 0 -11px 12px;min-height:40px;max-width:min(66%,245px);min-width:min(145px,55%);padding:11px 28px 8px;background:url(/assets/073/voices/nameplate.webp) center/100% 100% no-repeat;color:#fff1d2;text-shadow:0 2px 2px #1d1008;font-weight:bold;font-size:clamp(15px,4vw,19px);text-align:center;overflow-wrap:anywhere}
 .voices072-dialog button{font:inherit;min-width:44px;min-height:44px;color:#fff0cf;border:1px solid #986d40;border-radius:8px;background:#3d291d;cursor:pointer;overflow-wrap:anywhere}
 .voices072-dialog button:disabled{opacity:.66}
@@ -41,3 +46,5 @@
 @media(max-height:635px){
   [data-resident-dialog] .voices072-actions button{font-size:.875rem;line-height:1.13}
 }
+
+@media(max-height:635px){.voices072-hero[data-no-portrait]{height:60px}}

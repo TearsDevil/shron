@@ -18,6 +18,8 @@ def locate(public, action):
     selected = next((c for c in event.get("choices", []) if c["id"] == action), None)
     if selected:
         return dict(title=title, choice=selected["label"], eventId=event.get("id"), category="event")
+    if action == "strike" and public.get("enemy"):
+        return dict(title=title, choice="Ударить", category="event")
     if action == "retreat" and (event or public.get("enemy")):
         return dict(title=title, choice="Отступить", eventId=event.get("id"), category="event")
     if action in ("camp", "mend"):
@@ -63,7 +65,8 @@ def capture(char, state, items, *, hp=None):
         if not row.quantity or row.quantity<=0:
             continue
         code = row.template_code
-        name = (getattr(row,"genetics",None) or {}).get("custom_name") or materials.get(code,{}).get("name") or code
+        genetics = getattr(row,"genetics",None) or {}
+        name = genetics.get("custom_name") or genetics.get("name") or materials.get(code,{}).get("name") or code
         counts[code] += row.quantity
         inventory[code] = (name, counts[code])
         if row.equipped_slot and row.max_durability > 0 and row.id is not None:
@@ -122,7 +125,7 @@ def fallback_prose(deltas):
     if any_kind("gear",lambda n:n>0):lines.append("Часть прочности снаряжения восстановлена.")
     if any_kind("xp",lambda n:n>0):lines.append("Действие дало практический опыт.")
     if not lines and any_kind("stamina",lambda n:n<0):lines.append("На это ушли силы.")
-    return " ".join(lines) or "Решение принято."
+    return " ".join(lines) or "Удалось продолжить путь без дополнительных потерь и находок."
 
 def create(revision, context, before, after, text="", *, scope="road", omit_inventory_gains=False):
     if not context:
@@ -133,7 +136,7 @@ def create(revision, context, before, after, text="", *, scope="road", omit_inve
     # Remove only legacy technical notice fragments paired with measured changes.
     # Authored paragraphs remain intact. A legacy notice may mix prose and numbers.
     text = (text or "").strip()
-    if " · " in text or re.fullmatch(r"(?:Рана|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+", text, re.IGNORECASE):
+    if " · " in text or re.fullmatch(r"(?:Рана|Ранение|Здоровье|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+", text, re.IGNORECASE):
         parts=text.split(" · ")
         cleaned=[]
         i=0
@@ -141,7 +144,7 @@ def create(revision, context, before, after, text="", *, scope="road", omit_inve
             part=parts[i].strip()
             if part.casefold() in {"утеряно","потеряно сырья"} and i+1<len(parts) and parts[i+1].isdigit():
                 i+=2;continue
-            if re.fullmatch(r"(?:Рана|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+",part,re.IGNORECASE):
+            if re.fullmatch(r"(?:Рана|Ранение|Здоровье|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+",part,re.IGNORECASE):
                 i+=1;continue
             if any(row["name"]==part.rsplit(" ",1)[0] and re.search(r"[+−-]\d+$",part) for row in delta):
                 i+=1;continue

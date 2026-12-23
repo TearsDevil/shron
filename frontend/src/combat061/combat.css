@@ -244,3 +244,17 @@ body.combat-demo{margin:0;background:#111510}
 /* Story Gatekeeper art includes both feet and the whole weapon. */
 .prep-landmark[data-full-boss] img{inset:5px 5px 5px auto;width:46%;height:calc(100% - 10px);object-position:center bottom}
 .prep-landmark[data-full-boss]>div{max-width:57%}
+
+/* Approved 065 travel/recovery pictograms on preparation controls. */
+.prep-mark svg,.prep-mark .trail157a-art,.prep-footer .combat-start .trail157a-art,.prep-footer .combat-start svg{display:inline-block;width:25px;height:25px;object-fit:contain;vertical-align:middle}
+.prep-kit .prep-attributes,.prep-supply small,.prep-worn small{font-size:12px;line-height:1.28}
+.prep-worn span:not(.prep-mark){font-size:11px;line-height:1.2}
+
+.prep-hero[data-portrait]{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #977749;background:#241912}
+.prep-mark .goods-label{display:none!important}
+.prep-mark .goods{display:grid!important;place-items:center;width:27px;height:27px;position:relative}
+.prep-mark .goods .socket,.prep-mark .goods .atlas-cell{width:26px;height:26px;min-width:0;max-width:none;display:block!important;position:relative;overflow:hidden}
+.prep-mark .goods .socket>img{width:25px;height:25px}
+.prep-mark .goods .atlas-cell img{position:absolute;width:400%;height:auto;max-width:none}
+.prep-mark:has(.goods img:not([hidden]))>.prep179ux-icon-fallback{display:none!important}
+.prep-mark .goods:not(:has(img:not([hidden]))){display:none!important}

@@ -172,7 +172,7 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
        {foundHuntTrophy&&<div className="b084-trophy" data-hunt-trophy="owned">
         <HuntTrophyMark key={foundHuntTrophy.code} code={foundHuntTrophy.code} name={foundHuntTrophy.name}/><span>×{foundHuntTrophy.owned}</span>
        </div>}
-       {page.trophy?.owned&&<div className="b084-trophy" data-owned="true"><Goods code={page.trophy.code} name={page.trophy.name}/><span>{page.trophy.name}</span></div>}
+       {page.trophy?.owned&&<div className="b084-trophy" data-owned="true"><Goods code={page.trophy.code} name={page.trophy.name}/></div>}
       </section>}
       {page.hunt&&<HuntProgress hunt={page.hunt} guide={page.guide} lore={lore} foundTrophy={!!foundHuntTrophy}/>}</>:
       <p className="b097-unwritten">Лист пока пуст. Запись появится после знакомства с обитателем.</p>}

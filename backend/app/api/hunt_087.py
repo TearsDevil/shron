@@ -196,10 +196,12 @@ def begin_combat(char, saved, items, approach, result):
         max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items, gear160=saved.get("gear160") is True, trait169=saved.get("trait169") is True),
         ridge_kit=kit, style=worn(items,gear160=saved.get("gear160") is True)[0], condition=max(0, weapon.durability) if weapon else 0,
         seed=saved["roll"])
+    injury = max(0, char.hp - battle["hp"])
     char.hp = battle["hp"]
     char.stamina = battle["stamina"]
     saved.update(status="active", battle=battle, note={
-        "forced":"След вывел прямо к противнику. Внезапный удар отнял до 4 здоровья.",
+        "forced": "След вывел прямо к противнику. " +
+                  (f"Он успел нанести удар. Потеряно здоровья: {injury}." if injury else "Удалось избежать ранения."),
         "ambush":"Ты занял удобную позицию перед первым обменом ударами.",
         "contact":"След привёл к противнику.",
     }[result])

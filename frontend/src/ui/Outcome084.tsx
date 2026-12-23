@@ -78,7 +78,7 @@ export function OutcomeLoot084({items}:{items:readonly {code:string;name:string;
  const rows=items.filter(item=>item.quantity>0);
  return rows.length>0&&<section className="outcome084-loot" aria-label="Добыча">
    <h3>Добыча</h3><ul>{rows.map(item=><li key={item.variant??item.code}>
-    <Goods code={item.code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code} variant={item.variant}/> <b>×{item.quantity}</b><GameRarity code={displayRarity(item)}/><RareReveal169 rarity={displayRarity(item)}/><TraitCard169 trait={item.trait169} heading="Свойство находки"/>
+    <Goods code={item.code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code} variant={item.variant}/> <b>×{item.quantity}</b>{displayRarity(item)!=="COMMON"&&<GameRarity code={displayRarity(item)}/>}<RareReveal169 rarity={displayRarity(item)}/><TraitCard169 trait={item.trait169} heading="Свойство находки"/>
    </li>)}</ul>
  </section>;
 }

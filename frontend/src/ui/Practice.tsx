@@ -176,7 +176,6 @@ export function ItemInfo({item,items}:{item:InventoryItem;items:InventoryItem[]}
   }
   return <div className="comparison"><small>{!item.genetics.stats&&r.slot?"По рецепту · ":""}{measures(item.genetics.stats||r.stats)}</small>
     {worn && <Compare worn={worn} next={item}/>} 
-    {r.slot && item.durability<item.max_durability && <small>Починка · {r.cost.join(" + ")}</small>}
     {item.category==="CONSUMABLE" && <GameButton disabled={busy} tone="primary" className="iron-btn" onClick={consume}>Использовать</GameButton>}
   </div>
 }

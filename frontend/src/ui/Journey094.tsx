@@ -1,7 +1,7 @@
 import type {Trait169} from "../types/game";
 import {TraitCard169,RareReveal169} from "./Trait169";
 import {contentAsset147} from "../art/contentAssets147";
-import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163";
+import {DecisionEffectIcon,DecisionResult163,type DecisionDelta163,type DecisionResult163Data} from "./DecisionResult163";
 import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
@@ -83,7 +83,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const showReceiptArt165=!!resultArt165&&!outcomeArt165&&resultArt165.src!==activeArt165?.src;
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
  useLayoutEffect(()=>{if(adventure&&adventureDeck.current)adventureDeck.current.scrollTop=0;},[adventure?.stage,sceneKey]);
- const [result,setResult]=useState<{revision:number;sceneKey:string;changes:string[];found:FoundItem[]}>();
+ const [result,setResult]=useState<{revision:number;sceneKey:string;changes:DecisionDelta163[];found:FoundItem[]}>();
  const currentResult=result?.revision===revision&&result.sceneKey===sceneKey?result:undefined;
  const changes=e.decisionResult163?[]:currentResult?.changes??[], found=e.decisionResult163?[]:currentResult?.found??[];
  const previous=useRef<{e:JourneyEdge;revision:number}>();
@@ -92,14 +92,14 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    previous.current={e,revision};
    if(!old||revision===old.revision)return;
    if(revision!==old.revision+1){setResult(undefined);return;}
-   const deltas:string[]=[];
-   if(e.hp!==old.e.hp)deltas.push("Здоровье "+(e.hp>old.e.hp?"+":"−")+Math.abs(e.hp-old.e.hp));
-   if(e.energy!==old.e.energy)deltas.push("Силы "+(e.energy>old.e.energy?"+":"−")+Math.abs(e.energy-old.e.energy));
+   const deltas:DecisionDelta163[]=[];
+   if(e.hp!==old.e.hp)deltas.push({kind:"hp",name:"Здоровье",before:old.e.hp,after:e.hp,delta:e.hp-old.e.hp});
+   if(e.energy!==old.e.energy)deltas.push({kind:"stamina",name:"Силы",before:old.e.energy,after:e.energy,delta:e.energy-old.e.energy});
    // Match gear only when identity is unambiguous in both snapshots.
    for(const g of e.gear??[]){
      const match=(old.e.gear??[]).filter(p=>p.name===g.name&&p.maximum===g.maximum);
      if(match.length===1&&e.gear?.filter(p=>p.name===g.name).length===1&&match[0].now>g.now)
-       deltas.push((g.now===0?"Сломано: ":"Износ: ")+readable(g.name)+(g.now>0?" −"+(match[0].now-g.now):""));
+       deltas.push({kind:"gear",name:g.name,before:match[0].now,after:g.now,delta:g.now-match[0].now});
    }
    const gained:FoundItem[]=[];
    for(const [code,item] of Object.entries(e.bag)){
@@ -115,7 +115,15 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  },[drawer]);
  const progress=e.limit&&e.solved!==undefined&& !e.mire?{value:e.solved,max:e.limit}:undefined;
  const step=e.mire==="return"?2:e.mire==="pile"?1:e.mire==="approach"?0:undefined;
- const hazards=[e.sick?"Отравление":null,e.bleed?"Кровотечение":null,e.wounds?"Раны: "+e.wounds:null,e.curse?"Проклятие: "+e.curse:null].filter(Boolean);
+ // Do not repeat a newly reported status immediately below its receipt.
+ // Persisting hazards remain visible on subsequent steps.
+ const receiptHazards=new Set(e.decisionResult163?.changes.filter(row=>row.kind==="status"||row.kind==="wounds").map(row=>row.name)??[]);
+ const hazards:{kind:DecisionDelta163["kind"];name:string;value?:number}[]=[
+   ...(e.sick?[{kind:"status" as const,name:"Отравление"}]:[]),
+   ...(e.bleed?[{kind:"status" as const,name:"Кровотечение"}]:[]),
+   ...(e.wounds?[{kind:"wounds" as const,name:"Раны",value:e.wounds}]:[]),
+   ...(e.curse?[{kind:"status" as const,name:"Проклятие",value:e.curse}]:[]),
+ ].filter(h=>!receiptHazards.has(h.name));
  const loot=Object.entries(e.bag);
  const home=e.mire?"mire:return":"home";
  const homeLabel="Вернуться домой";
@@ -129,7 +137,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      <span className="travel094-medallion" aria-hidden="true"><TravelIcon name={icon}/></span>
      <span className="travel095-action-copy"><strong>{label}</strong>
        {(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
-         {cost>0&&<b aria-label={cost+" сил"}>{cost} сил</b>}
+         {cost>0&&<b className="travel094-energy-cost" aria-label={cost+" сил"}><DecisionEffectIcon kind="stamina" name="Силы"/>{cost}</b>}
          {entries.map(([code,qty])=><b key={code} className="travel095-cost-item"><Goods code={code}/> ×{qty}</b>)}
          {requirements?.map(tool=><b key={tool}>{tool}</b>)}
          {disabled&&<span>{readable(disabled)}</span>}
@@ -144,7 +152,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    {e.ambushChoices?.map(c=>action(c.id,c.label,c.mark,c.staminaCost,{},undefined,c.requirements))}
  </>:
    mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true,false,adventure?c.warning:undefined,adventure?c.risk:undefined)):
-   mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,"Идти · "+p.name,"road",e.step,{},undefined,undefined,true)):
+   mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,p.name,"road",e.step,{},undefined,undefined,true)):
    e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):
    places.map((id,i)=>action(id,labels[i],"road",3,{},e.visited.includes(id)?"Уже осмотрено":undefined,undefined,true)):null;
  const mapTitle="Карта текущего пути";
@@ -155,7 +163,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
     data-travel094-mode={mode} data-art165={activeArt165?"scene":outcomeArt165?"outcome":undefined} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
    <div className="travel094-hud">
-     <div><small>{!conditions&&e.phase?.toLowerCase()==="night"?"НОЧНАЯ ТРОПА":"ПУТЕШЕСТВИЕ"}{conditions&&<WorldBadge130 conditions={conditions} location="route"/>}</small><h2>{e.title||"Заросшая опушка"}</h2></div>
+     <div>{conditions?<WorldBadge130 conditions={conditions} location="route"/>:e.phase?.toLowerCase()==="night"&&<small>НОЧНАЯ ТРОПА</small>}<h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
        {onValleyMap&&<button type="button" className="travel094-bag" data-coop156-world-map onClick={onValleyMap} aria-label="Живая карта долины"><TravelIcon name="eye"/></button>}
        {onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
@@ -168,13 +176,13 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <SparksHud/>
        <div className="travel094-progress">{meter}</div>
      </div>
-     {adventure&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b>Сцена {adventure.stageNumber}</b>}</div>}
+     {adventure&&adventure.title!==e.event?.title&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b aria-label={"Сцена "+adventure.stageNumber}>{adventure.stageNumber}</b>}</div>}
      {(mode==="road"||mode==="return")&&campaign&&onCampaign?<Goal141 campaign={campaign} compact onDetails={onCampaign} onFollow={()=>{}}/>:
        !campaign&&!adventure&&goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
    <div className="travel094-view" key={sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
-       art165={activeArt165} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
+       art165={activeArt165} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title!==e.title?e.event.title:undefined} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {outcomeArt165&&<div className="art165-outcome"><AdventureArt165 key={outcomeArt165.src} art={outcomeArt165} fallback={artFallback165} title={e.decisionResult163?.title??"Итог событий"}/></div>}
@@ -198,11 +206,11 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
          <JourneyReading153 key={revision+"-"+sceneKey} result title="Итог события" text={readable(e.notice)}/>
        </div>:<span>{readable(e.notice)}</span>)}
        {!e.notice&&mode==="road"&&!e.paths?.length&&(e.road||e.exhausted)&&<span>{e.exhausted&&e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</span>}
-       {(changes.length>0||hazards.length>0)&&<small>{[...hazards,...changes].join(" · ")}</small>}
+       {!!hazards.length&&<ul className="travel094-hazards" aria-label="Действующие состояния">{hazards.map(h=><li key={h.name}><DecisionEffectIcon kind={h.kind} name={h.name}/><span>{h.name}{h.value!==undefined&&" "+h.value}</span></li>)}</ul>}
+       {!!changes.length&&<ul className="travel094-hazards" aria-label="Последствия предыдущего действия">{changes.map((row,i)=><li key={i}><DecisionEffectIcon {...row}/><span>{readable(row.name)} {row.delta>0?"+":"−"}{Math.abs(row.delta)}{row.kind==="gear"&&" ("+row.before+" → "+row.after+")"}</span></li>)}</ul>}
        {quip&&<small className="shron129-aside">«{quip}»</small>}
      </div>}
      <div className="travel095-dock">
-     {adventure&&<h3 className="travel164-choices-title">Как поступить? <span>{e.event?.choices.length} варианта</span></h3>}
      <div className="trail-choices travel094-actions">{transitions}
        {(mode==="road"||mode==="return")&&e.adventureOffer164&&action(e.adventureOffer164.id,e.adventureOffer164.name,"note")}
        {(mode==="road"||mode==="return")&&e.marsh146?.id&&action(e.marsh146.id,e.marsh146.name??"Болотная история","note")}

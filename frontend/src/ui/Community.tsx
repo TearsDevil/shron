@@ -195,10 +195,10 @@ function ChestTray({shared,inventory,allowance,pending,feedback,act,revision,dep
    {mode===2&&<p className="chest096-instruction">Выбери материал из своей сумки</p>}
    <ChestTiles entries={entries} mode={mode} selected={chosen} pending={pending} pick={pick}/>
    {mode===2&&supportsBulk&&<section className="transfer-details chest096-bulk" aria-label="Массовый перенос">
-    <p aria-live="polite">Выбрано: <b>{selectedTotal}</b> шт.</p>
+    <p className="chest179ux-selection" aria-live="polite">Выбрано: <b>{selectedTotal}</b> шт.</p>
     <div className="chest096-bulk-actions">
-     <GameButton className="chest096-transfer" type="button" disabled={pending||!total} onClick={()=>openConfirm(bag)}>Положить всё · {total} шт.</GameButton>
-     <GameButton className="chest096-transfer" type="button" tone="primary" disabled={pending||!selectedTotal} onClick={()=>openConfirm(picked)}>Положить выбранное · {selectedTotal} шт.</GameButton>
+     <GameButton className="chest096-transfer" type="button" tone={selectedTotal?"quiet":"primary"} disabled={pending||!total} onClick={()=>openConfirm(bag)}>Положить всё · {total} шт.</GameButton>
+     <GameButton className="chest096-transfer" type="button" tone={selectedTotal?"primary":"quiet"} disabled={pending||!selectedTotal} onClick={()=>openConfirm(picked)}>Положить выбранное · {selectedTotal} шт.</GameButton>
     </div>
    </section>}
    {current&&<section className="transfer-details chest096-selected" aria-label="Выбранный материал">
@@ -206,8 +206,8 @@ function ChestTray({shared,inventory,allowance,pending,feedback,act,revision,dep
     {mode===2&&<GameButton type="button" className="chest096-transfer" icon={<ArtArrow/>} tone="primary" disabled={pending} onClick={()=>perform(current[0])}>Внести в ларь · 1 шт.</GameButton>}
    </section>}
    {mode===2&&trophies.length>0&&<section className="hunt088-collection chest096-collection" aria-label="Личная коллекция">
-    <h3>Личная коллекция</h3><p>Трофеи остаются в твоём рюкзаке.</p>
-    <ul>{trophies.map(item=><li key={item.id}><HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/> <b>×{item.quantity}</b></li>)}</ul>
+    <details open={trophies.length<=3}><summary>Личная коллекция · {trophies.length}</summary><p>Трофеи остаются в твоём рюкзаке.</p>
+    <ul>{trophies.map(item=><li key={item.id}><HuntTrophyMark code={item.template_code} name={item.genetics.custom_name||item.name}/> <b>×{item.quantity}</b></li>)}</ul></details>
    </section>}
   </>}
   {selectionNote&&<GameNotice className="chest096-feedback">{selectionNote}</GameNotice>}
