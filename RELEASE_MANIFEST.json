@@ -1,11 +1,11 @@
 {
-  "version": "0.8.24",
-  "name": "Дым старого горна",
+  "version": "0.8.25",
+  "name": "Чужая память",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.23",
-  "baseline_candidate": "bbfbfc0e8cf1912d459a37a150052e8eca1c9b51",
-  "changes": "Физическая Старая плавильня, личный эпилог четвёртой главы и действующие кузнечные операции.",
+  "requires": "0.8.24",
+  "baseline_candidate": "43616f539ec12dd1aa38344f8cb880ce03c1ce40",
+  "changes": "Пятая основная глава: прошлое героя, проверяемые сведения, личная реликвия, расследование на Каменной меже и сюжетное право исследовать Знахарский чулан.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -237,6 +237,17 @@
     "new_art": "assets/174-smeltery/manifest.json",
     "story_personal": true,
     "shared_unlock": true,
+    "evacuation": "disable flag before rollback"
+  },
+  "memory175": {
+    "flag": "ENABLE_MEMORY175",
+    "default": true,
+    "chapter": 5,
+    "migration_required": false,
+    "rollback": "0.8.24",
+    "physical_floor_4": false,
+    "new_art": false,
+    "story_personal": true,
     "evacuation": "disable flag before rollback"
   }
 }

@@ -46,7 +46,7 @@ async def execute_night_tunnel_sortie(
             )
         from app.domains.world import life153, mire063
         life153.ensure_alive(char.narrative or {})
-        if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+        if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if (char.narrative or {}).get("edge") or char.status != CharacterStatus.IDLE or char.hp <= 20:
             raise HTTPException(

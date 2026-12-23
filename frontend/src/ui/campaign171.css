@@ -75,3 +75,12 @@
 .ridge-journey .campaign171-story-pocket .campaign171-book h2{color:#68471e;font-size:clamp(20px,7vw,29px)}
 .ridge-journey .campaign171-story-pocket .campaign171-book-head{background:transparent;padding:3px 0 8px;justify-content:flex-start;border-bottom:1px solid #9a6b36;color:#68471e}
 .ridge-journey .campaign171-story-pocket .campaign171-book .campaign171-progress small{color:#68471e}
+
+/* Narrative evidence is not all equally reliable; text badges also make the
+   distinction in monochrome and for players with colour-vision differences. */
+.evidence175-label{display:block;width:fit-content;max-width:100%;margin:3px 0 2px;padding:2px 6px;border:1px solid currentColor;border-radius:4px;font:600 10px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:normal}
+.campaign171-book .evidence175-label[data-evidence175-kind=fact]{color:#35593e}
+.campaign171-book .evidence175-label[data-evidence175-kind=hypothesis]{color:#855219}
+.campaign171-book .evidence175-label[data-evidence175-kind=memory]{color:#725280}
+.campaign171-book .evidence175-label[data-refuted175=true]{color:#8f392d;text-decoration:none}
+.evidence175-refutation{font-size:.92em;font-style:italic;overflow-wrap:break-word}

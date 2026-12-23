@@ -104,7 +104,7 @@ def runtime_mode(saved, scope):
 
 
 def entry_flags(raw, flags, biography, scope):
-    if scope is None or raw.get("edge") or grave173.away(raw):
+    if scope is None or raw.get("edge") or grave173.any_away(raw):
         return None
     saved = raw.get(KEY)
     mode = runtime_mode(saved, scope)

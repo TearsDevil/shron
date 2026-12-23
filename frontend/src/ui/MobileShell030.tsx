@@ -113,6 +113,7 @@ type Story = {
   residents124?:Resident124[];
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   graveStory?:{canOpen:boolean;mustResume:boolean};
+  memoryStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
   campaign171?:Campaign171;
@@ -177,7 +178,7 @@ export function MobileShell030() {
   // A local road or room provides actionable navigation without replacing
   // the campaign's canonical objective in the book or on the map.
   const followable=goal&&(state?.edge?localGoal:
-    goal.kind==="floor172"||goal.kind==="floor174"?goal:
+    goal.kind==="floor172"||goal.kind==="floor174"||goal.kind==="memory175"?goal:
     state?.room==="smeltery_3"?{...goal,kind:"fixture" as const,target:"up3"}:
     state?.room==="butchery_2"?{...goal,kind:"fixture" as const,target:"up2"}:
     state?.room==="cellar_1"?localGoal:goal);
@@ -244,6 +245,7 @@ export function MobileShell030() {
   const [huntRegion,showHunt]=useState<HuntRegion>();
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [graveScreen,setGraveScreen]=useState<"open"|"returned">();
+  const [memoryScreen,setMemoryScreen]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
   const [residentTalk,showResidentTalk]=useState<Resident124Id>();
   const [residentQuip,setResidentQuip]=useState<string>();
@@ -618,6 +620,23 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",state.room==="smeltery_3"&&floor174?.restored?"campfire":state.room!=="izba"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase,floorStation174,floor174?.restored]);
+  const forceMemory175=!!state?.memoryStory?.mustResume&&memoryScreen!=="returned";
+  const openMemory175=forceMemory175||memoryScreen==="open";
+  useEffect(()=>{
+    if(memoryScreen==="returned"&&!state?.memoryStory?.mustResume)setMemoryScreen(undefined);
+  },[memoryScreen,state?.memoryStory?.mustResume]);
+  function leaveMemory175(){setMemoryScreen("returned");void sync();channel.current?.postMessage("sync");}
+  function enterMemory175(){
+    if(!busy&&!walking&&!spirit153&&state?.memoryStory?.canOpen){
+      if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
+      store().setActiveModal("NONE");showMireTalk(false);showResidentTalk(undefined);closeWorldMap();
+      setFloorPanel172(undefined);setFloorStation172(undefined);setFloorPanel174(undefined);setFloorStation174(undefined);
+      setMemoryScreen("open");
+    }
+  }
+  useEffect(()=>{
+    if(openMemory175){store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);closeWorldMap();showBed(false);}
+  },[openMemory175]);
   const forceGrave173=!!state?.graveStory?.mustResume&&graveScreen!=="returned";
   const openGrave173=forceGrave173||graveScreen==="open";
   useEffect(()=>{
@@ -647,7 +666,7 @@ export function MobileShell030() {
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
   useEffect(()=>foreground&&canWarmMire?warmMireStory():undefined,[foreground,canWarmMire]);
-  const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173;
+  const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175;
   useEffect(()=>{
     if(!foreground||!huntCanRead||huntRegion)return;
     const controller=new AbortController();
@@ -660,7 +679,7 @@ export function MobileShell030() {
     return()=>{controller.abort();window.removeEventListener("online",update);};
   },[foreground,token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
-  const adviceAtHome161=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!activeHunt&&!duoBusy161&&!spirit153;
+  const adviceAtHome161=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!activeHunt&&!duoBusy161&&!spirit153;
   // Normally the existing return sync marks this ready. If its result was superseded,
   // perform one read-only sync once the actual shelter view is active; never open a modal outside it.
   useEffect(()=>{
@@ -695,13 +714,13 @@ export function MobileShell030() {
   // admitted destinations already loaded for travel/hunts. No new polling.
   const gathering160=useTrackingProgress160();
   useEffect(()=>{
-    const atHome=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!activeHunt&&!spirit153;
+    const atHome=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!activeHunt&&!spirit153;
     publishAdmission160({owner:player.id,
       roads:atHome?(state?.roads?.regions??[]).filter(r=>!r.lock).flatMap(r=>r.id??world093Routes[r.name]?.id??[]):[],
       trails:atHome?areas.filter(([id],index)=>index<house.season_chapter||id==="rotting_marsh"&&house.short_mire_174).map(([id])=>id):[],
       foes:atHome?(huntState?.enemies??[]).filter(f=>huntState?.regions[f.region]):[],
       completed:atHome?(state?.roads?.completed??0):0});
-  },[player.id,state?.done,state?.edge,state?.roads,openRidge,openMire,openGrave173,activeHunt,spirit153,house.season_chapter,house.short_mire_174,huntState]);
+  },[player.id,state?.done,state?.edge,state?.roads,openRidge,openMire,openGrave173,openMemory175,activeHunt,spirit153,house.season_chapter,house.short_mire_174,huntState]);
   function followGather160(){
     if(!state?.done||state.edge||spirit153||busy||walking)return;
     const find="button[data-goal-fixture141]";
@@ -746,7 +765,7 @@ export function MobileShell030() {
   function leaveHunt(){
     showHunt(undefined);void sync();channel.current?.postMessage("sync");
   }
-  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!worldMapOpen&&!activeHunt;
+  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!worldMapOpen&&!activeHunt;
   useEffect(()=>foreground&&canWarmMap?scheduleMapWarm():undefined,[foreground,canWarmMap]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
@@ -787,6 +806,11 @@ export function MobileShell030() {
      case "elder":showMireTalk(true);break;
      case "mire":enterMire();break;
      case "ridge":enterRidge();break;
+     case "memory175":
+      if(goal.mapId==="REG_045_STONE_MEZHA")openWorldMap(goal.mapId);
+      else if(state?.memoryStory?.canOpen)enterMemory175();
+      else if(goal.target)showGoalTarget("button[data-goal-fixture141]",goal.target);
+      break;
      case "grave173":
       if(goal.mapId==="REG_045_ABANDONED_GRAVEYARD")openWorldMap(goal.mapId);
       else enterGrave173();
@@ -866,6 +890,7 @@ export function MobileShell030() {
       const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
       const frontier=Boolean(place.lock);
       const graveChapter=art.id==="REG_045_ABANDONED_GRAVEYARD"&&!!state.graveStory?.canOpen;
+      const memoryChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="memory175"&&goal.mapId===art.id&&!!state.memoryStory?.canOpen;
       const locked=place.lock?"Маршрут пока закрыт.":recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
@@ -888,7 +913,7 @@ export function MobileShell030() {
         danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:art.via,
-        storyAction:graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
+        storyAction:memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
           :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
       });
@@ -909,7 +934,7 @@ export function MobileShell030() {
       });
     }
   }
-  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!huntRegion;
+  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!huntRegion;
   const resident=atResidents?state.residents124?.find(row=>row.id===residentTalk):undefined;
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
@@ -944,9 +969,9 @@ export function MobileShell030() {
       label:activeArt.label,point:{x:activeArt.x,y:activeArt.y,object:activeArt.art},
       image:activeArt.cardArt,intro:activeArt.short,side:activeArt.range==="trail",via:activeArt.via});
   }
-  const coopArea=openGrave173?undefined:openRidge?"belltower":openMire?"swamp_gate":fieldRegion??(state?.done&&!state.edge&&!activeHunt?"shelter":undefined);
+  const coopArea=openGrave173||openMemory175?undefined:openRidge?"belltower":openMire?"swamp_gate":fieldRegion??(state?.done&&!state.edge&&!activeHunt?"shelter":undefined);
   useEffect(()=>{if(coopEnabled&&coopArea)void refreshCoop156(token,false,true);},[coopArea,coopEnabled,token]);
-  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||journeyMap||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!openGrave173&&!activeHunt);
+  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||journeyMap||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!activeHunt);
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
@@ -961,6 +986,8 @@ export function MobileShell030() {
   if(state?.presets?.length)return withMap(<HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
+  if(openMemory175)return withMap(<Suspense fallback={<p role="status">Сверяем записи о памяти…</p>}><GraveyardEntry173 key={"memory175:"+player.id} chapter="memory" token={token}
+    onClose={leaveMemory175} forced={forceMemory175} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openGrave173)return withMap(<Suspense fallback={<p role="status">Открываем записи погоста…</p>}><GraveyardEntry173 key={player.id} token={token}
     onClose={leaveGrave173} forced={forceGrave173} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openRidge)return withMap(<Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
@@ -1001,13 +1028,14 @@ export function MobileShell030() {
       greet={atResidents?(id,node)=>{
         if(busy)return;
         residentOpener.current=node;fail("");
+        if(id==="elder"&&goal?.kind==="memory175"&&goal.mapId==="shelter"&&state?.memoryStory?.canOpen){enterMemory175();return;}
         if(id==="elder"&&goal?.kind==="grave173"&&goal.mapId==="shelter"){enterGrave173();return;}
         if(id==="elder"&&goal?.kind==="floor174"&&goal.target==="elder"){setFloorPanel174("elder");return;}
         if(id==="elder"&&goal?.kind==="floor172"&&goal.target==="elder"){setFloorPanel172("elder");return;}
         if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
         else openResident(id);
       }:undefined}
-      campaignElder171={goal?.kind==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"}
+      campaignElder171={goal?.kind==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
@@ -1024,7 +1052,7 @@ export function MobileShell030() {
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>{setKitView(undefined);read(!journal)}}>{journal?"Назад":"Летопись"}</button>}
       {(goal||campaign)&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
-        <Goal141 goal={goal} campaign={campaign} defaultFolded={state?.room==="butchery_2"||state?.room==="smeltery_3"} announcement={campaignNews} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
+        <Goal141 goal={goal} campaign={campaign} defaultFolded={goal?.kind!=="memory175"&&(state?.room==="butchery_2"||state?.room==="smeltery_3")} announcement={campaignNews} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
       {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
         <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
           complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}

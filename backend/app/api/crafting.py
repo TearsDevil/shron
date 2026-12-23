@@ -163,7 +163,7 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
     char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
     room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == char.hut_id,
                            HutRoom.room_code == "cellar_1").with_for_update())
-    if not room or not room.is_unlocked or char.onboarding_step < 3 or hunt087.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+    if not room or not room.is_unlocked or char.onboarding_step < 3 or hunt087.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
         raise HTTPException(409, "Мастерская недоступна")
     cfg = game_data_manager.current
     from app.models.game import CharacterStatus

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.domains.world import grave173
+from app.domains.world import grave173, memory175
 
 import uuid
 from typing import Annotated, Literal
@@ -123,7 +123,7 @@ async def trade(body: PeddlerRequest, user_id: uuid.UUID = UserId, db: AsyncSess
     phase, day, _ = compute_msk_cycle()
     raw = char.narrative or {}
     from app.domains.world import hunt087, ridge067
-    if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173)):
+    if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175)):
         raise HTTPException(409,"Сначала вернись из вылазки")
     if not hut or char.hut_id != hut.id or phase != HutPhase.DAY or hut.phase != phase or hut.day_number != day or char.onboarding_step < 5 or not resident_location(char)[1]:
         raise HTTPException(409, "Коробейник торгует днём после обучения")
@@ -190,7 +190,7 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         raise HTTPException(409,"Состав избы изменился")
     raw = char.narrative or {}
     from app.domains.world import hunt087, ridge067
-    if char.onboarding_step<5 or raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173)):
+    if char.onboarding_step<5 or raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175)):
         raise HTTPException(409,"Вернитесь в общую избу")
     flags=dict(house.world_flags)
     if body.revision!=flags.get("community_rev",0):

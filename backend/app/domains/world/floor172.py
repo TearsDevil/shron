@@ -92,7 +92,7 @@ def at(char, wp, nav=ROOM_NAV):
 def idle(char):
     raw=char.narrative or {}
     return (char.onboarding_step>=5 and char.status==CharacterStatus.IDLE and not raw.get("edge")
-            and not any(check(raw) for check in (mire063.away,ridge067.away,hunt087.away,grave173.away))
+            and not any(check(raw) for check in (mire063.away,ridge067.away,hunt087.away,grave173.any_away))
             and not life153.spirit(raw) and raw.get("arrive_at",0)<=time.time())
 
 
