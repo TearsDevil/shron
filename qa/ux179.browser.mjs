@@ -41,17 +41,15 @@ for(const [width,height] of [[320,568],[375,812],[390,844],[402,874],[430,932]].
   await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('.home .bag').waitFor();await capture('hut',page.locator('.hearth-scene'));
   const elder=page.getByRole('button',{name:'Борислав',exact:true});await elder.click();const voice=page.locator('[data-voice-scene="meet_borislav"]');if(!await voice.isVisible()){
     const special=page.getByRole('button',{name:'Поговорить о старой гати',exact:true});if(await special.isVisible())await special.click();
-  }await voice.waitFor();await capture('borislav-parent');await voice.click();
-  const dialog=page.locator('.voices072-dialog').filter({hasText:'Знакомство в избе'});await dialog.waitFor();assert.match(await dialog.innerText(),/Почему здесь нельзя гасить огонь/);await capture('borislav-hero',dialog);
+  }await voice.waitFor();const parent=voice.locator('xpath=ancestor::dialog[1]');await parent.waitFor();await capture('borislav-parent',parent);await voice.click();
+  const dialog=page.getByRole('dialog',{name:'Знакомство в избе',exact:true});await dialog.waitFor();assert.match(await dialog.innerText(),/Почему здесь нельзя гасить огонь/);await capture('borislav-hero',dialog);
   if(!baseline){assert.equal(await page.locator('dialog:modal').count(),1);const portrait=dialog.locator('[data-voice-portrait="player"]');await portrait.waitFor();assert.ok(await portrait.evaluate(i=>i.complete&&i.naturalWidth>0));assert.equal(await page.locator('[data-voice-suspended=true]').isVisible(),false);assert.equal(await dialog.getByRole('button',{name:'Закрыть',exact:true}).count(),1);}
   await dialog.getByRole('button',{name:'Дальше',exact:true}).click();await capture('borislav-answer',dialog);
   assert.match(await dialog.innerText(),/Борислав/);
   if(!baseline){assert.equal(await page.locator('dialog:modal').count(),1);await dialog.locator('[data-voice-portrait="npc"]').waitFor();}
   const rsp=page.waitForResponse(r=>new URL(r.url()).pathname==='/v072/voices'&&r.request().method()==='POST');await dialog.locator('[data-voice-choice="watch_note"]').click();assert.ok((await rsp).ok());await dialog.getByText('Вернуться в игру',{exact:true}).waitFor();await capture('borislav-confirmed',dialog);if(!baseline){assert.equal(await dialog.getByRole('button',{name:'Закрыть',exact:true}).count(),0);assert.equal(await dialog.getByRole('button',{name:'Вернуться в игру',exact:true}).count(),1);}await close(dialog);if(!baseline)assert.equal(await voice.evaluate(el=>document.activeElement===el),true);
   // Prior panel must be restored, then explicit close returns to the scene.
-  const parent=page.getByRole('dialog',{name:'Борислав'});if(await parent.isVisible()){await capture('borislav-restored',parent);await close(parent);}
-  else{const mire=page.locator('.mire-talk,.mire-conversation');if(await mire.isVisible())await close(mire);}
-  if(await voice.isVisible()){const x=page.getByRole('button',{name:'Закрыть',exact:true});if(await x.count()===1)await x.click();}
+  await parent.waitFor();await capture('borislav-restored',parent);await close(parent);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.home .bag').waitFor();
   const bag=page.getByRole('dialog',{name:'Сумка и снаряжение'});await page.locator('.home .bag').click();await bag.waitFor();await capture('backpack',bag);
   await bag.getByRole('button',{name:'Снаряжение',exact:true}).click();await capture('equipment',bag);await close(bag);
