@@ -6,7 +6,8 @@ import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {subscribeForeground136,isForeground136} from "../lifecycle/foreground136";
 import {buildLiving117,paintLiving117} from "../combat061/living117";
-import {leshyArt179,leshyProfile179,leshyReply179,leshyRate179,leshyScale179,freshLeshyRound179} from "../combat061/leshy179";
+import {leshyArt179,leshyProfile179,leshyReply179,leshyRate179,freshLeshyRound179} from "../combat061/leshy179";
+import {leshyComposition179} from "../combat061/leshyComposition179";
 import {gateRate140,phase140,type GateClip140} from "../combat061/gatekeeper140";
 import {outfit118,loadWardrobe118,loadProps118,paint118} from "../combat061/equipment118";
 import type {CoopSession,Hero} from "./session";
@@ -38,7 +39,12 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
  const foe=leshy?leshyProfile179:session.foe==="story_gatekeeper"?"gatekeeper":"bog_wraith";
  const [pack,actors]=await Promise.all([buildLiving117(p,load,"foe",foe,lifetime.signal),
  Promise.all(current.current.heroes.map(async h=>{
-  const look=lookFor(h);if(!look)return null;
+  // Keep the already accepted exact 126 scout base rig when 118 verifies
+  // the real weapon/shield and no incompatible fitted body/boots. Generic
+  // male D6 is not registered to a saved profession identity. Full kits
+  // and any other appearance use the exact static body/reference instead.
+  const exactScout=h.art?.model==="female"&&h.art.preset==="preset_f_scout_0";
+  const look=leshy&&!exactScout?null:lookFor(h);if(!look)return null;
   const [wardrobe,props]=await Promise.all([loadWardrobe118(p,load,look),loadProps118(look,load)]);
   return wardrobe&&props?{look,wardrobe,props}:null;
  }))]);
@@ -58,7 +64,11 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
  dispose=()=>{owned.stopLoading();unsub();try{destroyPixiScene139(app)}finally{owned.close();releaseClock()}};
  const enemies=new p.Sprite(p.Texture.EMPTY);
  const layers=actors.map(()=>({body:new p.Sprite(p.Texture.EMPTY),weapon:new p.Sprite(p.Texture.EMPTY),shield:new p.Sprite(p.Texture.EMPTY),hand:new p.Sprite(p.Texture.EMPTY)}));
+ const heroShadows=actors.map(actor=>leshy&&actor?new p.Graphics().ellipse(0,0,1,.20).fill({color:0x15180d,alpha:.57}):null);
+ for(const shadow of heroShadows)if(shadow)app.stage.addChild(shadow);
  for(const a of layers)app.stage.addChild(a.body,a.shield,a.weapon,a.hand);
+ const bossShadow=leshy?new p.Graphics().ellipse(0,0,1,.20).fill({color:0x15180d,alpha:.57}):null;
+ if(bossShadow)app.stage.addChild(bossShadow);
  app.stage.addChild(enemies);
  app.ticker.maxFPS=30;
  app.ticker.add(()=>{
@@ -67,9 +77,11 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   if(budget.frame(t)){shedCombat138();return;}
   if(s.round!==round){round=s.round;began=t;fresh=leshy?freshLeshyRound179(previous,s):s.round===previous.round+1;consumed=previous;}
   previous=s;
-  const ms=t-began,w=root.clientWidth,h=root.clientHeight, floor=h*.76;
-  const heroScale=Math.min(w/565,h/410,.94);
-  const foeScale=leshy&&pack.leshyExtent?leshyScale179(pack.leshyExtent,Math.min(w*.43,h*.68),w*.73-5,w*.27-5,floor-24,h-floor-4):Math.min(w/595,h/490,.94);
+  const ms=t-began,w=root.clientWidth,h=root.clientHeight;
+  const composition=leshy?leshyComposition179(w,h,pack.leshyExtent,true):undefined;
+  const floor=composition?.floor??h*.76,bossX=composition?.bossX??w*.73;
+  const defaultHeroScale=Math.min(w/565,h/410,.94);
+  const foeScale=composition?.bossScale??Math.min(w/595,h/490,.94);
   const ev=fresh&&ms<(leshy?7000:950)?s.events??[]:[];
   const phase=phase140(s.phase), previousPhase=phase140(consumed.phase);
   const variant=(base:"idle"|"ready"|"incoming"|"heavy"|"guard",n:1|2|3):GateClip140=>
@@ -85,8 +97,10 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   actors.forEach((a,i)=>{
    if(!a)return;
    const hero=s.heroes[i];if(!hero)return;
-   const layer=layers[i];
-   if(hero.retreated){layer.body.visible=layer.shield.visible=layer.weapon.visible=layer.hand.visible=false;return;}
+   const layer=layers[i],shadow=heroShadows[i];
+   if(hero.retreated){layer.body.visible=layer.shield.visible=layer.weapon.visible=layer.hand.visible=false;if(shadow)shadow.visible=false;return;}
+   const idle=a.wardrobe[a.look.family+"-idle"]??a.wardrobe["blunt-idle"];
+   const heroScale=composition?composition.heroHeight*.8/Math.max(1,idle.frames[0].body.texture.height):defaultHeroScale;
    const stance=ev.find(e=>e.actor===i&&["attack","defend","aid","cover","distract","free","retreat"].includes(e.type))?.type;
    const hit=ev.some(e=>e.type==="hurt"&&e.target===i);
    const falling=hero.defeated||hero.down;
@@ -99,8 +113,9 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
    // centre of the 900px atlas coordinates. Keep the first fall in frame.
    const fallMargin=i===0&&falling?Math.min(1,age/320)*heroScale*48:0;
    const heroAnchor=a.look.model==="female"?452:464;
-   const x=w*(.19+.23*i)+fallMargin, y=floor+i*11;
+   const x=(composition?.heroXs[i]??w*(.19+.23*i))+fallMargin, y=composition?floor:floor+i*11;
    paint118(layer,a.wardrobe,a.look,a.props,pose,age,x-heroAnchor*heroScale,y-591*heroScale,heroScale,false);
+   if(shadow&&composition){shadow.position.set(x,y+1);shadow.scale.set(composition.heroHeight*.17);shadow.visible=true;}
   });
   const impact=swingMs+(leshy?190:150);
   const transition=leshy&&fresh&&s.phase!==consumed.phase;
@@ -113,8 +128,13 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   const clipMs=leshy&&clip==="fall"&&!fresh?(pack.fall?.duration??1)*1000/rate:fresh&&(clip==="hurt"||clip==="fall")?Math.max(0,ms-impact):clip==="phase_transition"||clip==="stagger"?Math.max(0,ms-impact-220):ms;
   // Atlas idle centre is around x619 (Gatekeeper) / x580 (Bog Wraith).
   // Their widest attacks and the Gatekeeper's fall fit inside this margin.
-  paintLiving117(enemies,pack,clip,clipMs,w*.73-(leshy?pack.leshyGround![0]:foe==="gatekeeper"?618:578)*foeScale,floor-(leshy?pack.leshyGround![1]:582)*foeScale,foeScale,false);
-  if(leshy){app.canvas.dataset.leshyClip=clip;}
+  paintLiving117(enemies,pack,clip,clipMs,bossX-(leshy?pack.leshyGround![0]:foe==="gatekeeper"?618:578)*foeScale,floor-(leshy?pack.leshyGround![1]:582)*foeScale,foeScale,false);
+  if(leshy){
+   app.canvas.dataset.leshyClip=clip;
+   app.canvas.dataset.leshyHeroArt=actors.some(Boolean)?"exact-scout-base-and-separate":"separate";
+   app.canvas.dataset.leshyHeroRigPresets=actors.map(a=>a?.look.preset??"").join(",");
+   if(bossShadow&&composition){bossShadow.position.set(bossX,floor+1);bossShadow.scale.set(composition.bossHeight*.25);}
+  }
   if(!ready){ready=true;onReady(1|actors.reduce((bits,a,i)=>a?bits|(2<<i):bits,0));}
   if(leshy&&s.status==="victory"&&clip==="fall"&&clipMs>=(pack.fall?.duration??1)*1000/rate)app.stop();
  });

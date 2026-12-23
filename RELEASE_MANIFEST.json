@@ -5,7 +5,7 @@
   "revision": "0004_bestiary084",
   "requires": "0.8.28+ux.1",
   "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, экспериментальная суставная V3; Production закрыта до отдельной визуальной приёмки.",
+  "changes": "VIII глава, Леший V3, 179C композиция и два точных нейтральных облика; полноценные новые герои ожидают мастеров. Production закрыта до отдельной приёмки.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -285,7 +285,15 @@
     "source_parts": 26,
     "runtime_webp": 3,
     "runtime_bytes": 3212086,
-    "visual_acceptance_pending": true
+    "visual_acceptance_pending": true,
+    "hero179c": {
+      "approved_neutral_webp": 2,
+      "neutral_bytes": 51842,
+      "new_full_rigs": 0,
+      "new_hero_clips": 0,
+      "visual_acceptance_pending": true,
+      "new_hero_art_required": true
+    }
   },
   "ux179": {
     "rollback": "0.8.28",

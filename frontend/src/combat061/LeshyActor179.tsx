@@ -2,7 +2,8 @@ import {useEffect,useRef,useState} from "react";
 import {contentAsset147} from "../art/contentAssets147";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {awaitCombatForeground138,combatFrameBudget138,shedCombat138,useLightCombat138} from "./combatBudget138";
-import {leshyArt179,leshyDir179,leshyRate179,leshyBeat179,leshyPoseTime179,leshyExtent179,leshyScale179,staticLeshyClip179,normalizeLeshy179,type LeshyCue179,type LeshyManifest179} from "./leshy179";
+import {leshyArt179,leshyDir179,leshyRate179,leshyBeat179,leshyPoseTime179,leshyExtent179,staticLeshyClip179,normalizeLeshy179,type LeshyCue179,type LeshyManifest179} from "./leshy179";
+import {leshyComposition179} from "./leshyComposition179";
 import "./leshy179.css";
 type Props={cue?:LeshyCue179;intent?:string;fallen?:boolean;onReady:(ready:boolean)=>void;onImpact?:(revision:number)=>void;postcard?:boolean};
 /** Uses the same foreground/budget policy as RidgeAtlasActor134. No Pixi
@@ -24,7 +25,7 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
   let serial=0,impacted:number|undefined;
   type Page={source:CanvasImageSource;width:number;height:number;close:()=>void};
   const pages=new Map<number,Page>();
-  let extent:ReturnType<typeof leshyExtent179>|undefined,scale=1;
+  let extent:ReturnType<typeof leshyExtent179>|undefined;
   let visiblePage:number|undefined;
   // Full pack is bounded by the validated maximum six pages; the reduced
   // mode retains only its current static page, never the entire pack.
@@ -92,8 +93,27 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
     // A native atlas is already in one measured plane. The same scale
     // applies through all ten clips; its common floor cannot drift when a
     // different cell is cropped. Bound the widest/tallest frames once.
-    ctx.clearRect(0,0,c.width,c.height);
-    ctx.drawImage(image.source,x,y,w,h,320+(dx-m.ground[0])*scale,520+(dy-m.ground[1])*scale,w*scale,h*scale);
+    const host=c.parentElement;
+    if(!host||!extent)return;
+    const width=host.clientWidth,height=host.clientHeight;
+    if(!width||!height)return;
+    const ratio=Math.min(devicePixelRatio||1,1.5),cw=Math.max(1,Math.round(width*ratio)),ch=Math.max(1,Math.round(height*ratio));
+    if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;
+    ctx.setTransform(cw/width,0,0,ch/height,0,0);
+    ctx.clearRect(0,0,width,height);
+    const layout=leshyComposition179(width,height,extent,postcard),scale=layout.bossScale;
+    // Ground contact stays fixed through every atlas clip. The soft contact
+    // shadow is drawn in the same CSS-pixel plane, not baked in any frame.
+    if(scale>0){
+     ctx.save();ctx.translate(layout.bossX,layout.floor);
+     ctx.scale(Math.max(1,layout.bossHeight*.21),Math.max(1,layout.bossHeight*.039));
+     const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+     shadow.addColorStop(0,"#080f0bc9");shadow.addColorStop(.58,"#080f0b78");shadow.addColorStop(1,"#080f0b00");
+     ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(0,0,1,1,0,0,Math.PI*2);ctx.fill();ctx.restore();
+     ctx.drawImage(image.source,x,y,w,h,layout.bossX+(dx-m.ground[0])*scale,layout.floor+(dy-m.ground[1])*scale,w*scale,h*scale);
+    }
+    c.dataset.leshyHeight=layout.bossHeight.toFixed(2);c.dataset.leshyFloor=layout.floor.toFixed(2);c.dataset.leshyX=layout.bossX.toFixed(2);
+
     if(light&&visiblePage!==i){visiblePage=i;for(const old of pages.keys())if(old!==i)releasePage(old);}
     c.dataset.leshyClip=beat.clip;c.dataset.leshyFrame=String(row[0]);show(true);
     const confirmed=latest.current.cue;
@@ -125,19 +145,23 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
   }
   drawState.current=wake;
   const dispose=subscribeForeground136(foreground);
+  // Light/postcard mode has no clock, so resize alone must repaint the
+  // currently loaded cell; no additional ticker or frame callback.
+  const resize=typeof ResizeObserver!=="undefined"?new ResizeObserver(wake):undefined;
+  if(c.parentElement)resize?.observe(c.parentElement);
   void (async()=>{
    if(!await awaitCombatForeground138(signal))return;
    const r=await fetch(contentAsset147(leshyDir179+"foe.json"),{signal});
    if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("Manifest unavailable");
    const accepted=normalizeLeshy179(await r.json());if(!accepted)throw Error("Manifest rejected");
-   m=accepted;extent=leshyExtent179(accepted);scale=leshyScale179(extent,485,312,312,512,76);
+   m=accepted;extent=leshyExtent179(accepted);
    if(!light)for(let i=0;i<accepted.pages.length;i++)await loadPage(i);
    if(!owns())return;
    window.clearTimeout(timer);timer=0;wake();
   })().catch(failed);
   signal.addEventListener("abort",()=>{if(!closed){stop();setReady(false);readyFn.current(false);}}, {once:true});
-  return()=>{closed=true;drawState.current=()=>{};dispose();close();setReady(false);readyFn.current(false);};
- },[light]);
+  return()=>{closed=true;drawState.current=()=>{};resize?.disconnect();dispose();close();setReady(false);readyFn.current(false);};
+ },[light,postcard]);
  useEffect(()=>drawState.current(),[intent,fallen,cue?.revision]);
  return <canvas ref={canvas} hidden={!ready} width={640} height={600} data-leshy179-atlas={ready?"ready":undefined} className="leshy179-actor" aria-hidden="true"/>;
 }

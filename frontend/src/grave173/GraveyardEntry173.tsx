@@ -1,6 +1,6 @@
 /** A signed client of the native story. The existing battle component draws
  * only the confirmed Ridge combat state, not a local simulator. */
-import {useEffect,useRef,useState,useCallback,lazy,Suspense} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,useCallback,lazy,Suspense} from "react";
 import {request} from "../api/client";
 import {contentAsset147} from "../art/contentAssets147";
 import {useGameStore} from "../store/useGameStore";
@@ -20,6 +20,8 @@ import {openGearPrep160} from "../ui/gearPrepIntent160";
 import {DecisionResult163} from "../ui/DecisionResult163";
 import {Battle098,ridgePulses098,type Pulse098} from "../combat061/Battle098";
 import {RidgeHero126} from "../combat061/RidgeHero126";
+import {HeroBody179,canonicalHero179,useHeroBodies179} from "../combat061/HeroBody179";
+import {leshyComposition179} from "../combat061/leshyComposition179";
 import {outfit118} from "../combat061/equipment118";
 import type {HeroIdentity} from "../combat061/heroArt063";
 import {RidgeTerrain} from "../ridge067/RidgeArt";
@@ -44,6 +46,24 @@ const memoryRooms={
 } as const;
 
 type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string;chapter?:"graveyard"|"memory"|"starosta"|"shrine"|"leshy"};
+
+// A saved exact neutral/reference appearance is not an animated fitted
+// wardrobe. The existing detailed equipment panel remains authoritative.
+function LeshyFallback179({identity,name,down,rooted}:{identity:HeroIdentity;name:string;down:boolean;rooted:boolean}){
+ const host=useRef<HTMLDivElement>(null),[size,setSize]=useState({w:0,h:0});
+ const bodies=useHeroBodies179(true),preset=canonicalHero179(identity.model,identity.preset);
+ useLayoutEffect(()=>{
+  const el=host.current;if(!el)return;
+  const measure=()=>setSize(old=>old.w===el.clientWidth&&old.h===el.clientHeight?old:{w:el.clientWidth,h:el.clientHeight});
+  measure();if(typeof ResizeObserver==="undefined")return;
+  const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();
+ },[]);
+ const layout=leshyComposition179(size.w,size.h);
+ return <div ref={host} className="leshy179-solo-body" data-leshy-hero-height={layout.heroHeight.toFixed(2)} data-leshy-floor={layout.floor.toFixed(2)}>
+  {size.w>0&&size.h>0&&<HeroBody179 model={identity.model} preset={identity.preset} name={name} spec={preset?bodies?.[preset]:undefined}
+    left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} down={down} rooted={rooted}/>}
+ </div>;
+}
 
 export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapter="graveyard"}:Props){
  const memory=chapter==="memory";
@@ -153,20 +173,24 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   // plate has simple footwear; unsupported fitted body armour keeps the exact
   // saved avatar instead of displaying a different outfit or generic silhouette.
   const kit=battle.renderKit;
-  const look=kit?outfit118(identity,{loadout:{...kit,armor:kit.armor?.filter(a=>a.code!=="bast_lapti")},player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}}):null;
+  const look=kit&&(!leshy||canonicalHero179(identity.model,identity.preset)==="preset_f_scout_0")?
+    outfit118(identity,{loadout:leshy?kit:{...kit,armor:kit.armor?.filter(a=>a.code!=="bast_lapti")},player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}}):null;
+  const wornGear=kit?[...new Map([kit.weapon,kit.shield,...(kit.armor??[])].flatMap(piece=>piece?[[piece.code,piece] as const]:[])).values()]:undefined;
   const presets=identity.model==="female"?["preset_f_scout_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_leatherworker_0"]:["preset_m_hunter_0","preset_m_fisherman_0","preset_m_guardsman_0","preset_m_wanderer_0"];
   const fallbackPreset=identity.preset&&presets.includes(identity.preset)?identity.preset:presets[0];
   return <main className="grave173" data-grave173-step="battle" data-memory175-step={memory?"battle":undefined} data-starosta177-step={starosta?"battle":undefined} data-shrine178-step={shrine?"battle":undefined} data-leshy179-step={leshy?"battle":undefined} data-combat={true} aria-busy={busy}>
    <Battle098 backdrop={<div className="grave173-world">
     <img className="grave173-background" src={contentAsset147(shrineArt??background)} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
+    <div className={leshy?"leshy179-fighters":"grave173-fighters"}>
     {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onImpact={setImpactRevision}/></Suspense>)
       :<RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>}
-    <RidgeHero126 allowMale look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?(impactRevision??-1):undefined}
+    <RidgeHero126 allowMale leshyStage={leshy} look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?(impactRevision??-1):undefined}
      reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
-     fallback={<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
+     fallback={leshy?<LeshyFallback179 identity={identity} name={viewer?.name??"Герой"} down={final?.result==="defeat"} rooted={!!battle.player.rooted}/>:<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
+    </div>
    </div>} region={chapterTitle} enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
-   phase={leshy?battle.enemy.phase?.label:undefined} details={<>{state.knowledge&&<p>{state.knowledge}</p>}{leshy&&<p>{leshyPainted?"Синхронизация по подтверждённым ходам.":"Графика Лешего не принята · проверка серверной механики."}</p>}</>}
-   notice={leshy&&!leshyPainted?"Леший: художественный комплект ещё не принят":undefined}
+   phase={leshy?battle.enemy.phase?.label:undefined} wornGear={leshy?wornGear:undefined} details={<>{state.knowledge&&<p>{state.knowledge}</p>}{leshy&&(!look||light)&&<p>Показан сохранённый облик героя. Фактическое снаряжение указано ниже.</p>}</>}
+   notice={leshy&&!leshyPainted?"Хозяин леса скрыт туманом. Ходы доступны.":undefined}
    statusNotice={leshy&&!!battle.player.rooted?"Корни удерживают героя":undefined} condition={battle.player.weaponCondition}
    traitNotice={battle.trait169_notice} feedback={battle.lastEvent} pulses={confirmedMove?.pulses}
    error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}

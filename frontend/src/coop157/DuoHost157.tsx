@@ -3,6 +3,9 @@ import type {ProjectedGear161,ProjectedPiece161} from "../ui/battleAdviceModel16
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
 import {Art157a} from "../art/Art157a";
 import {useGameStore} from "../store/useGameStore";
+import {canonicalHero179} from "../combat061/HeroBody179";
+import {Goods,itemName} from "../ui/Artwork";
+import {contentAsset147} from "../art/contentAssets147";
 import {GameButton,GameMedallion,GameMeter} from "../ui/GameUi096";
 import {TrailContour095,type TrailIconName} from "../ui/TrailIcon095";
 import {commandCoop157,hideCoop157,inviteCoop157,isCoopOpen157,refreshCoop157,reopenCoop157,useCoop157,type CoopAction,type CoopSession,type Hero} from "./session";
@@ -20,19 +23,26 @@ const actionArt:Record<CoopAction,[asset:string,fallback:TrailIconName]>={
 };
 const emblem=(name:string,fallback?:TrailIconName)=> <Art157a name={name} fallback={fallback?<TrailContour095 name={fallback}/>:null}/>;
 
-function DuoStats({hero:h,mine}:{hero:Hero;mine:boolean}){
+function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boolean}){
+ const preset=leshy?canonicalHero179(h.art?.model,h.art?.preset):undefined;
+ // Art is explicitly the reserved entry kit. Do not display stale wear
+ // percentages, infer later repairs or pretend these props are on the body.
+ const pieces=[h.art?.weapon,h.art?.shield,...(h.art?.armor??[])].filter((p):p is NonNullable<typeof p>=>!!p).filter((p,i,all)=>all.findIndex(q=>q.code===p.code&&(q.slot===p.slot||!q.slot||!p.slot))===i);
  const status=h.defeated?"Повержен":h.retreated?"Отступил":h.down?"Нужна помощь":undefined;
  const mark=h.defeated||h.down?"13_partner_down":!h.retreated&&h.hp*2<h.maxHp?"12_partner_wounded":undefined;
  return <div className="duo157-vitals" aria-label={h.name}>
   <div className="duo157-hero-name">
    {mark&&<span className="duo157-emblem" title={status??"Мало здоровья"}>{emblem(mark)}</span>}
-   <b title={h.name}>{h.name}</b>{mine&&<span>Ты</span>}
+   {preset&&preset!=="preset_f_leatherworker_0"&&<img className="duo179-identity" src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")} alt="" onError={e=>e.currentTarget.hidden=true}/>}<b title={h.name}>{h.name}</b>{mine&&<span>Ты</span>}
   </div>
   {status?<div className="duo157-hero-status">{status}</div>:<>
    <GameMeter label="Здоровье" kind="health" value={h.hp} max={h.maxHp}/>
    <GameMeter label="Силы" kind="energy" value={h.stamina} max={h.maxStamina}/>
    {h.rooted&&<small className="leshy179-root">Связан корнями</small>}{h.opening&&<small>Открытие для удара</small>}
   </>}
+  {leshy&&<div className="duo179-kit" aria-label="Экипировка при входе в бой, отдельно от облика">
+    {pieces.length?<><small className="duo179-kit-label">Комплект</small>{pieces.map((p,i)=><span className="duo179-kit-piece" data-entry-kit-code={p.code} key={p.code+":"+i} role="img" aria-label={itemName(p.code)} title={itemName(p.code)}><Goods code={p.code}/></span>)}</>:<small>Без снаряжения</small>}
+  </div>}
  </div>;
 }
 function DuoIntent({session:s,live}:{session:CoopSession;live:boolean}){
@@ -88,7 +98,7 @@ export function DuoHost157(){
  return <section className="duo157" role="dialog" aria-modal="true" aria-label="Совместный бой" data-coop157-status={session.status} data-leshy179={session.foe==="leshy_bonebreaker"||undefined}>
  <header className="duo157-header"><h2>{session.name}</h2><GameMedallion aria-label="Свернуть" onClick={hideCoop157} icon={emblem("08_close","close")}/></header>
  {pending?<p className="duo157-letter"><span className="duo157-emblem">{emblem("14_invite","hand")}</span>{session.role==="recipient"?"Тебя зовут на помощь.":"Ждём подтверждения напарника."} Поражение может стоить искры.</p>:<>
-  <div className="duo157-meters">{session.heroes.map((h,i)=><DuoStats key={h.id} hero={h} mine={i===session.heroIndex}/>)}</div>
+  <div className="duo157-meters">{session.heroes.map((h,i)=><DuoStats key={h.id} hero={h} mine={i===session.heroIndex} leshy={session.foe==="leshy_bonebreaker"}/>)}</div>
   <div className="duo157-theatre">
    <Suspense fallback={<div className="duo157-field"/>}><Stage session={session}/></Suspense>
    <DuoIntent session={session} live={live}/>

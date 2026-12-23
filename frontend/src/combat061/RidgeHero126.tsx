@@ -4,11 +4,12 @@ import {acquirePixiLifecycle136} from "./pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {sceneTextures136} from "./sceneTextures136";
 import {useEffect,useRef,useState,type ReactNode} from "react";
-import {key118,loadProps118,loadWardrobe118,paint118,type Gear118} from "./equipment118";
+import {frame118,key118,loadProps118,loadWardrobe118,paint118,type Gear118} from "./equipment118";
+import {leshyComposition179} from "./leshyComposition179";
 import {battleRendererWarmPolicy,loadBattleRenderer} from "./rendererWarmup";
 
-export function RidgeHero126({look,action,sequence,reaction,result,fallback,allowMale=false,impactSequence}:{
- look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;allowMale?:boolean;impactSequence?:number;
+export function RidgeHero126({look,action,sequence,reaction,result,fallback,allowMale=false,impactSequence,leshyStage=false}:{
+ look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;allowMale?:boolean;impactSequence?:number;leshyStage?:boolean;
 }){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
@@ -84,14 +85,18 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback,allo
      c.action==="dodge"||c.action==="flank"||c.action==="lure"?"dodge":
      age<575&&["tonic","field_wrap","use"].includes(c.action??"")?(c.reaction==="heal"&&age>175?"heal":"consume"):"idle";
     const when=pose==="hurt"?hurtAge:pose==="heal"?age-175:pose==="fall"&&!c.sequence?1500:age;
-    const w=root.clientWidth,h=root.clientHeight,k=Math.min(w/506,h/795,1.05);
-    const x=w*.29,y=h*(h>=660?.71:.63);
-    paint118(clothing,pack,look,props,pose,when,x-450*k,y-591*k,k,reduced.matches);
+    const w=root.clientWidth,h=root.clientHeight,layout=leshyStage?leshyComposition179(w,h):undefined;
+    const bodyHeight=leshyStage?frame118(pack,look.family,"idle",0,true).body.texture.height/.8:230;
+    const k=layout?layout.heroHeight/Math.max(1,bodyHeight):Math.min(w/506,h/795,1.05);
+    const x=layout?layout.heroXs[0]:w*.29,y=layout?layout.floor:h*(h>=660?.71:.63);
+    const anchor=leshyStage?(look.model==="female"?452:464):450;
+    paint118(clothing,pack,look,props,pose,when,x-anchor*k,y-591*k,k,reduced.matches);
     shade.position.set(x,y);shade.scale.set(k);
+    if(layout){app.canvas.dataset.leshyHeroHeight=layout.heroHeight.toFixed(2);app.canvas.dataset.leshyFloor=layout.floor.toFixed(2);}
     if(!painted){painted=true;show()}
    });
   })().catch(()=>{release();release=()=>{};hide();});
   return()=>{closed=true;lifetime.abort();release();setReady("")};
- },[key]); // pose and events are carried separately; no canvas restart per turn
+ },[key,leshyStage]); // pose and events are carried separately; no canvas restart per turn
  return <><div ref={host} className="ridge-hero126" data-live-heroine={key&&ready===key&&look?.model==="female"?"preset_f_scout_0":undefined} data-live-hero173={allowMale&&key&&ready===key?look?.model:undefined}/>{(!key||ready!==key)&&fallback}</>;
 }
