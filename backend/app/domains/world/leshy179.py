@@ -1,6 +1,7 @@
 """Last Hearth VIII — personal challenge using the canonical Leshy profile.
 
-179A intentionally remains dormant on Production until accepted graphics in 179B.
+0.8.29 activates the owner-accepted art and story together; the two
+independent operator flags remain an emergency disable/evacuation gate.
 """
 from __future__ import annotations
 import json
@@ -22,7 +23,7 @@ COMPLETION = "Доступное испытание завершено. Полу
 ROOMS = {"izba": ("Изба · Борислав", "elder")}
 
 def enabled():
-    return (str(settings.app_env).lower() in {"development","test","testing"} and getattr(settings,"enable_leshy179",False)
+    return (str(settings.app_env).lower() in {"development","test","testing","production"} and getattr(settings,"enable_leshy179",False)
             and getattr(settings,"enable_leshy179_art_ready",False) and shrine178.enabled())
 
 def eligible(raw):
