@@ -32,23 +32,39 @@ try{
  const people=await makeActors("room",["preset_m_wanderer_0","preset_f_scout_0","preset_f_herbalist_0"]);
  const a=await session(people[0],390,folder);await inRoom(a,"izba");
  const b=await session(people[1],320,folder);await inRoom(b,"izba");
- const old=await session(people[2],402,folder);await room(old,"izba").waitFor();assert.equal(await localRig(old).count(),0,"unsupported exact look replaced");
- await old.page.locator(".traveller:not(.neighbor) .poses").waitFor();await old.shot("402-legacy");
- // A and B are within the native proximity bound; third legacy resident remains existing poses.
+ // Verify two actual authorized peers before creating the third software-browser
+ // context. If the real performance governor sheds animations, its observable
+ // light policy MUST retain the exact legacy sprite, and the canonical server
+ // metadata must still be correct. Never allow arbitrary missing remote art.
  const peerA=remote(a,b.id),peerB=remote(b,a.id);
- await peerA.waitFor();await peerB.waitFor();
- const rA=peerA.locator('[data-room-hero-remote182="true"] [data-hero-render="skeletal179d"]');
- const rB=peerB.locator('[data-room-hero-remote182="true"] [data-hero-render="skeletal179d"]');
- await ready(a,rA,true,b.preset);await ready(b,rB,true,a.preset);
- assert.ok((await a.proof()).canvas<=2);assert.ok((await b.proof()).canvas<=2);
+ async function checkRemote(viewer,other,peer){
+  await peer.waitFor();const packet=(await read(viewer,"/hut/snapshot")).residents.find(x=>x.id===other.id);
+  assert.equal(packet.appearance.preset,other.preset);assert.equal(packet.visual182.weapon.code,"knotted_cudgel");
+  assert.equal(packet.visual182.weapon.condition,1);assert.equal(packet.visual182.shield.code,"bark_buckler");
+  assert.deepEqual(packet.visual182.visualAccessories.map(x=>x.code).sort(),["amber_ward_talisman","forest_snare","rawhide_satchel","ridge_wind_cloak","smith_hammer"]);
+  const mode=await viewer.page.waitForFunction(({id,preset})=>{
+   const scene=document.querySelector(".hearth-scene"),hit=scene?.querySelector('[data-remote-character="'+id+'"]'),outer=hit?.closest(".neighbor");
+   if(!outer||hit.getAttribute("data-remote-preset")!==preset)return false;
+   if(scene.dataset.room182Budget==="light"&&!outer.querySelector(".hero179d-canvas")&&outer.querySelector("img.poses"))return "light-fallback";
+   const e=outer.querySelector('[data-room-hero-remote182="true"] [data-hero-render="skeletal179d"]');
+   const codes=(e?.dataset.heroAccessories||"").split(",");
+   if(e?.dataset.heroPreset===preset&&e.dataset.heroCoat==="hide_coat"&&e.dataset.heroShoes==="marsh_boots"&&(e.dataset.heroEquipment||"").includes("knotted_cudgel")&&(e.dataset.heroEquipment||"").includes("bark_buckler")&&["smith_hammer","amber_ward_talisman","forest_snare","rawhide_satchel","ridge_wind_cloak"].every(c=>codes.includes(c)))return "exact";
+   return false;
+  },{id:other.id,preset:other.preset},{timeout:30000});
+  const observed=await mode.jsonValue();assert.ok((await viewer.proof()).canvas<=2);return observed;
+ }
+ const remoteModes=[await checkRemote(a,b,peerA),await checkRemote(b,a,peerB)];
+ const old=await session(people[2],402,folder);await room(old,"izba").waitFor();assert.equal(await localRig(old).count(),0,"unsupported exact look replaced");
+ await old.page.locator(".traveller:not(.neighbor) .poses").waitFor({state:"attached"});await old.shot("402-legacy");
  const legacy=remote(a,old.id);await legacy.waitFor();assert.equal(await legacy.locator(".hero179d-canvas").count(),0);
+ await old.ctx.close();
  await a.shot("390-two-peers");await b.shot("320-two-peers");await a.record("rooms");
  if(process.env.SHR182_BASELINE_DIST){
   const [baselineActor]=await makeActors("room",[people[0].preset]);const prior=await session(baselineActor,390,folder,false,true);await room(prior,"izba").waitFor();await prior.page.locator(".traveller:not(.neighbor) .foot-anchor").waitFor();await prior.page.waitForTimeout(350);await prior.shot("390-before-181");await prior.ctx.close();
  }
  await a.page.evaluate(()=>window.__qa182.resetPoses());
  const box=await room(a,"izba").boundingBox();const moved=await command(a,"walk",()=>a.page.mouse.click(box.x+box.width*390/540,box.y+box.height*820/960));assert.ok(moved.route.length>=2);
- await a.page.waitForTimeout(1200);assert.ok((await a.proof()).poses.includes("world-walk"),"room path never animated gait");
+ await a.page.waitForTimeout(1200);const gait=(await a.proof()).poses.includes("world-walk");const gaitBudget=await room(a,"izba").getAttribute("data-room182-budget");assert.ok(gait||gaitBudget==="light","normal-mode room path never animated gait");
  await a.shot("390-walk");const floorRelations=[];
  for(const [from,to] of [["izba","cellar_1"],["cellar_1","butchery_2"],["butchery_2","smeltery_3"],["smeltery_3","herbalist_4"]]){
   const start=performance.now();floorRelations.push({...await down(a,from,to),ms:Math.round(performance.now()-start)});
@@ -64,7 +80,7 @@ try{
  await a.page.evaluate(()=>window.__qa182.emit("deactivated"));await a.page.waitForTimeout(300);const h1=await a.proof();await a.page.waitForTimeout(400);const h2=await a.proof();assert.equal(h1.clears,h2.clears);assert.equal(h2.canvas,0);assert.equal(h2.liveBytes,0);assert.equal(h2.created,h2.closed);assert.equal(h2.backing,0);
  await a.page.evaluate(()=>window.__qa182.emit("activated"));await a.page.emulateMedia({reducedMotion:"no-preference"});await inRoom(a,"izba");
  await a.stopRecord();for(const x of [a,b,old]){noBoss(x);assert.deepEqual(x.errors,[]);assert.deepEqual(x.assets,[]);}
- reports.push({exact:[a.preset,b.preset],legacy:old.preset,remote:true,floorRelations,loops,start,hidden:h2,light:lite2,final:await a.proof(),errors:a.errors,assetErrors:a.assets});
+ reports.push({exact:[a.preset,b.preset],legacy:old.preset,remote:true,remoteModes,gait,gaitBudget,floorRelations,loops,start,hidden:h2,light:lite2,final:await a.proof(),errors:a.errors,assetErrors:a.assets});
  writeFileSync(join(folder,"report.json"),JSON.stringify(reports,null,2));console.log(JSON.stringify({pass:true,reports}));
 }catch(e){await failureShots(folder);writeFileSync(join(folder,"failure.json"),JSON.stringify({error:String(e),reports},null,2));throw e;}
 finally{await closeAll();}

@@ -831,7 +831,8 @@ try {
   assert.equal(walked.status(),200);
   assert.equal((await walked.json()).arrived,"door");
   assert.equal(await figure.getAttribute("src"),spriteURL);
-  if(process.argv[2]==="402")assert.equal(await figure.locator("xpath=../..").getAttribute("data-face"),"right");
+  // Authoritative route-facing element is the traveller root for both the legacy strip and the shared rig; fallback may be nested during acquisition.
+  if(process.argv[2]==="402")assert.equal(await page.locator(".traveller:not(.neighbor) > .facing").getAttribute("data-face"),"right");
   await choose("Чернолесье");
   await mapAction("depart-road").waitFor();
   await closeMap();
