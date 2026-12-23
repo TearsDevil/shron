@@ -82,6 +82,7 @@ jobs:
           node --experimental-strip-types qa/hero179d_model.mjs
           node --experimental-strip-types qa/hero179r1_contact.mjs
           node --experimental-strip-types qa/hero179r1_coat.mjs
+          node --experimental-strip-types qa/hero179r1_shoes.mjs
           node --experimental-strip-types --test qa/leshy179c_composition.mjs
           python qa/validate_survival042_narratives.py
           python qa/validate_179ux_coverage.py
@@ -123,6 +124,7 @@ jobs:
           SHR179R1_DUO=1 SHR179R1_DELAY=1800 SHR179B_PROOF="$RUNNER_TEMP/179r1-duo" node qa/leshy179r1.contact.browser.mjs
           SHR179R1_FAIL=1 SHR179B_PROOF="$RUNNER_TEMP/179r1-fallback" node qa/leshy179r1.contact.browser.mjs
           SHR179R1_COAT_QUICK=1 SHR179B_PROOF="$RUNNER_TEMP/179r1-coat" node qa/leshy179r1.coat.browser.mjs
+          SHR179R1_SHOES_QUICK=1 SHR179R1_SHOE_MODES=lapti,boots,variant,worn SHR179B_PROOF="$RUNNER_TEMP/179r1-shoes" node qa/leshy179r1.shoes.browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -134,6 +136,7 @@ jobs:
             ${{ runner.temp }}/179r1-duo
             ${{ runner.temp }}/179r1-fallback
             ${{ runner.temp }}/179r1-coat
+            ${{ runner.temp }}/179r1-shoes
       - uses: actions/upload-artifact@v4
         if: always()
         with:

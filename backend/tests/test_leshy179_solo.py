@@ -247,3 +247,31 @@ def test_179r1_current_coat_projection_is_exact_read_only_and_removes_unequipped
     assert shown["armor"][0]["condition"] == 0
     coat.equipped_slot = None
     assert ridge_render_kit(hero, [coat], state, tracked, bell_model=True)["armor"] == []
+
+
+@pytest.mark.parametrize(("code","name","variant","variant_name"), [
+    ("bast_lapti", "Крепкие онучи и лапти", "160_firm_lapti", "Двойные ходовые лапти"),
+    ("marsh_boots", "Болотные сапоги", "160_raven_boots", "Сапоги обходчика колоколов"),
+])
+@pytest.mark.parametrize("slot", ["BOOTS", "FEET"])
+def test_179r1_current_footwear_projection_is_canonical_and_read_only(code, name, variant, variant_name, slot):
+    """The fitted footwear is based on the actual equipped canonical name."""
+    from app.domains.combat.appearance_120 import ridge_render_kit
+
+    hero = SimpleNamespace(gender=SimpleNamespace(value="MALE"), appearance={"preset": "preset_m_wanderer_0"})
+    shoes = item(code, "ARMOR", slot, 50)
+    state = {"weaponCondition": 0}
+    tracked = lambda items, saved_slot: None
+    before = deepcopy(shoes)
+    shown = ridge_render_kit(hero, [shoes], state, tracked, bell_model=True)
+    assert [(p["code"], p["name"], p["slot"], p["condition"]) for p in shown["armor"]] == [(code, name, slot, 100)]
+    assert shoes == before and state == {"weaponCondition": 0}
+    shoes.genetics = {**shoes.genetics, "equipment160": variant, "custom_name": variant_name}
+    shown = ridge_render_kit(hero, [shoes], state, tracked, bell_model=True)
+    assert shown["armor"][0]["code"] == code
+    assert shown["armor"][0]["name"] == variant_name
+    shoes.durability = 0
+    shown = ridge_render_kit(hero, [shoes], state, tracked, bell_model=True)
+    assert shown["armor"][0]["condition"] == 0
+    shoes.equipped_slot = None
+    assert ridge_render_kit(hero, [shoes], state, tracked, bell_model=True)["armor"] == []

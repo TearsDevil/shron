@@ -150,6 +150,12 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  // Warm only the precise canonical fitted coat that actually occupies BODY.
  // This is a loading hint from inventory, never the render authority.
  const warmCoat=viewer?.inventory.find(i=>i.template_code==="hide_coat"&&i.name==="Куртка ходока"&&!i.genetics?.equipment160&&i.equipped_slot==="BODY"&&i.category==="ARMOR"&&i.quantity>0&&i.durability>0);
+ // BOOTS is the current recipe slot; FEET survives in older gear projections.
+ // An ambiguous dual-slot save gets no speculative footwear download.
+ const warmFeet=viewer?.inventory.filter(i=>(i.equipped_slot==="BOOTS"||i.equipped_slot==="FEET")&&i.category==="ARMOR"&&i.quantity>0)??[];
+ const foot=warmFeet.length===1?warmFeet[0]:undefined;
+ const warmShoe=foot&&foot.durability>0&&!foot.genetics?.equipment160&&
+   (foot.template_code==="bast_lapti"&&foot.name==="Крепкие онучи и лапти"||foot.template_code==="marsh_boots"&&foot.name==="Болотные сапоги")?foot:undefined;
  useEffect(()=>{
   if(!warmWanted)return;
   // Start the import and verified atlas decode on challenge arrival. Both
@@ -160,11 +166,11 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const hero=warmHero179d(warmModel,warmPreset,{
    weapon:warmWeapon?{code:warmWeapon.template_code,condition:warmWeapon.durability}:null,
    shield:warmShield?{code:warmShield.template_code,condition:warmShield.durability}:null,
-   armor:warmCoat?[{code:warmCoat.template_code,name:warmCoat.name,condition:warmCoat.durability,slot:"BODY"}]:[]
+   armor:[warmCoat,warmShoe].flatMap(i=>i?[{code:i.template_code,name:i.name,condition:i.durability,slot:i.equipped_slot??undefined}]:[])
   });
   void hero?.ready.catch(()=>{});
   return()=>{foe.release();hero?.release();};
- },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability,!!warmCoat]);
+ },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability,!!warmCoat,warmShoe?.template_code,warmShoe?.equipped_slot]);
  useEffect(()=>{
   if(!leshy||!fighting){setArtFallback(false);return;}
   if(leshyPainted||artFallback)return;

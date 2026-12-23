@@ -46,7 +46,7 @@ export function contentAssets147(){
    }
    // Only runtime-built paths enter the JS lookup. Static literals are
    // already rewritten by the source transform and need no index in RAM.
-   const dynamic=/^assets\/(?:0\.3\.0\/|04[12369]\/|05[1-7][0-9]?\/|059\/|071\/|art157a\/|art158\/|162-chronicle\/|160-rarity\/|160-workshop\/|live\d+\/|hero179c\/|hero179d\/|hero179r1-coat\/|(?:ridge078|world078|travel081)-private\/)/;
+   const dynamic=/^assets\/(?:0\.3\.0\/|04[12369]\/|05[1-7][0-9]?\/|059\/|071\/|art157a\/|art158\/|162-chronicle\/|160-rarity\/|160-workshop\/|live\d+\/|hero179c\/|hero179d\/|hero179r1-coat\/|hero179r1-shoes\/|(?:ridge078|world078|travel081)-private\/)/;
    return {define:{__SHRON_CONTENT_ASSETS147__:JSON.stringify(
     Object.fromEntries(Object.entries(hashes).filter(([name])=>dynamic.test(name))))}};
 

@@ -222,3 +222,35 @@ def test_179d_current_render_kit_is_read_only_and_respects_breakage():
     empty_actor = dict(bare(0), gearKit=gear_062.build_loadout([], gear160=True), weaponWear=0, armorWear=0)
     assert coop_battle157.leshy_render_kit179d(empty_actor)["armor"] == []
     assert coop_battle157.leshy_render_kit179d(bare(0)) is None
+
+
+@pytest.mark.parametrize(("code","name","variant","variant_name"), [
+    ("bast_lapti", "Крепкие онучи и лапти", "160_firm_lapti", "Двойные ходовые лапти"),
+    ("marsh_boots", "Болотные сапоги", "160_raven_boots", "Сапоги обходчика колоколов"),
+])
+@pytest.mark.parametrize("slot", ["BOOTS", "FEET"])
+def test_179r1_current_footwear_duo_projection_is_read_only(code, name, variant, variant_name, slot):
+    from copy import deepcopy
+    from app.domains.combat import gear_062
+    from .test_leshy179_solo import item
+
+    shoes = item(code, "ARMOR", slot, 50)
+    snap = gear_062.build_loadout([shoes], gear160=True, preparation166=True)
+    actor = dict(bare(0), gearKit=snap, weaponWear=0, armorWear=0)
+    before = deepcopy(actor)
+    current = coop_battle157.leshy_render_kit179d(actor)
+    assert [(p["code"], p["name"], p["slot"], p["condition"]) for p in current["armor"]] == [(code, name, slot, 100)]
+    assert actor == before
+    actor["armorWear"] = 100
+    before = deepcopy(actor)
+    assert coop_battle157.leshy_render_kit179d(actor)["armor"][0]["condition"] == 0
+    assert actor == before
+    shoes.genetics = {**shoes.genetics, "equipment160": variant, "custom_name": variant_name}
+    actor["gearKit"] = gear_062.build_loadout([shoes], gear160=True, preparation166=True)
+    actor["armorWear"] = 0
+    shown = coop_battle157.leshy_render_kit179d(actor)
+    assert shown["armor"][0]["code"] == code and shown["armor"][0]["name"] == variant_name
+    shoes.equipped_slot = None
+    actor["gearKit"] = gear_062.build_loadout([shoes], gear160=True, preparation166=True)
+    assert coop_battle157.leshy_render_kit179d(actor)["armor"] == []
+    assert coop_battle157.leshy_render_kit179d(bare(0)) is None
