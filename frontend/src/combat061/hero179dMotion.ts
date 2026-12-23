@@ -58,3 +58,15 @@ export function sample179d(pose:Hero179dPose,model:RigModel179d,ms:number,reduce
  }
  return {angles,step:(a.step+(c.step-a.step)*mix)*(model==="male"?1:1.08),support:a.support,nextSupport:c.support,supportMix:mix,done:!clip.loop&&t===1};
 }
+
+// Non-combat idle: same anatomy and forward kinematics, no combat cue,
+// no step or advance. Both soles stay supported; only small joint motion.
+export function sampleWardrobe179e(model:RigModel179d,ms:number,reduced:boolean){
+ const t=reduced?0:Math.max(0,ms)/1000;
+ const breath=Math.sin(t*Math.PI*2/(model==="male"?4.4:3.8)),weight=Math.sin(t*Math.PI*2/8);
+ const f=b(0,[weight*1.3,breath*.9-weight*.8,breath*.6+weight*1.25],
+  [model==="male"?-4+weight:-7+weight,-9-breath*1.3,2,weight*1.4,-weight*1.4,0],
+  [4+weight,-6-breath,2,-weight*1.4,weight*1.4,0],
+  0,"both",breath*1.2+weight*.6);
+ return {angles:f.angles,step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
+}

@@ -13,6 +13,7 @@ import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
 import {EquipmentHero097} from "./EquipmentHero097";
+import {wardrobeKit179e,wardrobeModel179e,wardrobePreviewSlot179e} from "./wardrobe179e";
 import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
 import "./bag100.css";
@@ -49,11 +50,15 @@ export const BagModal: React.FC = () => {
   const toggleEquip = useGameStore((s) => s.toggleEquip);
   const salvageItem = useGameStore((s) => s.salvageItem);
   const [selected,select]=useState<string|null>(()=>pendingBagFocus160()??null);
+  const [previewId,setPreviewId]=useState<string|null>(null);
+  const kitPanel=React.useRef<HTMLDivElement>(null);
   const [confirm,askConfirm]=useState<"component"|"scrap"|null>(null);
   const inspection=React.useRef<HTMLDivElement>(null);
   const selectionSource=React.useRef<HTMLElement|null>(null);
-  useEffect(()=>{if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected]);
   const [gear,wear]=useState(wantsEquipment);
+  // A selection may reveal the detail, but cancelling or confirming a
+  // fitting must keep the newly dressed hero in view.
+  useEffect(()=>{if(previewId)kitPanel.current?.scrollIntoView({block:"start"});else if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected,gear]);
   useEffect(resetEquipment,[]);
   const [busy,lock]=useState(false);
   const pending=React.useRef(false);
@@ -80,17 +85,25 @@ export const BagModal: React.FC = () => {
   const categories=useMemo(()=>["",...new Set(items.map(categoryOf))],[items]);
   // Use the same slot lookup and fallback as the previous inventory.
   const slotOf=React.useCallback((i:InventoryItem)=>i.expedition_item?i.equip_slot??null:i.equipped_slot||
-    (equipmentTypes.has(i.category)?equipmentSlots.get(i.template_code)||"MAIN_HAND":null),[equipmentSlots]);
+    (equipmentTypes.has(i.category)?equipmentSlots.get(i.template_code)||wardrobePreviewSlot179e(i)||"MAIN_HAND":null),[equipmentSlots]);
+  const wardrobeModel=wardrobeModel179e(gender,preset);
+  const trySlot=React.useCallback((i:InventoryItem)=>wardrobeModel?wardrobePreviewSlot179e(i,equipmentSlots.get(i.template_code)):undefined,[wardrobeModel,equipmentSlots]);
   const pick=React.useCallback((id:string)=>{
     selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
-    select(old=>old===id?null:id);
+    const chosen=items.find(i=>i.id===id);
+    const trying=chosen&&trySlot(chosen);
+    if(selected===id){select(null);setPreviewId(null);}
+    else{select(id);setPreviewId(trying?id:null);if(trying&&!gear){wear(true);filter("");}}
     askConfirm(null);
-  },[]);
+  },[items,trySlot,selected,gear]);
   const visible=useMemo(()=>(gear?items.filter(i=>slot?slotOf(i)===slot:equipmentTypes.has(i.category)):
     items.filter(i=>!category||categoryOf(i)===category)).sort((a,b)=>
     sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:sort==="rarity"?raritySort160(b)-raritySort160(a):0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id)
   ),[items,slotOf,gear,slot,category,sort]);
   const item=visible.find(i=>i.id===selected);
+  const previewSlot=gear&&item&&item.id===previewId?trySlot(item):undefined;
+  const preview=previewSlot&&item?{id:item.id,slot:previewSlot}:null;
+  const visualKit=useMemo(()=>wardrobeModel?wardrobeKit179e(inventory,preview):undefined,[inventory,wardrobeModel,preview?.id,preview?.slot]);
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
@@ -98,7 +111,7 @@ export const BagModal: React.FC = () => {
   const valuable=item?.salvage_policy==="valuable";
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
-    askConfirm(null);select(null);
+    askConfirm(null);select(null);setPreviewId(null);
   }
   function fold(){
     reset();if(selectionSource.current?.isConnected)selectionSource.current.focus({preventScroll:false});
@@ -123,17 +136,24 @@ export const BagModal: React.FC = () => {
       ].map(([label,icon],index)=><GameButton key={label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
         <img src={icon} width="26" height="26" alt="" decoding="async"/><span>{label}</span>
       </GameButton>)}</nav>
-      {gear?<><div className="kit">
-        <EquipmentHero097 key={preset} preset={preset} gender={gender} silhouette={art}/>
+      {gear?<><div ref={kitPanel} className="kit">
+        <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview}/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
           const worn=equippedBySlot.get(id);
           return <GameButton key={id} data-slot={id} data-rarity={worn?displayRarity(worn):undefined}
             aria-label={name+" · "+(worn?itemCaption(worn):"пусто")} aria-pressed={slot===id}
-            onClick={()=>{selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;filter(slot===id?"":id);askConfirm(null);select(slot===id?null:worn?.id||null)}}>
+            onClick={()=>{selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;filter(slot===id?"":id);askConfirm(null);setPreviewId(null);select(slot===id?null:worn?.id||null)}}>
             {worn?<ItemArt096 item={worn}/>:id==="CLOAK"?<Goods code="ridge_wind_cloak" name="Накидка"/>:<AtlasCell cell={index}/>}<span>{name}</span>
           </GameButton>;
         })}
       </div>
+      {preview&&item&&<div className="wardrobe-preview179e" data-wardrobe-preview={item.template_code} role="region" aria-label="Примерка">
+        <strong>Примерка · {itemCaption(item)}</strong>
+        <GameButton tone="primary" data-wardrobe-equip disabled={busy} onClick={()=>void perform(async()=>{
+          await toggleEquip(item.id,true);setPreviewId(null);select(null);kitPanel.current?.scrollIntoView({block:"nearest"});
+        })}>Надеть</GameButton>
+        <GameButton data-wardrobe-cancel disabled={busy} onClick={()=>setPreviewId(null)}>Отменить примерку</GameButton>
+      </div>}
       <ProfessionCard132 rows={professions}/>
       <div className="slot-caption"><strong>{slot?itemSlots[slot]:"Всё снаряжение"}</strong>{slot&&<GameButton onClick={()=>{filter("");reset()}}>Все вещи</GameButton>}</div></>:
       <div className="ui096-pack-tools">
@@ -182,12 +202,13 @@ export const BagModal: React.FC = () => {
         </div>}
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
-          {(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
-           disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(()=>toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot))}>
+          {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
+           disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
           </GameButton>}
           {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}
         </div>}
+        {gear&&!preview&&trySlot(item)&&<GameButton disabled={busy} onClick={()=>{setPreviewId(item.id);kitPanel.current?.scrollIntoView({block:"start"});}}>Примерить</GameButton>}
         {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
         {confirm&&salvageable&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"}
           description={(valuable?"Редкий предмет восстановить нельзя. ":"")+itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}

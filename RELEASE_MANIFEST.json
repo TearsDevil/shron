@@ -1,11 +1,11 @@
 {
   "version": "0.8.29",
   "name": "Леший-Костолом",
-  "status": "candidate_179DR1_wanderer_visual_review",
+  "status": "candidate_179E_wardrobe_visual_review",
   "revision": "0004_bestiary084",
   "requires": "0.8.28+ux.1",
   "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов.",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -338,6 +338,13 @@
         "visual_acceptance_pending": true
       }
     }
+  },
+  "wardrobe179e": {
+    "rigged_presets": ["preset_m_wanderer_0", "preset_f_scout_0"],
+    "local_preview_only": true,
+    "new_art": false,
+    "migration_required": false,
+    "visual_acceptance_pending": true
   },
   "ux179": {
     "rollback": "0.8.28",
