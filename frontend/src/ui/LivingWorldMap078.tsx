@@ -287,7 +287,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     const count=presence.get(p.id)?.length??0;
     const landmark=!!objects[p.id]&&loadedLandmarks.has(p.id);
     const currentHero=journey?.currentId===p.id;
-    const state=currentHero?"Ты здесь":p.id==="shelter"?(readOnly?"Изба":"Здесь"):readOnly?(journey?.mapVisited163?.some(v=>v.regionId===p.id)?"Посещено":"Известная тропа"):!allowed?p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
+    const state=currentHero?"Ты здесь":p.id==="shelter"?(readOnly?"Изба":"Здесь"):readOnly?(journey?.mapVisited163?.some(v=>v.regionId===p.id)?"Посещено":"Известная тропа"):!allowed?p.storyAction?.id==="open-shrine178"?"Личный сюжетный путь":p.primary?"Нужно подготовиться":"Закрыто":p.goal?"Цель":status[fixedIndex]?.label??"Доступно";
     const mark=state==="Босс обнаружен"?"danger":p.goal?"quest":"available";
     const label=labels[p.id];
     const offscreen=p.cx<10||p.cx>map.view.width-10||p.cy<insets.top-13||p.cy>map.view.height-insets.bottom+12;

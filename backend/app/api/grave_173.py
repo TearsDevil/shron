@@ -68,7 +68,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                    "Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна.")
     elif stage=="paused":
         title="У очага";text="Расследование можно продолжить с отмеченного места. Улики и принятые решения сохранены."
-        objective="Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
+        objective="Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
     elif stage=="battle":
         title="У каменного стража";text=scene.get("text","")
         objective="Следи за стойкой Межевого сторожа."
@@ -93,8 +93,12 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
     projected_raw={**raw,ch.KEY:s}
     if alternate:
         result.update(location=ch.location(s),currentRoom=char.room_location,region=ch.REGION,relic=ch.relic(s))
+        if ch.KEY=="shrine178" and scene.get("art") and stage not in {"paused","complete"} and (s.get("away") or char.room_location==ch.location(s)):
+            result["art"]=scene["art"]
+        if ch.KEY=="shrine178" and (s.get("away") or any(site["flag"] in s.get("flags",()) for site in data.get("sites",()))):
+            result["sites"]=[{"id":site["id"],"title":site["title"],"visited":site["flag"] in s.get("flags",())} for site in data.get("sites",())]
     result["campaign171"]=campaign171.project(projected_raw,
-        {"done":True,({"starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
+        {"done":True,({"shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
     if b:=s.get("battle"):
@@ -329,8 +333,8 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
 async def chapter_command(body,user_id,db,*,chapter=ch):
     ch=chapter
     alternate=ch.KEY!="grave173"
-    from app.domains.world import grave173,memory175,starosta177
-    others=tuple(d for d in (grave173,memory175,starosta177) if d.KEY!=ch.KEY)
+    from app.domains.world import grave173,memory175,starosta177,shrine178
+    others=tuple(d for d in (grave173,memory175,starosta177,shrine178) if d.KEY!=ch.KEY)
     # Keep one consistent lock order for this chapter and all competing economy,
     # community and night actions. Char/item writes and reward commit are atomic.
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
@@ -362,6 +366,8 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     old_away=s["away"]
     old_step=s["step"]
     s.pop(receipts.KEY,None);s.pop("outcome",None)
+    if ch.KEY=="shrine178":
+        s.pop(traits169.NOTICE,None)
     if action not in legacy155.ACTIONS:
         s.pop(legacy155.KEY,None)
     before=receipts.capture(char,s,items)
@@ -446,6 +452,8 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
             notes.append("Исследование прервано ранением. Следы и записанное решение сохранились.")
     if action not in legacy155.ACTIONS and s["away"] and s["step"]!="battle" and (old_step!=s["step"] or action=="resume"):
         await legacy155.offer(db,char,raw,s,loc="road:"+ch.REGION,event=ch.KEY+":"+s["step"],now=life153.now())
+    if ch.KEY=="shrine178" and (notice:=s.get(traits169.NOTICE)):
+        notes.append(notice)
     s["lastNote"]=" ".join(x for x in notes if x)
     s["revision"]+=1
     raw[ch.KEY]=s

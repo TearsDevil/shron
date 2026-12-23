@@ -20,6 +20,6 @@ export type Grave173={
  choices:GraveChoice173[];clues:(Evidence171&{id:string})[];battle?:GraveBattle173|null;
  outcome?:BattleReceipt153|null;lifeOutcome153?:LifeOutcome153;sparks153?:SparksState153;
  vitals?:StoryVitals094;decisionResult163?:DecisionResult163Data;campaign171?:Campaign171;
- location?:"izba"|"cellar_1"|"butchery_2"|"smeltery_3"|"herbalist_4"|"field";currentRoom?:string;region?:string;relic?:Campaign171["relic"];
+ art?:string;sites?:{id:string;title:string;visited:boolean}[];location?:"izba"|"cellar_1"|"butchery_2"|"smeltery_3"|"herbalist_4"|"field";currentRoom?:string;region?:string;relic?:Campaign171["relic"];
  remains155?:JourneyRemains155Data;gearWarnings?:GearWarning160[];knowledge?:string;blocked?:string;
 };

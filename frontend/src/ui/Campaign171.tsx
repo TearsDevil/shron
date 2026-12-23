@@ -37,7 +37,7 @@ export function RelicRecord175({relic}:{relic:NonNullable<Campaign171["relic"]>}
    {relic.restoration==="unavailable"&&<p>Восстановление станет доступно только в следующих главах.</p>}
    {decision&&<p><b>Решение:</b> {decision}</p>}</section>;
 }
-const roman=["","I","II","III","IV","V","VI"];
+const roman=["","I","II","III","IV","V","VI","VII"];
 export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
  const c=campaign;
  return <article className="campaign171-book" aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>

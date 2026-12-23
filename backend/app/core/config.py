@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     enable_peddler168: bool = True
     enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
     enable_floor176: bool = True  # false evacuates from fourth floor without losing shared payment
+    enable_shrine178: bool = True  # flag-off safely returns active seventh-chapter travelers
     enable_starosta177: bool = True  # flag-off safely returns active sixth-chapter travelers
     enable_memory175: bool = True  # personal fifth chapter; flag-off returns travelers safely
     enable_floor174: bool = True  # false evacuates from third floor without removing payments

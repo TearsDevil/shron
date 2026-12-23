@@ -116,6 +116,7 @@ type Story = {
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   graveStory?:{canOpen:boolean;mustResume:boolean};
   memoryStory?:{canOpen:boolean;mustResume:boolean;location?:string};
+  shrineStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   starostaStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
@@ -195,6 +196,7 @@ export function MobileShell030() {
   // the campaign's canonical objective in the book or on the map.
   const followable=goal&&(state?.edge?localGoal:
     goal.kind==="floor172"||goal.kind==="floor174"||goal.kind==="floor176"||goal.kind==="memory175"||goal.kind==="starosta177"?goal:
+    goal.kind==="shrine178"&&state?.room==="izba"?goal:
     state?.room==="herbalist_4"?{...goal,kind:"fixture" as const,target:"up4"}:
     state?.room==="smeltery_3"?{...goal,kind:"fixture" as const,target:"up3"}:
     state?.room==="butchery_2"?{...goal,kind:"fixture" as const,target:"up2"}:
@@ -224,7 +226,7 @@ export function MobileShell030() {
   useEffect(()=>{
     if(state&&(state.chronicleBook||state.campaign171)){
       publishChronicle097({viewer:player.id,projection:state.chronicleBook??{chapters:[],objective:"free"},finished:state.roads?.finished??[],
-        campaign171:state.campaign171,campaignAway171:!!state.edge,last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
+        campaign171:state.campaign171,campaignAway171:!!state.edge||!!state.shrineStory?.mustResume,last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
     }else publishChronicle097(undefined);
     return ()=>publishChronicle097(undefined);
   },[player.id,state,guideOff]);
@@ -263,6 +265,7 @@ export function MobileShell030() {
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [graveScreen,setGraveScreen]=useState<"open"|"returned">();
   const [memoryScreen,setMemoryScreen]=useState<"open"|"returned">();
+  const [shrineScreen,setShrineScreen]=useState<"open"|"returned">();
   const [starostaScreen,setStarostaScreen]=useState<"open"|"returned">();
   const [mireTalk,showMireTalk]=useState(false);
   const [residentTalk,showResidentTalk]=useState<Resident124Id>();
@@ -647,6 +650,26 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",(state.room==="smeltery_3"&&floor174?.restored||state.room==="herbalist_4"&&floor176?.restored)?"campfire":state.room!=="izba"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase,floorStation174,floor174?.restored,floor176?.restored]);
+  const forceShrine178=!!state?.shrineStory?.mustResume&&shrineScreen!=="returned";
+  const openShrine178=forceShrine178||shrineScreen==="open";
+  useEffect(()=>{
+    if(shrineScreen==="returned"&&!state?.shrineStory?.mustResume)setShrineScreen(undefined);
+  },[shrineScreen,state?.shrineStory?.mustResume]);
+  function leaveShrine178(){setShrineScreen("returned");void sync();channel.current?.postMessage("sync");}
+  function enterShrine178(){
+    // The server exposes a personal eligibility route independent of either
+    // old expedition. Nothing here changes the old map lock or community tier.
+    if(!busy&&!walking&&!spirit153&&!state?.edge&&state?.room==="izba"&&state.shrineStory?.canOpen){
+      if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
+      store().setActiveModal("NONE");showMireTalk(false);showResidentTalk(undefined);closeWorldMap();
+      setFloorPanel172(undefined);setFloorStation172(undefined);setFloorPanel174(undefined);setFloorStation174(undefined);
+      setFloorPanel176(undefined);setFloorStation176(undefined);
+      setShrineScreen("open");
+    }
+  }
+  useEffect(()=>{
+    if(openShrine178){store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);closeWorldMap();showBed(false);}
+  },[openShrine178]);
   const forceStarosta177=!!state?.starostaStory?.mustResume&&starostaScreen!=="returned";
   const openStarosta177=forceStarosta177||starostaScreen==="open";
   useEffect(()=>{
@@ -709,9 +732,9 @@ export function MobileShell030() {
   function enterRidge(){if(!busy&&state?.ridgeStory?.canOpen){if(postBattle161?.homeReady)dismissAdvice161(postBattle161);store().setActiveModal("NONE");showMireTalk(false);setRidge("open");}}
   const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
   const openMire=forceMire||mireScreen==="open";
-  const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire;
+  const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire&&!openShrine178;
   useEffect(()=>foreground&&canWarmMire?warmMireStory():undefined,[foreground,canWarmMire]);
-  const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177;
+  const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178;
   useEffect(()=>{
     if(!foreground||!huntCanRead||huntRegion)return;
     const controller=new AbortController();
@@ -724,7 +747,7 @@ export function MobileShell030() {
     return()=>{controller.abort();window.removeEventListener("online",update);};
   },[foreground,token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
-  const adviceAtHome161=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!activeHunt&&!duoBusy161&&!spirit153;
+  const adviceAtHome161=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!activeHunt&&!duoBusy161&&!spirit153;
   // Normally the existing return sync marks this ready. If its result was superseded,
   // perform one read-only sync once the actual shelter view is active; never open a modal outside it.
   useEffect(()=>{
@@ -759,13 +782,13 @@ export function MobileShell030() {
   // admitted destinations already loaded for travel/hunts. No new polling.
   const gathering160=useTrackingProgress160();
   useEffect(()=>{
-    const atHome=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!activeHunt&&!spirit153;
+    const atHome=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!activeHunt&&!spirit153;
     publishAdmission160({owner:player.id,
       roads:atHome?(state?.roads?.regions??[]).filter(r=>!r.lock).flatMap(r=>r.id??world093Routes[r.name]?.id??[]):[],
       trails:atHome?areas.filter(([id],index)=>index<house.season_chapter||id==="rotting_marsh"&&house.short_mire_174||id==="burnt_graveyard"&&house.short_graveyard_176).map(([id])=>id):[],
       foes:atHome?(huntState?.enemies??[]).filter(f=>huntState?.regions[f.region]):[],
       completed:atHome?(state?.roads?.completed??0):0});
-  },[player.id,state?.done,state?.edge,state?.roads,openRidge,openMire,openGrave173,openMemory175,openStarosta177,activeHunt,spirit153,house.season_chapter,house.short_mire_174,house.short_graveyard_176,huntState]);
+  },[player.id,state?.done,state?.edge,state?.roads,openRidge,openMire,openGrave173,openMemory175,openStarosta177,openShrine178,activeHunt,spirit153,house.season_chapter,house.short_mire_174,house.short_graveyard_176,huntState]);
   function followGather160(){
     if(!state?.done||state.edge||spirit153||busy||walking)return;
     const find="button[data-goal-fixture141]";
@@ -816,7 +839,7 @@ export function MobileShell030() {
   function leaveHunt(){
     showHunt(undefined);void sync();channel.current?.postMessage("sync");
   }
-  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!worldMapOpen&&!activeHunt;
+  const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!worldMapOpen&&!activeHunt;
   useEffect(()=>foreground&&canWarmMap?scheduleMapWarm():undefined,[foreground,canWarmMap]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
@@ -858,6 +881,11 @@ export function MobileShell030() {
      case "elder":showMireTalk(true);break;
      case "mire":enterMire();break;
      case "ridge":enterRidge();break;
+     case "shrine178":
+      if(goal.mapId==="REG_045_SHATTERED_IDOL_SHRINE")openWorldMap(goal.mapId);
+      else if(state?.shrineStory?.canOpen)enterShrine178();
+      else if(goal.target)showGoalTarget("button[data-goal-fixture141]",goal.target);
+      break;
      case "starosta177":
       if(goal.mapId==="REG_045_STONE_MEZHA")openWorldMap(goal.mapId);
       else if(state?.starostaStory?.canOpen)enterStarosta177();
@@ -947,9 +975,10 @@ export function MobileShell030() {
       const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
       const frontier=Boolean(place.lock);
       const graveChapter=art.id==="REG_045_ABANDONED_GRAVEYARD"&&!!state.graveStory?.canOpen;
+      const shrineChapter=art.id==="REG_045_SHATTERED_IDOL_SHRINE"&&goal?.kind==="shrine178"&&goal.mapId===art.id&&!!state.shrineStory?.canOpen;
       const starostaChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="starosta177"&&goal.mapId===art.id&&!!state.starostaStory?.canOpen;
       const memoryChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="memory175"&&goal.mapId===art.id&&!!state.memoryStory?.canOpen;
-      const locked=place.lock?"Маршрут пока закрыт.":recoveryBlock||need;
+      const locked=place.lock?(shrineChapter?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
         ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
@@ -971,7 +1000,7 @@ export function MobileShell030() {
         danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:art.via,
-        storyAction:starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
+        storyAction:shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
           :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
       });
@@ -992,7 +1021,18 @@ export function MobileShell030() {
       });
     }
   }
-  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!huntRegion;
+  // Some legacy/low-tier communities do not project this regular road at all.
+  // Show its real art and position only for an admitted personal chapter;
+  // never create a generic departure button or expose regular-route loot.
+  const shrineRouteArt=world093Routes["Капище расколотого Идола"];
+  if(worldMapOpen&&state?.room==="izba"&&!state.edge&&state.shrineStory?.canOpen&&goal?.kind==="shrine178"&&goal.mapId===shrineRouteArt.id&&!destinations.some(stop=>stop.id===shrineRouteArt.id)){
+    destinations.push({id:shrineRouteArt.id,title:shrineRouteArt.label,label:shrineRouteArt.label,
+      point:{x:shrineRouteArt.x,y:shrineRouteArt.y,object:shrineRouteArt.art},image:shrineRouteArt.cardArt,
+      goal:true,side:false,via:shrineRouteArt.via,intro:"След старосты привёл к личному расследованию.",
+      locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
+      storyAction:primary("open-shrine178","Капище забытых имён · основная история",enterShrine178)});
+  }
+  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!shrineScreen&&!huntRegion;
   const resident=atResidents?state.residents124?.find(row=>row.id===residentTalk):undefined;
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
@@ -1027,9 +1067,9 @@ export function MobileShell030() {
       label:activeArt.label,point:{x:activeArt.x,y:activeArt.y,object:activeArt.art},
       image:activeArt.cardArt,intro:activeArt.short,side:activeArt.range==="trail",via:activeArt.via});
   }
-  const coopArea=openGrave173||openMemory175||openStarosta177?undefined:openRidge?"belltower":openMire?"swamp_gate":fieldRegion??(state?.done&&!state.edge&&!activeHunt?"shelter":undefined);
+  const coopArea=openGrave173||openMemory175||openStarosta177||openShrine178?undefined:openRidge?"belltower":openMire?"swamp_gate":fieldRegion??(state?.done&&!state.edge&&!activeHunt?"shelter":undefined);
   useEffect(()=>{if(coopEnabled&&coopArea)void refreshCoop156(token,false,true);},[coopArea,coopEnabled,token]);
-  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||journeyMap||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!activeHunt);
+  const mapVisible=Boolean(!spirit153&&worldMapOpen&&(state?.done||firstRoad)&&(!state?.edge||journeyMap||coopEnabled&&fieldRegion)&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!activeHunt);
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
@@ -1044,6 +1084,8 @@ export function MobileShell030() {
   if(state?.presets?.length)return withMap(<HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
+  if(openShrine178)return withMap(<Suspense fallback={<p role="status">Сверяем записи у Капища…</p>}><GraveyardEntry173 key={"shrine178:"+player.id} chapter="shrine" token={token}
+    onClose={leaveShrine178} forced={forceShrine178} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openStarosta177)return withMap(<Suspense fallback={<p role="status">Сверяем следы старосты…</p>}><GraveyardEntry173 key={"starosta177:"+player.id} chapter="starosta" token={token}
     onClose={leaveStarosta177} forced={forceStarosta177} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openMemory175)return withMap(<Suspense fallback={<p role="status">Сверяем записи о памяти…</p>}><GraveyardEntry173 key={"memory175:"+player.id} chapter="memory" token={token}
@@ -1090,6 +1132,7 @@ export function MobileShell030() {
       greet={atResidents?(id,node)=>{
         if(busy)return;
         residentOpener.current=node;fail("");
+        if(id==="elder"&&goal?.kind==="shrine178"&&goal.mapId==="shelter"&&state?.shrineStory?.canOpen){enterShrine178();return;}
         if(id==="elder"&&goal?.kind==="starosta177"&&goal.mapId==="shelter"&&state?.starostaStory?.canOpen){enterStarosta177();return;}
         if(id==="elder"&&goal?.kind==="memory175"&&goal.mapId==="shelter"&&state?.memoryStory?.canOpen){enterMemory175();return;}
         if(id==="elder"&&goal?.kind==="grave173"&&goal.mapId==="shelter"){enterGrave173();return;}
@@ -1099,7 +1142,7 @@ export function MobileShell030() {
         if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
         else openResident(id);
       }:undefined}
-      campaignElder171={goal?.kind==="elder"||goal?.kind==="starosta177"&&goal.target==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"||goal?.kind==="floor176"&&goal.target==="elder"}
+      campaignElder171={goal?.kind==="elder"||goal?.kind==="shrine178"&&goal.target==="elder"||goal?.kind==="starosta177"&&goal.target==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"||goal?.kind==="floor176"&&goal.target==="elder"}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}

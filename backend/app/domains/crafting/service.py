@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.domains.world import grave173, memory175, starosta177
+from app.domains.world import grave173, memory175, starosta177, shrine178
 import random
 from . import equipment160, mastery, workshop125, ridge_gear163, economy167
 import uuid
@@ -90,7 +90,7 @@ class CraftingService:
         if lock:
             from app.domains.world import hunt087, mire063, ridge067
             raw = char.narrative or {}
-            if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175, starosta177)):
+            if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175, starosta177, shrine178)):
                 raise HTTPException(409, "Сначала вернись из вылазки")
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == char.hut_id))).scalars().all()
         return char, {r.room_code: r for r in rooms}

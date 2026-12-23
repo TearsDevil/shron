@@ -1,11 +1,11 @@
 {
-  "version": "0.8.27",
-  "name": "Тот, кто запер двери",
+  "version": "0.8.28",
+  "name": "Капище забытых имён",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.26",
-  "baseline_candidate": "79092a39764143e2695911eaabc655c6985ba19d",
-  "changes": "Шестая глава: пропавший староста, следы запирания подземных проходов, доказательства, загадка, прежние решения и тайна назначения Схрона.",
+  "requires": "0.8.27",
+  "baseline_candidate": "10c1650a44326cc80e57dcc3c937d69a105d6ce7",
+  "changes": "Седьмая глава: личная нелинейная экспедиция Капища, восстановление обряда, документы старосты и улики для будущей встречи.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -262,5 +262,13 @@
     "migration_required": false,
     "physical_floor5": false,
     "rune_key_granted": false
+  },
+  "shrine178": {
+    "feature_flag": "ENABLE_SHRINE178",
+    "region": "REG_045_SHATTERED_IDOL_SHRINE",
+    "migration_required": false,
+    "physical_floor5": false,
+    "rune_key_granted": false,
+    "old_raid_unchanged": true
   }
 }
