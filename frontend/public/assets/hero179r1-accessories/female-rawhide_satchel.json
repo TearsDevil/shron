@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "rawhide_satchel",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "atlas": {
+    "src": "female-rawhide_satchel.webp",
+    "width": 384,
+    "height": 600,
+    "sha256": "4cdf48a928772c414a7ab077206071553d3657295870085d660102068252931c"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_body",
+      "parent": "pelvis",
+      "pivot": [
+        275,
+        567
+      ],
+      "rect": [
+        2,
+        370,
+        196,
+        228
+      ],
+      "origin": [
+        140,
+        546
+      ],
+      "scale": 1,
+      "z": 45,
+      "secondary": "bag"
+    },
+    {
+      "id": "acc_bag_strap_front",
+      "parent": "torso",
+      "pivot": [
+        472,
+        289
+      ],
+      "rect": [
+        2,
+        2,
+        223,
+        364
+      ],
+      "origin": [
+        269,
+        280
+      ],
+      "scale": 1,
+      "z": 61
+    },
+    {
+      "id": "acc_bag_strap_back",
+      "parent": "torso",
+      "pivot": [
+        275,
+        429
+      ],
+      "rect": [
+        202,
+        370,
+        68,
+        137
+      ],
+      "origin": [
+        219,
+        420
+      ],
+      "scale": 1,
+      "z": -4
+    }
+  ],
+  "suppress": []
+}

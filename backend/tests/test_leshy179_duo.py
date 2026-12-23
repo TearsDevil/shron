@@ -254,3 +254,69 @@ def test_179r1_current_footwear_duo_projection_is_read_only(code, name, variant,
     actor["gearKit"] = gear_062.build_loadout([shoes], gear160=True, preparation166=True)
     assert coop_battle157.leshy_render_kit179d(actor)["armor"] == []
     assert coop_battle157.leshy_render_kit179d(bare(0)) is None
+
+
+def test_179r1_current_accessory_projection_does_not_modify_native_kit():
+    from copy import deepcopy
+    from app.domains.combat import gear_062
+    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+    from .test_leshy179_solo import accessory_row179d
+
+    rows=[accessory_row179d(code,slot,name=name) for slot,(code,name) in VISUAL_ACCESSORIES179D.items()]
+    actor=dict(bare(0),gearKit=gear_062.build_loadout(rows,gear160=True,preparation166=True),
+               weaponWear=0,armorWear=0)
+    before=deepcopy(actor),deepcopy(rows)
+    native=coop_battle157.leshy_render_kit179d(actor)
+    shown=coop_battle157.leshy_render_kit179d(actor,rows)
+    assert native["visualAccessories"]==[]
+    assert shown["visualAccessories"]==[
+        {"code":code,"name":name,"slot":slot,"condition":80}
+        for slot,(code,name) in VISUAL_ACCESSORIES179D.items()]
+    assert {k:v for k,v in shown.items() if k!="visualAccessories"}=={
+        k:v for k,v in native.items() if k!="visualAccessories"}
+    assert (actor,rows)==before
+    rows[0].equipped_slot=None;rows[1].durability=0
+    assert [p["code"] for p in coop_battle157.leshy_render_kit179d(actor,rows)["visualAccessories"]]==["rawhide_satchel"]
+    assert coop_battle157.leshy_render_kit179d(bare(0),rows) is None
+
+
+@pytest.mark.asyncio
+async def test_signed_duo_current_accessories_are_scoped_without_native_stat_changes(pg,monkeypatch):
+    from app.models.game import Hut
+    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+    c,ss=pg
+    hut,ids,headers,sockets,sid,cmd,read=await pair(pg,monkeypatch)
+    try:
+        before=await read(headers[0])
+        def row(owner,hut_id,slot,code,name,condition=80):
+            return Item(owner_char_id=owner,hut_id=hut_id,template_code=code,category="ARMOR",
+                        equipped_slot=slot,quantity=1,durability=condition,max_durability=100,
+                        quality_score=80,genetics={"custom_name":name})
+        async with ss() as db:
+            for slot,(code,name) in VISUAL_ACCESSORIES179D.items():
+                db.add(row(ids[0],hut,slot,code,name))
+            code,name=VISUAL_ACCESSORIES179D["CLOAK"]
+            db.add(row(ids[1],hut,"CLOAK",code,name,0))
+            db.add(row(ids[1],hut,None,code,name))
+            # A legacy wrong-hut row for the same owner cannot suppress or
+            # duplicate a legitimate accessory in this two-member session.
+            other_hut=await db.scalar(select(Hut.id).where(Hut.id!=hut).limit(1))
+            assert other_hut is not None
+            db.add(row(ids[0],other_hut,"CLOAK",code,name))
+            await db.commit()
+        one,two=await asyncio.gather(*(read(h) for h in headers))
+        for view in (one,two):
+            assert [p["code"] for p in view["heroes"][0]["renderKit"]["visualAccessories"]]==[
+                v[0] for v in VISUAL_ACCESSORIES179D.values()]
+            assert view["heroes"][1]["renderKit"]["visualAccessories"]==[]
+            # The actor projection is additional pixels only: native turn,
+            # HP, armor kit, attack conditions and legal actions remain pinned.
+            for key in ("round","enemyHp","intent","phase"):
+                assert view[key]==before[key]
+            for i,h in enumerate(view["heroes"]):
+                old=before["heroes"][i]
+                assert (h["hp"],h["stamina"])==(old["hp"],old["stamina"])
+                assert {k:v for k,v in h["renderKit"].items() if k!="visualAccessories"}=={
+                    k:v for k,v in old["renderKit"].items() if k!="visualAccessories"}
+    finally:
+        for cid,socket in sockets:await ws_manager.close_session(hut,cid,socket)

@@ -9,7 +9,7 @@ from sqlalchemy import select, text
 
 from app.core.config import settings
 from app.domains.world import coop156
-from app.models.game import Character, Hut
+from app.models.game import Character, Hut, Item
 from app.domains.combat import leshy179 as leshy
 from app.ws.manager import ws_manager
 
@@ -134,7 +134,7 @@ async def peers(db, char):
             and not await busy(db, other.id)
             and await coop_mire157.eligible(db, other.id) == own]
 
-def leshy_render_kit179d(actor):
+def leshy_render_kit179d(actor, visual_items=()):
     """Read-only gear shown at the confirmed turn, never entry wear as current.
 
     Old/non-versioned checkpoints cannot attest current condition. Return no
@@ -142,11 +142,14 @@ def leshy_render_kit179d(actor):
     and separately labelled kit. Do not persist this derived view.
     """
     from app.domains.combat import duo157, gear_062
+    from app.domains.combat.appearance_120 import visual_accessories179d
     snapshot = duo157.equipment_condition(actor)
     if snapshot is None:
         return None
     shown = gear_062.show(actor["gearKit"], snapshot, boss166=True)
-    return {key: shown[key] for key in ("weapon", "shield", "armor")}
+    return {key: shown[key] for key in ("weapon", "shield", "armor")} | {
+        "visualAccessories": visual_accessories179d(visual_items)
+    }
 
 
 async def present(db, char, row, *, include_peers=False):
@@ -161,13 +164,26 @@ async def present(db, char, row, *, include_peers=False):
     data = row["state"]
     battle = data.get("battle", {})
     actors = battle.get("heroes", data.get("preview", []))
+    # Current visual-only gear is never persisted in the reserved combat
+    # loadout. Restrict the read to these two authenticated session members,
+    # their shared hut and the three accessory slots. Include conflicting
+    # rows so ambiguous old equipment fails closed.
+    visual_by_owner = {}
+    if row["foe"] == leshy.ID and any(a.get("gearKit") for a in actors):
+        from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+        rows = (await db.scalars(select(Item).where(
+            Item.owner_char_id.in_(both), Item.hut_id == row["hut_id"],
+            Item.equipped_slot.in_(tuple(VISUAL_ACCESSORIES179D)), Item.quantity > 0
+        ))).all()
+        for item in rows:
+            visual_by_owner.setdefault(item.owner_char_id, []).append(item)
     heroes = []
     for i, a in enumerate(actors):
         public = {key: a[key] for key in ("name", "hp", "maxHp", "stamina", "maxStamina",
                     "down", "defeated", "retreated", "art") if key in a}
         if row["foe"]==leshy.ID and "rooted" in a:
             public.update(rooted=bool(a["rooted"]),opening=bool(a.get("opening")))
-            public["renderKit"] = leshy_render_kit179d(a)
+            public["renderKit"] = leshy_render_kit179d(a, visual_by_owner.get(both[i], ()))
         heroes.append({"id": str(both[i]), **public})
     events = [{k: e[k] for k in ("type", "actor", "target", "value", "action", "source",
                   "amount", "hp", "phase", "splash") if k in e} for e in battle.get("events", [])[-20:]]

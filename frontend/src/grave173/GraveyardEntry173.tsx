@@ -156,6 +156,10 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const foot=warmFeet.length===1?warmFeet[0]:undefined;
  const warmShoe=foot&&foot.durability>0&&!foot.genetics?.equipment160&&
    (foot.template_code==="bast_lapti"&&foot.name==="Крепкие онучи и лапти"||foot.template_code==="marsh_boots"&&foot.name==="Болотные сапоги")?foot:undefined;
+ // Unlike a speculative inventory hint, accessory preloading receives the
+ // same narrow authoritative equipped-row projection as the battle.
+ const warmAccessories=state?.battle?.renderKit?.visualAccessories??state?.visualAccessories??[];
+ const warmAccessoryKey=warmAccessories.map(p=>p.code+":"+p.slot+":"+p.name+":"+(p.condition>0)).join("|");
  useEffect(()=>{
   if(!warmWanted)return;
   // Start the import and verified atlas decode on challenge arrival. Both
@@ -166,11 +170,12 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const hero=warmHero179d(warmModel,warmPreset,{
    weapon:warmWeapon?{code:warmWeapon.template_code,condition:warmWeapon.durability}:null,
    shield:warmShield?{code:warmShield.template_code,condition:warmShield.durability}:null,
-   armor:[warmCoat,warmShoe].flatMap(i=>i?[{code:i.template_code,name:i.name,condition:i.durability,slot:i.equipped_slot??undefined}]:[])
+   armor:[warmCoat,warmShoe].flatMap(i=>i?[{code:i.template_code,name:i.name,condition:i.durability,slot:i.equipped_slot??undefined}]:[]),
+   visualAccessories:warmAccessories
   });
   void hero?.ready.catch(()=>{});
   return()=>{foe.release();hero?.release();};
- },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability,!!warmCoat,warmShoe?.template_code,warmShoe?.equipped_slot]);
+ },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability,!!warmCoat,warmShoe?.template_code,warmShoe?.equipped_slot,warmAccessoryKey]);
  useEffect(()=>{
   if(!leshy||!fighting){setArtFallback(false);return;}
   if(leshyPainted||artFallback)return;
@@ -264,7 +269,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const newRig=leshy&&leshyArt179&&!!rigModel179d(identity.model,identity.preset);
  const look=!newRig&&kit&&(!leshy||canonicalHero179(identity.model,identity.preset)==="preset_f_scout_0")?
     outfit118(identity,{loadout:leshy?kit:{...kit,armor:kit.armor?.filter(a=>a.code!=="bast_lapti")},player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}}):null;
-  const wornGear=kit?[...new Map([kit.weapon,kit.shield,...(kit.armor??[])].flatMap(piece=>piece?[[piece.code,piece] as const]:[])).values()]:undefined;
+  const wornGear=kit?[...new Map([kit.weapon,kit.shield,...(kit.armor??[]),...(kit.visualAccessories??[])].flatMap(piece=>piece?[[piece.code,piece] as const]:[])).values()]:undefined;
   const presets=identity.model==="female"?["preset_f_scout_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_leatherworker_0"]:["preset_m_hunter_0","preset_m_fisherman_0","preset_m_guardsman_0","preset_m_wanderer_0"];
   const fallbackPreset=identity.preset&&presets.includes(identity.preset)?identity.preset:presets[0];
   return <main className="grave173" data-grave173-step="battle" data-memory175-step={memory?"battle":undefined} data-starosta177-step={starosta?"battle":undefined} data-shrine178-step={shrine?"battle":undefined} data-leshy179-step={leshy?"battle":undefined} data-combat={true} data-leshy-visual={leshy?(artText?"text":artLoading?"loading":leshyPainted?"painted":"disabled"):undefined} aria-busy={busy||artLoading}>
@@ -276,7 +281,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
     <RidgeHero126 allowMale leshyStage={leshy} look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?(impactRevision??-1):undefined}
      reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
      fallback={leshy?<LeshyFallback179 identity={identity} name={viewer?.name??"Герой"} down={final?.result==="defeat"} rooted={!!battle.player.rooted}
-       kit={kit?{weapon:kit.weapon,shield:kit.shield,armor:kit.armor}:undefined} heroCue={heroCue?.revision===state.revision?heroCue:undefined} light={light}/>:<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
+       kit={kit?{weapon:kit.weapon,shield:kit.shield,armor:kit.armor,visualAccessories:kit.visualAccessories}:undefined} heroCue={heroCue?.revision===state.revision?heroCue:undefined} light={light}/>:<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
     </div>
    </div>} region={chapterTitle} enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
    phase={leshy?battle.enemy.phase?.label:undefined} wornGear={leshy?wornGear:undefined} details={<>{state.knowledge&&<p>{state.knowledge}</p>}{leshy&&(!look||light)&&<p>Показан сохранённый облик героя. Фактическое снаряжение указано ниже.</p>}</>}

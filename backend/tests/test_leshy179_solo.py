@@ -275,3 +275,64 @@ def test_179r1_current_footwear_projection_is_canonical_and_read_only(code, name
     assert shown["armor"][0]["condition"] == 0
     shoes.equipped_slot = None
     assert ridge_render_kit(hero, [shoes], state, tracked, bell_model=True)["armor"] == []
+
+
+def accessory_row179d(code, slot, *, name=None, category="ARMOR", quantity=1, durability=80):
+    return SimpleNamespace(id=code+":"+str(slot), template_code=code, category=category,
+                           equipped_slot=slot, quantity=quantity, durability=durability,
+                           max_durability=100, quality_score=80,
+                           genetics={"custom_name": name} if name is not None else {})
+
+
+def test_179r1_visual_accessories_are_exact_current_equipment_read_only():
+    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D, visual_accessories179d, ridge_render_kit
+
+    hero = SimpleNamespace(gender=SimpleNamespace(value="MALE"), appearance={"preset": "preset_m_wanderer_0"})
+    items = [accessory_row179d(code, slot, name=name) for slot,(code,name) in VISUAL_ACCESSORIES179D.items()]
+    before = deepcopy(items)
+    loadout = gear.build_loadout(items, gear160=True, preparation166=True)
+    expected = [{"code":code,"name":name,"slot":slot,"condition":80} for slot,(code,name) in VISUAL_ACCESSORIES179D.items()]
+    assert visual_accessories179d(items) == expected
+    state = {"weaponCondition": 0}
+    tracked = lambda rows, slot: None
+    ordinary = ridge_render_kit(hero, items, state, tracked, bell_model=True)
+    visual = ridge_render_kit(hero, items, state, tracked, bell_model=True, visual_accessories=True)
+    assert visual == ordinary | {"visualAccessories":expected}
+    assert "visualAccessories" not in ordinary
+    assert not any(p["code"]=="ridge_wind_cloak" for p in loadout["armor"])
+    assert {p["code"] for p in loadout["armor"]} == {"whetstone_strap","rawhide_satchel"}
+    assert loadout == gear.build_loadout(items, gear160=True, preparation166=True)
+    assert items == before and state == {"weaponCondition":0}
+
+
+@pytest.mark.parametrize(("slot","code","name"), [
+    ("CLOAK","ridge_wind_cloak","Ветровая накидка"),
+    ("BELT","whetstone_strap","Точильный ремень с костью"),
+    ("BACK","rawhide_satchel","Укреплённая перемётная сума"),
+])
+def test_179r1_visual_accessory_rejects_bag_broken_alias_and_duplicate(slot,code,name):
+    from app.domains.combat.appearance_120 import visual_accessories179d
+
+    for row in [
+        accessory_row179d(code,None,name=name),
+        accessory_row179d(code,"MAIN_HAND",name=name),
+        accessory_row179d(code,slot,name=name,category="TOOL"),
+        accessory_row179d(code,slot,name=name,durability=0),
+        accessory_row179d(code,slot,name=name,quantity=0),
+        accessory_row179d(code,slot,name=name,quantity=2),
+        accessory_row179d(code,slot,name=name+" (вариант)"),
+    ]:
+        before=deepcopy(row)
+        assert visual_accessories179d([row]) == []
+        assert row==before
+    canonical = accessory_row179d(code,slot,name=name)
+    variant=deepcopy(canonical);variant.genetics["equipment160"]="other_variant"
+    invalid=deepcopy(canonical);invalid.max_durability=0
+    conflict=accessory_row179d("unknown_accessory",slot)
+    assert visual_accessories179d([variant]) == []
+    assert visual_accessories179d([invalid]) == []
+    assert visual_accessories179d([canonical,conflict]) == []
+    assert visual_accessories179d([canonical,deepcopy(canonical)]) == []
+    # Wrong slot zero-quantity row cannot block the valid actual item.
+    conflict.quantity=0
+    assert visual_accessories179d([canonical,conflict])[0]["code"]==code

@@ -349,3 +349,42 @@ async def test_two_signed_heroes_at_challenge_reservation_and_retreat(pg,monkeyp
     finally:
         for cid,sid in sockets:
             await ws_manager.close_session(hut,cid,sid)
+
+
+@pytest.mark.asyncio
+async def test_signed_leshy_visual_accessories_challenge_and_current_battle(pg,monkeypatch):
+    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+    c,ss=pg
+    hut,cid,h=await complete_vii(c,ss,monkeypatch)
+    async with ss() as db:
+        for slot,(code,name) in VISUAL_ACCESSORIES179D.items():
+            db.add(Item(owner_char_id=cid,hut_id=hut,template_code=code,category=ItemCategory.ARMOR,
+                        equipped_slot=slot,quantity=1,durability=80,max_durability=100,
+                        quality_score=80,genetics={"custom_name":name}))
+        # A second cloak carried in the bag is neither fitted nor a duplicate.
+        code,name=VISUAL_ACCESSORIES179D["CLOAK"]
+        db.add(Item(owner_char_id=cid,hut_id=hut,template_code=code,category=ItemCategory.ARMOR,
+                    quantity=1,durability=100,max_durability=100,quality_score=80,
+                    genetics={"custom_name":name,"ridgeCraft":True}))
+        await db.commit()
+    enable(monkeypatch)
+    s=await challenge(c,h)
+    expected=[{"code":code,"name":name,"slot":slot,"condition":80}
+              for slot,(code,name) in VISUAL_ACCESSORIES179D.items()]
+    assert s["visualAccessories"]==expected
+    s=await step(c,h,s,"fight_leshy")
+    assert s["battle"]["renderKit"]["visualAccessories"]==expected
+    assert "ridge_wind_cloak" not in [p["code"] for p in s["battle"]["renderKit"]["armor"]]
+    async def exact_rows():
+        async with ss() as db:
+            rows=(await db.scalars(select(Item).where(Item.owner_char_id==cid))).all()
+            return {str(i.id):(i.template_code,i.quantity,i.equipped_slot,i.durability,i.max_durability,i.genetics)
+                    for i in rows}
+    before_raw,before_items=await state_and_items(ss,cid)
+    before_exact=await exact_rows()
+    reread=await get(c,h)
+    after_raw,after_items=await state_and_items(ss,cid)
+    assert reread["battle"]==s["battle"] and reread["revision"]==s["revision"]
+    assert before_raw==after_raw and before_items==after_items and before_exact==await exact_rows()
+    s=await step(c,h,s,"retreat")
+    assert s["step"]=="paused"

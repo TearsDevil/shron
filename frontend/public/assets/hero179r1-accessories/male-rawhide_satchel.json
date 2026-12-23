@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "item": "rawhide_satchel",
+  "baseAtlasSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "male-rawhide_satchel.webp",
+    "width": 512,
+    "height": 352,
+    "sha256": "b0deabf4818293dd9ca0aeb223fcdc7930bd9d10d7878ba24f476294783064d3"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_crossbody",
+      "parent": "torso",
+      "pivot": [
+        483,
+        259
+      ],
+      "origin": [
+        249,
+        246
+      ],
+      "z": 28,
+      "rect": [
+        5,
+        5,
+        215,
+        331
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "acc_bag_body",
+      "parent": "torso",
+      "pivot": [
+        269,
+        576
+      ],
+      "origin": [
+        135,
+        541
+      ],
+      "z": 27,
+      "secondary": "bag",
+      "rect": [
+        229,
+        5,
+        143,
+        178
+      ],
+      "scale": 0.85
+    }
+  ],
+  "suppress": []
+}

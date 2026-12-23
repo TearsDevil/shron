@@ -20,7 +20,7 @@ from app.api.mire_063 import gear_rows,here,require,story_vitals
 from app.api.ridge_067 import available_supply,supply_pack,tracked_weapon,worn,RIDGE_SUPPLIES
 from app.core.config import settings
 from app.domains.combat import gear_062,ridge_067 as fight,traits169
-from app.domains.combat.appearance_120 import combat_appearance,ridge_render_kit
+from app.domains.combat.appearance_120 import combat_appearance,ridge_render_kit,visual_accessories179d
 from app.domains.combat.service import grant_item_to_character
 from app.domains.hut.service import publish_resident
 from app.domains.narrative import bestiary084
@@ -101,13 +101,16 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
         {"done":True,({"leshy179":"leshyStory","shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
+    if ch.KEY=="leshy179" and stage=="challenge":
+        # Authoritative, read-only precursor for demand-loading approved art.
+        result["visualAccessories"]=visual_accessories179d(items)
     if b:=s.get("battle"):
         battle=fight.view(b)
         if draining:
             battle["actions"]=[x for x in battle["actions"] if x["id"]=="retreat"]
         if identity:=combat_appearance(char):
             battle["hero"]=identity
-        if kit:=ridge_render_kit(char,items,b,tracked_weapon,bell_model=True):
+        if kit:=ridge_render_kit(char,items,b,tracked_weapon,bell_model=True,visual_accessories=ch.KEY=="leshy179"):
             battle["renderKit"]=kit
         result["battle"]=battle
         if ch.KEY=="leshy179":

@@ -29,7 +29,7 @@ function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boole
  // A current public kit projects actual native wear (no client inference).
  // Legacy entry art remains a labelled fallback, not reported as current.
  const kit=h.renderKit??h.art;
- const pieces=[kit?.weapon,kit?.shield,...(kit?.armor??[])].filter((p):p is NonNullable<typeof p>=>!!p).filter((p,i,all)=>all.findIndex(q=>q.code===p.code&&(q.slot===p.slot||!q.slot||!p.slot))===i);
+ const pieces=[kit?.weapon,kit?.shield,...(kit?.armor??[]),...(h.renderKit?.visualAccessories??[])].filter((p):p is NonNullable<typeof p>=>!!p).filter((p,i,all)=>all.findIndex(q=>q.code===p.code&&(q.slot===p.slot||!q.slot||!p.slot))===i);
  const status=h.defeated?"Повержен":h.retreated?"Отступил":h.down?"Нужна помощь":undefined;
  const mark=h.defeated||h.down?"13_partner_down":!h.retreated&&h.hp*2<h.maxHp?"12_partner_wounded":undefined;
  return <div className="duo157-vitals" aria-label={h.name}>

@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "whetstone_strap",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "atlas": {
+    "src": "female-whetstone_strap.webp",
+    "width": 384,
+    "height": 150,
+    "sha256": "493ce615ccd0952ad1363e510ea53050ed97b864ba1d9f48b1083c2baca2a47e"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_band",
+      "parent": "torso",
+      "pivot": [
+        401,
+        552
+      ],
+      "rect": [
+        2,
+        98,
+        218,
+        50
+      ],
+      "origin": [
+        281,
+        536
+      ],
+      "scale": 1,
+      "z": 66
+    },
+    {
+      "id": "acc_belt_tool",
+      "parent": "torso",
+      "pivot": [
+        329,
+        565
+      ],
+      "rect": [
+        78,
+        2,
+        145,
+        77
+      ],
+      "origin": [
+        256,
+        565
+      ],
+      "scale": 1,
+      "z": 49,
+      "secondary": "bag"
+    },
+    {
+      "id": "acc_belt_tie_near",
+      "parent": "torso",
+      "pivot": [
+        305,
+        551
+      ],
+      "rect": [
+        227,
+        2,
+        27,
+        76
+      ],
+      "origin": [
+        295,
+        535
+      ],
+      "scale": 1,
+      "z": 51
+    },
+    {
+      "id": "acc_belt_tie_far",
+      "parent": "torso",
+      "pivot": [
+        349,
+        553
+      ],
+      "rect": [
+        2,
+        2,
+        31,
+        92
+      ],
+      "origin": [
+        334,
+        538
+      ],
+      "scale": 1,
+      "z": 51
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "torso",
+      "pivot": [
+        466,
+        574
+      ],
+      "rect": [
+        37,
+        2,
+        37,
+        84
+      ],
+      "origin": [
+        449,
+        570
+      ],
+      "scale": 1,
+      "z": 51,
+      "secondary": "strap"
+    }
+  ],
+  "suppress": []
+}

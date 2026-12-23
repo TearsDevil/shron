@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useRef,useState,useMemo,type ReactNode} from "react";
 import {contentAsset147} from "../art/contentAssets147";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {awaitCombatForeground138,combatFrameBudget138,shedCombat138,useLightCombat138} from "./combatBudget138";
@@ -8,11 +8,12 @@ import {sample179d,duration179d,heldPose179d,type Hero179dCue,type Hero179dPose}
 import {contactFrame179d,contactTime179d,solveContact179d,propHeads179d,propAngle179d,contactSocket179d,type ContactProp179d,type ContactPose179d,type Hero179dTarget} from "./hero179dContact";
 import {equippedCoat179d,normalizeCoat179d,coatTransform179d,type Coat179d,type CoatArmor179d} from "./hero179dCoat";
 import {equippedShoes179d,normalizeShoe179d,type Shoe179d,type ShoeCode179d} from "./hero179dShoes";
+import {equippedAccessories179d,normalizeAccessory179d,accessorySecondary179d,accessoryLayerZ179d,type Accessory179d,type AccessoryPart179d,type AccessoryCode179d,type AccessoryProjection179d} from "./hero179dAccessories";
 import "./hero179d.css";
 export type {Hero179dTarget};
 export {rigModel179d};
 export type {Hero179dCue,Hero179dPose};
-export type Hero179dKit={weapon?:{code?:string;condition?:number|null}|null;shield?:{code?:string;condition?:number|null}|null;armor?:ReadonlyArray<CoatArmor179d>|null};
+export type Hero179dKit={weapon?:{code?:string;condition?:number|null}|null;shield?:{code?:string;condition?:number|null}|null;armor?:ReadonlyArray<CoatArmor179d>|null;visualAccessories?:ReadonlyArray<AccessoryProjection179d>|null};
 type ImagePage={image:CanvasImageSource;width:number;height:number;dispose:()=>void};
 type RigPage={rig:Rig179d;page:ImagePage};
 const root="/assets/hero179d/";
@@ -147,19 +148,70 @@ function fittedCells179d(base:Rig179d,coat?:CoatPage179d,shoe?:ShoePage179d){
  if(!both){both=[...coat.cells.filter(p=>!shoe.shoe.suppress.includes(p.id)),...shoe.shoe.parts].sort((a,b)=>a.z-b.z);shoe.combined.set(coat,both);}
  return both;
 }
+type AccessoryPage179d={accessory:Accessory179d;page:ImagePage};
+type Accessories179d={pages:AccessoryPage179d[];byPart:Map<string,AccessoryPage179d>;merged:WeakMap<Rig179d["parts"],Rig179d["parts"]>;raised:WeakMap<Rig179d["parts"],Rig179d["parts"]>};
+const accessoryRoot="/assets/hero179r1-accessories/";
+const accessoryPages=new Map<string,{users:number;controller:AbortController;promise:Promise<AccessoryPage179d>;loaded?:AccessoryPage179d}>();
+function accessoryLease(base:Rig179d,code:AccessoryCode179d){
+ const key=base.model+":"+base.atlas.sha256+":"+code;let entry=accessoryPages.get(key);
+ if(!entry){
+  const controller=new AbortController(),signal=controller.signal;
+  const mine={users:0,controller,promise:undefined as unknown as Promise<AccessoryPage179d>,loaded:undefined as AccessoryPage179d|undefined};
+  mine.promise=(async()=>{
+   if(!await awaitCombatForeground138(signal))throw Error("hidden");
+   const timer=window.setTimeout(()=>controller.abort(),8000);
+   try{
+    const response=await fetch(contentAsset147(accessoryRoot+base.model+"-"+code+".json"),{signal});if(!response.ok||!response.headers.get("content-type")?.includes("json"))throw Error("accessory manifest unavailable");
+    const accessory=normalizeAccessory179d(await response.json(),base,code);if(!accessory)throw Error("accessory binding invalid");
+    const image=await fetch(contentAsset147(accessoryRoot+accessory.atlas.src),{signal});if(!image.ok||!image.headers.get("content-type")?.startsWith("image/webp"))throw Error("accessory atlas unavailable");
+    const bytes=await image.arrayBuffer();if(bytes.byteLength>768*1024)throw Error("accessory size");
+    const sha=await crypto.subtle.digest("SHA-256",bytes);
+    if(Array.from(new Uint8Array(sha),v=>v.toString(16).padStart(2,"0")).join("")!==accessory.atlas.sha256.toLowerCase()||!await awaitCombatForeground138(signal))throw Error("accessory checksum");
+    const page=await decode(new Blob([bytes],{type:"image/webp"}));
+    if(signal.aborted||page.width!==accessory.atlas.width||page.height!==accessory.atlas.height){page.dispose();throw Error("accessory atlas bounds");}
+    return mine.loaded={accessory,page};
+   }finally{window.clearTimeout(timer);}
+  })();
+  accessoryPages.set(key,mine);entry=mine;
+ }
+ const owned=entry;owned.users++;let released=false;
+ return {promise:owned.promise,release:()=>{if(released)return;released=true;if(--owned.users===0){owned.controller.abort();owned.loaded?.page.dispose();if(accessoryPages.get(key)===owned)accessoryPages.delete(key);}}};
+}
+function useAccessory179d(model:RigModel179d|undefined,code:AccessoryCode179d,enabled:boolean){
+ const [page,setPage]=useState<AccessoryPage179d>();
+ useEffect(()=>{
+  setPage(undefined);if(!model||!enabled)return;
+  const base=lease(model);let closed=false,holder:ReturnType<typeof accessoryLease>|undefined;
+  base.promise.then(pack=>{
+   if(closed)return;holder=accessoryLease(pack.rig,code);return holder.promise;
+  }).then(current=>{if(!closed&&current)setPage(current);}).catch(()=>{/* Actual gear panel remains authoritative. */});
+  return()=>{closed=true;holder?.release();base.release();};
+ },[model,code,enabled]);
+ return enabled&&page&&page.accessory.model===model&&page.accessory.item===code?page:undefined;
+}
+function accessoryCells179d(cells:Rig179d["parts"],model:RigModel179d,raised:boolean,accessories?:Accessories179d){
+ if(!accessories?.pages.length)return cells;
+ const cache=raised?accessories.raised:accessories.merged;let merged=cache.get(cells);
+ if(!merged){merged=[...cells,...accessories.pages.flatMap(p=>p.accessory.parts)].sort((a,b)=>accessoryLayerZ179d(a,model,raised)-accessoryLayerZ179d(b,model,raised));cache.set(cells,merged);}
+ return merged;
+}
 /** Challenge preloader shares exactly the mounted rig/prop lease. Release
  * when scene changes; no global decoded asset cache survives an encounter. */
 export function warmHero179d(model?:string,preset?:string,kit?:Hero179dKit){
  const exact=rigModel179d(model,preset);if(!exact)return;
  const holder=lease(exact),w=activeCode(kit?.weapon),s=activeCode(kit?.shield,true),items=[w&&propLease(w),s&&propLease(s)].filter(Boolean);
  let coat:ReturnType<typeof coatLease>|undefined,footwear:ReturnType<typeof shoeLease>|undefined,closed=false;
+ const accessories:ReturnType<typeof accessoryLease>[]=[];
  const fitted=equippedCoat179d(kit?.armor)?holder.promise.then(pack=>{
   if(closed)return;coat=coatLease(pack.rig);return coat.promise;
  }):undefined;
  const shoeCode=equippedShoes179d(kit?.armor),feet=shoeCode?holder.promise.then(pack=>{
   if(closed)return;footwear=shoeLease(pack.rig,shoeCode);return footwear.promise;
  }):undefined;
- return {release:()=>{closed=true;coat?.release();footwear?.release();holder.release();for(const item of items)if(item)item.release();},ready:Promise.allSettled([holder.promise,...items.flatMap(item=>item?[item.promise]:[]),...(fitted?[fitted]:[]),...(feet?[feet]:[])])};
+ const accessoriesReady=equippedAccessories179d(kit?.visualAccessories).map(code=>holder.promise.then(pack=>{
+  if(closed)return;const acquired=accessoryLease(pack.rig,code);accessories.push(acquired);return acquired.promise;
+ }));
+ return {release:()=>{closed=true;coat?.release();footwear?.release();for(const item of accessories)item.release();holder.release();for(const item of items)if(item)item.release();},ready:Promise.allSettled([holder.promise,...items.flatMap(item=>item?[item.promise]:[]),...(fitted?[fitted]:[]),...(feet?[feet]:[]),...accessoriesReady])};
 }
 type Props={model?:string;preset?:string;name:string;kit?:Hero179dKit;left:number;ground:number;height:number;cue?:Hero179dCue;light?:boolean;facing?:1|-1;target?:Hero179dTarget;fallback?:ReactNode;className?:string};
 const terminal=(p?:Hero179dPose)=>p==="victory"||p==="defeat"||p==="death";
@@ -182,7 +234,7 @@ function weaponGeometry(p?:Equipped):ContactProp179d|undefined{
  if(!p||p.code==="bark_buckler")return;
  const {art,page}=p;return {width:page.width,height:page.height,grip:[art.x,art.y],head:[...propHeads179d[p.code]],size:art.length/(art.angle===Math.PI/4?Math.hypot(page.width,page.height):Math.max(page.width,page.height)),pierce:held118[p.code].family==="pierce"};
 }
-export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d){
+export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d){
  const sample=sample179d(pose,rig.model,ms,light),geom=weaponGeometry(weapon),frame=contactFrame179d(rig,pose,ms,light,geom,solution),bones=frame.bones;
  // Foot/contact depth follows the painted anatomy. No single floating
  // full-body drop shadow, and no new GPU effects or filters on iPhone.
@@ -212,14 +264,23 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
  const mainGrip=!!weapon&&has("hand_near_grip")&&has("hand_near_grip_front");
  const offGrip=!!shield&&has("hand_far_grip")&&has("hand_far_grip_front");
  let shieldDrawn=false,weaponDrawn=false;
- function drawPart(p:Rig179d["parts"][number],overlay?:CanvasImageSource){
+ function drawPart(p:Rig179d["parts"][number],overlay?:CanvasImageSource,secondary=0){
   const b=overlay?coatTransform179d(p,rig,bones):bones.get(p.id)!,[x,y,w,h]=p.rect;
-  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.drawImage(overlay??page,x,y,w,h,p.origin[0]-p.pivot[0],p.origin[1]-p.pivot[1],w/p.scale,h/p.scale);ctx.restore();
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a+secondary);ctx.drawImage(overlay??page,x,y,w,h,p.origin[0]-p.pivot[0],p.origin[1]-p.pivot[1],w/p.scale,h/p.scale);ctx.restore();
  }
- const cells=fittedCells179d(rig,fitted,shoes);
+ // The female mantle is anatomically above the shoulder but belongs
+ // behind the foreground forearm/hand when the arm is raised across it.
+ // Keep contiguous forearm, bracer, grip and prop together; do not
+ // duplicate the limb or move the shoulder/hair/face layers.
+ const foreRaised=rig.model==="female"&&Boolean(accessories)&&(
+  ["attack","heavy","side","shieldGuard","guard","windup","freeRoots","aidPartner","victory","consume"].includes(pose)||
+  bones.get("hand_near")!.y<bones.get("torso")!.y+36);
+ const cells=accessoryCells179d(fittedCells179d(rig,fitted,shoes),rig.model,foreRaised,accessories);
  for(const p of cells){
   if(p.id.startsWith("coat_")){drawPart(p,fitted!.page.image);continue;}
   if(p.id.startsWith("shoe_")){drawPart(p,shoes!.page.image);continue;}
+  const accessory=accessories?.byPart.get(p.id);
+  if(accessory){drawPart(p,accessory.page.image,accessorySecondary179d((p as AccessoryPart179d).secondary,pose,rig.model,ms,light));continue;}
   const id=p.id;
   if(mainGrip&&(id==="hand_near"||id==="hand_near_front")||offGrip&&(id==="hand_far"||id==="hand_far_front"))continue;
   if(!mainGrip&&(id==="hand_near_grip"||id==="hand_near_grip_front")||!offGrip&&(id==="hand_far_grip"||id==="hand_far_grip_front"))continue;
@@ -237,8 +298,17 @@ export function HeroRig179d(props:Props){
  const ready=Boolean(model&&readyModel===model);
  const [renderedCoat,setRenderedCoat]=useState(false),coat=useRef<CoatPage179d>(),wearCoat=equippedCoat179d(props.kit?.armor);
  const [renderedShoe,setRenderedShoe]=useState<ShoeCode179d>(),shoe=useRef<ShoePage179d>(),wearShoe=equippedShoes179d(props.kit?.armor);
- const latest=useRef({...props,light}),canvas=useRef<HTMLCanvasElement>(null),refresh=useRef(()=>{}),loaded=useRef<RigPage>(),gears=useRef<{weapon?:Equipped;shield?:Equipped}>({});
- latest.current={...props,light};
+ const wanted=equippedAccessories179d(props.kit?.visualAccessories);
+ const cloak=useAccessory179d(model,"ridge_wind_cloak",wanted.includes("ridge_wind_cloak"));
+ const belt=useAccessory179d(model,"whetstone_strap",wanted.includes("whetstone_strap"));
+ const bag=useAccessory179d(model,"rawhide_satchel",wanted.includes("rawhide_satchel"));
+ const accessories=useMemo<Accessories179d|undefined>(()=>{
+  const pages=[cloak,belt,bag].filter((p):p is AccessoryPage179d=>!!p);if(!pages.length)return;
+  return {pages,byPart:new Map(pages.flatMap(p=>p.accessory.parts.map(part=>[part.id,p] as const))),merged:new WeakMap(),raised:new WeakMap()};
+ },[cloak,belt,bag]);
+ const [renderedAccessories,setRenderedAccessories]=useState("");
+ const latest=useRef({...props,light,accessories}),canvas=useRef<HTMLCanvasElement>(null),refresh=useRef(()=>{}),loaded=useRef<RigPage>(),gears=useRef<{weapon?:Equipped;shield?:Equipped}>({});
+ latest.current={...props,light,accessories};
  const weapon=activeCode(props.kit?.weapon),shield=activeCode(props.kit?.shield,true);
  useEffect(()=>{
   setRenderedKit("separate");gears.current={};refresh.current();if(!model)return;
@@ -274,7 +344,7 @@ export function HeroRig179d(props:Props){
   setReadyModel(undefined);const node=canvas.current,ctx=node?.getContext("2d",{alpha:true});if(!model||!node||!ctx)return;
   const c=node,context=ctx,asset=lease(model);
   let closed=false,id=0,start=0,last=0,painted=false,blocked=cueKey(latest.current.cue),anim:Hero179dCue|undefined;
-  const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath",solveKey="",solution:ContactPose179d|undefined,markKey="",pendingStrike:ReturnType<typeof strikeWindow179r1>,coatPainted=false,shoePainted:ShoeCode179d|undefined;
+  const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath",solveKey="",solution:ContactPose179d|undefined,markKey="",pendingStrike:ReturnType<typeof strikeWindow179r1>,coatPainted=false,shoePainted:ShoeCode179d|undefined,accessoriesPainted="";
   const stop=()=>{if(id)cancelAnimationFrame(id);id=0;budget.pause();};
   function draw(now:number){
    id=0;if(closed||!loaded.current||!isForeground136())return;
@@ -337,7 +407,10 @@ export function HeroRig179d(props:Props){
    if(valid)c.dataset.heroContactMark=String(onMark||p.light);
    const fitted=equippedCoat179d(p.kit?.armor)&&coat.current?.coat.model===model?coat.current:undefined;
    const exactShoe=equippedShoes179d(p.kit?.armor),feet=exactShoe&&shoe.current&&shoe.current.shoe.model===model&&shoe.current.shoe.item===exactShoe?shoe.current:undefined;
-   const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution,fitted,feet);
+   const currentAccessories=p.accessories;
+   const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution,fitted,feet,currentAccessories);
+   const drawnAccessories=currentAccessories?.pages.map(a=>a.accessory.item).join(",")??"";
+   if(accessoriesPainted!==drawnAccessories){accessoriesPainted=drawnAccessories;setRenderedAccessories(drawnAccessories);}
    if(coatPainted!==Boolean(fitted)){coatPainted=Boolean(fitted);setRenderedCoat(coatPainted);}
    if(shoePainted!==feet?.shoe.item){shoePainted=feet?.shoe.item;setRenderedShoe(shoePainted);}
    if(valid&&target){
@@ -363,11 +436,11 @@ export function HeroRig179d(props:Props){
   asset.promise.then(pack=>{if(closed)return;loaded.current=pack;start=performance.now();update();}).catch(()=>{if(!closed)setReadyModel(undefined);});
   return()=>{closed=true;stop();off();asset.release();loaded.current=undefined;refresh.current=()=>{};c.width=1;c.height=1;};
  },[model]);
- useEffect(()=>{refresh.current();},[props.height,props.facing,light,props.cue?.revision,props.cue?.pose,props.target?.x,props.target?.y,props.target?.maxAdvance]);
+ useEffect(()=>{refresh.current();},[props.height,props.facing,light,props.cue?.revision,props.cue?.pose,props.target?.x,props.target?.y,props.target?.maxAdvance,accessories]);
  if(!model)return <>{props.fallback}</>;
  return <>
   {!ready&&props.fallback}
-  <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-coat={renderedCoat&&wearCoat?"hide_coat":undefined} data-hero-shoes={renderedShoe===wearShoe?renderedShoe:undefined} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
+  <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-coat={renderedCoat&&wearCoat?"hide_coat":undefined} data-hero-shoes={renderedShoe===wearShoe?renderedShoe:undefined} data-hero-accessories={renderedAccessories.split(",").filter(x=>wanted.includes(x as AccessoryCode179d)).join(",")||undefined} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
 
    <canvas ref={canvas} className="hero179d-canvas" aria-hidden="true" style={{width:props.height*2.3+Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0)*2,height:props.height*1.35,left:-props.height*1.15-Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0),top:-props.height*1.35/1.12}}/>
   </div>
