@@ -50,7 +50,7 @@ def blocked(char, raw):
         return "Дух не может охотиться. Вернись к жизни у очага."
     if not settings.hunt087_accept_new:
         return "Новые охоты временно приостановлены."
-    if grave173.away(raw) or mire063.away(raw) or ridge067.away(raw) or not here(char, raw):
+    if grave173.any_away(raw) or mire063.away(raw) or ridge067.away(raw) or not here(char, raw):
         return "Сначала вернись в избу и заверши текущее дело."
     if survival.recovery(raw):
         return "Сначала восстановись у печи."
@@ -314,7 +314,7 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
     require((action == "use") == (body.itemId is not None) and
             (action == "start" or not (body.itemIds or body.enemyId)), "Некорректные данные команды")
     if status in hunt.ACTIVE:
-        require(not (raw.get("edge") or grave173.away(raw) or mire063.away(raw) or ridge067.away(raw))
+        require(not (raw.get("edge") or grave173.any_away(raw) or mire063.away(raw) or ridge067.away(raw))
                 and char.status == CharacterStatus.EXPEDITION, "Сначала заверши действующий поход")
     if action == "start":
         require(status == "idle" and body.enemyId in hunt.REGIONS, "Выбери доступную цель")

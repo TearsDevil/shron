@@ -28,3 +28,11 @@
 @media(max-width:350px){.grave173-rail button{grid-template-columns:19px minmax(0,1fr);gap:3px 4px;padding:4px}.grave173-rail button .grave173-cost{grid-column:2}.grave173 .story095-top h1{font-size:16px}}
 
 .grave173 .grave173-avatar{left:10%;width:clamp(78px,32vw,145px)}
+
+.memory175-elder{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(54%,225px);height:min(88%,210px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 12px #100a05a6)}
+.grave173 .evidence175-label[data-evidence175-kind=fact]{color:#b4d7a2}
+.grave173 .evidence175-label[data-evidence175-kind=hypothesis]{color:#ffe0a2}
+.grave173 .evidence175-label[data-evidence175-kind=memory]{color:#d9bce9}
+.grave173 .evidence175-label[data-refuted175=true]{color:#f3b39f}
+.memory175-relic{padding:7px;border:1px solid #ad8b51;border-radius:5px}
+.memory175-room-prop{width:min(50%,200px);height:min(75%,160px);opacity:.92}

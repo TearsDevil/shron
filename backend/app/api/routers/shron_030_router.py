@@ -1,5 +1,5 @@
 
-from app.domains.world import grave173
+from app.domains.world import grave173, memory175
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
 from app.domains.world import floor172, floor174, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130
@@ -104,6 +104,8 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
                  else ridge067.entry(raw, ridge_enabled))
         if ridge:
             result["ridgeStory"] = ridge
+        if memory := memory175.entry(raw):
+            result["memoryStory"] = memory
         if grave := grave173.entry(raw):
             result["graveStory"] = grave
         result["position"]=raw.get("position", [185,765])
@@ -210,6 +212,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             await publish_resident(db,char)
             url=db.get_bind().url
             return view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char))
+    if memory175.away(char.narrative or {}):
+        raise HTTPException(409,"Сначала вернись с Каменной межи")
     if grave173.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись с Заброшенного погоста")
     if hunt087.away(char.narrative or {}):

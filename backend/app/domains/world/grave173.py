@@ -41,11 +41,17 @@ def away(raw):
     return saved(raw).get("away") is True
 
 
+def any_away(raw):
+    """One guard for competing native investigation sessions."""
+    from app.domains.world import memory175
+    return away(raw) or memory175.away(raw)
+
+
 def entry(raw):
-    from app.domains.world import hunt087, mire063, ridge067
+    from app.domains.world import hunt087, mire063, ridge067, memory175
     if away(raw):
         return {"canOpen":True,"mustResume":True}
-    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067)):
+    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175)):
         return None
     return {"canOpen":True,"mustResume":False}
 
@@ -129,10 +135,13 @@ def choice_row(char,s,choice):
     return out
 
 
-def choices(char,s,items,*,draining=False):
+def choices(char,s,items,*,draining=False,chapter=None):
+    # Used by both native Last Hearth investigations; vocabulary remains 164.
+    complete_fn=chapter.complete if chapter else complete
+    scene_fn=chapter.active_scene if chapter else active_scene
     from app.domains.world import adventure164, legacy155, life153, survival
     from app.domains.combat import ridge_067 as fight
-    if complete(s):
+    if complete_fn(s):
         return []
     if draining:
         if s.get("step")=="battle":
@@ -145,7 +154,7 @@ def choices(char,s,items,*,draining=False):
         if life153.spirit(char.narrative):
             why="Сначала вернись к жизни у очага."
         return [{"id":"resume","label":"Продолжить расследование","enabled":not why,**({"note":why} if why else {})}]
-    scene=active_scene(s)
+    scene=scene_fn(s)
     if not scene:
         return []
     adventure164.refresh(items,s)
@@ -226,39 +235,44 @@ def campaign_facts(raw):
     return result
 
 
-async def evacuate_all(db):
+async def evacuate_all(db, *, chapter=None):
     """Flag-off safety before older code starts: drain only native chapter visits.
 
     Preserve earned decisions, current checkpoint and actual earned bag (deliver
     once). No additional attack, death roll, reward, floor or trust mutation.
     """
-    if enabled():
+    is_enabled=chapter.enabled if chapter else enabled
+    key=chapter.KEY if chapter else KEY
+    is_away=chapter.away if chapter else away
+    state_fn=chapter.state if chapter else state
+    if is_enabled():
         return 0
     import time
     from sqlalchemy import select
     from app.models.game import Character,CharacterStatus,Hut
     from app.domains.combat.service import grant_item_to_character
     rows=(await db.execute(select(Character.id,Character.hut_id).where(
-        Character.narrative[KEY]["away"].astext=="true").order_by(Character.hut_id,Character.id))).all()
+        Character.narrative[key]["away"].astext=="true").order_by(Character.hut_id,Character.id))).all()
     count=0
     for char_id,hut_id in rows:
         # Keep standard hut -> character order. Commit separately so never hold
         # locks across settlements. A concurrently completed trip is untouched.
         house=await db.get(Hut,hut_id,with_for_update=True)
         char=await db.get(Character,char_id,with_for_update=True,populate_existing=True)
-        if not house or not char or char.hut_id!=hut_id or not away(char.narrative):
+        if not house or not char or char.hut_id!=hut_id or not is_away(char.narrative):
             await db.rollback()
             continue
         raw=deepcopy(char.narrative or {})
-        s=state(raw)
+        s=state_fn(raw)
         checkpoint=s.get("checkpoint") if s.get("step")=="battle" else s.get("step")
         for code,row in s.get("bag",{}).items():
             if row.get("qty",0)>0:
                 await grant_item_to_character(db,char.id,hut_id,code,row["category"],row["qty"],row["name"])
         s.update(away=False,step="paused",checkpoint=checkpoint,battle=None,bag={},revision=s["revision"]+1)
         s.pop("battleNext",None)
+        s.pop("battleEarned",None)
         s["lastNote"]="Ты вернулся к очагу. Расследование временно приостановлено; сведения сохранены."
-        raw.update({KEY:s,"revision":raw.get("revision",0)+1,"room":"izba",
+        raw.update({key:s,"revision":raw.get("revision",0)+1,"room":"izba",
                     "rest":int(time.time()),"rest_s":0,"rest_h":0})
         if s.get("poison"):
             raw["poison"]=max(raw.get("poison",0),s["poison"])

@@ -1,4 +1,4 @@
-import type {Campaign171} from "./objective141";
+import type {Campaign171,Evidence171} from "./objective141";
 import {GameButton} from "./GameUi096";
 import "./campaign171.css";
 
@@ -19,7 +19,25 @@ export function CampaignProgress171({campaign}:{campaign:Campaign171}){
    <small>{done}/{total}</small>
  </span>;
 }
-const roman=["","I","II","III","IV"];
+export function evidenceLabel171(row:Evidence171){
+ if(row.kind==="fact")return "Подтверждённое сведение";
+ if(row.kind==="hypothesis")return row.refutedBy||row.status==="refuted"?"Опровергнутая версия":"Предположение · не факт";
+ if(row.kind==="memory")return "Воспоминание · не подтверждено";
+}
+export function EvidenceBadge175({row}:{row:Evidence171}){
+ const label=evidenceLabel171(row);
+ return label?<small className="evidence175-label" data-evidence175-kind={row.kind} data-refuted175={!!row.refutedBy||row.status==="refuted"||undefined}>{label}</small>:null;
+}
+export function RelicRecord175({relic}:{relic:NonNullable<Campaign171["relic"]>}){
+ const decisionLabels:Record<string,string>={keep_relic:"Оставить реликвию под защитой плавильни",share_copy:"Передать копию клейма",question_origin:"Продолжить проверку происхождения",keep:"Оставить реликвию под защитой плавильни",share:"Передать копию клейма",question:"Продолжить проверку происхождения"};
+ const decision=relic.decision&&decisionLabels[relic.decision];
+ return <section className="memory175-relic" data-memory175-relic={relic.id??"record"}><h4>{relic.title??"Сюжетная реликвия"}</h4>
+   {(relic.record||relic.text)&&<p>{relic.record??relic.text}</p>}
+   {relic.traceKnown&&<p>След скрытой надписи обнаружен.</p>}
+   {relic.restoration==="unavailable"&&<p>Восстановление станет доступно только в следующих главах.</p>}
+   {decision&&<p><b>Решение:</b> {decision}</p>}</section>;
+}
+const roman=["","I","II","III","IV","V"];
 export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
  const c=campaign;
  return <article className="campaign171-book" aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>
@@ -37,8 +55,9 @@ export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;fol
      {c.goal&&follow&&!away&&<GameButton className="chron097-action" data-goal-chronicle141={c.goal.id} onClick={follow}>К цели</GameButton>}
    </section>
    {!!c.steps.length&&<section><h4>Пройденные этапы</h4><ol className="campaign171-steps">{c.steps.map(step=><li key={step.id}><span aria-hidden="true">✓</span><strong>{step.title}</strong>{step.summary&&<p>{step.summary}</p>}</li>)}</ol></section>}
-   {!!c.clues.length&&<section><h4>Собранные улики</h4><dl>{c.clues.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}</dt><dd>{a.text}</dd></div>)}</dl></section>}
+   {!!c.clues.length&&<section><h4>Собранные улики</h4><dl>{c.clues.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}<EvidenceBadge175 row={a}/></dt><dd>{a.text}</dd>{a.refutedBy&&<dd className="evidence175-refutation">Опровержение: {a.refutedBy}</dd>}</div>)}</dl></section>}
    {!!c.characters.length&&<section><h4>Известные персонажи</h4><dl>{c.characters.map(a=><div key={a.name}><dt>{a.name}</dt><dd>{a.text}</dd></div>)}</dl></section>}
+   {c.relic&&<RelicRecord175 relic={c.relic}/>}
    {!!c.decisions.length&&<section><h4>Твои решения</h4><dl>{c.decisions.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}</dt><dd>{a.text}</dd></div>)}</dl></section>}
  </article>;
 }

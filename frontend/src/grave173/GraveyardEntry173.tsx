@@ -8,6 +8,7 @@ import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136
 import {publishSparks153} from "../sparks153/projection";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
+import {EvidenceBadge175,RelicRecord175} from "../ui/Campaign171";
 import {StoryScene095} from "../ui/StoryScene095";
 import {ArtTrailIcon,travelVerb} from "../ui/TrailIcon095";
 import {GearWarning160} from "../ui/GearWarning160";
@@ -27,13 +28,24 @@ import "../ridge067/ridge.css";
 import "../combat061/combat.css";
 import "./grave173.css";
 
-const endpoint="/v173/graveyard";
-const background="/assets/042/bg_burnt_graveyard.webp";
-const areaArt="/assets/102-private/map/02_abandoned_graveyard.webp";
+const memoryRooms={
+ izba:{name:"Изба",art:"/assets/052/day.jpg"},
+ cellar_1:{name:"Сырая клеть",art:"/assets/056/vault.jpg"},
+ butchery_2:{name:"Мясницкий погреб",art:"/assets/041/cellar.webp"},
+ smeltery_3:{name:"Старая плавильня",art:"/assets/174-smeltery/bg.webp"},
+ field:{name:"Каменная межа",art:"/assets/042/bg_night_thicket.webp"}
+} as const;
 
-type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string};
+type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string;chapter?:"graveyard"|"memory"};
 
-export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Props){
+export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapter="graveyard"}:Props){
+ const memory=chapter==="memory";
+ const endpoint=memory?"/v175/memory":"/v173/graveyard";
+ const chapterTitle=memory?"Чужая память":"Железо погоста";
+ const field=memory?memoryRooms.field.name:"Заброшенный погост";
+ const background=memory?memoryRooms.field.art:"/assets/042/bg_burnt_graveyard.webp";
+ const areaArt=memory?"/assets/102-private/map/04_stone_boundary.webp":"/assets/102-private/map/02_abandoned_graveyard.webp";
+ const chapterKey=memory?"memory175":"grave173";
  const [state,set]=useState<Grave173>(),[busy,wait]=useState(false),[error,setError]=useState("");
  const modal=useGameStore(s=>s.activeModal);
  const viewer=useGameStore(s=>s.snapshot?.me);
@@ -56,7 +68,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Prop
    if(alive.current&&!controller.signal.aborted&&!lock.current){install(next);setMove(undefined);setCue(undefined);setFinal(undefined);setError("");}
   }catch(e){if(alive.current&&work.current===controller&&!lock.current&&isForeground136())setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
   finally{clearTimeout(timeout);if(work.current===controller)work.current=undefined;}
- },[token]);
+ },[token,endpoint]);
  useEffect(()=>{
   alive.current=true;void refresh();
   const resume=()=>{if(isForeground136())void refresh();else if(!lock.current)work.current?.abort();};
@@ -75,7 +87,14 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Prop
  },[final]);
  const fighting=!!state?.battle||!!final;
  const outside=!!state?.away;
- useEffect(()=>{if(state)scene(fighting?"06-combat":outside?"05-nav":"12-chronicle",outside?"nav-forest":"campfire");},[fighting,outside,!!state]);
+ const location=memory&&state?.location&&Object.hasOwn(memoryRooms,state.location)?state.location:undefined;
+ const current=memory&&state?.currentRoom&&Object.hasOwn(memoryRooms,state.currentRoom)?state.currentRoom as keyof typeof memoryRooms:undefined;
+ const mismatch=memory&&state&&!outside&&location&&location!=="field"&&current&&current!==location;
+ const here=memory?(outside?memoryRooms.field:memoryRooms[current??location??"izba"]):undefined;
+ const sceneProp=memory&&!mismatch&&location==="cellar_1"?{src:"/assets/056/workbench.png",alt:"Верстак"}:
+   memory&&!mismatch&&location==="butchery_2"?{src:"/assets/041/book.webp",alt:"Книга"}:
+   memory&&!mismatch&&location==="smeltery_3"?{src:"/assets/059/anvil.png",alt:"Наковальня"}:undefined;
+ useEffect(()=>{if(state)scene(fighting?"06-combat":outside?"05-nav":"12-chronicle",outside?"nav-forest":memory&&location==="smeltery_3"?"forge":memory&&location!=="izba"?"mine":"campfire");},[fighting,outside,!!state,memory,location]);
  async function send(action:string){
   if(!state||lock.current||final||modal!=="NONE"||!isForeground136())return;
   lock.current=true;wait(true);setError("");work.current?.abort();
@@ -89,7 +108,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Prop
    if(state.battle&&!next.battle&&next.outcome)terminal=next.outcome.kind;
    const oldBattle=state.battle??undefined,newBattle=next.battle??undefined;
    setCue(ridgeCue134(oldBattle,newBattle,next.revision,confirmed,performance.now(),terminal,action));
-   if(confirmed&&oldBattle&&newBattle)setMove({revision:next.revision,action,pulses:ridgePulses098("grave173:"+next.revision,oldBattle,newBattle)});
+   if(confirmed&&oldBattle&&newBattle)setMove({revision:next.revision,action,pulses:ridgePulses098(chapterKey+":"+next.revision,oldBattle,newBattle)});
    else setMove(undefined);
    if(confirmed&&oldBattle&&terminal==="victory"&&isRidgeLive134(oldBattle.enemy.id)&&ridgeAtlasReady134(oldBattle.enemy.id)){
     // Preserve the actual last combat actor until its native fall animation
@@ -117,14 +136,14 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Prop
   const look=kit?outfit118(identity,{loadout:{...kit,armor:kit.armor?.filter(a=>a.code!=="bast_lapti")},player:{condition:{weapon:kit.weapon?.condition??null,armor:null}}}):null;
   const presets=identity.model==="female"?["preset_f_scout_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_leatherworker_0"]:["preset_m_hunter_0","preset_m_fisherman_0","preset_m_guardsman_0","preset_m_wanderer_0"];
   const fallbackPreset=identity.preset&&presets.includes(identity.preset)?identity.preset:presets[0];
-  return <main className="grave173" data-grave173-step="battle" data-combat={true} aria-busy={busy}>
+  return <main className="grave173" data-grave173-step="battle" data-memory175-step={memory?"battle":undefined} data-combat={true} aria-busy={busy}>
    <Battle098 backdrop={<div className="grave173-world">
     <img className="grave173-background" src={contentAsset147(background)} alt="" decoding="async"/>
     <RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>
     <RidgeHero126 allowMale look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision}
      reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
      fallback={<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
-   </div>} region="Железо погоста" enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
+   </div>} region={chapterTitle} enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
    details={state.knowledge&&<p>{state.knowledge}</p>} condition={battle.player.weaponCondition}
    traitNotice={battle.trait169_notice} feedback={battle.lastEvent} pulses={confirmedMove?.pulses}
    error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
@@ -132,36 +151,39 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset}:Prop
    hook="data-action" onAction={id=>void send(id)} locked={blocked||!!final} working={busy}/>
   </main>;
  }
- if(!state)return <main className="grave173 grave173-loading" aria-label="Железо погоста"><p role={error?"alert":"status"}>{error||"Сверяем записи у погоста…"}</p>{error&&<button onClick={()=>void refresh()}>Сверить с сервером</button>}{!forced&&<button onClick={onClose}>В избу</button>}</main>;
- const choiceButtons=(state.choices??[]).filter(c=>c.id!=="home").map(c=><button type="button" key={c.id}
-  className="grave173-choice" data-grave173-action={c.id} data-danger173={!!c.warning||undefined} disabled={blocked||c.enabled===false}
+ if(!state)return <main className="grave173 grave173-loading" aria-label={chapterTitle}><p role={error?"alert":"status"}>{error||(memory?"Сверяем записи о памяти…":"Сверяем записи у погоста…")}</p>{error&&<button onClick={()=>void refresh()}>Сверить с сервером</button>}{!forced&&<button onClick={onClose}>В избу</button>}</main>;
+ const choiceButtons=(mismatch?[]:state.choices??[]).filter(c=>c.id!=="home").map(c=><button type="button" key={c.id}
+  className="grave173-choice" data-grave173-action={c.id} data-memory175-action={memory?c.id:undefined} data-danger173={!!c.warning||undefined} disabled={blocked||c.enabled===false}
   onClick={()=>void send(c.id)}>
    <ArtTrailIcon name={travelVerb(c.id,c.label)}/><span><b>{c.label}</b>{c.note&&<small>{c.note}</small>}{c.warning&&<small className="grave173-warning">{c.warning}</small>}</span>
    {c.cost!=null&&c.cost>0&&<small className="grave173-cost">{c.cost} сил</small>}
  </button>);
  const home=state.choices.find(c=>c.id==="home");
- const leave=home?<button type="button" className="story095-medal story095-exit" data-grave173-action="home" aria-label={home.label} title={home.label} disabled={blocked||home.enabled===false} onClick={()=>void send("home")}><ArtTrailIcon name="home"/></button>:
-  !state.away?<button type="button" className="story095-medal story095-exit" aria-label="В избу" title="В избу" disabled={busy} onClick={onClose}><ArtTrailIcon name="back"/></button>:undefined;
+ const leave=home?<button type="button" className="story095-medal story095-exit" data-grave173-action="home" data-memory175-action={memory?"home":undefined} aria-label={home.label} title={home.label} disabled={blocked||home.enabled===false} onClick={()=>void send("home")}><ArtTrailIcon name="home"/></button>:
+  !state.away?<button type="button" className="story095-medal story095-exit" aria-label={memory?"Вернуться к пути":"В избу"} title={memory?"Вернуться к пути":"В избу"} disabled={busy} onClick={onClose}><ArtTrailIcon name="back"/></button>:undefined;
  const clues=state.clues??[];
- return <main className="grave173 story-travel094" data-art095="trail" data-chapter094="trail" data-grave173-step={state.step} data-combat={false} aria-label="Железо погоста" aria-busy={busy}>
-  <img className="grave173-background" src={contentAsset147(state.away?background:"/assets/052/day.jpg")} alt="" decoding="async"/>
-  <StoryScene095 region={state.away?"Погост":"Изба"} title={state.title} description={state.text}
+ return <main className="grave173 story-travel094" data-art095="trail" data-chapter094="trail" data-grave173-step={state.step} data-memory175-step={memory?state.step:undefined} data-memory175-room={memory?(current??location):undefined} data-combat={false} aria-label={chapterTitle} aria-busy={busy}>
+  <img className="grave173-background" src={contentAsset147(here?.art??(state.away?background:"/assets/052/day.jpg"))} alt="" decoding="async"/>
+  <StoryScene095 region={here?.name??(state.away?"Погост":"Изба")} title={mismatch?"Путь продолжается":state.title}
+   description={mismatch?"Продолжи расследование: "+memoryRooms[location!].name+". Спустись или поднимись обычным путём к следующей золотой цели.":state.text}
+   scene={memory&&!mismatch&&location==="izba"&&!["s07","complete"].includes(state.step)?<img className="memory175-elder" alt="Борислав" src={contentAsset147("/assets/0.3.0/portraits/portrait_elder_borislav.png")} decoding="async"/>:sceneProp?<img className="memory175-elder memory175-room-prop" alt={sceneProp.alt} src={contentAsset147(sceneProp.src)} decoding="async"/>:undefined}
    note={!state.decisionResult163&&!state.outcome?state.note??state.blocked:undefined} vitals={state.vitals} campaign={state.campaign171}
    pressure={error&&<div className="story095-sync"><span role="alert">{error}</span> <button disabled={busy} onClick={()=>void refresh()}>Сверить</button></div>}
    outcome={<>{state.outcome&&<BattleReceipt153 compact region="edge" receipt={state.outcome} life={state.lifeOutcome153}
-       objective={state.objective} note={state.note} adviceKey={"grave173:"+state.revision} adviceVitals={state.vitals}/>}
+       objective={state.objective} note={state.note} adviceKey={chapterKey+":"+state.revision} adviceVitals={state.vitals}/>}
      {state.decisionResult163&&<DecisionResult163 result={state.decisionResult163} hideArt/>}</>}
-   actions={<div className="grave173-rail">{choiceButtons}</div>} exit={leave}
+   actions={<div className="grave173-rail">{mismatch?<button type="button" className="grave173-choice" data-memory175-transit onClick={onClose} disabled={busy}><ArtTrailIcon name="road"/><span><b>К следующей цели</b><small>{memoryRooms[location!].name}</small></span></button>:choiceButtons}</div>} exit={leave}
    remains={state.remains155&&<JourneyRemains155Chapter terrain="forest" data={state.remains155} revision={state.revision} busy={blocked} send={action=>void send(action)}/>}
    pockets={[
-    {id:"read",label:"Прочитать всё",content:<><h3>{state.title}</h3><p>{state.text}</p>{state.note&&<p>{state.note}</p>}{state.knowledge&&<p>{state.knowledge}</p>}
+    {id:"read",label:"Прочитать всё",content:<><h3>{mismatch?"Путь продолжается":state.title}</h3>{!mismatch&&<p>{state.text}</p>}{state.note&&<p>{state.note}</p>}{state.knowledge&&<p>{state.knowledge}</p>}
       {state.objective&&<p><b>Дальше:</b> {state.objective}</p>}
       {state.blocked&&<p role="status">{state.blocked}</p>}
       {state.gearWarnings&&<GearWarning160 warnings={state.gearWarnings} onPrepare={!state.away?openGearPrep160:undefined} disabled={blocked}/>}
     </>},
-    {id:"clues",label:"Собранные улики",content:<><h3>Улики · {clues.length}</h3>{clues.length?<dl className="grave173-clues">{clues.map(c=><div key={c.id} data-grave173-clue={c.id}><dt>{c.title}</dt><dd>{c.text}</dd></div>)}</dl>:<p>Пока нет подтверждённых находок.</p>}</>},
-    {id:"map",label:"Сведения о месте",content:<><img className="grave173-area-art" alt="Заброшенный погост" src={contentAsset147(areaArt)} decoding="async"/><h3>Заброшенный погост</h3>
-      <p>{state.away?"Ты на месте расследования.":"Путь из избы. Отдельные походы по этой дороге остались доступны."}</p>{state.objective&&<p><b>Текущая цель:</b> {state.objective}</p>}</>}
+    {id:"clues",label:memory?"Улики и воспоминания":"Собранные улики",content:<><h3>{memory?"Записи":"Улики"} · {clues.length}</h3>{clues.length?<dl className="grave173-clues">{clues.map(c=><div key={c.id} data-grave173-clue={c.id} data-memory175-clue={memory?c.id:undefined}><dt>{c.title}{memory&&<EvidenceBadge175 row={c}/>}</dt><dd>{c.text}</dd>{c.refutedBy&&<dd className="evidence175-refutation">Опровержение: {c.refutedBy}</dd>}</div>)}</dl>:<p>Пока нет подтверждённых находок.</p>}
+     {memory&&state.relic&&<RelicRecord175 relic={state.relic}/>}</>},
+    {id:"map",label:"Сведения о месте",content:<><img className="grave173-area-art" alt={field} src={contentAsset147(areaArt)} decoding="async"/><h3>{field}</h3>
+      <p>{state.away?"Ты на месте расследования.":memory?"Обычные переходы между этажами и знакомые дороги остаются доступны. Следуй золотой цели.":"Путь из избы. Отдельные походы по этой дороге остались доступны."}</p>{state.objective&&<p><b>Текущая цель:</b> {state.objective}</p>}</>}
    ]}/>
  </main>;
 }

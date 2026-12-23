@@ -5,7 +5,7 @@ import type {BattleReceipt153,LifeOutcome153} from "../sparks153/battleReceipt";
 import type {DecisionResult163Data} from "../ui/DecisionResult163";
 import type {GearWarning160} from "../ui/gearPrepIntent160";
 import type {JourneyRemains155Data} from "../ui/JourneyRemains155";
-import type {Campaign171} from "../ui/objective141";
+import type {Campaign171,Evidence171} from "../ui/objective141";
 import type {StoryVitals094} from "../ui/StoryVitals094";
 
 export type GraveChoice173={id:string;label:string;note?:string;enabled?:boolean;cost?:number;warning?:string};
@@ -17,8 +17,9 @@ export type GraveBattle173={
 };
 export type Grave173={
  revision:number;away:boolean;step:string;title:string;text:string;objective?:string;applied?:boolean;note?:string;
- choices:GraveChoice173[];clues:{id:string;title:string;text:string}[];battle?:GraveBattle173|null;
+ choices:GraveChoice173[];clues:(Evidence171&{id:string})[];battle?:GraveBattle173|null;
  outcome?:BattleReceipt153|null;lifeOutcome153?:LifeOutcome153;sparks153?:SparksState153;
  vitals?:StoryVitals094;decisionResult163?:DecisionResult163Data;campaign171?:Campaign171;
+ location?:"izba"|"cellar_1"|"butchery_2"|"smeltery_3"|"field";currentRoom?:string;region?:string;relic?:Campaign171["relic"];
  remains155?:JourneyRemains155Data;gearWarnings?:GearWarning160[];knowledge?:string;blocked?:string;
 };

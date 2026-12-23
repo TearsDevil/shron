@@ -58,7 +58,7 @@ async def set_raid_ready(
     hut = await db.scalar(select(Hut).where(Hut.id == char.hut_id).with_for_update())
     char = await load_character(db,user_id,lock=True)
     from app.domains.world import mire063
-    if not hut or char.hut_id != hut.id or mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+    if not hut or char.hut_id != hut.id or mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
         raise HTTPException(409, "Сначала вернись в избу")
     if hut.phase != HutPhase.NIGHT or char.onboarding_step < 5:
         raise HTTPException(409, "Рейд доступен ночью после обучения")

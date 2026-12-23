@@ -95,7 +95,7 @@ async def eligible(db, a, b, region, *, must_online):
     butchery_open = await ore174.room_open(db, hut.id) if hut.season_chapter < 2 and any(
         ore174.legacy_right(p.narrative, True, p.onboarding_step) for p in (a,b)) else False
     for p in (a, b):
-        require(not grave173.away(p.narrative),"Сначала заверши личное расследование Погоста")
+        require(not grave173.any_away(p.narrative),"Сначала заверши личное расследование Погоста")
         location, activity, _ = map_presence154.position(p)
         permitted = map_presence154.allowed_locations(p, hut.season_chapter, db.get_bind().url, butchery_open=butchery_open)
         require(region == location and region in permitted and activity not in {"combat", "rest", "wounded"}

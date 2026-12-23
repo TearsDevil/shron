@@ -15,6 +15,7 @@ def story_on(monkeypatch):
     monkeypatch.setattr(campaign.floor172, "enabled",lambda:False)
     monkeypatch.setattr(campaign.grave173, "enabled",lambda:False)
     monkeypatch.setattr(campaign.floor174, "enabled",lambda:False)
+    monkeypatch.setattr(campaign.memory175, "enabled",lambda:False)
 
 
 def stage(**kw):
@@ -408,3 +409,47 @@ def test_smeltery_goal_sequence_and_toggle_preserve_discovered_facts(monkeypatch
     result=view(raw,smeltery174={"enabled":True,"open":True})
     assert result["complete"] and result["goal"] is None and result["progress"]=={"done":11,"total":11}
     assert any("4-floor:" in step["id"] for step in result["steps"])
+
+def memory_ready(decision="keep"):
+    raw=smeltery_ready()
+    raw["floor174"]={k:True for k in ("briefed","inspected","marked","opened","visited","surveyed","fired","produced","clue","reported")}
+    raw["floor174"]["decision"]=decision
+    return raw
+
+
+@pytest.mark.parametrize("decision",["keep","share","question"])
+def test_memory_personal_admission_and_no_previous_replay(decision,monkeypatch):
+    monkeypatch.setattr(campaign.memory175,"enabled",lambda:True)
+    monkeypatch.setattr(campaign.floor174,"enabled",lambda:True)
+    raw=memory_ready(decision)
+    assert campaign.memory175.eligible(raw)
+    book=view(raw)
+    assert book["chapter"]=={"id":"memory","number":5,"title":"Чужая память"}
+    assert book["progress"]["done"]==0 and book["progress"]["total"]>=14
+    assert book["goal"]["kind"]=="memory175"
+    assert not book["complete"] and not any(x["chapter"]==5 for x in book["steps"])
+    assert "relic" not in book
+    known=deepcopy(raw)
+    known[campaign.memory175.KEY]={**campaign.memory175.initial(raw),"clues":["blade_mark"],"step":"s05"}
+    assert view(known)["relic"]["id"]=="unfinished_blade"
+    raw["room"]="smeltery_3"
+    assert view(raw)["goal"]["target"]=="up3"
+    raw["room"]="butchery_2"
+    assert view(raw)["goal"]["target"]=="up2"
+    raw["room"]="cellar_1"
+    assert view(raw)["goal"]["target"]=="stairs"
+    raw["floor174"]["reported"]=False
+    assert not campaign.memory175.eligible(raw)
+    assert view(raw)["chapter"]["id"]!="memory"
+
+
+def test_memory_room_routing_uses_existing_waypoints():
+    from app.domains.world import memory175
+    active={"id":"memory175_example","kind":"memory175","room":"smeltery_3","mapId":"shelter","where":"Старая плавильня","action":"Осмотреть клинок","why":"Улика"}
+    for room,target in [("izba","hatch_stand"),("cellar_1","rune_door172"),("butchery_2","lower_hatch174")]:
+        result=campaign._memory_goal({"room":room},{},active)
+        assert result["kind"]=="floor174" and result["target"]==target
+    assert campaign._memory_goal({"room":"smeltery_3"},{},active)==active
+    field=dict(active,room="izba",mapId=memory175.REGION)
+    assert campaign._memory_goal({"room":"smeltery_3"},{},field)["target"]=="up3"
+    assert campaign._memory_goal({"room":"izba"},{},field)==field

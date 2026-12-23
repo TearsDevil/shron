@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.domains.world import grave173
+from app.domains.world import grave173, memory175
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -106,7 +106,7 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
     shared = bool(raw.get("resident")) or char.onboarding_step >= 5
     status = char.status.value
     on_road = bool(raw.get("edge")) or status == "EXPEDITION" or any(
-        domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173)
+        domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175)
     )
     room = raw.get("room") or char.room_location
     if room==floor174.ROOM and (not floor174.enabled() or not floor174.entitlement(raw)):
@@ -480,7 +480,7 @@ class HutService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         from app.domains.world import mire063
-        if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+        if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         valid_choices = {"DARING", "FOLKSY", "CAUTIOUS", "SEER"}
         if choice not in valid_choices:
@@ -523,7 +523,7 @@ class HutService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         from app.domains.world import mire063
-        if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+        if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.onboarding_step != 1 or char.has_chill:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Сначала снимите «Озноб» у печи")
@@ -547,7 +547,7 @@ class HutService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         from app.domains.world import mire063
-        if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+        if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.status != CharacterStatus.EXPEDITION or char.onboarding_step != 1:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Активная вылазка не найдена")
@@ -604,7 +604,7 @@ class HutService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         from app.domains.world import mire063
-        if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+        if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         cellar = (
             await db.execute(
@@ -645,7 +645,7 @@ class HutService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         from app.domains.world import mire063
-        if mire063.away(char.narrative or {}) or grave173.away(char.narrative or {}):
+        if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
         if char.onboarding_step < 4:
             raise HTTPException(409, "Сначала смастерите дубину")

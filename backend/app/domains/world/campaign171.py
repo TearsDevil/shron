@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -13,6 +13,7 @@ CHAPTERS = (
     {"id": "butchery", "number": 2, "title": "Под половицами"},
     {"id": "graveyard", "number": 4, "title": "Железо погоста"},
     {"id": "smeltery", "number": 4, "title": "Дым старого горна"},
+    {"id": "memory", "number": 5, "title": "Чужая память"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -293,6 +294,31 @@ def _smeltery_goal(raw, view, state):
     return step("decide","Старая плавильня · наковальня","anvil174","Решить, что рассказать о клейме")
 
 
+# Chapter's native room requirement is authoritative. Follow existing
+# physical transitions one by one; never use the chapter to teleport.
+_MEMORY_ROOMS=("izba","cellar_1","butchery_2","smeltery_3")
+_MEMORY_NAMES=("Изба","Сырая клеть","Мясницкий погреб","Старая плавильня")
+def _memory_goal(raw,view,active):
+    if not active or memory175.away(raw):
+        return active
+    room=view.get("room") or raw.get("room") or "izba"
+    need=active.get("room") or active.get("requiredRoom")
+    if need=="field" or (not need and active.get("mapId") not in (None,"shelter")):
+        need="izba"
+    if room==need or room not in _MEMORY_ROOMS or need not in _MEMORY_ROOMS:
+        return active
+    i,j=_MEMORY_ROOMS.index(room),_MEMORY_ROOMS.index(need)
+    if i<j:
+        target=("hatch_stand","rune_door172","lower_hatch174")[i]
+        action="Спуститься: "+_MEMORY_NAMES[i+1]
+    else:
+        target=("stairs","up2","up3")[i-1]
+        action="Подняться: "+_MEMORY_NAMES[i-1]
+    return goal("memory175_room",_MEMORY_NAMES[i],action,
+                "Следующий этап расследования находится в помещении «"+_MEMORY_NAMES[j]+"».",
+                "floor174",target=target,map_id="shelter")
+
+
 def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=False, biography=()):
     flags = set(st.server_flags)
     legacy = "legacy_prologue_access171" in flags
@@ -349,6 +375,7 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
     characters = []
     decisions = []
     recap = WHY
+    memory_relic = None
     if flags & {"asked_identity","asked_location","asked_rescue","tried_leave_early","prologue_dialogue_done"} or view.get("done"):
         characters.append(_clue("Борислав","Старейшина избы, помогает выжившим и ведёт расследование долины."))
     if "asked_identity" in flags:
@@ -503,6 +530,28 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     recap += " Знак на незавершённом клинке связан со знаком героя."
                 if complete:
                     recap += " Дым старого горна: расследование завершено. Следующий ярус физически ещё недоступен."
+        # Only the previous personal report admits the new chapter; all prior
+        # records stay intact. The catalogue exposes only discovered evidence.
+        memory_saved=raw.get(memory175.KEY) or {}
+        memory_eligible=memory175.eligible(raw)
+        memory_active=bool(memory_eligible and (memory175.enabled() or memory175.away(raw)))
+        if memory_saved or (memory_active and found_smeltery.get("reported")):
+            facts=memory175.campaign_facts(raw)
+            if facts:
+                memory_relic = memory175.relic(memory175.state(raw))
+                steps.extend(facts.get("steps",()))
+                clues.extend(facts.get("clues",()))
+                decisions.extend(facts.get("decisions",()))
+                characters.extend(_clue(c["name"],c["text"]) for c in facts.get("characters",()))
+                if memory_eligible:
+                    chapter=6
+                    progress=facts["progress"]
+                    checks=[True]*progress["done"]+[False]*(progress["total"]-progress["done"])
+                    complete=bool(facts["complete"])
+                    active=_memory_goal(raw,view,facts.get("goal")) if memory_active and not complete else None
+                    blocked=facts.get("blocked") if memory_active else (None if complete else "Расследование временно приостановлено; сведения сохранены.")
+                    recap=recap.replace(" Дым старого горна: расследование завершено. Следующий ярус физически ещё недоступен."," Дым старого горна: расследование завершено.")
+                    recap+=" "+facts.get("recap","")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):
@@ -512,6 +561,8 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                 recap=recap,steps=steps,clues=clues,characters=[dict(name=c["title"],text=c["text"]) for c in characters],decisions=decisions,complete=complete)
     if blocked:
         result["blocked"]=blocked
+    if memory_relic:
+        result["relic"]=memory_relic
     return result
 
 

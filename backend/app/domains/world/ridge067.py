@@ -67,7 +67,7 @@ def copy_state(raw):
 
 
 def entry(raw, enabled):
-    if not enabled or raw.get("edge") or grave173.away(raw) or not branch(raw):
+    if not enabled or raw.get("edge") or grave173.any_away(raw) or not branch(raw):
         return None
     return {"canOpen": True, "mustResume": away(raw)}
 

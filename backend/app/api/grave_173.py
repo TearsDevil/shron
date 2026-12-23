@@ -38,9 +38,9 @@ class Command(BaseModel):
     action:str=Field(min_length=1,max_length=64,pattern=r"^[a-z0-9_.]+$")
 
 
-def assert_admission(char,raw):
-    require(ch.eligible(raw) or ch.away(raw),"Сначала заверши историю Кряжа и расследование погреба.")
-    if not ch.enabled() and not ch.away(raw) and not ch.saved(raw):
+def assert_admission(char,raw,*,chapter=ch):
+    require(chapter.eligible(raw) or chapter.away(raw),getattr(chapter,"ADMISSION","Сначала заверши историю Кряжа и расследование погреба."))
+    if not chapter.enabled() and not chapter.away(raw) and not chapter.saved(raw):
         raise HTTPException(404,"Исследование пока недоступно.")
 
 
@@ -53,7 +53,9 @@ def chapter_text(scene,s):
     return text
 
 
-def project(char,s,items,*,url,applied=False):
+def project(char,s,items,*,url,applied=False,chapter=ch):
+    ch=chapter
+    alternate=ch.KEY!="grave173"
     raw=char.narrative or {}
     data=ch.catalogue()
     stage=s.get("step")
@@ -62,26 +64,37 @@ def project(char,s,items,*,url,applied=False):
     ending=ch.endings().get(s.get("ending"))
     if ch.complete(s) and ending:
         title=ending["title"];text=ending["description"]
-        objective="Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна."
+        objective=("Доступная глава завершена. Знахарский чулан пока физически закрыт." if alternate else
+                   "Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна.")
     elif stage=="paused":
-        title="У очага";text="Исследование Погоста можно продолжить с отмеченного места. Улики и принятые решения сохранены."
-        objective="Соберись и вернись на Погост."
+        title="У очага";text="Расследование можно продолжить с отмеченного места. Улики и принятые решения сохранены."
+        objective="Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
     elif stage=="battle":
         title="У каменного стража";text=scene.get("text","")
         objective="Следи за стойкой Межевого сторожа."
     else:
         title=scene.get("title",data["title"]);text=chapter_text(scene,s)
+        if alternate:
+            if not s.get("away") and ch.location(s)!=char.room_location:
+                # The goal can lead the player to the next existing room;
+                # prose and choices remain private until actual arrival.
+                title="Следующая часть расследования"
+                text="Улики и принятые решения сохранены. Доберись до указанного места, чтобы узнать больше."
+            else:
+                text+=ch.scene_context(char,scene)
         objective=scene.get("objective","Продолжить расследование.")
     result=dict(revision=s.get("revision",0),away=bool(s.get("away")),step=stage,title=title,text=text,
                 objective=objective,choices=ch.choices(char,s,items,draining=draining),
-                clues=[{"id":key,**data["clues"][key]} for key in s.get("clues",()) if key in data["clues"]],
+                clues=(ch.clue_rows(s) if alternate else [{"id":key,**data["clues"][key]} for key in s.get("clues",()) if key in data["clues"]]),
                 vitals=story_vitals(char),sparks153=life153.public(raw),applied=applied,
                 complete=ch.complete(s),viewerId=str(char.id),reward=s.get("rewardText"),note=s.get("lastNote"))
     # Read-only native chapter projection uses the same campaign book as the
     # actual shelter response, including the just-accepted revision.
     projected_raw={**raw,ch.KEY:s}
+    if alternate:
+        result.update(location=ch.location(s),currentRoom=char.room_location,region=ch.REGION,relic=ch.relic(s))
     result["campaign171"]=campaign171.project(projected_raw,
-        {"done":True,"graveStory":ch.entry(projected_raw),"recover":survival.recovery(raw),
+        {"done":True,("memoryStory" if alternate else "graveStory"):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
     if b:=s.get("battle"):
@@ -95,7 +108,7 @@ def project(char,s,items,*,url,applied=False):
         result["battle"]=battle
         if data.get("weakness_flag") in s.get("flags",()):
             result["knowledge"]="Клейма показали непрочную боковую стойку. Обход открывает брешь; встречай прямой выпад защитой."
-    if stage=="s09" and settings.enable_gear160:
+    if stage==data.get("encounter_scene","s09") and settings.enable_gear160:
         result["gearWarnings"]=gear_062.warnings(items,boss166=s.get("preparation166") is True,equipment160=settings.enable_equipment160)
     if recovery:=survival.recovery(raw):
         result["recoverySeconds"]=recovery
@@ -109,10 +122,14 @@ def project(char,s,items,*,url,applied=False):
 
 @router.get("")
 async def snapshot(user_id:uuid.UUID=UserId,db:AsyncSession=Database):
+    return await chapter_snapshot(user_id,db)
+
+
+async def chapter_snapshot(user_id,db,*,chapter=ch):
     char=await load_character(db,user_id)
     raw=char.narrative or {}
-    assert_admission(char,raw)
-    return project(char,ch.state(raw),await owned(db,char.id),url=db.get_bind().url)
+    assert_admission(char,raw,chapter=chapter)
+    return project(char,chapter.state(raw),await owned(db,char.id),url=db.get_bind().url,chapter=chapter)
 
 
 def remember(s, key, value):
@@ -131,7 +148,8 @@ def log_choice(s,scene,choice):
         s.setdefault("decisions",[]).append(row)
 
 
-async def authored_effects(db,char,raw,s,items,choice):
+async def authored_effects(db,char,raw,s,items,choice,*,chapter=ch):
+    ch=chapter
     base=[]
     for effect in choice.get("effects",()):
         if effect["type"]=="delayed" and effect.get("at"):
@@ -143,7 +161,8 @@ async def authored_effects(db,char,raw,s,items,choice):
     return await adventure164._effects(db,char,raw,s,items,s,ch.catalogue(),choice["id"],base)
 
 
-async def transition(db,char,raw,s,items,next_step):
+async def transition(db,char,raw,s,items,next_step,*,chapter=ch):
+    ch=chapter
     require(next_step in ch.scenes(),"Неизвестный этап расследования.")
     s["step"]=next_step
     notes=[]
@@ -189,6 +208,7 @@ async def pause_at_home(db,char,raw,s,*,checkpoint,defeated=False,result=None):
     await deliver(db,char,s)
     s.update(away=False,step="paused",checkpoint=checkpoint,battle=None)
     s.pop("battleNext",None)
+    s.pop("battleEarned",None)
     if result:
         s[life153.RECEIPT]=result
 
@@ -212,7 +232,8 @@ def depart(char,raw,s,items):
     s.pop(legacy155.USED,None)
 
 
-def start_battle(char,s,items,next_step):
+def start_battle(char,s,items,next_step,*,chapter=ch):
+    ch=chapter
     require(s.get("away") and char.status==CharacterStatus.EXPEDITION and char.hp>1 and char.stamina>0,
             "Сначала проверь здоровье и силы.")
     life153.ensure_alive(char.narrative)
@@ -220,7 +241,7 @@ def start_battle(char,s,items,next_step):
     weak=ch.catalogue().get("weakness_flag") in known
     # Existing route and opening mechanics: learned weakness starts one
     # genuinely open stance, a side approach adds its existing flank bonus.
-    route="ledge" if weak else "shelter" if "FLAG_173_QUIET_ROUTE" in known else "main"
+    route="ledge" if weak else "shelter" if ch.catalogue().get("quiet_flag","FLAG_173_QUIET_ROUTE") in known else "main"
     rows=gear_rows(items)
     actual=tracked_weapon(items,rows.get("weapon"))
     style,_,_=worn(items,gear160=s.get("gear160") is True)
@@ -241,7 +262,8 @@ def start_battle(char,s,items,next_step):
     s.update(step="battle",checkpoint=s["step"],battleNext=next_step,battle=battle)
 
 
-async def battle_step(db,char,raw,s,items,action):
+async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
+    ch=chapter
     require(s["away"] and char.status==CharacterStatus.EXPEDITION,"Схватка не началась.")
     previous=deepcopy(s["battle"])
     bit=None
@@ -277,18 +299,23 @@ async def battle_step(db,char,raw,s,items,action):
     if status=="victory":
         s["guardianVictory"]=True
         scene=ch.scenes()[s["checkpoint"]]
-        prose="Межевой сторож повержен. Уцелела ведомость у каменного затвора."
+        if ch.KEY!="grave173":
+            s["encounterResolved"]=True
+            for key,values in s.pop("battleEarned",{}).items():
+                for value in values:
+                    remember(s,key,value)
+        prose=ch.catalogue().get("victory_text","Межевой сторож повержен. Уцелела ведомость у каменного затвора.")
         completed_stage(s,scene,prose)
         next_step=s.pop("battleNext")
         s.update(battle=None)
         s.pop("checkpoint",None)
-        notes=await transition(db,char,raw,s,items,next_step)
+        notes=await transition(db,char,raw,s,items,next_step,chapter=ch)
         return " ".join([prose,*notes])
     result=None
     if status=="defeat" and b["hp"]<=0:
-        result=await life153.defeat(db,char,raw,previous,key=f"grave173:{s['revision']+1}",
-            encounter=life153.foe_class(ch.FOE),place="Заброшенный погост",cause=fight.PROFILES[ch.FOE][0],
-            enemy=ch.FOE,event_id="grave173:"+s["checkpoint"],items=items,bag=s["bag"],
+        result=await life153.defeat(db,char,raw,previous,key=f"{ch.KEY}:{s['revision']+1}",
+            encounter=life153.foe_class(ch.FOE),place=getattr(ch,"PLACE","Заброшенный погост"),cause=fight.PROFILES[ch.FOE][0],
+            enemy=ch.FOE,event_id=ch.KEY+":"+s["checkpoint"],items=items,bag=s["bag"],
             location155="road:"+ch.REGION)
     await pause_at_home(db,char,raw,s,checkpoint=s["checkpoint"],defeated=status=="defeat",result=result)
     return "Ты вернулся к очагу. Улики сохранены; расследование продолжится с места схватки."
@@ -296,6 +323,14 @@ async def battle_step(db,char,raw,s,items,action):
 
 @router.post("/command")
 async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database):
+    return await chapter_command(body,user_id,db)
+
+
+async def chapter_command(body,user_id,db,*,chapter=ch):
+    ch=chapter
+    alternate=ch.KEY!="grave173"
+    from app.domains.world import grave173,memory175
+    other=grave173 if alternate else memory175
     # Keep one consistent lock order for this chapter and all competing economy,
     # community and night actions. Char/item writes and reward commit are atomic.
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
@@ -303,13 +338,13 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
     char=await load_character(db,user_id,lock=True)
     require(house is not None and house.id==char.hut_id,"Состав избы изменился.")
     raw=deepcopy(char.narrative or {})
-    assert_admission(char,raw)
+    assert_admission(char,raw,chapter=ch)
     s=ch.state(raw)
     items=await owned(db,char.id,lock=True)
     if body.revision<s["revision"]:
-        return project(char,s,items,url=db.get_bind().url)
+        return project(char,s,items,url=db.get_bind().url,chapter=ch)
     require(body.revision==s["revision"],"Сверь состояние расследования.")
-    require(not raw.get("edge") and not any(d.away(raw) for d in (hunt087,mire063,ridge067)),
+    require(not raw.get("edge") and not any(d.away(raw) for d in (hunt087,mire063,ridge067,other)),
             "Сначала заверши действующий поход.")
     from app.domains.world import coop156
     from app.domains.combat import coop_battle157
@@ -330,7 +365,7 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
     if action not in legacy155.ACTIONS:
         s.pop(legacy155.KEY,None)
     before=receipts.capture(char,s,items)
-    context=receipts.chapter_choice(scene["title"] if scene else "Железо погоста",allowed,action)
+    context=receipts.chapter_choice(scene["title"] if scene else getattr(ch,"TITLE","Железо погоста"),allowed,action)
     spark_before=(life153.public(raw) or {}).get("sparks")
     notes=[]
     if action in legacy155.ACTIONS:
@@ -338,7 +373,7 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
         await legacy155.act(db,char,s,action=action,now=life153.now(),items=items)
         notes.append((s.get(legacy155.KEY) or {}).get("detail",""))
     elif s["step"]=="battle":
-        notes.append(await battle_step(db,char,raw,s,items,action))
+        notes.append(await battle_step(db,char,raw,s,items,action,chapter=ch))
     elif action=="resume" and s["step"]=="paused":
         depart(char,raw,s,items)
         s["step"]=s.pop("checkpoint")
@@ -346,29 +381,39 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
     elif action=="home":
         require(s["away"],"Ты уже у очага.")
         await pause_at_home(db,char,raw,s,checkpoint=s["step"])
-        notes.append("Ты вернулся с Погоста. Находки и принятые решения сохранены.")
+        notes.append("Ты вернулся к очагу. Находки и принятые решения сохранены." if alternate else "Ты вернулся с Погоста. Находки и принятые решения сохранены.")
     else:
         require(scene is not None,"Неизвестный этап расследования.")
         choice=next((x for x in scene["choices"] if x["id"]==action),None)
         require(choice is not None,"Этот выбор недоступен.")
-        require((scene["location"]=="home" and here(char,raw) and not s["away"]) or
-                (scene["location"]=="field" and s["away"] and char.status==CharacterStatus.EXPEDITION),
-                "Сначала доберись до места расследования.")
+        in_scene=(await ch.here(db,char,raw,scene,s)) if alternate else (
+            (scene["location"]=="home" and here(char,raw) and not s["away"]) or
+            (scene["location"]=="field" and s["away"] and char.status==CharacterStatus.EXPEDITION))
+        require(in_scene,"Сначала доберись до места расследования.")
         if choice.get("action") in {"depart","fight"}:
             life153.ensure_alive(raw)
         log_choice(s,scene,choice)
         notes.append(choice["result_text"])
-        notes.extend(await authored_effects(db,char,raw,s,items,choice))
-        for flag in choice.get("set_flags",()):
-            remember(s,"flags",flag)
-        for clue in choice.get("clues",()):
-            require(clue in ch.catalogue()["clues"],"Неизвестная улика.")
-            remember(s,"clues",clue)
+        notes.extend(await authored_effects(db,char,raw,s,items,choice,chapter=ch))
         kind=choice.get("action")
+        learned_flags=choice.get("set_flags",())
+        learned_clues=choice.get("clues",())
+        for clue in learned_clues:
+            require(clue in ch.catalogue()["clues"],"Неизвестная улика.")
+        if alternate and kind=="fight":
+            # Evidence beyond the guardian is earned only after confirmed victory.
+            s["battleEarned"]={"flags":list(learned_flags),"clues":list(learned_clues)}
+        else:
+            for flag in learned_flags:
+                remember(s,"flags",flag)
+            for clue in learned_clues:
+                remember(s,"clues",clue)
         if kind=="fight":
-            start_battle(char,s,items,choice["next_scene"])
+            start_battle(char,s,items,choice["next_scene"],chapter=ch)
         else:
             completed_stage(s,scene,choice["result_text"])
+            if alternate and kind=="avoid":
+                s["encounterResolved"]=True
             if kind=="depart":
                 depart(char,raw,s,items)
             if kind=="home":
@@ -377,27 +422,30 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
                 s.pop("checkpoint",None)
             if kind=="report":
                 ending=ch.endings().get(choice.get("ending_id"))
-                require(ending and s.get("guardianVictory") and "smeltery" in s["clues"] and not s.get("rewarded"),
+                require(ch.report_ready(s,ending) if alternate else (ending and s.get("guardianVictory") and "smeltery" in s["clues"] and not s.get("rewarded")),
                         "Сначала заверши расследование.")
                 notes.append(ending["description"])
                 reward=await adventure164._reward(db,char,raw,s,items,s,ch.catalogue(),ending.get("reward"))
                 if reward:notes.append(reward)
                 s["rewardText"]=reward
                 raw["trust_delta"]=raw.get("trust_delta",0)+ending.get("trust",0)
-                s.update(step="complete",ending=ending["id"],rewarded=True,smelteryRight=True,away=False)
+                if alternate:
+                    ch.finish_fields(s,ending)
+                else:
+                    s.update(step="complete",ending=ending["id"],rewarded=True,smelteryRight=True,away=False)
                 await deliver(db,char,s)
-                char.biography_log=[*(char.biography_log or []),{"ts":"grave173:complete","text":ending["chronicle_text"]}]
-                await chronicle158.record(db,"discovery",[char],f"grave173:complete:{char.id}")
+                char.biography_log=[*(char.biography_log or []),{"ts":ch.KEY+":complete","text":ending["chronicle_text"]}]
+                await chronicle158.record(db,"discovery",[char],f"{ch.KEY}:complete:{char.id}")
             else:
-                notes.extend(await transition(db,char,raw,s,items,choice["next_scene"]))
+                notes.extend(await transition(db,char,raw,s,items,choice["next_scene"],chapter=ch))
         if char.hp<=0:
-            result=await life153.defeat(db,char,raw,s,key=f"grave173:{s['revision']+1}",encounter="story",
-                place="Заброшенный погост",cause=scene["title"],event_id="grave173:"+scene["id"],
+            result=await life153.defeat(db,char,raw,s,key=f"{ch.KEY}:{s['revision']+1}",encounter="story",
+                place=getattr(ch,"PLACE","Заброшенный погост"),cause=scene["title"],event_id=ch.KEY+":"+scene["id"],
                 items=items,bag=s["bag"],location155="road:"+ch.REGION)
             await pause_at_home(db,char,raw,s,checkpoint=s["step"],defeated=True,result=result)
             notes.append("Исследование прервано ранением. Следы и записанное решение сохранились.")
     if action not in legacy155.ACTIONS and s["away"] and s["step"]!="battle" and (old_step!=s["step"] or action=="resume"):
-        await legacy155.offer(db,char,raw,s,loc="road:"+ch.REGION,event="grave173:"+s["step"],now=life153.now())
+        await legacy155.offer(db,char,raw,s,loc="road:"+ch.REGION,event=ch.KEY+":"+s["step"],now=life153.now())
     s["lastNote"]=" ".join(x for x in notes if x)
     s["revision"]+=1
     raw[ch.KEY]=s
@@ -406,7 +454,7 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
     raw["revision"]=raw.get("revision",0)+1
     char.narrative=raw
     after=receipts.capture(char,s,receipts.rows_after(db,char,items))
-    receipt=receipts.create(s["revision"],context,before,after,s["lastNote"],scope="grave173")
+    receipt=receipts.create(s["revision"],context,before,after,s["lastNote"],scope=ch.KEY)
     if receipt:
         spark_after=(life153.public(raw) or {}).get("sparks")
         if spark_before is not None and spark_after is not None and spark_before!=spark_after:
@@ -418,4 +466,4 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
         await publish_resident(db,char)
     elif s["away"]:
         await map_presence154.try_publish(db,char.hut_id)
-    return project(char,s,await owned(db,char.id),url=db.get_bind().url,applied=True)
+    return project(char,s,await owned(db,char.id),url=db.get_bind().url,applied=True,chapter=ch)

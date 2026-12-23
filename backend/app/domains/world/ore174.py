@@ -25,7 +25,7 @@ def prospect_right(raw, butchery_open, onboarding=5):
     from app.domains.world import grave173
     return bool(legacy_right(raw, butchery_open, onboarding)
                 and grave173.eligible(raw) and grave173.complete(grave173.saved(raw))
-                and not grave173.away(raw))
+                and not grave173.any_away(raw))
 
 
 def minimum_find(edge):

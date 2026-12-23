@@ -406,7 +406,7 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     if raw.get("_coopBattle157"):
         from app.domains.combat.coop_mire157 import guard_native
         await guard_native(db, char.id)
-    require(not grave173.away(raw),"Сначала вернись с Заброшенного погоста")
+    require(not grave173.any_away(raw),"Сначала вернись с Заброшенного погоста")
     require(not hunt087.away(raw), "Сначала заверши охоту")
     saved = raw.get(story.KEY)
     draining = mode_for(saved, scope)
