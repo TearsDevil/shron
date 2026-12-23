@@ -1,11 +1,11 @@
 {
-  "version": "0.8.26",
-  "name": "Знахарский чулан",
+  "version": "0.8.27",
+  "name": "Тот, кто запер двери",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.25",
-  "baseline_candidate": "39f6a57625185db40a762f573d08f85621ff26d8",
-  "changes": "Четвёртый физический ярус: знахарские станции, лечебный архив, совместная оплата и личный эпилог пятой главы.",
+  "requires": "0.8.26",
+  "baseline_candidate": "79092a39764143e2695911eaabc655c6985ba19d",
+  "changes": "Шестая глава: пропавший староста, следы запирания подземных проходов, доказательства, загадка, прежние решения и тайна назначения Схрона.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -255,5 +255,12 @@
     "room": "herbalist_4",
     "webp": 5,
     "migration_required": false
+  },
+  "starosta177": {
+    "feature_flag": "ENABLE_STAROSTA177",
+    "region": "REG_045_STONE_MEZHA",
+    "migration_required": false,
+    "physical_floor5": false,
+    "rune_key_granted": false
   }
 }

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.domains.world import grave173, memory175
+from app.domains.world import grave173, memory175, starosta177
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -106,7 +106,7 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
     shared = bool(raw.get("resident")) or char.onboarding_step >= 5
     status = char.status.value
     on_road = bool(raw.get("edge")) or status == "EXPEDITION" or any(
-        domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175)
+        domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175, starosta177)
     )
     room = raw.get("room") or char.room_location
     if room==floor176.ROOM and (not floor176.enabled() or not floor176.entitlement(raw)):

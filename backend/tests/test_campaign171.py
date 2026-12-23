@@ -453,3 +453,39 @@ def test_memory_room_routing_uses_existing_waypoints():
     field=dict(active,room="izba",mapId=memory175.REGION)
     assert campaign._memory_goal({"room":"smeltery_3"},{},field)["target"]=="up3"
     assert campaign._memory_goal({"room":"izba"},{},field)==field
+
+@pytest.mark.parametrize("reaction",["trust","question","hide","investigate"])
+def test_starosta_requires_own_completed_herbalist_report_and_preserves_flags(reaction,monkeypatch):
+    from app.domains.world import starosta177, floor176, memory175
+    monkeypatch.setattr(starosta177,"enabled",lambda:True)
+    monkeypatch.setattr(floor176,"enabled",lambda:True)
+    monkeypatch.setattr(memory175,"enabled",lambda:True)
+    raw=memory_ready()
+    raw[memory175.KEY]={**memory175.initial(raw),"step":"complete","rewarded":True,"herbalistRight":True,
+                         "ending":"keep","completedStages":list(memory175.scenes()),
+                         "clues":memory175.catalogue()["required_clues"]}
+    raw[floor176.KEY]={k:True for k in floor176.FLAGS}|{"decision":reaction,"reported":False}
+    assert not starosta177.eligible(raw)
+    assert view(raw)["chapter"]["id"]=="herbalist"
+    raw[floor176.KEY]["reported"]=True
+    before=deepcopy(raw)
+    book=view(raw)
+    assert book["chapter"]=={"id":"starosta","number":6,"title":"Тот, кто запер двери"}
+    assert book["goal"]["kind"]=="starosta177" and book["progress"]["done"]==0 and book["progress"]["total"]>=15
+    assert raw==before and book["relic"]["id"]=="unfinished_blade"
+    assert book["relic"]["decision"]=="keep"
+    assert starosta177.KEY not in raw
+    raw["room"]="herbalist_4"
+    assert view(raw)["goal"]["target"]=="up4"
+
+
+def test_starosta_path_all_rooms():
+    from app.domains.world import starosta177
+    active={"id":"starosta177_test","kind":"starosta177","room":"herbalist_4","mapId":"shelter","where":"Чулан","action":"Осмотреть","why":"Улика"}
+    for room,target in [("izba","hatch_stand"),("cellar_1","rune_door172"),("butchery_2","lower_hatch174"),("smeltery_3","lower_hatch176")]:
+        result=campaign._starosta_goal({"room":room},{},active)
+        assert result["kind"]=="floor176" and result["target"]==target
+    assert campaign._starosta_goal({"room":"herbalist_4"},{},active)==active
+    field=dict(active,room="izba",mapId=starosta177.REGION)
+    for room,target in [("herbalist_4","up4"),("smeltery_3","up3"),("butchery_2","up2"),("cellar_1","stairs")]:
+        assert campaign._starosta_goal({"room":room},{},field)["target"]==target

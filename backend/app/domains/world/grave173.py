@@ -43,15 +43,15 @@ def away(raw):
 
 def any_away(raw):
     """One guard for competing native investigation sessions."""
-    from app.domains.world import memory175
-    return away(raw) or memory175.away(raw)
+    from app.domains.world import memory175,starosta177
+    return away(raw) or memory175.away(raw) or starosta177.away(raw)
 
 
 def entry(raw):
-    from app.domains.world import hunt087, mire063, ridge067, memory175
+    from app.domains.world import hunt087, mire063, ridge067, memory175, starosta177
     if away(raw):
         return {"canOpen":True,"mustResume":True}
-    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175)):
+    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175,starosta177)):
         return None
     return {"canOpen":True,"mustResume":False}
 
