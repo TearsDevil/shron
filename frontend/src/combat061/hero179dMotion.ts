@@ -1,7 +1,7 @@
 import type {Angles179d,RigModel179d} from "./hero179dModel";
 export const poses179d=["breath","alert","weight","stepForward","stepBack","windup","attack","heavy","side","shieldGuard","guard","dodge","hurt","severeWound","stagger","consume","freeRoots","aidPartner","victory","defeat","death"] as const;
 export type Hero179dPose=typeof poses179d[number];
-export type Hero179dCue={pose:Hero179dPose;revision:number|string;delayMs?:number;reaction?:{pose:Hero179dPose;delayMs:number};followUp?:{pose:Hero179dPose;delayMs:number}};
+export type Hero179dCue={pose:Hero179dPose;revision:number|string;at?:number;hit?:boolean;delayMs?:number;reaction?:{pose:Hero179dPose;delayMs:number};followUp?:{pose:Hero179dPose;delayMs:number}};
 type Support="near"|"far"|"both"|"fall";
 type Frame={t:number;angles:Angles179d;step:number;support:Support};
 type Clip={ms:number;loop?:boolean;hold?:boolean;impact?:number;frames:Frame[]};
@@ -24,9 +24,9 @@ export const clips179d:Record<Hero179dPose,Clip>={
  stepForward:{ms:730,frames:[idle(0),b(.25,[-3,-7,1],[-18,-70,8,-16,22,-7],[18,-48,12,-21,40,-12],8,"near",4),b(.58,[-3,5,-4],[-25,-50,7,12,-17,3],[-2,-76,10,-26,15,8],44,"far",-4),b(1,[0,2,-2],idleN,idleF,66,"both")]},
  stepBack:{ms:730,frames:[idle(0),b(.26,[5,-7,1],[-38,-72,18,19,-19,0],[-4,-65,10,13,-27,9],-12,"far",6),b(.64,[3,-5,1],[-22,-62,8,30,-24,-5],[7,-64,8,-3,15,-8],-48,"near",5),b(1,[0,2,-2],idleN,idleF,-66,"both")]},
  windup:{ms:620,hold:true,frames:[idle(0),b(.4,[3,0,0],[5,-69,-5,2,-17,13],[-13,-61,10,-11,15,-7],0,"far",2),b(1,[5,10,-10],[32,-88,-17,8,-18,8],[-18,-62,10,-11,18,-7],0,"far",5)]},
- attack:{ms:650,impact:.40,frames:[idle(0),b(.22,[5,9,-12],[23,-83,-8,10,-19,6],[0,-73,-5,-12,20,-5],0,"far",4),b(.4,[-5,-14,6],[-83,-17,9,-14,12,5],[-8,-54,4,-10,15,-5],38,"far",-6),b(.61,[-3,-8,2],[-79,-36,12,-7,12,0],[8,-63,6,-4,7,-2],32,"far",-4),idle(1)]},
- heavy:{ms:1010,impact:.57,frames:[idle(0),b(.28,[5,11,-10],[66,-121,-12,6,-20,12],[-22,-77,14,-12,25,-8],0,"far",7),b(.43,[4,2,-8],[30,-139,7,9,-21,10],[-31,-70,8,-15,27,-8],6,"far",7),b(.57,[-8,-24,10],[-70,-7,-13,-15,23,-6],[-9,-33,-5,-14,22,-8],47,"far",-10),b(.78,[-6,-14,8],[-52,-30,-4,-9,17,-5],[5,-58,5,-8,18,-6],40,"near",-6),idle(1)]},
- side:{ms:810,impact:.48,frames:[idle(0),b(.23,[5,21,-12],[49,-48,-6,0,-16,8],[-16,-72,6,-7,19,-9],-12,"far",6),b(.48,[-6,-19,8],[-108,-13,21,-20,28,-3],[22,-40,1,-15,18,-5],48,"far",-8),b(.7,[-2,-8,1],[-87,-35,12,-10,19,-6],[17,-55,4,-6,13,-6],25,"near",-5),idle(1)]},
+ attack:{ms:650,impact:.40,frames:[idle(0),b(.22,[-4,-11,5],[23,-83,-8,10,-19,6],[0,-73,-5,-12,20,-5],0,"far",4),b(.4,[3,11,-7],[-83,-17,9,-14,12,5],[-8,-54,4,-10,15,-5],38,"far",-6),b(.61,[2,6,-4],[-79,-36,12,-7,12,0],[8,-63,6,-4,7,-2],32,"far",-4),idle(1)]},
+ heavy:{ms:1010,impact:.57,frames:[idle(0),b(.28,[-4,-13,6],[66,-121,-12,6,-20,12],[-22,-77,14,-12,25,-8],0,"far",7),b(.43,[-3,-4,3],[30,-139,7,9,-21,10],[-31,-70,8,-15,27,-8],6,"far",7),b(.57,[4,17,-10],[-70,-7,-13,-15,23,-6],[-9,-33,-5,-14,22,-8],47,"far",-10),b(.78,[3,9,-6],[-52,-30,-4,-9,17,-5],[5,-58,5,-8,18,-6],40,"near",-6),idle(1)]},
+ side:{ms:810,impact:.48,frames:[idle(0),b(.23,[-4,-13,5],[49,-48,-6,0,-16,8],[-16,-72,6,-7,19,-9],-12,"far",6),b(.48,[4,14,-9],[-108,-13,21,-20,28,-3],[22,-40,1,-15,18,-5],48,"far",-8),b(.7,[2,7,-4],[-87,-35,12,-10,19,-6],[17,-55,4,-6,13,-6],25,"near",-5),idle(1)]},
  shieldGuard:{ms:720,frames:[idle(0),b(.25,[2,-11,3],[-17,-76,8,-3,-10,11],[-42,-81,13,-19,24,-3],0,"far",3),b(.5,[7,1,-6],[-13,-69,8,4,-12,10],[-35,-69,7,-10,23,-8],-10,"far",5),idle(1)]},
  guard:{ms:630,frames:[idle(0),b(.29,[4,4,-8],[-46,-85,17,11,-20,5],[-31,-90,13,-11,25,-8],0,"both",3),b(.58,[6,8,-8],[-41,-77,14,10,-20,5],[-28,-82,6,-7,20,-5],-8,"far",6),idle(1)]},
  dodge:{ms:660,frames:[idle(0),b(.26,[10,12,-12],[-9,-57,9,25,-44,15],[-2,-50,12,-12,28,-8],-24,"far",8),b(.55,[8,13,-12],[8,-65,10,29,-41,12],[22,-63,1,14,-28,13],-62,"near",11),b(1,[0,2,-2],idleN,idleF,0,"both")]},

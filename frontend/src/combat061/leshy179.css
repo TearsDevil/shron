@@ -52,3 +52,23 @@
 /* The old 179B short-screen absolute positioning must not win inside the
    measured arena; otherwise the drawn ground sits below the HUD. */
 .battle098[data-leshy179-battle] .leshy179-fighters>.leshy179-actor{position:absolute;inset:0;width:100%;height:100%;transform:none}
+
+/* Wait for the confirmed foe's first painted frame; do not show a lone
+   animated player in an active arena. A bounded explicit fallback remains
+   usable when assets fail. Preserve the heroes' measured arena geometry. */
+.leshy179-fighters[data-foe-loading] :is(.ridge-hero126,.leshy179-solo-body,.grave173-avatar),
+.leshy179-fighters[data-foe-loading] :is(.ridge-hero126,.leshy179-solo-body,.grave173-avatar) *{visibility:hidden!important}
+
+.duo157-field[data-foe-loading] :is(.hero179d,.hero-body179),
+.duo157-field[data-foe-loading] :is(.hero179d,.hero-body179) *{visibility:hidden!important}
+
+/* Explicit text mode: no empty illustrated arena or solitary hero. Keep the
+   paint target mounted and measurable so a delayed valid decode can recover. */
+.grave173[data-leshy-visual="text"] .battle098-world{opacity:0}
+.leshy179-text-retry{display:grid;gap:4px;text-align:center}
+.leshy179-text-retry p{margin:0}
+.leshy179-text-retry button,.leshy179-duo-notice button{min-height:44px;color:#f5dc9c;background:#29251c;border:1px solid #a88a58;border-radius:5px;padding:4px 8px}
+.duo157-field[data-foe-text] :is(.duo157-canvas,.hero179d,.hero-body179,.leshy179-actor){opacity:0}
+.duo157-field[data-foe-text]>.leshy179-duo-notice{inset:50% 10px auto;transform:translateY(-50%);background:#1a1d17;color:#f5dc9c}
+.duo157-field[data-foe-text]>.leshy179-duo-notice p{margin:0 0 8px}
+.grave173[data-leshy-visual="text"] .battle098-error{top:var(--leshy179-stage-top,28%);max-height:var(--leshy179-stage-height,32%);overflow:auto;font-size:12px}

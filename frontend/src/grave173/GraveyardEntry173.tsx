@@ -4,7 +4,7 @@ import {useEffect,useLayoutEffect,useRef,useState,useCallback,lazy,Suspense} fro
 import {request} from "../api/client";
 import {contentAsset147} from "../art/contentAssets147";
 import {useGameStore} from "../store/useGameStore";
-import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {publishSparks153} from "../sparks153/projection";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import {JourneyRemains155Chapter} from "../ui/JourneyRemains155";
@@ -20,8 +20,9 @@ import {openGearPrep160} from "../ui/gearPrepIntent160";
 import {DecisionResult163} from "../ui/DecisionResult163";
 import {Battle098,ridgePulses098,type Pulse098} from "../combat061/Battle098";
 import {RidgeHero126} from "../combat061/RidgeHero126";
-import {HeroRig179d,rigModel179d,type Hero179dCue,type Hero179dKit} from "../combat061/hero179d";
+import {HeroRig179d,rigModel179d,warmHero179d,type Hero179dCue,type Hero179dKit} from "../combat061/hero179d";
 import {HeroBody179,canonicalHero179,useHeroBodies179} from "../combat061/HeroBody179";
+import {leaseLeshyPages179} from "../combat061/leshyPages179";
 import {leshyComposition179} from "../combat061/leshyComposition179";
 import {outfit118} from "../combat061/equipment118";
 import type {HeroIdentity} from "../combat061/heroArt063";
@@ -65,7 +66,7 @@ function LeshyFallback179({identity,name,down,rooted,kit,heroCue,light}:{identit
    const fallback=<HeroBody179 model={identity.model} preset={identity.preset} name={name} spec={preset?bodies?.[preset]:undefined}
      left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} down={down} rooted={rooted}/>;
    return leshyArt179&&rigModel179d(identity.model,identity.preset)?<HeroRig179d model={identity.model} preset={identity.preset} name={name}
-      kit={kit??{}} left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} cue={heroCue} light={light} facing={1} fallback={fallback}/>:fallback;
+      kit={kit??{}} left={layout.heroXs[0]} ground={layout.floor} height={layout.heroHeight} cue={heroCue} light={light} facing={layout.heroFacings[0]} target={layout.heroTargets[0]} fallback={fallback}/>:fallback;
    })()}
  </div>;
 }
@@ -91,6 +92,10 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const [cue,setCue]=useState<WolfCue133>();
  const [leshyCue,setLeshyCue]=useState<LeshyCue179>();
  const [leshyPainted,markLeshyPainted]=useState(false);
+ const [artFallback,setArtFallback]=useState(false);
+ const [artAttempt,setArtAttempt]=useState(0);
+ const [bossAnimated,markBossAnimated]=useState(false);
+ const foreground=useForeground136();
  const [impactRevision,setImpactRevision]=useState(-1);
  const [heroCue,setHeroCue]=useState<Hero179dCue>();
  const pendingHeroImpact=useRef<Hero179dCue>();
@@ -134,6 +139,39 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   return()=>clearTimeout(timer);
  },[final,leshy]);
  const fighting=!!state?.battle||!!final;
+ // The challenge is the only anticipatory phase. Neither the boss pages nor
+ // the selected hero rig are fetched while browsing the map or clues.
+ const inChallenge=leshy&&state?.step==="challenge"&&!coopBusy;
+ const warmWanted=leshyArt179&&(inChallenge||leshy&&fighting)&&foreground&&!coopBusy;
+ const warmModel=viewer?.gender==="FEMALE"?"female":viewer?.gender==="MALE"?"male":undefined;
+ const warmPreset=viewer?.appearance?.preset;
+ const warmWeapon=viewer?.inventory.find(i=>i.equipped_slot==="MAIN_HAND"&&i.quantity>0);
+ const warmShield=viewer?.inventory.find(i=>i.equipped_slot==="OFF_HAND"&&i.quantity>0);
+ useEffect(()=>{
+  if(!warmWanted)return;
+  // Start the import and verified atlas decode on challenge arrival. Both
+  // leases transfer naturally to the mounted actor by reference counting.
+  void import("../combat061/LeshyActor179").catch(()=>{});
+  const foe=leaseLeshyPages179(light);
+  void foe.ready.catch(()=>{});
+  const hero=warmHero179d(warmModel,warmPreset,{
+   weapon:warmWeapon?{code:warmWeapon.template_code,condition:warmWeapon.durability}:null,
+   shield:warmShield?{code:warmShield.template_code,condition:warmShield.durability}:null
+  });
+  void hero?.ready.catch(()=>{});
+  return()=>{foe.release();hero?.release();};
+ },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability]);
+ useEffect(()=>{
+  if(!leshy||!fighting){setArtFallback(false);return;}
+  if(leshyPainted||artFallback)return;
+  // Bounded waiting only for the first visual frame. A slow/offline/broken
+  // asset is not permitted to strand a signed battle or block retreat.
+  const timeout=window.setTimeout(()=>setArtFallback(true),4500);
+  return()=>window.clearTimeout(timeout);
+ },[leshy,fighting,leshyPainted,artFallback]);
+ const artLoading=leshy&&leshyArt179&&fighting&&!leshyPainted&&!artFallback;
+ const artText=leshy&&leshyArt179&&fighting&&!leshyPainted&&artFallback;
+ const retryArt=()=>{setArtFallback(false);setArtAttempt(n=>n+1);};
  const outside=!!state?.away;
  const location=inquiry&&state?.location&&Object.hasOwn(memoryRooms,state.location)?state.location:undefined;
  const current=inquiry&&state?.currentRoom&&Object.hasOwn(memoryRooms,state.currentRoom)?state.currentRoom as keyof typeof memoryRooms:undefined;
@@ -146,7 +184,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
    inquiry&&!mismatch&&location==="herbalist_4"?{src:"/assets/041/book.webp",alt:"Журнал знахаря"}:undefined;
  useEffect(()=>{if(state)scene(fighting?"06-combat":outside?"05-nav":"12-chronicle",outside?"nav-forest":inquiry&&location==="smeltery_3"?"forge":inquiry&&location!=="izba"?"mine":"campfire");},[fighting,outside,!!state,inquiry,location]);
  async function send(action:string){
-  if(!state||lock.current||final||modal!=="NONE"||!isForeground136()||leshy&&coopBusy)return;
+  if(!state||lock.current||final||artLoading||modal!=="NONE"||!isForeground136()||leshy&&coopBusy)return;
   lock.current=true;wait(true);setError("");work.current?.abort();
   const controller=work.current=new AbortController();
   const timeout=window.setTimeout(()=>controller.abort(),12000);
@@ -180,9 +218,9 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
      // A terminal receipt must remain visible even if the renderer sheds its
      // animation budget between this reply and the enemy's contact callback.
      // The authored attack clock gives the same confirmed terminal contact.
-     const waitForContact=!!resultPose&&!terminal&&leshyPainted&&!light&&bossCue.intent!=="rest"&&bossCue.intent!=="leshy_support";
+     const waitForContact=!!resultPose&&!terminal&&bossAnimated&&!light&&bossCue.intent!=="rest"&&bossCue.intent!=="leshy_support";
      const timed=resultPose&&!waitForContact?{pose:resultPose,delayMs:resultDelay}:undefined;
-     setHeroCue({pose,revision:next.revision,reaction:timed});
+     setHeroCue({pose,revision:next.revision,reaction:timed,at:bossCue.at,hit:bossCue.hit});
      if(waitForContact&&resultPose)pendingHeroImpact.current={pose:resultPose,revision:next.revision};
     }else setHeroCue(undefined);
    }
@@ -219,11 +257,11 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const wornGear=kit?[...new Map([kit.weapon,kit.shield,...(kit.armor??[])].flatMap(piece=>piece?[[piece.code,piece] as const]:[])).values()]:undefined;
   const presets=identity.model==="female"?["preset_f_scout_0","preset_f_craftsman_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_leatherworker_0"]:["preset_m_hunter_0","preset_m_fisherman_0","preset_m_guardsman_0","preset_m_wanderer_0"];
   const fallbackPreset=identity.preset&&presets.includes(identity.preset)?identity.preset:presets[0];
-  return <main className="grave173" data-grave173-step="battle" data-memory175-step={memory?"battle":undefined} data-starosta177-step={starosta?"battle":undefined} data-shrine178-step={shrine?"battle":undefined} data-leshy179-step={leshy?"battle":undefined} data-combat={true} aria-busy={busy}>
+  return <main className="grave173" data-grave173-step="battle" data-memory175-step={memory?"battle":undefined} data-starosta177-step={starosta?"battle":undefined} data-shrine178-step={shrine?"battle":undefined} data-leshy179-step={leshy?"battle":undefined} data-combat={true} data-leshy-visual={leshy?(artText?"text":artLoading?"loading":leshyPainted?"painted":"disabled"):undefined} aria-busy={busy||artLoading}>
    <Battle098 backdrop={<div className="grave173-world">
     <img className="grave173-background" src={contentAsset147(shrineArt??background)} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
-    <div className={leshy?"leshy179-fighters":"grave173-fighters"}>
-    {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onImpact={onLeshyImpact}/></Suspense>)
+    <div className={leshy?"leshy179-fighters":"grave173-fighters"} data-foe-loading={artLoading||undefined}>
+    {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 key={artAttempt} cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onAnimationReady={markBossAnimated} onFailed={()=>setArtFallback(true)} onImpact={onLeshyImpact}/></Suspense>)
       :<RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>}
     <RidgeHero126 allowMale leshyStage={leshy} look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?(impactRevision??-1):undefined}
      reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
@@ -232,12 +270,14 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
     </div>
    </div>} region={chapterTitle} enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}
    phase={leshy?battle.enemy.phase?.label:undefined} wornGear={leshy?wornGear:undefined} details={<>{state.knowledge&&<p>{state.knowledge}</p>}{leshy&&(!look||light)&&<p>Показан сохранённый облик героя. Фактическое снаряжение указано ниже.</p>}</>}
-   notice={leshy&&!leshyPainted?"Хозяин леса скрыт туманом. Ходы доступны.":undefined}
+   notice={artLoading?"Леший выходит из тумана…":artText?"Не удалось загрузить сцену. Доступен текстовый режим боя.":leshy&&!leshyPainted?"Графика кандидата отключена.":undefined}
    statusNotice={leshy&&!!battle.player.rooted?"Корни удерживают героя":undefined} condition={battle.player.weaponCondition}
    traitNotice={battle.trait169_notice} feedback={battle.lastEvent} pulses={confirmedMove?.pulses}
-   error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
+   error={error||artText?<>{error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
+    {artText&&<div className="leshy179-text-retry"><p>{battle.enemy.intent.tip??"Следи за намерением противника."} Можно продолжить или отступить.</p><button disabled={busy||!!final} onClick={retryArt}>Повторить загрузку сцены</button></div>}
+   </>:undefined}
    actions={battle.actions.map(a=>({...a,art:a.id==="attack"||a.id==="heavy"?weaponCode??undefined:a.id==="guard"?identity.shield??undefined:["field_wrap","tonic"].includes(a.id)?a.id:undefined}))}
-   hook="data-action" onAction={id=>void send(id)} locked={blocked||!!final} working={busy}/>
+   hook="data-action" onAction={id=>void send(id)} locked={blocked||!!final||artLoading} working={busy||artLoading}/>
   </main>;
  }
  if(!state)return <main className="grave173 grave173-loading" aria-label={chapterTitle}><p role={error?"alert":"status"}>{error||(leshy?"Сверяем следы хозяина леса…":shrine?"Сверяем записи у Капища…":starosta?"Сверяем следы старосты…":memory?"Сверяем записи о памяти…":"Сверяем записи у погоста…")}</p>{error&&<button onClick={()=>void refresh()}>Сверить с сервером</button>}{!forced&&<button onClick={onClose}>В избу</button>}</main>;

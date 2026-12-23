@@ -18,6 +18,7 @@ const LeshyActor=lazy(()=>import("../combat061/LeshyActor179"));
 const replyTiming179d={attack:[2.25,1.05],heavy_attack:[3,1.7],root_grab:[2.65,1.35]} as const;
 function duoCues179d(previous:CoopSession,current:CoopSession):Array<Hero179dCue|undefined>{
  if(!freshLeshyRound179(previous,current,isForeground136()))return [];
+ const at=performance.now();
  const ev=current.events??[];
  const reply=ev.some(e=>(e.type==="hurt"||e.type==="root")&&e.actor==="enemy");
  const t=replyTiming179d[leshyReply179(previous.intent) as keyof typeof replyTiming179d];
@@ -27,6 +28,7 @@ function duoCues179d(previous:CoopSession,current:CoopSession):Array<Hero179dCue
   const old=previous.heroes[i];if(!old||old.id!==hero.id||hero.retreated)return undefined;
   const actor=(type:string,target?:number|"enemy")=>ev.some(e=>e.type===type&&e.actor===i&&(target===undefined||e.target===target));
   const target=(type:string)=>ev.some(e=>e.type===type&&e.target===i);
+  const hit=actor("damage","enemy");
   const shield=typeof old.renderKit?.shield?.condition==="number"&&old.renderKit.shield.condition>0;
   const guard=shield?"shieldGuard":"guard";
   const falling=hero.down||hero.defeated;
@@ -47,16 +49,16 @@ function duoCues179d(previous:CoopSession,current:CoopSession):Array<Hero179dCue
   if(injury&&pose==="attack"&&delayMs>mark){
    // Native enemy hits first. React on impact, then draw only a confirmed
    // surviving, non-interrupted swing; otherwise leave the injury reaction.
-   return {pose:injury,revision:current.round,delayMs:mark,
+   return {pose:injury,revision:current.round,at,hit,delayMs:mark,
     reaction:{pose:"attack",delayMs:Math.max(0,swing-mark)},
     followUp:terminal?{pose:terminal,delayMs:Math.max(0,swing-mark)+420}:undefined};
   }
-  if(terminal)return {pose,revision:current.round,delayMs,reaction:{pose:terminal,delayMs:falling?Math.max(0,mark-delayMs):Math.max(420,swing+420-delayMs)}};
-  return {pose,revision:current.round,delayMs,reaction:injury?{pose:injury,delayMs:Math.max(0,mark-delayMs)}:undefined};
+  if(terminal)return {pose,revision:current.round,at,hit,delayMs,reaction:{pose:terminal,delayMs:falling?Math.max(0,mark-delayMs):Math.max(420,swing+420-delayMs)}};
+  return {pose,revision:current.round,at,hit,delayMs,reaction:injury?{pose:injury,delayMs:Math.max(0,mark-delayMs)}:undefined};
  });
 }
 
-export default function DuoStage157({session}:{session:CoopSession}){
+export default function DuoStage157({session,onArtReady,artLoading=false,onRetryArt}:{session:CoopSession;onArtReady?:(ready:boolean)=>void;artLoading?:boolean;onRetryArt?:()=>void}){
  const [ready,setReady]=useState(0);
  const leshy=session.foe===leshyProfile179,light=useLightCombat138();
  const field=useRef<HTMLDivElement>(null);
@@ -79,8 +81,11 @@ export default function DuoStage157({session}:{session:CoopSession}){
  const [postcard,setPostcard]=useState<"loading"|"ready"|"failed">("loading");
  const visibleBits=Math.max(0,ready),usePostcard=leshy&&leshyArt179&&(light||ready<0);
  useEffect(()=>setPostcard("loading"),[usePostcard,session.id]);
+ const foePainted=!!(visibleBits&1)||(usePostcard&&postcard==="ready");
+ useEffect(()=>onArtReady?.(foePainted),[foePainted,onArtReady]);
+ const artText=leshy&&leshyArt179&&!foePainted&&!artLoading;
  const foe=leshy?null:enemyFrame(session.foe==="story_gatekeeper"?"gatekeeper":"bog_wraith",session.status==="victory"?"defeated":session.intent==="heavy"?"warning":"idle",session.phase);
- return <div ref={field} className="duo157-field" data-coop157-art={visibleBits} style={{backgroundImage:`url(${contentAsset147(leshy?"/assets/042/bg_ancient_sanctum.webp":session.foe==="story_gatekeeper"?"/assets/travel081-private/travel_gatekeeper_approach.webp":"/assets/042/bg_rotting_marsh.webp")})`}} aria-label="Поле боя">
+ return <div ref={field} className="duo157-field" data-coop157-art={visibleBits} data-foe-loading={artLoading||undefined} data-foe-text={artText||undefined} style={{backgroundImage:artText?"none":`url(${contentAsset147(leshy?"/assets/042/bg_ancient_sanctum.webp":session.foe==="story_gatekeeper"?"/assets/travel081-private/travel_gatekeeper_approach.webp":"/assets/042/bg_rotting_marsh.webp")})`}} aria-label="Поле боя">
  <DuoCanvas157 session={session} onReady={setReady}/>
  {leshy?!!bounds.width&&!!bounds.height&&session.heroes.map((h,i)=>{
   if(h.retreated||visibleBits&(2<<i))return null;
@@ -96,13 +101,13 @@ export default function DuoStage157({session}:{session:CoopSession}){
       session.status==="victory"?{pose:"victory" as const,revision:session.round}:undefined;
   return <HeroRig179d key={h.id} model={h.art?.model} preset={h.art?.preset} name={h.name}
      kit={{weapon:h.renderKit?.weapon,shield:h.renderKit?.shield}} left={composition.heroXs[i]} ground={composition.floor}
-     height={composition.heroHeight} cue={cue} light={light} facing={1} fallback={fallback}/>;
+     height={composition.heroHeight} cue={cue} light={light} facing={composition.heroFacings[i]} target={composition.heroTargets[i]} fallback={fallback}/>;
  }):<div className="duo157-figures">{session.heroes.map((h,i)=><figure hidden={h.retreated||!!(visibleBits&(2<<i))} key={h.id} data-down={h.down||h.defeated}>
  {h.art?.preset&&/^preset_[mf]_[a-z_]+_[0-9]+$/.test(h.art.preset)?<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+h.art.preset.slice(7,-2)+".png")} alt="" onError={e=>e.currentTarget.hidden=true}/>:null}
  <figcaption>{h.name}</figcaption>
  <div>{[h.art?.weapon?.code,h.art?.shield?.code,...(h.art?.armor??[]).map(a=>a.code)].filter((v):v is string=>typeof v==="string").map((code,i)=><Goods key={i} code={code}/>)}</div>
  </figure>)}</div>}{foe&&<img hidden={!!(visibleBits&1)} className="duo157-foe" src={contentAsset147(foe.url)} alt={session.name}/>}
- {usePostcard&&<Suspense fallback={null}><LeshyActor intent={session.intent} fallen={session.status==="victory"} onReady={ok=>setPostcard(ok?"ready":"failed")} postcard/></Suspense>}
- {leshy&&!(visibleBits&1)&&!(usePostcard&&postcard==="ready")&&<div className="leshy179-duo-notice" role="status">{leshyArt179?(usePostcard&&postcard==="failed"?"Художественная сцена недоступна. Ход сохранён.":ready<0?"Загрузка облегчённой сцены…":"Леший выходит из тумана…"):"Кандидат: суставная графика Лешего ожидает приёмки."}</div>}
+ {usePostcard&&<Suspense fallback={null}><LeshyActor intent={session.intent} fallen={session.status==="victory"} onReady={ok=>setPostcard(ok?"ready":"loading")} onFailed={()=>setPostcard("failed")} postcard/></Suspense>}
+ {leshy&&!foePainted&&<div className="leshy179-duo-notice" role="status">{leshyArt179?artText?<><p>Не удалось загрузить сцену. Доступен текстовый бой, ход сохранён.</p>{session.status==="active"&&<button type="button" onClick={onRetryArt}>Повторить загрузку сцены</button>}</>:ready<0?"Загрузка облегчённой сцены…":"Леший выходит из тумана…":"Кандидат: суставная графика Лешего ожидает приёмки."}</div>}
  </div>;
 }

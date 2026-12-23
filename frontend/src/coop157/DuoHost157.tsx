@@ -1,8 +1,9 @@
 import {BattleAdvice161} from "../ui/BattleAdvice161";
 import type {ProjectedGear161,ProjectedPiece161} from "../ui/battleAdviceModel161";
-import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
+import {lazy,Suspense,useCallback,useEffect,useState,type ReactNode} from "react";
 import {Art157a} from "../art/Art157a";
 import {useGameStore} from "../store/useGameStore";
+import {leshyArt179,leshyProfile179} from "../combat061/leshy179";
 import {canonicalHero179} from "../combat061/HeroBody179";
 import {Goods,itemName} from "../ui/Artwork";
 import {contentAsset147} from "../art/contentAssets147";
@@ -79,6 +80,17 @@ export function DuoHost157(){
  const token=useGameStore(s=>s.token);
  const {session,visible,busy,error}=useCoop157();
  const [retreat,setRetreat]=useState(false);
+ const [readySession,setReadySession]=useState("");
+ const [expiredSession,setExpiredSession]=useState("");
+ const [artAttempt,setArtAttempt]=useState(0);
+ const retryArt=useCallback(()=>{setExpiredSession("");setReadySession("");setArtAttempt(a=>a+1)},[]);
+ const onArtReady=useCallback((ready:boolean)=>{if(ready&&session?.id)setReadySession(session.id);},[session?.id]);
+ const artLoading=!!session&&visible&&leshyArt179&&session.foe===leshyProfile179&&session.status==="active"&&readySession!==session.id&&expiredSession!==session.id;
+ useEffect(()=>{
+  if(!visible||session?.status!=="active"){setReadySession("");setExpiredSession("");return;}
+  if(!artLoading||!session?.id)return;
+  const timer=window.setTimeout(()=>setExpiredSession(session.id),4500);return()=>window.clearTimeout(timer);
+ },[visible,session?.id,session?.status,artLoading]);
  useEffect(()=>setRetreat(false),[session?.id,session?.round,visible]);
  if(!token||!session)return null;
  if(!visible)return isCoopOpen157(session)?<GameButton className="duo157-open" icon={emblem("17_partner","hand")} onClick={reopenCoop157}>Совместный бой</GameButton>:null;
@@ -101,7 +113,7 @@ export function DuoHost157(){
  {pending?<p className="duo157-letter"><span className="duo157-emblem">{emblem("14_invite","hand")}</span>{session.role==="recipient"?"Тебя зовут на помощь.":"Ждём подтверждения напарника."} Поражение может стоить искры.</p>:<>
   <div className="duo157-meters">{session.heroes.map((h,i)=><DuoStats key={h.id} hero={h} mine={i===session.heroIndex} leshy={session.foe==="leshy_bonebreaker"}/>)}</div>
   <div className="duo157-theatre">
-   <Suspense fallback={<div className="duo157-field"/>}><Stage session={session}/></Suspense>
+   <Suspense fallback={<div className="duo157-field"/>}><Stage key={session.id+":"+artAttempt} session={session} onArtReady={onArtReady} artLoading={artLoading} onRetryArt={retryArt}/></Suspense>
    <DuoIntent session={session} live={live}/>
   </div>
  </>}
@@ -109,13 +121,13 @@ export function DuoHost157(){
   {promptArt&&<span className="duo157-emblem">{emblem(promptArt)}</span>}<span>{prompt}</span>
  </div>}
  {error&&<div className="duo157-error" role="alert">{error} <GameButton onClick={()=>void refreshCoop157(token,true)}>Сверить бой</GameButton></div>}
- {!!actions.length&&<footer className={live?"duo157-actions":"duo157-letter-actions"} aria-label="Действия в бою">{actions.map(action=>{
+ {!!actions.length&&<footer className={live?"duo157-actions":"duo157-letter-actions"} aria-label="Действия в бою" aria-busy={busy||artLoading}>{actions.map(action=>{
   const [asset,fallback]=action==="aid"&&rescue?["03_rescue","hand"] as const:actionArt[action];
   const label=action==="aid"&&rescue?"Спасти":action==="free"&&!other?.rooted?"Вырваться":labels[action];
   const cost=session.costs?.[action];
   return <GameButton data-coop157-action={action} key={action} tone={action==="retreat"||action==="decline"?"danger":"quiet"}
    aria-label={action==="retreat"&&retreat?"Подтвердить отступление":cost!==undefined?label+", силы: "+cost:undefined}
-   aria-pressed={action==="retreat"?retreat:undefined} icon={emblem(asset,fallback)} disabled={busy}
+   aria-pressed={action==="retreat"?retreat:undefined} icon={emblem(asset,fallback)} disabled={busy||artLoading}
    onClick={()=>{if(action==="retreat"&&!retreat){setRetreat(true);return;}setRetreat(false);void commandCoop157(token,session,action)}}>{cost!==undefined?<span className="duo159-action-label">{label}{cost>0&&<small>−{cost}</small>}</span>:label}</GameButton>;
  })}</footer>}
  {personalResult&&mine&&<BattleAdvice161 resultKey={"duo:"+session.id} result={personalResult} vitals={mine} gear={adviceGear}/>}

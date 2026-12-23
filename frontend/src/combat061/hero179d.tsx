@@ -5,7 +5,9 @@ import {awaitCombatForeground138,combatFrameBudget138,shedCombat138,useLightComb
 import {held118,buckler118} from "./equipment118";
 import {rigModel179d,normalizeRig179d,groundedBones179d,worldPoint179d,measureContact179d,soles179d,type Rig179d,type RigModel179d} from "./hero179dModel";
 import {sample179d,duration179d,heldPose179d,type Hero179dCue,type Hero179dPose} from "./hero179dMotion";
+import {contactFrame179d,contactTime179d,solveContact179d,propHeads179d,propAngle179d,contactSocket179d,type ContactProp179d,type ContactPose179d,type Hero179dTarget} from "./hero179dContact";
 import "./hero179d.css";
+export type {Hero179dTarget};
 export {rigModel179d};
 export type {Hero179dCue,Hero179dPose};
 export type Hero179dKit={weapon?:{code?:string;condition?:number|null}|null;shield?:{code?:string;condition?:number|null}|null};
@@ -81,15 +83,36 @@ function propLease(code:PropCode){
  const owned=entry;owned.users++;let disposed=false;
  return {promise:owned.promise,release:()=>{if(disposed)return;disposed=true;if(--owned.users===0){owned.controller.abort();owned.loaded?.page.dispose();if(propPages.get(code)===owned)propPages.delete(code);}}};
 }
-type Props={model?:string;preset?:string;name:string;kit?:Hero179dKit;left:number;ground:number;height:number;cue?:Hero179dCue;light?:boolean;facing?:1|-1;fallback?:ReactNode;className?:string};
+/** Challenge preloader shares exactly the mounted rig/prop lease. Release
+ * when scene changes; no global decoded asset cache survives an encounter. */
+export function warmHero179d(model?:string,preset?:string,kit?:Hero179dKit){
+ const exact=rigModel179d(model,preset);if(!exact)return;
+ const holder=lease(exact),w=activeCode(kit?.weapon),s=activeCode(kit?.shield,true),items=[w&&propLease(w),s&&propLease(s)].filter(Boolean);
+ return {release:()=>{holder.release();for(const item of items)if(item)item.release();},ready:Promise.allSettled([holder.promise,...items.flatMap(item=>item?[item.promise]:[])])};
+}
+type Props={model?:string;preset?:string;name:string;kit?:Hero179dKit;left:number;ground:number;height:number;cue?:Hero179dCue;light?:boolean;facing?:1|-1;target?:Hero179dTarget;fallback?:ReactNode;className?:string};
 const terminal=(p?:Hero179dPose)=>p==="victory"||p==="defeat"||p==="death";
 const terminalCue=(c?:Hero179dCue)=>c&&[c.followUp?.pose,c.reaction?.pose,c.pose].find(terminal);
 const cueKey=(c?:Hero179dCue)=>c?String(c.revision)+":"+c.pose:"";
 const dir=(facing?:1|-1)=>facing===-1?-1:1;
+const isStrike179r1=(pose?:Hero179dPose)=>pose==="attack"||pose==="heavy"||pose==="side";
+/** Only an accepted server hit owns a contact window. Reactions may change
+ * the displayed pose, but cannot erase this one unpainted foreground hit. */
+function strikeWindow179r1(cue?:Hero179dCue){
+ if(!cue?.hit)return;
+ const delay=Math.max(0,cue.delayMs??0);
+ const stroke=[{pose:cue.pose,delayMs:0},cue.reaction,cue.followUp].find(p=>isStrike179r1(p?.pose));
+ if(!stroke)return;
+ return {pose:stroke.pose,key:String(cue.revision)+":"+stroke.pose,at:delay+stroke.delayMs+contactTime179d(stroke.pose)};
+}
 /** Source coordinate painting; props follow the true transformed hand socket,
  * never hover at a fixed distance from the actor rectangle. */
-export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped){
- const sample=sample179d(pose,rig.model,ms,light),bones=groundedBones179d(rig,sample.angles,sample.support,sample.step,sample.nextSupport,sample.supportMix);
+function weaponGeometry(p?:Equipped):ContactProp179d|undefined{
+ if(!p||p.code==="bark_buckler")return;
+ const {art,page}=p;return {width:page.width,height:page.height,grip:[art.x,art.y],head:[...propHeads179d[p.code]],size:art.length/(art.angle===Math.PI/4?Math.hypot(page.width,page.height):Math.max(page.width,page.height)),pierce:held118[p.code].family==="pierce"};
+}
+export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d){
+ const sample=sample179d(pose,rig.model,ms,light),geom=weaponGeometry(weapon),frame=contactFrame179d(rig,pose,ms,light,geom,solution),bones=frame.bones;
  // Foot/contact depth follows the painted anatomy. No single floating
  // full-body drop shadow, and no new GPU effects or filters on iPhone.
  ctx.save();ctx.fillStyle="rgba(18,20,14,.42)";
@@ -101,7 +124,7 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
  }
  ctx.restore();
  function prop(p:Equipped,which:"main"|"off"){
-  const socket=rig.sockets[which],hand=bones.get(socket.part)!;
+  const socket=contactSocket179d(rig,which,true),hand=bones.get(socket.part)!;
   const pos=worldPoint179d(rig,bones,socket.part,socket.point),art=p.art;
   // Long thin props retain native aspect ratio. Diagonal sprites measure
   // their painted length along the diagonal rather than their square box.
@@ -111,30 +134,33 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   ctx.save();ctx.translate(pos[0],pos[1]);
   // Source art blade points up (vertical) or to NE (diagonal). Grip
   // orientation is the transformed wrist; no independent drifting weapon.
-  ctx.rotate(hand.a+(art.kind==="weapon"?(Math.PI*5/6-(diagonal?Math.PI/4:0)):0));
+  ctx.rotate(art.kind==="weapon"&&geom?propAngle179d(geom,hand.a):hand.a);
   ctx.drawImage(p.page.image,-art.x*w,-art.y*h,w,h);ctx.restore();
  }
+ const has=(id:string)=>rig.parts.some(p=>p.id===id);
+ const mainGrip=!!weapon&&has("hand_near_grip")&&has("hand_near_grip_front");
+ const offGrip=!!shield&&has("hand_far_grip")&&has("hand_far_grip_front");
  let shieldDrawn=false,weaponDrawn=false;
+ function drawPart(p:Rig179d["parts"][number]){
+  const b=bones.get(p.id)!,[x,y,w,h]=p.rect;
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.drawImage(page,x,y,w,h,p.origin[0]-p.pivot[0],p.origin[1]-p.pivot[1],w/p.scale,h/p.scale);ctx.restore();
+ }
  for(const p of rig.parts){
-  const b=bones.get(p.id)!;
-
-  const [x,y,w,h]=p.rect;
-  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);
-  ctx.drawImage(page,x,y,w,h,p.origin[0]-p.pivot[0],p.origin[1]-p.pivot[1],w/p.scale,h/p.scale);
-  ctx.restore();
-  if(p.id==="hand_far"&&shield){prop(shield,"off");shieldDrawn=true;}
-  if(p.id==="hand_near"&&weapon&&!rig.parts.some(candidate=>candidate.id==="hand_near_front")){prop(weapon,"main");weaponDrawn=true;}
-  if(p.id==="hand_near_front"&&weapon&&!weaponDrawn){
-   // Optional front finger layer belongs above the prop. Repaint it after grip.
-   prop(weapon,"main");weaponDrawn=true;
-   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.drawImage(page,x,y,w,h,p.origin[0]-p.pivot[0],p.origin[1]-p.pivot[1],w/p.scale,h/p.scale);ctx.restore();
-  }
+  const id=p.id;
+  if(mainGrip&&(id==="hand_near"||id==="hand_near_front")||offGrip&&(id==="hand_far"||id==="hand_far_front"))continue;
+  if(!mainGrip&&(id==="hand_near_grip"||id==="hand_near_grip_front")||!offGrip&&(id==="hand_far_grip"||id==="hand_far_grip_front"))continue;
+  if(weapon&&!weaponDrawn&&(id==="hand_near_grip_front"&&mainGrip||id==="hand_near_front"&&!mainGrip)){prop(weapon,"main");weaponDrawn=true;}
+  drawPart(p);
+  if(shield&&!shieldDrawn&&(offGrip?id==="hand_far_grip_front":id==="hand_far")){prop(shield,"off");shieldDrawn=true;}
+  if(weapon&&!weaponDrawn&&!mainGrip&&id==="hand_near"&&!has("hand_near_front")){prop(weapon,"main");weaponDrawn=true;}
  }
  if(shield&&!shieldDrawn)prop(shield,"off");if(weapon&&!weaponDrawn)prop(weapon,"main");
+ return frame;
 }
 export function HeroRig179d(props:Props){
  const model=rigModel179d(props.model,props.preset),light=useLightCombat138()||Boolean(props.light);
- const [ready,setReady]=useState(false),[renderedKit,setRenderedKit]=useState("separate");
+ const [readyModel,setReadyModel]=useState<RigModel179d>(),[renderedKit,setRenderedKit]=useState("separate");
+ const ready=Boolean(model&&readyModel===model);
  const latest=useRef({...props,light}),canvas=useRef<HTMLCanvasElement>(null),refresh=useRef(()=>{}),loaded=useRef<RigPage>(),gears=useRef<{weapon?:Equipped;shield?:Equipped}>({});
  latest.current={...props,light};
  const weapon=activeCode(props.kit?.weapon),shield=activeCode(props.kit?.shield,true);
@@ -147,17 +173,24 @@ export function HeroRig179d(props:Props){
   return()=>{closed=true;gears.current={};for(const l of ls)if(l)l.release();};
  },[model,weapon,shield]);
  useEffect(()=>{
-  setReady(false);const node=canvas.current,ctx=node?.getContext("2d",{alpha:true});if(!model||!node||!ctx)return;
+  setReadyModel(undefined);const node=canvas.current,ctx=node?.getContext("2d",{alpha:true});if(!model||!node||!ctx)return;
   const c=node,context=ctx,asset=lease(model);
   let closed=false,id=0,start=0,last=0,painted=false,blocked=cueKey(latest.current.cue),anim:Hero179dCue|undefined;
-  const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath";
+  const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath",solveKey="",solution:ContactPose179d|undefined,markKey="",pendingStrike:ReturnType<typeof strikeWindow179r1>;
   const stop=()=>{if(id)cancelAnimationFrame(id);id=0;budget.pause();};
   function draw(now:number){
    id=0;if(closed||!loaded.current||!isForeground136())return;
    const p=latest.current,pack=loaded.current;
    if(!p.height||p.height<1)return;
    const fresh=cueKey(p.cue);
-   if(fresh!==blocked){blocked=fresh;anim=p.cue;start=now;}
+   if(fresh!==blocked){
+    const previous=strikeWindow179r1(anim);
+    // A native enemy-impact callback replaces the same revision with an
+    // injury pose. Preserve only its unpainted acknowledged hero contact.
+    if(anim&&p.cue&&anim.revision===p.cue.revision&&previous&&markKey!==previous.key&&!p.light)pendingStrike=previous;
+    else if(anim?.revision!==p.cue?.revision)pendingStrike=undefined;
+    blocked=fresh;anim=p.cue;start=typeof anim?.at==="number"&&Number.isFinite(anim.at)&&Math.abs(now-anim.at)<1500?anim.at:now;
+   }
    if(!anim&&terminalCue(p.cue)){anim={pose:terminalCue(p.cue)!,revision:p.cue!.revision};start=now-duration179d(anim.pose,model!);}
    let elapsed=now-start,pose:Hero179dPose=anim?.pose??"breath";
    if(anim){
@@ -173,17 +206,45 @@ export function HeroRig179d(props:Props){
    // Reduced/postcard and frame-budget shedding paint the acknowledged
    // outcome immediately. They cannot wait for a future animation tick;
    // a lethal/victory reaction must not freeze the hero in a wind-up.
-   if(p.light&&anim){pose=anim.followUp?.pose??anim.reaction?.pose??anim.pose;elapsed=duration179d(pose,model!);}
+   if(p.light&&anim){pose=anim.followUp?.pose??anim.reaction?.pose??anim.pose;elapsed=duration179d(pose,model!);pendingStrike=undefined;}
+   const strike=strikeWindow179r1(anim);
+   // If this RAF jumped from windup straight into a reaction, paint one
+   // exact contact as the next frame, then resume the native reaction.
+   // Hidden/reconnected cues are blocked above; no old revision is replayed.
+   const forced=!p.light?(pendingStrike??(strike&&now-start>=strike.at&&markKey!==strike.key?strike:undefined)):undefined;
+   if(forced){pose=forced.pose;elapsed=contactTime179d(pose);}
    currentPose=pose;c.dataset.heroPose=currentPose;
    const dpr=p.light?1:Math.min(1.5,window.devicePixelRatio||1);
-   const width=Math.ceil(p.height*2.3*dpr),height=Math.ceil(p.height*1.35*dpr);
+   const extra=Math.max(p.height*.2,p.target?.maxAdvance??0,p.target?.bare?.maxAdvance??0);
+   const width=Math.ceil((p.height*2.3+extra*2)*dpr),height=Math.ceil(p.height*1.35*dpr);
    if(c.width!==width||c.height!==height){c.width=width;c.height=height;}
    context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,width,height);
    const k=p.height*dpr/(pack.rig.ground[1]-Math.min(...pack.rig.parts.map(part=>part.origin[1]))),baseline=height/1.12;
    context.translate(width/2,baseline);context.scale(k*dir(p.facing),k);context.translate(-pack.rig.ground[0],-pack.rig.ground[1]);
-   const eq=gears.current;
-   paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield);
-   if(!painted){painted=true;setReady(true);}
+   const eq=gears.current,geometry=weaponGeometry(eq.weapon),requestedWeapon=p.kit?.weapon;
+   const trulyBare=!requestedWeapon||requestedWeapon.condition===0;
+   const hitPose=pose==="attack"||pose==="heavy"||pose==="side";
+   const target=!geometry&&trulyBare?(p.target?.bare??p.target):p.target;
+   const valid=Boolean(anim?.hit||forced)&&hitPose&&!!target&&(!!geometry||trulyBare);
+   const cssScale=k/dpr;
+   const toLocal=(x:number,y:number):[number,number]=>[pack.rig.ground[0]+(x-p.left)*dir(p.facing)/cssScale,pack.rig.ground[1]+(y-p.ground)/cssScale];
+   const key=valid?JSON.stringify([pack.rig.atlas.sha256,pose,eq.weapon?.code,target,p.left,p.ground,p.height,p.facing]):"";
+   if(key!==solveKey){solveKey=key;solution=valid?solveContact179d(pack.rig,pose,geometry,toLocal(target!.x,target!.y),(target!.maxAdvance??p.height*.4)/cssScale):undefined;}
+   const mark=contactTime179d(pose),contactKey=valid?(forced?.key??String(anim?.revision)+":"+pose):"";
+   // When a 24fps draw crosses the native contact instant, render one exact
+   // contact frame. Do not replay a delayed background/reconnect strike.
+   const onMark=valid&&!p.light&&elapsed>=mark&&markKey!==contactKey;
+   if(onMark){markKey=contactKey;elapsed=mark;}
+   if(forced){markKey=forced.key;pendingStrike=undefined;}
+   if(valid)c.dataset.heroContactMark=String(onMark||p.light);
+   const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution);
+   if(valid&&target){
+    const tx=p.left+(frame.tip[0]-pack.rig.ground[0])*cssScale*dir(p.facing),ty=p.ground+(frame.tip[1]-pack.rig.ground[1])*cssScale;
+    c.dataset.heroContactX=tx.toFixed(2);c.dataset.heroContactY=ty.toFixed(2);c.dataset.heroTargetX=target.x.toFixed(2);c.dataset.heroTargetY=target.y.toFixed(2);
+    c.dataset.heroContactError=Math.hypot(tx-target.x,ty-target.y).toFixed(2);c.dataset.heroAdvance=(frame.advance*cssScale).toFixed(2);
+    c.dataset.heroContactMark=String(onMark||p.light);
+   }else for(const attr of ["heroContactX","heroContactY","heroTargetX","heroTargetY","heroContactError","heroAdvance","heroContactMark"])delete c.dataset[attr];
+   if(!painted){painted=true;setReadyModel(model);}
   }
   function tick(now:number){
    id=0;if(closed||!isForeground136()||latest.current.light)return;
@@ -195,18 +256,18 @@ export function HeroRig179d(props:Props){
    if(latest.current.light){stop();draw(performance.now());}
    else if(!id&&loaded.current){draw(performance.now());id=requestAnimationFrame(tick);}
   }
-  const visibility=()=>{if(!isForeground136()){stop();blocked=cueKey(latest.current.cue);anim=undefined;}else update();};
+  const visibility=()=>{if(!isForeground136()){stop();blocked=cueKey(latest.current.cue);anim=undefined;pendingStrike=undefined;}else update();};
   const off=subscribeForeground136(visibility);refresh.current=update;
-  asset.promise.then(pack=>{if(closed)return;loaded.current=pack;start=performance.now();update();}).catch(()=>{if(!closed)setReady(false);});
+  asset.promise.then(pack=>{if(closed)return;loaded.current=pack;start=performance.now();update();}).catch(()=>{if(!closed)setReadyModel(undefined);});
   return()=>{closed=true;stop();off();asset.release();loaded.current=undefined;refresh.current=()=>{};c.width=1;c.height=1;};
  },[model]);
- useEffect(()=>{refresh.current();},[props.height,props.facing,light,props.cue?.revision,props.cue?.pose]);
+ useEffect(()=>{refresh.current();},[props.height,props.facing,light,props.cue?.revision,props.cue?.pose,props.target?.x,props.target?.y,props.target?.maxAdvance]);
  if(!model)return <>{props.fallback}</>;
  return <>
   {!ready&&props.fallback}
   <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
 
-   <canvas ref={canvas} className="hero179d-canvas" aria-hidden="true" style={{width:props.height*2.3,height:props.height*1.35,left:-props.height*1.15,top:-props.height*1.35/1.12}}/>
+   <canvas ref={canvas} className="hero179d-canvas" aria-hidden="true" style={{width:props.height*2.3+Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0)*2,height:props.height*1.35,left:-props.height*1.15-Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0),top:-props.height*1.35/1.12}}/>
   </div>
  </>;
 }

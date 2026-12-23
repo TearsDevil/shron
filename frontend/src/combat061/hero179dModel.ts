@@ -2,7 +2,8 @@
 export type Point179d=[number,number];
 export type Part179d={id:string;parent:string|null;pivot:Point179d;rect:[number,number,number,number];origin:Point179d;scale:number;z:number;contactHull?:Point179d[]};
 export type RigModel179d="male"|"female";
-export type Rig179d={version:1;preset:string;model:RigModel179d;sourceSize:[832,1248];ground:Point179d;atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];sockets:{main:{part:string;point:Point179d};off:{part:string;point:Point179d}}};
+type Sockets179d={main:{part:string;point:Point179d};off:{part:string;point:Point179d}};
+export type Rig179d={version:1;preset:string;model:RigModel179d;sourceSize:[832,1248];ground:Point179d;atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];sockets:Sockets179d;gripSockets?:Sockets179d};
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const num=(v:unknown,min:number,max:number):v is number=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
 const integer=(v:unknown,min:number,max:number):v is number=>num(v,min,max)&&Number.isInteger(v);
@@ -31,8 +32,16 @@ export function normalizeRig179d(raw:unknown,model:RigModel179d):Rig179d|null{
   while(a){if(seen.has(a.id))return null;seen.add(a.id);if(a.parent===null)break;a=byId.get(a.parent);if(!a)return null;}
  }
  if(!obj(raw.sockets))return null;
+ for(const sockets of [raw.sockets,...(raw.gripSockets===undefined?[]:[raw.gripSockets])]){
+  if(!obj(sockets))return null;
  for(const [name,hand] of [["main","hand_near"],["off","hand_far"]] as const){
-  const s=raw.sockets[name];if(!obj(s)||s.part!==hand||!point(s.point)||Math.hypot(s.point[0]-byId.get(hand)!.pivot[0],s.point[1]-byId.get(hand)!.pivot[1])>180)return null;
+  const s=sockets[name];if(!obj(s)||s.part!==hand||!point(s.point)||Math.hypot(s.point[0]-byId.get(hand)!.pivot[0],s.point[1]-byId.get(hand)!.pivot[1])>180)return null;
+ }
+ }
+ // An alternate grip must be an exact hand child, with front layer above.
+ for(const hand of ["hand_near","hand_far"]){
+  const grip=byId.get(hand+"_grip"),front=byId.get(hand+"_grip_front");
+  if(Boolean(grip)!==Boolean(front)||grip&&(grip.parent!==hand||front!.parent!==hand||front!.z<=grip.z))return null;
  }
  return {...raw,parts:[...cells].sort((a,b)=>a.z-b.z)} as unknown as Rig179d;
 }
