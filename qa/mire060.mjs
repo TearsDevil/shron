@@ -68,7 +68,7 @@ try {
  assert.equal((await read()).edge,null);
  await map.locator('[data-map-action="depart-mire-legacy"]').click();
  const forest=page.locator(".journey-scene");
- await forest.getByRole("button",{name:/Идти · Старая гать/}).click();
+ await forest.locator('[data-journey-action="path"]').filter({hasText:"Старая гать"}).click();
  await page.getByRole("heading",{name:"Осевшая гать и межевая свая"}).waitFor();
  assert.equal((await read()).edge.mire,"pile");
  await page.reload({waitUntil:"domcontentloaded"});
@@ -131,7 +131,7 @@ try {
      r.request().postDataJSON().action==="depart:mire");
    await map.locator('[data-map-action="depart-mire-legacy"]').click();
    assert.equal((await retryTrip).status(),200);
-   await forest.getByRole("button",{name:/Идти · Старая гать/}).waitFor();
+   await forest.locator('[data-journey-action="path"]').filter({hasText:"Старая гать"}).waitFor();
    assert.equal((await read()).edge.mire,"approach");
  }else{
    await npc.getByText(/Укрепи сруб/).waitFor();

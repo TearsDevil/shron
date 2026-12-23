@@ -228,14 +228,16 @@ def destinations(raw, edge):
 
 def start(raw, edge, code, items):
     from app.domains.combat import traits169
-    if traits169.FLAG not in edge:
-        traits169.pin_journey(edge,items)
     pairs = {f"road:{r}:{f}": (r,f) for r in range(len(regions)) for f in range(len(formats))}
     core.check(code in pairs, "Маршрут не найден")
     n,f = pairs[code]
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
+    # Pin only after admission: rejected route requests must not mutate the
+    # prospective edge. Accepted journeys keep the identical trait snapshot.
+    if traits169.FLAG not in edge:
+        traits169.pin_journey(edge,items)
     edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True, mire146=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     if adventure164.enabled():

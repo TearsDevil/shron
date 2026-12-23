@@ -72,7 +72,7 @@ try{
   const outcome=page.getByRole("dialog",{name:"Полный итог события"});
   await outcome.getByText("Последствие встречи "+(i+1)+" — абзац 20.",{exact:false}).waitFor();
   await outcome.getByRole("button",{name:"Закрыть итог"}).click();
-  if(i<2)await travel.getByRole("button",{name:"Идти · Следующая тропа"}).click();
+  if(i<2)await travel.locator('[data-travel094-action="path:1"]').filter({hasText:"Следующая тропа"}).click();
  }
  assert.deepEqual(errors,[]);
  console.log("320×568: 3 scenes, exact descriptions and outcomes, full scroll, focus restoration, no old loot or prose.");
