@@ -164,7 +164,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
       tone={a.id==="retreat"?"danger":a.id==="attack"||a.id==="heavy"?"primary":"quiet"} className="battle098-action"
       icon={<BattleGlyph id={a.id} code={["use","field_wrap","tonic"].includes(a.id)?a.art:undefined}/>} disabled={locked||a.enabled===false}
       aria-expanded={a.id==="use"?drawerOpen:undefined} aria-label={actionTitle} title={actionTitle} onClick={()=>onAction(a.id)}>
-      <span>{(a.id==="rest"?"Отдых":leshy&&a.id==="retreat"?"Отход":leshy&&a.id==="field_wrap"?"Повязка":undefined)??smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
+      <span>{(a.id==="rest"?"Отдых":leshy&&a.id==="retreat"?"Отход":leshy&&a.id==="field_wrap"?"Бинт":leshy&&a.id==="lure"?"Отвлечь":undefined)??smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
      </GameButton>;
     })}
    </div>
