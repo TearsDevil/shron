@@ -22,6 +22,13 @@ from .test_package5_integration import test_client,_build_signed_init_data
 
 PATH="/v178/shrine"
 
+@pytest.fixture(autouse=True)
+def signed_test_token(monkeypatch):
+    # Shelter checks intentionally has no BOT_TOKEN; exercise the real auth
+    # handler with an isolated, fabricated test token in both CI workflows.
+    monkeypatch.setattr(settings,"bot_token","123456:LOCAL_TEST_BOT")
+
+
 
 async def get(c,h):
     r=await c.get(PATH,headers=h)
