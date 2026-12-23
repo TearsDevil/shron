@@ -170,7 +170,7 @@ def floor172_ingredients(items):
                        or (depositable(it) and it.rarity in {ItemRarity.COMMON, ItemRarity.TRASH})]
 
 
-def book(char, cfg, level, floor172_room=None, floor174_room=None):
+def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room=None):
     if char.onboarding_step < 5 or not level:
         return dict(recipes=[], materials={}, patches={}, salvage={})
     from app.domains.world import hunt087
@@ -184,7 +184,8 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None):
     hints = {}
     from app.domains.world import floor172
     floor_available = floor172.can_use_station(char, floor172_room, "vat172")
-    from app.domains.world import floor174
+    from app.domains.world import floor174, floor176
+    at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     forge_available = floor174.can_use_station(char, floor174_room, "forge174")
     for code, row in (RECIPES | PRACTICE_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
                      (FLOOR174_RECIPES if forge_available else {})).items():
@@ -192,13 +193,16 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None):
         out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
+        station176=floor176.PROVISION_RECIPES.get(code)
+        if at_herbalist and (not station176 or not floor176.can_use_station(char,floor176_room,station176)):
+            need=need or "Подойди к соответствующей лекарской станции"
         if row.get("resident") and need and not any(held[k] for k in row["cost"] if k in TROPHIES):
             continue
-        stock = counted(floor172_ingredients(char.items)) if material else held
+        stock = counted(floor172_ingredients(char.items)) if material or at_herbalist else held
         mats = [dict(code=k, name=name(cfg, k), quantity=n, have=stock[k]) for k,n in row["cost"].items()]
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
                              stats={} if material else out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
-                             floor172=row.get("floor172"), floor174=row.get("floor174"),
+                             floor172=row.get("floor172"), floor174=row.get("floor174"), floor176=station176,
                              ready=not need and all(m["have"] >= m["quantity"] for m in mats)))
         if job := row.get("profession132"):
             xp = mastery.experience(char, job)
@@ -222,13 +226,18 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None):
                 salvage={str(it.id): part for it in char.items if (part := recovered_component(it,cfg))})
 
 
-async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_room=None):
+async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_room=None, floor176_room=None):
     row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id)
-    from app.domains.world import floor174
+    from app.domains.world import floor174, floor176
+    at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     if not row:
         raise HTTPException(404, "Такого рецепта нет")
     if why := unlocked(char, row, level):
         raise HTTPException(409, why)
+    if at_herbalist:
+        station176=floor176.PROVISION_RECIPES.get(recipe_id)
+        if not station176 or not floor176.can_use_station(char,floor176_room,station176) or not await floor176.lower_open(db,char):
+            raise HTTPException(409,"Подойди к соответствующей лекарской станции Знахарского чулана")
     if station := row.get("floor174"):
         if not floor174.can_use_station(char, floor174_room, station):
             raise HTTPException(409, "Подойди к восстановленному горну в Старой плавильне")
@@ -257,7 +266,7 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
                     quality_score=40, rarity=ItemRarity.COMMON, genetics={"custom_name": material.name})
         db.add(item)
         return [item]
-    await spend(db, char.items, row["cost"])
+    await spend(db, floor172_ingredients(char.items) if at_herbalist else char.items, row["cost"])
     recipe = cfg.recipes_riddles.recipes[row["out"]]
     result = []
     for _ in range(row.get("qty", 1)):
@@ -271,4 +280,8 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         result.append(item)
     if job := row.get("profession132"):
         mastery.train(char, job, professions132.PRACTICE_XP)
+    if at_herbalist:
+        floor176.mark_production(char)
+        raw=char.narrative or {}
+        char.narrative={**raw,"revision":raw.get("revision",0)+1}
     return result

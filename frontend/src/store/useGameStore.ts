@@ -261,7 +261,8 @@ export const useGameStore = create<GameStore>((set, get) => {
           const m=msg.payload as {id:string;action:string};
           if(m.action==="floor172:unlock")window.dispatchEvent(new Event("shron:floor172:unlock"));
           if(m.action==="floor174:unlock"||m.action==="floor174:restore")window.dispatchEvent(new Event("shron:floor174:changed"));
-          const activity=({"floor172:unlock":"Открыл погреб","floor174:unlock":"Открыл плавильню","floor174:restore":"Восстановил горн",craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
+          if(["floor176:unlock","floor176:credit","floor176:restore"].includes(m.action))window.dispatchEvent(new Event("shron:floor176:changed"));
+          const activity=({"floor172:unlock":"Открыл погреб","floor174:unlock":"Открыл плавильню","floor174:restore":"Восстановил горн","floor176:unlock":"Открыл чулан","floor176:credit":"Подготовил горн","floor176:restore":"Разжёг котёл","floor176:treat":"Обработал травму",craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
           patch(m.id,r=>({...r,activity}));
           later(m.id+":activity",()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
         }else void refresh();

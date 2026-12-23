@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -14,6 +14,7 @@ CHAPTERS = (
     {"id": "graveyard", "number": 4, "title": "Железо погоста"},
     {"id": "smeltery", "number": 4, "title": "Дым старого горна"},
     {"id": "memory", "number": 5, "title": "Чужая память"},
+    {"id": "herbalist", "number": 5, "title": "Знахарский чулан"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -319,6 +320,48 @@ def _memory_goal(raw,view,active):
                 "floor174",target=target,map_id="shelter")
 
 
+def _herbalist_goal(raw,view,state):
+    room=view.get("room") or raw.get("room") or "izba"
+    f=view.get("herbalist176") or {}
+    why="След с незавершённого клинка ведёт к знахарям. Выясни, что известно о спасении героя."
+    def step(code,location,target,action,rationale=why):
+        return goal("floor176_"+code,location,action,rationale,"floor176",target=target,map_id="shelter")
+    rooms=("izba","cellar_1","butchery_2","smeltery_3","herbalist_4")
+    names=("Изба","Сырая клеть","Мясницкий погреб","Старая плавильня","Знахарский чулан")
+    if room not in rooms: room="izba"
+    i=rooms.index(room)
+    if not state["briefed"] or state.get("decision"):
+        if i:
+            return step("up",names[i],("stairs","up2","up3","up4")[i-1],"Подняться: "+names[i-1])
+        return step("report" if state.get("decision") else "brief",names[0]+" · Борислав","elder",
+                    "Обсудить найденную запись" if state.get("decision") else "Спросить о лечебном следе")
+    if i<3:
+        return step("down",names[i],("hatch_stand","rune_door172","lower_hatch174")[i],"Спуститься: "+names[i+1])
+    if i==3:
+        where="Старая плавильня · нижний проход"
+        if not state["inspected"]:
+            return step("inspect",where,"lower_hatch176","Осмотреть запечатанный проход")
+        if not state["marked"]:
+            return step("mark",where,"lower_hatch176","Рассмотреть знахарскую печать")
+        if f.get("open") is False:
+            if any(row.get("code")=="eternal_ember" and row.get("missing",0)>0 for row in f.get("cost",())):
+                return step("credit","Старая плавильня · горн","forge174","Восстановить недостающий зачёт углей",
+                            "Используй действующий горн и растопку. Это вклад в открытие, а не бесплатный ресурс.")
+            return step("unlock",where,"lower_hatch176","Подготовить материалы для прохода",
+                        "Сверь смету. Слизь можно добыть самостоятельно на охоте на Пиявочника.")
+        return step("enter",where,"lower_hatch176","Спуститься в Знахарский чулан")
+    if not state["surveyed"]:
+        return step("survey",names[4]+" · стол","healer","Осмотреть лекарское место")
+    if not state["fired"]:
+        return step("restore",names[4]+" · котёл","cauldron","Подтвердить первый розжиг")
+    if not state["produced"]:
+        return step("produce",names[4]+" · лекарские станции","healer","Приготовить первое лекарство")
+    if not state["archived"]:
+        return step("archive",names[4]+" · полка","shelf","Исследовать архив")
+    if not state["clue"]:
+        return step("clue",names[4]+" · журнал","ledger","Осмотреть личную запись")
+    return step("decide",names[4]+" · журнал","ledger","Решить, что делать с записью")
+
 def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=False, biography=()):
     flags = set(st.server_flags)
     legacy = "legacy_prologue_access171" in flags
@@ -552,6 +595,21 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     blocked=facts.get("blocked") if memory_active else (None if complete else "Расследование временно приостановлено; сведения сохранены.")
                     recap=recap.replace(" Дым старого горна: расследование завершено. Следующий ярус физически ещё недоступен."," Дым старого горна: расследование завершено.")
                     recap+=" "+facts.get("recap","")
+        if (floor176.enabled() and floor176.eligible(raw)) or raw.get(floor176.KEY):
+            state176=floor176.personal(raw)
+            if floor176.eligible(raw):
+                chapter=7
+                facts176=floor176.campaign_facts(raw)
+                progress=facts176["progress"]
+                checks=[True]*progress["done"]+[False]*(progress["total"]-progress["done"])
+                complete=bool(facts176["complete"])
+                active=_herbalist_goal(raw,view,state176) if floor176.enabled() and not complete else None
+                blocked=None if floor176.enabled() or complete else "Чулан временно закрыт. Вклады и сведения сохранены."
+                steps.extend(facts176.get("steps",[]))
+                clues.extend(facts176.get("clues",[]))
+                decisions.extend(facts176.get("decisions",[]))
+                recap=recap.replace(" Знахарский чулан пока физически закрыт.","")
+                recap+=" "+facts176.get("recap","")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):

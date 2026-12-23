@@ -628,7 +628,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             from app.domains.world import ore174
             f2_open = await ore174.room_open(db, house.id) if area == "rotting_marsh" and ore174.legacy_right(raw, True, char.onboarding_step) else False
             legacy_mire = area == "rotting_marsh" and ore174.legacy_right(raw, f2_open, char.onboarding_step)
-            check(area in list(areas)[:house.season_chapter] or legacy_mire, "Открой соответствующий этаж")
+            from app.domains.world import floor176
+            old_smeltery = await floor176.room_open(db, house.id) if area == "burnt_graveyard" and floor176.legacy_right(raw, True, char.onboarding_step) else False
+            legacy_graveyard = area=="burnt_graveyard" and floor176.legacy_right(raw, old_smeltery, char.onboarding_step)
+            check(area in list(areas)[:house.season_chapter] or legacy_mire or legacy_graveyard, "Открой соответствующий этаж")
             flags = set(raw.get("trail_flags", []))
             pending = dict(raw.get("pending", {}))
             for flag, turn in list(pending.items()):

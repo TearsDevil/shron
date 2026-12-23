@@ -27,6 +27,7 @@ function whereabouts(r:ResidentPublic){
  if(r.away)return "Отошёл";
  if(r.activity)return r.activity;
  if(r.room_location==="butchery_2")return "Мясницкий погреб";
+ if(r.room_location==="herbalist_4")return "Знахарский чулан";
  if(r.room_location==="smeltery_3")return "Старая плавильня";
  if(r.status==="CRAFTING"||r.room_location==="cellar_1")return "Мастерская";
  return "В избе";
@@ -61,7 +62,7 @@ export function CommunityModal(){
         {aid>0&&<span className="hut-chip hut-danger">Нужна помощь · {aid}</span>}</div>
       <div className="kin">
         {residents.map(r=>{
-          const icon=r.on_road||!r.in_home?"journey":(r.room_location==="cellar_1"||r.room_location==="butchery_2"||r.room_location==="smeltery_3")||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
+          const icon=r.on_road||!r.in_home?"journey":(r.room_location==="cellar_1"||r.room_location==="butchery_2"||r.room_location==="smeltery_3"||r.room_location==="herbalist_4")||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
           const preset=residentPreset(r);
           return <GameButton key={r.id} aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
             <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}>{preset&&<img alt="" src={contentAsset147("/assets/0.3.0/characters/"+preset+".png")}/>}</span>
@@ -315,7 +316,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
     {materials.map(i=><GameButton key={i.id} className="council097-gift" disabled={busy} onClick={()=>act(i.template_code)}>
       <Goods code={i.template_code} name={i.name}/> · 1 из {i.quantity}</GameButton>)}
    </HutFold>
-   {floor?.id==="smeltery_3"&&hut.floor174_enabled?<HutFold title="Старая плавильня" badge="Последний очаг"><p>Путь открывается после расследования Погоста. Смета и вклад доступны у запечатанного спуска в Мясницком погребе.</p></HutFold>:floor?.id==="butchery_2"&&hut.floor172_enabled?<HutFold title="Нижний проход" badge="Последний очаг">
+   {floor?.id==="herbalist_4"&&hut.floor176_enabled?<HutFold title="Знахарский чулан" badge="Последний очаг"><p>Путь откроется после завершения личного расследования «Чужая память». Смета, прежние вклады и восстановительная работа доступны у лечебной печати Старой плавильни.</p></HutFold>:floor?.id==="smeltery_3"&&hut.floor174_enabled?<HutFold title="Старая плавильня" badge="Последний очаг"><p>Путь открывается после расследования Погоста. Смета и вклад доступны у запечатанного спуска в Мясницком погребе.</p></HutFold>:floor?.id==="butchery_2"&&hut.floor172_enabled?<HutFold title="Нижний проход" badge="Последний очаг">
     <p>Путь откроется по личной истории. Поговори с Бориславом и осмотри каменную дверь в Сырой клети. Смету и вклад показывает сама дверь.</p>
    </HutFold>:floor && <HutFold title={floor.name} badge="Новый ярус">
     <div className="stock">{Object.entries(floor.cost).map(([k,v])=><span key={k}><Goods code={k}/> {hut.shared_storage[k]||0}/{v}</span>)}</div>

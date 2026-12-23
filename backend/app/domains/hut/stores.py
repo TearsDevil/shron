@@ -12,11 +12,11 @@ def allowance(flags, stock, char, now=None):
     reserve = COST + 1
     remaining = max(0, stock.get("dry_branch", 0) - reserve)
     narrative = char.narrative or {}
-    from app.domains.world import floor172, floor174
+    from app.domains.world import floor172, floor174, floor176
     at_lower_chest = (floor172.enabled() and floor172.entitlement(narrative) and
                       char.room_location==floor172.ROOM and floor172.current_room(char)==floor172.ROOM
                       and floor172.idle(char) and floor172.at(char,"wp_chest"))
-    if not (at_lower_chest or floor174.chest_access(char)) and (char.status.value != "IDLE" or char.room_location != "izba"
+    if not (at_lower_chest or floor174.chest_access(char) or floor176.chest_access(char)) and (char.status.value != "IDLE" or char.room_location != "izba"
             or narrative.get("room", "izba") != "izba" or narrative.get("edge")):
         reason = "Сначала вернись в избу и закончи дела"
     elif flags.get("issued053", {}).get(str(char.id)) == today:

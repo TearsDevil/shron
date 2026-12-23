@@ -75,6 +75,9 @@ async def test_survival_transactions(test_client,monkeypatch):
         return (await client.get("/v030/snapshot",headers=headers)).json()
     async with sessions() as db:
         c=await db.get(Character,cid)
+        # Explicit starting tier: other integration fixtures may have paid a lower floor.
+        house=await db.get(Hut,c.hut_id)
+        house.season_chapter=1
         c.onboarding_step=5
         c.narrative={"room":"cellar_1","position":[290,660],"resident":True}
         c.hp=84

@@ -276,15 +276,34 @@ DEFAULT_SMELTERY_3_NAVMESH = RoomNavMesh(
         [(380.,668.),(465.,668.),(459.,699.),(408.,709.),(380.,699.)], # grindstone
         [(370.,757.),(461.,757.),(460.,782.),(423.,793.),(370.,786.)], # anvil
         [(51.,825.),(142.,825.),(140.,855.),(96.,865.),(52.,850.)], # common chest
+        [(344.,826.),(430.,826.),(440.,850.),(410.,874.),(354.,861.)], # lower hatch
     ],
     waypoints={"wp_stairs":(365.,648.),"wp_ledge":(270.,668.),"wp_forge174":(209.,785.),
                "wp_anvil174":(335.,786.),"wp_grind174":(349.,716.),
-               "wp_chest":(169.,871.),"wp_center":(272.,840.)},
+               "wp_chest":(169.,871.),"wp_center":(272.,840.),"wp_lower_hatch176":(325.,835.)},
     edges=[("wp_stairs","wp_ledge"),("wp_stairs","wp_grind174"),
            ("wp_ledge","wp_forge174"),("wp_ledge","wp_grind174"),
            ("wp_forge174","wp_center"),("wp_forge174","wp_chest"),
            ("wp_anvil174","wp_center"),("wp_chest","wp_center"),
-           ("wp_grind174","wp_anvil174")],
+           ("wp_grind174","wp_anvil174"),("wp_lower_hatch176","wp_center"),("wp_lower_hatch176","wp_anvil174")],
+)
+
+DEFAULT_HERBALIST_4_NAVMESH = RoomNavMesh(
+    room_id="herbalist_4",
+    walkable_polygon=[(240,630),(326,608),(405,635),(465,664),(478,699),(476,775),
+                      (495,862),(472,911),(137,911),(44,863),(45,796),(90,734),(142,690),(198,662)],
+    obstacles=[
+        [(271,590),(365,590),(382,617),(359,634),(287,630)],
+        [(75,666),(190,666),(198,700),(170,717),(77,710)],
+        [(350,732),(473,732),(472,767),(450,788),(365,783)],
+        [(51,778),(174,778),(181,801),(152,820),(75,816)],
+        [(388,824),(475,823),(477,860),(446,877),(390,860)],
+    ],
+    waypoints={"wp_stairs":(337,654),"wp_shelf":(218,704),"wp_ledger":(301,681),
+               "wp_healer":(327,767),"wp_cauldron":(206,807),"wp_chest":(357,879),"wp_center":(280,852)},
+    edges=[("wp_stairs","wp_shelf"),("wp_stairs","wp_ledger"),("wp_shelf","wp_ledger"),
+           ("wp_shelf","wp_cauldron"),("wp_ledger","wp_healer"),("wp_healer","wp_center"),
+           ("wp_cauldron","wp_center"),("wp_center","wp_chest")],
 )
 
 FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
@@ -294,6 +313,8 @@ FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
     ("butchery_2", "cellar_1"): FloorTransition("butchery_2", "cellar_1", 1, "butchery2_stairs_up", (402.,647.)),
     ("butchery_2", "smeltery_3"): FloorTransition("butchery_2", "smeltery_3", 3, "lower_hatch174", (315.,818.)),
     ("smeltery_3", "butchery_2"): FloorTransition("smeltery_3", "butchery_2", 2, "smeltery3_stairs_up", (365.,648.)),
+    ("smeltery_3", "herbalist_4"): FloorTransition("smeltery_3", "herbalist_4", 4, "lower_hatch176", (325.,835.)),
+    ("herbalist_4", "smeltery_3"): FloorTransition("herbalist_4", "smeltery_3", 3, "herbalist4_stairs_up", (337.,654.)),
 }
 
 
