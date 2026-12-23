@@ -91,7 +91,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:58475/ready
           export SHR070_SERVER_PORT=58475 SHR070_PROOF="$RUNNER_TEMP/shr070-mobile" CHROME="$(command -v google-chrome)"
-          for width in 320 390; do node qa/adventure070.browser.mjs "$width"; done
+          for width in 320 390; do node qa/adventure070.browser.mjs "$width"; node qa/adventure070r2.browser.mjs "$width"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -40,6 +40,7 @@ async def main():
     await game_data_manager.reload("qa070")
     story = first_story()
     stamp = int(time.time())
+    stage = {3:"S05",4:"S05",5:"S07",6:"S05",7:"S04",8:"S09"}[story_number] if case == 1 else story["start_scene"]
     region = next(i for i, row in enumerate(expedition.regions) if row["id"] == story["region"])
     async with AsyncSessionLocal() as db:
         char = await db.scalar(select(Character).join(User, User.id == Character.user_id)
@@ -78,9 +79,9 @@ async def main():
         expedition.start(raw, edge, f"road:{region}:0", items)
         visited = next(expedition.pool(raw, edge, region))["id"]
         survival.add_material(edge, "dry_branch", 4)
-        edge.update(visited=[visited], solved=1, notice="", adventure164={"id": story["id"], "stage": story["start_scene"]})
+        edge.update(visited=[visited], solved=1, notice="", adventure164={"id": story["id"], "stage": stage})
         raw["roadStories164"] = {story["id"]: {
-            "stage": story["start_scene"], "flags": [], "decisions": [], "endings": [],
+            "stage": stage, "flags": [], "decisions": [], "endings": [],
             "rewarded": False, "firstSeenAt": stamp, "lastSeenAt": stamp,
         }}
         raw["edge"] = edge

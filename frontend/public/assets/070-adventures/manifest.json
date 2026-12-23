@@ -2,9 +2,9 @@
   "package": "SHR-ART-070",
   "schema": 1,
   "format": "webp",
-  "count": 12,
-  "sourceBytesTotal": 10723069,
-  "bytesTotal": 1996098,
+  "count": 18,
+  "sourceBytesTotal": 15712729,
+  "bytesTotal": 2832268,
   "files": [
     {
       "key": "070_03_01_PROCESSION",
@@ -101,6 +101,54 @@
       "height": 756,
       "bytes": 179104,
       "sha256": "4604fe1e91c643c0c03598a0601879804906f513bfcee71898bb4826b72213d1"
+    },
+    {
+      "key": "070_03_03_BURIED_ALIVE",
+      "path": "/assets/070-adventures/070_03_03_BURIED_ALIVE.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 102124,
+      "sha256": "cac61dd0f27a2994ee3bb469a2a77c94efcfd06ded14eeaa0553a671d9bc444b"
+    },
+    {
+      "key": "070_04_03_SOUL_DRAINED",
+      "path": "/assets/070-adventures/070_04_03_SOUL_DRAINED.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 96496,
+      "sha256": "297559314f28c837837dded938d1c11e0ee637c78eebc5c5a87f1b7733029f3f"
+    },
+    {
+      "key": "070_05_03_FORGOTTEN",
+      "path": "/assets/070-adventures/070_05_03_FORGOTTEN.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 178820,
+      "sha256": "20934230f225b619cec9bb41a910d035b9abc45741a294a8fa2c1cf66fde191a"
+    },
+    {
+      "key": "070_06_03_ETERNAL_WORK",
+      "path": "/assets/070-adventures/070_06_03_ETERNAL_WORK.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 182930,
+      "sha256": "c21951ab320c6123ba2ce551220a55c72c9cdbafd550042a25b780a77e8b9c77"
+    },
+    {
+      "key": "070_07_03_BURIED_BY_SELF",
+      "path": "/assets/070-adventures/070_07_03_BURIED_BY_SELF.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 156152,
+      "sha256": "c2419a99364bb755d9b962342a26972ef44ebbba9040b6bd7557dd7749165fe8"
+    },
+    {
+      "key": "070_08_03_CURSED_RING",
+      "path": "/assets/070-adventures/070_08_03_CURSED_RING.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 119648,
+      "sha256": "597ae2f4b07f69641c611a7fc168c71f1d6597594fd8fcae604e60f26eec0e66"
     }
   ]
 }

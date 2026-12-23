@@ -67,7 +67,16 @@ DOUBLE = "070_07_01_DOUBLE"
 MEMORY = "070_07_02_MEMORY"
 CROSSROADS = "070_08_01_CROSSROADS"
 EVIDENCE = "070_08_02_EVIDENCE"
+BURIED_ALIVE = "070_03_03_BURIED_ALIVE"
+SOUL_DRAINED = "070_04_03_SOUL_DRAINED"
+FORGOTTEN = "070_05_03_FORGOTTEN"
+ETERNAL_WORK = "070_06_03_ETERNAL_WORK"
+BURIED_BY_SELF = "070_07_03_BURIED_BY_SELF"
+CURSED_RING = "070_08_03_CURSED_RING"
 ART070 = {
+    BURIED_ALIVE: ("dust",), SOUL_DRAINED: ("fog",),
+    FORGOTTEN: ("fog",), ETERNAL_WORK: ("candle", "dust"),
+    BURIED_BY_SELF: ("fog",), CURSED_RING: ("fog",),
     PROCESSION: ("fog",), CONTRACT: ("fog",),
     MERCHANT: ("stove", "fog"), GOODS: ("stove",),
     CAMP: ("stove",), BOOTS: ("stove",),
@@ -98,6 +107,16 @@ RECEIPTS070 = {
     EIGHT: {"S01": {"C01_A", "C01_B"}, "S02": {"C02_A", "C02_B", "C02_D"}},
 }
 
+# R2 is receipt-only. The same ending may be reachable via very different
+# events, so exact stage/action pairs from the accepted art contract matter.
+# Only LOST has an expressly ending-wide illustration (the common epilogue).
+FINAL070 = {
+    (THREE, "S05", "C05_C", "END_164_03_BURIED_ALIVE"): BURIED_ALIVE,
+    (FOUR, "S05", "C05_C", "END_164_04_SOUL_DRAINED"): SOUL_DRAINED,
+    (SIX, "S05", "C05_D", "END_164_06_HIVE"): ETERNAL_WORK,
+    (SEVEN, "S04", "C04_D", "END_164_07_BURIED_BY_SELF"): BURIED_BY_SELF,
+    (EIGHT, "S09", "C09_D", "END_164_08_CURSED_HOARD"): CURSED_RING,
+}
 # S07 may also be reached by breaking open the chest, without seeing any ghost.
 SHADOW_SEEN = frozenset({"FLAG_164_02_SHADOW_HOSTILE", "FLAG_164_02_STRUCK_MIST"})
 
@@ -155,6 +174,10 @@ def result_key(story_id, stage, action_id, ending, receipt):
             # shape is not the later confirmed apparition, so use VOICE here.
             return VOICE
         return TWO_SCENES.get(stage)
+    if final := FINAL070.get((story_id, stage, action_id, ending)):
+        return final
+    if story_id == FIVE and ending == "END_164_05_LOST":
+        return FORGOTTEN
     if not ending and action_id in RECEIPTS070.get(story_id, {}).get(stage, ()):
         return SCENES070[story_id][stage]
     return None

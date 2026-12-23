@@ -18,7 +18,7 @@ def test_twelve_exact_opening_bindings():
             result=art.scene(sid,stage)
             assert result=={"src":art.ROOT070+key+".webp","effects":list(art.ART070[key])}
             seen.add(key)
-    assert seen==set(art.ART070)
+    assert seen==set(art.ART070)-set(art.FINAL070.values())-{art.FORGOTTEN}
     assert art.scene("ADV_NOT_REAL","S01") is None
 
 def test_later_reuses_never_reveal_s02_or_future_rewards():
@@ -48,6 +48,10 @@ def test_later_reuses_never_reveal_s02_or_future_rewards():
                 if choice["id"] in art.RECEIPTS070[sid].get(stage,set()):
                     assert not choice["ending_id"]
                     assert projection["art165"]==art.scene(sid,stage)
+                elif choice["ending_id"]=="END_164_05_LOST" and sid==art.FIVE:
+                    assert projection["art165"]==art.descriptor(art.FORGOTTEN)
+                elif final:=art.FINAL070.get((sid,stage,choice["id"],choice["ending_id"])):
+                    assert projection["art165"]==art.descriptor(final)
                 else:
                     assert projection==receipt
     assert scenes_checked==64 and decisions_checked==256
@@ -58,3 +62,21 @@ def test_known_past_effects_and_unrelated_receipts_are_unchanged():
     assert art.scene(art.SIX,"S01")["effects"]==["snow"]
     assert art.scene(art.SIX,"S02")["effects"]==["candle","dust"]
     assert art.project_receipt({"eventId":art.EIGHT+":S02","choice":"not committed"})=={"eventId":art.EIGHT+":S02","choice":"not committed"}
+
+
+def test_six_finale_images_only_committed_exact_choice():
+    finalkeys=set(art.FINAL070.values())|{art.FORGOTTEN}
+    assert len(finalkeys)==6
+    finals_seen=set()
+    for sid in art.SCENES070:
+        for scene in adv.catalogue()[sid]["scenes"]:
+            assert art.scene_key(sid,scene["id"]) not in finalkeys
+            for c in scene["choices"]:
+                row=dict(id="road:12",eventId=sid+":"+scene["id"],choice=c["label"],text=c["result_text"],changes=[])
+                result=art.project_receipt(row)
+                if result.get("art165",{}).get("src","").endswith(tuple(k+".webp" for k in finalkeys)):
+                    finals_seen.add(result["art165"]["src"])
+                    assert result["text"]==row["text"] and result["changes"]==row["changes"]
+                    assert art.project_receipt(deepcopy(row))==result
+                    assert art.project_receipt({"eventId":row["eventId"],"choice":"unknown"})=={"eventId":row["eventId"],"choice":"unknown"}
+    assert finals_seen=={art.ROOT070+k+".webp" for k in finalkeys}
