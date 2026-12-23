@@ -1,0 +1,2028 @@
+{
+  "id": "SHRINE178",
+  "title": "Капище забытых имён",
+  "description": "Седьмая глава Последнего очага. Личное исследование внешнего круга Капища по следам старосты.",
+  "start_scene": "intro",
+  "region": "REG_045_SHATTERED_IDOL_SHRINE",
+  "scenes": [
+    {
+      "id": "intro",
+      "title": "Капище забытых имён",
+      "text": "На столе лежат две сверенные описи. Борислав придерживает их пустой миской, где ещё вчера была каша. — Там, у идолов, староста оставлял копии. Если найдёшь его подпись, не спеши поздравлять его с возвращением. Бумаги переживают людей — особенно служебные.",
+      "objective": "Сопоставь итог своего расследования и выбери, с чем идти к Капищу.",
+      "location": "izba",
+      "art": "/assets/052/day.jpg",
+      "choices": [
+        {
+          "id": "brief_guard",
+          "label": "Взять копию без огласки личных имён",
+          "result_text": "Ты берёшь схему резервных отметок; лишних имён в ней нет. Борислав показывает, как различить служебную привязь подношения.",
+          "requirements": [
+            "FLAG_178_PRIOR_GUARD"
+          ],
+          "set_flags": [
+            "FLAG_178_PROTECTED_COPY"
+          ],
+          "clues": [
+            "mission"
+          ],
+          "effects": [],
+          "next_scene": "depart"
+        },
+        {
+          "id": "brief_witness",
+          "label": "Взять проверенную открытую копию",
+          "result_text": "Ты берёшь только подтверждённые строки. На полях можно различить отметки добровольной сдачи; непроверенные имена остаются в книге.",
+          "requirements": [
+            "FLAG_178_PRIOR_WITNESS"
+          ],
+          "set_flags": [
+            "FLAG_178_WITNESS_COPY"
+          ],
+          "clues": [
+            "mission"
+          ],
+          "effects": [],
+          "next_scene": "depart"
+        },
+        {
+          "id": "brief_inquiry",
+          "label": "Проверить независимую схему",
+          "result_text": "Ты берёшь две отдельные копии дат, а между ними оставляешь пустое место для новой проверки. Старик фыркает: — Бумагу береги. Второй правильный ответ у нас обычно на дрова идёт.",
+          "requirements": [
+            "FLAG_178_PRIOR_INQUIRY"
+          ],
+          "set_flags": [
+            "FLAG_178_INDEPENDENT_COPY"
+          ],
+          "clues": [
+            "mission"
+          ],
+          "effects": [],
+          "next_scene": "depart"
+        }
+      ],
+      "variants": [
+        {
+          "flag": "FLAG_178_PRIOR_GUARD",
+          "text": "Слова прошлой главы остались запечатаны: ты выбрал защиту свидетельств."
+        },
+        {
+          "flag": "FLAG_178_PRIOR_WITNESS",
+          "text": "Прежняя проверенная копия уже стала основой общего разговора."
+        },
+        {
+          "flag": "FLAG_178_PRIOR_INQUIRY",
+          "text": "Ты не считал прежние догадки приговором и ищешь независимую проверку."
+        }
+      ]
+    },
+    {
+      "id": "depart",
+      "title": "Дорога мимо идолов",
+      "text": "Дальше обычной тропы лежит узкая исследовательская дорога, отмеченная в распоряжении Хранителей. Можно выйти по этой личной отметке, даже если общинный путь в Капище ещё не открыт. Нужны свет, исправная одежда, оружие, рабочий инструмент и, если возможно, противоядие; всё это обычное снаряжение. Корневую арку за пределами проверяемой стоянки сегодня не пересекать.",
+      "objective": "Подготовь обычное снаряжение и отправляйся по отметке из подтверждённой копии.",
+      "location": "izba",
+      "art": "/assets/052/day.jpg",
+      "choices": [
+        {
+          "id": "depart_shrine",
+          "label": "Отправиться к внешнему кругу Капища",
+          "result_text": "Ты вышел по личной карте распоряжения. Знакомая тропа расходится у зарубки; служебный обход выводит к внешнему кругу. Обычные походы остаются отдельными.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "hub",
+          "action": "depart",
+          "warning": "В Капище есть ловушки и опасные встречи. Запасись лекарствами; можно вернуться за припасами."
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "title": "Шесть следов под открытым небом",
+      "text": "Круг лежит за поросшей камнем ложбиной. Отсюда различимы шесть участков, но дальше корневой арки тропа проваливается в тень. Порядок обследования выбираешь ты: отметки одного участка могут пригодиться на другом. К уже обследованным местам возвращаться не нужно; записи останутся, если уйти к очагу за припасами.",
+      "objective": "Исследуй доступные участки в любом порядке; затем сверь знаки обряда.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "visit_trail",
+          "label": "Тропа подношений",
+          "result_text": "Ты сворачиваешь к отмеченному участку. Слышно, как ветер шевелит сухие ветви над землёй.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "trail_entry",
+          "exclude_flags": [
+            "FLAG_178_SITE_TRAIL"
+          ],
+          "hidden": true
+        },
+        {
+          "id": "visit_idols",
+          "label": "Круг расколотых идолов",
+          "result_text": "Ты сворачиваешь к отмеченному участку. Слышно, как ветер шевелит сухие ветви над землёй.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "idols_entry",
+          "exclude_flags": [
+            "FLAG_178_SITE_IDOLS"
+          ],
+          "hidden": true
+        },
+        {
+          "id": "visit_stone",
+          "label": "Жертвенный камень",
+          "result_text": "Ты сворачиваешь к отмеченному участку. Слышно, как ветер шевелит сухие ветви над землёй.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "stone_entry",
+          "exclude_flags": [
+            "FLAG_178_SITE_STONE"
+          ],
+          "hidden": true
+        },
+        {
+          "id": "visit_well",
+          "label": "Заросший колодец",
+          "result_text": "Ты сворачиваешь к отмеченному участку. Слышно, как ветер шевелит сухие ветви над землёй.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "well_entry",
+          "exclude_flags": [
+            "FLAG_178_SITE_WELL"
+          ],
+          "hidden": true
+        },
+        {
+          "id": "visit_cache",
+          "label": "Тайник Хранителей",
+          "result_text": "Ты сворачиваешь к отмеченному участку. Слышно, как ветер шевелит сухие ветви над землёй.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "cache_entry",
+          "exclude_flags": [
+            "FLAG_178_SITE_CACHE"
+          ],
+          "hidden": true
+        },
+        {
+          "id": "visit_arch",
+          "label": "Корневая арка",
+          "result_text": "Ты сворачиваешь к отмеченному участку. Слышно, как ветер шевелит сухие ветви над землёй.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "arch_entry",
+          "exclude_flags": [
+            "FLAG_178_SITE_ARCH"
+          ],
+          "hidden": true
+        },
+        {
+          "id": "begin_ritual",
+          "label": "Свести шесть независимых свидетельств",
+          "result_text": "Разложенные записи совпадают в трёх знаках. Теперь можно решить, как проводить внешнюю поверку или обойтись её копией.",
+          "requirements": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_SITE_IDOLS",
+            "FLAG_178_SITE_STONE",
+            "FLAG_178_SITE_WELL",
+            "FLAG_178_SITE_CACHE",
+            "FLAG_178_SITE_ARCH"
+          ],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "ritual",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "trail_entry",
+      "title": "Тропа подношений",
+      "text": "Свежая восковая крошка на листьях. К корзине тянется натянутая жила; её второй конец уходит под склон. Возле корзины заметен служебный оттиск. На ветке над ней болтается ржавая подвеска: задень жилу — подвеска сорвётся вместе с острым грузом.",
+      "objective": "Обследуй подношения, не задев натянутую жилу.",
+      "location": "field",
+      "art": "/assets/travel081-private/travel_forest_edge.webp",
+      "choices": [
+        {
+          "id": "trail_walk",
+          "label": "Обойти корзину по твёрдой кромке",
+          "result_text": "Жила осталась натянутой. С кромки хорошо видны воск и щепка.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [
+            "offerings"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "trail_wolf"
+        },
+        {
+          "id": "trail_tool",
+          "label": "Прижать жилу рабочим инструментом",
+          "result_text": "Инструмент удержал груз; оттиск на подвеске виден целиком.",
+          "requirements": [
+            "EQUIP_TOOL"
+          ],
+          "set_flags": [
+            "FLAG_178_TRAIL_UNFASTENED"
+          ],
+          "clues": [
+            "offerings",
+            "recent_tag"
+          ],
+          "effects": [],
+          "next_scene": "trail_wolf"
+        },
+        {
+          "id": "trail_ring",
+          "label": "Проверить привязь по отметке защитной копии",
+          "result_text": "Ты узнаёшь безопасный крепёж на сухой стороне плети — Борислав не зря показал его. Груз остаётся на месте.",
+          "requirements": [
+            "FLAG_178_PROTECTED_COPY"
+          ],
+          "set_flags": [
+            "FLAG_178_TRAIL_UNFASTENED"
+          ],
+          "clues": [
+            "offerings",
+            "recent_tag"
+          ],
+          "effects": [],
+          "next_scene": "trail_wolf",
+          "hidden": true
+        },
+        {
+          "id": "trail_pull",
+          "label": "Резко поднять корзину",
+          "result_text": "Подвеска сорвалась, крюк распорол рукав; воск и щепка остались в корзине. Рука дрожит, напряжённая жила отскочила к месту сводки.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_TRAIL_SNAPPED"
+          ],
+          "clues": [
+            "offerings"
+          ],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "medium"
+            },
+            {
+              "type": "gear_damage",
+              "slot": "BODY",
+              "amount": 3
+            },
+            {
+              "type": "delayed",
+              "id": "wire_ache",
+              "at": "ritual",
+              "text": "Старая царапина от жилы дёрнула руку, пока ты разворачивал копии.",
+              "flag": "FLAG_178_SORE_ARM",
+              "stamina": -3
+            }
+          ],
+          "next_scene": "trail_wolf",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "trail_wolf",
+      "title": "Не всё здесь подношение",
+      "text": "Между кустами показалась живая волчья морда. Зверь кормится у старых косточек, настораживается на каждый шорох. До него десять шагов. Возможно удержать дистанцию, пока он не решит, кто сегодня ужин.",
+      "objective": "Разойтись с обычным лесным хищником; не преследуй его.",
+      "location": "field",
+      "art": "/assets/042/bg_night_thicket.webp",
+      "choices": [
+        {
+          "id": "wolf_wait",
+          "label": "Отойти под ветер и дождаться, пока волк уйдёт",
+          "result_text": "Волк вынюхивает сухую землю, потом исчезает среди кустов. Обход достался без драки.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "trail_cache"
+        },
+        {
+          "id": "wolf_weapon",
+          "label": "Удержать зверя на расстоянии исправным оружием",
+          "result_text": "Ты не пытаешься драться: древко и выставленное оружие заставляют хищника обойти тебя. След в сухой земле можно прочесть.",
+          "requirements": [
+            "EQUIP_WEAPON"
+          ],
+          "set_flags": [
+            "FLAG_178_WOLF_DRIVEN_OFF"
+          ],
+          "clues": [
+            "recent_tag"
+          ],
+          "effects": [],
+          "next_scene": "trail_cache"
+        },
+        {
+          "id": "wolf_tracker",
+          "label": "Проверить направление ветра и спокойно уйти с его тропы",
+          "result_text": "Охотничий навык помог не зайти в путь зверя. У коры заметна рукотворная зарубка.",
+          "requirements": [
+            "PROFESSION_TRACKER"
+          ],
+          "set_flags": [
+            "FLAG_178_TRAIL_TRACKER"
+          ],
+          "clues": [
+            "recent_tag"
+          ],
+          "effects": [],
+          "next_scene": "trail_cache"
+        },
+        {
+          "id": "wolf_chase",
+          "label": "Попробовать отогнать зверя рывком и криком",
+          "result_text": "Волк успел щёлкнуть зубами по предплечью и отскочить. Он не преследует тебя далеко, но рука болит; след под корзиной всё ещё различим.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "medium"
+            },
+            {
+              "type": "stamina",
+              "delta": -3
+            }
+          ],
+          "next_scene": "trail_cache",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "trail_cache",
+      "title": "Сухая кора над зарубкой",
+      "text": "У тропы растёт дерево с резным старым знаком: одна линия на стороне сухой коры, другая под мхом. Корзина могла быть привязана здесь недавно, но надрезы значительно старше. На открытом боку виден оттиск старшей смены.",
+      "objective": "Запиши оттиск и реши, стоит ли проверять необычную кору.",
+      "location": "field",
+      "art": "/assets/travel081-private/travel_forest_edge.webp",
+      "choices": [
+        {
+          "id": "trail_record",
+          "label": "Зарисовать оттиск и идти дальше",
+          "result_text": "Форма оттиска совпала с копией из Схрона. Ты отметил тропу и сохранил подозрение, не приписав подношение старосте.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_TRAIL_TAG"
+          ],
+          "clues": [
+            "recent_tag"
+          ],
+          "effects": [],
+          "next_scene": "hub"
+        },
+        {
+          "id": "trail_hidden",
+          "label": "Вдвое отогнуть сухую пластинку по старой зарубке",
+          "result_text": "Под пластинкой оказался защищённый воском резервный лист. На обороте нарисован двойной круг и первое действие — сверка имён. Щель закрыта обратно.",
+          "requirements": [
+            "FLAG_178_PRIOR_HIDDEN_CACHE"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_TRAIL_TAG",
+            "FLAG_178_TRAIL_CACHE"
+          ],
+          "clues": [
+            "recent_tag",
+            "cache_trail"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        },
+        {
+          "id": "trail_hidden_tool",
+          "label": "Проверить сухую пластинку, не ломая зарубку",
+          "result_text": "Под корой лежит резервный лист, свёрнутый внутрь, со знаком первой сверки имён. Ты зарисовал его и вернул на место.",
+          "requirements": [
+            "FLAG_178_TRAIL_UNFASTENED"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_TRAIL_TAG",
+            "FLAG_178_TRAIL_CACHE"
+          ],
+          "clues": [
+            "recent_tag",
+            "cache_trail"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        },
+        {
+          "id": "trail_hidden_tracks",
+          "label": "Проверить щель, замеченную при обходе волка",
+          "result_text": "Под съёмной пластиной скрыта восковая бумага со схемой первой сверки имён. Ты оставил лист в привычной щели.",
+          "requirements": [
+            "FLAG_178_TRAIL_TRACKER"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_TRAIL_TAG",
+            "FLAG_178_TRAIL_CACHE"
+          ],
+          "clues": [
+            "recent_tag",
+            "cache_trail"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "idols_entry",
+      "title": "Круг расколотых идолов",
+      "text": "Расколотые лики наклонены внутрь круга. Вместо привычных узоров у основания выбиты имена, номера и перечёркнутые строки. Три номера совпали с ранней книгой Схрона. Под одним идолом вместо обычного крепежа торчит узкая петля; плита здесь сдвигается от тяжести.",
+      "objective": "Сверь имена и крепления, не сдвигая каменную плиту.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "idols_copy",
+          "label": "Зарисовать видимые имена и номера",
+          "result_text": "Три номера носильщиков помечены знаком отсутствия на поверке, а не гибели. Это полезное различие. Ты приседаешь за устойчивой плитой.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_IDOLS_COPIED"
+          ],
+          "clues": [
+            "names"
+          ],
+          "effects": [],
+          "next_scene": "idols_puzzle"
+        },
+        {
+          "id": "idols_light",
+          "label": "Подсветить нижнее основание идолов",
+          "result_text": "Тёплый свет выявил крепёж и неровности резьбы. Имена и номера совпали; за петлёй заметна дополнительная деревянная планка.",
+          "requirements": [
+            "EQUIP_LIGHT_SOURCE"
+          ],
+          "set_flags": [
+            "FLAG_178_IDOLS_BACK_LIGHT"
+          ],
+          "clues": [
+            "names"
+          ],
+          "effects": [],
+          "next_scene": "idols_puzzle"
+        },
+        {
+          "id": "idols_witness",
+          "label": "Сравнить отметки отсутствия с прежней проверенной копией",
+          "result_text": "В подтверждённых строках виден иной знак для добровольной сдачи. Ты отделяешь два вида записей, не переписывая ни одного имени.",
+          "requirements": [
+            "FLAG_178_WITNESS_COPY"
+          ],
+          "set_flags": [
+            "FLAG_178_IDOLS_BACK_LIGHT"
+          ],
+          "clues": [
+            "names"
+          ],
+          "effects": [],
+          "next_scene": "idols_puzzle",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "idols_puzzle",
+      "title": "Три черты на круге",
+      "text": "На одном основании знак имён сопровождается одной чертой. На другом знак чаши — двумя. Дальний столб с изображением ладони у арки несёт три черты. Старый чертёж предупреждает: начать не с первого знака — значит подать сигнал без сверки.",
+      "objective": "Выведи последовательность по числу черт, не двигая ни одного идола.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "idols_order_correct",
+          "label": "Имена, чаша, ладонь у арки",
+          "result_text": "Три знака составили порядок, который объясняет предупреждение. Ты записываешь его в книгу без прикосновения к камню.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_IDOLS_SORTED"
+          ],
+          "clues": [
+            "idols_order"
+          ],
+          "effects": [],
+          "next_scene": "idols_record"
+        },
+        {
+          "id": "idols_order_reversed",
+          "label": "Ладонь, чаша, имена",
+          "result_text": "Отметка на обратной стороне плиты опровергла предположение: у третьей риски написано «после». Ошибка выдала себя ещё до попытки проведения обряда.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_IDOLS_MISTAKE"
+          ],
+          "clues": [
+            "idols_error",
+            "idols_order"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "idols_record"
+        },
+        {
+          "id": "idols_order_unsure",
+          "label": "Снять копию знаков и проверить запасную риску",
+          "result_text": "Запасная риска и надпись «после» подтвердили тот же порядок. Дольше, зато ни одна плита не сдвинулась.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_IDOLS_SORTED"
+          ],
+          "clues": [
+            "idols_order"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -3
+            }
+          ],
+          "next_scene": "idols_record"
+        }
+      ]
+    },
+    {
+      "id": "idols_record",
+      "title": "Отсутствовал, а не умер",
+      "text": "В книге уже видны три имени с пометкой отсутствия. Под знаком есть место для параллельной доски. Два столбца могли записывать разные обстоятельства, но лишняя тяжесть на плите обрушит её в трещину.",
+      "objective": "Унеси проверенные сведения; при наличии основания попробуй найти обратную запись.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "idols_finish",
+          "label": "Завершить сверку без сдвига камня",
+          "result_text": "Ты записал различие знаков и место доски, оставив тяжёлую плиту на месте.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_SITE_IDOLS"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "hub"
+        },
+        {
+          "id": "idols_hidden_trail",
+          "label": "Подтвердить рисунок резервного листа и поднять деревянную планку",
+          "result_text": "Тонкая доска выдвинулась наружу, не затронув камня. Знаки добровольного ухода заверены отдельно; три строки носильщиков остаются без подписи.",
+          "requirements": [
+            "FLAG_178_TRAIL_CACHE"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_IDOLS",
+            "FLAG_178_IDOLS_SECRET"
+          ],
+          "clues": [
+            "cache_idols"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        },
+        {
+          "id": "idols_hidden_light",
+          "label": "При свете достать заметную деревянную планку",
+          "result_text": "Планка держалась отдельно от плиты. На обратной стороне — две колонки, одна про подтверждённый добровольный уход, другая про отсутствие без подписи.",
+          "requirements": [
+            "FLAG_178_IDOLS_BACK_LIGHT"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_IDOLS",
+            "FLAG_178_IDOLS_SECRET"
+          ],
+          "clues": [
+            "cache_idols"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "stone_entry",
+      "title": "Жертвенный камень",
+      "text": "В углублении камня лежит рыхлый серый порошок. Бурые полосы потекли из ржавой скобы. На ободе читается двойная черта, ниже — обозначение чаши и воды. Ветер гонит порошок к лицу; из двух прежних ступенек одна расколота.",
+      "objective": "Разобраться с чашей, не вдыхая серый порошок.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "stone_copy",
+          "label": "Скопировать знаки с устойчивого края",
+          "result_text": "Ты читаешь надпись без контакта с порошком. Бурая полоса начинается у ржавой скобы, а текст требует чистую воду.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [
+            "bowl_mark"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "stone_mavka"
+        },
+        {
+          "id": "stone_herbalist",
+          "label": "Проверить след скобы и сухого осадка",
+          "result_text": "Знания трав позволили отличить ржавчину от вероятного следа алтарных масел. Чаша не требует крови.",
+          "requirements": [
+            "PROFESSION_HERBALIST"
+          ],
+          "set_flags": [
+            "FLAG_178_STONE_SAFE"
+          ],
+          "clues": [
+            "bowl_mark",
+            "offerings_false"
+          ],
+          "effects": [],
+          "next_scene": "stone_mavka"
+        },
+        {
+          "id": "stone_armor",
+          "label": "Прикрыть дыхание защитной одеждой, не поднимая пыль",
+          "result_text": "Одежда помогла подойти с сухой стороны; текст о воде сохранился. Ты не раздувал осадок.",
+          "requirements": [
+            "EQUIP_ARMOR"
+          ],
+          "set_flags": [
+            "FLAG_178_STONE_SAFE"
+          ],
+          "clues": [
+            "bowl_mark"
+          ],
+          "effects": [],
+          "next_scene": "stone_mavka"
+        },
+        {
+          "id": "stone_blow",
+          "label": "Смахнуть порошок резким выдохом",
+          "result_text": "Пыль поднялась облаком. Губы онемели, а голова стала тяжёлой; надпись наконец видна. Необычный привкус останется до сводки.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_STONE_DUST"
+          ],
+          "clues": [
+            "bowl_mark"
+          ],
+          "effects": [
+            {
+              "type": "poison"
+            },
+            {
+              "type": "delayed",
+              "id": "dust_memory",
+              "at": "ritual",
+              "text": "Серый осадок с одежды вновь вызвал дурноту, когда ты наклонился к сводке.",
+              "flag": "FLAG_178_DUST_WEAK",
+              "stamina": -3
+            }
+          ],
+          "next_scene": "stone_mavka",
+          "warning": "Пыль подозрительно едкая. Возможны отравление и последующее недомогание."
+        }
+      ]
+    },
+    {
+      "id": "stone_mavka",
+      "title": "Голос на краю зрения",
+      "text": "За камнем стоит Мавка; от её движения тень дрожит не в такт свету. — Ещё одну чашу осталось наполнить, — слышится где-то сбоку. Знакомый морок может заставить шагнуть к провалу. Это не Леший. Слова не подтверждают ни одного факта.",
+      "objective": "Не поддаться мороку; уйти с опасной кромки.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "mavka_lookaway",
+          "label": "Отвести взгляд на знак, отойти вдоль камней",
+          "result_text": "Ты сосредоточился на двойной черте, пока голоса не стихли. На камне осталась дата поверки.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -3
+            }
+          ],
+          "next_scene": "stone_record"
+        },
+        {
+          "id": "mavka_ward",
+          "label": "Коснуться надетого оберега и держаться сухой черты",
+          "result_text": "Оберег помог отличить собственное дыхание от голоса. Морок не увлёк тебя вниз.",
+          "requirements": [
+            "EQUIP_WARD"
+          ],
+          "set_flags": [
+            "FLAG_178_MAVKA_RESISTED"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "stone_record"
+        },
+        {
+          "id": "mavka_follow",
+          "label": "Ответить голосу и шагнуть к его источнику",
+          "result_text": "Нога соскользнула в трещину. Ты выбрался, но после шёпота остался неприятный холод и сбилось дыхание.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "minor"
+            },
+            {
+              "type": "curse"
+            },
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "stone_record",
+          "warning": "Морок заманивает к провалу. Возможны рана и проклятие."
+        }
+      ]
+    },
+    {
+      "id": "stone_record",
+      "title": "Раньше первого дыма",
+      "text": "Под чашей сохранилась строка о проверке смены с повторённой датой. Она раньше первой записи о дыме в Схроне. К этому времени часть жителей уже отсутствовала; ни виновник, ни причина Мора из даты не следуют.",
+      "objective": "Сохранить дату и вторую отметку обряда.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "stone_finish",
+          "label": "Переписать дату с надёжной опоры",
+          "result_text": "Ты внёс исходную дату без поздней догадки. Чаша подтверждает вторую часть обряда; путь к остальным участкам свободен.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_SITE_STONE"
+          ],
+          "clues": [
+            "stone_dates"
+          ],
+          "effects": [],
+          "next_scene": "hub"
+        },
+        {
+          "id": "stone_medicine",
+          "label": "Применить противоядие и переписать дату",
+          "result_text": "Противоядие из рюкзака помогло при отравлении, и ты спокойно закончил запись.",
+          "requirements": [
+            "EQUIP_ANTIVENOM",
+            "FLAG_178_STONE_DUST"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_STONE",
+            "FLAG_178_STONE_TREATED"
+          ],
+          "clues": [
+            "stone_dates"
+          ],
+          "effects": [
+            {
+              "type": "medicine",
+              "code": "antivenom"
+            }
+          ],
+          "next_scene": "hub"
+        }
+      ]
+    },
+    {
+      "id": "well_entry",
+      "title": "Заросший колодец",
+      "text": "Старый колодец зарос корнями. Перед кладкой положена трухлявая доска. Она заметно прогибается даже от брошенной щепки. Через щель на сухой стенке видна размеченная перекладина, рядом висит противовес.",
+      "objective": "Добраться до механизма, не ступая на подгнившую доску.",
+      "location": "field",
+      "art": "/assets/042/bg_abandoned_well.webp",
+      "choices": [
+        {
+          "id": "well_wall",
+          "label": "Дойти по твёрдой стороне кладки",
+          "result_text": "Обход длиннее, зато ты остался на камне. Рассмотрев метки, ты видишь привод бадьи.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "well_puzzle"
+        },
+        {
+          "id": "well_tool",
+          "label": "Подпереть край исправным инструментом",
+          "result_text": "Инструмент позволил достать бирку с обозначением плеча, оставаясь на безопасной стороне.",
+          "requirements": [
+            "EQUIP_TOOL"
+          ],
+          "set_flags": [
+            "FLAG_178_WELL_BRACED"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "well_puzzle"
+        },
+        {
+          "id": "well_plank",
+          "label": "Сократить путь по прогибающейся доске",
+          "result_text": "Доска переломилась; ты удержался за кладку, но повредил бок. На краю осталась одна полоска ткани, под ногами трещина.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_WELL_FELL"
+          ],
+          "clues": [],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "medium"
+            },
+            {
+              "type": "gear_damage",
+              "slot": "BODY",
+              "amount": 2
+            },
+            {
+              "type": "delayed",
+              "id": "well_strain",
+              "at": "ritual",
+              "text": "Рана у колодца дала о себе знать при сводке. Пришлось сделать остановку.",
+              "flag": "FLAG_178_WELL_STRAIN",
+              "stamina": -3
+            }
+          ],
+          "next_scene": "well_puzzle",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "well_puzzle",
+      "title": "Короткое плечо",
+      "text": "На схеме одна черта отмечает груз возле оси, длинная — пустую бадью. На перекладине зарубка «сначала закрепить». Крепление пустого плеча свободно. Если тянуть без груза, брус перегнётся к краю.",
+      "objective": "Определи безопасный порядок действий с простым противовесом.",
+      "location": "field",
+      "art": "/assets/042/bg_abandoned_well.webp",
+      "choices": [
+        {
+          "id": "well_balance",
+          "label": "Закрепить груз на коротком плече, затем опустить пустую бадью",
+          "result_text": "Перекладина выровнялась. Из сухой боковой прорези виден значок чистого водозабора.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_WELL_BALANCED"
+          ],
+          "clues": [
+            "well_mechanism",
+            "safe_water"
+          ],
+          "effects": [],
+          "next_scene": "well_record"
+        },
+        {
+          "id": "well_bad_order",
+          "label": "Тянуть бадью, оставив короткое плечо пустым",
+          "result_text": "Перекладина затрещала. Ты отпустил цепь прежде, чем она вырвала крепление, но рука устала. На внутренней стороне заметил инструкцию: груз сначала. Записал безопасное окно воды.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_WELL_WRONG"
+          ],
+          "clues": [
+            "well_false",
+            "well_mechanism",
+            "safe_water"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -4
+            }
+          ],
+          "next_scene": "well_record"
+        },
+        {
+          "id": "well_diagram",
+          "label": "Не двигать ничего, прочесть открытую схему",
+          "result_text": "Тонкая надпись повторяет правило закрепления груза. На рисунке видно безопасное окно водозабора; брать воду необязательно.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [
+            "well_mechanism",
+            "safe_water"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "well_record"
+        }
+      ]
+    },
+    {
+      "id": "well_record",
+      "title": "Не всякая вода годится",
+      "text": "Вода у чистой боковой прорези прозрачнее, чем мутная вода в нижней яме. Схема у чаши требовала именно воды поверки: не нужно пить её. Под колодцем слышно слабое скребущее движение, которое быстро прекращается.",
+      "objective": "Запомни допустимое место водозабора, не рискуя спуском.",
+      "location": "field",
+      "art": "/assets/042/bg_abandoned_well.webp",
+      "choices": [
+        {
+          "id": "well_finish",
+          "label": "Записать, откуда брать воду для поверки",
+          "result_text": "Ты отметил безопасный водозабор, пустое ведро оставил поднятым. Никакой новый предмет не получен.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_SITE_WELL"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "hub"
+        },
+        {
+          "id": "well_light",
+          "label": "Подсветить безопасную прорезь",
+          "result_text": "В луче видна стрелка на знак чаши. Значит, источник действительно служил для поверки, а не бытового питья.",
+          "requirements": [
+            "EQUIP_LIGHT_SOURCE"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_WELL",
+            "FLAG_178_WELL_VERIFIED"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "hub"
+        }
+      ]
+    },
+    {
+      "id": "cache_entry",
+      "title": "Тайник Хранителей",
+      "text": "Между двух камней за сухими корнями — плоская крышка с оттиском старшей смены. На краю есть ещё одна нетронутая риска. Под крышку подведена тонкая скоба; при нажиме её острый край выступает наружу.",
+      "objective": "Проверить знак копии и крепёж тайника.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "cache_side",
+          "label": "Приподнять сухую крышку с отмеченной боковой стороны",
+          "result_text": "Скоба осталась неподвижной, внешний край приподнялся. Под ним виден кожаный свёрток и плоская копия.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "cache_trap"
+        },
+        {
+          "id": "cache_tag",
+          "label": "Использовать оттиск привязи с тропы",
+          "result_text": "Две риски совпали; крышку можно поддержать с ближней стороны. Под ней показалась отдельная бороздка.",
+          "requirements": [
+            "FLAG_178_TRAIL_TAG"
+          ],
+          "set_flags": [
+            "FLAG_178_CACHE_EDGE"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "cache_trap",
+          "hidden": true
+        },
+        {
+          "id": "cache_old_stamp",
+          "label": "Сверить старый тайный оттиск обхода",
+          "result_text": "Ты узнаёшь знак безопасной стороны из прежнего расследования. Крышка поддержана без усилия, открывается узкая бороздка.",
+          "requirements": [
+            "FLAG_178_PRIOR_HIDDEN_STAMP"
+          ],
+          "set_flags": [
+            "FLAG_178_CACHE_EDGE"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "cache_trap",
+          "hidden": true
+        },
+        {
+          "id": "cache_press",
+          "label": "Надавить прямо на блестящую скобу",
+          "result_text": "Скоба выскочила и царапнула кисть. Крышка приподнялась, но зарубка, по которой можно было открыть второй сгиб, измята.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_CACHE_SPRING"
+          ],
+          "clues": [],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "minor"
+            },
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "cache_trap",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "cache_trap",
+      "title": "Под зажимом",
+      "text": "Внутри лежит промасленная копия, свернутая вдоль металлической полосы. Под полосой видна крайняя резьба; потянешь за лист без удержания — кончик сорвётся, а тонкая скоба пройдёт по пальцам. Снаружи уже читается номер смены.",
+      "objective": "Освободить независимую копию или снять её оттиск.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "cache_copy",
+          "label": "Скопировать видимую строку с края",
+          "result_text": "Ты сопоставил номер с прежним распоряжением. Копия надёжно показывает передачу, но не доказывает прибытие старосты.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [
+            "copy_order"
+          ],
+          "effects": [],
+          "next_scene": "cache_record"
+        },
+        {
+          "id": "cache_tool",
+          "label": "Раздвинуть зажим рабочим инструментом, не касаясь края",
+          "result_text": "Лист высвободился целиком; под сгибом сохранилось место дополнительной строки. Номер проверен.",
+          "requirements": [
+            "EQUIP_TOOL"
+          ],
+          "set_flags": [
+            "FLAG_178_CACHE_INTACT"
+          ],
+          "clues": [
+            "copy_order"
+          ],
+          "effects": [],
+          "next_scene": "cache_record"
+        },
+        {
+          "id": "cache_independent",
+          "label": "Проверить две независимые отметки и снять бумажный отпечаток",
+          "result_text": "На второй отметке такой же номер и контрольный рисунок. Поддержав сгиб, ты видишь край ещё одной строки.",
+          "requirements": [
+            "FLAG_178_INDEPENDENT_COPY"
+          ],
+          "set_flags": [
+            "FLAG_178_CACHE_INTACT"
+          ],
+          "clues": [
+            "copy_order"
+          ],
+          "effects": [],
+          "next_scene": "cache_record",
+          "hidden": true
+        },
+        {
+          "id": "cache_rip",
+          "label": "Резко выдрать лист из-под полосы",
+          "result_text": "Край скобы задел руку, а угол бумаги остался под зажимом. Главная строка уцелела, но неизвестные подписи восстановить нельзя.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_CACHE_TORN"
+          ],
+          "clues": [
+            "copy_order"
+          ],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "minor"
+            },
+            {
+              "type": "delayed",
+              "id": "torn_copy",
+              "at": "ritual",
+              "text": "Складка порванного листа закрыла часть пометок. Полная поверка потребует больше времени.",
+              "flag": "FLAG_178_COPY_GAP",
+              "stamina": -2
+            }
+          ],
+          "next_scene": "cache_record",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "cache_record",
+      "title": "Кольцо и пустая графа",
+      "text": "Под копией лежит знакомая форма служебного кольца: излом на краю и мелкая отметка поздней починки. Отпечаток похож на проверенный в Схроне. Рядом — отдельный список с собственноручными знаками добровольного ухода части жителей. Графа трёх носильщиков не заполнена.",
+      "objective": "Внести подтверждённые различия и личную вещь старосты в книгу, не унося ключей.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "cache_finish",
+          "label": "Зарисовать кольцо, сверить добровольные отметки и вернуть свёрток",
+          "result_text": "Кольцо и лист оставлены в защищённом месте; доказательство теперь в личной книге. Часть людей ушла добровольно, судьба остальных по-прежнему неизвестна.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_SITE_CACHE"
+          ],
+          "clues": [
+            "voluntary_departures",
+            "ring"
+          ],
+          "effects": [],
+          "next_scene": "hub"
+        },
+        {
+          "id": "cache_hidden_edge",
+          "label": "Развернуть свободный второй сгиб по бороздке, затем вернуть находку",
+          "result_text": "На внутренней строке инструкция сверять два независимых списка даже без старшего смены. Кольцо, рисунок и добровольные отметки занесены в книгу.",
+          "requirements": [
+            "FLAG_178_CACHE_EDGE"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_CACHE",
+            "FLAG_178_CACHE_SECRET"
+          ],
+          "clues": [
+            "voluntary_departures",
+            "ring",
+            "cache_margin"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        },
+        {
+          "id": "cache_hidden_intact",
+          "label": "Изучить дополнительную строку целого листа",
+          "result_text": "Под сгибом указано, что поверка может продолжаться и без старшего смены. Ты сохранил рисунок кольца и добровольные отметки.",
+          "requirements": [
+            "FLAG_178_CACHE_INTACT"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_CACHE",
+            "FLAG_178_CACHE_SECRET"
+          ],
+          "clues": [
+            "voluntary_departures",
+            "ring",
+            "cache_margin"
+          ],
+          "effects": [],
+          "next_scene": "hub",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "arch_entry",
+      "title": "Корневая арка",
+      "text": "На краю внешнего круга два дерева выломаны поперёк тропы, хотя ветер шёл вдоль неё. У корней видны вмятины, словно кто-то переносил огромный вес перед движением. Под ногой шаткая ветка; дальше лежат останки прежнего искателя, не похожие на свежую находку.",
+      "objective": "Осмотреть следы с устойчивой стороны и не пересекать арку.",
+      "location": "field",
+      "art": "/assets/art157a/28_fallen_forest.webp",
+      "choices": [
+        {
+          "id": "arch_distance",
+          "label": "Остаться на дальнем камне, зарисовать сломанные опоры",
+          "result_text": "Ты перенёс в книгу замеченное положение сломанных деревьев и широких следов. Вперёд не пошёл.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [
+            "tactic_trees",
+            "tactic_foot"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -2
+            }
+          ],
+          "next_scene": "arch_shadow"
+        },
+        {
+          "id": "arch_tracker",
+          "label": "Сопоставить сломанные деревья с тяжёлыми следами",
+          "result_text": "Видно, где существо остановилось перед широким движением и затем снова пошло. Тактика будущего столкновения пока только предположение.",
+          "requirements": [
+            "PROFESSION_TRACKER"
+          ],
+          "set_flags": [
+            "FLAG_178_ARCH_TRACKED"
+          ],
+          "clues": [
+            "tactic_trees",
+            "tactic_foot",
+            "tactic_pause"
+          ],
+          "effects": [],
+          "next_scene": "arch_shadow"
+        },
+        {
+          "id": "arch_light",
+          "label": "Подсветить отпечатки с дальней стороны",
+          "result_text": "Даже не переступая корневой затвор, ты заметил вмятины и промежутки между ними. Далеко слышен глухой стук.",
+          "requirements": [
+            "EQUIP_LIGHT_SOURCE"
+          ],
+          "set_flags": [
+            "FLAG_178_ARCH_TRACKED"
+          ],
+          "clues": [
+            "tactic_trees",
+            "tactic_foot",
+            "tactic_pause"
+          ],
+          "effects": [],
+          "next_scene": "arch_shadow"
+        },
+        {
+          "id": "arch_shortcut",
+          "label": "Подойти по шаткой ветви к ближайшей вмятине",
+          "result_text": "Ветка хрустнула под сапогом. Тебя едва не сбило тяжёлой оглоблей: осталось больное плечо. Следы на камне всё-таки удалось зарисовать.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [
+            "tactic_trees",
+            "tactic_foot"
+          ],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "medium"
+            },
+            {
+              "type": "stamina",
+              "delta": -4
+            }
+          ],
+          "next_scene": "arch_shadow",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "arch_shadow",
+      "title": "Непрошеный сторож",
+      "text": "По внешнему краю кладки скребёт когтями продолговатый пепельный зверь. Ты узнаёшь силуэт пепельного волкодлака из заметок о районе. За корнями, далеко от него, слышится одиночный тяжёлый удар — не следует считать эти звуки одним противником. Нет нужды драться или идти за арку.",
+      "objective": "Избежать встречи с местным хищником, сохранив следы.",
+      "location": "field",
+      "art": "/assets/042/bg_night_thicket.webp",
+      "choices": [
+        {
+          "id": "cinder_wait",
+          "label": "Встать за цельным камнем и дождаться ухода зверя",
+          "result_text": "Зверь скрылся за обломками ликов. Ты сделал несколько шагов по внешнему краю, не потревожив дальнюю тень.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -3
+            }
+          ],
+          "next_scene": "arch_record"
+        },
+        {
+          "id": "cinder_ward",
+          "label": "Не поддаться шёпоту и держать защитный знак у груди",
+          "result_text": "Оберег не превращает тебя в невидимку, но помогает спокойно переждать движение зверя в укрытии.",
+          "requirements": [
+            "EQUIP_WARD"
+          ],
+          "set_flags": [
+            "FLAG_178_CINDER_WARD"
+          ],
+          "clues": [],
+          "effects": [],
+          "next_scene": "arch_record"
+        },
+        {
+          "id": "cinder_weapon",
+          "label": "Показать исправное оружие, не преследуя зверя",
+          "result_text": "Зверь не стал сокращать расстояние, пока ты пятился к опоре. За арку ты не шагнул.",
+          "requirements": [
+            "EQUIP_WEAPON"
+          ],
+          "set_flags": [
+            "FLAG_178_CINDER_AVOIDED"
+          ],
+          "clues": [],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -1
+            }
+          ],
+          "next_scene": "arch_record"
+        },
+        {
+          "id": "cinder_charge",
+          "label": "Рвануть поперёк его пути",
+          "result_text": "Зверь прыгнул сбоку и распорол одежду. Ты отступил под каменный навес; он ушёл по своей тропе. Из дальних корней донёсся ещё один тяжёлый удар.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "heavy"
+            },
+            {
+              "type": "stamina",
+              "delta": -4
+            },
+            {
+              "type": "gear_damage",
+              "slot": "BODY",
+              "amount": 4
+            }
+          ],
+          "next_scene": "arch_record",
+          "warning": "Это опасный выбор. Слабый или раненый герой может не пережить последствия."
+        }
+      ]
+    },
+    {
+      "id": "arch_record",
+      "title": "Записка о дальней дороге",
+      "text": "До арки доносится глухой треск. На наружном камне есть знак поднятой ладони и третья черта. Поздняя табличка предупреждает о Лешем-Костоломе за корневым затвором. На обороте описи назван закрытый нижний ярус Схрона — место служебной поверки знаков. Указывать, что именно там теперь, она не может.",
+      "objective": "Зарисовать последнее действие обряда, назначение нижнего яруса и тактические следы.",
+      "location": "field",
+      "art": "/assets/art157a/28_fallen_forest.webp",
+      "choices": [
+        {
+          "id": "arch_finish",
+          "label": "Записать предупреждение и выйти за внешнюю кромку",
+          "result_text": "В книге появился третий знак, назначение нижнего яруса и наблюдение о паузах между глубокими следами. В затвор ты не входил, бой не начинал.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_SITE_ARCH"
+          ],
+          "clues": [
+            "third_mark",
+            "floor_purpose",
+            "last_warning",
+            "tactic_pause"
+          ],
+          "effects": [],
+          "next_scene": "hub"
+        },
+        {
+          "id": "arch_verify",
+          "label": "Сопоставить старую опись со следами переноса веса",
+          "result_text": "Дальний удар остался за корнями. Ты проверил следы и отметил, что пауза после тяжёлого движения — лишь рабочая гипотеза для будущей встречи.",
+          "requirements": [
+            "FLAG_178_ARCH_TRACKED"
+          ],
+          "set_flags": [
+            "FLAG_178_SITE_ARCH",
+            "FLAG_178_TACTICS_VERIFIED"
+          ],
+          "clues": [
+            "third_mark",
+            "floor_purpose",
+            "last_warning",
+            "tactic_pause"
+          ],
+          "effects": [],
+          "next_scene": "hub"
+        }
+      ]
+    },
+    {
+      "id": "ritual",
+      "title": "Поверка трёх знаков",
+      "text": "Все шесть участков обследованы. На круге знак имён несёт одну черту, у чаши две, у поднятой ладони три. У колодца ты нашёл безопасный водозабор. Нельзя просто довериться сходству символов: старый порядок должен совпасть по всем независимым отметкам. Знаки внешнего круга не отпирают ярусы Схрона. Под чашей пепел, в трещине шевелится едкая пыль. Противный запах усиливается возле сухого углубления.",
+      "objective": "Восстанови порядок поверки, сделай неполную проверку, нарушь порядок сознательно или используй резервную запись.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "ritual_sequence",
+          "label": "Сверить имена, наполнить чашу из чистой прорези, подать знак у арки",
+          "result_text": "После сверки имён в чаше отразились три риски. У поднятой ладони блеснула старая неглубокая надпись; ни одна дверь не сдвинулась.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_RITUAL_CORRECT",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "clues": [
+            "ritual_record"
+          ],
+          "effects": [],
+          "next_scene": "ritual_result"
+        },
+        {
+          "id": "ritual_partial",
+          "label": "Сверить имена и подать знак без воды",
+          "result_text": "На внешнем камне вместо ответной риски появился неровный отсвет. Ты остановился, не повторяя обряд: записать можно только часть реакции. Сухая пыль пошла по ветру.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_RITUAL_PARTIAL",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "clues": [
+            "ritual_record"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -3
+            },
+            {
+              "type": "injury",
+              "severity": "minor"
+            }
+          ],
+          "next_scene": "ritual_result",
+          "warning": "Пропуск воды может поднять пыль. Возможна лёгкая рана."
+        },
+        {
+          "id": "ritual_break",
+          "label": "Начать с арки и разгрести сухой осадок в чаше",
+          "result_text": "Под пеплом зашевелилась едкая пыль. Ты отскочил, но осадок попал на лицо; плечо ударилось о каменный выступ. Порядок нарушен, повторять такой опыт нельзя. Оставшаяся запись позволяет идти дальше.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_RITUAL_BROKEN",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "clues": [
+            "ritual_record"
+          ],
+          "effects": [
+            {
+              "type": "injury",
+              "severity": "heavy"
+            },
+            {
+              "type": "poison"
+            },
+            {
+              "type": "curse"
+            },
+            {
+              "type": "stamina",
+              "delta": -5
+            }
+          ],
+          "next_scene": "ritual_result",
+          "warning": "Осознанное нарушение предупреждения. Едкая пыль, тяжёлая рана, отравление и риск гибели при недостатке здоровья."
+        },
+        {
+          "id": "ritual_bypass",
+          "label": "Сопоставить копии, не проводить обряд",
+          "result_text": "На сопоставленных листах видно, что дубликаты предназначались для продолжения проверки без обряда. Это честный результат, хотя ответная риска на камне осталась непроверенной.",
+          "requirements": [],
+          "set_flags": [
+            "FLAG_178_RITUAL_BYPASS",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "clues": [
+            "ritual_record",
+            "ritual_bypass"
+          ],
+          "effects": [
+            {
+              "type": "stamina",
+              "delta": -3
+            }
+          ],
+          "next_scene": "ritual_result"
+        }
+      ],
+      "variants": [
+        {
+          "flag": "FLAG_178_SORE_ARM",
+          "text": "Боль в руке не даёт долго удерживать сводку. Не забывай о риске новой травмы."
+        },
+        {
+          "flag": "FLAG_178_DUST_WEAK",
+          "text": "От старого осадка всё ещё кружится голова. Уход за припасами не сотрёт записей."
+        },
+        {
+          "flag": "FLAG_178_WELL_STRAIN",
+          "text": "Травма у колодца замедляет работу у круга."
+        },
+        {
+          "flag": "FLAG_178_COPY_GAP",
+          "text": "На месте порванного края нет части пометок. Независимые знаки позволяют обойти пробел."
+        }
+      ]
+    },
+    {
+      "id": "ritual_result",
+      "title": "То, что осталось на камне",
+      "text": "Сводка готова, но окончательный вывод за пределами доступных сведений. Имена на идолах подтверждают записи смены, отдельные подписи подтверждают добровольные уходы, а кольцо связывает опись со старостой. Внешняя поверка не повторяет старого обряда Схрона полностью. Дальше за корневой аркой слышен треск; на самом дальнем участке сегодня не бывать.",
+      "objective": "Подвести проверенный итог исследования, отделив наблюдения от домыслов.",
+      "location": "field",
+      "art": "/assets/042/bg_ancient_sanctum.webp",
+      "choices": [
+        {
+          "id": "result_correct",
+          "label": "Записать подтверждённый отклик и точный порядок",
+          "result_text": "Ты зарисовал ответную риску и отметил, что проверена лишь наружная часть. Эти наблюдения пригодятся в дальнейшей кампании.",
+          "requirements": [
+            "FLAG_178_RITUAL_CORRECT"
+          ],
+          "set_flags": [
+            "FLAG_178_RESULT_OBSERVED"
+          ],
+          "clues": [
+            "shrine_copy"
+          ],
+          "effects": [],
+          "next_scene": "farewell"
+        },
+        {
+          "id": "result_partial",
+          "label": "Отметить неполный опыт и подтвердить документы",
+          "result_text": "Неполный ответ не стал доказательством опасности всего обряда. Копии, даты и подписи сохранили независимую ценность.",
+          "requirements": [
+            "FLAG_178_RITUAL_PARTIAL"
+          ],
+          "set_flags": [
+            "FLAG_178_RESULT_PARTIAL"
+          ],
+          "clues": [
+            "shrine_copy"
+          ],
+          "effects": [],
+          "next_scene": "farewell"
+        },
+        {
+          "id": "result_broken",
+          "label": "Признать опасную ошибку, сохранить проверяемые сведения",
+          "result_text": "В книгу записаны реальные последствия нарушения и только подтверждённые документы. Ты не пытаешься снова вызвать отклик.",
+          "requirements": [
+            "FLAG_178_RITUAL_BROKEN"
+          ],
+          "set_flags": [
+            "FLAG_178_RESULT_BROKEN"
+          ],
+          "clues": [
+            "shrine_copy"
+          ],
+          "effects": [],
+          "next_scene": "farewell"
+        },
+        {
+          "id": "result_bypass",
+          "label": "Составить сводку по двум независимым копиям",
+          "result_text": "Ты честно указал, что сам обряд не проводил. Сведения о передаче распоряжения и добровольных уходах подтверждены.",
+          "requirements": [
+            "FLAG_178_RITUAL_BYPASS"
+          ],
+          "set_flags": [
+            "FLAG_178_RESULT_COPIES"
+          ],
+          "clues": [
+            "shrine_copy"
+          ],
+          "effects": [],
+          "next_scene": "farewell"
+        }
+      ],
+      "variants": [
+        {
+          "flag": "FLAG_178_RITUAL_CORRECT",
+          "text": "Старая риска отозвалась на правильный внешний порядок."
+        },
+        {
+          "flag": "FLAG_178_RITUAL_PARTIAL",
+          "text": "Отклик был неполным: больше из него не следует."
+        },
+        {
+          "flag": "FLAG_178_RITUAL_BROKEN",
+          "text": "Едкий осадок остался предупреждением, а не предметом повторного опыта."
+        },
+        {
+          "flag": "FLAG_178_RITUAL_BYPASS",
+          "text": "Обряд остался непроверенным; твои копии независимо подтверждают документы."
+        }
+      ]
+    },
+    {
+      "id": "farewell",
+      "title": "Не буди то, чего не видишь",
+      "text": "Дальние деревья качнулись, хотя ветер стих. Одного предупреждения о Лешем достаточно, чтобы сегодня не искать его. Возвращаясь, ты ещё раз проверяешь книгу: три тактических наблюдения, факты о назначении нижнего яруса и неизвестность судьбы старосты. В Схрон стоит принести правду, не сказку.",
+      "objective": "Возвращайся к Бориславу с проверенными доказательствами.",
+      "location": "field",
+      "art": "/assets/travel081-private/travel_forest_edge.webp",
+      "choices": [
+        {
+          "id": "return_report",
+          "label": "Вернуться к Бориславу",
+          "result_text": "Ты вышел через знакомую внешнюю кромку. За корнями всё ещё слышен неясный тяжёлый звук. Книга и решения при тебе.",
+          "requirements": [],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "next_scene": "report",
+          "action": "home"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "Имена не должны исчезать",
+      "text": "Борислав не сразу поднимает взгляд от рисунка кольца. — Его. На ремне носил, когда пальцы распухали. — Значит, он был там? — Значит, кольцо было там. Если это не одно и то же, не вписывай второе. Старик пододвигает тебе кружку. В книге есть признаки добровольных уходов, назначение пятого яруса и след за корневой аркой. Ещё нет доказанного ответа о Море, судьбе старосты или личности оставившего подношения.",
+      "objective": "Выбери, как сохранить и передать подтверждённые сведения; будущий путь за арку пока не открывается.",
+      "location": "izba",
+      "art": "/assets/052/day.jpg",
+      "choices": [
+        {
+          "id": "report_protect",
+          "label": "Сохранить имена под защитой, а тактические заметки передать дозору",
+          "result_text": "Борислав убрал копию имён в закрытую папку. Тактические сведения остаются доступными тебе; будущая встреча должна проверить их на деле.",
+          "requirements": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_SITE_IDOLS",
+            "FLAG_178_SITE_STONE",
+            "FLAG_178_SITE_WELL",
+            "FLAG_178_SITE_CACHE",
+            "FLAG_178_SITE_ARCH",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "action": "report",
+          "ending_id": "custodian"
+        },
+        {
+          "id": "report_witness",
+          "label": "Зачитать добровольные отметки, не объявляя судьбу остальных",
+          "result_text": "Ты сообщил о подтверждённых добровольных уходах без перечня неподтверждённых имён. Никого не назначили виновным, а дозор получил выводы о следах.",
+          "requirements": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_SITE_IDOLS",
+            "FLAG_178_SITE_STONE",
+            "FLAG_178_SITE_WELL",
+            "FLAG_178_SITE_CACHE",
+            "FLAG_178_SITE_ARCH",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "action": "report",
+          "ending_id": "witness"
+        },
+        {
+          "id": "report_inquiry",
+          "label": "Сохранить независимую сводку для дальнейшей проверки",
+          "result_text": "Ты оставил две копии, отдельно отметив различие наблюдения и догадки. Борислав кивает: — Удобная вещь правда. Только до неё обычно приходится дольше идти.",
+          "requirements": [
+            "FLAG_178_SITE_TRAIL",
+            "FLAG_178_SITE_IDOLS",
+            "FLAG_178_SITE_STONE",
+            "FLAG_178_SITE_WELL",
+            "FLAG_178_SITE_CACHE",
+            "FLAG_178_SITE_ARCH",
+            "FLAG_178_RITUAL_RESOLVED"
+          ],
+          "set_flags": [],
+          "clues": [],
+          "effects": [],
+          "action": "report",
+          "ending_id": "inquiry"
+        }
+      ],
+      "variants": [
+        {
+          "flag": "FLAG_178_RESULT_OBSERVED",
+          "text": "Ты можешь подтвердить, что наружная поверка дала отклик."
+        },
+        {
+          "flag": "FLAG_178_RESULT_PARTIAL",
+          "text": "Ты называешь опыт неполным; он не доказывает злой умысел Хранителей."
+        },
+        {
+          "flag": "FLAG_178_RESULT_BROKEN",
+          "text": "Ты говоришь об опасной ошибке без оправдания или приукрашивания."
+        },
+        {
+          "flag": "FLAG_178_RESULT_COPIES",
+          "text": "Ты объясняешь, что копии надёжнее неподтверждённого обряда."
+        }
+      ]
+    }
+  ],
+  "clues": {
+    "mission": {
+      "title": "Задача старосты",
+      "text": "Староста переносил опись к Капищу, чтобы проверить возможность восстановления охранного контура. Наша цель — найти независимые копии, а не обвинить его.",
+      "kind": "fact"
+    },
+    "offerings": {
+      "title": "Недавние подношения",
+      "text": "Воск ещё не успел рассыпаться, на сухой щепке нет старого мха. Кто и когда оставил подношение, не установлено.",
+      "kind": "fact"
+    },
+    "recent_tag": {
+      "title": "Свежее служебное клеймо",
+      "text": "На привязи корзины отпечатано поле старшей смены. Оно совпадает с формой из Схрона, но не удостоверяет личность того, кто оставил корзину.",
+      "kind": "fact"
+    },
+    "cache_trail": {
+      "title": "Тайник под корой",
+      "text": "Межевой знак у тропы указывает на место хранения резервного листа; на обороте листа нарисован двойной круг: сначала сверка имён.",
+      "kind": "fact"
+    },
+    "names": {
+      "title": "Имена вместо ликов",
+      "text": "На основании идолов сохранились имена и номера смены. Три строки с номерами носильщиков из прежней книги Схрона перечёркнуты не знаком гибели, а знаком отсутствия при поверке.",
+      "kind": "fact"
+    },
+    "idols_order": {
+      "title": "Порядок чисел",
+      "text": "Одинарная черта стоит у имён, двойная у чаши, тройная у арки. Знаки образуют последовательность проверки, а не три одинаковых команды.",
+      "kind": "fact"
+    },
+    "idols_error": {
+      "title": "Версия: поверка начинается с тройной черты",
+      "text": "Расположенные на круге знаки не делаются датами лишь потому, что стоят рядом. Запасная риска опровергает обратный порядок.",
+      "kind": "hypothesis",
+      "refuted_by": "idols_order"
+    },
+    "cache_idols": {
+      "title": "Скрытая доска имён",
+      "text": "На обороте неприбитой доски есть параллельный столбец: отдельные добровольные уходы заверены собственными отметками, а графа трёх носильщиков оставлена без подписи. Нельзя считать их одним случаем.",
+      "kind": "fact"
+    },
+    "bowl_mark": {
+      "title": "Вторая отметка чаши",
+      "text": "Круглая чаша имеет знак двойной черты. После поверки имён её предписано наполнить чистой водой, не кровью и не горючим маслом.",
+      "kind": "fact"
+    },
+    "offerings_false": {
+      "title": "Версия: кровь требовалась для обряда",
+      "text": "Бурые пятна похожи на кровь, но печная смола и ржавчина оставляют похожий след. Слова на чаше не подтверждают жертвоприношение.",
+      "kind": "hypothesis",
+      "refuted_by": "bowl_mark"
+    },
+    "stone_dates": {
+      "title": "Опись до первого дыма",
+      "text": "Дата сверки чаши и смены стоит раньше первого сообщения о дыме. Это подтверждает, что меры принимались до известного сообщения о Море, но не доказывает его причину.",
+      "kind": "fact"
+    },
+    "well_mechanism": {
+      "title": "Уравновешенная цепь",
+      "text": "Риска на перекладине требует зацепить груз за короткое плечо прежде, чем опустить пустую бадью. Равновесие позволяет брать воду, не касаясь осыпавшейся кладки.",
+      "kind": "fact"
+    },
+    "safe_water": {
+      "title": "Вода для поверки",
+      "text": "На внутренней стенке колодца обозначено чистое водозаборное окно. Именно его вода указана в служебном обряде. Мутные стоки со дна не годятся.",
+      "kind": "fact"
+    },
+    "well_false": {
+      "title": "Версия: тянуть только за бадью",
+      "text": "По рискам видно, что свободное плечо без груза перегружает подгнившую перекладину.",
+      "kind": "hypothesis",
+      "refuted_by": "well_mechanism"
+    },
+    "copy_order": {
+      "title": "Копия распоряжения",
+      "text": "Номер смены и контрольный оттиск совпадают с проверенной записью 177: копии вынести подальше от основного хранилища. Последующее подтверждение приёма отсутствует.",
+      "kind": "fact"
+    },
+    "voluntary_departures": {
+      "title": "Уход по собственной отметке",
+      "text": "Несколько жителей оставили добровольные отметки об уходе ещё до сообщения о Море. В записи нет сведений обо всех исчезнувших; добровольный уход одних не объясняет судьбу остальных.",
+      "kind": "fact"
+    },
+    "ring": {
+      "title": "Личная вещь старосты",
+      "text": "В кожаном свёртке обнаружено старое служебное кольцо с неровностью, соответствующей прежнему оттиску, и личной ремонтной отметкой. В книгу внесён рисунок; кольцо не доказывает, что староста здесь погиб или жив.",
+      "kind": "fact"
+    },
+    "cache_margin": {
+      "title": "Невидимая строка под сгибом",
+      "text": "В полевой копии указано: при утрате наружного журнала сверять два независимых списка. Она предназначалась для продолжения работы даже при исчезновении старшего смены.",
+      "kind": "fact"
+    },
+    "floor_purpose": {
+      "title": "Назначение нижнего яруса",
+      "text": "Старая опись называет пятый ярус закрытым местом поверки охранного контура и хранения контрольных знаков. Она не содержит инструкции для открытия двери, ключа или сведений о текущем состоянии помещения.",
+      "kind": "fact"
+    },
+    "tactic_trees": {
+      "title": "Ломая опоры",
+      "text": "Деревья выломаны поперёк обычной тропы, на земле видны следы перекрытия прохода. При будущей встрече не стой возле непрочной опоры и не рассчитывай на одно укрытие.",
+      "kind": "fact"
+    },
+    "tactic_foot": {
+      "title": "Предвестник тяжёлой атаки",
+      "text": "Глубокие вмятины повторяются перед широким росчерком обломанной ветви: существо сначала переносило вес, затем било по широкой дуге. Это наблюдение следов, не проверенная боевая формула.",
+      "kind": "fact"
+    },
+    "tactic_pause": {
+      "title": "Промежутки между рывками",
+      "text": "Следы широких шагов сменяются короткими неподвижными отпечатками. Вероятно, после тяжёлого усилия есть пауза; будущий бой должен проверить эту гипотезу.",
+      "kind": "hypothesis"
+    },
+    "third_mark": {
+      "title": "Третья отметка арки",
+      "text": "На камне у арки тройная черта стоит у знака поднятой ладони: последний шаг — подать знак после поверки имён и воды. Слова о срыве поверки велят остановиться и сверить копии.",
+      "kind": "fact"
+    },
+    "last_warning": {
+      "title": "Предупреждение дозора",
+      "text": "На обороте поздней таблички обозначен Леший-Костолом. Предупреждение относится к следующему участку дороги за корнями. Ни его судьба, ни доступ к его логову не установлены.",
+      "kind": "fact"
+    },
+    "ritual_record": {
+      "title": "Свидетельство обряда",
+      "text": "До нас дошла служебная проверка внешних межевых знаков. Она подтверждает порядок наблюдения, но не объясняет происхождение Мора и не отпирает подземный ярус.",
+      "kind": "fact"
+    },
+    "ritual_bypass": {
+      "title": "Резервная поверка",
+      "text": "Дубликат проверки позволял Хранителям связать утраченные отметки без проведения обряда. Ни документа о результате старосты, ни доказательства его судьбы нет.",
+      "kind": "fact"
+    },
+    "shrine_copy": {
+      "title": "Независимая запись Капища",
+      "text": "Номера смен, даты и оттиск подтверждают передачу распоряжения; добровольные уходы части жителей — отдельное подтверждённое обстоятельство. Пятый ярус описан как защищённое место поверки, не как доказанный источник Мора. Дальнейший след уходит за корневую арку.",
+      "kind": "fact"
+    }
+  },
+  "required_flags": [
+    "FLAG_178_SITE_TRAIL",
+    "FLAG_178_SITE_IDOLS",
+    "FLAG_178_SITE_STONE",
+    "FLAG_178_SITE_WELL",
+    "FLAG_178_SITE_CACHE",
+    "FLAG_178_SITE_ARCH",
+    "FLAG_178_RITUAL_RESOLVED"
+  ],
+  "required_clues": [
+    "mission",
+    "offerings",
+    "recent_tag",
+    "names",
+    "idols_order",
+    "bowl_mark",
+    "stone_dates",
+    "well_mechanism",
+    "safe_water",
+    "copy_order",
+    "voluntary_departures",
+    "ring",
+    "floor_purpose",
+    "tactic_trees",
+    "tactic_foot",
+    "tactic_pause",
+    "third_mark",
+    "last_warning",
+    "ritual_record",
+    "shrine_copy"
+  ],
+  "hidden_clues": [
+    "cache_trail",
+    "cache_idols",
+    "cache_margin"
+  ],
+  "endings": [
+    {
+      "id": "custodian",
+      "title": "Хранитель забытых имён",
+      "description": "Ты сохранил доказательства, не открывая неподтверждённые личные сведения. Капище подтвердило назначение закрытого места поверки; за корневой аркой предстоит будущая встреча с Лешим-Костоломом. Наблюдения о его следах остаются в книге. Ни ключа, ни доступа в пятый ярус ты сейчас не получил.",
+      "chronicle_text": "Личное исследование Капища завершено: подтверждены отдельные добровольные уходы и назначение нижнего яруса. Избрана защита имён.",
+      "reward": {},
+      "trust": 0
+    },
+    {
+      "id": "witness",
+      "title": "Свидетель до первого дыма",
+      "description": "Ты позволил обсудить проверенные добровольные отметки, не вынося приговора остальным. Копии подтвердили задачу старосты; его судьба неизвестна. Дозорная запись поможет подготовиться к будущей встрече с Лешим-Костоломом; ни ключа, ни доступа в пятый ярус пока нет.",
+      "chronicle_text": "Личное исследование Капища завершено: подтверждённые свидетельства оставлены для обсуждения. Судьба старосты не установлена.",
+      "reward": {},
+      "trust": 0
+    },
+    {
+      "id": "inquiry",
+      "title": "Дорога за корнями",
+      "description": "Ты сохранил независимую сводку с отметками о границах знаний. Документы подтверждают связь Схрона с Хранителями Межи, а след за корневой аркой требует будущей проверки. Ты получил основание для дальнейшего личного расследования, но не ключ и не доступ в пятый ярус.",
+      "chronicle_text": "Личное исследование Капища завершено: независимые копии сверены, дальнейший след отмечен за корневой аркой.",
+      "reward": {},
+      "trust": 0
+    }
+  ],
+  "characters": [
+    {
+      "name": "Борислав",
+      "text": "Узнал форму оттиска старосты, но не выдаёт найденное кольцо за доказательство судьбы человека.",
+      "requires_clue": "ring"
+    },
+    {
+      "name": "Пропавший староста",
+      "text": "Распоряжение подтверждено независимой копией; личная вещь старосты найдена, судьба не подтверждена.",
+      "requires_clue": "copy_order"
+    },
+    {
+      "name": "Леший-Костолом",
+      "text": "Дозорная табличка и следы предупреждают о следующем участке. Личной встречи и боя пока не было.",
+      "requires_clue": "last_warning"
+    }
+  ],
+  "sites": [
+    {
+      "id": "trail",
+      "title": "Тропа подношений",
+      "flag": "FLAG_178_SITE_TRAIL"
+    },
+    {
+      "id": "idols",
+      "title": "Круг расколотых идолов",
+      "flag": "FLAG_178_SITE_IDOLS"
+    },
+    {
+      "id": "stone",
+      "title": "Жертвенный камень",
+      "flag": "FLAG_178_SITE_STONE"
+    },
+    {
+      "id": "well",
+      "title": "Заросший колодец",
+      "flag": "FLAG_178_SITE_WELL"
+    },
+    {
+      "id": "cache",
+      "title": "Тайник Хранителей",
+      "flag": "FLAG_178_SITE_CACHE"
+    },
+    {
+      "id": "arch",
+      "title": "Корневая арка",
+      "flag": "FLAG_178_SITE_ARCH"
+    }
+  ]
+}

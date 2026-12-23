@@ -26,7 +26,7 @@ UP=("up","up2","up3","up4")
 
 @pytest.fixture
 async def pg(test_client,monkeypatch):
-    for k,v in dict(enable_starosta177=True,enable_floor176=True,enable_memory175=True,
+    for k,v in dict(enable_shrine178=False,enable_starosta177=True,enable_floor176=True,enable_memory175=True,
                     enable_floor174=True,enable_floor172=True,enable_grave173=True,
                     enable_coop156=False,enable_coop157=False,enable_gear160=True,
                     enable_preparation166=True,five_sparks153_enabled=True,
