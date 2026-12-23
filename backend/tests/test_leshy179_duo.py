@@ -207,11 +207,18 @@ def test_179d_current_render_kit_is_read_only_and_respects_breakage():
     before = deepcopy(actor)
     initial = coop_battle157.leshy_render_kit179d(actor)
     assert initial["weapon"] and initial["weapon"]["condition"] > 0
+    initial_coat = next(piece for piece in initial["armor"] if piece["slot"] == "BODY")
+    assert initial_coat["code"] == "hide_coat" and initial_coat["condition"] > 0
     assert actor == before
     actor.update(weaponWear=100, armorWear=100)
     worn = deepcopy(actor)
     current = coop_battle157.leshy_render_kit179d(actor)
     assert current["weapon"]["code"] == initial["weapon"]["code"]
     assert current["weapon"]["condition"] == 0
+    broken_coat = next(piece for piece in current["armor"] if piece["slot"] == "BODY")
+    assert broken_coat["code"] == "hide_coat" and broken_coat["condition"] == 0
     assert actor == worn
+    from app.domains.combat import gear_062
+    empty_actor = dict(bare(0), gearKit=gear_062.build_loadout([], gear160=True), weaponWear=0, armorWear=0)
+    assert coop_battle157.leshy_render_kit179d(empty_actor)["armor"] == []
     assert coop_battle157.leshy_render_kit179d(bare(0)) is None

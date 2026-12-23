@@ -1,11 +1,11 @@
 {
   "version": "0.8.29",
   "name": "Леший-Костолом",
-  "status": "candidate_179DR1_visual_review",
+  "status": "candidate_179DR1_coat_visual_review",
   "revision": "0004_bestiary084",
   "requires": "0.8.28+ux.1",
   "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки.",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки. Отдельный модуль hide_coat для обоих героев.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -308,7 +308,18 @@
         "male": 42,
         "female": 35
       },
-      "closed_grips_complete": false
+      "closed_grips_complete": false,
+      "hide_coat": {
+        "webp": 2,
+        "bytes": 195290,
+        "decoded_rgba_bytes": 4325376,
+        "layers": {
+          "male": 21,
+          "female": 15
+        },
+        "exact_positive_body_condition": true,
+        "visual_acceptance_pending": true
+      }
     }
   },
   "ux179": {

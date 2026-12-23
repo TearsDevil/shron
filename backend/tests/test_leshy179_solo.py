@@ -222,3 +222,28 @@ async def test_existing_rare_trait_trigger_once_with_actual_catalogue():
     assert on[traits169.NOTICE] in on["lastEvent"]
     on.update(phaseTurn=2,opening=True); next_=ridge.advance(on,"attack")
     assert next_[traits169.USED]==on[traits169.USED]
+
+
+def test_179r1_current_coat_projection_is_exact_read_only_and_removes_unequipped():
+    """Only canonical equipped BODY coat is eligible for the new visual fit."""
+    from app.domains.combat.appearance_120 import ridge_render_kit
+
+    hero = SimpleNamespace(gender=SimpleNamespace(value="MALE"), appearance={"preset": "preset_m_wanderer_0"})
+    coat = item("hide_coat", "ARMOR", "BODY", 50)
+    state = {"weaponCondition": 0}
+    tracked = lambda items, slot: None
+    before = deepcopy(coat)
+    shown = ridge_render_kit(hero, [coat], state, tracked, bell_model=True)
+    assert [(p["code"], p["slot"], p["condition"]) for p in shown["armor"]] == [("hide_coat", "BODY", 100)]
+    assert coat == before and state == {"weaponCondition": 0}
+    # 160 variants are stored with the same canonical template. Their
+    # custom names do not authorize a separately invented fitted silhouette.
+    coat.genetics = {**coat.genetics, "equipment160": "160_road_coat", "custom_name": "Дорожная куртка"}
+    shown = ridge_render_kit(hero, [coat], state, tracked, bell_model=True)
+    assert shown["armor"][0]["code"] == "hide_coat"
+    assert shown["armor"][0]["name"] == "Дорожная куртка"
+    coat.durability = 0
+    shown = ridge_render_kit(hero, [coat], state, tracked, bell_model=True)
+    assert shown["armor"][0]["condition"] == 0
+    coat.equipped_slot = None
+    assert ridge_render_kit(hero, [coat], state, tracked, bell_model=True)["armor"] == []

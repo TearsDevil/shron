@@ -100,7 +100,7 @@ export default function DuoStage157({session,onArtReady,artLoading=false,onRetry
   const cue=cues[i]?.revision===session.round?cues[i]:h.down||h.defeated?{pose:"defeat" as const,revision:session.round}:
       session.status==="victory"?{pose:"victory" as const,revision:session.round}:undefined;
   return <HeroRig179d key={h.id} model={h.art?.model} preset={h.art?.preset} name={h.name}
-     kit={{weapon:h.renderKit?.weapon,shield:h.renderKit?.shield}} left={composition.heroXs[i]} ground={composition.floor}
+     kit={{weapon:h.renderKit?.weapon,shield:h.renderKit?.shield,armor:h.renderKit?.armor}} left={composition.heroXs[i]} ground={composition.floor}
      height={composition.heroHeight} cue={cue} light={light} facing={composition.heroFacings[i]} target={composition.heroTargets[i]} fallback={fallback}/>;
  }):<div className="duo157-figures">{session.heroes.map((h,i)=><figure hidden={h.retreated||!!(visibleBits&(2<<i))} key={h.id} data-down={h.down||h.defeated}>
  {h.art?.preset&&/^preset_[mf]_[a-z_]+_[0-9]+$/.test(h.art.preset)?<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+h.art.preset.slice(7,-2)+".png")} alt="" onError={e=>e.currentTarget.hidden=true}/>:null}
