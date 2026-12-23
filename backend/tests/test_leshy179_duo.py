@@ -47,6 +47,29 @@ def test_roots_and_coordinated_bark():
     assert "free" not in duo157.action_ids(duo157.initial("bog_wraith",[bare(0),bare(1)]))
 
 
+def test_clues_open_real_team_windows_and_reduce_telegraph_cost():
+    researched=[dict(bare(i),leshyClues=list(rules.CLUES)) for i in range(2)]
+    base=duo157.initial(rules.ID,[bare(0),bare(1)],seed=0)
+    known=duo157.initial(rules.ID,researched,seed=0)
+    a=duo157.turn(base,["distract","attack"])
+    b=duo157.turn(known,["distract","attack"])
+    assert a["enemyHp"]==b["enemyHp"]
+    assert a["intent"]=="leshy_cleave" and b["intent"]=="rest"
+    assert b["supportInsightSpent"] and b["forcedBreath"]
+    b=duo157.turn(b,["defend","attack"])
+    assert b["intent"]=="leshy_cleave" and not b.get("forcedBreath")
+    assert b["heroes"][0]["pauseOpening"] and b["heroes"][1]["pauseOpening"]
+    assert duo157.action_cost(b,0,"cover")<duo157.action_cost(a,0,"cover")
+    # Phase III memory can extend, but not create, the coordinated bark crack.
+    for s in (a,b):
+        s.update(phase=3,intent="rest",enemyHp=65,teamOpening=False)
+    closed=duo157.turn(b,["defend","attack"])
+    assert not closed["heroes"][0]["pauseOpening"]
+    b["teamOpening"]=True
+    opened=duo157.turn(b,["defend","attack"])
+    assert opened["heroes"][1]["pauseOpening"]
+    assert opened["enemyHp"]<closed["enemyHp"]
+
 def test_down_rescue_spends_one_medicine():
     b=duo157.initial(rules.ID,[bare(0,3),bare(1)],seed=1)
     b=duo157.turn(b,["attack","defend"])

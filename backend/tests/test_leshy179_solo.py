@@ -114,24 +114,52 @@ def test_root_grab_escape_two_ways_and_reconnect():
         assert not ridge.advance(moment,"guard")["rooted"]
 
 
-def test_tactical_clues_affect_hints_cost_and_evidence_bonus():
+def test_tactical_clues_change_windows_not_damage_stats():
     base=state(clues=())
     researched=state(clues=(*leshy.CLUES,"unknown"))
     assert researched["leshyClues"]==sorted(leshy.CLUES)
     assert ridge.view(base)["enemy"]["intent"]["tip"]!=ridge.view(researched)["enemy"]["intent"]["tip"]
-    # Support opening and pause evidence both affect the immediate next hit.
+    # Both can read and counter support; only prior observation gives the
+    # one extra breath. The normal planned cycle is not consumed by it.
+    a,b=(ridge.advance(s,"lure") for s in (base,researched))
+    assert a["opening"] and b["opening"] and a["enemyHp"]==b["enemyHp"]
+    assert ridge.view(a)["enemy"]["intent"]["id"]=="leshy_cleave"
+    assert ridge.view(b)["enemy"]["intent"]["id"]=="rest"
+    assert b["supportInsightSpent"] and b["forcedBreath"]
+    b=ridge.advance(json.loads(json.dumps(b)),"guard")
+    assert ridge.view(b)["enemy"]["intent"]["id"]=="leshy_cleave"
+    assert b["phaseTurn"]==a["phaseTurn"] and not b.get("forcedBreath")
+    assert b["opening"]  # remembered pause gives the next window, not raw damage
+    plain,paused=(ridge.advance(state(clues=c,turn=3),"guard") for c in ((),("tactic_pause",)))
+    assert not plain["opening"] and paused["opening"]
     for s in (base,researched):
         s.update(phaseTurn=2,opening=True,openingFrom="leshy_support")
     a,b=(ridge.advance(s,"attack") for s in (base,researched))
-    assert b["enemyHp"]<a["enemyHp"]
+    assert b["enemyHp"]==a["enemyHp"]  # identical weapon/actual window => equal hit
     base.update(phaseTurn=1,opening=False)
     researched.update(phaseTurn=1,opening=False)
     assert ridge.view(base)["enemy"]["intent"]["id"]=="leshy_cleave"
     def action_cost(s):return next(r["cost"] for r in ridge.view(s)["actions"] if r["id"]=="flank")
     assert action_cost(researched)<action_cost(base)
-    assert ridge.advance(base,"attack")["enemyHp"]==base["enemyHp"]  # interrupted
+    assert ridge.advance(base,"attack")["enemyHp"]==base["enemyHp"]
     defended=ridge.advance(researched,"flank")
     assert defended["hp"]==researched["hp"] and defended["opening"]
+    assert not ridge.advance(base,"guard")["opening"]
+    assert ridge.advance(researched,"guard")["opening"]  # timed block with real shield
+    assert not ridge.advance(state(naked=True,turn=1),"guard")["opening"]
+
+
+def test_pattern_blocks_readable_but_not_only_four_rotations():
+    sequences=set()
+    for seed in range(12):
+        whole=[]
+        for phase in (1,2,3):
+            for block in range(3):
+                cycle=[leshy.pattern_intent(seed,phase,t+4*block) for t in range(4)]
+                assert set(cycle)==set(leshy.PHASES[phase-1][1])
+                whole.extend(cycle)
+        sequences.add(tuple(whole))
+    assert len(sequences)==12
 
 
 def test_actual_gear_supply_break_and_shield():

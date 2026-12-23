@@ -143,6 +143,10 @@ def view(state):
         if clue := leshy179.CLUE_PRACTICE.get(intent_id):
             if clue[0] in state.get("leshyClues", ()):
                 tip += " " + clue[1]
+        if intent_id == "rest" and "tactic_pause" in state.get("leshyClues", ()):
+            tip += " Запомненная пауза оставит брешь ещё на следующий ход; учитывай новый замах."
+        if state.get("forcedBreath"):
+            tip += " Лишённый опоры Леший вынужден восстановить равновесие."
         if state["opening"] and not state.get("rooted"):
             tip += " Брешь открыта на этот ход. Не игнорируй встречный замах."
         if state.get("rooted") and not state.get("gearCondition",{}).get("weapon"):
@@ -203,6 +207,10 @@ def advance(state, action, *, bell_visual=None):
         _, _, incoming, counters = leshy179.INTENTS[intent_id]
         # Correct positional responses, not attacks without preparation.
         reaction = action in counters
+        if (intent_id in ("leshy_cleave", "leshy_shatter") and action == "guard"
+                and "tactic_foot" in state.get("leshyClues", ())
+                and state.get("gearKit") and gear.shield_condition(state["gearKit"],state["gearCondition"])):
+            reaction = True  # known direction lets an intact shield create a real opening
         if rooted and action == "heavy":
             reaction = bool(state.get("gearCondition",{}).get("weapon"))
         if rooted:
@@ -242,9 +250,7 @@ def advance(state, action, *, bell_visual=None):
         if attack:
             hit = (6 if action == "attack" else 11) + power
             if state["opening"]:
-                hit += 5 + (3 if "tactic_pause" in state["leshyClues"] else 0)
-                if state["openingFrom"] == "leshy_support" and "tactic_trees" in state["leshyClues"]:
-                    hit += 3
+                hit += 5
             elif intent_id == "rest":
                 hit += 2
             elif intent_id in leshy179.HEAVY_TELLS or intent_id == "leshy_root_grab":
@@ -356,7 +362,19 @@ def advance(state, action, *, bell_visual=None):
                  stamina=max(0, min(state["maxStamina"], state["stamina"] + stamina_delta)),
                  opening=bool(reaction), noise=noise, phaseTurn=state["phaseTurn"] + 1)
     if is_leshy:
-        next_["openingFrom"] = intent_id if reaction else None
+        # No direct clue damage bonus. Prior evidence changes available
+        # counter windows rather than the weapon's power.
+        pause = intent_id == "rest" and "tactic_pause" in state.get("leshyClues", ())
+        if pause:
+            next_["opening"] = True
+        next_["openingFrom"] = intent_id if reaction or pause else None
+        if state.get("forcedBreath"):
+            next_.pop("forcedBreath", None)
+            next_["phaseTurn"] = state["phaseTurn"]
+        if (intent_id == "leshy_support" and reaction and "tactic_trees" in state.get("leshyClues", ())
+                and not state.get("supportInsightSpent")):
+            next_.update(forcedBreath=True, supportInsightSpent=True)
+
         if intent_id == "leshy_root_grab" and not reaction:
             next_.update(rooted=True, rootTurns=0, opening=False)
         elif rooted:
@@ -387,6 +405,8 @@ def advance(state, action, *, bell_visual=None):
         notes = ([f"+{healed} здоровья"] if healed else []) + ([f"Противнику −{hit}"] if hit else []) + ([f"Тебе −{incoming}"] if incoming else []) + (["Есть брешь"] if reaction else [])
         if wear and next_["weaponCondition"] == 0:
             notes.append("Оружие сломано; можно продолжить без него")
+        if is_leshy and next_.get("forcedBreath"):
+            notes.append("Опора подломилась: Леший восстанавливает равновесие")
         if is_leshy and next_.get("rooted") and not rooted:
             notes.append("Корни схватили ноги")
         elif rooted and not next_.get("rooted"):

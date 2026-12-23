@@ -84,6 +84,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
           (cd backend && pytest -q tests/test_leshy179*.py tests/test_ridge_067_battle.py tests/test_duo157_engine.py tests/test_duo159.py tests/test_coop157_orchestration.py tests/test_bestiary084.py tests/test_hunt087.py tests/test_shrine178.py tests/test_campaign171.py)
           python qa/sim_leshy179.py --out "$RUNNER_TEMP/179-balance.md"
+          python qa/sim_leshy179_r1.py --out "$RUNNER_TEMP/179-balance-r1.md"
 
       - name: Compile art-disabled client candidate
         run: |
@@ -104,4 +105,4 @@ jobs:
         if: always()
         with:
           name: leshy-candidate-balance
-          path: ${{ runner.temp }}/179-balance.md
+          path: ${{ runner.temp }}/179-balance*.md

@@ -30,20 +30,38 @@ INTENTS = {
 }
 HEAVY_TELLS = frozenset(("leshy_cleave", "leshy_stomp", "leshy_shatter", "leshy_ravage"))
 CLUE_PRACTICE = {
-    "leshy_support": ("tactic_trees", "Замеченные раньше опоры действительно оставляют уязвимое место."),
+    "leshy_support": ("tactic_trees", "По следам сломанных деревьев: обход или отвлечение опоры заставит его на миг потерять равновесие."),
     "leshy_stomp": ("tactic_trees", "Не полагайся на неподвижную опору: поднимется и земля вокруг неё."),
-    "leshy_cleave": ("tactic_foot", "Предупреждающая вмятина совпадает с прежним наблюдением."),
-    "leshy_shatter": ("tactic_foot", "Перенос веса из наблюдений у арки повторяется перед рывком."),
+    "leshy_cleave": ("tactic_foot", "Как у продавленной земли: вес уже на опорной ноге. Ранний отход требует меньше сил; можно принять удар щитом."),
+    "leshy_shatter": ("tactic_foot", "Вес уже перенесён, как у арки. Ранний отход требует меньше сил; можно принять удар щитом."),
     "leshy_ravage": ("tactic_foot", "Тяжёлая атака снова начинается с переноса веса."),
 }
+
+
+def pattern_intent(seed, phase, turn, *, ledge=False):
+    """Readable deterministic cycles, not a random attack or outcome.
+    Each four-action block contains its phase's three tells and one breath.
+    The initial rotation is retained; later blocks vary order by seed/phase.
+    Seed zero preserves the authored reference order used in legacy tests.
+    """
+    pattern = PHASES[phase-1][1]
+    if seed:
+        block = turn // len(pattern)
+        offset = (seed + int(ledge)) % len(pattern)
+        if phase != 1 or block:
+            order = (0, 1, 2, 3) if (seed + block + phase) % 2 == 0 else (0, 2, 1, 3)
+            offset = (seed + phase * (seed // 4) + block + int(ledge)) % len(pattern)
+            return pattern[order[(offset + turn % len(pattern)) % len(pattern)]]
+        return pattern[(offset + turn) % len(pattern)]
+    return pattern[(turn + int(ledge)) % len(pattern)]
 
 
 def intent(state):
     if state.get("rooted"):
         return "leshy_root_crush"
-    pattern = PHASES[state["phase"]-1][1]
-    offset = (state["seed"] + (state["route"] == "ledge")) % len(pattern)
-    return pattern[(offset + state["phaseTurn"]) % len(pattern)]
+    if state.get("forcedBreath"):
+        return "rest"
+    return pattern_intent(state["seed"], state["phase"], state["phaseTurn"], ledge=state["route"] == "ledge")
 
 
 def clue_set(raw):

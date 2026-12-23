@@ -21,8 +21,9 @@ def leshy_phase(state):
 def leshy_intent(state):
     if any(standing(h) and h.get("rooted") for h in state["heroes"]):
         return "leshy_root_crush"
-    pattern = leshy.PHASES[state["phase"] - 1][1]
-    return pattern[(state["leshySeed"] + state["phaseTurn"]) % len(pattern)]
+    if state.get("forcedBreath"):
+        return "rest"
+    return leshy.pattern_intent(state["leshySeed"], state["phase"], state["phaseTurn"])
 
 
 def action_ids(state):
@@ -86,6 +87,9 @@ def action_cost(state, position, action):
     snap = equipment_condition(hero)
     if state.get("foe") == leshy.ID:
         base = kit["costs"]["attack"] if action == "attack" and snap is not None else LESHY_COST[action]
+        note = leshy.CLUE_PRACTICE.get(state.get("intent"))
+        if action in ("cover", "distract") and note and note[0] == "tactic_foot" and "tactic_foot" in hero.get("leshyClues", ()):
+            base = max(1,base-2)
         return gear.stamina_cost(kit, snap, base) if snap is not None else base
     if snap is not None:
         base = kit["costs"]["attack"] if action == "attack" else COST[action]
@@ -141,7 +145,11 @@ def tactical_hint(state, position):
         if (note := leshy.CLUE_PRACTICE.get(intent)) and note[0] in h.get("leshyClues", ()):
             tip += " " + note[1]
         elif intent == "rest" and "tactic_pause" in h.get("leshyClues", ()):
-            tip += " Наблюдения арки помогут точнее ударить в передышку."
+            tip += " Наблюдения арки позволят сохранить открытую брешь до следующего хода."
+        if state.get("forcedBreath"):
+            tip += " Лишённый опоры Леший восстанавливает равновесие."
+        if h.get("pauseOpening"):
+            tip += " Запомненная передышка оставила окно; новый тяжёлый замах всё ещё опасен."
         return tip
     if state.get("balance159") != 1 or state["status"] != "active":
         return ""
@@ -175,6 +183,7 @@ def turn(state, actions):
     prior_roots = [bool(h.get("rooted")) for h in hs] if is_leshy else [False,False]
     cut_roots = set()
     previous_team_opening = bool(state.get("teamOpening"))
+    was_forced_breath = bool(state.pop("forcedBreath", False)) if is_leshy else False
     if is_leshy:
         state["teamOpening"] = False
         for h in hs:
@@ -348,6 +357,10 @@ def turn(state, actions):
                 if actions[i] != "defend":
                     h.pop(traits169.ARMED,None)
             h["previousGuard"] = actions[i]=="defend" and intent!="rest"
+            h["pauseOpening"] = bool(standing(h) and intent=="rest" and "tactic_pause" in h.get("leshyClues",())
+                                      and (phase!=3 or previous_team_opening))
+            if h["pauseOpening"]:
+                h["opening"] = True
             if h.get(traits169.NOTICE):
                 event("trait", i, i, 0)
     if not state["enemyHp"]:
@@ -368,7 +381,7 @@ def turn(state, actions):
             state["intent"] = boss.next_intent(state, next_phase, previous=intent)
         elif is_leshy:
             next_phase = leshy_phase(state)
-            state["phaseTurn"] += 1
+            state["phaseTurn"] += 0 if was_forced_breath else 1
             if next_phase != phase:
                 state["phaseTurn"] = 0
                 event("phase", "enemy", "enemy", next_phase)
@@ -451,9 +464,6 @@ def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event):
             # Drawing a threatening line away is a risk, not invulnerability.
             # Evidence allows earlier shift from the support / swing.
             after = max(1, after*(2 if planned is not None else 3)//4)
-            evidence = leshy.CLUE_PRACTICE.get(intent)
-            if evidence and evidence[0] in h.get("leshyClues",()):
-                after=max(1,after-2)
             correct = True
         elif cover and not splash:
             after = max(1,after*(2 if snap is not None and gear.shield_condition(kit,snap) else 3)//5)
@@ -488,6 +498,10 @@ def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event):
         hs[1-protector]["opening"] = True
         state["teamOpening"] = True
         event("opening",protector,"enemy",0)
+        if (intent=="leshy_support" and actions[protector]=="distract"
+                and "tactic_trees" in hs[protector].get("leshyClues",())
+                and not state.get("supportInsightSpent")):
+            state.update(forcedBreath=True,supportInsightSpent=True)
 
 
 def _leshy_damage(state,index,actions,prior_open,previous_team_opening,damage,snap):
@@ -501,7 +515,8 @@ def _leshy_damage(state,index,actions,prior_open,previous_team_opening,damage,sn
         # personal defence, keeps damaged roots exposed into the breath.
         # When only one hero remains, the solo opening cadence still works.
         opening = ((intent=="rest" and previous_team_opening)
-                   or (actions[1-index] in {"cover","distract"} and state.get("teamOpening")))
+                   or (actions[1-index] in {"cover","distract"} and state.get("teamOpening"))
+                   or (h.get("pauseOpening") and intent not in leshy.HEAVY_TELLS and intent not in ("rest","leshy_root_grab","leshy_root_crush")))
         closed_bark = not opening
     if not opening:
         # The final stance repels uncoordinated impacts even in a breath
@@ -509,10 +524,6 @@ def _leshy_damage(state,index,actions,prior_open,previous_team_opening,damage,sn
         damage = 1 if closed_bark else max(1,damage//2) if intent != "leshy_support" else max(1,damage*2//3)
     else:
         damage += 3
-        if "tactic_pause" in h.get("leshyClues",()) and intent=="rest":
-            damage+=3
-        if "tactic_trees" in h.get("leshyClues",()) and intent=="leshy_support":
-            damage+=2
     if snap is not None:
         damage=gear.boss_damage166(kit,snap,damage,guarded=not opening)
         damage=traits169.outgoing(h,kit,snap,hit=damage,action="attack",foe=leshy.ID,
