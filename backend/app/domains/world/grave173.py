@@ -43,15 +43,15 @@ def away(raw):
 
 def any_away(raw):
     """One guard for competing native investigation sessions."""
-    from app.domains.world import memory175,starosta177,shrine178
-    return away(raw) or memory175.away(raw) or starosta177.away(raw) or shrine178.away(raw)
+    from app.domains.world import memory175,starosta177,shrine178,leshy179
+    return away(raw) or memory175.away(raw) or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw)
 
 
 def entry(raw):
-    from app.domains.world import hunt087, mire063, ridge067, memory175, starosta177, shrine178
+    from app.domains.world import hunt087, mire063, ridge067, memory175, starosta177, shrine178, leshy179
     if away(raw):
         return {"canOpen":True,"mustResume":True}
-    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175,starosta177,shrine178)):
+    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175,starosta177,shrine178,leshy179)):
         return None
     return {"canOpen":True,"mustResume":False}
 
@@ -116,7 +116,7 @@ def active_scene(s):
     return scenes().get(s.get("checkpoint") if s.get("step") in {"paused","battle"} else s.get("step"))
 
 
-def choice_row(char,s,choice):
+def choice_row(char,s,choice,*,boss=False):
     from app.domains.world import adventure164
     reason=adventure164.requirement(char,s,s,choice)
     out={"id":choice["id"],"label":choice["label"],"enabled":not reason}
@@ -126,7 +126,7 @@ def choice_row(char,s,choice):
         out["note"]=choice["hint"]
     if choice.get("action")=="fight":
         from app.domains.world import life153
-        out["label"]=life153.risk_label(out["label"],"elite")
+        out["label"]=life153.risk_label(out["label"],"boss" if boss else "elite")
         out["warning"]="Опасная схватка. Проверь оружие, щит и припасы; при поражении можно потерять искру."
     if choice.get("warning"):
         out["warning"]=choice["warning"]
@@ -162,7 +162,7 @@ def choices(char,s,items,*,draining=False,chapter=None):
     for choice in scene["choices"]:
         if set(choice.get("exclude_flags",())) & set(s.get("flags",())):
             continue
-        row=choice_row(char,s,choice)
+        row=choice_row(char,s,choice,boss=bool(chapter and chapter.KEY=="leshy179"))
         # A failed hidden condition must not disclose a secret choice.
         if (choice.get("hidden") or choice.get("action")=="report") and not row["enabled"]:
             continue

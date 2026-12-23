@@ -1,11 +1,11 @@
 {
-  "version": "0.8.28",
-  "name": "Капище забытых имён",
-  "status": "release_candidate",
+  "version": "0.8.29",
+  "name": "Леший-Костолом",
+  "status": "candidate_179A_art_pending",
   "revision": "0004_bestiary084",
-  "requires": "0.8.27",
-  "baseline_candidate": "10c1650a44326cc80e57dcc3c937d69a105d6ce7",
-  "changes": "Седьмая глава: личная нелинейная экспедиция Капища, восстановление обряда, документы старосты и улики для будущей встречи.",
+  "requires": "0.8.28",
+  "baseline_candidate": "fb5150be9b1c61066b7b65405207aea8484dfd70",
+  "changes": "Глава VIII: серверная механика канонического босса, графика ожидается. Не выпускать 179A.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -266,6 +266,17 @@
   "shrine178": {
     "feature_flag": "ENABLE_SHRINE178",
     "region": "REG_045_SHATTERED_IDOL_SHRINE",
+    "migration_required": false,
+    "physical_floor5": false,
+    "rune_key_granted": false,
+    "old_raid_unchanged": true
+  },
+  "leshy179": {
+    "feature_flag": "ENABLE_LESHY179",
+    "art_flag": "ENABLE_LESHY179_ART_READY",
+    "default": false,
+    "production_hard_disabled": true,
+    "foe": "leshy_bonebreaker",
     "migration_required": false,
     "physical_floor5": false,
     "rune_key_granted": false,

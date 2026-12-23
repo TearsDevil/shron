@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     enable_peddler168: bool = True
     enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
     enable_floor176: bool = True  # false evacuates from fourth floor without losing shared payment
+    enable_leshy179: bool = False  # 179A candidate, no production battle
+    enable_leshy179_art_ready: bool = False  # 179B must verify accepted rig before activation
     enable_shrine178: bool = True  # flag-off safely returns active seventh-chapter travelers
     enable_starosta177: bool = True  # flag-off safely returns active sixth-chapter travelers
     enable_memory175: bool = True  # personal fifth chapter; flag-off returns travelers safely

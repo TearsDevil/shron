@@ -7,13 +7,13 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {key118,loadProps118,loadWardrobe118,paint118,type Gear118} from "./equipment118";
 import {battleRendererWarmPolicy,loadBattleRenderer} from "./rendererWarmup";
 
-export function RidgeHero126({look,action,sequence,reaction,result,fallback,allowMale=false}:{
- look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;allowMale?:boolean;
+export function RidgeHero126({look,action,sequence,reaction,result,fallback,allowMale=false,impactSequence}:{
+ look:Gear118|null;action?:string;sequence?:number;reaction?:string;result?:string;fallback:ReactNode;allowMale?:boolean;impactSequence?:number;
 }){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
- const latest=useRef({action,sequence,reaction,result});
- latest.current={action,sequence,reaction,result};
+ const latest=useRef({action,sequence,reaction,result,impactSequence});
+ latest.current={action,sequence,reaction,result,impactSequence};
  const [ready,setReady]=useState("");
  const key=!lightweight&&look&&(look.model==="female"||allowMale)?key118(look):"";
  useEffect(()=>{
@@ -56,7 +56,7 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback,allo
    app.stage.addChild(shade,clothing.body,clothing.shield,clothing.weapon,clothing.hand);
    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
    const created=performance.now();
-   let last:number|undefined, began=created-1500, painted=false;
+   let last:number|undefined, lastImpact:number|undefined, impactAt=0,began=created-1500, painted=false;
    app.ticker.maxFPS=30;
    app.ticker.add(()=>{
     if(closed||!root.clientWidth||!root.clientHeight||!isForeground136()||lightCombat138())return;
@@ -64,14 +64,16 @@ export function RidgeHero126({look,action,sequence,reaction,result,fallback,allo
     if(budget.frame(t)){shedCombat138();return;}
     // Only the confirmed command is handed here. A loaded checkpoint starts idle.
     if(last!==c.sequence){last=c.sequence;began=c.sequence!=null?t:created-1500;}
+    if(c.impactSequence!==lastImpact){lastImpact=c.impactSequence;impactAt=t;}
     const age=t-began;
+    const hurtAge=c.impactSequence===undefined?age-240:c.impactSequence===c.sequence?t-impactAt:-1;
     const pose=c.result==="defeat"?"fall":
-     c.reaction==="damage"&&age>240&&age<650?"hurt":
+     c.reaction==="damage"&&hurtAge>=0&&hurtAge<410?"hurt":
      c.action==="attack"||c.action==="heavy"?c.action:
      c.action==="guard"||c.action==="cover"?"guard":
      c.action==="dodge"||c.action==="flank"||c.action==="lure"?"dodge":
      age<575&&["tonic","field_wrap","use"].includes(c.action??"")?(c.reaction==="heal"&&age>175?"heal":"consume"):"idle";
-    const when=pose==="hurt"?age-240:pose==="heal"?age-175:pose==="fall"&&!c.sequence?1500:age;
+    const when=pose==="hurt"?hurtAge:pose==="heal"?age-175:pose==="fall"&&!c.sequence?1500:age;
     const w=root.clientWidth,h=root.clientHeight,k=Math.min(w/506,h/795,1.05);
     const x=w*.29,y=h*(h>=660?.71:.63);
     paint118(clothing,pack,look,props,pose,when,x-450*k,y-591*k,k,reduced.matches);

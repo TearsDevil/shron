@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -17,6 +17,7 @@ CHAPTERS = (
     {"id": "herbalist", "number": 5, "title": "Знахарский чулан"},
     {"id": "starosta", "number": 6, "title": "Тот, кто запер двери"},
     {"id": "shrine", "number": 7, "title": "Капище забытых имён"},
+    {"id": "leshy", "number": 8, "title": "Леший-Костолом"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -323,7 +324,7 @@ def _memory_goal(raw,view,active):
 
 
 def _starosta_goal(raw,view,active):
-    if not active or starosta177.away(raw) or shrine178.away(raw):
+    if not active or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw):
         return active
     rooms=(*_MEMORY_ROOMS,"herbalist_4")
     names=(*_MEMORY_NAMES,"Знахарский чулан")
@@ -672,6 +673,24 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     blocked=facts178.get("blocked") if active178 else (None if complete else "Исследование приостановлено; сведения сохранены.")
                     recap=recap.replace(starosta177.COMPLETION,"Расследование старосты завершено.")
                     recap+=" "+facts178.get("recap","")
+        admitted179=leshy179.eligible(raw)
+        active179=admitted179 and (leshy179.enabled() or leshy179.away(raw))
+        if raw.get(leshy179.KEY) or active179:
+            facts179=leshy179.campaign_facts(raw)
+            if facts179:
+                steps.extend(facts179.get("steps",()))
+                clues.extend(facts179.get("clues",()))
+                decisions.extend(facts179.get("decisions",()))
+                characters.extend(_clue(c["name"],c["text"]) for c in facts179.get("characters",()))
+                if admitted179:
+                    chapter=10
+                    progress=facts179["progress"]
+                    checks=[True]*progress["done"]+[False]*(progress["total"]-progress["done"])
+                    complete=bool(facts179["complete"])
+                    active=_starosta_goal(raw,view,facts179.get("goal")) if active179 and not complete else None
+                    blocked=facts179.get("blocked") if active179 else (None if complete else "Исследование приостановлено; сведения сохранены.")
+                    recap=recap.replace(shrine178.COMPLETION,"Копии доставлены к очагу; след найден.")
+                    recap+=" "+facts179.get("recap","")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):

@@ -12,7 +12,7 @@ export type GraveChoice173={id:string;label:string;note?:string;enabled?:boolean
 export type GraveBattle173={
  hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;
  enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip?:string}};
- player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};
+ player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null;rooted?:boolean|number};
  actions:GraveChoice173[];lastEvent?:string;trait169_notice?:string;round?:number;
 };
 export type Grave173={

@@ -43,7 +43,7 @@ REWARDS = {
 }
 REGIONS = {
     **{foe: "mire" for foe in mire063.VICTORY_LOOT},
-    **{foe: "ridge" for foe in ridge_fight.PROFILES if foe != ridge_fight.BOSS},
+    **{foe: "ridge" for foe in ridge_fight.PROFILES if foe not in {ridge_fight.BOSS, "leshy_bonebreaker"}},
 }
 TRAIL_FINDS = {"mire": ("bog_oak", "Морёный дуб"), "ridge": ("dry_branch", "Сухой сук")}
 assert set(REGIONS) == set(REWARDS) and len(REGIONS) == 9

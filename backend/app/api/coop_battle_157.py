@@ -23,7 +23,7 @@ class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
     sessionId: UUID
     round: Annotated[int, Field(ge=0, le=500)]
-    action: Literal["accept", "decline", "cancel", "attack", "defend", "cover", "distract", "aid", "retreat"]
+    action: Literal["accept", "decline", "cancel", "attack", "defend", "cover", "distract", "aid", "free", "retreat"]
 
 
 @router.get("")

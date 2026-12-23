@@ -1,3 +1,4 @@
+import "./leshy179.css";
 import {SparksHud} from "../sparks153/SparksHud";
 import {useId,useState,type ReactNode} from "react";
 import {GameButton,GameMedallion,GameMeter} from "../ui/GameUi096";
@@ -75,14 +76,14 @@ function BattleMeter100({label,value,max,kind}:{label:string;value:number;max:nu
 type P={
  backdrop:ReactNode;region:string;enemy:{name:string;hp:number;maxHp:number;intent:Intent;hideHP?:boolean};player:Vitals;
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
- phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;
+ notice?:string;statusNotice?:string;phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
  drawerOpen?:boolean;wornGear?:readonly Gear[];hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
 };
-export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,phase,round,opening,details,error,feedback,traitNotice,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
+export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,notice,statusNotice,phase,round,opening,details,error,feedback,traitNotice,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
  const [info,showInfo]=useState(false),id=useId();
- const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage"].includes(enemy.intent.id??"");
- const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard";
+ const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage","leshy_cleave","leshy_sweep","leshy_stomp","leshy_wood_shards","leshy_root_grab","leshy_root_crush","leshy_shatter","leshy_ravage"].includes(enemy.intent.id??"");
+ const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard"||enemy.intent.id==="leshy_support";
  const why=(a:BattleAction098)=>a.reason??(a.enabled===false?(a.cost!=null&&a.cost>player.stamina?"Не хватает сил":"Действие недоступно"):undefined);
  return <section className="battle098" data-battle098="active" data-battle117="live" data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
   <div className="battle098-world" aria-hidden="true"><div className="battle098-ridge-fx" key={pulses?.find(p=>p.side==="enemy")?.id??"no-reaction"} data-hit={pulses?.some(p=>p.side==="enemy"&&p.kind==="damage")||undefined}/>{backdrop}</div>
@@ -99,6 +100,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
     <div><small>{phase??"Намерение"}</small><strong>{enemy.intent.label}</strong></div>
     {opening&&<em>Брешь</em>}
    </div>
+   {notice&&<p className="leshy179-art-note" role="status">{notice}</p>} {statusNotice&&<p className="leshy179-root-note" role="status">{statusNotice}</p>}
   </div>
   {error&&<div className="battle098-error">{error}</div>}
   {info&&<aside id={id} className="battle098-sheet" aria-label="Сведения о бое">

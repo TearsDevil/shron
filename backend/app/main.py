@@ -30,6 +30,7 @@ from app.api.grave_173 import router as grave_173_router
 from app.api.memory_175 import router as memory_175_router
 from app.api.starosta_177 import router as starosta_177_router
 from app.api.shrine_178 import router as shrine_178_router
+from app.api.leshy_179 import router as leshy_179_router
 from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
@@ -44,7 +45,7 @@ from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
-from app.domains.world import mire063, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178
+from app.domains.world import mire063, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -59,6 +60,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158:
         await ready()
     await game_data_manager.reload(trigger="startup")
+    if not leshy179.enabled() and settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await leshy179.evacuate_all(db)
     if not shrine178.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await shrine178.evacuate_all(db)
@@ -98,7 +102,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.28",
+    version="0.8.29",
     lifespan=lifespan,
 )
 
@@ -127,6 +131,7 @@ app.include_router(grave_173_router)
 app.include_router(memory_175_router)
 app.include_router(starosta_177_router)
 app.include_router(shrine_178_router)
+app.include_router(leshy_179_router)
 app.include_router(voices_072_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
@@ -209,6 +214,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "floor176": floor176.enabled(),
         "starosta177": starosta177.enabled(),
         "shrine178": shrine178.enabled(),
+        "leshy179": leshy179.enabled(),
         "grave173": settings.enable_grave173,
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,

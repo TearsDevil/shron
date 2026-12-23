@@ -1,6 +1,6 @@
 """The Ridge's special expedition equipment is not a generic main-hand tool."""
 
-from app.domains.world import grave173, memory175, starosta177, shrine178
+from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179
 from app.models.game import ItemCategory
 from fastapi import HTTPException
 
@@ -76,7 +76,7 @@ def can_convert(char):
     from app.domains.world import hunt087, mire063, ridge067
     raw = char.narrative or {}
     return char.status == CharacterStatus.IDLE and not raw.get("edge") and not any(
-        domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175, starosta177, shrine178))
+        domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175, starosta177, shrine178, leshy179))
 
 
 def convert_at_home(items):

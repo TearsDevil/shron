@@ -35,7 +35,7 @@ class DryRidgeBattleTests(unittest.TestCase):
     def test_distinct_mob_intent_sequences_and_individual_opening(self):
         sequence = set()
         for foe, (_, _, intents) in battle.PROFILES.items():
-            if foe == battle.BOSS:
+            if foe in (battle.BOSS, battle.LESHY):
                 continue
             state = battle.start(foe, hp=90)
             self.assertGreaterEqual(len(set(intents)), 3)

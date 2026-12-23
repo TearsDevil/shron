@@ -7,15 +7,16 @@ import {GameButton,GameMedallion,GameMeter} from "../ui/GameUi096";
 import {TrailContour095,type TrailIconName} from "../ui/TrailIcon095";
 import {commandCoop157,hideCoop157,inviteCoop157,isCoopOpen157,refreshCoop157,reopenCoop157,useCoop157,type CoopAction,type CoopSession,type Hero} from "./session";
 import "./duo.css";
+import "../combat061/leshy179.css";
 
 const Stage=lazy(()=>import("./DuoStage157"));
-const labels:Record<CoopAction,string>={accept:"Принять бой",decline:"Отказаться",cancel:"Отозвать зов",attack:"Удар",defend:"Защита",cover:"Прикрыть",distract:"Отвлечь",aid:"Помочь",retreat:"Отойти"};
+const labels:Record<CoopAction,string>={accept:"Принять бой",decline:"Отказаться",cancel:"Отозвать зов",attack:"Удар",defend:"Защита",cover:"Прикрыть",distract:"Отвлечь",aid:"Помочь",free:"Освободить",retreat:"Отойти"};
 const intents:Record<string,string>={heavy:"Тяжёлый замах",strike:"Быстрый выпад",brace:"Защитная стойка"};
 const endings:Record<CoopSession["status"],string>={active:"",invited:"",victory:"Победа",defeat:"Поражение",retreated:"Отступление",expired:"Бой завершён по таймауту",declined:"Приглашение отклонено",cancelled:"Приглашение отменено"};
 const actionArt:Record<CoopAction,[asset:string,fallback:TrailIconName]>={
  accept:["15_accept","hand"],decline:["16_decline","close"],cancel:["07_back","back"],
  attack:["03_blade","blade"],defend:["16_defence_active","hand"],cover:["01_cover","hand"],
- distract:["07_distract","ear"],aid:["04_bandage","flask"],retreat:["10_retreat_together","back"],
+ distract:["07_distract","ear"],aid:["04_bandage","flask"],free:["03_rescue","hand"],retreat:["10_retreat_together","back"],
 };
 const emblem=(name:string,fallback?:TrailIconName)=> <Art157a name={name} fallback={fallback?<TrailContour095 name={fallback}/>:null}/>;
 
@@ -30,21 +31,23 @@ function DuoStats({hero:h,mine}:{hero:Hero;mine:boolean}){
   {status?<div className="duo157-hero-status">{status}</div>:<>
    <GameMeter label="Здоровье" kind="health" value={h.hp} max={h.maxHp}/>
    <GameMeter label="Силы" kind="energy" value={h.stamina} max={h.maxStamina}/>
+   {h.rooted&&<small className="leshy179-root">Связан корнями</small>}{h.opening&&<small>Открытие для удара</small>}
   </>}
  </div>;
 }
 function DuoIntent({session:s,live}:{session:CoopSession;live:boolean}){
- const boss=s.foe==="story_gatekeeper";
+ const boss=s.foe==="story_gatekeeper"||s.foe==="leshy_bonebreaker";
+ const danger=["heavy","leshy_stomp","leshy_root_crush","leshy_shatter","leshy_ravage","leshy_root_grab"].includes(s.intent);
  const mark=s.status==="victory"?"19_battle_victory":s.status==="defeat"?"20_battle_defeat":
   s.status==="retreated"?"10_retreat_together":!live?undefined:
-  s.intent==="heavy"?"17_enemy_rage":s.intent==="brace"?"16_defence_active":"11_enemy_target";
- return <div className="duo157-intent" data-danger={live&&s.intent==="heavy"||undefined}>
+  danger?"17_enemy_rage":s.intent==="brace"?"16_defence_active":"11_enemy_target";
+ return <div className="duo157-intent" data-danger={live&&danger||undefined}>
   {mark&&<span className="duo157-emblem">{emblem(mark)}</span>}
-  <b>{live?(intents[s.intent]??s.intent):endings[s.status]}</b>
+  <b>{live?(s.intentLabel??intents[s.intent]??s.intent):endings[s.status]}</b>
   {live&&<>
    <span className="duo157-enemy-life" aria-label={`Здоровье противника: ${s.enemyHp} из ${s.enemyMaxHp}`}>{s.enemyHp}/{s.enemyMaxHp}</span>
    <span className="duo157-round" aria-label={`Раунд ${s.round}`}>Р. {s.round}</span>
-   {boss&&<span className="duo157-phase" aria-label={`Фаза босса ${s.phase}`}>{emblem("18_boss_phase")}<span>{["I","II","III"][s.phase-1]??s.phase}</span></span>}
+   {boss&&<span className="duo157-phase" aria-label={s.phaseLabel??`Фаза босса ${s.phase}`} title={s.phaseLabel}>{emblem("18_boss_phase")}<span>{["I","II","III"][s.phase-1]??s.phase}</span></span>}
   </>}
  </div>;
 }
@@ -82,7 +85,7 @@ export function DuoHost157(){
  let prompt:ReactNode=!session.partnerOnline?"Нет связи с напарником.":session.ownReady?"Ход принят. Ждём напарника.":rescue?"Напарника ещё можно спасти.":session.tacticalHint||"Выбери действие.";
  let promptArt=!session.partnerOnline?"23_disconnect":session.ownReady?"21_wait":rescue?"14_rescue_window":undefined;
  if(retreat&&actions.includes("retreat")){prompt=<>Нажми «Отойти» снова. <button type="button" className="duo157-cancel" onClick={()=>setRetreat(false)}>Отмена</button></>;promptArt="10_retreat_together";}
- return <section className="duo157" role="dialog" aria-modal="true" aria-label="Совместный бой" data-coop157-status={session.status}>
+ return <section className="duo157" role="dialog" aria-modal="true" aria-label="Совместный бой" data-coop157-status={session.status} data-leshy179={session.foe==="leshy_bonebreaker"||undefined}>
  <header className="duo157-header"><h2>{session.name}</h2><GameMedallion aria-label="Свернуть" onClick={hideCoop157} icon={emblem("08_close","close")}/></header>
  {pending?<p className="duo157-letter"><span className="duo157-emblem">{emblem("14_invite","hand")}</span>{session.role==="recipient"?"Тебя зовут на помощь.":"Ждём подтверждения напарника."} Поражение может стоить искры.</p>:<>
   <div className="duo157-meters">{session.heroes.map((h,i)=><DuoStats key={h.id} hero={h} mine={i===session.heroIndex}/>)}</div>
@@ -97,7 +100,7 @@ export function DuoHost157(){
  {error&&<div className="duo157-error" role="alert">{error} <GameButton onClick={()=>void refreshCoop157(token,true)}>Сверить бой</GameButton></div>}
  {!!actions.length&&<footer className={live?"duo157-actions":"duo157-letter-actions"} aria-label="Действия в бою">{actions.map(action=>{
   const [asset,fallback]=action==="aid"&&rescue?["03_rescue","hand"] as const:actionArt[action];
-  const label=action==="aid"&&rescue?"Спасти":labels[action];
+  const label=action==="aid"&&rescue?"Спасти":action==="free"&&!other?.rooted?"Вырваться":labels[action];
   const cost=session.costs?.[action];
   return <GameButton data-coop157-action={action} key={action} tone={action==="retreat"||action==="decline"?"danger":"quiet"}
    aria-label={action==="retreat"&&retreat?"Подтвердить отступление":cost!==undefined?label+", силы: "+cost:undefined}

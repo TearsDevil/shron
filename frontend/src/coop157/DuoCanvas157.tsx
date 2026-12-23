@@ -6,6 +6,7 @@ import {acquirePixiLifecycle136} from "../combat061/pixiLifecycle136";
 import {destroyPixiScene139} from "../game/destroyPixiScene139";
 import {subscribeForeground136,isForeground136} from "../lifecycle/foreground136";
 import {buildLiving117,paintLiving117} from "../combat061/living117";
+import {leshyArt179,leshyProfile179,leshyReply179,leshyRate179} from "../combat061/leshy179";
 import {gateRate140,phase140,type GateClip140} from "../combat061/gatekeeper140";
 import {outfit118,loadWardrobe118,loadProps118,paint118} from "../combat061/equipment118";
 import type {CoopSession,Hero} from "./session";
@@ -26,14 +27,15 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
  const lifetime=new AbortController();
  const root=host.current;
  onReady(0);
- if(!root||light||session.status==="invited")return;
+ const leshy=session.foe===leshyProfile179;
+ if(!root||light||session.status==="invited"||leshy&&!leshyArt179)return;
  let dispose=()=>{};
  void (async()=>{
  if(!await awaitCombatForeground138(lifetime.signal))return;
  const p=await loadBattleRenderer();if(closed)return;
  const owned=sceneTextures136(p), load=async(u:string)=>await awaitCombatForeground138(lifetime.signal)?owned.load(u):null;
  dispose=()=>owned.close();
- const foe=session.foe==="story_gatekeeper"?"gatekeeper":"bog_wraith";
+ const foe=leshy?leshyProfile179:session.foe==="story_gatekeeper"?"gatekeeper":"bog_wraith";
  const [pack,actors]=await Promise.all([buildLiving117(p,load,"foe",foe,lifetime.signal),
  Promise.all(current.current.heroes.map(async h=>{
   const look=lookFor(h);if(!look)return null;
@@ -64,14 +66,15 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   previous=s;
   const ms=t-began,w=root.clientWidth,h=root.clientHeight, floor=h*.76;
   const heroScale=Math.min(w/565,h/410,.94), foeScale=Math.min(w/595,h/490,.94);
-  const ev=fresh&&ms<950?s.events??[]:[];
+  const ev=fresh&&ms<(leshy?7000:950)?s.events??[]:[];
   const phase=phase140(s.phase), previousPhase=phase140(consumed.phase);
   const variant=(base:"idle"|"ready"|"incoming"|"heavy"|"guard",n:1|2|3):GateClip140=>
    foe!=="gatekeeper"||n===1?base:`${base}${n}`;
-  const reply=ev.some(e=>e.type==="hurt"&&e.actor==="enemy");
-  const replyClip=variant(consumed.intent==="heavy"?"heavy":"incoming",previousPhase);
-  const replyMs=reply?(pack[replyClip]?.duration??1.4)*1000/gateRate140:0;
-  const mark=(pack[replyClip]?.impact??.73)*1000/gateRate140;
+  const reply=ev.some(e=>(e.type==="hurt"||leshy&&e.type==="root")&&e.actor==="enemy");
+  const replyClip=leshy?leshyReply179(consumed.intent):variant(consumed.intent==="heavy"?"heavy":"incoming",previousPhase);
+  const rate=leshy?leshyRate179:gateRate140;
+  const replyMs=reply?(pack[replyClip]?.duration??1.4)*1000/rate:0;
+  const mark=(pack[replyClip]?.impact??.73)*1000/rate;
   // 157 resolves the enemy's move first, followed by attacks from standing
   // heroes. Animate that already confirmed result; reloaded turns never replay.
   const swingMs=reply?replyMs*.84:0, struck=ev.some(e=>e.type==="damage"&&e.target==="enemy");
@@ -80,12 +83,12 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
    const hero=s.heroes[i];if(!hero)return;
    const layer=layers[i];
    if(hero.retreated){layer.body.visible=layer.shield.visible=layer.weapon.visible=layer.hand.visible=false;return;}
-   const stance=ev.find(e=>e.actor===i&&["attack","defend","aid","cover","distract","retreat"].includes(e.type))?.type;
+   const stance=ev.find(e=>e.actor===i&&["attack","defend","aid","cover","distract","free","retreat"].includes(e.type))?.type;
    const hit=ev.some(e=>e.type==="hurt"&&e.target===i);
    const falling=hero.defeated||hero.down;
    const attacking=stance==="attack"&&ms>=swingMs;
    const pose=falling?(hit&&ms<mark?"idle":"fall"):attacking?"attack":stance==="aid"?"consume":
-     hit&&ms>=mark?"hurt":stance==="defend"||stance==="cover"||stance==="distract"?"guard":"idle";
+     hit&&ms>=mark?"hurt":stance==="defend"||stance==="cover"||stance==="distract"||stance==="free"?"guard":"idle";
    const age=pose==="attack"?Math.max(0,ms-swingMs):(pose==="hurt"||pose==="fall")&&hit?Math.max(0,ms-mark):ms;
    // Layout anchors are the centres of authored sprites, rather than the
    // centre of the 900px atlas coordinates. Keep the first fall in frame.
@@ -95,18 +98,22 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
    paint118(layer,a.wardrobe,a.look,a.props,pose,age,x-heroAnchor*heroScale,y-591*heroScale,heroScale,false);
   });
   const impact=swingMs+150;
+  const transition=leshy&&fresh&&s.phase!==consumed.phase;
+  const stunned=leshy&&ev.some(e=>e.type==="stagger");
   const clip=s.status==="victory"&&(!fresh||ms>=impact)?"fall":
    reply&&ms<replyMs?replyClip:struck&&ms>=impact&&ms<impact+220?"hurt":
-   variant(s.intent==="heavy"?"ready":s.intent==="brace"&&foe==="gatekeeper"?"guard":"idle",phase);
-  const clipMs=fresh&&(clip==="hurt"||clip==="fall")?Math.max(0,ms-impact):ms;
+   transition&&ms>=impact+220&&ms<impact+220+(pack.phase_transition?.duration??1)*1000/rate?"phase_transition":
+   stunned&&ms>=impact+220&&ms<impact+220+(pack.stagger?.duration??1)*1000/rate?"stagger":
+   leshy?(s.intent==="leshy_support"?"guard":s.intent==="rest"?"idle":"telegraph"):variant(s.intent==="heavy"?"ready":s.intent==="brace"&&foe==="gatekeeper"?"guard":"idle",phase);
+  const clipMs=fresh&&(clip==="hurt"||clip==="fall")?Math.max(0,ms-impact):clip==="phase_transition"||clip==="stagger"?Math.max(0,ms-impact-220):ms;
   // Atlas idle centre is around x619 (Gatekeeper) / x580 (Bog Wraith).
   // Their widest attacks and the Gatekeeper's fall fit inside this margin.
-  paintLiving117(enemies,pack,clip,clipMs,w*.73-(foe==="gatekeeper"?618:578)*foeScale,floor-582*foeScale,foeScale,false);
+  paintLiving117(enemies,pack,clip,clipMs,w*.73-(leshy?pack.leshyGround![0]:foe==="gatekeeper"?618:578)*foeScale,floor-(leshy?pack.leshyGround![1]:582)*foeScale,foeScale,false);
   if(!ready){ready=true;onReady(1|actors.reduce((bits,a,i)=>a?bits|(2<<i):bits,0));}
  });
  visibility();
  })().catch(()=>{dispose();dispose=()=>{};if(!closed)onReady(0);});
  return ()=>{closed=true;lifetime.abort();dispose()};
- },[key,light,session.id,session.status==="invited"]);
+ },[key,light,session.foe,session.id,session.status==="invited"]);
  return <div ref={host} className="duo157-canvas" data-coop157-canvas aria-hidden="true"/>;
 }

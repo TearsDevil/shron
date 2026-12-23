@@ -40,9 +40,16 @@ PROFILE_LIST = (
               ridge067.TROPHY if key == ridge_067.BOSS else None, repeatable=False)
       for key, (lore, guide) in _ridge.items()),
 )
-PROFILES = {profile.id: profile for profile in PROFILE_LIST}
+# The new story profile is the very same canonical entity as the old raid.
+# Retain the twelve pre-existing undiscovered slots; do not reveal a new slot
+# on Production before the player actually encounters the approved chapter.
+LESHY = Profile("leshy_bonebreaker", "Леший-Костолом",
+                "Древний хозяин бурелома; он защищает границу, а не охотится ради развлечения.",
+                "Следи за переносом веса, освобождайся от корней и используй окно после тяжёлого удара.",
+                repeatable=False)
+PROFILES = {profile.id: profile for profile in (*PROFILE_LIST, LESHY)}
 assert set(_mire) == set(mire063.VICTORY_LOOT)
-assert set(_ridge) == set(ridge_067.PROFILES)
+assert set(_ridge) == (set(ridge_067.PROFILES) - {LESHY.id})
 
 
 def observe(character, profile_id: str, attempt: dict, *, won: bool = False) -> None:
@@ -119,7 +126,8 @@ def view(observations: dict | None, owned: set[str]) -> dict:
     observed = observations or {}
     hunts = observed.get(HUNT_PROGRESS_KEY) or {}
     # Numeric slots are not game IDs and expose no unrevealed enemy metadata.
-    for index, profile in enumerate(PROFILE_LIST, 1):
+    profiles=(*PROFILE_LIST, LESHY) if (observed.get(LESHY.id) or {}).get("encounters",0) else PROFILE_LIST
+    for index, profile in enumerate(profiles, 1):
         progress = observed.get(profile.id) or {}
         encounters = progress.get("encounters", 0)
         hunt = (hunts.get(profile.id) or {}) if profile.id in HUNT_IDS else {}

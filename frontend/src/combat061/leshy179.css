@@ -1,0 +1,12 @@
+.leshy179-actor{position:absolute;z-index:1;left:72%;top:63%;width:min(68vw,340px);height:auto;transform:translate(-50%,-92%);pointer-events:none}
+.leshy179-actor[hidden]{display:none}
+.leshy179-art-note,.leshy179-root-note{width:fit-content;max-width:100%;margin:0;padding:4px 8px;border-radius:4px;background:#1a1d17ed;color:#f5dc9c;font-size:11px;overflow-wrap:anywhere}
+.leshy179-root-note{color:#ffd2b4;border:1px solid #aa765a}
+.duo157-field>.leshy179-actor{top:var(--duo157-floor);left:73%;width:46%}
+.duo157-field .leshy179-art-note{position:absolute;inset:auto 4px 4px 4px;margin:auto;text-align:center}
+@media(min-height:660px){.leshy179-actor{top:71%}.duo157-field>.leshy179-actor{top:var(--duo157-floor)}}
+.duo157[data-leshy179] .duo157-actions{grid-template-columns:repeat(4,minmax(0,1fr));}
+.duo157[data-leshy179] .duo157-actions button{min-width:0;font-size:10px}
+.duo157[data-leshy179] .duo157-intent b{white-space:normal;overflow-wrap:normal;line-height:1.15;}
+.duo157[data-leshy179] .leshy179-root{color:#efc991;line-height:1;}
+.duo157-field>.leshy179-duo-notice{position:absolute;inset:auto 4px 4px 4px;margin:auto;text-align:center;padding:4px 8px;background:#1a1d17ed;color:#f5dc9c;font-size:11px;border-radius:4px}

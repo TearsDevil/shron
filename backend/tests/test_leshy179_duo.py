@@ -1,0 +1,174 @@
+"""Chapter VIII uses native duo transport, real gear and personal settlement."""
+import asyncio
+
+import pytest
+from sqlalchemy import select, text
+
+from app.core.config import settings
+from app.domains.combat import coop_battle157, duo157, leshy179 as rules
+from app.domains.world import leshy179 as chapter, life153
+from app.models.game import Character, Item
+from app.ws.manager import ws_manager
+from .test_coop156_integration import BackSocket
+from .test_package5_integration import test_client
+from .test_leshy179_http import (
+    candidate_defaults, complete_vii, enable, challenge, get, step, act,
+    material_qty, pg, state_and_items,
+)
+
+
+def bare(i,hp=100):
+    return dict(id=str(i),name=str(i),hp=hp,maxHp=100,stamina=100,maxStamina=100,
+                attack=15,armor=0,damageType="blunt",attackCost=9,aidCharges=1,aidPower=24)
+
+
+def test_roots_and_coordinated_bark():
+    b=duo157.initial(rules.ID,[bare(0),bare(1)],seed=0)
+    b.update(phase=2,enemyHp=130,intent="leshy_root_grab")
+    b=duo157.turn(b,["attack","attack"])
+    bound=next(i for i,h in enumerate(b["heroes"]) if h["rooted"])
+    assert b["intent"]=="leshy_root_crush"
+    assert "free" in duo157.available(b,bound)
+    actions=["defend","defend"]
+    actions[1-bound]="free"
+    b=duo157.turn(b,actions)
+    assert not any(h["rooted"] for h in b["heroes"])
+    assert any(e["type"]=="free" and e["target"]==bound for e in b["events"])
+    b.update(phase=3,enemyHp=65,intent="rest",teamOpening=False)
+    b=duo157.turn(b,["attack","attack"])
+    assert b["enemyHp"]>=63
+    b.update(intent="leshy_sweep")
+    b=duo157.turn(b,["cover","attack"])
+    assert b["teamOpening"]
+    previous_hp=b["enemyHp"]
+    b.update(intent="rest")
+    b=duo157.turn(b,["attack","attack"])
+    assert b["enemyHp"]<previous_hp-2
+    assert "free" not in duo157.action_ids(duo157.initial("bog_wraith",[bare(0),bare(1)]))
+
+
+def test_down_rescue_spends_one_medicine():
+    b=duo157.initial(rules.ID,[bare(0,3),bare(1)],seed=1)
+    b=duo157.turn(b,["attack","defend"])
+    assert b["heroes"][0]["down"]
+    b.update(intent="rest")
+    b=duo157.turn(b,[None,"aid"])
+    assert b["heroes"][0]["hp"]==24 and not b["heroes"][0]["down"]
+    assert b["heroes"][0]["rescued"] and b["heroes"][1]["aidUsed"]==1
+    assert "aid" not in duo157.available(b,1)
+
+
+async def pair(pg,monkeypatch,low=False):
+    c,ss=pg
+    async with ss() as db:
+        if not await db.scalar(text("select to_regclass('public.shron_coop_battle157') IS NOT NULL")):
+            pytest.skip("requires dedicated 179 PostgreSQL schema")
+    hut,a,ha=await complete_vii(c,ss,monkeypatch,prepared=not low,low_hp=low)
+    _,b,hb=await complete_vii(c,ss,monkeypatch)
+    async with ss() as db:
+        hero=await db.get(Character,b); hero.hut_id=hut
+        for item in (await db.scalars(select(Item).where(Item.owner_char_id==b))).all():
+            item.hut_id=hut
+        await db.commit()
+    enable(monkeypatch)
+    await challenge(c,ha);await challenge(c,hb)
+    monkeypatch.setattr(settings,"enable_coop157",True)
+    orig=duo157.initial
+    monkeypatch.setattr(duo157,"initial",lambda foe,heroes,**kw:orig(foe,heroes,**{**kw,"seed":1 if low else 0}))
+    sockets=[(cid,await ws_manager.connect(hut,cid,BackSocket())) for cid in (a,b)]
+    r=await c.post("/coop157/invite",json={"targetId":str(b)},headers=ha)
+    assert r.status_code==200,r.text
+    sid=r.json()["session"]["id"]
+    async def cmd(h,round_no,action):
+        r=await c.post("/coop157/command",headers=h,json={"sessionId":sid,"round":round_no,"action":action})
+        assert r.status_code==200,r.text
+        return r.json()["session"]
+    async def read(h):
+        r=await c.get("/coop157",headers=h);assert r.status_code==200,r.text
+        return r.json()["session"]
+    await cmd(hb,0,"accept")
+    return hut,(a,b),(ha,hb),sockets,sid,cmd,read
+
+
+def tactic(views):
+    legal=[v["canAct"] for v in views]
+    state=views[0]
+    hs=state["heroes"]; result=[None,None]
+    def pick(i,*xs):return next((x for x in xs if x in legal[i]),None)
+    for i in range(2):
+        if "aid" in legal[i] and (hs[1-i]["down"] or hs[1-i]["hp"]<=45):result[i]="aid"
+        elif "free" in legal[i]:result[i]="free"
+    candidates=[i for i in range(2) if legal[i] and result[i] is None]
+    if state["intent"]=="rest":
+        for i in candidates:result[i]=pick(i,"attack","defend")
+    elif len(candidates)==2:
+        i=max(candidates,key=lambda i:(hs[i]["stamina"],hs[i]["hp"],i==state["round"]%2))
+        result[i]=pick(i,"cover","distract","defend") if state["intent"] in {"leshy_sweep","leshy_wood_shards"} else pick(i,"distract","cover","defend")
+        result[1-i]=pick(1-i,"attack","defend")
+    else:
+        for i in candidates:result[i]=pick(i,"defend","attack")
+    return result
+
+
+@pytest.mark.asyncio
+async def test_signed_joint_victory_personal_reports_once(pg,monkeypatch):
+    c,ss=pg
+    hut,ids,headers,sockets,sid,cmd,read=await pair(pg,monkeypatch)
+    loot=[await material_qty(ss,cid,"ancient_heartwood") for cid in ids]
+    try:
+        phases=set()
+        for _ in range(53):
+            views=await asyncio.gather(*(read(h) for h in headers))
+            s=views[0]
+            if s["status"]!="active":break
+            phases.add(s["phase"])
+            assert s["barkDamaged"]==(s["phase"]==3)
+            actions=tactic(views)
+            await asyncio.gather(*(cmd(headers[i],s["round"],a) for i,a in enumerate(actions) if a))
+        assert s["status"]=="victory" and phases=={1,2,3},s
+        assert all(not x["down"] and not x["defeated"] and not x["retreated"] for x in s["heroes"]),s
+        for i,(cid,h) in enumerate(zip(ids,headers)):
+            p=await get(c,h)
+            assert p["step"]=="aftermath" and p["sparks153"]["sparks"]==5
+            assert await material_qty(ss,cid,"ancient_heartwood")==loot[i]
+            p=await step(c,h,p,"preserve")
+            before=p
+            p=await step(c,h,p,"report_protect")
+            assert p["complete"]
+            assert (await act(c,h,before,"report_protect")).status_code==200
+            assert await material_qty(ss,cid,"ancient_heartwood")==loot[i]+2
+            raw,_=await state_and_items(ss,cid)
+            assert chapter.saved(raw)["runeInquiryRight"] and not raw.get("_coopBattle157")
+            if settings.enable_chronicle158:
+                async with ss() as db:
+                    assert await db.scalar(text("SELECT count(*) FROM public.shron_chronicle_entry158 WHERE hut_id=:hut AND source_key=:key"),{"hut":hut,"key":f"boss:{cid}:{rules.ID}"})==1
+        if settings.enable_chronicle158:
+            async with ss() as db:
+                assert await db.scalar(text("SELECT count(*) FROM public.shron_chronicle_entry158 WHERE hut_id=:hut AND source_key=:key"),{"hut":hut,"key":f"victory:{sid}"})==1
+    finally:
+        for cid,socket in sockets:await ws_manager.close_session(hut,cid,socket)
+
+
+@pytest.mark.asyncio
+async def test_signed_defeat_then_timeout_and_no_repeat(pg,monkeypatch):
+    c,ss=pg
+    hut,ids,headers,sockets,sid,cmd,read=await pair(pg,monkeypatch,low=True)
+    try:
+        s=await read(headers[0])
+        await asyncio.gather(cmd(headers[0],s["round"],"attack"),cmd(headers[1],s["round"],"defend"))
+        s=await read(headers[0]);assert s["heroes"][0]["down"],s
+        await cmd(headers[1],s["round"],"defend")
+        s=await read(headers[0]);assert s["heroes"][0]["defeated"],s
+        old_clock=coop_battle157.clock
+        monkeypatch.setattr(coop_battle157,"clock",lambda:old_clock()+120)
+        await read(headers[1])
+        for i,cid in enumerate(ids):
+            raw,_=await state_and_items(ss,cid)
+            assert not raw.get("_coopBattle157")
+            assert life153.public(raw)["sparks"]==(4 if i==0 else 5)
+            assert not chapter.saved(raw).get("guardianVictory")
+        await read(headers[0])
+        raw,_=await state_and_items(ss,ids[0])
+        assert life153.public(raw)["sparks"]==4
+    finally:
+        for cid,socket in sockets:await ws_manager.close_session(hut,cid,socket)
