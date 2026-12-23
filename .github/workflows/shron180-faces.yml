@@ -96,7 +96,7 @@ jobs:
           curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:58448/ready
           export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58448
           SHR180_PROOF="$RUNNER_TEMP/180-fitting" node qa/hero180.browser.mjs
-          SHR180B_PROOF="$RUNNER_TEMP/180-battle" node qa/hero180_battle.browser.mjs
+          SHR180B_PROOF="$RUNNER_TEMP/180-battle" node qa/hero180_battle.browser.mjs || { tail -100 "$RUNNER_TEMP/180.log"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
