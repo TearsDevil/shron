@@ -1,0 +1,106 @@
+{
+  "package": "SHR-ART-070",
+  "schema": 1,
+  "format": "webp",
+  "count": 12,
+  "sourceBytesTotal": 10723069,
+  "bytesTotal": 1996098,
+  "files": [
+    {
+      "key": "070_03_01_PROCESSION",
+      "path": "/assets/070-adventures/070_03_01_PROCESSION.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 195206,
+      "sha256": "4f548620861aac18cd7686f9b9065011a4885464e048aa5b44fbb38f40c6002a"
+    },
+    {
+      "key": "070_03_02_CONTRACT",
+      "path": "/assets/070-adventures/070_03_02_CONTRACT.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 193808,
+      "sha256": "6988890414b3b39463db3ecfbead53438785808100e2fca92e6cb41ad1baa5d7"
+    },
+    {
+      "key": "070_04_01_MERCHANT",
+      "path": "/assets/070-adventures/070_04_01_MERCHANT.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 107914,
+      "sha256": "0dbd5dc939deda249237d9c46116fd5a702673a0f523f57bd6131d81bd70040f"
+    },
+    {
+      "key": "070_04_02_GOODS",
+      "path": "/assets/070-adventures/070_04_02_GOODS.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 181514,
+      "sha256": "d17c50a667e01e682b32b1265596c1dcd4687af3a59f019f555db8a4b2e4dc3d"
+    },
+    {
+      "key": "070_05_01_CAMP",
+      "path": "/assets/070-adventures/070_05_01_CAMP.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 122864,
+      "sha256": "32cddc2ab7b0a5f5f36ed0039b0f3e9e7c32ae5d4aaac15dc10f70f65e1a040c"
+    },
+    {
+      "key": "070_05_02_BOOTS",
+      "path": "/assets/070-adventures/070_05_02_BOOTS.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 110108,
+      "sha256": "daed584a3a10c02ae8779edc4ace9ea9f6aa30d402684ad8bce46924ebe1b43d"
+    },
+    {
+      "key": "070_06_01_APIARY",
+      "path": "/assets/070-adventures/070_06_01_APIARY.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 193340,
+      "sha256": "965d48bf908784102daaf8fa64241633a51980b2f142d1f5ff13524d329762c4"
+    },
+    {
+      "key": "070_06_02_DIARY",
+      "path": "/assets/070-adventures/070_06_02_DIARY.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 138344,
+      "sha256": "56046de64801970731bf69e3516d9eb349c18f8007b0c27e154de01e782adfd1"
+    },
+    {
+      "key": "070_07_01_DOUBLE",
+      "path": "/assets/070-adventures/070_07_01_DOUBLE.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 191006,
+      "sha256": "3c629299ade2842bb74989bd2b71628db2d531f81f552543632a90796e4cf341"
+    },
+    {
+      "key": "070_07_02_MEMORY",
+      "path": "/assets/070-adventures/070_07_02_MEMORY.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 223532,
+      "sha256": "20a835934edf920b5944c14bf2adb5129b102fea56a3fb7a1834306d2c63f085"
+    },
+    {
+      "key": "070_08_01_CROSSROADS",
+      "path": "/assets/070-adventures/070_08_01_CROSSROADS.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 159358,
+      "sha256": "1a562001e9f39f45e73245d9d336228f6317d6aa7aa2304ba4a302021d57b825"
+    },
+    {
+      "key": "070_08_02_EVIDENCE",
+      "path": "/assets/070-adventures/070_08_02_EVIDENCE.webp",
+      "width": 1344,
+      "height": 756,
+      "bytes": 179104,
+      "sha256": "4604fe1e91c643c0c03598a0601879804906f513bfcee71898bb4826b72213d1"
+    }
+  ]
+}

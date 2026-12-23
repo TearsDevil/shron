@@ -1,11 +1,11 @@
 {
-  "version": "0.8.29",
-  "name": "Леший-Костолом",
-  "status": "candidate_179E_wardrobe_visual_review",
+  "version": "0.8.30",
+  "name": "Ожившие предания",
+  "status": "candidate_179F_after_0829",
   "revision": "0004_bestiary084",
-  "requires": "0.8.28+ux.1",
-  "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений.",
+  "requires": "0.8.29",
+  "baseline_candidate": "f026ef2a3454795d7ba205cfc1544aaa2dc1bb0b",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 179F: 12 иллюстраций SHR-ART-070 для шести приключений через 165, без изменения сценариев.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -338,6 +338,14 @@
         "visual_acceptance_pending": true
       }
     }
+  },
+  "art070": {
+    "package": "SHR-ART-070",
+    "webp": 12,
+    "bytes": 1996098,
+    "source_bytes": 10723069,
+    "migration_required": false,
+    "story_changes": false
   },
   "wardrobe179e": {
     "rigged_presets": ["preset_m_wanderer_0", "preset_f_scout_0"],
