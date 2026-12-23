@@ -126,5 +126,6 @@ def choose(raw, edge, stage, action, char=None):
         if gained:
             notice += f" · {mastery.rules['names'][job]} +{gained} опыта"
     from app.domains.world.decision_receipt163 import PROSE
-    edge[PROSE] = (technique["result"] + " " if technique and answer["id"]=="technique132" else "") + "В летописи: " + stage["title"] + "."
+    edge[PROSE] = " ".join(filter(None, (technique["result"] if technique and answer["id"]=="technique132" else "",
+                                                  stage["history"])))
     edge["notice"] = notice

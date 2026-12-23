@@ -11,7 +11,7 @@ export function Goal141({goal,campaign,disabled,onFollow,onDetails,compact=false
  const action=goal&&<button type="button" className="goal141" data-goal141={goal.id} disabled={disabled}
    aria-label={`Текущая цель: ${goal.action}. ${goal.where}. ${goal.why}`} onClick={onFollow}>
    <span className="goal141-sigil"><TravelIcon name={goal.kind==="map"?"map":goal.kind==="bed"?"home":goal.kind==="elder"?"ear":"road"}/></span>
-   <span className="goal141-copy"><small>{goal.where}</small><strong>{goal.action}</strong><em>{goal.why}</em></span>
+   <span className="goal141-copy"><small>{goal.where}</small><strong>{goal.action}</strong>{!campaign&&<em>{goal.why}</em>}</span>
    <span className="goal141-next" aria-hidden="true">›</span>
  </button>;
  if(!campaign||!onDetails)return action??null;

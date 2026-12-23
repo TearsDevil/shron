@@ -30,25 +30,25 @@ export function MapMaterialCard163({item,location,bagQty,close,trade=false,conte
   <article>
    <GameHeading title={item.name} eyebrow={(context==="community"?"Вклад · ":trade?"Для обмена · ":"Находки · ")+location} className="world163-material-heading"
       art={<Goods code={item.code} name={item.name} rarity={held[0]?.display_rarity??held[0]?.rarity}/>} >
-      <GameMedallion autoFocus aria-label="Закрыть сведения о материале" icon={<TravelIcon name="close"/>} onClick={close}/>
+      <GameMedallion autoFocus aria-label={context==="community"?"Назад к общине":trade?"Назад к лавке":"Закрыть сведения о материале"} icon={<TravelIcon name="close"/>} onClick={close}/>
    </GameHeading>
-   <p className="world163-material-role">{held.some(i=>i.category==="RESOURCE")||uses.recipes.length||uses.repair?"Ремесленный материал":held.some(i=>i.category==="QUEST")?"Находка в рюкзаке":"Возможная находка"}</p>
-   <p className="world163-material-rarity" data-map-resource-rarity163>{rarity.length?"Редкость в рюкзаке: "+rarity.map(r=>rarityLabel160(r)).join(" · "):"Редкость находки пока неизвестна."}</p>
+   <p className="world163-material-role">{held.some(i=>i.category==="RESOURCE")||uses.recipes.length||uses.repair?"Ремесленный материал":held.some(i=>i.category==="QUEST")?"Находка в рюкзаке":"Возможная находка"} <span className="world163-material-rarity" data-map-resource-rarity163> · {rarity.length?"Редкость в рюкзаке: "+rarity.map(r=>rarityLabel160(r)).join(" · "):"Редкость пока неизвестна"}</span></p>
    <section aria-label="Запас материала" className="world163-stock">
     <strong>В рюкзаке</strong><b data-map-resource-amount163>{quantity}</b>
     {bagQty!==undefined&&<><strong>Добыча этого похода</strong><b>{bagQty}</b></>}
    </section>
-   {!trade&&!context&&<p className="world163-caution">Возможная находка здесь — не гарантированная награда.</p>}
+   {!trade&&!context&&<p className="world163-caution">Добыча не гарантирована.</p>}
    <section className="world163-material-use" aria-label="Применение в ремесле">
     <h3>Где пригодится</h3>
     {status==="loading"||status==="idle"?<p role="status">Листаем книгу рецептов…</p>:
      status==="error"?<><p>Книга рецептов не загрузилась.</p><GameButton type="button" onClick={()=>void load(true)}>Повторить</GameButton></>:
-     <>{uses.recipes.length>0?<ul>{uses.recipes.map(row=><li key={row.name}><span>{row.name}</span><b>×{row.quantity}</b></li>)}</ul>:
+     <>{uses.recipes.length>0?<ul>{uses.recipes.slice(0,2).map(row=><li key={row.name}><span>{row.name}</span><b>×{row.quantity}</b></li>)}</ul>:
        <p>В известных рецептах пока не отмечен.</p>}
+      {uses.recipes.length>2&&<details className="world179ux-recipes"><summary>Ещё рецептов: {uses.recipes.length-2}</summary><ul>{uses.recipes.slice(2).map(row=><li key={row.name}><span>{row.name}</span><b>×{row.quantity}</b></li>)}</ul></details>}
       {uses.repair&&<p>Применяется для починки снаряжения.</p>}</>}
    </section>
    <MaterialSource160 code={item.code} initiallyOpen/>
-   <GameButton className="world163-material-back" type="button" onClick={close}>{context==="community"?"Назад к общине":trade?"Назад к лавке":"Назад к местности"}</GameButton>
+
   </article>
  </dialog>;
 }

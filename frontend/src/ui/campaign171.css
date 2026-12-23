@@ -84,3 +84,9 @@
 .campaign171-book .evidence175-label[data-evidence175-kind=memory]{color:#725280}
 .campaign171-book .evidence175-label[data-refuted175=true]{color:#8f392d;text-decoration:none}
 .evidence175-refutation{font-size:.92em;font-style:italic;overflow-wrap:break-word}
+
+/* Fold past notes, leave the current task and warning immediately visible. */
+.campaign171-book .campaign179ux-notes{margin:2px 0;border-bottom:1px dotted #a58251}
+.campaign171-book .campaign179ux-notes>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:#674419;font:700 15px/1.22 var(--campaign171-title)}
+.campaign171-book .campaign179ux-notes>summary::after{content:"";width:8px;height:8px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-inline-start:auto;flex:none}
+.campaign171-book .campaign179ux-notes[open]>summary::after{transform:rotate(225deg)}

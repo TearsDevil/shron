@@ -107,7 +107,7 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
     <div className="peddler168-detail-head">{actualCategory==="RESOURCE"?<GameButton className="peddler168-item-info" aria-label={"Применение и источники: "+offer.name} onClick={()=>showSource(selected)}><Goods code={selected} artCode={art} variant={selected} name={offer.name} rarity={rarity}/></GameButton>:<Goods code={selected} artCode={art} variant={selected} name={offer.name} rarity={rarity}/>}
      <div><GameRarity code={rarity}/><small>{offer.region?regionNames[offer.region]:"Схрон"} · {groups.find(([id])=>id===fallbackKind(offer))?.[1]}</small><b>Осталось: {offer.stock}</b></div></div>
     {meta?.description||offer.description?<p>{meta?.description??offer.description}</p>:null}
-    {meta?.purpose||offer.purpose||note?<p className="peddler168-purpose">{meta?.purpose??offer.purpose??note}</p>:null}
+    {(meta?.purpose??offer.purpose??(!meta?.description&&!offer.description?note:undefined))&&<p className="peddler168-purpose">{meta?.purpose??offer.purpose??note}</p>}
     {meta?.slot&&<RecipeComparison160 productLabel="В лавке" stats={meta.stats??{}} slot={meta.slot} items={me.inventory} wornStats={book?.worn_stats161}
       product={{name:offer.name,art,variant:selected,rarity,durability:meta.durability,trait169:meta.trait169}}/>}
     <section className="peddler168-price" aria-label="Цена обмена">

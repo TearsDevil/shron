@@ -65,3 +65,14 @@
 @media(prefers-reduced-motion:reduce){.return094 .return-loot li{animation:none}}
 .return094 .return-trail small{display:flex;flex-wrap:wrap;column-gap:9px;row-gap:2px}
 .return094 .return-costs{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+
+/* Return receipt: leave room for the authored result on short iPhone screens. */
+.return094 .return-heading{min-height:clamp(100px,20dvh,168px)}
+.return094 .return-trail .trail157a-art,.return094 .return-trail svg{width:24px;height:24px;flex:none}
+.return094 .return-trail b{font-size:.84rem;overflow-wrap:normal;word-break:normal}
+.return094 .return-delayed p{font-size:.92rem;line-height:1.4;margin:.3rem 0}
+.return094 .return-trait{max-width:100%;font-size:.8rem;line-height:1.35}
+.return094 .return-trait summary{min-height:44px;display:grid;place-items:center;cursor:pointer}
+.return094 .return-actions{grid-template-columns:1fr 1fr}
+.return094 .return-actions button:first-child{background:#26291c}
+.return094 .return-actions button:last-child{background:linear-gradient(#564224,#362b1a)}

@@ -18,6 +18,8 @@ const craftArt = new Set(["marsh_boots"]);
 // Opt-in local previews only. No private source bytes in the repository.
 const ridge078 = new Set(["ridge_slate","ridge_trail_marker","ridge_wind_cloak","ridge_signal_mallet","ridge_watch_felt","ridge_bell_bronze"]);
 const privateRidge078 = import.meta.env.VITE_RIDGE078_PRIVATE_ICONS==="1";
+const huntArt088 = new Set(["hunt_trophy_wolf_pelt","hunt_trophy_leech_gland","hunt_trophy_bell_raven_feather","hunt_trophy_hunter_bone_hook","hunt_trophy_mavka_wreath","hunt_trophy_guard_shard","hunt_trophy_frost_heart","hunt_trophy_watch_badge"]);
+const huntArtEnabled = import.meta.env.VITE_SHRON_HUNT088_ART==="1";
 const fieldIcons = new Set(["rags","marsh_slime","marsh_crusher","ember_brand","riddle_night_ward"]);
 export function readable(text:string){
   return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi,code=>translations[code]||"находка")
@@ -58,7 +60,7 @@ export function Goods({code,name,rarity,artCode,variant,defer=false}:{code:strin
     craftArt.has(key)?"/assets/043/"+key+".webp":
     fieldIcons.has(key)?"/assets/0519/"+key+".svg":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
-  const privateSrc=privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":null;
+  const privateSrc=privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":huntArtEnabled&&huntArt088.has(key)?"/assets/hunt088-private/"+key+".webp":null;
   const src=(privateSrc??fallback)?contentAsset147((privateSrc??fallback)!):null;
   return <span className="goods" title={[label,rarityLabel160(level)].filter(Boolean).join(" · ")}>
     {variantSrc?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>

@@ -134,3 +134,6 @@
 .chest096 .chest096-bulk b{color:#ffe0a6}
 .chest096 .ui096-confirm{max-height:min(65dvh,520px);overflow:auto}
 .chest096 .ui096-confirm p{overflow-wrap:anywhere}
+
+.chest179ux-selection{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chest096-collection summary{min-height:44px;display:flex;align-items:center;font:700 14px/1.2 Georgia,serif;cursor:pointer}

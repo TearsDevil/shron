@@ -101,7 +101,7 @@ export const BagModal: React.FC = () => {
     askConfirm(null);select(null);
   }
   function fold(){
-    reset();if(selectionSource.current?.isConnected)selectionSource.current.focus({preventScroll:true});
+    reset();if(selectionSource.current?.isConnected)selectionSource.current.focus({preventScroll:false});
   }
   async function perform(action:()=>Promise<void>){
     if(pending.current)return;
@@ -114,7 +114,7 @@ export const BagModal: React.FC = () => {
     className="carry treasures074 inv080 inv080-carry ui096-inventory" data-inventory-art={inventoryTheme}
     data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
     {close=><div className="birch-card">
-      <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" предметов"}
+      <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" шт."}
         className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
         <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
       </GameHeading>
@@ -176,7 +176,7 @@ export const BagModal: React.FC = () => {
           <GameMeter label="Прочность" value={item.durability} max={item.max_durability}/><small>Качество <b>{item.quality_score}</b></small>
         </div>}
         <TraitCard169 item={item}/>
-        <ItemInfo item={item} items={items}/>
+        {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}
         {!!item.genetics.perks?.length&&<div className="ui096-perks">
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
         </div>}

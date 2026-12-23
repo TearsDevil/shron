@@ -1,0 +1,108 @@
+name: Living stories and clean UI
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signed-ux:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/179ux-clean-stories'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      ENABLE_CHRONICLE158: 'true'
+      ENABLE_NEEDS170: 'true'
+      ENABLE_MEMORY175: 'true'
+      ENABLE_FLOOR176: 'true'
+      ENABLE_STAROSTA177: 'true'
+      ENABLE_SHRINE178: 'true'
+      ENABLE_FLOOR174: 'true'
+      ENABLE_FLOOR172: 'true'
+      ENABLE_GRAVE173: 'true'
+      FIVE_SPARKS153_ENABLED: 'true'
+      LEGACY155_ENABLED: 'true'
+      ENABLE_GEAR160: 'true'
+      ENABLE_EQUIPMENT160: 'true'
+      ENABLE_COOP156: 'true'
+      ENABLE_COOP157: 'true'
+      ENABLE_VOICES072: 'true'
+      ENABLE_VOICES072_LIVE: 'false'
+      ENABLE_MIRE063_LIVE: 'false'
+      ENABLE_RIDGE067_LIVE: 'false'
+      RIDGE067_MODE: 'on'
+      ENABLE_ADVENTURE164: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      VITE_WORLD078_PRIVATE_ART: '1'
+      VITE_INVENTORY080_PRIVATE_ART: '1'
+      VITE_RIDGE078_PRIVATE_ICONS: '1'
+      VITE_TRAVEL081_PRIVATE_ART: '1'
+      VITE_SHRON_VOICES072: '1'
+      VITE_SHRON_BESTIARY084_ART: '1'
+      VITE_SHRON_HUNT088_ART: '1'
+      VITE_SHRON_MAVKA119: '1'
+      VITE_SHRON_LEECH121: '1'
+      VITE_SHRON_HUNTER127: '1'
+      VITE_SHRON_WOLF133: '1'
+      VITE_SHRON_BORDER134: '1'
+      VITE_SHRON_GATEKEEPER140: '1'
+      VITE_SHRON_BELLRINGER151: '1'
+      VITE_SHRON_ART102: '1'
+      VITE_SHRON_SHISHIGA154: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Release and catalogue contracts
+        run: |
+          python qa/release_contract085.py
+          python qa/validate_179ux_coverage.py
+          python qa/validate_stories164.py
+          python qa/art158_contract.py
+          python qa/art162_contract.py
+      - name: Isolated travel, dialogue, and receipt regressions
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+          (cd backend && pytest -q tests/test_survival_042.py tests/test_decision_receipt163.py tests/test_outcome179ux.py tests/test_voices072.py tests/test_expeditions045.py tests/test_map163.py tests/test_mire146.py tests/test_campaign171.py)
+      - name: Build current mobile client
+        run: |
+          (cd frontend && npm ci && npx tsc --noEmit && npm run build)
+          npm install --no-save playwright-core
+      - name: Five signed mobile sizes and actual choice receipts
+        run: |
+          python -m uvicorn ux179_app:app --host 127.0.0.1 --port 58482 >"$RUNNER_TEMP/179ux.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:58482/ready
+          export CHROME="$(command -v google-chrome)" SHR179UX_PROOF="$RUNNER_TEMP/shr179ux" SHR179UX_PORT=58482
+          node qa/ux179.browser.mjs || { tail -100 "$RUNNER_TEMP/179ux.log"; exit 1; }
+          node qa/ux179_floors.browser.mjs || { tail -100 "$RUNNER_TEMP/179ux.log"; exit 1; }
+          node qa/ux179_reopen.browser.mjs || { tail -100 "$RUNNER_TEMP/179ux.log"; exit 1; }
+          SHRON_VOICES_SCENARIO=warning SHRON_VOICES_ORIGIN=http://127.0.0.1:58482 SHRON_VOICES_SHOTS="$RUNNER_TEMP/shr179ux" node qa/voices072_mobile.mjs || { tail -100 "$RUNNER_TEMP/179ux.log"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-mobile-179ux
+          path: ${{ runner.temp }}/shr179ux

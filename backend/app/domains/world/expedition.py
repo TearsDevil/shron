@@ -228,14 +228,16 @@ def destinations(raw, edge):
 
 def start(raw, edge, code, items):
     from app.domains.combat import traits169
-    if traits169.FLAG not in edge:
-        traits169.pin_journey(edge,items)
     pairs = {f"road:{r}:{f}": (r,f) for r in range(len(regions)) for f in range(len(formats))}
     core.check(code in pairs, "Маршрут не найден")
     n,f = pairs[code]
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
     core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
+    # Pin only after admission: rejected route requests must not mutate the
+    # prospective edge. Accepted journeys keep the identical trait snapshot.
+    if traits169.FLAG not in edge:
+        traits169.pin_journey(edge,items)
     edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True, mire146=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     if adventure164.enabled():
@@ -361,13 +363,13 @@ async def use(db, char, raw, edge, items, action):
         await spend(db,items,Counter(dry_branch=1),edge=edge)
         edge["camps"] += 1
         char.stamina = min(char.max_stamina,char.stamina+round(25*(1+saga.bonus(raw,regions[edge["region"]]["id"],"camp"))))
-        edge["notice"] = "Передышка у костра"
+        edge["notice"] = "Огонёк занялся на сухой ветке. У костра удалось перевести дух."
     elif action == "mend":
         piece = next((i for i in items if i.equipped_slot and i.durability < i.max_durability),None)
         core.check(piece is not None, "Починка не нужна")
         await spend(db,items,Counter(iron_strip=1),edge=edge)
         piece.durability = min(piece.max_durability,piece.durability+8)
-        edge["notice"] = "Снаряжение подлатано"
+        edge["notice"] = "Железная полоска пришлась к месту. Подлатанное снаряжение ещё послужит."
     else:
         item = next((i for i in items if "use:"+str(i.id)==action and i.category==ItemCategory.CONSUMABLE
                      and i.quantity==1 and i.template_code in supplies),None)
@@ -390,7 +392,13 @@ async def use(db, char, raw, edge, items, action):
         items.remove(item)
         core.journey_spend(edge, code, 1)
         await db.delete(item)
-        edge["notice"] = supplies[code]
+        edge["notice"] = {
+            "antivenom": "Горькое противоядие обожгло язык, зато отрава отступила.",
+            "field_wrap": "Ты затянул повязку и перевёл дыхание.",
+            "tonic": "Глоток настоя оказался горше воспоминаний. Стало легче.",
+            "trail_ration": "Ты наскоро подкрепился пайком и восстановил силы.",
+            "dried_catch": "Вяленая рыба не обрадовала зубы, зато вернула силы.",
+        }[code]
     if action != "camp":
         edge["noticeWithinEvent153"] = True
 
@@ -412,7 +420,8 @@ async def resolve(db,char,raw,edge,items,action):
     if event["id"] in saga.scenes:
         note=saga.apply(raw,event,choice,outcome)
         notes.append(note)
-        prose.append(note)
+        if outcome.get("ending_id"):
+            prose.append(note)
         record(char,note,outcome)
     elif event["id"] in SCENES_122:
         record(char,event["title"],outcome)
@@ -486,7 +495,11 @@ def settle(char,raw,edge,defeated):
             if due.get(d["id"]) == turn:
                 result = d["outcome"]
                 flags.update(result["set_flags"])
-                notes.append(d["name"])
+                notes.append({
+                    "DLY_045_SAVED_GUIDE_GIFT": "Путник не забыл оказанной помощи: оставил янтарь и полынь.",
+                    "DLY_045_UNHELPED_GUILT": "В памяти снова всплыл оставленный на гати путник. Тревога отняла силы.",
+                    "DLY_045_SHRINE_AFTERMATH": "Расколотый Идол откликнулся: найден тлеющий уголь.",
+                }.get(d["id"], d["name"]))
                 for key in result.get("loot_gain",[]):
                     core.add_material(edge,cfg["loot"][key],1)
                 char.stamina=max(0,char.stamina-result.get("stamina_cost",0))
@@ -606,6 +619,8 @@ async def advance(db,char,raw,edge,action,*,items=None):
             hit = round((regions[edge["region"]]["tier"]*3+2)*(1-armor))
             char.hp-=hit
             edge["notice"]=f"Удар {damage} · ранение −{hit}"
+            from app.domains.world.decision_receipt163 import PROSE
+            edge[PROSE]="Ты нанёс удар, но противник успел ответить. Пройти дальше пока нельзя."
             if char.hp <= 0 and life153.enabled():
                 enemy_name = regions[edge["region"]]["enemy"]
                 edge["defeatContext153"] = {"kind": "normal", "cause": enemy_name,
@@ -613,6 +628,8 @@ async def advance(db,char,raw,edge,action,*,items=None):
                 edge["battleOutcome153"] = {"kind": "defeat", "enemyName": enemy_name, "loot": []}
         else:
             edge["notice"]="Путь свободен"
+            from app.domains.world.decision_receipt163 import PROSE
+            edge[PROSE]="Противник больше не преграждает дорогу. Можно оглядеться и решить, куда идти дальше."
             if life153.enabled():
                 edge["battleOutcome153"] = {"kind": "victory", "enemyName": regions[edge["region"]]["enemy"], "loot": []}
     elif edge.get("encounter"):
@@ -629,6 +646,8 @@ async def advance(db,char,raw,edge,action,*,items=None):
         edge["curse"]=max(0,edge["curse"]-1)
         if edge["bleed"]:
             char.hp-=2
+            from app.domains.world.decision_receipt163 import PROSE
+            edge[PROSE] = " ".join(filter(None, (edge.get(PROSE), "На ходу старая рана снова открылась.")))
         candidates=list(pool(raw,edge,n))
         story=next((ev for ev in candidates if ev["id"] in saga.scenes),None)
         # After helping at the lantern, inspect the known marker at the next
@@ -641,6 +660,8 @@ async def advance(db,char,raw,edge,action,*,items=None):
         tier=regions[n]["tier"]
         if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0) + saga.bonus(raw,regions[n]["id"],"ambush"):
             edge.update(foe=6+4*tier,notice="Засада на тропе")
+            from app.domains.world.decision_receipt163 import PROSE
+            edge[PROSE] = " ".join(filter(None, (edge.get(PROSE), "На тропе послышалось движение. Преследователь преградил дорогу.")))
     if char.hp<=0:
         await core.finish(db,char,raw,edge,True)
     else:

@@ -4,6 +4,7 @@ import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163"
 import {displayRarity,rarityLabel160} from "./rarity160";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods} from "./Artwork";
+import {ArtTrailIcon} from "./TrailIcon095";
 import {BattleConsequences153} from "../sparks153/BattleReceipt153";
 import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153} from "../sparks153/battleReceipt";
 import {isStoryTrophy} from "./InventoryArt080";
@@ -13,6 +14,7 @@ type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_
 
 export type ReturnSummary={
   decisionResult163?:DecisionResult163Data;
+  consequences179?:string[];
   revision:number;
   location:string;
   loot:ReturnLoot[];
@@ -73,6 +75,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
   const journey=summary.journey;
   const spent=Object.entries(journey?.spent??{}).filter(([,quantity])=>quantity>0);
   const hasCosts=(journey?.hpLost??0)>0||(journey?.staminaSpent??0)>0||spent.length>0;
+  const delayed=(summary.consequences179??[]).filter((line,i,all)=>!!line.trim()&&all.indexOf(line)===i&&!summary.decisionResult163?.text.includes(line));
   const foundClue=summary.mireOutcome==="A_FULL"||summary.mireOutcome==="B_PARTIAL";
 
   async function openBag(){
@@ -85,16 +88,17 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
     <div className="return-card">
       <header className="return-heading">
         <ReturnBackdrop key={kind} kind={kind}/>
-        <div className="return-caption"><small>Итоги пути</small><h2 id="return-title">Вернулся в схрон</h2><p>{badge}</p></div>
+        <div className="return-caption"><h2 id="return-title">Вернулся в схрон</h2><p>{badge}</p></div>
       </header>
       <div className="return-scroll" tabIndex={0} role="region" aria-label="Итоги путешествия">
         {summary.decisionResult163&&<DecisionResult163 result={summary.decisionResult163}/>}
+        {!!delayed.length&&<section className="return-delayed"><h3>Отголоски пути</h3>{delayed.map((line,i)=><p key={i}>{line}</p>)}</section>}
         <div className="return-trail" aria-label="Пройденный путь">
-          <span><i aria-hidden="true">◈</i><b>{summary.location}</b></span>
+          <span><ArtTrailIcon name="road"/><b>{summary.location}</b></span>
           <span className="return-trail-line" aria-hidden="true"/>
-          <span><i aria-hidden="true">⌂</i><b>Схрон</b></span>
+          <span><ArtTrailIcon name="home"/><b>Схрон</b></span>
           {(summary.credited||journey)&&<small>
-            {summary.credited&&<span>Маршрут зачтён</span>}
+            {summary.credited&&!journey&&<span>Путь завершён</span>}
             {journey&&<span>{journey.solved!==undefined&&journey.limit!==undefined?`Этапы: ${journey.solved} / ${journey.limit}`:`Событий в пути: ${journey.visited}`}</span>}
           </small>}
         </div>
@@ -108,7 +112,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
               <Goods code={item.code} name={item.name} rarity={rarity} artCode={item.art_code} variant={item.variant}/>
               <b className="return-units">×{item.quantity}</b>
               {(story||grade)&&<small>{story?"Сюжетный трофей":grade}</small>}
-              <RareReveal169 rarity={rarity}/><TraitCard169 trait={item.trait169} heading="Свойство находки"/>
+              <RareReveal169 rarity={rarity}/>{item.trait169&&<details className="return-trait"><summary>Свойство</summary><TraitCard169 trait={item.trait169}/></details>}
             </li>;
           })}</ul>:<p>Ничего не принесено.</p>}
         </section>
