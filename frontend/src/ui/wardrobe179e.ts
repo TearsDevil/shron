@@ -1,7 +1,7 @@
 import type {InventoryItem} from "../types/game";
 import type {Hero179dKit} from "../combat061/hero179d";
 import {rigItem179d,rigModel179d,type RigModel179d} from "../combat061/hero179dModel.ts";
-import {accessorySpecs179d} from "../combat061/hero179dAccessories.ts";
+import {accessorySpecs179d,type AccessoryCode179d} from "../combat061/hero179dAccessories.ts";
 import {shoeNames179d} from "../combat061/hero179dShoes.ts";
 
 const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike"]);
@@ -21,6 +21,10 @@ export function wardrobeSupported179e(item:InventoryItem,slot:string|null|undefi
  if(!slot||!sound(item)||slots[item.template_code]!==visualSlot(slot))return false;
  if(weapons.has(item.template_code))return item.category==="WEAPON";
  if(Object.hasOwn(tools180,item.template_code))return item.category==="TOOL";
+ if(Object.hasOwn(accessorySpecs179d,item.template_code)){
+  const spec=accessorySpecs179d[item.template_code as AccessoryCode179d];
+  return item.category===spec.category&&canonical(item);
+ }
  if(item.category!=="ARMOR")return false;
  return item.template_code==="bark_buckler"||canonical(item);
 }
@@ -34,7 +38,7 @@ export function wardrobePreviewSlot179e(item:InventoryItem,recipeSlot?:string|nu
 export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:string;slot:string}|null):Hero179dKit{
  const active=items.find(i=>i.id===preview?.id);
  const candidate=active&&preview&&!active.equipped_slot&&wardrobeSupported179e(active,preview.slot)?{item:active,slot:preview.slot}:undefined;
- const rows=items.filter(i=>i.quantity>0&&i.equipped_slot&&(!candidate||i.equipped_slot!==candidate.slot))
+ const rows=items.filter(i=>i.quantity>0&&i.equipped_slot&&(!candidate||visualSlot(i.equipped_slot)!==visualSlot(candidate.slot)))
   .map(item=>({item,slot:item.equipped_slot!}));
  if(candidate)rows.push(candidate);
  // Any competing occupied row suppresses the fitted visual, even if the
@@ -47,7 +51,7 @@ export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:stri
   return {code:item.template_code,name:garmentNames[item.template_code]??item.name,condition:item.durability,slot:actual};
  };
  const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
- const visualAccessories=["CLOAK","BELT","BACK"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
+ const visualAccessories=["CLOAK","BELT","BACK","NECK","TRAP"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
  const main=exact("MAIN_HAND"),off=exact("OFF_HAND");
  const mainTool=main&&Object.hasOwn(tools180,main.code)?main:null;
  const offTool=off&&Object.hasOwn(tools180,off.code)?off:null;

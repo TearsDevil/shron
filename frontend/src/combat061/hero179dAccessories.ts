@@ -1,9 +1,12 @@
 import {rigGender179d,type Part179d,type Rig179d,type RigModel179d} from "./hero179dModel.ts";
 import {duration179d,type Hero179dPose} from "./hero179dMotion.ts";
 export const accessorySpecs179d={
- ridge_wind_cloak:{name:"Ветровая накидка",slot:"CLOAK",prefix:"acc_cloak_"},
- whetstone_strap:{name:"Точильный ремень с костью",slot:"BELT",prefix:"acc_belt_"},
- rawhide_satchel:{name:"Укреплённая перемётная сума",slot:"BACK",prefix:"acc_bag_"},
+ ridge_wind_cloak:{name:"Ветровая накидка",slot:"CLOAK",prefix:"acc_cloak_",category:"ARMOR"},
+ whetstone_strap:{name:"Точильный ремень с костью",slot:"BELT",prefix:"acc_belt_",category:"ARMOR"},
+ rawhide_satchel:{name:"Укреплённая перемётная сума",slot:"BACK",prefix:"acc_bag_",category:"ARMOR"},
+ smith_hammer:{name:"Молот мастера",slot:"BELT",prefix:"acc_hammer_",category:"TOOL"},
+ amber_ward_talisman:{name:"Янтарный оберег межи",slot:"NECK",prefix:"acc_amber_",category:"ARMOR"},
+ forest_snare:{name:"Лесной силок",slot:"TRAP",prefix:"acc_snare_",category:"TOOL"},
 } as const;
 export type AccessoryCode179d=keyof typeof accessorySpecs179d;
 export const accessoryCodes179d=Object.keys(accessorySpecs179d) as AccessoryCode179d[];
@@ -16,16 +19,16 @@ const number=(x:unknown,lo:number,hi:number):x is number=>typeof x==="number"&&N
 const integer=(x:unknown,lo:number,hi:number):x is number=>number(x,lo,hi)&&Number.isInteger(x);
 const point=(x:unknown):x is [number,number]=>Array.isArray(x)&&x.length===2&&number(x[0],-300,1132)&&number(x[1],-300,1548);
 /** Sole source is the server's current visualAccessories projection; no
- * bag/inventory inference. Ambiguous positive rows for a physical slot
+ * bag/inventory inference. Ambiguous rows for a physical slot
  * suppress the visual rather than inventing a variant. */
 export function equippedAccessories179d(rows?:ReadonlyArray<AccessoryProjection179d>|null):AccessoryCode179d[]{
  if(!rows)return [];
  return accessoryCodes179d.filter(code=>{
-  const spec=accessorySpecs179d[code],same=rows.filter(a=>a.slot===spec.slot&&typeof a.condition==="number"&&Number.isFinite(a.condition)&&a.condition>0);
-  return same.length===1&&same[0].code===code&&same[0].name===spec.name;
+  const spec=accessorySpecs179d[code],same=rows.filter(a=>a.slot===spec.slot);
+  return same.length===1&&same[0].code===code&&same[0].name===spec.name&&typeof same[0].condition==="number"&&Number.isFinite(same[0].condition)&&same[0].condition>0;
  });
 }
-const allowedParent=/^(torso|pelvis|shoulder_(near|far)|belt|hem_(near|far)|skirt_(near|front|far))$/;
+const allowedParent=/^(torso|pelvis|neck|shoulder_(near|far)|belt|hem_(near|far)|skirt_(near|front|far))$/;
 /** Exact source atlas/revision, immutable anatomy, no replacement of face,
  * weapon/armor/footwear or other accessory pixels. Each part binds to a
  * base bone; optional local motion only for independent hanging pieces. */
@@ -39,7 +42,7 @@ export function normalizeAccessory179d(raw:unknown,base:Rig179d,item:AccessoryCo
  const prefix=accessorySpecs179d[item].prefix;
  for(const p of raw.parts){
   if(!object(p)||typeof p.id!=="string"||!p.id.startsWith(prefix)||!/^[a-z0-9_]{1,60}$/.test(p.id)||ids.has(p.id)||seen.has(p.id)||
-   typeof p.parent!=="string"||!ids.has(p.parent)||!allowedParent.test(p.parent)||!point(p.pivot)||!point(p.origin)||!number(p.scale,.2,2)||
+   typeof p.parent!=="string"||!ids.has(p.parent)||!allowedParent.test(p.parent)||(p.parent==="neck"&&item!=="amber_ward_talisman")||!point(p.pivot)||!point(p.origin)||!number(p.scale,.2,2)||
    !integer(p.z,-100,100)||!Array.isArray(p.rect)||p.rect.length!==4||!p.rect.every(r=>integer(r,0,1536))||
    !(p.secondary===undefined||p.secondary==="cloth"||p.secondary==="strap"||p.secondary==="bag"))return null;
   const [x,y,w,h]=p.rect;if(w<1||h<1||x+w>raw.atlas.width||y+h>raw.atlas.height)return null;
@@ -67,5 +70,5 @@ export function accessorySecondary179d(secondary:Secondary179d|undefined,pose:He
  * the upper shoulder; hair/face parts are never themselves reordered. */
 const nearDistal=new Set(["arm_near_fore","coat_arm_near_fore","coat_bracer_near","wrist_near_under","coat_cuff_near_under","hand_near","hand_near_front","hand_near_grip","hand_near_grip_front"]);
 export function accessoryLayerZ179d(part:Part179d,model:RigModel179d,raiseNear:boolean){
- return rigGender179d(model)==="female"&&raiseNear&&nearDistal.has(part.id)?part.z+15:part.z;
+ return rigGender179d(model)==="female"&&raiseNear&&nearDistal.has(part.id)?part.z+(model==="fisher"?17:15):part.z;
 }

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "male-forest_snare.webp",
+    "width": 96,
+    "height": 152,
+    "sha256": "a8c6371533f5af55060198cabff230e954c712c2c6a5aee734e7a8ba4ffb1b8b"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "pivot": [
+        435,
+        586
+      ],
+      "origin": [
+        413,
+        580
+      ],
+      "z": 30,
+      "secondary": "strap",
+      "rect": [
+        4,
+        44,
+        60,
+        104
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "pivot": [
+        435,
+        574
+      ],
+      "origin": [
+        424,
+        565
+      ],
+      "z": 31,
+      "rect": [
+        4,
+        4,
+        22,
+        36
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

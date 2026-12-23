@@ -1,11 +1,11 @@
 {
-  "version": "0.8.31",
-  "name": "Лица выживших",
-  "status": "candidate_180_faces_visual_review",
+  "version": "0.8.32",
+  "name": "Экипировка на виду",
+  "status": "candidate_181_wearables_visual_review",
   "revision": "0004_bestiary084",
-  "requires": "0.8.29",
-  "baseline_candidate": "8f48b9f5ac2aa0b0384a689f9a89ceaaaf21b298",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной.",
+  "requires": "0.8.31",
+  "baseline_candidate": "724d09d7f5538ec9c59b5fdc5fd8f65131a2cace",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной. 181: отдельные носимые подвесы и реальные слоты, единая примерочная и четыре точных рига.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -379,5 +379,27 @@
     "new_art": false,
     "base_outcomes": 153,
     "leshy_pr_excluded": 139
+  },
+  "wearables181": {
+    "base_pr": 142,
+    "migration_required": false,
+    "visual_acceptance_pending": true,
+    "physical_iphone_verified": false,
+    "production_deploy": false,
+    "items": [
+      "smith_hammer",
+      "amber_ward_talisman",
+      "forest_snare"
+    ],
+    "runtime_webp": 12,
+    "runtime_manifests": 12,
+    "runtime_bytes": 236444,
+    "parts": 36,
+    "exact_rigs": 4,
+    "pending_wards": [
+      "bark_sign",
+      "160_bark_ward",
+      "160_frost_ward"
+    ]
   }
 }

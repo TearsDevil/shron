@@ -36,20 +36,34 @@ VISUAL_ACCESSORIES179D = {
 }
 
 
+# 181: alternate BELT tool and new NECK / TRAP slots. Pure visual projection,
+# no mutation of equipped slots, combat loadout, durability, or item statistics.
+VISUAL_ACCESSORIES181 = {
+    "smith_hammer": ("BELT", "Молот мастера", "TOOL"),
+    "amber_ward_talisman": ("NECK", "Янтарный оберег межи", "ARMOR"),
+    "forest_snare": ("TRAP", "Лесной силок", "TOOL"),
+}
+
 def visual_accessories179d(items):
     from app.domains.combat import gear_062
     from app.models.game import ItemCategory
 
     result = []
-    for slot, (code, name) in VISUAL_ACCESSORIES179D.items():
+    known = {code: (slot, name, "ARMOR") for slot, (code, name) in VISUAL_ACCESSORIES179D.items()} | VISUAL_ACCESSORIES181
+    for slot in dict.fromkeys(spec[0] for spec in known.values()):
         # Count any occupied row, not only recognized accessories. Ambiguous
         # or migrated duplicate slots must not make two items appear fitted.
         rows = [item for item in items if item.equipped_slot == slot and item.quantity > 0]
         if len(rows) != 1:
             continue
         item = rows[0]
+        code = item.template_code
+        spec = known.get(code)
+        if spec is None or spec[0] != slot:
+            continue
+        _, name, category = spec
         genetics = item.genetics
-        if (item.template_code != code or item.category != ItemCategory.ARMOR or item.quantity != 1
+        if (item.category != ItemCategory(category) or item.quantity != 1
                 or not isinstance(genetics, dict) or genetics.get("equipment160")
                 or (genetics.get("custom_name") or name) != name
                 or item.max_durability <= 0 or item.durability <= 0):

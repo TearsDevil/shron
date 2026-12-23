@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "amber_ward_talisman",
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "female-amber_ward_talisman.webp",
+    "width": 256,
+    "height": 160,
+    "sha256": "6aa4d31524db4e08a04350fc2d3a58fbcad97e4af20b9d4437d88a38ebfca099"
+  },
+  "parts": [
+    {
+      "id": "acc_amber_cord",
+      "parent": "torso",
+      "pivot": [
+        423,
+        401
+      ],
+      "origin": [
+        361,
+        255
+      ],
+      "z": 59,
+      "scale": 1,
+      "rect": [
+        4,
+        4,
+        109,
+        152
+      ]
+    },
+    {
+      "id": "acc_amber_pendant",
+      "parent": "torso",
+      "pivot": [
+        423,
+        401
+      ],
+      "origin": [
+        400,
+        392
+      ],
+      "z": 62,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        118,
+        4,
+        48,
+        68
+      ]
+    }
+  ],
+  "suppress": []
+}

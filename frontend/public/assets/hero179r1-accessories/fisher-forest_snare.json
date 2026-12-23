@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "fisher",
+  "preset": "preset_f_fisher_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "135efae931ff117fd76bcaf5805c295a7c1265d15786dd5e86cd2268a2bd8463",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisher-forest_snare.webp",
+    "width": 224,
+    "height": 180,
+    "sha256": "88952502b9186effe265ff6bd12a828eb01b49177908c2f53edd39ea5238614f"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "pivot": [
+        450,
+        591
+      ],
+      "origin": [
+        428,
+        585
+      ],
+      "z": 48,
+      "secondary": "strap",
+      "rect": [
+        4,
+        44,
+        60,
+        104
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "pivot": [
+        450,
+        579
+      ],
+      "origin": [
+        439,
+        570
+      ],
+      "z": 49,
+      "rect": [
+        4,
+        4,
+        22,
+        36
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_sash",
+      "parent": "pelvis",
+      "pivot": [
+        450,
+        579
+      ],
+      "origin": [
+        302,
+        565
+      ],
+      "z": 44,
+      "rect": [
+        4,
+        156,
+        204,
+        19
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

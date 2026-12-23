@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {normalizeRig179d,groundedBones179d,rigItem179d,rigSoles179d,worldPoint179d} from "../frontend/src/combat061/hero179dModel.ts";
 import {normalizeCoat179d,coatTransform179d} from "../frontend/src/combat061/hero179dCoat.ts";
 import {normalizeShoe179d,shoeNames179d} from "../frontend/src/combat061/hero179dShoes.ts";
-import {normalizeAccessory179d,accessoryCodes179d,accessorySecondary179d} from "../frontend/src/combat061/hero179dAccessories.ts";
+import {normalizeAccessory179d,accessoryCodes179d,accessorySpecs179d,accessorySecondary179d} from "../frontend/src/combat061/hero179dAccessories.ts";
 import {duration179d,poses179d,sample179d,sampleWardrobe179e} from "../frontend/src/combat061/hero179dMotion.ts";
 import {contactFrame179d,solveContact179d,propHeads179d,contactTime179d} from "../frontend/src/combat061/hero179dContact.ts";
 import {leshyComposition179} from "../frontend/src/combat061/leshyComposition179.ts";
@@ -32,10 +32,10 @@ for(const [model,preset,portrait] of [["hunter","preset_m_hunter_0","portrait_m_
  const coat=layer("hero179r1-coat",model+"-coat","hide_coat",x=>normalizeCoat179d(x,base));
  const shoes=Object.keys(shoeNames179d).map(code=>layer("hero179r1-shoes",model+"-"+code,code,x=>normalizeShoe179d(x,base,code))).filter(Boolean);
  const acc=accessoryCodes179d.map(code=>layer("hero179r1-accessories",model+"-"+code,code,x=>normalizeAccessory179d(x,base,code))).filter(Boolean);
- const dim=x=>x?x.atlas.width*x.atlas.height*4:0;decoded+=dim(coat)+Math.max(0,...shoes.map(dim))+acc.reduce((n,x)=>n+dim(x),0);maxDecoded=Math.max(maxDecoded,decoded);
+ const dim=x=>x?x.atlas.width*x.atlas.height*4:0;decoded+=dim(coat)+Math.max(0,...shoes.map(dim))+Object.values(acc.reduce((by,x)=>{const slot=accessorySpecs179d[x.item].slot;by[slot]=Math.max(by[slot]??0,dim(x));return by;},{})).reduce((a,b)=>a+b,0);maxDecoded=Math.max(maxDecoded,decoded);
  capabilities[model]={parts:base.parts.length,layers:layerCodes,decodedBytes:decoded};
  for(const mask of Array.from({length:1<<acc.length},(_,i)=>i))for(const jacket of [undefined,...(coat?[coat]:[])])for(const shoe of [undefined,...shoes]){
-  const overlays=[jacket,shoe,...acc.filter((_,i)=>mask&(1<<i))].filter(Boolean);
+  const active=acc.filter((_,i)=>mask&(1<<i));if(new Set(active.map(p=>accessorySpecs179d[p.item].slot)).size!==active.length)continue;const overlays=[jacket,shoe,...active].filter(Boolean);
   const suppressed=new Set(overlays.flatMap(x=>x.suppress??[]));
   assert(!suppressed.has("head")&&!suppressed.has("hand_near")&&!suppressed.has("hand_far"));
   const parts=[...base.parts.filter(p=>!suppressed.has(p.id)),...overlays.flatMap(x=>x.parts)];

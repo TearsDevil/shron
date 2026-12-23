@@ -7,9 +7,9 @@ import {normalizeShoe179d,shoeNames179d} from "../frontend/src/combat061/hero179
 import {accessorySpecs179d,accessoryCodes179d,equippedAccessories179d,normalizeAccessory179d,accessorySecondary179d,accessoryLayerZ179d} from "../frontend/src/combat061/hero179dAccessories.ts";
 import {duration179d,poses179d,sample179d} from "../frontend/src/combat061/hero179dMotion.ts";
 const items=accessoryCodes179d.map(code=>({code,name:accessorySpecs179d[code].name,slot:accessorySpecs179d[code].slot,condition:100}));
-for(let mask=0;mask<8;mask++){
+for(let mask=0;mask<(1<<items.length);mask++){
  const active=items.filter((_,i)=>mask&(1<<i));
- assert.deepEqual(equippedAccessories179d(active),active.map(x=>x.code));
+ assert.deepEqual(equippedAccessories179d(active),active.filter(x=>active.filter(y=>y.slot===x.slot).length===1).map(x=>x.code));
 }
 for(const item of items){
  for(const invalid of [{...item,condition:0},{...item,condition:null},{...item,condition:Infinity},{...item,name:"Вариант"},{...item,name:undefined},{...item,slot:"MAIN_HAND"},{...item,code:"unknown"}])assert.deepEqual(equippedAccessories179d([invalid]),[]);
@@ -29,14 +29,14 @@ for(const model of ["male","female","hunter","fisher"]){
    const bad=structuredClone(raw);mutate(bad);assert.equal(normalizeAccessory179d(bad,base,item),null);
   }return a;
  });
- for(let mask=0;mask<8;mask++)for(const jacket of [undefined,coat])for(const shoe of shoes){
-  const a=overlays.filter((_,i)=>mask&(1<<i)),suppressed=new Set([...(jacket?.suppress??[]),...(shoe?.suppress??[])]),parts=[...base.parts.filter(p=>!suppressed.has(p.id)),...(jacket?.parts??[]),...(shoe?.parts??[]),...a.flatMap(p=>p.parts)];
+ for(let mask=0;mask<(1<<overlays.length);mask++)for(const jacket of [undefined,coat])for(const shoe of shoes){
+  const a=overlays.filter((_,i)=>mask&(1<<i));if(new Set(a.map(p=>accessorySpecs179d[p.item].slot)).size!==a.length)continue;const suppressed=new Set([...(jacket?.suppress??[]),...(shoe?.suppress??[])]),parts=[...base.parts.filter(p=>!suppressed.has(p.id)),...(jacket?.parts??[]),...(shoe?.parts??[]),...a.flatMap(p=>p.parts)];
   assert.equal(new Set(parts.map(p=>p.id)).size,parts.length);
   assert(parts.some(p=>p.id==="head")&&parts.some(p=>p.id==="hand_near")&&parts.some(p=>p.id==="hand_far"));
-  if(model==="female"&&mask){
+  if((model==="female"||model==="fisher")&&mask){
    const raised=parts.filter(p=>["arm_near_fore","coat_bracer_near","hand_near","hand_near_grip_front"].includes(p.id));
    const maxAcc=Math.max(...a.flatMap(p=>p.parts).map(p=>p.z));assert(raised.every(p=>accessoryLayerZ179d(p,model,true)>maxAcc));
-   const hair=parts.find(p=>p.id==="hair");assert(raised.every(p=>accessoryLayerZ179d(p,model,true)<hair.z));
+   const hair=parts.find(p=>p.id==="hair");if(hair)assert(raised.every(p=>accessoryLayerZ179d(p,model,true)<hair.z));
    assert.equal(accessoryLayerZ179d(parts.find(p=>p.id==="head"),model,true),parts.find(p=>p.id==="head").z);
   }
   combinations++;

@@ -300,6 +300,9 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   if(p.id.startsWith("coat_")){drawPart(p,fitted!.page.image);continue;}
   if(p.id.startsWith("shoe_")){drawPart(p,shoes!.page.image);continue;}
   const accessory=accessories?.byPart.get(p.id);
+  // Snare tie is the fallback attachment only on the bare tunic. A real
+  // fitted coat or BELT already supplies the waist support; do not double it.
+  if(p.id==="acc_snare_sash"&&(fitted||accessories?.pages.some(a=>a.accessory.item==="smith_hammer"||a.accessory.item==="whetstone_strap")))continue;
   if(accessory){drawPart(p,accessory.page.image,accessorySecondary179d((p as AccessoryPart179d).secondary,pose,rig.model,ms,light));continue;}
   const id=p.id;
   if(mainGrip&&(id==="hand_near"||id==="hand_near_front")||offGrip&&(id==="hand_far"||id==="hand_far_front"))continue;
@@ -323,10 +326,13 @@ export function HeroRig179d(props:Props){
  const cloak=useAccessory179d(model,"ridge_wind_cloak",wanted.includes("ridge_wind_cloak"));
  const belt=useAccessory179d(model,"whetstone_strap",wanted.includes("whetstone_strap"));
  const bag=useAccessory179d(model,"rawhide_satchel",wanted.includes("rawhide_satchel"));
+ const hammer=useAccessory179d(model,"smith_hammer",wanted.includes("smith_hammer"));
+ const amber=useAccessory179d(model,"amber_ward_talisman",wanted.includes("amber_ward_talisman"));
+ const snare=useAccessory179d(model,"forest_snare",wanted.includes("forest_snare"));
  const accessories=useMemo<Accessories179d|undefined>(()=>{
-  const pages=[cloak,belt,bag].filter((p):p is AccessoryPage179d=>!!p);if(!pages.length)return;
+  const pages=[cloak,belt,bag,hammer,amber,snare].filter((p):p is AccessoryPage179d=>!!p);if(!pages.length)return;
   return {pages,byPart:new Map(pages.flatMap(p=>p.accessory.parts.map(part=>[part.id,p] as const))),merged:new WeakMap(),raised:new WeakMap()};
- },[cloak,belt,bag]);
+ },[cloak,belt,bag,hammer,amber,snare]);
  const [renderedAccessories,setRenderedAccessories]=useState("");
  const latest=useRef({...props,light,accessories}),canvas=useRef<HTMLCanvasElement>(null),refresh=useRef(()=>{}),loaded=useRef<RigPage>(),gears=useRef<{weapon?:Equipped;shield?:Equipped}>({});
  latest.current={...props,light,accessories};

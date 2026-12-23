@@ -53,3 +53,45 @@ def test_fisher_late_render_kit_only_read_only(monkeypatch):
     }
     assert state == {"weaponCondition": 0}
     assert hero.appearance == {"preset": "preset_f_fisher_0"}
+
+
+@pytest.mark.parametrize(("code", "slot", "category", "name"), [
+    ("smith_hammer", "BELT", "TOOL", "Молот мастера"),
+    ("amber_ward_talisman", "NECK", "ARMOR", "Янтарный оберег межи"),
+    ("forest_snare", "TRAP", "TOOL", "Лесной силок"),
+])
+def test_181_exact_visual_only_projection(code, slot, category, name):
+    from copy import deepcopy
+    from app.domains.combat.appearance_120 import visual_accessories179d
+    from app.models.game import ItemCategory
+    item = SimpleNamespace(template_code=code, equipped_slot=slot, category=ItemCategory(category),
+                           quantity=1, durability=80, max_durability=100, genetics={"custom_name": name})
+    original = deepcopy(item)
+    assert visual_accessories179d([item]) == [{"code": code, "slot": slot, "name": name, "condition": 80}]
+    assert item == original
+    for key, value in [("equipped_slot", None), ("equipped_slot", "MAIN_HAND"),
+                       ("category", ItemCategory.ARMOR if category=="TOOL" else ItemCategory.TOOL),
+                       ("quantity", 2), ("durability", 0), ("max_durability", 0),
+                       ("genetics", {"equipment160": "variant"}), ("genetics", {"custom_name": "variant"})]:
+        wrong = deepcopy(item)
+        setattr(wrong, key, value)
+        assert visual_accessories179d([wrong]) == []
+    competing = deepcopy(item)
+    competing.template_code = "unknown"
+    competing.durability = 0
+    assert visual_accessories179d([item, competing]) == []
+    competing.quantity = 0
+    assert visual_accessories179d([item, competing]) == visual_accessories179d([item])
+    assert item == original
+
+
+def test_181_belt_hammer_and_whetstone_never_coexist():
+    from app.domains.combat.appearance_120 import visual_accessories179d
+    from app.models.game import ItemCategory
+    hammer = SimpleNamespace(template_code="smith_hammer", equipped_slot="BELT", category=ItemCategory.TOOL,
+                            quantity=1, durability=100, max_durability=100, genetics={})
+    stone = SimpleNamespace(template_code="whetstone_strap", equipped_slot="BELT", category=ItemCategory.ARMOR,
+                            quantity=1, durability=100, max_durability=100, genetics={})
+    assert visual_accessories179d([hammer, stone]) == []
+    assert visual_accessories179d([hammer])[0]["code"] == "smith_hammer"
+    assert visual_accessories179d([stone])[0]["code"] == "whetstone_strap"

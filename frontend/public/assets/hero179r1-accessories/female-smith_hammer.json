@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "smith_hammer",
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "female-smith_hammer.webp",
+    "width": 256,
+    "height": 171,
+    "sha256": "05578e3f1bc3532085b9700b8ab0b8299c99d9cfc813e587324a999a3dafdc4c"
+  },
+  "parts": [
+    {
+      "id": "acc_hammer_band",
+      "parent": "torso",
+      "pivot": [
+        401,
+        552
+      ],
+      "origin": [
+        283,
+        538
+      ],
+      "z": 66,
+      "scale": 1,
+      "rect": [
+        4,
+        4,
+        214,
+        46
+      ]
+    },
+    {
+      "id": "acc_hammer_keeper",
+      "parent": "torso",
+      "pivot": [
+        360,
+        567
+      ],
+      "origin": [
+        352,
+        540
+      ],
+      "z": 65,
+      "scale": 1,
+      "rect": [
+        223,
+        4,
+        17,
+        49
+      ]
+    },
+    {
+      "id": "acc_hammer_head",
+      "parent": "torso",
+      "pivot": [
+        360,
+        567
+      ],
+      "origin": [
+        330,
+        533
+      ],
+      "z": 67,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        4,
+        58,
+        61,
+        44
+      ]
+    },
+    {
+      "id": "acc_hammer_shaft",
+      "parent": "torso",
+      "pivot": [
+        360,
+        567
+      ],
+      "origin": [
+        331,
+        577
+      ],
+      "z": 51,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        70,
+        58,
+        51,
+        109
+      ]
+    },
+    {
+      "id": "acc_hammer_loop",
+      "parent": "torso",
+      "pivot": [
+        360,
+        567
+      ],
+      "origin": [
+        343,
+        572
+      ],
+      "z": 68,
+      "scale": 1,
+      "rect": [
+        126,
+        58,
+        34,
+        15
+      ]
+    }
+  ],
+  "suppress": []
+}

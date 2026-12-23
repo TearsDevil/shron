@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "item": "smith_hammer",
+  "baseAtlasSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "male-smith_hammer.webp",
+    "width": 256,
+    "height": 239,
+    "sha256": "1a2aa2b5a24b744a384a8817f2c09749154dcc76d9c23e2e20d72128eca14d7f"
+  },
+  "parts": [
+    {
+      "id": "acc_hammer_band",
+      "parent": "pelvis",
+      "pivot": [
+        395,
+        575
+      ],
+      "origin": [
+        267,
+        536
+      ],
+      "z": 27,
+      "scale": 1,
+      "rect": [
+        4,
+        4,
+        242,
+        73
+      ]
+    },
+    {
+      "id": "acc_hammer_keeper",
+      "parent": "pelvis",
+      "pivot": [
+        356,
+        582
+      ],
+      "origin": [
+        348,
+        555
+      ],
+      "z": 28,
+      "scale": 1,
+      "rect": [
+        4,
+        82,
+        17,
+        49
+      ]
+    },
+    {
+      "id": "acc_hammer_tool",
+      "parent": "pelvis",
+      "pivot": [
+        356,
+        582
+      ],
+      "origin": [
+        326,
+        548
+      ],
+      "z": 29,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        26,
+        82,
+        61,
+        153
+      ]
+    },
+    {
+      "id": "acc_hammer_loop",
+      "parent": "pelvis",
+      "pivot": [
+        356,
+        582
+      ],
+      "origin": [
+        339,
+        587
+      ],
+      "z": 30,
+      "scale": 1,
+      "rect": [
+        92,
+        82,
+        34,
+        15
+      ]
+    }
+  ],
+  "suppress": []
+}
