@@ -1,4 +1,5 @@
 import {lazy,Suspense,useState,useLayoutEffect,useRef} from "react";
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {wardrobeModel179e} from "./wardrobe179e";
 import type {Hero179dKit} from "../combat061/hero179d";
 import "./wardrobe179e.css";
@@ -17,7 +18,7 @@ const portraits:Record<string,{asset:string;gender:"FEMALE"|"MALE"}>={
 };
 export function savedPortrait097(preset?:string,gender?:"FEMALE"|"MALE"){
  const saved=preset&&Object.hasOwn(portraits,preset)?portraits[preset]:null;
- return saved&&(!gender||saved.gender===gender)?"/assets/0.3.0/portraits/"+saved.asset+".png":undefined;
+ return saved&&(!gender||saved.gender===gender)?(savedHeroPortrait180(preset)??"/assets/0.3.0/portraits/"+saved.asset+".png"):undefined;
 }
 const LiveHero=lazy(()=>import("../combat061/hero179d").then(m=>({default:m.HeroRig179d})));
 type Props={preset?:string;gender?:"FEMALE"|"MALE";silhouette?:string|null;kit?:Hero179dKit;preview?:boolean};

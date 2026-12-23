@@ -63,7 +63,10 @@ def visual_accessories179d(items):
 def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False, visual_accessories=False):
     """Wardrobe metadata only; never influence a turn or use a client-supplied item."""
     identity = combat_appearance(char)
-    if identity.get("preset") != "preset_f_scout_0" and not (bell_model and identity.get("model") == "male"):
+    if identity.get("preset") != "preset_f_scout_0" and not (
+        bell_model and (identity.get("model") == "male" or
+                        (visual_accessories and identity.get("preset") == "preset_f_fisher_0"))
+    ):
         return None
     from app.domains.combat import gear_062
     loadout = gear_062.build_loadout(items)

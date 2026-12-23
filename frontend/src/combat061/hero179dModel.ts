@@ -1,15 +1,38 @@
 /** Private derivatives use source coordinates; atlas pixels never become bone coordinates. */
 export type Point179d=[number,number];
 export type Part179d={id:string;parent:string|null;pivot:Point179d;rect:[number,number,number,number];origin:Point179d;scale:number;z:number;contactHull?:Point179d[]};
-export type RigModel179d="male"|"female";
+export type RigModel179d="male"|"female"|"hunter"|"fisher";
+const rigPresets179d = {
+ male:{gender:"male",preset:"preset_m_wanderer_0"},
+ female:{gender:"female",preset:"preset_f_scout_0"},
+ hunter:{gender:"male",preset:"preset_m_hunter_0"},
+ fisher:{gender:"female",preset:"preset_f_fisher_0"},
+} as const;
+/** Only these exact saved identities own a complete shared rig. */
+export const rigGender179d=(model:RigModel179d)=>rigPresets179d[model].gender;
+const props179d=new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","bark_buckler","bone_fishing_rod","hearth_torch","iron_pick_axe"]);
+const establishedLayers179d=new Set(["hide_coat","bast_lapti","marsh_boots","ridge_wind_cloak","whetstone_strap","rawhide_satchel"]);
+// Fitted layers bind to exact base-atlas hash. Never fetch another model's layer.
+const fittedLayers180:Record<"hunter"|"fisher",ReadonlySet<string>>={hunter:new Set(establishedLayers179d),fisher:new Set(establishedLayers179d)};
+export function rigItem179d(model:RigModel179d|undefined,code:string|undefined){
+ return Boolean(model&&code&&(props179d.has(code)||(
+ model==="hunter"||model==="fisher"?fittedLayers180[model].has(code):establishedLayers179d.has(code))));
+}
+export const savedHeroPortrait180=(preset?:string)=>preset==="preset_m_hunter_0"?"/assets/hero180/portrait_m_hunter.webp":
+ preset==="preset_f_fisher_0"?"/assets/hero180/portrait_f_fisher.webp":undefined;
+
 type Sockets179d={main:{part:string;point:Point179d};off:{part:string;point:Point179d}};
-export type Rig179d={version:1;preset:string;model:RigModel179d;sourceSize:[832,1248];ground:Point179d;atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];sockets:Sockets179d;gripSockets?:Sockets179d};
+export type Rig179d={version:1;preset:string;model:RigModel179d;sourceSize:[832,1248];ground:Point179d;atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];sockets:Sockets179d;gripSockets?:Sockets179d;soles?:Soles179d};
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const num=(v:unknown,min:number,max:number):v is number=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
 const integer=(v:unknown,min:number,max:number):v is number=>num(v,min,max)&&Number.isInteger(v);
 const point=(v:unknown):v is Point179d=>Array.isArray(v)&&v.length===2&&num(v[0],-300,1132)&&num(v[1],-300,1548);
-export const rigModel179d=(model?:string,preset?:string):RigModel179d|undefined=>
- model?.toLowerCase()==="male"&&preset==="preset_m_wanderer_0"?"male":model?.toLowerCase()==="female"&&preset==="preset_f_scout_0"?"female":undefined;
+export function rigModel179d(model?:string,preset?:string):RigModel179d|undefined{
+ const token=model?.toLowerCase();
+ return (Object.keys(rigPresets179d) as RigModel179d[]).find(key=>{
+  const spec=rigPresets179d[key];return spec.preset===preset&&(token===key||token===spec.gender);
+ });
+}
 const core=["pelvis","torso","neck","head","arm_near_upper","arm_near_fore","hand_near","arm_far_upper","arm_far_fore","hand_far","leg_near_thigh","leg_near_shin","foot_near","leg_far_thigh","leg_far_shin","foot_far"];
 export function normalizeRig179d(raw:unknown,model:RigModel179d):Rig179d|null{
  if(!obj(raw)||raw.version!==1||raw.model!==model||typeof raw.preset!=="string"||rigModel179d(model,raw.preset)!==model||
@@ -37,6 +60,17 @@ export function normalizeRig179d(raw:unknown,model:RigModel179d):Rig179d|null{
  for(const [name,hand] of [["main","hand_near"],["off","hand_far"]] as const){
   const s=sockets[name];if(!obj(s)||s.part!==hand||!point(s.point)||Math.hypot(s.point[0]-byId.get(hand)!.pivot[0],s.point[1]-byId.get(hand)!.pivot[1])>180)return null;
  }
+ }
+ // New rigs must declare measured visible sole coordinates in the actual foot cell.
+ if((model==="hunter"||model==="fisher")&&raw.soles===undefined)return null;
+ if(raw.soles!==undefined){
+  if(!obj(raw.soles))return null;
+  for(const id of ["foot_near","foot_far"]){
+   const q=raw.soles[id],p=byId.get(id)!;
+   if(!point(q)||!num(q[0],0,832)||!num(q[1],700,1248)||
+    q[0]<p.origin[0]||q[0]>p.origin[0]+p.rect[2]/p.scale||
+    q[1]<p.origin[1]||q[1]>p.origin[1]+p.rect[3]/p.scale)return null;
+  }
  }
  // An alternate grip must be an exact hand child, with front layer above.
  for(const hand of ["hand_near","hand_far"]){
@@ -70,7 +104,9 @@ export function worldPoint179d(rig:Rig179d,bones:Map<string,Transform179d>,part:
 /** Visible sole measurements from both approved 832×1248 masters. Far foot
  * really is 32 source pixels deeper in the picture. Never use transparent
  * atlas-cell padding to calculate ground or a contact shadow. */
+export type Soles179d={foot_near:Point179d;foot_far:Point179d};
 export const soles179d={foot_near:[225,1196] as Point179d,foot_far:[570,1164] as Point179d};
+export const rigSoles179d=(rig:Rig179d):Soles179d=>rig.soles??soles179d;
 function pointOf(part:Part179d,bone:Transform179d,q:Point179d):Point179d{
  const [x,y]=rotate179d(q[0]-part.pivot[0],q[1]-part.pivot[1],bone.a);return [bone.x+x,bone.y+y];
 }
@@ -100,7 +136,7 @@ export function measureContact179d(rig:Rig179d,image:CanvasImageSource){
 type Support179d="near"|"far"|"both"|"fall";
 export function groundedBones179d(rig:Rig179d,angles:Angles179d,support:Support179d,step=0,otherSupport:Support179d=support,weight=0){
  const bones=bones179d(rig,angles),feet=["foot_near","foot_far"] as const;
- const foot=feet.map(id=>{const p=rig.parts.find(p=>p.id===id)!;return {id,p,sole:soles179d[id]};});
+ const foot=feet.map(id=>{const p=rig.parts.find(p=>p.id===id)!;return {id,p,sole:rigSoles179d(rig)[id]};});
  function correction(mode:Support179d):Point179d{
   let dx=step,dy=0;
   if(mode==="fall"){

@@ -3,17 +3,18 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {normalizeRig179d,bones179d,worldPoint179d,groundedBones179d,rigModel179d,soles179d} from '../frontend/src/combat061/hero179dModel.ts';
+import {normalizeRig179d,bones179d,worldPoint179d,groundedBones179d,rigModel179d,rigSoles179d} from '../frontend/src/combat061/hero179dModel.ts';
 import {poses179d,clips179d,sample179d,duration179d} from '../frontend/src/combat061/hero179dMotion.ts';
 assert.equal(poses179d.length,21);
 assert.equal(rigModel179d('MALE','preset_m_wanderer_0'),'male');
 assert.equal(rigModel179d('female','preset_m_wanderer_0'),undefined);
 assert.equal(rigModel179d('female','preset_f_herbalist_0'),undefined);
 let samples=0;
-for(const model of ['male','female']){
+for(const model of ['male','female','hunter','fisher']){
  const base=new URL('../frontend/public/assets/hero179d/',import.meta.url);
  const raw=JSON.parse(readFileSync(new URL(model+'.json',base)));
- const rig=normalizeRig179d(raw,model);assert(rig);
+ const rig=normalizeRig179d(raw,model);assert(rig);const sole=rigSoles179d(rig);
+ if(model==='hunter'||model==='fisher'){const noSole=structuredClone(raw);delete noSole.soles;assert.equal(normalizeRig179d(noSole,model),null);const badSole=structuredClone(raw);badSole.soles.foot_near=[0,900];assert.equal(normalizeRig179d(badSole,model),null);}
  assert.equal(createHash('sha256').update(readFileSync(new URL(model+'.webp',base))).digest('hex'),rig.atlas.sha256);
  const bad=structuredClone(raw);bad.parts[0].parent=bad.parts[0].id;assert.equal(normalizeRig179d(bad,model),null);
  const bad2=structuredClone(raw);bad2.parts[0].rect[2]=9999;assert.equal(normalizeRig179d(bad2,model),null);
@@ -26,7 +27,7 @@ for(const model of ['male','female']){
    for(const transform of bones.values())assert(Object.values(transform).every(Number.isFinite));
    for(const id of ['main','off'])assert(worldPoint179d(rig,bones,rig.sockets[id].part,rig.sockets[id].point).every(Number.isFinite));
    if(frame.support!=='fall'&&frame.nextSupport!=='fall'){
-    const soles=['foot_near','foot_far'].map(id=>{return worldPoint179d(rig,bones,id,soles179d[id])[1]-soles179d[id][1]});
+    const soles=['foot_near','foot_far'].map(id=>{return worldPoint179d(rig,bones,id,sole[id])[1]-sole[id][1]});
     assert(Math.abs(Math.max(...soles))<.00001);
    }
    for(const p of rig.parts){if(!p.parent)continue;const parent=rig.parts.find(q=>q.id===p.parent),a=bones.get(p.id),b=bones.get(parent.id);assert(Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(p.pivot[0]-parent.pivot[0],p.pivot[1]-parent.pivot[1]))<.00001);}
@@ -40,4 +41,4 @@ for(const model of ['male','female']){
   assert.equal(sample179d(pose,'male',ms).angles.arm_near_upper,mark.angles.arm_near_upper);
  }
 }
-console.log('21 distinct clips × 2 actual rigs: '+samples+' FK samples, atlas digest, strict invalid paths, exact sockets and preserved limb length OK.');
+console.log('21 distinct clips × 4 actual rigs: '+samples+' FK samples, atlas digest, strict invalid paths, exact sockets and preserved limb length OK.');

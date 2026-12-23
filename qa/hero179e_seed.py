@@ -9,7 +9,7 @@ assert settings.app_env=='development' and settings.bot_token=='123456:LOCAL_TES
 assert engine.url.host=='127.0.0.1' and engine.url.database=='shron_mire063_ridge067' and not engine.url.query
 cid,tg,preset=UUID(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 assert 1795000000<=tg<1796000000
-assert preset in {'preset_m_wanderer_0','preset_f_scout_0','preset_f_herbalist_0','preset_f_fisher_0'}
+assert preset in {'preset_m_wanderer_0','preset_f_scout_0','preset_f_herbalist_0','preset_f_craftsman_0'}
 async def main():
     async with AsyncSessionLocal() as db:
         char=await db.scalar(select(Character).join(User,User.id==Character.user_id).where(Character.id==cid,User.tg_id==tg))

@@ -1,11 +1,11 @@
 {
-  "version": "0.8.29",
-  "name": "Леший-Костолом",
-  "status": "release_179E_owner_approved_pending_ci",
+  "version": "0.8.31",
+  "name": "Лица выживших",
+  "status": "candidate_180_faces_visual_review",
   "revision": "0004_bestiary084",
-  "requires": "0.8.28+ux.1",
-  "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений.",
+  "requires": "0.8.29",
+  "baseline_candidate": "8f48b9f5ac2aa0b0384a689f9a89ceaaaf21b298",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -341,8 +341,33 @@
       }
     }
   },
+  "faces180": {
+    "additional_presets": [
+      "preset_m_hunter_0",
+      "preset_f_fisher_0"
+    ],
+    "visual_acceptance_pending": true,
+    "migration_required": false,
+    "separate_from_179f": true,
+    "runtime_webp": 16,
+    "runtime_manifests": 14,
+    "runtime_bytes": 1020792,
+    "rig_parts": {
+      "hunter": 40,
+      "fisher": 30
+    },
+    "clips_per_rig": 21,
+    "individual_fitted_layers_per_rig": 6,
+    "catalogue_equippable": 33,
+    "physical_iphone_verified": false
+  },
   "wardrobe179e": {
-    "rigged_presets": ["preset_m_wanderer_0", "preset_f_scout_0"],
+    "rigged_presets": [
+      "preset_m_wanderer_0",
+      "preset_f_scout_0",
+      "preset_m_hunter_0",
+      "preset_f_fisher_0"
+    ],
     "local_preview_only": true,
     "new_art": false,
     "migration_required": false,

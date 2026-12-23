@@ -1,13 +1,14 @@
 import type {InventoryItem} from "../types/game";
 import type {Hero179dKit} from "../combat061/hero179d";
-import {rigModel179d} from "../combat061/hero179dModel.ts";
+import {rigItem179d,rigModel179d,type RigModel179d} from "../combat061/hero179dModel.ts";
 import {accessorySpecs179d} from "../combat061/hero179dAccessories.ts";
 import {shoeNames179d} from "../combat061/hero179dShoes.ts";
 
 const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike"]);
+const tools180={bone_fishing_rod:"MAIN_HAND",iron_pick_axe:"MAIN_HAND",hearth_torch:"OFF_HAND"} as const;
 const garmentNames:Record<string,string>={hide_coat:"Куртка ходока",...shoeNames179d,
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.name]))};
-const slots:Record<string,string>={hide_coat:"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS",bark_buckler:"OFF_HAND",
+const slots:Record<string,string>={...tools180,hide_coat:"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS",bark_buckler:"OFF_HAND",
  ...Object.fromEntries([...weapons].map(code=>[code,"MAIN_HAND"])),
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.slot]))};
 const visualSlot=(slot:string)=>slot==="FEET"?"BOOTS":slot;
@@ -19,15 +20,16 @@ function canonical(item:InventoryItem){return !(item.equipment160?.id||item.gene
 export function wardrobeSupported179e(item:InventoryItem,slot:string|null|undefined){
  if(!slot||!sound(item)||slots[item.template_code]!==visualSlot(slot))return false;
  if(weapons.has(item.template_code))return item.category==="WEAPON";
+ if(Object.hasOwn(tools180,item.template_code))return item.category==="TOOL";
  if(item.category!=="ARMOR")return false;
  return item.template_code==="bark_buckler"||canonical(item);
 }
 /** Preview is a local projection only. Slot resolution for supported items
  * follows the same real recipe/expedition rule; a false bag fallback may
  * never override a known fitted slot. */
-export function wardrobePreviewSlot179e(item:InventoryItem,recipeSlot?:string|null){
+export function wardrobePreviewSlot179e(item:InventoryItem,recipeSlot?:string|null,model?:RigModel179d){
  const slot=item.expedition_item?item.equip_slot:recipeSlot??slots[item.template_code];
- return !item.equipped_slot&&wardrobeSupported179e(item,slot)?slot!:undefined;
+ return (!model||rigItem179d(model,item.template_code))&&!item.equipped_slot&&wardrobeSupported179e(item,slot)?slot!:undefined;
 }
 export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:string;slot:string}|null):Hero179dKit{
  const active=items.find(i=>i.id===preview?.id);
@@ -46,5 +48,9 @@ export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:stri
  };
  const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
  const visualAccessories=["CLOAK","BELT","BACK"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
- return {weapon:exact("MAIN_HAND")??null,shield:exact("OFF_HAND")??null,armor,visualAccessories};
+ const main=exact("MAIN_HAND"),off=exact("OFF_HAND");
+ const mainTool=main&&Object.hasOwn(tools180,main.code)?main:null;
+ const offTool=off&&Object.hasOwn(tools180,off.code)?off:null;
+ return {weapon:mainTool?null:main??null,shield:offTool?null:off??null,armor,visualAccessories,
+  ...(mainTool||offTool?{wardrobeProps:{main:mainTool,off:offTool}}:{})};
 }

@@ -51,12 +51,12 @@ async function equip(a,code,attr,value){
  await a.page.waitForFunction(([attr,v])=>document.querySelector('[data-hero-render="skeletal179d"]')?.getAttribute(attr)?.split(',').includes(v),[attr,value]);
 }
 try{
- for(const [preset,width] of [['preset_m_wanderer_0',390],['preset_f_scout_0',320],['preset_f_herbalist_0',375],['preset_f_fisher_0',402]]){
+ for(const [preset,width] of [['preset_m_wanderer_0',390],['preset_f_scout_0',320],['preset_f_herbalist_0',375],['preset_f_craftsman_0',402]]){
   if(process.env.SHR179E_PRESET&&process.env.SHR179E_PRESET!==preset)continue;const supported=preset==='preset_m_wanderer_0'||preset==='preset_f_scout_0',a=await client(preset,width,width===390&&process.env.SHR179E_RECORD==='1');
   const openStarted=performance.now(),first=await a.open();
   if(process.env.SHR179E_QUICK==='1'){await a.ready();const firstRig=Math.round(performance.now()-openStarted);await a.closeModal();const loops=[];for(let i=0;i<3;i++){const st=performance.now();await a.open();await a.ready();loops.push(Math.round(performance.now()-st));await a.closeModal()}const before=snapshotKey(await a.get());await a.page.locator('.home .bag').click();await a.dialog.getByRole('button',{name:'Сумка',exact:true}).click();await a.select('hide_coat');await a.selection.waitFor();await a.ready();await a.page.waitForFunction(()=>document.querySelector('[data-hero-coat="hide_coat"]'));await a.assertUnchanged(before);await a.snap('bag-preview');await a.dialog.locator('[data-wardrobe-cancel]').click();await a.closeModal();results.push({preset,width,first,firstRig,loops,proof:await a.proof()});await a.ctx.close();continue;}
   if(process.env.SHR179E_BASELINE==='1'){await a.snap('before');await a.closeModal();await a.ctx.close();continue;}
-  if(!supported){await a.dialog.locator('.kit-hero097 img').waitFor();const src=await a.dialog.locator('.kit-hero097 img').getAttribute('src');assert.ok(src?.includes(preset==='preset_f_fisher_0'?'portrait_f_fisher':'portrait_f_herbalist'));assert.equal(await a.rig.count(),0);await a.snap('fallback');results.push({preset,width,first,fallback:src});await a.closeModal();await a.ctx.close();continue}
+  if(!supported){await a.dialog.locator('.kit-hero097 img').waitFor();const src=await a.dialog.locator('.kit-hero097 img').getAttribute('src');assert.ok(src?.includes(preset==='preset_f_craftsman_0'?'portrait_f_craftsman':'portrait_f_herbalist'));assert.equal(await a.rig.count(),0);await a.snap('fallback');results.push({preset,width,first,fallback:src});await a.closeModal();await a.ctx.close();continue}
   await a.ready();const firstRig=Math.round(performance.now()-openStarted);await a.snap('base');const initial=snapshotKey(await a.get());
   await a.select('hide_coat');await a.selection.waitFor();await a.rig.waitFor();
   await a.page.waitForFunction(()=>document.querySelector('[data-hero-coat="hide_coat"]'));await a.snap('preview-coat');await a.assertUnchanged(initial);

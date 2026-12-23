@@ -1,4 +1,4 @@
-import type {Part179d,Rig179d,RigModel179d} from "./hero179dModel.ts";
+import {rigGender179d,type Part179d,type Rig179d,type RigModel179d} from "./hero179dModel.ts";
 import {duration179d,type Hero179dPose} from "./hero179dMotion.ts";
 export const accessorySpecs179d={
  ridge_wind_cloak:{name:"Ветровая накидка",slot:"CLOAK",prefix:"acc_cloak_"},
@@ -67,5 +67,5 @@ export function accessorySecondary179d(secondary:Secondary179d|undefined,pose:He
  * the upper shoulder; hair/face parts are never themselves reordered. */
 const nearDistal=new Set(["arm_near_fore","coat_arm_near_fore","coat_bracer_near","wrist_near_under","coat_cuff_near_under","hand_near","hand_near_front","hand_near_grip","hand_near_grip_front"]);
 export function accessoryLayerZ179d(part:Part179d,model:RigModel179d,raiseNear:boolean){
- return model==="female"&&raiseNear&&nearDistal.has(part.id)?part.z+15:part.z;
+ return rigGender179d(model)==="female"&&raiseNear&&nearDistal.has(part.id)?part.z+15:part.z;
 }

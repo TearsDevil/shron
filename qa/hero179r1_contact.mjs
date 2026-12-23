@@ -12,7 +12,7 @@ const props={
  hunter_spear:[160,160,.37,.63,940,true],polearm_pike:[128,128,.35,.66,520,true],
 };
 let cases=0,maxError=0,maxAdvance=0;
-for(const model of ["male","female"]){
+for(const model of ["male","female","hunter","fisher"]){
  const raw=JSON.parse(readFileSync(new URL("../frontend/public/assets/hero179d/"+model+".json",import.meta.url)));
  const rig=normalizeRig179d(raw,model);assert(rig);
  for(const hand of ["near","far"]){assert(rig.parts.some(p=>p.id==="hand_"+hand+"_grip"));assert(rig.parts.some(p=>p.id==="hand_"+hand+"_grip_front"));}
@@ -42,4 +42,4 @@ for(const model of ["male","female"]){
  }
  const malformed=structuredClone(raw);malformed.parts.find(p=>p.id==="hand_near_grip").parent="head";assert.equal(normalizeRig179d(malformed,model),null);
 }
-console.log(JSON.stringify({cases,maxContactErrorCSS:Math.round(maxError*1000)/1000,maxAdvanceCSS:Math.round(maxAdvance*100)/100,exactRigs:2,notes:"Actual weapon atlas points; deterministic visual geometry only, native browser pixel proof separate."}));
+console.log(JSON.stringify({cases,maxContactErrorCSS:Math.round(maxError*1000)/1000,maxAdvanceCSS:Math.round(maxAdvance*100)/100,exactRigs:4,notes:"Actual weapon atlas points; deterministic visual geometry only, native browser pixel proof separate."}));

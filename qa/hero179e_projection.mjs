@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {wardrobeModel179e,wardrobeSupported179e,wardrobePreviewSlot179e,wardrobeKit179e} from '../frontend/src/ui/wardrobe179e.ts';
 import {sampleWardrobe179e} from '../frontend/src/combat061/hero179dMotion.ts';
-import {normalizeRig179d,groundedBones179d,soles179d,worldPoint179d} from '../frontend/src/combat061/hero179dModel.ts';
+import {normalizeRig179d,groundedBones179d,rigSoles179d,worldPoint179d,rigItem179d} from '../frontend/src/combat061/hero179dModel.ts';
 const paths=JSON.parse(readFileSync('game_data/recipes_riddles.json')).recipes;
 const spec={knotted_cudgel:'MAIN_HAND',hunter_spear:'MAIN_HAND',bark_buckler:'OFF_HAND',hide_coat:'BODY',bast_lapti:'BOOTS',marsh_boots:'BOOTS',ridge_wind_cloak:'CLOAK',whetstone_strap:'BELT',rawhide_satchel:'BACK'};
 function item(code,slot=null,extra={}){
@@ -35,7 +35,7 @@ assert.equal(wardrobeKit179e([...armed,{...item('whetstone_strap','BELT'),id:'ot
 assert.equal(wardrobeKit179e([item('ridge_wind_cloak','MAIN_HAND')]).weapon,null);
 assert.equal(wardrobeSupported179e({...item('hide_coat'),genetics:{equipment160:'160_road_coat'}},'BODY'),false);
 assert.equal(wardrobeSupported179e({...item('hide_coat'),name:'hide_coat'},'BODY'),true);
-const presetPairs=[['male','preset_m_wanderer_0'],['female','preset_f_scout_0']];
+const presetPairs=[['male','preset_m_wanderer_0'],['female','preset_f_scout_0'],['hunter','preset_m_hunter_0'],['fisher','preset_f_fisher_0']];
 let samples=0;
 for(const [model,preset] of presetPairs){
  assert.equal(wardrobeModel179e(model,preset),model);
@@ -44,10 +44,26 @@ for(const [model,preset] of presetPairs){
  assert.deepEqual(staticPose,sampleWardrobe179e(model,90000,true));
  for(let t=0;t<=16000;t+=100){
   const s=sampleWardrobe179e(model,t,false),bones=groundedBones179d(rig,s.angles,s.support,s.step,s.nextSupport,s.supportMix);
-  const depths=['foot_near','foot_far'].map(id=>worldPoint179d(rig,bones,id,soles179d[id])[1]-soles179d[id][1]);
+  const soles=rigSoles179d(rig),depths=['foot_near','foot_far'].map(id=>worldPoint179d(rig,bones,id,soles[id])[1]-soles[id][1]);
   assert.ok(depths.every(x=>x<=.0001));assert.ok(Math.max(...depths)>=-.0001);assert.equal(s.step,0); samples++;
  }
 }
-for(const id of ['preset_f_herbalist_0','preset_f_fisher_0','preset_m_hunter_0','preset_m_guardsman_0','preset_m_fisherman_0','preset_f_craftsman_0','preset_f_leatherworker_0','unknown'])for(const gender of ['MALE','FEMALE'])assert.equal(wardrobeModel179e(gender,id),undefined);
+for(const id of ['preset_f_herbalist_0','preset_m_guardsman_0','preset_m_fisherman_0','preset_f_craftsman_0','preset_f_leatherworker_0','unknown'])for(const gender of ['MALE','FEMALE'])assert.equal(wardrobeModel179e(gender,id),undefined);
 assert.equal(wardrobeModel179e('MALE','preset_f_scout_0'),undefined);
-console.log(JSON.stringify({canonicalItems:all.length,restGroundSamples:samples,exactRigs:2,previewMutation:false,duplicateSlot:'suppressed',otherPresets:7,reduced:'static'}));
+assert.equal(wardrobeModel179e('MALE','preset_m_hunter_0'),'hunter');
+assert.equal(wardrobeModel179e('FEMALE','preset_f_fisher_0'),'fisher');
+assert.equal(wardrobeModel179e('FEMALE','preset_m_hunter_0'),undefined);
+assert.equal(wardrobeModel179e('MALE','preset_f_fisher_0'),undefined);
+for(const [model] of presetPairs){
+ for(const code of ['hide_coat','marsh_boots','bast_lapti','ridge_wind_cloak','whetstone_strap','rawhide_satchel']){
+  assert.equal(Boolean(wardrobePreviewSlot179e(item(code),null,model)),rigItem179d(model,code));
+ }
+ for(const [code,slot] of [['bone_fishing_rod','MAIN_HAND'],['iron_pick_axe','MAIN_HAND'],['hearth_torch','OFF_HAND']]){
+  assert.equal(wardrobePreviewSlot179e(item(code),null,model),slot);
+  const tool=wardrobeKit179e([item(code,slot)]);
+  assert.equal(tool.weapon,null);assert.equal(tool.shield,null);
+  assert.equal(tool.wardrobeProps[slot==='MAIN_HAND'?'main':'off'].code,code);
+  assert.equal(wardrobePreviewSlot179e({...item(code),category:'WEAPON'},null,model),undefined);
+ }
+}
+console.log(JSON.stringify({canonicalItems:all.length,restGroundSamples:samples,exactRigs:4,previewMutation:false,duplicateSlot:'suppressed',otherPresets:5,reduced:'static'}));

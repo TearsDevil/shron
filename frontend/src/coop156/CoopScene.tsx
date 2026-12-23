@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {useEffect,useRef} from "react";
 import {createPortal} from "react-dom";
 import {contentAsset147} from "../art/contentAssets147";
@@ -24,7 +25,7 @@ function CoopIcon({art,fallback="eye",className}:{art:CoopArt;fallback?:TrailIco
   :<TravelIcon name={art as TrailIconName}/>}</span>;
 }
 function Portrait({preset}:{preset?:string}) {
- const asset=preset?contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png"):undefined;
+ const asset=preset?contentAsset147(savedHeroPortrait180(preset)??("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")):undefined;
  return <span className="coop156-portrait">
   <CoopIcon art="17_partner"/>
   {asset&&<img src={asset} width={38} height={38} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
