@@ -146,10 +146,20 @@ async def test_personal_admission_and_inherited_observations(pg,monkeypatch,old_
     assert "leshyStory" not in await shelter(c,h)
     monkeypatch.setattr(settings,"enable_leshy179",True)
     assert (await c.get(PATH,headers=h)).status_code==404
-    enable(monkeypatch)
+    # Owner-approved 0.8.29: both gates are still independently mandatory
+    # in production. Exercise the real signed read against disposable DB.
     monkeypatch.setattr(settings,"app_env","production")
     assert not chapter.enabled() and (await c.get(PATH,headers=h)).status_code==404
     assert "leshyStory" not in await shelter(c,h)
+    monkeypatch.setattr(settings,"enable_leshy179",False)
+    monkeypatch.setattr(settings,"enable_leshy179_art_ready",True)
+    assert not chapter.enabled() and (await c.get(PATH,headers=h)).status_code==404
+    enable(monkeypatch)
+    assert chapter.enabled()
+    production=await get(c,h)
+    assert production["step"]=="intro" and production["revision"]==0 and not production["away"]
+    assert "leshyStory" in await shelter(c,h)
+    assert await state_and_items(ss,cid)==(raw,items)
     monkeypatch.setattr(settings,"app_env","development")
     s=await get(c,h)
     assert s["step"]=="intro" and s["revision"]==0 and not s["away"]

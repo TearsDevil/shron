@@ -1,11 +1,11 @@
 {
   "version": "0.8.29",
   "name": "Леший-Костолом",
-  "status": "candidate_179E_wardrobe_visual_review",
+  "status": "release_179E_owner_approved_pending_ci",
   "revision": "0004_bestiary084",
   "requires": "0.8.28+ux.1",
   "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Production закрыта до отдельной приёмки. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений.",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -275,7 +275,9 @@
     "feature_flag": "ENABLE_LESHY179",
     "art_flag": "ENABLE_LESHY179_ART_READY",
     "default": false,
-    "production_hard_disabled": true,
+    "production_hard_disabled": false,
+    "production_docker_default": true,
+    "owner_visual_accepted": true,
     "foe": "leshy_bonebreaker",
     "migration_required": false,
     "physical_floor5": false,
@@ -285,13 +287,13 @@
     "source_parts": 26,
     "runtime_webp": 3,
     "runtime_bytes": 3212086,
-    "visual_acceptance_pending": true,
+    "visual_acceptance_pending": false,
     "hero179c": {
       "approved_neutral_webp": 2,
       "neutral_bytes": 51842,
       "new_full_rigs": 0,
       "new_hero_clips": 0,
-      "visual_acceptance_pending": true,
+      "visual_acceptance_pending": false,
       "new_hero_art_required": true
     },
     "hero179d": {
@@ -300,7 +302,7 @@
       "runtime_bytes": 397906,
       "clips_per_rig": 21,
       "decoded_rgba_bytes": 10745856,
-      "visual_acceptance_pending": true,
+      "visual_acceptance_pending": false,
       "physical_iphone_verified": false,
       "new_equipment_layers_required": true,
       "rig_revision": "R1",
@@ -318,7 +320,7 @@
           "female": 15
         },
         "exact_positive_body_condition": true,
-        "visual_acceptance_pending": true
+        "visual_acceptance_pending": false
       },
       "footwear": {
         "webp": 4,
@@ -327,7 +329,7 @@
         "max_two_equipped_decoded_rgba_bytes": 1841152,
         "layers": 32,
         "exact_positive_foot_condition": true,
-        "visual_acceptance_pending": true
+        "visual_acceptance_pending": false
       },
       "wanderer_accessories": {
         "webp": 6,
@@ -335,7 +337,7 @@
         "decoded_rgba_bytes": 6703104,
         "parts": 25,
         "exact_current_equipped_projection": true,
-        "visual_acceptance_pending": true
+        "visual_acceptance_pending": false
       }
     }
   },
@@ -344,7 +346,7 @@
     "local_preview_only": true,
     "new_art": false,
     "migration_required": false,
-    "visual_acceptance_pending": true
+    "visual_acceptance_pending": false
   },
   "ux179": {
     "rollback": "0.8.28",
