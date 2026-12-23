@@ -1,11 +1,11 @@
 {
-  "version": "0.8.25",
-  "name": "Чужая память",
+  "version": "0.8.26",
+  "name": "Знахарский чулан",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.24",
-  "baseline_candidate": "43616f539ec12dd1aa38344f8cb880ce03c1ce40",
-  "changes": "Пятая основная глава: прошлое героя, проверяемые сведения, личная реликвия, расследование на Каменной меже и сюжетное право исследовать Знахарский чулан.",
+  "requires": "0.8.25",
+  "baseline_candidate": "39f6a57625185db40a762f573d08f85621ff26d8",
+  "changes": "Четвёртый физический ярус: знахарские станции, лечебный архив, совместная оплата и личный эпилог пятой главы.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -249,5 +249,11 @@
     "new_art": false,
     "story_personal": true,
     "evacuation": "disable flag before rollback"
+  },
+  "floor176": {
+    "feature_flag": "ENABLE_FLOOR176",
+    "room": "herbalist_4",
+    "webp": 5,
+    "migration_required": false
   }
 }

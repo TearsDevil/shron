@@ -160,6 +160,8 @@ export interface HutState {
   next_floor?:{id?:string;name:string;cost:Record<string,number>};
   floor172_enabled?:boolean;
   floor174_enabled?:boolean;
+  floor176_enabled?:boolean;
+  short_graveyard_176?:boolean;
   short_mire_174?:boolean;
   allowance?:{reserve:number;available:number;reason:string;day:string};
   world_flags: { repairs053?:Record<string,number>; ledger053?:{line:string;delta:Record<string,number>}[]; bench_parts?:number; gifts?:Record<string,number>; chronicle?:string[]; community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };

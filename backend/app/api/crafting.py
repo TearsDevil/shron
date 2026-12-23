@@ -104,7 +104,7 @@ async def prepare_provisions(body: ProvisionRequest,
     if body.recipe_id in workshop125.FLOOR174_RECIPES:
         from app.domains.world import floor174
         floor = await floor174.load_room(db, char, lock=True)
-    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id, rooms.get("butchery_2"), floor)
+    items = await workshop125.make(db, char, game_data_manager.current, level, body.recipe_id, rooms.get("butchery_2"), floor, rooms.get("herbalist_4"))
     await db.flush()
     result = {"items": [serialize_item(item) for item in items]}
     await db.commit()
@@ -123,6 +123,8 @@ async def forge_gear160(body: Equipment160Request,
                         db: AsyncSession = Depends(get_db)):
     char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
     level = workshop125.require_home(char, rooms, body.version)
+    if (char.narrative or {}).get("room",char.room_location)=="herbalist_4" or char.room_location=="herbalist_4":
+        raise HTTPException(409,"Поднимись к обычному верстаку")
     item = await equipment160.make(db, char, game_data_manager.current, level, body.recipe_id, body.upgrade_item_id)
     await db.flush()
     result = {"items": [serialize_item(item)]}
@@ -172,6 +174,8 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
         raise HTTPException(409, "Сначала закончи вылазку")
     if body.version is not None and inventory_version(char) != body.version:
         raise HTTPException(409, "Сумка изменилась. Проверь стоимость починки")
+    if (char.narrative or {}).get("room",char.room_location)=="herbalist_4" or char.room_location=="herbalist_4":
+        raise HTTPException(409,"Для починки поднимись к мастерской или точильному кругу")
     at_smeltery = (char.narrative or {}).get("room",char.room_location) == "smeltery_3" or char.room_location == "smeltery_3"
     if at_smeltery:
         from app.domains.world import floor174

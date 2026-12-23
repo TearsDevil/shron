@@ -200,7 +200,7 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     now = datetime.now(timezone(timedelta(hours=3)))
     key = str(char.id)
     tally = dict(flags.get("gifts", {}))
-    from app.domains.world import floor172, floor174
+    from app.domains.world import floor172, floor174, floor176
     if floor172.current_room(char)==floor172.ROOM and (
             body.code in {"deposit_bulk","take_branch"} or
             game_data_manager.current.get_material(body.code)):
@@ -213,6 +213,12 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
                          body.code in LEGACY_LABELS,"Поднимись в избу для этого действия.")
         floor172.require(floor174.chest_access(char,await floor174.load_room(db,char)) and await floor174.lower_open(db,char),
                          "Подойди к общему ларю в плавильне.")
+    if floor176.current_room(char)==floor176.ROOM or char.room_location==floor176.ROOM:
+        from app.domains.hut.stores import LEGACY_LABELS
+        floor172.require(body.code in {"deposit_bulk","take_branch"} or game_data_manager.current.get_material(body.code)
+                         or body.code in LEGACY_LABELS,"Поднимись в избу для этого действия.")
+        floor172.require(floor176.chest_access(char,await floor176.load_room(db,char)) and await floor176.lower_open(db,char),
+                         "Подойди к общему ларю в Знахарском чулане.")
     if body.code == "deposit_bulk":
         from app.domains.hut.stores import bulk_deposit_totals, depositable
 

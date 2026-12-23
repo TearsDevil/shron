@@ -1,0 +1,53 @@
+.hearth-scene.herbalist176{background:#19150f}
+.herbalist176 .layer{object-fit:fill}
+.herbalist176 .floor172-prop{filter:brightness(.91) saturate(.94) drop-shadow(0 3px 4px #0e0805a8)}
+.herbalist176 .floor172-fixture:active .floor172-prop{filter:brightness(1)}
+.herbalist176[data-cauldron176-lit=true] .floor172-prop{filter:brightness(1.02) saturate(.97) drop-shadow(0 3px 4px #0e0805a8)}
+.herbalist176 .floor172-object-name{max-width:145px;background:#1a110ce8;letter-spacing:0;text-shadow:0 1px 2px #0f0903}
+.herbalist176 .floor172-fixture[data-floor176-target=true] .floor172-pin,.smeltery174 .floor172-fixture[data-floor176-target=true] .floor172-pin{filter:drop-shadow(0 0 6px #fbc865)}
+.herbalist176 [data-floor176-object=up4] .floor172-object-name{bottom:51%}
+.herbalist176 [data-floor176-object=shelf] .floor172-object-name{bottom:24%}
+.herbalist176 [data-floor176-object=healer] .floor172-object-name{bottom:25%}
+.herbalist176 [data-floor176-object=cauldron] .floor172-object-name{bottom:17%}
+.herbalist176 [data-floor176-object=chest176] .floor172-object-name{bottom:36%}
+.herbalist176 [data-floor176-object=ledger] .floor172-prop{visibility:hidden}
+.herbalist176 [data-floor176-object=ledger] .floor172-object-name{bottom:-5%}
+.smeltery174 [data-floor176-object=lower_hatch176] .floor172-object-name{bottom:7%}
+.herbalist176 .cauldron176-hot{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:0;filter:brightness(1.02) saturate(.97) drop-shadow(0 3px 4px #0e0805a8)}
+.herbalist176 .cauldron176-hot[data-show=true]{opacity:1}
+.herbalist176 .floor172-prop[data-cauldron176-replaced=true]{opacity:0}
+.herbalist176 .cauldron176-glow{position:absolute;left:2%;top:47%;width:75%;height:46%;background:radial-gradient(ellipse at 22% 64%,#edbb693d,rgba(148,70,0,.065) 53%,transparent 75%);opacity:.85;pointer-events:none;z-index:2}
+.herbalist176 .cauldron176-glow.flare{animation:cauldron176Flicker 2s ease-in-out 1}
+@keyframes cauldron176Flicker{0%,100%{opacity:.85}25%{opacity:.52}42%{opacity:1}72%{opacity:.7}}
+.herbalist176 .cauldron176-steam{position:absolute;pointer-events:none;left:17%;top:65%;width:12%;height:10%;z-index:818}
+.cauldron176-steam i{position:absolute;width:18px;height:7px;bottom:0;left:25%;border-radius:100%;background:#dfd3a87a;filter:blur(4px);opacity:0;animation:cauldron176Steam 2.4s ease-out 1 both}
+.cauldron176-steam i:nth-child(2){left:60%;animation-delay:.45s}
+@keyframes cauldron176Steam{0%{opacity:0;transform:translateY(0)}20%{opacity:.7}100%{opacity:0;transform:translate(5px,-34px) scale(1.5)}}
+.hearth-scene[data-scene-covered=true] .cauldron176-steam i,.hearth-scene[data-scene-covered=true] .cauldron176-glow.flare{animation:none}
+@media(prefers-reduced-motion:reduce){.cauldron176-steam i,.cauldron176-glow.flare{animation:none!important}}
+/* Keep room art and z-order independent of finger-sized interaction areas. */
+.herbalist176 [data-floor176-object],.smeltery174 [data-floor176-object=lower_hatch176]{pointer-events:none}
+.herbalist176 .floor176-hit,.smeltery174 .floor176-hit{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:80%;height:58%;min-width:44px;min-height:44px;pointer-events:auto}
+.herbalist176 [data-floor176-object=ledger] .floor176-hit{width:44px;height:44px;bottom:0}
+.herbalist176 [data-floor176-object=healer] .floor176-hit{left:58%;width:70%;height:52%}
+.herbalist176 [data-floor176-object=shelf] .floor176-hit{height:56%}
+/* The stairs' art is behind residents who stand at the journal; keep a
+   clear finger target on its right edge and retain the independent footer. */
+.herbalist176 [data-floor176-object=up4] .floor176-hit{height:68%;left:85%;width:60%}
+.herbalist176 [data-floor176-object=chest176] .floor176-hit{height:100%;width:100%}
+.smeltery174 [data-floor176-object=lower_hatch176] .floor176-hit{bottom:0;left:50%;height:50%;width:100%}
+.hearth:has(.herbalist176) footer.home{pointer-events:none}
+.hearth:has(.herbalist176) footer.home>button{pointer-events:auto}
+.floor176-window .ui096-button small{display:block;font-size:12px}
+.floor176-window .floor172-cost li{display:grid;grid-template-columns:minmax(105px,.9fr) minmax(0,1.1fr);gap:8px;align-items:flex-start}
+.floor176-window .floor172-cost li>.goods .goods-label{word-break:normal;overflow-wrap:normal}
+.floor176-window .ui096-heading-actions>.wax-close{position:static;inset:auto;margin:0;flex:none;width:44px;height:44px;min-width:44px;min-height:44px}
+.floor176-window .ui096-heading-copy>h2{word-break:normal;overflow-wrap:normal;text-wrap:balance}
+.floor176-window .material160-source summary{min-height:44px;display:flex;align-items:center}
+.floor176-window .floor176-stage{border-left:2px solid #d5ab61;padding-left:9px}
+@media(max-width:350px){.herbalist176 .floor172-object-name{font-size:10px}}
+.floor176-station-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.floor176-station-tabs>button{width:100%;min-height:44px}
+.floor176-station-tabs>button[aria-pressed=true]{border-color:#d5ab61;color:#ffe9b7}
+
+.floor176-cost-source,.floor176-window .floor172-cost li>span>small{display:block;margin-top:3px;color:#e8c99a;font-size:12px;line-height:1.35}

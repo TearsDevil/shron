@@ -203,8 +203,15 @@ async def test_native_all_endings_real_rooms_avoidance_and_defeat_option(pg,old_
     a,b=await asyncio.gather(act(c,h,s,report),act(c,h,s,report))
     assert a.status_code==b.status_code==200,(a.text,b.text)
     done=a.json()
-    assert done["complete"] and done["campaign171"]["complete"]
-    assert done["campaign171"]["progress"]=={"done":15,"total":15}
+    assert done["complete"]
+    if settings.enable_floor176:
+        assert done["campaign171"]["chapter"]["id"]=="herbalist"
+        assert not done["campaign171"]["complete"]
+        assert done["campaign171"]["goal"]["kind"]=="floor176"
+        assert done["campaign171"]["progress"]=={"done":0,"total":12}
+    else:
+        assert done["campaign171"]["complete"]
+        assert done["campaign171"]["progress"]=={"done":15,"total":15}
     assert done["relic"]["decision"]==ending
     assert len(done["clues"])>=8
     async with ss() as db:

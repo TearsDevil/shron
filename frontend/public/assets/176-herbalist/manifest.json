@@ -1,0 +1,489 @@
+{
+  "version": 1,
+  "id": "F4_ROOM_MANIFEST",
+  "sceneId": "herbalist_4",
+  "designSize": [
+    540,
+    960
+  ],
+  "files": [
+    {
+      "id": "F4_BG_CLEAN",
+      "file": "bg.webp",
+      "sha256": "081d954ad0cdd99c5e863c5fa8fca552948733a2a58506a95a41830966b9cdcc",
+      "bytes": 253118,
+      "width": 756,
+      "height": 1344,
+      "alpha": false
+    },
+    {
+      "id": "F4_HEALER_TABLE",
+      "file": "healer.webp",
+      "sha256": "0c20c1f50f936a147960706001629c021b1d7a5dbf641fca5a61beffa0c5ddbf",
+      "bytes": 32228,
+      "width": 320,
+      "height": 304,
+      "alpha": true
+    },
+    {
+      "id": "F4_MEDICINE_SHELF_FULL",
+      "file": "shelf.webp",
+      "sha256": "96b94492b73ef925b6df9180ca0b6c604aba8a8aabdd9106b19fe1ab8e25897c",
+      "bytes": 32542,
+      "width": 252,
+      "height": 358,
+      "alpha": true
+    },
+    {
+      "id": "F4_CAULDRON_COLD",
+      "file": "cauldron-cold.webp",
+      "sha256": "6719068ecf2e7304dc99c02d5a55e858c1b000b17e57133b7e2c1d851b03991d",
+      "bytes": 34002,
+      "width": 320,
+      "height": 417,
+      "alpha": true
+    },
+    {
+      "id": "F4_CAULDRON_HOT",
+      "file": "cauldron-hot.webp",
+      "sha256": "7429d1901cc55a43204454610aff184df9252967d1338d697bf65223491e6a58",
+      "bytes": 40408,
+      "width": 320,
+      "height": 417,
+      "alpha": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "background",
+      "asset": "bg.webp",
+      "rect": [
+        0,
+        0,
+        540,
+        960
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "depthY": 0,
+      "occludes": false
+    },
+    {
+      "id": "stairs",
+      "asset": "/assets/056/stairs.png",
+      "rect": [
+        270,
+        532,
+        112,
+        101
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 633,
+      "occludes": true,
+      "hitWaypoint": "wp_stairs"
+    },
+    {
+      "id": "shelf",
+      "asset": "shelf.webp",
+      "rect": [
+        72,
+        536,
+        122,
+        180
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 716,
+      "occludes": true,
+      "hitWaypoint": "wp_shelf"
+    },
+    {
+      "id": "healer",
+      "asset": "healer.webp",
+      "rect": [
+        343,
+        652,
+        142,
+        135
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 787,
+      "occludes": true,
+      "hitWaypoint": "wp_healer"
+    },
+    {
+      "id": "cauldron",
+      "asset": "cauldron-cold.webp",
+      "workingAsset": "cauldron-hot.webp",
+      "rect": [
+        41,
+        641,
+        148,
+        178
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 819,
+      "occludes": true,
+      "hitWaypoint": "wp_cauldron"
+    },
+    {
+      "id": "chest",
+      "asset": "/assets/056/chest.png",
+      "openAsset": "/assets/056/open.png",
+      "rect": [
+        385.5,
+        788,
+        91,
+        89
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 877,
+      "occludes": true,
+      "hitWaypoint": "wp_chest"
+    },
+    {
+      "id": "ledger",
+      "asset": "/assets/041/book.webp",
+      "rect": [
+        389,
+        711,
+        38,
+        38
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 787,
+      "occludes": true,
+      "hitWaypoint": "wp_ledger"
+    },
+    {
+      "id": "lantern",
+      "asset": "/assets/041/lantern.webp",
+      "rect": [
+        358,
+        596,
+        42,
+        54
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "depthY": 650,
+      "occludes": true
+    }
+  ],
+  "interactionTargetMinimumCssPixels": 44,
+  "cauldronAlignment": {
+    "commonCanvas": [
+      1264,
+      1648
+    ],
+    "translationBetweenStates": [
+      0,
+      0
+    ],
+    "physicalScale": [
+      320,
+      417
+    ]
+  },
+  "upperPassage": {
+    "room": "smeltery_3",
+    "centerBottom": [
+      393,
+      874
+    ],
+    "closedAsset": "/assets/0511/closed.webp",
+    "openAsset": "/assets/0511/descent.webp",
+    "closedSize": [
+      112,
+      82
+    ],
+    "openSize": [
+      112,
+      125
+    ],
+    "obstacle": [
+      [
+        344,
+        826
+      ],
+      [
+        430,
+        826
+      ],
+      [
+        440,
+        850
+      ],
+      [
+        410,
+        874
+      ],
+      [
+        354,
+        861
+      ]
+    ],
+    "waypoint": [
+      325,
+      835
+    ]
+  },
+  "collisionMap": {
+    "id": "F4_COLLISION_MAP",
+    "walkablePolygon": [
+      [
+        240,
+        630
+      ],
+      [
+        326,
+        608
+      ],
+      [
+        405,
+        635
+      ],
+      [
+        465,
+        664
+      ],
+      [
+        478,
+        699
+      ],
+      [
+        476,
+        775
+      ],
+      [
+        495,
+        862
+      ],
+      [
+        472,
+        911
+      ],
+      [
+        137,
+        911
+      ],
+      [
+        44,
+        863
+      ],
+      [
+        45,
+        796
+      ],
+      [
+        90,
+        734
+      ],
+      [
+        142,
+        690
+      ],
+      [
+        198,
+        662
+      ]
+    ],
+    "obstaclePolygons": {
+      "stairs": [
+        [
+          271,
+          590
+        ],
+        [
+          365,
+          590
+        ],
+        [
+          382,
+          617
+        ],
+        [
+          359,
+          634
+        ],
+        [
+          287,
+          630
+        ]
+      ],
+      "shelf": [
+        [
+          75,
+          666
+        ],
+        [
+          190,
+          666
+        ],
+        [
+          198,
+          700
+        ],
+        [
+          170,
+          717
+        ],
+        [
+          77,
+          710
+        ]
+      ],
+      "healer": [
+        [
+          350,
+          732
+        ],
+        [
+          473,
+          732
+        ],
+        [
+          472,
+          767
+        ],
+        [
+          450,
+          788
+        ],
+        [
+          365,
+          783
+        ]
+      ],
+      "cauldron": [
+        [
+          51,
+          778
+        ],
+        [
+          174,
+          778
+        ],
+        [
+          181,
+          801
+        ],
+        [
+          152,
+          820
+        ],
+        [
+          75,
+          816
+        ]
+      ],
+      "chest": [
+        [
+          388,
+          824
+        ],
+        [
+          475,
+          823
+        ],
+        [
+          477,
+          860
+        ],
+        [
+          446,
+          877
+        ],
+        [
+          390,
+          860
+        ]
+      ]
+    },
+    "waypoints": {
+      "wp_stairs": [
+        337,
+        654
+      ],
+      "wp_shelf": [
+        218,
+        704
+      ],
+      "wp_ledger": [
+        301,
+        681
+      ],
+      "wp_healer": [
+        327,
+        767
+      ],
+      "wp_cauldron": [
+        206,
+        807
+      ],
+      "wp_chest": [
+        357,
+        879
+      ],
+      "wp_center": [
+        280,
+        852
+      ]
+    },
+    "edges": [
+      [
+        "wp_stairs",
+        "wp_shelf"
+      ],
+      [
+        "wp_stairs",
+        "wp_ledger"
+      ],
+      [
+        "wp_shelf",
+        "wp_ledger"
+      ],
+      [
+        "wp_shelf",
+        "wp_cauldron"
+      ],
+      [
+        "wp_ledger",
+        "wp_healer"
+      ],
+      [
+        "wp_healer",
+        "wp_center"
+      ],
+      [
+        "wp_cauldron",
+        "wp_center"
+      ],
+      [
+        "wp_center",
+        "wp_chest"
+      ]
+    ]
+  }
+}

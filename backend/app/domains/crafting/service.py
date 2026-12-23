@@ -160,7 +160,7 @@ class CraftingService:
             )
         return {
             "inventory_version": inventory_version(char),
-            "workshop125": workshop125.book(char, snapshot, workbench_level, rooms_map.get("butchery_2"), rooms_map.get("smeltery_3")),
+            "workshop125": workshop125.book(char, snapshot, workbench_level, rooms_map.get("butchery_2"), rooms_map.get("smeltery_3"), rooms_map.get("herbalist_4")),
             "equipment160": equipment160.book(char, snapshot, workbench_level, db.get_bind().url),
             **mastery.book(char, snapshot, get_dominant_trait(char.traits) == "SEER", altar_unlocked),
             "workbench_level": workbench_level,
@@ -264,6 +264,16 @@ class CraftingService:
             from app.domains.hut.stores import depositable
             if any(not depositable(items_by_id[uid]) for uid in usage_counts):
                 raise HTTPException(409, "Особую или экипированную вещь нельзя пустить в заготовку")
+        from app.domains.world import floor176
+        at_herbalist = (char.narrative or {}).get("room", char.room_location) == floor176.ROOM or char.room_location == floor176.ROOM
+        if at_herbalist:
+            station = floor176.NATIVE_RECIPES.get(matched[0]) if matched else None
+            if (version is None or not station or not floor176.can_use_station(char, rooms_map.get(floor176.ROOM), station)
+                    or not await floor176.lower_open(db,char)):
+                raise HTTPException(409, "Выбери лечебный рецепт у соответствующей станции Знахарского чулана")
+            from app.domains.hut.stores import depositable
+            if any(not depositable(items_by_id[uid]) or items_by_id[uid].rarity not in (ItemRarity.COMMON,ItemRarity.TRASH) for uid in usage_counts):
+                raise HTTPException(409, "Особые и экипированные вещи не могут служить материалом")
         recipe_valid = False
         if matched is not None:
             code, recipe = matched
@@ -429,8 +439,11 @@ class CraftingService:
             char.unlocked_recipes = unlocked_list
         if char.onboarding_step == 3 and recipe_code == "knotted_cudgel":
             char.onboarding_step = 4
-        if at_smeltery:
-            floor174.mark_production(char)
+        if at_smeltery or at_herbalist:
+            if at_smeltery:
+                floor174.mark_production(char)
+            elif recipe_code != "amber_ward_talisman":
+                floor176.mark_production(char)
             raw = char.narrative or {}
             char.narrative = {**raw, "revision":raw.get("revision",0)+1}
         else:

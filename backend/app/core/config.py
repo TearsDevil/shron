@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     enable_gear160: bool = False
     enable_peddler168: bool = True
     enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
+    enable_floor176: bool = True  # false evacuates from fourth floor without losing shared payment
     enable_memory175: bool = True  # personal fifth chapter; flag-off returns travelers safely
     enable_floor174: bool = True  # false evacuates from third floor without removing payments
     enable_floor172: bool = True  # false evacuates to cellar; keep personal and shared progress
