@@ -327,26 +327,26 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    <button className="world079__sheet-close" aria-label="Свернуть сведения" type="button" onClick={closeSheet}>⌄</button>
    <div ref={brief} className="world093__brief">
     <div className="world093__card-head">
-     {current.image&&<img className="world079__sheet-art" alt="" src={current.image} decoding="async"/>}
+     {current.image&&<img className="world079__sheet-art" alt="" src={current.image} decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>}
      <div><h3>{current.title}</h3>
       {current.id===storyGoal&&<span className="world093__campaign-label"><HearthSigil171/>Последний очаг</span>}
       {(current.danger||current.goal)&&<div className="world093__badge">{current.goal&&current.id!==storyGoal?"◆ Цель":""}{current.goal&&current.id!==storyGoal&&current.danger?" · ":""}{current.danger}</div>}
-      {current.id===storyGoal&&storyObjective&&<p className="world093__intro" data-campaign171-map-objective><b>{storyObjective.action}</b><br/>{storyObjective.where}</p>}
-      {current.intro&&<p className="world093__intro">{current.intro}</p>}
+      {current.id===storyGoal&&storyObjective&&<p className="world093__intro" data-campaign171-map-objective data-expanded><b>{storyObjective.action}</b>{storyObjective.where.replace(/^Карта\s*·\s*/iu,"").trim()!==current.title&&<><br/>{storyObjective.where}</>}</p>}
+      {current.intro&&<p className="world093__intro" data-expanded={details||current.intro.length<=110||undefined}>{current.intro}</p>}
      </div>
     </div>
     {!readOnly&&!!here?.length&&<MapResidents players={here} onPick={openProfile}/>}
     {journey&&<JourneyMapNotes163 journey={journey} selection={current.id}/>}
     {current.locked&&<p className="world093__lock">{current.locked}</p>}
     {!current.locked&&!browseRegion&&trackedStops.includes(current.id)&&<p className="world160__gather" data-material-sheet160>Здесь можно искать сырьё для отслеживаемого рецепта.</p>}
-    {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута">
-     <header><strong>Условия маршрута</strong><small>Выполнено {complete} · Осталось {requirements.length-complete}</small></header>
-     <ul>{requirements.map(({label,met},index)=><li key={index} data-route-requirement141={met?"met":"pending"}>
+    {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута" data-expanded={details||undefined}>
+     <header><strong>{complete===requirements.length?"Все условия выполнены":"Условия маршрута"}</strong><small>{complete}/{requirements.length}{complete<requirements.length&&" · Осталось "+(requirements.length-complete)}</small></header>
+     <ul>{requirements.map(({label,met},index)=><li key={index} hidden={met&&!details} data-route-requirement141={met?"met":"pending"}>
       <span className="world141__requirement-mark" role="checkbox" aria-checked={met} aria-label={label} aria-readonly="true">{met?"✓":""}</span>
       <span aria-hidden="true">{label}</span>
      </li>)}</ul>
     </section>}
-    {visible&&!firstRoute&&!browseRegion&&current.id!=="shelter"&&!current.locked&&current.primary&&inventory&&!current.primary.disabled&&!current.primary.id?.includes("resume")&&!/продолжить|вернуть|отдохнуть|сверить|оборудовать/iu.test(current.primary.label)&&<GearWarning160 warnings={gearWarnings160(inventory)} onPrepare={prepareGear} disabled={busy}/>}
+    {visible&&!firstRoute&&!browseRegion&&current.id!=="shelter"&&!current.locked&&current.primary&&inventory&&!current.primary.disabled&&!current.primary.id?.includes("resume")&&!/продолжить|вернуть|отдохнуть|сверить|оборудовать/iu.test(current.primary.label)&&<GearWarning160 warnings={gearWarnings160(inventory)} onPrepare={prepareGear} disabled={busy} compact/>}
     {current.enemy&&<p className="world093__enemy">Противники: {current.enemy}</p>}
     {!!current.loot?.length&&<div className="world093__loot world163-resource-icons"><small>Возможная добыча</small><ul>{current.loot.map(item=><li key={item.code}>
       <button type="button" data-map-resource163={item.code} aria-label={"Подробнее: "+item.name} onClick={()=>setMaterial(item)}>
@@ -362,14 +362,14 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
       onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
     </div>}
    </div>
-   <div className="world093__sheet-actions">
+   <div className="world093__sheet-actions" data-story-primary={!!current.storyAction&&!readOnly&&!browseRegion||undefined}>
     {current.storyAction&&!readOnly&&!browseRegion&&<button type="button" className="world079__action world173__story-action" data-map-action={current.storyAction.id??"story"} data-world-action={current.storyAction.id??"story"}
       disabled={busy||current.storyAction.disabled} onClick={current.storyAction.action}><HearthSigil171/>{current.storyAction.label}</button>}
     {current.primary&&<button className="world079__action" type="button" data-map-action={current.primary.id??"primary"} data-world-action={current.primary.id??"primary"} aria-label={current.id==="shelter"?"Вернуться в избу":undefined} onClick={current.primary.action}
      disabled={busy||current.primary.disabled}>{current.primary.label}</button>}
     {current.alternatives?.filter(a=>a.id?.startsWith("hunt:")).map(a=><button type="button" key={a.id} className="world079__action" data-hunt-region={a.id!.slice(5)} data-map-action={a.id} data-world-action={a.id}
      onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
-    {(!!current.marshPoints?.length||!!current.details?.length||current.alternatives?.some(a=>!a.id?.startsWith("hunt:")))&&
+    {((current.intro?.length??0)>110||complete>0||!!current.marshPoints?.length||!!current.details?.length||current.alternatives?.some(a=>!a.id?.startsWith("hunt:")))&&
      <button className="world093__details-toggle" type="button" data-map-action="details" data-world-action="details" aria-expanded={details} onClick={()=>setDetails(!details)}>{details?"Скрыть":"Подробности"}</button>}
    </div>
   </section>}

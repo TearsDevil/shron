@@ -142,3 +142,21 @@
 .world079 .world093__point[data-landmark=true] .world079__marker:after{inset:23px 0 auto}
 .world079__sheet-actions .world173__story-action{display:flex;align-items:center;justify-content:center;gap:6px;color:#ffe4a3;border:1px solid #efcd87;background:linear-gradient(110deg,#5b4020,#2c2618);font-weight:700}
 .world173__story-action svg{width:24px;height:24px;flex:none;color:#f5cd79}
+
+
+/* 179UX: fulfilled conditions and long notes are available on demand;
+   missing requirements and campaign destination never disappear. */
+.world079 .world093__sheet p{font-size:.84rem;line-height:1.28}
+.world093__intro[data-expanded]{display:block;overflow:visible}
+.world141__requirements li[hidden]{display:none}
+.world141__requirements ul:not(:has(li:not([hidden]))){margin:0}
+.world093__sheet-actions[data-story-primary] .world079__action:not(.world173__story-action),
+.world093__sheet-actions .world079__action[data-hunt-region]{background:#263125;border-color:#938866;color:#efdfb9}
+.world093__sheet-actions .world173__story-action{flex-basis:100%}
+.world079 .world093__sheet .world093__enemy{margin:4px 0}
+
+.world079 .gear179ux-other>summary{min-height:44px;display:flex;align-items:center;color:#ffdbad;cursor:pointer;font-size:13px}
+
+.world093__card-head:has(>img[hidden]){grid-template-columns:minmax(0,1fr)}
+
+.world079 .world093__sheet{min-height:0}

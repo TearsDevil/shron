@@ -98,7 +98,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.28",
+    version="0.8.28+ux.1",
     lifespan=lifespan,
 )
 

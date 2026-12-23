@@ -45,7 +45,7 @@ try{
   await ctx.addInitScript(initData=>{window.Telegram={WebApp:{initData,platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}}};},init);
   const page=await ctx.newPage();page.setDefaultTimeout(9500);
   const errs=[];page.on("pageerror",e=>errs.push(e.message));
-  const dialog=page.locator(".voices072-dialog");
+  const dialog=page.locator(".voices072-dialog:modal");
   const elder=page.getByRole("button",{name:"Борислав",exact:true});
   const enter=async scene=>await page.locator(`[data-voice-scene="${scene}"]`).click();
   const advanced=async()=>{const next=dialog.getByRole("button",{name:"Дальше",exact:true});if(await next.count())await next.click();};
@@ -79,13 +79,16 @@ try{
   await dialog.waitFor();
   if(mode==="warning"){
    assert.match(await dialog.innerText(),/Чужак на моей гати/);
+   const bossPortrait=dialog.locator('[data-voice-portrait="gatekeeper"]');
+   await bossPortrait.waitFor();
+   assert.ok(await bossPortrait.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.getAttribute("src")?.includes("gatekeeper-idle")}));
    const game=await api.get("/v063/mire",{headers:{Authorization:"Bearer "+login.access_token}});
    assert.equal(game.status(),200,await game.text());
    const prep=await game.json();
    assert.equal(prep.status,"prepare");
    assert.equal(prep.activeEnemy,"story_gatekeeper");
    assert.equal(prep.combat.enemy.id,"gatekeeper");
-   await page.locator('.mire-shell[data-status="prepare"] .mire-preparing').waitFor();
+   assert.ok(await page.locator('.mire-preparing[data-voice-suspended="true"]').evaluate(el=>getComputedStyle(el).display==="none"));
   }
   assert.equal(await dialog.evaluate(el=>el.matches(":modal")),true);
   const rect=await dialog.boundingBox();
@@ -111,11 +114,14 @@ try{
    await cdp.send("Page.startScreencast",{format:"jpeg",quality:85});
   }
   await advanced();
+  await dialog.locator('[data-speaker="Борислав"] [data-voice-portrait="npc"]').waitFor();
+  assert.equal(await page.locator("dialog:modal").count(),1);
   await page.screenshot({path:folder+"/"+w+"-"+mode+"-response-options.png"});
   await dialog.locator(mode==="home"?'[data-voice-choice="watch_note"]':mode==="witness"?'[data-voice-choice="keep_private"]':'[data-voice-choice="listen"]').click();
   assert.equal(await dialog.getAttribute("aria-busy"),"true");
   await dialog.getByRole("button",{name:"Вернуться в игру"}).waitFor();
   assert.equal(posts,1);
+  assert.equal(await dialog.getByRole("button",{name:"Закрыть"}).count(),0);
   await page.screenshot({path:folder+"/"+w+"-"+mode+"-confirmed.png"});
   if(cdp){await cdp.send("Page.stopScreencast");mkdirSync(folder+"/frames",{recursive:true});frames.forEach((b,i)=>writeFileSync(folder+"/frames/"+String(i).padStart(4,"0")+".jpg",b,"base64"));}
   await page.reload();
@@ -129,13 +135,13 @@ try{
    assert.equal(state.applied,false);
    assert.equal(state.scenes.find(s=>s.id===scene).selected,"keep_private");
   }
-  await dialog.getByRole("button",{name:"Закрыть"}).click();
+  await dialog.getByRole("button",{name:"Вернуться в игру"}).click();
   if(mode==="warning"){
    await page.locator('.mire-shell[data-status="prepare"] .mire-preparing').waitFor();
    await page.screenshot({path:folder+"/390-gatekeeper-preparation.png"});
-   await page.getByRole("button",{name:"Начать бой",exact:true}).click();
-   await page.locator('.mire-shell[data-view="battle"] .combat-enemy').waitFor();
-   assert.match(await page.locator(".combat-enemy").innerText(),/Гатейник/i);
+   await page.locator("button[data-choice=fight]").click();
+   await page.locator('.mire-shell[data-view="battle"] .battle098 h1').waitFor();
+   assert.match(await page.locator(".battle098 h1").innerText(),/Гатейник/i);
    await page.screenshot({path:folder+"/390-gatekeeper-active.png"});
   }
   if(mode==="home"&&w===390){
@@ -145,7 +151,7 @@ try{
    await enter("first_workbench");await advanced();await dialog.locator('[data-voice-choice="listen"]').click();
    await dialog.getByRole("button",{name:"Вернуться в игру"}).waitFor();
    await page.screenshot({path:folder+"/390-workbench-confirmed.png"});
-   await dialog.getByRole("button",{name:"Закрыть"}).click();
+   await dialog.getByRole("button",{name:"Вернуться в игру"}).click();
    await page.getByRole("dialog",{name:/Верстак/}).getByRole("button",{name:"Закрыть"}).click();
    await page.locator(".fixture.stairs").click();
    await page.locator(".home .map").click();await enter("first_expedition");await advanced();

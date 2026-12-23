@@ -188,7 +188,7 @@ export const WorkbenchModal: React.FC = () => {
           {repairItem?<div className="inv080-repair-body">
             <div className="inv080-repair-art"><Goods code={artCode160(repairItem)} variant={repairItem.equipment160?.id??repairItem.genetics.equipment160} name={repairItem.name} rarity={rarity160(repairItem)}/>
              <GameMeter label="Прочность" value={repairItem.durability} max={repairItem.max_durability}/>
-             <p>Прочность · {repairItem.durability} → {repairItem.max_durability}</p>
+             <small>После починки: {repairItem.max_durability}</small>
             </div>
             <h3>Материалы для починки</h3>
             <ul className="ingredients">{repairRows.map(row=>{

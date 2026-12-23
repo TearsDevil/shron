@@ -89,3 +89,8 @@
   overflow:hidden;background:#2c2319;box-shadow:0 0 0 3px #1f1913,0 0 0 4px #78593a}
 .ui096-inventory .kit-hero097 img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.34);transform-origin:center 25%}
 .ui096-inventory .kit-hero097 figcaption{text-align:center;color:#e3c9a1;font-size:.73rem;line-height:1.2}
+
+/* Horizontal categories stay one row; allow complete Cyrillic labels at mobile size. */
+.tma-shell .ui096-inventory .inv080-categories .ui096-button{min-width:55px;max-width:none;min-height:46px;padding:4px 6px}
+.ui096-inventory .inv080-categories button small{font-size:12px;line-height:1.15;max-width:none;white-space:nowrap;overflow:visible;text-overflow:clip}
+.ui096-inventory .pack-tile .goods:not(:has(img:not([hidden]))) .goods-label{font-size:12px;line-height:1.12;word-break:normal;overflow-wrap:normal}

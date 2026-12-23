@@ -1,11 +1,11 @@
 {
-  "version": "0.8.28",
-  "name": "Капище забытых имён",
+  "version": "0.8.28+ux.1",
+  "name": "Живые истории и чистый интерфейс",
   "status": "release_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.27",
-  "baseline_candidate": "10c1650a44326cc80e57dcc3c937d69a105d6ce7",
-  "changes": "Седьмая глава: личная нелинейная экспедиция Капища, восстановление обряда, документы старосты и улики для будущей встречи.",
+  "requires": "0.8.28",
+  "baseline_candidate": "fb5150be9b1c61066b7b65405207aea8484dfd70",
+  "changes": "Художественные исходы и компактные игровые окна; без изменения баланса и без Лешего.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -270,5 +270,12 @@
     "physical_floor5": false,
     "rune_key_granted": false,
     "old_raid_unchanged": true
+  },
+  "ux179": {
+    "rollback": "0.8.28",
+    "migration_required": false,
+    "new_art": false,
+    "base_outcomes": 153,
+    "leshy_pr_excluded": 139
   }
 }

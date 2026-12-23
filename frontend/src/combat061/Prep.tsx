@@ -5,6 +5,9 @@ import type {Battle, EnemyProfile, Gear} from "./api";
 import {heroFrame,heroIdentity} from "./heroArt063";
 import {enemyFrame} from "./enemyArt063";
 import {GEAR_ART_062} from "./gearArt062";
+import {ArtTrailIcon} from "../ui/TrailIcon095";
+import {Goods} from "../ui/Artwork";
+import {savedPortrait097} from "../ui/EquipmentHero097";
 
 export const profileNames={quick:"Быстрый",balanced:"Сбалансированный",heavy:"Тяжёлый"};
 const supplyEffect={heal:"Восстанавливает здоровье",stamina:"Восстанавливает силы",antidote:"Снимает отравление"};
@@ -13,15 +16,20 @@ export const damageNames={blunt:"Дробящий",slash:"Рубящий",pierce
 export function ItemMark({code,fallback}:{code?:string;fallback:string}){
  const url=code?GEAR_ART_062[code]:undefined;
  const [failed,setFailed]=useState<string>();
- return <span className="prep-mark" aria-hidden="true">{url&&failed!==url?<img src={url} alt="" onError={()=>setFailed(url)}/>:fallback}</span>;
+ const icon=<ArtTrailIcon name={fallback==="⚔"?"blade":fallback==="✚"?"flask":"bag"}/>;
+ return <span className="prep-mark" aria-hidden="true">{url&&failed!==url?<img src={url} alt="" onError={()=>setFailed(url)}/>:code?<><Goods code={code}/><span className="prep179ux-icon-fallback">{icon}</span></>:icon}</span>;
 }
 function GearSlot({gear,label,condition,fallback}:{gear?:Gear|null;label:string;condition?:number|null;fallback:string}){
  const wear=gear?.condition??condition;
  return <div className="prep-worn"><ItemMark code={gear?.code} fallback={fallback}/><div>
-  <small>{label}</small><strong>{gear?.name??"Не надето"}</strong>{wear!=null&&<><progress max={100} value={wear} aria-label={`Состояние ${gear?.name??label}`}/><span>Состояние {wear}%</span></>}
+  <small>{label}</small><strong>{gear?.name??"Не надето"}</strong>{wear!=null&&<><progress max={100} value={wear} aria-label={`Состояние ${gear?.name??label}`}/><span aria-hidden="true">{wear}%</span></>}
  </div></div>;
 }
 export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,story}:{battle:Battle;picked:string[];choose:(id:string,n:number)=>void;start:()=>void;busy:boolean;profile:EnemyProfile["id"];chooseProfile:(p:EnemyProfile["id"])=>void;story?:{warnings?:GearWarning[];enemyName:string;portrait?:string;note?:string;startLabel:string;canStart:boolean}}){
+ const [failedPortrait,failPortrait]=useState<string>();
+ const model=battle.hero?.model;
+ const knownPortrait=model?savedPortrait097(battle.hero?.preset,model==="female"?"FEMALE":"MALE"):undefined;
+ const portrait=knownPortrait&&knownPortrait!==failedPortrait?knownPortrait:undefined;
  const load=battle.loadout, action=battle.actions.find(a=>a.id==="start");
  const opponent=battle.enemyProfiles?.find(mode=>mode.id===profile);
  const appearance=opponent?.ordinary&&opponent.id!=="pressure"&&opponent.id!=="bulwark"?opponent.id:"gatekeeper";
@@ -38,7 +46,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
   <GearWarning160 warnings={story?.warnings}/>
   <div className="prep-chest"><section className="prep-kit" aria-label="Снаряжение героя">
    <div className="prep-section-title"><h2>Снаряжение героя</h2>{load&&<span>{profileNames[load.profile]}</span>}</div>
-   <div className="prep-kit-body"><img className="prep-hero" src={heroFrame(heroIdentity(battle),"right","idle").url} alt=""/>
+   <div className="prep-kit-body"><img className="prep-hero" data-portrait={!!portrait||undefined} src={portrait??heroFrame(heroIdentity(battle),"right","idle").url} alt={portrait?"Портрет героя":""} onError={()=>{if(portrait)failPortrait(portrait);}}/>
     <div><GearSlot gear={load?.weapon} label="Оружие" condition={battle.player.condition?.weapon} fallback="⚔"/>
     {load?.armor?.length?load.armor.map((armor,i)=><GearSlot key={`${armor.code}-${i}`} gear={armor} label="Броня" fallback="◇"/>):
     <GearSlot label="Броня" condition={battle.player.condition?.armor} fallback="◇"/>}</div>
@@ -59,7 +67,7 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
     {!!battle.supplies?.length&&<p>Припасы расходуются только при применении. Выбор нельзя изменить посреди боя.</p>}
    </>:<p>Доступ к сумке в этом режиме выключен.</p>}
   </section></div>
-  <div className="prep-footer"><button type="button" className="combat-start" data-choice={story?"fight":undefined} disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true">⚔</span>{story?.startLabel??action?.label??"Начать бой"}</button>
+  <div className="prep-footer"><button type="button" className="combat-start" data-choice={story?"fight":undefined} disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true"><ArtTrailIcon name="blade"/></span>{story?.startLabel??action?.label??"Начать бой"}</button>
    {action?.reason&&<small>{action.reason}</small>}</div>
  </section>;
 }
