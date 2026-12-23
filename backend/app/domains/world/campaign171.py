@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -15,6 +15,7 @@ CHAPTERS = (
     {"id": "smeltery", "number": 4, "title": "Дым старого горна"},
     {"id": "memory", "number": 5, "title": "Чужая память"},
     {"id": "herbalist", "number": 5, "title": "Знахарский чулан"},
+    {"id": "starosta", "number": 6, "title": "Тот, кто запер двери"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -320,6 +321,28 @@ def _memory_goal(raw,view,active):
                 "floor174",target=target,map_id="shelter")
 
 
+def _starosta_goal(raw,view,active):
+    if not active or starosta177.away(raw):
+        return active
+    rooms=(*_MEMORY_ROOMS,"herbalist_4")
+    names=(*_MEMORY_NAMES,"Знахарский чулан")
+    room=view.get("room") or raw.get("room") or "izba"
+    need=active.get("room") or active.get("requiredRoom")
+    if need=="field" or (not need and active.get("mapId") not in (None,"shelter")):
+        need="izba"
+    if room==need or room not in rooms or need not in rooms:
+        return active
+    i,j=rooms.index(room),rooms.index(need)
+    if i<j:
+        target=("hatch_stand","rune_door172","lower_hatch174","lower_hatch176")[i]
+        action="Спуститься: "+names[i+1]
+    else:
+        target=("stairs","up2","up3","up4")[i-1]
+        action="Подняться: "+names[i-1]
+    return goal("starosta177_room",names[i],action,
+                "Следующий этап расследования находится в помещении «"+names[j]+"».",
+                "floor176",target=target,map_id="shelter")
+
 def _herbalist_goal(raw,view,state):
     room=view.get("room") or raw.get("room") or "izba"
     f=view.get("herbalist176") or {}
@@ -610,6 +633,26 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                 decisions.extend(facts176.get("decisions",[]))
                 recap=recap.replace(" Знахарский чулан пока физически закрыт.","")
                 recap+=" "+facts176.get("recap","")
+        admitted177=starosta177.eligible(raw)
+        active177=admitted177 and (starosta177.enabled() or starosta177.away(raw))
+        if raw.get(starosta177.KEY) or active177:
+            facts177=starosta177.campaign_facts(raw)
+            if facts177:
+                steps.extend(facts177.get("steps",()))
+                clues.extend(facts177.get("clues",()))
+                decisions.extend(facts177.get("decisions",()))
+                characters.extend(_clue(c["name"],c["text"]) for c in facts177.get("characters",()))
+                if facts177.get("relic"):
+                    memory_relic=facts177["relic"]
+                if admitted177:
+                    chapter=8
+                    progress=facts177["progress"]
+                    checks=[True]*progress["done"]+[False]*(progress["total"]-progress["done"])
+                    complete=bool(facts177["complete"])
+                    active=_starosta_goal(raw,view,facts177.get("goal")) if active177 and not complete else None
+                    blocked=facts177.get("blocked") if active177 else (None if complete else "Расследование приостановлено; сведения сохранены.")
+                    recap=recap.replace(" Безопасный проход туда и дальнейшее расследование пока недоступны."," Безопасный проход туда пока недоступен.")
+                    recap+=" "+facts177.get("recap","")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):

@@ -64,7 +64,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
     ending=ch.endings().get(s.get("ending"))
     if ch.complete(s) and ending:
         title=ending["title"];text=ending["description"]
-        objective=("Доступная глава завершена. Знахарский чулан пока физически закрыт." if alternate else
+        objective=getattr(ch,"COMPLETION",None) or ("Доступная глава завершена. Знахарский чулан пока физически закрыт." if alternate else
                    "Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна.")
     elif stage=="paused":
         title="У очага";text="Расследование можно продолжить с отмеченного места. Улики и принятые решения сохранены."
@@ -94,7 +94,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
     if alternate:
         result.update(location=ch.location(s),currentRoom=char.room_location,region=ch.REGION,relic=ch.relic(s))
     result["campaign171"]=campaign171.project(projected_raw,
-        {"done":True,("memoryStory" if alternate else "graveStory"):ch.entry(projected_raw),"recover":survival.recovery(raw),
+        {"done":True,({"starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
     if b:=s.get("battle"):
@@ -329,8 +329,8 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
 async def chapter_command(body,user_id,db,*,chapter=ch):
     ch=chapter
     alternate=ch.KEY!="grave173"
-    from app.domains.world import grave173,memory175
-    other=grave173 if alternate else memory175
+    from app.domains.world import grave173,memory175,starosta177
+    others=tuple(d for d in (grave173,memory175,starosta177) if d.KEY!=ch.KEY)
     # Keep one consistent lock order for this chapter and all competing economy,
     # community and night actions. Char/item writes and reward commit are atomic.
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
@@ -344,7 +344,7 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     if body.revision<s["revision"]:
         return project(char,s,items,url=db.get_bind().url,chapter=ch)
     require(body.revision==s["revision"],"Сверь состояние расследования.")
-    require(not raw.get("edge") and not any(d.away(raw) for d in (hunt087,mire063,ridge067,other)),
+    require(not raw.get("edge") and not any(d.away(raw) for d in (hunt087,mire063,ridge067,*others)),
             "Сначала заверши действующий поход.")
     from app.domains.world import coop156
     from app.domains.combat import coop_battle157

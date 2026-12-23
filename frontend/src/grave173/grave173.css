@@ -36,3 +36,18 @@
 .grave173 .evidence175-label[data-refuted175=true]{color:#f3b39f}
 .memory175-relic{padding:7px;border:1px solid #ad8b51;border-radius:5px}
 .memory175-room-prop{width:min(50%,200px);height:min(75%,160px);opacity:.92}
+
+/* The sixth chapter has longer witness testimony/puzzle choices. A bounded,
+   vertical decision stack keeps full words and neutral puzzle choices readable
+   on both iPhone widths without changing the existing chapter layouts. */
+.grave173[data-starosta177-step] .grave173-rail{grid-auto-columns:minmax(0,1fr)}
+.grave173[data-starosta177-step] .grave173-rail button{grid-template-columns:22px minmax(0,1fr);white-space:normal}
+.grave173[data-starosta177-step] .grave173-rail button span,
+.grave173[data-starosta177-step] .grave173-rail button b,
+.grave173[data-starosta177-step] .grave173-rail button small{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.grave173[data-starosta177-step] .grave173-rail button .grave173-cost{grid-column:2}
+.grave173[data-starosta177-step="s11"] .grave173-rail button:first-child{box-shadow:none}
+@media(max-width:430px){
+ .grave173[data-starosta177-step] .grave173-rail{grid-template-columns:minmax(0,1fr);max-height:34dvh}
+ .grave173[data-starosta177-step] .grave173-rail button{grid-template-columns:20px minmax(0,1fr);padding:5px 7px}
+}
