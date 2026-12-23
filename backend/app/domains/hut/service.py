@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179
 import uuid
+from dataclasses import dataclass, field
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -121,22 +123,47 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
     return room, in_home, on_road
 
 
-async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[dict[str, str]]]:
+@dataclass
+class ResidentEquipment182:
+    """Internal query rows: retain the old public slot/code list unchanged."""
+    public: list[dict[str, str]] = field(default_factory=list)
+    visual_rows: list[Any] = field(default_factory=list)
+
+
+async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -> dict[uuid.UUID, ResidentEquipment182]:
     if not char_ids:
         return {}
+    # Same single, bounded equipped-only query as 152. No private bag rows,
+    # item IDs, quality or full genetics loaded; read only canonical fields
+    # needed to verify that the established art is actually wearable.
     rows = (await db.execute(
-        select(Item.owner_char_id, Item.equipped_slot, Item.template_code)
+        select(
+            Item.owner_char_id, Item.equipped_slot, Item.template_code,
+            Item.category, Item.quantity, Item.durability, Item.max_durability,
+            func.jsonb_typeof(Item.genetics),
+            Item.genetics["custom_name"].astext, Item.genetics["name"].astext,
+            Item.genetics["equipment160"].astext,
+        )
         .where(Item.owner_char_id.in_(char_ids), Item.equipped_slot.is_not(None), Item.quantity > 0)
         .order_by(Item.equipped_slot, Item.template_code)
     )).all()
-    result: dict[uuid.UUID, list[dict[str, str]]] = {}
-    for char_id, slot, template_code in rows:
-        result.setdefault(char_id, []).append({"slot": slot, "template_code": template_code})
+    # A verified empty kit is distinct from an omitted/legacy packet.
+    result = {char_id: ResidentEquipment182() for char_id in char_ids}
+    for (char_id, slot, template_code, category, quantity, durability, maximum,
+         genetics_type, custom_name, name, variant) in rows:
+        record = result[char_id]
+        record.public.append({"slot": slot, "template_code": template_code})
+        record.visual_rows.append(SimpleNamespace(
+            equipped_slot=slot, template_code=template_code, category=category,
+            quantity=quantity, durability=durability, max_durability=maximum,
+            genetics={"custom_name": custom_name, "name": name, "equipment160": variant}
+            if genetics_type == "object" else None,
+        ))
     return result
 
 
 def serialize_character_public(
-    char: Character, online_ids: set[str] | list[str], equipment: list[dict[str, str]] | None = None,
+    char: Character, online_ids: set[str] | list[str], equipment: list[dict[str, str]] | ResidentEquipment182 | None = None,
 ) -> dict[str, Any]:
     from app.ws.manager import ws_manager
     from app.domains.world import life153
@@ -170,16 +197,29 @@ def serialize_character_public(
         key: value for key, value in (char.appearance or {}).items()
         if key in PUBLIC_APPEARANCE_FIELDS and type(value) in (str, bool)
     }
+    # Only expose a canonical renderer projection on the existing hut wire;
+    # private fields and raw material/genetics never leave this function.
+    online = str(char.id) in online_set
+    spirit = life153.spirit(char.narrative)
+    visual182 = None
+    if isinstance(equipment, ResidentEquipment182):
+        public_equipment = equipment.public
+        if online and in_home and not spirit:
+            from app.domains.world.visual182 import world_kit182
+            visual182 = world_kit182(char, equipment.visual_rows, public=True)
+    else:
+        public_equipment = equipment or []
     return {
         "id": str(char.id),
         "name": char.name,
         "gender": gender_val,
         "avatar_variant": char.avatar_variant,
         "appearance": appearance,
-        "equipment": equipment or [],
+        "equipment": public_equipment,
+        **({"visual182": visual182} if visual182 is not None else {}),
         "customization_completed": bool(char.customization_completed),
-        "is_online": str(char.id) in online_set,
-        **({"spirit153": True} if life153.spirit(char.narrative) else {}),
+        "is_online": online,
+        **({"spirit153": True} if spirit else {}),
         "away": ws_manager.away(char.hut_id,char.id),
         "on_road": on_road,
         "motion_rev": (char.narrative or {}).get("revision",0),

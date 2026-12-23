@@ -169,7 +169,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   </main>;
  }
  return <main className="hunt087" data-hunt087={status??"loading"} aria-label="Охота" aria-busy={busy}>
-  {!battle&&<JourneyStage land={region==="mire"?"swamp-path":"ridge-foot"} scene={region==="mire"?"rotting_marsh":"night_thicket"} preset={preset} fallback={kitPreset}/>}
+  {!battle&&<JourneyStage land={region==="mire"?"swamp-path":"ridge-foot"} scene={region==="mire"?"rotting_marsh":"night_thicket"} preset={preset} fallback={kitPreset} kit={state?.travelKit182} covered={modal!=="NONE"} move={busy&&status==="tracks"}/>}
   <header className="hunt087-mast"><div><small>ОХОТА · {huntRegions[region]}</small><h1 ref={heading} tabIndex={-1}>{battle?.enemy.name??(status==="tracks"?"Свежие следы":"Охотничья тропа")}</h1></div>
    {(!status||status==="idle")&&<button type="button" onClick={landing} aria-label="Закрыть охоту">✕</button>}
   </header>

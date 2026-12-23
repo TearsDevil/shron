@@ -265,7 +265,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const remains=story?.remains155;
  const back=story?.choices.find(choice=>choice.id==="home"||choice.id==="cancel");
  if(story&&routeJournal)return <main ref={root} className="combat-shell mire-shell story-travel094" data-art095="trail" data-chapter094="trail" data-view="prep" aria-label="Хозяин мёртвой гати" data-status={story.status} data-revision={story.revision} data-travel081-mode="story">
-  <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy}/>
+  <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy} kit={story?.travelKit182} hp={story?.vitals?.hp} revision={story?.revision} walkKey={JSON.stringify([story?.episode,story?.visited])}/>
   <StoryScene095 key={story.episode+":"+story.status} campaign={story.campaign171} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
    note={!story.decisionResult163&&!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
    remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
@@ -287,7 +287,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    ]}/>
  </main>;
  return <main ref={root} className="combat-shell mire-shell story-travel094" data-chapter094={chapter} data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision} data-travel081-mode={landscape?"story":undefined}>
-  {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy}/>}
+  {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy} kit={story?.travelKit182} hp={story?.vitals?.hp} revision={story?.revision} walkKey={JSON.stringify([story?.episode,story?.visited])}/>}
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
   {pulse&&!combat&&<StorySignal pulse={pulse}/>}
   {(error||resync)&&<div className={combat?"mire-sync battle098-external-sync":"mire-sync"}><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}

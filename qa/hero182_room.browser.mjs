@@ -1,0 +1,70 @@
+/** Real local/peer signed room acceptance with pre-existing open floors. */
+import assert from "node:assert/strict";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {join} from "node:path";
+import {makeActors,session,read,command,ready,localRig,noBoss,closeAll,failureShots,heights} from "./hero182_native.mjs";
+const folder=process.env.SHR182_ROOM_PROOF||"/tmp/shr182-room";mkdirSync(folder,{recursive:true});
+const reports=[];
+const room=(a,id)=>a.page.locator('[data-room174="'+id+'"]');
+const remote=(a,id)=>a.page.locator(' .neighbor').filter({has:a.page.locator('[data-remote-character="'+id+'"]')});
+const act=(a,id,selector)=>command(a,id,()=>a.page.locator(selector).click());
+async function inRoom(a,id){
+ await room(a,id).waitFor();const rig=await ready(a,localRig(a));
+ // Physical world x/y are still owned by existing fixture foot anchor.
+ const relation=await localRig(a).evaluate(e=>{const p=e.closest(".traveller"),s=e.closest(".hearth-scene"),canvas=e.querySelector("canvas"),r=p.getBoundingClientRect(),c=canvas.getBoundingClientRect();return {room:s.dataset.room174,heroH:Number(e.dataset.heroHeight),travellerH:r.height,hostHeight:e.closest(".room182-facing").clientHeight,anchor:p.style.left,depth:p.style.zIndex,canvasH:c.height}});
+ assert.equal(relation.room,id);assert.ok(Math.abs(relation.heroH-relation.hostHeight)<2,JSON.stringify(relation));return relation;
+}
+async function down(a,from,to){
+ if(to==="cellar_1")await act(a,"down",'[data-goal-fixture141="hatch_stand"]');
+ if(to==="butchery_2"){await act(a,"floor172:mark",'[data-floor172-object="rune_door172"]');await act(a,"down2",'[data-floor172-action="down2"]')}
+ if(to==="smeltery_3"){await act(a,"floor174:inspect",'[data-floor174-object="lower_hatch174"]');await act(a,"down3",'[data-floor174-action="down3"]')}
+ if(to==="herbalist_4"){await act(a,"floor176:inspect",'[data-floor176-object="lower_hatch176"] .floor176-hit');await act(a,"down4",'[data-floor176-action="down4"]')}
+ return inRoom(a,to);
+}
+async function up(a,from,to){
+ if(from==="herbalist_4")await act(a,"up4",'footer.home .floor172-footer-up');
+ if(from==="smeltery_3")await act(a,"up3",'footer.home .floor172-footer-up');
+ if(from==="butchery_2")await act(a,"up2",'footer.home .floor172-footer-up');
+ if(from==="cellar_1")await act(a,"up",'[data-goal-fixture141="stairs"]');
+ return inRoom(a,to);
+}
+try{
+ const people=await makeActors("room",["preset_m_wanderer_0","preset_f_scout_0","preset_f_herbalist_0"]);
+ const a=await session(people[0],390,folder);await inRoom(a,"izba");
+ const b=await session(people[1],320,folder);await inRoom(b,"izba");
+ const old=await session(people[2],402,folder);await room(old,"izba").waitFor();assert.equal(await localRig(old).count(),0,"unsupported exact look replaced");
+ await old.page.locator(".traveller:not(.neighbor) .poses").waitFor();await old.shot("402-legacy");
+ // A and B are within the native proximity bound; third legacy resident remains existing poses.
+ const peerA=remote(a,b.id),peerB=remote(b,a.id);
+ await peerA.waitFor();await peerB.waitFor();
+ const rA=peerA.locator('[data-room-hero-remote182="true"] [data-hero-render="skeletal179d"]');
+ const rB=peerB.locator('[data-room-hero-remote182="true"] [data-hero-render="skeletal179d"]');
+ await ready(a,rA,true,b.preset);await ready(b,rB,true,a.preset);
+ assert.ok((await a.proof()).canvas<=2);assert.ok((await b.proof()).canvas<=2);
+ const legacy=remote(a,old.id);await legacy.waitFor();assert.equal(await legacy.locator(".hero179d-canvas").count(),0);
+ await a.shot("390-two-peers");await b.shot("320-two-peers");await a.record("rooms");
+ if(process.env.SHR182_BASELINE_DIST){
+  const [baselineActor]=await makeActors("room",[people[0].preset]);const prior=await session(baselineActor,390,folder,false,true);await room(prior,"izba").waitFor();await prior.page.locator(".traveller:not(.neighbor) .foot-anchor").waitFor();await prior.page.waitForTimeout(350);await prior.shot("390-before-181");await prior.ctx.close();
+ }
+ await a.page.evaluate(()=>window.__qa182.resetPoses());
+ const box=await room(a,"izba").boundingBox();const moved=await command(a,"walk",()=>a.page.mouse.click(box.x+box.width*390/540,box.y+box.height*820/960));assert.ok(moved.route.length>=2);
+ await a.page.waitForTimeout(1200);assert.ok((await a.proof()).poses.includes("world-walk"),"room path never animated gait");
+ await a.shot("390-walk");const floorRelations=[];
+ for(const [from,to] of [["izba","cellar_1"],["cellar_1","butchery_2"],["butchery_2","smeltery_3"],["smeltery_3","herbalist_4"]]){
+  const start=performance.now();floorRelations.push({...await down(a,from,to),ms:Math.round(performance.now()-start)});
+  await a.shot("390-"+to);await peerA.waitFor({state:"detached"});await peerB.waitFor({state:"detached"});
+ }
+ const start=await a.proof(),loops=[];
+ for(let i=0;i<5;i++){await up(a,"herbalist_4","smeltery_3");await down(a,"smeltery_3","herbalist_4");const m=await a.proof();assert.ok(m.canvas<=1);assert.equal(m.sockets,1);assert.equal(m.listeners,start.listeners);assert.equal(m.wsOpened,start.wsOpened);assert.equal(m.liveBytes,start.liveBytes,"repeat floor transition retained decoded bitmaps");assert.equal(m.created-m.closed,start.created-start.closed);assert.equal(m.backing,start.backing);loops.push(m);}
+ await a.page.reload({waitUntil:"domcontentloaded"});await inRoom(a,"herbalist_4");assert.equal((await read(a)).room,"herbalist_4");
+ for(const [from,to] of [["herbalist_4","smeltery_3"],["smeltery_3","butchery_2"],["butchery_2","cellar_1"],["cellar_1","izba"]])await up(a,from,to);
+ // Reduced and hidden worlds must retain fallback/stop the live motion.
+ await a.page.emulateMedia({reducedMotion:"reduce"});await a.page.waitForTimeout(400);const lite=await a.proof();await a.page.waitForTimeout(400);const lite2=await a.proof();
+ assert.equal(lite.clears,lite2.clears);assert.ok(lite2.canvas<=1);
+ await a.page.evaluate(()=>window.__qa182.emit("deactivated"));await a.page.waitForTimeout(300);const h1=await a.proof();await a.page.waitForTimeout(400);const h2=await a.proof();assert.equal(h1.clears,h2.clears);assert.equal(h2.canvas,0);assert.equal(h2.liveBytes,0);assert.equal(h2.created,h2.closed);assert.equal(h2.backing,0);
+ await a.page.evaluate(()=>window.__qa182.emit("activated"));await a.page.emulateMedia({reducedMotion:"no-preference"});await inRoom(a,"izba");
+ await a.stopRecord();for(const x of [a,b,old]){noBoss(x);assert.deepEqual(x.errors,[]);assert.deepEqual(x.assets,[]);}
+ reports.push({exact:[a.preset,b.preset],legacy:old.preset,remote:true,floorRelations,loops,start,hidden:h2,light:lite2,final:await a.proof(),errors:a.errors,assetErrors:a.assets});
+ writeFileSync(join(folder,"report.json"),JSON.stringify(reports,null,2));console.log(JSON.stringify({pass:true,reports}));
+}catch(e){await failureShots(folder);writeFileSync(join(folder,"failure.json"),JSON.stringify({error:String(e),reports},null,2));throw e;}
+finally{await closeAll();}

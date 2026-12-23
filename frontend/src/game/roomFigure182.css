@@ -1,0 +1,24 @@
+/* All positioning/depth/perspective is inherited from the existing
+   .traveller and native followRoute WAAPI animation. The skeleton supplies
+   only the figure painted around the same lower-centre contact point. */
+.hearth-scene .room182-origin {
+  position:absolute;
+  left:50%;
+  top:100%;
+  width:0;
+  height:0;
+  overflow:visible;
+  pointer-events:none;
+}
+.hearth-scene .room182-fallback {
+  position:absolute;
+  left:0;
+  top:0;
+  transform:translate(-50%,-100%);
+  pointer-events:none;
+}
+/* The old strip uses a one-piece shadow, the skeletal renderer includes
+   articulated foot shadows. Never show both on the settled live figure. */
+.hearth-scene .traveller:has(.room182-origin [data-hero-render="skeletal179d"])::before {
+  background:none;
+}

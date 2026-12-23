@@ -280,21 +280,53 @@ def test_179r1_current_accessory_projection_does_not_modify_native_kit():
     assert coop_battle157.leshy_render_kit179d(bare(0),rows) is None
 
 
+def test_182_duo_new_accessories_project_only_current_canonical_items():
+    from copy import deepcopy
+    from app.domains.combat import gear_062
+    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES181
+    from .test_leshy179_solo import accessory_row179d
+
+    actor=dict(bare(0),gearKit=gear_062.build_loadout([],gear160=True,preparation166=True),
+               weaponWear=0,armorWear=0)
+    rows=[accessory_row179d(code,slot,name=name,category=category)
+          for code,(slot,name,category) in VISUAL_ACCESSORIES181.items()]
+    before=deepcopy(actor),deepcopy(rows)
+    native=coop_battle157.leshy_render_kit179d(actor)
+    shown=coop_battle157.leshy_render_kit179d(actor,rows)
+    assert shown=={**native,"visualAccessories":[
+        {"code":code,"name":name,"slot":slot,"condition":80}
+        for code,(slot,name,_) in VISUAL_ACCESSORIES181.items()]}
+    assert (actor,rows)==before
+    rows[0].equipped_slot=None
+    rows[1].durability=0
+    rows.append(accessory_row179d("forest_snare","TRAP",category="TOOL"))
+    assert coop_battle157.leshy_render_kit179d(actor,rows)==native
+    assert actor==before[0]
+    assert coop_battle157.leshy_render_kit179d(bare(0),rows) is None
+
+
 @pytest.mark.asyncio
 async def test_signed_duo_current_accessories_are_scoped_without_native_stat_changes(pg,monkeypatch):
     from app.models.game import Hut
-    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+    from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D, VISUAL_ACCESSORIES181
     c,ss=pg
     hut,ids,headers,sockets,sid,cmd,read=await pair(pg,monkeypatch)
     try:
         before=await read(headers[0])
-        def row(owner,hut_id,slot,code,name,condition=80):
-            return Item(owner_char_id=owner,hut_id=hut_id,template_code=code,category="ARMOR",
+        def row(owner,hut_id,slot,code,name,condition=80,category="ARMOR"):
+            return Item(owner_char_id=owner,hut_id=hut_id,template_code=code,category=category,
                         equipped_slot=slot,quantity=1,durability=condition,max_durability=100,
                         quality_score=80,genetics={"custom_name":name})
         async with ss() as db:
             for slot,(code,name) in VISUAL_ACCESSORIES179D.items():
                 db.add(row(ids[0],hut,slot,code,name))
+            # Each participant must independently expose the new NECK/TRAP
+            # slots. The second has a different BELT item; neither outfit is
+            # copied from the other participant or from the entry checkpoint.
+            for code,(slot,name,category) in VISUAL_ACCESSORIES181.items():
+                db.add(row(ids[1],hut,slot,code,name,category=category))
+                if slot!="BELT":
+                    db.add(row(ids[0],hut,slot,code,name,category=category))
             code,name=VISUAL_ACCESSORIES179D["CLOAK"]
             db.add(row(ids[1],hut,"CLOAK",code,name,0))
             db.add(row(ids[1],hut,None,code,name))
@@ -303,14 +335,44 @@ async def test_signed_duo_current_accessories_are_scoped_without_native_stat_cha
             other_hut=await db.scalar(select(Hut.id).where(Hut.id!=hut).limit(1))
             assert other_hut is not None
             db.add(row(ids[0],other_hut,"CLOAK",code,name))
+            for item,(slot,title,category) in VISUAL_ACCESSORIES181.items():
+                if slot!="BELT":
+                    db.add(row(ids[0],other_hut,slot,item,title,category=category))
+            # A bag item and zero-quantity row do not count as occupied slots.
+            db.add(row(ids[1],hut,None,"amber_ward_talisman","Янтарный оберег межи"))
+            empty=row(ids[1],hut,"TRAP","forest_snare","Лесной силок",category="TOOL");empty.quantity=0
+            db.add(empty)
             await db.commit()
         one,two=await asyncio.gather(*(read(h) for h in headers))
         for view in (one,two):
             assert [p["code"] for p in view["heroes"][0]["renderKit"]["visualAccessories"]]==[
-                v[0] for v in VISUAL_ACCESSORIES179D.values()]
-            assert view["heroes"][1]["renderKit"]["visualAccessories"]==[]
+                v[0] for v in VISUAL_ACCESSORIES179D.values()]+[
+                code for code,(slot,_,_) in VISUAL_ACCESSORIES181.items() if slot!="BELT"]
+            assert [p["code"] for p in view["heroes"][1]["renderKit"]["visualAccessories"]]==list(VISUAL_ACCESSORIES181)
+            assert all(p["condition"]==80 for h in view["heroes"] for p in h["renderKit"]["visualAccessories"])
             # The actor projection is additional pixels only: native turn,
             # HP, armor kit, attack conditions and legal actions remain pinned.
+            for key in ("round","enemyHp","intent","phase"):
+                assert view[key]==before[key]
+            for i,h in enumerate(view["heroes"]):
+                old=before["heroes"][i]
+                assert (h["hp"],h["stamina"])==(old["hp"],old["stamina"])
+                assert {k:v for k,v in h["renderKit"].items() if k!="visualAccessories"}=={
+                    k:v for k,v in old["renderKit"].items() if k!="visualAccessories"}
+        async with ss() as db:
+            # Current condition, not entry kit: break one amulet, and create
+            # ambiguity in the other participant's newly supported TRAP slot.
+            talisman=await db.scalar(select(Item).where(Item.owner_char_id==ids[0],
+                Item.hut_id==hut,Item.template_code=="amber_ward_talisman"))
+            talisman.durability=0
+            db.add(row(ids[1],hut,"TRAP","forest_snare","Лесной силок",category="TOOL"))
+            await db.commit()
+        one,two=await asyncio.gather(*(read(h) for h in headers))
+        for view in (one,two):
+            assert [p["code"] for p in view["heroes"][0]["renderKit"]["visualAccessories"]]==[
+                v[0] for v in VISUAL_ACCESSORIES179D.values()]+["forest_snare"]
+            assert [p["code"] for p in view["heroes"][1]["renderKit"]["visualAccessories"]]==[
+                "smith_hammer","amber_ward_talisman"]
             for key in ("round","enemyHp","intent","phase"):
                 assert view[key]==before[key]
             for i,h in enumerate(view["heroes"]):

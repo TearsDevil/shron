@@ -26,7 +26,7 @@ export type MireChapter145 = {
  prepared?:string[];
  archive?:{id:string;speaker:string;turns:MireTurn145[]}[];
 };
-export type Mire={campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning160[];decisionResult163?:DecisionResult163Data;
+export type Mire={travelKit182?:import("../combat061/hero179d").Hero179dKit;campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning160[];decisionResult163?:DecisionResult163Data;
  remains155?:JourneyRemains155Data;
  sparks153?:SparksState153;
  vitals?:StoryVitals094;viewerId?:string;revision:number;status:StoryStatus;episode?:string;clues:string[];optional:string[];defeated:string[];visited:string[];

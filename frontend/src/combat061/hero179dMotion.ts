@@ -70,3 +70,24 @@ export function sampleWardrobe179e(model:RigModel179d,ms:number,reduced:boolean)
   0,"both",breath*1.2+weight*.6);
  return {angles:f.angles,step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
 }
+
+// Peaceful locomotion in the existing world coordinate plane. Screen travel
+// or room path animation owns translation; the rig never moves game position.
+// A complete cycle is continuous and returns to the same neutral geometry;
+// light mode always paints the exact supported stance, not a combat pose.
+export function sampleWorld182(model:RigModel179d,ms:number,reduced:boolean,pose:Hero179dPose){
+ if(reduced||pose!=="stepForward"&&pose!=="hurt")return sampleWardrobe179e(model,ms,reduced);
+ const male=rigGender179d(model)==="male";
+ if(pose==="hurt"){
+  const t=Math.max(0,Math.min(1,ms/duration179d("hurt",model))),s=Math.sin(Math.PI*t),jerk=s*Math.cos(t*Math.PI);
+  const f=b(0,[4*jerk,-11*s,10*s],[-6+13*s,-9-19*s,3*s,4*s,-10*s,4*s],
+    [3-10*s,-6-15*s,-2*s,-4*s,8*s,-3*s],0,"both",7*jerk);
+  return {angles:f.angles,step:0,support:f.support,nextSupport:f.support,supportMix:0,done:t===1};
+ }
+ const t=Math.max(0,ms)/(male?970:850)*Math.PI*2,phase=Math.sin(t),liftNear=Math.max(0,-phase),liftFar=Math.max(0,phase),weight=Math.cos(t);
+ const f=b(0,[weight*2.1,3+weight*1.5,-weight*1.4],
+  [-5+9*phase,-12-4*liftNear,2-2*phase,phase*11, -liftNear*22, liftNear*10],
+  [4-9*phase,-10-4*liftFar,2+2*phase,-phase*11,-liftFar*22,liftFar*10],
+  0,"both",Math.sin(t-.7)*3);
+ return {angles:f.angles,step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
+}

@@ -155,6 +155,7 @@ def story_vitals(char):
 
 
 def display(char, s, items, *, draining, applied=False):
+    from app.domains.world.visual182 import world_kit182
     data = story.content()
     episode = data["episodes"].get(s["episode"], {})
     names = story.allowed(s, draining=draining, torch=mire060.usable_torch(items))
@@ -233,6 +234,9 @@ def display(char, s, items, *, draining, applied=False):
     response["sparks153"] = life153.public(getattr(char, "narrative", None))
     if life153.enabled() and s.get(life153.RECEIPT):
         response[life153.RECEIPT] = s[life153.RECEIPT]
+    if not s["atHut"] and sstatus not in {"combat", "prepare"}:
+        if (kit := world_kit182(char, items)) is not None:
+            response["travelKit182"] = kit
     return response
 
 
