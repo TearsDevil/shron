@@ -4,9 +4,10 @@ from copy import deepcopy
 from .supplies_062 import CATALOG
 from . import hunt_tactics_088 as hunt
 from . import gear_062 as gear
-from . import traits169
+from . import traits169, leshy179
 
 BOSS = "deaf_bellringer"
+LESHY = leshy179.ID
 PROFILES = {
     "slope_wolf": ("Крутовой волк", 42, ("pounce", "circle", "pounce", "rest")),
     "bell_raven": ("Колокольный ворон", 36, ("screech", "dive", "rest", "dive")),
@@ -14,6 +15,7 @@ PROFILES = {
     "frost_wanderer": ("Инеевый странник", 49, ("freeze", "rest", "thrust", "freeze")),
     "lost_watchman": ("Сбитый дозорный", 48, ("thrust", "feint", "feint", "rest")),
     BOSS: ("Глухой Звонарь", 126, ("listen", "swing", "listen", "rest")),
+    LESHY: (leshy179.NAME, leshy179.HP, leshy179.PHASES[0][1]),
 }
 _PHASES = (
     ("Поиск по звуку", ("listen", "swing", "listen", "rest")),
@@ -34,6 +36,8 @@ _INTENTS = {
     "bell": ("Готовит звон", "Уйди за камень или отведи удар шумом", 23, "cover"),
     "rampage": ("Удар сорванным колоколом", "Смени угол атаки или спрячься за камнем", 27, "flank"),
     "rest": ("Переводит дух", "Безопасное окно для удара", 0, None),
+    **{k: (label, tip, dmg, counters[0] if counters else None)
+       for k, (label, tip, dmg, counters) in leshy179.INTENTS.items() if k != "rest"},
 }
 _LABELS = {
     "attack": "Ударить", "heavy": "Усиленный удар", "guard": "Защититься", "cover": "Укрыться",
@@ -60,7 +64,7 @@ def _story_tell(state, foe, intent):
     return entry[1] if state.get("combatBalance") == STORY_BALANCE and entry and intent == entry[0] else None
 
 
-def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None, combat_balance=None, gear_loadout=None):
+def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None, combat_balance=None, gear_loadout=None, leshy_clues=()):
     if foe_id not in PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
         raise ValueError("Неизвестный боевой профиль, маршрут или стиль")
     if type(hp) is not int or hp <= 0 or type(stamina) is not int or stamina <= 0 or type(seed) is not int:
@@ -71,16 +75,29 @@ def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", sup
     if not isinstance(kit, dict) or any(k not in _HEALS or type(n) is not int or n < 0 for k, n in kit.items()) or sum(kit.values()) > 3:
         raise ValueError("Недопустимый набор припасов")
     max_hp = PROFILES[foe_id][1]
+    # New boss has no training-kit/phantom damage path. Existing opponents still
+    # accept old unversioned snapshots exactly as before.
+    if foe_id == LESHY:
+        if not (gear_loadout and gear.is_versioned(gear_loadout)):
+            gear_loadout = gear.build_loadout([], gear160=True, preparation166=True)
+            weapon_condition = 0
+        # Always bind raw condition to the actual versioned kit for this new
+        # fight, including simulation/direct callers with no explicit raw value.
+        if weapon_condition is None:
+            weapon_condition = (gear_loadout.get("weaponMaxDurability") or 0) * (gear_loadout.get("weaponCondition") or 0) // 100
     return {"foe": foe_id, "enemyHp": max_hp, "hp": hp, "maxHp": hp, "stamina": stamina, "maxStamina": stamina,
             "status": "active", "revision": 0, "phase": 1, "phaseTurn": 0, "seed": seed % 12,
             "route": route, "style": style, "weaponCondition": weapon_condition, "readableGuard": True,
             **({"gearKit":deepcopy(gear_loadout), "gearCondition":gear.initial_condition(gear_loadout)}
                if gear_loadout and gear.is_versioned(gear_loadout) else {}),
-            **({"combatBalance": STORY_BALANCE} if combat_balance == STORY_BALANCE else {}), "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None}
+            **({"combatBalance": STORY_BALANCE} if combat_balance == STORY_BALANCE else {}), "supplies": dict(kit), "opening": False, "noise": 0, "lastEvent": None,
+            **({"leshyClues":leshy179.clue_set(leshy_clues), "rooted":False, "rootTurns":0, "openingFrom":None, "leshyRules":179} if foe_id == LESHY else {})}
 
 
 def _intent(state):
     profile = state["foe"]
+    if profile == LESHY:
+        return leshy179.intent(state)
     if profile != BOSS:
         pattern = PROFILES[profile][2]
     else:
@@ -91,6 +108,12 @@ def _intent(state):
 
 def _cost(state, action):
     base = {"quick": 3, "balanced": 5, "heavy": 7}[state["style"]] if action == "dodge" else _COST.get(action, 0)
+    if state["foe"] == LESHY:
+        tell = _intent(state)
+        if state.get("rooted") and action == "flank":
+            base = 8
+        if action in ("dodge", "flank") and tell in leshy179.HEAVY_TELLS and "tactic_foot" in state.get("leshyClues", ()):
+            base = max(1, base - 2)
     if kit := state.get("gearKit"):
         if action in ("attack", "heavy"):
             base = (kit["costs"][action] + 1) // 2
@@ -101,6 +124,9 @@ def _cost(state, action):
 def _enabled(state, action):
     if state["status"] != "active":
         return False
+    if state["foe"] == LESHY and state.get("rooted"):
+        if action in ("dodge", "cover", "lure") or (action == "heavy" and not state.get("gearCondition",{}).get("weapon")):
+            return False
     if action in _HEALS:
         return state.get("supplies", {}).get(action, 0) > 0 and state["hp"] < state["maxHp"]
     return state["stamina"] >= _cost(state, action)
@@ -112,6 +138,19 @@ def view(state):
     intent_id = _intent(state)
     label, tip, _, _ = _INTENTS[intent_id]
     phase = state["phase"]
+    if foe == LESHY:
+        label, tip, _, counters = leshy179.INTENTS[intent_id]
+        if clue := leshy179.CLUE_PRACTICE.get(intent_id):
+            if clue[0] in state.get("leshyClues", ()):
+                tip += " " + clue[1]
+        if intent_id == "rest" and "tactic_pause" in state.get("leshyClues", ()):
+            tip += " Запомненная пауза оставит брешь ещё на следующий ход; учитывай новый замах."
+        if state.get("forcedBreath"):
+            tip += " Лишённый опоры Леший вынужден восстановить равновесие."
+        if state["opening"] and not state.get("rooted"):
+            tip += " Брешь открыта на этот ход. Не игнорируй встречный замах."
+        if state.get("rooted") and not state.get("gearCondition",{}).get("weapon"):
+            tip = "Корни ограничивают движение. Обход освобождает ногу; без исправного оружия рубка не поможет."
     if hunt.live(state, foe):
         tip = hunt.hint(foe, intent_id, state["opening"])
     if foe == BOSS and (state.get("gearKit") or {}).get("preparation166"):
@@ -128,15 +167,18 @@ def view(state):
         tip += " Можно уклониться, если хватит сил."
     labels = {**_LABELS, **{key: label for key, (label, _) in _HEALS.items()
                           if state.get("supplies", {}).get(key, 0) > 0}}
+    if foe == LESHY and state.get("rooted"):
+        labels.update(flank="Освободить ногу", heavy="Разрушить корень", guard="Перетерпеть сжатие", attack="Ударить (корни мешают)")
     return {"revision": state["revision"], "status": state["status"],
             "enemy": {"id": foe, "name": name, "hp": state["enemyHp"], "maxHp": hp,
-                      "phase": {"number": phase, "label": _PHASES[phase-1][0]} if foe == BOSS else None,
-                      "intent": {"id": intent_id, "label": label, "tip": tip}},
+                      "phase": {"number": phase, "label": (_PHASES if foe == BOSS else leshy179.PHASES)[phase-1][0]} if foe in (BOSS, LESHY) else None,
+                      "intent": {"id": intent_id, "label": label, "tip": tip},
+                      **({"barkDamaged": phase == 3} if foe == LESHY else {})},
             "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
-                       "weaponCondition": state.get("weaponCondition")},
+                       "weaponCondition": state.get("weaponCondition"), **({"rooted":bool(state.get("rooted"))} if foe == LESHY else {})},
             "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
             **({traits169.NOTICE:state[traits169.NOTICE]} if state.get(traits169.NOTICE) else {}),
-            **({"loadout":gear.show(state["gearKit"],state["gearCondition"],boss166=foe==BOSS)} if state.get("gearKit") else {}),
+            **({"loadout":gear.show(state["gearKit"],state["gearCondition"],boss166=foe in (BOSS, LESHY))} if state.get("gearKit") else {}),
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
 
@@ -147,7 +189,7 @@ def advance(state, action, *, bell_visual=None):
     next_["revision"] += 1
     next_.pop(traits169.NOTICE,None)
     if action == "retreat":
-        next_.update(status="retreated", lastEvent="Ты отступил с Гряды.")
+        next_.update(status="retreated", lastEvent="Ты отступил от Капища." if state["foe"] == LESHY else "Ты отступил с Гряды.")
         return next_
 
     intent_id = _intent(state)
@@ -159,6 +201,20 @@ def advance(state, action, *, bell_visual=None):
         {"flank": ("listen", "swing"), "lure": ("bell",), "cover": ("rampage",)}.get(action, ()) if foe == BOSS else ()
     )
     reaction = reaction or (action == "dodge" and intent_id in _DODGE_INTENTS)
+    is_leshy = foe == LESHY
+    rooted = is_leshy and state.get("rooted")
+    if is_leshy:
+        _, _, incoming, counters = leshy179.INTENTS[intent_id]
+        # Correct positional responses, not attacks without preparation.
+        reaction = action in counters
+        if (intent_id in ("leshy_cleave", "leshy_shatter") and action == "guard"
+                and "tactic_foot" in state.get("leshyClues", ())
+                and state.get("gearKit") and gear.shield_condition(state["gearKit"],state["gearCondition"])):
+            reaction = True  # known direction lets an intact shield create a real opening
+        if rooted and action == "heavy":
+            reaction = bool(state.get("gearCondition",{}).get("weapon"))
+        if rooted:
+            attack = False  # effort is spent cutting the roots, never body damage
     # A powerful move against a visibly braced guard is a bad trade; good openings work unarmed.
     condition = state.get("weaponCondition")
     # Keep pre-069 saved fights identical when condition is unknown.
@@ -167,7 +223,7 @@ def advance(state, action, *, bell_visual=None):
     kit_condition = next_.get("gearCondition")
     if kit:
         power, armor, damage_type = gear.effective(kit, kit_condition)
-        if foe == BOSS and kit.get("preparation166"):
+        if foe in (BOSS, LESHY) and kit.get("preparation166"):
             armor = gear.boss_body_armor166(kit, kit_condition)
         # Keep the original damage scale near the starter weapon; prepared
         # weapons contribute bounded true power rather than the old style bonus.
@@ -188,11 +244,32 @@ def advance(state, action, *, bell_visual=None):
         hit = min(hit, 9)
     if attack and intent_id == "rest":
         hit += 5
-    if reaction and action in ("flank", "lure"):
+    if is_leshy:
+        # New tactical boss uses the same actual gear power/condition and costs
+        # as previous fights. An intact bark guard absorbs blind attacks.
+        if attack:
+            hit = (6 if action == "attack" else 11) + power
+            if state["opening"]:
+                hit += 5
+            elif intent_id == "rest":
+                hit += 2
+            elif intent_id in leshy179.HEAVY_TELLS or intent_id == "leshy_root_grab":
+                hit = 0  # visible wind-up interrupts a blind strike
+            else:
+                hit = hit // (3 if action == "heavy" else 2)
+        else:
+            hit = 0
+        # Heavy root escape wears the weapon as a real strike into wood.
+        if rooted and action == "heavy" and reaction and condition:
+            wear = min(condition, 2)
+            next_["weaponCondition"] = condition - wear
+    if reaction and action in ("flank", "lure") and not is_leshy:
         hit = 6 + (2 if route == "ledge" and action == "flank" else 0)
 
     if reaction:
-        if kit and action == "guard" and not gear.shield_condition(kit,kit_condition):
+        if is_leshy and action == "guard":
+            incoming = gear.guard_damage(kit, kit_condition, incoming)
+        elif kit and action == "guard" and not gear.shield_condition(kit,kit_condition):
             incoming = (incoming + 3) // 4
         else:
             incoming = 0
@@ -202,6 +279,11 @@ def advance(state, action, *, bell_visual=None):
             incoming = max(0, incoming - (3 if route == "shelter" else 1))
     elif state["opening"] and (attack or action in _HEALS):
         incoming = (incoming + 1) // 2
+        if is_leshy:
+            # Opening removes bark, not the next actual attack; the tell must
+            # still be respected. The retaliation is moderated only outside
+            # the visible heavy wind-up or dangerous root grab.
+            incoming = leshy179.INTENTS[intent_id][2] if intent_id in leshy179.HEAVY_TELLS or intent_id == "leshy_root_grab" else incoming
         if foe == BOSS and kit and kit.get("preparation166") and attack:
             incoming = _INTENTS[intent_id][2]
     if hunt.live(state, foe):
@@ -225,7 +307,11 @@ def advance(state, action, *, bell_visual=None):
                     hit = min(hit, 9)
                 if attack and not state["opening"] and intent_id in ("bell", "rampage"):
                     hit = 0  # the disclosed shock wave interrupts an unprepared attack
+        if is_leshy:
+            hit = gear.boss_damage166(kit,kit_condition,hit,guarded=not state["opening"] and intent_id!="rest")
         hit = gear.scale_damage(kit,kit_condition,hit)
+        if is_leshy and not kit_condition.get("weapon") and hit:
+            hit = max(1, hit // 2)
         if foe == BOSS and not kit_condition.get("weapon") and hit:
             # Unarmed strikes against the bell and armour are particularly weak.
             # Repeated successful cover remains safe but cannot quickly damage the boss.
@@ -241,12 +327,19 @@ def advance(state, action, *, bell_visual=None):
         incoming = max(0,incoming - armor)
         if foe=="slope_wolf" and intent_id=="pounce":
             incoming=traits169.reduction(next_,kit,kit_condition,"160_wolf_coat",incoming,floor=1)
-        if incoming:
-            gear.armor_wear(kit,kit_condition,gear.wear_cost(kit,kit_condition,7 if intent_id in ("swing","bell","rampage","pounce","thrust") else 4))
+        if incoming or (is_leshy and action == "guard" and leshy179.INTENTS[intent_id][2] and gear.shield_condition(kit,kit_condition)):
+            gear.armor_wear(kit,kit_condition,gear.wear_cost(kit,kit_condition,7 if intent_id in ("swing","bell","rampage","pounce","thrust") or (is_leshy and intent_id in leshy179.HEAVY_TELLS) else 4))
         if wear:
             max_durability = kit.get("weaponMaxDurability") or 1
             kit_condition["weapon"] = min(kit_condition.get("weapon") or 0, 100*next_["weaponCondition"]//max_durability)
     stamina_delta = {"guard": 7, "cover": 6}.get(action, -_cost(state, action))
+    if is_leshy:
+        if intent_id in leshy179.HEAVY_TELLS:
+            stamina_delta -= 2
+        if rooted and not reaction:
+            stamina_delta -= 4
+        if intent_id == "leshy_root_grab" and not reaction:
+            stamina_delta -= 4
     if foe == BOSS and kit and kit.get("preparation166") and intent_id in ("bell", "rampage"):
         # Even a correct move under the ringing bell consumes effort; safe
         # rest/guard windows and real supplies remain available.
@@ -268,11 +361,33 @@ def advance(state, action, *, bell_visual=None):
     next_.update(enemyHp=max(0, state["enemyHp"] - hit), hp=max(0, state["hp"] + healed - incoming),
                  stamina=max(0, min(state["maxStamina"], state["stamina"] + stamina_delta)),
                  opening=bool(reaction), noise=noise, phaseTurn=state["phaseTurn"] + 1)
-    if foe == BOSS and phase < 3:
-        boundary = (84, 42)[phase - 1]
+    if is_leshy:
+        # No direct clue damage bonus. Prior evidence changes available
+        # counter windows rather than the weapon's power.
+        pause = intent_id == "rest" and "tactic_pause" in state.get("leshyClues", ())
+        if pause:
+            next_["opening"] = True
+        next_["openingFrom"] = intent_id if reaction or pause else None
+        if state.get("forcedBreath"):
+            next_.pop("forcedBreath", None)
+            next_["phaseTurn"] = state["phaseTurn"]
+        if (intent_id == "leshy_support" and reaction and "tactic_trees" in state.get("leshyClues", ())
+                and not state.get("supportInsightSpent")):
+            next_.update(forcedBreath=True, supportInsightSpent=True)
+
+        if intent_id == "leshy_root_grab" and not reaction:
+            next_.update(rooted=True, rootTurns=0, opening=False)
+        elif rooted:
+            turns = state["rootTurns"] + 1
+            if reaction or turns >= 2:
+                next_.update(rooted=False, rootTurns=0)
+            else:
+                next_.update(rooted=True, rootTurns=turns, opening=False)
+    if foe in (BOSS, LESHY) and phase < 3:
+        boundary = ((84, 42) if foe == BOSS else leshy179.BOUNDARIES)[phase - 1]
         if next_["enemyHp"] <= boundary:
             next_.update(enemyHp=boundary, phase=phase + 1, phaseTurn=0)
-    if bell_visual is not None and foe == BOSS:
+    if bell_visual is not None and foe in (BOSS, LESHY):
         # A transient rendering receipt, not a change to combat or saved state.
         bell_visual.update(
             intent=intent_id, phaseBefore=phase, phaseAfter=next_["phase"],
@@ -284,13 +399,19 @@ def advance(state, action, *, bell_visual=None):
         next_.update(status="defeat", lastEvent="Сил не осталось. Бой окончен.")
     elif next_["enemyHp"] <= 0:
         next_.update(status="victory", lastEvent="Противник повержен.")
-    elif next_["revision"] >= _MAX_TURNS:
+    elif next_["revision"] >= (48 if is_leshy else _MAX_TURNS):
         next_.update(status="retreated" if kit else "defeat", lastEvent="Слишком долгий бой. Пришлось оставить тропу.")
     else:
         notes = ([f"+{healed} здоровья"] if healed else []) + ([f"Противнику −{hit}"] if hit else []) + ([f"Тебе −{incoming}"] if incoming else []) + (["Есть брешь"] if reaction else [])
         if wear and next_["weaponCondition"] == 0:
             notes.append("Оружие сломано; можно продолжить без него")
+        if is_leshy and next_.get("forcedBreath"):
+            notes.append("Опора подломилась: Леший восстанавливает равновесие")
+        if is_leshy and next_.get("rooted") and not rooted:
+            notes.append("Корни схватили ноги")
+        elif rooted and not next_.get("rooted"):
+            notes.append("Корни отпустили")
         if next_["phase"] != phase:
-            notes.append(_PHASES[next_["phase"]-1][0])
+            notes.append((_PHASES if foe == BOSS else leshy179.PHASES)[next_["phase"]-1][0])
         next_["lastEvent"] = " · ".join(notes) if notes else "Ты переждал опасность."
     return traits169.append_notice(next_)

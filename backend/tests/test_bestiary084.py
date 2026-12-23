@@ -47,3 +47,20 @@ def test_repeatable_profile_remains_progressive(monkeypatch):
         assert row()["wins"] == row()["encounters"] == wins
         assert ("guide" in row()) is (wins >= 3)
         assert row()["studied"] is (wins >= 5)
+
+
+def test_leshy_personal_observation_never_opens_a_hunt_or_spoils_unknown_slot():
+    from app.domains.world import hunt087
+    foe="leshy_bonebreaker"
+    char=SimpleNamespace(bestiary084=None)
+    assert foe not in bestiary084.HUNT_IDS and foe not in hunt087.REGIONS
+    assert len(view(None,set())["entries"])==12
+    attempt={}
+    observe(char,foe,attempt)
+    page=view(char.bestiary084,set())["entries"][-1]
+    assert page["id"]==foe and page["known"] and not page["victory"] and "lore" not in page
+    observe(char,foe,attempt,won=True)
+    observe(char,foe,attempt,won=True)
+    page=view(char.bestiary084,set())["entries"][-1]
+    assert page["wins"]==page["encounters"]==1 and not page["repeatable"] and "hunt" not in page
+    assert page["victory"] and "guide" in page

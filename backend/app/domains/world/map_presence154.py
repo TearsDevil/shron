@@ -1,7 +1,7 @@
 """A personalized, deliberately coarse map roster on the existing hut socket."""
 from __future__ import annotations
 
-from app.domains.world import grave173, memory175, starosta177, shrine178
+from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179
 
 import asyncio
 import json
@@ -38,6 +38,8 @@ def position(char, *, stamp=None):
     raw = char.narrative or {}
     if char.onboarding_step < 5:
         return _HIDDEN
+    if leshy179.away(raw):
+        return leshy179.REGION, "combat" if leshy179.saved(raw).get("step") == "battle" or (raw.get("_coopBattle157") or {}).get("foe")==leshy179.FOE else "explore", None
     if shrine178.away(raw):
         return shrine178.REGION, "explore", None
     if starosta177.away(raw):
@@ -104,6 +106,8 @@ def allowed_locations(viewer, season_chapter, url, *, butchery_open=False, smelt
         allowed.add("belltower")
     if memory175.entry(raw):
         allowed.add(memory175.REGION)
+    if leshy179.entry(raw):
+        allowed.add(leshy179.REGION)
     if shrine178.entry(raw):
         allowed.add(shrine178.REGION)
     if starosta177.entry(raw):

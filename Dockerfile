@@ -20,7 +20,8 @@ ENV VITE_WORLD078_PRIVATE_ART=1 \
     VITE_SHRON_GATEKEEPER140=1 \
     VITE_SHRON_BELLRINGER151=1 \
     VITE_SHRON_ART102=1 \
-    VITE_SHRON_SHISHIGA154=1
+    VITE_SHRON_SHISHIGA154=1 \
+    VITE_SHRON_LESHY179=1
 ARG SHRON_ASSET_EDGE147
 RUN npm run build
 
@@ -35,6 +36,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 ENV FIVE_SPARKS153_ENABLED=true
 # Operator may disable new encounters while existing stories remain resumable.
 ENV ENABLE_ADVENTURE164=true
+# Owner accepted 179B–179E. Explicit Render overrides can stop VIII and
+# evacuate ongoing encounters before an application rollback.
+ENV ENABLE_LESHY179=true ENABLE_LESHY179_ART_READY=true
 
 WORKDIR /app
 COPY backend/app/ ./app/

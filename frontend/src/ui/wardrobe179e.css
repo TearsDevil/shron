@@ -1,0 +1,39 @@
+/* Reuse the existing vault background and physical slots. The character
+   only consumes centre space, with one canvas even when zoomed. */
+.tma-shell .ui096-inventory .kit:has(.kit-live179e){
+ grid-template-columns:minmax(50px,.62fr) minmax(112px,1.8fr) minmax(50px,.62fr);
+ grid-template-rows:repeat(4,minmax(48px,auto)) auto;
+}
+.inv080 .kit .kit-live179e{position:relative;min-height:212px;min-width:0;pointer-events:auto;display:block;align-self:stretch}
+.inv080 .kit .wardrobe-view179e{position:relative;inset:auto;display:block;width:100%;max-width:none;height:100%;max-height:none;padding:0;margin:0;border:0;overflow:hidden;background:transparent;color:#f6dfb4}
+.wardrobe-stage179e{position:relative;width:100%;height:100%;min-height:212px;overflow:hidden;isolation:isolate;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 50% 42%,#ffdc9b19,transparent 65%)}
+.wardrobe-floor179e{position:absolute;bottom:4%;width:65%;height:6%;border-radius:100%;background:radial-gradient(ellipse,#110b0799,transparent 70%);pointer-events:none}
+.wardrobe-stage179e .kit-hero097{align-self:center;justify-self:center}
+.wardrobe-stage179e .hero179d{z-index:2}
+.wardrobe-stage179e .wardrobe-label179e{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;background:#211810e8;border:1px solid #ae8851;padding:3px 7px;color:#ffe0a1;font-size:11px;white-space:nowrap}
+.tma-shell .ui096-inventory .kit .wardrobe-stage179e button[data-wardrobe-zoom]{
+ position:absolute;inset:0;width:100%;height:100%;z-index:5;background:transparent;border:0;box-shadow:none;display:block;padding:0;clip-path:none;
+}
+.wardrobe-stage179e button[data-wardrobe-zoom] span{position:absolute;bottom:5px;right:3px;font:bold 18px/1 Georgia;color:#ffe0a1;text-shadow:0 2px 3px #140c08}
+.inv080 .kit .wardrobe-stage179e button[hidden]{display:none!important}
+.inv080 .kit .wardrobe-view179e:modal{
+ position:fixed;inset:0;margin:auto;width:min(calc(100vw - 24px),430px);height:min(calc(100dvh - 120px),670px);max-height:none;
+ border:1px solid #b59868;border-radius:4px;background:#544d43 url('/assets/056/vault.jpg') center 77%/cover;background-blend-mode:multiply;
+ box-shadow:0 14px 45px #000c;
+}
+.wardrobe-view179e::backdrop{background:#0d0908bb}
+.wardrobe-view179e:modal .wardrobe-stage179e{min-height:0}
+.tma-shell .ui096-inventory .kit .wardrobe-stage179e button[data-wardrobe-zoom-close]{
+ position:absolute;right:8px;top:8px;width:44px;height:44px;min-height:44px;display:grid;place-items:center;z-index:6;
+ background:#27180fe0;border:1px solid #d5b275;border-radius:50%;font-size:26px;line-height:1;color:#ffe9c2;box-shadow:none
+}
+.wardrobe-preview179e{display:grid;grid-template-columns:1fr 1.4fr;gap:4px;padding:5px 2px;margin-top:4px;border-bottom:1px solid #987044a0}
+.wardrobe-preview179e strong{grid-column:1/-1;color:#f6d6a3;font:600 13px/1.25 Georgia,serif;text-align:center}
+.wardrobe-preview179e button{min-height:44px;min-width:0;white-space:normal;font-size:12px;padding:4px}
+@media(max-width:350px){.tma-shell .ui096-inventory .kit:has(.kit-live179e){grid-template-columns:minmax(46px,.65fr) minmax(98px,1.7fr) minmax(46px,.65fr)}.inv080 .kit .kit-live179e,.wardrobe-stage179e{min-height:192px}}
+/* inventory080 disables clicks on its original portrait; this exact
+   interactive stage owns its centre only, never the surrounding slots. */
+.tma-shell .ui096-inventory .kit .kit-live179e,
+.tma-shell .ui096-inventory .kit .kit-live179e button[data-wardrobe-zoom],
+.tma-shell .ui096-inventory .kit .kit-live179e button[data-wardrobe-zoom-close]{pointer-events:auto}

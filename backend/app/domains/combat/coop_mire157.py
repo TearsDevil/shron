@@ -18,6 +18,9 @@ ENCOUNTERS = {"bog_wraith": "backwater", story.BOSS: "sluice"}
 def encounter(char, db):
     if char is None or char.status != CharacterStatus.EXPEDITION or char.hp <= 1:
         return None
+    from app.domains.combat import coop_leshy179
+    if foe := coop_leshy179.encounter(char,db):
+        return foe
     raw = char.narrative or {}
     s = raw.get(story.KEY) or {}
     foe = s.get("activeEnemy")
@@ -49,6 +52,9 @@ async def guard_native(db, char_id):
 
 async def reserve(db, char_id, session_id, foe):
     from app.api.mire_063 import gear_rows, owned, require, story_loadout
+    from app.domains.combat import coop_leshy179, leshy179
+    if foe == leshy179.ID:
+        return await coop_leshy179.reserve(db,char_id,session_id)
 
     char = await db.get(Character, char_id, with_for_update=True)
     require(encounter(char, db) == foe, "Оба героя должны подготовиться к одной и той же схватке")
@@ -79,6 +85,9 @@ async def reserve(db, char_id, session_id, foe):
 
 async def settle(db, char_id, session_id, state, position, status):
     from app.api.mire_063 import owned, require, settle_combat_result
+    from app.domains.combat import coop_leshy179, leshy179
+    if state.get("foe") == leshy179.ID:
+        return await coop_leshy179.settle(db,char_id,session_id,state,position,status)
 
     char = await db.get(Character, char_id, with_for_update=True)
     raw = dict(char.narrative or {})

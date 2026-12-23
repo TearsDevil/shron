@@ -1,0 +1,74 @@
+.leshy179-actor{position:absolute;z-index:1;left:66%;top:63%;width:min(76vw,430px);height:auto;transform:translate(-50%,-86.6667%);pointer-events:none}
+.leshy179-actor[hidden]{display:none}
+.leshy179-art-note,.leshy179-root-note{width:fit-content;max-width:100%;margin:0;padding:4px 8px;border-radius:4px;background:#1a1d17ed;color:#f5dc9c;font-size:11px;overflow-wrap:anywhere}
+.leshy179-root-note{color:#ffd2b4;border:1px solid #aa765a}
+.duo157-field>.leshy179-actor{top:var(--duo157-floor);left:73%;width:50%}
+.duo157-field .leshy179-art-note{position:absolute;inset:auto 4px 4px 4px;margin:auto;text-align:center}
+@media(min-height:660px){.leshy179-actor{top:71%}.duo157-field>.leshy179-actor{top:var(--duo157-floor)}}
+.duo157[data-leshy179] .duo157-actions{grid-template-columns:repeat(4,minmax(0,1fr));}
+.duo157[data-leshy179] .duo157-actions button{min-width:0;font-size:10px}
+.duo157[data-leshy179] .duo157-intent b{white-space:normal;overflow-wrap:normal;line-height:1.15;}
+.duo157[data-leshy179] .leshy179-root{color:#efc991;line-height:1;}
+.duo157-field>.leshy179-duo-notice{position:absolute;inset:auto 4px 4px 4px;margin:auto;text-align:center;padding:4px 8px;background:#1a1d17ed;color:#f5dc9c;font-size:11px;border-radius:4px}
+
+/* Only the new encounter: give both performers a clear floor above the
+   instrument rack on short phones and leave enough room for meter labels. */
+@media(max-height:650px){
+ .battle098[data-leshy179-battle] .leshy179-actor{top:57%;width:min(80vw,430px)}
+ .battle098[data-leshy179-battle] .grave173-avatar,
+ .battle098[data-leshy179-battle] .ridge-hero126{translate:0 -6dvh}
+}
+@media(max-width:350px){
+ .battle098[data-leshy179-battle] .battle098-action>span:not(.ui096-control-icon){max-width:100%;font-size:10px;overflow-wrap:normal}
+ .duo157[data-leshy179] .duo157-vitals .ui096-meter{grid-template-columns:1fr;gap:1px}
+ .duo157[data-leshy179] .duo157-vitals .ui096-meter>span{display:flex;justify-content:space-between}
+ .duo157[data-leshy179] .duo157-vitals .ui096-meter>meter{width:100%;height:5px}
+ .duo157[data-leshy179] .duo157-intent b{min-width:0}
+}
+
+/* 179C: the actual unobstructed HUD gap is the arena. All feet and contact
+   shadows use one plane; all authored boss extents stay in its bounds. */
+.grave173-fighters{position:absolute;inset:0;pointer-events:none}
+.leshy179-fighters{position:absolute;inset:var(--leshy179-stage-top,30%) 0 auto;height:var(--leshy179-stage-height,36%);overflow:hidden;pointer-events:none}
+.leshy179-fighters>.leshy179-actor,.duo157-field>.leshy179-actor{position:absolute;inset:0;width:100%;height:100%;transform:none;pointer-events:none}
+.battle098[data-leshy179-battle] .leshy179-fighters>.ridge-hero126{inset:0;translate:none}
+.battle098[data-leshy179-battle] .leshy179-fighters>.grave173-avatar{left:var(--leshy179-hero-x,23%);top:var(--leshy179-floor,90%);width:auto;height:calc(var(--leshy179-hero-height,115px)*148/136);transform:translate(-50%,-97.3%);translate:none}
+.battle098[data-leshy179-battle] .leshy179-fighters>.grave173-avatar div,.battle098[data-leshy179-battle] .leshy179-fighters>.grave173-avatar img{height:100%;width:auto;max-width:none;object-fit:contain}
+.battle098[data-leshy179-battle] .leshy179-fighters>.grave173-avatar i{bottom:0;left:8%;right:8%;height:8%;background:#081313bb;filter:blur(3px)}
+.battle098[data-leshy179-battle] .grave173-world .grave173-background{height:var(--leshy179-background-height,100%);object-position:center bottom;mask-image:linear-gradient(to bottom,#000 87%,transparent)}
+.battle098[data-leshy179-battle] .battle098-top{gap:4px}
+.battle098[data-leshy179-battle] .battle098-intent{min-width:0;max-width:100%;gap:6px;align-items:center}
+.battle098[data-leshy179-battle] .battle098-intent strong{white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.18}
+.battle098[data-leshy179-battle] .battle098-intent em{flex:none}
+.battle098[data-leshy179-battle] .battle098-feedback{white-space:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:none;line-height:1.18}
+.battle098[data-leshy179-battle][data-art101=battle] .battle098-action{min-height:48px}
+@media(max-height:650px){
+ .battle098[data-leshy179-battle][data-art101=battle] .battle098-actions{gap:3px}
+ .battle098[data-leshy179-battle][data-art101=battle] .battle098-action{min-height:45px;padding-block:2px;gap:1px}
+ .battle098[data-leshy179-battle][data-art101=battle] .battle098-action .ui096-control-icon{width:21px;height:21px}
+}
+
+.leshy179-solo-body{position:absolute;inset:0;pointer-events:none;z-index:2}
+/* The old 179B short-screen absolute positioning must not win inside the
+   measured arena; otherwise the drawn ground sits below the HUD. */
+.battle098[data-leshy179-battle] .leshy179-fighters>.leshy179-actor{position:absolute;inset:0;width:100%;height:100%;transform:none}
+
+/* Wait for the confirmed foe's first painted frame; do not show a lone
+   animated player in an active arena. A bounded explicit fallback remains
+   usable when assets fail. Preserve the heroes' measured arena geometry. */
+.leshy179-fighters[data-foe-loading] :is(.ridge-hero126,.leshy179-solo-body,.grave173-avatar),
+.leshy179-fighters[data-foe-loading] :is(.ridge-hero126,.leshy179-solo-body,.grave173-avatar) *{visibility:hidden!important}
+
+.duo157-field[data-foe-loading] :is(.hero179d,.hero-body179),
+.duo157-field[data-foe-loading] :is(.hero179d,.hero-body179) *{visibility:hidden!important}
+
+/* Explicit text mode: no empty illustrated arena or solitary hero. Keep the
+   paint target mounted and measurable so a delayed valid decode can recover. */
+.grave173[data-leshy-visual="text"] .battle098-world{opacity:0}
+.leshy179-text-retry{display:grid;gap:4px;text-align:center}
+.leshy179-text-retry p{margin:0}
+.leshy179-text-retry button,.leshy179-duo-notice button{min-height:44px;color:#f5dc9c;background:#29251c;border:1px solid #a88a58;border-radius:5px;padding:4px 8px}
+.duo157-field[data-foe-text] :is(.duo157-canvas,.hero179d,.hero-body179,.leshy179-actor){opacity:0}
+.duo157-field[data-foe-text]>.leshy179-duo-notice{inset:50% 10px auto;transform:translateY(-50%);background:#1a1d17;color:#f5dc9c}
+.duo157-field[data-foe-text]>.leshy179-duo-notice p{margin:0 0 8px}
+.grave173[data-leshy-visual="text"] .battle098-error{top:var(--leshy179-stage-top,28%);max-height:var(--leshy179-stage-height,32%);overflow:auto;font-size:12px}

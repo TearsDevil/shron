@@ -26,7 +26,41 @@ def combat_appearance(char):
     return result
 
 
-def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False):
+# Independent fitted accessory vocabulary. CLOAK remains deliberately absent
+# from gear_062 combat formulas; BELT/BACK keep their native non-protective
+# semantics. This helper only describes actual equipped inventory rows.
+VISUAL_ACCESSORIES179D = {
+    "CLOAK": ("ridge_wind_cloak", "Ветровая накидка"),
+    "BELT": ("whetstone_strap", "Точильный ремень с костью"),
+    "BACK": ("rawhide_satchel", "Укреплённая перемётная сума"),
+}
+
+
+def visual_accessories179d(items):
+    from app.domains.combat import gear_062
+    from app.models.game import ItemCategory
+
+    result = []
+    for slot, (code, name) in VISUAL_ACCESSORIES179D.items():
+        # Count any occupied row, not only recognized accessories. Ambiguous
+        # or migrated duplicate slots must not make two items appear fitted.
+        rows = [item for item in items if item.equipped_slot == slot and item.quantity > 0]
+        if len(rows) != 1:
+            continue
+        item = rows[0]
+        genetics = item.genetics
+        if (item.template_code != code or item.category != ItemCategory.ARMOR or item.quantity != 1
+                or not isinstance(genetics, dict) or genetics.get("equipment160")
+                or (genetics.get("custom_name") or name) != name
+                or item.max_durability <= 0 or item.durability <= 0):
+            continue
+        pct = gear_062.condition(item)
+        if pct > 0:
+            result.append({"code": code, "name": name, "slot": slot, "condition": pct})
+    return result
+
+
+def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False, visual_accessories=False):
     """Wardrobe metadata only; never influence a turn or use a client-supplied item."""
     identity = combat_appearance(char)
     if identity.get("preset") != "preset_f_scout_0" and not (bell_model and identity.get("model") == "male"):
@@ -43,4 +77,7 @@ def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False):
     armor = loadout["armor"]
     shield = next((piece for piece in armor if piece["code"] == "bark_buckler"
                    and piece["slot"] == "OFF_HAND"), None)
-    return {"weapon": weapon, "armor": armor, "shield": shield}
+    result = {"weapon": weapon, "armor": armor, "shield": shield}
+    if visual_accessories:
+        result["visualAccessories"] = visual_accessories179d(items)
+    return result

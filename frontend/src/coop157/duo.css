@@ -82,3 +82,43 @@
 
 .duo159-action-label{display:grid;justify-items:center;gap:1px}
 .duo159-action-label small{font-size:10px;color:#edca89;line-height:1}
+
+/* 179C: exact appearance references in the HUD; the confirmed entry kit
+   stays visible as individual item marks, never as fake attached armor. */
+.duo179-identity{inline-size:23px;block-size:23px;object-fit:cover;border:1px solid #896d42;border-radius:3px;flex-shrink:0}
+.duo179-identity[hidden]{display:none}
+.duo179-kit{display:flex;align-items:center;gap:3px;min-width:0;flex-wrap:wrap}
+.duo179-kit-piece{display:inline-grid;place-items:center;inline-size:24px;block-size:24px;flex:none;position:relative;isolation:isolate}
+.duo179-kit-piece .goods{display:inline-grid;place-items:center;padding:0;margin:0;min-width:0}
+.duo179-kit-piece .goods-label{display:none}
+.duo179-kit-piece .goods .socket,.duo179-kit-piece .goods .socket>img,.duo179-kit-piece .goods .atlas-cell{width:24px;height:24px;max-width:24px;max-height:24px}
+.duo157[data-leshy179] .duo157-intent{position:relative;inset:auto;order:-1;flex:none;margin:0 auto 4px;box-sizing:border-box;white-space:normal}
+.duo157[data-leshy179] .duo157-theatre{min-height:180px}
+.duo157[data-leshy179] .duo157-intent .duo157-phase{white-space:normal}
+.duo179-kit-piece::before{content:"";position:absolute;inset:2px;background:url(/assets/art157a/02_bag.webp) center/contain no-repeat;opacity:.8;z-index:-1}
+.duo179-kit-piece:has(.socket img:not([hidden]))::before{visibility:hidden}
+.duo179-kit-label{font:600 10px/1.1 system-ui,sans-serif;color:#e5cc98;white-space:nowrap;letter-spacing:0}
+@media(max-width:340px){
+ .duo179-kit{gap:2px}
+ .duo179-kit-piece,.duo179-kit-piece .goods .socket,.duo179-kit-piece .goods .socket>img,.duo179-kit-piece .goods .atlas-cell{width:20px;height:20px;max-width:20px;max-height:20px}
+}
+
+/* 179C: on short devices make space for the full battle instruments, not
+   by clipping the warning or pushing the retreat key below Telegram's edge. */
+@media(max-height:650px){
+ .duo157[data-leshy179] .duo157-theatre{flex:1 1 112px;min-height:120px}
+ .duo157[data-leshy179] .duo157-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .duo157[data-leshy179] .duo157-actions .ui096-button{white-space:normal;min-height:48px;grid-template-rows:28px auto}
+ .duo157[data-leshy179] .duo157-actions .ui096-control-icon{width:28px;height:28px}
+ .duo157[data-leshy179] .duo157-note{line-height:1.18}
+}
+@media(max-width:340px){
+ .duo157[data-leshy179] .duo179-kit{gap:2px}
+ .duo157[data-leshy179] .duo179-kit-piece{inline-size:18px;block-size:18px}
+ .duo157[data-leshy179] .duo179-kit-piece .goods .socket,
+ .duo157[data-leshy179] .duo179-kit-piece .goods .socket>img,
+ .duo157[data-leshy179] .duo179-kit-piece .goods .atlas-cell{width:18px;height:18px;max-width:18px;max-height:18px}
+}
+@media(max-height:650px){
+ .duo157[data-leshy179] .duo157-actions[aria-label]{grid-template-columns:repeat(5,minmax(0,1fr))}
+}

@@ -1,3 +1,4 @@
+import {leshyProfile179,leshyDir179,leshyArt179,normalizeLeshy179,leshyExtent179,type LeshyClip179} from "./leshy179";
 import {shishigaClips154,type ShishigaClip154} from "./shishiga154.ts";
 import {bellClips151,type BellTurn151,type BellClip151} from "./bellringer151";
 import {contentAsset147} from "../art/contentAssets147.ts";
@@ -8,12 +9,12 @@ import type {Battle,TurnEvent} from "./api";
 import type {HeroIdentity} from "./heroArt063";
 
 type Side="hero"|"foe";
-export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper"|"deaf_bellringer"|"shishiga";
-type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140|BellClip151|ShishigaClip154;
+export type LiveEnemy119="bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter"|"gatekeeper"|"deaf_bellringer"|"shishiga"|typeof leshyProfile179;
+type ClipName="idle"|"attack"|"heavy"|"guard"|"dodge"|"hurt"|"incoming"|"fall"|"ready"|"evade"|GateClip140|BellClip151|ShishigaClip154|LeshyClip179;
 type Row=[number,number,number,number,number,number,number,number];
 type Manifest={version:number;profile?:string;sourceCount?:number;complete?:boolean; pages:{src:string}[];clips:Record<string,{duration:number;impact:number|null;frames:Row[]}>};
 type Frame={t:number;tex:PixiTexture;x:number;y:number};
-type Pack=Partial<Record<ClipName,{duration:number;impact:number|null;frames:Frame[]}>>;
+type Pack=Partial<Record<ClipName,{duration:number;impact:number|null;frames:Frame[]}>>&{leshyGround?:[number,number];leshyExtent?:ReturnType<typeof leshyExtent179>};
 type Pixi=Pick<typeof import("pixi.js"),"Texture"|"Rectangle">;
 export type LivingCue={key:string;action:string;events:readonly TurnEvent[];intent?:string;gatePhase?:GatePhase140;bell?:BellTurn151};
 export const visual117=import.meta.env?.VITE_SHRON_LIVE117!=="0";
@@ -82,15 +83,16 @@ export function live117Eligible(hero:HeroIdentity,battle?:Battle){
   typeof weaponCondition==="number"&&weaponCondition>0;
 }
 
-export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith",signal?:AbortSignal){
+export function buildLiving117(pixi:Pixi,load:(url:string,sha256?:string)=>Promise<PixiTexture|null>,side:Side,enemy:LiveEnemy119="bog_wraith",signal?:AbortSignal){
  const keyId=cacheKey(side,enemy);
  const alternate=side==="foe"&&enemy==="mavka", leech=side==="foe"&&enemy==="pilot_leech";
+ const leshy=side==="foe"&&enemy===leshyProfile179;
  const shishiga=side==="foe"&&enemy==="shishiga";
  const bell=side==="foe"&&enemy==="deaf_bellringer";
  const gate=side==="foe"&&enemy==="gatekeeper";
  const hunter=side==="foe"&&enemy==="pilot_marsh_hunter";
- if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140)||(bell&&!bellringer151)||(shishiga&&!shishiga154))return Promise.resolve(null);
- const dir=shishiga?"/assets/live154/":bell?"/assets/live151/":gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
+ if((alternate&&!mavka119)||(leech&&!leech121)||(hunter&&!hunter127)||(gate&&!gatekeeper140)||(bell&&!bellringer151)||(shishiga&&!shishiga154)||(leshy&&!leshyArt179))return Promise.resolve(null);
+ const dir=leshy?leshyDir179:shishiga?"/assets/live154/":bell?"/assets/live151/":gate?"/assets/live140/":hunter?"/assets/live127/":leech?"/assets/live121/":alternate?"/assets/live119/":"/assets/live117/";
  let assets=scenePacks.get(load);
  if(!assets){assets=new Map();scenePacks.set(load,assets);}
  const localPacks=assets;
@@ -98,13 +100,16 @@ export function buildLiving117(pixi:Pixi,load:(url:string)=>Promise<PixiTexture|
   const deadline=AbortSignal.timeout(7000);
   const r=await fetch(contentAsset147(dir+side+".json"),{signal:signal&&typeof AbortSignal.any==="function"?AbortSignal.any([signal,deadline]):deadline});
   if(!r.ok||!r.headers.get("content-type")?.includes("json"))return null;
-  const file=await r.json() as Manifest;
+  const raw:unknown=await r.json();
+  const validLeshy=leshy?normalizeLeshy179(raw):null;
+  if(leshy&&!validLeshy)return null;
+  const file=(validLeshy??raw) as Manifest;
   if((alternate&&!acceptMavka119(file))||(leech&&!acceptLeech121(file))||(hunter&&!acceptHunter127(file))||(gate&&!acceptGatekeeper140(file))||(bell&&!acceptBellringer151(file))||(shishiga&&!acceptShishiga154(file))||file.version!==1||!file.clips?.idle||!Array.isArray(file.pages)||!file.pages.length||file.pages.length>6)return null;
   if(file.pages.some(p=>!(new RegExp("^"+side+"-[0-5]\\.webp$")).test(p.src)))return null;
-  const pages=await atlasPages138(file.pages.map(p=>dir+p.src),load);
-  if(!pages)return null;
+  const pages=await atlasPages138(file.pages.map(p=>dir+p.src),validLeshy?path=>load(path,validLeshy.pages.find(page=>dir+page.src===path)?.sha256):load);
+  if(!pages||validLeshy&&pages.some((p,i)=>p.width!==validLeshy.pages[i].width||p.height!==validLeshy.pages[i].height))return null;
   const view=atlasViews138(pixi);
-  const clips:Pack={};
+  const clips:Pack=validLeshy?{leshyGround:validLeshy.ground,leshyExtent:leshyExtent179(validLeshy)}:{};
   for(const [key,def] of Object.entries(file.clips)){
    if(def.duration<=0||!Number.isFinite(def.duration)||!def.frames.length)return null;
    const frames:Frame[]=[];
@@ -164,7 +169,7 @@ export function livingPlayback117(c:LivingCue|undefined,resolvedMs:number,termin
   healFlash:p.heal?resolvedMs:Infinity,heavy:c?.action==="heavy"};
 }
 export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,originX:number,originY:number,scale:number,reduced:boolean,bell=false){
- const loop=/^(idle|ready)[23]?$/.test(clip)||clip==="guard3"||bell&&/^guard[23]?$/.test(clip);
+ const loop=!!pack.leshyGround&&clip==="guard"||clip==="telegraph"||/^(idle|ready)[23]?$/.test(clip)||clip==="guard3"||bell&&/^guard[23]?$/.test(clip);
  let motion=pack[clip]??pack.idle!;
  let t=Math.max(0,age)*rate/1000;
  if(clip!=="fall"&&!loop&&t>motion.duration){motion=pack.idle!;clip="idle";}
@@ -175,5 +180,5 @@ export function paintLiving117(sprite:Sprite,pack:Pack,clip:ClipName,age:number,
  sprite.texture=frame.tex;
  sprite.position.set(originX+frame.x*scale,originY+frame.y*scale);
  // Atlas was repacked at 80% of the authored 116 coordinate scale.
- sprite.scale.set(scale/.8);
+ sprite.scale.set(pack.leshyGround?scale:scale/.8);
 }

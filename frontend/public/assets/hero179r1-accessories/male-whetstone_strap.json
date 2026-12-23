@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "item": "whetstone_strap",
+  "baseAtlasSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "male-whetstone_strap.webp",
+    "width": 512,
+    "height": 112,
+    "sha256": "bc318bef0af69c1c3e8a89ff033b89f5594e7b4dd7ea99baab7321c084944f52"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_whetstone",
+      "parent": "pelvis",
+      "pivot": [
+        328,
+        560
+      ],
+      "origin": [
+        258,
+        541
+      ],
+      "z": 30,
+      "secondary": "strap",
+      "rect": [
+        5,
+        5,
+        123,
+        87
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "acc_belt_main",
+      "parent": "pelvis",
+      "pivot": [
+        395,
+        575
+      ],
+      "origin": [
+        267,
+        536
+      ],
+      "z": 27,
+      "rect": [
+        137,
+        5,
+        206,
+        62
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "pelvis",
+      "pivot": [
+        466,
+        598
+      ],
+      "origin": [
+        454,
+        591
+      ],
+      "z": 29,
+      "secondary": "strap",
+      "rect": [
+        352,
+        5,
+        20,
+        55
+      ],
+      "scale": 0.85
+    }
+  ],
+  "suppress": []
+}

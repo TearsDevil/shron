@@ -1,0 +1,50 @@
+import type {InventoryItem} from "../types/game";
+import type {Hero179dKit} from "../combat061/hero179d";
+import {rigModel179d} from "../combat061/hero179dModel.ts";
+import {accessorySpecs179d} from "../combat061/hero179dAccessories.ts";
+import {shoeNames179d} from "../combat061/hero179dShoes.ts";
+
+const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike"]);
+const garmentNames:Record<string,string>={hide_coat:"Куртка ходока",...shoeNames179d,
+ ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.name]))};
+const slots:Record<string,string>={hide_coat:"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS",bark_buckler:"OFF_HAND",
+ ...Object.fromEntries([...weapons].map(code=>[code,"MAIN_HAND"])),
+ ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.slot]))};
+const visualSlot=(slot:string)=>slot==="FEET"?"BOOTS":slot;
+export function wardrobeModel179e(gender?:string,preset?:string){return rigModel179d(gender,preset);}
+function sound(item:InventoryItem){return item.quantity===1&&Number.isFinite(item.durability)&&item.durability>0&&item.max_durability>0;}
+function canonical(item:InventoryItem){return !(item.equipment160?.id||item.genetics.equipment160)&&
+ (!item.genetics.custom_name||item.genetics.custom_name===garmentNames[item.template_code])&&
+ (item.name===item.template_code||item.name===garmentNames[item.template_code]);}
+export function wardrobeSupported179e(item:InventoryItem,slot:string|null|undefined){
+ if(!slot||!sound(item)||slots[item.template_code]!==visualSlot(slot))return false;
+ if(weapons.has(item.template_code))return item.category==="WEAPON";
+ if(item.category!=="ARMOR")return false;
+ return item.template_code==="bark_buckler"||canonical(item);
+}
+/** Preview is a local projection only. Slot resolution for supported items
+ * follows the same real recipe/expedition rule; a false bag fallback may
+ * never override a known fitted slot. */
+export function wardrobePreviewSlot179e(item:InventoryItem,recipeSlot?:string|null){
+ const slot=item.expedition_item?item.equip_slot:recipeSlot??slots[item.template_code];
+ return !item.equipped_slot&&wardrobeSupported179e(item,slot)?slot!:undefined;
+}
+export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:string;slot:string}|null):Hero179dKit{
+ const active=items.find(i=>i.id===preview?.id);
+ const candidate=active&&preview&&!active.equipped_slot&&wardrobeSupported179e(active,preview.slot)?{item:active,slot:preview.slot}:undefined;
+ const rows=items.filter(i=>i.quantity>0&&i.equipped_slot&&(!candidate||i.equipped_slot!==candidate.slot))
+  .map(item=>({item,slot:item.equipped_slot!}));
+ if(candidate)rows.push(candidate);
+ // Any competing occupied row suppresses the fitted visual, even if the
+ // alternative is broken/unsupported. Never mask ambiguity with a preview.
+ const exact=(slot:string)=>{
+  const group=rows.filter(r=>visualSlot(r.slot)===slot);
+  if(group.length!==1)return undefined;
+  const {item,slot:actual}=group[0];
+  if(!wardrobeSupported179e(item,actual))return undefined;
+  return {code:item.template_code,name:garmentNames[item.template_code]??item.name,condition:item.durability,slot:actual};
+ };
+ const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
+ const visualAccessories=["CLOAK","BELT","BACK"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
+ return {weapon:exact("MAIN_HAND")??null,shield:exact("OFF_HAND")??null,armor,visualAccessories};
+}

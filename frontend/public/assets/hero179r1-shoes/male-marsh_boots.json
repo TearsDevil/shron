@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "item": "marsh_boots",
+  "baseAtlasSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "male-marsh_boots.webp",
+    "width": 512,
+    "height": 336,
+    "sha256": "70e86db365245467114983261cfc259c9443e46d66ac9223eda55d12517bf979"
+  },
+  "parts": [
+    {
+      "id": "shoe_shaft_near",
+      "parent": "leg_near_shin",
+      "pivot": [
+        267,
+        863
+      ],
+      "origin": [
+        193,
+        931
+      ],
+      "z": 14,
+      "rect": [
+        5,
+        5,
+        86,
+        138
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_shaft_far",
+      "parent": "leg_far_shin",
+      "pivot": [
+        532,
+        856
+      ],
+      "origin": [
+        474,
+        928
+      ],
+      "z": 9,
+      "rect": [
+        100,
+        5,
+        108,
+        136
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_shin_near",
+      "parent": "leg_near_shin",
+      "pivot": [
+        267,
+        863
+      ],
+      "origin": [
+        6,
+        825
+      ],
+      "z": 13,
+      "rect": [
+        217,
+        5,
+        286,
+        108
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_shin_far",
+      "parent": "leg_far_shin",
+      "pivot": [
+        532,
+        856
+      ],
+      "origin": [
+        463,
+        826
+      ],
+      "z": 10,
+      "rect": [
+        5,
+        152,
+        123,
+        104
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_foot_near",
+      "parent": "foot_near",
+      "pivot": [
+        229,
+        1122
+      ],
+      "origin": [
+        179,
+        1086
+      ],
+      "z": 16,
+      "rect": [
+        137,
+        152,
+        90,
+        99
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_foot_far",
+      "parent": "foot_far",
+      "pivot": [
+        533,
+        1100
+      ],
+      "origin": [
+        486,
+        1071
+      ],
+      "z": 12,
+      "rect": [
+        236,
+        152,
+        150,
+        82
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_cuff_near",
+      "parent": "leg_near_shin",
+      "pivot": [
+        267,
+        863
+      ],
+      "origin": [
+        194,
+        931
+      ],
+      "z": 15,
+      "rect": [
+        395,
+        152,
+        106,
+        66
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_cuff_far",
+      "parent": "leg_far_shin",
+      "pivot": [
+        532,
+        856
+      ],
+      "origin": [
+        475,
+        930
+      ],
+      "z": 11,
+      "rect": [
+        5,
+        265,
+        98,
+        64
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_ankle_under_near",
+      "parent": "leg_near_shin",
+      "pivot": [
+        267,
+        863
+      ],
+      "origin": [
+        188,
+        1083
+      ],
+      "z": 12,
+      "rect": [
+        112,
+        265,
+        71,
+        62
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "shoe_ankle_under_far",
+      "parent": "leg_far_shin",
+      "pivot": [
+        532,
+        856
+      ],
+      "origin": [
+        489,
+        1060
+      ],
+      "z": 7,
+      "rect": [
+        192,
+        265,
+        76,
+        62
+      ],
+      "scale": 0.85
+    }
+  ],
+  "suppress": [
+    "foot_near",
+    "ankle_wrap_near",
+    "foot_far",
+    "ankle_wrap_far",
+    "leg_near_shin",
+    "leg_far_shin"
+  ]
+}

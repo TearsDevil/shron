@@ -9,12 +9,13 @@ from sqlalchemy import select, text
 
 from app.core.config import settings
 from app.domains.world import coop156
-from app.models.game import Character
+from app.models.game import Character, Hut, Item
+from app.domains.combat import leshy179 as leshy
 from app.ws.manager import ws_manager
 
 LIVE = {"invited", "active"}
 INVITE_SECONDS, ROUND_SECONDS, COOLDOWN_SECONDS = 60, 28, 45
-NAMES = {"bog_wraith": "Болотник", "story_gatekeeper": "Гатейник"}
+NAMES = {"bog_wraith": "Болотник", "story_gatekeeper": "Гатейник", leshy.ID: leshy.NAME}
 DISABLED = {"enabled": False, "session": None, "peers": []}
 require = coop156.require
 
@@ -75,17 +76,44 @@ async def finish(db, row, status, data, round_no):
             await coop_mire157.settle(db, char_id, row["id"], data["battle"], position, status)
     return await update(db, row, status, data, round_no, clock())
 
+def disabled_leshy(row):
+    from app.domains.world import leshy179 as chapter
+    return row["foe"]==leshy.ID and (not settings.enable_coop157 or not chapter.enabled())
+
+
+async def lock_hut(db,row):
+    # Leshy's settlement can deliver bag materials / record actual death;
+    # acquire its existing household FK lock before the ordered character
+    # pair, exactly matching other chapter transitions.
+    if row["foe"]==leshy.ID:
+        await db.get(Hut,row["hut_id"],with_for_update=True)
+
+
+async def after_finish(db,row):
+    if row["foe"]==leshy.ID and row["status"] not in LIVE:
+        from app.domains.hut.service import publish_resident
+        for cid in (row["a_id"],row["b_id"]):
+            if char:=await db.get(Character,cid):
+                await publish_resident(db,char)
+
+
 async def expire(db, char_id):
     if not settings.enable_coop157:
-        return None
+        # Flag-off may have a pinned VIII reservation from an earlier process.
+        # Do not query optional legacy tables for every old player's request.
+        char=await db.get(Character,char_id)
+        if not char or ((char.narrative or {}).get("_coopBattle157") or {}).get("foe")!=leshy.ID:
+            return None
     row = await actor_live(db, char_id)
-    if row and row["expires_at"] <= clock():
+    if row and (row["expires_at"] <= clock() or disabled_leshy(row)):
+        await lock_hut(db,row)
         await coop156.member_pair(db, row["a_id"], row["b_id"])
         row = await by_member(db, row["id"], char_id, lock=True)
-        if row["status"] in LIVE and row["expires_at"] <= clock():
-            row = await finish(db, row, "expired", row["state"], row["round_no"])
+        if row and row["status"] in LIVE and (row["expires_at"] <= clock() or disabled_leshy(row)):
+            row = await finish(db, row, "cancelled" if disabled_leshy(row) else "expired", row["state"], row["round_no"])
             await db.commit()
             await notify(row)
+            await after_finish(db,row)
             return row
         await db.rollback()
     return None
@@ -106,6 +134,24 @@ async def peers(db, char):
             and not await busy(db, other.id)
             and await coop_mire157.eligible(db, other.id) == own]
 
+def leshy_render_kit179d(actor, visual_items=()):
+    """Read-only gear shown at the confirmed turn, never entry wear as current.
+
+    Old/non-versioned checkpoints cannot attest current condition. Return no
+    fitted props in that case; the existing entry art is still the identity
+    and separately labelled kit. Do not persist this derived view.
+    """
+    from app.domains.combat import duo157, gear_062
+    from app.domains.combat.appearance_120 import visual_accessories179d
+    snapshot = duo157.equipment_condition(actor)
+    if snapshot is None:
+        return None
+    shown = gear_062.show(actor["gearKit"], snapshot, boss166=True)
+    return {key: shown[key] for key in ("weapon", "shield", "armor")} | {
+        "visualAccessories": visual_accessories179d(visual_items)
+    }
+
+
 async def present(db, char, row, *, include_peers=False):
     from app.domains.combat import duo157
     envelope = {"enabled": True, "session": None, "peers": []}
@@ -118,10 +164,26 @@ async def present(db, char, row, *, include_peers=False):
     data = row["state"]
     battle = data.get("battle", {})
     actors = battle.get("heroes", data.get("preview", []))
+    # Current visual-only gear is never persisted in the reserved combat
+    # loadout. Restrict the read to these two authenticated session members,
+    # their shared hut and the three accessory slots. Include conflicting
+    # rows so ambiguous old equipment fails closed.
+    visual_by_owner = {}
+    if row["foe"] == leshy.ID and any(a.get("gearKit") for a in actors):
+        from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+        rows = (await db.scalars(select(Item).where(
+            Item.owner_char_id.in_(both), Item.hut_id == row["hut_id"],
+            Item.equipped_slot.in_(tuple(VISUAL_ACCESSORIES179D)), Item.quantity > 0
+        ))).all()
+        for item in rows:
+            visual_by_owner.setdefault(item.owner_char_id, []).append(item)
     heroes = []
     for i, a in enumerate(actors):
         public = {key: a[key] for key in ("name", "hp", "maxHp", "stamina", "maxStamina",
                     "down", "defeated", "retreated", "art") if key in a}
+        if row["foe"]==leshy.ID and "rooted" in a:
+            public.update(rooted=bool(a["rooted"]),opening=bool(a.get("opening")))
+            public["renderKit"] = leshy_render_kit179d(a, visual_by_owner.get(both[i], ()))
         heroes.append({"id": str(both[i]), **public})
     events = [{k: e[k] for k in ("type", "actor", "target", "value", "action", "source",
                   "amount", "hp", "phase", "splash") if k in e} for e in battle.get("events", [])[-20:]]
@@ -139,8 +201,14 @@ async def present(db, char, row, *, include_peers=False):
     if battle.get("balance159") == 1:
         envelope["session"]["balance159"] = 1
         envelope["session"]["tacticalHint"] = duo157.tactical_hint(battle, idx)
-    if battle.get("balance159") == 1 or ("heroes" in battle and duo157.equipment_condition(battle["heroes"][idx]) is not None):
-        envelope["session"]["costs"] = {a: duo157.action_cost(battle, idx, a) for a in duo157.ACTIONS}
+    if battle.get("foe") == leshy.ID:
+        envelope["session"].update(
+            phaseLabel=leshy.PHASES[battle["phase"]-1][0],
+            intentLabel=leshy.INTENTS[battle["intent"]][0],
+            barkDamaged=battle["phase"]==3,teamOpening=bool(battle.get("teamOpening")),
+            tacticalHint=duo157.tactical_hint(battle,idx))
+    if battle.get("foe")==leshy.ID or battle.get("balance159") == 1 or ("heroes" in battle and duo157.equipment_condition(battle["heroes"][idx]) is not None):
+        envelope["session"]["costs"] = {a: duo157.action_cost(battle, idx, a) for a in duo157.action_ids(battle)}
     return envelope
 
 async def read(db, char):
@@ -180,6 +248,10 @@ async def invite(db, char, target_id):
     # Expire only with the full ordered pair locked, before locking the new pair.
     for cid in (a_id, target_id):
         await expire(db, cid)
+    # Candidate VIII uses the same lock order as its native story. Old
+    # Mire invitations retain their existing behaviour.
+    if ((char.narrative or {}).get("leshy179") or {}).get("step")=="challenge":
+        await db.get(Hut,char.hut_id,with_for_update=True)
     members = await coop156.member_pair(db, a_id, target_id)
     a, b, foe = await eligible_pair(db, members, a_id, target_id)
     require(not await busy(db, a_id, include_expired=True)
@@ -201,6 +273,7 @@ async def invite(db, char, target_id):
     out = await present(db, a, row)
     await db.commit()
     await notify(row)
+    await after_finish(db,row)
     return out
 
 async def command(db, char, sid, round_no, action):
@@ -210,6 +283,7 @@ async def command(db, char, sid, round_no, action):
     initial = await by_member(db, sid, cid)
     require(initial is not None, "Схватка недоступна")
     ids = initial["a_id"], initial["b_id"]
+    await lock_hut(db,initial)
     members = await coop156.member_pair(db, *ids)
     row = await by_member(db, sid, cid, lock=True)
     require(row is not None and cid in members, "Схватка недоступна")
@@ -219,7 +293,9 @@ async def command(db, char, sid, round_no, action):
     if status not in LIVE or round_no < current:
         return await present(db, char, row)
     require(round_no == current, "Ход ещё не наступил")
-    if row["expires_at"] <= clock():
+    if disabled_leshy(row):
+        row = await finish(db,row,"cancelled",data,current)
+    elif row["expires_at"] <= clock():
         row = await finish(db, row, "expired", data, current)
     elif status == "invited":
         if action in ("decline", "cancel"):
@@ -230,7 +306,8 @@ async def command(db, char, sid, round_no, action):
             _, _, foe = await eligible_pair(db, members, *ids)
             require(foe == row["foe"], "Схватка изменилась")
             heroes = [await coop_mire157.reserve(db, p, sid, foe) for p in ids]
-            data = {"battle": duo157.initial(foe, heroes, balance159=settings.enable_duo_balance159), "pending": [None, None]}
+            data = {"battle": duo157.initial(foe, heroes, balance159=settings.enable_duo_balance159,
+                      **({"seed":sid.int % 12} if foe==leshy.ID else {})), "pending": [None, None]}
             row = await update(db, row, "active", data, 1, clock() + ROUND_SECONDS)
     else:
         pending, battle = data["pending"], data["battle"]
@@ -267,4 +344,36 @@ async def command(db, char, sid, round_no, action):
     out = await present(db, char, row)
     await db.commit()
     await notify(row)
+    await after_finish(db,row)
     return out
+
+
+async def evacuate_leshy(db):
+    """Drain VIII shared sessions safely when the release gate is disabled.
+
+    Called before native character evacuation. Existing historical raid and
+    Mire sessions are invisible to this function.
+    """
+    from app.domains.world import leshy179 as chapter
+    if settings.enable_coop157 and chapter.enabled():
+        return 0
+    if not await db.scalar(text("SELECT to_regclass('public.shron_coop_battle157')")):
+        return 0
+    rows=(await execute(db,"""
+        SELECT id,hut_id,a_id,b_id,foe FROM public.shron_coop_battle157
+        WHERE foe=:foe AND status IN ('invited','active') ORDER BY hut_id,id
+    """,foe=leshy.ID)).mappings().all()
+    n=0
+    for initial in rows:
+        await lock_hut(db,initial)
+        await coop156.member_pair(db,initial["a_id"],initial["b_id"])
+        row=await by_member(db,initial["id"],initial["a_id"],lock=True)
+        if row is not None and row["foe"]==leshy.ID and row["status"] in LIVE:
+            done=await finish(db,row,"cancelled",row["state"],row["round_no"])
+            await db.commit()
+            await notify(done)
+            await after_finish(db,done)
+            n+=1
+        else:
+            await db.rollback()
+    return n

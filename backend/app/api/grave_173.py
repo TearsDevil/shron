@@ -20,7 +20,7 @@ from app.api.mire_063 import gear_rows,here,require,story_vitals
 from app.api.ridge_067 import available_supply,supply_pack,tracked_weapon,worn,RIDGE_SUPPLIES
 from app.core.config import settings
 from app.domains.combat import gear_062,ridge_067 as fight,traits169
-from app.domains.combat.appearance_120 import combat_appearance,ridge_render_kit
+from app.domains.combat.appearance_120 import combat_appearance,ridge_render_kit,visual_accessories179d
 from app.domains.combat.service import grant_item_to_character
 from app.domains.hut.service import publish_resident
 from app.domains.narrative import bestiary084
@@ -68,10 +68,10 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                    "Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна.")
     elif stage=="paused":
         title="У очага";text="Расследование можно продолжить с отмеченного места. Улики и принятые решения сохранены."
-        objective="Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
+        objective="Соберись и вернись к корневой арке." if ch.KEY=="leshy179" else "Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
     elif stage=="battle":
-        title="У каменного стража";text=scene.get("text","")
-        objective="Следи за стойкой Межевого сторожа."
+        title="Испытание бурелома" if ch.KEY=="leshy179" else "У каменного стража";text=scene.get("text","")
+        objective="Читай движения хозяина леса, выбирай подходящую тактику." if ch.KEY=="leshy179" else "Следи за стойкой Межевого сторожа."
     else:
         title=scene.get("title",data["title"]);text=chapter_text(scene,s)
         if alternate:
@@ -93,27 +93,32 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
     projected_raw={**raw,ch.KEY:s}
     if alternate:
         result.update(location=ch.location(s),currentRoom=char.room_location,region=ch.REGION,relic=ch.relic(s))
-        if ch.KEY=="shrine178" and scene.get("art") and stage not in {"paused","complete"} and (s.get("away") or char.room_location==ch.location(s)):
+        if ch.KEY in {"shrine178","leshy179"} and scene.get("art") and stage not in {"paused","complete"} and (s.get("away") or char.room_location==ch.location(s)):
             result["art"]=scene["art"]
         if ch.KEY=="shrine178" and (s.get("away") or any(site["flag"] in s.get("flags",()) for site in data.get("sites",()))):
             result["sites"]=[{"id":site["id"],"title":site["title"],"visited":site["flag"] in s.get("flags",())} for site in data.get("sites",())]
     result["campaign171"]=campaign171.project(projected_raw,
-        {"done":True,({"shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
+        {"done":True,({"leshy179":"leshyStory","shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
+    if ch.KEY=="leshy179" and stage=="challenge":
+        # Authoritative, read-only precursor for demand-loading approved art.
+        result["visualAccessories"]=visual_accessories179d(items)
     if b:=s.get("battle"):
         battle=fight.view(b)
         if draining:
             battle["actions"]=[x for x in battle["actions"] if x["id"]=="retreat"]
         if identity:=combat_appearance(char):
             battle["hero"]=identity
-        if kit:=ridge_render_kit(char,items,b,tracked_weapon,bell_model=True):
+        if kit:=ridge_render_kit(char,items,b,tracked_weapon,bell_model=True,visual_accessories=ch.KEY=="leshy179"):
             battle["renderKit"]=kit
         result["battle"]=battle
-        if data.get("weakness_flag") in s.get("flags",()):
+        if ch.KEY=="leshy179":
+            result["knowledge"] = " · ".join(ch.catalogue()["clues"][key]["title"] for key in ch.tactical_clues(s))
+        elif data.get("weakness_flag") in s.get("flags",()):
             result["knowledge"]="Клейма показали непрочную боковую стойку. Обход открывает брешь; встречай прямой выпад защитой."
-    if stage==data.get("encounter_scene","s09") and settings.enable_gear160:
-        result["gearWarnings"]=gear_062.warnings(items,boss166=s.get("preparation166") is True,equipment160=settings.enable_equipment160)
+    if (stage==data.get("encounter_scene","s09") or ch.KEY=="leshy179" and stage=="depart") and settings.enable_gear160:
+        result["gearWarnings"]=gear_062.warnings(items,boss166=(s.get("preparation166") is True or ch.KEY=="leshy179"),equipment160=settings.enable_equipment160)
     if recovery:=survival.recovery(raw):
         result["recoverySeconds"]=recovery
     if remains:=legacy155.public(s):
@@ -249,12 +254,13 @@ def start_battle(char,s,items,next_step,*,chapter=ch):
     rows=gear_rows(items)
     actual=tracked_weapon(items,rows.get("weapon"))
     style,_,_=worn(items,gear160=s.get("gear160") is True)
-    kit=gear_062.build_loadout(items,gear160=s.get("gear160") is True,
-             preparation166=s.get("preparation166") is True,trait169=s.get("trait169") is True)
+    kit=gear_062.build_loadout(items,gear160=(s.get("gear160") is True or ch.KEY=="leshy179"),
+             preparation166=(s.get("preparation166") is True or ch.KEY=="leshy179"),trait169=s.get("trait169") is True)
     battle=fight.start(ch.FOE,hp=char.hp,stamina=char.stamina,route=route,
       seed=(char.id.int+s["revision"])%12,style=style,supplies=supply_pack(items),
       weapon_condition=max(0,actual.durability) if actual is not None else None,
-      combat_balance=fight.STORY_BALANCE,gear_loadout=kit)
+      combat_balance=fight.STORY_BALANCE,gear_loadout=kit,
+      **({"leshy_clues":ch.tactical_clues(s)} if ch.KEY=="leshy179" else {}))
     battle["maxHp"]=char.max_hp
     battle["opening"]=bool(weak)
     if actual is not None:
@@ -314,14 +320,22 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
         s.update(battle=None)
         s.pop("checkpoint",None)
         notes=await transition(db,char,raw,s,items,next_step,chapter=ch)
+        if ch.KEY=="leshy179":
+            await chronicle158.record(db,"boss",[char],f"boss:{char.id}:{ch.FOE}",landmark=f"boss:{ch.FOE}")
         return " ".join([prose,*notes])
     result=None
     if status=="defeat" and b["hp"]<=0:
         result=await life153.defeat(db,char,raw,previous,key=f"{ch.KEY}:{s['revision']+1}",
-            encounter=life153.foe_class(ch.FOE),place=getattr(ch,"PLACE","Заброшенный погост"),cause=fight.PROFILES[ch.FOE][0],
+            encounter=life153.foe_class(ch.FOE,ch.FOE if ch.KEY=="leshy179" else None),place=getattr(ch,"PLACE","Заброшенный погост"),cause=fight.PROFILES[ch.FOE][0],
             enemy=ch.FOE,event_id=ch.KEY+":"+s["checkpoint"],items=items,bag=s["bag"],
             location155="road:"+ch.REGION)
     await pause_at_home(db,char,raw,s,checkpoint=s["checkpoint"],defeated=status=="defeat",result=result)
+    if ch.KEY=="leshy179":
+        if result and result.get("lost_spark"):
+            return "Предел удержал Леший. Потеряна искра; восстановись у очага, прежде чем повторить испытание. Улики не исчезли."
+        if status=="defeat":
+            return "Силы иссякли у корней. Восстановись у очага; испытание предстоит пройти вновь, а улики сохранились."
+        return "Ты отступил из бурелома; победа не засчитана, искры не потеряны. Возвращайся после подготовки."
     return "Ты вернулся к очагу. Улики сохранены; расследование продолжится с места схватки."
 
 
@@ -333,8 +347,15 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
 async def chapter_command(body,user_id,db,*,chapter=ch):
     ch=chapter
     alternate=ch.KEY!="grave173"
-    from app.domains.world import grave173,memory175,starosta177,shrine178
-    others=tuple(d for d in (grave173,memory175,starosta177,shrine178) if d.KEY!=ch.KEY)
+    from app.domains.world import grave173,memory175,starosta177,shrine178,leshy179
+    others=tuple(d for d in (grave173,memory175,starosta177,shrine178,leshy179) if d.KEY!=ch.KEY)
+    if ch.KEY=="leshy179":
+        # Settle an expired reservation before taking native hut/character locks.
+        # The cooperative adapter uses those same locks to resolve both heroes.
+        from app.domains.combat import coop_battle157
+        char_id=await db.scalar(select(Character.id).where(Character.user_id==user_id))
+        if char_id is not None:
+            await coop_battle157.expire(db,char_id)
     # Keep one consistent lock order for this chapter and all competing economy,
     # community and night actions. Char/item writes and reward commit are atomic.
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
@@ -348,6 +369,9 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     if body.revision<s["revision"]:
         return project(char,s,items,url=db.get_bind().url,chapter=ch)
     require(body.revision==s["revision"],"Сверь состояние расследования.")
+    if ch.KEY=="leshy179":
+        require((raw.get("_coopBattle157") or {}).get("foe")!=ch.FOE,
+                "Сначала дождись завершения совместной схватки.")
     require(not raw.get("edge") and not any(d.away(raw) for d in (hunt087,mire063,ridge067,*others)),
             "Сначала заверши действующий поход.")
     from app.domains.world import coop156
@@ -366,7 +390,7 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     old_away=s["away"]
     old_step=s["step"]
     s.pop(receipts.KEY,None);s.pop("outcome",None)
-    if ch.KEY=="shrine178":
+    if ch.KEY in {"shrine178","leshy179"}:
         s.pop(traits169.NOTICE,None)
     if action not in legacy155.ACTIONS:
         s.pop(legacy155.KEY,None)
@@ -431,7 +455,8 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
                 require(ch.report_ready(s,ending) if alternate else (ending and s.get("guardianVictory") and "smeltery" in s["clues"] and not s.get("rewarded")),
                         "Сначала заверши расследование.")
                 notes.append(ending["description"])
-                reward=await adventure164._reward(db,char,raw,s,items,s,ch.catalogue(),ending.get("reward"))
+                reward=(await ch.grant_report_reward(db,char,s) if ch.KEY=="leshy179" else
+                        await adventure164._reward(db,char,raw,s,items,s,ch.catalogue(),ending.get("reward")))
                 if reward:notes.append(reward)
                 s["rewardText"]=reward
                 raw["trust_delta"]=raw.get("trust_delta",0)+ending.get("trust",0)
@@ -452,7 +477,7 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
             notes.append("Исследование прервано ранением. Следы и записанное решение сохранились.")
     if action not in legacy155.ACTIONS and s["away"] and s["step"]!="battle" and (old_step!=s["step"] or action=="resume"):
         await legacy155.offer(db,char,raw,s,loc="road:"+ch.REGION,event=ch.KEY+":"+s["step"],now=life153.now())
-    if ch.KEY=="shrine178" and (notice:=s.get(traits169.NOTICE)):
+    if ch.KEY in {"shrine178","leshy179"} and (notice:=s.get(traits169.NOTICE)):
         notes.append(notice)
     s["lastNote"]=" ".join(x for x in notes if x)
     s["revision"]+=1
@@ -461,7 +486,12 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     # crossing between APIs. Existing raw road/side story records are untouched.
     raw["revision"]=raw.get("revision",0)+1
     char.narrative=raw
-    after=receipts.capture(char,s,receipts.rows_after(db,char,items))
+    # The report can create a brand-new old-raid resource stack. Chronicle
+    # writes may autoflush it before rows_after sees db.new; fetch the actual
+    # locked inventory for this one terminal command so the receipt is exact.
+    after_items=(await owned(db,char.id,lock=True) if ch.KEY=="leshy179" and old_step=="report" and s.get("rewarded")
+                 else receipts.rows_after(db,char,items))
+    after=receipts.capture(char,s,after_items)
     receipt=receipts.create(s["revision"],context,before,after,s["lastNote"],scope=ch.KEY)
     if receipt:
         spark_after=(life153.public(raw) or {}).get("sparks")
