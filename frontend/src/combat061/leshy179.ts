@@ -64,35 +64,59 @@ export function leshyCue179(previous:Battle179|undefined,next:Battle179|undefine
   taken:!!next&&next.player.hp<previous.player.hp||terminal==="defeat",rooted:!!next&&!previous.player.rooted&&!!next.player.rooted,
   phaseChanged:!!next&&next.enemy.phase?.number!==previous.enemy.phase?.number,
   stagger:!!next&&!!next.opening&&!previous.opening&&previous.enemy.intent.id==="leshy_support",
-  blocked:!!next&&next.player.hp===previous.player.hp&&(action==="guard"||action==="cover"||action==="dodge"),
+  blocked:!!next&&next.player.hp===previous.player.hp&&(["guard","cover","dodge"].includes(action??"")||!!next.opening&&["flank","lure"].includes(action??"")),
   terminal,action};
 }
 export const leshyReply179=(intent:string|undefined):LeshyClip179=>
  intent==="leshy_root_grab"||intent==="leshy_root_crush"?"root_grab":
- ["leshy_stomp","leshy_shatter","leshy_ravage"].includes(intent??"")?"heavy_attack":"attack";
+ ["leshy_cleave","leshy_stomp","leshy_shatter","leshy_ravage"].includes(intent??"")?"heavy_attack":"attack";
+/** Actual native atlas cells share one coordinate plane, unlike old .8-baked
+ * equipment sheets. Ground and offsets are already measured in that plane. */
+export function leshyExtent179(m:LeshyManifest179){
+ const [gx,gy]=m.ground,rows=Object.values(m.clips).flatMap(c=>c.frames);
+ const idleTop=Math.max(1,...m.clips.idle.frames.map(r=>gy-r[7]));
+ const left=Math.max(1,...rows.map(r=>gx-r[6]));
+ const right=Math.max(1,...rows.map(r=>r[6]+r[4]-gx));
+ const top=Math.max(1,...rows.map(r=>gy-r[7]));
+ const bottom=Math.max(1,...rows.map(r=>r[7]+r[5]-gy));
+ return {idleTop,left,right,top,bottom};
+}
+export function leshyScale179(extent:ReturnType<typeof leshyExtent179>,height:number,left:number,right:number,top:number,bottom:number){
+ return Math.max(.001,Math.min(height/extent.idleTop,left/extent.left,right/extent.right,top/extent.top,bottom/extent.bottom));
+}
 type Meta179=Pick<Clip179,"duration"|"impact">;
+const stance179=(intent?:string):LeshyClip179=>intent==="leshy_support"?"guard":intent&&intent!=="rest"?"telegraph":"idle";
+export function staticLeshyClip179(intent:string|undefined,fallen:boolean):LeshyClip179{
+ return fallen?"fall":intent==="leshy_root_crush"?"root_grab":stance179(intent);
+}
 export function leshyBeat179(cue:LeshyCue179|undefined,ms:number,intent:string|undefined,fallen:boolean,
  meta:(clip:LeshyClip179)=>Meta179|undefined){
  const play=(clip:LeshyClip179,start=0)=>({clip,age:Math.max(0,ms-start)});
- const duration=(clip:LeshyClip179)=>Math.min(1900,(meta(clip)?.duration??1)*1000/leshyRate179);
+ const duration=(clip:LeshyClip179)=>(meta(clip)?.duration??1)*1000/leshyRate179;
  if(cue){
   const attack=(cue.taken||cue.rooted||cue.blocked)&&cue.intent!=="rest"&&cue.intent!=="leshy_support";
   const consumed=leshyReply179(cue.intent);
   const heroImpact=cue.action==="heavy"?450:190;
   const replyAt=cue.hit&&!cue.terminal?heroImpact+150:0;
-  if(cue.terminal==="victory")return play(ms>=heroImpact?"fall":"hurt",ms>=heroImpact?heroImpact:0);
-  if(cue.hit&&ms<replyAt)return play("hurt",heroImpact);
+  if(cue.terminal==="victory")return ms>=heroImpact?play("fall",heroImpact):play(stance179(cue.intent));
+  if(cue.hit&&ms<heroImpact)return play(stance179(cue.intent));
+  if(cue.hit&&ms<heroImpact+150)return play("hurt",heroImpact);
   if(attack&&ms>=replyAt&&ms<replyAt+duration(consumed))return play(consumed,replyAt);
-  const next=attack?replyAt+duration(consumed):cue.hit?heroImpact+220:0;
+  const next=attack?replyAt+duration(consumed):cue.hit?heroImpact+150:0;
   if(cue.phaseChanged&&ms<next+duration("phase_transition"))return play("phase_transition",next);
   if(cue.stagger&&ms<next+duration("stagger"))return play("stagger",next);
-  if(cue.hit&&ms<next+duration("hurt"))return play("hurt",next);
  }
- if(fallen)return play("fall");
- return play(intent==="leshy_support"?"guard":intent&&intent!=="rest"?"telegraph":"idle");
+ if(fallen)return {clip:"fall" as const,age:duration("fall")};
+ return play(stance179(intent));
 }
 export function leshyPoseTime179(clip:LeshyClip179,duration:number,ageMs:number,light:boolean){
  if(light)return clip==="fall"?duration:0;
  const t=Math.max(0,ageMs)*leshyRate179/1000;
  return ["idle","telegraph","guard"].includes(clip)?t%duration:Math.min(t,duration);
+}
+
+/** A pending command, repeated websocket read, or skipped hidden round is not
+ * a newly acknowledged turn. Both renderers use native server evidence only. */
+export function freshLeshyRound179(previous:{id:string;round:number;status:string},current:{id:string;round:number;status:string},foreground=true){
+ return foreground&&previous.id===current.id&&previous.status==="active"&&current.round===previous.round+1&&["active","victory","defeat","retreated"].includes(current.status);
 }

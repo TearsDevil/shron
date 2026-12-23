@@ -161,7 +161,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
     <img className="grave173-background" src={contentAsset147(shrineArt??background)} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
     {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onImpact={setImpactRevision}/></Suspense>)
       :<RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>}
-    <RidgeHero126 allowMale look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?impactRevision:undefined}
+    <RidgeHero126 allowMale look={look} action={confirmedMove?.action} sequence={confirmedMove?.revision} impactSequence={leshy&&leshyPainted&&!light?(impactRevision??-1):undefined}
      reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} result={final?.result}
      fallback={<div className="battle098-ridge-actor grave173-avatar" key={confirmedMove?.revision??"idle"} data-move={confirmedMove?.action} data-reaction={confirmedMove?.pulses.find(x=>x.side==="hero")?.kind} aria-hidden="true"><i/><div><img data-grave173-hero={fallbackPreset} src={contentAsset147(`/assets/0.3.0/characters/${fallbackPreset}.png`)} alt="" decoding="async"/></div></div>}/>
    </div>} region={chapterTitle} enemy={battle.enemy} player={battle.player} round={battle.round} opening={battle.opening}

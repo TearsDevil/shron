@@ -5,7 +5,7 @@
   "revision": "0004_bestiary084",
   "requires": "0.8.28+ux.1",
   "baseline_candidate": "dd09f522b0d3b75e3aa890d33d4a65be4ab4f2c6",
-  "changes": "Глава VIII: серверная механика канонического босса, графика ожидается. Не выпускать 179A.",
+  "changes": "VIII глава, экспериментальная суставная V3; Production закрыта до отдельной визуальной приёмки.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -280,7 +280,12 @@
     "migration_required": false,
     "physical_floor5": false,
     "rune_key_granted": false,
-    "old_raid_unchanged": true
+    "old_raid_unchanged": true,
+    "visual_candidate": "single_master_v3",
+    "source_parts": 26,
+    "runtime_webp": 3,
+    "runtime_bytes": 3212086,
+    "visual_acceptance_pending": true
   },
   "ux179": {
     "rollback": "0.8.28",

@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {contentAsset147} from "../art/contentAssets147";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {awaitCombatForeground138,combatFrameBudget138,shedCombat138,useLightCombat138} from "./combatBudget138";
-import {leshyArt179,leshyDir179,leshyRate179,leshyBeat179,leshyPoseTime179,normalizeLeshy179,type LeshyCue179,type LeshyManifest179} from "./leshy179";
+import {leshyArt179,leshyDir179,leshyRate179,leshyBeat179,leshyPoseTime179,leshyExtent179,leshyScale179,staticLeshyClip179,normalizeLeshy179,type LeshyCue179,type LeshyManifest179} from "./leshy179";
 import "./leshy179.css";
 type Props={cue?:LeshyCue179;intent?:string;fallen?:boolean;onReady:(ready:boolean)=>void;onImpact?:(revision:number)=>void;postcard?:boolean};
 /** Uses the same foreground/budget policy as RidgeAtlasActor134. No Pixi
@@ -22,7 +22,14 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
   let closed=false,id=0,idle=0,m:LeshyManifest179|undefined,last=0;
   let painted=false,loading=false,ageStart=0,activeCue:number|undefined,blockedCue=latest.current.cue?.revision;
   let serial=0,impacted:number|undefined;
-  const pages=new Map<number,ImageBitmap>();
+  type Page={source:CanvasImageSource;width:number;height:number;close:()=>void};
+  const pages=new Map<number,Page>();
+  let extent:ReturnType<typeof leshyExtent179>|undefined,scale=1;
+  let visiblePage:number|undefined;
+  // Full pack is bounded by the validated maximum six pages; the reduced
+  // mode retains only its current static page, never the entire pack.
+  function releasePage(i:number){pages.get(i)?.close();pages.delete(i);}
+
   const budget=combatFrameBudget138();
   const myGeneration=++generation.current;
   const owns=()=>!closed&&!signal.aborted&&myGeneration===generation.current;
@@ -46,33 +53,49 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
    const digest=await crypto.subtle.digest("SHA-256",bytes);
    const hex=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
    if(hex!==def.sha256.toLowerCase())throw Error("Atlas checksum");
-   const bitmap=await createImageBitmap(new Blob([bytes],{type:"image/webp"}));
-   if(!owns()||bitmap.width!==def.width||bitmap.height!==def.height){bitmap.close();throw Error("Atlas bounds");}
-   pages.set(i,bitmap);return bitmap;
+   const blob=new Blob([bytes],{type:"image/webp"});
+   let image:Page;
+   try{
+    const bitmap=await createImageBitmap(blob);
+    image={source:bitmap,width:bitmap.width,height:bitmap.height,close:()=>bitmap.close()};
+   }catch {
+    // Older mobile engines lacking ImageBitmap WebP decode can still display
+    // the same checked derivative. No remote or borrowed boss fallback.
+    const element=new Image(),url=URL.createObjectURL(blob);
+    try{
+     element.src=url;await element.decode();
+     image={source:element,width:element.naturalWidth,height:element.naturalHeight,close:()=>element.removeAttribute("src")};
+    }finally{URL.revokeObjectURL(url);}
+   }
+   if(!owns()||image.width!==def.width||image.height!==def.height){image.close();throw Error("Atlas bounds");}
+   pages.set(i,image);return image;
   }
   function pose(now:number){
    const props=latest.current,fresh=props.cue?.revision!==blockedCue?props.cue:undefined;
-   if(fresh?.revision!==activeCue){activeCue=fresh?.revision;ageStart=now;}
+   if(fresh?.revision!==activeCue){activeCue=fresh?.revision;ageStart=fresh?fresh.at:now;}
    return leshyBeat179(fresh,fresh?now-ageStart:now,props.intent,props.fallen,key=>m!.clips[key]);
   }
   function redraw(now:number){
    id=0;if(!owns()||!m||!isForeground136())return;
    if(!light&&budget.frame(now)){shedCombat138();return;}
    if(last&&now-last<32&&!light){id=requestAnimationFrame(redraw);return;}last=now;
-   const beat=pose(now),clip=m.clips[beat.clip];
-   let row=clip.frames[0];const t=leshyPoseTime179(beat.clip,clip.duration,beat.age,light);
+   const beat=light?{clip:staticLeshyClip179(latest.current.intent,latest.current.fallen),age:0}:pose(now),clip=m.clips[beat.clip];
+   // Reduced mode has no transient clock. A current root hold uses the
+   // already authored contact frame; the final fall is held at its end.
+   let row=clip.frames[0];
+   const t=light&&beat.clip==="root_grab"?(clip.impact??0):leshyPoseTime179(beat.clip,clip.duration,beat.age,light);
    for(const f of clip.frames){if(f[0]>t+.0001)break;row=f;}
    const [,i,x,y,w,h,dx,dy]=row;
    const ticket=++serial;
-   const paint=(image:ImageBitmap)=>{
+   const paint=(image:Page)=>{
     if(!owns()||serial!==ticket||!isForeground136()||!m)return;
-    const visible=Math.max(...m.clips.idle.frames.map(r=>Math.max(r[4],r[5])));
-    // Global ground is author-measured relative to the runtime scene offsets.
-    // Keep actual anchor unchanged; size only the entire actor.
-    const scale=Math.min(480/Math.max(1,visible),.96);
+    // A native atlas is already in one measured plane. The same scale
+    // applies through all ten clips; its common floor cannot drift when a
+    // different cell is cropped. Bound the widest/tallest frames once.
     ctx.clearRect(0,0,c.width,c.height);
-    ctx.drawImage(image,x,y,w,h,320+(dx-m.ground[0])*scale,550+(dy-m.ground[1])*scale,w*scale,h*scale);
-    c.dataset.leshyClip=beat.clip;show(true);
+    ctx.drawImage(image.source,x,y,w,h,320+(dx-m.ground[0])*scale,520+(dy-m.ground[1])*scale,w*scale,h*scale);
+    if(light&&visiblePage!==i){visiblePage=i;for(const old of pages.keys())if(old!==i)releasePage(old);}
+    c.dataset.leshyClip=beat.clip;c.dataset.leshyFrame=String(row[0]);show(true);
     const confirmed=latest.current.cue;
     if(!light&&confirmed&&activeCue===confirmed.revision&&impacted!==activeCue&&clip.impact!=null&&beat.age>=clip.impact*1000/leshyRate179){impacted=activeCue;impactFn.current?.(confirmed.revision);}
    };
@@ -85,7 +108,7 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
    if(!light){
     // Full idle cycles at 12 FPS; short authoritative cues at up to 30 FPS.
     if(["idle","telegraph","guard"].includes(beat.clip))idle=window.setTimeout(()=>{idle=0;id=requestAnimationFrame(redraw);},69);
-    else id=requestAnimationFrame(redraw);
+    else if(beat.clip!=="fall"||t<clip.duration)id=requestAnimationFrame(redraw);
    }
   }
   function wake(){
@@ -94,17 +117,20 @@ export default function LeshyActor179({cue,intent,fallen=false,onReady,onImpact,
    if(!id&&!idle)id=requestAnimationFrame(redraw);
   }
   function foreground(){
-   if(!isForeground136()){stop();budget.pause();blockedCue=latest.current.cue?.revision;serial++;}
-   else wake();
+   if(!isForeground136()){stop();budget.pause();blockedCue=latest.current.cue?.revision;activeCue=undefined;serial++;}
+   else{
+    // Do not replay an acknowledgement delivered while Telegram was hidden.
+    blockedCue=latest.current.cue?.revision;activeCue=undefined;wake();
+   }
   }
-  drawState.current=()=>{if(light)wake();};
+  drawState.current=wake;
   const dispose=subscribeForeground136(foreground);
   void (async()=>{
    if(!await awaitCombatForeground138(signal))return;
    const r=await fetch(contentAsset147(leshyDir179+"foe.json"),{signal});
    if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("Manifest unavailable");
    const accepted=normalizeLeshy179(await r.json());if(!accepted)throw Error("Manifest rejected");
-   m=accepted;
+   m=accepted;extent=leshyExtent179(accepted);scale=leshyScale179(extent,485,312,312,512,76);
    if(!light)for(let i=0;i<accepted.pages.length;i++)await loadPage(i);
    if(!owns())return;
    window.clearTimeout(timer);timer=0;wake();

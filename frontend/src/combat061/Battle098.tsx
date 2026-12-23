@@ -74,7 +74,7 @@ function BattleMeter100({label,value,max,kind}:{label:string;value:number;max:nu
  return <span className="battle100-meter">{meter}</span>;
 }
 type P={
- backdrop:ReactNode;region:string;enemy:{name:string;hp:number;maxHp:number;intent:Intent;hideHP?:boolean};player:Vitals;
+ backdrop:ReactNode;region:string;enemy:{id?:string;name:string;hp:number;maxHp:number;intent:Intent;hideHP?:boolean};player:Vitals;
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
  notice?:string;statusNotice?:string;phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
@@ -82,14 +82,15 @@ type P={
 };
 export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,notice,statusNotice,phase,round,opening,details,error,feedback,traitNotice,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
  const [info,showInfo]=useState(false),id=useId();
+ const leshy=enemy.id==="leshy_bonebreaker";
  const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage","leshy_cleave","leshy_sweep","leshy_stomp","leshy_wood_shards","leshy_root_grab","leshy_root_crush","leshy_shatter","leshy_ravage"].includes(enemy.intent.id??"");
  const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard"||enemy.intent.id==="leshy_support";
  const why=(a:BattleAction098)=>a.reason??(a.enabled===false?(a.cost!=null&&a.cost>player.stamina?"Не хватает сил":"Действие недоступно"):undefined);
- return <section className="battle098" data-battle098="active" data-battle117="live" data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
+ return <section className="battle098" data-battle098="active" data-battle117="live" data-leshy179-battle={leshy||undefined} data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
   <div className="battle098-world" aria-hidden="true"><div className="battle098-ridge-fx" key={pulses?.find(p=>p.side==="enemy")?.id??"no-reaction"} data-hit={pulses?.some(p=>p.side==="enemy"&&p.kind==="damage")||undefined}/>{backdrop}</div>
   <div className="battle098-top">
    <header className="battle098-heading">
-    <div><small>{region}{typeof round==="number"&&round>0?` · Ход ${round}`:""}</small><h1>{enemy.name}</h1></div>
+    <div><small>{leshy?"Глава VIII":region}{typeof round==="number"&&round>0?` · Ход ${round}`:""}</small><h1>{enemy.name}</h1></div>
     <GameMedallion className="battle098-info" icon={<TravelIcon name="note"/>} aria-label="Сведения о бое" aria-expanded={info} aria-controls={info?id:undefined} onClick={()=>showInfo(v=>!v)}/>
    </header>
    {!enemy.hideHP&&<div className="battle098-enemy">
@@ -135,7 +136,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
       tone={a.id==="retreat"?"danger":a.id==="attack"||a.id==="heavy"?"primary":"quiet"} className="battle098-action"
       icon={<BattleGlyph id={a.id} code={["use","field_wrap","tonic"].includes(a.id)?a.art:undefined}/>} disabled={locked||a.enabled===false}
       aria-expanded={a.id==="use"?drawerOpen:undefined} aria-label={actionTitle} title={actionTitle} onClick={()=>onAction(a.id)}>
-      <span>{(a.id==="rest"?"Отдых":undefined)??smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
+      <span>{(a.id==="rest"?"Отдых":leshy&&a.id==="retreat"?"Отход":leshy&&a.id==="field_wrap"?"Бинт":undefined)??smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
      </GameButton>;
     })}
    </div>
