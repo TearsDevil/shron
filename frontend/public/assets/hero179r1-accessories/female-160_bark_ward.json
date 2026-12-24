@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "160_bark_ward",
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "female-160_bark_ward.webp",
+    "sha256": "6906d05a0d80f638fab0f94d96fe149dbe429d6139a4e8883d68428158d5407a",
+    "width": 272,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_barkward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        423,
+        401
+      ],
+      "origin": [
+        373,
+        262
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        101,
+        38
+      ]
+    },
+    {
+      "id": "acc_barkward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        423,
+        401
+      ],
+      "origin": [
+        375,
+        300
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        109,
+        4,
+        97,
+        103
+      ]
+    },
+    {
+      "id": "acc_barkward_pendant",
+      "parent": "torso",
+      "pivot": [
+        423,
+        401
+      ],
+      "origin": [
+        397,
+        398
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        210,
+        4,
+        53,
+        98
+      ]
+    }
+  ],
+  "suppress": []
+}

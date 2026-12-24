@@ -28,5 +28,5 @@ for(const model of ["male","female","hunter","fisher","herbalist","guardsman","f
   checks++;
  }
 }
-assert(!rigItem179d("male","bark_sign"));assert(!rigItem179d("male","160_frost_ward"));assert(!rigItem179d("male","160_bark_ward"));
+assert(rigItem179d("male","bark_sign"));assert(rigItem179d("male","160_frost_ward"));assert(rigItem179d("male","160_bark_ward"));
 console.log(JSON.stringify({checks,exactModels:9,previewMutation:false,duplicateSlots:"suppressed",toolSlots:"BELT/TRAP not hands",variant:"not substituted"}));

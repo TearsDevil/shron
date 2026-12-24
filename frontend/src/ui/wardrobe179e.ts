@@ -15,12 +15,13 @@ const slots:Record<string,string>={...tools180,hide_coat:"BODY","160_wolf_coat":
 const visualSlot=(slot:string)=>slot==="FEET"?"BOOTS":slot;
 export function wardrobeModel179e(gender?:string,preset?:string){return rigModel179d(gender,preset);}
 function sound(item:InventoryItem){return item.quantity===1&&Number.isFinite(item.durability)&&item.durability>0&&item.max_durability>0;}
-const rare187:Record<string,string>={"160_wolf_coat":"hide_coat","160_raven_boots":"marsh_boots"};
+const rare187:Record<string,string>={"160_wolf_coat":"hide_coat","160_raven_boots":"marsh_boots","160_bark_ward":"bark_sign","160_frost_ward":"amber_ward_talisman"};
+const fittedRarities188:Record<string,string>={"160_wolf_coat":"RARE","160_raven_boots":"RARE","160_bark_ward":"UNCOMMON","160_frost_ward":"RELIC"};
 /** Rare visual IDs are derived from the genuine persisted base + matching
  * variant metadata, never a custom name or arbitrary client-facing label. */
 export function wardrobeCode187(item:InventoryItem){
  const id=item.equipment160?.id;
- if(id&&item.genetics.equipment160===id&&Object.hasOwn(rare187,id)&&rare187[id]===item.template_code&&item.equipment160?.rarity==="RARE"&&item.category==="ARMOR"&&
+ if(id&&item.genetics.equipment160===id&&Object.hasOwn(rare187,id)&&rare187[id]===item.template_code&&item.equipment160?.rarity===fittedRarities188[id]&&item.category==="ARMOR"&&
    item.genetics.custom_name===garmentNames[id]&&item.name===garmentNames[id])return id;
  return item.template_code;
 }

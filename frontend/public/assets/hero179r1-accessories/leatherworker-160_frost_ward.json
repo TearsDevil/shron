@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "160_frost_ward",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-160_frost_ward.webp",
+    "sha256": "38477cb10534e8e9de1e8520e440f24510a198e224119f9cc5b8c3f08a62b32d",
+    "width": 256,
+    "height": 96
+  },
+  "parts": [
+    {
+      "id": "acc_frostward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        368,
+        292
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        100,
+        32
+      ]
+    },
+    {
+      "id": "acc_frostward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        373,
+        324
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        108,
+        4,
+        90,
+        86
+      ]
+    },
+    {
+      "id": "acc_frostward_pendant",
+      "parent": "torso",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        397,
+        405
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        202,
+        4,
+        41,
+        73
+      ]
+    }
+  ],
+  "suppress": []
+}

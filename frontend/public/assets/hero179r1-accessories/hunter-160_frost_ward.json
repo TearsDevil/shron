@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "hunter",
+  "preset": "preset_m_hunter_0",
+  "item": "160_frost_ward",
+  "baseAtlasSha256": "a76801078bb285b0eab6b0231a08aab66198d9bd730979da3107ac94359a15bd",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "hunter-160_frost_ward.webp",
+    "sha256": "3535da36333aef5812c9cb5495335e2bcd330d6ad9564b9aa0801ace8d8144fd",
+    "width": 272,
+    "height": 128
+  },
+  "parts": [
+    {
+      "id": "acc_frostward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        426,
+        405
+      ],
+      "origin": [
+        374,
+        262
+      ],
+      "scale": 1,
+      "z": 23,
+      "rect": [
+        4,
+        4,
+        104,
+        38
+      ]
+    },
+    {
+      "id": "acc_frostward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        426,
+        405
+      ],
+      "origin": [
+        379,
+        300
+      ],
+      "scale": 1,
+      "z": 29,
+      "rect": [
+        112,
+        4,
+        94,
+        107
+      ]
+    },
+    {
+      "id": "acc_frostward_pendant",
+      "parent": "torso",
+      "pivot": [
+        426,
+        405
+      ],
+      "origin": [
+        404,
+        402
+      ],
+      "scale": 1,
+      "z": 35,
+      "secondary": "strap",
+      "rect": [
+        210,
+        4,
+        44,
+        79
+      ]
+    }
+  ],
+  "suppress": []
+}

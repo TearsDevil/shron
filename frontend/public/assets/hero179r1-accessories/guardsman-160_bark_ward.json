@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "160_bark_ward",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-160_bark_ward.webp",
+    "sha256": "71b9b2e7b436482c4f60a1702ee2ecfaa8dc4aebc91033b55d8b6c161e7ed7e5",
+    "width": 288,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_barkward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "origin": [
+        392,
+        271
+      ],
+      "scale": 1,
+      "z": 23,
+      "rect": [
+        4,
+        4,
+        108,
+        37
+      ]
+    },
+    {
+      "id": "acc_barkward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "origin": [
+        395,
+        308
+      ],
+      "scale": 1,
+      "z": 29,
+      "rect": [
+        116,
+        4,
+        102,
+        98
+      ]
+    },
+    {
+      "id": "acc_barkward_pendant",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "origin": [
+        418,
+        401
+      ],
+      "scale": 1,
+      "z": 35,
+      "secondary": "strap",
+      "rect": [
+        222,
+        4,
+        56,
+        104
+      ]
+    }
+  ],
+  "suppress": []
+}

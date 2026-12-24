@@ -1,5 +1,5 @@
 {
-  "version": "0.8.38",
+  "version": "0.8.39",
   "name": "Куртка волчьей тропы и сапоги обходчика",
   "status": "candidate_187_visual_review",
   "revision": "0004_bestiary084",
@@ -561,5 +561,30 @@
     "migration_required": false,
     "production_deploy": false,
     "physical_iphone_verified": false
+  },
+  "wards188": {
+    "base_pr": 150,
+    "exact_rigs": 9,
+    "items": [
+      "bark_sign",
+      "160_bark_ward",
+      "160_frost_ward"
+    ],
+    "approved_webp": 30,
+    "approved_manifest": 28,
+    "runtime_bytes": 570798,
+    "fitted_parts": 81,
+    "max_single_decoded": 147456,
+    "migration_required": false,
+    "production_deploy": false,
+    "physical_iphone_verified": false,
+    "base_sha": "909b04b49fd3a622fb0028974947e8b351493f40",
+    "rollback_production": {
+      "version": "0.8.36",
+      "sha": "1ebe033b35193be5dec071a95bffcfc67cb0480e",
+      "deploy": "dep-dcmgs4vlot8c739otg80",
+      "branch": "rollback/0.8.36-before-188"
+    },
+    "visual_acceptance_pending": true
   }
 }

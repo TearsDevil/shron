@@ -40,8 +40,16 @@ VISUAL_ACCESSORIES179D = {
 # no mutation of equipped slots, combat loadout, durability, or item statistics.
 VISUAL_ACCESSORIES181 = {
     "smith_hammer": ("BELT", "Молот мастера", "TOOL"),
+    "bark_sign": ("NECK", "Берестяной знак", "ARMOR"),
     "amber_ward_talisman": ("NECK", "Янтарный оберег межи", "ARMOR"),
     "forest_snare": ("TRAP", "Лесной силок", "TOOL"),
+}
+
+# Only read-only presentation of exact existing 160 variants. No inferred
+# rarity from a name and no changes to real NECK stats/slot semantics.
+WARD_VARIANTS188 = {
+    "160_bark_ward": ("bark_sign", "Берестяной знак очага", "UNCOMMON"),
+    "160_frost_ward": ("amber_ward_talisman", "Оберег последней оттепели", "RELIC"),
 }
 
 def visual_accessories179d(items):
@@ -64,9 +72,19 @@ def visual_accessories179d(items):
         _, name, category = spec
         genetics = item.genetics
         if (item.category != ItemCategory(category) or item.quantity != 1
-                or not isinstance(genetics, dict) or genetics.get("equipment160")
-                or (genetics.get("custom_name") or name) != name
+                or not isinstance(genetics, dict)
                 or item.max_durability <= 0 or item.durability <= 0):
+            continue
+        variant = genetics.get("equipment160")
+        if variant:
+            fitted = WARD_VARIANTS188.get(variant) if isinstance(variant, str) else None
+            meta = genetics.get("equipment160Meta")
+            if (slot != "NECK" or not fitted or fitted[0] != code
+                    or not isinstance(meta, dict) or meta.get("rarity") != fitted[2]
+                    or genetics.get("custom_name") != fitted[1]):
+                continue
+            code, name = variant, fitted[1]
+        elif (genetics.get("custom_name") or name) != name:
             continue
         pct = gear_062.condition(item)
         if pct > 0:

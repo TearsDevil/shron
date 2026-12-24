@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "fisher",
+  "preset": "preset_f_fisher_0",
+  "item": "bark_sign",
+  "baseAtlasSha256": "135efae931ff117fd76bcaf5805c295a7c1265d15786dd5e86cd2268a2bd8463",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisher-bark_sign.webp",
+    "sha256": "5fb8f0c66e35e3994b6c4a92c7737778200a484db255d9b4d4b047554d04f1e7",
+    "width": 272,
+    "height": 128
+  },
+  "parts": [
+    {
+      "id": "acc_bark_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        424,
+        416
+      ],
+      "origin": [
+        368,
+        273
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        107,
+        38
+      ]
+    },
+    {
+      "id": "acc_bark_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        424,
+        416
+      ],
+      "origin": [
+        371,
+        311
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        115,
+        4,
+        97,
+        107
+      ]
+    },
+    {
+      "id": "acc_bark_pendant",
+      "parent": "torso",
+      "pivot": [
+        424,
+        416
+      ],
+      "origin": [
+        406,
+        413
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        216,
+        4,
+        38,
+        77
+      ]
+    }
+  ],
+  "suppress": []
+}

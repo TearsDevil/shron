@@ -29,6 +29,8 @@ try{
   execFileSync("python",["qa/grave173_seed.py",initial.me.id,String(tg),String(seedWidth)],{stdio:"pipe"});
   execFileSync("python",["qa/hero186_grave_seed.py",initial.me.id,preset],{stdio:"pipe"});
   if(process.env.SHR187_RARE==="1")execFileSync("python",["qa/hero187_variant_seed.py",initial.me.id,"worn"],{stdio:"pipe"});
+  const ward=process.env.SHR188_WARD==="cycle"?["bark_sign","160_bark_ward","160_frost_ward"][["preset_m_hunter_0","preset_f_leatherworker_0","preset_m_wanderer_0","preset_f_scout_0","preset_f_fisher_0","preset_f_herbalist_0","preset_m_guardsman_0","preset_m_fisherman_0","preset_f_craftsman_0"].indexOf(preset)%3]:process.env.SHR188_WARD;
+  if(ward)execFileSync("python",["qa/hero188_seed.py",initial.me.id,ward],{stdio:"pipe"});
   const headers={Authorization:"Bearer "+access_token};
   const get=async path=>{const r=await api.get(path,{headers});assert.ok(r.ok(),await r.text());return r.json();};
   const read=()=>get(apiPath),hut=()=>get("/hut/snapshot"),story=()=>get("/v030/snapshot");
@@ -143,7 +145,7 @@ try{
    assert.ok((await stage("fight_guard").innerText()).includes("искр"));await capture("07-warning");
    await perform("fight_guard");
    await page.locator(".battle098").waitFor();assert.equal((await read()).battle.enemy.id,"boundary_guard");assert.equal((await read()).battle.enemy.maxHp,54);
-   const expected=["amber_ward_talisman","forest_snare","rawhide_satchel","ridge_wind_cloak","smith_hammer"];
+   const expected=[ward??"amber_ward_talisman","forest_snare","rawhide_satchel","ridge_wind_cloak","smith_hammer"].sort();
    const installed=await read();assert.equal(installed.battle.hero.preset,preset);
    const kit=installed.battle.heroKit186;assert.ok(kit);assert.deepEqual(kit.visualAccessories.map(x=>x.code).sort(),expected);
    const rig=page.locator('[data-hero-preset="'+preset+'"][data-hero-render="skeletal179d"]');
@@ -188,7 +190,15 @@ try{
    assert.equal(qty(after,"eternal_ember"),qty(before,"eternal_ember")+(seedWidth===320?1:0));
    await page.reload({waitUntil:"domcontentloaded"});await page.locator("[data-campaign171-panel]").waitFor();assert.equal((await read()).complete,true);assert.equal((await story()).campaign171.chapter.id,"smeltery");
    assert.deepEqual(errors,[]);
-   await page.locator(".hero179d-canvas").waitFor({state:"detached"});
+   // The released world hero can legitimately mount after return/reload.
+   // Combat canvas must be absent (measured separately above); assert actual
+   // confirmation of the complete kit in the home scene for 188.
+   await page.locator("main.grave173 .hero179d-canvas").waitFor({state:"detached"});
+   if(ward){
+    const home=page.locator('.hearth-scene > .traveller:not(.neighbor) [data-hero-render="skeletal179d"]');
+    await home.waitFor({state:"visible"});
+    await home.evaluate(async(e,expected)=>{const end=performance.now()+12000;while(performance.now()<end){if(e.dataset.heroCoat==="160_wolf_coat"&&e.dataset.heroShoes==="160_raven_boots"&&(e.dataset.heroAccessories||"").split(",").includes(expected))return;await new Promise(r=>setTimeout(r,80));}throw Error("home outfit wrong: "+JSON.stringify(e.dataset))},ward);
+   }
    if(recording)await recording();
    results.push({preset,width,height,combatStart,combatEnd,observed,steps:seen,clues:finished.clues.length,ending:seedWidth===320?"open":"sealed",battle:victory.outcome.kind,realCommands:requests.length});
   }finally{await ctx.close();}

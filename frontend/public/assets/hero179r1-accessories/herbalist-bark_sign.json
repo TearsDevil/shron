@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "bark_sign",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-bark_sign.webp",
+    "sha256": "8faa6603fa24aa9b4ed13ce6b9fc69a5c9102e1ac28fda9f80f8220a1b5e110b",
+    "width": 256,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_bark_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        366,
+        299
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        105,
+        35
+      ]
+    },
+    {
+      "id": "acc_bark_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        369,
+        334
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        113,
+        4,
+        94,
+        95
+      ]
+    },
+    {
+      "id": "acc_bark_pendant",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        402,
+        424
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        211,
+        4,
+        38,
+        77
+      ]
+    }
+  ],
+  "suppress": []
+}

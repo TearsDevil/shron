@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "160_frost_ward",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-160_frost_ward.webp",
+    "sha256": "6d242e0e20a26fbc5d2285ae3a8ebe88516c95d996411c2a2a9dc0140e82a36a",
+    "width": 272,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_frostward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "origin": [
+        392,
+        271
+      ],
+      "scale": 1,
+      "z": 23,
+      "rect": [
+        4,
+        4,
+        108,
+        37
+      ]
+    },
+    {
+      "id": "acc_frostward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "origin": [
+        397,
+        308
+      ],
+      "scale": 1,
+      "z": 29,
+      "rect": [
+        116,
+        4,
+        98,
+        98
+      ]
+    },
+    {
+      "id": "acc_frostward_pendant",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "origin": [
+        424,
+        401
+      ],
+      "scale": 1,
+      "z": 35,
+      "secondary": "strap",
+      "rect": [
+        218,
+        4,
+        44,
+        79
+      ]
+    }
+  ],
+  "suppress": []
+}

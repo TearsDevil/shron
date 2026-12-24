@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "160_frost_ward",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-160_frost_ward.webp",
+    "sha256": "f9311d1985e842501105a7cbb721ee7aa42def6347ec02c456a7cfafe3fa115c",
+    "width": 272,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_frostward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        370,
+        299
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        105,
+        35
+      ]
+    },
+    {
+      "id": "acc_frostward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        375,
+        334
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        113,
+        4,
+        95,
+        95
+      ]
+    },
+    {
+      "id": "acc_frostward_pendant",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        401,
+        424
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        212,
+        4,
+        41,
+        73
+      ]
+    }
+  ],
+  "suppress": []
+}

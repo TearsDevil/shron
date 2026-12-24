@@ -337,11 +337,14 @@ export function HeroRig179d(props:Props){
  const bag=useAccessory179d(model,"rawhide_satchel",wanted.includes("rawhide_satchel"));
  const hammer=useAccessory179d(model,"smith_hammer",wanted.includes("smith_hammer"));
  const amber=useAccessory179d(model,"amber_ward_talisman",wanted.includes("amber_ward_talisman"));
+ const bark=useAccessory179d(model,"bark_sign",wanted.includes("bark_sign"));
+ const barkward=useAccessory179d(model,"160_bark_ward",wanted.includes("160_bark_ward"));
+ const frostward=useAccessory179d(model,"160_frost_ward",wanted.includes("160_frost_ward"));
  const snare=useAccessory179d(model,"forest_snare",wanted.includes("forest_snare"));
  const accessories=useMemo<Accessories179d|undefined>(()=>{
-  const pages=[cloak,belt,bag,hammer,amber,snare].filter((p):p is AccessoryPage179d=>!!p);if(!pages.length)return;
+  const pages=[cloak,belt,bag,hammer,amber,bark,barkward,frostward,snare].filter((p):p is AccessoryPage179d=>!!p);if(!pages.length)return;
   return {pages,byPart:new Map(pages.flatMap(p=>p.accessory.parts.map(part=>[part.id,p] as const))),merged:new WeakMap(),raised:new WeakMap()};
- },[cloak,belt,bag,hammer,amber,snare]);
+ },[cloak,belt,bag,hammer,amber,bark,barkward,frostward,snare]);
  const [renderedAccessories,setRenderedAccessories]=useState("");
  const latest=useRef({...props,light,accessories}),canvas=useRef<HTMLCanvasElement>(null),refresh=useRef(()=>{}),loaded=useRef<RigPage>(),gears=useRef<{weapon?:Equipped;shield?:Equipped}>({});
  latest.current={...props,light,accessories};
