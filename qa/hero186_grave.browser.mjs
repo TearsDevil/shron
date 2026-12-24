@@ -36,7 +36,14 @@ try{
   try{
    await ctx.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.fulfill({body:""}));
    await ctx.addInitScript(data=>{
-    const mini={initData:data,platform:"ios",ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){}};
+    const handlers=new Map(),bits=new Set(),sockets=[],contacts=[],poses=new Set();let opens=0,closes=0,draws=0;
+    const native=window.createImageBitmap?.bind(window),close=window.ImageBitmap?.prototype.close,clear=CanvasRenderingContext2D.prototype.clearRect;
+    if(native){window.createImageBitmap=async(...a)=>{const b=await native(...a);bits.add(b);opens++;return b;};window.ImageBitmap.prototype.close=function(){if(bits.delete(this))closes++;return close.call(this)};}
+    CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.matches?.(".hero179d-canvas"))draws++;return Reflect.apply(clear,this,a)};
+    const WS=window.WebSocket;window.WebSocket=class extends WS{constructor(...a){super(...a);if(new URL(a[0],location.href).pathname.startsWith("/ws/hut/"))sockets.push(this)}};
+    const mini={initData:data,platform:"ios",isActive:true,ready(){},expand(){},isVersionAtLeast(){return true},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},requestFullscreen(){},onEvent(n,f){if(!handlers.has(n))handlers.set(n,new Set());handlers.get(n).add(f)},offEvent(n,f){handlers.get(n)?.delete(f)}};
+    window.__warriors186={poses,contacts,emit(n){mini.isActive=n!=="deactivated";for(const f of handlers.get(n)??[])f()},metrics(){return {liveBitmaps:bits.size,decodedBytes:[...bits].reduce((n,b)=>n+b.width*b.height*4,0),opens,closes,draws,canvases:document.querySelectorAll(".hero179d-canvas").length,backingBytes:[...document.querySelectorAll(".hero179d-canvas")].reduce((n,c)=>n+c.width*c.height*4,0),listeners:[...handlers.values()].reduce((n,a)=>n+a.size,0),openSocketCount:sockets.filter(s=>s.readyState===1).length}}};
+    window.addEventListener("DOMContentLoaded",()=>new MutationObserver(rows=>{for(const r of rows){const e=r.target;if(!e.matches?.(".hero179d-canvas"))continue;if(e.dataset.heroPose)poses.add(e.dataset.heroPose);if(e.dataset.heroContactMark==="true"&&e.dataset.heroContactError)contacts.push(Number(e.dataset.heroContactError))}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["data-hero-contact-mark","data-hero-pose"]}));
     Object.defineProperty(window,"Telegram",{configurable:true,get:()=>({WebApp:mini}),set(){}});
     window.addEventListener("DOMContentLoaded",()=>{document.documentElement.style.setProperty("--tg-safe-area-inset-top","32px");document.documentElement.style.setProperty("--tg-content-safe-area-inset-top","12px");document.documentElement.style.setProperty("--tg-content-safe-area-inset-bottom","21px")});
    },init.toString());
@@ -146,32 +153,45 @@ try{
      const change=async route=>{const r=await route.fetch();const j=await r.json();if(j.battle)delete j.battle.heroKit186;await route.fulfill({response:r,json:j});};
      await page.route("**"+apiPath,change);await page.reload({waitUntil:"domcontentloaded"});await main.locator(".battle098").waitFor();
      await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[data-grave173-hero]')).some(i=>i.complete&&i.naturalWidth>0)||!!document.querySelector('[data-live-hero173]'));
+     await page.locator("canvas[data-live-guard]").waitFor({timeout:12000}).catch(()=>{});
      await capture("07-battle-before");assert.equal((await read()).revision,installed.revision);
      await page.unroute("**"+apiPath,change);await page.reload({waitUntil:"domcontentloaded"});await waitRig();
    }
    assert.equal(await page.locator('.grave173 img[src*="hero-neutral"]').count(),0,"no silhouette hero");
+   await page.locator("canvas[data-live-guard]").waitFor({timeout:12000}).catch(()=>{});
    await capture("07-battle");
+   const combatStart=await page.evaluate(()=>window.__warriors186.metrics());
+   await page.evaluate(()=>window.__warriors186.emit("deactivated"));await page.waitForFunction(()=>document.documentElement.hasAttribute("data-shron-background"));
+   const frozen=await page.evaluate(()=>window.__warriors186.metrics().draws);await page.waitForTimeout(450);
+   assert.equal(await page.evaluate(()=>window.__warriors186.metrics().draws),frozen,"hidden combat still paints");
+   await page.evaluate(()=>window.__warriors186.emit("activated"));await page.waitForFunction(()=>!document.documentElement.hasAttribute("data-shron-background"));
    if(seedWidth===390){
     await perform("retreat",true);const escaped=await read();assert.equal(escaped.step,"paused");assert.equal(escaped.outcome?.kind,"retreat");
     assert.deepEqual((await story()).sparks153?.sparks,beforeSparks?.sparks);
-    await leave();await fromMap();await perform("resume");await perform("fight_guard");
+    await leave();await fromMap();await perform("resume");await perform("fight_guard");await waitRig();
    }
-   const victory=await fightToWin();
+   const victory=await fightToWin();const combatEnd=await page.evaluate(()=>window.__warriors186.metrics());
+   const observed=await page.evaluate(()=>({poses:[...window.__warriors186.poses],contacts:window.__warriors186.contacts}));
+   assert.equal(combatEnd.canvases,0);assert.equal(combatEnd.backingBytes,0);
+   assert.ok(observed.poses.some(p=>["attack","heavy","guard","shieldGuard","dodge","victory"].includes(p)),JSON.stringify(observed));
    await perform(seedWidth===320?"open_record":"seal_record");await perform("return_home");await capture("09-report");
    const finished=await perform(seedWidth===320?"report_open":"report_sealed");assert.equal(finished.step,"complete");
-   assert.equal(finished.campaign171.complete,true);assert.equal(finished.campaign171.progress.done,12);
+   assert.equal(finished.complete,true);assert.equal(finished.campaign171.chapter.id,"smeltery");
+   assert.equal(finished.campaign171.steps.filter(x=>/^4:s[0-9]+$/.test(x.id)&&x.done).length,12);
    await capture("10-secret");
-   await leave();await page.locator("[data-campaign171-open]").click();await book.locator(".campaign171-book[data-complete171=true]").waitFor();
+   await leave();await page.locator("[data-campaign171-open]").click();await book.locator('.campaign171-book[data-campaign171-chapter="smeltery"]').waitFor();
    await capture("11-book");await book.getByRole("button",{name:"Закрыть",exact:true}).click();
    const after=await hut();assert.equal(after.rooms.find(r=>r.room_code==="smeltery_3").is_unlocked,false,"secret is not a physical floor yet");
    assert.equal(qty(after,"iron_strip"),qty(before,"iron_strip")+(seedWidth===320?0:1));
    assert.equal(qty(after,"scrap_metal"),qty(before,"scrap_metal")+(seedWidth===320?2:1));
    assert.equal(qty(after,"eternal_ember"),qty(before,"eternal_ember")+(seedWidth===320?1:0));
-   await page.reload({waitUntil:"domcontentloaded"});await page.locator("[data-campaign171-panel]").waitFor();assert.equal((await story()).campaign171.complete,true);
+   await page.reload({waitUntil:"domcontentloaded"});await page.locator("[data-campaign171-panel]").waitFor();assert.equal((await read()).complete,true);assert.equal((await story()).campaign171.chapter.id,"smeltery");
    assert.deepEqual(errors,[]);
+   await page.locator(".hero179d-canvas").waitFor({state:"detached"});
    if(recording)await recording();
-   results.push({preset,width,height,steps:seen,clues:finished.clues.length,ending:seedWidth===320?"open":"sealed",battle:victory.outcome.kind,realCommands:requests.length});
+   results.push({preset,width,height,combatStart,combatEnd,observed,steps:seen,clues:finished.clues.length,ending:seedWidth===320?"open":"sealed",battle:victory.outcome.kind,realCommands:requests.length});
   }finally{await ctx.close();}
  }
+ if(folder)writeFileSync(join(folder,"report.json"),JSON.stringify({pass:true,results},null,2));
  console.log(JSON.stringify({pass:true,results}));
 }finally{await api.dispose();await browser.close();}
