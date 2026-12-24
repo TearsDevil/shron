@@ -86,3 +86,22 @@
 .art165[data-art165-src$="_ESCAPE.webp"]{--art165-candle-x:50%;--art165-candle-y:32%}
 .art165[data-art165-src$="_SHADOW.webp"]{--art165-ghost-x:29%;--art165-ghost-y:58%}
 .art165[data-art165-src$="_DEPTH.webp"]{--art165-ghost-x:50%;--art165-ghost-y:70%}
+
+/* SHR-ART-070: a single subtle snow layer; no generated video, JS timer,
+   filters or modification to the original paintings. Existing lifecycle
+   removes layers completely in reduced/hidden state. */
+.art165-layers i[data-art165-effect=snow]{
+ inset:-8% -3%;background:
+ radial-gradient(circle at 12% 15%,#fff8ef88 .7px,transparent 1.5px),
+ radial-gradient(circle at 32% 63%,#e5f2ef77 .8px,transparent 1.6px),
+ radial-gradient(circle at 53% 29%,#fafcf488 .5px,transparent 1.5px),
+ radial-gradient(circle at 72% 49%,#f5ede98a .8px,transparent 1.7px),
+ radial-gradient(circle at 91% 74%,#e3edf27a .6px,transparent 1.5px);
+ animation:art165-snow 13s linear infinite;
+}
+@keyframes art165-snow{0%{transform:translate3d(-3%,-9%,0);opacity:.12}20%{opacity:.52}80%{opacity:.48}100%{transform:translate3d(4%,12%,0);opacity:.08}}
+.art165[data-art165-src$="070_04_01_MERCHANT.webp"]{--art165-stove-x:66%;--art165-stove-y:72%}
+.art165[data-art165-src$="070_04_02_GOODS.webp"]{--art165-stove-x:36%;--art165-stove-y:23%}
+.art165[data-art165-src$="070_05_01_CAMP.webp"]{--art165-stove-x:52%;--art165-stove-y:71%}
+.art165[data-art165-src$="070_05_02_BOOTS.webp"]{--art165-stove-x:28%;--art165-stove-y:75%}
+.art165[data-art165-src$="070_06_02_DIARY.webp"]{--art165-candle-x:53%;--art165-candle-y:52%}

@@ -1,4 +1,4 @@
-"""Presentation-only SHR-ART-069.
+"""Presentation-only SHR-ART-069 and 070.
 
 The scene selector receives only the current server-admitted stage and flags.
 The receipt selector derives from a committed 163 receipt; no new persistent
@@ -46,11 +46,84 @@ TWO_SCENES = {
     "S01": WELL, "S02": VOICE, "S03": ROPE, "S04": ROPE, "S05": ROPE,
     "S06": SHADOW, "S07": VOICE, "S08": WELL, "S09": SHADOW, "S10": WELL,
 }
+# SHR-ART-070: two accepted establishing illustrations per story. Files
+# depict facts of S01/S02, not a later reward, enemy, solution or ending.
+ROOT070 = "/assets/070-adventures/"
+THREE = "ADV_164_03_LIVING_FUNERAL"
+FOUR = "ADV_164_04_EYES_MERCHANT"
+FIVE = "ADV_164_05_LAST_FIRE"
+SIX = "ADV_164_06_HONEY_APIARY"
+SEVEN = "ADV_164_07_DEAD_DOUBLE"
+EIGHT = "ADV_164_08_GALLOWS_HOARD"
+PROCESSION = "070_03_01_PROCESSION"
+CONTRACT = "070_03_02_CONTRACT"
+MERCHANT = "070_04_01_MERCHANT"
+GOODS = "070_04_02_GOODS"
+CAMP = "070_05_01_CAMP"
+BOOTS = "070_05_02_BOOTS"
+APIARY = "070_06_01_APIARY"
+DIARY = "070_06_02_DIARY"
+DOUBLE = "070_07_01_DOUBLE"
+MEMORY = "070_07_02_MEMORY"
+CROSSROADS = "070_08_01_CROSSROADS"
+EVIDENCE = "070_08_02_EVIDENCE"
+BURIED_ALIVE = "070_03_03_BURIED_ALIVE"
+SOUL_DRAINED = "070_04_03_SOUL_DRAINED"
+FORGOTTEN = "070_05_03_FORGOTTEN"
+ETERNAL_WORK = "070_06_03_ETERNAL_WORK"
+BURIED_BY_SELF = "070_07_03_BURIED_BY_SELF"
+CURSED_RING = "070_08_03_CURSED_RING"
+ART070 = {
+    BURIED_ALIVE: ("dust",), SOUL_DRAINED: ("fog",),
+    FORGOTTEN: ("fog",), ETERNAL_WORK: ("candle", "dust"),
+    BURIED_BY_SELF: ("fog",), CURSED_RING: ("fog",),
+    PROCESSION: ("fog",), CONTRACT: ("fog",),
+    MERCHANT: ("stove", "fog"), GOODS: ("stove",),
+    CAMP: ("stove",), BOOTS: ("stove",),
+    APIARY: ("snow",), DIARY: ("candle", "dust"),
+    DOUBLE: ("fog",), MEMORY: ("fog",),
+    CROSSROADS: ("fog",), EVIDENCE: ("fog",),
+}
+# Later scenes receive only context-neutral reuses compatible with EVERY
+# incoming path. E.g. no whole processional tableau after the coffin opens,
+# no goods after a trade, no hanged bodies after burial, no jackpot picture.
+SCENES070 = {
+    THREE: {"S01": PROCESSION, "S02": CONTRACT, "S03": PROCESSION},
+    FOUR: {"S01": MERCHANT, "S02": GOODS, "S03": MERCHANT},
+    FIVE: {"S01": CAMP, "S02": BOOTS, "S03": CAMP, "S05": CAMP},
+    SIX: {"S01": APIARY, "S02": DIARY, "S03": APIARY, "S04": DIARY},
+    SEVEN: {"S01": DOUBLE, "S02": MEMORY},
+    EIGHT: {"S01": CROSSROADS, "S02": EVIDENCE, "S05": CROSSROADS},
+}
+# Only receipts for actions that still take place at the pictured setting.
+# In particular no outcome changes to the next scene's image before its
+# actual admission, and no illustration implies a unique item was awarded.
+RECEIPTS070 = {
+    THREE: {"S01": {"C01_B", "C01_C"}, "S02": {"C02_B"}},
+    FOUR: {"S01": {"C01_A", "C01_C"}, "S02": {"C02_A", "C02_C"}},
+    FIVE: {"S01": {"C01_A", "C01_B", "C01_D"}, "S02": {"C02_A", "C02_D"}},
+    SIX: {"S01": {"C01_B", "C01_C"}, "S02": {"C02_A", "C02_D"}},
+    SEVEN: {"S01": {"C01_A", "C01_B"}, "S02": {"C02_A", "C02_B", "C02_C"}},
+    EIGHT: {"S01": {"C01_A", "C01_B"}, "S02": {"C02_A", "C02_B", "C02_D"}},
+}
+
+# R2 is receipt-only. The same ending may be reachable via very different
+# events, so exact stage/action pairs from the accepted art contract matter.
+# Only LOST has an expressly ending-wide illustration (the common epilogue).
+FINAL070 = {
+    (THREE, "S05", "C05_C", "END_164_03_BURIED_ALIVE"): BURIED_ALIVE,
+    (FOUR, "S05", "C05_C", "END_164_04_SOUL_DRAINED"): SOUL_DRAINED,
+    (SIX, "S05", "C05_D", "END_164_06_HIVE"): ETERNAL_WORK,
+    (SEVEN, "S04", "C04_D", "END_164_07_BURIED_BY_SELF"): BURIED_BY_SELF,
+    (EIGHT, "S09", "C09_D", "END_164_08_CURSED_HOARD"): CURSED_RING,
+}
 # S07 may also be reached by breaking open the chest, without seeing any ghost.
 SHADOW_SEEN = frozenset({"FLAG_164_02_SHADOW_HOSTILE", "FLAG_164_02_STRUCK_MIST"})
 
 
 def descriptor(key):
+    if key in ART070:
+        return {"src": ROOT070 + key + ".webp", "effects": list(ART070[key])}
     return {"src": ROOT + key + ".webp", "effects": list(ART[key])} if key else None
 
 
@@ -61,7 +134,7 @@ def scene_key(story_id, stage, flags=()):
         if stage == "S07" and SHADOW_SEEN.intersection(flags):
             return DEPTH
         return TWO_SCENES.get(stage)
-    return None
+    return SCENES070.get(story_id, {}).get(stage)
 
 
 def scene(story_id, stage, flags=()):
@@ -101,6 +174,12 @@ def result_key(story_id, stage, action_id, ending, receipt):
             # shape is not the later confirmed apparition, so use VOICE here.
             return VOICE
         return TWO_SCENES.get(stage)
+    if final := FINAL070.get((story_id, stage, action_id, ending)):
+        return final
+    if story_id == FIVE and ending == "END_164_05_LOST":
+        return FORGOTTEN
+    if not ending and action_id in RECEIPTS070.get(story_id, {}).get(stage, ()):
+        return SCENES070[story_id][stage]
     return None
 
 
@@ -112,7 +191,7 @@ def project_receipt(receipt):
     if not isinstance(event_id,str):
         return receipt
     story_id, sep, stage = event_id.partition(":")
-    if not sep or story_id not in {ONE, TWO}:
+    if not sep or story_id not in {ONE, TWO, *SCENES070}:
         return receipt
     from app.domains.world import adventure164
     story=adventure164.catalogue().get(story_id)
