@@ -65,6 +65,7 @@ import "../styles/expedition-art.css";
 const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up","down2","up2","floor172:mark","floor172:inspect","floor172:chest","floor172:station:table172","floor172:station:vat172","floor172:station:drying172","down3","up3","floor174:inspect","floor174:station:forge174","floor174:station:anvil174","floor174:station:grind174","floor174:chest","down4","up4","floor176:inspect","floor176:station:healer","floor176:station:shelf","floor176:station:cauldron","floor176:station:ledger","floor176:chest"]);
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
+import {shouldWarmMireCover190} from "../mire063/prewarm190";
 
 import {warmWorldGround} from "./world082Ground";
 
@@ -756,7 +757,8 @@ export function MobileShell030() {
   const forceMire=!!state?.mireStory?.mustResume&&mireScreen!=="returned";
   const openMire=forceMire||mireScreen==="open";
   const canWarmMire=!!state?.mireStory?.canOpen&&!state.edge&&!openMire&&!openShrine178&&!openLeshy179;
-  useEffect(()=>foreground&&canWarmMire?warmMireStory():undefined,[foreground,canWarmMire]);
+  const warmMireCover=shouldWarmMireCover190(campaign?.chapter.id,!!state?.mireStory?.mustResume);
+  useEffect(()=>foreground&&canWarmMire?warmMireStory(warmMireCover):undefined,[foreground,canWarmMire,warmMireCover]);
   const huntCanRead=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!openLeshy179;
   useEffect(()=>{
     if(!foreground||!huntCanRead||huntRegion)return;

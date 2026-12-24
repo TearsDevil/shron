@@ -10,13 +10,13 @@ const Story=lazy(load);
 const entryArt="/assets/060/mire-pile-art022.webp";
 let prepared=false;
 
-export function warmMireStory(){
+export function warmMireStory(warmCover=true){
  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  if(prepared||connection?.saveData||/2g/.test(connection?.effectiveType??""))return;
  const start=()=>{
   prepared=true;
   void load().catch(()=>{prepared=false;});
-  const cover=new Image();cover.fetchPriority="low";cover.src=entryArt;
+  if(warmCover){const cover=new Image();cover.fetchPriority="low";cover.src=entryArt;}
  };
  if(typeof window.requestIdleCallback==="function"){
   const job=window.requestIdleCallback(start);
