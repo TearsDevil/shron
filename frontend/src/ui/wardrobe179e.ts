@@ -4,7 +4,7 @@ import {rigItem179d,rigModel179d,type RigModel179d} from "../combat061/hero179dM
 import {accessorySpecs179d,type AccessoryCode179d} from "../combat061/hero179dAccessories.ts";
 import {shoeNames179d} from "../combat061/hero179dShoes.ts";
 
-const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike"]);
+const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","ember_brand"]);
 const tools180={bone_fishing_rod:"MAIN_HAND",iron_pick_axe:"MAIN_HAND",hearth_torch:"OFF_HAND"} as const;
 const garmentNames:Record<string,string>={hide_coat:"Куртка ходока",...shoeNames179d,
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.name]))};

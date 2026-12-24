@@ -39,10 +39,11 @@ def test_legacy_projection_without_an_appearance_field():
     char = SimpleNamespace(gender=CharacterGender.FEMALE)
     assert combat_appearance(char) == {"model": "female"}
 
-def test_fisher_late_render_kit_only_read_only(monkeypatch):
+@pytest.mark.parametrize("preset", ["preset_f_fisher_0", "preset_f_herbalist_0"])
+def test_fisher_late_render_kit_only_read_only(monkeypatch,preset):
     from app.domains.combat.appearance_120 import ridge_render_kit
     from app.domains.combat import gear_062
-    hero = SimpleNamespace(gender=CharacterGender.FEMALE, appearance={"preset": "preset_f_fisher_0"})
+    hero = SimpleNamespace(gender=CharacterGender.FEMALE, appearance={"preset": preset})
     monkeypatch.setattr(gear_062, "build_loadout", lambda items: {"armor": []})
     state = {"weaponCondition": 0}
     def tracked_weapon(items, item_id):
@@ -52,7 +53,7 @@ def test_fisher_late_render_kit_only_read_only(monkeypatch):
         "armor": [], "weapon": None, "shield": None, "visualAccessories": []
     }
     assert state == {"weaponCondition": 0}
-    assert hero.appearance == {"preset": "preset_f_fisher_0"}
+    assert hero.appearance == {"preset": preset}
 
 
 @pytest.mark.parametrize(("code", "slot", "category", "name"), [

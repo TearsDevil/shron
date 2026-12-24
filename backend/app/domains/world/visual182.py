@@ -10,9 +10,9 @@ from app.domains.combat.appearance_120 import combat_appearance, visual_accessor
 from app.models.game import ItemCategory
 
 RIGS = frozenset({"preset_m_wanderer_0", "preset_f_scout_0",
-                  "preset_m_hunter_0", "preset_f_fisher_0"})
+                  "preset_m_hunter_0", "preset_f_fisher_0", "preset_f_herbalist_0"})
 WEAPONS = frozenset({"knotted_cudgel", "spiked_club", "iron_cleaver",
-                     "marsh_crusher", "hunter_spear", "polearm_pike"})
+                     "marsh_crusher", "hunter_spear", "polearm_pike", "ember_brand"})
 HAND_TOOLS = {
     "MAIN_HAND": frozenset({"bone_fishing_rod", "iron_pick_axe"}),
     "OFF_HAND": frozenset({"hearth_torch"}),

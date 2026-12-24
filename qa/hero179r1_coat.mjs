@@ -9,7 +9,7 @@ assert(equippedCoat179d([actual]));
 for(const malformed of [{...actual,condition:0},{...actual,condition:null},{...actual,slot:"MAIN_HAND"},{...actual,name:"Пальто"},{...actual,name:undefined},{...actual,code:"160_road_coat"}])assert(!equippedCoat179d([malformed]));
 assert(!equippedCoat179d());assert(!equippedCoat179d([]));
 let samples=0;
-for(const model of ["male","female","hunter","fisher"]){
+for(const model of ["male","female","hunter","fisher","herbalist"]){
  const root=new URL("../frontend/public/assets/",import.meta.url);
  const base=normalizeRig179d(JSON.parse(readFileSync(new URL("hero179d/"+model+".json",root))),model);assert(base);
  const raw=JSON.parse(readFileSync(new URL("hero179r1-coat/"+model+"-coat.json",root)));
@@ -28,4 +28,4 @@ for(const model of ["male","female","hunter","fisher"]){
   }
  }
 }
-console.log(JSON.stringify({coatAttachedPartSamples:samples,exactPresetRigs:4,poses:21,invalidCoats:"rejected",unsupportedAndBroken:"not acquired"}));
+console.log(JSON.stringify({coatAttachedPartSamples:samples,exactPresetRigs:5,poses:21,invalidCoats:"rejected",unsupportedAndBroken:"not acquired"}));

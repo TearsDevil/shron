@@ -29,7 +29,7 @@ async function up(a,from,to){
  return inRoom(a,to);
 }
 try{
- const people=await makeActors("room",["preset_m_wanderer_0","preset_f_scout_0","preset_f_herbalist_0"]);
+ const people=await makeActors("room",["preset_m_wanderer_0","preset_f_scout_0","preset_f_craftsman_0"]);
  const a=await session(people[0],390,folder);await inRoom(a,"izba");
  const b=await session(people[1],320,folder);await inRoom(b,"izba");
  // Verify two actual authorized peers before creating the third software-browser

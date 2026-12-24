@@ -16,7 +16,7 @@ assert engine.url.host=="127.0.0.1" and engine.url.database=="shron_mire063_ridg
 mode=sys.argv[1]
 assert mode in {"travel","room","baseline"}
 actors=json.loads(sys.argv[2]);assert 1<=len(actors)<=3
-presets={"preset_m_wanderer_0","preset_f_scout_0","preset_m_hunter_0","preset_f_fisher_0","preset_f_herbalist_0"}
+presets={"preset_m_wanderer_0","preset_f_scout_0","preset_m_hunter_0","preset_f_fisher_0","preset_f_herbalist_0","preset_f_craftsman_0"}
 async def main():
     async with AsyncSessionLocal() as db:
         phase,day,_=compute_msk_cycle()

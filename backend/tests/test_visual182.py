@@ -49,6 +49,7 @@ def kit_rows():
     ("preset_f_scout_0", CharacterGender.FEMALE),
     ("preset_m_hunter_0", CharacterGender.MALE),
     ("preset_f_fisher_0", CharacterGender.FEMALE),
+    ("preset_f_herbalist_0", CharacterGender.FEMALE),
 ])
 def test_exact_identity_and_current_slots(preset, gender):
     rows = kit_rows()
@@ -69,7 +70,7 @@ def test_exact_identity_and_current_slots(preset, gender):
     ("preset_m_hunter_0", CharacterGender.FEMALE),
     ("preset_f_scout_0", CharacterGender.MALE),
     ("preset_m_guardsman_0", CharacterGender.MALE),
-    ("preset_f_herbalist_0", CharacterGender.FEMALE),
+    ("preset_f_craftsman_0", CharacterGender.FEMALE),
     ("unknown", CharacterGender.MALE),
     (None, CharacterGender.FEMALE),
 ])
@@ -118,3 +119,18 @@ def test_observer_never_receives_durability_or_inventory_ids():
     assert all(piece["condition"] == 1 for piece in
                [public["weapon"], public["shield"], *public["armor"], *public["visualAccessories"]])
     assert "must-not-leak" not in json.dumps(public)
+
+
+@pytest.mark.parametrize(("slot", "category", "durability", "visible"), [
+    ("MAIN_HAND", "WEAPON", 20, True),
+    ("MAIN_HAND", "WEAPON", 0, False),
+    (None, "WEAPON", 20, False),
+    ("OFF_HAND", "WEAPON", 20, False),
+    ("MAIN_HAND", "TOOL", 20, False),
+])
+def test_ember_brand_actual_worn_versus_bag_or_broken(slot, category, durability, visible):
+    rows = [item("ember_brand", slot, category, durability=durability)]
+    before = copy.deepcopy(rows)
+    kit = world_kit182(hero("preset_f_herbalist_0", CharacterGender.FEMALE), rows)
+    assert kit["weapon"] == ({"code": "ember_brand", "condition": 50} if visible else None)
+    assert rows == before

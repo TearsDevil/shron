@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "smith_hammer",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-smith_hammer.webp",
+    "width": 259,
+    "height": 218,
+    "sha256": "3e93c394612387a74debf150fbc7ecf7429f54da4b5a89dd5a54ffbcb1062655"
+  },
+  "parts": [
+    {
+      "id": "acc_hammer_band",
+      "parent": "torso",
+      "pivot": [
+        412,
+        638
+      ],
+      "origin": [
+        272,
+        623
+      ],
+      "z": 66,
+      "scale": 1,
+      "rect": [
+        2,
+        118,
+        255,
+        48
+      ]
+    },
+    {
+      "id": "acc_hammer_keeper",
+      "parent": "torso",
+      "pivot": [
+        364,
+        653
+      ],
+      "origin": [
+        355,
+        625
+      ],
+      "z": 65,
+      "scale": 1,
+      "rect": [
+        61,
+        2,
+        19,
+        51
+      ]
+    },
+    {
+      "id": "acc_hammer_head",
+      "parent": "torso",
+      "pivot": [
+        364,
+        653
+      ],
+      "origin": [
+        332,
+        618
+      ],
+      "z": 67,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        2,
+        170,
+        66,
+        46
+      ]
+    },
+    {
+      "id": "acc_hammer_shaft",
+      "parent": "torso",
+      "pivot": [
+        364,
+        653
+      ],
+      "origin": [
+        333,
+        663
+      ],
+      "z": 51,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        2,
+        2,
+        55,
+        112
+      ]
+    },
+    {
+      "id": "acc_hammer_loop",
+      "parent": "torso",
+      "pivot": [
+        364,
+        653
+      ],
+      "origin": [
+        346,
+        658
+      ],
+      "z": 68,
+      "scale": 1,
+      "rect": [
+        72,
+        170,
+        37,
+        16
+      ]
+    }
+  ],
+  "suppress": []
+}

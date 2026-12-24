@@ -1,25 +1,27 @@
 /** Private derivatives use source coordinates; atlas pixels never become bone coordinates. */
 export type Point179d=[number,number];
 export type Part179d={id:string;parent:string|null;pivot:Point179d;rect:[number,number,number,number];origin:Point179d;scale:number;z:number;contactHull?:Point179d[]};
-export type RigModel179d="male"|"female"|"hunter"|"fisher";
+export type RigModel179d="male"|"female"|"hunter"|"fisher"|"herbalist";
 const rigPresets179d = {
  male:{gender:"male",preset:"preset_m_wanderer_0"},
  female:{gender:"female",preset:"preset_f_scout_0"},
  hunter:{gender:"male",preset:"preset_m_hunter_0"},
  fisher:{gender:"female",preset:"preset_f_fisher_0"},
+ herbalist:{gender:"female",preset:"preset_f_herbalist_0"},
 } as const;
 /** Only these exact saved identities own a complete shared rig. */
 export const rigGender179d=(model:RigModel179d)=>rigPresets179d[model].gender;
-const props179d=new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","bark_buckler","bone_fishing_rod","hearth_torch","iron_pick_axe"]);
+const props179d=new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","bark_buckler","bone_fishing_rod","hearth_torch","iron_pick_axe","ember_brand"]);
 const establishedLayers179d=new Set(["hide_coat","bast_lapti","marsh_boots","ridge_wind_cloak","whetstone_strap","rawhide_satchel","smith_hammer","amber_ward_talisman","forest_snare"]);
 // Fitted layers bind to exact base-atlas hash. Never fetch another model's layer.
-const fittedLayers180:Record<"hunter"|"fisher",ReadonlySet<string>>={hunter:new Set(establishedLayers179d),fisher:new Set(establishedLayers179d)};
+const fittedLayers180:Record<"hunter"|"fisher"|"herbalist",ReadonlySet<string>>={hunter:new Set(establishedLayers179d),fisher:new Set(establishedLayers179d),herbalist:new Set(establishedLayers179d)};
 export function rigItem179d(model:RigModel179d|undefined,code:string|undefined){
  return Boolean(model&&code&&(props179d.has(code)||(
- model==="hunter"||model==="fisher"?fittedLayers180[model].has(code):establishedLayers179d.has(code))));
+ model==="hunter"||model==="fisher"||model==="herbalist"?fittedLayers180[model].has(code):establishedLayers179d.has(code))));
 }
 export const savedHeroPortrait180=(preset?:string)=>preset==="preset_m_hunter_0"?"/assets/hero180/portrait_m_hunter.webp":
- preset==="preset_f_fisher_0"?"/assets/hero180/portrait_f_fisher.webp":undefined;
+ preset==="preset_f_fisher_0"?"/assets/hero180/portrait_f_fisher.webp":
+ preset==="preset_f_herbalist_0"?"/assets/hero183/portrait_f_herbalist.webp":undefined;
 
 type Sockets179d={main:{part:string;point:Point179d};off:{part:string;point:Point179d}};
 export type Rig179d={version:1;preset:string;model:RigModel179d;sourceSize:[832,1248];ground:Point179d;atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];sockets:Sockets179d;gripSockets?:Sockets179d;soles?:Soles179d};
@@ -62,7 +64,7 @@ export function normalizeRig179d(raw:unknown,model:RigModel179d):Rig179d|null{
  }
  }
  // New rigs must declare measured visible sole coordinates in the actual foot cell.
- if((model==="hunter"||model==="fisher")&&raw.soles===undefined)return null;
+ if((model==="hunter"||model==="fisher"||model==="herbalist")&&raw.soles===undefined)return null;
  if(raw.soles!==undefined){
   if(!obj(raw.soles))return null;
   for(const id of ["foot_near","foot_far"]){

@@ -7,12 +7,13 @@ import {contactFrame179d,solveContact179d,propHeads179d,contactTime179d,contactV
 import {duration179d} from "../frontend/src/combat061/hero179dMotion.ts";
 import {leshyComposition179} from "../frontend/src/combat061/leshyComposition179.ts";
 const props={
+ ember_brand:[36,512,.5,.6151226158,940,false],
  knotted_cudgel:[24,100,.45,.83,510,false],spiked_club:[30,100,.51,.84,510,false],
  iron_cleaver:[24,100,.44,.82,500,false],marsh_crusher:[160,160,.25,.75,460,false],
  hunter_spear:[160,160,.37,.63,940,true],polearm_pike:[128,128,.35,.66,520,true],
 };
 let cases=0,maxError=0,maxAdvance=0;
-for(const model of ["male","female","hunter","fisher"]){
+for(const model of ["male","female","hunter","fisher","herbalist"]){
  const raw=JSON.parse(readFileSync(new URL("../frontend/public/assets/hero179d/"+model+".json",import.meta.url)));
  const rig=normalizeRig179d(raw,model);assert(rig);
  for(const hand of ["near","far"]){assert(rig.parts.some(p=>p.id==="hand_"+hand+"_grip"));assert(rig.parts.some(p=>p.id==="hand_"+hand+"_grip_front"));}
@@ -42,4 +43,4 @@ for(const model of ["male","female","hunter","fisher"]){
  }
  const malformed=structuredClone(raw);malformed.parts.find(p=>p.id==="hand_near_grip").parent="head";assert.equal(normalizeRig179d(malformed,model),null);
 }
-console.log(JSON.stringify({cases,maxContactErrorCSS:Math.round(maxError*1000)/1000,maxAdvanceCSS:Math.round(maxAdvance*100)/100,exactRigs:4,notes:"Actual weapon atlas points; deterministic visual geometry only, native browser pixel proof separate."}));
+console.log(JSON.stringify({cases,maxContactErrorCSS:Math.round(maxError*1000)/1000,maxAdvanceCSS:Math.round(maxAdvance*100)/100,exactRigs:5,notes:"Actual weapon atlas points; deterministic visual geometry only, native browser pixel proof separate."}));

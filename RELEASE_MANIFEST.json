@@ -1,11 +1,11 @@
 {
-  "version": "0.8.33",
-  "name": "Герой за пределами примерочной",
-  "status": "candidate_182_world_hero_visual_review",
+  "version": "0.8.34",
+  "name": "Травница и клеймёный посох",
+  "status": "candidate_183_herbalist_staff_visual_review",
   "revision": "0004_bestiary084",
-  "requires": "0.8.32",
-  "baseline_candidate": "ba251abac243bfa3204f3a369c910b1fdf25e9e9",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной. 181: отдельные носимые подвесы и реальные слоты, единая примерочная и четыре точных рига. 182: переиспользование точных суставных моделей и подтверждённой экипировки в путешествиях и открытых комнатах.",
+  "requires": "0.8.33",
+  "baseline_candidate": "733f5b1078eb2695b0eb02ff8bb4d48e4ed67ab4",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной. 181: отдельные носимые подвесы и реальные слоты, единая примерочная и четыре точных рига. 182: переиспользование точных суставных моделей и подтверждённой экипировки в путешествиях и открытых комнатах. 183: индивидуальная Травница и фактический клеймёный посох в общем риге.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -366,7 +366,8 @@
       "preset_m_wanderer_0",
       "preset_f_scout_0",
       "preset_m_hunter_0",
-      "preset_f_fisher_0"
+      "preset_f_fisher_0",
+      "preset_f_herbalist_0"
     ],
     "local_preview_only": true,
     "new_art": false,
@@ -408,6 +409,24 @@
     "visual_acceptance_pending": true,
     "physical_iphone_verified": false,
     "production_deploy": false,
-    "additional_art": false
+    "additional_art": false,
+    "exact_rigs": 5
+  },
+  "herbalist183": {
+    "preset": "preset_f_herbalist_0",
+    "staff": "ember_brand",
+    "migration_required": false,
+    "physical_iphone_verified": false,
+    "visual_acceptance_pending": true,
+    "production_deploy": false,
+    "runtime_webp": 12,
+    "runtime_manifests": 10,
+    "runtime_bytes": 596868,
+    "rig_parts": 37,
+    "base_atlas_decoded_bytes": 4613120,
+    "all_equipment_atlases_decoded_bytes": 14342148,
+    "staff_decoded_bytes": 73728,
+    "base_pr": 144,
+    "rollback": "0.8.29"
   }
 }

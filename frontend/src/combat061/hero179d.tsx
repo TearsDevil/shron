@@ -3,6 +3,7 @@ import {contentAsset147} from "../art/contentAssets147";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {awaitCombatForeground138,combatFrameBudget138,shedCombat138,useLightCombat138} from "./combatBudget138";
 import {held118,buckler118} from "./equipment118";
+import {staff183,staffFallAngle183} from "./staff183";
 import {rigModel179d,normalizeRig179d,groundedBones179d,worldPoint179d,measureContact179d,rigSoles179d,rigGender179d,rigItem179d,type Rig179d,type RigModel179d} from "./hero179dModel";
 import {sample179d,sampleWardrobe179e,sampleWorld182,duration179d,heldPose179d,type Hero179dCue,type Hero179dPose} from "./hero179dMotion";
 import {contactFrame179d,contactTime179d,solveContact179d,propHeads179d,propAngle179d,contactVector179d,tip179d,contactSocket179d,type ContactProp179d,type ContactPose179d,type Hero179dTarget} from "./hero179dContact";
@@ -57,10 +58,12 @@ const wardrobeTools180={
  iron_pick_axe:{x:.32,y:.76,angle:Math.PI/4,length:550,kind:"tool",rest:Math.PI*.8},
 } as const;
 type ToolCode180=keyof typeof wardrobeTools180;
-type PropCode=keyof typeof held118|"bark_buckler"|ToolCode180;
+type RigWeapon=keyof typeof held118|"ember_brand";
+type PropCode=RigWeapon|"bark_buckler"|ToolCode180;
 type PropArt={url:string;x:number;y:number;angle:number;length:number;kind:"weapon"|"shield"|"tool";rest?:number};
 const lengths:Record<keyof typeof held118,number>={knotted_cudgel:510,spiked_club:510,iron_cleaver:500,marsh_crusher:460,hunter_spear:940,polearm_pike:520};
 function propArt(code:PropCode):PropArt {
+ if(code==="ember_brand")return {url:staff183.url,x:staff183.grip[0],y:staff183.grip[1],angle:staff183.angle,length:staff183.length,kind:"weapon"};
  if(code==="bark_buckler")return {...buckler118,angle:0,length:300,kind:"shield"};
  if(Object.hasOwn(wardrobeTools180,code))return {...wardrobeTools180[code as ToolCode180],url:"/assets/041/"+code+".webp"};
  const p=held118[code as keyof typeof held118];return {...p,length:lengths[code as keyof typeof held118],kind:"weapon"};
@@ -68,7 +71,7 @@ function propArt(code:PropCode):PropArt {
 function activeCode(piece:Hero179dKit["weapon"],shield=false):PropCode|undefined{
  if(!piece||!(typeof piece.condition==="number"&&piece.condition>0)||!piece.code)return;
  if(shield)return piece.code==="bark_buckler"?piece.code:undefined;
- return Object.hasOwn(held118,piece.code)?piece.code as keyof typeof held118:undefined;
+ return piece.code==="ember_brand"||Object.hasOwn(held118,piece.code)?piece.code as RigWeapon:undefined;
 }
 const wardrobeCode180=(kit:Hero179dKit|undefined,off:boolean,wardrobe?:boolean):ToolCode180|undefined=>{
  if(!wardrobe)return;
@@ -90,8 +93,12 @@ function propLease(code:PropCode){
    try{
     const res=await fetch(contentAsset147(art.url),{signal});if(!res.ok||!res.headers.get("content-type")?.startsWith("image/webp"))throw Error("prop unavailable");
     const blob=await res.blob();if(blob.size>512*1024||!await awaitCombatForeground138(signal))throw Error("prop budget");
+    if(code==="ember_brand"){
+     const hash=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")!==staff183.sha256)throw Error("staff checksum");
+    }
     const page=await decode(blob);
-    if(signal.aborted||page.width>512||page.height>512){page.dispose();throw Error("prop bounds");}
+    if(signal.aborted||page.width>512||page.height>512||code==="ember_brand"&&(page.width!==staff183.width||page.height!==staff183.height)){page.dispose();throw Error("prop bounds");}
     return mine.loaded={code,art,page};
    }finally{window.clearTimeout(timer);}
   })();
@@ -246,7 +253,7 @@ function strikeWindow179r1(cue?:Hero179dCue){
  * never hover at a fixed distance from the actor rectangle. */
 function weaponGeometry(p?:Equipped):ContactProp179d|undefined{
  if(!p||p.art.kind!=="weapon")return;
- const {art,page}=p;return {width:page.width,height:page.height,grip:[art.x,art.y],head:[...propHeads179d[p.code as keyof typeof held118]],size:art.length/(art.angle===Math.PI/4?Math.hypot(page.width,page.height):Math.max(page.width,page.height)),pierce:held118[p.code as keyof typeof held118].family==="pierce"};
+ const {art,page}=p;return {width:page.width,height:page.height,grip:[art.x,art.y],head:[...propHeads179d[p.code as RigWeapon]],size:art.length/(art.angle===Math.PI/4?Math.hypot(page.width,page.height):Math.max(page.width,page.height)),pierce:p.code!=="ember_brand"&&held118[p.code as keyof typeof held118].family==="pierce"};
 }
 export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d,wardrobe=false,world=false){
  const peace=wardrobe||world;
@@ -277,8 +284,9 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   // In the cabin, lower short weapons beside the thigh. Long shafts
   // remain upright at a slight outward lean, held at the same true grip.
   const v=art.kind==="weapon"&&geom&&peace?contactVector179d(geom):undefined;
-  const restAngle=v&&geom?(geom.pierce?-Math.PI*.38:Math.PI*.37)-Math.atan2(v[1],v[0])+hand.a*.17:undefined;
-  ctx.rotate(art.kind==="tool"&&peace?(art.rest??0)+hand.a*.17:restAngle??(art.kind==="weapon"&&geom?propAngle179d(geom,hand.a):hand.a));
+  const restAngle=v&&geom?((geom.pierce||p.code==="ember_brand")?-Math.PI*.38:Math.PI*.37)-Math.atan2(v[1],v[0])+hand.a*.17:undefined;
+  const rotation=art.kind==="tool"&&peace?(art.rest??0)+hand.a*.17:restAngle??(art.kind==="weapon"&&geom?propAngle179d(geom,hand.a):hand.a);
+  ctx.rotate(p.code==="ember_brand"&&(pose==="death"||pose==="defeat")?staffFallAngle183(rotation,pos[1],rig.ground[1]):rotation);
   ctx.drawImage(p.page.image,-art.x*w,-art.y*h,w,h);ctx.restore();
  }
  const has=(id:string)=>rig.parts.some(p=>p.id===id);
