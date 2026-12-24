@@ -183,7 +183,7 @@ def present(char, edge, opened):
         choices.append(row)
     from app.domains.world import adventure_art165
     meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"])
-    if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",())):
+    if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",()),saved.get("decisions",())):
         meta["art165"]=illustration
     return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=scene["text"],
                  art=story["art"],choices=choices),meta)

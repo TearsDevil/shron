@@ -69,6 +69,7 @@ jobs:
           python qa/validate_stories164.py
           python qa/art158_contract.py
           python qa/art162_contract.py
+          python qa/art195_contract.py
           node --experimental-strip-types qa/wardrobe197_contract.mjs
           node qa/rune193_art.test.mjs
           node qa/floor194_art.test.mjs
@@ -86,7 +87,7 @@ jobs:
       - name: Cross-candidate integration of wardrobe, IX and F5
         run: |
           cd backend
-          pytest -q tests/test_visual190.py tests/test_visual189.py tests/test_visual182.py tests/test_visual186.py tests/test_floor194.py tests/test_floor176.py tests/test_rune193.py tests/test_integration197.py
+          pytest -q tests/test_visual190.py tests/test_visual189.py tests/test_visual182.py tests/test_visual186.py tests/test_floor194.py tests/test_floor176.py tests/test_rune193.py tests/test_integration197.py tests/test_adventure_art195.py
       - name: Preserve former roads, story quests and decision receipts
         run: |
           cd backend

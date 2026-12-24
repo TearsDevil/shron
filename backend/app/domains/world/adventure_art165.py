@@ -1,4 +1,4 @@
-"""Presentation-only SHR-ART-069 and 070.
+"""Presentation-only SHR-ART-069, 070 and 195.
 
 The scene selector receives only the current server-admitted stage and flags.
 The receipt selector derives from a committed 163 receipt; no new persistent
@@ -117,28 +117,63 @@ FINAL070 = {
     (SEVEN, "S04", "C04_D", "END_164_07_BURIED_BY_SELF"): BURIED_BY_SELF,
     (EIGHT, "S09", "C09_D", "END_164_08_CURSED_HOARD"): CURSED_RING,
 }
+# SHR-ART-195: only supplied scenes, and only after every visible discovery
+# has actually been admitted. HANDS shows two hands/rings (S07, not S05).
+# WOODCUTTER shows the white dog (S03 after C01_B, not S01).
+# OVERCOAT also shows the dog, so S05 requires that prior choice; S08 names
+# the dog itself. No receipt-only or future/jackpot art; absent scenes use fallback.
+ROOT195 = "/assets/195-adventures/"
+FLOUR195 = "ADV_164_09_FLOUR"
+REEDS195 = "ADV_164_10_REEDS"
+AXE195 = "ADV_164_11_AXE"
+ECHO195 = "ADV_164_12_ECHO"
+WOODCUTTER195 = "195_11_01_WOODCUTTER"
+OVERCOAT195 = "195_11_02_OVERCOAT"
+ART195 = {
+    "195_09_01_MILL": ("water", "fog"),
+    "195_09_02_SCALES": ("candle", "dust"),
+    "195_10_01_REEDS": ("water", "fog"),
+    "195_10_02_HANDS": ("water",),
+    WOODCUTTER195: ("fog",),
+    OVERCOAT195: ("fog",),
+    "195_12_01_WINCH": ("fog", "candle"),
+}
+SCENES195 = {
+    FLOUR195: {"S01": "195_09_01_MILL", "S05": "195_09_02_SCALES"},
+    REEDS195: {"S01": "195_10_01_REEDS", "S07": "195_10_02_HANDS"},
+    AXE195: {"S03": WOODCUTTER195, "S08": OVERCOAT195},
+    ECHO195: {"S01": "195_12_01_WINCH"},
+}
+
 # S07 may also be reached by breaking open the chest, without seeing any ghost.
 SHADOW_SEEN = frozenset({"FLAG_164_02_SHADOW_HOSTILE", "FLAG_164_02_STRUCK_MIST"})
 
 
 def descriptor(key):
+    if key in ART195:
+        return {"src": ROOT195 + key + ".webp", "effects": list(ART195[key])}
     if key in ART070:
         return {"src": ROOT070 + key + ".webp", "effects": list(ART070[key])}
     return {"src": ROOT + key + ".webp", "effects": list(ART[key])} if key else None
 
 
-def scene_key(story_id, stage, flags=()):
+def scene_key(story_id, stage, flags=(), decisions=()):
     if story_id == ONE:
         return ONE_SCENES.get(stage)
     if story_id == TWO:
         if stage == "S07" and SHADOW_SEEN.intersection(flags):
             return DEPTH
         return TWO_SCENES.get(stage)
+    if story_id == AXE195 and stage == "S05":
+        dog_seen = any(d.get("stageId") == "S01" and d.get("choiceId") == "C01_B" for d in decisions)
+        return OVERCOAT195 if dog_seen else None
+    if story_id in SCENES195:
+        return SCENES195[story_id].get(stage)
     return SCENES070.get(story_id, {}).get(stage)
 
 
-def scene(story_id, stage, flags=()):
-    return descriptor(scene_key(story_id, stage, flags))
+def scene(story_id, stage, flags=(), decisions=()):
+    return descriptor(scene_key(story_id, stage, flags, decisions))
 
 
 def fresh_find(receipt):

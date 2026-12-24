@@ -637,6 +637,12 @@
       "shron_memory196",
       "shron_memory_operation196"
     ],
-    "rollback_sha": "665d5bfa9f1d5a566ea828e52a21652d5efb2377"
+    "rollback_sha": "665d5bfa9f1d5a566ea828e52a21652d5efb2377",
+    "art195": {
+      "approved_webp": 7,
+      "encoded_bytes": 1308682,
+      "missing": 3,
+      "originals_published": false
+    }
   }
 }
