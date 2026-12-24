@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "model": "fisherman",
+  "preset": "preset_m_fisherman_0",
+  "item": "whetstone_strap",
+  "baseAtlasSha256": "fff45572232ab78cca593bbdd8f4cc740eaa09328f423168c0456e55f0183ae5",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisherman-whetstone_strap.webp",
+    "width": 512,
+    "height": 112,
+    "sha256": "d5d0626545001916b95cc984b9a59cbbb10692cb63753718799133bae00954a6"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_whetstone",
+      "parent": "pelvis",
+      "z": 30,
+      "secondary": "strap",
+      "pivot": [
+        358,
+        587
+      ],
+      "origin": [
+        297,
+        569
+      ],
+      "rect": [
+        5,
+        5,
+        126,
+        92
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_main",
+      "parent": "pelvis",
+      "z": 27,
+      "pivot": [
+        416,
+        600
+      ],
+      "origin": [
+        305,
+        565
+      ],
+      "rect": [
+        140,
+        5,
+        210,
+        67
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "pelvis",
+      "z": 29,
+      "secondary": "strap",
+      "pivot": [
+        477,
+        622
+      ],
+      "origin": [
+        466,
+        614
+      ],
+      "rect": [
+        359,
+        5,
+        22,
+        59
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

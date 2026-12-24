@@ -16,7 +16,7 @@ assert(staff183.tip[1]<staff183.grip[1]&&staff183.butt[1]>staff183.grip[1]);
 const prop={width:staff183.width,height:staff183.height,grip:[...staff183.grip],head:[...staff183.tip],size:staff183.length/staff183.height,pierce:false};
 const tip=contactVector179d(prop),butt=[(staff183.butt[0]-prop.grip[0])*prop.width*prop.size,(staff183.butt[1]-prop.grip[1])*prop.height*prop.size];
 let motion=0,fall=0,clamp=0,minClearance=Infinity,cloth=0;
-for(const model of ["male","female","hunter","fisher","herbalist"]){
+for(const model of ["male","female","hunter","fisher","herbalist","guardsman","fisherman"]){
  const rig=normalizeRig179d(JSON.parse(readFileSync("frontend/public/assets/hero179d/"+model+".json")),model);assert(rig);
  assert(rigItem179d(model,"ember_brand"));const grip=contactSocket179d(rig,"main",true);
  for(const pose of poses179d)for(let ms=0;ms<=duration179d(pose,model);ms+=25){
@@ -41,4 +41,4 @@ for(const model of ["male","female","hunter","fisher","herbalist"]){
 }
 assert.equal(rigModel179d("female","preset_f_herbalist_0"),"herbalist");
 assert.equal(rigModel179d("male","preset_f_herbalist_0"),undefined);
-console.log(JSON.stringify({actualStaffBytes:bytes.length,dimensions,motion,fall,clamp,minFallClearanceSourcePx:Math.round(minClearance*1000)/1000,cloth,exactRigs:5}));
+console.log(JSON.stringify({actualStaffBytes:bytes.length,dimensions,motion,fall,clamp,minFallClearanceSourcePx:Math.round(minClearance*1000)/1000,cloth,exactRigs:7}));

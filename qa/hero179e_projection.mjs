@@ -35,7 +35,7 @@ assert.equal(wardrobeKit179e([...armed,{...item('whetstone_strap','BELT'),id:'ot
 assert.equal(wardrobeKit179e([item('ridge_wind_cloak','MAIN_HAND')]).weapon,null);
 assert.equal(wardrobeSupported179e({...item('hide_coat'),genetics:{equipment160:'160_road_coat'}},'BODY'),false);
 assert.equal(wardrobeSupported179e({...item('hide_coat'),name:'hide_coat'},'BODY'),true);
-const presetPairs=[['male','preset_m_wanderer_0'],['female','preset_f_scout_0'],['hunter','preset_m_hunter_0'],['fisher','preset_f_fisher_0'],['herbalist','preset_f_herbalist_0']];
+const presetPairs=[['male','preset_m_wanderer_0'],['female','preset_f_scout_0'],['hunter','preset_m_hunter_0'],['fisher','preset_f_fisher_0'],['herbalist','preset_f_herbalist_0'],['guardsman','preset_m_guardsman_0'],['fisherman','preset_m_fisherman_0']];
 let samples=0;
 for(const [model,preset] of presetPairs){
  assert.equal(wardrobeModel179e(model,preset),model);
@@ -48,7 +48,7 @@ for(const [model,preset] of presetPairs){
   assert.ok(depths.every(x=>x<=.0001));assert.ok(Math.max(...depths)>=-.0001);assert.equal(s.step,0); samples++;
  }
 }
-for(const id of ['preset_m_guardsman_0','preset_m_fisherman_0','preset_f_craftsman_0','preset_f_leatherworker_0','unknown'])for(const gender of ['MALE','FEMALE'])assert.equal(wardrobeModel179e(gender,id),undefined);
+for(const id of ['preset_f_craftsman_0','preset_f_leatherworker_0','unknown'])for(const gender of ['MALE','FEMALE'])assert.equal(wardrobeModel179e(gender,id),undefined);
 assert.equal(wardrobeModel179e('MALE','preset_f_scout_0'),undefined);
 assert.equal(wardrobeModel179e('MALE','preset_m_hunter_0'),'hunter');
 assert.equal(wardrobeModel179e('FEMALE','preset_f_fisher_0'),'fisher');
@@ -66,4 +66,4 @@ for(const [model] of presetPairs){
   assert.equal(wardrobePreviewSlot179e({...item(code),category:'WEAPON'},null,model),undefined);
  }
 }
-console.log(JSON.stringify({canonicalItems:all.length,restGroundSamples:samples,exactRigs:5,previewMutation:false,duplicateSlot:'suppressed',otherPresets:4,reduced:'static'}));
+console.log(JSON.stringify({canonicalItems:all.length,restGroundSamples:samples,exactRigs:7,previewMutation:false,duplicateSlot:'suppressed',otherPresets:2,reduced:'static'}));

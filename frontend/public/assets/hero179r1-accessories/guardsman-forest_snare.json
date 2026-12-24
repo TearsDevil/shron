@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-forest_snare.webp",
+    "width": 512,
+    "height": 128,
+    "sha256": "39679f12739413b7219f7dbfb6508e54bd8c188445a0272d0869a98e915d83e0"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "pivot": [
+        468,
+        610
+      ],
+      "z": 31,
+      "secondary": "strap",
+      "origin": [
+        444,
+        604
+      ],
+      "rect": [
+        5,
+        5,
+        64,
+        104
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "pivot": [
+        468,
+        598
+      ],
+      "z": 32,
+      "origin": [
+        456,
+        589
+      ],
+      "rect": [
+        78,
+        5,
+        24,
+        36
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_sash",
+      "parent": "pelvis",
+      "pivot": [
+        468,
+        598
+      ],
+      "z": 26,
+      "origin": [
+        303,
+        584
+      ],
+      "rect": [
+        111,
+        5,
+        226,
+        19
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

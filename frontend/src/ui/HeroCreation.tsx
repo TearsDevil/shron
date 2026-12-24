@@ -13,6 +13,8 @@ const art = "/assets/0.3.0/portraits/";
 // Only new-hero UI. Historical IDs, gender and all server validators stay untouched.
 const approvedLooks: Record<string,{gender:HeroGender; label:string}> = {
   preset_m_hunter_0:{gender:"M",label:"В меховой шапке"},
+  preset_m_guardsman_0:{gender:"M",label:"Дружинник"},
+  preset_m_fisherman_0:{gender:"M",label:"Рыбак"},
   preset_f_herbalist_0:{gender:"F",label:"В полотняном платке"},
   preset_f_craftsman_0:{gender:"F",label:"С косой"},
 };

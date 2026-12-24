@@ -50,6 +50,8 @@ def kit_rows():
     ("preset_m_hunter_0", CharacterGender.MALE),
     ("preset_f_fisher_0", CharacterGender.FEMALE),
     ("preset_f_herbalist_0", CharacterGender.FEMALE),
+    ("preset_m_guardsman_0", CharacterGender.MALE),
+    ("preset_m_fisherman_0", CharacterGender.MALE),
 ])
 def test_exact_identity_and_current_slots(preset, gender):
     rows = kit_rows()
@@ -69,7 +71,8 @@ def test_exact_identity_and_current_slots(preset, gender):
 @pytest.mark.parametrize(("preset", "gender"), [
     ("preset_m_hunter_0", CharacterGender.FEMALE),
     ("preset_f_scout_0", CharacterGender.MALE),
-    ("preset_m_guardsman_0", CharacterGender.MALE),
+    ("preset_m_guardsman_0", CharacterGender.FEMALE),
+    ("preset_m_fisherman_0", CharacterGender.FEMALE),
     ("preset_f_craftsman_0", CharacterGender.FEMALE),
     ("unknown", CharacterGender.MALE),
     (None, CharacterGender.FEMALE),

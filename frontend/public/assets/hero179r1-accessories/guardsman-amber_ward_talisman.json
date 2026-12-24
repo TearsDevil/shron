@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "amber_ward_talisman",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-amber_ward_talisman.webp",
+    "width": 512,
+    "height": 160,
+    "sha256": "149f3cdca866ec4ff1d4c318e1cbbfb19f4f920f6c778a26f5e35016f9931259"
+  },
+  "parts": [
+    {
+      "id": "acc_amber_cord",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "z": 29,
+      "origin": [
+        358,
+        264
+      ],
+      "rect": [
+        5,
+        5,
+        116,
+        147
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_amber_pendant",
+      "parent": "torso",
+      "pivot": [
+        446,
+        404
+      ],
+      "z": 31,
+      "secondary": "strap",
+      "origin": [
+        428,
+        395
+      ],
+      "rect": [
+        130,
+        5,
+        49,
+        68
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

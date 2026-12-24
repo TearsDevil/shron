@@ -7,7 +7,7 @@ const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&
 const number=(x:unknown,lo:number,hi:number):x is number=>typeof x==="number"&&Number.isFinite(x)&&x>=lo&&x<=hi;
 const integer=(x:unknown,lo:number,hi:number):x is number=>number(x,lo,hi)&&Number.isInteger(x);
 const point=(x:unknown):x is [number,number]=>Array.isArray(x)&&x.length===2&&number(x[0],-300,1132)&&number(x[1],-300,1548);
-const footPart=/^(foot_(near|far)|ankle_wrap_(near|far)|leg_(near|far)_shin)$/;
+const footPart=/^(foot_(near|far)|ankle_wrap_(near|far)|ankle_(near|far)_under|leg_(near|far)_shin)$/;
 const parentPart=/^(foot_(near|far)|ankle_wrap_(near|far)|leg_(near|far)_shin)$/;
 const slot=(slot?:string)=>slot==="BOOTS"||slot==="FEET";
 /** Both native slots exist in legacy data. If the authoritative projection
@@ -50,6 +50,9 @@ export function normalizeShoe179d(raw:unknown,base:Rig179d,item:ShoeCode179d):Sh
  for(const side of ["near","far"]){
   if(!parts.some(p=>p.parent==="foot_"+side))return null;
   if(suppressed.has("leg_"+side+"_shin")&&!parts.some(p=>p.parent==="leg_"+side+"_shin"))return null;
+  // New male ankle overlap remains a lower-limb texture, not a new bone;
+  // suppression requires an attached substitute on the corresponding shin.
+  if(suppressed.has("ankle_"+side+"_under")&&!parts.some(p=>p.parent==="leg_"+side+"_shin"))return null;
  }
  return {...raw,parts:parts.sort((a,b)=>a.z-b.z),suppress:[...suppressed]} as unknown as Shoe179d;
 }

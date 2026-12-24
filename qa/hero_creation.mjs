@@ -80,7 +80,15 @@ try{
     const vv=window.visualViewport;delete vv.height;vv.dispatchEvent(new Event("resize"));
   });
   await page.waitForFunction(()=>document.querySelector(".hero-creation").getBoundingClientRect().height>500);
-  assert.equal(await picker.getByRole("group",{name:"Внешность",exact:true}).count(),0);
+  const maleLooks=picker.getByRole("group",{name:"Внешность",exact:true});
+  assert.equal(await maleLooks.getByRole("button").count(),3);
+  await button("Рыбак").click();
+  assert.match(await picker.locator("img.portrait").getAttribute("src"),/hero184\/portrait_m_fisherman\.webp/);
+  await picker.locator("img.portrait").evaluate(img=>img.decode());
+  await button("Дружинник").click();
+  assert.match(await picker.locator("img.portrait").getAttribute("src"),/hero184\/portrait_m_guardsman\.webp/);
+  await picker.locator("img.portrait").evaluate(img=>img.decode());
+  await button("В меховой шапке").click();
   await button("Женщина").click();
   const looks=picker.getByRole("group",{name:"Внешность",exact:true});
   assert.equal(await looks.getByRole("button").count(),2);

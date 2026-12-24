@@ -17,7 +17,7 @@ for(const item of items){
 }
 assert.deepEqual(equippedAccessories179d(),[]);
 let attachmentSamples=0,combinations=0,maxSecondary=0;
-for(const model of ["male","female","hunter","fisher","herbalist"]){
+for(const model of ["male","female","hunter","fisher","herbalist","guardsman","fisherman"]){
  const root=new URL("../frontend/public/assets/",import.meta.url);
  const base=normalizeRig179d(JSON.parse(readFileSync(new URL("hero179d/"+model+".json",root))),model);assert(base);
  const coat=normalizeCoat179d(JSON.parse(readFileSync(new URL("hero179r1-coat/"+model+"-coat.json",root))),base);assert(coat);
@@ -54,4 +54,4 @@ for(const model of ["male","female","hunter","fisher","herbalist"]){
   }
  }
 }
-console.log(JSON.stringify({exactRigs:5,validEquipmentCombinations:combinations,attachmentSamples,maxSecondaryDegrees:Math.round(maxSecondary*100)/100,poses:21,invalidSlotOrVariant:"not acquired",reduced:"zero secondary"}));
+console.log(JSON.stringify({exactRigs:7,validEquipmentCombinations:combinations,attachmentSamples,maxSecondaryDegrees:Math.round(maxSecondary*100)/100,poses:21,invalidSlotOrVariant:"not acquired",reduced:"zero secondary"}));
