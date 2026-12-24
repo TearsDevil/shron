@@ -26,6 +26,6 @@ for(const pose of poses179d){
 for(const p of ["stepForward","hurt"])assert.notDeepEqual(sampleWorld182("guardsman",340,false,p).angles,sampleWorld182("fisherman",340,false,p).angles);
 assert.notDeepEqual(sampleWardrobe179e("guardsman",600,false).angles,sampleWardrobe179e("fisherman",600,false).angles);
 assert.equal(contactTime179d("attack"),190);assert.equal(contactTime179d("heavy"),450);
-assert.equal(rigModel179d("female","preset_f_craftsman_0"),undefined);
-assert.equal(rigModel179d("female","preset_f_leatherworker_0"),undefined);
-console.log("7 exact identities, unique rig SHA, male portraits, individual motion, unchanged contact time/duration, two legacy identities retained");
+assert.equal(rigModel179d("female","preset_f_craftsman_0"),"craftsman");
+assert.equal(rigModel179d("female","preset_f_leatherworker_0"),"leatherworker");
+console.log("7 exact identities, unique rig SHA, male portraits, individual motion, unchanged contact time/duration, two legacy identities now fitted");

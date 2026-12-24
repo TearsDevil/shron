@@ -81,7 +81,7 @@ try{
   });
   await page.waitForFunction(()=>document.querySelector(".hero-creation").getBoundingClientRect().height>500);
   const maleLooks=picker.getByRole("group",{name:"Внешность",exact:true});
-  assert.equal(await maleLooks.getByRole("button").count(),3);
+  assert.equal(await maleLooks.getByRole("button").count(),4);
   await button("Рыбак").click();
   assert.match(await picker.locator("img.portrait").getAttribute("src"),/hero184\/portrait_m_fisherman\.webp/);
   await picker.locator("img.portrait").evaluate(img=>img.decode());
@@ -91,8 +91,8 @@ try{
   await button("В меховой шапке").click();
   await button("Женщина").click();
   const looks=picker.getByRole("group",{name:"Внешность",exact:true});
-  assert.equal(await looks.getByRole("button").count(),2);
-  await button("С косой").click();
+  assert.equal(await looks.getByRole("button").count(),5);
+  await button("Ремесленница").click();
   const portrait=picker.locator("img.portrait");
   assert.match(await portrait.getAttribute("src"),/portrait_f_craftsman/);
   const rect=await portrait.boundingBox();
@@ -130,7 +130,7 @@ try{
     await shot("origin-hunter-m");
     await button("Назад").click();
     await button("Женщина").click();
-    await button("С косой").click();
+    await button("Ремесленница").click();
     await next.click();
     assert.equal(new Set(e7Requests.map(u=>u.split("?")[0])).size,10+fishermen.length*2);
   } else {
@@ -139,7 +139,7 @@ try{
     await button("Назад").click();await button("Мужчина").click();await next.click();
     await shot("origin-hunter-m");
     await button("Назад").click();await button("Женщина").click();
-    await button("С косой").click();await next.click();
+    await button("Ремесленница").click();await next.click();
   }
   await backgrounds.locator("[data-origin=fisherman]").click();
   await picker.getByText(/Семейная лодка/).waitFor();
@@ -152,7 +152,7 @@ try{
   assert.equal(await backgrounds.locator("[data-origin=fisherman]").getAttribute("aria-pressed"),"true");
   await button("Назад").click();
   assert.equal(await name.inputValue(),"Ива");
-  assert.equal(await button("С косой").getAttribute("aria-pressed"),"true");
+  assert.equal(await button("Ремесленница").getAttribute("aria-pressed"),"true");
   await next.click();await next.click();
   assert.equal(await button("Защитить общину").getAttribute("aria-pressed"),"true");
   await checkCta(button("Начать историю"),height);await shot("confirm");
@@ -175,7 +175,7 @@ try{
   await page.reload({waitUntil:"domcontentloaded"});
   await page.getByText("«Где я?»").waitFor();
   assert.equal(await picker.count(),0);
-  // A portrait hidden by the new picker is still accepted by the public save protocol.
+  // Historical exact guard ID remains accepted by the public save protocol.
   const legacyName="Старый стражник";
   const auth=await page.request.post(url+"/auth/telegram",{data:{init_data:initData(userBase+width+1000)}});
   assert.equal(auth.status(),200);
@@ -183,7 +183,7 @@ try{
   const story=await page.request.get(url+"/v030/snapshot",{headers});
   assert.equal(story.status(),200);
   const before=await story.json();
-  assert.equal(before.presets.length,8);
+  assert.equal(before.presets.length,9);
   const save=await page.request.post(url+"/v030/command",{headers,data:{revision:before.revision,
     action:"preset_m_guardsman_0",name:legacyName,origin:"rogue_guardsman","motive":"Вернуть близких"}});
   assert.equal(save.status(),200);

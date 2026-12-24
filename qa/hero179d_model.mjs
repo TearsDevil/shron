@@ -15,7 +15,7 @@ assert.equal(rigModel179d('female','preset_m_guardsman_0'),undefined);
 assert.equal(rigModel179d('female','preset_m_fisherman_0'),undefined);
 assert.equal(rigModel179d('male','preset_f_herbalist_0'),undefined);
 let samples=0;
-for(const model of ['male','female','hunter','fisher','herbalist','guardsman','fisherman']){
+for(const model of ['male','female','hunter','fisher','herbalist','guardsman','fisherman','craftsman','leatherworker']){
  const base=new URL('../frontend/public/assets/hero179d/',import.meta.url);
  const raw=JSON.parse(readFileSync(new URL(model+'.json',base)));
  const rig=normalizeRig179d(raw,model);assert(rig);const sole=rigSoles179d(rig);
@@ -46,4 +46,4 @@ for(const model of ['male','female','hunter','fisher','herbalist','guardsman','f
   assert.equal(sample179d(pose,'male',ms).angles.arm_near_upper,mark.angles.arm_near_upper);
  }
 }
-console.log('21 distinct clips × 7 actual rigs: '+samples+' FK samples, atlas digest, strict invalid paths, exact sockets and preserved limb length OK.');
+console.log('21 distinct clips × 9 actual rigs: '+samples+' FK samples, atlas digest, strict invalid paths, exact sockets and preserved limb length OK.');

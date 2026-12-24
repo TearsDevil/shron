@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "whetstone_strap",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-whetstone_strap.webp",
+    "width": 512,
+    "height": 112,
+    "sha256": "74a4b8b1c1b1764403eb6a9ac288ace6ba540aa143b9943d9edc3f0577cf0682"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_whetstone",
+      "parent": "pelvis",
+      "z": 30,
+      "secondary": "strap",
+      "pivot": [
+        360,
+        600
+      ],
+      "origin": [
+        287,
+        582
+      ],
+      "rect": [
+        5,
+        5,
+        151,
+        94
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_main",
+      "parent": "pelvis",
+      "z": 27,
+      "pivot": [
+        429,
+        614
+      ],
+      "origin": [
+        296,
+        578
+      ],
+      "rect": [
+        165,
+        5,
+        251,
+        68
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "pelvis",
+      "z": 29,
+      "secondary": "strap",
+      "pivot": [
+        502,
+        635
+      ],
+      "origin": [
+        488,
+        627
+      ],
+      "rect": [
+        425,
+        5,
+        28,
+        61
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

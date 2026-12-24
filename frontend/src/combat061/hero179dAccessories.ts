@@ -70,5 +70,5 @@ export function accessorySecondary179d(secondary:Secondary179d|undefined,pose:He
  * the upper shoulder; hair/face parts are never themselves reordered. */
 const nearDistal=new Set(["arm_near_fore","coat_arm_near_fore","coat_bracer_near","wrist_near_under","coat_cuff_near_under","hand_near","hand_near_front","hand_near_grip","hand_near_grip_front"]);
 export function accessoryLayerZ179d(part:Part179d,model:RigModel179d,raiseNear:boolean){
- return rigGender179d(model)==="female"&&raiseNear&&(nearDistal.has(part.id)||model==="herbalist"&&part.id==="sleeve_near_cuff")?part.z+(model==="fisher"||model==="herbalist"?17:15):part.z;
+ return rigGender179d(model)==="female"&&raiseNear&&(nearDistal.has(part.id)||["herbalist","craftsman","leatherworker"].includes(model)&&part.id==="sleeve_near_cuff")?part.z+(["fisher","herbalist","craftsman","leatherworker"].includes(model)?17:15):part.z;
 }

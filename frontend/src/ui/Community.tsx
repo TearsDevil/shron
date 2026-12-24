@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {wantsWatch,resetWatch} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
 import { ArtArrow, inventoryTheme } from "./InventoryArt080";
@@ -65,7 +66,7 @@ export function CommunityModal(){
           const icon=r.on_road||!r.in_home?"journey":(r.room_location==="cellar_1"||r.room_location==="butchery_2"||r.room_location==="smeltery_3"||r.room_location==="herbalist_4")||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
           const preset=residentPreset(r);
           return <GameButton key={r.id} aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
-            <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}>{preset&&<img alt="" src={contentAsset147("/assets/0.3.0/characters/"+preset+".png")}/>}</span>
+            <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}>{preset&&<img alt="" src={contentAsset147(savedHeroPortrait180(preset)??("/assets/0.3.0/characters/"+preset+".png"))}/>}</span>
             <span><b>{r.name}</b><small>{whereabouts(r)}</small>
               {(r.has_chill||r.status==="INFIRMARY")&&<em>{r.has_chill?"Озноб":"Лечение"}</em>}
             </span>

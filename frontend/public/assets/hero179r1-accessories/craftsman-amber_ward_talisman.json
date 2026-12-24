@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "amber_ward_talisman",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-amber_ward_talisman.webp",
+    "width": 512,
+    "height": 160,
+    "sha256": "27ce57d4d8e0f90b388a7866b24dd6ee700d63b13787dda4f84bae00ce89d4fa"
+  },
+  "parts": [
+    {
+      "id": "acc_amber_cord",
+      "parent": "torso",
+      "pivot": [
+        447,
+        410
+      ],
+      "z": 29,
+      "origin": [
+        355,
+        268
+      ],
+      "rect": [
+        5,
+        5,
+        114,
+        147
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_amber_pendant",
+      "parent": "torso",
+      "pivot": [
+        447,
+        410
+      ],
+      "z": 31,
+      "secondary": "strap",
+      "origin": [
+        432,
+        401
+      ],
+      "rect": [
+        128,
+        5,
+        48,
+        69
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

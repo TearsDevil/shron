@@ -52,6 +52,8 @@ def kit_rows():
     ("preset_f_herbalist_0", CharacterGender.FEMALE),
     ("preset_m_guardsman_0", CharacterGender.MALE),
     ("preset_m_fisherman_0", CharacterGender.MALE),
+    ("preset_f_craftsman_0", CharacterGender.FEMALE),
+    ("preset_f_leatherworker_0", CharacterGender.FEMALE),
 ])
 def test_exact_identity_and_current_slots(preset, gender):
     rows = kit_rows()
@@ -73,7 +75,8 @@ def test_exact_identity_and_current_slots(preset, gender):
     ("preset_f_scout_0", CharacterGender.MALE),
     ("preset_m_guardsman_0", CharacterGender.FEMALE),
     ("preset_m_fisherman_0", CharacterGender.FEMALE),
-    ("preset_f_craftsman_0", CharacterGender.FEMALE),
+    ("preset_f_craftsman_0", CharacterGender.MALE),
+    ("preset_f_leatherworker_0", CharacterGender.MALE),
     ("unknown", CharacterGender.MALE),
     (None, CharacterGender.FEMALE),
 ])
@@ -137,3 +140,20 @@ def test_ember_brand_actual_worn_versus_bag_or_broken(slot, category, durability
     kit = world_kit182(hero("preset_f_herbalist_0", CharacterGender.FEMALE), rows)
     assert kit["weapon"] == ({"code": "ember_brand", "condition": 50} if visible else None)
     assert rows == before
+
+
+def test_all_nine_historical_exact_identity_and_avatar_metadata():
+    path = Path(__file__).resolve().parents[2] / "game_data" / "characters_030.json"
+    rows = json.loads(path.read_text())["starter_presets"]
+    assert len(rows) == len({r["id"] for r in rows}) == len({r["portrait_url"] for r in rows}) == 9
+    assert set(r["id"] for r in rows) == __import__("app.domains.world.visual182", fromlist=["RIGS"]).RIGS
+    from app.domains.combat.appearance_120 import combat_appearance
+    for r in rows:
+        gender = CharacterGender.MALE if r["gender"] == "M" else CharacterGender.FEMALE
+        actual = hero(r["id"], gender)
+        actual.avatar_variant = 3
+        original = copy.deepcopy(actual)
+        assert combat_appearance(actual)["preset"] == r["id"]
+        assert r["avatar_url"] == r["portrait_url"]
+        assert world_kit182(actual, kit_rows())
+        assert actual == original

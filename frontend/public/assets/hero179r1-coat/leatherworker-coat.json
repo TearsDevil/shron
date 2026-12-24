@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "hide_coat",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-coat.webp",
+    "width": 1024,
+    "height": 688,
+    "sha256": "7f0764bb55848eef1e7120419c12bdc2e3efd407ec5c1758736434345ab00ca1"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "z": 47,
+      "pivot": [
+        413,
+        581
+      ],
+      "origin": [
+        242,
+        250
+      ],
+      "rect": [
+        5,
+        5,
+        314,
+        370
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_front",
+      "parent": "skirt_front",
+      "z": 35,
+      "pivot": [
+        413,
+        597
+      ],
+      "origin": [
+        334,
+        554
+      ],
+      "rect": [
+        328,
+        5,
+        158,
+        204
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "skirt_far",
+      "z": 31,
+      "pivot": [
+        503,
+        599
+      ],
+      "origin": [
+        459,
+        562
+      ],
+      "rect": [
+        495,
+        5,
+        129,
+        193
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_sleeve_far",
+      "parent": "arm_far_upper",
+      "z": 41,
+      "pivot": [
+        509,
+        332
+      ],
+      "origin": [
+        475,
+        268
+      ],
+      "rect": [
+        633,
+        5,
+        87,
+        190
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "skirt_near",
+      "z": 32,
+      "pivot": [
+        334,
+        598
+      ],
+      "origin": [
+        206,
+        564
+      ],
+      "rect": [
+        729,
+        5,
+        140,
+        190
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_sleeve_near",
+      "parent": "arm_near_upper",
+      "z": 52,
+      "pivot": [
+        293,
+        332
+      ],
+      "origin": [
+        233,
+        285
+      ],
+      "rect": [
+        878,
+        5,
+        105,
+        164
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_shoulder_lining",
+      "parent": "torso",
+      "z": 9,
+      "pivot": [
+        413,
+        581
+      ],
+      "origin": [
+        243,
+        265
+      ],
+      "rect": [
+        5,
+        384,
+        320,
+        158
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_bracer_near",
+      "parent": "arm_near_fore",
+      "z": 54,
+      "pivot": [
+        256,
+        511
+      ],
+      "origin": [
+        223,
+        534
+      ],
+      "rect": [
+        334,
+        384,
+        83,
+        149
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_bracer_far",
+      "parent": "arm_far_fore",
+      "z": 18,
+      "pivot": [
+        539,
+        510
+      ],
+      "origin": [
+        521,
+        525
+      ],
+      "rect": [
+        426,
+        384,
+        90,
+        131
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_lining",
+      "parent": "pelvis",
+      "z": 28,
+      "pivot": [
+        412,
+        708
+      ],
+      "origin": [
+        271,
+        607
+      ],
+      "rect": [
+        525,
+        384,
+        280,
+        131
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_lining",
+      "parent": "pelvis",
+      "z": 8,
+      "pivot": [
+        412,
+        708
+      ],
+      "origin": [
+        296,
+        550
+      ],
+      "rect": [
+        5,
+        551,
+        238,
+        129
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_shoulder_near",
+      "parent": "arm_near_upper",
+      "z": 58,
+      "pivot": [
+        293,
+        332
+      ],
+      "origin": [
+        243,
+        290
+      ],
+      "rect": [
+        252,
+        551,
+        111,
+        117
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_shoulder_far",
+      "parent": "arm_far_upper",
+      "z": 48,
+      "pivot": [
+        509,
+        332
+      ],
+      "origin": [
+        482,
+        270
+      ],
+      "rect": [
+        372,
+        551,
+        64,
+        95
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_shoulder_yoke_near",
+      "parent": "torso",
+      "z": 59,
+      "pivot": [
+        413,
+        581
+      ],
+      "origin": [
+        280,
+        275
+      ],
+      "rect": [
+        445,
+        551,
+        113,
+        93
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_belt",
+      "parent": "torso",
+      "z": 64,
+      "pivot": [
+        413,
+        581
+      ],
+      "origin": [
+        279,
+        586
+      ],
+      "rect": [
+        567,
+        551,
+        250,
+        38
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": [
+    "torso",
+    "shoulder_lining",
+    "skirt_near",
+    "skirt_front",
+    "skirt_far",
+    "waist_lining",
+    "hem_lining"
+  ]
+}

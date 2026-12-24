@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "ridge_wind_cloak",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-ridge_wind_cloak.webp",
+    "width": 1024,
+    "height": 880,
+    "sha256": "7d547f66279ccf5bf022ec71a9d92569b1d6b0700316045990be0ad5232bfdda"
+  },
+  "parts": [
+    {
+      "id": "acc_cloak_back",
+      "parent": "torso",
+      "z": -14,
+      "pivot": [
+        418,
+        566
+      ],
+      "origin": [
+        39,
+        226
+      ],
+      "rect": [
+        5,
+        5,
+        542,
+        497
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_hem",
+      "parent": "torso",
+      "z": -13,
+      "secondary": "cloth",
+      "pivot": [
+        226,
+        624
+      ],
+      "origin": [
+        32,
+        629
+      ],
+      "rect": [
+        5,
+        511,
+        544,
+        310
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_shouldernear",
+      "parent": "torso",
+      "z": 60,
+      "pivot": [
+        307,
+        286
+      ],
+      "origin": [
+        203,
+        230
+      ],
+      "rect": [
+        558,
+        511,
+        243,
+        212
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_shoulderfar",
+      "parent": "torso",
+      "z": 60,
+      "pivot": [
+        514,
+        297
+      ],
+      "origin": [
+        469,
+        268
+      ],
+      "rect": [
+        810,
+        511,
+        122,
+        161
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_clasp",
+      "parent": "torso",
+      "z": 63,
+      "pivot": [
+        439,
+        311
+      ],
+      "origin": [
+        395,
+        296
+      ],
+      "rect": [
+        5,
+        830,
+        101,
+        34
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

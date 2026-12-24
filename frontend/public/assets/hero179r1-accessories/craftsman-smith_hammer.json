@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "smith_hammer",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-smith_hammer.webp",
+    "width": 512,
+    "height": 160,
+    "sha256": "7c32fbd17bdc4acb46b5189e281f4666a0f11c7db26f132a625d8ea4a957c6e6"
+  },
+  "parts": [
+    {
+      "id": "acc_hammer_tool",
+      "parent": "pelvis",
+      "pivot": [
+        384,
+        624
+      ],
+      "z": 32,
+      "secondary": "strap",
+      "origin": [
+        352,
+        591
+      ],
+      "rect": [
+        5,
+        5,
+        65,
+        150
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_band",
+      "parent": "pelvis",
+      "pivot": [
+        429,
+        614
+      ],
+      "z": 30,
+      "origin": [
+        296,
+        578
+      ],
+      "rect": [
+        79,
+        5,
+        251,
+        68
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_keeper",
+      "parent": "pelvis",
+      "pivot": [
+        384,
+        624
+      ],
+      "z": 31,
+      "origin": [
+        375,
+        598
+      ],
+      "rect": [
+        339,
+        5,
+        19,
+        49
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_loop",
+      "parent": "pelvis",
+      "pivot": [
+        384,
+        624
+      ],
+      "z": 33,
+      "origin": [
+        366,
+        629
+      ],
+      "rect": [
+        367,
+        5,
+        36,
+        16
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

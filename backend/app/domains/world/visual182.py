@@ -11,7 +11,8 @@ from app.models.game import ItemCategory
 
 RIGS = frozenset({"preset_m_wanderer_0", "preset_f_scout_0",
                   "preset_m_hunter_0", "preset_f_fisher_0", "preset_f_herbalist_0",
-                  "preset_m_guardsman_0", "preset_m_fisherman_0"})
+                  "preset_m_guardsman_0", "preset_m_fisherman_0",
+                  "preset_f_craftsman_0", "preset_f_leatherworker_0"})
 WEAPONS = frozenset({"knotted_cudgel", "spiked_club", "iron_cleaver",
                      "marsh_crusher", "hunter_spear", "polearm_pike", "ember_brand"})
 HAND_TOOLS = {

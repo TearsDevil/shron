@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "amber_ward_talisman",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-amber_ward_talisman.webp",
+    "width": 512,
+    "height": 144,
+    "sha256": "3e6a174d745bafe61a487a68e79c45c7522773593131d18b7c320b95fd118f59"
+  },
+  "parts": [
+    {
+      "id": "acc_amber_cord",
+      "parent": "torso",
+      "z": 59,
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        358,
+        285
+      ],
+      "rect": [
+        5,
+        5,
+        108,
+        127
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_amber_pendant",
+      "parent": "torso",
+      "z": 62,
+      "secondary": "strap",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        395,
+        400
+      ],
+      "rect": [
+        122,
+        5,
+        48,
+        57
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}
