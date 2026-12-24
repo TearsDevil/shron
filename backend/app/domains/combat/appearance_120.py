@@ -40,7 +40,6 @@ VISUAL_ACCESSORIES179D = {
 # no mutation of equipped slots, combat loadout, durability, or item statistics.
 VISUAL_ACCESSORIES181 = {
     "smith_hammer": ("BELT", "Молот мастера", "TOOL"),
-    "bark_sign": ("NECK", "Берестяной знак", "ARMOR"),
     "amber_ward_talisman": ("NECK", "Янтарный оберег межи", "ARMOR"),
     "forest_snare": ("TRAP", "Лесной силок", "TOOL"),
 }
@@ -57,7 +56,9 @@ def visual_accessories179d(items):
     from app.models.game import ItemCategory
 
     result = []
-    known = {code: (slot, name, "ARMOR") for slot, (code, name) in VISUAL_ACCESSORIES179D.items()} | VISUAL_ACCESSORIES181
+    known = {code: (slot, name, "ARMOR") for slot, (code, name) in VISUAL_ACCESSORIES179D.items()} | VISUAL_ACCESSORIES181 | {
+        "bark_sign": ("NECK", "Берестяной знак", "ARMOR"),
+    }
     for slot in dict.fromkeys(spec[0] for spec in known.values()):
         # Count any occupied row, not only recognized accessories. Ambiguous
         # or migrated duplicate slots must not make two items appear fitted.
