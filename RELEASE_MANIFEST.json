@@ -19,7 +19,8 @@
     "ops/shron155_backfill.sql",
     "ops/shron156_coop.sql",
     "ops/shron157_battles.sql",
-    "ops/shron158_chronicle.sql"
+    "ops/shron158_chronicle.sql",
+    "ops/shron196_decision_memory.sql"
   ],
   "coop156": {
     "adventures": 30,
@@ -586,5 +587,11 @@
       "branch": "rollback/0.8.36-before-188"
     },
     "visual_acceptance_pending": true
+  },
+  "decision_memory196": {
+    "status": "draft_requires_visual_review",
+    "enable_flag": "ENABLE_DECISION_MEMORY196",
+    "default": false,
+    "base_pr": 159
   }
 }

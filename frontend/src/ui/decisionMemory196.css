@@ -1,0 +1,31 @@
+.memory196-book{color:#513520;font:15px/1.35 Georgia,serif;overflow-wrap:anywhere;min-width:0}
+.memory196-heading{display:flex;align-items:center;gap:6px;margin:0 0 7px;min-width:0}
+.memory196-heading h3{flex:1;min-width:0}
+.memory196-heading .ui096-medallion,.memory196-heading .ui096-button{min-width:44px;min-height:44px;flex-shrink:0}
+.memory196-heading .chron097-section-title::after{display:none}
+.memory196-heading .ui096-button:not(.ui096-medallion){font-size:12px;padding:4px}
+.memory196-location{border-top:1px solid #97714c9a;margin-top:8px;padding:7px 0}
+.memory196-location>h4{margin:0 0 6px;font:700 19px/1.2 Georgia,serif;color:#583b24}
+.memory196-story{margin:0 0 12px}
+.memory196-story>h5{display:flex;align-items:center;gap:7px;font:700 16px/1.2 Georgia,serif;margin:3px 0 6px;min-height:28px}
+.memory196-story>h5 img{object-fit:contain;flex-shrink:0}
+.memory196-choices{list-style:none;padding:0 0 0 3px;margin:0;border-left:2px solid #9a6f4a91}
+.memory196-choices>li{position:relative;padding:6px 5px 8px 10px;border-bottom:1px solid #9a6f4a50;margin:0 0 3px}
+.memory196-choices>li::before{content:"";width:6px;height:6px;position:absolute;left:-7px;top:11px;border:1px solid #8a653d;border-radius:50%;background:#c9a567}
+.memory196-stage,.memory196-date,.memory196-observation>small{font:600 12px/1.35 system-ui,sans-serif;color:#77522f}
+.memory196-stage{display:block}
+.memory196-choices>li>strong{display:block;margin:2px 0 4px;font-size:16px}
+.memory196-observation{margin:6px 0 0;padding:5px 0 0;border-top:1px dotted #99704588}
+.memory196-date{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.memory196-date b{font-weight:700}
+.memory196-observation p{margin:4px 0;font:15px/1.4 Georgia,serif;white-space:pre-wrap}
+.memory196-effects{margin:5px 0;display:grid;gap:3px;font:13px/1.35 system-ui,sans-serif}
+.memory196-effects>div{display:flex;gap:4px;flex-wrap:wrap;align-items:baseline;border-left:2px solid #91714a66;padding-left:4px}
+.memory196-effects dt{font-weight:700}
+.memory196-effects dd{margin:0;min-width:0;flex:1;white-space:pre-wrap}
+.memory196-unknown{color:#77522f;display:flex;align-items:baseline;gap:7px;font-style:italic;margin:9px 0}
+.memory196-unknown strong{color:#6b4828;letter-spacing:.08em}
+.memory196-access{margin:4px 0 8px;width:100%;min-height:44px}
+.memory196-revisit img{width:24px;height:24px;object-fit:contain}
+
+.memory196-unknown strong{flex:none;white-space:nowrap}

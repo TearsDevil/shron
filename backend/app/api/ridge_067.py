@@ -185,10 +185,6 @@ def view(s, items, *, char, applied=False, mode="on"):
     foe = s.get("encounter")
     encounter = ({"id": foe, "name": fight.PROFILES[foe][0]}
                  if foe in fight.PROFILES and any(row["id"] == "face" for row in allowed) else None)
-    if life153.enabled():
-        for choice in allowed:
-            if choice["id"] in {"face", "prepare_boss"}:
-                choice["label"] = life153.risk_label(choice["label"], "boss" if choice["id"] == "prepare_boss" else "elite")
     recovering = s["step"] == "paused" and survival.recovery(getattr(char, "narrative", None) or {}) > 0
     battle_view = None
     if s["battle"]:
@@ -203,7 +199,7 @@ def view(s, items, *, char, applied=False, mode="on"):
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
             "objective":ch.objective(s, allowed, recovering=recovering),
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
-            "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":allowed,
+            "suppliesPreview":packed,"choice":s["choice"],"clues":clues,"weather":hud,"choices":[{k:v for k,v in choice.items() if k in {"id","label","enabled"}} for choice in allowed],
             **({"remains155": remains} if (remains := legacy155.public(s)) else {}),
             **({"gearWarnings":gear_062.warnings(items, boss166=s.get("preparation166") is True and any(c["id"] == "prepare_boss" for c in allowed),
                                                    equipment160=settings.enable_equipment160)} if (
@@ -278,6 +274,9 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     if action in reserved:
         require(hut is not None and hut.id==char.hut_id,"Состав избы изменился")
     from_step = s["step"]
+    from app.domains.world import decision_memory196 as memory196
+    memory_step=s["step"]
+    memory_raw=dict(raw)
     receipt_context = None
     def receipt_state():
         return {**s, "bag": {LOOT[key][0]: {"name":LOOT[key][1], "qty":1}
@@ -536,6 +535,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         final_items = receipts.rows_after(db,char,await owned(db,char.id,lock=True) if action=="store_findings" else items)
         result_after = receipts.capture(char,receipt_state(),final_items)
         s[receipts.KEY] = receipts.create(s["revision"]+1, receipt_context, result_before, result_after, prose, scope="ridge")
+    if memory196.enabled() and receipt_context and s.get(receipts.KEY):
+        await memory196.receipt(db,char,scope="ridge067",location_id="ridge",location_label="Сухой Кряж",
+            story_id="ridge067",story_label="Следы к звоннице",stage_id=memory_step,decision_id=action,
+            result={**s[receipts.KEY],"changes":[*s[receipts.KEY]["changes"],*memory196.sparks_delta(memory_raw,raw)]},
+            source=s["revision"]+1,extra_effects=memory196.life_effects(s.get(life153.RECEIPT) if (s.get(life153.RECEIPT) or {}).get("id")==f"ridge:{s['revision']+1}" else None))
     s["revision"]+=1
     char.narrative={**raw,ch.KEY:s}
     await db.commit()

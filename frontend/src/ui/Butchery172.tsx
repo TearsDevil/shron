@@ -45,7 +45,7 @@ export function ButcheryPanel172({mode,data,busy,send,close,regular}:{
   </>:<>
    <p>{data.ledgerText??(data.ledger?"Ты уже прочёл уцелевшую запись. Сохрани свой вывод и передай его Бориславу.":"На столе лежит старая хозяйственная книга. Часть листов ещё можно разобрать.")}</p>
    {!data.ledger&&<GameButton tone="primary" data-floor172-action="read" disabled={busy} onClick={()=>send("floor172:read")}>Прочитать запись</GameButton>}
-   {data.ledger&&!data.decision&&choices.map(choice=><GameButton key={choice.id} tone="primary" data-floor172-action={choice.id} disabled={busy} onClick={()=>send(choice.id.startsWith("floor172:")?choice.id:"floor172:decision:"+choice.id)}>{choice.label}{choice.text&&<small>{choice.text}</small>}</GameButton>)}
+   {data.ledger&&!data.decision&&choices.map(choice=><GameButton key={choice.id} tone="primary" data-floor172-action={choice.id} disabled={busy} onClick={()=>send(choice.id.startsWith("floor172:")?choice.id:"floor172:decision:"+choice.id)}>{choice.label}</GameButton>)}
    {data.decision&&<p role="status">{data.decisionText&&<><b>{data.decisionText}.</b> </>}Решение сохранено. Вернись к Бориславу, когда будешь готов.</p>}
   </>}
   {data.note&&<p role="status" className="floor172-note">{data.note}</p>}

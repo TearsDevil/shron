@@ -69,7 +69,9 @@ try{
   for(const [i,c] of state.edge.event.choices.entries()){
    const button=choices.nth(i);assert.equal(await button.getAttribute('data-travel094-action'),c.id);
    assert.ok((await button.innerText()).includes(c.label));
-   if(c.warning)assert.ok(await button.locator('.travel164-warning').isVisible());
+   assert.ok(!('warning' in c)&&!('risk' in c)&&!('requirements' in c));
+   assert.equal(await button.locator('.travel164-warning,.travel164-risk').count(),0);
+   assert.equal(await button.getAttribute('data-adventure164-warning'),null);
    if(c.unavailable)assert.equal(await button.isDisabled(),true);
    await button.scrollIntoViewIfNeeded();
    const rect=await button.boundingBox();assert.ok(rect&&rect.height>=44&&rect.x>=-1&&rect.x+rect.width<=width+1,"action hit area outside viewport");
@@ -88,7 +90,7 @@ try{
   assert.equal(state.edge.adventure164.stage,stage);
   const option=state.edge.event.choices.find(x=>x.id.endsWith(":"+choice));assert.ok(option);
   const btn=page.locator(`[data-travel094-action="${option.id}"]`);assert.equal(await btn.isDisabled(),false);
-  if(option.warning){assert.ok(await btn.locator('.travel164-warning').isVisible());await btn.scrollIntoViewIfNeeded();await page.screenshot({path:`${proof}/${width}-warning.png`});}
+  assert.equal(await btn.locator('.travel164-warning,.travel164-risk').count(),0);
   const rev=state.revision;
   const response=page.waitForResponse(r=>r.request().method()==="POST"&&r.url().endsWith('/v030/command'));
   await btn.click();assert.ok((await response).ok());state=await get();assert.equal(state.revision,rev+1);writeCount++;

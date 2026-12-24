@@ -544,6 +544,7 @@ class HutService:
                 detail="«Озноб» уже снят. Отправляйтесь к дубовой двери на разведку Опушки.",
             )
         cfg = game_data_manager.current.onboarding.steps.step_1_stove.choices[choice]
+        stamina_before = char.stamina
         traits = dict(char.traits or {})
         traits[cfg.trait] = traits.get(cfg.trait, 0) + cfg.trait_delta
         char.traits = traits
@@ -555,6 +556,12 @@ class HutService:
             *(char.biography_log or []),
             {"ts": datetime.now(timezone.utc).isoformat(), "text": cfg.biography_entry},
         ]
+        from app.domains.world import decision_memory196 as memory196
+        await memory196.record(db, char, scope="legacy_onboarding", location_id="izba", location_label="Изба",
+            story_id="legacy_onboarding", story_label="Пробуждение", stage_id="stove", stage_label="Русская печь",
+            decision_id=choice, decision_label=cfg.text, result=cfg.biography_entry + " Озноб отступил.",
+            changes=[dict(kind="stamina", name="Силы", before=stamina_before, after=char.stamina, delta=char.stamina-stamina_before)]
+                    if stamina_before != char.stamina else [], source="legacy_onboarding:stove")
         await db.commit()
         await event_bus.publish(
             OnboardingStepCompleted(

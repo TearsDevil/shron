@@ -57,7 +57,7 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158:
+    if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
         await ready()
     await game_data_manager.reload(trigger="startup")
     if not leshy179.enabled() and settings.app_env.lower() == "production":
@@ -168,6 +168,10 @@ async def ready() -> dict[str, str]:
                     "SELECT to_regclass('public.shron_coop_battle157') IS NOT NULL AND "
                     "to_regclass('public.shron_coop_battle_actor157') IS NOT NULL")):
                 raise HTTPException(503, "Не завершена установка совместных боёв")
+            if settings.enable_decision_memory196 and not await connection.scalar(text(
+                    "SELECT to_regclass('public.shron_memory196') IS NOT NULL AND "
+                    "to_regclass('public.shron_memory_operation196') IS NOT NULL")):
+                raise HTTPException(503, "Не завершена установка Памяти решений")
             if settings.enable_chronicle158 and not await connection.scalar(text(
                     "SELECT to_regclass('public.shron_chronicle_entry158') IS NOT NULL AND "
                     "to_regclass('public.shron_chronicle_state158') IS NOT NULL AND "
@@ -219,6 +223,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
+        "decisionMemory196": settings.enable_decision_memory196,
         "coop156_adventures": len(coop_stories),
         "adventure164": adventure164.enabled(),
         "adventure164_stories": len(adventure164.catalogue()) if adventure164.enabled() else 0,

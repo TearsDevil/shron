@@ -95,11 +95,11 @@ def weather_hud(state: Mapping[str, Any], *, burdened: bool = False,
     elif state["sheltered"]:
         hint = "За камнями теплее. Ветер на тропе не стих."
     elif state["heat"] < _high_cost(wind, burdened, windproof):
-        hint = "Для открытого гребня слишком холодно. Подветренная тропа и спуск открыты."
+        hint = "На гребне мороз сковывает пальцы; за камнями снег лежит ровнее."
     elif wind == "gust":
         hint = "Порывы скрывают звук шагов, но на гребне трудно различить вешки."
     else:
-        hint = "Гребень короче; за камнями идти тише и теплее."
+        hint = "На гребне свистит ветер; за камнями тропа уходит в сторону."
     return {key: state[key] for key in ("heat", "sheltered", "visibility", "noise", "route", "pace")} | {
         "maxHeat": MAX_HEAT, "wind": wind, "windLabel": WIND_LABELS[wind], "hint": hint}
 

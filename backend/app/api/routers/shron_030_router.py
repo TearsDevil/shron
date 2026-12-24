@@ -22,7 +22,7 @@ from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut, DEFAULT_BUTCHERY_2_NAVMESH as butchery, DEFAULT_SMELTERY_3_NAVMESH as smeltery, DEFAULT_HERBALIST_4_NAVMESH as herbalist
 from app.domains.world import chronicle158, legacy155, life153, adventure164, adventure_art165
-from app.domains.world import map_presence154, visual182
+from app.domains.world import map_presence154, visual182, decision_memory196 as memory196
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
@@ -33,7 +33,7 @@ lines = json.loads((settings.game_data_dir / "dialogues.json").read_text())["dia
 origins = json.loads((settings.game_data_dir / "origins.json").read_text())["backgrounds"]
 engine.nodes["node_first_expedition_briefing"]["text"]="— Ты знаешь, что скрывается за порогом. Забери хворост и проверь засов до темноты."
 engine.nodes["node_key_riddle"]["choices"][0]["label"]="Отправлюсь за ключом."
-engine.nodes["node_key_riddle"]["text"]="— Староста вёз ключ от клети через опушку. Проверь телегу. Если там нечисть, ищи под межевым камнем."
+engine.nodes["node_key_riddle"]["text"]="— Староста вёз ключ от клети через опушку. На опушке ещё видны следы его телеги."
 engine.nodes["prologue_wake"]["narration"] = " ".join(lines[1]["lines"])
 engine.nodes["prologue_wake"]["text"] = " ".join(lines[2]["lines"])
 engine.nodes["node_stove_briefing"]["narration"] = " ".join(lines[3]["lines"])
@@ -140,6 +140,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
         if not raw.get("position") and result["room"]=="izba":
             result["position"]=[185,765]
         result["chronicleBook"] = public_chronicle(raw, result)
+        result["chronicleBook"]["memory196Enabled"]=settings.enable_decision_memory196
         residents = residents124.view(raw)
         result["chronicleBook"]["relationships"] = residents124.relationships(residents)
         if residents124.can_talk(char, raw, done=True, room=result["room"], active=result["edge"]):
@@ -159,13 +160,14 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
             result["dialogueId142"] = st.current_dialogue_node
     if st.active_stage==8 and raw.get("night_index",0)<3:
         event=night_events[raw.get("night_index",0)]
-        result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=event["choices"])
+        result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=[{"id":c["id"],"label":c["label"]} for c in event["choices"]])
         result["campaign171"] = campaign()
         return result
     if not char.customization_completed and not char.onboarding_step:
         result.update(presets=presets, origins=origins, intro=" ".join(lines[0]["lines"]))
     elif node:
-        result["dialogue"] = node
+        result["dialogue"] = {k:v for k,v in node.items() if k in {"speaker","text","narration","portrait"}} | {
+            "choices":[{"id": c["id"], "label": c["label"]} for c in node.get("choices", ())]}
     else:
         _, action, target, label = next(row for row in steps if row[0] == st.active_stage and row[1] not in st.server_flags)
         if action=="cellar_key_found" and not raw.get("key"):
@@ -187,6 +189,19 @@ async def travel_visual182(db, char, response):
     # Project actual equipped rows after the command, not into the save.
     if not response.get("edge") or not response.get("done"):
         return response
+    if memory196.enabled():
+        public_edge=response["edge"]
+        actual_edge=(char.narrative or {}).get("edge") or {}
+        event=public_edge.get("event") or {}
+        if actual_edge and event.get("id") and event.get("choices"):
+            if adventure:=public_edge.get("adventure164"):
+                story_id=adventure.get("storyId") if adventure.get("memory196") else None
+            else:
+                first=event["choices"][0]["id"]
+                identity=memory196.road_identity(actual_edge,{"title":event["title"],"eventId":event["id"]},first)
+                story_id=identity["story_id"]
+            if story_id and await memory196.known_story(db,char,story_id):
+                public_edge["memoryStory196"]=story_id
     if visual182.combat_appearance(char).get("preset") not in visual182.RIGS:
         return response
     items = (await db.scalars(select(Item).where(
@@ -283,6 +298,25 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     active = current["edge"]
     if current["done"] and (char.narrative or {}).get("arrive_at",0) > time.time():
         raise HTTPException(409,"Сначала закончи путь")
+    async def record_floor_choice(domain, title, room_label, stage):
+        # The report may reveal more than the decision screen. Never record the
+        # future report until the player has actually returned to Borislav.
+        is_choice = action.startswith(domain.KEY + ":decision:")
+        if not is_choice and action != domain.KEY + ":report":
+            return
+        option = domain.personal(char.narrative)["decision"]
+        label, report = domain.DECISIONS[option]
+        if is_choice:
+            decision_label, result = label, "Принято решение: " + label[0].lower() + label[1:] + "."
+            place, name = domain.ROOM, room_label
+        else:
+            decision_label = {"floor172":"Доложить Бориславу", "floor174":"Доложить о клейме", "floor176":"Рассказать Бориславу"}[domain.KEY]
+            result = report + getattr(domain, "REPORT_TAIL", "")
+            place, name = "izba", "Изба"
+        await memory196.record(db, char, scope=domain.KEY, location_id=place, location_label=name,
+            story_id=domain.KEY, story_label=title, stage_id="decision" if is_choice else "report",
+            stage_label=stage if is_choice else "Разговор с Бориславом", decision_id=option if is_choice else "report:"+option,
+            decision_label=decision_label, result=result, changes=[], source=f"{domain.KEY}:{body.revision}:{action}")
     floor_action=(action.startswith("floor172:") or action in {"down2","up2"})
     floor3_action=(action.startswith("floor174:") or action in {"down3","up3"})
     floor4_action=(action.startswith("floor176:") or action in {"down4","up4"})
@@ -308,6 +342,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 room=await floor176.load_room(db,char)
                 if floor176.story_action(char,action,room):
                     char.narrative={**(char.narrative or {}),"revision":body.revision+1}
+                    await record_floor_choice(floor176, "Знахарский чулан", "Знахарский чулан", "Судьба записи")
                     await db.commit()
                 return {**(await projection()),"arrived":action}
             if action in {"floor176:unlock","floor176:restore","floor176:credit","floor176:treat"}:
@@ -327,6 +362,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             room=await floor174.load_room(db,char)
             if floor174.story_action(char,action,room):
                 char.narrative={**(char.narrative or {}),"revision":body.revision+1}
+                await record_floor_choice(floor174, "Дым старого горна", "Старая плавильня", "Судьба клинка")
                 await db.commit()
             return {**(await projection()),"arrived":action}
         if action in {"floor174:unlock","floor174:restore"}:
@@ -343,6 +379,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 floor172.require(floor172.accessible(char,await floor172.load_room(db,char)),"Проход закрыт.")
             if floor172.story_action(char,action):
                 char.narrative={**(char.narrative or {}),"revision":body.revision+1}
+                await record_floor_choice(floor172, "Под половицами", "Мясницкий погреб", "Книга учёта")
                 await db.commit()
             return {**(await projection()),"arrived":action}
         if action=="floor172:unlock":
@@ -361,6 +398,13 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             char.narrative = residents124.apply(raw, action)
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
+        _, who, stage, choice = action.split(":")
+        node = residents124.catalogue[who][stage]
+        selected = next(c for c in node["choices"] if c["id"] == choice)
+        await memory196.record(db, char, scope="residents124", location_id="izba", location_label="Изба",
+            story_id=who, story_label=residents124.catalogue[who]["name"], stage_id=stage, stage_label=node["title"],
+            decision_id=choice, decision_label=selected["label"], result=selected["response"], changes=[],
+            source=f"residents124:{body.revision}:{action}")
         await db.commit()
         return await projection()
     if current["done"] and action in survival.BED_ACTIONS:
@@ -477,6 +521,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         await db.commit()
         await moved()
         return {**(await projection()),"route":route,"arrived":action}
+    memory_entry = None
     if "presets" in current:
         preset = next((p for p in presets if p["id"] == action), None)
         if not preset or not body.name.strip().isprintable() or not body.name.strip():
@@ -509,6 +554,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         choice=next((c for c in night_events[index]["choices"] if c["id"]==action),None)
         if not choice:
             raise HTTPException(409,"Событие завершено")
+        before_stamina = char.stamina
         cost=choice["stamina_cost"]
         effort=min(char.stamina,cost)
         char.stamina=min(char.max_stamina,char.stamina-effort+choice.get("stamina_restore",0))
@@ -517,9 +563,28 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.traits={**char.traits,**{k:char.traits.get(k,0)+v for k,v in choice["trait_delta"].items()}}
         st.chronicle.append({"type":"FIRST_NIGHT","label":choice["chronicle_entry"]})
         char.biography_log=[*char.biography_log,{"ts":"night_1","text":choice["chronicle_entry"]}]
+        event = night_events[index]
+        memory_entry = dict(scope="first_night", location_id="izba", location_label="Изба",
+            story_id="first_night", story_label="Первая ночь", stage_id=event["id"], stage_label=event["title"],
+            decision_id=choice["id"], decision_label=choice["label"], result=choice["chronicle_entry"],
+            changes=[dict(kind="stamina", name="Силы", before=before_stamina, after=char.stamina, delta=char.stamina-before_stamina)]
+                    if before_stamina != char.stamina else [], source=f"first_night:{body.revision}:{choice['id']}")
     elif "dialogue" in current:
-        if not engine.choose_dialogue_option(st, key, st.current_dialogue_node, action).ok:
+        node_id = st.current_dialogue_node
+        trust_before = st.elder_trust
+        selected = next((c for c in current["dialogue"]["choices"] if c["id"] == action), None)
+        if not engine.choose_dialogue_option(st, key, node_id, action).ok:
             raise HTTPException(409, "Ответ недоступен")
+        # Only the response that is now visible; do not reveal a later branch.
+        response = engine.nodes.get(st.current_dialogue_node, {}).get("text") or "Разговор завершён."
+        if selected:
+            memory_entry = dict(scope="prologue030", location_id=current["room"],
+                location_label="Изба" if current["room"] == "izba" else "Сырая клеть",
+                story_id="CHAPTER_1_LAST_HEARTH", story_label="Последний очаг", stage_id=node_id,
+                stage_label=current["title"], decision_id=selected["id"], decision_label=selected["label"],
+                result=response, changes=[dict(kind="trust", name="Доверие Борислава", before=trust_before,
+                after=st.elder_trust, delta=st.elder_trust-trust_before)] if trust_before != st.elder_trust else [],
+                source=f"prologue030:{body.revision}:{node_id}")
         if action == "confirm_stove" and st.active_stage == 1 and "first_approach142" in st.server_flags:
             # Same conditions and transition as the former second trip to the stove.
             engine.record_server_action(st, "approach:" + key, "player_moved_once")
@@ -591,6 +656,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.biography_log = [*char.biography_log, {"ts": "chapter_1", "text": "Последний очаг. Первая ночь позади."}]
         await chronicle158.record(db, "arrival", [char], f"arrival:{char.id}")
     save(char, st, body.revision + 1, pos)
+    if memory_entry:
+        await memory196.record(db, char, **memory_entry)
     await db.commit()
     if st.chapter_completed:
         await publish_resident(db, char)

@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     enable_traits169: bool = True  # only new solo kits and departures
     enable_preparation166: bool = True  # only new boss expeditions with gear160; set false to stop rollout
     enable_chronicle158: bool = False
+    enable_decision_memory196: bool = False  # enable only after private additive SQL
     enable_adventure164: bool = False
 
     database_session_pooler_host: str = ""

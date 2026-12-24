@@ -17,8 +17,6 @@
 .grave173-rail button small{display:block;color:#ecd1a3;font:11px/1.1 system-ui,sans-serif;margin:2px 0 0}
 .grave173-rail button .grave173-warning{color:#ffd3a0;font-weight:700}
 .grave173-rail button .grave173-cost{font-size:10px;white-space:nowrap;align-self:start;margin:0}
-.grave173-rail button[data-danger173=true]{border-color:#ba835b;background:linear-gradient(120deg,#563729e9,#24231bed)}
-.grave173-rail button:first-child{box-shadow:inset 0 0 0 1px #e4bb6d33}
 .grave173-clues{margin:8px 0}
 .grave173-clues div{border-bottom:1px solid #b68b4f7d;padding:5px 0}
 .grave173-clues dt{font-weight:700}

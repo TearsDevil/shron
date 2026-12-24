@@ -286,7 +286,7 @@ def present(char, edge, *, air=None):
     if edge.get("foe"):
         visible.update(enemy=edge["foe"], enemyName=r["enemy"])
         if choices122 := ambush_choices122(char, edge):
-            visible["ambushChoices"] = choices122
+            visible["ambushChoices"] = [{k:v for k,v in row.items() if k != "requirements"} for row in choices122]
     elif edge.get("encounter"):
         event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
         if event["id"] in saga.scenes:
@@ -294,10 +294,7 @@ def present(char, edge, *, air=None):
         choices = []
         for c in options(raw,edge,event):
             costs = price(c)
-            tools = [kit[i]["name"] for i in c.get("required_items", []) if i in kit]
-            needs = [f"{core.materials[k]['name']} ×{v}" for k,v in costs.items()]
-            hint = (" + ".join(tools)+" · собрать за "+", ".join(needs)) if tools else ""
-            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,risk=hint,supplies=costs,requirements=tools))
+            choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,supplies=costs))
         visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
                                 sign=event["environment_threat"],choices=choices)
     elif opened164 := adventure164.current(raw, edge, r["id"]):

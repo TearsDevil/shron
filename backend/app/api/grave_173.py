@@ -85,7 +85,9 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                 text+=ch.scene_context(char,scene)
         objective=scene.get("objective","Продолжить расследование.")
     result=dict(revision=s.get("revision",0),away=bool(s.get("away")),step=stage,title=title,text=text,
-                objective=objective,choices=ch.choices(char,s,items,draining=draining),
+                objective=objective,choices=ch.choices(char,s,items,draining=draining) if stage=="battle" else [
+                    {k:v for k,v in row.items() if k in {"id","label","enabled"}}
+                    for row in ch.choices(char,s,items,draining=draining)],
                 clues=(ch.clue_rows(s) if alternate else [{"id":key,**data["clues"][key]} for key in s.get("clues",()) if key in data["clues"]]),
                 vitals=story_vitals(char),sparks153=life153.public(raw),applied=applied,
                 complete=ch.complete(s),viewerId=str(char.id),reward=s.get("rewardText"),note=s.get("lastNote"))
@@ -392,8 +394,11 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     if action not in {"home","retreat"}:
         life153.ensure_alive(raw)
     scene=ch.active_scene(s)
+    from app.domains.world import decision_memory196 as memory196
+    memory_before=deepcopy(char.narrative or {})
     old_away=s["away"]
     old_step=s["step"]
+    prior_checkpoint=s.get("checkpoint")
     s.pop(receipts.KEY,None);s.pop("outcome",None)
     if ch.KEY in {"shrine178","leshy179"}:
         s.pop(traits169.NOTICE,None)
@@ -504,6 +509,15 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
             receipt["changes"].append(dict(kind="spark",name="Искры жизни",before=spark_before,after=spark_after,delta=spark_after-spark_before))
         s[receipts.KEY]=receipt
         char.narrative={**raw,ch.KEY:s}
+    if memory196.enabled() and receipt and (old_step!="battle" or s.get("outcome")) and action not in {"resume","home"}:
+        # Keep the actual choice, not future branches or future chapter rights.
+        memory_result={**receipt,"changes":[r for r in receipt["changes"] if r["kind"]!="spark"]+
+            memory196.sparks_delta(memory_before,raw)}
+        await memory196.receipt(db,char,scope=ch.KEY,location_id=getattr(ch,"REGION","graveyard"),
+            location_label=getattr(ch,"PLACE","Заброшенный погост"),
+            story_id=ch.KEY,story_label=getattr(ch,"TITLE","Железо погоста"),
+            stage_id=prior_checkpoint or old_step if old_step=="battle" else old_step,decision_id=action,result=memory_result,source=s["revision"],
+            extra_effects=memory196.life_effects(s.get(life153.RECEIPT) if (s.get(life153.RECEIPT) or {}).get("id")==f"{ch.KEY}:{s['revision']}" else None))
     await db.commit()
     if old_away!=s["away"]:
         await publish_resident(db,char)

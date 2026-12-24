@@ -136,6 +136,8 @@ async def follow(client, headers, state, story, seq, *, concur_last=False):
         action = action_for(story, sid, choice)
         choices = edge["event"]["choices"]
         assert len(choices) == len(stage_for(story, sid)["choices"])
+        assert all(set(c) <= {"id", "label", "stamina_cost", "unavailable"} for c in choices)
+        assert all(not c.get("unavailable") or c["unavailable"]=="Недоступно" for c in choices)
         admitted = next(c for c in choices if c["id"] == action)
         assert not admitted.get("unavailable"), (sid, choice, admitted)
         if concur_last and i == len(seq)-1:
@@ -408,7 +410,11 @@ async def test_grand_jackpot_gear_and_material_once_alternative_and_hook(test_cl
     second = next(possible_paths(story, lambda _, c: c.get("ending_id") == alternative))
     state = await follow(client, headers, state, story, second)
     journal = next(row for row in state["chronicleBook"]["adventure164"] if row["id"] == story["id"])
-    assert journal["openedEndings"] == 2 and journal["totalEndings"] == len(story["endings"])
+    assert journal["openedEndings"] == 2
+    if settings.enable_decision_memory196:
+        assert "totalEndings" not in journal
+    else:
+        assert journal["totalEndings"] == len(story["endings"])
     assert {row["id"] for row in journal["endings"]} == {target["id"], alternative}
     assert (await saved(sessions, hero))[adv.DEFER].get("echoes", {}) == {}
     if state["edge"]:

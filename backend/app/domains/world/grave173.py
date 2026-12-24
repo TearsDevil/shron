@@ -124,14 +124,6 @@ def choice_row(char,s,choice,*,boss=False):
         out["note"]=reason
     elif choice.get("hint"):
         out["note"]=choice["hint"]
-    if choice.get("action")=="fight":
-        from app.domains.world import life153
-        out["label"]=life153.risk_label(out["label"],"boss" if boss else "elite")
-        out["warning"]="Опасная схватка. Проверь оружие, щит и припасы; при поражении можно потерять искру."
-    if choice.get("warning"):
-        out["warning"]=choice["warning"]
-    elif any(effect.get("type")=="injury" for effect in choice.get("effects",())):
-        out["warning"]="Возможны ранения. Есть безопасные способы исследования."
     return out
 
 

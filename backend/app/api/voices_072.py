@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
 from app.domains.narrative import voices_072 as domain
-from app.domains.world import mire063, ridge067
+from app.domains.world import mire063, ridge067, decision_memory196 as memory196
 
 router = APIRouter(prefix="/v072/voices", include_in_schema=False)
 
@@ -54,6 +54,14 @@ async def choose_voice(body: Command, user_id: UUID = UserId, db: AsyncSession =
         raise HTTPException(409, str(exc)) from exc
     if applied:
         hero.narrative = {**raw, domain.KEY: state}
+        response = domain.view(state, available, boss_nearby=domain.gatekeeper_prepared(raw))
+        scene = next(row for row in response["scenes"] if row["id"] == body.sceneId)
+        location = "swamp_gate" if body.sceneId == "gatekeeper_warning" else raw.get("room", "izba")
+        location_name = {"swamp_gate":"Старая гать", "izba":"Изба", "cellar_1":"Сырая клеть"}.get(location, "Схрон")
+        await memory196.record(db, hero, scope="voices072", location_id=location, location_label=location_name,
+            story_id="voices072", story_label="Голоса Схрона", stage_id=body.sceneId, stage_label=scene["title"],
+            decision_id=body.choiceId, decision_label=domain.LABELS[body.choiceId], result=scene["response"],
+            changes=[], source=f"voices072:{body.operationId}")
         await db.commit()
     return {**domain.view(state, available, applied=applied, boss_nearby=domain.gatekeeper_prepared(raw)),
             "notices": domain.ridge_notices(raw) if ridge_enabled else []}

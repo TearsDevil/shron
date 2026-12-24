@@ -177,24 +177,12 @@ def present(char, edge, opened):
     choices=[]
     for c in scene["choices"]:
         row = dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0)
-        if why:=requirement(char,edge,saved,c):
-            row["unavailable"]=why
-        elif any(req.startswith("PROFESSION_") for req in c["requirements"]):
-            row["risk"]="Доступно благодаря мастерству"
-        elif any(req.startswith("EQUIP_") for req in c["requirements"]):
-            row["risk"]="Доступно благодаря снаряжению"
-        if any(e["type"]=="medicine" for e in c["effects"]):
-            row["risk"]="Расходуется лекарство"
-        warning=c.get("warning")
-        ending=next((e for e in story["endings"] if e["id"]==c.get("ending_id")),None)
-        effects=[*c["effects"], *((ending or {}).get("effects",[]))]
-        if not warning and any(e["type"]=="injury" for e in effects):
-            warning="Опасное действие: возможны ранения и поражение."
-        if warning:
-            row["warning"]=warning
+        # Requirements remain authoritative in choose, but the reason is not a hint.
+        if requirement(char,edge,saved,c):
+            row["unavailable"]="Недоступно"
         choices.append(row)
     from app.domains.world import adventure_art165
-    meta=dict(title=story["title"],stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"])
+    meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"])
     if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",())):
         meta["art165"]=illustration
     return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=scene["text"],
@@ -208,10 +196,11 @@ def open_scene(char, raw, edge, region, action):
     now=int(time.time())
     rows=raw.setdefault(STATE,{})
     saved=rows.setdefault(story["id"],{"firstSeenAt":now,"endings":[]})
+    repeat=bool(saved.get("lastDecisions") or saved.get("decisions"))
     if not saved.get("stage"):
         saved.update(stage=story["start_scene"],flags=[],decisions=[])
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
-    edge.update({SCENE:{"id":story["id"],"stage":saved["stage"]},"sideUsed164":True,"notice":""})
+    edge.update({SCENE:{"id":story["id"],"stage":saved["stage"],"memory196":repeat and settings.enable_decision_memory196},"sideUsed164":True,"notice":""})
 
 
 def _worn(items):
@@ -432,7 +421,7 @@ async def choose(db,char,raw,edge,region,action,items):
     saved["flags"]=sorted(set(saved.get("flags",())) | set(choice["set_flags"]))
     now=int(time.time())
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
-    saved.setdefault("decisions",[]).append({"stage":scene["title"],"choice":choice["label"],"result":choice["result_text"]})
+    saved.setdefault("decisions",[]).append({"stage":scene["title"],"stageId":scene["id"],"choiceId":choice["id"],"choice":choice["label"],"result":choice["result_text"]})
     prose=[part for part in (delayed,choice["result_text"],*effect_notes) if part]
     ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
     if ending:
@@ -501,5 +490,5 @@ def chronicle(raw):
                            firstSeenAt=progress_data["firstSeenAt"],lastSeenAt=progress_data.get("lastSeenAt"),
                            decisions=progress_data.get("decisions") if progress_data.get("stage") else progress_data.get("lastDecisions",[]),
                            ending={"id":ending["id"],"title":ending["title"],"text":ending["chronicle_text"]} if ending else None,
-                           endings=known,openedEndings=len(known),totalEndings=len(story["endings"])))
+                           endings=known,openedEndings=len(known),**({} if settings.enable_decision_memory196 else {"totalEndings":len(story["endings"])})))
     return sorted(result,key=lambda r:r["lastSeenAt"] or r["firstSeenAt"], reverse=True)

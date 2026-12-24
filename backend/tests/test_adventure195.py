@@ -22,7 +22,7 @@ async def test_every_new_ending(test_client, story, ending):
     path = next(possible_paths(story, lambda _, c: c['ending_id'] == ending['id']))
     initial_hp = state['edge']['hp']
     if ending['outcome_type'] == 'fatal':
-        # Fatal options expose warnings before command, never the ending id.
+        # Catalogued warnings remain private, and follow() checks no spoilers before the command.
         assert path[-1][1].get('warning')
     state = await follow(client, headers, state, story, path, concur_last=True)
     raw = await saved(sessions, hero)

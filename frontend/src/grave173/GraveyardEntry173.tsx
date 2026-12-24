@@ -305,10 +305,9 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  }
  if(!state)return <main className="grave173 grave173-loading" aria-label={chapterTitle}><p role={error?"alert":"status"}>{error||(leshy?"Сверяем следы хозяина леса…":shrine?"Сверяем записи у Капища…":starosta?"Сверяем следы старосты…":memory?"Сверяем записи о памяти…":"Сверяем записи у погоста…")}</p>{error&&<button onClick={()=>void refresh()}>Сверить с сервером</button>}{!forced&&<button onClick={onClose}>В избу</button>}</main>;
  const choiceButtons=(mismatch?[]:state.choices??[]).filter(c=>c.id!=="home").map(c=><button type="button" key={c.id}
-  className="grave173-choice" data-grave173-action={c.id} data-memory175-action={memory?c.id:undefined} data-starosta177-action={starosta?c.id:undefined} data-shrine178-action={shrine?c.id:undefined} data-leshy179-action={leshy?c.id:undefined} data-danger173={!!c.warning||undefined} disabled={blocked||c.enabled===false}
+  className="grave173-choice" data-grave173-action={c.id} data-memory175-action={memory?c.id:undefined} data-starosta177-action={starosta?c.id:undefined} data-shrine178-action={shrine?c.id:undefined} data-leshy179-action={leshy?c.id:undefined} disabled={blocked||c.enabled===false}
   onClick={()=>void send(c.id)}>
-   <ArtTrailIcon name={travelVerb(c.id,c.label)}/><span><b>{c.label}</b>{c.note&&<small>{c.note}</small>}{c.warning&&<small className="grave173-warning">{c.warning}</small>}</span>
-   {c.cost!=null&&c.cost>0&&<small className="grave173-cost">{c.cost} сил</small>}
+   <ArtTrailIcon name={travelVerb(c.id,c.label)}/><span><b>{c.label}</b>{c.enabled===false&&<small>Недоступно</small>}</span>
  </button>);
  const home=state.choices.find(c=>c.id==="home");
  const leave=home?<button type="button" className="story095-medal story095-exit" data-grave173-action="home" data-memory175-action={memory?"home":undefined} data-starosta177-action={starosta?"home":undefined} data-shrine178-action={shrine?"home":undefined} data-leshy179-action={leshy?"home":undefined} aria-label={home.label} title={home.label} disabled={blocked||home.enabled===false} onClick={()=>void send("home")}><ArtTrailIcon name="home"/></button>:

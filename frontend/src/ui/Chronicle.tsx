@@ -14,6 +14,8 @@ import "../styles/chronicle101.css";
 import {takeCampaign171} from "./campaignIntent171";
 import {CampaignBook171} from "./Campaign171";
 import {Adventure164Chronicle} from "./Adventure164Chronicle";
+import {DecisionMemory196} from "./DecisionMemory196";
+import {takeMemory196} from "./memoryIntent196";
 import {takeBestiaryLink} from "./bestiary084Link";
 const Bestiary084=lazy(()=>import("./Bestiary084"));
 
@@ -84,7 +86,7 @@ const bookmarks=[
  ["records","Записи","Записи","craft"],["fate","Нити","Нити судьбы","spark"],["finished","Итоги","Завершённые истории","watch"],
 ] as const;
 const tools=[["traits","Характер","spark"],["recipes","Чертежи","craft"],["bestiary","Бестиарий","watch"]] as const;
-type Page=typeof bookmarks[number][0]|typeof tools[number][0];
+type Page=typeof bookmarks[number][0]|typeof tools[number][0]|"memory";
 const marks={
  hearth:{title:"Последний очаг",mark:"I",art:"/assets/01_izba_day.jpg",open:"Начало истории у очага.",done:"Первая ночь пережита."},
  mire:{title:"Гнилая Топь",mark:"II",art:"/assets/042/bg_rotting_marsh.webp",open:"Расследование на старой гати.",done:"История старой гати завершена."},
@@ -139,12 +141,15 @@ export function ChronicleBookModal(){
  const facts=useChronicle097(me?.id);
  const [chapter,setChapter]=useState<Page>("goal");
  const previous=useRef<Page>("goal");
+ const [memoryStory,setMemoryStory]=useState<string>();
  const [enemy,chooseEnemy]=useState<string|null>();
  useEffect(()=>{
+  const memory=takeMemory196(me?.id);
   const campaign=takeCampaign171(me?.id);
   const records=takeRecords141(me?.id);
   const linked=takeBestiaryLink();
-  if(campaign)setChapter("goal");
+  if(memory){setMemoryStory(memory);setChapter("memory");}
+  else if(campaign)setChapter("goal");
   else if(linked!==undefined){chooseEnemy(linked);setChapter("bestiary");}
   else if(records)setChapter("records");
  },[me?.id]);
@@ -166,7 +171,7 @@ export function ChronicleBookModal(){
   me.onboarding_step<5?["Продолжить обучение","Вернись к текущему поручению в избе.","hearth"]:
     ["Цель уточняется","Летопись получает сведения о текущем пути.","hearth"];
  const cover=actual==="forest"?"/assets/042/bg_forest_camp.webp":marks[chapterId as keyof typeof marks]?.art??marks.hearth.art;
- const pageName=bookmarks.find(([id])=>id===chapter)?.[2]??tools.find(([id])=>id===chapter)?.[1]??"Летопись";
+ const pageName=chapter==="memory"?"Память решений":bookmarks.find(([id])=>id===chapter)?.[2]??tools.find(([id])=>id===chapter)?.[1]??"Летопись";
  const count=entries.length;
  const feedback=document.querySelector<HTMLMetaElement>('meta[name="shron-feedback"]')?.content;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
@@ -183,7 +188,7 @@ export function ChronicleBookModal(){
    <GameButton className="chron097-action chron158-personal-link" data-chron158-open
     icon={<img src="/assets/058/hearth.png" alt=""/>} onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Летопись общины</GameButton>
    <nav className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
-    {bookmarks.map(([id,label,full,icon])=><GameButton key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter}
+    {bookmarks.map(([id,label,full,icon])=><GameButton key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter||(chapter==="memory"&&id==="records")}
       onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</GameButton>)}
    </nav>
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
@@ -215,7 +220,9 @@ export function ChronicleBookModal(){
       </section>
     </>:chapter==="chapters"?<>
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
-    </>:chapter==="records"?<>
+    </>:chapter==="memory"?token&&<DecisionMemory196 key={me.id+"-"+(memoryStory??"all")} token={token} story={memoryStory}
+      back={()=>{setMemoryStory(undefined);turn("records");}} all={()=>setMemoryStory(undefined)}/>:chapter==="records"?<>
+      {facts?.projection.memory196Enabled&&<GameButton className="memory196-access" data-memory196-open icon={<Sigil kind="story"/>} onClick={()=>{setMemoryStory(undefined);turn("memory");}}>Память решений</GameButton>}
       {!!facts?.projection.adventure164?.length&&<Adventure164Chronicle records={facts.projection.adventure164}/>}
       {facts?.projection.chapter145&&<details className="chron097-latest-fate" data-mire145-chronicle>
         <summary>Тайны Гнилой Топи</summary>
