@@ -38,6 +38,7 @@ import type {Grave173,GraveBattle173} from "./api";
 import "../ridge067/ridge.css";
 import "../combat061/combat.css";
 import "./grave173.css";
+import {runeArt193} from "./runeArt193";
 
 const LeshyActor179=lazy(()=>import("../combat061/LeshyActor179"));
 
@@ -191,6 +192,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const current=inquiry&&state?.currentRoom&&Object.hasOwn(memoryRooms,state.currentRoom)?state.currentRoom as keyof typeof memoryRooms:undefined;
  const mismatch=inquiry&&state&&!outside&&location&&location!=="field"&&current&&current!==location;
  const here=inquiry?(outside?(shrineArea?{name:field,art:background}:memoryRooms.field):memoryRooms[current??location??"izba"]):undefined;
+ const runeArt=state&&rune?runeArt193(state):undefined;
  const shrineArt=shrineArea&&outside&&typeof state?.art==="string"&&/^\/assets\/[\w./-]+\.(?:webp|jpg|jpeg|png)$/i.test(state.art)&&!state.art.includes("..")?state.art:undefined;
  const sceneProp=inquiry&&!mismatch&&location==="cellar_1"?(starosta?{src:"/assets/0.3.0/objects/door_open.png",alt:"Старый затвор"}:{src:"/assets/056/workbench.png",alt:"Верстак"}):
    inquiry&&!mismatch&&location==="butchery_2"?{src:"/assets/041/book.webp",alt:"Книга"}:
@@ -277,7 +279,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const fallbackPreset=identity.preset&&presets.includes(identity.preset)?identity.preset:presets[0];
   return <main className="grave173" data-grave173-step="battle" data-memory175-step={memory?"battle":undefined} data-starosta177-step={starosta?"battle":undefined} data-shrine178-step={shrine?"battle":undefined} data-leshy179-step={leshy?"battle":undefined} data-combat={true} data-leshy-visual={leshy?(artText?"text":artLoading?"loading":leshyPainted?"painted":"disabled"):undefined} aria-busy={busy||artLoading}>
    <Battle098 backdrop={<div className="grave173-world">
-    <img className="grave173-background" src={contentAsset147(shrineArt??background)} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
+    <img className="grave173-background" src={contentAsset147(shrineArt??background)} alt="" decoding="async" onError={e=>{if((shrineArt||runeArt)&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
     <div className={leshy?"leshy179-fighters":"grave173-fighters"} data-foe-loading={artLoading||undefined}>
     {leshy?(leshyArt179&&<Suspense fallback={null}><LeshyActor179 key={artAttempt} cue={leshyCue?.revision===state.revision?leshyCue:undefined} intent={battle.enemy.intent.id} fallen={battle.enemy.hp===0} onReady={markLeshyPainted} onAnimationReady={markBossAnimated} onFailed={()=>setArtFallback(true)} onImpact={onLeshyImpact}/></Suspense>)
       :<RidgeTerrain step="battle" enemy={battle.enemy} wolfCue={cue?.revision===state.revision?cue:undefined} wolfFallen={battle.enemy.hp===0}/>}
@@ -315,22 +317,24 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const leave=home?<button type="button" className="story095-medal story095-exit" data-grave173-action="home" data-memory175-action={memory?"home":undefined} data-starosta177-action={starosta?"home":undefined} data-shrine178-action={shrine?"home":undefined} data-leshy179-action={leshy?"home":undefined} aria-label={home.label} title={home.label} disabled={blocked||home.enabled===false} onClick={()=>void send("home")}><ArtTrailIcon name="home"/></button>:
   !state.away?<button type="button" className="story095-medal story095-exit" aria-label={inquiry?"Вернуться к пути":"В избу"} title={inquiry?"Вернуться к пути":"В избу"} disabled={busy} onClick={onClose}><ArtTrailIcon name="back"/></button>:undefined;
  const clues=state.clues??[];
+ const runeComplete=rune&&state.step==="complete";
+ const showReceipt=!runeComplete&&state.decisionResult163;
  const shrineSites=shrine?state.sites??[]:[];
  const sitesVisited=shrineSites.filter(site=>site.visited).length;
  return <main className="grave173 story-travel094" data-art095="trail" data-chapter094="trail" data-grave173-step={state.step} data-rune193-step={rune?state.step:undefined} data-memory175-step={memory?state.step:undefined} data-starosta177-step={starosta?state.step:undefined} data-shrine178-step={shrine?state.step:undefined} data-leshy179-step={leshy?state.step:undefined} data-memory175-room={memory?(current??location):undefined} data-starosta177-room={starosta?(current??location):undefined} data-shrine178-room={shrine?(current??location):undefined} data-leshy179-room={leshy?(current??location):undefined} data-combat={false} aria-label={chapterTitle} aria-busy={busy}>
-  <img className="grave173-background" src={contentAsset147((rune&&state.away?background:undefined)??shrineArt??here?.art??(state.away?background:"/assets/052/day.jpg"))} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
+  <img className="grave173-background" src={runeArt??contentAsset147((rune&&state.away?background:undefined)??shrineArt??here?.art??(state.away?background:"/assets/052/day.jpg"))} alt="" decoding="async" onError={e=>{if((shrineArt||runeArt)&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
   <StoryScene095 region={state.away&&(starosta||shrineArea||rune)?field:here?.name??(state.away?"Погост":"Изба")} title={mismatch?"Путь продолжается":state.title}
    description={mismatch?"Продолжи расследование: "+memoryRooms[location!].name+". Спустись или поднимись обычным путём к следующей золотой цели.":state.text}
    scene={inquiry&&!mismatch&&location==="izba"&&!(shrineArea?["depart","complete","paused"]:starosta?["s08","complete"]:["s07","complete"]).includes(state.step)?<img className="memory175-elder" alt={rune&&state.speaker==="velta"?"Вельта":"Борислав"} src={contentAsset147(rune&&state.speaker==="velta"?"/assets/0.3.0/portraits/portrait_f_craftsman.png":"/assets/0.3.0/portraits/portrait_elder_borislav.png")} decoding="async"/>:sceneProp?<img className="memory175-elder memory175-room-prop" alt={sceneProp.alt} src={contentAsset147(sceneProp.src)} decoding="async"/>:shrine&&state.step==="hub"&&shrineSites.length>0?<span className="shrine178-site-meter" data-shrine178-site-progress aria-label={"Осмотрено участков "+sitesVisited+" из "+shrineSites.length}>Осмотрено {sitesVisited}/{shrineSites.length}</span>:undefined}
-   note={!state.decisionResult163&&!state.outcome?state.note??state.blocked:undefined} vitals={state.vitals} campaign={state.campaign171}
+   note={runeComplete?state.objective:!state.decisionResult163&&!state.outcome?state.note??state.blocked:undefined} vitals={state.vitals} campaign={state.campaign171}
    pressure={error&&<div className="story095-sync"><span role="alert">{error}</span> <button disabled={busy} onClick={()=>void refresh()}>Сверить</button></div>}
    outcome={<>{state.outcome&&<BattleReceipt153 compact region="edge" receipt={state.outcome} life={state.lifeOutcome153}
        objective={state.objective} note={state.note} adviceKey={chapterKey+":"+state.revision} adviceVitals={state.vitals}/>}
-     {state.decisionResult163&&<DecisionResult163 result={state.decisionResult163} hideArt/>}</>}
+     {showReceipt&&<DecisionResult163 result={showReceipt} hideArt/>}</>}
    actions={<div className="grave173-rail">{mismatch?<button type="button" className="grave173-choice" data-memory175-transit={memory||undefined} data-starosta177-transit={starosta||undefined} onClick={onClose} disabled={busy}><ArtTrailIcon name="road"/><span><b>К следующей цели</b><small>{memoryRooms[location!].name}</small></span></button>:<>{choiceButtons}{leshy&&state.step==="challenge"&&<div className="leshy179-invite"><DuoInvite157 disabled={busy||!!error||modal!=="NONE"}/></div>}</>}</div>} exit={leave}
    remains={state.remains155&&<JourneyRemains155Chapter terrain="forest" data={state.remains155} revision={state.revision} busy={blocked} send={action=>void send(action)}/>}
    pockets={[
-    {id:"read",label:"Прочитать всё",content:<><h3>{mismatch?"Путь продолжается":state.title}</h3>{!mismatch&&<p>{state.text}</p>}{state.note&&<p>{state.note}</p>}{state.knowledge&&<p>{state.knowledge}</p>}
+    {id:"read",label:"Прочитать всё",content:<><h3>{mismatch?"Путь продолжается":state.title}</h3>{!mismatch&&<p>{state.text}</p>}{!runeComplete&&state.note&&<p>{state.note}</p>}{state.knowledge&&<p>{state.knowledge}</p>}
       {state.objective&&<p><b>Дальше:</b> {state.objective}</p>}
       {state.blocked&&<p role="status">{state.blocked}</p>}
       {state.gearWarnings&&<GearWarning160 warnings={state.gearWarnings} onPrepare={!state.away?openGearPrep160:undefined} disabled={blocked}/>}

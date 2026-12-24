@@ -71,3 +71,17 @@
 .grave173[data-leshy179-step] .grave173-rail button{grid-template-columns:20px minmax(0,1fr);padding:5px 7px;white-space:normal;box-shadow:none}
 .grave173[data-leshy179-step] .grave173-rail button span,.grave173[data-leshy179-step] .grave173-rail button b,.grave173[data-leshy179-step] .grave173-rail button small{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .grave173 .leshy179-invite{min-width:0;grid-column:1/-1}
+
+/* IX: keep the previous outcome, current words and choices in one bounded
+   dock. The complete ending is short and never repeats its previous receipt. */
+.grave173[data-rune193-step] .grave173-rail{grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible}
+.grave173[data-rune193-step] .grave173-rail button{grid-template-columns:20px minmax(0,1fr);white-space:normal;overflow-wrap:anywhere;box-shadow:none;min-height:44px}
+.grave173[data-rune193-step] .story095-dock{max-height:68dvh;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+.grave173[data-rune193-step] .decision163-scroll{max-height:clamp(60px,15dvh,125px);scrollbar-width:thin}
+.grave173[data-rune193-step] .story095-rail{align-items:end}
+.grave173[data-rune193-step="complete"] .story095-caption p{display:block;max-height:none;overflow:visible}
+.grave173[data-rune193-step="complete"] .story095-caption .story095-note{display:block;max-height:none;overflow:visible;font-size:13px;line-height:1.25}
+@media(max-height:620px){
+ .grave173[data-rune193-step] .story095-dock{max-height:72dvh}
+ .grave173[data-rune193-step] .story095-caption p{-webkit-line-clamp:3;line-height:1.24}
+}

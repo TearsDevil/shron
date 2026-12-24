@@ -12,7 +12,7 @@ REGION = "REG_045_ROOT_RIFT"
 PLACE = "Разлом под корнями"
 TITLE = "Ключ без замка"
 ADMISSION = "Сначала лично заверши испытание Лешего и получи право исследования ключа."
-COMPLETION = "Расследование завершено. Сохранено личное свидетельство для будущего открытия; физический пятый ярус остаётся закрытым."
+COMPLETION = "Отметка пригодится для одного будущего открытия. Дверь пока запечатана; ключи и трофеи остались при тебе."
 ROOMS = {"izba": ("Изба · Борислав", "elder")}
 
 def enabled():
@@ -130,8 +130,8 @@ def key_observation(items):
 
 def key_status(s,items):
     counts=key_observation(items)
-    label="Личные ключи: обычный ресурс "+str(counts["RESOURCE"])+", сюжетный "+str(counts["QUEST"])+"."
-    return label+" Любой старый ключ сохраняется. Поверка даёт одноразовое личное свидетельство для будущего открытия даже без ключа и трофеев; сейчас ничего не списывается."
+    label="Ключей при тебе: обычных — "+str(counts["RESOURCE"])+", сюжетных — "+str(counts["QUEST"])+"."
+    return label+" Старые ключи и трофеи останутся при тебе. Даже с пустыми руками можно проверить знак: твой собственный оттиск пригодится один раз у нижней двери."
 
 
 def clue_rows(s):
@@ -163,7 +163,7 @@ def chapter_goal(raw,s):
         action="Подготовиться и вернуться в Разлом под корнями"
     go_field=loc=="field" or step=="paused" or any(c.get("action")=="depart" for c in scene.get("choices",()))
     return dict(id=KEY+"_"+step,where=PLACE if go_field else ROOMS["izba"][0],action=action,
-                why="Сверь свидетельства о Рунном ключе и найди личное основание для будущего открытия.",
+                why="Узнай, что означает знак Рунного ключа и почему он ведёт к нижнему ярусу.",
                 kind=KEY,mapId=REGION if go_field else "shelter",
                 **({"room":"izba","target":"elder"} if loc=="izba" else {}))
 

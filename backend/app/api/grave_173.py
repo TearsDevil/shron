@@ -414,9 +414,12 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     elif s["step"]=="battle":
         notes.append(await battle_step(db,char,raw,s,items,action,chapter=ch))
     elif action=="resume" and s["step"]=="paused":
+        rested_hp,rested_stamina=char.hp,char.stamina
         depart(char,raw,s,items)
         s["step"]=s.pop("checkpoint")
         notes.append("Ты вернулся к отмеченному месту. Записи остались при тебе.")
+        if ch.KEY=="rune193" and (char.hp>rested_hp or char.stamina>rested_stamina):
+            notes.append("Отдых у очага помог восстановиться перед возвращением.")
     elif action=="home":
         require(s["away"],"Ты уже у очага.")
         await pause_at_home(db,char,raw,s,checkpoint=s["step"])
@@ -454,7 +457,10 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
             if alternate and kind=="avoid":
                 s["encounterResolved"]=True
             if kind=="depart":
+                rested_hp,rested_stamina=char.hp,char.stamina
                 depart(char,raw,s,items)
+                if ch.KEY=="rune193" and (char.hp>rested_hp or char.stamina>rested_stamina):
+                    notes.append("Пока ты разбирал записи у очага, успел отдохнуть перед дорогой.")
             if kind=="home":
                 require(s["away"],"Ты уже у очага.")
                 await pause_at_home(db,char,raw,s,checkpoint=scene["id"])

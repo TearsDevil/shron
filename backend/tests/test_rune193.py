@@ -113,3 +113,50 @@ async def test_native_inquiry_replay_no_inventory_or_room_mutation(pg,monkeypatc
         house=await db.get(Hut,hut)
         assert house.shared_storage==before_house
         assert [(r.room_code,r.is_unlocked,r.unlock_progress,r.stations) for r in (await db.scalars(floors(db))).all()]==before_rooms
+
+@pytest.mark.parametrize("elapsed,expected",[(0,(84,6)),(30,(85,9)),(940,(100,100))])
+@pytest.mark.asyncio
+async def test_rune_departure_only_normal_hearth_recovery(pg,monkeypatch,elapsed,expected):
+    import time
+    from types import SimpleNamespace
+    from app.api import grave_173
+    c,ss=pg
+    for name in ("enable_shrine178","enable_leshy179","enable_leshy179_art_ready","enable_rune193"):
+        monkeypatch.setattr(settings,name,True)
+    _,rows=await floor2_fixture(c,ss,("ridge",),opened=True,partial=True)
+    cid,h=rows[0]
+    now=int(time.time())
+    monkeypatch.setattr(grave_173,"time",SimpleNamespace(time=lambda:now))
+    async with ss() as db:
+        char=await db.get(Character,cid)
+        char.hp,char.stamina=84,6
+        char.max_hp,char.max_stamina=100,100
+        char.narrative={**char.narrative,"leshy179":prior("witness"),
+                        "rest":now-elapsed,"rest_s":0,"rest_h":0}
+        await db.commit()
+    async def get():
+        r=await c.get(PATH,headers=h)
+        assert r.status_code==200,r.text
+        return r.json()
+    async def act(s,action):
+        r=await c.post(PATH+"/command",headers=h,json={"revision":s["revision"],"action":action})
+        assert r.status_code==200,r.text
+        return r.json()
+    s=await get()
+    for action in ("testimony","compare"):
+        s=await act(s,action)
+    assert (s["vitals"]["hp"],s["vitals"]["stamina"])==(84,6)
+    depart_state=s
+    s=await act(s,"depart")
+    assert (s["vitals"]["hp"],s["vitals"]["stamina"])==expected
+    assert ("успел отдохнуть" in s["note"])==bool(elapsed)
+    assert (s["decisionResult163"]["changes"]!=[])==bool(elapsed)
+    # A duplicate departure or a read while away must not grant rest again,
+    # including after an arbitrary additional elapsed period.
+    now+=1000
+    replay=await act(depart_state,"depart")
+    for state in (replay,await get(),await act(s,"trace")):
+        assert (state["vitals"]["hp"],state["vitals"]["stamina"])==expected
+    async with ss() as db:
+        char=await db.get(Character,cid)
+        assert char.hp==expected[0] and char.stamina==expected[1]

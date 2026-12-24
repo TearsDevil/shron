@@ -80,3 +80,4 @@ jobs:
       - name: Frontend typecheck and build
         run: |
           (cd frontend && npm ci && npx tsc --noEmit && npm run build)
+          node qa/rune193_art.test.mjs
