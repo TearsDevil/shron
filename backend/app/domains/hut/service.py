@@ -97,12 +97,12 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "genetics": genetics,
     }
 PUBLIC_APPEARANCE_FIELDS = frozenset({"customized", "preset", "hairstyle", "clothing", "headgear"})
-PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2", "smeltery_3", "herbalist_4"})
+PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2", "smeltery_3", "herbalist_4", "sanctum_5"})
 
 
 def resident_location(char: Character) -> tuple[str, bool, bool]:
     """Project the current shared-room presence; no coordinates outside the hut."""
-    from app.domains.world import floor172, floor174, floor176, hunt087, mire063, ridge067
+    from app.domains.world import floor172, floor174, floor176, floor194, hunt087, mire063, ridge067
 
     raw = char.narrative or {}
     shared = bool(raw.get("resident")) or char.onboarding_step >= 5
@@ -111,6 +111,8 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
         domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175, starosta177, shrine178, leshy179,rune193)
     )
     room = raw.get("room") or char.room_location
+    if room==floor194.ROOM and (not floor194.enabled() or not floor194.entitlement(raw)):
+        room=floor176.ROOM
     if room==floor176.ROOM and (not floor176.enabled() or not floor176.entitlement(raw)):
         room=floor174.ROOM if floor174.enabled() and floor174.entitlement(raw) else floor172.ROOM
     if room==floor174.ROOM and (not floor174.enabled() or not floor174.entitlement(raw)):
@@ -187,6 +189,10 @@ def serialize_character_public(
         from app.domains.world.navigation_030 import DEFAULT_SMELTERY_3_NAVMESH as room3
         if not room3.is_point_walkable((x*540,y*960)):
             sx,sy=room3.waypoints["wp_stairs"];x,y=sx/540,sy/960
+    if room == "sanctum_5":
+        from app.domains.world.navigation_030 import DEFAULT_SANCTUM_5_NAVMESH as room5
+        if not room5.is_point_walkable((x*540,y*960)):
+            sx,sy=room5.waypoints["wp_stairs"];x,y=sx/540,sy/960
     if room == "herbalist_4":
         from app.domains.world.navigation_030 import DEFAULT_HERBALIST_4_NAVMESH as room4
         if not room4.is_point_walkable((x*540,y*960)):
@@ -467,7 +473,7 @@ class HutService:
         from app.domains.hut.stores import allowance, bulk_deposit_totals
         from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
         from app.domains.hut import needs170
-        from app.domains.world import floor172, floor174, floor176, ore174
+        from app.domains.world import floor172, floor174, floor176, floor194, ore174
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
@@ -486,6 +492,7 @@ class HutService:
                 "floor172_enabled":floor172.enabled(),
                 "floor174_enabled":floor174.enabled(),
                 "floor176_enabled":floor176.enabled(),
+                "floor194_enabled":floor194.enabled(),
                 "next_floor":next((f for f in floors if f["id"] not in {r.room_code for r in rooms if r.is_unlocked}),None),
                 "door_hp": hut.door_hp,
                 "door_max_hp": hut.door_max_hp,

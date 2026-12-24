@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     enable_gear160: bool = False
     enable_peddler168: bool = True
     enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
+    enable_floor194: bool = False  # physical F5 default off
+    enable_floor194_charge: bool = False  # isolated policy experiment only
     enable_floor176: bool = True  # false evacuates from fourth floor without losing shared payment
     enable_rune193: bool = False  # IX candidate opt-in, safe drain on disable
     enable_leshy179: bool = False  # Docker 0.8.29 opts in; operator false safely evacuates

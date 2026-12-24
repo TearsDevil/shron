@@ -298,12 +298,26 @@ DEFAULT_HERBALIST_4_NAVMESH = RoomNavMesh(
         [(350,732),(473,732),(472,767),(450,788),(365,783)],
         [(51,778),(174,778),(181,801),(152,820),(75,816)],
         [(388,824),(475,823),(477,860),(446,877),(390,860)],
+        # The closed seal occupies a flush stair tread. Its physical opening
+        # is at the extreme southwest edge, outside the traversal line.
     ],
     waypoints={"wp_stairs":(337,654),"wp_shelf":(218,704),"wp_ledger":(301,681),
-               "wp_healer":(327,767),"wp_cauldron":(206,807),"wp_chest":(357,879),"wp_center":(280,852)},
+               "wp_healer":(327,767),"wp_cauldron":(206,807),"wp_chest":(357,879),"wp_center":(280,852),"wp_lower_hatch194":(185,875)},
     edges=[("wp_stairs","wp_shelf"),("wp_stairs","wp_ledger"),("wp_shelf","wp_ledger"),
            ("wp_shelf","wp_cauldron"),("wp_ledger","wp_healer"),("wp_healer","wp_center"),
-           ("wp_cauldron","wp_center"),("wp_center","wp_chest")],
+           ("wp_cauldron","wp_center"),("wp_center","wp_chest"),("wp_center","wp_lower_hatch194"),("wp_cauldron","wp_lower_hatch194")],
+)
+
+DEFAULT_SANCTUM_5_NAVMESH = RoomNavMesh(
+    room_id="sanctum_5",
+    # Near floor, platform and side arch; exclude the sealed far passage.
+    walkable_polygon=[(115,643),(215,644),(250,621),(452,621),(468,706),(468,800),(503,921),(45,921),(36,824),(81,746),(105,696)],
+    obstacles=[[(350,687),(452,687),(452,718),(350,718)]],
+    waypoints={"wp_stairs":(150,669),"wp_altar":(329,729),"wp_center":(280,792),
+               "wp_left":(155,771),"wp_right":(417,781),"wp_south":(275,876),"wp_upper":(285,652)},
+    edges=[("wp_stairs","wp_left"),("wp_stairs","wp_upper"),("wp_upper","wp_altar"),
+           ("wp_left","wp_center"),("wp_center","wp_altar"),("wp_center","wp_right"),
+           ("wp_center","wp_south"),("wp_right","wp_south")],
 )
 
 FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
@@ -315,6 +329,8 @@ FLOOR_TRANSITIONS: dict[tuple[str, str], FloorTransition] = {
     ("smeltery_3", "butchery_2"): FloorTransition("smeltery_3", "butchery_2", 2, "smeltery3_stairs_up", (365.,648.)),
     ("smeltery_3", "herbalist_4"): FloorTransition("smeltery_3", "herbalist_4", 4, "lower_hatch176", (325.,835.)),
     ("herbalist_4", "smeltery_3"): FloorTransition("herbalist_4", "smeltery_3", 3, "herbalist4_stairs_up", (337.,654.)),
+    ("herbalist_4","sanctum_5"): FloorTransition("herbalist_4","sanctum_5",5,"lower_hatch194",(185,875)),
+    ("sanctum_5","herbalist_4"): FloorTransition("sanctum_5","herbalist_4",4,"sanctum5_side_arch",(150,669)),
 }
 
 

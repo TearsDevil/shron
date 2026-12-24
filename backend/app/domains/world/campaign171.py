@@ -710,6 +710,10 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     blocked=facts193.get("blocked") if active193 else (None if complete else "Исследование приостановлено; сведения сохранены.")
                     recap=recap.replace(leshy179.COMPLETION,"Личное испытание завершено.")
                     recap+=" "+facts193.get("recap","")
+                    sanctum=view.get("sanctum194") or {}
+                    if complete and sanctum.get("enabled") and sanctum.get("eligible"):
+                        recap+=(" Теперь община открыла капище: войди из Знахарского чулана; повторная плата не нужна."
+                                if sanctum.get("open") else " У нижней печати Знахарского чулана можно проверить условия открытия.")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):

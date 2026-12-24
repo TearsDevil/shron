@@ -1,3 +1,7 @@
+# SHR-DEV-194 · Запечатанное капище (Draft 0.8.42)
+
+Кандидат поверх PR №157, Production без изменений. Физический sanctum_5, отключаемая сцена и отдельная политика открытия (Production списание запрещено). [Контракт](docs/SHRON_194_SANCTUM.md).
+
 # SHR-DEV-189 · Последние штрихи гардероба (0.8.40, визуально принят владельцем 24.12.2026)
 
 Единый выпуск [PR №152](https://github.com/TearsDevil/shron/pull/152). Принятый runtime head `c9df50b91a37221f8222430390fba8b8c1f2acc5`, дерево `1153be52dcf706af78485a81200139012ece8fdc`. [Last wardrobe 189](https://github.com/TearsDevil/shron/actions/runs/51643941471) и [Shelter checks](https://github.com/TearsDevil/shron/actions/runs/51643941456) SUCCESS на визуально принятой вершине. В выпуск включена документационная правка 189-R1 ([PR №153](https://github.com/TearsDevil/shron/pull/153)); runtime и ресурсы принятого кандидата не меняются. Точные итоговые CI, SHA установленного main, Render Deploy ID и итоговая проверка Production фиксируются в [карточке выпуска №152](https://github.com/TearsDevil/shron/pull/152) после подтверждения Live. Точка отката: `rollback/0.8.39-before-189`, SHA `0e14730af6a8c1f2be609d1a61c5f2b3ca490b33`, Render `dep-dcmlvbgae00c73dr2d0g`. Перед установкой обязательна актуальная закрытая копия шести таблиц и проверка восстановления; старые снимки не восстанавливать поверх живых сохранений.

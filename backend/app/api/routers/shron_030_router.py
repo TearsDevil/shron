@@ -2,7 +2,7 @@
 from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
-from app.domains.world import floor172, floor174, floor176, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130
+from app.domains.world import floor172, floor174, floor176, floor194, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -20,7 +20,7 @@ from app.core.config import settings
 from app.domains.narrative.models_030 import Command
 from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
-from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut, DEFAULT_BUTCHERY_2_NAVMESH as butchery, DEFAULT_SMELTERY_3_NAVMESH as smeltery, DEFAULT_HERBALIST_4_NAVMESH as herbalist
+from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut, DEFAULT_BUTCHERY_2_NAVMESH as butchery, DEFAULT_SMELTERY_3_NAVMESH as smeltery, DEFAULT_HERBALIST_4_NAVMESH as herbalist, DEFAULT_SANCTUM_5_NAVMESH as sanctum
 from app.domains.world import chronicle158, legacy155, life153, adventure164, adventure_art165
 from app.domains.world import map_presence154, visual182
 from app.domains.hut.service import publish_resident
@@ -60,7 +60,7 @@ steps = [
 ]
 
 
-def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery172=None, smeltery174=None, herbalist176=None):
+def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery172=None, smeltery174=None, herbalist176=None, sanctum194=None):
     raw = char.narrative or {}
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
@@ -81,6 +81,8 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
         result["butchery172"] = butchery172
     if smeltery174 is not None:
         result["smeltery174"] = smeltery174
+    if sanctum194 is not None:
+        result["sanctum194"]=sanctum194
     if herbalist176 is not None:
         result["herbalist176"] = herbalist176
     if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
@@ -133,6 +135,10 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
             result["title"]="Старая плавильня"
             if not smeltery.is_point_walkable(tuple(result["position"])):
                 result["position"]=list(smeltery.waypoints["wp_stairs"])
+        if result["room"]=="sanctum_5":
+            result["title"]="Запечатанное капище"
+            if not sanctum.is_point_walkable(tuple(result["position"])):
+                result["position"]=list(sanctum.waypoints["wp_stairs"])
         if result["room"]=="herbalist_4":
             result["title"]="Знахарский чулан"
             if not herbalist.is_point_walkable(tuple(result["position"])):
@@ -203,6 +209,12 @@ async def travel_visual182(db, char, response):
 async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     url = db.get_bind().url
     char=await load_character(db,user_id)
+    if floor194.ROOM in (floor172.current_room(char),char.room_location):
+        if not await floor194.permitted_here(db,char):
+            char=await load_character(db,user_id,lock=True)
+            if not await floor194.permitted_here(db,char) and await floor194.evacuate_to(db,char):
+                await db.commit()
+                await publish_resident(db,char)
     if floor176.current_room(char)==floor176.ROOM or char.room_location==floor176.ROOM:
         if not await floor176.permitted_here(db,char):
             char=await load_character(db,user_id,lock=True)
@@ -221,20 +233,26 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
             if not floor172.accessible(char,await floor172.load_room(db,char)) and floor172.evacuate(char):
                 await db.commit()
                 await publish_resident(db,char)
-    return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char)))
+    return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
 
 
 @router.post("/command")
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     # Same lock order as shared-stock actions and scheduled night combat: hut, character, items.
     house = None
-    if body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith(adventure164.PREFIX):
+    if body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:")):
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             house = await db.get(Hut, hut_id, with_for_update=True, populate_existing=True)
     char = await load_character(db, user_id, lock=True)
     if house is not None and char.hut_id != house.id:
         raise HTTPException(409, "Состав избы изменился")
+    if floor194.ROOM in (floor172.current_room(char),char.room_location):
+        if not await floor194.permitted_here(db,char) and await floor194.evacuate_to(db,char):
+            await db.commit()
+            await publish_resident(db,char)
+            url=db.get_bind().url
+            return await travel_visual182(db,char,view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
     if floor176.current_room(char)==floor176.ROOM or char.room_location==floor176.ROOM:
         if not await floor176.permitted_here(db,char) and await floor176.evacuate_to(db,char):
             await db.commit()
@@ -244,13 +262,13 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             await db.commit()
             await publish_resident(db,char)
             url=db.get_bind().url
-            return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char)))
+            return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
     if floor172.current_room(char)==floor172.ROOM or char.room_location==floor172.ROOM:
         if not floor172.accessible(char,await floor172.load_room(db,char)) and floor172.evacuate(char):
             await db.commit()
             await publish_resident(db,char)
             url=db.get_bind().url
-            return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char)))
+            return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
     if rune193.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись из Разлома под корнями")
     if leshy179.away(char.narrative or {}):
@@ -271,7 +289,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         raise HTTPException(409,"Сначала вернись с Сухого Кряжа")
     async def projection(*, equipped=True):
         url = db.get_bind().url
-        response = view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char))
+        response = view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char))
         return await travel_visual182(db, char, response) if equipped else response
     current = await projection(equipped=False)
     if body.revision != current["revision"]:
@@ -290,7 +308,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     floor_action=(action.startswith("floor172:") or action in {"down2","up2"})
     floor3_action=(action.startswith("floor174:") or action in {"down3","up3"})
     floor4_action=(action.startswith("floor176:") or action in {"down4","up4"})
-    if floor_action or floor3_action or floor4_action or current["room"] in {"butchery_2","smeltery_3","herbalist_4"}:
+    floor5_action=action.startswith("floor194:") or action in {"down5","up5"}
+    if floor_action or floor3_action or floor4_action or floor5_action or current["room"] in {"butchery_2","smeltery_3","herbalist_4","sanctum_5"}:
         # Joint modes reserve the actor before any physical-room changes.
         from app.domains.combat import coop_battle157
         from app.domains.world import coop156
@@ -305,7 +324,18 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             raise HTTPException(409,"Сначала поднимись из плавильни.")
         if current["room"]=="herbalist_4":
             floor172.require(await floor176.permitted_here(db,char),"Проход закрыт.")
-            floor172.require(action in {*floor176.MOVES,"walk","up4","floor176:survey","floor176:restore","floor176:archive","floor176:clue","floor176:treat"} or action.startswith("floor176:decision:"),"Сначала поднимись из чулана.")
+            floor172.require(floor5_action or action in {*floor176.MOVES,"walk","up4","floor176:survey","floor176:restore","floor176:archive","floor176:clue","floor176:treat"} or action.startswith("floor176:decision:"),"Сначала поднимись из чулана.")
+        if current["room"]==floor194.ROOM:
+            floor172.require(await floor194.permitted_here(db,char) and action in {*floor194.MOVES,"walk","up5"},"Сначала поднимись из капища.")
+        if floor5_action:
+            floor172.require(floor194.enabled() and floor194.entitlement(char.narrative) and floor172.idle(char),"Сначала закончи расследование ключа.")
+            if action.startswith("floor194:open:"):
+                room=await floor194.load_room(db,char,lock=True)
+                if await floor194.unlock(db,char,house,room,action.removeprefix("floor194:open:"),body.floorQuote):
+                    char.narrative={**(char.narrative or {}),"revision":body.revision+1}
+                    await db.commit()
+                    await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",{"id":str(char.id),"action":"floor194:open"},exclude_char_id=char.id)
+                return {**(await projection()),"arrived":action}
         if floor4_action:
             floor172.require(floor176.enabled() and floor172.idle(char),"Сначала закончи дела.")
             if action in {"floor176:brief","floor176:mark","floor176:survey","floor176:archive","floor176:clue","floor176:report"} or action.startswith("floor176:decision:"):
@@ -394,14 +424,21 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             await map_presence154.try_publish(db, char.hut_id)
         return await projection()
     if current["done"]:
-        nav = {"izba":shared_hut,"cellar_1":cellar,"butchery_2":butchery,"smeltery_3":smeltery,"herbalist_4":herbalist}.get(current["room"])
+        nav = {"izba":shared_hut,"cellar_1":cellar,"butchery_2":butchery,"smeltery_3":smeltery,"herbalist_4":herbalist,"sanctum_5":sanctum}.get(current["room"])
         if nav is None:
             raise HTTPException(409,"Это помещение недоступно.")
         targets = {"izba":{"bed":"bed","bed_open":"bed","stove":"stove","chest":"chest","door":"door","down":"hatch_stand"},
                    "cellar_1":{"up":"stairs","bench":"workbench","floor172:mark":"rune_door","down2":"rune_door"},
                    "butchery_2":{"up2":"stairs","down3":"lower_hatch174","floor174:inspect":"lower_hatch174",**{k:v.removeprefix("wp_") for k,v in floor172.MOVES.items()}},
                    "smeltery_3":{"up3":"stairs","down4":"lower_hatch176","floor176:inspect":"lower_hatch176",**{k:v.removeprefix("wp_") for k,v in floor174.MOVES.items()}},
-                   "herbalist_4":{"up4":"stairs",**{k:v.removeprefix("wp_") for k,v in floor176.MOVES.items()}}}
+                   "herbalist_4":{"up4":"stairs","down5":"lower_hatch194","floor194:inspect":"lower_hatch194",**{k:v.removeprefix("wp_") for k,v in floor176.MOVES.items()}},
+                   "sanctum_5":{"up5":"stairs",**{k:v.removeprefix("wp_") for k,v in floor194.MOVES.items()}}}
+        if floor5_action or current["room"]=="sanctum_5":
+            floor172.require(floor194.enabled() and floor172.idle(char),"Сначала закончи дела.")
+            if action=="floor194:inspect":
+                floor172.require(current["room"]==floor176.ROOM and floor194.entitlement(char.narrative) and await floor176.permitted_here(db,char),"Сначала закончи расследование ключа.")
+            else:
+                floor172.require(await floor194.permitted_here(db,char),"Проход закрыт.")
         if floor4_action or current["room"]=="herbalist_4":
             floor172.require(floor176.enabled() and floor172.idle(char),"Сначала закончи дела.")
             raw=char.narrative or {}
@@ -473,6 +510,10 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif action=="down4":
             room,goal="herbalist_4",herbalist.waypoints["wp_stairs"]
             floor176.update_personal(char,opened=True,visited=True)
+        elif action=="down5":
+            room,goal="sanctum_5",sanctum.waypoints["wp_stairs"]
+        elif action=="up5":
+            room,goal="herbalist_4",herbalist.waypoints["wp_lower_hatch194"]
         elif action=="up4":
             room,goal="smeltery_3",smeltery.waypoints["wp_lower_hatch176"]
         char.narrative={**(char.narrative or {}),"resident":True,"room":room,"position":goal,"revision":body.revision+1}

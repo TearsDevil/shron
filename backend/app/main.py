@@ -46,7 +46,7 @@ from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
-from app.domains.world import mire063, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179, rune193
+from app.domains.world import mire063, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179, rune193, floor194
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -73,6 +73,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if not starosta177.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await starosta177.evacuate_all(db)
+    if settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await floor194.evacuate_all(db)
     if not floor176.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await floor176.evacuate_all(db)
@@ -217,6 +220,8 @@ async def health_check() -> dict[str, str | bool | int]:
         "floor174": floor174.enabled(),
         "memory175": memory175.enabled(),
         "floor176": floor176.enabled(),
+        "floor194": floor194.enabled(),
+        "floor194Charge": floor194.charge_enabled(),
         "starosta177": starosta177.enabled(),
         "shrine178": shrine178.enabled(),
         "leshy179": leshy179.enabled(),
