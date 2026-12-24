@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "160_bark_ward",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-160_bark_ward.webp",
+    "sha256": "0758c18b80b21320c1e8f8bf1998351fd041062cfca9560c54aff6df8a2fddb4",
+    "width": 288,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_barkward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        368,
+        299
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        105,
+        35
+      ]
+    },
+    {
+      "id": "acc_barkward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        371,
+        334
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        113,
+        4,
+        100,
+        95
+      ]
+    },
+    {
+      "id": "acc_barkward_pendant",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        395,
+        424
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        217,
+        4,
+        53,
+        98
+      ]
+    }
+  ],
+  "suppress": []
+}

@@ -143,6 +143,8 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
             func.jsonb_typeof(Item.genetics),
             Item.genetics["custom_name"].astext, Item.genetics["name"].astext,
             Item.genetics["equipment160"].astext,
+            func.jsonb_typeof(Item.genetics["equipment160Meta"]),
+            Item.genetics["equipment160Meta"]["rarity"].astext,
         )
         .where(Item.owner_char_id.in_(char_ids), Item.equipped_slot.is_not(None), Item.quantity > 0)
         .order_by(Item.equipped_slot, Item.template_code)
@@ -150,13 +152,14 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
     # A verified empty kit is distinct from an omitted/legacy packet.
     result = {char_id: ResidentEquipment182() for char_id in char_ids}
     for (char_id, slot, template_code, category, quantity, durability, maximum,
-         genetics_type, custom_name, name, variant) in rows:
+         genetics_type, custom_name, name, variant, variant_meta_type, variant_rarity) in rows:
         record = result[char_id]
         record.public.append({"slot": slot, "template_code": template_code})
         record.visual_rows.append(SimpleNamespace(
             equipped_slot=slot, template_code=template_code, category=category,
             quantity=quantity, durability=durability, max_durability=maximum,
-            genetics={"custom_name": custom_name, "name": name, "equipment160": variant}
+            genetics={"custom_name": custom_name, "name": name, "equipment160": variant,
+                      **({"equipment160Meta": {"rarity": variant_rarity}} if variant_meta_type == "object" else {})}
             if genetics_type == "object" else None,
         ))
     return result

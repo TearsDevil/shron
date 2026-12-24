@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "fisherman",
+  "preset": "preset_m_fisherman_0",
+  "item": "160_bark_ward",
+  "baseAtlasSha256": "fff45572232ab78cca593bbdd8f4cc740eaa09328f423168c0456e55f0183ae5",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisherman-160_bark_ward.webp",
+    "sha256": "c493ac9082b575bc1ec33b94787e2834f8e50bb0d9e7e71cf9f53833cf0d31b5",
+    "width": 256,
+    "height": 112
+  },
+  "parts": [
+    {
+      "id": "acc_barkward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        433,
+        418
+      ],
+      "origin": [
+        388,
+        278
+      ],
+      "scale": 1,
+      "z": 23,
+      "rect": [
+        4,
+        4,
+        91,
+        38
+      ]
+    },
+    {
+      "id": "acc_barkward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        433,
+        418
+      ],
+      "origin": [
+        390,
+        316
+      ],
+      "scale": 1,
+      "z": 29,
+      "rect": [
+        99,
+        4,
+        87,
+        104
+      ]
+    },
+    {
+      "id": "acc_barkward_pendant",
+      "parent": "torso",
+      "pivot": [
+        433,
+        418
+      ],
+      "origin": [
+        406,
+        415
+      ],
+      "scale": 1,
+      "z": 35,
+      "secondary": "strap",
+      "rect": [
+        190,
+        4,
+        56,
+        104
+      ]
+    }
+  ],
+  "suppress": []
+}

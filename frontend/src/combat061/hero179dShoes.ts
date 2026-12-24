@@ -1,6 +1,6 @@
 import type {Part179d,Rig179d,RigModel179d} from "./hero179dModel.ts";
 import type {CoatArmor179d} from "./hero179dCoat.ts";
-export const shoeNames179d={bast_lapti:"Крепкие онучи и лапти",marsh_boots:"Болотные сапоги"} as const;
+export const shoeNames179d={bast_lapti:"Крепкие онучи и лапти",marsh_boots:"Болотные сапоги", "160_raven_boots":"Сапоги обходчика колоколов"} as const;
 export type ShoeCode179d=keyof typeof shoeNames179d;
 export type Shoe179d={version:1;model:RigModel179d;preset:string;item:ShoeCode179d;baseAtlasSha256:string;sourceSize:[832,1248];atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];suppress:string[]};
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x);
@@ -12,12 +12,12 @@ const parentPart=/^(foot_(near|far)|ankle_wrap_(near|far)|leg_(near|far)_shin)$/
 const slot=(slot?:string)=>slot==="BOOTS"||slot==="FEET";
 /** Both native slots exist in legacy data. If the authoritative projection
  * contains two competing positive-condition footwear rows, no visual is
- * invented. 160 variants share template_code but NOT the approved artwork. */
+ * invented. 160 variants share template_code but require a distinct authorized visual ID. */
 export function equippedShoes179d(armor?:ReadonlyArray<CoatArmor179d>|null):ShoeCode179d|undefined{
- const rows=armor?.filter(a=>slot(a.slot)&&typeof a.condition==="number"&&a.condition>0)??[];
+ const rows=armor?.filter(a=>slot(a.slot))??[];
  if(rows.length!==1)return;
  const item=rows[0];
- if(!item.code||!Object.hasOwn(shoeNames179d,item.code))return;
+ if(typeof item.condition!=="number"||!Number.isFinite(item.condition)||item.condition<=0||!item.code||!Object.hasOwn(shoeNames179d,item.code))return;
  const code=item.code as ShoeCode179d;return item.name===shoeNames179d[code]?code:undefined;
 }
 /** Only fitted lower leg/foot derivatives may suppress base pixels.

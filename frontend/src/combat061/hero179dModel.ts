@@ -16,7 +16,7 @@ const rigPresets179d = {
 /** Only these exact saved identities own a complete shared rig. */
 export const rigGender179d=(model:RigModel179d)=>rigPresets179d[model].gender;
 const props179d=new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","bark_buckler","bone_fishing_rod","hearth_torch","iron_pick_axe","ember_brand"]);
-const establishedLayers179d=new Set(["hide_coat","bast_lapti","marsh_boots","ridge_wind_cloak","whetstone_strap","rawhide_satchel","smith_hammer","amber_ward_talisman","forest_snare"]);
+const establishedLayers179d=new Set(["hide_coat","160_wolf_coat","bast_lapti","marsh_boots","160_raven_boots","ridge_wind_cloak","whetstone_strap","rawhide_satchel","smith_hammer","amber_ward_talisman","bark_sign","160_bark_ward","160_frost_ward","forest_snare"]);
 // Fitted layers bind to exact base-atlas hash. Never fetch another model's layer.
 const fittedLayers180:Record<Exclude<RigModel179d,"male"|"female">,ReadonlySet<string>>={hunter:new Set(establishedLayers179d),fisher:new Set(establishedLayers179d),herbalist:new Set(establishedLayers179d),guardsman:new Set(establishedLayers179d),fisherman:new Set(establishedLayers179d),craftsman:new Set(establishedLayers179d),leatherworker:new Set(establishedLayers179d)};
 export function rigItem179d(model:RigModel179d|undefined,code:string|undefined){

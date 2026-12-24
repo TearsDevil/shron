@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "fisher",
+  "preset": "preset_f_fisher_0",
+  "item": "160_frost_ward",
+  "baseAtlasSha256": "135efae931ff117fd76bcaf5805c295a7c1265d15786dd5e86cd2268a2bd8463",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisher-160_frost_ward.webp",
+    "sha256": "9b9907bead1f0a103bebeb12dbae83b503eec84996e3c5ecc55339a97ffaef07",
+    "width": 272,
+    "height": 128
+  },
+  "parts": [
+    {
+      "id": "acc_frostward_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        424,
+        416
+      ],
+      "origin": [
+        372,
+        273
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        107,
+        38
+      ]
+    },
+    {
+      "id": "acc_frostward_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        424,
+        416
+      ],
+      "origin": [
+        377,
+        311
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        115,
+        4,
+        97,
+        107
+      ]
+    },
+    {
+      "id": "acc_frostward_pendant",
+      "parent": "torso",
+      "pivot": [
+        424,
+        416
+      ],
+      "origin": [
+        404,
+        413
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        216,
+        4,
+        41,
+        73
+      ]
+    }
+  ],
+  "suppress": []
+}

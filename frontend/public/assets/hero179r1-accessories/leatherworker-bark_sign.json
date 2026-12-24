@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "bark_sign",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-bark_sign.webp",
+    "sha256": "47fc14a0b70494b7ec268bed0e57b4027fa566c0e70825a6fd857bc47aad88fc",
+    "width": 256,
+    "height": 96
+  },
+  "parts": [
+    {
+      "id": "acc_bark_cord_upper",
+      "parent": "torso",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        365,
+        292
+      ],
+      "scale": 1,
+      "z": 48,
+      "rect": [
+        4,
+        4,
+        100,
+        32
+      ]
+    },
+    {
+      "id": "acc_bark_cord_lower",
+      "parent": "torso",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        368,
+        324
+      ],
+      "scale": 1,
+      "z": 59,
+      "rect": [
+        108,
+        4,
+        90,
+        86
+      ]
+    },
+    {
+      "id": "acc_bark_pendant",
+      "parent": "torso",
+      "pivot": [
+        417,
+        408
+      ],
+      "origin": [
+        398,
+        405
+      ],
+      "scale": 1,
+      "z": 64,
+      "secondary": "strap",
+      "rect": [
+        202,
+        4,
+        38,
+        77
+      ]
+    }
+  ],
+  "suppress": []
+}

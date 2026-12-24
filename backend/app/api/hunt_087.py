@@ -17,6 +17,7 @@ from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import apply_wear, gear_rows, here, require, story_loadout
 from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
 from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
+from app.domains.combat.visual186 import combat_kit186
 from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
 from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
@@ -112,6 +113,8 @@ def public(char, raw, saved, items, url, *, applied=False):
             view["renderKit"] = ridge_render_kit(char, items, {
                 **battle, "weaponItemId": (saved.get("gearRows") or {}).get("weapon"),
             }, tracked_weapon)
+        if (hero_kit := combat_kit186(char, items, (saved.get("gearRows") or {}).get("weapon"), battle.get("weaponCondition") if region == "ridge" else battle.get("condition", {}).get("weapon"), percent=region == "mire")) is not None:
+            view["heroKit186"] = hero_kit
         if status != "active":
             view["actions"] = []
             view["lastEvent"] = saved.get("note")

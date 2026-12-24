@@ -81,7 +81,7 @@ export function RidgeAtlasActor134({profile,fallback,cue,intent,fallen=false}:Ac
     let slow=false;
     if(!last||now-last>=30){
      last=now;
-     const c=props.current, cue=c.cue?.revision!==blockedCue?c.cue:undefined;
+     const c=props.current, cue=c.cue?.revision!==blockedCue&&(!c.cue?.startAfter||now>=c.cue.at)?c.cue:undefined;
      if(profile==="boundary_guard"&&cue&&cue.revision!==firstTurn?.revision&&ready&&now-cue.at<2800){
       // A fresh confirmed cue begins on the first frame actually displayed.
       // Do not catch up through an entire short strike after a busy frame.

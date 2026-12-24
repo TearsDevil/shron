@@ -258,3 +258,5 @@ body.combat-demo{margin:0;background:#111510}
 .prep-mark .goods .atlas-cell img{position:absolute;width:400%;height:auto;max-width:none}
 .prep-mark:has(.goods img:not([hidden]))>.prep179ux-icon-fallback{display:none!important}
 .prep-mark .goods:not(:has(img:not([hidden]))){display:none!important}
+
+.stage186-exact-fallback{position:absolute;transform:translate(-50%,-100%);width:auto;pointer-events:none;z-index:2}

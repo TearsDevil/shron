@@ -2,23 +2,36 @@ import type {InventoryItem} from "../types/game";
 import type {Hero179dKit} from "../combat061/hero179d";
 import {rigItem179d,rigModel179d,type RigModel179d} from "../combat061/hero179dModel.ts";
 import {accessorySpecs179d,type AccessoryCode179d} from "../combat061/hero179dAccessories.ts";
+import {coatNames179d} from "../combat061/hero179dCoat.ts";
 import {shoeNames179d} from "../combat061/hero179dShoes.ts";
 
 const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","ember_brand"]);
 const tools180={bone_fishing_rod:"MAIN_HAND",iron_pick_axe:"MAIN_HAND",hearth_torch:"OFF_HAND"} as const;
-const garmentNames:Record<string,string>={hide_coat:"Куртка ходока",...shoeNames179d,
+const garmentNames:Record<string,string>={...coatNames179d,...shoeNames179d,
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.name]))};
-const slots:Record<string,string>={...tools180,hide_coat:"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS",bark_buckler:"OFF_HAND",
+const slots:Record<string,string>={...tools180,hide_coat:"BODY","160_wolf_coat":"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS","160_raven_boots":"BOOTS",bark_buckler:"OFF_HAND",
  ...Object.fromEntries([...weapons].map(code=>[code,"MAIN_HAND"])),
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.slot]))};
 const visualSlot=(slot:string)=>slot==="FEET"?"BOOTS":slot;
 export function wardrobeModel179e(gender?:string,preset?:string){return rigModel179d(gender,preset);}
 function sound(item:InventoryItem){return item.quantity===1&&Number.isFinite(item.durability)&&item.durability>0&&item.max_durability>0;}
+const rare187:Record<string,string>={"160_wolf_coat":"hide_coat","160_raven_boots":"marsh_boots","160_bark_ward":"bark_sign","160_frost_ward":"amber_ward_talisman"};
+const fittedRarities188:Record<string,string>={"160_wolf_coat":"RARE","160_raven_boots":"RARE","160_bark_ward":"UNCOMMON","160_frost_ward":"RELIC"};
+/** Rare visual IDs are derived from the genuine persisted base + matching
+ * variant metadata, never a custom name or arbitrary client-facing label. */
+export function wardrobeCode187(item:InventoryItem){
+ const id=item.equipment160?.id;
+ if(id&&item.genetics.equipment160===id&&Object.hasOwn(rare187,id)&&rare187[id]===item.template_code&&item.equipment160?.rarity===fittedRarities188[id]&&item.category==="ARMOR"&&
+   item.genetics.custom_name===garmentNames[id]&&item.name===garmentNames[id])return id;
+ return item.template_code;
+}
 function canonical(item:InventoryItem){return !(item.equipment160?.id||item.genetics.equipment160)&&
  (!item.genetics.custom_name||item.genetics.custom_name===garmentNames[item.template_code])&&
  (item.name===item.template_code||item.name===garmentNames[item.template_code]);}
 export function wardrobeSupported179e(item:InventoryItem,slot:string|null|undefined){
- if(!slot||!sound(item)||slots[item.template_code]!==visualSlot(slot))return false;
+ const code=wardrobeCode187(item);
+ if(!slot||!sound(item)||slots[code]!==visualSlot(slot))return false;
+ if(code!==item.template_code)return true;
  if(weapons.has(item.template_code))return item.category==="WEAPON";
  if(Object.hasOwn(tools180,item.template_code))return item.category==="TOOL";
  if(Object.hasOwn(accessorySpecs179d,item.template_code)){
@@ -32,8 +45,9 @@ export function wardrobeSupported179e(item:InventoryItem,slot:string|null|undefi
  * follows the same real recipe/expedition rule; a false bag fallback may
  * never override a known fitted slot. */
 export function wardrobePreviewSlot179e(item:InventoryItem,recipeSlot?:string|null,model?:RigModel179d){
- const slot=item.expedition_item?item.equip_slot:recipeSlot??slots[item.template_code];
- return (!model||rigItem179d(model,item.template_code))&&!item.equipped_slot&&wardrobeSupported179e(item,slot)?slot!:undefined;
+ const code=wardrobeCode187(item);
+ const slot=item.expedition_item?item.equip_slot:recipeSlot??slots[code];
+ return (!model||rigItem179d(model,code))&&!item.equipped_slot&&wardrobeSupported179e(item,slot)?slot!:undefined;
 }
 export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:string;slot:string}|null):Hero179dKit{
  const active=items.find(i=>i.id===preview?.id);
@@ -48,7 +62,8 @@ export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:stri
   if(group.length!==1)return undefined;
   const {item,slot:actual}=group[0];
   if(!wardrobeSupported179e(item,actual))return undefined;
-  return {code:item.template_code,name:garmentNames[item.template_code]??item.name,condition:item.durability,slot:actual};
+  const code=wardrobeCode187(item);
+  return {code,name:garmentNames[code]??item.name,condition:item.durability,slot:actual};
  };
  const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
  const visualAccessories=["CLOAK","BELT","BACK","NECK","TRAP"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);

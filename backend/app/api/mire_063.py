@@ -15,6 +15,7 @@ from app.api.combat_061 import owned
 from app.api.hut import Database, load_character
 from app.domains.auth.telegram import bearer_claims, session_user
 from app.domains.combat.appearance_120 import combat_appearance
+from app.domains.combat.visual186 import combat_kit186
 from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
@@ -94,6 +95,8 @@ def combat_public(char, s, items, draining):
     view = battle.view(b)
     view.pop("enemyProfiles", None)
     view["hero"] = combat_appearance(char)
+    if kit := combat_kit186(char, items, (s.get("gearRows") or {}).get("weapon"), b.get("condition", {}).get("weapon"), percent=True):
+        view["heroKit186"] = kit
     view["inventoryEnabled"] = True
     selected = b.get("selectedSupplies") or {}
     view["supplies"] = []

@@ -36,3 +36,5 @@
 
 /* Once the validated rig is painted, suppress only the matching stock cutout. */
 .first143-stage:has(.combat-stage-host[data-shishiga-clip154]) .first143-foe-ground{visibility:hidden}
+
+.first143-stage:has(.combat-stage[data-stage186]) .first143-hero-fallback{visibility:hidden}

@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {chromium,request} from "playwright-core";
 
-const origin="http://127.0.0.1:58441";
+const origin="http://127.0.0.1:"+(process.env.SHRON_UI096_PORT??58441);
 const db=new URL(process.env.DATABASE_URL);
 const bot="123456:LOCAL_TEST_BOT";
 assert.equal(db.hostname,"127.0.0.1");
@@ -47,7 +47,7 @@ try {
    const fight=page.locator("[data-first-fight143]");
    const attack=fight.locator("[data-battle-action=attack]");
    const retreat=fight.locator("[data-battle-action=retreat]");
-   const d6=page.locator('.combat-stage-host[data-live117~="d6"]');
+   const d6=page.locator('.combat-stage [data-hero-render="skeletal179d"]');
    const shot=async n=>{if(evidence)await page.screenshot({path:join(evidence,width+"-"+n+".png")});};
    const click=async (ctl,action)=>{
     const [ack]=await Promise.all([
@@ -87,8 +87,8 @@ try {
    let state=await click(page.getByText(/Вступить в схватку/),"fight_shishiga_for_key");
    await attack.waitFor();
    assert.equal(state.edge.enemy,45);
-   await page.locator('[data-foe-art143="shishiga"]').waitFor();
-   assert.equal(await page.locator("[data-foe-art143] image").getAttribute("href"),"/assets/bestiary084-private/encounter_shishiga.webp");
+   await page.locator('[data-foe-art143="shishiga"]').waitFor({state:'attached'});
+   assert.match(await page.locator("[data-foe-art143] image").getAttribute("href")??"",/\/assets\/bestiary084-private\/encounter_shishiga\.webp$/);
    for(const action of [attack,retreat]){
     const b=await action.boundingBox();
     assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,JSON.stringify(b));
@@ -119,7 +119,8 @@ try {
    }else{
     if(mode==="light"){
      assert.equal(await fight.getAttribute("data-first143-light"),"true");
-     assert.equal(await fight.locator("canvas").count(),0);
+     assert.equal(await fight.locator(".combat-stage-host canvas").count(),0);
+     await d6.waitFor();assert.equal(await d6.getAttribute("data-hero-quality"),"light");
      assert.ok(!loads.some(x=>x.includes("/assets/live118/")));
     }
     const before=state;

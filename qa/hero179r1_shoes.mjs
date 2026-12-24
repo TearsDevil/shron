@@ -6,6 +6,9 @@ import {normalizeCoat179d,coatTransform179d} from "../frontend/src/combat061/her
 import {equippedShoes179d,normalizeShoe179d,shoeNames179d} from "../frontend/src/combat061/hero179dShoes.ts";
 import {duration179d,poses179d,sample179d} from "../frontend/src/combat061/hero179dMotion.ts";
 const lapti={code:"bast_lapti",name:shoeNames179d.bast_lapti,slot:"BOOTS",condition:100},boots={code:"marsh_boots",name:shoeNames179d.marsh_boots,slot:"FEET",condition:100};
+const raven={code:"160_raven_boots",name:shoeNames179d["160_raven_boots"],slot:"BOOTS",condition:100};
+assert.equal(equippedShoes179d([raven]),raven.code);assert.equal(equippedShoes179d([{...raven,slot:"FEET"}]),raven.code);
+assert.equal(equippedShoes179d([{...raven,condition:0}]),undefined);assert.equal(equippedShoes179d([{...raven,name:boots.name}]),undefined);assert.equal(equippedShoes179d([raven,boots]),undefined);
 assert.equal(equippedShoes179d([lapti]),lapti.code);assert.equal(equippedShoes179d([boots]),boots.code);
 assert.equal(equippedShoes179d([lapti,{code:"hide_coat",name:"Куртка ходока",slot:"BODY",condition:100}]),lapti.code);
 for(const rows of [[{...lapti,condition:0}],[{...boots,condition:null}],[{...lapti,name:"Двойные ходовые лапти"}],[{...boots,name:"Сапоги обходчика колоколов"}],[{...lapti,slot:"BODY"}],[{...boots,name:undefined}],[lapti,boots],[lapti,{...boots,code:"unknown"}]])assert.equal(equippedShoes179d(rows),undefined);

@@ -1,6 +1,9 @@
 import type {Part179d,Rig179d,RigModel179d,Transform179d} from "./hero179dModel.ts";
 import {rotate179d} from "./hero179dModel.ts";
-export type Coat179d={version:1;model:RigModel179d;preset:string;item:"hide_coat";baseAtlasSha256:string;sourceSize:[832,1248];atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];suppress:string[]};
+export const coatNames179d={hide_coat:"Куртка ходока","160_wolf_coat":"Куртка волчьей тропы"} as const;
+export type CoatCode179d=keyof typeof coatNames179d;
+export const coatFilename179d=(model:RigModel179d,item:CoatCode179d)=>model+(item==="hide_coat"?"-coat":"-wolf-coat");
+export type Coat179d={version:1;model:RigModel179d;preset:string;item:CoatCode179d;baseAtlasSha256:string;sourceSize:[832,1248];atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];suppress:string[]};
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const number=(x:unknown,lo:number,hi:number):x is number=>typeof x==="number"&&Number.isFinite(x)&&x>=lo&&x<=hi;
 const integer=(x:unknown,lo:number,hi:number):x is number=>number(x,lo,hi)&&Number.isInteger(x);
@@ -8,10 +11,10 @@ const point=(x:unknown):x is [number,number]=>Array.isArray(x)&&x.length===2&&nu
 const garmentPart=/^(torso|shoulder_[a-z_]+|upper_[a-z_]+|arm_(near|far)_(upper|fore)|elbow_[a-z_]+|sleeve_[a-z_]+|waist_[a-z_]+|belt|hem_[a-z_]+|skirt_[a-z_]+)$/;
 /** Coat assets are a private fitted derivative for exactly one saved
  * appearance. Never let an overlay replace heads, feet, hands or bones. */
-export function normalizeCoat179d(raw:unknown,base:Rig179d):Coat179d|null{
- if(!object(raw)||raw.version!==1||raw.model!==base.model||raw.preset!==base.preset||raw.item!=="hide_coat"||raw.baseAtlasSha256!==base.atlas.sha256||
+export function normalizeCoat179d(raw:unknown,base:Rig179d,item:CoatCode179d="hide_coat"):Coat179d|null{
+ if(!object(raw)||raw.version!==1||raw.model!==base.model||raw.preset!==base.preset||raw.item!==item||raw.baseAtlasSha256!==base.atlas.sha256||
   !Array.isArray(raw.sourceSize)||raw.sourceSize.length!==2||raw.sourceSize[0]!==832||raw.sourceSize[1]!==1248||!object(raw.atlas)||
-  raw.atlas.src!==base.model+"-coat.webp"||!integer(raw.atlas.width,1,2048)||!integer(raw.atlas.height,1,2048)||
+  raw.atlas.src!==coatFilename179d(base.model,item)+".webp"||!integer(raw.atlas.width,1,2048)||!integer(raw.atlas.height,1,2048)||
   typeof raw.atlas.sha256!=="string"||!/^[a-f0-9]{64}$/i.test(raw.atlas.sha256)||
   !Array.isArray(raw.parts)||raw.parts.length<4||raw.parts.length>30||!Array.isArray(raw.suppress)||raw.suppress.length>24)return null;
  // Require a complete body garment, not a belt-only/unknown source.
@@ -36,7 +39,15 @@ export function normalizeCoat179d(raw:unknown,base:Rig179d):Coat179d|null{
  return {...raw,parts:parts.sort((a,b)=>a.z-b.z),suppress:[...suppressed]} as unknown as Coat179d;
 }
 export type CoatArmor179d={code?:string;name?:string;condition?:number|null;slot?:string};
-export const equippedCoat179d=(armor?:ReadonlyArray<CoatArmor179d>|null)=>armor?.some(a=>a.code==="hide_coat"&&a.name==="Куртка ходока"&&a.slot==="BODY"&&typeof a.condition==="number"&&a.condition>0)===true;
+export function equippedCoatCode179d(armor?:ReadonlyArray<CoatArmor179d>|null):CoatCode179d|undefined{
+ const rows=armor?.filter(a=>a.slot==="BODY")??[];
+ if(rows.length!==1)return;
+ const item=rows[0];
+ if(typeof item.condition!=="number"||!Number.isFinite(item.condition)||item.condition<=0||!item.code||!Object.hasOwn(coatNames179d,item.code))return;
+ const code=item.code as CoatCode179d;
+ return item.name===coatNames179d[code]?code:undefined;
+}
+export const equippedCoat179d=(armor?:ReadonlyArray<CoatArmor179d>|null)=>equippedCoatCode179d(armor)!==undefined;
 export function coatTransform179d(part:Part179d,base:Rig179d,bones:Map<string,Transform179d>):Transform179d{
  const parent=base.parts.find(p=>p.id===part.parent)!,b=bones.get(parent.id)!;
  const [x,y]=rotate179d(part.pivot[0]-parent.pivot[0],part.pivot[1]-parent.pivot[1],b.a);

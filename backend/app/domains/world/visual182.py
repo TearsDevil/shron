@@ -24,6 +24,47 @@ GARMENTS = {
     "BOOTS": {"bast_lapti": "Крепкие онучи и лапти", "marsh_boots": "Болотные сапоги"},
 }
 
+# 187 allows only these two exact canonical equipment160 variants to use their
+# own fitted art. This DTO does not affect a stored item, recipe or loadout.
+RARE_GARMENTS187 = {
+    "160_wolf_coat": ("hide_coat", "Куртка волчьей тропы", "BODY"),
+    "160_raven_boots": ("marsh_boots", "Сапоги обходчика колоколов", "BOOTS"),
+}
+
+
+def rare_garment187(item):
+    genetics = item.genetics
+    if not isinstance(genetics, dict):
+        return None
+    code = genetics.get("equipment160")
+    row = RARE_GARMENTS187.get(code) if isinstance(code, str) else None
+    if row is None:
+        return None
+    base, name, slot = row
+    meta = genetics.get("equipment160Meta")
+    if (item.template_code != base or item.category != ItemCategory.ARMOR
+            or _slot(item.equipped_slot) != slot or not isinstance(meta, dict)
+            or meta.get("rarity") != "RARE" or genetics.get("custom_name") != name):
+        return None
+    return code, name
+
+
+def rare_overlay_armor187(armor, items):
+    """Apply exact current rare visual IDs to the legacy read-only combat
+    armor DTO. Keep recorded condition and ordinary armor rows authoritative.
+    Never treat a custom name as the variant or touch the combat gearKit."""
+    items = tuple(items)
+    shown = []
+    for piece in armor:
+        slot = _slot(piece.get("slot"))
+        item = _occupied(items, slot) if slot in GARMENTS else None
+        variant = rare_garment187(item) if item else None
+        if variant and piece.get("code") == item.template_code and piece.get("name") == variant[1]:
+            shown.append({**piece, "code": variant[0]})
+        else:
+            shown.append(piece)
+    return shown
+
 
 def _slot(slot):
     return "BOOTS" if slot == "FEET" else slot
@@ -73,6 +114,10 @@ def world_kit182(char, items, *, public=False):
     for slot, names in GARMENTS.items():
         item = _occupied(items, slot)
         if not item or item.category != ItemCategory.ARMOR or item.template_code not in names:
+            continue
+        variant = rare_garment187(item)
+        if variant:
+            armor.append({**_piece(item, variant[1]), "code": variant[0]})
             continue
         name = names[item.template_code]
         genetics = item.genetics

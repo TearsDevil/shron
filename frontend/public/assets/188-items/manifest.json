@@ -1,0 +1,24 @@
+{
+  "pack": "SHR-ART-186-03",
+  "version": 1,
+  "items": [
+    {
+      "id": "bark_sign",
+      "file": "bark_sign.webp",
+      "bytes": 54452,
+      "sha256": "cda70b683e11fea2756873a87bd0c9cf78d863e7decf08c9cb719d6bb6683786"
+    },
+    {
+      "id": "160_bark_ward",
+      "file": "160_bark_ward.webp",
+      "bytes": 56266,
+      "sha256": "1a6e2725003e06ff657247b483a56ce80dbbef863946754c7fce8218d9ad4446"
+    },
+    {
+      "id": "160_frost_ward",
+      "file": "160_frost_ward.webp",
+      "bytes": 67620,
+      "sha256": "6c50a800b136f4736638931e534b7533df1111439bb26caee176c8bd0c41156a"
+    }
+  ]
+}

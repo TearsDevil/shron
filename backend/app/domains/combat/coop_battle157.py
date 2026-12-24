@@ -147,7 +147,9 @@ def leshy_render_kit179d(actor, visual_items=()):
     if snapshot is None:
         return None
     shown = gear_062.show(actor["gearKit"], snapshot, boss166=True)
-    return {key: shown[key] for key in ("weapon", "shield", "armor")} | {
+    from app.domains.world.visual182 import rare_overlay_armor187
+    return {key: shown[key] for key in ("weapon", "shield")} | {
+        "armor": rare_overlay_armor187(shown["armor"], visual_items),
         "visualAccessories": visual_accessories179d(visual_items)
     }
 
@@ -169,9 +171,9 @@ async def present(db, char, row, *, include_peers=False):
     # their shared hut and the supported accessory slots. Include conflicting
     # rows so ambiguous old equipment fails closed.
     visual_by_owner = {}
-    if row["foe"] == leshy.ID and any(a.get("gearKit") for a in actors):
+    if any(a.get("gearKit") for a in actors):
         from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D, VISUAL_ACCESSORIES181
-        slots = set(VISUAL_ACCESSORIES179D) | {spec[0] for spec in VISUAL_ACCESSORIES181.values()}
+        slots = set(VISUAL_ACCESSORIES179D) | {spec[0] for spec in VISUAL_ACCESSORIES181.values()} | {"BODY", "BOOTS", "FEET"}
         rows = (await db.scalars(select(Item).where(
             Item.owner_char_id.in_(both), Item.hut_id == row["hut_id"],
             Item.equipped_slot.in_(tuple(sorted(slots))), Item.quantity > 0
@@ -184,6 +186,7 @@ async def present(db, char, row, *, include_peers=False):
                     "down", "defeated", "retreated", "art") if key in a}
         if row["foe"]==leshy.ID and "rooted" in a:
             public.update(rooted=bool(a["rooted"]),opening=bool(a.get("opening")))
+        if a.get("gearKit"):
             public["renderKit"] = leshy_render_kit179d(a, visual_by_owner.get(both[i], ()))
         heroes.append({"id": str(both[i]), **public})
     events = [{k: e[k] for k in ("type", "actor", "target", "value", "action", "source",

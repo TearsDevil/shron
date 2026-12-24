@@ -5,6 +5,9 @@ export const accessorySpecs179d={
  whetstone_strap:{name:"Точильный ремень с костью",slot:"BELT",prefix:"acc_belt_",category:"ARMOR"},
  rawhide_satchel:{name:"Укреплённая перемётная сума",slot:"BACK",prefix:"acc_bag_",category:"ARMOR"},
  smith_hammer:{name:"Молот мастера",slot:"BELT",prefix:"acc_hammer_",category:"TOOL"},
+ bark_sign:{name:"Берестяной знак",slot:"NECK",prefix:"acc_bark_",category:"ARMOR"},
+ "160_bark_ward":{name:"Берестяной знак очага",slot:"NECK",prefix:"acc_barkward_",category:"ARMOR"},
+ "160_frost_ward":{name:"Оберег последней оттепели",slot:"NECK",prefix:"acc_frostward_",category:"ARMOR"},
  amber_ward_talisman:{name:"Янтарный оберег межи",slot:"NECK",prefix:"acc_amber_",category:"ARMOR"},
  forest_snare:{name:"Лесной силок",slot:"TRAP",prefix:"acc_snare_",category:"TOOL"},
 } as const;
@@ -40,9 +43,11 @@ export function normalizeAccessory179d(raw:unknown,base:Rig179d,item:AccessoryCo
   !Array.isArray(raw.suppress)||raw.suppress.length!==0)return null;
  const ids=new Set(base.parts.map(p=>p.id)),seen=new Set<string>(),parts:AccessoryPart179d[]=[];
  const prefix=accessorySpecs179d[item].prefix;
+ const ward188=["bark_sign","160_bark_ward","160_frost_ward"].includes(item);
+ if(ward188&&raw.parts.length!==3)return null;
  for(const p of raw.parts){
   if(!object(p)||typeof p.id!=="string"||!p.id.startsWith(prefix)||!/^[a-z0-9_]{1,60}$/.test(p.id)||ids.has(p.id)||seen.has(p.id)||
-   typeof p.parent!=="string"||!ids.has(p.parent)||!allowedParent.test(p.parent)||(p.parent==="neck"&&item!=="amber_ward_talisman")||!point(p.pivot)||!point(p.origin)||!number(p.scale,.2,2)||
+   typeof p.parent!=="string"||(ward188&&p.parent!=="torso")||!ids.has(p.parent)||!allowedParent.test(p.parent)||(p.parent==="neck"&&item!=="amber_ward_talisman")||!point(p.pivot)||!point(p.origin)||!number(p.scale,.2,2)||
    !integer(p.z,-100,100)||!Array.isArray(p.rect)||p.rect.length!==4||!p.rect.every(r=>integer(r,0,1536))||
    !(p.secondary===undefined||p.secondary==="cloth"||p.secondary==="strap"||p.secondary==="bag"))return null;
   const [x,y,w,h]=p.rect;if(w<1||h<1||x+w>raw.atlas.width||y+h>raw.atlas.height)return null;

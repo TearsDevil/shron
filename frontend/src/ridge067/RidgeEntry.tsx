@@ -7,7 +7,7 @@ import {CoopCompanions156} from "../coop156/CoopInvite";
 import {JourneyRemains155Chapter,type JourneyRemains155Data} from "../ui/JourneyRemains155";
 import {publishSparks153} from "../sparks153/projection";
 import type {SparksState153} from "../sparks153/model";
-import {lightCombat138} from "../combat061/combatBudget138";
+import {lightCombat138,useLightCombat138} from "../combat061/combatBudget138";
 import {Stage} from "../combat061/Stage";
 import "../combat061/combat.css";
 import {bellringer151,liveEnemyReady119,type LivingCue} from "../combat061/living117";
@@ -19,6 +19,9 @@ import {borderVictoryHold134,isRidgeLive134,ridgeCue134} from "./border134";
 import {ridgeAtlasReady134} from "./WolfActor133";
 import {wolfVictoryHold133,type WolfCue133} from "./wolf133";
 import {RidgeHero126} from "../combat061/RidgeHero126";
+import {RidgeBattleHero186,RidgeExactFallback186} from "../combat061/RidgeBattleHero186";
+import {confirmedRidgeCue186,synchronizeRidgeFoe186} from "../combat061/ridgeHeroLayout186";
+import type {Hero179dCue} from "../combat061/hero179d";
 import {ridgeLook126,type DisplayKit118} from "../combat061/equipment118";
 import type {Battle as MireBattle} from "../combat061/api";
 import {Outcome084,OutcomeAward084} from "../ui/Outcome084";
@@ -38,8 +41,8 @@ import {Battle098,RidgeActor098,ridgePulses098,type Pulse098} from "../combat061
 import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
-type Battle={trait169_notice?:string;hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={visited?:string[];travelKit182?:import("../combat061/hero179d").Hero179dKit;campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Battle={heroKit186?:import("../combat061/hero179d").Hero179dKit;trait169_notice?:string;hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
+type Ridge={heroAfter186?:import("../combat061/hero179d").Hero179dKit;visited?:string[];travelKit182?:import("../combat061/hero179d").Hero179dKit;campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -84,6 +87,8 @@ function RidgeMap({current,route,hideFuture=false}:{current:number;route?:string
 
 export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:string;onClose:()=>void;forced:boolean;heroPreset?:string}){
   const [s,set]=useState<Ridge>();
+  const [rigCue,setRigCue]=useState<Hero179dCue>();
+  const light186=useLightCombat138();
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
   const [mapOpen,setMapOpen]=useState(false);
@@ -109,7 +114,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const load=useCallback(async(signal?:AbortSignal)=>{
     try{
       const latest=await request<Ridge>("/v067/ridge",token,undefined,signal);
-      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setWolfEnding(undefined);setBellCue(undefined);setBellEnding(undefined);revision.current=latest.revision;publishSparks153(latest.sparks153);set(latest);setError("");}
+      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setRigCue(undefined);setWolfEnding(undefined);setBellCue(undefined);setBellEnding(undefined);revision.current=latest.revision;publishSparks153(latest.sparks153);set(latest);setError("");}
     }catch(e){if(!signal?.aborted&&!lock.current)setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
   },[token]);
   useEffect(()=>{
@@ -135,15 +140,18 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
        setBellCue(bell?{revision:updated.revision,cue:bellCue151(bell,updated.revision,action,s.battle!)}:undefined);
        const receipt=bell&&updated.outcome?.enemyId===foe?updated.outcome.kind:undefined;
        setBellEnding((receipt==="victory"||receipt==="defeat")&&bellringer151&&!lightCombat138()&&liveEnemyReady119(foe)&&s.battle
-        ?{revision:updated.revision,battle:{...s.battle,status:receipt,enemy:{...s.battle.enemy,hp:receipt==="victory"?0:s.battle.enemy.hp},
+        ?{revision:updated.revision,battle:{...s.battle,heroKit186:s.battle.heroKit186?updated.heroAfter186:undefined,status:receipt,enemy:{...s.battle.enemy,hp:receipt==="victory"?0:s.battle.enemy.hp},
           player:{...s.battle.player,...(updated.vitals?{hp:receipt==="defeat"?0:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
         :undefined);
-       const outcome=isRidgeLive134(foe)&&updated.outcome?.enemyId===foe?updated.outcome.kind:undefined;
+       const outcome=updated.outcome?.enemyId===foe?updated.outcome?.kind:undefined;
+       const terminal=outcome==="victory"||outcome==="defeat"||outcome==="retreat"?outcome:undefined;
+       setRigCue(confirmedRidgeCue186(s.battle,updated.battle,updated.revision,!!confirmed,action,
+         (s.battle?.heroKit186?.shield?.condition??0)>0,performance.now(),terminal,updated.lifeOutcome153?.severity==="death"));
        const victory=outcome==="victory"&&isRidgeLive134(foe)&&ridgeAtlasReady134(foe);
-       setWolfCue(ridgeCue134(s.battle,updated.battle??undefined,updated.revision,confirmed,performance.now(),
-         outcome==="victory"||outcome==="defeat"||outcome==="retreat"?outcome:undefined,action));
-       setWolfEnding(confirmed&&victory&&s.battle
-        ?{revision:updated.revision,battle:{...s.battle,status:"victory",enemy:{...s.battle.enemy,hp:0},
+       setWolfCue(synchronizeRidgeFoe186(ridgeCue134(s.battle,updated.battle??undefined,updated.revision,confirmed,performance.now(),
+         terminal,action),action,s.battle,updated.battle,!!s.battle?.heroKit186));
+       setWolfEnding(confirmed&&(victory||!!s.battle?.heroKit186&&foe!=="deaf_bellringer"&&(outcome==="victory"||outcome==="defeat"))&&s.battle
+        ?{revision:updated.revision,battle:{...s.battle,heroKit186:s.battle.heroKit186?updated.heroAfter186:undefined,status:outcome,enemy:{...s.battle.enemy,hp:outcome==="victory"?0:s.battle.enemy.hp},
           player:{...s.battle.player,...(updated.vitals?{hp:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
         :undefined);
        revision.current=updated.revision;publishSparks153(updated.sparks153);set(updated);
@@ -170,13 +178,15 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
    return <main className="ridge-journey story-travel094" data-combat={true}>
     <Battle098 backdrop={<><RidgeTerrain step="battle" enemy={b.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered} wolfCue={wolfCue?.revision===s.revision?wolfCue:undefined} wolfFallen={b.enemy.hp===0} bossStage={animateBell}/>
      {animateBell?<Stage fullScene enemy="deaf_bellringer" bossPhase={b.enemy.phase?.number} enemyIntent={b.enemy.intent.id}
-      hero={bellHero} heroPose={heroPose(end??"active",bellAct,undefined,lastHeroEvent)}
+      hero={bellHero} heroKit={b.heroKit186} death={s.lifeOutcome153?.severity==="death"} heroPose={heroPose(end??"active",bellAct,undefined,lastHeroEvent)}
       active={!end} livingHero={!!bellKit} livingLook={bellKit} livingCue={live} result={end}
       pose={end==="victory"?"defeated":"idle"} revision={s.revision} heroAction={bellAct}
       heroDamaged={lastHeroEvent?.type==="damage"} heroHealed={lastHeroEvent?.type==="heal"} reactionId={lastHeroEvent?.id}/>
-     :<RidgeHero126 look={ridgeLook126(b.hero,b.renderKit)} action={cue?.action} sequence={cue?.revision}
-      reaction={cue?.pulses.find(x=>x.side==="hero")?.kind} result={b.status}
-      fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/>}</>}
+     :<RidgeBattleHero186 identity={bellHero} enemy={b.enemy.id} name="Герой" kit={b.heroKit186}
+      cue={rigCue?.revision===s.revision?rigCue:undefined} light={light186} fallback={<RidgeExactFallback186 identity={bellHero}/>}
+      legacy={<RidgeHero126 look={ridgeLook126(b.hero,b.renderKit)} action={cue?.action} sequence={cue?.revision}
+       reaction={cue?.pulses.find(x=>x.side==="hero")?.kind} result={b.status}
+       fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/>}/>}</>}
      region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent} traitNotice={b.trait169_notice}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
      hook="data-ridge-action" locked={busy||!!wolfAftermath||!!bellAftermath} working={busy}
