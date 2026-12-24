@@ -11,6 +11,7 @@ export type TurnEvent={
  target:"player"|"enemy"|"item";amount?:number;before?:number;after?:number;code?:string;slot?:string;source?:string;
 };
 export type Battle={
+ heroKit186?:import("./hero179d").Hero179dKit;
  renderKit?:Pick<NonNullable<Battle["loadout"]>,"weapon"|"shield"|"armor">|null;
  trait169_notice?:string;turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female";preset?:string};
  revision:number;status:"ready"|"active"|"victory"|"defeat"|"retreated";round:number;

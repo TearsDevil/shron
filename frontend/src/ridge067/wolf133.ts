@@ -6,7 +6,7 @@ type Clip={duration:number;impact:number|null;frames:WolfFrame133[]};
 export type RidgeLiveProfile134="slope_wolf"|"boundary_guard";
 export type RidgeAtlas134<P extends RidgeLiveProfile134=RidgeLiveProfile134>={version:1;profile:P;complete:true;sourceCount:20;pages:{src:string}[];clips:Record<WolfClip133,Clip>};
 export type WolfAtlas133=RidgeAtlas134<"slope_wolf">;
-export type WolfCue133={revision:number;at:number;clips:WolfClip133[]};
+export type WolfCue133={revision:number;at:number;clips:WolfClip133[];startAfter?:boolean};
 type State={player:{hp:number};enemy:{id?:string;hp:number;intent:{id?:string}}};
 
 const finite=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v);

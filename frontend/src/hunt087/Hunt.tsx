@@ -8,6 +8,10 @@ import {wolfVictoryHold133,type WolfCue133} from "../ridge067/wolf133";
 import {remark} from "../narrative129/engine";
 import {huntMoment} from "../narrative129/context";
 import {RidgeHero126} from "../combat061/RidgeHero126";
+import {RidgeBattleHero186,RidgeExactFallback186} from "../combat061/RidgeBattleHero186";
+import {confirmedRidgeCue186,synchronizeRidgeFoe186} from "../combat061/ridgeHeroLayout186";
+import {useLightCombat138} from "../combat061/combatBudget138";
+import type {Hero179dCue} from "../combat061/hero179d";
 import {ridgeLook126} from "../combat061/equipment118";
 import {useEffect,useRef,useState} from "react";
 import {actHunt,huntRegions,readHunt,type HuntRegion,type HuntSnapshot} from "./api";
@@ -43,6 +47,8 @@ const trailPlan:Record<string,{title:string;hint:string;icon:TrailIconName}>={
 };
 export default function Hunt({token,region:selectedRegion,preset,initial,onChange,onClose}:{token:string;region:HuntRegion;preset?:string;initial?:HuntSnapshot;onChange:(state:HuntSnapshot)=>void;onClose:()=>void}){
  const [state,set]=useState(initial);
+ const [rigCue,setRigCue]=useState<Hero179dCue>();
+ const light186=useLightCombat138();
  const viewer=useGameStore(s=>s.snapshot?.me.id);
  const [quip,setQuip]=useState<{revision:number;line:string}>();
  const spoken=quip?.revision===state?.revision?quip?.line:undefined;
@@ -76,7 +82,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   if(outstanding.current)return;
   work.current?.abort();
   const controller=work.current=new AbortController();
-  try{const response=await readHunt(token,controller.signal);if(!controller.signal.aborted&&!outstanding.current){showMove(undefined);setWolfCue(undefined);setFinishCue(undefined);sync(response);setError("");}}
+  try{const response=await readHunt(token,controller.signal);if(!controller.signal.aborted&&!outstanding.current){showMove(undefined);setWolfCue(undefined);setRigCue(undefined);setFinishCue(undefined);sync(response);setError("");}}
   catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Не удалось сверить охоту.");}
  }
  useEffect(()=>{
@@ -95,8 +101,11 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    if(controller.signal.aborted)return;
    sync(next);open(false);
    const wolfr=next.status==="victory"||next.status==="defeat"||next.status==="retreated"?next.status:undefined;
-   setWolfCue(ridgeCue134(state.status==="active"?state.combat:undefined,next.combat,next.revision,
-     next.applied===true&&next.revision===state.revision+1,performance.now(),wolfr==="retreated"?"retreat":wolfr,action));
+   setWolfCue(synchronizeRidgeFoe186(ridgeCue134(state.status==="active"?state.combat:undefined,next.combat,next.revision,
+     next.applied===true&&next.revision===state.revision+1,performance.now(),wolfr==="retreated"?"retreat":wolfr,action),action,state.combat,next.combat,!!state.combat?.heroKit186));
+   if(state.region==="ridge")setRigCue(confirmedRidgeCue186(state.combat,next.combat,next.revision,
+    next.applied===true&&next.revision===state.revision+1,action,(state.combat?.heroKit186?.shield?.condition??0)>0,
+    performance.now(),wolfr==="retreated"?"retreat":wolfr,next.lifeOutcome153?.severity==="death"));
    const line=remark(viewer,"hunt:"+next.revision,huntMoment(state,next));
    setQuip(line?{revision:next.revision,line}:undefined);
    if(next.applied&&next.combat&&poses.has(action)&&next.revision>state.revision){
@@ -105,7 +114,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     showMove({action:action as ActionId,event:events.find(e=>e.target==="player"&&(e.type==="heal"||e.type==="damage")),
      pulses:signals.length?signals:state.combat?ridgePulses098("hunt:"+next.revision,state.combat,next.combat):[],revision:next.combat.revision,
      cue:{key:"hunt:"+next.revision,action,events,intent:state.combat?.enemy.intent.id}});
-    if(state.status==="active"&&["victory","defeat"].includes(next.status)&&(liveEnemyReady119(next.enemyId)||(isRidgeLive134(next.enemyId)&&next.status==="victory"&&ridgeAtlasReady134(next.enemyId))))setFinishCue(next.revision);
+    if(state.status==="active"&&["victory","defeat"].includes(next.status)&&(liveEnemyReady119(next.enemyId)||(isRidgeLive134(next.enemyId)&&next.status==="victory"&&ridgeAtlasReady134(next.enemyId))||!!next.combat.heroKit186))setFinishCue(next.revision);
    }else{showMove(undefined);setFinishCue(undefined);}
    if(action==="dismiss"&&next.status==="idle")onClose();
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Команда не подтверждена.");}
@@ -155,9 +164,11 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
       reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active={!finishing}/>}
     {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{...battle.enemy,id:state.enemyId}:undefined}
        wolfCue={wolfCue?.revision===state.revision?wolfCue:undefined} wolfFallen={battle.enemy.hp===0}/>
-      <RidgeHero126 look={ridgeLook126(battle.hero,battle.renderKit)} action={move?.action} sequence={move?.revision}
-       reaction={move?.pulses.find(x=>x.side==="hero")?.kind} result={finishing}
-       fallback={<RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/>}/></>}
+      <RidgeBattleHero186 identity={identity} enemy={state.enemyId} name="Герой" kit={battle.heroKit186}
+       cue={rigCue?.revision===state.revision?rigCue:undefined} light={light186} fallback={<RidgeExactFallback186 identity={identity}/>}
+       legacy={<RidgeHero126 look={ridgeLook126(battle.hero,battle.renderKit)} action={move?.action} sequence={move?.revision}
+        reaction={move?.pulses.find(x=>x.side==="hero")?.kind} result={finishing}
+        fallback={<RidgeActor098 key={move?.revision??"idle"} identity={{...identity,weapon:weaponCondition!=null&&weaponCondition>0?weaponCode??null:null}} action={move?.action} pulse={move?.pulses.find(x=>x.side==="hero")}/>}/>}/></>}
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}

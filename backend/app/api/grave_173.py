@@ -21,6 +21,7 @@ from app.api.ridge_067 import available_supply,supply_pack,tracked_weapon,worn,R
 from app.core.config import settings
 from app.domains.combat import gear_062,ridge_067 as fight,traits169
 from app.domains.combat.appearance_120 import combat_appearance,ridge_render_kit,visual_accessories179d
+from app.domains.combat.visual186 import combat_kit186, after_kit186
 from app.domains.combat.service import grant_item_to_character
 from app.domains.hut.service import publish_resident
 from app.domains.narrative import bestiary084
@@ -112,6 +113,8 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
             battle["hero"]=identity
         if kit:=ridge_render_kit(char,items,b,tracked_weapon,bell_model=True,visual_accessories=ch.KEY=="leshy179"):
             battle["renderKit"]=kit
+        if ch.KEY != "leshy179" and (hero_kit := combat_kit186(char, items, b.get("weaponItemId"), b.get("weaponCondition"))) is not None:
+            battle["heroKit186"] = hero_kit
         result["battle"]=battle
         if ch.KEY=="leshy179":
             result["knowledge"] = " · ".join(ch.catalogue()["clues"][key]["title"] for key in ch.tactical_clues(s))
@@ -126,6 +129,8 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
     for key in (receipts.KEY,life153.RECEIPT,"outcome"):
         if s.get(key):
             result[key]=s[key]
+    if ch.KEY != "leshy179" and (s.get("outcome") or {}).get("kind") in {"victory", "defeat"} and (after := after_kit186(char, items)) is not None:
+        result["heroAfter186"] = after
     return result
 
 

@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import gear_rows, here, require, story_vitals
 from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
+from app.domains.combat.visual186 import combat_kit186, after_kit186
 from app.domains.combat import gear_062, ridge_067 as fight
 from app.domains.combat.service import grant_item_to_character
 from app.domains.crafting import ridge_gear163
@@ -197,6 +198,8 @@ def view(s, items, *, char, applied=False, mode="on"):
         if kit := ridge_render_kit(char, items, s["battle"], tracked_weapon,
                                      bell_model=s["battle"]["foe"] == fight.BOSS):
             battle_view["renderKit"] = kit
+        if (hero_kit := combat_kit186(char, items, s["battle"].get("weaponItemId"), s["battle"].get("weaponCondition"))) is not None:
+            battle_view["heroKit186"] = hero_kit
     return {"revision":s["revision"],"away":s["away"],"step":s["step"],"title":title,"text":body,
             "objective":ch.objective(s, allowed, recovering=recovering),
             "discovery":ch.bell_discovery122(s),"visited":s["visited"],"approach":s.get("approach"),
@@ -211,6 +214,7 @@ def view(s, items, *, char, applied=False, mode="on"):
             **({life153.RECEIPT:s[life153.RECEIPT]} if life153.enabled() and s.get(life153.RECEIPT) else {}),
             "vitals":story_vitals(char),"encounter":encounter,
             **({"outcome": s["presentationOutcome"]} if s.get("presentationOutcome") else {}),
+            **({"heroAfter186": after} if (s.get("presentationOutcome") or {}).get("kind") in {"victory","defeat"} and (after := after_kit186(char, items)) is not None else {}),
             **({receipts.KEY:s[receipts.KEY]} if s.get(receipts.KEY) else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
             "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
