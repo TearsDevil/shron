@@ -98,6 +98,8 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
         result.update(location=ch.location(s),currentRoom=char.room_location,region=ch.REGION,relic=ch.relic(s))
         if ch.KEY in {"shrine178","leshy179"} and scene.get("art") and stage not in {"paused","complete"} and (s.get("away") or char.room_location==ch.location(s)):
             result["art"]=scene["art"]
+        if ch.KEY=="rune193" and stage=="records" and "FLAG_193_VELTA_KNOWN" in s.get("flags",()) and char.room_location=="izba":
+            result["speaker"]="velta"
         if ch.KEY=="shrine178" and (s.get("away") or any(site["flag"] in s.get("flags",()) for site in data.get("sites",()))):
             result["sites"]=[{"id":site["id"],"title":site["title"],"visited":site["flag"] in s.get("flags",())} for site in data.get("sites",())]
     result["campaign171"]=campaign171.project(projected_raw,

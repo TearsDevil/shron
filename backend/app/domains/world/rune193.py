@@ -46,6 +46,9 @@ def initial(raw):
     from app.domains.world import adventure164
     prior=leshy179.saved(raw)
     flags=["FLAG_193_"+prior["ending"].upper()] if eligible(raw) else []
+    from app.domains.narrative import residents124
+    if residents124.known(raw,"velta"):
+        flags.append("FLAG_193_VELTA_KNOWN")
     known=[]
     return dict(v=1,revision=0,step=catalogue()["start_scene"],away=False,flags=sorted(set(flags)),
                 clues=known,completedStages=[],decisions=[],notes={},pending={},appliedDelayed=[],

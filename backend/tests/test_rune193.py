@@ -57,6 +57,8 @@ async def test_native_inquiry_replay_no_inventory_or_room_mutation(pg,monkeypatc
     async with ss() as db:
         char=await db.get(Character,cid)
         char.narrative={**char.narrative,"leshy179":prior(old)}
+        if categories==("QUEST",):
+            char.narrative={**char.narrative,"roadChoices123":{"mill_impressions":{"stage":2}}}
         house=await db.get(Hut,hut)
         if categories: house.shared_storage={**house.shared_storage,"rune_key":1}
         for category in categories:
@@ -78,7 +80,7 @@ async def test_native_inquiry_replay_no_inventory_or_room_mutation(pg,monkeypatc
         return res.json()
     s=await get()
     assert [r["id"] for r in s["choices"]]==[opening]
-    for action in (opening,"compare","depart","trace"):
+    for action in (opening,"consult_velta" if categories==("QUEST",) else "compare","depart","trace"):
         s=await act(s,action)
         assert (await get())["revision"]==s["revision"]
     if not categories:
@@ -104,6 +106,9 @@ async def test_native_inquiry_replay_no_inventory_or_room_mutation(pg,monkeypatc
     assert after_raw["leshy179"]==before_raw["leshy179"]
     assert chapter.complete(after_raw[chapter.KEY])
     assert after_raw[chapter.KEY]["ending"]==end
+    if categories==("QUEST",):
+        assert "velta_record" in after_raw[chapter.KEY]["clues"]
+        assert "FLAG_193_VELTA_CONSULTED" in after_raw[chapter.KEY]["flags"]
     async with ss() as db:
         house=await db.get(Hut,hut)
         assert house.shared_storage==before_house
