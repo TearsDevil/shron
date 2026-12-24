@@ -1,0 +1,31 @@
+name: Border weapons foundation 191
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'qa/weapon191/**'
+      - '.github/workflows/shron191-weapon-prep.yml'
+      - 'docs/SHRON_191_WEAPON_FOUNDATION.md'
+permissions:
+  contents: read
+jobs:
+  technical-foundation:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/191-weapon-prep'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python -B qa/weapon191/test_intake.py
+      - run: node --experimental-strip-types qa/weapon191/geometry.mjs
+      - run: node --experimental-strip-types qa/weapon191/lease.mjs
+      - run: node --experimental-strip-types qa/hero189_grip_contract.mjs
+      - run: node --experimental-strip-types qa/hero189_projection.mjs
