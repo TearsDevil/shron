@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-road-coat.webp",
+    "width": 512,
+    "height": 448,
+    "sha256": "c9c1d75a7488aef6cf85154f7ecf2d071e0952ae0bde61df526a84997636c4f2"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        414,
+        590
+      ],
+      "z": 22,
+      "origin": [
+        303,
+        278
+      ],
+      "rect": [
+        5,
+        5,
+        210,
+        328
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "hem_near",
+      "pivot": [
+        326,
+        591
+      ],
+      "z": 30,
+      "origin": [
+        301,
+        606
+      ],
+      "rect": [
+        224,
+        5,
+        124,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "hem_far",
+      "pivot": [
+        485,
+        591
+      ],
+      "z": 29,
+      "origin": [
+        405,
+        606
+      ],
+      "rect": [
+        357,
+        5,
+        114,
+        93
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        414,
+        590
+      ],
+      "z": 30,
+      "origin": [
+        301,
+        544
+      ],
+      "rect": [
+        5,
+        342,
+        218,
+        89
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

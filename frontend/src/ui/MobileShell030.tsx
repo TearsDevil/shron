@@ -1,3 +1,4 @@
+import {SanctumPanel194,type SanctumState194,type SanctumPanelMode194} from "./Sanctum194";
 import {HerbalistPanel176,type HerbalistState176,type FloorPanel176,type FloorStationId176} from "./Herbalist176";
 import {SmelteryPanel174,type SmelteryState174,type FloorPanel174,type FloorStationId174} from "./Smeltery174";
 import {ButcheryPanel172,type ButcheryState172,type FloorPanel172,type FloorStationId172} from "./Butchery172";
@@ -62,7 +63,7 @@ import "../styles/expedition-art.css";
 
 // These commands change space/position only. Their confirmed story response
 // is enough to show the next panel; real rest, return and grants still sync.
-const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up","down2","up2","floor172:mark","floor172:inspect","floor172:chest","floor172:station:table172","floor172:station:vat172","floor172:station:drying172","down3","up3","floor174:inspect","floor174:station:forge174","floor174:station:anvil174","floor174:station:grind174","floor174:chest","down4","up4","floor176:inspect","floor176:station:healer","floor176:station:shelf","floor176:station:cauldron","floor176:station:ledger","floor176:chest"]);
+const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up","down2","up2","floor172:mark","floor172:inspect","floor172:chest","floor172:station:table172","floor172:station:vat172","floor172:station:drying172","down3","up3","floor174:inspect","floor174:station:forge174","floor174:station:anvil174","floor174:station:grind174","floor174:chest","down4","up4","floor176:inspect","floor176:station:healer","floor176:station:shelf","floor176:station:cauldron","floor176:station:ledger","floor176:chest","down5","up5","floor194:inspect","floor194:altar"]);
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
@@ -117,6 +118,7 @@ type Story = {
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   graveStory?:{canOpen:boolean;mustResume:boolean};
   memoryStory?:{canOpen:boolean;mustResume:boolean;location?:string};
+  runeStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   leshyStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   shrineStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   starostaStory?:{canOpen:boolean;mustResume:boolean;location?:string};
@@ -126,6 +128,7 @@ type Story = {
   butchery172?:ButcheryState172;
   smeltery174?:SmelteryState174;
   herbalist176?:HerbalistState176;
+  sanctum194?:SanctumState194;
   chronicleBook?:ChronicleProjection097; roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
@@ -146,6 +149,11 @@ export function MobileShell030() {
   const [state,set] = useState<Story>();
   const floor172=state?.butchery172;
   const floor176=state?.herbalist176;
+  const floor194=state?.sanctum194;
+  const [floorPanel194,setFloorPanel194]=useState<SanctumPanelMode194>();
+  useEffect(()=>{
+    if(!floor194?.enabled||state?.edge||spirit153||floorPanel194&&state?.room!==(floorPanel194==="gate"?"herbalist_4":"sanctum_5"))setFloorPanel194(undefined);
+  },[floor194?.enabled,state?.room,state?.edge,spirit153,floorPanel194]);
   const [floorPanel176,setFloorPanel176]=useState<FloorPanel176>();
   const [floorStation176,setFloorStation176]=useState<FloorStationId176>();
   const [herbalistEffect176,setHerbalistEffect176]=useState(0);
@@ -198,7 +206,8 @@ export function MobileShell030() {
   // the campaign's canonical objective in the book or on the map.
   const followable=goal&&(state?.edge?localGoal:
     goal.kind==="floor172"||goal.kind==="floor174"||goal.kind==="floor176"||goal.kind==="memory175"||goal.kind==="starosta177"?goal:
-    (goal.kind==="shrine178"||goal.kind==="leshy179")&&state?.room==="izba"?goal:
+    (goal.kind==="shrine178"||goal.kind==="leshy179"||goal.kind==="rune193")&&state?.room==="izba"?goal:
+    state?.room==="sanctum_5"?{...goal,kind:"fixture" as const,target:"up5"}:
     state?.room==="herbalist_4"?{...goal,kind:"fixture" as const,target:"up4"}:
     state?.room==="smeltery_3"?{...goal,kind:"fixture" as const,target:"up3"}:
     state?.room==="butchery_2"?{...goal,kind:"fixture" as const,target:"up2"}:
@@ -228,7 +237,7 @@ export function MobileShell030() {
   useEffect(()=>{
     if(state&&(state.chronicleBook||state.campaign171)){
       publishChronicle097({viewer:player.id,projection:state.chronicleBook??{chapters:[],objective:"free"},finished:state.roads?.finished??[],
-        campaign171:state.campaign171,campaignAway171:!!state.edge||(!!state.shrineStory?.mustResume||!!state.leshyStory?.mustResume),last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
+        campaign171:state.campaign171,campaignAway171:!!state.edge||(!!state.shrineStory?.mustResume||!!state.leshyStory?.mustResume||!!state.runeStory?.mustResume),last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
     }else publishChronicle097(undefined);
     return ()=>publishChronicle097(undefined);
   },[player.id,state,guideOff]);
@@ -267,6 +276,7 @@ export function MobileShell030() {
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [graveScreen,setGraveScreen]=useState<"open"|"returned">();
   const [memoryScreen,setMemoryScreen]=useState<"open"|"returned">();
+  const [runeScreen,setRuneScreen]=useState<"open"|"returned">();
   const [leshyScreen,setLeshyScreen]=useState<"open"|"returned">();
   const [shrineScreen,setShrineScreen]=useState<"open"|"returned">();
   const [starostaScreen,setStarostaScreen]=useState<"open"|"returned">();
@@ -420,6 +430,7 @@ export function MobileShell030() {
     window.addEventListener("shron:floor172:unlock",wake);
     window.addEventListener("shron:floor174:changed",wake);
     window.addEventListener("shron:floor176:changed",wake);
+    window.addEventListener("shron:floor194:changed",wake);
     return ()=>{
       seq.current++;syncRead.current?.abort();syncRead.current=undefined;sideRead.current?.abort();motion.current?.cancel();bus?.close();
       window.removeEventListener("workshop-sync",changed);
@@ -427,6 +438,7 @@ export function MobileShell030() {
       window.removeEventListener("shron:floor172:unlock",wake);
       window.removeEventListener("shron:floor174:changed",wake);
       window.removeEventListener("shron:floor176:changed",wake);
+      window.removeEventListener("shron:floor194:changed",wake);
       window.removeEventListener("online",wake);
       unsubscribe();
     }
@@ -495,7 +507,7 @@ export function MobileShell030() {
         if(length>1 && isForeground136()){
           const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
           if(hero.current&&!reduce){
-            descend(action==="down" || action==="down2" || action==="down3" || action==="down4" || action==="descended_to_cellar_1");walk(true);
+            descend(action==="down" || action==="down2" || action==="down3" || action==="down4" || action==="down5" || action==="descended_to_cellar_1");walk(true);
             try{motion.current=followRoute(hero.current,path,duration)}catch{/* Static pose still applies the server result. */}
           }
           // The server also gates the next move until arrival. Keep that wait
@@ -529,8 +541,10 @@ export function MobileShell030() {
       if(next.done && !next.edge){
         if(next.arrived===action && cabinNavigation.has(action)){
           if(action==="door" && !pending.current)openWorldMap();
-          else if(!pending.current||action.startsWith("floor172:")||action.startsWith("floor174:")||action.startsWith("floor176:")){
-            if(action==="floor176:inspect")setFloorPanel176("gate");
+          else if(!pending.current||action.startsWith("floor172:")||action.startsWith("floor174:")||action.startsWith("floor176:")||action.startsWith("floor194:")){
+            if(action==="floor194:inspect")setFloorPanel194("gate");
+            else if(action==="floor194:altar")setFloorPanel194("altar");
+            else if(action==="floor176:inspect")setFloorPanel176("gate");
             else if(action.startsWith("floor176:station:"))setFloorPanel176(action.substring("floor176:station:".length) as FloorPanel176);
             else if(action==="floor174:inspect")setFloorPanel174("gate");
             else if(action==="floor174:station:forge174"){
@@ -557,7 +571,7 @@ export function MobileShell030() {
           // Permission/quote depends on the authoritative arrival deadline.
           // Re-read once after the physical approach rather than guess it or
           // poll; only then can the confirmed unlock control become active.
-          if(action==="floor172:mark"||action==="floor174:inspect"||action.startsWith("floor174:station:")||action==="floor176:inspect"||action.startsWith("floor176:station:"))pending.current=true;
+          if(action==="floor172:mark"||action==="floor174:inspect"||action.startsWith("floor174:station:")||action==="floor176:inspect"||action.startsWith("floor176:station:")||action==="floor194:inspect")pending.current=true;
           else if((action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
           return;
         }
@@ -653,6 +667,26 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",(state.room==="smeltery_3"&&floor174?.restored||state.room==="herbalist_4"&&floor176?.restored)?"campfire":state.room!=="izba"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase,floorStation174,floor174?.restored,floor176?.restored]);
+  const forceRune193=!!state?.runeStory?.mustResume&&runeScreen!=="returned";
+  const openRune193=forceRune193||runeScreen==="open";
+  useEffect(()=>{
+    if(runeScreen==="returned"&&!state?.runeStory?.mustResume)setRuneScreen(undefined);
+  },[runeScreen,state?.runeStory?.mustResume]);
+  function leaveRune193(){setRuneScreen("returned");void sync();channel.current?.postMessage("sync");}
+  function enterRune193(){
+    // The server exposes a personal eligibility route independent of either
+    // old expedition. Nothing here changes the old map lock or community tier.
+    if(!busy&&!walking&&!spirit153&&!state?.edge&&state?.room==="izba"&&state.runeStory?.canOpen){
+      if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
+      store().setActiveModal("NONE");showMireTalk(false);showResidentTalk(undefined);closeWorldMap();
+      setFloorPanel172(undefined);setFloorStation172(undefined);setFloorPanel174(undefined);setFloorStation174(undefined);
+      setFloorPanel176(undefined);setFloorStation176(undefined);
+      setRuneScreen("open");
+    }
+  }
+  useEffect(()=>{
+    if(openRune193){store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);closeWorldMap();showBed(false);}
+  },[openRune193]);
   const forceLeshy179=!!state?.leshyStory?.mustResume&&leshyScreen!=="returned";
   const openLeshy179=forceLeshy179||leshyScreen==="open";
   useEffect(()=>{
@@ -817,6 +851,7 @@ export function MobileShell030() {
     const find="button[data-goal-fixture141]";
     const ready=gathering160.progress.complete||!gathering160.stops.length;
     const trackedId=gathering160.tracked?.recipeId;
+    if(state.room==="sanctum_5"){showGoalTarget(find,"up5");return;}
     if(state.room==="herbalist_4"){
       const dest=/^(supply:(washed_rag_wrap|sinew_wrap|wolf_field_kit|guard_press)|native:field_wrap:)/.test(trackedId??"")?"healer":
         /^(supply:(charcoal_filter|bone_filter|leech_filter|wreath_poultice|marsh_light_infusion|cold_filter)|native:(antivenom|tonic):)/.test(trackedId??"")?"cauldron":
@@ -904,6 +939,11 @@ export function MobileShell030() {
      case "elder":showMireTalk(true);break;
      case "mire":enterMire();break;
      case "ridge":enterRidge();break;
+     case "rune193":
+      if(goal.mapId==="REG_045_ROOT_RIFT")openWorldMap(goal.mapId);
+      else if(state?.runeStory?.canOpen)enterRune193();
+      else if(goal.target)showGoalTarget("button[data-goal-fixture141]",goal.target);
+      break;
      case "leshy179":
       if(goal.mapId==="REG_045_SHATTERED_IDOL_SHRINE")openWorldMap(goal.mapId);
       else if(state?.leshyStory?.canOpen)enterLeshy179();
@@ -979,7 +1019,7 @@ export function MobileShell030() {
     const trail=world093Trails.overgrown_edge;
     destinations.push({id:trail.id,title:"Заросшая опушка",label:trail.label,
       point:{x:trail.x,y:trail.y,object:trail.art},image:trail.cardArt,intro:trail.short,
-      details:["Осмотри телегу старосты. Если дорога опасна, проверь межевой камень."],
+      details:["У старой дороги остались следы телеги старосты."],
       goal:storyMapId===trail.id,side:true,via:trail.via,primary:primary("depart-first142","Выйти на опушку",()=>void command("depart"))});
   }
   if(worldMapOpen && state && roads) {
@@ -1003,11 +1043,12 @@ export function MobileShell030() {
       const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
       const frontier=Boolean(place.lock);
       const graveChapter=art.id==="REG_045_ABANDONED_GRAVEYARD"&&!!state.graveStory?.canOpen;
+      const runeChapter=art.id==="REG_045_ROOT_RIFT"&&goal?.kind==="rune193"&&goal.mapId===art.id&&!!state.runeStory?.canOpen;
       const leshyChapter=art.id==="REG_045_SHATTERED_IDOL_SHRINE"&&goal?.kind==="leshy179"&&goal.mapId===art.id&&!!state.leshyStory?.canOpen;
       const shrineChapter=art.id==="REG_045_SHATTERED_IDOL_SHRINE"&&goal?.kind==="shrine178"&&goal.mapId===art.id&&!!state.shrineStory?.canOpen;
       const starostaChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="starosta177"&&goal.mapId===art.id&&!!state.starostaStory?.canOpen;
       const memoryChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="memory175"&&goal.mapId===art.id&&!!state.memoryStory?.canOpen;
-      const locked=place.lock?(shrineChapter||leshyChapter?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
+      const locked=place.lock?(shrineChapter||leshyChapter||runeChapter?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
         ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
@@ -1029,7 +1070,7 @@ export function MobileShell030() {
         danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:art.via,
-        storyAction:leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
+        storyAction:runeChapter?primary("open-rune193","Ключ без замка · основная история",enterRune193):leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
           :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
       });
@@ -1061,7 +1102,15 @@ export function MobileShell030() {
       locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
       storyAction:goal.kind==="leshy179"?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):primary("open-shrine178","Капище забытых имён · основная история",enterShrine178)});
   }
-  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!shrineScreen&&!leshyScreen&&!huntRegion;
+  const runeRouteArt=world093Routes["Разлом под корнями"];
+  if(worldMapOpen&&state?.room==="izba"&&!state.edge&&state.runeStory?.canOpen&&goal?.kind==="rune193"&&goal.mapId===runeRouteArt.id&&!destinations.some(stop=>stop.id===runeRouteArt.id)){
+    destinations.push({id:runeRouteArt.id,title:runeRouteArt.label,label:runeRouteArt.label,
+      point:{x:runeRouteArt.x,y:runeRouteArt.y,object:runeRouteArt.art},image:runeRouteArt.cardArt,
+      goal:true,side:false,via:runeRouteArt.via,intro:"След поверки ведёт к Разлому.",
+      locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
+      storyAction:primary("open-rune193","Ключ без замка · основная история",enterRune193)});
+  }
+  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!shrineScreen&&!leshyScreen&&!runeScreen&&!huntRegion;
   const resident=atResidents?state.residents124?.find(row=>row.id===residentTalk):undefined;
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
@@ -1113,6 +1162,8 @@ export function MobileShell030() {
   if(state?.presets?.length)return withMap(<HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
+  if(openRune193)return withMap(<Suspense fallback={<p role="status">Сверяем записи в Разломе…</p>}><GraveyardEntry173 key={"rune193:"+player.id} chapter="rune" token={token}
+    onClose={leaveRune193} forced={forceRune193} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openLeshy179)return withMap(<Suspense fallback={<p role="status">Сверяем следы хозяина леса…</p>}><GraveyardEntry173 key={"leshy179:"+player.id} chapter="leshy" token={token}
     onClose={leaveLeshy179} forced={forceLeshy179} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openShrine178)return withMap(<Suspense fallback={<p role="status">Сверяем записи у Капища…</p>}><GraveyardEntry173 key={"shrine178:"+player.id} chapter="shrine" token={token}
@@ -1153,18 +1204,20 @@ export function MobileShell030() {
       walkKey:JSON.stringify([state.edge.regionId,state.edge.area,state.edge.step,state.edge.visited]),
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
-    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+      floor194={floor194} onFloorGate194={()=>{if(!floor194?.enabled)return;if(floor194.eligible)void command("floor194:inspect");else setFloorPanel194("gate");}}
       floor176={floor176} floorTarget176={goal?.kind==="floor176"||goal?.kind==="starosta177"&&state.room==="herbalist_4"?goal.target:undefined} herbalistEffect176={herbalistEffect176}
       onFloorGate176={()=>{if(!floor176?.enabled)return;if(floor176.eligible&&floor176.briefed)void command("floor176:inspect");else setFloorPanel176("gate");}}
       floor174={floor174} floorTarget174={goal?.kind==="floor174"||goal?.kind==="starosta177"&&state.room==="smeltery_3"?goal.target:undefined} forgeEffect174={forgeEffect174}
       onFloorGate174={()=>{if(!floor174?.enabled)return;if(floor174.eligible&&floor174.briefed)void command("floor174:inspect");else setFloorPanel174("gate");}}
       floor172={floor172} floorTarget172={goal?.kind==="floor172"||goal?.kind==="starosta177"&&state.room==="butchery_2"?goal.target:undefined}
       onFloorGate172={()=>{if(!floor172?.enabled)return;if(floor172.eligible&&floor172.briefed)void command("floor172:mark");else setFloorPanel172("gate");}}
-      guideHidden={firstSteps&&guideOff} interactionDisabled={(firstSteps||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
+      guideHidden={firstSteps&&guideOff} interactionDisabled={(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;
         residentOpener.current=node;fail("");
+        if(id==="elder"&&goal?.kind==="rune193"&&goal.mapId==="shelter"&&state?.runeStory?.canOpen){enterRune193();return;}
         if(id==="elder"&&goal?.kind==="leshy179"&&goal.mapId==="shelter"&&state?.leshyStory?.canOpen){enterLeshy179();return;}
         if(id==="elder"&&goal?.kind==="shrine178"&&goal.mapId==="shelter"&&state?.shrineStory?.canOpen){enterShrine178();return;}
         if(id==="elder"&&goal?.kind==="starosta177"&&goal.mapId==="shelter"&&state?.starostaStory?.canOpen){enterStarosta177();return;}
@@ -1176,7 +1229,7 @@ export function MobileShell030() {
         if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
         else openResident(id);
       }:undefined}
-      campaignElder171={goal?.kind==="elder"||goal?.kind==="leshy179"&&goal.target==="elder"||goal?.kind==="shrine178"&&goal.target==="elder"||goal?.kind==="starosta177"&&goal.target==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"||goal?.kind==="floor176"&&goal.target==="elder"}
+      campaignElder171={goal?.kind==="rune193"&&goal.target==="elder"||goal?.kind==="elder"||goal?.kind==="leshy179"&&goal.target==="elder"||goal?.kind==="shrine178"&&goal.target==="elder"||goal?.kind==="starosta177"&&goal.target==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"||goal?.kind==="floor176"&&goal.target==="elder"}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
@@ -1192,14 +1245,15 @@ export function MobileShell030() {
         {state&&<SparksHud cabin={state.room==="izba"&&!state.edge}/>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>{setKitView(undefined);read(!journal)}}>{journal?"Назад":"Летопись"}</button>}
-      {(goal||campaign)&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
-        <Goal141 goal={goal} campaign={campaign} defaultFolded={goal?.kind!=="memory175"&&goal?.kind!=="starosta177"&&(state?.room==="butchery_2"||state?.room==="smeltery_3"||state?.room==="herbalist_4")} announcement={campaignNews} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
-      {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
+      {(goal||campaign)&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
+        <Goal141 goal={goal} campaign={campaign} defaultFolded={goal?.kind!=="memory175"&&goal?.kind!=="starosta177"&&(state?.room==="butchery_2"||state?.room==="smeltery_3"||state?.room==="herbalist_4"||state?.room==="sanctum_5")} announcement={campaignNews} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
+      {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
         <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
           complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}
-      {postBattlePanel161&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
+      {postBattlePanel161&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
     </header>}
 
+    {floorPanel194&&floor194?.enabled&&panel==="NONE"&&<SanctumPanel194 mode={floorPanel194} data={floor194} token={token} busy={busy||walking} close={()=>setFloorPanel194(undefined)} send={(action,quote)=>void command(action,undefined,undefined,quote)}/>}
     {floorPanel176&&floor176?.enabled&&panel==="NONE"&&<HerbalistPanel176 mode={floorPanel176} data={floor176} busy={busy||walking}
       send={(action,quote)=>void command(action,undefined,undefined,quote)} close={()=>setFloorPanel176(undefined)}
       regular={floorPanel176==="elder"?()=>{setFloorPanel176(undefined);openResident("elder",false);}:floorPanel176==="credit"?()=>{setFloorPanel176(undefined);setFloorPanel174("forge");}:undefined}
@@ -1275,7 +1329,7 @@ export function MobileShell030() {
           <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
         <button type="button" onClick={()=>setKitView(undefined)}>К делу</button>
       </section>
-    : state.done ? <footer className="home">{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
+    : state.done ? <footer className="home">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
       <button className="hut" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button>
@@ -1349,14 +1403,14 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
  const art=mireEncounterArt(e.event?.id);
  const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
- function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable=""){
+ function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable="",scenario=false){
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
    const reason=unavailable||(cost>e.energy?"Не хватает сил":missing?"Нет припасов":"");
    const battleMark=e.enemy>0?(id==="strike"?"blade":id==="retreat"?"back":id==="home"||id==="mire:return"?"home":undefined):undefined;
    return <button key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":(id==="home"||id==="mire:return")?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
-     disabled={busy||!!reason} onClick={()=>send(id)}>{battleMark?<><TravelIcon name={battleMark}/><span>{label}{cost>0?" · "+cost+" сил":""}</span></>:<>{label}{cost>0?" · "+cost:""}</>}
-     {!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
-     {risk && <small className={risk.startsWith("Возможно поражение")?"peril":""}>{risk.replace(" риск · ", " · ")}</small>}{reason && <small>{reason}</small>}</button>
+     disabled={busy||!!reason} onClick={()=>send(id)}>{battleMark?<><TravelIcon name={battleMark}/><span>{label}{cost>0?" · "+cost+" сил":""}</span></>:<>{label}{!scenario&&cost>0?" · "+cost:""}</>}
+     {!scenario&&!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
+     {reason && <small>{scenario?"Недоступно":reason}</small>}</button>
  }
  const gearFold=<ExpeditionFold title="Снаряжение и припасы" preview={`Снаряжение: ${e.gear?.length??0} · Расходники: ${e.supplies?.length??0}`}>
        {e.gear?.map((i,n)=><p key={n}>{i.name} <Gauge value={i.now} max={i.maximum} type="wear"/></p>)}
@@ -1388,13 +1442,13 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
        : <div className="travel153-result"><p className="expedition-scene-text">{e.event.description}</p>
          {longJourneyText153(e.event.description)&&<JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description}/>}</div>}
      {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
-     <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,c.risk,c.supplies,c.unavailable))}</div></>:
+     <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,"",c.supplies,c.unavailable,true))}</div></>:
      e.road ? <>
        {e.mire==="return"?<h2>{mireOutcomes[e.mireOutcome||""]||"Путь домой"}</h2>:e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?
          e.paths.map(p=>btn(p.id,"Идти · "+p.name,e.step)):<p>Дальше прохода нет. Возвращайся с добычей.</p>}
        {e.camp && !e.complete && btn("camp","Привал · сухой сук",0,"",{dry_branch:1})}
      </> : e.area ? <>{e.exhausted?<p>{e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</p>:btn("explore","Идти по следу",3)}</>
-     : <div className="trails">{guidance&&!e.visited.length&&<p className="first142-hint">Проверь телегу. Если не хочешь драться, ищи ключ у камня.</p>}{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
+     : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
        {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
    {e.mire && <div className="mire-gear">{gearFold}</div>}
    {!e.mire && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}

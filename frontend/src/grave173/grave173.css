@@ -17,8 +17,6 @@
 .grave173-rail button small{display:block;color:#ecd1a3;font:11px/1.1 system-ui,sans-serif;margin:2px 0 0}
 .grave173-rail button .grave173-warning{color:#ffd3a0;font-weight:700}
 .grave173-rail button .grave173-cost{font-size:10px;white-space:nowrap;align-self:start;margin:0}
-.grave173-rail button[data-danger173=true]{border-color:#ba835b;background:linear-gradient(120deg,#563729e9,#24231bed)}
-.grave173-rail button:first-child{box-shadow:inset 0 0 0 1px #e4bb6d33}
 .grave173-clues{margin:8px 0}
 .grave173-clues div{border-bottom:1px solid #b68b4f7d;padding:5px 0}
 .grave173-clues dt{font-weight:700}
@@ -71,3 +69,42 @@
 .grave173[data-leshy179-step] .grave173-rail button{grid-template-columns:20px minmax(0,1fr);padding:5px 7px;white-space:normal;box-shadow:none}
 .grave173[data-leshy179-step] .grave173-rail button span,.grave173[data-leshy179-step] .grave173-rail button b,.grave173[data-leshy179-step] .grave173-rail button small{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .grave173 .leshy179-invite{min-width:0;grid-column:1/-1}
+
+/* IX: keep the previous outcome, current words and choices in one bounded
+   dock. The complete ending is short and never repeats its previous receipt. */
+.grave173[data-rune193-step] .grave173-rail{grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible}
+.grave173[data-rune193-step] .grave173-rail button{grid-template-columns:20px minmax(0,1fr);white-space:normal;overflow-wrap:anywhere;box-shadow:none;min-height:44px}
+.grave173[data-rune193-step] .story095-dock{max-height:68dvh;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+.grave173[data-rune193-step] .decision163-scroll{max-height:clamp(60px,15dvh,125px);scrollbar-width:thin}
+.grave173[data-rune193-step] .story095-rail{align-items:end}
+.grave173[data-rune193-step="complete"] .story095-caption p{display:block;max-height:none;overflow:visible}
+.grave173[data-rune193-step="complete"] .story095-caption .story095-note{display:block;max-height:none;overflow:visible;font-size:13px;line-height:1.25}
+@media(max-height:620px){
+ .grave173[data-rune193-step] .story095-dock{max-height:72dvh}
+ .grave173[data-rune193-step] .story095-caption p{-webkit-line-clamp:3;line-height:1.24}
+}
+
+/* R2 photographs are horizontal paintings: contain the actual 16:9 picture
+   rather than cropping it vertically into the mobile background. Its button
+   opens the existing top-layer reader. No extra canvas or animation loop. */
+.grave173[data-rune193-art] .story095-view{
+ display:grid;place-items:center;padding:4px 8px;
+}
+.rune193-scene-art{width:100%;height:100%;min-height:0;max-width:600px;max-height:340px;pointer-events:auto}
+.rune193-scene-art .art165-open{background:#171a1399;border-color:#a5875470}
+@media(max-height:620px){
+ .grave173[data-rune193-art] .story095-stage{grid-template-rows:auto minmax(124px,1fr) minmax(0,auto)}
+ .grave173[data-rune193-art] .story095-dock{max-height:61dvh}
+}
+@media(max-height:620px){
+ /* The third picture arrives at the three-way decision. Preserve room for
+    all three 44px answers rather than making the artwork a scroll trap. */
+ .grave173[data-rune193-art][data-rune193-step="decision"] .story095-stage{
+  grid-template-rows:auto minmax(100px,1fr) minmax(0,auto)
+ }
+ .grave173[data-rune193-art][data-rune193-step="decision"] .story095-dock{max-height:67dvh}
+ .grave173[data-rune193-art][data-rune193-step="decision"] .decision163-scroll{max-height:62px}
+}
+
+/* Equal narrative choices do not reserve a column for a semantic icon. */
+.grave173 .grave173-rail button.grave173-choice:not(:has(svg,img)){grid-template-columns:minmax(0,1fr);}

@@ -163,15 +163,6 @@ def display(char, s, items, *, draining, applied=False):
     episode = data["episodes"].get(s["episode"], {})
     names = story.allowed(s, draining=draining, torch=mire060.usable_torch(items))
     choices = [dict(id=k,label=story.line(s,k).get("label",story.WORDS.get(k,k))) for k in names]
-    if life153.enabled():
-        for choice in choices:
-            if choice["id"] == "fight":
-                enemy = s.get("activeEnemy")
-                choice["label"] = life153.risk_label(choice["label"], "boss" if enemy == story.BOSS else "elite")
-    if "silt_path" not in s["optional"]:
-        for choice in choices:
-            if choice["id"] == "skirt_leech":
-                choice["label"] += " · факел −1"
     sstatus = s["status"]
     if sstatus in {"available","investigation"} and draining and not choices:
         sstatus = "paused"
@@ -429,6 +420,8 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     before = set(s["chronicle"])
     action = body.action
     before_episode = s["episode"]
+    from app.domains.world import decision_memory196 as memory196
+    memory_before = deepcopy(raw)
     # Result of a story choice, not a combat turn/start or passive navigation.
     receipt_context = None
     if s["status"] != "combat" and action not in {*legacy155.ACTIONS, "fight", "home", "resume", "proceed"}:
@@ -520,6 +513,11 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         result_after = receipts.capture(char,s,receipts.rows_after(db,char,items))
         s[receipts.KEY] = receipts.create(s["revision"]+1, receipt_context, result_before, result_after,
                                          response_text, scope="mire")
+    if memory196.enabled() and receipt_context and s.get(receipts.KEY):
+        outcome={**s[receipts.KEY],"changes":[*s[receipts.KEY]["changes"],*memory196.sparks_delta(memory_before,raw)]}
+        await memory196.receipt(db,char,scope="mire063",location_id="mire",location_label="Старая гать",
+            story_id="mire063",story_label="Чёрный Мор",stage_id=before_episode,decision_id=action,
+            result=outcome,source=s["revision"]+1,extra_effects=memory196.life_effects(s.get(life153.RECEIPT) if (s.get(life153.RECEIPT) or {}).get("id")==f"mire:{s['revision']+1}" else None))
     s["revision"] += 1
     # Only this namespace and ordinary home rest scalars change. Preserve other JSON.
     raw[story.KEY] = s

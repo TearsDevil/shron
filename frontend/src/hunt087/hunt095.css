@@ -28,9 +28,6 @@
   background:linear-gradient(155deg,#4d3d26de,#202117ed);
   color:#fff1cf;box-shadow:inset 0 1px #e8ca8831;
 }
-.hunt087 .hunt095-actions button[data-hunt-action=abort]{
-  background:linear-gradient(150deg,#2c3024c9,#171c16e6);border-color:#a48b567a;
-}
 .hunt087 .hunt095-actions button:disabled{opacity:.83;background:#1c211ff2;color:#decfab}
 .hunt095-actions strong{font:700 .77rem/1.1 system-ui,sans-serif}
 .hunt095-actions .hunt088-action-mark,.hunt095-actions .hunt088-action-mark svg{

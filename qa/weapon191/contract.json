@@ -1,0 +1,6 @@
+{
+  "160_leech_spear": {"base":"hunter_spear","name":"Копьё болотного промысловика","rarity":"RARE","path":"frontend/src/combat061/art/gear062/hunter_spear.webp","size":[160,160],"grip":[0.37,0.63],"tip":[0.92,0.075],"angleDivisor":4,"length":940,"pierce":true,"wandererGrip":"long"},
+  "160_marsh_crusher": {"base":"marsh_crusher","name":"Костолом тлеющей гати","rarity":"EPIC","path":"frontend/src/combat061/art/gear062/marsh_crusher.webp","size":[160,160],"grip":[0.25,0.75],"tip":[0.81,0.18],"angleDivisor":4,"length":460,"pierce":false,"wandererGrip":null},
+  "160_boundary_pike": {"base":"polearm_pike","name":"Рогатина каменной межи","rarity":"EPIC","path":"frontend/public/assets/041/polearm_pike.webp","size":[128,128],"grip":[0.35,0.66],"tip":[0.84,0.17],"angleDivisor":4,"length":520,"pierce":true,"wandererGrip":null},
+  "160_watch_cleaver": {"base":"iron_cleaver","name":"Последний караул","rarity":"LEGENDARY","path":"frontend/public/assets/043/iron_cleaver.webp","size":[24,100],"grip":[0.44,0.82],"tip":[0.56,0.075],"angleDivisor":2,"length":500,"pierce":false,"wandererGrip":"cleaver"}
+}

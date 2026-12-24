@@ -1,0 +1,28 @@
+.hearth-scene.sanctum194{background:#242823}
+.sanctum194 .layer{object-fit:fill}
+.sanctum194 [data-floor194-object=altar194] .floor172-prop{filter:brightness(.91) saturate(.91) drop-shadow(0 3px 4px #0e0805a8)}
+.sanctum194 [data-floor194-object=altar194] .floor172-object-name{bottom:2%}
+.herbalist176 [data-floor194-object=lower_hatch194] .floor172-object-name{bottom:14%;white-space:normal;text-align:center;min-width:80px}
+.sanctum194 .floor172-fixture{pointer-events:none}
+.sanctum194 .floor176-hit{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:80%;height:80%;min-width:44px;min-height:44px;pointer-events:auto}
+.sanctum194 .sanctum194-exit{pointer-events:auto;min-width:44px;min-height:44px}
+.sanctum194 .sanctum194-exit .floor172-object-name{bottom:0}
+.sanctum194-atmosphere{position:absolute;left:14%;width:67%;top:58%;height:27%;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 38% 70%,#d1d9bf13,transparent 70%);animation:sanctum194Haze 9s ease-in-out infinite alternate}
+.sanctum194-atmosphere i{position:absolute;left:36%;top:50%;width:2px;height:2px;background:#d3d5b68c;border-radius:50%;animation:sanctum194Dust 10s ease-in-out infinite alternate}
+.sanctum194-atmosphere i:nth-child(2){left:68%;top:20%;animation-delay:2s}
+@keyframes sanctum194Haze{0%{opacity:.45}100%{opacity:1}}
+@keyframes sanctum194Dust{0%{opacity:0;transform:translate(0,0)}45%{opacity:.8}100%{opacity:0;transform:translate(8px,-16px)}}
+@media(prefers-reduced-motion:reduce){.sanctum194-atmosphere,.sanctum194-atmosphere i{animation:none}}
+.hearth:has(.sanctum194) footer.home{pointer-events:none}
+.hearth:has(.sanctum194) footer.home>button{pointer-events:auto}
+.floor194-window .floor194-options{display:grid;gap:6px;margin:6px 0}
+.floor194-options>.ui096-button{width:100%;min-height:44px;white-space:normal;text-wrap:pretty}
+.floor194-options .goods{margin-right:4px}
+.floor194-window .ui096-heading-actions>.wax-close{position:static;inset:auto;margin:0;flex:none;width:44px;height:44px;min-width:44px;min-height:44px}
+
+/* The hatch lies close to the home controls: put its label and finger target on
+   the visible floor immediately above the descent, independent of the art anchor. */
+.herbalist176 [data-floor194-object=lower_hatch194] .floor176-hit{bottom:42%;height:100%;width:115%}
+.herbalist176 [data-floor194-object=lower_hatch194] .floor172-object-name{bottom:94%;font-size:11px;min-width:100px}
+.herbalist176 [data-floor194-object=lower_hatch194] .floor172-pin{bottom:64%}
+.sanctum194 .dusk,.sanctum194.night .dusk{background:radial-gradient(ellipse at 48% 66%,transparent 42%,#0a151625);box-shadow:none}

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-road-coat.webp",
+    "width": 512,
+    "height": 448,
+    "sha256": "536260099ff0a489e8499a0ce9c846a673c044167647585ac5bd7a5514d18d19"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        414,
+        579
+      ],
+      "z": 22,
+      "origin": [
+        267,
+        268
+      ],
+      "rect": [
+        5,
+        5,
+        257,
+        327
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "hem_near",
+      "pivot": [
+        326,
+        581
+      ],
+      "z": 30,
+      "origin": [
+        277,
+        595
+      ],
+      "rect": [
+        271,
+        5,
+        148,
+        101
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "hem_far",
+      "pivot": [
+        470,
+        581
+      ],
+      "z": 29,
+      "origin": [
+        405,
+        595
+      ],
+      "rect": [
+        5,
+        341,
+        125,
+        97
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        414,
+        579
+      ],
+      "z": 30,
+      "origin": [
+        280,
+        533
+      ],
+      "rect": [
+        139,
+        341,
+        250,
+        89
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

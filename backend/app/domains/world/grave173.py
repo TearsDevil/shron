@@ -43,15 +43,15 @@ def away(raw):
 
 def any_away(raw):
     """One guard for competing native investigation sessions."""
-    from app.domains.world import memory175,starosta177,shrine178,leshy179
-    return away(raw) or memory175.away(raw) or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw)
+    from app.domains.world import memory175,starosta177,shrine178,leshy179,rune193
+    return away(raw) or memory175.away(raw) or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw) or rune193.away(raw)
 
 
 def entry(raw):
-    from app.domains.world import hunt087, mire063, ridge067, memory175, starosta177, shrine178, leshy179
+    from app.domains.world import hunt087, mire063, ridge067, memory175, starosta177, shrine178, leshy179,rune193
     if away(raw):
         return {"canOpen":True,"mustResume":True}
-    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175,starosta177,shrine178,leshy179)):
+    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (hunt087,mire063,ridge067,memory175,starosta177,shrine178,leshy179,rune193)):
         return None
     return {"canOpen":True,"mustResume":False}
 
@@ -124,14 +124,6 @@ def choice_row(char,s,choice,*,boss=False):
         out["note"]=reason
     elif choice.get("hint"):
         out["note"]=choice["hint"]
-    if choice.get("action")=="fight":
-        from app.domains.world import life153
-        out["label"]=life153.risk_label(out["label"],"boss" if boss else "elite")
-        out["warning"]="Опасная схватка. Проверь оружие, щит и припасы; при поражении можно потерять искру."
-    if choice.get("warning"):
-        out["warning"]=choice["warning"]
-    elif any(effect.get("type")=="injury" for effect in choice.get("effects",())):
-        out["warning"]="Возможны ранения. Есть безопасные способы исследования."
     return out
 
 

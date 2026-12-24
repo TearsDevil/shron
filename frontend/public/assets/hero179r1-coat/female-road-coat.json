@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "female-road-coat.webp",
+    "width": 512,
+    "height": 416,
+    "sha256": "6767fd3aba2ac020cddbcfc2f703a0135c535f0fadbeb72f0f4943b0fdcf3f4c"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        401,
+        550
+      ],
+      "z": 41,
+      "origin": [
+        284,
+        262
+      ],
+      "rect": [
+        5,
+        5,
+        236,
+        304
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "skirt_near",
+      "pivot": [
+        328,
+        563
+      ],
+      "z": 39,
+      "origin": [
+        276,
+        566
+      ],
+      "rect": [
+        250,
+        5,
+        101,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_front",
+      "parent": "skirt_front",
+      "pivot": [
+        403,
+        565
+      ],
+      "z": 41,
+      "origin": [
+        354,
+        566
+      ],
+      "rect": [
+        360,
+        5,
+        93,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        401,
+        550
+      ],
+      "z": 41,
+      "origin": [
+        276,
+        504
+      ],
+      "rect": [
+        5,
+        318,
+        240,
+        89
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "skirt_far",
+      "pivot": [
+        470,
+        565
+      ],
+      "z": 39,
+      "origin": [
+        425,
+        566
+      ],
+      "rect": [
+        254,
+        318,
+        91,
+        84
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

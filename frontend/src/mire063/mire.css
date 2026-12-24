@@ -26,7 +26,6 @@
 .mire063-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,127px),1fr));gap:4px}
 .mire063-actions:empty{display:none}
 .mire063-actions button,.mire-backlink{padding:6px 8px;line-height:1.18;text-align:center}
-.mire063-actions button:first-child{background:linear-gradient(100deg,#5b3c27,#3a2a20)}
 .mire-backlink{display:grid;place-items:center}
 .mire-journal h2{font-size:18px;margin-bottom:5px}
 .mire-evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:start}
@@ -106,7 +105,6 @@
  min-height:51px;padding:3px 10px 3px 2px;border:0;border-radius:26px 8px 8px 26px;
  background:linear-gradient(90deg,#40351f92,#51402a66 59%,#2c291c3b 96%);color:#f8e3b5;
  box-shadow:inset 0 1px #98825b3d,inset 0 -1px #18180f9c;text-wrap:pretty}
-.mire-shell .mire063-actions .mire-step:first-child{background:linear-gradient(90deg,#5b492597,#634a2b79 65%,#30281752 96%);box-shadow:inset 0 1px #a8915c69,inset 0 -1px #15120c87}
 .mire-shell .mire063-actions .mire-step[data-leave=true]{background:linear-gradient(90deg,#293725bd,#25312287 64%,#1e281538);color:#e5dcac}
 .mire-step-mark,.mire-clue-mark{display:grid;place-items:center;aspect-ratio:1;background:radial-gradient(#453927 35%,#292519 65%,transparent 72%);
  border-radius:50%;position:relative;isolation:isolate}

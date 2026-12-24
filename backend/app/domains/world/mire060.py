@@ -120,7 +120,7 @@ def present(char, edge):
             "title": "Осевшая гать и межевая свая",
             "description": "Чёрная вода пузырится под накренившейся сваей. В старой зарубке зажат ремень старосты. Тянет сладковатым угаром.",
             "choices": [dict(id=k, label=v, stamina_cost=0 if k=="mire:retreat" else cost(edge),
-                             unavailable="Нужен целый факел" if k=="mire:light" and not edge.get("mire_light") else "")
+                             unavailable="Недоступно" if k=="mire:light" and not edge.get("mire_light") else "")
                         for k, v in CHOICES.items()],
         }
     else:

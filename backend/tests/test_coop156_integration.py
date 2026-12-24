@@ -91,7 +91,7 @@ async def test_coop_signed_api(test_client, monkeypatch):
         assert own["privateText"] != partner["privateText"]
         assert partner["privateText"] not in json.dumps(own,ensure_ascii=False)
         await send(initiator,id_,"hint")
-        assert own["hint"] == (await get(recipient)).json()["session"]["receivedHint"]
+        assert "hint" not in own and "receivedHint" not in (await get(recipient)).json()["session"]
         async def pair(stage, choices, session_id=id_):
             req = await asyncio.gather(send(initiator,session_id,"choose",stage,choices[0]),
                                        send(recipient,session_id,"choose",stage,choices[1]))

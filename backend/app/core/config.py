@@ -44,7 +44,10 @@ class Settings(BaseSettings):
     enable_gear160: bool = False
     enable_peddler168: bool = True
     enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
+    enable_floor194: bool = False  # physical F5 default off
+    enable_floor194_charge: bool = False  # isolated policy experiment only
     enable_floor176: bool = True  # false evacuates from fourth floor without losing shared payment
+    enable_rune193: bool = False  # IX candidate opt-in, safe drain on disable
     enable_leshy179: bool = False  # Docker 0.8.29 opts in; operator false safely evacuates
     enable_leshy179_art_ready: bool = False  # Docker 0.8.29 contains accepted art; independent kill switch
     enable_shrine178: bool = True  # flag-off safely returns active seventh-chapter travelers
@@ -56,6 +59,7 @@ class Settings(BaseSettings):
     enable_traits169: bool = True  # only new solo kits and departures
     enable_preparation166: bool = True  # only new boss expeditions with gear160; set false to stop rollout
     enable_chronicle158: bool = False
+    enable_decision_memory196: bool = False  # enable only after private additive SQL
     enable_adventure164: bool = False
 
     database_session_pooler_host: str = ""

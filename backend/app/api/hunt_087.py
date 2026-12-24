@@ -94,10 +94,10 @@ def public(char, raw, saved, items, url, *, applied=False):
     data.update(region=region, enemyId=foe, enemyName=hunt.label(foe), trophyProgress=trophy(foe))
     if status == "tracks":
         data["approaches"] = [
-            dict(id=key, label=rule.label, description=rule.description, cost=rule.stamina,
+            dict(id=key, label=rule.label,
                  enabled=char.stamina >= rule.stamina)
             for key, rule in hunt.APPROACHES.items()
-        ] + [dict(id="abort", label="Вернуться", description="Попытка уже учтена.", cost=0, enabled=True)]
+        ] + [dict(id="abort", label="Вернуться", enabled=True)]
     if status in hunt.TERMINAL:
         data["receipt"] = saved.get("receipt", {"loot": []})
         if life153.enabled() and saved.get(life153.RECEIPT):
@@ -319,6 +319,11 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
     require(body.revision == saved["revision"], "Сверь состояние охоты")
     map_before = map_presence154.position(char)
     action, status = body.action, saved["status"]
+    from app.domains.world import decision_memory196 as memory196, decision_receipt163 as receipts
+    remember_approach=memory196.enabled() and status=="tracks" and action in {*hunt.APPROACHES,"abort"}
+    if remember_approach:
+        memory_before=receipts.capture(char,saved,items)
+        previous_raw=deepcopy(raw)
     require((action == "use") == (body.itemId is not None) and
             (action == "start" or not (body.itemIds or body.enemyId)), "Некорректные данные команды")
     if status in hunt.ACTIVE:
@@ -370,6 +375,16 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         await combat_turn(db, char, raw, saved, items, body)
     else:
         raise HTTPException(409, "Действие недоступно на этом этапе")
+    if remember_approach:
+        await db.flush()
+        after=receipts.capture(char,saved,await owned(db,char.id,lock=True))
+        await memory196.record(db,char,scope="hunt087",location_id=saved["region"],
+            location_label="Гнилая Топь" if saved["region"]=="mire" else "Сухой Кряж",
+            story_id="hunt:"+saved["enemy"],story_label="Охота · "+hunt.label(saved["enemy"]),
+            stage_id="tracks",stage_label="Подход по следу",decision_id=action,
+            decision_label=hunt.APPROACHES[action].label if action in hunt.APPROACHES else "Вернуться",
+            result=saved["note"],changes=[*receipts.changes(memory_before,after),*memory196.sparks_delta(previous_raw,raw)],
+            extra_effects=memory196.life_effects(saved.get(life153.RECEIPT)),source=saved["revision"]+1)
     saved["revision"] += 1
     raw[hunt.KEY] = saved
     char.narrative = raw

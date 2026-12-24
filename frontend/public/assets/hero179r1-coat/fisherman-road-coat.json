@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "model": "fisherman",
+  "preset": "preset_m_fisherman_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "fff45572232ab78cca593bbdd8f4cc740eaa09328f423168c0456e55f0183ae5",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisherman-road-coat.webp",
+    "width": 512,
+    "height": 416,
+    "sha256": "c77f3be922ee9d9014e91f4aa831162b56e92ecef3e7e3ad1182f053e8df21ed"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        412,
+        588
+      ],
+      "z": 22,
+      "origin": [
+        292,
+        296
+      ],
+      "rect": [
+        5,
+        5,
+        213,
+        308
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "hem_near",
+      "pivot": [
+        342,
+        587
+      ],
+      "z": 30,
+      "origin": [
+        292,
+        604
+      ],
+      "rect": [
+        227,
+        5,
+        131,
+        101
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "hem_far",
+      "pivot": [
+        468,
+        588
+      ],
+      "z": 29,
+      "origin": [
+        403,
+        604
+      ],
+      "rect": [
+        367,
+        5,
+        110,
+        97
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        412,
+        588
+      ],
+      "z": 30,
+      "origin": [
+        292,
+        542
+      ],
+      "rect": [
+        5,
+        322,
+        221,
+        89
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

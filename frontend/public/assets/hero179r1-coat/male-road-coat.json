@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "male-road-coat.webp",
+    "width": 512,
+    "height": 464,
+    "sha256": "2c302324070a443e822a850981331965bc9cff469ce479247e8b64cfdfdff5a3"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        392,
+        575
+      ],
+      "z": 20,
+      "origin": [
+        268,
+        256
+      ],
+      "rect": [
+        5,
+        5,
+        253,
+        335
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "hem_near",
+      "pivot": [
+        330,
+        590
+      ],
+      "z": 27,
+      "origin": [
+        258,
+        591
+      ],
+      "rect": [
+        267,
+        5,
+        145,
+        100
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "hem_far",
+      "pivot": [
+        461,
+        590
+      ],
+      "z": 25,
+      "origin": [
+        383,
+        591
+      ],
+      "rect": [
+        5,
+        349,
+        121,
+        97
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        392,
+        575
+      ],
+      "z": 27,
+      "origin": [
+        259,
+        529
+      ],
+      "rect": [
+        135,
+        349,
+        245,
+        89
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

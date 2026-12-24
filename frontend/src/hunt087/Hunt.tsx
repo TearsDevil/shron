@@ -39,11 +39,11 @@ import {TravelIcon,type TrailIconName} from "../ui/TrailIcon095";
 const poses=new Set(["attack","heavy","guard","dodge","tonic","retreat","use","field_wrap","cover","flank","lure"]);
 const mireEnemies=new Set(["bog_wraith","mavka","pilot_leech","pilot_marsh_hunter"]);
 const gearSlots=[["MAIN_HAND","Оружие"],["OFF_HAND","Щит / свет"],["BODY","Броня"]] as const;
-const trailPlan:Record<string,{title:string;hint:string;icon:TrailIconName}>={
- cautious:{title:"Осмотр",hint:"Без перевеса",icon:"eye"},
- quick:{title:"Погоня",hint:"Риск внезапной атаки",icon:"road"},
- ambush:{title:"Засада",hint:"Перевес при удаче",icon:"blade"},
- abort:{title:"Назад",hint:"Попытка засчитана",icon:"back"},
+const trailPlan:Record<string,{title:string;icon:TrailIconName}>={
+ cautious:{title:"Осмотр",icon:"eye"},
+ quick:{title:"Погоня",icon:"road"},
+ ambush:{title:"Засада",icon:"blade"},
+ abort:{title:"Назад",icon:"back"},
 };
 export default function Hunt({token,region:selectedRegion,preset,initial,onChange,onClose}:{token:string;region:HuntRegion;preset?:string;initial?:HuntSnapshot;onChange:(state:HuntSnapshot)=>void;onClose:()=>void}){
  const [state,set]=useState(initial);
@@ -218,17 +218,14 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     <h2>{state.enemyName??foe?.name??"Как подойти?"}</h2>
     {state.note&&state.note!=="Впереди свежий след. Как подойти?"&&<p role="status">{state.note}</p>}
    </div>
-   <GearWarning160 warnings={state.gearWarnings}/>
    <div className="hunt087-approaches hunt095-actions">{state.approaches?.map(action=>{
     const plan=trailPlan[action.id];
-    const reason=action.enabled===false?"Не хватает сил":"";
     return <button key={action.id} type="button" data-hunt-action={action.id}
-     aria-label={[action.label,action.description,action.cost?`${action.cost} сил`:null,reason].filter(Boolean).join(" · ")}
+     aria-label={action.label}
      disabled={locked||action.enabled===false} onClick={()=>void send(action.id)}>
      <span className="hunt088-action-mark" aria-hidden="true"><TravelIcon name={plan?.icon??"eye"}/></span>
      <strong>{plan?.title??action.label}</strong>
-     {typeof action.cost==="number"&&action.id!=="abort"&&<span className="hunt095-cost"><b aria-hidden="true">◆</b> {action.cost} сил</span>}
-     <small>{reason||plan?.hint||action.description}</small>
+     {action.enabled===false&&<small>Недоступно</small>}
     </button>;
    })}</div>
    {spoken&&<p className="shron129-aside">«{spoken}»</p>}

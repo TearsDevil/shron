@@ -10,14 +10,14 @@ const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_cr
 const tools180={bone_fishing_rod:"MAIN_HAND",iron_pick_axe:"MAIN_HAND",hearth_torch:"OFF_HAND"} as const;
 const garmentNames:Record<string,string>={...coatNames179d,...shoeNames179d,
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.name]))};
-const slots:Record<string,string>={...tools180,hide_coat:"BODY","160_wolf_coat":"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS","160_raven_boots":"BOOTS",bark_buckler:"OFF_HAND",
+const slots:Record<string,string>={...tools180,hide_coat:"BODY","160_wolf_coat":"BODY","160_road_coat":"BODY",bast_lapti:"BOOTS",marsh_boots:"BOOTS","160_raven_boots":"BOOTS","160_firm_lapti":"BOOTS",bark_buckler:"OFF_HAND",
  ...Object.fromEntries([...weapons].map(code=>[code,"MAIN_HAND"])),
  ...Object.fromEntries(Object.entries(accessorySpecs179d).map(([code,spec])=>[code,spec.slot]))};
 const visualSlot=(slot:string)=>slot==="FEET"?"BOOTS":slot;
 export function wardrobeModel179e(gender?:string,preset?:string){return rigModel179d(gender,preset);}
 function sound(item:InventoryItem){return item.quantity===1&&Number.isFinite(item.durability)&&item.durability>0&&item.max_durability>0;}
-const rare187:Record<string,string>={"160_wolf_coat":"hide_coat","160_raven_boots":"marsh_boots","160_bark_ward":"bark_sign","160_frost_ward":"amber_ward_talisman"};
-const fittedRarities188:Record<string,string>={"160_wolf_coat":"RARE","160_raven_boots":"RARE","160_bark_ward":"UNCOMMON","160_frost_ward":"RELIC"};
+const rare187:Record<string,string>={"160_wolf_coat":"hide_coat","160_raven_boots":"marsh_boots","160_road_coat":"hide_coat","160_firm_lapti":"bast_lapti","160_bark_ward":"bark_sign","160_frost_ward":"amber_ward_talisman"};
+const fittedRarities188:Record<string,string>={"160_wolf_coat":"RARE","160_raven_boots":"RARE","160_road_coat":"UNCOMMON","160_firm_lapti":"UNCOMMON","160_bark_ward":"UNCOMMON","160_frost_ward":"RELIC"};
 /** Rare visual IDs are derived from the genuine persisted base + matching
  * variant metadata, never a custom name or arbitrary client-facing label. */
 export function wardrobeCode187(item:InventoryItem){

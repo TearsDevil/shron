@@ -6,6 +6,7 @@ import {useSyncExternalStore} from "react";
 export type MarshPoint146={id:string;title:string;body:string};
 type MarshRecord146={id:string;title:string;result:string;followup?:string|null};
 export type ChronicleProjection097={
+  memory196Enabled?:boolean;
   adventure164?:Adventure164Record[];
   mire146?:{points:MarshPoint146[];quests:(MarshRecord146&{done:boolean;place:string})[];records:MarshRecord146[]};
   chapter145?:MireChapter145;

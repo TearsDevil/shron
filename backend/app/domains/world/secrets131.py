@@ -95,7 +95,7 @@ def action_id(stage, answer):
 def present(edge, stage, char=None):
     opened = edge[SCENE]
     prompt = stage.get("riddle", {}).get("prompt")
-    description = " ".join(filter(None, (stage["description"], prompt, opened.get("hint"))))
+    description = " ".join(filter(None, (stage["description"], prompt)))
     return dict(id="EVT_131_" + stage["id"].upper(), title=stage["trace"], description=description,
                 sign=opened.get("feedback"), choices=[
                     dict(id=action_id(stage, answer["id"]), label=answer["label"], stamina_cost=0)

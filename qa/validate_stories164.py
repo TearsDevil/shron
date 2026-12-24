@@ -27,6 +27,7 @@ SLOTS = {"MAIN_HAND", "OFF_HAND", "BODY", "BACK", "BOOTS", "BELT", "NECK", "CLOA
 MATERIALS = set(json.loads((DATA / "materials_genes.json").read_text())["materials"])
 GEAR = {item["id"] for item in json.loads((DATA / "equipment160.json").read_text())["items"]}
 REGIONS = {row["id"] for row in json.loads((DATA / "expeditions_045.json").read_text())["regions"]}
+NEW_195 = {"ADV_164_09_FLOUR", "ADV_164_10_REEDS", "ADV_164_11_AXE", "ADV_164_12_ECHO", "ADV_164_13_THAW"}
 WOUNDS = set(json.loads((DATA / "expeditions_045.json").read_text())["wounds"])
 
 def check(test, why):
@@ -110,8 +111,8 @@ def validate_reward(row, sid):
         check("spark" not in row, "gear/spark exclusive")
         check(row.get("materials") or row.get("fallback_materials"), "gear reward needs valid substitutes")
     if "spark" in row:
-        check(row["spark"] is True and sid == "ADV_164_05_LAST_FIRE" and "fallback_materials" in row
-              and "materials" not in row, "spark can only substitute a capped reward in 05")
+        check(row["spark"] is True and sid in {"ADV_164_05_LAST_FIRE", "ADV_164_13_THAW"} and "fallback_materials" in row
+              and "materials" not in row, "spark can only substitute a capped reward in 05 or 13")
     check(("spark" in row or "gear" in row or "fallback_materials" not in row),
           "orphan fallback reward")
 
@@ -149,7 +150,7 @@ def validate_story(story):
         ident(scene["id"])
         literal(scene["title"], 120)
         literal(scene["text"])
-        check(isinstance(scene["choices"], list) and len(scene["choices"]) == 4, "four choices required")
+        check(isinstance(scene["choices"], list) and (2 <= len(scene["choices"]) <= 4 if sid in NEW_195 else len(scene["choices"]) == 4), "invalid choice count")
         for choice in scene["choices"]:
             fields(choice, {"id", "label", "result_text", "requirements", "effects", "set_flags",
                             "next_scene", "ending_id"}, {"warning"})
@@ -263,18 +264,35 @@ def validate_story(story):
     living(story["start_scene"],set(),100,0)
     check(living_choices==seen_choices and living_endings==eids,"unreachable given native injury costs")
     check(maximum_materials <= 10,"material jackpot exceeds agreed economy bound")
+    # Count distinct choice sequences for the authored flag-only 195 chains.
+    # The earlier state-based traversal intentionally merges equivalent flag
+    # states, so its terminal_transitions are not a full route count.
+    complete_paths = defaultdict(int)
+    if sid in NEW_195:
+        check(not all_caps, "unexpected external capability in SHR-195")
+        def enumerate_paths(node, flags):
+            for choice in scene_map[node]["choices"]:
+                if not set(choice["requirements"]) <= flags:
+                    continue
+                if choice["ending_id"]:
+                    complete_paths[choice["ending_id"]] += 1
+                else:
+                    enumerate_paths(choice["next_scene"], flags | set(choice["set_flags"]))
+        enumerate_paths(story["start_scene"], set())
+        check(sum(complete_paths.values()) == 46 and set(complete_paths) == eids, "SHR-195 route count or ending changed")
     return {"id": sid, "scenes": len(sids), "choices": len(seen_choices), "endings": len(eids),
             "capability_profiles": 2 ** len(caps), "reachable_profile_states": visited_total,
-            "terminal_transitions": path_total, "max_scenes": max_length, "max_total_materials": maximum_materials}
+            "terminal_transitions": path_total, "complete_paths195": dict(complete_paths), "max_scenes": max_length, "max_total_materials": maximum_materials}
 
 def validate(pack):
     fields(pack, {"schema", "stories"})
     check(type(pack["schema"]) is int and pack["schema"] == 1, "invalid schema")
     check(isinstance(pack["stories"], list), "stories array")
     result = [validate_story(s) for s in pack["stories"]]
-    check(len({r["id"] for r in result}) == len(result) == 8, "eight distinct stories required")
-    check(sum(r["scenes"] for r in result) == 84 and sum(r["choices"] for r in result) == 336
-          and sum(r["endings"] for r in result) == 53, "missing story material")
+    check(len({r["id"] for r in result}) == len(result) == 13, "13 distinct stories required")
+    for subset, counts in (([r for r in result if r["id"] not in NEW_195], (8,84,336,53)),
+                           ([r for r in result if r["id"] in NEW_195], (5,40,95,25))):
+        check((len(subset), *(sum(r[key] for r in subset) for key in ("scenes","choices","endings"))) == counts, "missing story material")
     return result
 
 if __name__ == "__main__":
@@ -282,4 +300,4 @@ if __name__ == "__main__":
     rows = validate(pack)
     for row in rows:
         print(json.dumps(row, ensure_ascii=False))
-    print("SHR-DEV-164: all 84 scenes, 336 actions and 53 endings are reachable; no cycles or dead-end profiles")
+    print("SHR-DEV-164: all 124 scenes, 431 actions and 78 endings are reachable; no cycles or dead-end profiles")

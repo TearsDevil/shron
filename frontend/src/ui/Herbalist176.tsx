@@ -82,7 +82,7 @@ export function HerbalistPanel176({mode,data,busy,send,close,regular,station}:{m
  </>:<>
   <p>{!data.archived?"Сначала исследуй архив на лекарской полке.":data.clue?data.clueText??"Личная запись найдена.": "В старом журнале отмечены даты, имена и знак пациента. Прочти сохранившиеся строки."}</p>
   {data.archived&&!data.clue&&action("clue","Прочитать личную запись")}
-  {data.clue&&!data.decision&&(data.decisions??decisions).map(choice=><GameButton key={choice.id} tone="primary" disabled={busy} data-floor176-action={choice.id} onClick={()=>send(choice.id.startsWith("floor176:")?choice.id:"floor176:decision:"+choice.id)}>{choice.label}{choice.text&&<small>{choice.text}</small>}</GameButton>)}
+  {data.clue&&!data.decision&&(data.decisions??decisions).map(choice=><GameButton key={choice.id} tone="primary" disabled={busy} data-floor176-action={choice.id} onClick={()=>send(choice.id.startsWith("floor176:")?choice.id:"floor176:decision:"+choice.id)}>{choice.label}</GameButton>)}
   {data.decision&&<p role="status">{data.decisionText&&<><b>{data.decisionText}</b> </>}Решение сохранено. Вернись к Бориславу.</p>}
  </>}
  {data.note&&<p role="status" className="floor172-note">{data.note}</p>}
