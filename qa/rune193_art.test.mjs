@@ -15,13 +15,14 @@ for(const step of ["intro","records","route","paused","report","complete"]){
  assert.equal(selectRuneArt193(state(step),files),undefined);
 }
 assert.equal(selectRuneArt193(state("rift"),files),"P0");
-assert.equal(selectRuneArt193(state("compare",["rift"]),files),"P0");
+assert.equal(selectRuneArt193(state("compare",["rift"]),files),"P1");
+assert.equal(selectRuneArt193(state("compare"),files),"P0");
 assert.equal(selectRuneArt193(state("decision",["rift"]),files),"P0");
-assert.equal(selectRuneArt193(state("decision",["rift","counterseal"]),files),"P1");
+assert.equal(selectRuneArt193(state("decision",["rift","counterseal"]),files),"P0");
 assert.equal(selectRuneArt193(state("decision",["counterseal"]),files),"P0");
 assert.equal(selectRuneArt193(state("decision",["rift","counterseal"],false),files),undefined);
 assert.equal(selectRuneArt193(state("decision",["rift","counterseal"]),{[rift]:"P0"}),"P0");
 for(const step of ["rift","compare","decision"]){
  assert.equal(selectRuneArt193(state(step,["rift","counterseal"]),{}),undefined);
 }
-console.log("IX optional art: no prefetch/no missing assets, full proof art gated, fallback retained");
+console.log("IX optional art: no prefetch/no missing assets, preliminary slab gated by actual inspection, fallback retained");
