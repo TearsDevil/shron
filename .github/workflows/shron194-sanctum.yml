@@ -83,3 +83,4 @@ jobs:
         run: |
           (cd frontend && npm ci && npx tsc --noEmit && npm run build)
           node qa/rune193_art.test.mjs && node qa/floor194_art.test.mjs
+          python qa/release_contract085.py
