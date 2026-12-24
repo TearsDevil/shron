@@ -183,6 +183,10 @@ try {
   await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Женщина",exact:true}).click();
+  // This regression explicitly exercises the retained legacy D6 strip and stride.
+  // The default herbalist now uses the exact shared five-rig renderer; its real signed
+  // native creation, rendering, reduced mode and scene lifecycle are covered by 183 CI.
+  await page.getByRole("button",{name:"С косой",exact:true}).click();
   const savedHeroPortrait=await page.locator(".hero-preview .portrait").getAttribute("src");
   assert.ok(savedHeroPortrait?.includes("/portrait_f_"));
   await shot("create");
