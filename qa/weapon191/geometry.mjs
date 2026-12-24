@@ -18,7 +18,7 @@ const models=['male','female','hunter','fisher','herbalist','guardsman','fisherm
 let contacts=0,guards=0,projections=0,maxError=0,maxAdvance=0;
 for(const [id,s] of Object.entries(specs)){
  const row=rows.find(v=>v.id===id);assert.deepEqual([row.base,row.name,row.rarity],[s.base,s.name,s.rarity]);
- assert(!Object.hasOwn(propVariants189,id));assert.deepEqual(propHeads179d[s.base],s.tip);
+ assert(Object.hasOwn(propVariants189,id));const activated=propVariants189[id];assert.deepEqual(propHeads179d[s.base],s.tip);
  const entry=heldSource.match(new RegExp(`\\b${s.base}\\s*:\\s*\\{[^}]+\\}`))?.[0];assert(entry, s.base);
  const numbers=Object.fromEntries([...entry.matchAll(/([xy]):\s*(\.?\d+(?:\.\d+)?)/g)].map(m=>[m[1],Number(m[2])]));assert.deepEqual([numbers.x,numbers.y],s.grip);
  assert(entry.includes('Math.PI/'+s.angleDivisor));assert(heroSource.includes(`${s.base}:${s.length}`));
@@ -28,13 +28,14 @@ for(const [id,s] of Object.entries(specs)){
   assert.equal(!!normalizeGrip189(json('../../frontend/public/assets/hero189-grip/wanderer.json'),rig),model==='male');
   for(const hand of ['near','far']){assert(rig.parts.some(p=>p.id===`hand_${hand}_grip`));assert(rig.parts.some(p=>p.id===`hand_${hand}_grip_front`));}
   const measured=report?.items.find(r=>r.id===id);
-  const [width,height]=measured?.size??s.size,prop={width,height,grip:s.grip,head:s.tip,size:s.length/(s.angleDivisor===4?Math.hypot(width,height):Math.max(width,height)),pierce:s.pierce};
-  if(measured){assert.equal(measured.base,s.base);assert(width>24&&height>24&&width<=512&&height<=512);assert(Math.abs(width/height-s.size[0]/s.size[1])<=1/height+.001);assert(Math.abs(measured.contactRatio-Math.hypot(...contactVector179d(prop))/s.length)<=.01);}
+  const [width,height]=measured?.size??[activated.width,activated.height],grip=activated.grip.map((v,i)=>v/[width,height][i]),head=activated.tip.map((v,i)=>v/[width,height][i]),prop={width,height,grip,head,size:activated.contactLength/Math.hypot(activated.tip[0]-activated.grip[0],activated.tip[1]-activated.grip[1]),pierce:s.pierce};
+  const oldLength=Math.hypot((s.tip[0]-s.grip[0])*s.size[0],(s.tip[1]-s.grip[1])*s.size[1])*s.length/(s.angleDivisor===4?Math.hypot(...s.size):Math.max(...s.size));assert(Math.abs(oldLength-activated.contactLength)<1e-6);
+  if(measured){assert.equal(measured.base,s.base);assert(width>24&&height>24&&width<=512&&height<=512);assert.deepEqual(measured.grip,activated.grip);assert.deepEqual(measured.tip,activated.tip);assert.equal(measured.propSha256,activated.sha256);assert.equal(measured.iconSha256,activated.iconSha256);}
   const length=Math.hypot(...contactVector179d(prop));
   const item={id,template_code:s.base,name:s.name,category:'WEAPON',quantity:1,durability:50,max_durability:100,equipped_slot:null,genetics:{equipment160:id,custom_name:s.name},equipment160:{id,rarity:s.rarity}};
   const initial=JSON.stringify(item);assert.equal(wardrobePreviewSlot179e(item,'MAIN_HAND',model),'MAIN_HAND');
-  for(const row of [item,{...item,genetics:{},equipment160:undefined},{...item,equipment160:{id,rarity:'invalid'}}]){
-   const kit=wardrobeKit179e([row],{id,slot:'MAIN_HAND'});assert.equal(kit.weapon.code,s.base);assert.equal(kit.weapon.visualVariant189,undefined);assert.equal(visualProp189({...kit.weapon,visualVariant189:id}),undefined);
+  for(const [idx,row] of [item,{...item,genetics:{},equipment160:undefined},{...item,equipment160:{id,rarity:'invalid'}}].entries()){
+   const kit=wardrobeKit179e([row],{id,slot:'MAIN_HAND'});assert.equal(kit.weapon.code,s.base);assert.equal(kit.weapon.visualVariant189,idx===0?id:undefined);assert.equal(visualProp189(kit.weapon),idx===0?id:undefined);
    assert.equal(wardrobeKit179e([{...row,equipped_slot:'MAIN_HAND'}]).weapon.code,s.base);projections+=4;
   }
   assert.equal(JSON.stringify(item),initial);assert.equal(wardrobeKit179e([item]).weapon,null);

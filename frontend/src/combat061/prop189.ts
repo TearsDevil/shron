@@ -21,6 +21,90 @@ export const propVariants189 = {
     "sha256": "c433901ad9d21f9486a7af02506d82a6a548615b6344a5ed6bc1c3a89040687d",
     "width": 320,
     "height": 320
+  },
+  "160_leech_spear": {
+    "base": "hunter_spear",
+    "name": "Копьё болотного промысловика",
+    "rarity": "RARE",
+    "slot": "MAIN_HAND",
+    "category": "WEAPON",
+    "url": "/assets/191-items/160_leech_spear_PROP.webp",
+    "sha256": "be9c5a732bd12bb23c0560c1543ba1fcd3b11dcd7699956dd87dcda49a3a5a7e",
+    "width": 510,
+    "height": 512,
+    "grip": [
+      179.509,
+      331.273
+    ],
+    "tip": [
+      501.094,
+      10.0
+    ],
+    "contactLength": 519.355316715,
+    "iconSha256": "a09df97f5ebce2b6d63412cf3a483e6f28ee2b4bee2c4ab0b68aa6de7f13dae8"
+  },
+  "160_marsh_crusher": {
+    "base": "marsh_crusher",
+    "name": "Костолом тлеющей гати",
+    "rarity": "EPIC",
+    "slot": "MAIN_HAND",
+    "category": "WEAPON",
+    "url": "/assets/191-items/160_marsh_crusher_PROP.webp",
+    "sha256": "ac0376df787386840a94101b728bf0f3e869e30f2e8d7bbb6ae8292a0aaadc5c",
+    "width": 483,
+    "height": 512,
+    "grip": [
+      117.475,
+      390.419
+    ],
+    "tip": [
+      461.893,
+      73.065
+    ],
+    "contactLength": 259.910176792,
+    "iconSha256": "34f6160eff5f1aee228a55b72c68b6767cf3eb8d471d8814d8134a5e53c4d351"
+  },
+  "160_boundary_pike": {
+    "base": "polearm_pike",
+    "name": "Рогатина каменной межи",
+    "rarity": "EPIC",
+    "slot": "MAIN_HAND",
+    "category": "WEAPON",
+    "url": "/assets/191-items/160_boundary_pike_PROP.webp",
+    "sha256": "58d18c2c828e01472a2fb907bba6473382fee6f85ce54f6d8ee82219a9e06b94",
+    "width": 512,
+    "height": 511,
+    "grip": [
+      164.735,
+      346.41
+    ],
+    "tip": [
+      503.096,
+      9.444
+    ],
+    "contactLength": 254.8,
+    "iconSha256": "dd5e04034bd7754360ec0bf2eafcd424dde1548e962c94e536e479c33b91445d"
+  },
+  "160_watch_cleaver": {
+    "base": "iron_cleaver",
+    "name": "Последний караул",
+    "rarity": "LEGENDARY",
+    "slot": "MAIN_HAND",
+    "category": "WEAPON",
+    "url": "/assets/191-items/160_watch_cleaver_PROP.webp",
+    "sha256": "dfe811adc122c46bd87a78635c06ea78faf5dbd4b2702088cf5ffaf78e3e237a",
+    "width": 111,
+    "height": 512,
+    "grip": [
+      55.36,
+      403.55
+    ],
+    "tip": [
+      75.847,
+      9.054
+    ],
+    "contactLength": 372.778231661,
+    "iconSha256": "73bf7a1aee8387d6fef6ab7586410f359f6f372f38a6bb2d579e2651249d2bce"
   }
 } as const;
 export type PropVariant189=keyof typeof propVariants189;

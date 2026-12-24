@@ -62,10 +62,14 @@ const wardrobeTools180={
 type ToolCode180=keyof typeof wardrobeTools180;
 type RigWeapon=keyof typeof held118|"ember_brand";
 type PropCode=RigWeapon|"bark_buckler"|ToolCode180|PropVariant189;
-type PropArt={url:string;x:number;y:number;angle:number;length:number;kind:"weapon"|"shield"|"tool";rest?:number};
+type PropArt={url:string;x:number;y:number;angle:number;length:number;kind:"weapon"|"shield"|"tool";rest?:number;tip?:[number,number];contactLength?:number};
 const lengths:Record<keyof typeof held118,number>={knotted_cudgel:510,spiked_club:510,iron_cleaver:500,marsh_crusher:460,hunter_spear:940,polearm_pike:520};
 function propArt(code:PropCode):PropArt {
- if(isProp189(code)){const spec=propVariants189[code];return {...propArt(spec.base),url:spec.url};}
+ if(isProp189(code)){const spec=propVariants189[code],base=propArt(spec.base);
+  if("grip" in spec)return {...base,url:spec.url,x:spec.grip[0]/spec.width,y:spec.grip[1]/spec.height,
+   tip:[spec.tip[0]/spec.width,spec.tip[1]/spec.height],contactLength:spec.contactLength};
+  return {...base,url:spec.url};
+ }
  if(code==="ember_brand")return {url:staff183.url,x:staff183.grip[0],y:staff183.grip[1],angle:staff183.angle,length:staff183.length,kind:"weapon"};
  if(code==="bark_buckler")return {...buckler118,angle:0,length:300,kind:"shield"};
  if(Object.hasOwn(wardrobeTools180,code))return {...wardrobeTools180[code as ToolCode180],url:"/assets/041/"+code+".webp"};
@@ -84,36 +88,46 @@ const wardrobeCode180=(kit:Hero179dKit|undefined,off:boolean,wardrobe?:boolean):
  const code=piece.code;
  return off?(code==="hearth_torch"?code:undefined):code==="bone_fishing_rod"||code==="iron_pick_axe"?code:undefined;
 };
-type Equipped={code:PropCode;art:PropArt;page:ImagePage};
-const propPages=new Map<PropCode,{users:number;controller:AbortController;promise:Promise<Equipped>;loaded?:Equipped}>();
+type Equipped={code:PropCode;resolvedCode?:PropCode;art:PropArt;page:ImagePage};
+const propPages=new Map<PropCode,{users:number;controller:AbortController;promise:Promise<Equipped>;loaded?:Equipped;fallback?:{release:()=>void}}>();
 function propLease(code:PropCode){
  let entry=propPages.get(code);
  if(!entry){
   const controller=new AbortController(),signal=controller.signal,art=propArt(code);
-  const mine={users:0,controller,promise:undefined as unknown as Promise<Equipped>,loaded:undefined as Equipped|undefined};
+  const mine={users:0,controller,promise:undefined as unknown as Promise<Equipped>,loaded:undefined as Equipped|undefined,fallback:undefined as {release:()=>void}|undefined};
   mine.promise=(async()=>{
    if(!await awaitCombatForeground138(signal))throw Error("hidden");
-   const timer=window.setTimeout(()=>controller.abort(),6000);
+   const attempt=new AbortController(),cancel=()=>attempt.abort();
+   signal.addEventListener("abort",cancel,{once:true});
+   const timer=window.setTimeout(cancel,6000);
    try{
-    const res=await fetch(contentAsset147(art.url),{signal});if(!res.ok||!res.headers.get("content-type")?.startsWith("image/webp"))throw Error("prop unavailable");
-    const blob=await res.blob();if(blob.size>512*1024||!await awaitCombatForeground138(signal))throw Error("prop budget");
-    if(isProp189(code)){
+    const res=await fetch(contentAsset147(art.url),{signal:attempt.signal});if(!res.ok||!res.headers.get("content-type")?.startsWith("image/webp"))throw Error("prop unavailable");
+    const blob=await res.blob();if(blob.size>512*1024||!await awaitCombatForeground138(attempt.signal))throw Error("prop budget");
+    if(isProp189(code)||code==="ember_brand"){
      const hash=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
-     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")!==propVariants189[code].sha256)throw Error("prop variant checksum");
-    }
-    if(code==="ember_brand"){
-     const hash=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
-     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")!==staff183.sha256)throw Error("staff checksum");
+     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")!==(isProp189(code)?propVariants189[code].sha256:staff183.sha256))throw Error("prop checksum");
     }
     const page=await decode(blob);
-    if(signal.aborted||page.width>512||page.height>512||isProp189(code)&&(page.width!==propVariants189[code].width||page.height!==propVariants189[code].height)||code==="ember_brand"&&(page.width!==staff183.width||page.height!==staff183.height)){page.dispose();throw Error("prop bounds");}
+    if(attempt.signal.aborted||page.width>512||page.height>512||isProp189(code)&&(page.width!==propVariants189[code].width||page.height!==propVariants189[code].height)||code==="ember_brand"&&(page.width!==staff183.width||page.height!==staff183.height)){page.dispose();throw Error("prop bounds");}
     return mine.loaded={code,art,page};
-   }finally{window.clearTimeout(timer);}
+   }catch(error){
+    // A verified rare variant must never replace a missing/corrupt prop with
+    // an unrelated texture. Share the canonical base lease, and report which
+    // artwork actually rendered. The failed owner never disposes shared pixels.
+    if(!isProp189(code)||signal.aborted||!await awaitCombatForeground138(signal))throw error;
+    if(signal.aborted)throw error;
+    const fallback=propLease(propVariants189[code].base);
+    mine.fallback=fallback;
+    try{
+     const base=await fallback.promise;if(signal.aborted)throw error;
+     return {...base,code,resolvedCode:base.code};
+    }catch(e){fallback.release();throw e;}
+   }finally{window.clearTimeout(timer);signal.removeEventListener("abort",cancel);}
   })();
   propPages.set(code,mine);entry=mine;
  }
  const owned=entry;owned.users++;let disposed=false;
- return {promise:owned.promise,release:()=>{if(disposed)return;disposed=true;if(--owned.users===0){owned.controller.abort();owned.loaded?.page.dispose();if(propPages.get(code)===owned)propPages.delete(code);}}};
+ return {promise:owned.promise,release:()=>{if(disposed)return;disposed=true;if(--owned.users===0){owned.controller.abort();owned.loaded?.page.dispose();owned.fallback?.release();if(propPages.get(code)===owned)propPages.delete(code);}}};
 }
 // A single optional fitted page for the exact accepted Wanderer. It never
 // supplies another preset or changes the existing contact/socket geometry.
@@ -283,9 +297,14 @@ function strikeWindow179r1(cue?:Hero179dCue){
 }
 /** Source coordinate painting; props follow the true transformed hand socket,
  * never hover at a fixed distance from the actor rectangle. */
+function propScale191(p:Equipped){
+ const {art,page}=p;
+ return art.tip&&art.contactLength?art.contactLength/Math.hypot((art.tip[0]-art.x)*page.width,(art.tip[1]-art.y)*page.height)
+  :art.length/(art.angle===Math.PI/4&&art.kind!=="shield"?Math.hypot(page.width,page.height):Math.max(page.width,page.height));
+}
 function weaponGeometry(p?:Equipped):ContactProp179d|undefined{
  if(!p||p.art.kind!=="weapon")return;
- const {art,page}=p,base=baseProp189(p.code) as RigWeapon;return {width:page.width,height:page.height,grip:[art.x,art.y],head:[...propHeads179d[base]],size:art.length/(art.angle===Math.PI/4?Math.hypot(page.width,page.height):Math.max(page.width,page.height)),pierce:base!=="ember_brand"&&held118[base as keyof typeof held118].family==="pierce"};
+ const {art,page}=p,base=baseProp189(p.code) as RigWeapon;return {width:page.width,height:page.height,grip:[art.x,art.y],head:art.tip??[...propHeads179d[base]],size:propScale191(p),pierce:base!=="ember_brand"&&held118[base as keyof typeof held118].family==="pierce"};
 }
 export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d,wardrobe=false,world=false,grip?:GripPage189){
  const peace=wardrobe||world;
@@ -307,8 +326,7 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   const pos=worldPoint179d(rig,bones,socket.part,socket.point),art=p.art;
   // Long thin props retain native aspect ratio. Diagonal sprites measure
   // their painted length along the diagonal rather than their square box.
-  const diagonal=art.angle===Math.PI/4&&art.kind!=="shield";
-  const size=art.length/(diagonal?Math.hypot(p.page.width,p.page.height):Math.max(p.page.width,p.page.height));
+  const size=propScale191(p);
   const w=p.page.width*size,h=p.page.height*size;
   ctx.save();ctx.translate(pos[0],pos[1]);
   // Source art blade points up (vertical) or to NE (diagonal). Grip
@@ -394,7 +412,7 @@ export function HeroRig179d(props:Props){
   setRenderedKit("separate");gears.current={};refresh.current();if(!model)return;
   const ls=[weapon&&propLease(weapon),shield&&propLease(shield)] as const;let closed=false;
   Promise.all(ls.map(l=>l?l.promise.catch(()=>undefined):undefined)).then(([w,s])=>{
-   if(closed)return;gears.current={weapon:w,shield:s};setRenderedKit([w?.code,s?.code].filter(Boolean).join(",")||"separate");refresh.current();
+   if(closed)return;gears.current={weapon:w,shield:s};setRenderedKit([w?.resolvedCode??w?.code,s?.resolvedCode??s?.code].filter(Boolean).join(",")||"separate");refresh.current();
   });
   return()=>{closed=true;gears.current={};for(const l of ls)if(l)l.release();};
  },[model,weapon,shield]);

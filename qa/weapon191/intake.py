@@ -78,29 +78,30 @@ def pair(value, size):
 def check_prop(im, metadata, spec):
     w,h=im.size
     bw,bh=spec['size']
-    require(abs(w/h-bw/bh)<=1/h+0.001, 'canvas aspect differs from canonical prop; align without stretching or reject')
+    if metadata['version']==1: require(abs(w/h-bw/bh)<=1/h+0.001, 'canvas aspect differs from canonical prop; align without stretching or reject')
     grip=pair(metadata.get('grip'),im.size);tip=pair(metadata.get('tip'),im.size)
     a=im.getchannel('A')
     for key,point in [('grip',grip),('tip',tip)]:
         ideal=[v*d for v,d in zip(spec[key],im.size)]
-        require(math.dist(point,ideal)<=max(2, max(w,h)*.006), f'{key}: canonical anchor mismatch')
+        if metadata['version']==1: require(math.dist(point,ideal)<=max(2, max(w,h)*.006), f'{key}: canonical anchor mismatch')
         require(a.getpixel(tuple(round(x) for x in point))>=128, f'{key}: no opaque actual contact pixel')
-        require(a.getpixel(tuple(round(x) for x in ideal))>=128, f'{key}: canonical exact pixel not supported')
+        if metadata['version']==1: require(a.getpixel(tuple(round(x) for x in ideal))>=128, f'{key}: canonical exact pixel not supported')
     angle=math.atan2(tip[0]-grip[0],grip[1]-tip[1])
     canonical=math.atan2((spec['tip'][0]-spec['grip'][0])*bw,(spec['grip'][1]-spec['tip'][1])*bh)
-    require(abs(angle-canonical)<=math.radians(1.5) and tip[1]<grip[1], 'orientation/axis mismatch')
+    require(abs(angle-canonical)<=math.radians(1.5 if metadata['version']==1 else 18) and tip[1]<grip[1], 'orientation/axis mismatch')
     scale=(math.hypot(w,h) if spec['angleDivisor']==4 else max(w,h))
     base_scale=(math.hypot(bw,bh) if spec['angleDivisor']==4 else max(bw,bh))
     actual=math.dist(grip,tip)/scale
     intended=math.hypot((spec['tip'][0]-spec['grip'][0])*bw,(spec['tip'][1]-spec['grip'][1])*bh)/base_scale
-    require(abs(actual-intended)<=.01, 'contact length differs from base geometry')
+    if metadata['version']==1: require(abs(actual-intended)<=.01, 'contact length differs from base geometry')
+    else: require(.35<=actual<=.90 and .4<=grip[1]/h<=.95 and tip[1]/h<=.25, 'measured grip/tip do not fit approved weapon silhouette')
     return {'size':[w,h],'grip':list(grip),'tip':list(tip),'axisRadians':angle,'contactRatio':actual}
 
 
 def validate_pair(prop,icon,meta,item_id,*,optimized=False):
     spec=SPECS[item_id]
     require(isinstance(meta,dict) and set(meta)=={'version','id','base','propSha256','iconSha256','grip','tip'}, 'metadata keys mismatch')
-    require(type(meta['version']) is int and meta['version']==1 and meta['id']==item_id and meta['base']==spec['base'], 'metadata identity mismatch')
+    require(type(meta['version']) is int and meta['version'] in (1,2) and meta['id']==item_id and meta['base']==spec['base'], 'metadata identity mismatch')
     require(meta['propSha256']==checksum(prop) and meta['iconSha256']==checksum(icon) and prop!=icon, 'asset checksum mismatch or duplicate pair')
     p=load_image(prop,kind='PROP',optimized=optimized);i=load_image(icon,kind='ICON',optimized=optimized)
     pbox,_=alpha_check(p);ibox,_=alpha_check(i)

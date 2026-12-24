@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "160_boundary_pike",
+  "base": "polearm_pike",
+  "propSha256": "58d18c2c828e01472a2fb907bba6473382fee6f85ce54f6d8ee82219a9e06b94",
+  "iconSha256": "dd5e04034bd7754360ec0bf2eafcd424dde1548e962c94e536e479c33b91445d",
+  "grip": [
+    164.735,
+    346.41
+  ],
+  "tip": [
+    503.096,
+    9.444
+  ]
+}

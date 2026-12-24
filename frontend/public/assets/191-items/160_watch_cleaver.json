@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "160_watch_cleaver",
+  "base": "iron_cleaver",
+  "propSha256": "dfe811adc122c46bd87a78635c06ea78faf5dbd4b2702088cf5ffaf78e3e237a",
+  "iconSha256": "73bf7a1aee8387d6fef6ab7586410f359f6f372f38a6bb2d579e2651249d2bce",
+  "grip": [
+    55.36,
+    403.55
+  ],
+  "tip": [
+    75.847,
+    9.054
+  ]
+}

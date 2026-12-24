@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "160_leech_spear",
+  "base": "hunter_spear",
+  "propSha256": "be9c5a732bd12bb23c0560c1543ba1fcd3b11dcd7699956dd87dcda49a3a5a7e",
+  "iconSha256": "a09df97f5ebce2b6d63412cf3a483e6f28ee2b4bee2c4ab0b68aa6de7f13dae8",
+  "grip": [
+    179.509,
+    331.273
+  ],
+  "tip": [
+    501.094,
+    10.0
+  ]
+}

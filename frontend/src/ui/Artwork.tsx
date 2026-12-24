@@ -52,13 +52,18 @@ const variantArt161:Readonly<Record<string,string>> = {
   "bark_sign":"/assets/188-items/bark_sign.webp",
   "160_bark_ward":"/assets/188-items/160_bark_ward.webp",
   "160_frost_ward":"/assets/188-items/160_frost_ward.webp",
+  "160_leech_spear":"/assets/191-items/160_leech_spear_ICON.webp",
+  "160_marsh_crusher":"/assets/191-items/160_marsh_crusher_ICON.webp",
+  "160_boundary_pike":"/assets/191-items/160_boundary_pike_ICON.webp",
+  "160_watch_cleaver":"/assets/191-items/160_watch_cleaver_ICON.webp",
 };
 export function Goods({code,name,rarity,artCode,variant,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;defer?:boolean}) {
   const [failedVariant,setFailedVariant]=useState<string|null>(null);
   const actualVariant=variant??(Object.hasOwn(variantArt161,code)?code:undefined);
   const localVariant=actualVariant&&Object.hasOwn(variantArt161,actualVariant)?variantArt161[actualVariant]:null;
   const variantSrc=localVariant&&failedVariant!==localVariant?contentAsset147(localVariant):null;
-  const key = aliases[artCode||code] || artCode || code;
+  const canonical191:Readonly<Record<string,string>> = {"160_leech_spear": "hunter_spear", "160_marsh_crusher": "marsh_crusher", "160_boundary_pike": "polearm_pike", "160_watch_cleaver": "iron_cleaver"};
+  const key = aliases[artCode||code] || artCode || canonical191[code] || code;
   const level=rarity160(rarity);
   const label=itemName(code,name);
   const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/hero183/ember_brand.webp":provisions.has(key)?"/assets/059/"+key+".png":
