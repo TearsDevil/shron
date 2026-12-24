@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "model": "male",
+  "preset": "preset_m_wanderer_0",
+  "baseSha256": "3507910b5ebc7edc05023a5ae6430354ee4621d57854afcd9b8e5c560787d01d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "wanderer.webp",
+    "width": 384,
+    "height": 256,
+    "sha256": "93944107c28ea7571ff4f235118256e6615f60cc4fd8c1bde2be11fc7890faa4",
+    "bytes": 42664
+  },
+  "wristPivot": [
+    240,
+    635
+  ],
+  "unchangedSocket": [
+    236,
+    687
+  ],
+  "cells": [
+    {
+      "variant": "fist",
+      "layer": "back",
+      "origin": [
+        205,
+        625
+      ],
+      "rect": [
+        3,
+        3,
+        82,
+        94
+      ]
+    },
+    {
+      "variant": "club",
+      "layer": "back",
+      "origin": [
+        202,
+        625
+      ],
+      "rect": [
+        99,
+        3,
+        78,
+        101
+      ]
+    },
+    {
+      "variant": "club",
+      "layer": "front",
+      "origin": [
+        217,
+        669
+      ],
+      "rect": [
+        195,
+        3,
+        59,
+        50
+      ]
+    },
+    {
+      "variant": "cleaver",
+      "layer": "back",
+      "origin": [
+        202,
+        625
+      ],
+      "rect": [
+        291,
+        3,
+        70,
+        78
+      ]
+    },
+    {
+      "variant": "cleaver",
+      "layer": "front",
+      "origin": [
+        202,
+        669
+      ],
+      "rect": [
+        3,
+        131,
+        72,
+        49
+      ]
+    },
+    {
+      "variant": "long",
+      "layer": "back",
+      "origin": [
+        203,
+        625
+      ],
+      "rect": [
+        99,
+        131,
+        77,
+        114
+      ]
+    },
+    {
+      "variant": "long",
+      "layer": "front",
+      "origin": [
+        213,
+        663
+      ],
+      "rect": [
+        195,
+        131,
+        64,
+        50
+      ]
+    }
+  ]
+}

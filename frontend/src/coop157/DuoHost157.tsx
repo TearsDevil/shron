@@ -44,7 +44,7 @@ function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boole
    {h.rooted&&<small className="leshy179-root">Связан корнями</small>}{h.opening&&<small>Открытие для удара</small>}
   </>}
   {leshy&&<div className="duo179-kit" aria-label={h.renderKit?"Текущая экипировка, отдельно от облика":"Экипировка при входе в бой, отдельно от облика"}>
-    {pieces.length?<><small className="duo179-kit-label">{h.renderKit?"Комплект":"При входе"}</small>{pieces.map((p,i)=><span className="duo179-kit-piece" data-entry-kit-code={p.code} key={p.code+":"+i} role="img" aria-label={itemName(p.code)} title={itemName(p.code)+(h.renderKit?` · прочность ${p.condition}`:"")}><Goods code={p.code}/></span>)}</>:<small>Без снаряжения</small>}
+    {pieces.length?<><small className="duo179-kit-label">{h.renderKit?"Комплект":"При входе"}</small>{pieces.map((p,i)=><span className="duo179-kit-piece" data-entry-kit-code={p.code} key={p.code+":"+i} role="img" aria-label={itemName(p.code)} title={itemName(p.code)+(h.renderKit?` · прочность ${p.condition}`:"")}><Goods code={p.code} variant={p.visualVariant189} name={p.name}/></span>)}</>:<small>Без снаряжения</small>}
   </div>}
  </div>;
 }

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "pack": "SHR-DEV-189",
+  "items": [
+    {
+      "id": "160_grip_club",
+      "base": "knotted_cudgel",
+      "anchors": [
+        0.45,
+        0.83,
+        0.56,
+        0.06
+      ],
+      "assets": [
+        {
+          "file": "160_grip_club-prop.webp",
+          "width": 96,
+          "height": 400,
+          "bytes": 33788,
+          "sha256": "1c73ff77891f643db9a60398b704c4b40bc9308f03ddc47b4b03c9e29d0d4afc"
+        },
+        {
+          "file": "160_grip_club-icon.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 23886,
+          "sha256": "cd6294b23abacc9e861b20120ed14bdf4a7a27abaa34555439e42539a5741aba"
+        }
+      ]
+    },
+    {
+      "id": "160_hunter_buckler",
+      "base": "bark_buckler",
+      "anchors": [
+        0.49,
+        0.51
+      ],
+      "assets": [
+        {
+          "file": "160_hunter_buckler-prop.webp",
+          "width": 320,
+          "height": 320,
+          "bytes": 69878,
+          "sha256": "c433901ad9d21f9486a7af02506d82a6a548615b6344a5ed6bc1c3a89040687d"
+        },
+        {
+          "file": "160_hunter_buckler-icon.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 56544,
+          "sha256": "d73d3da6a42a2e2a221397de9a96f2ea6d0e6964d14e0aafc66ac5bfca319820"
+        }
+      ]
+    }
+  ]
+}

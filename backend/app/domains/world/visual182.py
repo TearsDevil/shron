@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 from app.domains.combat.appearance_120 import combat_appearance, visual_accessories179d
 from app.models.game import ItemCategory
+from app.domains.world.visual189 import project_prop189
 
 RIGS = frozenset({"preset_m_wanderer_0", "preset_f_scout_0",
                   "preset_m_hunter_0", "preset_f_fisher_0", "preset_f_herbalist_0",
@@ -105,6 +106,8 @@ def world_kit182(char, items, *, public=False):
               and main.template_code in WEAPONS else None)
     shield = (_piece(off) if off and off.category == ItemCategory.ARMOR
               and off.template_code == "bark_buckler" else None)
+    weapon = project_prop189(weapon, items, "MAIN_HAND")
+    shield = project_prop189(shield, items, "OFF_HAND")
     tools = {}
     for hand, slot, item in (("main", "MAIN_HAND", main), ("off", "OFF_HAND", off)):
         if item and item.category == ItemCategory.TOOL and item.template_code in HAND_TOOLS[slot]:

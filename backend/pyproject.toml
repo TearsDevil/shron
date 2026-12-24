@@ -1,6 +1,6 @@
 [project]
 name = "skhron-backend"
-version = "0.8.39"
+version = "0.8.40"
 description = "Authoritative backend for Skhron Slavic Survival Idle RPG TMA"
 requires-python = ">=3.12"
 dependencies = [

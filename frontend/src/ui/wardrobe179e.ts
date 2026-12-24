@@ -3,6 +3,7 @@ import type {Hero179dKit} from "../combat061/hero179d";
 import {rigItem179d,rigModel179d,type RigModel179d} from "../combat061/hero179dModel.ts";
 import {accessorySpecs179d,type AccessoryCode179d} from "../combat061/hero179dAccessories.ts";
 import {coatNames179d} from "../combat061/hero179dCoat.ts";
+import {propVariants189,isProp189} from "../combat061/prop189.ts";
 import {shoeNames179d} from "../combat061/hero179dShoes.ts";
 
 const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","ember_brand"]);
@@ -63,7 +64,12 @@ export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:stri
   const {item,slot:actual}=group[0];
   if(!wardrobeSupported179e(item,actual))return undefined;
   const code=wardrobeCode187(item);
-  return {code,name:garmentNames[code]??item.name,condition:item.durability,slot:actual};
+  const id=item.equipment160?.id;
+  const variant=isProp189(id)?propVariants189[id]:undefined;
+  const exactProp=variant&&item.genetics.equipment160===id&&item.equipment160?.rarity===variant.rarity&&
+    item.template_code===variant.base&&item.name===variant.name&&item.genetics.custom_name===variant.name&&
+    item.category===variant.category&&actual===variant.slot;
+  return {code,name:garmentNames[code]??item.name,condition:item.durability,slot:actual,...(exactProp?{visualVariant189:id}: {})};
  };
  const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
  const visualAccessories=["CLOAK","BELT","BACK","NECK","TRAP"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);

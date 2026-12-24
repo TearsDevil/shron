@@ -29,6 +29,7 @@ try{
   execFileSync("python",["qa/grave173_seed.py",initial.me.id,String(tg),String(seedWidth)],{stdio:"pipe"});
   execFileSync("python",["qa/hero186_grave_seed.py",initial.me.id,preset],{stdio:"pipe"});
   if(process.env.SHR187_RARE==="1")execFileSync("python",["qa/hero187_variant_seed.py",initial.me.id,"worn"],{stdio:"pipe"});
+  if(process.env.SHR189_PROPS)execFileSync("python",["qa/hero189_seed.py",initial.me.id,process.env.SHR189_PROPS==="cleaver"?"cleaver":"worn"],{stdio:"pipe"});
   const ward=process.env.SHR188_WARD==="cycle"?["bark_sign","160_bark_ward","160_frost_ward"][["preset_m_hunter_0","preset_f_leatherworker_0","preset_m_wanderer_0","preset_f_scout_0","preset_f_fisher_0","preset_f_herbalist_0","preset_m_guardsman_0","preset_m_fisherman_0","preset_f_craftsman_0"].indexOf(preset)%3]:process.env.SHR188_WARD;
   if(ward)execFileSync("python",["qa/hero188_seed.py",initial.me.id,ward],{stdio:"pipe"});
   const headers={Authorization:"Bearer "+access_token};
@@ -151,6 +152,14 @@ try{
    const rig=page.locator('[data-hero-preset="'+preset+'"][data-hero-render="skeletal179d"]');
    const waitRig=async()=>{await rig.waitFor({state:"visible"});await page.waitForFunction(({preset,expected,coat,shoe})=>{const e=document.querySelector('[data-hero-preset="'+preset+'"][data-hero-render="skeletal179d"]');return e?.dataset.heroCoat===coat&&e.dataset.heroShoes===shoe&&JSON.stringify(e.dataset.heroAccessories?.split(",").sort())===JSON.stringify(expected)},{preset,expected,coat:process.env.SHR187_RARE==="1"?"160_wolf_coat":"hide_coat",shoe:process.env.SHR187_RARE==="1"?"160_raven_boots":"marsh_boots"});assert.equal(await page.locator(".hero179d-canvas").count(),1)};
    await waitRig();
+   if(process.env.SHR189_PROPS){
+    const cleaver=process.env.SHR189_PROPS==="cleaver";
+    assert.equal(kit.weapon.code,cleaver?"iron_cleaver":"knotted_cudgel");assert.equal(kit.weapon.visualVariant189,cleaver?undefined:"160_grip_club");assert.equal(kit.shield.visualVariant189,"160_hunter_buckler");
+    await rig.evaluate(async(e,expected)=>{const end=performance.now()+15000;while(performance.now()<end){if(expected.every(x=>(e.dataset.heroEquipment||"").split(",").includes(x)))return;await new Promise(r=>setTimeout(r,100));}throw Error("189 combat props missing "+JSON.stringify(e.dataset));},[cleaver?"iron_cleaver":"160_grip_club","160_hunter_buckler"]);
+    const grip=await rig.evaluate(async(e,which)=>{const end=performance.now()+12000;while(performance.now()<end){const c=e.querySelector("canvas");if(c?.dataset.heroGrip189===which)return which;if(e.dataset.heroQuality==="light")return "light-fallback";await new Promise(r=>setTimeout(r,80));}throw Error("189 grip failed in full renderer "+JSON.stringify(e.dataset));},cleaver?"cleaver":"club");
+    if(folder)writeFileSync(join(folder,"grip-"+(cleaver?"cleaver":"club")+".json"),JSON.stringify({preset,grip,actualWeapon:kit.weapon.code},null,2));
+    console.log("189 actual signed grip",grip,kit.weapon.code);
+   }
    if(preset==="preset_m_hunter_0"){
      // The exact same signed read-only battle/revision, with only the new DTO omitted.
      const change=async route=>{const r=await route.fetch();const j=await r.json();if(j.battle)delete j.battle.heroKit186;await route.fulfill({response:r,json:j});};
