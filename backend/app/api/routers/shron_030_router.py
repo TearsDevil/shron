@@ -365,7 +365,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             floor172.require(floor194.enabled() and floor194.entitlement(char.narrative) and floor172.idle(char),"Сначала закончи расследование ключа.")
             if action.startswith("floor194:open:"):
                 room=await floor194.load_room(db,char,lock=True)
-                if await floor194.unlock(db,char,house,room,action.removeprefix("floor194:open:"),body.floorQuote):
+                if await floor194.unlock(db,char,house,room,action.removeprefix("floor194:open:"),body.floorQuote,body.floorDebitConfirm):
                     char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                     await db.commit()
                     await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",{"id":str(char.id),"action":"floor194:open"},exclude_char_id=char.id)

@@ -25,7 +25,11 @@ def test_nav_and_policy(monkeypatch):
     assert not f.NAV.is_point_walkable((390,590)) # distant arch
     assert not f.NAV.is_point_walkable((510,700))
     monkeypatch.setattr(settings,"app_env","production")
+    assert f.enabled() and f.charge_enabled()
+    monkeypatch.setattr(settings,"enable_floor194_charge",False)
     assert f.enabled() and not f.charge_enabled()
+    monkeypatch.setattr(settings,"enable_floor194",False)
+    assert not f.enabled() and not f.charge_enabled()
 
 async def seed(c,ss,method,old_open=False,old_paid=False,shared=False):
     hid,players=await fixture(c,ss,("keep","share","question",None),paid=True)
@@ -64,13 +68,15 @@ async def walk(c,ss,pair,state,action,**kw):
 
 @pytest.mark.parametrize("method,old_open,old_paid,shared",[
   ("credit",False,False,False),("RESOURCE",False,False,False),("QUEST",False,False,False),
-  ("legacy",False,True,False),("shared",False,True,True),("credit",True,True,True),
+  ("legacy",False,True,False),("legacy",False,True,True),("shared",False,False,True),("credit",True,True,True),
 ])
 @pytest.mark.asyncio
 async def test_exact_single_open_and_evacuate(test_client,monkeypatch,method,old_open,old_paid,shared):
     c,ss=test_client
     hid,players=await seed(c,ss,method,old_open,old_paid,shared)
     a,b,d,new=players
+    # All live-policy payments validated on local test DB with APP_ENV=production.
+    monkeypatch.setattr(settings,"app_env","production")
     sa,sb=await read(c,a[1]),await read(c,b[1])
     assert not (await read(c,new[1]))["sanctum194"]["eligible"]
     assert (await command(c,new[1],await read(c,new[1]),"down5")).status_code==409
@@ -79,7 +85,18 @@ async def test_exact_single_open_and_evacuate(test_client,monkeypatch,method,old
     if not old_open:
         assert (await command(c,a[1],sa,"floor194:open:credit",floorQuote="0"*32)).status_code==409
         mode=lambda s:next(k["id"] for k in s["sanctum194"]["keys"] if k["category"]==method) if method in ("RESOURCE","QUEST") else method
-        responses=await asyncio.gather(*(command(c,p[1],s,"floor194:open:"+mode(s),floorQuote=s["sanctum194"]["quote"]) for p,s in ((a,sa),(b,sb))))
+        if method in ("RESOURCE","QUEST","shared"):
+            selected=mode(sa)
+            assert (await command(c,a[1],sa,"floor194:open:"+selected,floorQuote=sa["sanctum194"]["quote"])).status_code==409
+            wrong="shared" if selected!="shared" else "00000000-0000-0000-0000-000000000001"
+            assert (await command(c,a[1],sa,"floor194:open:"+selected,floorQuote=sa["sanctum194"]["quote"],floorDebitConfirm=wrong)).status_code==409
+            assert not (await read(c,a[1]))["sanctum194"]["open"]
+        if method=="legacy":
+            assert sa["sanctum194"]["legacy"] and not sa["sanctum194"]["shared"] and not sa["sanctum194"]["credit"] and not sa["sanctum194"]["keys"]
+            monkeypatch.setattr(settings,"enable_floor194_charge",False)
+            sa,sb=await read(c,a[1]),await read(c,b[1])
+            assert sa["sanctum194"]["canOpen"] and not sa["sanctum194"]["chargeEnabled"]
+        responses=await asyncio.gather(*(command(c,p[1],s,"floor194:open:"+mode(s),floorQuote=s["sanctum194"]["quote"],**({"floorDebitConfirm":mode(s)} if method in ("RESOURCE","QUEST","shared") else {})) for p,s in ((a,sa),(b,sb))))
         assert all(r.status_code==200 for r in responses),[r.text for r in responses]
     sa,sb=await read(c,a[1]),await read(c,b[1])
     assert sa["sanctum194"]["open"] and sb["sanctum194"]["open"]
@@ -133,11 +150,38 @@ async def test_exact_single_open_and_evacuate(test_client,monkeypatch,method,old
 async def test_dormant_charge_and_foreign_key(test_client,monkeypatch):
     c,ss=test_client
     _,(a,b,*_)=await seed(c,ss,"QUEST")
+    monkeypatch.setattr(settings,"app_env","production")
     sa,sb=await read(c,a[1]),await read(c,b[1])
     key=sb["sanctum194"]["keys"][0]["id"]
-    assert (await command(c,a[1],sa,"floor194:open:"+key,floorQuote=sa["sanctum194"]["quote"])).status_code==409
+    assert (await command(c,a[1],sa,"floor194:open:"+key,floorQuote=sa["sanctum194"]["quote"],floorDebitConfirm=key)).status_code==409
     monkeypatch.setattr(settings,"enable_floor194_charge",False)
     sa=await read(c,a[1])
     assert not sa["sanctum194"]["canOpen"]
+    own=sa["sanctum194"]["keys"][0]["id"]
+    assert (await command(c,a[1],sa,"floor194:open:"+own,floorQuote=sa["sanctum194"]["quote"],floorDebitConfirm=own)).status_code==409
     assert (await command(c,a[1],sa,"floor194:open:credit",floorQuote=sa["sanctum194"]["quote"])).status_code==409
     assert (await command(c,a[1],sa,"down5")).status_code==409
+
+
+@pytest.mark.asyncio
+async def test_explicit_existing_paid_marker_does_not_take_item_or_credit(test_client,monkeypatch):
+    c,ss=test_client
+    hid,(a,*_)=await seed(c,ss,"QUEST",shared=True)
+    async with ss() as db:
+        char=await db.get(Character,a[0])
+        room=await f.load_room(db,char)
+        room.unlock_progress={**room.unlock_progress,"floor194_paid":True}
+        await db.commit()
+    monkeypatch.setattr(settings,"app_env","production")
+    monkeypatch.setattr(settings,"enable_floor194_charge",False)
+    s=await read(c,a[1])
+    assert s["sanctum194"]["legacy"] and s["sanctum194"]["canOpen"]
+    assert not s["sanctum194"]["shared"] and not s["sanctum194"]["keys"] and not s["sanctum194"]["credit"]
+    assert (await command(c,a[1],s,"floor194:open:shared",floorQuote=s["sanctum194"]["quote"],floorDebitConfirm="shared")).status_code==409
+    assert (await command(c,a[1],s,"floor194:open:legacy",floorQuote=s["sanctum194"]["quote"])).status_code==200
+    async with ss() as db:
+        char=await db.get(Character,a[0])
+        room=await f.load_room(db,char)
+        assert room.is_unlocked and f.credit(char.narrative)
+        assert (await db.get(Hut,hid)).shared_storage["rune_key"]==1
+        assert len(await f.key_rows(db,char))==1

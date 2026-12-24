@@ -1,4 +1,4 @@
-"""Physical sanctum; payment policy stays dormant pending owner approval.
+"""Physical sanctum; owner-approved payment policy, separately feature-gated.
 
 One transaction under hut -> character -> room -> canonical exact item locks.
 No currency, key mint, category rewrite, migration or new reward.
@@ -29,9 +29,8 @@ def enabled():
     return bool(settings.enable_floor194 and rune193.enabled() and floor176.enabled())
 
 def charge_enabled():
-    # Separate policy switch: never spend on production until an approved
-    # future release explicitly removes this fence.
-    return bool(enabled() and settings.enable_floor194_charge and settings.app_env.lower()!="production")
+    # Owner-approved 0.8.43 policy: new debits remain separately opt-in.
+    return bool(enabled() and settings.enable_floor194_charge)
 
 def entitlement(raw):
     return bool(rune193.complete(rune193.saved(raw)) and floor176.entitlement(raw)
@@ -63,10 +62,13 @@ def units(value):
 
 def choices(char,house,room,keys):
     stock=units((house.shared_storage or {}).get("rune_key",0))
-    paid=units((room.unlock_progress or {}).get("rune_key",0))
-    # Legacy credit may be mirrored in communal storage. Count it once;
-    # if stock exists, the shared payment removes exactly one unit.
-    methods=(["shared"] if stock else ["legacy"] if paid else [])
+    progress=room.unlock_progress or {}
+    paid=max(units(progress.get("rune_key",0)),int(progress.get("floor194_paid") is True))
+    # Honor confirmed old payment before offering any new payment. Even if
+    # historical communal stock mirrors that payment, deducting again would
+    # violate existing rights; its balance remains unchanged.
+    if paid:return stock,paid,["legacy"]
+    methods=["shared"] if stock else []
     if credit(char.narrative): methods.append("credit")
     methods.extend(str(k.id) for k in keys)
     return stock,paid,methods
@@ -102,23 +104,30 @@ async def public(db,char):
     if not house:return out
     keys=await key_rows(db,char)
     stock,paid,methods=choices(char,house,room,keys)
-    out.update(keys=[dict(id=str(k.id),category=k.category.value) for k in keys],credit=credit(char.narrative),
-               shared=bool(stock),legacy=bool(paid and not stock),
-               canOpen=bool(charge_enabled() and out["atGate"] and methods),quote=quote(char,house,room,keys))
-    out["reason"]=("Порядок открытия ещё не утверждён. Ключи и отметка остаются при тебе."
-                   if not charge_enabled() else "Выбери один способ открыть проход." if methods else "Нужно свидетельство или Рунный ключ.")
+    out.update(keys=[dict(id=str(k.id),category=k.category.value) for k in keys if str(k.id) in methods],credit="credit" in methods,
+               shared="shared" in methods,legacy="legacy" in methods,
+               canOpen=bool(out["atGate"] and methods and ("legacy" in methods or charge_enabled())),quote=quote(char,house,room,keys))
+    out["reason"]=("Прежний вклад подтверждён." if paid else
+                   "Новое внесение пока недоступно. Ключи и отметка остаются при тебе." if not charge_enabled() else
+                   "Выбери один способ открыть проход." if methods else "Нужно свидетельство или Рунный ключ.")
     return out
 
-async def unlock(db,char,house,room,method,expected):
+async def unlock(db,char,house,room,method,expected,debit_confirm=None):
     floor172.require(enabled() and entitlement(char.narrative) and await floor176.permitted_here(db,char),"Сначала закончи расследование ключа.")
     floor172.require(house and room and house.id==room.hut_id==char.hut_id and room.room_code==ROOM
                      and floor176.at_room(char,floor176.ROOM,"wp_lower_hatch194",LOWER),"Подойди к печати в чулане.")
     if room.is_unlocked:return False
-    floor172.require(charge_enabled(),"Порядок открытия ещё не утверждён.")
     keys=await key_rows(db,char,lock=True)
     stock,paid,methods=choices(char,house,room,keys)
     floor172.require(expected==quote(char,house,room,keys),"Припасы изменились. Проверь смету заново.")
     floor172.require(method in methods,"Выбранное свидетельство или ключ недоступны.")
+    # A confirmed old payment never requires a new charge switch or item.
+    # New credit/shared/personal payments are possible only under the flag;
+    # physical debit has an explicit exact-method confirmation in addition
+    # to the already locked, revision-bound quote. No default key selection.
+    floor172.require(method=="legacy" or charge_enabled(),"Новое внесение пока недоступно.")
+    if method not in {"legacy","credit"}:
+        floor172.require(debit_confirm==method,"Подтверди внесение выбранного Рунного ключа.")
     source=(char.narrative or {}).get("revision",0)
     decision_id, label, outcome, effects = method, "", "", []
     if method=="shared":

@@ -443,7 +443,7 @@ export function MobileShell030() {
       unsubscribe();
     }
   },[token,player.id]);
-  async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string){
+  async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string,floorDebitConfirm?:string){
     if(!state || !action || gate.current)return;
     if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
     gate.current=true;
@@ -456,7 +456,7 @@ export function MobileShell030() {
     try{
       const entering=state.done&&!state.edge&&isDeparture137(action);
       if(entering)markTravel137("command");
-      const post=request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft,...(floorQuote?{floorQuote}:{})},controller.signal,
+      const post=request<Story>("/v030/command",token,{revision:state.revision,action,goal,...draft,...(floorQuote?{floorQuote}:{}),...(floorDebitConfirm?{floorDebitConfirm}:{})},controller.signal,
         entering?()=>markTravel137("headers"):undefined);
       const next=entering?await confirmedDeparture137(post,
         signal=>request<Story>("/v030/snapshot",token,undefined,signal),state.revision,isForeground136):await post;
@@ -1253,7 +1253,7 @@ export function MobileShell030() {
       {postBattlePanel161&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
     </header>}
 
-    {floorPanel194&&floor194?.enabled&&panel==="NONE"&&<SanctumPanel194 mode={floorPanel194} data={floor194} token={token} busy={busy||walking} close={()=>setFloorPanel194(undefined)} send={(action,quote)=>void command(action,undefined,undefined,quote)}/>}
+    {floorPanel194&&floor194?.enabled&&panel==="NONE"&&<SanctumPanel194 mode={floorPanel194} data={floor194} token={token} busy={busy||walking} close={()=>setFloorPanel194(undefined)} send={(action,quote,debitConfirm)=>void command(action,undefined,undefined,quote,debitConfirm)}/>}
     {floorPanel176&&floor176?.enabled&&panel==="NONE"&&<HerbalistPanel176 mode={floorPanel176} data={floor176} busy={busy||walking}
       send={(action,quote)=>void command(action,undefined,undefined,quote)} close={()=>setFloorPanel176(undefined)}
       regular={floorPanel176==="elder"?()=>{setFloorPanel176(undefined);openResident("elder",false);}:floorPanel176==="credit"?()=>{setFloorPanel176(undefined);setFloorPanel174("forge");}:undefined}

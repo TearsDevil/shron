@@ -1,7 +1,7 @@
 {
   "version": "0.8.43",
   "name": "Цена любопытства",
-  "status": "integration_candidate_197_pending_acceptance",
+  "status": "integration_candidate_197_approved_release_pending",
   "revision": "0004_bestiary084",
   "requires": "0.8.40",
   "baseline_candidate": "665d5bfa9f1d5a566ea828e52a21652d5efb2377",
@@ -607,10 +607,11 @@
     "runtime_bytes": 317813,
     "flag_default": false,
     "charge_flag_default": false,
-    "production_charge_allowed": false,
+    "production_charge_allowed": true,
     "production_deploy": false,
     "migration_required": false,
-    "physical_iphone_verified": false
+    "physical_iphone_verified": false,
+    "payment_policy_approved": true
   },
   "decision_memory196": {
     "status": "draft_requires_visual_review",
@@ -630,9 +631,9 @@
     "excluded_prs": [
       155
     ],
-    "visual_acceptance_pending": true,
+    "visual_acceptance_pending": false,
     "production_deploy": false,
-    "production_charge_allowed": false,
+    "production_charge_allowed": true,
     "memory_tables": [
       "shron_memory196",
       "shron_memory_operation196"
@@ -643,6 +644,7 @@
       "encoded_bytes": 1308682,
       "missing": 3,
       "originals_published": false
-    }
+    },
+    "payment_policy_approved": true
   }
 }
