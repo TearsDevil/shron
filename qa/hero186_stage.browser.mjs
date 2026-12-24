@@ -78,7 +78,8 @@ try{
     rec=async()=>{await cd.send("Page.stopScreencast");if(frames.length>5){
      const list=frames.map((f,i)=>["file '"+f.name+"'","duration "+(frames[i+1]?Math.max(.026,Math.min(.75,frames[i+1].t-f.t)):.4)].join(String.fromCharCode(10)));list.push("file '"+frames.at(-1).name+"'");
      writeFileSync(join(dir,"list.txt"),list.join(String.fromCharCode(10)));
-     execFileSync("ffmpeg",["-loglevel","error","-f","concat","-safe","0","-i",join(dir,"list.txt"),"-vf","format=yuv420p","-r","24","-c:v","libx264","-movflags","+faststart","-y",join(folder,"gate-native.mp4")]);
+     try{execFileSync("ffmpeg",["-loglevel","error","-f","concat","-safe","0","-i",join(dir,"list.txt"),"-vf","format=yuv420p","-r","24","-c:v","libx264","-movflags","+faststart","-y",join(folder,"gate-native.mp4")]);}
+     catch(error){if(error.code!=="ENOENT")throw error;console.log("ffmpeg unavailable on runner; original signed screencast frames and timing list retained in artifact.");}
     }}
    }
    const command=ridge&&b.enemy.intent.id==="listen"?"lure":"attack";
