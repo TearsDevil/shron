@@ -14,7 +14,7 @@ for(const count of [1,2,5,10,25]){
 for(const invalid of [
   {visual182:undefined},{spirit153:true},{away:true},{in_home:false},{is_online:false},
   {gender:'MALE',appearance:{preset:'preset_f_fisher_0'}},
-  {appearance:{preset:'preset_f_craftsman_0'}},{appearance:undefined},
+  {appearance:{preset:'preset_unknown_0'}},{appearance:undefined},
   {room_location:'smeltery_3'},{pos_x:1,pos_y:0},{pos_x:NaN}
 ]) {
   assert.equal(nearbyResidentRig182([make(0,invalid)],'self','izba',[185,765],false),undefined);

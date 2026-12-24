@@ -3,7 +3,7 @@ import {rigModel179d} from "../combat061/hero179dModel.ts";
 
 const presets = {
   preset_m_wanderer_0:"MALE", preset_m_fisherman_0:"MALE", preset_m_guardsman_0:"MALE", preset_m_hunter_0:"MALE",
-  preset_f_herbalist_0:"FEMALE", preset_f_craftsman_0:"FEMALE", preset_f_fisher_0:"FEMALE", preset_f_scout_0:"FEMALE",
+  preset_f_herbalist_0:"FEMALE", preset_f_craftsman_0:"FEMALE", preset_f_fisher_0:"FEMALE", preset_f_scout_0:"FEMALE", preset_f_leatherworker_0:"FEMALE",
 } as const;
 
 export function residentPreset({gender, appearance}:Pick<ResidentPublic,"gender"|"appearance">){
@@ -12,8 +12,7 @@ export function residentPreset({gender, appearance}:Pick<ResidentPublic,"gender"
   // Same gender-aware legacy fallback as the local character, never substitute another saved look.
   return gender==="FEMALE"?"preset_f_scout_0":gender==="MALE"?"preset_m_wanderer_0":undefined;
 }
-/** Historical leatherworker has its own existing static full-body art only.
- * Keep this room-specific (the old portrait/map consumers use other assets). */
+/** Same exact saved identity in room and all current portrait consumers. */
 export function roomResidentPreset182(r:Pick<ResidentPublic,"gender"|"appearance">){
   return r.gender==="FEMALE"&&r.appearance?.preset==="preset_f_leatherworker_0"?
     "preset_f_leatherworker_0":residentPreset(r);

@@ -7,7 +7,7 @@ const recipes=JSON.parse(readFileSync("game_data/recipes_riddles.json")).recipes
 const codes=["smith_hammer","amber_ward_talisman","forest_snare"];
 function row(code,slot=null,extra={}){const recipe=recipes[code]??{name:accessorySpecs179d[code].name,category:accessorySpecs179d[code].category};return {id:code,template_code:code,name:recipe.name,category:recipe.category,quantity:1,durability:62,max_durability:80,equipped_slot:slot,genetics:{},...extra};}
 let checks=0;
-for(const model of ["male","female","hunter","fisher","herbalist"]){
+for(const model of ["male","female","hunter","fisher","herbalist","guardsman","fisherman","craftsman","leatherworker"]){
  for(const code of codes){
   const spec=accessorySpecs179d[code], item=row(code);assert(rigItem179d(model,code));assert.equal(item.category,spec.category);
   const other=row("whetstone_strap","BELT");const data=[other,item];const before=JSON.stringify(data);
@@ -29,4 +29,4 @@ for(const model of ["male","female","hunter","fisher","herbalist"]){
  }
 }
 assert(!rigItem179d("male","bark_sign"));assert(!rigItem179d("male","160_frost_ward"));assert(!rigItem179d("male","160_bark_ward"));
-console.log(JSON.stringify({checks,exactModels:5,previewMutation:false,duplicateSlots:"suppressed",toolSlots:"BELT/TRAP not hands",variant:"not substituted"}));
+console.log(JSON.stringify({checks,exactModels:9,previewMutation:false,duplicateSlots:"suppressed",toolSlots:"BELT/TRAP not hands",variant:"not substituted"}));

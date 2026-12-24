@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "bast_lapti",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-bast_lapti.webp",
+    "width": 1024,
+    "height": 192,
+    "sha256": "942ddba2f2b8efeb2c08c8d9c7044891727cd2aa8dff899b41ad9ef023b507fe"
+  },
+  "parts": [
+    {
+      "id": "shoe_near_cuff",
+      "parent": "leg_near_shin",
+      "z": 22,
+      "pivot": [
+        318,
+        900
+      ],
+      "origin": [
+        236,
+        999
+      ],
+      "rect": [
+        5,
+        5,
+        119,
+        169
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_near_trousers_keep",
+      "parent": "leg_near_shin",
+      "z": 21,
+      "pivot": [
+        318,
+        900
+      ],
+      "origin": [
+        249,
+        874
+      ],
+      "rect": [
+        133,
+        5,
+        129,
+        165
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_trousers_keep",
+      "parent": "leg_far_shin",
+      "z": 11,
+      "pivot": [
+        474,
+        900
+      ],
+      "origin": [
+        413,
+        871
+      ],
+      "rect": [
+        271,
+        5,
+        105,
+        156
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_cuff",
+      "parent": "leg_far_shin",
+      "z": 12,
+      "pivot": [
+        474,
+        900
+      ],
+      "origin": [
+        425,
+        997
+      ],
+      "rect": [
+        385,
+        5,
+        111,
+        147
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_near_foot",
+      "parent": "foot_near",
+      "z": 23,
+      "pivot": [
+        289,
+        1119
+      ],
+      "origin": [
+        242,
+        1078
+      ],
+      "rect": [
+        505,
+        5,
+        91,
+        135
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_foot",
+      "parent": "foot_far",
+      "z": 13,
+      "pivot": [
+        467,
+        1099
+      ],
+      "origin": [
+        426,
+        1057
+      ],
+      "rect": [
+        605,
+        5,
+        153,
+        117
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": [
+    "leg_far_shin",
+    "foot_far",
+    "leg_near_shin",
+    "foot_near"
+  ]
+}

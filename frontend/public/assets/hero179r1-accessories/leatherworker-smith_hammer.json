@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "smith_hammer",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-smith_hammer.webp",
+    "width": 512,
+    "height": 128,
+    "sha256": "ee3fc4b087f337e604a98361dbeb4414ffb4ccda6ea8e7063df5962ed5f94244"
+  },
+  "parts": [
+    {
+      "id": "acc_hammer_shaft",
+      "parent": "torso",
+      "z": 51,
+      "secondary": "strap",
+      "pivot": [
+        366,
+        627
+      ],
+      "origin": [
+        335,
+        636
+      ],
+      "rect": [
+        5,
+        5,
+        55,
+        107
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_keeper",
+      "parent": "torso",
+      "z": 65,
+      "pivot": [
+        366,
+        627
+      ],
+      "origin": [
+        357,
+        601
+      ],
+      "rect": [
+        69,
+        5,
+        19,
+        48
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_band",
+      "parent": "torso",
+      "z": 66,
+      "pivot": [
+        415,
+        613
+      ],
+      "origin": [
+        271,
+        598
+      ],
+      "rect": [
+        97,
+        5,
+        261,
+        46
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_head",
+      "parent": "torso",
+      "z": 67,
+      "secondary": "strap",
+      "pivot": [
+        366,
+        627
+      ],
+      "origin": [
+        334,
+        594
+      ],
+      "rect": [
+        367,
+        5,
+        66,
+        43
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_hammer_loop",
+      "parent": "torso",
+      "z": 68,
+      "pivot": [
+        366,
+        627
+      ],
+      "origin": [
+        347,
+        631
+      ],
+      "rect": [
+        442,
+        5,
+        38,
+        16
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -183,10 +183,8 @@ try {
   await page.getByText(`Клиент ${version} · Сервер ${version}`).waitFor();
   await page.getByRole("button",{name:"Готово",exact:true}).click();
   await page.getByRole("button",{name:"Женщина",exact:true}).click();
-  // This regression explicitly exercises the retained legacy D6 strip and stride.
-  // The default herbalist now uses the exact shared five-rig renderer; its real signed
-  // native creation, rendering, reduced mode and scene lifecycle are covered by 183 CI.
-  await page.getByRole("button",{name:"С косой",exact:true}).click();
+  // The former legacy craftsman is now an exact shared rig; keep the real onboarding route.
+  await page.getByRole("button",{name:"Ремесленница",exact:true}).click();
   const savedHeroPortrait=await page.locator(".hero-preview .portrait").getAttribute("src");
   assert.ok(savedHeroPortrait?.includes("/portrait_f_"));
   await shot("create");
@@ -364,24 +362,31 @@ try {
     // The stove PNG has a 16 px transparent left inset in its 224 px image.
     return logs.right<stove.left+stove.width*16/224 && bed.width/el.clientWidth>.44;
   }),"log pile must not intersect stove artwork, and bed is larger");
-  const figure=page.locator(".traveller:not(.neighbor) .poses");
-  await figure.evaluate(img=>img.decode());
-  assert.equal(await figure.evaluate(img=>img.naturalWidth),464);
-  const rig=page.locator(".traveller:not(.neighbor) .stride[data-ready=true]");
+  const figure=page.locator(".traveller:not(.neighbor) [data-room-hero182]");
+  const rig=figure.locator('[data-hero-render="skeletal179d"]');
+  await rig.waitFor({state:"visible"});
+  assert.equal(await rig.getAttribute("data-hero-preset"),"preset_f_craftsman_0");
+  const canvas=rig.locator(".hero179d-canvas");
+  assert.equal(await canvas.count(),1);
+  assert.ok(await canvas.evaluate(c=>c.width>0&&c.height>0&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>128)));
   if(process.argv[2]==="402"){
-    await rig.waitFor();
-    const pixels=()=>rig.evaluate(c=>c.toDataURL());
-    const before=await pixels();
-    await page.waitForFunction(data=>document.querySelector(".traveller:not(.neighbor) .stride")?.toDataURL()!==data,before);
-    assert.ok(await rig.evaluate(c=>c.getContext('2d').getImageData(0,302,232,6).data.some(v=>v>128)));
-    assert.equal(await figure.isVisible(),false);
+    // Real governor may choose light under shared CI load. Full mode must animate;
+    // static mode must still retain the exact artwork. Never assert D6 canvas
+    // while an approved exact character is active.
+    const mode=await rig.getAttribute("data-hero-quality");
+    assert.ok(["full","light"].includes(mode));
+    if(mode==="full"){
+      const before=await canvas.evaluate(c=>c.toDataURL());
+      await page.waitForFunction(data=>{const r=document.querySelector('.traveller:not(.neighbor) [data-hero-render="skeletal179d"]');return r?.dataset.heroQuality==="light"||r?.querySelector("canvas")?.toDataURL()!==data},before);
+    }
     await page.emulateMedia({reducedMotion:"reduce"});
-    await figure.waitFor();
+    await page.waitForFunction(()=>document.querySelector('.traveller:not(.neighbor) [data-hero-render="skeletal179d"]')?.dataset.heroQuality==="light");
+    await page.waitForTimeout(200);const first=await canvas.evaluate(c=>c.toDataURL());
+    await page.waitForTimeout(300);assert.equal(await canvas.evaluate(c=>c.toDataURL()),first);
     await page.emulateMedia({reducedMotion:"no-preference"});
-    await rig.waitFor();
-    console.log("D6 live, soles, reduced motion and resume OK");
-  }else assert.equal(await rig.count(),0);
-  assert.equal(await figure.evaluate(img=>getComputedStyle(img).animationName),"none");
+    await rig.waitFor({state:"visible"});
+    console.log("Exact craftsman, static light mode and resume OK");
+  }else assert.equal(await rig.getAttribute("data-hero-quality"),"light");
   if(process.argv[2]==="390"){
     await page.evaluate(async names=>{
       for(const name of names){
@@ -717,16 +722,17 @@ try {
 
   await shot("inspect");
   await page.locator(".carry-tabs button").last().click();
-  assert.equal(await page.locator(".kit button").count(),9);
+  assert.equal(await page.locator(".kit button[data-slot]").count(),9);
   assert.ok(await page.locator('.kit button[data-slot="CLOAK"]').isVisible());
-  const portrait=page.getByRole("img",{name:"Портрет героя"});
-  await portrait.waitFor();
-  assert.equal(await portrait.getAttribute("src"),savedHeroPortrait);
-  await portrait.evaluate(img=>img.decode());
+  const dressed=page.locator('.kit [data-hero-render="skeletal179d"]');
+  await dressed.waitFor({state:"visible"});
+  assert.equal(await dressed.getAttribute("data-hero-preset"),"preset_f_craftsman_0");
+  assert.equal(await dressed.locator("canvas").count(),1);
+  assert.ok(savedHeroPortrait?.includes("/hero185/portrait_f_craftsman.webp"));
   assert.equal(await page.locator(".kit-silhouette").count(),0);
   await shot("gear");
-  await page.locator(".kit button").first().click();
-  assert.equal(await page.locator(".kit button[aria-pressed=true]").count(),1);
+  await page.locator(".kit button[data-slot]").first().click();
+  assert.equal(await page.locator(".kit button[data-slot][aria-pressed=true]").count(),1);
   await page.locator(".wax-close").click();
   if(process.env.SHRON_COMBINED_QA==="1"){
     const {execFileSync}=await import("node:child_process");
@@ -828,13 +834,13 @@ try {
       await shot("stove-front");
     }
   }
-  const spriteURL=await figure.getAttribute("src");
+  const spritePreset=await figure.getAttribute("data-room-hero182");
   const doorCall=page.waitForResponse(r=>r.url().endsWith("/v030/command")&&r.request().postDataJSON().action==="door");
   await travelMap(page.locator(".fixture.door"));
   const walked=await doorCall;
   assert.equal(walked.status(),200);
   assert.equal((await walked.json()).arrived,"door");
-  assert.equal(await figure.getAttribute("src"),spriteURL);
+  assert.equal(await figure.getAttribute("data-room-hero182"),spritePreset);
   // Authoritative route-facing element is the traveller root for both the legacy strip and the shared rig; fallback may be nested during acquisition.
   if(process.argv[2]==="402")assert.equal(await page.locator(".traveller:not(.neighbor) > .facing").getAttribute("data-face"),"right");
   await choose("Чернолесье");
@@ -986,7 +992,8 @@ try {
     await page.locator(".stairs").click();
     await page.locator(".hatch_stand").waitFor();
   }
-  assert.equal(await page.locator("canvas:not(.stride)").count(),0);
+  assert.equal(await page.locator("canvas:not(.stride):not(.hero179d-canvas)").count(),0);
+  assert.ok(await page.locator(".hero179d-canvas").count()<=1);
   assert.ok(await page.evaluate(() => window.fullscreenRequested > 0));
   assert.ok(frames.includes("HUT_SNAPSHOT"), JSON.stringify(frames));
   const guest = await page.request.post(url + "/auth/telegram", { data: {} });

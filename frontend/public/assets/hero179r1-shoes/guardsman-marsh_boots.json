@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "marsh_boots",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-marsh_boots.webp",
+    "width": 1024,
+    "height": 160,
+    "sha256": "b17935d12028fd72d912208eff94c3a152d8fbcf669c1c372c5eb4c8cdde7af1"
+  },
+  "parts": [
+    {
+      "id": "shoe_shaft_far",
+      "parent": "leg_far_shin",
+      "z": 16,
+      "pivot": [
+        507,
+        883
+      ],
+      "origin": [
+        443,
+        944
+      ],
+      "rect": [
+        5,
+        5,
+        129,
+        144
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_foot_near",
+      "parent": "foot_near",
+      "z": 23,
+      "pivot": [
+        291,
+        1129
+      ],
+      "origin": [
+        239,
+        1088
+      ],
+      "rect": [
+        143,
+        5,
+        103,
+        128
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_shaft_near",
+      "parent": "leg_near_shin",
+      "z": 21,
+      "pivot": [
+        325,
+        880
+      ],
+      "origin": [
+        252,
+        980
+      ],
+      "rect": [
+        255,
+        5,
+        104,
+        122
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_foot_far",
+      "parent": "foot_far",
+      "z": 19,
+      "pivot": [
+        502,
+        1098
+      ],
+      "origin": [
+        446,
+        1060
+      ],
+      "rect": [
+        368,
+        5,
+        216,
+        108
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_ankle_under_near",
+      "parent": "leg_near_shin",
+      "z": 19,
+      "pivot": [
+        325,
+        880
+      ],
+      "origin": [
+        248,
+        1090
+      ],
+      "rect": [
+        593,
+        5,
+        87,
+        73
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_ankle_under_far",
+      "parent": "leg_far_shin",
+      "z": 14,
+      "pivot": [
+        507,
+        883
+      ],
+      "origin": [
+        456,
+        1062
+      ],
+      "rect": [
+        689,
+        5,
+        94,
+        66
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": [
+    "foot_near",
+    "foot_far",
+    "ankle_near_under",
+    "ankle_far_under"
+  ]
+}

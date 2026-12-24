@@ -1,11 +1,11 @@
 {
-  "version": "0.8.34",
-  "name": "Травница и клеймёный посох",
-  "status": "candidate_183_integrated_visual_review",
+  "version": "0.8.36",
+  "name": "Последние выжившие",
+  "status": "candidate_185_visual_review",
   "revision": "0004_bestiary084",
-  "requires": "0.8.29",
-  "baseline_candidate": "8f48b9f5ac2aa0b0384a689f9a89ceaaaf21b298",
-  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной. 181: отдельные носимые подвесы и реальные слоты, единая примерочная и четыре точных рига. 182: переиспользование точных суставных моделей и подтверждённой экипировки в путешествиях и открытых комнатах. 183: индивидуальная Травница и фактический клеймёный посох в общем риге. 179F: 18 иллюстраций SHR-ART-070/R2 для шести приключений через 165, без изменения сценариев.",
+  "requires": "0.8.35",
+  "baseline_candidate": "11aaaa3d7eed3d157e77f4148a7a5bd7b1780fa2",
+  "changes": "VIII глава, Леший V3, 179D-R1 — суставные перекрытия, слои приближённого хвата, контакт ударов и предбоевое получение атласов. Визуальная приёмка подтверждена владельцем; выпуск активирует оба флага и клиентский риг через Docker. Отдельный модуль hide_coat для обоих героев. Отдельные лапти и болотные сапоги для обоих героев. Отдельные аксессуары CLOAK/BELT/BACK обоих точных обликов. 179E: мирная примерочная на тех же ригах, локальный preview и один canvas, без серверных изменений. 180: два индивидуальных облика Рыбачки и Охотника, точная совместимость одежды и примерочной. 181: отдельные носимые подвесы и реальные слоты, единая примерочная и четыре точных рига. 182: переиспользование точных суставных моделей и подтверждённой экипировки в путешествиях и открытых комнатах. 183: индивидуальная Травница и фактический клеймёный посох в общем риге. 179F: 18 иллюстраций SHR-ART-070/R2 для шести приключений через 165, без изменения сценариев. 184: два точных мужских облика, отдельные портреты и носимые слои; семь ригов на общих экранах. 185: Ремесленница и Кожевница, девять точных сохранённых обликов и канонические портреты/аватары. Девять selectable визуальных ID без смены происхождения, характеристик и сохранений. Эксперимент универсальной куртки отдельно.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -346,7 +346,7 @@
       "preset_m_hunter_0",
       "preset_f_fisher_0"
     ],
-    "visual_acceptance_pending": true,
+    "visual_acceptance_pending": false,
     "migration_required": false,
     "separate_from_179f": false,
     "runtime_webp": 16,
@@ -367,7 +367,11 @@
       "preset_f_scout_0",
       "preset_m_hunter_0",
       "preset_f_fisher_0",
-      "preset_f_herbalist_0"
+      "preset_f_herbalist_0",
+      "preset_m_guardsman_0",
+      "preset_m_fisherman_0",
+      "preset_f_craftsman_0",
+      "preset_f_leatherworker_0"
     ],
     "local_preview_only": true,
     "new_art": false,
@@ -384,9 +388,9 @@
   "wearables181": {
     "base_pr": 142,
     "migration_required": false,
-    "visual_acceptance_pending": true,
+    "visual_acceptance_pending": false,
     "physical_iphone_verified": false,
-    "production_deploy": false,
+    "production_deploy": true,
     "items": [
       "smith_hammer",
       "amber_ward_talisman",
@@ -406,19 +410,19 @@
   "worldHero182": {
     "base_pr": 143,
     "migration_required": false,
-    "visual_acceptance_pending": true,
+    "visual_acceptance_pending": false,
     "physical_iphone_verified": false,
-    "production_deploy": false,
+    "production_deploy": true,
     "additional_art": false,
-    "exact_rigs": 5
+    "exact_rigs": 9
   },
   "herbalist183": {
     "preset": "preset_f_herbalist_0",
     "staff": "ember_brand",
     "migration_required": false,
     "physical_iphone_verified": false,
-    "visual_acceptance_pending": true,
-    "production_deploy": false,
+    "visual_acceptance_pending": false,
+    "production_deploy": true,
     "runtime_webp": 12,
     "runtime_manifests": 10,
     "runtime_bytes": 596868,
@@ -444,14 +448,86 @@
       143,
       144
     ],
-    "visual_acceptance_pending": true,
-    "production_unchanged": true,
+    "visual_acceptance_pending": false,
+    "production_unchanged": false,
     "migration_required": false,
     "physical_iphone_verified": false,
     "rollback": {
       "version": "0.8.29",
       "sha": "8f48b9f5ac2aa0b0384a689f9a89ceaaaf21b298",
       "deploy": "dep-dcm2pilg1s2s73ekovkg"
+    },
+    "release_sha": "94c255d729ae62a492b1e09aa7971ca24730f627",
+    "release_deploy": "dep-dcmcmceq1p3s73crp6sg"
+  },
+  "heroes184": {
+    "presets": [
+      "preset_m_guardsman_0",
+      "preset_m_fisherman_0"
+    ],
+    "exact_rigs": 7,
+    "physical_iphone_verified": false,
+    "migration_required": false,
+    "visual_acceptance_pending": true,
+    "production_deploy": false,
+    "rollback": {
+      "version": "0.8.34",
+      "sha": "94c255d729ae62a492b1e09aa7971ca24730f627",
+      "deploy": "dep-dcmcmceq1p3s73crp6sg"
+    },
+    "runtime_webp": 22,
+    "runtime_manifests": 20,
+    "runtime_bytes": 1153360,
+    "rig_parts": {
+      "guardsman": 42,
+      "fisherman": 43
+    },
+    "all_possible_decoded_bytes": {
+      "guardsman": 16515072,
+      "fisherman": 13844480
+    },
+    "base_decoded_bytes": {
+      "guardsman": 4816896,
+      "fisherman": 3686400
+    }
+  },
+  "heroes185": {
+    "presets": [
+      "preset_f_craftsman_0",
+      "preset_f_leatherworker_0"
+    ],
+    "exact_rigs": 9,
+    "runtime_webp": 22,
+    "runtime_manifests": 20,
+    "migration_required": false,
+    "physical_iphone_verified": false,
+    "production_deploy": false,
+    "visual_acceptance_pending": true,
+    "base_pr": 147,
+    "rollback_production": {
+      "version": "0.8.34",
+      "sha": "94c255d729ae62a492b1e09aa7971ca24730f627",
+      "deploy": "dep-dcmcmceq1p3s73crp6sg"
+    },
+    "universal_coat_runtime": false,
+    "runtime_bytes": 1152820,
+    "rigs": {
+      "craftsman": {
+        "webp": 11,
+        "manifest": 10,
+        "bytes": 603664,
+        "all_decoded_bytes": 16318464,
+        "rig_parts": 43,
+        "base_decoded_bytes": 4620288
+      },
+      "leatherworker": {
+        "webp": 11,
+        "manifest": 10,
+        "bytes": 549156,
+        "all_decoded_bytes": 16515072,
+        "rig_parts": 45,
+        "base_decoded_bytes": 4259840
+      }
     }
   }
 }

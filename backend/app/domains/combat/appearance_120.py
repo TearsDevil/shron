@@ -79,7 +79,7 @@ def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False, vi
     identity = combat_appearance(char)
     if identity.get("preset") != "preset_f_scout_0" and not (
         bell_model and (identity.get("model") == "male" or
-                        (visual_accessories and identity.get("preset") in {"preset_f_fisher_0", "preset_f_herbalist_0"}))
+                        (visual_accessories and identity.get("preset") in {"preset_f_fisher_0", "preset_f_herbalist_0", "preset_f_craftsman_0", "preset_f_leatherworker_0"}))
     ):
         return None
     from app.domains.combat import gear_062

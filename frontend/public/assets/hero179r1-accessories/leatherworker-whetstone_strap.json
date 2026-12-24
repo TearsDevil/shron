@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "whetstone_strap",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-whetstone_strap.webp",
+    "width": 512,
+    "height": 160,
+    "sha256": "78d90dd08fb4cbb671a7e86e04f8aa38c9467f34b1afa98d1a2965965d4625ed"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_tie_far",
+      "parent": "torso",
+      "z": 51,
+      "pivot": [
+        353,
+        614
+      ],
+      "origin": [
+        334,
+        599
+      ],
+      "rect": [
+        5,
+        5,
+        38,
+        89
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "torso",
+      "z": 51,
+      "secondary": "strap",
+      "pivot": [
+        493,
+        634
+      ],
+      "origin": [
+        472,
+        630
+      ],
+      "rect": [
+        52,
+        5,
+        46,
+        80
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_tool",
+      "parent": "torso",
+      "z": 49,
+      "secondary": "bag",
+      "pivot": [
+        329,
+        625
+      ],
+      "origin": [
+        241,
+        626
+      ],
+      "rect": [
+        107,
+        5,
+        174,
+        73
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_tie_near",
+      "parent": "torso",
+      "z": 51,
+      "pivot": [
+        300,
+        612
+      ],
+      "origin": [
+        287,
+        596
+      ],
+      "rect": [
+        290,
+        5,
+        34,
+        72
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_band",
+      "parent": "torso",
+      "z": 66,
+      "pivot": [
+        415,
+        613
+      ],
+      "origin": [
+        271,
+        597
+      ],
+      "rect": [
+        5,
+        103,
+        261,
+        48
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-forest_snare.webp",
+    "width": 512,
+    "height": 112,
+    "sha256": "9d4f2186f312eade5a02229595e79dcf7ac8fbf61fef7ea3825dbb8a5dfdf917"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "pivot": [
+        474,
+        621
+      ],
+      "z": 31,
+      "secondary": "strap",
+      "origin": [
+        450,
+        616
+      ],
+      "rect": [
+        5,
+        5,
+        64,
+        100
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "pivot": [
+        474,
+        609
+      ],
+      "z": 32,
+      "origin": [
+        462,
+        600
+      ],
+      "rect": [
+        78,
+        5,
+        23,
+        36
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_sash",
+      "parent": "pelvis",
+      "pivot": [
+        474,
+        609
+      ],
+      "z": 26,
+      "origin": [
+        309,
+        595
+      ],
+      "rect": [
+        110,
+        5,
+        226,
+        19
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "rawhide_satchel",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-rawhide_satchel.webp",
+    "width": 512,
+    "height": 432,
+    "sha256": "98ea6928e3cfea1055c9964247296969080ea984a091564bda90d04e4859f730"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_crossbody",
+      "parent": "torso",
+      "z": 28,
+      "pivot": [
+        492,
+        266
+      ],
+      "origin": [
+        271,
+        252
+      ],
+      "rect": [
+        5,
+        5,
+        243,
+        408
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_bag_body",
+      "parent": "torso",
+      "z": 27,
+      "secondary": "bag",
+      "pivot": [
+        290,
+        599
+      ],
+      "origin": [
+        159,
+        566
+      ],
+      "rect": [
+        257,
+        5,
+        169,
+        213
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

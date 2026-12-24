@@ -9,13 +9,17 @@ assert.equal(poses179d.length,21);
 assert.equal(rigModel179d('MALE','preset_m_wanderer_0'),'male');
 assert.equal(rigModel179d('female','preset_m_wanderer_0'),undefined);
 assert.equal(rigModel179d('female','preset_f_herbalist_0'),'herbalist');
+assert.equal(rigModel179d('male','preset_m_guardsman_0'),'guardsman');
+assert.equal(rigModel179d('male','preset_m_fisherman_0'),'fisherman');
+assert.equal(rigModel179d('female','preset_m_guardsman_0'),undefined);
+assert.equal(rigModel179d('female','preset_m_fisherman_0'),undefined);
 assert.equal(rigModel179d('male','preset_f_herbalist_0'),undefined);
 let samples=0;
-for(const model of ['male','female','hunter','fisher','herbalist']){
+for(const model of ['male','female','hunter','fisher','herbalist','guardsman','fisherman','craftsman','leatherworker']){
  const base=new URL('../frontend/public/assets/hero179d/',import.meta.url);
  const raw=JSON.parse(readFileSync(new URL(model+'.json',base)));
  const rig=normalizeRig179d(raw,model);assert(rig);const sole=rigSoles179d(rig);
- if(model==='hunter'||model==='fisher'||model==='herbalist'){const noSole=structuredClone(raw);delete noSole.soles;assert.equal(normalizeRig179d(noSole,model),null);const badSole=structuredClone(raw);badSole.soles.foot_near=[0,900];assert.equal(normalizeRig179d(badSole,model),null);}
+ if(model!=='male'&&model!=='female'){const noSole=structuredClone(raw);delete noSole.soles;assert.equal(normalizeRig179d(noSole,model),null);const badSole=structuredClone(raw);badSole.soles.foot_near=[0,900];assert.equal(normalizeRig179d(badSole,model),null);}
  assert.equal(createHash('sha256').update(readFileSync(new URL(model+'.webp',base))).digest('hex'),rig.atlas.sha256);
  const bad=structuredClone(raw);bad.parts[0].parent=bad.parts[0].id;assert.equal(normalizeRig179d(bad,model),null);
  const bad2=structuredClone(raw);bad2.parts[0].rect[2]=9999;assert.equal(normalizeRig179d(bad2,model),null);
@@ -42,4 +46,4 @@ for(const model of ['male','female','hunter','fisher','herbalist']){
   assert.equal(sample179d(pose,'male',ms).angles.arm_near_upper,mark.angles.arm_near_upper);
  }
 }
-console.log('21 distinct clips × 5 actual rigs: '+samples+' FK samples, atlas digest, strict invalid paths, exact sockets and preserved limb length OK.');
+console.log('21 distinct clips × 9 actual rigs: '+samples+' FK samples, atlas digest, strict invalid paths, exact sockets and preserved limb length OK.');

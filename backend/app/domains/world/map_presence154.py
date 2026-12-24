@@ -28,7 +28,7 @@ def _catalog():
     def read(name):
         return json.loads((settings.game_data_dir / name).read_text(encoding="utf-8"))
     origins = {row["id"]: row["name"] for row in read("origins.json")["backgrounds"]}
-    presets = {row["id"] for row in read("characters_030.json")["starter_presets"]}
+    presets = {row["id"]: row["gender"] for row in read("characters_030.json")["starter_presets"]}
     return origins, presets
 
 
@@ -126,7 +126,7 @@ def public_player(char, where):
     return {
         "id": str(char.id), "name": char.name,
         "gender": char.gender.value, "avatar_variant": char.avatar_variant,
-        "appearance": {"preset": preset} if isinstance(preset, str) and preset in presets else {},
+        "appearance": {"preset": preset} if isinstance(preset, str) and presets.get(preset) == {"MALE": "M", "FEMALE": "F"}.get(char.gender.value) else {},
         "profession": {"id": origin, "name": origins[origin]} if isinstance(origin, str) and origin in origins else None,
         "activity": activity, "location": location,
         **({"activityUntil": until} if until is not None else {}),

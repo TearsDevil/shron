@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "bast_lapti",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-bast_lapti.webp",
+    "width": 1024,
+    "height": 224,
+    "sha256": "3dc724f23ee787a2818c9efb4c0d6ea8ef76477701d3fd9e62ac5975eec7b559"
+  },
+  "parts": [
+    {
+      "id": "shoe_shaft_near",
+      "parent": "leg_near_shin",
+      "z": 21,
+      "pivot": [
+        325,
+        880
+      ],
+      "origin": [
+        226,
+        977
+      ],
+      "rect": [
+        5,
+        5,
+        147,
+        206
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_shaft_far",
+      "parent": "leg_far_shin",
+      "z": 16,
+      "pivot": [
+        507,
+        883
+      ],
+      "origin": [
+        447,
+        970
+      ],
+      "rect": [
+        161,
+        5,
+        111,
+        145
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_foot_near",
+      "parent": "foot_near",
+      "z": 23,
+      "pivot": [
+        291,
+        1129
+      ],
+      "origin": [
+        233,
+        1088
+      ],
+      "rect": [
+        281,
+        5,
+        118,
+        128
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_foot_far",
+      "parent": "foot_far",
+      "z": 19,
+      "pivot": [
+        502,
+        1098
+      ],
+      "origin": [
+        445,
+        1063
+      ],
+      "rect": [
+        408,
+        5,
+        216,
+        105
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_ankle_under_near",
+      "parent": "leg_near_shin",
+      "z": 19,
+      "pivot": [
+        325,
+        880
+      ],
+      "origin": [
+        251,
+        1092
+      ],
+      "rect": [
+        633,
+        5,
+        79,
+        67
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_ankle_under_far",
+      "parent": "leg_far_shin",
+      "z": 14,
+      "pivot": [
+        507,
+        883
+      ],
+      "origin": [
+        461,
+        1065
+      ],
+      "rect": [
+        721,
+        5,
+        84,
+        59
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": [
+    "foot_near",
+    "foot_far",
+    "ankle_near_under",
+    "ankle_far_under"
+  ]
+}

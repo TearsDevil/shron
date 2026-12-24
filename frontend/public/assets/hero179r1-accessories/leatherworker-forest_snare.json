@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-forest_snare.webp",
+    "width": 512,
+    "height": 112,
+    "sha256": "7d4192a19a37e0de5d96978d824a677db85fa971d4a187a3a633d2810bda14a2"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "z": 48,
+      "secondary": "strap",
+      "pivot": [
+        458,
+        624
+      ],
+      "origin": [
+        434,
+        618
+      ],
+      "rect": [
+        5,
+        5,
+        66,
+        100
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "z": 49,
+      "pivot": [
+        458,
+        613
+      ],
+      "origin": [
+        446,
+        604
+      ],
+      "rect": [
+        80,
+        5,
+        24,
+        35
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_sash",
+      "parent": "pelvis",
+      "z": 44,
+      "pivot": [
+        458,
+        613
+      ],
+      "origin": [
+        298,
+        600
+      ],
+      "rect": [
+        113,
+        5,
+        221,
+        17
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -17,7 +17,7 @@ for(const item of items){
 }
 assert.deepEqual(equippedAccessories179d(),[]);
 let attachmentSamples=0,combinations=0,maxSecondary=0;
-for(const model of ["male","female","hunter","fisher","herbalist"]){
+for(const model of ["male","female","hunter","fisher","herbalist","guardsman","fisherman","craftsman","leatherworker"]){
  const root=new URL("../frontend/public/assets/",import.meta.url);
  const base=normalizeRig179d(JSON.parse(readFileSync(new URL("hero179d/"+model+".json",root))),model);assert(base);
  const coat=normalizeCoat179d(JSON.parse(readFileSync(new URL("hero179r1-coat/"+model+"-coat.json",root))),base);assert(coat);
@@ -33,7 +33,7 @@ for(const model of ["male","female","hunter","fisher","herbalist"]){
   const a=overlays.filter((_,i)=>mask&(1<<i));if(new Set(a.map(p=>accessorySpecs179d[p.item].slot)).size!==a.length)continue;const suppressed=new Set([...(jacket?.suppress??[]),...(shoe?.suppress??[])]),parts=[...base.parts.filter(p=>!suppressed.has(p.id)),...(jacket?.parts??[]),...(shoe?.parts??[]),...a.flatMap(p=>p.parts)];
   assert.equal(new Set(parts.map(p=>p.id)).size,parts.length);
   assert(parts.some(p=>p.id==="head")&&parts.some(p=>p.id==="hand_near")&&parts.some(p=>p.id==="hand_far"));
-  if((model==="female"||model==="fisher"||model==="herbalist")&&mask){
+  if((["female","fisher","herbalist","craftsman","leatherworker"].includes(model))&&mask){
    const raised=parts.filter(p=>["arm_near_fore","coat_bracer_near","hand_near","hand_near_grip_front"].includes(p.id));
    const maxAcc=Math.max(...a.flatMap(p=>p.parts).map(p=>p.z));assert(raised.every(p=>accessoryLayerZ179d(p,model,true)>maxAcc));
    const hair=parts.find(p=>p.id==="hair");if(hair)assert(raised.every(p=>accessoryLayerZ179d(p,model,true)<hair.z));
@@ -54,4 +54,4 @@ for(const model of ["male","female","hunter","fisher","herbalist"]){
   }
  }
 }
-console.log(JSON.stringify({exactRigs:5,validEquipmentCombinations:combinations,attachmentSamples,maxSecondaryDegrees:Math.round(maxSecondary*100)/100,poses:21,invalidSlotOrVariant:"not acquired",reduced:"zero secondary"}));
+console.log(JSON.stringify({exactRigs:9,validEquipmentCombinations:combinations,attachmentSamples,maxSecondaryDegrees:Math.round(maxSecondary*100)/100,poses:21,invalidSlotOrVariant:"not acquired",reduced:"zero secondary"}));

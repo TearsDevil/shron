@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "rawhide_satchel",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-rawhide_satchel.webp",
+    "width": 512,
+    "height": 432,
+    "sha256": "0d0744e210c835350f61d845c9050710a205659852f0e3c74dfdc4f4f826a682"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_crossbody",
+      "parent": "torso",
+      "z": 28,
+      "pivot": [
+        482,
+        275
+      ],
+      "origin": [
+        281,
+        261
+      ],
+      "rect": [
+        5,
+        5,
+        225,
+        409
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_bag_body",
+      "parent": "torso",
+      "z": 27,
+      "secondary": "bag",
+      "pivot": [
+        298,
+        610
+      ],
+      "origin": [
+        174,
+        580
+      ],
+      "rect": [
+        239,
+        5,
+        164,
+        208
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

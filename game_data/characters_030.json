@@ -14,56 +14,81 @@
       "gender": "M",
       "label": "Охотник",
       "portrait": "portrait_m_hunter",
-      "avatar": "avatar_m_hunter"
+      "avatar": "avatar_m_hunter",
+      "portrait_url": "/assets/hero180/portrait_m_hunter.webp",
+      "avatar_url": "/assets/hero180/portrait_m_hunter.webp"
     },
     {
       "id": "preset_m_wanderer_0",
       "gender": "M",
       "label": "Странник",
       "portrait": "portrait_m_wanderer",
-      "avatar": "avatar_m_wanderer"
+      "avatar": "avatar_m_wanderer",
+      "portrait_url": "/assets/0.3.0/portraits/portrait_m_wanderer.png",
+      "avatar_url": "/assets/0.3.0/portraits/portrait_m_wanderer.png"
     },
     {
       "id": "preset_m_guardsman_0",
       "gender": "M",
       "label": "Беглый дружинник",
       "portrait": "portrait_m_guardsman",
-      "avatar": "avatar_m_guardsman"
+      "avatar": "avatar_m_guardsman",
+      "portrait_url": "/assets/hero184/portrait_m_guardsman.webp",
+      "avatar_url": "/assets/hero184/portrait_m_guardsman.webp"
     },
     {
       "id": "preset_m_fisherman_0",
       "gender": "M",
       "label": "Рыбак",
       "portrait": "portrait_m_fisherman",
-      "avatar": "avatar_m_fisherman"
+      "avatar": "avatar_m_fisherman",
+      "portrait_url": "/assets/hero184/portrait_m_fisherman.webp",
+      "avatar_url": "/assets/hero184/portrait_m_fisherman.webp"
     },
     {
       "id": "preset_f_herbalist_0",
       "gender": "F",
       "label": "Травница",
       "portrait": "portrait_f_herbalist",
-      "avatar": "avatar_f_herbalist"
+      "avatar": "avatar_f_herbalist",
+      "portrait_url": "/assets/hero183/portrait_f_herbalist.webp",
+      "avatar_url": "/assets/hero183/portrait_f_herbalist.webp"
     },
     {
       "id": "preset_f_craftsman_0",
       "gender": "F",
       "label": "Ремесленница",
       "portrait": "portrait_f_craftsman",
-      "avatar": "avatar_f_craftsman"
+      "avatar": "avatar_f_craftsman",
+      "portrait_url": "/assets/hero185/portrait_f_craftsman.webp",
+      "avatar_url": "/assets/hero185/portrait_f_craftsman.webp"
     },
     {
       "id": "preset_f_fisher_0",
       "gender": "F",
       "label": "Рыбачка",
       "portrait": "portrait_f_fisher",
-      "avatar": "avatar_f_fisher"
+      "avatar": "avatar_f_fisher",
+      "portrait_url": "/assets/hero180/portrait_f_fisher.webp",
+      "avatar_url": "/assets/hero180/portrait_f_fisher.webp"
     },
     {
       "id": "preset_f_scout_0",
       "gender": "F",
       "label": "Следопыт",
       "portrait": "portrait_f_scout",
-      "avatar": "avatar_f_scout"
+      "avatar": "avatar_f_scout",
+      "portrait_url": "/assets/0.3.0/portraits/portrait_f_scout.png",
+      "avatar_url": "/assets/0.3.0/portraits/portrait_f_scout.png"
+    },
+    {
+      "id": "preset_f_leatherworker_0",
+      "gender": "F",
+      "label": "Кожевница",
+      "portrait": "portrait_f_leatherworker",
+      "avatar": "avatar_f_leatherworker",
+      "portrait_url": "/assets/hero185/portrait_f_leatherworker.webp",
+      "avatar_url": "/assets/hero185/portrait_f_leatherworker.webp"
     }
   ],
   "animations": {

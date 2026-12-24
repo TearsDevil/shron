@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "rawhide_satchel",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-rawhide_satchel.webp",
+    "width": 512,
+    "height": 608,
+    "sha256": "744900a6451264bb3544f9737a70e71a8a7346d4cf352e62ec46519c19215937"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_strap_front",
+      "parent": "torso",
+      "z": 61,
+      "pivot": [
+        501,
+        292
+      ],
+      "origin": [
+        288,
+        283
+      ],
+      "rect": [
+        5,
+        5,
+        233,
+        422
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_bag_body",
+      "parent": "pelvis",
+      "z": 45,
+      "secondary": "bag",
+      "pivot": [
+        287,
+        623
+      ],
+      "origin": [
+        151,
+        600
+      ],
+      "rect": [
+        247,
+        5,
+        196,
+        227
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_bag_strap_back",
+      "parent": "torso",
+      "z": -4,
+      "pivot": [
+        298,
+        450
+      ],
+      "origin": [
+        240,
+        441
+      ],
+      "rect": [
+        5,
+        436,
+        70,
+        157
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

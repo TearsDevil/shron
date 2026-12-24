@@ -9,13 +9,13 @@ assert(equippedCoat179d([actual]));
 for(const malformed of [{...actual,condition:0},{...actual,condition:null},{...actual,slot:"MAIN_HAND"},{...actual,name:"Пальто"},{...actual,name:undefined},{...actual,code:"160_road_coat"}])assert(!equippedCoat179d([malformed]));
 assert(!equippedCoat179d());assert(!equippedCoat179d([]));
 let samples=0;
-for(const model of ["male","female","hunter","fisher","herbalist"]){
+for(const model of ["male","female","hunter","fisher","herbalist","guardsman","fisherman","craftsman","leatherworker"]){
  const root=new URL("../frontend/public/assets/",import.meta.url);
  const base=normalizeRig179d(JSON.parse(readFileSync(new URL("hero179d/"+model+".json",root))),model);assert(base);
  const raw=JSON.parse(readFileSync(new URL("hero179r1-coat/"+model+"-coat.json",root)));
  const coat=normalizeCoat179d(raw,base);assert(coat);
  assert.equal(createHash("sha256").update(readFileSync(new URL("hero179r1-coat/"+coat.atlas.src,root))).digest("hex"),coat.atlas.sha256);
- for(const mutation of [x=>x.suppress.push("head"),x=>x.suppress.push("hand_near"),x=>x.parts[0].parent="other_rig",x=>x.baseAtlasSha256="0".repeat(64),x=>x.preset="preset_m_guardsman_0",x=>x.parts[0].rect[2]=3000,x=>x.parts[0].parent=x.parts[0].id]){
+ for(const mutation of [x=>x.suppress.push("head"),x=>x.suppress.push("hand_near"),x=>x.parts[0].parent="other_rig",x=>x.baseAtlasSha256="0".repeat(64),x=>x.preset="preset_fake_0",x=>x.parts[0].rect[2]=3000,x=>x.parts[0].parent=x.parts[0].id]){
   const candidate=structuredClone(raw);mutation(candidate);assert.equal(normalizeCoat179d(candidate,base),null);
  }
  for(const clip of poses179d)for(let t=0;t<=duration179d(clip,model);t+=32){
@@ -28,4 +28,4 @@ for(const model of ["male","female","hunter","fisher","herbalist"]){
   }
  }
 }
-console.log(JSON.stringify({coatAttachedPartSamples:samples,exactPresetRigs:5,poses:21,invalidCoats:"rejected",unsupportedAndBroken:"not acquired"}));
+console.log(JSON.stringify({coatAttachedPartSamples:samples,exactPresetRigs:9,poses:21,invalidCoats:"rejected",unsupportedAndBroken:"not acquired"}));

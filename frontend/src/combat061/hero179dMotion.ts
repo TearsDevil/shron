@@ -43,7 +43,35 @@ export const clips179d:Record<Hero179dPose,Clip>={
 // Own cloth bones of the older Herbalist, not a motion change to the four
 // accepted rigs. The braid already follows the shared hair keyframes; scarf
 // and tunic hems add bounded independent inertial deflection around own pivots.
-function herbalistFabric183(model:RigModel179d,angles:Angles179d):Angles179d{
+function individualMotion184(model:RigModel179d,angles:Angles179d):Angles179d{
+ // Only additive local bone angles; preserve shared time, hit events,
+ // limb lengths, world position, and the five accepted motions unchanged.
+ if(model==="guardsman"||model==="fisherman"){
+  const heavy=model==="guardsman",a=angles;
+  const bend=(n:number)=>Math.max(-4,Math.min(4,n));
+  const torque=a.torso??0,head=a.head??0,weight=a.pelvis??0;
+  return {...a,pelvis:weight*(heavy?1.08:.82),
+   torso:torque+bend(torque*(heavy ? .12 : -.14)+(heavy?1.2:-1.5)),
+   head:head+bend((heavy ? -.06 : .12)*head),
+   leg_near_thigh:(a.leg_near_thigh??0)*(heavy?1.04:.89),
+   leg_far_thigh:(a.leg_far_thigh??0)*(heavy?1.04:.89),
+   leg_near_shin:(a.leg_near_shin??0)*(heavy?1.02:.91),
+   leg_far_shin:(a.leg_far_shin??0)*(heavy?1.02:.91),
+   beard:(a.beard??0)*(heavy ? .78 : 1.18),
+   hair_near:heavy?0:bend((a.hair??0)*.38),
+   hair_far:heavy?0:bend((a.hair??0)*-.27)};
+ }
+ if(model==="craftsman"||model==="leatherworker"){
+  const careful=model==="craftsman",a=angles;
+  const clamp=(x:number,n:number)=>Math.max(-n,Math.min(n,x));
+  const h=a.hair??0,near=a.leg_near_thigh??0,far=a.leg_far_thigh??0;
+  return {...a,torso:(a.torso??0)*(careful ? .94:1.07)+(careful?-1.1:1.1),
+   head:(a.head??0)*(careful ? .88:1.06),pelvis:(a.pelvis??0)*(careful ? .92:1.08),
+   hair_near:clamp(h*.34,4),hair_far:clamp(h*-.24,4),hair_back:clamp(h*.68,5),
+   braid:clamp(h*(careful ? .62:.92),7),braid_tip:clamp(h*(careful ? .76:1.18),8),
+   skirt_near:clamp(near*.11+h*.12,2.6),skirt_far:clamp(far*.11-h*.1,2.6),
+   skirt_front:clamp((near+far)*.06+h*.14,2.1)};
+ }
  if(model!=="herbalist")return angles;
  const clamp=(n:number,b:number)=>Math.max(-b,Math.min(b,n));
  const h=angles.hair??0,near=angles.leg_near_thigh??0,far=angles.leg_far_thigh??0;
@@ -67,7 +95,7 @@ export function sample179d(pose:Hero179dPose,model:RigModel179d,ms:number,reduce
   // and quicker leg recovery; no gameplay values are involved.
   angles[key]=rigGender179d(model)==="male"?v:key==="torso"?v*.82-3:key.startsWith("arm_")?v*1.07:key.startsWith("leg_")?v*.91:key==="head"?v*.8:key==="hair"||key==="braid"?v*1.45:v;
  }
- return {angles:herbalistFabric183(model,angles),step:(a.step+(c.step-a.step)*mix)*(rigGender179d(model)==="male"?1:1.08),support:a.support,nextSupport:c.support,supportMix:mix,done:!clip.loop&&t===1};
+ return {angles:individualMotion184(model,angles),step:(a.step+(c.step-a.step)*mix)*(rigGender179d(model)==="male"?1:1.08),support:a.support,nextSupport:c.support,supportMix:mix,done:!clip.loop&&t===1};
 }
 
 // Non-combat idle: same anatomy and forward kinematics, no combat cue,
@@ -79,7 +107,7 @@ export function sampleWardrobe179e(model:RigModel179d,ms:number,reduced:boolean)
   [rigGender179d(model)==="male"?-4+weight:-7+weight,-9-breath*1.3,2,weight*1.4,-weight*1.4,0],
   [4+weight,-6-breath,2,-weight*1.4,weight*1.4,0],
   0,"both",breath*1.2+weight*.6);
- return {angles:herbalistFabric183(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
+ return {angles:individualMotion184(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
 }
 
 // Peaceful locomotion in the existing world coordinate plane. Screen travel
@@ -93,12 +121,13 @@ export function sampleWorld182(model:RigModel179d,ms:number,reduced:boolean,pose
   const t=Math.max(0,Math.min(1,ms/duration179d("hurt",model))),s=Math.sin(Math.PI*t),jerk=s*Math.cos(t*Math.PI);
   const f=b(0,[4*jerk,-11*s,10*s],[-6+13*s,-9-19*s,3*s,4*s,-10*s,4*s],
     [3-10*s,-6-15*s,-2*s,-4*s,8*s,-3*s],0,"both",7*jerk);
-  return {angles:herbalistFabric183(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:t===1};
+  return {angles:individualMotion184(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:t===1};
  }
- const t=Math.max(0,ms)/(male?970:850)*Math.PI*2,phase=Math.sin(t),liftNear=Math.max(0,-phase),liftFar=Math.max(0,phase),weight=Math.cos(t);
+ const gaitMs=model==="guardsman"?1080:model==="fisherman"?910:model==="craftsman"?900:model==="leatherworker"?830:male?970:850;
+ const t=Math.max(0,ms)/gaitMs*Math.PI*2,phase=Math.sin(t),liftNear=Math.max(0,-phase),liftFar=Math.max(0,phase),weight=Math.cos(t);
  const f=b(0,[weight*2.1,3+weight*1.5,-weight*1.4],
   [-5+9*phase,-12-4*liftNear,2-2*phase,phase*11, -liftNear*22, liftNear*10],
   [4-9*phase,-10-4*liftFar,2+2*phase,-phase*11,-liftFar*22,liftFar*10],
   0,"both",Math.sin(t-.7)*3);
- return {angles:herbalistFabric183(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
+ return {angles:individualMotion184(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
 }

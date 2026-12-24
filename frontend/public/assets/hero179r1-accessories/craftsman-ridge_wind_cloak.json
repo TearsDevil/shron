@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "model": "craftsman",
+  "preset": "preset_f_craftsman_0",
+  "item": "ridge_wind_cloak",
+  "baseAtlasSha256": "ee5b5c255fd39e9ea05e681ecfdccce9d7128033860d0ec2d13e01fb68948088",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "craftsman-ridge_wind_cloak.webp",
+    "width": 1024,
+    "height": 864,
+    "sha256": "b14ba2b80173498cc287e6f220166c67b6e3e68a49a7b5a0da76632cd61a8103"
+  },
+  "parts": [
+    {
+      "id": "acc_cloak_back",
+      "parent": "torso",
+      "z": -12,
+      "pivot": [
+        391,
+        333
+      ],
+      "origin": [
+        84,
+        298
+      ],
+      "rect": [
+        5,
+        5,
+        497,
+        434
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_hem",
+      "parent": "torso",
+      "z": -10,
+      "secondary": "cloth",
+      "pivot": [
+        335,
+        674
+      ],
+      "origin": [
+        52,
+        653
+      ],
+      "rect": [
+        5,
+        448,
+        514,
+        277
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_shoulder_near",
+      "parent": "shoulder_near",
+      "z": 34,
+      "pivot": [
+        309,
+        318
+      ],
+      "origin": [
+        204,
+        227
+      ],
+      "rect": [
+        528,
+        448,
+        207,
+        220
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_shoulder_far",
+      "parent": "shoulder_far",
+      "z": 31,
+      "pivot": [
+        498,
+        318
+      ],
+      "origin": [
+        444,
+        221
+      ],
+      "rect": [
+        744,
+        448,
+        125,
+        184
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_center",
+      "parent": "torso",
+      "z": 32,
+      "pivot": [
+        412,
+        294
+      ],
+      "origin": [
+        215,
+        230
+      ],
+      "rect": [
+        5,
+        734,
+        282,
+        125
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_mantle_overlap",
+      "parent": "torso",
+      "z": 30,
+      "pivot": [
+        343,
+        307
+      ],
+      "origin": [
+        269,
+        257
+      ],
+      "rect": [
+        296,
+        734,
+        135,
+        118
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_clasp",
+      "parent": "torso",
+      "z": 34,
+      "pivot": [
+        438,
+        323
+      ],
+      "origin": [
+        379,
+        305
+      ],
+      "rect": [
+        440,
+        734,
+        122,
+        35
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

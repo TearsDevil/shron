@@ -15,6 +15,7 @@ const portraits:Record<string,{asset:string;gender:"FEMALE"|"MALE"}>={
  preset_f_craftsman_0:{asset:"portrait_f_craftsman",gender:"FEMALE"},
  preset_f_fisher_0:{asset:"portrait_f_fisher",gender:"FEMALE"},
  preset_f_scout_0:{asset:"portrait_f_scout",gender:"FEMALE"},
+ preset_f_leatherworker_0:{asset:"portrait_f_leatherworker",gender:"FEMALE"},
 };
 export function savedPortrait097(preset?:string,gender?:"FEMALE"|"MALE"){
  const saved=preset&&Object.hasOwn(portraits,preset)?portraits[preset]:null;
@@ -25,8 +26,6 @@ type Props={preset?:string;gender?:"FEMALE"|"MALE";silhouette?:string|null;kit?:
 function Portrait({preset,gender,silhouette}:Props){
  const [failed,setFailed]=useState(false),[fallbackFailed,failFallback]=useState(false);
  const portrait=savedPortrait097(preset,gender);
- const historical=preset==="preset_f_leatherworker_0"&&gender==="FEMALE"?"/assets/0.3.0/characters/preset_f_leatherworker_0.png":undefined;
- if(historical&&!failed)return <span className="kit-silhouette"><img src={historical} alt="Кожевница" onError={()=>setFailed(true)}/></span>;
  return portrait&&!failed?<figure className="kit-hero097"><div><img src={portrait} alt="Портрет героя" width={256} height={256}
   decoding="async" onError={()=>setFailed(true)}/></div></figure>:<span className="kit-silhouette" role="img" aria-label="Силуэт экипировки">
   {silhouette&&!fallbackFailed&&<img src={silhouette} alt="" decoding="async" onError={()=>failFallback(true)}/>}

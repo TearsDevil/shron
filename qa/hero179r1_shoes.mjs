@@ -11,7 +11,7 @@ assert.equal(equippedShoes179d([lapti,{code:"hide_coat",name:"Куртка хо�
 for(const rows of [[{...lapti,condition:0}],[{...boots,condition:null}],[{...lapti,name:"Двойные ходовые лапти"}],[{...boots,name:"Сапоги обходчика колоколов"}],[{...lapti,slot:"BODY"}],[{...boots,name:undefined}],[lapti,boots],[lapti,{...boots,code:"unknown"}]])assert.equal(equippedShoes179d(rows),undefined);
 assert.equal(equippedShoes179d(),undefined);assert.equal(equippedShoes179d([]),undefined);
 let samples=0,sets=0;
-for(const model of ["male","female","hunter","fisher","herbalist"]){
+for(const model of ["male","female","hunter","fisher","herbalist","guardsman","fisherman","craftsman","leatherworker"]){
  const root=new URL("../frontend/public/assets/",import.meta.url);
  const rig=normalizeRig179d(JSON.parse(readFileSync(new URL("hero179d/"+model+".json",root))),model);assert(rig);
  const coat=normalizeCoat179d(JSON.parse(readFileSync(new URL("hero179r1-coat/"+model+"-coat.json",root))),rig);assert(coat);

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "model": "guardsman",
+  "preset": "preset_m_guardsman_0",
+  "item": "whetstone_strap",
+  "baseAtlasSha256": "799026e18bf9e68b996ac828749c1048138a1aaec361d62fa42433f8bd68a83d",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "guardsman-whetstone_strap.webp",
+    "width": 512,
+    "height": 112,
+    "sha256": "cf052253d7661ee40d78a32e5dc8f1352b9a4e4294004d18d262f62b63c5c3b4"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_whetstone",
+      "parent": "pelvis",
+      "z": 30,
+      "secondary": "strap",
+      "pivot": [
+        354,
+        587
+      ],
+      "origin": [
+        281,
+        569
+      ],
+      "rect": [
+        5,
+        5,
+        151,
+        95
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_main",
+      "parent": "pelvis",
+      "z": 27,
+      "pivot": [
+        423,
+        601
+      ],
+      "origin": [
+        290,
+        565
+      ],
+      "rect": [
+        165,
+        5,
+        251,
+        68
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "pelvis",
+      "z": 29,
+      "secondary": "strap",
+      "pivot": [
+        496,
+        623
+      ],
+      "origin": [
+        482,
+        615
+      ],
+      "rect": [
+        425,
+        5,
+        28,
+        62
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -4,7 +4,7 @@ import {normalizeRig179d,groundedBones179d,rigSoles179d,worldPoint179d,rigModel1
 import {sampleWorld182,sampleWardrobe179e,duration179d} from "../frontend/src/combat061/hero179dMotion.ts";
 import {accessorySecondary179d} from "../frontend/src/combat061/hero179dAccessories.ts";
 let samples=0,maxBelow=0, maxHip=0;
-const exact=[["male","MALE","preset_m_wanderer_0"],["female","FEMALE","preset_f_scout_0"],["hunter","MALE","preset_m_hunter_0"],["fisher","FEMALE","preset_f_fisher_0"],["herbalist","FEMALE","preset_f_herbalist_0"]];
+const exact=[["male","MALE","preset_m_wanderer_0"],["female","FEMALE","preset_f_scout_0"],["hunter","MALE","preset_m_hunter_0"],["fisher","FEMALE","preset_f_fisher_0"],["herbalist","FEMALE","preset_f_herbalist_0"],["guardsman","MALE","preset_m_guardsman_0"],["fisherman","MALE","preset_m_fisherman_0"],["craftsman","FEMALE","preset_f_craftsman_0"],["leatherworker","FEMALE","preset_f_leatherworker_0"]];
 for(const [model,gender,preset] of exact){
  const rig=normalizeRig179d(JSON.parse(readFileSync("frontend/public/assets/hero179d/"+model+".json")),model);
  assert(rig); assert.equal(rigModel179d(gender,preset),model);
@@ -26,5 +26,5 @@ for(const [model,gender,preset] of exact){
  assert.notDeepEqual(sampleWorld182(model,0,false,"hurt").angles,sampleWorld182(model,200,false,"hurt").angles);
  assert.equal(sampleWorld182(model,duration179d("hurt",model),false,"hurt").done,true);
 }
-for(const [gender,preset] of [["FEMALE","preset_m_hunter_0"],["MALE","preset_f_fisher_0"],["MALE","preset_m_guardsman_0"],["FEMALE","preset_f_craftsman_0"],["MALE","preset_f_herbalist_0"],["MALE",undefined]])assert.equal(rigModel179d(gender,preset),undefined);
-console.log(JSON.stringify({existingRigs:5,poses:3,samples,maxBelowSourcePx:maxBelow,maxWorldXDrift:maxHip,light:"static",newWorldOffset:false}));
+for(const [gender,preset] of [["FEMALE","preset_m_hunter_0"],["MALE","preset_f_fisher_0"],["FEMALE","preset_m_guardsman_0"],["MALE","preset_f_craftsman_0"],["MALE","preset_f_herbalist_0"],["MALE",undefined]])assert.equal(rigModel179d(gender,preset),undefined);
+console.log(JSON.stringify({existingRigs:9,poses:3,samples,maxBelowSourcePx:maxBelow,maxWorldXDrift:maxHip,light:"static",newWorldOffset:false}));
