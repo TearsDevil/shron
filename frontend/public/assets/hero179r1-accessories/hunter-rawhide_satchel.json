@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "hunter",
+  "preset": "preset_m_hunter_0",
+  "item": "rawhide_satchel",
+  "baseAtlasSha256": "a76801078bb285b0eab6b0231a08aab66198d9bd730979da3107ac94359a15bd",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "hunter-rawhide_satchel.webp",
+    "width": 512,
+    "height": 416,
+    "sha256": "aa433d96035c7d388925761eeffc2d3ae74bba320e99000107b8707cdbb7dd7e"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_crossbody",
+      "parent": "torso",
+      "z": 28,
+      "origin": [
+        265,
+        251
+      ],
+      "pivot": [
+        486,
+        264
+      ],
+      "rect": [
+        5,
+        5,
+        243,
+        401
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_bag_body",
+      "parent": "torso",
+      "z": 27,
+      "secondary": "bag",
+      "origin": [
+        153,
+        559
+      ],
+      "pivot": [
+        284,
+        592
+      ],
+      "rect": [
+        257,
+        5,
+        168,
+        211
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import type {ReactNode} from "react";
 import {createPortal} from "react-dom";
 import {contentAsset147} from "../art/contentAssets147";
@@ -18,7 +19,7 @@ export function ResidentProfile({r,preset,close,statusLabel,profession,extra}:{r
     <GameWindow data-remote-profile={r.id} className={"resident152-profile"+(statusLabel?" map154-profile":"")} label={r.name} onClose={close}>{dismiss=><>
       <button type="button" className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
       <GameHeading title={r.name} eyebrow={gender?gender+" · "+presence:presence}
-        art={preset&&<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")}
+        art={preset&&<img src={contentAsset147(savedHeroPortrait180(preset)??(preset==="preset_f_leatherworker_0"?"/assets/0.3.0/characters/preset_f_leatherworker_0.png":"/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png"))}
           alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>}/>
       {profession&&<p className="map154-profession"><b>Профессия:</b> {profession}</p>}
       {extra}

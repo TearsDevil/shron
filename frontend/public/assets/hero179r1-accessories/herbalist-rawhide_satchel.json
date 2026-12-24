@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "rawhide_satchel",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "atlas": {
+    "src": "herbalist-rawhide_satchel.webp",
+    "width": 551,
+    "height": 456,
+    "sha256": "aad601e18881b1620e37e8671ddd4e2dc7c3558911f47f7e4dc32c1e5a72b622"
+  },
+  "parts": [
+    {
+      "id": "acc_bag_body",
+      "parent": "pelvis",
+      "pivot": [
+        292,
+        653
+      ],
+      "rect": [
+        242,
+        2,
+        202,
+        237
+      ],
+      "origin": [
+        153,
+        631
+      ],
+      "scale": 1,
+      "z": 45,
+      "secondary": "bag"
+    },
+    {
+      "id": "acc_bag_strap_front",
+      "parent": "torso",
+      "pivot": [
+        506,
+        299
+      ],
+      "rect": [
+        2,
+        2,
+        236,
+        452
+      ],
+      "origin": [
+        292,
+        287
+      ],
+      "scale": 1,
+      "z": 61
+    },
+    {
+      "id": "acc_bag_strap_back",
+      "parent": "torso",
+      "pivot": [
+        299,
+        472
+      ],
+      "rect": [
+        448,
+        2,
+        73,
+        170
+      ],
+      "origin": [
+        240,
+        461
+      ],
+      "scale": 1,
+      "z": -4
+    }
+  ],
+  "suppress": []
+}

@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {useEffect,useId,useRef,useState} from "react";
 import {request} from "../api/client";
 import {Art157a} from "../art/Art157a";
@@ -81,7 +82,7 @@ function ChronicleFilter({value,options,onChange}:{value:Kind|"";options:Kind[];
 function Portrait({actor}:{actor:Actor}){
  const preset=residentPreset(actor);
  return <span aria-hidden="true" className="chron158-portrait"><TrailContour095 name="eye"/>
-  {preset&&<img alt="" src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")}
+  {preset&&<img alt="" src={contentAsset147(savedHeroPortrait180(preset)??("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png"))}
    width={36} height={36} loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true;}}/>}
  </span>;
 }

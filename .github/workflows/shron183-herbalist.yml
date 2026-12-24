@@ -1,0 +1,113 @@
+name: Herbalist and marked staff
+on:
+  pull_request:
+    branches: [main, feature/182-world-hero]
+permissions:
+  contents: read
+jobs:
+  signed-world-hero:
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feature/183-herbalist-staff' || github.head_ref == 'feature/183-integrated')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shron_mire063_ridge067
+          POSTGRES_PASSWORD: local-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      SHRON_TEST_DATABASE_URL: postgresql+asyncpg://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/qa
+      GAME_DATA_AUTO_WATCH: 'false'
+      MIRE063_MODE: 'on'
+      ENABLE_RIDGE067: 'true'
+      ENABLE_CHRONICLE158: 'true'
+      ENABLE_NEEDS170: 'true'
+      ENABLE_MEMORY175: 'true'
+      ENABLE_FLOOR176: 'true'
+      ENABLE_STAROSTA177: 'true'
+      ENABLE_SHRINE178: 'true'
+      ENABLE_LESHY179: 'true'
+      ENABLE_LESHY179_ART_READY: 'true'
+      ENABLE_FLOOR174: 'true'
+      ENABLE_FLOOR172: 'true'
+      ENABLE_GRAVE173: 'true'
+      FIVE_SPARKS153_ENABLED: 'true'
+      LEGACY155_ENABLED: 'true'
+      ENABLE_GEAR160: 'true'
+      ENABLE_EQUIPMENT160: 'true'
+      ENABLE_COOP156: 'true'
+      ENABLE_COOP157: 'true'
+      BOT_TOKEN: '123456:LOCAL_TEST_BOT'
+      VITE_WORLD078_PRIVATE_ART: '1'
+      VITE_INVENTORY080_PRIVATE_ART: '1'
+      VITE_RIDGE078_PRIVATE_ICONS: '1'
+      VITE_TRAVEL081_PRIVATE_ART: '1'
+      VITE_SHRON_VOICES072: '1'
+      VITE_SHRON_BESTIARY084_ART: '1'
+      VITE_SHRON_HUNT088_ART: '1'
+      VITE_SHRON_MAVKA119: '1'
+      VITE_SHRON_LEECH121: '1'
+      VITE_SHRON_HUNTER127: '1'
+      VITE_SHRON_WOLF133: '1'
+      VITE_SHRON_BORDER134: '1'
+      VITE_SHRON_GATEKEEPER140: '1'
+      VITE_SHRON_BELLRINGER151: '1'
+      VITE_SHRON_ART102: '1'
+      VITE_SHRON_SHISHIGA154: '1'
+      VITE_SHRON_LESHY179: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Shared rig, world pose and equipment contracts
+        run: |
+          python qa/release_contract085.py
+          node --experimental-strip-types qa/hero182_world.mjs
+          node --experimental-strip-types qa/room182_budget.mjs
+          node --experimental-strip-types qa/hero179d_model.mjs
+          node --experimental-strip-types qa/hero179r1_accessories.mjs
+          node --experimental-strip-types qa/hero181_projection.mjs
+          node --experimental-strip-types qa/hero183_staff_contract.mjs
+          node --experimental-strip-types qa/hero179e_projection.mjs
+      - name: Signed old-save and supported exact presentation
+        run: |
+          (cd backend && pip install . && alembic upgrade head)
+          psql -v ON_ERROR_STOP=1 postgres://postgres:local-ci@127.0.0.1:5432/shron_mire063_ridge067 -f ops/shron155_remains.sql -f ops/shron156_coop.sql -f ops/shron157_battles.sql -f ops/shron158_chronicle.sql
+          (cd backend && pytest -q tests/test_combat_appearance_120.py tests/test_visual182.py tests/test_presence152.py tests/test_leshy179_duo.py)
+      - name: Build and verify mobile native client
+        run: |
+          (cd frontend && npm ci && npx tsc --noEmit && npm run build)
+          npm install --no-save playwright-core
+          python -m uvicorn ux179_app:app --host 127.0.0.1 --port 58482 >"$RUNNER_TEMP/183.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:58482/ready
+          export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58482
+          SHR183_PORTRAIT_PROOF="$RUNNER_TEMP/183-portrait" node qa/hero183_portrait.browser.mjs
+          SHR183_PROOF="$RUNNER_TEMP/183-wardrobe" node qa/hero183_wardrobe.browser.mjs
+          SHR183B_PROOF="$RUNNER_TEMP/183-battle" SHR183_FALL=1 node qa/hero183_battle.browser.mjs
+          SHR183_TRAVEL_PROOF="$RUNNER_TEMP/183-travel" node qa/hero183_travel.browser.mjs
+          SHR183_ROOM_PROOF="$RUNNER_TEMP/183-room" node qa/hero183_room.browser.mjs || { tail -100 "$RUNNER_TEMP/183.log"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: herbalist-183-mobile
+          path: |
+            ${{ runner.temp }}/183-portrait
+            ${{ runner.temp }}/183-wardrobe
+            ${{ runner.temp }}/183-battle
+            ${{ runner.temp }}/183-travel
+            ${{ runner.temp }}/183-room
+            ${{ runner.temp }}/183.log

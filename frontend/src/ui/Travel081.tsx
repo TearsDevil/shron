@@ -11,6 +11,9 @@ import "./travel081.css";
 import type {VisualWeather130} from "./weather130";
 import "./journeyWeather130.css";
 import {sole,travelGround,type TravelLand as Land} from "./travelGround082";
+import {WorldHero182} from "../game/WorldHero182";
+import type {Hero179dKit} from "../combat061/hero179d";
+import type {InventoryItem} from "../types/game";
 
 const privateArt=import.meta.env.VITE_TRAVEL081_PRIVATE_ART==="1";
 const names:Record<Land,string>={
@@ -58,10 +61,59 @@ function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:stri
     <img className="travel081-step-two" style={pivot(2)} src={contentAsset147(url.replace(/_0$/,"")+"_walk_1.png")} alt="" onLoad={()=>setStepsReady(n=>n+1)} onError={()=>failStep(true)} decoding="async"/></>}
  </span>;
 }
-type JourneyBackdrop148={conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string};
-export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions,parked=false}:JourneyBackdrop148&{parked?:boolean}){
+/** Size follows the reviewed, center-cropped plane, not the viewport/HUD.
+ * A missing current kit deliberately falls back to the old saved sprite;
+ * a valid empty kit depicts the authenticated hero without extra gear. */
+function TravelActor182({preset,fallback,move,active,light,kit,inventory,hurt}:{
+ preset?:string;fallback?:string;move:boolean;active:boolean;light:boolean;kit?:Hero179dKit;
+ inventory?:readonly InventoryItem[];hurt?:number;
+}){
+ const identity=useGameStore(s=>s.snapshot?.me);
+ const exact=identity?.appearance?.preset===preset?preset:undefined;
+ const node=useRef<HTMLSpanElement>(null);
+ const [height,setHeight]=useState(0);
+ useLayoutEffect(()=>{
+  const element=node.current;if(!element)return;
+  const measure=()=>setHeight(Math.round(element.getBoundingClientRect().height));
+  measure();
+  if(typeof ResizeObserver==="undefined"){window.addEventListener("resize",measure);return()=>window.removeEventListener("resize",measure);}
+  const observer=new ResizeObserver(measure);observer.observe(element);return()=>observer.disconnect();
+ },[]);
+ return <span className="travel182-origin" ref={node} data-travel182-hero={exact} aria-hidden="true">
+  <WorldHero182 gender={identity?.gender} preset={exact} name={identity?.name} kit={kit} inventory={inventory}
+   height={height} moving={move} active={active} light={light} hurt={hurt}
+   fallback={<Hero key={preset??fallback} preset={preset} fallback={fallback} move={move}/>}/>
+ </span>;
+}
+type JourneyBackdrop148={conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string;
+ kit?:Hero179dKit; inventory?:readonly InventoryItem[];hp?:number;revision?:number;walkKey?:string;covered?:boolean;};
+
+export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions,parked=false,kit,inventory,hp,revision,walkKey,covered=false}:JourneyBackdrop148&{parked?:boolean}){
  const foreground=useForeground136();
- const visible=foreground&&!parked;
+ const visible=foreground&&!parked&&!covered;
+ // Animate only a consecutive, server-confirmed loss of health. A reconnect,
+ // a parked illustration or a first snapshot never replays an old wound.
+ const previous=useRef<{hp:number;revision:number}>();
+ const [hurt,setHurt]=useState<number>();
+ useEffect(()=>{
+  const next=visible&&hp!==undefined&&revision!==undefined?{hp,revision}:undefined;
+  const old=previous.current;previous.current=next;
+  if(next&&old&&next.revision===old.revision+1&&next.hp<old.hp)setHurt(next.revision);
+  else if(!next||next.revision!==old?.revision)setHurt(undefined);
+ },[hp,revision,visible]);
+ // Give each confirmed trail step a brief gait even if a fast HTTP command
+ // finished before the next paint. This never moves the reviewed foot anchor.
+ const previousWalk=useRef<{key:string;revision:number}>();
+ const [walkPulse,setWalkPulse]=useState(false);
+ useEffect(()=>{
+  const next=visible&&walkKey!==undefined&&revision!==undefined?{key:walkKey,revision}:undefined;
+  const old=previousWalk.current;previousWalk.current=next;
+  setWalkPulse(false);
+  if(!next||!old||next.key===old.key||next.revision!==old.revision+1)return;
+  setWalkPulse(true);
+  const timer=window.setTimeout(()=>setWalkPulse(false),560);
+  return()=>window.clearTimeout(timer);
+ },[walkKey,revision,visible]);
  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
  useEffect(()=>{
   if(parked)return;
@@ -104,7 +156,8 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
    {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
    {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
    {!lightweight&&<i className={swamp?"travel081-fires":"travel081-dust"}/>}
-   {shownSource===presented&&<Hero key={preset??fallback} preset={preset} fallback={fallback} move={move&&animate}/>}
+   {shownSource===presented&&<TravelActor182 key={preset??fallback} preset={preset} fallback={fallback}
+    active={visible} light={reduce||!!lightweight} move={(move||walkPulse)&&animate} kit={kit} inventory={inventory} hurt={hurt}/>}
    {paintEffects&&visible&&!lightweight&&privateArt&&fg&&<img fetchPriority="low" className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
    </>}
    </div>
@@ -170,7 +223,7 @@ export function ScoutTravel081(){
  const remaining=Number.isFinite(ends)?Math.max(0,Math.ceil((ends-now)/1000)):undefined;
  const waiting=remaining!==undefined&&remaining>0;
  return <main className="travel081-scout" data-travel081-mode="timed-scout" aria-busy={busy}>
-  <JourneyStage land="forest" scene="forest_camp" preset={player.appearance?.preset??(player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0")} move={waiting}/>
+  <JourneyStage land="forest" scene="forest_camp" preset={player.appearance?.preset??(player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0")} inventory={player.inventory} move={waiting}/>
   <div className="travel081-scout-head"><small>РАЗВЕДКА</small><h1>Заросшая Опушка</h1>
    <div className="travel094-vitals" aria-label="Состояние персонажа"><Gauge type="heart" value={player.hp} max={player.max_hp}/><Gauge type="energy" value={player.stamina} max={player.max_stamina}/></div></div>
   <div className="travel081-scout-control">

@@ -8,10 +8,15 @@ import {HearthSigil171} from "../ui/Campaign171";
 import {art045} from "../sparks153/art045";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import {Stride,routes,wakeStride} from "./Stride";
-import type {ResidentPublic} from "../types/game";
+import type {InventoryItem,ResidentPublic} from "../types/game";
+import type {Hero179dKit} from "../combat061/hero179d";
+import {rigModel179d} from "../combat061/hero179dModel";
+import {useLightCombat138} from "../combat061/combatBudget138";
+import {WorldHero182} from "./WorldHero182";
+import "./roomFigure182.css";
 import React from "react";
 import {useGameStore} from "../store/useGameStore";
-import {elapsedWalk,residentInRoom,residentPreset} from "../community152/presence";
+import {elapsedWalk,nearbyResidentRig182,residentInRoom,roomResidentPreset182} from "../community152/presence";
 import {ResidentProfile} from "../community152/ResidentProfile";
 import {Goods} from "../ui/Artwork";
 
@@ -37,13 +42,56 @@ export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 // A single loading and movement path for the local player and other residents.
 function Figure({preset,moving,covered,remote=false}:{preset:string;moving:boolean;covered:boolean;remote?:boolean}){
   const [failed,fail]=React.useState(false);
-  if(failed)return <img alt="" src={contentAsset147(art+"characters/"+preset+".png")}/>;
+  if(failed||preset==="preset_f_leatherworker_0")return <img alt="" src={contentAsset147(art+"characters/"+preset+".png")}/>;
   return <span className="facing" aria-hidden="true"><span className="foot-anchor">
     {/* The pose strip is shared/cached by preset. Only the local hero needs a
         live Canvas2D stride; remote movement uses native keyframes. */}
     {!remote&&<Stride preset={preset} covered={covered}/>}
     <img className="poses" data-walking={moving} src={contentAsset147("/assets/0512/"+preset+".webp")} alt="" onError={()=>fail(true)}/>
   </span></span>;
+}
+
+
+// Reuse the room's existing traveller foot and facing element as the
+// projection plane. Neither the shared skeleton nor its local gait owns
+// coordinates: followRoute and the native y-sort still own world movement.
+function RoomFigure182({preset,exactPreset,gender,name,inventory,kit,moving,covered,remote=false,active=true}:{
+  preset:string;exactPreset?:string;gender?:string;name?:string;inventory?:readonly InventoryItem[];
+  kit?:Hero179dKit;moving:boolean;covered:boolean;remote?:boolean;active?:boolean
+}){
+  const host=React.useRef<HTMLSpanElement>(null);
+  const [size,setSize]=React.useState({width:0,height:0});
+  const exact=rigModel179d(gender,exactPreset);
+  const eligible=!!exact&&(remote?!!kit:!!inventory);
+  React.useLayoutEffect(()=>{
+    const node=host.current;
+    if(!eligible||!node)return;
+    const resize=()=>{
+      const width=node.clientWidth,height=node.clientHeight;
+      setSize(prior=>prior.width===width&&prior.height===height?prior:{width,height});
+    };
+    resize();
+    if(typeof ResizeObserver==="undefined"){
+      window.addEventListener("resize",resize);
+      return()=>window.removeEventListener("resize",resize);
+    }
+    const observer=new ResizeObserver(resize);
+    observer.observe(node);
+    return()=>observer.disconnect();
+  },[eligible]);
+  // Unsupported/uncertain identities stay on exactly the established pose
+  // strip. The nested fallback for a loading rig is only a CSS pose strip;
+  // do not spin up the old Stride canvas concurrently with the shared rig.
+  const fallback=<span className="room182-fallback" style={{width:size.width,height:size.height}}>
+    <Figure key={preset} preset={preset} moving={moving&&!covered} covered={covered} remote/>
+  </span>;
+  return <span ref={host} className="facing room182-facing" data-room-hero182={eligible?exactPreset:undefined}
+    data-room-hero-remote182={eligible&&remote||undefined}>
+    {eligible&&size.width>0&&size.height>0?
+      <span className="room182-origin"><WorldHero182 gender={gender} preset={exactPreset} name={name} inventory={inventory} kit={kit}
+        height={size.height} moving={moving&&!covered} active={active&&!covered} light={remote} fallback={fallback}/></span>:
+      <Figure key={preset} preset={preset} moving={moving&&!covered} covered={covered} remote={remote||eligible}/>}
+  </span>;
 }
 
 export function followRoute(node:HTMLDivElement,path:Point[],duration:number,elapsed=0){
@@ -94,10 +142,17 @@ type Props = {
 
 export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
+  const local=useGameStore(s=>s.snapshot?.me);
   const [picked,pick]=React.useState<string>();
   const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
   const profile=covered?undefined:others.find(r=>r.id===picked);
   const sceneCovered=covered||!!profile;
+  const constrained=useLightCombat138();
+  // The local actor is the only live room ticker. At most one nearby,
+  // authoritative remote actor is composed in static/light mode, so an
+  // entire hut never mounts all hero atlas sets. Under load retain every
+  // resident's exact established sprite and clickable profile instead.
+  const nearby=nearbyResidentRig182(others,self,room,position,sceneCovered||constrained);
   React.useEffect(()=>{if(picked&&!profile)pick(undefined);},[picked,profile]);
   const lit = done ? fire==="burning" || fire==="dying" : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
@@ -162,7 +217,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+  return <div data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
     <img className="layer" src={contentAsset147(herbalist?"/assets/176-herbalist/bg.webp":smeltery?"/assets/174-smeltery/bg.webp":butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
     {herbalist ? <>
       {floorProp("up4","В Старую плавильню","/assets/056/stairs.png",326,633,112,101,()=>move("up4"))}
@@ -236,15 +291,17 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       {layered&&greet&&visitors?.filter(v=>v.id!=="elder"&&resident124Art[v.id]).map(v=>guest(v.id,v.name,v.marker))}
     </>}
     <div className="dusk"/>
-    {others.map(r=><Neighbor key={r.id} r={r} covered={sceneCovered} pick={pick}/>)}
+    {others.map(r=><Neighbor key={r.id} r={r} covered={sceneCovered} pick={pick} live={r.id===nearby}/>)}
     <div className={"traveller"+(spirit?" player153-spirit":"")} ref={hero} style={placement(position)}>
-      <Figure key={preset} preset={preset||"preset_m_wanderer_0"} moving={walking} covered={sceneCovered}/>
+      <RoomFigure182 key={preset} preset={preset||"preset_m_wanderer_0"} exactPreset={local?.appearance?.preset}
+        gender={local?.gender} inventory={local?.id===self?local.inventory:undefined} name={local?.name}
+        moving={walking} covered={sceneCovered} active={!spirit}/>
     </div>
-    {profile&&<ResidentProfile key={profile.id} r={profile} preset={residentPreset(profile)} close={()=>pick(undefined)}/>}
+    {profile&&<ResidentProfile key={profile.id} r={profile} preset={roomResidentPreset182(profile)} close={()=>pick(undefined)}/>}
   </div>
 }
 
-const Neighbor=React.memo(function Neighbor({r,covered,pick}:{r:ResidentPublic;covered:boolean;pick:(id:string)=>void}){
+const Neighbor=React.memo(function Neighbor({r,covered,pick,live}:{r:ResidentPublic;covered:boolean;pick:(id:string)=>void;live:boolean}){
   const ref=React.useRef<HTMLDivElement>(null);
   const walk=r.walk;
   React.useLayoutEffect(()=>{
@@ -252,10 +309,11 @@ const Neighbor=React.memo(function Neighbor({r,covered,pick}:{r:ResidentPublic;c
     const motion=followRoute(ref.current,walk.path,walk.ms,elapsedWalk(walk,performance.now()));
     return ()=>motion?.cancel();
   },[walk,covered]);
-  const preset=residentPreset(r);
+  const preset=roomResidentPreset182(r);
   const shownGear=r.equipment?.filter(g=>g.slot==="MAIN_HAND"||g.slot==="OFF_HAND"||g.slot==="BODY")??[];
   return <div className={"traveller neighbor"+(r.spirit153?" player153-spirit":"")} data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement([r.pos_x*540,r.pos_y*960])}>
-    {preset&&<Figure key={preset} preset={preset} moving={!!walk&&!covered} covered={covered} remote/>}
+    {preset&&<RoomFigure182 key={preset} preset={preset} exactPreset={r.appearance?.preset} gender={r.gender}
+      kit={live?r.visual182:undefined} name={r.name} moving={!!walk&&!covered} covered={covered} remote active={live}/>}
     <button className="neighbor152-hit" type="button" aria-label={r.name} aria-haspopup="dialog"
       tabIndex={covered?-1:undefined}
       data-remote-character={r.id} data-remote-preset={preset} data-remote-gender={r.gender} data-away={!!r.away}

@@ -54,6 +54,8 @@ def test_well_no_ghost_until_actual_scene_and_no_medallion_until_find():
 def test_all_12_used_only_by_known_current_scene_or_receipt():
     used=set()
     for story in adv.catalogue().values():
+        if story["id"] not in {art.ONE, art.TWO}:
+            continue  # SHR-ART-070 has a separate coverage and no-spoiler contract.
         for stage in story["scenes"]:
             key=scene_key(story["id"],stage["id"])
             if key:

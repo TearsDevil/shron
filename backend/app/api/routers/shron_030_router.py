@@ -22,7 +22,7 @@ from app.domains.narrative.repository_030 import restore, save
 from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut, DEFAULT_BUTCHERY_2_NAVMESH as butchery, DEFAULT_SMELTERY_3_NAVMESH as smeltery, DEFAULT_HERBALIST_4_NAVMESH as herbalist
 from app.domains.world import chronicle158, legacy155, life153, adventure164, adventure_art165
-from app.domains.world import map_presence154
+from app.domains.world import map_presence154, visual182
 from app.domains.hut.service import publish_resident
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
@@ -182,6 +182,21 @@ async def world(response: Response):
     return weather130.conditions().public()
 
 
+async def travel_visual182(db, char, response):
+    # The story state deliberately retains a compact durability receipt only.
+    # Project actual equipped rows after the command, not into the save.
+    if not response.get("edge") or not response.get("done"):
+        return response
+    if visual182.combat_appearance(char).get("preset") not in visual182.RIGS:
+        return response
+    items = (await db.scalars(select(Item).where(
+        Item.owner_char_id == char.id, Item.equipped_slot.is_not(None)))).all()
+    kit = visual182.world_kit182(char, items)
+    if kit is not None:
+        response["travelKit182"] = kit
+    return response
+
+
 @router.get("/snapshot")
 async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     url = db.get_bind().url
@@ -204,7 +219,7 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
             if not floor172.accessible(char,await floor172.load_room(db,char)) and floor172.evacuate(char):
                 await db.commit()
                 await publish_resident(db,char)
-    return view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char))
+    return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char)))
 
 
 @router.post("/command")
@@ -227,13 +242,13 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             await db.commit()
             await publish_resident(db,char)
             url=db.get_bind().url
-            return view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char))
+            return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char)))
     if floor172.current_room(char)==floor172.ROOM or char.room_location==floor172.ROOM:
         if not floor172.accessible(char,await floor172.load_room(db,char)) and floor172.evacuate(char):
             await db.commit()
             await publish_resident(db,char)
             url=db.get_bind().url
-            return view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char))
+            return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char)))
     if leshy179.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись с расследования Лешего")
     if shrine178.away(char.narrative or {}):
@@ -250,12 +265,13 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         raise HTTPException(409,"Сначала вернись из расследования на старой гати")
     if ridge067.away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись с Сухого Кряжа")
-    async def projection():
+    async def projection(*, equipped=True):
         url = db.get_bind().url
-        return view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char))
-    current = await projection()
+        response = view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char))
+        return await travel_visual182(db, char, response) if equipped else response
+    current = await projection(equipped=False)
     if body.revision != current["revision"]:
-        return current
+        return await travel_visual182(db, char, current)
     st = restore(char)
     action = body.action
     if action == "depart" or action.startswith(("depart:", "tale:")):

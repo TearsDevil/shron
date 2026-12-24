@@ -64,6 +64,7 @@ def blocked(char, raw):
 
 
 def public(char, raw, saved, items, url, *, applied=False):
+    from app.domains.world.visual182 import world_kit182
     available = hunt.availability(raw, url)
     status = saved["status"]
     trophy_counts = Counter()
@@ -80,6 +81,8 @@ def public(char, raw, saved, items, url, *, applied=False):
                         for foe, region in hunt.REGIONS.items() if available[region]],
             "supplies": [], "applied": applied, "note": saved.get("note", "")}
     data["sparks153"] = life153.public(raw)
+    if status != "active" and (kit := world_kit182(char, items)) is not None:
+        data["travelKit182"] = kit
     if (status=="idle" and settings.enable_gear160) or (status=="tracks" and saved.get("gear160") is True):
         data["gearWarnings"] = gear_062.warnings(items)
     if status == "idle":

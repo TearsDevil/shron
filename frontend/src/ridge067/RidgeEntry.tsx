@@ -39,7 +39,7 @@ import {useGameStore} from "../store/useGameStore";
 
 type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={trait169_notice?:string;hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Ridge={visited?:string[];travelKit182?:import("../combat061/hero179d").Hero179dKit;campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -204,7 +204,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     {showTravel&&choice.id==="distract_wolf"&&choice.enabled!==false&&<small>Паёк ×1</small>}
   </button>)}</div>;
   if(showTravel&&s)return <main className="ridge-journey story-travel094" data-art095="trail" data-chapter094="trail" data-combat={false} data-travel081-mode="story">
-   <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>
+   <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy} kit={s?.travelKit182} hp={s?.vitals?.hp} revision={s?.revision} walkKey={JSON.stringify([s?.step,s?.visited])}/>
    <StoryScene095 campaign={s.campaign171} region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome&&!s.decisionResult163?s.note:undefined} vitals={s.vitals}
     remains={s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)}/>}
     outcome={<>{s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
@@ -232,7 +232,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     ]}/>
   </main>;
   return <main className="ridge-journey story-travel094" data-chapter094={showTravel?"trail":s?.outcome?"resolution":undefined} data-combat={false} data-travel081-mode={landscape?"story":undefined}>
-    {landscape&&<JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy}/>}
+    {landscape&&<JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy} kit={s?.travelKit182} hp={s?.vitals?.hp} revision={s?.revision} walkKey={JSON.stringify([s?.step,s?.visited])}/>}
     <header><div><small>{s?.campaign171?"ПОСЛЕДНИЙ ОЧАГ · ГЛАВА "+s.campaign171.chapter.number:"СХРОН · ГЛАВА III"}</small><h1>Сухой Кряж</h1></div>
       {(s?!s.away:!forced)&&<button type="button" onClick={onClose} disabled={busy}>Закрыть</button>}
     </header>

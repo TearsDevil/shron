@@ -166,14 +166,15 @@ async def present(db, char, row, *, include_peers=False):
     actors = battle.get("heroes", data.get("preview", []))
     # Current visual-only gear is never persisted in the reserved combat
     # loadout. Restrict the read to these two authenticated session members,
-    # their shared hut and the three accessory slots. Include conflicting
+    # their shared hut and the supported accessory slots. Include conflicting
     # rows so ambiguous old equipment fails closed.
     visual_by_owner = {}
     if row["foe"] == leshy.ID and any(a.get("gearKit") for a in actors):
-        from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D
+        from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D, VISUAL_ACCESSORIES181
+        slots = set(VISUAL_ACCESSORIES179D) | {spec[0] for spec in VISUAL_ACCESSORIES181.values()}
         rows = (await db.scalars(select(Item).where(
             Item.owner_char_id.in_(both), Item.hut_id == row["hut_id"],
-            Item.equipped_slot.in_(tuple(VISUAL_ACCESSORIES179D)), Item.quantity > 0
+            Item.equipped_slot.in_(tuple(sorted(slots))), Item.quantity > 0
         ))).all()
         for item in rows:
             visual_by_owner.setdefault(item.owner_char_id, []).append(item)

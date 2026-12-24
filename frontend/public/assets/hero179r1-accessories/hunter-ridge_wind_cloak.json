@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "model": "hunter",
+  "preset": "preset_m_hunter_0",
+  "item": "ridge_wind_cloak",
+  "baseAtlasSha256": "a76801078bb285b0eab6b0231a08aab66198d9bd730979da3107ac94359a15bd",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "hunter-ridge_wind_cloak.webp",
+    "width": 1024,
+    "height": 816,
+    "sha256": "eda3eef146cd06fd1c562f6bd2a0d8ffa10b8e7d8c0951a9e8429bbff743cc6e"
+  },
+  "parts": [
+    {
+      "id": "acc_cloak_back",
+      "parent": "torso",
+      "z": -12,
+      "origin": [
+        71,
+        291
+      ],
+      "pivot": [
+        397,
+        324
+      ],
+      "rect": [
+        5,
+        5,
+        500,
+        399
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_hem",
+      "parent": "torso",
+      "z": -10,
+      "secondary": "cloth",
+      "origin": [
+        37,
+        645
+      ],
+      "pivot": [
+        321,
+        651
+      ],
+      "rect": [
+        5,
+        413,
+        508,
+        257
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_shoulder_near",
+      "parent": "shoulder_near",
+      "z": 34,
+      "origin": [
+        159,
+        237
+      ],
+      "pivot": [
+        280,
+        318
+      ],
+      "rect": [
+        522,
+        413,
+        226,
+        201
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_shoulder_far",
+      "parent": "shoulder_far",
+      "z": 31,
+      "origin": [
+        456,
+        242
+      ],
+      "pivot": [
+        505,
+        328
+      ],
+      "rect": [
+        757,
+        413,
+        111,
+        163
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_center",
+      "parent": "torso",
+      "z": 32,
+      "origin": [
+        225,
+        221
+      ],
+      "pivot": [
+        420,
+        287
+      ],
+      "rect": [
+        5,
+        679,
+        279,
+        119
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_mantle_overlap",
+      "parent": "torso",
+      "z": 30,
+      "origin": [
+        282,
+        247
+      ],
+      "pivot": [
+        352,
+        295
+      ],
+      "rect": [
+        293,
+        679,
+        129,
+        109
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_cloak_clasp",
+      "parent": "torso",
+      "z": 34,
+      "origin": [
+        386,
+        298
+      ],
+      "pivot": [
+        443,
+        317
+      ],
+      "rect": [
+        431,
+        679,
+        118,
+        37
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

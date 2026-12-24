@@ -154,6 +154,7 @@ def tracked_weapon(items, item_id):
 
 
 def view(s, items, *, char, applied=False, mode="on"):
+    from app.domains.world.visual182 import world_kit182
     _, burdened, windproof = worn(items,gear160=s.get("gear160") is True if s["away"] else settings.enable_gear160)
     wx = s["weather"] or weather.initial_weather()
     hud = weather.weather_hud(wx,burdened=burdened,windproof=windproof)
@@ -205,6 +206,7 @@ def view(s, items, *, char, applied=False, mode="on"):
                                                    equipment160=settings.enable_equipment160)} if (
                 (settings.enable_gear160 if not s["away"] else s.get("gear160") is True) and
                 (s["step"] in HOME_STEPS or any(c["id"] in {"face","prepare_boss"} for c in allowed))) else {}),
+            **({"travelKit182": travel_kit} if s["away"] and (travel_kit := world_kit182(char, items)) is not None else {}),
             "battle":battle_view, "sparks153":life153.public(getattr(char, "narrative", None)),
             **({life153.RECEIPT:s[life153.RECEIPT]} if life153.enabled() and s.get(life153.RECEIPT) else {}),
             "vitals":story_vitals(char),"encounter":encounter,

@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {originPortraitPreview} from "../art/origin-portrait-preview";
 import {SoundSettings} from "../audio/Settings";
@@ -95,7 +96,7 @@ export function HeroCreation({presets, origins, initialName, intro, busy, confir
           <button type="button" aria-pressed={gender==="F"} disabled={!visible.some(p=>p.gender==="F")} onClick={()=>changeGender("F")}>Женщина</button>
         </div>
         {look ? <figure className="hero-preview">
-          {failed===look.id?<span>Портрет не загрузился</span>:<img className="portrait" src={art+look.portrait+".png"} alt="" onError={()=>setFailed(look.id)}/>}
+          {failed===look.id?<span>Портрет не загрузился</span>:<img className="portrait" src={savedHeroPortrait180(look.id)??art+look.portrait+".png"} alt="" onError={()=>setFailed(look.id)}/>}
           <figcaption>{approvedLooks[look.id].label}</figcaption>
         </figure> : <p>Нет доступного облика.</p>}
         {options.length>1&&<div role="group" aria-label="Внешность" className="hero-looks">

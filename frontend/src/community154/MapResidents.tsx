@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {memo} from "react";
 import {contentAsset147} from "../art/contentAssets147";
 import {residentPreset} from "../community152/presence";
@@ -15,7 +16,7 @@ export const MapResidents=memo(function MapResidents({players,onPick}:{players:M
       data-map-presence-player={player.id} data-map-presence-activity={player.activity??undefined} data-map-presence-preset={preset}
       onClick={()=>onPick(player.id)}>
      <span className="map154-portrait" aria-hidden="true">
-     {preset&&<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")}
+     {preset&&<img src={contentAsset147(savedHeroPortrait180(preset)??("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png"))}
         width={36} height={36} alt="" decoding="async" loading="lazy"
         onError={e=>{e.currentTarget.hidden=true}}/>}</span>
      <span className="map154-resident-copy"><b>{player.name}</b>{subtitle&&<small>{subtitle}</small>}</span>

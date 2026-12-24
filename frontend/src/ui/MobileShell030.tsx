@@ -111,6 +111,7 @@ type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;ta
   scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
   sparks153?:SparksState153;
+  travelKit182?:import("../combat061/hero179d").Hero179dKit;
   world130?:Conditions130;
   residents124?:Resident124[];
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
@@ -1148,6 +1149,8 @@ export function MobileShell030() {
     {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge&&!authoredJourneyArt?{
       conditions:state.edge.mire?undefined:conditions,land:edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId),
       scene:state.edge.scene,preset:state.preset??player.appearance?.preset??fallbackPreset,phase:state.edge.phase,
+      kit:state.travelKit182,hp:state.edge.hp,revision:state.revision,covered:worldMapOpen||panel!=="NONE",
+      walkKey:JSON.stringify([state.edge.regionId,state.edge.area,state.edge.step,state.edge.visited]),
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
     {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}

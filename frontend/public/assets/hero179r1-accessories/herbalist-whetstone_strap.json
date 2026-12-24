@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "whetstone_strap",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "atlas": {
+    "src": "herbalist-whetstone_strap.webp",
+    "width": 259,
+    "height": 238,
+    "sha256": "8914c906a2c2644537d806424a0a1af7419c114ec947dbb016c54480d92cf856"
+  },
+  "parts": [
+    {
+      "id": "acc_belt_band",
+      "parent": "torso",
+      "pivot": [
+        412,
+        638
+      ],
+      "rect": [
+        2,
+        184,
+        255,
+        52
+      ],
+      "origin": [
+        272,
+        621
+      ],
+      "scale": 1,
+      "z": 66
+    },
+    {
+      "id": "acc_belt_tool",
+      "parent": "torso",
+      "pivot": [
+        328,
+        651
+      ],
+      "rect": [
+        2,
+        101,
+        170,
+        79
+      ],
+      "origin": [
+        242,
+        651
+      ],
+      "scale": 1,
+      "z": 49,
+      "secondary": "bag"
+    },
+    {
+      "id": "acc_belt_tie_near",
+      "parent": "torso",
+      "pivot": [
+        300,
+        637
+      ],
+      "rect": [
+        176,
+        101,
+        33,
+        79
+      ],
+      "origin": [
+        287,
+        620
+      ],
+      "scale": 1,
+      "z": 51
+    },
+    {
+      "id": "acc_belt_tie_far",
+      "parent": "torso",
+      "pivot": [
+        352,
+        639
+      ],
+      "rect": [
+        2,
+        2,
+        37,
+        95
+      ],
+      "origin": [
+        333,
+        623
+      ],
+      "scale": 1,
+      "z": 51
+    },
+    {
+      "id": "acc_belt_tail",
+      "parent": "torso",
+      "pivot": [
+        488,
+        660
+      ],
+      "rect": [
+        43,
+        2,
+        44,
+        87
+      ],
+      "origin": [
+        468,
+        656
+      ],
+      "scale": 1,
+      "z": 51,
+      "secondary": "strap"
+    }
+  ],
+  "suppress": []
+}

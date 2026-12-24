@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-forest_snare.webp",
+    "width": 221,
+    "height": 136,
+    "sha256": "e21ab7482c8a926186157aa8ca35ccdca6b0b82538c2dd9be43b2742f2af19a4"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "pivot": [
+        454,
+        650
+      ],
+      "origin": [
+        431,
+        644
+      ],
+      "z": 48,
+      "secondary": "strap",
+      "rect": [
+        2,
+        2,
+        64,
+        107
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "pivot": [
+        454,
+        638
+      ],
+      "origin": [
+        442,
+        628
+      ],
+      "z": 49,
+      "rect": [
+        70,
+        2,
+        25,
+        38
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_sash",
+      "parent": "pelvis",
+      "pivot": [
+        454,
+        638
+      ],
+      "origin": [
+        297,
+        623
+      ],
+      "z": 44,
+      "rect": [
+        2,
+        113,
+        217,
+        21
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

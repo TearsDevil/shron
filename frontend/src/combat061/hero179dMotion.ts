@@ -1,4 +1,4 @@
-import type {Angles179d,RigModel179d} from "./hero179dModel";
+import {rigGender179d,type Angles179d,type RigModel179d} from "./hero179dModel.ts";
 export const poses179d=["breath","alert","weight","stepForward","stepBack","windup","attack","heavy","side","shieldGuard","guard","dodge","hurt","severeWound","stagger","consume","freeRoots","aidPartner","victory","defeat","death"] as const;
 export type Hero179dPose=typeof poses179d[number];
 export type Hero179dCue={pose:Hero179dPose;revision:number|string;at?:number;hit?:boolean;delayMs?:number;reaction?:{pose:Hero179dPose;delayMs:number};followUp?:{pose:Hero179dPose;delayMs:number}};
@@ -40,7 +40,18 @@ export const clips179d:Record<Hero179dPose,Clip>={
  defeat:{ms:1330,hold:true,frames:[idle(0),b(.26,[9,11,-12],[20,-46,9,19,-40,15],[17,-47,10,-1,27,-8],-12,"far",10),b(.64,[6,-33,26],[-38,-31,8,36,-65,9],[-27,-36,5,-35,61,-13],0,"both",-6),b(1,[4,-24,17],[-23,-40,8,40,-72,15],[-23,-53,9,-37,69,-23],0,"both",1)]},
  death:{ms:1520,hold:true,frames:[idle(0),b(.24,[10,17,-17],[30,-34,6,19,-26,8],[9,-40,8,-10,21,-8],-12,"far",10),b(.5,[38,-12,20],[11,-39,8,37,-66,15],[20,-30,5,-25,36,-8],-22,"fall",18),b(.78,[78,8,-8],[32,-18,7,7,-31,12],[16,-27,6,-16,28,-6],-12,"fall",14),b(1,[83,8,-6],[29,-17,6,3,-22,9],[15,-23,5,-11,25,-6],0,"fall",2)]}
 };
-export function duration179d(pose:Hero179dPose,model:RigModel179d){return clips179d[pose].ms*(model==="male"?1.13:.88);}
+// Own cloth bones of the older Herbalist, not a motion change to the four
+// accepted rigs. The braid already follows the shared hair keyframes; scarf
+// and tunic hems add bounded independent inertial deflection around own pivots.
+function herbalistFabric183(model:RigModel179d,angles:Angles179d):Angles179d{
+ if(model!=="herbalist")return angles;
+ const clamp=(n:number,b:number)=>Math.max(-b,Math.min(b,n));
+ const h=angles.hair??0,near=angles.leg_near_thigh??0,far=angles.leg_far_thigh??0;
+ return {...angles,scarf_tail:clamp(h*.75,4.5),
+  skirt_near:clamp(near*.11+h*.14,2.6),skirt_far:clamp(far*.11-h*.12,2.6),
+  skirt_front:clamp((near+far)*.06+h*.15,2.1)};
+}
+export function duration179d(pose:Hero179dPose,model:RigModel179d){return clips179d[pose].ms*(rigGender179d(model)==="male"?1.13:.88);}
 export function heldPose179d(pose:Hero179dPose){return Boolean(clips179d[pose].hold);}
 export function sample179d(pose:Hero179dPose,model:RigModel179d,ms:number,reduced=false){
  const clip=clips179d[pose],duration=duration179d(pose,model);
@@ -54,19 +65,40 @@ export function sample179d(pose:Hero179dPose,model:RigModel179d,ms:number,reduce
   const v=a.angles[key]+(c.angles[key]-a.angles[key])*mix;
   // Female has separate stance: less torso torque, more arm articulation
   // and quicker leg recovery; no gameplay values are involved.
-  angles[key]=model==="male"?v:key==="torso"?v*.82-3:key.startsWith("arm_")?v*1.07:key.startsWith("leg_")?v*.91:key==="head"?v*.8:key==="hair"||key==="braid"?v*1.45:v;
+  angles[key]=rigGender179d(model)==="male"?v:key==="torso"?v*.82-3:key.startsWith("arm_")?v*1.07:key.startsWith("leg_")?v*.91:key==="head"?v*.8:key==="hair"||key==="braid"?v*1.45:v;
  }
- return {angles,step:(a.step+(c.step-a.step)*mix)*(model==="male"?1:1.08),support:a.support,nextSupport:c.support,supportMix:mix,done:!clip.loop&&t===1};
+ return {angles:herbalistFabric183(model,angles),step:(a.step+(c.step-a.step)*mix)*(rigGender179d(model)==="male"?1:1.08),support:a.support,nextSupport:c.support,supportMix:mix,done:!clip.loop&&t===1};
 }
 
 // Non-combat idle: same anatomy and forward kinematics, no combat cue,
 // no step or advance. Both soles stay supported; only small joint motion.
 export function sampleWardrobe179e(model:RigModel179d,ms:number,reduced:boolean){
  const t=reduced?0:Math.max(0,ms)/1000;
- const breath=Math.sin(t*Math.PI*2/(model==="male"?4.4:3.8)),weight=Math.sin(t*Math.PI*2/8);
+ const breath=Math.sin(t*Math.PI*2/(rigGender179d(model)==="male"?4.4:3.8)),weight=Math.sin(t*Math.PI*2/8);
  const f=b(0,[weight*1.3,breath*.9-weight*.8,breath*.6+weight*1.25],
-  [model==="male"?-4+weight:-7+weight,-9-breath*1.3,2,weight*1.4,-weight*1.4,0],
+  [rigGender179d(model)==="male"?-4+weight:-7+weight,-9-breath*1.3,2,weight*1.4,-weight*1.4,0],
   [4+weight,-6-breath,2,-weight*1.4,weight*1.4,0],
   0,"both",breath*1.2+weight*.6);
- return {angles:f.angles,step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
+ return {angles:herbalistFabric183(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
+}
+
+// Peaceful locomotion in the existing world coordinate plane. Screen travel
+// or room path animation owns translation; the rig never moves game position.
+// A complete cycle is continuous and returns to the same neutral geometry;
+// light mode always paints the exact supported stance, not a combat pose.
+export function sampleWorld182(model:RigModel179d,ms:number,reduced:boolean,pose:Hero179dPose){
+ if(reduced||pose!=="stepForward"&&pose!=="hurt")return sampleWardrobe179e(model,ms,reduced);
+ const male=rigGender179d(model)==="male";
+ if(pose==="hurt"){
+  const t=Math.max(0,Math.min(1,ms/duration179d("hurt",model))),s=Math.sin(Math.PI*t),jerk=s*Math.cos(t*Math.PI);
+  const f=b(0,[4*jerk,-11*s,10*s],[-6+13*s,-9-19*s,3*s,4*s,-10*s,4*s],
+    [3-10*s,-6-15*s,-2*s,-4*s,8*s,-3*s],0,"both",7*jerk);
+  return {angles:herbalistFabric183(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:t===1};
+ }
+ const t=Math.max(0,ms)/(male?970:850)*Math.PI*2,phase=Math.sin(t),liftNear=Math.max(0,-phase),liftFar=Math.max(0,phase),weight=Math.cos(t);
+ const f=b(0,[weight*2.1,3+weight*1.5,-weight*1.4],
+  [-5+9*phase,-12-4*liftNear,2-2*phase,phase*11, -liftNear*22, liftNear*10],
+  [4-9*phase,-10-4*liftFar,2+2*phase,-phase*11,-liftFar*22,liftFar*10],
+  0,"both",Math.sin(t-.7)*3);
+ return {angles:herbalistFabric183(model,f.angles),step:0,support:f.support,nextSupport:f.support,supportMix:0,done:false};
 }

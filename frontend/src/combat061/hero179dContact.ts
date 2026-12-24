@@ -1,5 +1,6 @@
 import {groundedBones179d,rotate179d,worldPoint179d,type Angles179d,type Point179d,type Rig179d,type Transform179d} from "./hero179dModel.ts";
 import {sample179d,duration179d,type Hero179dPose} from "./hero179dMotion.ts";
+import {staff183} from "./staff183.ts";
 export type Hero179dTarget={x:number;y:number;maxAdvance?:number;lane?:0|1;bare?:{x:number;y:number;maxAdvance:number}};
 export type ContactProp179d={width:number;height:number;grip:Point179d;head:Point179d;size:number;pierce:boolean};
 export type ContactPose179d={angles:Angles179d;advance:number;tip:Point179d;grip:Point179d;error:number};
@@ -14,7 +15,7 @@ export const contactTime179d=(p:Hero179dPose)=>p==="heavy"?450:190;
 // the original art coordinates, no scaled substitute for the pike head.
 export const propHeads179d={
  knotted_cudgel:[.56,.06],spiked_club:[.50,.08],iron_cleaver:[.56,.075],
- marsh_crusher:[.81,.18],hunter_spear:[.92,.075],polearm_pike:[.84,.17]
+ marsh_crusher:[.81,.18],hunter_spear:[.92,.075],polearm_pike:[.84,.17],ember_brand:staff183.tip
 } as const;
 export function contactVector179d(prop:ContactProp179d):Point179d{
  return [(prop.head[0]-prop.grip[0])*prop.width*prop.size,(prop.head[1]-prop.grip[1])*prop.height*prop.size];

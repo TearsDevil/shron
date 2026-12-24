@@ -54,7 +54,7 @@ export function Goods({code,name,rarity,artCode,variant,defer=false}:{code:strin
   const key = aliases[artCode||code] || artCode || code;
   const level=rarity160(rarity);
   const label=itemName(code,name);
-  const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":provisions.has(key)?"/assets/059/"+key+".png":
+  const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/hero183/ember_brand.webp":provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":

@@ -69,3 +69,9 @@
 .travel081-scout-control svg{width:20px;height:20px}
 .travel081-scout .travel094-vitals{display:flex;gap:6px}.travel081-scout .gauge{min-width:74px}
 .travel081-hero:not([data-walk]) :is(.travel081-step-one,.travel081-step-two){visibility:hidden;animation-play-state:paused}
+
+/* Shared rig and exact legacy fallback occupy the same measured foot anchor.
+   The plane and authored foreground keep their existing stacking order. */
+.travel182-origin{position:absolute;display:block;left:var(--feet-x);top:var(--feet-y);height:var(--hero-h);width:0;isolation:isolate;pointer-events:none}
+.travel182-origin .travel081-hero{left:0;top:0;height:100%}
+.travel182-origin .hero179d{z-index:auto}

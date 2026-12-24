@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "model": "fisher",
+  "preset": "preset_f_fisher_0",
+  "item": "ridge_wind_cloak",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "baseAtlasSha256": "135efae931ff117fd76bcaf5805c295a7c1265d15786dd5e86cd2268a2bd8463",
+  "atlas": {
+    "src": "fisher-ridge_wind_cloak.webp",
+    "width": 996,
+    "height": 827,
+    "sha256": "cc6f772b5ab2feff49dbfa95383c0b9b07bf220778035963e4368162292895ee"
+  },
+  "parts": [
+    {
+      "id": "acc_cloak_back",
+      "parent": "torso",
+      "pivot": [
+        423,
+        566
+      ],
+      "rect": [
+        2,
+        2,
+        551,
+        476
+      ],
+      "origin": [
+        38,
+        237
+      ],
+      "scale": 1,
+      "z": -14
+    },
+    {
+      "id": "acc_cloak_hem",
+      "parent": "torso",
+      "pivot": [
+        229,
+        619
+      ],
+      "rect": [
+        2,
+        482,
+        548,
+        300
+      ],
+      "origin": [
+        31,
+        627
+      ],
+      "scale": 1,
+      "z": -13,
+      "secondary": "cloth"
+    },
+    {
+      "id": "acc_cloak_shouldernear",
+      "parent": "torso",
+      "pivot": [
+        305,
+        293
+      ],
+      "rect": [
+        554,
+        482,
+        251,
+        219
+      ],
+      "origin": [
+        196,
+        235
+      ],
+      "scale": 1,
+      "z": 60
+    },
+    {
+      "id": "acc_cloak_shoulderfar",
+      "parent": "torso",
+      "pivot": [
+        517,
+        309
+      ],
+      "rect": [
+        809,
+        482,
+        123,
+        170
+      ],
+      "origin": [
+        470,
+        277
+      ],
+      "scale": 1,
+      "z": 60
+    },
+    {
+      "id": "acc_cloak_clasp",
+      "parent": "torso",
+      "pivot": [
+        446,
+        327
+      ],
+      "rect": [
+        2,
+        786,
+        105,
+        39
+      ],
+      "origin": [
+        401,
+        310
+      ],
+      "scale": 1,
+      "z": 63
+    }
+  ],
+  "suppress": []
+}

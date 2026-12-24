@@ -1,3 +1,4 @@
+import type {Hero179dKit} from "../combat061/hero179d";
 import type {SparksState153} from "../sparks153/model";
 export type NightDuty = "DOOR_TRAPS" | "WATCH_GUARD" | "HEARTH_MEDIC" | "SLEEP";
 export type TunnelAction = "FORAGE_NIGHT" | "SABOTAGE_LEADER";
@@ -81,6 +82,9 @@ export interface ResidentPublic {
   name: string;
   appearance?: { preset?: string; customized?: boolean; hairstyle?: string; clothing?: string; headgear?: string };
   equipment?: {slot:string;template_code:string}[];
+  /** Existing hut wire, equipped-only, canonical art projection. Omitted
+   * for legacy/unsupported/away-road identities: don't infer from icons. */
+  visual182?: Hero179dKit;
   gender?: "MALE" | "FEMALE";
   avatar_variant: number;
   room_location: string;

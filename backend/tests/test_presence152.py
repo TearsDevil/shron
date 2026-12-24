@@ -93,7 +93,9 @@ async def test_two_signed_community_sessions(test_client, monkeypatch):
     try:
         read_a, ping_a, close_a = await connect(male)
         first = await read_a("HUT_SNAPSHOT")
-        assert next(row for row in first["residents"] if row["id"] == str(female[0]))["is_online"] is False
+        offline_b = next(row for row in first["residents"] if row["id"] == str(female[0]))
+        assert offline_b["is_online"] is False
+        assert "visual182" not in offline_b
         read_b, ping_b, close_b = await connect(female)
         seen_a = next(row for row in (await read_b("HUT_SNAPSHOT"))["residents"] if row["id"] == str(male[0]))
         seen_b = await read_a("PLAYER_JOINED")
@@ -105,6 +107,10 @@ async def test_two_signed_community_sessions(test_client, monkeypatch):
         )
         assert all(r["is_online"] and r["in_home"] and r["room_location"] == "izba" for r in (seen_a, seen_b))
         assert seen_a["equipment"] == [{"slot": "MAIN_HAND", "template_code": "knotted_cudgel"}]
+        assert seen_a["visual182"] == {"weapon": {"code": "knotted_cudgel", "condition": 1},
+                                        "shield": None, "armor": [], "visualAccessories": []}
+        assert seen_b["visual182"] == {"weapon": None, "shield": None, "armor": [], "visualAccessories": []}
+        assert "private_custom_name" not in repr(seen_a)
         assert "genetics" not in repr(seen_a) and str(item_id) not in repr(seen_a)
         assert not {"user_id", "tg_id", "inventory", "traits", "biography_log"} & set(seen_a)
         auth_b = {"Authorization": f"Bearer {female[1]}"}
@@ -117,7 +123,9 @@ async def test_two_signed_community_sessions(test_client, monkeypatch):
             "item_id": str(item_id), "equip": False,
         })
         assert equipment.status_code == 200, equipment.text
-        assert (await read_b("PLAYER_UPDATED"))["equipment"] == []
+        unequipped = await read_b("PLAYER_UPDATED")
+        assert unequipped["equipment"] == []
+        assert unequipped["visual182"]["weapon"] is None
         movement = await client.post("/v030/command", headers=auth_a, json={"action": "down", "revision": 0})
         assert movement.status_code == 200, movement.text
         walk = await read_b("WALK")

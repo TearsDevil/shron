@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "amber_ward_talisman",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-amber_ward_talisman.webp",
+    "width": 185,
+    "height": 145,
+    "sha256": "005ee51a5470735e37ec7e9d12534bc751fc1a66c22a9274c45e5a3d521ec9db"
+  },
+  "parts": [
+    {
+      "id": "acc_amber_cord",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        361,
+        292
+      ],
+      "z": 59,
+      "scale": 1,
+      "rect": [
+        2,
+        2,
+        113,
+        141
+      ]
+    },
+    {
+      "id": "acc_amber_pendant",
+      "parent": "torso",
+      "pivot": [
+        421,
+        427
+      ],
+      "origin": [
+        398,
+        419
+      ],
+      "z": 62,
+      "scale": 1,
+      "secondary": "strap",
+      "rect": [
+        119,
+        2,
+        48,
+        62
+      ]
+    }
+  ],
+  "suppress": []
+}

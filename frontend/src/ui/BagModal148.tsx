@@ -87,7 +87,7 @@ export const BagModal: React.FC = () => {
   const slotOf=React.useCallback((i:InventoryItem)=>i.expedition_item?i.equip_slot??null:i.equipped_slot||
     (equipmentTypes.has(i.category)?equipmentSlots.get(i.template_code)||wardrobePreviewSlot179e(i)||"MAIN_HAND":null),[equipmentSlots]);
   const wardrobeModel=wardrobeModel179e(gender,preset);
-  const trySlot=React.useCallback((i:InventoryItem)=>wardrobeModel?wardrobePreviewSlot179e(i,equipmentSlots.get(i.template_code)):undefined,[wardrobeModel,equipmentSlots]);
+  const trySlot=React.useCallback((i:InventoryItem)=>wardrobeModel?wardrobePreviewSlot179e(i,equipmentSlots.get(i.template_code),wardrobeModel):undefined,[wardrobeModel,equipmentSlots]);
   const pick=React.useCallback((id:string)=>{
     selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     const chosen=items.find(i=>i.id===id);

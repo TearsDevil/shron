@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from "react";
 import {DuoCanvas157} from "./DuoCanvas157";
 import {enemyFrame} from "../combat061/enemyArt063";
@@ -103,7 +104,7 @@ export default function DuoStage157({session,onArtReady,artLoading=false,onRetry
      kit={{weapon:h.renderKit?.weapon,shield:h.renderKit?.shield,armor:h.renderKit?.armor,visualAccessories:h.renderKit?.visualAccessories}} left={composition.heroXs[i]} ground={composition.floor}
      height={composition.heroHeight} cue={cue} light={light} facing={composition.heroFacings[i]} target={composition.heroTargets[i]} fallback={fallback}/>;
  }):<div className="duo157-figures">{session.heroes.map((h,i)=><figure hidden={h.retreated||!!(visibleBits&(2<<i))} key={h.id} data-down={h.down||h.defeated}>
- {h.art?.preset&&/^preset_[mf]_[a-z_]+_[0-9]+$/.test(h.art.preset)?<img src={contentAsset147("/assets/0.3.0/portraits/portrait_"+h.art.preset.slice(7,-2)+".png")} alt="" onError={e=>e.currentTarget.hidden=true}/>:null}
+ {h.art?.preset&&/^preset_[mf]_[a-z_]+_[0-9]+$/.test(h.art.preset)?<img src={contentAsset147(savedHeroPortrait180(h.art.preset)??("/assets/0.3.0/portraits/portrait_"+h.art.preset.slice(7,-2)+".png"))} alt="" onError={e=>e.currentTarget.hidden=true}/>:null}
  <figcaption>{h.name}</figcaption>
  <div>{[h.art?.weapon?.code,h.art?.shield?.code,...(h.art?.armor??[]).map(a=>a.code)].filter((v):v is string=>typeof v==="string").map((code,i)=><Goods key={i} code={code}/>)}</div>
  </figure>)}</div>}{foe&&<img hidden={!!(visibleBits&1)} className="duo157-foe" src={contentAsset147(foe.url)} alt={session.name}/>}

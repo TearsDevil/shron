@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "forest_snare",
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "female-forest_snare.webp",
+    "width": 96,
+    "height": 152,
+    "sha256": "a8c6371533f5af55060198cabff230e954c712c2c6a5aee734e7a8ba4ffb1b8b"
+  },
+  "parts": [
+    {
+      "id": "acc_snare_bundle",
+      "parent": "pelvis",
+      "pivot": [
+        438,
+        562
+      ],
+      "origin": [
+        416,
+        556
+      ],
+      "z": 48,
+      "secondary": "strap",
+      "rect": [
+        4,
+        44,
+        60,
+        104
+      ],
+      "scale": 1
+    },
+    {
+      "id": "acc_snare_lashing",
+      "parent": "pelvis",
+      "pivot": [
+        438,
+        550
+      ],
+      "origin": [
+        427,
+        541
+      ],
+      "z": 49,
+      "rect": [
+        4,
+        4,
+        22,
+        36
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

@@ -1,3 +1,4 @@
+import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {BattleAdvice161} from "../ui/BattleAdvice161";
 import type {ProjectedGear161,ProjectedPiece161} from "../ui/battleAdviceModel161";
 import {lazy,Suspense,useCallback,useEffect,useState,type ReactNode} from "react";
@@ -35,7 +36,7 @@ function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boole
  return <div className="duo157-vitals" aria-label={h.name}>
   <div className="duo157-hero-name">
    {mark&&<span className="duo157-emblem" title={status??"Мало здоровья"}>{emblem(mark)}</span>}
-   {preset&&preset!=="preset_f_leatherworker_0"&&<img className="duo179-identity" src={contentAsset147("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png")} alt="" onError={e=>e.currentTarget.hidden=true}/>}<b title={h.name}>{h.name}</b>{mine&&<span>Ты</span>}
+   {preset&&preset!=="preset_f_leatherworker_0"&&<img className="duo179-identity" src={contentAsset147(savedHeroPortrait180(preset)??("/assets/0.3.0/portraits/portrait_"+preset.slice(7,-2)+".png"))} alt="" onError={e=>e.currentTarget.hidden=true}/>}<b title={h.name}>{h.name}</b>{mine&&<span>Ты</span>}
   </div>
   {status?<div className="duo157-hero-status">{status}</div>:<>
    <GameMeter label="Здоровье" kind="health" value={h.hp} max={h.maxHp}/>
