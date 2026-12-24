@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "model": "female",
+  "preset": "preset_f_scout_0",
+  "item": "160_raven_boots",
+  "baseAtlasSha256": "e5daa3c8c952651972a39a0709e960ffb071abd1597a06e701237ca3ecfca114",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "female-160_raven_boots.webp",
+    "width": 512,
+    "height": 528,
+    "sha256": "555eef97cf5d163b9dd96f724ffb388af8d4b4236205af3182b1caa03325ed4d"
+  },
+  "parts": [
+    {
+      "id": "shoe_near_shaft",
+      "parent": "leg_near_shin",
+      "z": 23,
+      "pivot": [
+        285,
+        865
+      ],
+      "origin": [
+        162,
+        912
+      ],
+      "rect": [
+        5,
+        5,
+        185,
+        216
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_shaft",
+      "parent": "leg_far_shin",
+      "z": 13,
+      "pivot": [
+        518,
+        854
+      ],
+      "origin": [
+        462,
+        904
+      ],
+      "rect": [
+        199,
+        5,
+        156,
+        212
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_near_trousers_keep",
+      "parent": "leg_near_shin",
+      "z": 21,
+      "pivot": [
+        285,
+        865
+      ],
+      "origin": [
+        206,
+        791
+      ],
+      "rect": [
+        5,
+        230,
+        147,
+        161
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_trousers_keep",
+      "parent": "leg_far_shin",
+      "z": 11,
+      "pivot": [
+        518,
+        854
+      ],
+      "origin": [
+        460,
+        785
+      ],
+      "rect": [
+        161,
+        230,
+        147,
+        158
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_near_foot",
+      "parent": "foot_near",
+      "z": 24,
+      "pivot": [
+        225,
+        1092
+      ],
+      "origin": [
+        162,
+        1055
+      ],
+      "rect": [
+        317,
+        230,
+        121,
+        142
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_foot",
+      "parent": "foot_far",
+      "z": 14,
+      "pivot": [
+        530,
+        1080
+      ],
+      "origin": [
+        454,
+        1043
+      ],
+      "rect": [
+        5,
+        400,
+        177,
+        122
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_near_ankle_bridge",
+      "parent": "leg_near_shin",
+      "z": 22,
+      "pivot": [
+        285,
+        865
+      ],
+      "origin": [
+        162,
+        1048
+      ],
+      "rect": [
+        191,
+        400,
+        122,
+        97
+      ],
+      "scale": 1
+    },
+    {
+      "id": "shoe_far_ankle_bridge",
+      "parent": "leg_far_shin",
+      "z": 12,
+      "pivot": [
+        518,
+        854
+      ],
+      "origin": [
+        454,
+        1036
+      ],
+      "rect": [
+        322,
+        400,
+        177,
+        97
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": [
+    "leg_near_shin",
+    "foot_near",
+    "leg_far_shin",
+    "foot_far"
+  ]
+}

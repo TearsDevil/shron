@@ -28,6 +28,7 @@ try{
   const auth=await api.post("/auth/telegram",{data:{init_data:init.toString()}});assert.ok(auth.ok(),await auth.text());const {snapshot:initial,access_token}=await auth.json();
   execFileSync("python",["qa/grave173_seed.py",initial.me.id,String(tg),String(seedWidth)],{stdio:"pipe"});
   execFileSync("python",["qa/hero186_grave_seed.py",initial.me.id,preset],{stdio:"pipe"});
+  if(process.env.SHR187_RARE==="1")execFileSync("python",["qa/hero187_variant_seed.py",initial.me.id,"worn"],{stdio:"pipe"});
   const headers={Authorization:"Bearer "+access_token};
   const get=async path=>{const r=await api.get(path,{headers});assert.ok(r.ok(),await r.text());return r.json();};
   const read=()=>get(apiPath),hut=()=>get("/hut/snapshot"),story=()=>get("/v030/snapshot");
@@ -146,7 +147,7 @@ try{
    const installed=await read();assert.equal(installed.battle.hero.preset,preset);
    const kit=installed.battle.heroKit186;assert.ok(kit);assert.deepEqual(kit.visualAccessories.map(x=>x.code).sort(),expected);
    const rig=page.locator('[data-hero-preset="'+preset+'"][data-hero-render="skeletal179d"]');
-   const waitRig=async()=>{await rig.waitFor({state:"visible"});await page.waitForFunction(({preset,expected})=>{const e=document.querySelector('[data-hero-preset="'+preset+'"][data-hero-render="skeletal179d"]');return e?.dataset.heroCoat==="hide_coat"&&e.dataset.heroShoes==="marsh_boots"&&JSON.stringify(e.dataset.heroAccessories?.split(",").sort())===JSON.stringify(expected)},{preset,expected});assert.equal(await page.locator(".hero179d-canvas").count(),1)};
+   const waitRig=async()=>{await rig.waitFor({state:"visible"});await page.waitForFunction(({preset,expected,coat,shoe})=>{const e=document.querySelector('[data-hero-preset="'+preset+'"][data-hero-render="skeletal179d"]');return e?.dataset.heroCoat===coat&&e.dataset.heroShoes===shoe&&JSON.stringify(e.dataset.heroAccessories?.split(",").sort())===JSON.stringify(expected)},{preset,expected,coat:process.env.SHR187_RARE==="1"?"160_wolf_coat":"hide_coat",shoe:process.env.SHR187_RARE==="1"?"160_raven_boots":"marsh_boots"});assert.equal(await page.locator(".hero179d-canvas").count(),1)};
    await waitRig();
    if(preset==="preset_m_hunter_0"){
      // The exact same signed read-only battle/revision, with only the new DTO omitted.

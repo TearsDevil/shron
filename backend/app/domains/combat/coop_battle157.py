@@ -147,7 +147,9 @@ def leshy_render_kit179d(actor, visual_items=()):
     if snapshot is None:
         return None
     shown = gear_062.show(actor["gearKit"], snapshot, boss166=True)
-    return {key: shown[key] for key in ("weapon", "shield", "armor")} | {
+    from app.domains.world.visual182 import rare_overlay_armor187
+    return {key: shown[key] for key in ("weapon", "shield")} | {
+        "armor": rare_overlay_armor187(shown["armor"], visual_items),
         "visualAccessories": visual_accessories179d(visual_items)
     }
 
@@ -171,7 +173,7 @@ async def present(db, char, row, *, include_peers=False):
     visual_by_owner = {}
     if any(a.get("gearKit") for a in actors):
         from app.domains.combat.appearance_120 import VISUAL_ACCESSORIES179D, VISUAL_ACCESSORIES181
-        slots = set(VISUAL_ACCESSORIES179D) | {spec[0] for spec in VISUAL_ACCESSORIES181.values()}
+        slots = set(VISUAL_ACCESSORIES179D) | {spec[0] for spec in VISUAL_ACCESSORIES181.values()} | {"BODY", "BOOTS", "FEET"}
         rows = (await db.scalars(select(Item).where(
             Item.owner_char_id.in_(both), Item.hut_id == row["hut_id"],
             Item.equipped_slot.in_(tuple(sorted(slots))), Item.quantity > 0

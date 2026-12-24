@@ -1,3 +1,4 @@
+import {wardrobeKit179e} from "../ui/wardrobe179e";
 /** A signed client of the native story. The existing battle component draws
  * only the confirmed Ridge combat state, not a local simulator. */
 import {useEffect,useLayoutEffect,useRef,useState,useCallback,lazy,Suspense} from "react";
@@ -149,15 +150,10 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const warmPreset=viewer?.appearance?.preset;
  const warmWeapon=viewer?.inventory.find(i=>i.equipped_slot==="MAIN_HAND"&&i.quantity>0);
  const warmShield=viewer?.inventory.find(i=>i.equipped_slot==="OFF_HAND"&&i.quantity>0);
- // Warm only the precise canonical fitted coat that actually occupies BODY.
- // This is a loading hint from inventory, never the render authority.
- const warmCoat=viewer?.inventory.find(i=>i.template_code==="hide_coat"&&i.name==="Куртка ходока"&&!i.genetics?.equipment160&&i.equipped_slot==="BODY"&&i.category==="ARMOR"&&i.quantity>0&&i.durability>0);
- // BOOTS is the current recipe slot; FEET survives in older gear projections.
- // An ambiguous dual-slot save gets no speculative footwear download.
- const warmFeet=viewer?.inventory.filter(i=>(i.equipped_slot==="BOOTS"||i.equipped_slot==="FEET")&&i.category==="ARMOR"&&i.quantity>0)??[];
- const foot=warmFeet.length===1?warmFeet[0]:undefined;
- const warmShoe=foot&&foot.durability>0&&!foot.genetics?.equipment160&&
-   (foot.template_code==="bast_lapti"&&foot.name==="Крепкие онучи и лапти"||foot.template_code==="marsh_boots"&&foot.name==="Болотные сапоги")?foot:undefined;
+ // Use the same exact, non-mutating slot resolver as the wardrobe.
+ // This is a preload hint only; the native battle renderKit remains authoritative.
+ const warmArmor=wardrobeKit179e(viewer?.inventory??[]).armor??[];
+ const warmArmorKey=warmArmor.map(p=>p.code+":"+p.slot+":"+p.name+":"+(Number(p.condition)>0)).join("|");
  // Unlike a speculative inventory hint, accessory preloading receives the
  // same narrow authoritative equipped-row projection as the battle.
  const warmAccessories=state?.battle?.renderKit?.visualAccessories??state?.visualAccessories??[];
@@ -172,12 +168,12 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
   const hero=warmHero179d(warmModel,warmPreset,{
    weapon:warmWeapon?{code:warmWeapon.template_code,condition:warmWeapon.durability}:null,
    shield:warmShield?{code:warmShield.template_code,condition:warmShield.durability}:null,
-   armor:[warmCoat,warmShoe].flatMap(i=>i?[{code:i.template_code,name:i.name,condition:i.durability,slot:i.equipped_slot??undefined}]:[]),
+   armor:warmArmor,
    visualAccessories:warmAccessories
   });
   void hero?.ready.catch(()=>{});
   return()=>{foe.release();hero?.release();};
- },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability,!!warmCoat,warmShoe?.template_code,warmShoe?.equipped_slot,warmAccessoryKey]);
+ },[warmWanted,light,artAttempt,warmModel,warmPreset,warmWeapon?.template_code,warmShield?.template_code,!!warmWeapon?.durability,!!warmShield?.durability,warmArmorKey,warmAccessoryKey]);
  useEffect(()=>{
   if(!leshy||!fighting){setArtFallback(false);return;}
   if(leshyPainted||artFallback)return;

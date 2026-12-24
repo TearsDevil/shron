@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "pack": "SHR-ART-186-02",
+  "items": [
+    {
+      "id": "160_raven_boots",
+      "file": "160_raven_boots.webp",
+      "bytes": 22060,
+      "sha256": "53e611261f3122ca7b986d96153faa2d620a87ca4d7e8d4225c6e5e56cbee481",
+      "width": 256,
+      "height": 256
+    }
+  ]
+}

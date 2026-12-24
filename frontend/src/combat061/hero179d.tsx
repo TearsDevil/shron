@@ -7,7 +7,7 @@ import {staff183,staffFallAngle183} from "./staff183";
 import {rigModel179d,normalizeRig179d,groundedBones179d,worldPoint179d,measureContact179d,rigSoles179d,rigGender179d,rigItem179d,type Rig179d,type RigModel179d} from "./hero179dModel";
 import {sample179d,sampleWardrobe179e,sampleWorld182,duration179d,heldPose179d,type Hero179dCue,type Hero179dPose} from "./hero179dMotion";
 import {contactFrame179d,contactTime179d,solveContact179d,propHeads179d,propAngle179d,contactVector179d,tip179d,contactSocket179d,type ContactProp179d,type ContactPose179d,type Hero179dTarget} from "./hero179dContact";
-import {equippedCoat179d,normalizeCoat179d,coatTransform179d,type Coat179d,type CoatArmor179d} from "./hero179dCoat";
+import {equippedCoatCode179d,coatFilename179d,normalizeCoat179d,coatTransform179d,type Coat179d,type CoatArmor179d,type CoatCode179d} from "./hero179dCoat";
 import {equippedShoes179d,normalizeShoe179d,type Shoe179d,type ShoeCode179d} from "./hero179dShoes";
 import {equippedAccessories179d,normalizeAccessory179d,accessorySecondary179d,accessoryLayerZ179d,type Accessory179d,type AccessoryPart179d,type AccessoryCode179d,type AccessoryProjection179d} from "./hero179dAccessories";
 import "./hero179d.css";
@@ -110,8 +110,8 @@ function propLease(code:PropCode){
 type CoatPage179d={coat:Coat179d;page:ImagePage;cells:Rig179d["parts"]};
 const coatRoot="/assets/hero179r1-coat/";
 const coatPages=new Map<string,{users:number;controller:AbortController;promise:Promise<CoatPage179d>;loaded?:CoatPage179d}>();
-function coatLease(base:Rig179d){
- const key=base.model+":"+base.atlas.sha256;let entry=coatPages.get(key);
+function coatLease(base:Rig179d,item:CoatCode179d){
+ const key=base.model+":"+base.atlas.sha256+":"+item;let entry=coatPages.get(key);
  if(!entry){
   const controller=new AbortController(),signal=controller.signal;
   const mine={users:0,controller,promise:undefined as unknown as Promise<CoatPage179d>,loaded:undefined as CoatPage179d|undefined};
@@ -119,8 +119,8 @@ function coatLease(base:Rig179d){
    if(!await awaitCombatForeground138(signal))throw Error("hidden");
    const timer=window.setTimeout(()=>controller.abort(),8000);
    try{
-    const response=await fetch(contentAsset147(coatRoot+base.model+"-coat.json"),{signal});if(!response.ok||!response.headers.get("content-type")?.includes("json"))throw Error("coat manifest unavailable");
-    const coat=normalizeCoat179d(await response.json(),base);if(!coat)throw Error("coat binding invalid");
+    const response=await fetch(contentAsset147(coatRoot+coatFilename179d(base.model,item)+".json"),{signal});if(!response.ok||!response.headers.get("content-type")?.includes("json"))throw Error("coat manifest unavailable");
+    const coat=normalizeCoat179d(await response.json(),base,item);if(!coat)throw Error("coat binding invalid");
     const image=await fetch(contentAsset147(coatRoot+coat.atlas.src),{signal});if(!image.ok||!image.headers.get("content-type")?.startsWith("image/webp"))throw Error("coat atlas unavailable");
     const bytes=await image.arrayBuffer();if(bytes.byteLength>2*1024*1024)throw Error("coat size");
     const sha=await crypto.subtle.digest("SHA-256",bytes);
@@ -223,8 +223,8 @@ export function warmHero179d(model?:string,preset?:string,kit?:Hero179dKit){
  const holder=lease(exact),w=activeCode(kit?.weapon),s=activeCode(kit?.shield,true),items=[w&&propLease(w),s&&propLease(s)].filter(Boolean);
  let coat:ReturnType<typeof coatLease>|undefined,footwear:ReturnType<typeof shoeLease>|undefined,closed=false;
  const accessories:ReturnType<typeof accessoryLease>[]=[];
- const fitted=rigItem179d(exact,"hide_coat")&&equippedCoat179d(kit?.armor)?holder.promise.then(pack=>{
-  if(closed)return;coat=coatLease(pack.rig);return coat.promise;
+ const coatCode=equippedCoatCode179d(kit?.armor),fitted=coatCode&&rigItem179d(exact,coatCode)?holder.promise.then(pack=>{
+  if(closed)return;coat=coatLease(pack.rig,coatCode);return coat.promise;
  }):undefined;
  const shoeCode=equippedShoes179d(kit?.armor),feet=shoeCode&&rigItem179d(exact,shoeCode)?holder.promise.then(pack=>{
   if(closed)return;footwear=shoeLease(pack.rig,shoeCode);return footwear.promise;
@@ -329,7 +329,7 @@ export function HeroRig179d(props:Props){
  const model=rigModel179d(props.model,props.preset),light=useLightCombat138()||Boolean(props.light);
  const [readyModel,setReadyModel]=useState<RigModel179d>(),[renderedKit,setRenderedKit]=useState("separate");
  const ready=Boolean(model&&readyModel===model);
- const [renderedCoat,setRenderedCoat]=useState(false),coat=useRef<CoatPage179d>(),wearCoat=rigItem179d(model,"hide_coat")&&equippedCoat179d(props.kit?.armor);
+ const [renderedCoat,setRenderedCoat]=useState<CoatCode179d>(),coat=useRef<CoatPage179d>(),requestedCoat=equippedCoatCode179d(props.kit?.armor),wearCoat=rigItem179d(model,requestedCoat)?requestedCoat:undefined;
  const [renderedShoe,setRenderedShoe]=useState<ShoeCode179d>(),shoe=useRef<ShoePage179d>(),requestedShoe=equippedShoes179d(props.kit?.armor),wearShoe=rigItem179d(model,requestedShoe)?requestedShoe:undefined;
  const wanted=equippedAccessories179d(props.kit?.visualAccessories).filter(code=>rigItem179d(model,code));
  const cloak=useAccessory179d(model,"ridge_wind_cloak",wanted.includes("ridge_wind_cloak"));
@@ -355,11 +355,11 @@ export function HeroRig179d(props:Props){
   return()=>{closed=true;gears.current={};for(const l of ls)if(l)l.release();};
  },[model,weapon,shield]);
  useEffect(()=>{
-  setRenderedCoat(false);coat.current=undefined;refresh.current();
+  setRenderedCoat(undefined);coat.current=undefined;refresh.current();
   if(!model||!wearCoat)return;
   const base=lease(model);let closed=false,holder:ReturnType<typeof coatLease>|undefined;
   base.promise.then(pack=>{
-   if(closed)return;holder=coatLease(pack.rig);return holder.promise;
+   if(closed)return;holder=coatLease(pack.rig,wearCoat);return holder.promise;
   }).then(fitted=>{
    if(closed||!fitted)return;coat.current=fitted;refresh.current();
   }).catch(()=>{/* Existing exact base body stays readable if garment unavailable. */});
@@ -380,7 +380,7 @@ export function HeroRig179d(props:Props){
   setReadyModel(undefined);const node=canvas.current,ctx=node?.getContext("2d",{alpha:true});if(!model||!node||!ctx)return;
   const c=node,context=ctx,asset=lease(model);
   let closed=false,id=0,start=0,last=0,walkStart=0,worldWalking=false,painted=false,blocked=cueKey(latest.current.cue),anim:Hero179dCue|undefined;
-  const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath",solveKey="",solution:ContactPose179d|undefined,markKey="",pendingStrike:ReturnType<typeof strikeWindow179r1>,coatPainted=false,shoePainted:ShoeCode179d|undefined,accessoriesPainted="";
+  const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath",solveKey="",solution:ContactPose179d|undefined,markKey="",pendingStrike:ReturnType<typeof strikeWindow179r1>,coatPainted:CoatCode179d|undefined,shoePainted:ShoeCode179d|undefined,accessoriesPainted="";
   const stop=()=>{if(id)cancelAnimationFrame(id);id=0;budget.pause();};
   function draw(now:number){
    id=0;if(closed||!loaded.current||!isForeground136())return;
@@ -446,13 +446,13 @@ export function HeroRig179d(props:Props){
    if(onMark){markKey=contactKey;elapsed=mark;}
    if(forced){markKey=forced.key;pendingStrike=undefined;}
    if(valid)c.dataset.heroContactMark=String(onMark||p.light);
-   const fitted=equippedCoat179d(p.kit?.armor)&&coat.current?.coat.model===model?coat.current:undefined;
+   const exactCoat=equippedCoatCode179d(p.kit?.armor),currentCoat=coat.current,fitted=exactCoat&&currentCoat?.coat.model===model&&currentCoat?.coat.item===exactCoat?currentCoat:undefined;
    const exactShoe=equippedShoes179d(p.kit?.armor),feet=exactShoe&&shoe.current&&shoe.current.shoe.model===model&&shoe.current.shoe.item===exactShoe?shoe.current:undefined;
    const currentAccessories=p.accessories;
    const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution,fitted,feet,currentAccessories,p.wardrobe,!!p.world);
    const drawnAccessories=currentAccessories?.pages.map(a=>a.accessory.item).join(",")??"";
    if(accessoriesPainted!==drawnAccessories){accessoriesPainted=drawnAccessories;setRenderedAccessories(drawnAccessories);}
-   if(coatPainted!==Boolean(fitted)){coatPainted=Boolean(fitted);setRenderedCoat(coatPainted);}
+   if(coatPainted!==fitted?.coat.item){coatPainted=fitted?.coat.item;setRenderedCoat(coatPainted);}
    if(shoePainted!==feet?.shoe.item){shoePainted=feet?.shoe.item;setRenderedShoe(shoePainted);}
    if(valid&&target){
     const tx=p.left+(frame.tip[0]-pack.rig.ground[0])*cssScale*dir(p.facing),ty=p.ground+(frame.tip[1]-pack.rig.ground[1])*cssScale;
@@ -481,7 +481,7 @@ export function HeroRig179d(props:Props){
  if(!model)return <>{props.fallback}</>;
  return <>
   {!ready&&props.fallback}
-  <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-coat={renderedCoat&&wearCoat?"hide_coat":undefined} data-hero-shoes={renderedShoe===wearShoe?renderedShoe:undefined} data-hero-accessories={renderedAccessories.split(",").filter(x=>wanted.includes(x as AccessoryCode179d)).join(",")||undefined} data-hero-quality={light?"light":"full"} data-hero-world={props.world?props.world.moving?"moving":"idle":undefined} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.wardrobe?props.name+" в полный рост":props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
+  <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-coat={renderedCoat===wearCoat?renderedCoat:undefined} data-hero-shoes={renderedShoe===wearShoe?renderedShoe:undefined} data-hero-accessories={renderedAccessories.split(",").filter(x=>wanted.includes(x as AccessoryCode179d)).join(",")||undefined} data-hero-quality={light?"light":"full"} data-hero-world={props.world?props.world.moving?"moving":"idle":undefined} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.wardrobe?props.name+" в полный рост":props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
 
    <canvas ref={canvas} className="hero179d-canvas" aria-hidden="true" style={{width:props.wardrobeWidth??(props.height*2.3+Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0)*2),height:props.height*1.35,left:props.wardrobeWidth!==undefined?-props.wardrobeWidth/2:-props.height*1.15-Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0),top:-props.height*1.35/1.12}}/>
   </div>
