@@ -162,7 +162,7 @@ try{
     console.log("189 actual signed grip",grip,kit.weapon.code);
    }
    if(process.env.SHR191_PROP){
-    const bases={160_leech_spear:"hunter_spear",160_marsh_crusher:"marsh_crusher",160_boundary_pike:"polearm_pike",160_watch_cleaver:"iron_cleaver"},variant=process.env.SHR191_PROP;
+    const bases={"160_leech_spear":"hunter_spear","160_marsh_crusher":"marsh_crusher","160_boundary_pike":"polearm_pike","160_watch_cleaver":"iron_cleaver"},variant=process.env.SHR191_PROP;
     assert.equal(kit.weapon.code,bases[variant]);assert.equal(kit.weapon.visualVariant189,variant);
     await rig.evaluate(async(e,variant)=>{const end=performance.now()+15000;while(performance.now()<end){if((e.dataset.heroEquipment||"").split(",").includes(variant))return;await new Promise(r=>setTimeout(r,100));}throw Error("191 combat prop not drawn");},variant);
    }

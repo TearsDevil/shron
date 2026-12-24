@@ -115,6 +115,7 @@ jobs:
           curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:58482/ready
           export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58482
           SHR191_PROOF="$RUNNER_TEMP/191-native" node qa/hero191_native.browser.mjs
+          SHR191_PEER_PROOF="$RUNNER_TEMP/191-peer" node qa/hero191_peer.browser.mjs
           for pair in "preset_m_wanderer_0:160_leech_spear" "preset_m_guardsman_0:160_marsh_crusher" "preset_f_scout_0:160_boundary_pike" "preset_m_hunter_0:160_watch_cleaver"; do
             SHR191_PROP="${pair#*:}" SHR186_ONLY="${pair%:*}" SHR187_RARE=1 SHR188_WARD=cycle SHRON_RECORD_173="$RUNNER_TEMP/191-${pair#*:}" node qa/hero186_grave.browser.mjs
           done
