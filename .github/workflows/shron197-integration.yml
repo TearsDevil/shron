@@ -64,6 +64,7 @@ jobs:
           node-version: 22
       - name: Validate release and previous art; provision isolated PostgreSQL
         run: |
+          (cd frontend && npm ci)
           python qa/release_contract085.py
           python qa/validate_stories164.py
           python qa/art158_contract.py
@@ -117,7 +118,7 @@ jobs:
           VITE_SHRON_SHISHIGA154: '1'
           VITE_SHRON_LESHY179: '1'
         run: |
-          (cd frontend && npm ci && npm run build)
+          (cd frontend && npm run build)
           npm install --no-save playwright-core
       - name: Signed no-spoiler decision memory on 320, 390 and 402 px
         run: |
