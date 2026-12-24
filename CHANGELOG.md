@@ -1,7 +1,11 @@
-## 0.8.40 · Последние штрихи гардероба (189, визуально принят владельцем)
+## SHR-DEV-190 · Подготовительная ветка (не версия и не установленный выпуск)
+
+- Read-only private intake 9 PNG и staged gate 18 fit + icon, точные 9 ригов и анатомические ограничения, узкий offline self-test. Новая графика отсутствует; runtime, экономика, сохранения и версия 0.8.40 неизменны. [Контракт](docs/SHRON_190_FOUNDATION.md).
+
+## 0.8.40 · Последние штрихи гардероба (189, установлен 24.12.2026)
 
 - Варианты плотного хвата и костяного зацепа из действующих графических пикселей: два точных prop и отдельные иконки; референсы оставшейся художественной очереди, улучшенный хват Странника. 5 WebP + 2 manifest, без публикации новой закрытой графики, без изменения баланса, экономики, rarity, рецептов, сохранений или миграций.
-- Владелец принял визуально и разрешил выпуск [PR №152](https://github.com/TearsDevil/shron/pull/152). Принятый runtime head `c9df50b91a37221f8222430390fba8b8c1f2acc5`: [Last wardrobe 189](https://github.com/TearsDevil/shron/actions/runs/51643941471), [Shelter checks](https://github.com/TearsDevil/shron/actions/runs/51643941456) SUCCESS. Документация 189-R1 включена без изменений runtime; итоговый установленный SHA, Render Deploy ID и подтверждение Live — в карточке PR №152 после установки. Точка отката 0.8.39 `rollback/0.8.39-before-189`, SHA `0e14730af6a8c1f2be609d1a61c5f2b3ca490b33`.
+- Владелец принял визуально и разрешил выпуск [PR №152](https://github.com/TearsDevil/shron/pull/152). Принятый runtime head `c9df50b91a37221f8222430390fba8b8c1f2acc5`: [Last wardrobe 189](https://github.com/TearsDevil/shron/actions/runs/51643941471), [Shelter checks](https://github.com/TearsDevil/shron/actions/runs/51643941456) SUCCESS. Документация 189-R1 включена без изменений runtime; итоговые [Last wardrobe 189](https://github.com/TearsDevil/shron/actions/runs/51647116758) и [Shelter checks](https://github.com/TearsDevil/shron/actions/runs/51647118321) SUCCESS. Main `665d5bfa9f1d5a566ea828e52a21652d5efb2377`, дерево `bdabae0d8d77911c9ade46c296eeaf851f55398d`, Render `dep-dcmmkpmi0phs7391iekg` Live 18:56:14 UTC, /health, /ready, Telegram HTTP200, клиент index-FX9sUECn.js, 7/7 runtime SHA256; schema 0004_bestiary084. Fresh закрытая копия `snapshot_189_release_20261224`, шесть временных восстановлений EXCEPT ALL=0, RLS и anon/authenticated denied, все прежние ID сохранены. Физический iPhone не проверялся. Точка отката 0.8.39 `rollback/0.8.39-before-189`, SHA `0e14730af6a8c1f2be609d1a61c5f2b3ca490b33`.
 
 ## 0.8.39 · Обереги Межи (установленный общий выпуск 186-R2–188)
 

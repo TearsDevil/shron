@@ -1,0 +1,29 @@
+name: Wardrobe foundation 190
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/wardrobe190/**'
+      - '.github/workflows/shron190-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/190-wardrobe-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Offline foundation only, no source assets
+        run: |
+          pip install Pillow
+          node --experimental-strip-types tools/wardrobe190/contract190.mjs --self-test
+          node --experimental-strip-types tools/wardrobe190/contract190.mjs --anchors | python -c "import sys,json; d=json.load(sys.stdin); assert len(d['rigs']) == len(set(x['preset'] for x in d['rigs'])) == 9"
