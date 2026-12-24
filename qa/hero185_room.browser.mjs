@@ -45,7 +45,11 @@ try{
   const mode=await viewer.page.waitForFunction(({id,preset})=>{
    const scene=document.querySelector(".hearth-scene"),hit=scene?.querySelector('[data-remote-character="'+id+'"]'),outer=hit?.closest(".neighbor");
    if(!outer||hit.getAttribute("data-remote-preset")!==preset)return false;
-   if(scene.dataset.room182Budget==="light"&&!outer.querySelector(".hero179d-canvas")&&outer.querySelector("img.poses"))return "light-fallback";
+   if(scene.dataset.room182Budget==="light"&&!outer.querySelector(".hero179d-canvas")){
+    const fallback=preset==="preset_f_leatherworker_0"?outer.querySelector(".room182-facing > img"):outer.querySelector("img.poses");
+    const suffix=preset==="preset_f_leatherworker_0"?"/assets/0.3.0/characters/"+preset+".png":"/assets/0512/"+preset+".webp";
+    if(fallback?.complete&&fallback.naturalWidth>0&&new URL(fallback.src,location.href).pathname.endsWith(suffix))return "light-exact-fallback";
+   }
    const e=outer.querySelector('[data-room-hero-remote182="true"] [data-hero-render="skeletal179d"]');
    const codes=(e?.dataset.heroAccessories||"").split(",");
    if(e?.dataset.heroPreset===preset&&e.dataset.heroCoat==="hide_coat"&&e.dataset.heroShoes==="marsh_boots"&&(e.dataset.heroEquipment||"").includes("ember_brand")&&(e.dataset.heroEquipment||"").includes("bark_buckler")&&["smith_hammer","amber_ward_talisman","forest_snare","rawhide_satchel","ridge_wind_cloak"].every(c=>codes.includes(c)))return "exact";

@@ -510,7 +510,7 @@
       "deploy": "dep-dcmcmceq1p3s73crp6sg"
     },
     "universal_coat_runtime": false,
-    "runtime_bytes": 1156734,
+    "runtime_bytes": 1152820,
     "rigs": {
       "craftsman": {
         "webp": 11,
@@ -523,7 +523,7 @@
       "leatherworker": {
         "webp": 11,
         "manifest": 10,
-        "bytes": 553070,
+        "bytes": 549156,
         "all_decoded_bytes": 16515072,
         "rig_parts": 45,
         "base_decoded_bytes": 4259840
