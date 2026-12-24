@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     enable_peddler168: bool = True
     enable_grave173: bool = True  # native chapter; no floor 3 physical unlock
     enable_floor176: bool = True  # false evacuates from fourth floor without losing shared payment
+    enable_rune193: bool = False  # IX candidate opt-in, safe drain on disable
     enable_leshy179: bool = False  # Docker 0.8.29 opts in; operator false safely evacuates
     enable_leshy179_art_ready: bool = False  # Docker 0.8.29 contains accepted art; independent kill switch
     enable_shrine178: bool = True  # flag-off safely returns active seventh-chapter travelers

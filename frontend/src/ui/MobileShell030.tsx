@@ -117,6 +117,7 @@ type Story = {
   ridgeStory?:{canOpen:boolean;mustResume:boolean};
   graveStory?:{canOpen:boolean;mustResume:boolean};
   memoryStory?:{canOpen:boolean;mustResume:boolean;location?:string};
+  runeStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   leshyStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   shrineStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   starostaStory?:{canOpen:boolean;mustResume:boolean;location?:string};
@@ -198,7 +199,7 @@ export function MobileShell030() {
   // the campaign's canonical objective in the book or on the map.
   const followable=goal&&(state?.edge?localGoal:
     goal.kind==="floor172"||goal.kind==="floor174"||goal.kind==="floor176"||goal.kind==="memory175"||goal.kind==="starosta177"?goal:
-    (goal.kind==="shrine178"||goal.kind==="leshy179")&&state?.room==="izba"?goal:
+    (goal.kind==="shrine178"||goal.kind==="leshy179"||goal.kind==="rune193")&&state?.room==="izba"?goal:
     state?.room==="herbalist_4"?{...goal,kind:"fixture" as const,target:"up4"}:
     state?.room==="smeltery_3"?{...goal,kind:"fixture" as const,target:"up3"}:
     state?.room==="butchery_2"?{...goal,kind:"fixture" as const,target:"up2"}:
@@ -228,7 +229,7 @@ export function MobileShell030() {
   useEffect(()=>{
     if(state&&(state.chronicleBook||state.campaign171)){
       publishChronicle097({viewer:player.id,projection:state.chronicleBook??{chapters:[],objective:"free"},finished:state.roads?.finished??[],
-        campaign171:state.campaign171,campaignAway171:!!state.edge||(!!state.shrineStory?.mustResume||!!state.leshyStory?.mustResume),last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
+        campaign171:state.campaign171,campaignAway171:!!state.edge||(!!state.shrineStory?.mustResume||!!state.leshyStory?.mustResume||!!state.runeStory?.mustResume),last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
     }else publishChronicle097(undefined);
     return ()=>publishChronicle097(undefined);
   },[player.id,state,guideOff]);
@@ -267,6 +268,7 @@ export function MobileShell030() {
   const [ridgeScreen,setRidge]=useState<"open"|"returned">();
   const [graveScreen,setGraveScreen]=useState<"open"|"returned">();
   const [memoryScreen,setMemoryScreen]=useState<"open"|"returned">();
+  const [runeScreen,setRuneScreen]=useState<"open"|"returned">();
   const [leshyScreen,setLeshyScreen]=useState<"open"|"returned">();
   const [shrineScreen,setShrineScreen]=useState<"open"|"returned">();
   const [starostaScreen,setStarostaScreen]=useState<"open"|"returned">();
@@ -653,6 +655,26 @@ export function MobileShell030() {
     else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
     else scene(night?"05-nav":"01-yav",(state.room==="smeltery_3"&&floor174?.restored||state.room==="herbalist_4"&&floor176?.restored)?"campfire":state.room!=="izba"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
   },[state,panel,house.hearth?.state,phase,floorStation174,floor174?.restored,floor176?.restored]);
+  const forceRune193=!!state?.runeStory?.mustResume&&runeScreen!=="returned";
+  const openRune193=forceRune193||runeScreen==="open";
+  useEffect(()=>{
+    if(runeScreen==="returned"&&!state?.runeStory?.mustResume)setRuneScreen(undefined);
+  },[runeScreen,state?.runeStory?.mustResume]);
+  function leaveRune193(){setRuneScreen("returned");void sync();channel.current?.postMessage("sync");}
+  function enterRune193(){
+    // The server exposes a personal eligibility route independent of either
+    // old expedition. Nothing here changes the old map lock or community tier.
+    if(!busy&&!walking&&!spirit153&&!state?.edge&&state?.room==="izba"&&state.runeStory?.canOpen){
+      if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
+      store().setActiveModal("NONE");showMireTalk(false);showResidentTalk(undefined);closeWorldMap();
+      setFloorPanel172(undefined);setFloorStation172(undefined);setFloorPanel174(undefined);setFloorStation174(undefined);
+      setFloorPanel176(undefined);setFloorStation176(undefined);
+      setRuneScreen("open");
+    }
+  }
+  useEffect(()=>{
+    if(openRune193){store().setActiveModal("NONE");showMireTalk(false);showReturned(undefined);closeWorldMap();showBed(false);}
+  },[openRune193]);
   const forceLeshy179=!!state?.leshyStory?.mustResume&&leshyScreen!=="returned";
   const openLeshy179=forceLeshy179||leshyScreen==="open";
   useEffect(()=>{
@@ -904,6 +926,11 @@ export function MobileShell030() {
      case "elder":showMireTalk(true);break;
      case "mire":enterMire();break;
      case "ridge":enterRidge();break;
+     case "rune193":
+      if(goal.mapId==="REG_045_ROOT_RIFT")openWorldMap(goal.mapId);
+      else if(state?.runeStory?.canOpen)enterRune193();
+      else if(goal.target)showGoalTarget("button[data-goal-fixture141]",goal.target);
+      break;
      case "leshy179":
       if(goal.mapId==="REG_045_SHATTERED_IDOL_SHRINE")openWorldMap(goal.mapId);
       else if(state?.leshyStory?.canOpen)enterLeshy179();
@@ -1003,11 +1030,12 @@ export function MobileShell030() {
       const legacyMire=place.name==="Гнилая топь" && state.mire?.stage==="prepare";
       const frontier=Boolean(place.lock);
       const graveChapter=art.id==="REG_045_ABANDONED_GRAVEYARD"&&!!state.graveStory?.canOpen;
+      const runeChapter=art.id==="REG_045_ROOT_RIFT"&&goal?.kind==="rune193"&&goal.mapId===art.id&&!!state.runeStory?.canOpen;
       const leshyChapter=art.id==="REG_045_SHATTERED_IDOL_SHRINE"&&goal?.kind==="leshy179"&&goal.mapId===art.id&&!!state.leshyStory?.canOpen;
       const shrineChapter=art.id==="REG_045_SHATTERED_IDOL_SHRINE"&&goal?.kind==="shrine178"&&goal.mapId===art.id&&!!state.shrineStory?.canOpen;
       const starostaChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="starosta177"&&goal.mapId===art.id&&!!state.starostaStory?.canOpen;
       const memoryChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="memory175"&&goal.mapId===art.id&&!!state.memoryStory?.canOpen;
-      const locked=place.lock?(shrineChapter||leshyChapter?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
+      const locked=place.lock?(shrineChapter||leshyChapter||runeChapter?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
         ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
@@ -1029,7 +1057,7 @@ export function MobileShell030() {
         danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:art.via,
-        storyAction:leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
+        storyAction:runeChapter?primary("open-rune193","Ключ без замка · основная история",enterRune193):leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
           :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
       });
@@ -1061,7 +1089,15 @@ export function MobileShell030() {
       locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
       storyAction:goal.kind==="leshy179"?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):primary("open-shrine178","Капище забытых имён · основная история",enterShrine178)});
   }
-  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!shrineScreen&&!leshyScreen&&!huntRegion;
+  const runeRouteArt=world093Routes["Разлом под корнями"];
+  if(worldMapOpen&&state?.room==="izba"&&!state.edge&&state.runeStory?.canOpen&&goal?.kind==="rune193"&&goal.mapId===runeRouteArt.id&&!destinations.some(stop=>stop.id===runeRouteArt.id)){
+    destinations.push({id:runeRouteArt.id,title:runeRouteArt.label,label:runeRouteArt.label,
+      point:{x:runeRouteArt.x,y:runeRouteArt.y,object:runeRouteArt.art},image:runeRouteArt.cardArt,
+      goal:true,side:false,via:runeRouteArt.via,intro:"След поверки ведёт к Разлому.",
+      locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
+      storyAction:primary("open-rune193","Ключ без замка · основная история",enterRune193)});
+  }
+  const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!shrineScreen&&!leshyScreen&&!runeScreen&&!huntRegion;
   const resident=atResidents?state.residents124?.find(row=>row.id===residentTalk):undefined;
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
@@ -1113,6 +1149,8 @@ export function MobileShell030() {
   if(state?.presets?.length)return withMap(<HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
+  if(openRune193)return withMap(<Suspense fallback={<p role="status">Сверяем записи в Разломе…</p>}><GraveyardEntry173 key={"rune193:"+player.id} chapter="rune" token={token}
+    onClose={leaveRune193} forced={forceRune193} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openLeshy179)return withMap(<Suspense fallback={<p role="status">Сверяем следы хозяина леса…</p>}><GraveyardEntry173 key={"leshy179:"+player.id} chapter="leshy" token={token}
     onClose={leaveLeshy179} forced={forceLeshy179} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
   if(openShrine178)return withMap(<Suspense fallback={<p role="status">Сверяем записи у Капища…</p>}><GraveyardEntry173 key={"shrine178:"+player.id} chapter="shrine" token={token}
@@ -1165,6 +1203,7 @@ export function MobileShell030() {
       greet={atResidents?(id,node)=>{
         if(busy)return;
         residentOpener.current=node;fail("");
+        if(id==="elder"&&goal?.kind==="rune193"&&goal.mapId==="shelter"&&state?.runeStory?.canOpen){enterRune193();return;}
         if(id==="elder"&&goal?.kind==="leshy179"&&goal.mapId==="shelter"&&state?.leshyStory?.canOpen){enterLeshy179();return;}
         if(id==="elder"&&goal?.kind==="shrine178"&&goal.mapId==="shelter"&&state?.shrineStory?.canOpen){enterShrine178();return;}
         if(id==="elder"&&goal?.kind==="starosta177"&&goal.mapId==="shelter"&&state?.starostaStory?.canOpen){enterStarosta177();return;}
@@ -1176,7 +1215,7 @@ export function MobileShell030() {
         if(id==="elder"&&state.mire&&state.mire.stage!=="goal")showMireTalk(true);
         else openResident(id);
       }:undefined}
-      campaignElder171={goal?.kind==="elder"||goal?.kind==="leshy179"&&goal.target==="elder"||goal?.kind==="shrine178"&&goal.target==="elder"||goal?.kind==="starosta177"&&goal.target==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"||goal?.kind==="floor176"&&goal.target==="elder"}
+      campaignElder171={goal?.kind==="rune193"&&goal.target==="elder"||goal?.kind==="elder"||goal?.kind==="leshy179"&&goal.target==="elder"||goal?.kind==="shrine178"&&goal.target==="elder"||goal?.kind==="starosta177"&&goal.target==="elder"||goal?.kind==="memory175"&&goal.target==="elder"||goal?.kind==="grave173"&&goal.mapId==="shelter"||goal?.kind==="floor172"&&goal.target==="elder"||goal?.kind==="floor174"&&goal.target==="elder"||goal?.kind==="floor176"&&goal.target==="elder"}
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}

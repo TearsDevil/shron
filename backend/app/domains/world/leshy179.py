@@ -79,8 +79,8 @@ def location(s):
     return (active_scene(s) or {}).get("location","izba")
 
 def competing_away(raw):
-    from app.domains.world import grave173, hunt087, memory175, mire063, ridge067
-    return bool((raw or {}).get("edge") or any(d.away(raw) for d in (grave173,hunt087,memory175,mire063,ridge067,starosta177,shrine178)))
+    from app.domains.world import grave173, hunt087, memory175, mire063, ridge067,rune193
+    return bool((raw or {}).get("edge") or any(d.away(raw) for d in (grave173,hunt087,memory175,mire063,ridge067,starosta177,shrine178,rune193)))
 
 def entry(raw):
     raw=raw or {}

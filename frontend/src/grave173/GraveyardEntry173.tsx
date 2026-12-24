@@ -50,7 +50,7 @@ const memoryRooms={
  field:{name:"Каменная межа",art:"/assets/042/bg_night_thicket.webp"}
 } as const;
 
-type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string;chapter?:"graveyard"|"memory"|"starosta"|"shrine"|"leshy"};
+type Props={token:string;onClose:()=>void;forced:boolean;heroPreset?:string;chapter?:"graveyard"|"memory"|"starosta"|"shrine"|"leshy"|"rune"};
 
 // A saved exact neutral/reference appearance is not an animated fitted
 // wardrobe. The existing detailed equipment panel remains authoritative.
@@ -79,14 +79,15 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const starosta=chapter==="starosta";
  const shrine=chapter==="shrine";
  const leshy=chapter==="leshy";
+ const rune=chapter==="rune";
  const shrineArea=shrine||leshy;
- const inquiry=memory||starosta||shrineArea;
- const endpoint=leshy?"/v179/leshy":shrine?"/v178/shrine":starosta?"/v177/starosta":memory?"/v175/memory":"/v173/graveyard";
- const chapterTitle=leshy?"Леший-Костолом":shrine?"Капище забытых имён":starosta?"Тот, кто запер двери":memory?"Чужая память":"Железо погоста";
- const field=shrineArea?"Капище":starosta?"Каменная межа · старый тракт":inquiry?memoryRooms.field.name:"Заброшенный погост";
- const background=shrineArea?"/assets/042/bg_ancient_sanctum.webp":inquiry?memoryRooms.field.art:"/assets/042/bg_burnt_graveyard.webp";
- const areaArt=shrineArea?"/assets/0510/idol.jpg":inquiry?"/assets/102-private/map/04_stone_boundary.webp":"/assets/102-private/map/02_abandoned_graveyard.webp";
- const chapterKey=leshy?"leshy179":shrine?"shrine178":starosta?"starosta177":memory?"memory175":"grave173";
+ const inquiry=memory||starosta||shrineArea||rune;
+ const endpoint=rune?"/v193/rune":leshy?"/v179/leshy":shrine?"/v178/shrine":starosta?"/v177/starosta":memory?"/v175/memory":"/v173/graveyard";
+ const chapterTitle=rune?"Ключ без замка":leshy?"Леший-Костолом":shrine?"Капище забытых имён":starosta?"Тот, кто запер двери":memory?"Чужая память":"Железо погоста";
+ const field=rune?"Разлом под корнями":shrineArea?"Капище":starosta?"Каменная межа · старый тракт":inquiry?memoryRooms.field.name:"Заброшенный погост";
+ const background=rune?"/assets/042/bg_night_thicket.webp":shrineArea?"/assets/042/bg_ancient_sanctum.webp":inquiry?memoryRooms.field.art:"/assets/042/bg_burnt_graveyard.webp";
+ const areaArt=rune?"/assets/0510/rift.jpg":shrineArea?"/assets/0510/idol.jpg":inquiry?"/assets/102-private/map/04_stone_boundary.webp":"/assets/102-private/map/02_abandoned_graveyard.webp";
+ const chapterKey=rune?"rune193":leshy?"leshy179":shrine?"shrine178":starosta?"starosta177":memory?"memory175":"grave173";
  const [state,set]=useState<Grave173>(),[busy,wait]=useState(false),[error,setError]=useState("");
  const coopBusy=useCoop157(s=>isCoopOpen157(s.session)||s.visible);
  const modal=useGameStore(s=>s.activeModal);
@@ -305,7 +306,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  }
  if(!state)return <main className="grave173 grave173-loading" aria-label={chapterTitle}><p role={error?"alert":"status"}>{error||(leshy?"Сверяем следы хозяина леса…":shrine?"Сверяем записи у Капища…":starosta?"Сверяем следы старосты…":memory?"Сверяем записи о памяти…":"Сверяем записи у погоста…")}</p>{error&&<button onClick={()=>void refresh()}>Сверить с сервером</button>}{!forced&&<button onClick={onClose}>В избу</button>}</main>;
  const choiceButtons=(mismatch?[]:state.choices??[]).filter(c=>c.id!=="home").map(c=><button type="button" key={c.id}
-  className="grave173-choice" data-grave173-action={c.id} data-memory175-action={memory?c.id:undefined} data-starosta177-action={starosta?c.id:undefined} data-shrine178-action={shrine?c.id:undefined} data-leshy179-action={leshy?c.id:undefined} data-danger173={!!c.warning||undefined} disabled={blocked||c.enabled===false}
+  className="grave173-choice" data-grave173-action={c.id} data-rune193-action={rune?c.id:undefined} data-memory175-action={memory?c.id:undefined} data-starosta177-action={starosta?c.id:undefined} data-shrine178-action={shrine?c.id:undefined} data-leshy179-action={leshy?c.id:undefined} data-danger173={!!c.warning||undefined} disabled={blocked||c.enabled===false}
   onClick={()=>void send(c.id)}>
    <ArtTrailIcon name={travelVerb(c.id,c.label)}/><span><b>{c.label}</b>{c.note&&<small>{c.note}</small>}{c.warning&&<small className="grave173-warning">{c.warning}</small>}</span>
    {c.cost!=null&&c.cost>0&&<small className="grave173-cost">{c.cost} сил</small>}
@@ -316,9 +317,9 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
  const clues=state.clues??[];
  const shrineSites=shrine?state.sites??[]:[];
  const sitesVisited=shrineSites.filter(site=>site.visited).length;
- return <main className="grave173 story-travel094" data-art095="trail" data-chapter094="trail" data-grave173-step={state.step} data-memory175-step={memory?state.step:undefined} data-starosta177-step={starosta?state.step:undefined} data-shrine178-step={shrine?state.step:undefined} data-leshy179-step={leshy?state.step:undefined} data-memory175-room={memory?(current??location):undefined} data-starosta177-room={starosta?(current??location):undefined} data-shrine178-room={shrine?(current??location):undefined} data-leshy179-room={leshy?(current??location):undefined} data-combat={false} aria-label={chapterTitle} aria-busy={busy}>
-  <img className="grave173-background" src={contentAsset147(shrineArt??here?.art??(state.away?background:"/assets/052/day.jpg"))} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
-  <StoryScene095 region={state.away&&(starosta||shrineArea)?field:here?.name??(state.away?"Погост":"Изба")} title={mismatch?"Путь продолжается":state.title}
+ return <main className="grave173 story-travel094" data-art095="trail" data-chapter094="trail" data-grave173-step={state.step} data-rune193-step={rune?state.step:undefined} data-memory175-step={memory?state.step:undefined} data-starosta177-step={starosta?state.step:undefined} data-shrine178-step={shrine?state.step:undefined} data-leshy179-step={leshy?state.step:undefined} data-memory175-room={memory?(current??location):undefined} data-starosta177-room={starosta?(current??location):undefined} data-shrine178-room={shrine?(current??location):undefined} data-leshy179-room={leshy?(current??location):undefined} data-combat={false} aria-label={chapterTitle} aria-busy={busy}>
+  <img className="grave173-background" src={contentAsset147((rune&&state.away?background:undefined)??shrineArt??here?.art??(state.away?background:"/assets/052/day.jpg"))} alt="" decoding="async" onError={e=>{if(shrineArt&&e.currentTarget.getAttribute("src")!==contentAsset147(background))e.currentTarget.src=contentAsset147(background);}}/>
+  <StoryScene095 region={state.away&&(starosta||shrineArea||rune)?field:here?.name??(state.away?"Погост":"Изба")} title={mismatch?"Путь продолжается":state.title}
    description={mismatch?"Продолжи расследование: "+memoryRooms[location!].name+". Спустись или поднимись обычным путём к следующей золотой цели.":state.text}
    scene={inquiry&&!mismatch&&location==="izba"&&!(shrineArea?["depart","complete","paused"]:starosta?["s08","complete"]:["s07","complete"]).includes(state.step)?<img className="memory175-elder" alt="Борислав" src={contentAsset147("/assets/0.3.0/portraits/portrait_elder_borislav.png")} decoding="async"/>:sceneProp?<img className="memory175-elder memory175-room-prop" alt={sceneProp.alt} src={contentAsset147(sceneProp.src)} decoding="async"/>:shrine&&state.step==="hub"&&shrineSites.length>0?<span className="shrine178-site-meter" data-shrine178-site-progress aria-label={"Осмотрено участков "+sitesVisited+" из "+shrineSites.length}>Осмотрено {sitesVisited}/{shrineSites.length}</span>:undefined}
    note={!state.decisionResult163&&!state.outcome?state.note??state.blocked:undefined} vitals={state.vitals} campaign={state.campaign171}

@@ -69,7 +69,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                    "Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна.")
     elif stage=="paused":
         title="У очага";text="Расследование можно продолжить с отмеченного места. Улики и принятые решения сохранены."
-        objective="Соберись и вернись к корневой арке." if ch.KEY=="leshy179" else "Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
+        objective="Соберись и вернись к корневой арке." if ch.KEY=="leshy179" else "Соберись и вернись в Разлом под корнями." if ch.KEY=="rune193" else "Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
     elif stage=="battle":
         title="Испытание бурелома" if ch.KEY=="leshy179" else "У каменного стража";text=scene.get("text","")
         objective="Читай движения хозяина леса, выбирай подходящую тактику." if ch.KEY=="leshy179" else "Следи за стойкой Межевого сторожа."
@@ -83,6 +83,8 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                 text="Улики и принятые решения сохранены. Доберись до указанного места, чтобы узнать больше."
             else:
                 text+=ch.scene_context(char,scene)
+                if ch.KEY=="rune193" and stage=="route":
+                    text+=" "+ch.key_status(s,items)
         objective=scene.get("objective","Продолжить расследование.")
     result=dict(revision=s.get("revision",0),away=bool(s.get("away")),step=stage,title=title,text=text,
                 objective=objective,choices=ch.choices(char,s,items,draining=draining),
@@ -99,7 +101,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
         if ch.KEY=="shrine178" and (s.get("away") or any(site["flag"] in s.get("flags",()) for site in data.get("sites",()))):
             result["sites"]=[{"id":site["id"],"title":site["title"],"visited":site["flag"] in s.get("flags",())} for site in data.get("sites",())]
     result["campaign171"]=campaign171.project(projected_raw,
-        {"done":True,({"leshy179":"leshyStory","shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
+        {"done":True,({"rune193":"runeStory","leshy179":"leshyStory","shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
     if ch.KEY=="leshy179" and stage=="challenge":
@@ -352,8 +354,8 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
 async def chapter_command(body,user_id,db,*,chapter=ch):
     ch=chapter
     alternate=ch.KEY!="grave173"
-    from app.domains.world import grave173,memory175,starosta177,shrine178,leshy179
-    others=tuple(d for d in (grave173,memory175,starosta177,shrine178,leshy179) if d.KEY!=ch.KEY)
+    from app.domains.world import grave173,memory175,starosta177,shrine178,leshy179,rune193
+    others=tuple(d for d in (grave173,memory175,starosta177,shrine178,leshy179,rune193) if d.KEY!=ch.KEY)
     if ch.KEY=="leshy179":
         # Settle an expired reservation before taking native hut/character locks.
         # The cooperative adapter uses those same locks to resolve both heroes.
