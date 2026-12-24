@@ -114,7 +114,8 @@ def ridge_render_kit(char, items, state, tracked_weapon, *, bell_model=False, vi
     shield = next((piece for piece in armor if piece["code"] == "bark_buckler"
                    and piece["slot"] == "OFF_HAND"), None)
     from app.domains.world.visual182 import rare_overlay_armor187
-    result = {"weapon": weapon, "armor": rare_overlay_armor187(armor, items), "shield": shield}
+    from app.domains.world.visual189 import project_prop189
+    result = {"weapon": project_prop189(weapon, items, "MAIN_HAND", require_name=True), "armor": rare_overlay_armor187(armor, items), "shield": project_prop189(shield, items, "OFF_HAND", require_name=True)}
     if visual_accessories:
         result["visualAccessories"] = visual_accessories179d(items)
     return result

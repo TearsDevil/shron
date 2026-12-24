@@ -148,7 +148,9 @@ def leshy_render_kit179d(actor, visual_items=()):
         return None
     shown = gear_062.show(actor["gearKit"], snapshot, boss166=True)
     from app.domains.world.visual182 import rare_overlay_armor187
-    return {key: shown[key] for key in ("weapon", "shield")} | {
+    from app.domains.world.visual189 import project_prop189
+    return {"weapon": project_prop189(shown["weapon"], visual_items, "MAIN_HAND", require_name=True),
+            "shield": project_prop189(shown["shield"], visual_items, "OFF_HAND", require_name=True)} | {
         "armor": rare_overlay_armor187(shown["armor"], visual_items),
         "visualAccessories": visual_accessories179d(visual_items)
     }

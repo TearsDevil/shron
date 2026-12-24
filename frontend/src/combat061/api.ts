@@ -1,7 +1,7 @@
 export type Pose="idle"|"warning"|"attack"|"hurt"|"defend"|"defeated";
 export type ActionId="start"|"attack"|"heavy"|"guard"|"dodge"|"tonic"|"retreat"|"use";
 export type Action={id:ActionId;label:string;cost:number;enabled:boolean;reason?:string};
-export type Gear={code:string;name:string;condition?:number|null};
+export type Gear={code:string;name:string;condition?:number|null;visualVariant189?:string};
 export type Supply={id:string;code:string;name:string;quantity:number;selected:number;effect?:"heal"|"stamina"|"antidote";enabled:boolean;reason?:string};
 export type EnemyArtId="deaf_bellringer"|"gatekeeper"|"bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter";
 export type EnemyProfile={id:"pressure"|"bulwark"|Exclude<EnemyArtId,"gatekeeper"|"deaf_bellringer">;label:string;note:string;name?:string;ordinary?:boolean};
