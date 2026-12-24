@@ -2,7 +2,7 @@ name: Shelter checks
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, feature/180-faces-survivors, feature/181-visible-equipment, feature/182-world-hero, feature/184-guardsman-fisherman, feature/186-nine-warriors]
+    branches: [main, feature/180-faces-survivors, feature/181-visible-equipment, feature/182-world-hero, feature/184-guardsman-fisherman, feature/186-nine-warriors, feature/187-wolf-and-raven]
     paths: ['backend/**', 'frontend/**', 'game_data/**', 'qa/*.mjs','qa/*.py']
   push:
     branches: [feature/0.4.4-living-shelter]
