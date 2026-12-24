@@ -144,7 +144,11 @@ try{
    await main.locator('[data-story095-tool="clues"]').click();
    const clues=page.getByRole("dialog",{name:"Собранные улики"});await clues.waitFor();assert.ok(await clues.locator("[data-grave173-clue]").count()>=5);
    await capture("06-clues");await clues.getByRole("button",{name:"Закрыть сведения"}).click();
-   assert.ok((await stage("fight_guard").innerText()).includes("искр"));await capture("07-warning");
+   const preFight=await stage("fight_guard").innerText();
+   assert.ok(!/искр|опасност|риск|вероятност|наград/i.test(preFight),"pre-choice outcome hint: "+preFight);
+   assert.equal(await stage("fight_guard").getAttribute("data-danger173"),null);
+   assert.ok(!(await read()).choices.find(c=>c.id==="fight_guard")?.warning);
+   await capture("07-neutral-choice");
    await perform("fight_guard");
    await page.locator(".battle098").waitFor();assert.equal((await read()).battle.enemy.id,"boundary_guard");assert.equal((await read()).battle.enemy.maxHp,54);
    const expected=[ward??"amber_ward_talisman","forest_snare","rawhide_satchel","ridge_wind_cloak","smith_hammer"].sort();
