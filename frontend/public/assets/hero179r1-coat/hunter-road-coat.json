@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "model": "hunter",
+  "preset": "preset_m_hunter_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "a76801078bb285b0eab6b0231a08aab66198d9bd730979da3107ac94359a15bd",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "hunter-road-coat.webp",
+    "width": 512,
+    "height": 448,
+    "sha256": "5f2491a2f1d6e5173521963b92c27b4503366d5edf0ac3dfa5fbf8515ddaa452"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        403,
+        574
+      ],
+      "z": 22,
+      "origin": [
+        266,
+        273
+      ],
+      "rect": [
+        5,
+        5,
+        247,
+        317
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "hem_near",
+      "pivot": [
+        330,
+        579
+      ],
+      "z": 30,
+      "origin": [
+        268,
+        590
+      ],
+      "rect": [
+        261,
+        5,
+        146,
+        101
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "hem_far",
+      "pivot": [
+        460,
+        579
+      ],
+      "z": 29,
+      "origin": [
+        394,
+        590
+      ],
+      "rect": [
+        5,
+        331,
+        122,
+        97
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        403,
+        574
+      ],
+      "z": 30,
+      "origin": [
+        270,
+        528
+      ],
+      "rect": [
+        136,
+        331,
+        246,
+        89
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

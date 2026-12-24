@@ -40,7 +40,7 @@ export function AtlasCell({cell,defer=false}:{cell:number;defer?:boolean}){
     onError={e=>{e.currentTarget.hidden=true}}/></span>;
 }
 export function itemName(code:string,name?:string){
-  return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||({"160_grip_club":"Дубина с плотным хватом","160_hunter_buckler":"Щиток костяного зацепа","160_wolf_coat":"Куртка волчьей тропы","160_raven_boots":"Сапоги обходчика колоколов","160_bark_ward":"Берестяной знак очага","160_frost_ward":"Оберег последней оттепели"} as Record<string,string>)[code]||(/[а-яё]/i.test(code)?code:"Находка");
+  return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||({"160_grip_club":"Дубина с плотным хватом","160_hunter_buckler":"Щиток костяного зацепа","160_road_coat":"Дорожный кожаный поддоспешник","160_firm_lapti":"Двойные ходовые лапти","160_wolf_coat":"Куртка волчьей тропы","160_raven_boots":"Сапоги обходчика колоколов","160_bark_ward":"Берестяной знак очага","160_frost_ward":"Оберег последней оттепели"} as Record<string,string>)[code]||(/[а-яё]/i.test(code)?code:"Находка");
 }
 // Only individually accepted variant artwork, never overwrite a canonical template.
 const variantArt161:Readonly<Record<string,string>> = {
@@ -49,6 +49,7 @@ const variantArt161:Readonly<Record<string,string>> = {
   "160_road_coat":"/assets/161-items/160_road_coat.webp",
   "160_wolf_coat":"/assets/161-items/160_wolf_coat.webp",
   "160_raven_boots":"/assets/187-items/160_raven_boots.webp",
+  "160_firm_lapti":"/assets/190-items/160_firm_lapti.webp",
   "bark_sign":"/assets/188-items/bark_sign.webp",
   "160_bark_ward":"/assets/188-items/160_bark_ward.webp",
   "160_frost_ward":"/assets/188-items/160_frost_ward.webp",

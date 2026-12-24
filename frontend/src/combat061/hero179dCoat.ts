@@ -1,8 +1,8 @@
 import type {Part179d,Rig179d,RigModel179d,Transform179d} from "./hero179dModel.ts";
 import {rotate179d} from "./hero179dModel.ts";
-export const coatNames179d={hide_coat:"Куртка ходока","160_wolf_coat":"Куртка волчьей тропы"} as const;
+export const coatNames179d={hide_coat:"Куртка ходока","160_wolf_coat":"Куртка волчьей тропы","160_road_coat":"Дорожный кожаный поддоспешник"} as const;
 export type CoatCode179d=keyof typeof coatNames179d;
-export const coatFilename179d=(model:RigModel179d,item:CoatCode179d)=>model+(item==="hide_coat"?"-coat":"-wolf-coat");
+export const coatFilename179d=(model:RigModel179d,item:CoatCode179d)=>model+(item==="hide_coat"?"-coat":item==="160_road_coat"?"-road-coat":"-wolf-coat");
 export type Coat179d={version:1;model:RigModel179d;preset:string;item:CoatCode179d;baseAtlasSha256:string;sourceSize:[832,1248];atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];suppress:string[]};
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const number=(x:unknown,lo:number,hi:number):x is number=>typeof x==="number"&&Number.isFinite(x)&&x>=lo&&x<=hi;
@@ -18,7 +18,10 @@ export function normalizeCoat179d(raw:unknown,base:Rig179d,item:CoatCode179d="hi
   typeof raw.atlas.sha256!=="string"||!/^[a-f0-9]{64}$/i.test(raw.atlas.sha256)||
   !Array.isArray(raw.parts)||raw.parts.length<4||raw.parts.length>30||!Array.isArray(raw.suppress)||raw.suppress.length>24)return null;
  // Require a complete body garment, not a belt-only/unknown source.
- if(!raw.suppress.includes("torso")||!raw.parts.some(p=>object(p)&&p.id==="coat_torso"))return null;
+ if(!raw.parts.some(p=>object(p)&&p.id==="coat_torso"&&p.parent==="torso"))return null;
+ // Road leather is a sleeveless layer, not a reconstruction of the body.
+ // Retain every original body/limb pixel beneath the fitted panels.
+ if(item==="160_road_coat"?raw.suppress.length!==0:!raw.suppress.includes("torso"))return null;
  const ids=new Set(base.parts.map(p=>p.id)),seen=new Set<string>(),parts:Part179d[]=[];
  for(const p of raw.parts){
   if(!object(p)||typeof p.id!=="string"||!/^coat_[a-z0-9_]{1,40}$/.test(p.id)||ids.has(p.id)||seen.has(p.id)||
@@ -26,6 +29,8 @@ export function normalizeCoat179d(raw:unknown,base:Rig179d,item:CoatCode179d="hi
    !Array.isArray(p.rect)||p.rect.length!==4||!p.rect.every(r=>integer(r,0,2048)))return null;
   const [x,y,w,h]=p.rect;if(w<1||h<1||x+w>raw.atlas.width||y+h>raw.atlas.height)return null;
   if(parts.some(c=>{const [cx,cy,cw,ch]=c.rect;return x<cx+cw&&cx<x+w&&y<cy+ch&&cy<y+h;}))return null;
+  if(item==="160_road_coat"&&(!/^(torso|hem_(near|far)|skirt_(near|far|front))$/.test(p.parent)||
+   !/^coat_(torso|waist_band|hem_(near|far|front))$/.test(p.id)))return null;
   const parent=base.parts.find(b=>b.id===p.parent)!;
   if(Math.hypot(p.pivot[0]-parent.pivot[0],p.pivot[1]-parent.pivot[1])>480)return null;
   parts.push({...p,contactHull:undefined} as Part179d);seen.add(p.id);

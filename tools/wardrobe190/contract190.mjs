@@ -1,4 +1,4 @@
-/** Offline fit contract. Candidate IDs stay absent from runtime selectors.
+/** Offline fit contract. Exact fitted IDs are checked in runtime selectors.
  * Reuses existing exact rig, coat, footwear and motion validators.
  */
 import assert from 'node:assert/strict';
@@ -21,26 +21,14 @@ const specs={
 const json=p=>JSON.parse(readFileSync(p,'utf8'));
 const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 function rig(model){const base=normalizeRig179d(json(join(assets,'hero179d',model+'.json')),model);assert(base);assert.equal(sha(join(assets,'hero179d',base.atlas.src)),base.atlas.sha256);return base;}
-// Adapt only the *offline validator's* exact pending identifier to the existing
-// validator's accepted canonical name. No changes to the manifest on disk,
-// runtime allowlist, actual artwork, item projection, or published assets.
+// Production parser validates exact new manifests and new item ids.
 function validate(raw,base,id){
  const spec=specs[id];assert(spec);assert(raw&&raw.item===id,'wrong exact variant ID');
  assert.equal(raw.atlas?.src,spec.file(base.model)+'.webp','wrong exact filename');
- const clone=structuredClone(raw);clone.item=spec.base;
- clone.atlas.src=id==='160_road_coat'?coatFilename179d(base.model,'hide_coat')+'.webp':base.model+'-bast_lapti.webp';
- const fit=id==='160_road_coat'?normalizeCoat179d(clone,base,'hide_coat'):normalizeShoe179d(clone,base,'bast_lapti');
- assert(fit,'existing fitted parser rejected structure');
- if(id==='160_road_coat'){
-  assert(fit.parts.some(p=>p.id==='coat_torso'&&p.parent==='torso'),'complete torso bound to torso required');
-  // Sleeveless road garment must not suppress existing sleeves, arm bones,
-  // cuffs/elbows, or their underlayers. Allow shoulder edges, body and hems.
-  const bodyOnly=/^(torso|shoulder_[a-z_]+|waist_[a-z_]+|belt|hem_[a-z_]+|skirt_[a-z_]+)$/;
-  assert(fit.suppress.every(p=>bodyOnly.test(p)),'road vest may not cut base sleeves/limbs');
-  const parent=/^(torso|pelvis|shoulder_[a-z_]+|waist_[a-z_]+|hem_[a-z_]+|skirt_[a-z_]+|arm_(near|far)_upper)$/;
-  assert(fit.parts.every(p=>parent.test(p.parent)&&!/^coat_(arm_|sleeve_|elbow_|cuff_|bracer_|upper_)/.test(p.id)),'road vest includes sleeve or invalid parent');
- }
- return {...fit,item:id,atlas:{...fit.atlas,src:raw.atlas.src}};
+ const fit=id==='160_road_coat'?normalizeCoat179d(raw,base,id):normalizeShoe179d(raw,base,id);
+ assert(fit,'exact fitted parser rejected structure');
+ if(id==='160_road_coat')assert.equal(fit.suppress.length,0,'road vest may not cut base anatomy');
+ return fit;
 }
 function geometry(coat,shoe,base){
  assert(!coat.suppress.some(id=>shoe.suppress.includes(id)),'overlapping suppressions');
@@ -53,16 +41,16 @@ function geometry(coat,shoe,base){
  }return samples;
 }
 function anchorReport(){return {sourceSize:[832,1248],donors:['hunter','leatherworker'],rigs:models.map(model=>{const b=rig(model);return {model,preset:b.preset,baseAtlasSha256:b.atlas.sha256,ground:b.ground,soles:rigSoles179d(b),parts:b.parts.map(({id,parent,pivot,origin,scale,rect,z})=>({id,parent,pivot,origin,scale,rect,z}))};})};}
-function verifyCanonicalAndDormant(){
+function verifyCanonicalAndExact(){
  const data=json(join(root,'game_data/equipment160.json')).items;let checks=0;
  for(const model of models)for(const [id,s] of Object.entries(specs)){
   const item=data.find(x=>x.id===id);assert.deepEqual([item.base,item.name,item.rarity],[s.base,s.name,s.rarity]);
-  assert(!rigItem179d(model,id),'pending art unexpectedly enabled');
+  assert(rigItem179d(model,id),'exact new rig unavailable');
   const row={id,template_code:s.base,name:s.name,category:'ARMOR',quantity:1,durability:50,max_durability:60,equipped_slot:null,genetics:{equipment160:id,custom_name:s.name},equipment160:{id,rarity:s.rarity}};
-  assert.equal(wardrobePreviewSlot179e(row,s.slot,model),undefined,'pending art preview must stay unsupported');
-  assert.deepEqual(wardrobeKit179e([{...row,equipped_slot:s.slot}]).armor,[],'pending visual must remain existing fallback');
-  assert.equal(equippedCoatCode179d([{code:id,name:s.name,slot:s.slot,condition:50}]),undefined);
-  assert.equal(equippedShoes179d([{code:id,name:s.name,slot:s.slot,condition:50}]),undefined);
+  assert.equal(wardrobePreviewSlot179e(row,s.slot,model),s.slot);
+  assert.equal(wardrobeKit179e([{...row,equipped_slot:s.slot}]).armor[0].code,id);
+  assert.equal(equippedCoatCode179d([{code:id,name:s.name,slot:s.slot,condition:50}]),s.slot==='BODY'?id:undefined);
+  assert.equal(equippedShoes179d([{code:id,name:s.name,slot:s.slot,condition:50}]),s.slot==='BOOTS'?id:undefined);
   // Current canonical source still works even while new garment stays dormant.
   const old={...row,name:id==='160_road_coat'?'Куртка ходока':'Крепкие онучи и лапти',genetics:{},equipment160:undefined};
   assert.equal(wardrobePreviewSlot179e(old,s.slot,model),s.slot);
@@ -85,9 +73,9 @@ function stage(dir){
  assert.deepEqual(readdirSync(dir).sort(),[...Object.keys(specs),'160_firm_lapti-icon.webp'].sort());
  for(const [id,names] of Object.entries(expected))files(join(dir,id),names);
  assert(lstatSync(join(dir,'160_firm_lapti-icon.webp')).isFile()&&!lstatSync(join(dir,'160_firm_lapti-icon.webp')).isSymbolicLink());
- const report={exactRigFits:0,geometrySamples:0,visibleSoles:0,assets:[],artisticAcceptance:false,runtimeEnabled:false};
+ const report={exactRigFits:0,geometrySamples:0,visibleSoles:0,assets:[],artisticAcceptance:false,runtimeEnabled:true};
  const seen=new Set();
- const prior=new Set(['hero179r1-coat','hero179r1-shoes'].flatMap(rel=>readdirSync(join(assets,rel)).filter(f=>f.endsWith('.webp')).map(f=>sha(join(assets,rel,f)))));
+ const prior=new Set(['hero179r1-coat','hero179r1-shoes'].flatMap(rel=>readdirSync(join(assets,rel)).filter(f=>f.endsWith('.webp')&&!/-road-coat\.webp$|-160_firm_lapti\.webp$/.test(f)).map(f=>sha(join(assets,rel,f)))));
  const unique=(row)=>{assert(!prior.has(row.sha256),'unchanged old artwork '+row.file);assert(!seen.has(row.sha256),'duplicate derivative bytes '+row.file);seen.add(row.sha256);return row;};
  for(const model of models){const b=rig(model),fits=[];
   for(const [id,s] of Object.entries(specs)){
@@ -101,15 +89,11 @@ function stage(dir){
  return report;
 }
 function selfTest(){
- const dormantChecks=verifyCanonicalAndDormant();let rejected=0,geometrySamples=0;
+ const selectorChecks=verifyCanonicalAndExact();let rejected=0,geometrySamples=0;
  // Test-only in-memory metadata graft from already published base layer
  // contracts. This is not a new artwork, preview, or staging package.
  for(const model of models){
-  const b=rig(model),coat=json(join(assets,'hero179r1-coat',model+'-coat.json')),shoe=json(join(assets,'hero179r1-shoes',model+'-bast_lapti.json'));
-  coat.item='160_road_coat';coat.atlas.src=specs[coat.item].file(model)+'.webp';
-  coat.suppress=coat.suppress.filter(id=>/^(torso|shoulder_[a-z_]+|waist_[a-z_]+|belt|hem_[a-z_]+|skirt_[a-z_]+)$/.test(id));
-  coat.parts=coat.parts.filter(p=>!/^coat_(arm_|sleeve_|elbow_|cuff_|bracer_|upper_)/.test(p.id));
-  shoe.item='160_firm_lapti';shoe.atlas.src=specs[shoe.item].file(model)+'.webp';
+  const b=rig(model),coat=json(join(assets,'hero179r1-coat',model+'-road-coat.json')),shoe=json(join(assets,'hero179r1-shoes',model+'-160_firm_lapti.json'));
   const c=validate(coat,b,coat.item),s=validate(shoe,b,shoe.item);geometrySamples+=geometry(c,s,b);
   for(const [raw,mut] of [[coat,x=>x.suppress.push('arm_near_upper')],[coat,x=>x.parts[0].parent='head'],[coat,x=>x.parts[0].id='coat_sleeve_new'],[shoe,x=>x.suppress=x.suppress.filter(k=>k!=='foot_far')],[shoe,x=>x.parts[0].parent='torso'],[shoe,x=>x.suppress.push('head')],...[coat,shoe].flatMap(a=>[[a,x=>x.model='unknown'],[a,x=>x.item='wrong'],[a,x=>x.preset='fake'],[a,x=>x.atlas.src='../fake.webp'],[a,x=>x.baseAtlasSha256='0'.repeat(64)],[a,x=>x.parts[0].rect[2]=9999],[a,x=>x.parts[0].parent='unknown'],[a,x=>x.parts[1].rect=x.parts[0].rect]])]){
     const broken=structuredClone(raw);mut(broken);assert.throws(()=>validate(broken,b,raw.item));rejected++;
@@ -120,7 +104,7 @@ function selfTest(){
  assert.equal(realIcon.sha256,'58fe58670a781cb06b074a34ae8da2374b6d1c9cf4d467486181741bc965b52a');
  assert.throws(()=>stage(join(here,'not-delivered')));
  assert.throws(()=>pixel('source',join(here,'not-delivered')));
- return {exactRigs:9,privateFitsAwaited:18,metadataFixtures:18,dormantChecks,rejectedMutations:rejected,attachmentSamplesFromExistingMetadata:geometrySamples,realRoadIcon:realIcon.sha256,missingInputRejected:true,pixelReferences:pixel('reference-test'),artisticAcceptance:false,runtimeEnabled:false};
+ return {exactRigs:9,runtimeFits:18,selectorChecks,rejectedMutations:rejected,attachmentSamples:geometrySamples,realRoadIcon:realIcon.sha256,missingInputRejected:true,pixelReferences:pixel('reference-test'),artisticAcceptance:false,runtimeEnabled:true};
 }
 const [mode,arg,...rest]=process.argv.slice(2);
 assert(rest.length===0,'unexpected arguments');

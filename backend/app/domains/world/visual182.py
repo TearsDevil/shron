@@ -25,11 +25,13 @@ GARMENTS = {
     "BOOTS": {"bast_lapti": "Крепкие онучи и лапти", "marsh_boots": "Болотные сапоги"},
 }
 
-# 187 allows only these two exact canonical equipment160 variants to use their
+# 187/190 allow these exact canonical equipment160 variants to use their
 # own fitted art. This DTO does not affect a stored item, recipe or loadout.
 RARE_GARMENTS187 = {
-    "160_wolf_coat": ("hide_coat", "Куртка волчьей тропы", "BODY"),
-    "160_raven_boots": ("marsh_boots", "Сапоги обходчика колоколов", "BOOTS"),
+    "160_wolf_coat": ("hide_coat", "Куртка волчьей тропы", "BODY", "RARE"),
+    "160_raven_boots": ("marsh_boots", "Сапоги обходчика колоколов", "BOOTS", "RARE"),
+    "160_road_coat": ("hide_coat", "Дорожный кожаный поддоспешник", "BODY", "UNCOMMON"),
+    "160_firm_lapti": ("bast_lapti", "Двойные ходовые лапти", "BOOTS", "UNCOMMON"),
 }
 
 
@@ -41,11 +43,11 @@ def rare_garment187(item):
     row = RARE_GARMENTS187.get(code) if isinstance(code, str) else None
     if row is None:
         return None
-    base, name, slot = row
+    base, name, slot, rarity = row
     meta = genetics.get("equipment160Meta")
     if (item.template_code != base or item.category != ItemCategory.ARMOR
             or _slot(item.equipped_slot) != slot or not isinstance(meta, dict)
-            or meta.get("rarity") != "RARE" or genetics.get("custom_name") != name):
+            or meta.get("rarity") != rarity or genetics.get("custom_name") != name):
         return None
     return code, name
 

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "model": "leatherworker",
+  "preset": "preset_f_leatherworker_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "5b42af5a80ff8c1e47e43cad317dece06b9a7a1fbdb472eb5b954b0fdec1efaf",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "leatherworker-road-coat.webp",
+    "width": 512,
+    "height": 432,
+    "sha256": "4966bf26f6a4d14885b5826f3fad54113d6cf140f67d03e77596ce34ecfad9b2"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        413,
+        581
+      ],
+      "z": 41,
+      "origin": [
+        300,
+        279
+      ],
+      "rect": [
+        5,
+        5,
+        217,
+        318
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "skirt_near",
+      "pivot": [
+        334,
+        598
+      ],
+      "z": 39,
+      "origin": [
+        293,
+        597
+      ],
+      "rect": [
+        231,
+        5,
+        94,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_front",
+      "parent": "skirt_front",
+      "pivot": [
+        413,
+        597
+      ],
+      "z": 41,
+      "origin": [
+        364,
+        597
+      ],
+      "rect": [
+        334,
+        5,
+        105,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        413,
+        581
+      ],
+      "z": 41,
+      "origin": [
+        293,
+        535
+      ],
+      "rect": [
+        5,
+        332,
+        231,
+        89
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "skirt_far",
+      "pivot": [
+        503,
+        599
+      ],
+      "z": 39,
+      "origin": [
+        447,
+        597
+      ],
+      "rect": [
+        245,
+        332,
+        77,
+        78
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

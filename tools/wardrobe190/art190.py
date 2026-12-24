@@ -10,7 +10,7 @@ DONORS = ('hunter', 'leatherworker')
 ITEMS = ('160_road_coat', '160_firm_lapti')
 SOURCE_FILES = {f'{item}/{model}-{role}.png': (832, 1248)
                 for item in ITEMS for model in DONORS for role in ('PREVIEW', 'OVERLAY')}
-SOURCE_FILES['160_firm_lapti/ICON.png'] = (256, 256)
+SOURCE_FILES['160_firm_lapti/ICON.png'] = (1024, 1024)
 
 
 def require(ok, message):

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "model": "herbalist",
+  "preset": "preset_f_herbalist_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "04c85f37fedfcabd2158f319d8d7dd54ac3d1bf8bc47c067334c8ffcff87b37a",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "herbalist-road-coat.webp",
+    "width": 512,
+    "height": 464,
+    "sha256": "76c3a123ce5616e71c7354215fa531790e0d53f80fb393b85cd80c75e051c4ed"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        413,
+        609
+      ],
+      "z": 41,
+      "origin": [
+        297,
+        280
+      ],
+      "rect": [
+        5,
+        5,
+        224,
+        345
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "skirt_near",
+      "pivot": [
+        335,
+        650
+      ],
+      "z": 39,
+      "origin": [
+        289,
+        625
+      ],
+      "rect": [
+        238,
+        5,
+        98,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_front",
+      "parent": "skirt_front",
+      "pivot": [
+        413,
+        650
+      ],
+      "z": 41,
+      "origin": [
+        364,
+        625
+      ],
+      "rect": [
+        345,
+        5,
+        107,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        413,
+        609
+      ],
+      "z": 41,
+      "origin": [
+        289,
+        563
+      ],
+      "rect": [
+        5,
+        359,
+        238,
+        89
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "skirt_far",
+      "pivot": [
+        508,
+        649
+      ],
+      "z": 39,
+      "origin": [
+        449,
+        625
+      ],
+      "rect": [
+        252,
+        359,
+        78,
+        77
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}
