@@ -75,6 +75,7 @@ jobs:
         run: |
           python qa/release_contract085.py
           node --experimental-strip-types qa/hero186_ridge_contract.mjs
+          node --experimental-strip-types qa/hero186_stage_contract.mjs
           node --experimental-strip-types qa/hero179r1_contact.mjs
       - name: Signed old-save and visual projection
         run: |
@@ -85,16 +86,25 @@ jobs:
         run: |
           (cd frontend && npm ci && npx tsc --noEmit && npm run build)
           npm install --no-save playwright-core
-          python -m uvicorn ux179_app:app --host 127.0.0.1 --port 58482 >"$RUNNER_TEMP/186.log" 2>&1 &
+          export SHRON_COOP157_CLOCK="$RUNNER_TEMP/186-clock"
+          python -m uvicorn hero186_r2_app:app --host 127.0.0.1 --port 58482 >"$RUNNER_TEMP/186.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:58482/ready
           export CHROME="$(command -v google-chrome)" SHRON_UI096_PORT=58482
           SHRON_RECORD_173="$RUNNER_TEMP/186-grave" node qa/hero186_grave.browser.mjs
+          SHRON_RECORD_186_R2="$RUNNER_TEMP/186-stage" node qa/hero186_stage.browser.mjs
+          SHRON_RECORD_186_HUNT="$RUNNER_TEMP/186-hunt" node qa/hero186_hunt.browser.mjs
+          SHRON_RECORD_143="$RUNNER_TEMP/186-tutorial" node qa/first143.browser.mjs
+          SHRON_COOP157_SCREENSHOTS="$RUNNER_TEMP/186-duo" node qa/hero186_duo.browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nine-warriors-186-mobile
           path: |
             ${{ runner.temp }}/186-grave
+            ${{ runner.temp }}/186-stage
+            ${{ runner.temp }}/186-hunt
+            ${{ runner.temp }}/186-tutorial
+            ${{ runner.temp }}/186-duo
             ${{ runner.temp }}/186.log

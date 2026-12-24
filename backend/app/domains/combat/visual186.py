@@ -5,7 +5,7 @@ from app.domains.world.visual182 import world_kit182
 from app.models.game import ItemCategory
 
 
-def combat_kit186(char, items, recorded_id, condition):
+def combat_kit186(char, items, recorded_id, condition, *, percent=False):
     """Exact accepted rig and fitted physical equipment.
 
     The tracked native weapon must remain uniquely identifiable. Do not
@@ -28,7 +28,7 @@ def combat_kit186(char, items, recorded_id, condition):
             return None
         if type(condition) not in (int, float) or not isfinite(condition):
             return None
-        kit["weapon"] = {"code": row.template_code, "condition": min(100 * max(0, int(condition)) // max(1, row.max_durability), gear_062.condition(row))}
+        kit["weapon"] = {"code": row.template_code, "condition": min(max(0, int(condition)) if percent else 100 * max(0, int(condition)) // max(1, row.max_durability), gear_062.condition(row))}
     elif actual or (condition or 0) > 0:
         return None
     # Hand tools belong to peaceful contexts only.

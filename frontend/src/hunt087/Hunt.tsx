@@ -160,7 +160,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   return <main className="hunt087" data-hunt087="active" aria-label="Охота" aria-busy={busy}>
    <Battle098 backdrop={<div className="hunt098-world">
     {mireStage&&<Stage fullScene enemy={enemyArt} pose={battle.enemy.pose??"idle"} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
-      hero={identity} livingHero={live117Eligible(identity,battle)} livingLook={outfit118(identity,battle)} livingCue={move?.cue} result={finishing} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
+      hero={identity} heroKit={battle.heroKit186} death={state.lifeOutcome153?.severity==="death"} livingHero={live117Eligible(identity,battle)} livingLook={outfit118(identity,battle)} livingCue={move?.cue} result={finishing} heroPose={heroPose(battle.status,move?.action,undefined,move?.event)} heroAction={move?.action}
       reactionId={move?.event?.id} heroDamaged={move?.event?.type==="damage"} heroHealed={move?.event?.type==="heal"} active={!finishing}/>}
     {region==="ridge"&&<><RidgeTerrain step="battle" enemy={state.enemyId?{...battle.enemy,id:state.enemyId}:undefined}
        wolfCue={wolfCue?.revision===state.revision?wolfCue:undefined} wolfFallen={battle.enemy.hp===0}/>

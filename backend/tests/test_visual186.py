@@ -40,3 +40,11 @@ def test_empty_current_inventory_and_wrong_gender():
     assert combat_kit186(hero("preset_f_scout_0"),[],None,None) is None
     tool=item("iron_pick_axe","MAIN_HAND","TOOL")
     assert "wardrobeProps" not in combat_kit186(hero(),[tool],None,None)
+
+def test_mire_percentage_and_broken_weapon_projection():
+    rows=kit_rows()
+    c=hero()
+    # Mire condition is already a percentage, unlike native Ridge durability.
+    assert combat_kit186(c, rows, rows[0].id, 10, percent=True)["weapon"]["condition"]==10
+    assert combat_kit186(c, rows, rows[0].id, 99, percent=True)["weapon"]["condition"]==50
+    assert combat_kit186(c, rows, rows[0].id, 0, percent=True)["weapon"]["condition"]==0

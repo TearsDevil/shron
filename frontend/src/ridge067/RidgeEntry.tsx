@@ -140,7 +140,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
        setBellCue(bell?{revision:updated.revision,cue:bellCue151(bell,updated.revision,action,s.battle!)}:undefined);
        const receipt=bell&&updated.outcome?.enemyId===foe?updated.outcome.kind:undefined;
        setBellEnding((receipt==="victory"||receipt==="defeat")&&bellringer151&&!lightCombat138()&&liveEnemyReady119(foe)&&s.battle
-        ?{revision:updated.revision,battle:{...s.battle,status:receipt,enemy:{...s.battle.enemy,hp:receipt==="victory"?0:s.battle.enemy.hp},
+        ?{revision:updated.revision,battle:{...s.battle,heroKit186:s.battle.heroKit186?updated.heroAfter186:undefined,status:receipt,enemy:{...s.battle.enemy,hp:receipt==="victory"?0:s.battle.enemy.hp},
           player:{...s.battle.player,...(updated.vitals?{hp:receipt==="defeat"?0:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
         :undefined);
        const outcome=updated.outcome?.enemyId===foe?updated.outcome?.kind:undefined;
@@ -178,7 +178,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
    return <main className="ridge-journey story-travel094" data-combat={true}>
     <Battle098 backdrop={<><RidgeTerrain step="battle" enemy={b.enemy} sheltered={s.weather.sheltered} strongWind={s.weather.wind==="gust"&&!s.weather.sheltered} wolfCue={wolfCue?.revision===s.revision?wolfCue:undefined} wolfFallen={b.enemy.hp===0} bossStage={animateBell}/>
      {animateBell?<Stage fullScene enemy="deaf_bellringer" bossPhase={b.enemy.phase?.number} enemyIntent={b.enemy.intent.id}
-      hero={bellHero} heroPose={heroPose(end??"active",bellAct,undefined,lastHeroEvent)}
+      hero={bellHero} heroKit={b.heroKit186} death={s.lifeOutcome153?.severity==="death"} heroPose={heroPose(end??"active",bellAct,undefined,lastHeroEvent)}
       active={!end} livingHero={!!bellKit} livingLook={bellKit} livingCue={live} result={end}
       pose={end==="victory"?"defeated":"idle"} revision={s.revision} heroAction={bellAct}
       heroDamaged={lastHeroEvent?.type==="damage"} heroHealed={lastHeroEvent?.type==="heal"} reactionId={lastHeroEvent?.id}/>

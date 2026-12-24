@@ -113,7 +113,7 @@ def public(char, raw, saved, items, url, *, applied=False):
             view["renderKit"] = ridge_render_kit(char, items, {
                 **battle, "weaponItemId": (saved.get("gearRows") or {}).get("weapon"),
             }, tracked_weapon)
-        if region == "ridge" and (hero_kit := combat_kit186(char, items, (saved.get("gearRows") or {}).get("weapon"), battle.get("weaponCondition"))) is not None:
+        if (hero_kit := combat_kit186(char, items, (saved.get("gearRows") or {}).get("weapon"), battle.get("weaponCondition") if region == "ridge" else battle.get("condition", {}).get("weapon"), percent=region == "mire")) is not None:
             view["heroKit186"] = hero_kit
         if status != "active":
             view["actions"] = []

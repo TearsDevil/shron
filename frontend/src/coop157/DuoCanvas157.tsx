@@ -44,7 +44,7 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   // the real weapon/shield and no incompatible fitted body/boots. Generic
   // male D6 is not registered to a saved profession identity. Full kits
   // and any other appearance use the exact static body/reference instead.
-  if(leshy&&leshyArt179&&rigModel179d(h.art?.model,h.art?.preset))return null; // 179D canvas owns this exact identity; no duplicate 126 textures.
+  if((!leshy||leshyArt179)&&h.renderKit&&rigModel179d(h.art?.model,h.art?.preset))return null; // 179D canvas owns this exact identity; no duplicate 126 textures.
   const exactScout=h.art?.model==="female"&&h.art.preset==="preset_f_scout_0";
   const look=leshy&&!exactScout?null:lookFor(h);if(!look)return null;
   const [wardrobe,props]=await Promise.all([loadWardrobe118(p,load,look),loadProps118(look,load)]);
@@ -59,7 +59,7 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
  let ready=false,round=current.current.round,began=performance.now(),fresh=false;
  let previous=current.current, consumed=previous;
  const visibility=()=>{
-  if(leshy){previous=consumed=current.current;round=previous.round;fresh=false;began=performance.now();}
+  previous=consumed=current.current;round=previous.round;fresh=false;began=performance.now();
   if(isForeground136())app.start();else{budget.pause();app.stop();}
  };
  const unsub=subscribeForeground136(visibility);
@@ -77,7 +77,7 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
   if(closed||!isForeground136()||!root.clientWidth||!root.clientHeight)return;
   const t=performance.now(),s=current.current;
   if(budget.frame(t)){shedCombat138();return;}
-  if(s.round!==round){round=s.round;began=t;fresh=leshy?freshLeshyRound179(previous,s):s.round===previous.round+1;consumed=previous;}
+  if(s.round!==round){round=s.round;began=t;fresh=freshLeshyRound179(previous,s);consumed=previous;}
   previous=s;
   const ms=t-began,w=root.clientWidth,h=root.clientHeight;
   const composition=leshy?leshyComposition179(w,h,pack.leshyExtent,true):undefined;
@@ -119,7 +119,7 @@ export function DuoCanvas157({session,onReady}:{session:CoopSession;onReady:(val
    paint118(layer,a.wardrobe,a.look,a.props,pose,age,x-heroAnchor*heroScale,y-591*heroScale,heroScale,false);
    if(shadow&&composition){shadow.position.set(x,y+1);shadow.scale.set(composition.heroHeight*.17);shadow.visible=true;}
   });
-  const impact=swingMs+(leshy?190:150);
+  const impact=swingMs+(leshy||s.heroes.some(h=>h.renderKit&&rigModel179d(h.art?.model,h.art?.preset))?190:150);
   const transition=leshy&&fresh&&s.phase!==consumed.phase;
   const stunned=leshy&&consumed.intent==="leshy_support"&&ev.some(e=>e.type==="opening"&&e.target==="enemy");
   const clip=s.status==="victory"&&(!fresh||ms>=impact)?"fall":

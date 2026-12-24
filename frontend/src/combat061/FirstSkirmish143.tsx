@@ -10,6 +10,7 @@ import type {HeroIdentity} from "./heroArt063";
 import {outfit118} from "./equipment118";
 import type {LivingCue} from "./living117";
 import {useLightCombat138} from "./combatBudget138";
+import {wardrobeKit179e} from "../ui/wardrobe179e";
 import "./firstSkirmish143.css";
 
 const art="/assets/bestiary084-private/encounter_shishiga.webp";
@@ -30,6 +31,8 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
   edge.shishigaWear143?.code===i.template_code?edge.shishigaWear143.condition:i.durability}:null;
  const w=gear(weapon),s=gear(shield);
  const identity:HeroIdentity={model,preset,weapon:w&&w.condition>0?w.code:null,shield:s&&s.condition>0?s.code:null};
+ const actual=wardrobeKit179e(inventory);
+ const heroKit={...actual,weapon:w?{code:w.code,condition:w.condition}:null,shield:s?{code:s.code,condition:s.condition}:null};
  const look=outfit118(identity,{loadout:{weapon:w,shield:s,armor:inventory.filter(i=>i.category==="ARMOR"&&i.equipped_slot).map(i=>gear(i)!)},player:{}});
  const latest:LivingCue|undefined=exchange?{key:String(exchange.revision),action:exchange.kind==="strike"?"attack":"retreat",events:exchange.events}:undefined;
  const pulses=exchange?.events.map(battlePulse).filter(x=>x!=null);
@@ -44,7 +47,7 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
  const fallbackPreset=/^preset_[mf]_[a-z]+_\d+$/.test(preset)?preset:(model==="male"?"preset_m_hunter_0":"preset_f_herbalist_0");
  return <div className="first143" data-first-fight143={outcome??"active"} data-first143-fg={foreground} data-first143-light={light||undefined}>
   <Battle098 backdrop={<div className="first143-stage" data-retreat-beat143={exchange?.kind==="retreat"||undefined} style={{backgroundImage:`url(${arena})`}}>
-   <Stage fullScene shishigaDuel={active||!!exchange} shishigaOutcome={outcome} hero={identity} heroPose="idle" revision={exchange?.revision??0}
+   <Stage fullScene shishigaDuel={active||!!exchange} shishigaOutcome={outcome} hero={identity} heroKit={heroKit} heroPose="idle" revision={exchange?.revision??0}
      active={active||!!outcome} pose="idle" result={won?"victory":undefined}
      livingLook={look} livingCue={latest} heroDamaged={retaliation} reactionId={retaliation?latest?.key:undefined}/>
    <img className="first143-hero-fallback" src={`/assets/0.3.0/characters/${fallbackPreset}.png`} alt="" decoding="async"/>

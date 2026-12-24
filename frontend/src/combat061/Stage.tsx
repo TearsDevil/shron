@@ -7,7 +7,7 @@ import {awaitCombatForeground138,combatFrameBudget138,lightCombat138,shedCombat1
 import {acquirePixiLifecycle136} from "./pixiLifecycle136";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {sceneTextures136} from "./sceneTextures136";
-import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
 import type {ActionId,EnemyArtId,Pose} from "./api";
 
 import {enemyFrame,uniqueFrames} from "./enemyArt063";
@@ -20,11 +20,25 @@ import {bellringer151,gatekeeper140,buildLiving117,livingPlayback117,paintLiving
 import {heroinePose120} from "./heroine120";
 import {wardrobePath118,loadWardrobe118,loadProps118,key118,paint118,type Gear118,type PropTextures118,type Wardrobe118} from "./equipment118";
 import arena from "./art/arena.webp?url";
-type P={shishigaDuel?:boolean;shishigaOutcome?:ShishigaOutcome154;bossPhase?:number;enemyIntent?:string;fullScene?:boolean;enemy?:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
+import {rigModel179d} from "./hero179dModel";
+import type {Hero179dKit} from "./hero179d";
+import {stageCue186,stageHeroLayout186,stageStaticBox186} from "./stageHero186";
+const Rig186=lazy(()=>import("./hero179d").then(m=>({default:m.HeroRig179d})));
+type P={heroKit?:Hero179dKit;death?:boolean;shishigaDuel?:boolean;shishigaOutcome?:ShishigaOutcome154;bossPhase?:number;enemyIntent?:string;fullScene?:boolean;enemy?:EnemyArtId;pose:Pose;warning?:boolean;hero:HeroIdentity;heroPose:HeroPose;revision:number;active:boolean;heroAction?:ActionId;heroDamaged?:boolean;heroHealed?:boolean;reactionId?:string;onVisualReady?:()=>void;livingHero?:boolean;livingLook?:Gear118|null;livingCue?:LivingCue;result?:"victory"|"defeat"};
 
-export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
+export function Stage({heroKit,death,shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullScene,enemy,pose,warning,hero:identity,heroPose,revision,active,heroAction,heroDamaged,heroHealed,reactionId,onVisualReady,livingHero,livingLook,livingCue,result}:P){
  const host=useRef<HTMLDivElement>(null);
  const lightweight=useLightCombat138();
+ const exact=!!heroKit&&!!rigModel179d(identity.model,identity.preset)&&(active||!!result);
+ const [size,setSize]=useState({w:0,h:0}),[foeLive186,setFoeLive186]=useState(false);
+ useLayoutEffect(()=>{
+  if(!host.current||!exact)return;
+  const node=host.current,measure=()=>setSize(old=>old.w===node.clientWidth&&old.h===node.clientHeight?old:{w:node.clientWidth,h:node.clientHeight});
+  measure();const r=new ResizeObserver(measure);r.observe(node);return()=>r.disconnect();
+ },[exact]);
+ const cueClock=useRef({key:livingCue?.key,at:performance.now()});
+ if(cueClock.current.key!==livingCue?.key)cueClock.current={key:livingCue?.key,at:performance.now()};
+ const rigCue=stageCue186(livingCue,revision,cueClock.current.at,(heroKit?.shield?.condition??0)>0,result,death,enemy??"shishiga");
  // The opening duel owns its illustration and static opponent. Its optional
  // rig shares this D6 renderer, without issuing any other arena requests.
  const heroOnly=enemy===undefined;
@@ -53,7 +67,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
  const sprite=frame?.url;
  useEffect(()=>{
    const holder=host.current;
-   if(!holder||lightweight)return;
+   if(!holder||lightweight){setFoeLive186(false);return;}
    let closed=false;
    const lifetime=new AbortController();
    let stop=()=>{};
@@ -74,7 +88,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
      canvas.setAttribute("aria-hidden","true");
      (app.renderer.events.setTargetElement as (target:HTMLElement|null)=>void).call(app.renderer.events,null);
      holder.appendChild(canvas);
-     let contextLost=false;const contextLostListener=()=>{contextLost=true;app.stop();markPainted(false);markActorPainted(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.bellClip151;delete holder.dataset.shishigaClip154;};
+     let contextLost=false;const contextLostListener=()=>{contextLost=true;app.stop();markPainted(false);markActorPainted(false);setFoeLive186(false);delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.bellClip151;delete holder.dataset.shishigaClip154;};
      const contextBack=()=>{contextLost=false;markPainted(creature.texture!==Texture.EMPTY);markActorPainted(hero.texture!==Texture.EMPTY);motionState="";kitShown="";if(isForeground136())app.start();};
      canvas.addEventListener("webglcontextlost",contextLostListener);
      canvas.addEventListener("webglcontextrestored",contextBack);
@@ -142,7 +156,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
      const reduce=matchMedia("(prefers-reduced-motion: reduce)");
      let assigned="", rendered:Pose="idle", previous=-1, entered=0, sequence=0, reacted=0;
      let previousEvent:string|undefined;
-     let actorWasPainted=false;
+     let actorWasPainted=false,foeWasLive=false;
      const tick=()=>{
        if(contextLost||!isForeground136()||lightCombat138())return;
        const current=latest.current;
@@ -184,7 +198,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
        const motion=reduce.matches?0:selectedPose==="defeated"?1:selectedPose==="windup"?.72:
          selectedPose==="hurt"||selectedPose==="heal"?response:push*2.4;
        const heroArtwork=heroFrame(current.hero,"right",selectedPose);
-       if(heroUrl!==heroArtwork.url){
+       if(!exact&&heroUrl!==heroArtwork.url){
          heroUrl=heroArtwork.url;
          const ticket=++heroTicket;
          // Keep the last usable pose while the new frame decodes.
@@ -201,7 +215,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
          });
        }
        const heldArt=heldWeapon(current.hero,rigArt);
-       if(weaponUrl!==(heldArt?.url??"")){
+       if(!exact&&weaponUrl!==(heldArt?.url??"")){
          weaponUrl=heldArt?.url??"";
          weapon.texture=Texture.EMPTY;setHeld(undefined);
          const t=++weaponTicket;
@@ -212,7 +226,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
          });
        }
        const shieldArt=heldShield(current.hero,rigArt);
-       if(shieldUrl!==(shieldArt?.url??"")){
+       if(!exact&&shieldUrl!==(shieldArt?.url??"")){
          shieldUrl=shieldArt?.url??"";
          shield.texture=Texture.EMPTY;setShieldHeld(undefined);
          const t=++shieldTicket;
@@ -222,7 +236,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
            else loadArena();
          });
        }
-       actor.visible=(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
+       actor.visible=!exact&&(current.active||current.pose==="defeated"||current.heroPose==="defeated")&&hero.texture!==Texture.EMPTY;
        heroShade.visible=actor.visible;
        if(!heroOnly&&actorWasPainted!==actor.visible){actorWasPainted=actor.visible;markActorPainted(actor.visible)}
        if(actor.visible){
@@ -249,13 +263,13 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
        if(enemyId&&creature.texture===Texture.EMPTY)return;
        // The current opponent, hero and actual gear outrank scenery and
        // subsequent poses. Fallback layout remains usable while these load.
-       const essential=!!actor.visible&&(!heldArt||weapon.visible)&&(!shieldArt||shield.visible);
+       const essential=exact||!!actor.visible&&(!heldArt||weapon.visible)&&(!shieldArt||shield.visible);
        if(essential&&!visualSent){
          visualSent=true;
          coreFrame=window.requestAnimationFrame(()=>{if(!closed)latest.current.onVisualReady?.()});
        }
        if(essential){window.clearTimeout(arenaDeadline);loadArena();}
-       if(enemyId&&essential&&current.active&&warmed!==enemyId&&optionalWarm()&&
+       if(enemyId&&essential&&current.active&&(!exact||!liveEnemy119(enemyId))&&warmed!==enemyId&&optionalWarm()&&
          !(current.fullScene&&(current.enemy==="gatekeeper"&&gatekeeper140||current.enemy==="deaf_bellringer"))){
          warmed=enemyId;
          const enemy=enemyId;
@@ -289,14 +303,14 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
        }
 
        // Loading, visibility and replay are independent of authoritative commands.
-       const useHero=!!(visual117&&current.fullScene&&current.livingHero&&(current.active||current.result));
+       const useHero=!!(!exact&&visual117&&current.fullScene&&current.livingHero&&(current.active||current.result));
        const foe119=visual117&&current.fullScene&&(current.active||current.result)?liveEnemy119(current.shishigaDuel?"shishiga":current.enemy):undefined;
        const oldShishigaOutcome=foe119==="shishiga"&&current.shishigaOutcome&&(!cueKey||cueAt<shishigaLoadedAt);
        const foePack=foe119&&!oldShishigaOutcome?foePacks.get(foe119):undefined;
        if(essential&&optionalWarm()){
          if(useHero&&!current.livingLook)showAtlas("hero");if(foe119)showAtlas("foe",foe119);
        }
-       const look=visual117&&current.fullScene&&(current.active||current.result)?current.livingLook:null;
+       const look=!exact&&visual117&&current.fullScene&&(current.active||current.result)?current.livingLook:null;
        const wanted=look?key118(look):"";
        const allow=essential&&optionalWarm();
        const atlas=look?wardrobePath118(look)??"":"";
@@ -332,10 +346,11 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
          if(kitShown)holder.dataset.live118Kit=kitShown;else delete holder.dataset.live118Kit;
        }
        if(heroLive||heroOnly)actor.visible=false;
+       if(foeWasLive!==foeLive){foeWasLive=foeLive;setFoeLive186(foeLive);}
        if(heroOnly&&actorWasPainted!==heroLive){actorWasPainted=heroLive;markActorPainted(heroLive)}
        if(heroOnly&&!heroLive)heroShade.visible=false;
        creature.visible=!!enemyId&&!foeLive;
-       const state=(heroLive?"d6 ":"")+(foeLive?(foe119==="shishiga"?"shishiga":foe119==="deaf_bellringer"?"bellringer":foe119==="gatekeeper"?"gatekeeper":foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
+       const state=(exact?"rig179d ":heroLive?"d6 ":"")+(foeLive?(foe119==="shishiga"?"shishiga":foe119==="deaf_bellringer"?"bellringer":foe119==="gatekeeper"?"gatekeeper":foe119==="mavka"?"mavka":foe119==="pilot_leech"?"piyavochnik":foe119==="pilot_marsh_hunter"?"lovchiy":"bolotnik"):"");
        if(state!==motionState){motionState=state;if(state)holder.dataset.live117=state.trim();else delete holder.dataset.live117;}
        if(!foeLive||foe119!=="shishiga")delete holder.dataset.shishigaClip154;
        livingFx.clear();
@@ -411,9 +426,9 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
            creatureShade.position.set(ox+(foe119==="mavka"?582:foe119==="pilot_leech"?602:foe119==="pilot_marsh_hunter"?611:608)*k,oy+(foe119==="pilot_marsh_hunter"?581:579)*k);
          }
          pulse(timing.flash,foeLive?ox+(timing.heavy?571:577)*k:x-17,foeLive?oy+415*k:onGround-h*.19,0xf6be79);
-         pulse(timing.counterFlash,heroLive?ox+444*k:actor.x,heroLive?oy+465*k:actor.y-h*.13,foe119==="mavka"?0xa8dbc7:0xe29b6b);
+         pulse(timing.counterFlash,exact?w*.285:heroLive?ox+444*k:actor.x,exact?h*(h>=660?.69:.63)-Math.min(w*.43,h*.46)*.55:heroLive?oy+465*k:actor.y-h*.13,foe119==="mavka"?0xa8dbc7:0xe29b6b);
          if(foeLive&&foe119==="pilot_leech")pulse(timing.poisonFlash,heroLive?ox+444*k:actor.x,heroLive?oy+460*k:actor.y-h*.18,0xa9d87c);
-         pulse(timing.healFlash,heroLive?ox+449*k:actor.x,heroLive?oy+478*k:actor.y-h*.13,0xb7e6a2);
+         pulse(timing.healFlash,exact?w*.285:heroLive?ox+449*k:actor.x,exact?h*(h>=660?.69:.63)-Math.min(w*.43,h*.46)*.55:heroLive?oy+478*k:actor.y-h*.13,0xb7e6a2);
        }
      };
      app.ticker.maxFPS=30;
@@ -424,13 +439,16 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
      stop=()=>{unsubscribe();window.clearTimeout(arenaDeadline);window.clearTimeout(warmTimer);window.cancelAnimationFrame(coreFrame);app.ticker.remove(tick);canvas.removeEventListener("webglcontextlost",contextLostListener);canvas.removeEventListener("webglcontextrestored",contextBack);teardown();};
     }catch{if(!closed){stop();stop=()=>{};markPainted(false);markActorPainted(false)}}
    })();
-   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;delete holder.dataset.bellClip151;delete holder.dataset.shishigaClip154;stop();markPainted(false);markActorPainted(false)};
- },[lightweight,gateScene,bellScene,heroOnly]);
- const usePainted=heroOnly||!lightweight&&painted,useActor=!lightweight&&actorPainted;
+   return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;delete holder.dataset.bellClip151;delete holder.dataset.shishigaClip154;stop();markPainted(false);markActorPainted(false);setFoeLive186(false)};
+ },[lightweight,gateScene,bellScene,heroOnly,exact]);
+ const usePainted=heroOnly||!lightweight&&painted,useActor=exact||!lightweight&&actorPainted;
+ const layout=exact&&size.w&&size.h?stageHeroLayout186(size.w,size.h,enemy??"shishiga",foeLive186,enemy?enemyFrame(enemy,"idle",bossPhase):undefined):undefined;
+ const exactBox=exact&&size.w&&size.h&&frame?stageStaticBox186(size.w,size.h,frame):undefined;
+ const fallback186=layout?<img className="stage186-exact-fallback" src={`/assets/0.3.0/characters/${identity.preset}.png`} style={{left:layout.left,top:layout.ground,height:layout.height}} alt=""/>:null;
  const gatePoster=gateScene&&sprite&&!usePainted&&gatePoseLoaded!==sprite&&!failed.includes(sprite);
  const idleGround=gateScene?enemyFrame("gatekeeper","idle").ground:undefined;
  const stageStyle=bellScene?{background:"transparent"}:gateScene?{backgroundImage:`url("${arena}"),url("${gateArenaPoster140}")`,backgroundPosition:"center",backgroundSize:"cover"}:undefined;
- return <div className="combat-stage" style={stageStyle} data-bell-scene151={bellScene||undefined} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={(heroOnly?useActor:usePainted)?"pixi":"fallback"} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
+ return <div className="combat-stage" style={stageStyle} data-bell-scene151={bellScene||undefined} data-gate-underlay140={gateScene||undefined} data-quality138={lightweight?"light":"full"} data-scene-full={fullScene||undefined} data-render={(heroOnly?useActor:usePainted)?"pixi":"fallback"} data-stage186={exact?identity.preset:undefined} data-pose={staticPose} data-telegraph={telegraph||undefined} data-active={active||pose==="defeated"} data-hero-action={heroAction} data-hero-pose={heroPose} data-held-weapon={usePainted?held:undefined} data-held-shield={usePainted?shieldHeld:undefined} aria-hidden="true">
    <div className="combat-stage-host" ref={host}/>
    {(!usePainted||!useActor)&&<div className="combat-stage-fallback">
      {gatePoster&&idleGround&&<img className="fallback-beast" data-gate-poster140="true"
@@ -441,7 +459,7 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
        <path d="M76 128 81 173 117 202 154 173 162 129 143 122 131 137 109 137 96 122Z" fill="#394035" stroke="#555845" strokeWidth="2"/>
        <path d="M84 105 111 111 108 116 88 114ZM133 111 158 103 154 113 137 117Z" fill="#edb46c"/>
        <path d="M105 153 126 151 141 160 128 167 112 165Z" fill="#222b24"/>
-     </svg>:<img className="fallback-beast" style={{"--ground-x":frame.ground[0]/(frame.axis??512),"--ground-y":frame.ground[1]/(frame.axis??512),"--beast-size":frame.size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
+     </svg>:<img className="fallback-beast" style={exactBox?{position:"absolute",left:exactBox.x,top:exactBox.y,width:exactBox.width,height:exactBox.height,transform:"none",bottom:"auto",objectFit:"fill",visibility:gatePoster?"hidden":undefined}: {"--ground-x":frame.ground[0]/(frame.axis??512),"--ground-y":frame.ground[1]/(frame.axis??512),"--beast-size":frame.size,visibility:gatePoster?"hidden":undefined} as CSSProperties} key={gateScene?sprite:undefined} src={sprite} alt="" decoding="async" fetchPriority="high" onLoad={gateScene?()=>setGatePoseLoaded(sprite):undefined} onError={()=>markFailed(old=>old.includes(sprite)?old:[...old,sprite])}/>)}
      {!heroOnly&&!useActor&&(active||pose==="defeated"||heroPose==="defeated")&&<span key={revision} className="combat-hero-fallback">
        <img className="combat-hero-body" src={heroFallback.url} alt=""/>
        {fallbackWeapon&&<img className="combat-held-fallback" data-weapon={fallbackWeapon.code} src={fallbackWeapon.url}
@@ -449,5 +467,6 @@ export function Stage({shishigaDuel,shishigaOutcome,bossPhase,enemyIntent,fullSc
        {fallbackShield&&<img className="combat-held-shield" data-shield={fallbackShield.code} src={fallbackShield.url} alt=""/>}
      </span>}
    </div>}
+   {layout&&<Suspense fallback={fallback186}><Rig186 model={identity.model} preset={identity.preset} name="Герой" kit={heroKit} {...layout} cue={rigCue} light={lightweight} fallback={fallback186}/></Suspense>}
  </div>
 }
