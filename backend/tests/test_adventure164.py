@@ -135,7 +135,7 @@ async def follow(client, headers, state, story, seq, *, concur_last=False):
         assert edge and edge.get("adventure164"), state
         action = action_for(story, sid, choice)
         choices = edge["event"]["choices"]
-        assert len(choices) == 4
+        assert len(choices) == len(stage_for(story, sid)["choices"])
         admitted = next(c for c in choices if c["id"] == action)
         assert not admitted.get("unavailable"), (sid, choice, admitted)
         if concur_last and i == len(seq)-1:
