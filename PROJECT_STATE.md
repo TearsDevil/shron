@@ -1,3 +1,7 @@
+# SHR-ART-195 R2 • кандидат 0.8.44 (не установлен)
+
+Три оставшиеся сцены и пять подтверждённых финалов, 15/15 картин для приключений 09–13. [Каталог и условия](docs/SHRON_195_ROAD_STORIES.md). Production 0.8.43 не изменена.
+
 # Production 0.8.43 · Цена любопытства (SHR-DEV-197, установлена)
 
 Production 0.8.43 подтверждена 25.12.2026 06:41:53 UTC (09:41:53 МСК). [PR №161](https://github.com/TearsDevil/shron/pull/161) объединён; runtime SHA `b4d9fed36d769341eaafd6a25b1c60553ebd8077`, проверенный head `de9586f1f10483e7c3339856539fa2c4cace15ee`, дерево `dbabeab805100a1445f652c83754610766ee2951` совпадает без изменений. CI [Price of curiosity 197](https://github.com/TearsDevil/shron/actions/runs/51675135811) и [Shelter checks](https://github.com/TearsDevil/shron/actions/runs/51675135780) SUCCESS. Render сначала `dep-dcn0ubt9fdbs73cfqrjg` (IX и память), затем `dep-dcn0vpss728c73cqoo1g` Live (F5 и списание). Оба одного SHA, промежуточные версии не устанавливались. /health, /ready, Telegram launch и клиент HTTP 200; bundle `index-DRvtCQgj.js` содержит 0.8.43. Все четыре флага true, 13 adventures, 30 coop; ранее действовавшие флаги сохранены. 62/62 новых runtime WebP/JSON совпали с Git blob, всего 3 480 247 B; закрытые оригиналы не опубликованы. Незалогиненные /v030/snapshot, /v193/rune, /chronicle158/memory и /hut/snapshot — 401. Error/fatal с начала выкладки по 06:42:10 UTC: 0.

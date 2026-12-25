@@ -571,6 +571,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     if edge:
         edge.pop(receipts.KEY, None)
         edge.pop(receipts.PROSE, None)
+        edge.pop(adventure164.ENDING_RECEIPT, None)
         edge["notice"] = ""  # text belongs only to this accepted command
         edge.pop(traits169.NOTICE, None)
         edge.pop("trait169_loot",None)
@@ -725,7 +726,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                 current_notice)
         result = receipts.create(raw.get("revision",0)+1, context, before_result, after_result,
                                  text=text, omit_inventory_gains=returned)
+        ending_id = edge.pop(adventure164.ENDING_RECEIPT, None)
         if result:
+            if ending_id:
+                result["endingId"] = ending_id
             if (notice:=edge.get(traits169.NOTICE)) and notice not in result["text"]:
                 result["text"]=" ".join(filter(None,(result["text"],notice)))
             if edge.get("trait169_loot"):

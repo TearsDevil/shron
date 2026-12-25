@@ -121,12 +121,13 @@ FINAL070 = {
 # has actually been admitted. HANDS shows two hands/rings (S07, not S05).
 # WOODCUTTER shows the white dog (S03 after C01_B, not S01).
 # OVERCOAT also shows the dog, so S05 requires that prior choice; S08 names
-# the dog itself. No receipt-only or future/jackpot art; absent scenes use fallback.
+# the dog itself. R2 adds three admitted scenes and five receipt-only epilogues.
 ROOT195 = "/assets/195-adventures/"
 FLOUR195 = "ADV_164_09_FLOUR"
 REEDS195 = "ADV_164_10_REEDS"
 AXE195 = "ADV_164_11_AXE"
 ECHO195 = "ADV_164_12_ECHO"
+THAW195 = "ADV_164_13_THAW"
 WOODCUTTER195 = "195_11_01_WOODCUTTER"
 OVERCOAT195 = "195_11_02_OVERCOAT"
 ART195 = {
@@ -137,12 +138,33 @@ ART195 = {
     WOODCUTTER195: ("fog",),
     OVERCOAT195: ("fog",),
     "195_12_01_WINCH": ("fog", "candle"),
+    "195_12_02_BELTS": ("fog",),
+    "195_13_01_SUMMER_SNOW": ("snow",),
+    "195_13_02_CUSTOMER": ("snow",),
+    "195_09_END_FULL_PAYMENT": ("water", "dust"),
+    "195_10_END_THIRD_REED": ("water", "fog"),
+    "195_11_END_PAYDAY": ("fog",),
+    "195_12_END_LEFT_HANDED": ("fog",),
+    "195_13_END_ONE_SUMMER": ("candle",),
+
 }
 SCENES195 = {
     FLOUR195: {"S01": "195_09_01_MILL", "S05": "195_09_02_SCALES"},
     REEDS195: {"S01": "195_10_01_REEDS", "S07": "195_10_02_HANDS"},
     AXE195: {"S03": WOODCUTTER195, "S08": OVERCOAT195},
-    ECHO195: {"S01": "195_12_01_WINCH"},
+    ECHO195: {"S01": "195_12_01_WINCH", "S05": "195_12_02_BELTS"},
+    THAW195: {"S01": "195_13_01_SUMMER_SNOW", "S04": "195_13_02_CUSTOMER"},
+}
+
+# Ending-wide illustrations depict the common authored epilogue for every
+# terminal path to that exact ID. Require the committed receipt marker, not
+# a merely selected/available choice, nor past discoveries.
+FINAL195 = {
+    (FLOUR195, "END_164_09_D"): "195_09_END_FULL_PAYMENT",
+    (REEDS195, "END_164_10_D"): "195_10_END_THIRD_REED",
+    (AXE195, "END_164_11_J"): "195_11_END_PAYDAY",
+    (ECHO195, "END_164_12_J"): "195_12_END_LEFT_HANDED",
+    (THAW195, "END_164_13_J"): "195_13_END_ONE_SUMMER",
 }
 
 # S07 may also be reached by breaking open the chest, without seeing any ghost.
@@ -209,6 +231,9 @@ def result_key(story_id, stage, action_id, ending, receipt):
             # shape is not the later confirmed apparition, so use VOICE here.
             return VOICE
         return TWO_SCENES.get(stage)
+    if ending and receipt.get("endingId") == ending:
+        if final := FINAL195.get((story_id, ending)):
+            return final
     if final := FINAL070.get((story_id, stage, action_id, ending)):
         return final
     if story_id == FIVE and ending == "END_164_05_LOST":
@@ -226,7 +251,7 @@ def project_receipt(receipt):
     if not isinstance(event_id,str):
         return receipt
     story_id, sep, stage = event_id.partition(":")
-    if not sep or story_id not in {ONE, TWO, *SCENES070}:
+    if not sep or story_id not in {ONE, TWO, *SCENES070, *SCENES195}:
         return receipt
     from app.domains.world import adventure164
     story=adventure164.catalogue().get(story_id)

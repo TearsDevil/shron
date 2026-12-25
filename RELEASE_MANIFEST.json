@@ -1,11 +1,11 @@
 {
-  "version": "0.8.43",
-  "name": "Цена любопытства",
-  "status": "integration_candidate_197_approved_release_pending",
+  "version": "0.8.44",
+  "name": "Дороги, с которых не возвращаются — иллюстрации R2",
+  "status": "art195_r2_draft",
   "revision": "0004_bestiary084",
-  "requires": "0.8.40",
-  "baseline_candidate": "665d5bfa9f1d5a566ea828e52a21652d5efb2377",
-  "changes": "190: дорожный поддоспешник и двойные лапти; 191: четыре индивидуальных оружия; 193: глава IX и три иллюстрации; 194: sanctum_5 без разрешения Production списания; 195: пять приключений; 196: равнозначные ответы и личная память решений. PR155 исключён. Не является установленной версией.",
+  "requires": "0.8.43",
+  "baseline_candidate": "b4d9fed36d769341eaafd6a25b1c60553ebd8077",
+  "changes": "195-ART-R2: три сцены и пять подтверждённых финалов, без изменения механики. Production 0.8.43; не установлен.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -640,9 +640,9 @@
     ],
     "rollback_sha": "665d5bfa9f1d5a566ea828e52a21652d5efb2377",
     "art195": {
-      "approved_webp": 7,
-      "encoded_bytes": 1308682,
-      "missing": 3,
+      "approved_webp": 15,
+      "encoded_bytes": 3077040,
+      "missing": 0,
       "originals_published": false
     },
     "payment_policy_approved": true

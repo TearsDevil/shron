@@ -5,7 +5,7 @@ from collections import Counter
 import pytest
 from sqlalchemy import select
 
-from app.domains.world import adventure164 as adv, life153, expedition
+from app.domains.world import adventure164 as adv, adventure_art165 as art, life153, expedition
 from app.models.game import Character, Item
 from .test_adventure164 import _enabled, stories, make, follow, saved, possible_paths, seed_trip
 from .test_mire060 import game_view, ok, items_by_code
@@ -30,6 +30,15 @@ async def test_every_new_ending(test_client, story, ending):
     assert ledger['endings'] == [ending['id']] and ledger['rewarded'] and 'stage' not in ledger
     receipt = (state.get('edge') or state.get('returnSummary'))['decisionResult163']
     assert ending['description'] in receipt['text']
+    assert receipt['endingId'] == ending['id']
+    expected_art = art.descriptor(art.FINAL195.get((story['id'], ending['id'])))
+    assert receipt.get('art165') == expected_art
+    reopened = await game_view(client,headers)
+    reopened_receipt = (reopened.get('edge') or reopened.get('returnSummary'))['decisionResult163']
+    assert reopened_receipt.get('art165') == expected_art
+    assert reopened_receipt['id'] == receipt['id']
+    assert 'art165' not in ledger
+
     if ending['outcome_type'] == 'fatal':
         assert state['returnSummary']['lifeOutcome153']['severity'] == 'death'
         assert state['sparks153']['sparks'] == 1 and len(raw[life153.REMAINS]) == 1
