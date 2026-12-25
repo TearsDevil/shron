@@ -98,6 +98,38 @@ def session_user(claims: dict[str, Any]) -> uuid.UUID:
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный идентификатор пользователя") from exc
 
+async def owner_reset_history(db, user_id):
+    """Return latest immutable generation UUID and ordinal; reject broken chains."""
+    first=await db.scalar(text("SELECT id FROM public.shron_owner_reset211a WHERE user_id=:u"),{"u":user_id})
+    repeated=await db.scalar(text("SELECT to_regclass('public.shron_owner_reset211b') IS NOT NULL"))
+    if not repeated:
+        # Missing B after a partial restore could revive an obsolete A token.
+        # 0.8.47 requires both archives for configured owner even when reset is off.
+        raise HTTPException(503,"Архив повторных прохождений не установлен")
+    # Verify the full linear chain in SQL without reading private saved payloads.
+    row=(await db.execute(text("""
+        WITH chain AS (
+          SELECT id,character_id,ordinal,prior_generation,
+                 lag(id) OVER(ORDER BY ordinal) AS previous_id,
+                 lag(ordinal) OVER(ORDER BY ordinal) AS previous_ordinal
+            FROM public.shron_owner_reset211b WHERE user_id=:u
+        )
+        SELECT count(*) AS total,
+            coalesce(bool_and(CASE WHEN ordinal=2 THEN
+                previous_id IS NULL AND prior_generation=(SELECT id FROM public.shron_owner_reset211a WHERE user_id=:u AND character_id=chain.character_id)
+                ELSE previous_id=prior_generation AND previous_ordinal=ordinal-1
+                  AND EXISTS(SELECT 1 FROM public.shron_owner_reset211a WHERE user_id=:u AND character_id=chain.character_id) END IS TRUE),true) AS valid,
+            (array_agg(id ORDER BY ordinal DESC))[1] AS latest,
+            max(ordinal) AS ordinal
+          FROM chain
+    """),{"u":user_id})).mappings().one()
+    if not row["valid"] or (row["total"] and (not first or row["ordinal"] != row["total"]+1)):
+        raise HTTPException(503,"Цепочка архивов персонажа недоступна")
+    if row["total"]:
+        return str(row["latest"]),row["ordinal"]
+    return (str(first),1) if first else (None,0)
+
+
 async def owner_reset_generation(db, user_id, tg_id, *, lock=True):
     """Only configured owner pays this DB cost. Keep ID configured after disable."""
     if not settings.owner_reset211a_telegram_id or tg_id != settings.owner_reset211a_telegram_id:
@@ -106,8 +138,8 @@ async def owner_reset_generation(db, user_id, tg_id, *, lock=True):
         await db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,211))"), {"key":str(user_id)})
     if not await db.scalar(text("SELECT to_regclass('public.shron_owner_reset211a') IS NOT NULL")):
         raise HTTPException(503,"Защищённое состояние персонажа недоступно")
-    row=await db.scalar(text("SELECT id FROM public.shron_owner_reset211a WHERE user_id=:u"),{"u":user_id})
-    return str(row) if row else None
+    generation,_=await owner_reset_history(db,user_id)
+    return generation
 
 
 async def validate_owner_session(db, claims, *, lock=True):

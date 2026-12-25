@@ -58,7 +58,7 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a or settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
+    if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a or settings.enable_owner_reset211b or settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
         await ready()
     await game_data_manager.reload(trigger="startup")
     if not rune193.enabled() and settings.app_env.lower() == "production":
@@ -109,7 +109,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.46",
+    version="0.8.47",
     lifespan=lifespan,
 )
 
@@ -178,6 +178,27 @@ async def ready() -> dict[str, str]:
                       AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
                     FROM pg_class c WHERE c.oid='public.shron_owner_reset211a'::regclass""")):
                     raise HTTPException(503, "Права закрытого архива персонажа не готовы")
+            if settings.enable_owner_reset211b and not settings.enable_owner_reset211a:
+                raise HTTPException(503,"Повторный сброс требует основной защиты владельца")
+            if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211b:
+                from app.domains.auth.telegram import owner_reset_history
+                archive_exists=await connection.scalar(text("SELECT to_regclass('public.shron_owner_reset211b') IS NOT NULL"))
+                if not archive_exists:
+                    raise HTTPException(503,"Архив повторных прохождений не установлен")
+                if archive_exists and not await connection.scalar(text("""
+                    SELECT c.relrowsecurity
+                      AND NOT EXISTS(SELECT 1 FROM pg_policy p WHERE p.polrelid=c.oid)
+                      AND NOT EXISTS(SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated','service_role')
+                        AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+                      AND EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND t.tgname='shron_owner_reset211b_append' AND t.tgenabled IN ('O','A'))
+                    FROM pg_class c WHERE c.oid='public.shron_owner_reset211b'::regclass
+                    """)):
+                    raise HTTPException(503,"Права архива повторных прохождений не готовы")
+                owner=await connection.scalar(text("SELECT u.id FROM users u JOIN characters c ON c.user_id=u.id WHERE u.tg_id=:owner"),{"owner":settings.owner_reset211a_telegram_id})
+                if settings.enable_owner_reset211b and owner is None:
+                    raise HTTPException(503,"Учётная запись владельца не найдена")
+                if owner is not None:
+                    await owner_reset_history(connection,owner)
             if settings.legacy155_enabled and not await connection.scalar(text(
                     "SELECT to_regclass('public.shron_remains155') IS NOT NULL")):
                 raise HTTPException(503, "Не завершена установка «Наследия погибших»")
@@ -249,6 +270,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "chronicle158": settings.enable_chronicle158,
         "decisionMemory196": settings.enable_decision_memory196,
         "ownerReset211a": settings.enable_owner_reset211a and settings.owner_reset211a_telegram_id > 0,
+        "ownerReset211b": settings.enable_owner_reset211b and settings.enable_owner_reset211a and settings.owner_reset211a_telegram_id > 0,
         "coop156_adventures": len(coop_stories),
         "adventure164": adventure164.enabled(),
         "adventure164_stories": len(adventure164.catalogue()) if adventure164.enabled() else 0,

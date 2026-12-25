@@ -1,4 +1,4 @@
-"""One-time, opt-in owner-only onboarding reset. No shared rows are written."""
+"""Owner-only onboarding reset; separately opted-in immutable generations. No shared rows are written."""
 from __future__ import annotations
 
 import base64
@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.game_data import game_data_manager
-from app.domains.auth.telegram import bearer_claims, session_user, validate_owner_session
+from app.domains.auth.telegram import bearer_claims, session_user, validate_owner_session, owner_reset_history
 from app.domains.hut.service import new_player_character
 from app.domains.world import grave173, hunt087, mire063, ridge067
 from app.models.game import Character, CharacterStatus, Hut, User
@@ -27,6 +27,7 @@ router = APIRouter(prefix="/owner-reset", tags=["owner-reset"])
 PHRASE = "НАЧАТЬ ЗАНОВО"
 TTL = 120
 TABLE = "public.shron_owner_reset211a"
+REPEATS = "public.shron_owner_reset211b"
 PERSONAL = ("shron_memory196", "shron_memory_operation196")
 
 
@@ -109,6 +110,17 @@ async def authorize(db, authorization):
         """))
     if safe is not True:
         raise forbidden()
+    if settings.enable_owner_reset211b:
+        if not await db.scalar(text("SELECT to_regclass('public.shron_owner_reset211b') IS NOT NULL")):
+            raise forbidden()
+        if not await db.scalar(text("""
+            SELECT c.relrowsecurity AND NOT EXISTS(SELECT 1 FROM pg_policy p WHERE p.polrelid=c.oid)
+            AND NOT EXISTS(SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated','service_role')
+              AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+            AND EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND t.tgname='shron_owner_reset211b_append' AND t.tgenabled IN ('O','A'))
+            FROM pg_class c WHERE c.oid='public.shron_owner_reset211b'::regclass
+        """)):
+            raise forbidden()
     return user
 
 
@@ -123,7 +135,8 @@ async def current(db,user, *, lock=False):
 
 
 async def reason(db,user,char, *, lock=False):
-    if await db.scalar(text(f"SELECT EXISTS(SELECT 1 FROM {TABLE} WHERE user_id=:u)"), {"u":user.id}):
+    _,ordinal=await owner_reset_history(db,user.id)
+    if ordinal and not settings.enable_owner_reset211b:
         return "Тестовый сброс уже использован"
     raw = char.narrative or {}
     if (char.status != CharacterStatus.IDLE or char.room_location != "izba" or char.expedition_ends_at
@@ -157,7 +170,8 @@ async def reset_status(authorization: str | None=Header(default=None),db:AsyncSe
     user=await authorize(db,authorization)
     char=await current(db,user)
     why=await reason(db,user,char)
-    return {"available":True,"eligible":why is None, **({"reason":why} if why else {})}
+    _,ordinal=await owner_reset_history(db,user.id)
+    return {"available":True,"eligible":why is None,"resetCount":ordinal,"repeatEnabled":settings.enable_owner_reset211b, **({"reason":why} if why else {})}
 
 
 @router.post("/prepare")
@@ -170,9 +184,10 @@ async def prepare(authorization: str | None=Header(default=None),db:AsyncSession
     # Bind to the actual durable state, not just a user-supplied identity.
     state=await capture(db,user,char)
     expires=int(time.time())+TTL
-    data={"id":str(uuid.uuid4()),"user":str(user.id),"char":str(char.id),"digest":digest(state),"exp":expires}
+    prior,ordinal=await owner_reset_history(db,user.id)
+    data={"id":str(uuid.uuid4()),"user":str(user.id),"char":str(char.id),"digest":digest(state),"exp":expires,"prior":prior,"ordinal":ordinal+1}
     return {"token":seal(data),"expiresAt":datetime.fromtimestamp(expires,timezone.utc).isoformat(),
-            "characterName":char.name,"confirmationText":PHRASE}
+            "characterName":char.name,"confirmationText":PHRASE,"generation":ordinal+1}
 
 
 @router.post("/confirm")
@@ -191,6 +206,9 @@ async def confirm(body: Confirmation,authorization: str | None=Header(default=No
     why=await reason(db,user,char,lock=True)
     if why:
         raise conflict(why)
+    prior,ordinal=await owner_reset_history(db,user.id)
+    if data.get("prior")!=prior or data.get("ordinal")!=ordinal+1:
+        raise conflict("Подтверждение относится к предыдущему прохождению")
     # The character lock serializes native commands; lock exact owned rows as well.
     await db.execute(text("SELECT id FROM public.items WHERE owner_char_id=:c ORDER BY id FOR UPDATE"),{"c":char.id})
     before=await capture(db,user,char)
@@ -205,13 +223,19 @@ async def confirm(body: Confirmation,authorization: str | None=Header(default=No
         await db.execute(text(f"DELETE FROM public.{table} WHERE user_id=:u"),{"u":user.id})
     await db.flush()
     after=await capture(db,user,char)
-    # Archive and reset are atomic. Unique user permanently prevents reward farming
-    # and makes every prepared token single-use, even across concurrent requests.
+    # Current state and archive are atomic. No prior archive is reused/overwritten.
     backup_id=uuid.UUID(data["id"])
-    await db.execute(text(f"""
-        INSERT INTO {TABLE}(id,user_id,character_id,before_state,after_state)
-        VALUES(:id,:u,:c,CAST(:before AS jsonb),CAST(:after AS jsonb))
-        """),{"id":backup_id,"u":user.id,"c":char.id,"before":canonical(before),"after":canonical(after)})
+    vals={"id":backup_id,"u":user.id,"c":char.id,"before":canonical(before),"after":canonical(after)}
+    if ordinal==0:
+        await db.execute(text(f"""
+            INSERT INTO {TABLE}(id,user_id,character_id,before_state,after_state)
+            VALUES(:id,:u,:c,CAST(:before AS jsonb),CAST(:after AS jsonb))
+            """),vals)
+    else:
+        await db.execute(text(f"""
+            INSERT INTO {REPEATS}(id,user_id,character_id,ordinal,prior_generation,before_state,after_state)
+            VALUES(:id,:u,:c,:ordinal,:prior,CAST(:before AS jsonb),CAST(:after AS jsonb))
+            """),{**vals,"ordinal":ordinal+1,"prior":uuid.UUID(prior)})
     await db.commit()
     await ws_manager.invalidate_character_sessions(char.hut_id,char.id)
-    return {"reset":True,"backupId":str(backup_id)}
+    return {"reset":True,"backupId":str(backup_id),"generation":ordinal+1}
