@@ -35,7 +35,11 @@
 .hearth .travel094 .event095[data-art165] h2{font-size:clamp(16px,4.4vw,23px)}
 .hearth .travel094 .event095[data-art165] h2::after{margin:2px 0;width:54px;height:2px}
 .hearth .travel094 .event095[data-art165] .event095-story>div>p{-webkit-line-clamp:2}
-.travel094[data-art165="outcome"] .travel094-view{pointer-events:auto;min-height:120px;align-items:stretch}
+/* The ordinary road disables hit testing over scenery. The active authored
+   outcome is an actual zoom button, not scenery: use the more specific shell
+   selector so later journey CSS cannot swallow its pointer events. */
+.hearth .travel094[data-art165="outcome"] .travel094-view{pointer-events:auto;min-height:120px;align-items:stretch}
+.hearth .travel094[data-art165="outcome"] .art165-outcome .art165-open{pointer-events:auto}
 .travel094[data-art165="outcome"] .art165-outcome{position:relative;min-width:0;width:100%;height:100%;max-width:600px;margin-top:6px;min-height:120px;align-self:stretch}
 .travel094[data-art165="outcome"] .travel094-deck{overflow:auto;overscroll-behavior:contain}
 .decision163 .decision163-controls{display:flex;align-items:center;gap:4px;flex:none}
