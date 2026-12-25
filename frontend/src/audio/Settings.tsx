@@ -1,5 +1,8 @@
 import React,{useState} from "react";
 import {adjust,volume,type Levels} from "./mixer";
+import {OwnerReset211A} from "./OwnerReset211A";
+import {TutorialReplay211A} from "../ui/TutorialReplay211A";
+import {useGameStore} from "../store/useGameStore";
 
 import {version} from "../../package.json";
 
@@ -30,6 +33,8 @@ const labels:Record<keyof Levels,string>={music:"Музыка",ambient:"Окру
 export function SoundSettings(){
   const [open,show]=useState(false);
   const [values,set]=useState(volume);
+  const [replayOpen,setReplayOpen]=useState(false);
+  const completed=useGameStore(s=>(s.snapshot?.me.onboarding_step??0)>0);
   return <>
     <button type="button" className="music-key" aria-label="Настроить звук" aria-expanded={open} onClick={()=>show(!open)}>♫</button>
     {open && <section style={{maxHeight:"70dvh",overflowY:"auto"}} className="sound-settings" aria-label="Звук">
@@ -38,7 +43,8 @@ export function SoundSettings(){
           <input aria-label={labels[channel]} type="range" min="0" max="100" value={values[channel]}
             onChange={e=>{adjust(channel,e.target.valueAsNumber);set(volume())}}/>
         </label>)}
-      <Versions/><button onClick={()=>show(false)}>Готово</button>
+      <Versions/>{completed&&<button type="button" onClick={()=>setReplayOpen(true)}>Повторить обучение</button>}<OwnerReset211A/><button onClick={()=>show(false)}>Готово</button>
     </section>}
+    {replayOpen&&<TutorialReplay211A onClose={()=>setReplayOpen(false)}/>}
   </>;
 }

@@ -12,7 +12,10 @@ import {Maintain} from "./Maintain";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
-import {EquipmentHero097} from "./EquipmentHero097";
+import {EquipmentHero097,savedPortrait097} from "./EquipmentHero097";
+import {approvedLooks} from "./approvedLooks211a";
+import {request} from "../api/client";
+import type {HutSnapshot} from "../types/game";
 import {wardrobeKit179e,wardrobeModel179e,wardrobePreviewSlot179e} from "./wardrobe179e";
 import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
@@ -39,12 +42,47 @@ const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryI
    aria-label={itemCaption(item)+" ×"+item.quantity} aria-pressed={current} onClick={()=>onPick(item.id)}/>;
 });
 
+// A legacy save without a proven identity is never guessed from profession
+// or avatar_variant. This explicit choice is available only when the server
+// confirms repair is needed; it does not rerun creation or training.
+function LegacyAppearance211a({gender,onBusy}:{gender:"MALE"|"FEMALE";onBusy:(busy:boolean)=>void}){
+ const options=Object.entries(approvedLooks).filter(([,entry])=>entry.gender===(gender==="MALE"?"M":"F"));
+ const [chosen,setChosen]=useState<string>(),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ const pending=React.useRef(false);
+ async function confirm(){
+  const {token,snapshot}=useGameStore.getState();
+  if(!chosen||!token||!snapshot||pending.current)return;
+  pending.current=true;setBusy(true);onBusy(true);setError("");
+  try{
+   const next=await request<{snapshot:HutSnapshot}>("/hut/appearance/resolve",token,{preset:chosen});
+   // Preserve the fresh current game session if it changed while waiting.
+   useGameStore.setState(s=>s.snapshot?.me.id===snapshot.me.id?{snapshot:{...s.snapshot,
+     me:{...s.snapshot.me,appearance:next.snapshot.me.appearance,legacyAppearance211a:next.snapshot.me.legacyAppearance211a},
+     residents:s.snapshot.residents.map(r=>r.id===snapshot.me.id?{...r,appearance:next.snapshot.me.appearance}:r)
+   }}:{});
+  }catch(e){setError(e instanceof Error?e.message:"Не удалось сохранить облик.")}
+  finally{pending.current=false;setBusy(false);onBusy(false);}
+ }
+ return <div data-legacy-appearance211a className="legacy-appearance211a">
+  <strong>В старом сохранении не найден выбранный облик</strong>
+  <p>Выбери внешность. Имя, происхождение, вещи и пройденный путь сохранятся.</p>
+  <div role="group" aria-label="Выбор облика">
+   {options.map(([id,look])=><button type="button" key={id} disabled={busy} aria-pressed={chosen===id} onClick={()=>setChosen(id)}>
+    <img alt="" src={savedPortrait097(id,gender)} width="64" height="64" loading="lazy"/><span>{look.label}</span>
+   </button>)}
+  </div>
+  <GameButton disabled={!chosen||busy} onClick={()=>void confirm()}>Сохранить облик</GameButton>
+  {error&&<p role="alert">{error}</p>}
+ </div>;
+}
+
 /* 3. Сумка персонажа: authoritative inventory, visual inspection only. */
 export const BagModal: React.FC = () => {
   const hasSnapshot = useGameStore(s=>Boolean(s.snapshot));
   const inventory=useGameStore(s=>s.snapshot?.me.inventory??emptyItems);
   const preset=useGameStore(s=>s.snapshot?.me.appearance?.preset);
   const gender=useGameStore(s=>s.snapshot?.me.gender);
+  const legacyAppearance=useGameStore(s=>s.snapshot?.me.legacyAppearance211a);
   const professions=useGameStore(s=>s.snapshot?.me.professions132);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const toggleEquip = useGameStore((s) => s.toggleEquip);
@@ -147,6 +185,7 @@ export const BagModal: React.FC = () => {
           </GameButton>;
         })}
       </div>
+      {legacyAppearance&&gender&&!wardrobeModel&&<LegacyAppearance211a gender={gender} onBusy={lock}/>}
       {preview&&item&&<div className="wardrobe-preview179e" data-wardrobe-preview={item.template_code} role="region" aria-label="Примерка">
         <strong>Примерка · {itemCaption(item)}</strong>
         <GameButton tone="primary" data-wardrobe-equip disabled={busy} onClick={()=>void perform(async()=>{

@@ -27,8 +27,8 @@ def actor(char: Character) -> dict:
     # Only the name deliberately chosen in the character editor is public here.
     if not char.customization_completed:
         return {"id":str(char.id),"name":"Выживший","gender":None,"appearance":{}}
-    appearance = char.appearance if isinstance(char.appearance, dict) else {}
-    preset = appearance.get("preset")
+    from app.domains.combat.appearance_120 import combat_appearance
+    preset = combat_appearance(char).get("preset")
     gender = getattr(char.gender, "value", char.gender)
     display = "".join(c for c in str(char.name)[:64] if c.isprintable()).strip() or "Выживший"
     return {

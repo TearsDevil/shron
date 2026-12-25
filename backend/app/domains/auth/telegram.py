@@ -9,17 +9,22 @@ from typing import Any
 from urllib.parse import parse_qsl
 from fastapi import Depends, Header, HTTPException, status
 from app.core.config import settings
+from app.core.database import get_db
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7
 def _sign_payload(payload_bytes: bytes) -> str:
     secret = getattr(settings, "secret_key", None) or settings.admin_reload_token
     sig = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).digest()
     return base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
-def issue_session_token(user_id: uuid.UUID, tg_id: int, *, telegram_verified: bool = False) -> str:
+def issue_session_token(user_id: uuid.UUID, tg_id: int, *, telegram_verified: bool = False, owner_reset_generation: str | None = None) -> str:
     body = {
         "sub": str(user_id),
         "tg": tg_id,
         "exp": int(time.time()) + TOKEN_TTL_SECONDS,
     }
+    if owner_reset_generation:
+        body["ownerReset211a"] = owner_reset_generation
     if telegram_verified:
         body["auth"] = "telegram"
     raw = json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8")
@@ -93,5 +98,25 @@ def session_user(claims: dict[str, Any]) -> uuid.UUID:
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Некорректный идентификатор пользователя") from exc
 
-async def get_current_user_id(authorization: str | None = Header(default=None)) -> uuid.UUID:
-    return session_user(bearer_claims(authorization))
+async def owner_reset_generation(db, user_id, tg_id, *, lock=True):
+    """Only configured owner pays this DB cost. Keep ID configured after disable."""
+    if not settings.owner_reset211a_telegram_id or tg_id != settings.owner_reset211a_telegram_id:
+        return None
+    if lock:
+        await db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,211))"), {"key":str(user_id)})
+    if not await db.scalar(text("SELECT to_regclass('public.shron_owner_reset211a') IS NOT NULL")):
+        raise HTTPException(503,"Защищённое состояние персонажа недоступно")
+    row=await db.scalar(text("SELECT id FROM public.shron_owner_reset211a WHERE user_id=:u"),{"u":user_id})
+    return str(row) if row else None
+
+
+async def validate_owner_session(db, claims, *, lock=True):
+    uid=session_user(claims)
+    generation=await owner_reset_generation(db,uid,claims.get("tg"),lock=lock)
+    if generation is not None and claims.get("ownerReset211a") != generation:
+        raise HTTPException(401,"Состояние персонажа обновилось. Откройте игру заново через Telegram")
+    return uid
+
+
+async def get_current_user_id(authorization: str | None = Header(default=None),db:AsyncSession=Depends(get_db)) -> uuid.UUID:
+    return await validate_owner_session(db,bearer_claims(authorization))

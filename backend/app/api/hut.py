@@ -67,6 +67,42 @@ async def get_hut_snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Datab
     return await snapshot_for(db, await load_character(db, user_id))
 
 
+class ResolveAppearance211a(BaseModel):
+    preset: str = Field(max_length=64)
+
+
+@router.post("/appearance/resolve")
+async def resolve_appearance211a(body: ResolveAppearance211a, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
+    from app.domains.combat.appearance_120 import allowed_preset211a, combat_appearance, legacy_reselection211a
+    from app.domains.world import life153
+    char = await load_character(db, user_id, lock=True)
+    if not allowed_preset211a(char, body.preset):
+        raise HTTPException(400, "Выберите облик своего пола")
+    current = combat_appearance(char).get("preset")
+    if current == body.preset:
+        # A retry cannot reapply progression or alter any other field.
+        return {"result": {"preset": current}, "snapshot": await snapshot_for(db, char)}
+    if not legacy_reselection211a(char):
+        raise HTTPException(409, "Выбранный облик уже сохранён")
+    if not resident_location(char)[1] or life153.spirit(char.narrative):
+        raise HTTPException(409, "Выбрать облик можно после возвращения в избу")
+    from app.core.config import settings
+    from app.domains.world import coop156
+    from app.domains.combat import coop_battle157
+    if settings.enable_coop156:
+        row = await coop156.actor_live(db, char.id)
+        if row and row["status"] == "active" and row["expires_at"] > coop156.clock():
+            raise HTTPException(409, "Сначала заверши совместное приключение")
+    if await coop_battle157.active(db, char.id):
+        raise HTTPException(409, "Сначала заверши совместный бой")
+    raw = char.appearance if isinstance(char.appearance, dict) else {}
+    char.appearance = {**raw, "preset": body.preset}
+    # Only the visual identity is repaired. In particular do not set
+    # customization_completed, origin, skills, rewards, room or revision.
+    await db.commit()
+    return await sync_hut(db, user_id, {"preset": body.preset})
+
+
 @router.post("/onboarding/stoke-stove")
 async def stoke_stove(body: StoveRequest, user_id: uuid.UUID = UserId, db: AsyncSession = Database) -> dict:
     return await sync_hut(db, user_id, await HutService.stoke_stove(db, user_id, body.choice))

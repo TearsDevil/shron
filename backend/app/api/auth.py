@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.database import get_db
-from app.domains.auth.telegram import issue_session_token, verify_telegram_init_data
+from app.domains.auth.telegram import issue_session_token, verify_telegram_init_data, owner_reset_generation
 from app.domains.hut.service import HutService
 from app.ws.manager import ws_manager
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -37,7 +37,8 @@ async def auth_telegram(
         username=identity["username"],
         first_name=identity["first_name"],
     )
-    token = issue_session_token(user_id=user_id, tg_id=identity["tg_id"], telegram_verified=bool(body.init_data))
+    generation = await owner_reset_generation(db,user_id,identity["tg_id"])
+    token = issue_session_token(user_id=user_id, tg_id=identity["tg_id"], telegram_verified=bool(body.init_data), owner_reset_generation=generation)
     online_ids = await ws_manager.get_online_char_ids(char.hut_id)
     snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
     return {"access_token": token, "snapshot": snapshot}

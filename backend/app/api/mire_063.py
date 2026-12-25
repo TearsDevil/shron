@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.combat_061 import owned
 from app.api.hut import Database, load_character
-from app.domains.auth.telegram import bearer_claims, session_user
+from app.domains.auth.telegram import bearer_claims, validate_owner_session
 from app.domains.combat.appearance_120 import combat_appearance
 from app.domains.combat.visual186 import combat_kit186
 from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
@@ -36,14 +36,14 @@ class Command(BaseModel):
     itemId: uuid.UUID | None = None
 
 
-def actor(db, authorization):
+async def actor(db, authorization):
     scope = story.binding_scope(db.get_bind().url)
     if scope is None:
         raise HTTPException(404, "Не найдено")
     claims = bearer_claims(authorization)
     if scope == "live" and claims.get("auth") != "telegram":
         raise HTTPException(401, "Открой игру заново через Telegram")
-    return session_user(claims), scope
+    return await validate_owner_session(db, claims), scope
 
 
 def mode_for(saved, scope):
@@ -242,7 +242,7 @@ def chapter_response(char, s, items, *, draining, url, applied=False):
 
 @router.get("")
 async def snapshot(db: AsyncSession = Database, authorization: str | None = Header(default=None)):
-    user_id, scope = actor(db, authorization)
+    user_id, scope = await actor(db, authorization)
     char = await load_character(db,user_id)
     raw = char.narrative or {}
     saved = raw.get(story.KEY)
@@ -381,7 +381,7 @@ async def reward(db,char,s,items,action):
 
 @router.post("/command")
 async def command(body: Command, db: AsyncSession = Database, authorization: str | None = Header(default=None)):
-    user_id, scope = actor(db, authorization)
+    user_id, scope = await actor(db, authorization)
     # Resolve any expired shared fight before acquiring the native character lock.
     # Shared expiry locks both participants in a stable order.
     from app.core.config import settings

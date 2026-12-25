@@ -1,11 +1,11 @@
 {
-  "version": "0.8.45",
-  "name": "Обратная связь игроков",
-  "status": "feedback207_candidate",
+  "version": "0.8.46",
+  "name": "Начать заново",
+  "status": "owner_reset211a_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.44",
-  "baseline_candidate": "74fcc24d66a8d21f35c74e09b889404a181d8c01",
-  "changes": "SHR-DEV-207: целевые исправления восстановления, износа, понятности приключений и кампании. Без миграций и новой графики. Production 0.8.44 до приёмки.",
+  "requires": "0.8.45",
+  "baseline_candidate": "b698f181dfb593a2ee81109ed0cf044b5374287d",
+  "changes": "SHR-DEV-211A: защищённое управление персонажем владельца, повтор обучения и совместимость внешности. Без публикации новой графики; до CI и безопасного выпуска Production 0.8.45.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -20,7 +20,8 @@
     "ops/shron156_coop.sql",
     "ops/shron157_battles.sql",
     "ops/shron158_chronicle.sql",
-    "ops/shron196_decision_memory.sql"
+    "ops/shron196_decision_memory.sql",
+    "ops/shron211a_owner_reset.sql"
   ],
   "coop156": {
     "adventures": 30,
@@ -646,5 +647,14 @@
       "originals_published": false
     },
     "payment_policy_approved": true
+  },
+  "owner_reset211a": {
+    "feature_flag": "ENABLE_OWNER_RESET211A",
+    "default_enabled": false,
+    "private_table": "shron_owner_reset211a",
+    "one_reset_per_account": true,
+    "public_owner_id": false,
+    "actual_reset_performed": false,
+    "rollback_sha": "b698f181dfb593a2ee81109ed0cf044b5374287d"
   }
 }

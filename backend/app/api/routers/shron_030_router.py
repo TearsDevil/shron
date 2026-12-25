@@ -70,7 +70,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
     result = dict(edge=survival.present(char,trip,air=air) if trip.get("area") else present(char), world130=air.public(),
                   recover=survival.recovery(raw),poison=raw.get("poison",0),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
                   title=engine.stages_by_id[st.active_stage]["title"], room=room,
-                  position=raw.get("position", [185, 765]), preset=char.appearance.get("preset"),
+                  position=raw.get("position", [185, 765]), preset=visual182.combat_appearance(char).get("preset"),
                   name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
     def campaign():
