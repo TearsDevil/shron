@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     enable_owner_reset211a: bool = False
+    enable_owner_reset211b: bool = False  # repeat generations; separate owner opt-in
     owner_reset211a_telegram_id: int = 0
     enable_combat_061: bool = False
     enable_combat_062_inventory: bool = False

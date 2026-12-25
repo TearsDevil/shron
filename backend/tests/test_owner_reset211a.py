@@ -66,7 +66,7 @@ async def test_owner_reset_auth_atomic_replay_and_isolation(actors,monkeypatch):
     assert (await client.get("/owner-reset/status",headers=peer_h)).status_code==404
     dev=await client.post("/auth/telegram",json={"dev_tg_id":owner})
     assert (await client.get("/owner-reset/status",headers={"Authorization":"Bearer "+dev.json()["access_token"]})).status_code==404
-    assert (await client.get("/owner-reset/status",headers=h)).json()=={"available":True,"eligible":True}
+    assert (await client.get("/owner-reset/status",headers=h)).json()=={"available":True,"eligible":True,"resetCount":0,"repeatEnabled":False}
     prep=(await client.post("/owner-reset/prepare",headers=h,json={})).json()
     body={"token":prep["token"],"confirmationText":prep["confirmationText"]}
     assert (await client.post("/owner-reset/confirm",headers=h,json={**body,"confirmationText":"нет"})).status_code==409

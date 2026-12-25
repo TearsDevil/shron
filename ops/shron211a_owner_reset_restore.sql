@@ -8,9 +8,19 @@ DO $restore$
 DECLARE a public.shron_owner_reset211a%ROWTYPE;
 DECLARE observed jsonb;
 BEGIN
+    IF (SELECT version_num FROM public.alembic_version) <> '0004_bestiary084' THEN
+        RAISE EXCEPTION 'Owner reset restore is only supported by the 0.8 schema';
+    END IF;
     SELECT * INTO STRICT a FROM public.shron_owner_reset211a
         WHERE id=current_setting('shron.reset_backup_id')::uuid FOR UPDATE;
     PERFORM pg_advisory_xact_lock(hashtextextended(a.user_id::text,211));
+    IF to_regclass('public.shron_owner_reset211b') IS NOT NULL THEN
+        DECLARE repeated boolean;
+        BEGIN
+            EXECUTE 'SELECT EXISTS(SELECT 1 FROM public.shron_owner_reset211b WHERE user_id=$1)' INTO repeated USING a.user_id;
+            IF repeated THEN RAISE EXCEPTION 'This archive is no longer the latest generation'; END IF;
+        END;
+    END IF;
     PERFORM id FROM public.characters WHERE id=a.character_id AND user_id=a.user_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'character missing'; END IF;
     IF EXISTS(SELECT 1 FROM public.shron_coop_actor156 WHERE char_id=a.character_id)
@@ -24,6 +34,9 @@ BEGIN
         'shron_memory196',(SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]') FROM public.shron_memory196 t WHERE user_id=a.user_id),
         'shron_memory_operation196',(SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]') FROM public.shron_memory_operation196 t WHERE user_id=a.user_id)
     ) INTO observed;
+    IF a.before_state IS NOT DISTINCT FROM a.after_state THEN
+        RAISE EXCEPTION 'Archive contains no different personal state; no restore needed';
+    END IF;
     IF observed IS DISTINCT FROM a.after_state THEN
         RAISE EXCEPTION 'post-reset state has progressed; keep both versions, no destructive restore';
     END IF;

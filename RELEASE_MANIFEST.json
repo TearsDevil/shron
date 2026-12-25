@@ -1,11 +1,11 @@
 {
-  "version": "0.8.46",
-  "name": "Начать заново",
-  "status": "owner_reset211a_candidate",
+  "version": "0.8.47",
+  "name": "Многократное тестирование владельцем",
+  "status": "owner_reset211b_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.45",
-  "baseline_candidate": "b698f181dfb593a2ee81109ed0cf044b5374287d",
-  "changes": "SHR-DEV-211A: защищённое управление персонажем владельца, повтор обучения и совместимость внешности. Без публикации новой графики; до CI и безопасного выпуска Production 0.8.45.",
+  "requires": "0.8.46",
+  "baseline_candidate": "e8c02e5a4989a9e684a0f711d279fbf436678cc3",
+  "changes": "SHR-DEV-211B: отдельные архивы последовательных поколений, серверная проверка текущей сессии, только подтверждённый владелец. Без новой графики и изменения обычного прогресса.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -21,7 +21,8 @@
     "ops/shron157_battles.sql",
     "ops/shron158_chronicle.sql",
     "ops/shron196_decision_memory.sql",
-    "ops/shron211a_owner_reset.sql"
+    "ops/shron211a_owner_reset.sql",
+    "ops/shron211b_owner_reset_generations.sql"
   ],
   "coop156": {
     "adventures": 30,
@@ -652,9 +653,18 @@
     "feature_flag": "ENABLE_OWNER_RESET211A",
     "default_enabled": false,
     "private_table": "shron_owner_reset211a",
-    "one_reset_per_account": true,
+    "one_reset_per_account": "only when repeat flag off",
     "public_owner_id": false,
     "actual_reset_performed": false,
     "rollback_sha": "b698f181dfb593a2ee81109ed0cf044b5374287d"
+  },
+  "owner_reset211b": {
+    "feature_flag": "ENABLE_OWNER_RESET211B",
+    "default_enabled": false,
+    "private_table": "shron_owner_reset211b",
+    "initial_archive_immutable": true,
+    "latest_generation_required": true,
+    "actual_reset_performed": false,
+    "rollback_sha": "e8c02e5a4989a9e684a0f711d279fbf436678cc3"
   }
 }
