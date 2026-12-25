@@ -54,3 +54,7 @@
 .chron164-decisions summary strong{font-size:14px}
 .chron164-decisions p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:14px/1.4 Georgia,serif}
 .chron164-entry summary:focus-visible{outline:2px solid #66441e;outline-offset:1px}
+
+.travel207-story{padding:7px 9px;border-block:1px solid #9a794b66;background:#1a190fe8;color:#f8e6bf;min-width:0}
+.travel207-story p{margin:0;white-space:pre-line;font:15px/1.37 Georgia,serif;overflow-wrap:anywhere}
+.hearth .travel164-chapter .campaign207-road-link{flex:none;display:grid;place-items:center;min-height:44px;min-width:44px;width:44px;padding:2px;background:transparent;color:#efcb80;border:1px solid #9a794b66;border-radius:4px;box-shadow:none}

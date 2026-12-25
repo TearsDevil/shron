@@ -1,0 +1,11 @@
+# SHR-DEV-207: Adventure clarity and main storyline
+
+Targeted against public 0.8.44; no new content, art, save migration, grants or timing changes.
+
+* Reviewed all thirteen active road stories (124 scenes, 431 choices, 78 endings).
+* Clarified 40 scene descriptions and 12 choice labels. In particular: place/speaker in the mill, reeds and stockade-like cellar; mechanical term "ворот" in the ravine; the moving object at the boat; the tally and the seller's day; the group around the last fire; the live coffin's claimant and action with shovel; clarify clues without revealing results.
+* Verified deep structural equality of JSON after replacing only scene text and choice labels. IDs, requirements, flags, random/explicit effects, outcomes, result prose, warnings metadata (still stripped from UI), rewards and art bindings remain byte-for-byte identical as decoded fields. Existing graph validator passes all 124/431/78, no dead-end profiles or cycles.
+* In the travel screen, the actual full scene text is now in the existing scrollable deck immediately before choices, after the last result; the illustration and explicit reading overlay remain available. Previously at 320px only two lines of scene text were shown, a plausible cause of the feedback. Same choices and receipts, same server edge. Campaign book remains one tap away while reading an adventure. On other route screens, folded chapter displays its actual saved objective.
+* Existing campaign book now shows a brief recap of the two latest completed steps, with complete contextual recap and known clues in voluntary folded sections. Chapter IX type and Roman numeral are corrected. No new journal subsystem.
+* Existing personal chronicle shows the already saved pending story stage and known region. A return to that region displays "Продолжить: [actual title]" under the same encounter command. The story stage, encounter eligibility and choice server rules remain unchanged. No undiscovered paths, rewards or outcomes exposed. No forced replay.
+* Pure backend tests: 2 passed (pending/read-only projection and all 431 neutral labels in both availability modes); graph validator passed. Browser/real-player iPhone verification must be independently recorded; Chromium emulation is not a physical iPhone.

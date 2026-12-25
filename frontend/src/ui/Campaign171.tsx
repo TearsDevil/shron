@@ -37,7 +37,7 @@ export function RelicRecord175({relic}:{relic:NonNullable<Campaign171["relic"]>}
    {relic.restoration==="unavailable"&&<p>Восстановление станет доступно только в следующих главах.</p>}
    {decision&&<p><b>Решение:</b> {decision}</p>}</section>;
 }
-const roman=["","I","II","III","IV","V","VI","VII","VIII"];
+const roman=["","I","II","III","IV","V","VI","VII","VIII","IX"];
 export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
  const c=campaign;
  return <article className="campaign171-book" aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>
@@ -53,9 +53,12 @@ export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;fol
      {c.goal&&away&&<p className="campaign171-condition">Текущий поход сохранён. Основная история продолжится, когда вернёшься к её маршруту.</p>}
      {c.goal&&follow&&!away&&<GameButton className="chron097-action" data-goal-chronicle141={c.goal.id} onClick={follow}>К цели</GameButton>}
    </section>
-   {c.recap&&<p className="campaign171-recap">{c.recap}</p>}
+   <section className="campaign207-previous"><h4>Что уже произошло</h4>
+     {c.steps.length>0?<p>{c.steps.slice(-2).map(step=>step.summary??step.title).join(" ")}</p>:<p>{c.recap}</p>}
+     {c.steps.length>0&&c.recap&&<details className="campaign179ux-notes"><summary>Вспомнить весь путь</summary><p className="campaign171-recap">{c.recap}</p></details>}
+   </section>
    {!!c.steps.length&&<details className="campaign179ux-notes"><summary>Пройденные этапы · {c.steps.length}</summary><ol className="campaign171-steps">{c.steps.map(step=><li key={step.id}><span aria-hidden="true">✓</span><strong>{step.title}</strong>{step.summary&&<p>{step.summary}</p>}</li>)}</ol></details>}
-   {!!c.clues.length&&<details className="campaign179ux-notes" open><summary>Собранные улики · {c.clues.length}</summary><dl>{c.clues.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}<EvidenceBadge175 row={a}/></dt><dd>{a.text}</dd>{a.refutedBy&&<dd className="evidence175-refutation">Опровержение: {a.refutedBy}</dd>}</div>)}</dl></details>}
+   {!!c.clues.length&&<details className="campaign179ux-notes"><summary>Собранные улики · {c.clues.length}</summary><dl>{c.clues.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}<EvidenceBadge175 row={a}/></dt><dd>{a.text}</dd>{a.refutedBy&&<dd className="evidence175-refutation">Опровержение: {a.refutedBy}</dd>}</div>)}</dl></details>}
    {!!c.characters.length&&<details className="campaign179ux-notes"><summary>Известные персонажи · {c.characters.length}</summary><dl>{c.characters.map(a=><div key={a.name}><dt>{a.name}</dt><dd>{a.text}</dd></div>)}</dl></details>}
    {c.relic&&<RelicRecord175 relic={c.relic}/>}
    {!!c.decisions.length&&<details className="campaign179ux-notes"><summary>Твои решения · {c.decisions.length}</summary><dl>{c.decisions.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}</dt><dd>{a.text}</dd></div>)}</dl></details>}

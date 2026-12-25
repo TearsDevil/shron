@@ -523,12 +523,12 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 "id":str(char.id), "rev":body.revision+1, "path":route, "ms":ms,
                 "from":current["room"], "room":room, "end":goal, "action":action,
             },exclude_char_id=char.id)
-        if action=="bed":
+        if action in {"bed", "bed_open"}:
             char.narrative={**(char.narrative or {}),"position":goal,"resident":True}
             char.pos_x,char.pos_y=goal[0]/540,goal[1]/960
             await survival.advance(db, char, "rest")
             await moved()
-            return {**(await projection()),"route":route,"arrived":"bed"}
+            return {**(await projection()),"route":route,"arrived":action}
         if action=="down":
             room,goal="cellar_1",cellar.waypoints["wp_stairs"]
         elif action=="up":

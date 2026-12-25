@@ -298,7 +298,7 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
     async with sessions() as db:
         char=await db.get(Character,uuid.UUID(a["snapshot"]["me"]["id"]))
         char.hp=char.stamina=45
-        char.narrative={**char.narrative,"rest":int(time.time())-70}
+        char.narrative={**char.narrative,"rest":int(time.time())-70,"rest_s":0,"rest_h":0}
         await db.commit()
     body={"revision":3,"action":"bed_open"}
     replies=await asyncio.gather(*(client.post("/v030/command",headers=headers,json=body) for _ in range(2)))
@@ -307,12 +307,19 @@ async def test_communal_deposit_and_old_resident(test_client,monkeypatch):
     assert sum(r.json().get("arrived")=="bed_open" for r in replies)==1
     assert walked["position"]==[218,805]
     before=(await client.get("/hut/snapshot",headers=headers)).json()["me"]
-    assert before["hp"]==before["stamina"]==45
+    # 207 settles the already elapsed 70 seconds on opening the bed,
+    # exactly once across both clients. No extra grant from merely opening.
+    assert before["hp"]==47 and before["stamina"]==52
     await asyncio.sleep(sum(math.dist(x,y) for x,y in zip(walked["route"],walked["route"][1:]))*.0035+.02)
+    # Model 30 more real seconds at rest instead of relying on wall-clock CI speed.
+    async with sessions() as db:
+        char=await db.get(Character,uuid.UUID(a["snapshot"]["me"]["id"]))
+        char.narrative={**char.narrative,"rest":int(time.time())-30,"rest_s":0,"rest_h":0}
+        await db.commit()
     rested=await client.post("/v030/command",headers=headers,json={"revision":4,"action":"rest"})
     assert rested.status_code==200
     after=(await client.get("/hut/snapshot",headers=headers)).json()["me"]
-    assert after["hp"]>before["hp"] and after["stamina"]>before["stamina"]
+    assert after["hp"]==before["hp"]+1 and after["stamina"]==before["stamina"]+3
 
 
 @pytest.mark.asyncio

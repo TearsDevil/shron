@@ -1,11 +1,11 @@
 {
-  "version": "0.8.44",
-  "name": "Дороги, с которых не возвращаются — иллюстрации R2",
-  "status": "art195_r2_draft",
+  "version": "0.8.45",
+  "name": "Обратная связь игроков",
+  "status": "feedback207_candidate",
   "revision": "0004_bestiary084",
-  "requires": "0.8.43",
-  "baseline_candidate": "b4d9fed36d769341eaafd6a25b1c60553ebd8077",
-  "changes": "195-ART-R2: три сцены и пять подтверждённых финалов, без изменения механики. Production 0.8.43; не установлен.",
+  "requires": "0.8.44",
+  "baseline_candidate": "74fcc24d66a8d21f35c74e09b889404a181d8c01",
+  "changes": "SHR-DEV-207: целевые исправления восстановления, износа, понятности приключений и кампании. Без миграций и новой графики. Production 0.8.44 до приёмки.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",

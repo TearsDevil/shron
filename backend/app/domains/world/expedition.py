@@ -312,7 +312,7 @@ def present(char, edge, *, air=None):
         visible["event"] = secrets131.present(edge, opened_secret, char)
     else:
         if adventure := adventure164.offer(char,raw,edge,r["id"]):
-            visible["adventureOffer164"] = adventure164.public_offer(adventure)
+            visible["adventureOffer164"] = adventure164.public_offer(adventure, raw)
         if marsh := mire146.offer(raw, edge, r["id"]):
             visible["marsh146"] = marsh
         if offered := choices123.offer(raw, edge, r["id"]):
@@ -348,9 +348,57 @@ async def spend(db, items, costs, *, edge=None):
                 break
 
 
-def wear(items, extra=0):
+# Routine travel and physical work must not silently damage every slot.
+# Explicit authored hazards remain dangerous to the affected clothing and
+# the item actually used, rather than to spare/irrelevant equipment.
+def wear(items, extra=0, *, weapon=False, armor=False, movement=False, tools=(), slots=()):
     for i in equipped(items):
-        i.durability = max(0,i.durability-1-extra)
+        slot = i.equipped_slot.upper()
+        if (weapon and slot == "MAIN_HAND" and i.category == ItemCategory.WEAPON
+                or armor and slot == "BODY" and i.category == ItemCategory.ARMOR
+                or movement and slot == "BOOTS"
+                or slot in slots
+                or i.category == ItemCategory.TOOL and i.template_code in tools):
+            i.durability = max(0, i.durability - 1 - max(0, extra))
+
+
+# Catalog ids, not text heuristics: these choices explicitly use a weapon.
+# A purchased rope, chisel, or probe in 045 is represented by resources
+# (price/consume_items), NOT by the currently equipped MAIN_HAND weapon.
+_WEAPON_CHOICES = frozenset({
+    ("EVT_045_DV_01", "c2"), ("EVT_045_SM_08", "c2"),
+    ("EVT_045_SM_10", "c3"), ("EVT_045_DM_09", "c2"),
+    ("EVT_045_SIS_05", "c2"), ("EVT_045_SIS_09", "c2"),
+    ("EVT_045_RR_03", "c2"), ("EVT_045_R1A_CHN01_S4", "c2"),
+    ("EVT_045_R1E_CHN09_S4", "c1"),
+})
+# Explicit gear-wear outcomes without injury may describe clothing or
+# environmental damage rather than damage to a resource-based implement.
+_EXPOSURE_CHOICES = {
+    ("EVT_045_R1A_BW_05", "c2"): ("BODY", "CLOAK"),
+    ("EVT_045_SIS_04", "c2"): ("BODY", "BOOTS", "BACK", "BELT"),
+    ("EVT_045_SIS_08", "c2"): ("BOOTS", "CLOAK"),
+    ("EVT_045_RR_02", "c2"): ("BOOTS",),
+    ("EVT_045_RR_08", "c1"): ("BODY", "BOOTS", "BACK"),
+    ("EVT_045_RR_08", "c2"): ("BODY", "BOOTS", "BACK", "MAIN_HAND"),
+    ("EVT_045_BW_03", "c1"): ("BOOTS",),
+    ("EVT_045_DM_07", "c2"): ("BOOTS",),
+    ("EVT_045_DM_08", "c2"): ("BOOTS",),
+    ("EVT_045_SIS_07", "c2"): ("BOOTS",),
+    ("EVT_045_R1E_CHN11_S5", "c2"): ("BOOTS",),
+    ("EVT_045_RR_07", "c2"): ("BOOTS",),
+    ("EVT_045_RR_10", "c3"): ("BODY",),
+}
+
+
+def wear_outcome(items, event, choice, outcome):
+    key = (event["id"], choice["id"])
+    extra = max(0, outcome.get("gear_wear", 0))
+    # Injury without a gear_wear field costs one to protective clothing.
+    # An explicit hazard replaces that base cost, never an additional debit.
+    slots = _EXPOSURE_CHOICES.get(key, ()) if extra else ()
+    wear(items, extra=extra, weapon=key in _WEAPON_CHOICES,
+         armor=bool(outcome.get("injury")), slots=slots)
 
 
 async def use(db, char, raw, edge, items, action):
@@ -435,7 +483,7 @@ async def resolve(db,char,raw,edge,items,action):
                        if i.template_code in mastery.rules["recipes"] and i.template_code!="smith_hammer"}
         for job in professions:
             mastery.train(char,job,mastery.rules["trip_xp"])
-    wear(items,outcome.get("gear_wear",0))
+    wear_outcome(items,event,choice,outcome)
     exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
     effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
     effort = precise_effort if precise_effort is not None else round(effort*(1+saga.bonus(raw,region,"effort")))
@@ -611,7 +659,7 @@ async def advance(db,char,raw,edge,action,*,items=None):
         char.stamina-=2
         damage = random.randint(4,7)+round(attack*45)
         edge["foe"]=max(0,edge["foe"]-damage)
-        wear(items)
+        wear(items, weapon=True, armor=bool(edge["foe"]))
         if edge["foe"]:
             hit = round((regions[edge["region"]]["tier"]*3+2)*(1-armor))
             char.hp-=hit
@@ -636,6 +684,7 @@ async def advance(db,char,raw,edge,action,*,items=None):
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
         core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
         char.stamina-=step_cost(edge)
+        wear(items, movement=True)
         delayed164=adventure164.consume_deferred_poison(raw,edge)
         if delayed164:
             from app.domains.world.decision_receipt163 import PROSE

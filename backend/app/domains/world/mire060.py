@@ -157,6 +157,7 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
         amount = road.step_cost(edge)
         core.check(char.stamina >= amount, "Не хватает сил")
         char.stamina -= amount
+        road.wear(items, movement=True)
         data["known"] = True
         edge.update(mire="pile", visited=[PILE], notice="")
         return
@@ -189,6 +190,13 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
     preparation = int(boots) + int(healing) + int(traits.get(trait,0)>=2)
     harm = max(3, (5 if ready else 13) + weather - 2*preparation)
     wear = 0
+    # Perform the actual work once, irrespective of its result. A torch
+    # may be held in the backpack in this historical story.
+    if action == "mire:force" and weapon:
+        road.wear(items, weapon=True)
+    elif action == "mire:light":
+        torch_item = next(i for i in items if i.template_code == "hearth_torch" and i.quantity > 0 and i.durability > 0)
+        torch_item.durability -= 1
     if ready and char.hp > harm:
         outcome = "A_FULL"
         core.add_material(edge, "bog_oak", 2)
@@ -197,7 +205,7 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
     else:
         harm=traits169.travel(edge,items,"160_road_coat",harm,minimum=1)
         char.hp -= harm
-        road.wear(items, extra=2)
+        road.wear(items, extra=2, armor=True, movement=True)
         add_slime(edge)
         if char.hp <= 0:
             from app.domains.world.decision_receipt163 import PROSE

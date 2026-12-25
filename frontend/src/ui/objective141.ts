@@ -5,7 +5,7 @@ type Kind="map"|"elder"|"mire"|"ridge"|"bed"|"fixture"|"dialogue"|"trail"|"floor
 export type Objective141={id:string;where:string;action:string;why:string;kind:Kind;target?:string;mapId?:string};
 export type Evidence171={title:string;text:string;kind?:"fact"|"hypothesis"|"memory";refutedBy?:string;status?:string};
 export type Campaign171={
- chapter:{id:"hearth"|"mire"|"ridge"|"butchery"|"graveyard"|"smeltery"|"memory"|"herbalist"|"starosta"|"shrine"|"leshy";number:number;title:string};
+ chapter:{id:"hearth"|"mire"|"ridge"|"butchery"|"graveyard"|"smeltery"|"memory"|"herbalist"|"starosta"|"shrine"|"leshy"|"rune";number:number;title:string};
  goal:Objective141|null;progress:{done:number;total:number};recap:string;
  steps:{id:string;title:string;summary?:string;done:true;chapter:number}[];
  clues:Evidence171[];characters:{title?:string;name:string;text:string}[];
@@ -57,7 +57,7 @@ export function objective141(s:Facts|undefined):Objective141|undefined{
   const e=s.edge,where=e.title??"Заросшая опушка";
   const returning=step==="return"||(!e.event&&!e.enemy&&(e.complete||e.mire==="return"||e.exhausted));
   if(e.enemy)return {id:"trail-enemy",where,action:"Решить, как пройти встречу",why:"Выбрать доступное действие или отступить.",kind:"trail",target:"strike"};
-  if(e.event)return {id:"trail-event",where,action:"Разобраться с находкой",why:"Проверить цену и условия перед выбором.",kind:"trail"};
+  if(e.event)return {id:"trail-event",where,action:"Разобраться с находкой",why:"Оглядеться и выбрать следующий шаг.",kind:"trail"};
   if(returning)return {id:"return",where,action:"Вернуться в избу",why:"Завершить путь и отнести находки.",kind:"trail",target:"home"};
   return {id:"travelling",where,action:"Продолжить путь",why:s.done?"Выбрать следующий шаг.":"Отыскать ключ старосты.",kind:"trail",target:e.road?"path":undefined};
  }

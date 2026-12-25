@@ -17,7 +17,7 @@ export function Goal141({goal,campaign,disabled,onFollow,onDetails,compact=false
  if(!campaign||!onDetails)return action??null;
  return <section className="campaign171" data-campaign171-panel data-compact={hidden} data-chapter171={campaign.chapter.id} aria-label="Основная кампания">
    <button type="button" className="campaign171-open" data-campaign171-open onClick={onDetails} aria-label="Открыть книгу «Последний очаг»">
-     <HearthSigil171/><span><strong>ПОСЛЕДНИЙ ОЧАГ</strong><small>Глава {campaign.chapter.number} · {campaign.chapter.title}</small><CampaignProgress171 campaign={campaign}/></span>
+     <HearthSigil171/><span><strong>ПОСЛЕДНИЙ ОЧАГ</strong><small>Глава {campaign.chapter.number} · {campaign.chapter.title}</small>{hidden&&campaign.goal&&<small className="campaign207-goal">{campaign.goal.action}</small>}<CampaignProgress171 campaign={campaign}/></span>
    </button>
    {!compact&&<button type="button" className="campaign171-toggle" aria-expanded={!folded} aria-label={folded?"Развернуть сюжетную цель":"Свернуть сюжетную цель"} onClick={()=>setFolded(!folded)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={folded?"m5 9 7 7 7-7":"m5 15 7-7 7 7"}/></svg></button>}
    {!hidden&&announcement&&<span className="campaign171-news" role="status">Новая запись: {announcement}</span>}

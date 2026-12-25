@@ -12,15 +12,16 @@ function clock(seconds:number){return `${Math.floor(seconds/60)}:${String(second
 export function BedRestModal({player,warm,recovery,busy,result,bedRest,onClose,onRest,onNap,onSleep,onCollect}:Props){
   const [now,time]=useState(0);
   const foreground=useForeground136();
-  const base=useRef({snapshot:bedRest,started:performance.now()});
-  if(base.current.snapshot!==bedRest)base.current={snapshot:bedRest,started:performance.now()};
+  const base=useRef({snapshot:bedRest,recovery,started:performance.now()});
+  if(base.current.snapshot!==bedRest||base.current.recovery!==recovery)base.current={snapshot:bedRest,recovery,started:performance.now()};
   const attempted=useRef<number>();
   const elapsed=Math.max(0,Math.floor((now-base.current.started)/1000));
   const sleepUntil=bedRest?.sleepUntil??0;
   const wait=Math.max(0,(bedRest?.sleepSeconds??0)-elapsed);
   const cooldown=Math.max(0,(bedRest?.cooldown??0)-elapsed);
   const full=player.hp>=player.max_hp&&player.stamina>=player.max_stamina;
-  const ticking=wait>0||cooldown>0;
+  const recoveryLeft=Math.max(0,recovery-elapsed);
+  const ticking=wait>0||cooldown>0||recoveryLeft>0;
   useEffect(()=>{
     if(!foreground||!ticking)return;
     time(performance.now());
@@ -40,7 +41,8 @@ export function BedRestModal({player,warm,recovery,busy,result,bedRest,onClose,o
         <p>{warm?"В тепле здоровье и силы возвращаются быстрее.":"Здоровье и силы восстанавливаются со временем."}</p>
         <div className="bed-rest-vitals"><Gauge type="heart" value={player.hp} max={player.max_hp}/>
           <Gauge type="energy" value={player.stamina} max={player.max_stamina}/></div>
-        {recovery>0 && <small>Перед следующей вылазкой нужно восстановиться после ранения.</small>}
+        {recoveryLeft>0 && <small>До окончания восстановления после ранения: {clock(recoveryLeft)}.</small>}
+        <small>Силы: +1 за 10 секунд, здоровье: +1 за 30 секунд покоя. Искры возвращаются отдельно.</small>
         {bedRest?.interrupted && <p className="bed-rest-result">Поход прервал сон.</p>}
         {result && <p className="bed-rest-result" role="status">{result}</p>}
         {sleepUntil>0?<div className="bed-rest-options"><p>{wait?`До пробуждения · ${clock(wait)}. Можно закрыть окно, но выход в поход прервёт сон.`:"Сон окончен. Сверяем восстановление."}</p>

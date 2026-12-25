@@ -169,8 +169,11 @@ def action_id(story, scene, choice):
     return f"{PREFIX}{story['id']}:{scene['id']}:{choice['id']}"
 
 
-def public_offer(story):
-    return {"id": OPEN + story["id"], "name": CUES.get(story["id"], "Осмотреть необычный след")}
+def public_offer(story, raw=None):
+    name = CUES.get(story["id"], "Осмотреть необычный след")
+    if raw is not None and progress(raw, story["id"]).get("stage"):
+        name = "Продолжить: " + story["title"]
+    return {"id": OPEN + story["id"], "name": name}
 
 
 def present(char, edge, opened):
@@ -481,6 +484,8 @@ def chronicle(raw):
     saved=raw.get(STATE) or {}
     if not saved:
         return []
+    from app.domains.world import expedition
+    region_names = {r["id"]: r["name"] for r in expedition.regions}
     result=[]
     for story_id,progress_data in saved.items():
         story=catalogue().get(story_id)
@@ -489,7 +494,9 @@ def chronicle(raw):
         ending=next((e for e in story["endings"] if e["id"]==progress_data.get("lastEnding")),None)
         known=[{"id":e["id"],"title":e["title"],"text":e["chronicle_text"]}
                for e in story["endings"] if e["id"] in progress_data.get("endings",())]
+        stage=next((sc for sc in story["scenes"] if sc["id"]==progress_data.get("stage")),None)
         result.append(dict(id=story_id,title=story["title"],description=story["description"],
+                           resume={"place":region_names.get(story["region"],"Долина"),"stage":stage["title"]} if stage else None,
                            firstSeenAt=progress_data["firstSeenAt"],lastSeenAt=progress_data.get("lastSeenAt"),
                            decisions=progress_data.get("decisions") if progress_data.get("stage") else progress_data.get("lastDecisions",[]),
                            ending={"id":ending["id"],"title":ending["title"],"text":ending["chronicle_text"]} if ending else None,
