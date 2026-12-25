@@ -100,6 +100,17 @@ class HutConnectionManager:
                 exclude_char_id=char_id,
             )
 
+    async def invalidate_character_sessions(self, hut_id, char_id) -> None:
+        """Owner reset: close pre-reset tabs without affecting another participant."""
+        tabs = self._sessions.get(str(hut_id), {}).get(str(char_id), {})
+        for sid, entry in tuple(tabs.items()):
+            await self.close_session(hut_id, char_id, sid)
+            try:
+                async with asyncio.timeout(1):
+                    await entry.websocket.close(code=4401)
+            except (RuntimeError, OSError, TimeoutError):
+                pass
+
     async def _close_broken(self, entry: SocketSessionEntry) -> None:
         await self.close_session(entry.hut_id, entry.char_id, entry.session_id)
         # Release the receive side too, so reconnect does not wait on a dead tab.

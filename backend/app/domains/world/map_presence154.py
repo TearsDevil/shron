@@ -124,7 +124,7 @@ def allowed_locations(viewer, season_chapter, url, *, butchery_open=False, smelt
 def public_player(char, where):
     origins, presets = _catalog()
     location, activity, until = where
-    appearance = char.appearance or {}
+    appearance = char.appearance if isinstance(char.appearance, dict) else {}
     preset = appearance.get("preset")
     origin = appearance.get("origin")
     return {

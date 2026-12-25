@@ -107,6 +107,7 @@ export interface ProfessionProgress132 {
   benefit: string;
 }
 export interface CharacterSelf extends ResidentPublic {
+  legacyAppearance211a?: boolean;
   sparks153?:SparksState153;
   professions132?: ProfessionProgress132[];
   hp: number;

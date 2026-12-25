@@ -58,7 +58,7 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
+    if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a or settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
         await ready()
     await game_data_manager.reload(trigger="startup")
     if not rune193.enabled() and settings.app_env.lower() == "production":
@@ -109,7 +109,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.45",
+    version="0.8.46",
     lifespan=lifespan,
 )
 
@@ -123,6 +123,8 @@ app.add_middleware(
 
 app.include_router(story_router)
 app.include_router(sparks_153_router)
+from app.api.owner_reset211a import router as owner_reset_router
+app.include_router(owner_reset_router)
 app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(hunt_087_router)
@@ -165,6 +167,17 @@ async def ready() -> dict[str, str]:
     try:
         async with engine.connect() as connection:
             revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
+            if settings.enable_owner_reset211a and (settings.owner_reset211a_telegram_id <= 0 or settings.secret_key in ("", "skhron_dev_secret_key_change_in_prod")):
+                raise HTTPException(503, "Защита управления персонажем не готова")
+            if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a:
+                if not await connection.scalar(text("SELECT to_regclass('public.shron_owner_reset211a') IS NOT NULL")):
+                    raise HTTPException(503, "Защищённый архив персонажа не установлен")
+                if not await connection.scalar(text("""SELECT c.relrowsecurity
+                    AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid=c.oid)
+                    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated','service_role')
+                      AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+                    FROM pg_class c WHERE c.oid='public.shron_owner_reset211a'::regclass""")):
+                    raise HTTPException(503, "Права закрытого архива персонажа не готовы")
             if settings.legacy155_enabled and not await connection.scalar(text(
                     "SELECT to_regclass('public.shron_remains155') IS NOT NULL")):
                 raise HTTPException(503, "Не завершена установка «Наследия погибших»")
@@ -235,6 +248,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
         "decisionMemory196": settings.enable_decision_memory196,
+        "ownerReset211a": settings.enable_owner_reset211a and settings.owner_reset211a_telegram_id > 0,
         "coop156_adventures": len(coop_stories),
         "adventure164": adventure164.enabled(),
         "adventure164_stories": len(adventure164.catalogue()) if adventure164.enabled() else 0,

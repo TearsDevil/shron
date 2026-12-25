@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {beginReplay211A,applyReplay211A,viewReplay211A,replayArt211A} from '../frontend/src/ui/tutorialReplay211aModel.ts';
+const play=(s,actions)=>{for(const id of actions){assert.ok(viewReplay211A(s).choices.some(c=>c.id===id&&!c.disabled),`${s.step}: ${id}`);const previous=s;
+ const old=JSON.stringify(previous);Object.freeze(previous.items);Object.freeze(previous);s=applyReplay211A(previous,id);assert.equal(JSON.stringify(previous),old);assert.notEqual(s,previous);assert.ok(s.hp>=1&&s.hp<=100&&s.energy>=0&&s.energy<=100);assert.ok(!viewReplay211A(s).choices.some(c=>!c.id.startsWith('demo_')));
+ }return s;};
+const intro=['demo_approach','demo_where','demo_dialogue','demo_brief','demo_inspect','demo_tinder','demo_wood','demo_fire','demo_key_brief','demo_depart','demo_cart'];
+const craft=['demo_fit','demo_unlock','demo_descend','demo_inspect_bench','demo_craft','demo_equip','demo_up','demo_ready','demo_bar','demo_brush','demo_close','demo_deposit'];
+const night=['demo_watch','demo_breath','demo_scout','demo_finish'];
+let s=play(beginReplay211A(),intro);assert.equal(s.step,'cart');assert.equal(s.energy,97);assert.equal(s.equipped,false);
+assert.equal(applyReplay211A(s,'strike'),s,'real command rejected');assert.equal(applyReplay211A(s,'cellar_key_found'),s);
+let battle=play(s,['demo_fight']);assert.equal(battle.energy,85);assert.equal(battle.foe,45);battle=play(battle,['demo_strike']);assert.equal(battle.energy,83);assert.equal(battle.hp,91);assert.equal(battle.foe,37);
+assert.equal(applyReplay211A(battle,'demo_craft'),battle);
+while(battle.step==='fight')battle=play(battle,['demo_strike']);assert.equal(battle.keyFound,true);assert.equal(battle.strikes,6);assert.equal(battle.hp,55);assert.equal(battle.energy,73);
+const finished=play(battle,['demo_home',...craft,...night]);assert.equal(finished.step,'done');assert.deepEqual(finished.items,{});assert.equal(finished.equipped,false);
+const snatch=play(s,['demo_snatch']);assert.equal(snatch.hp,96);assert.equal(snatch.energy,88);assert.equal(snatch.keyFound,true);assert.equal(play(snatch,['demo_home',...craft,'demo_tend','demo_share','demo_supplies','demo_finish']).step,'done');
+const distract=play(s,['demo_distract','demo_stone','demo_find']);assert.equal(distract.keyFound,true);assert.equal(play(distract,['demo_home',...craft,...night]).step,'done');
+const retreat=play(s,['demo_fight','demo_strike','demo_retreat']);assert.equal(retreat.keyFound,false);assert.equal(retreat.retreated,true);const gotKey=play(retreat,['demo_home']);assert.equal(gotKey.items.key,1);assert.equal(play(gotKey,[...craft,...night]).step,'done');
+const noKey=play(s,['demo_fight','demo_home_empty']);assert.equal(noKey.step,'map');assert.equal(noKey.hp,100);assert.equal(noKey.energy,100);assert.equal(noKey.keyFound,false);assert.deepEqual(noKey.items,{});
+for(const r of ['demo_where','demo_who','demo_what','demo_leave'])assert.equal(play(beginReplay211A(),['demo_approach',r,'demo_dialogue','demo_brief']).step,'stove');
+assert.equal(beginReplay211A('road').step,'keyBrief');assert.equal(beginReplay211A('craft').items.key,1);assert.equal(beginReplay211A('night').equipped,true);
+assert.equal(play(beginReplay211A('craft'),craft).step,'night1');assert.equal(play(beginReplay211A('night'),['demo_ready','demo_bar','demo_brush','demo_close','demo_deposit',...night]).step,'done');
+assert.deepEqual(beginReplay211A().items,{});assert.equal(beginReplay211A().step,'wake');
+const paths=Object.values(replayArt211A).map(x=>'frontend/public'+x);for(const path of paths){assert.ok(existsSync(path),path);assert.equal(execFileSync('git',['ls-files',path],{encoding:'utf8'}).trim(),path,'only existing approved runtime art');}
+const src=readFileSync('frontend/src/ui/tutorialReplay211aModel.ts','utf8')+readFileSync('frontend/src/ui/TutorialReplay211A.tsx','utf8');
+assert.doesNotMatch(src,/\b(fetch|request|localStorage\.setItem|sessionStorage\.setItem|useGameStore|XMLHttpRequest)\s*\(/);
+console.log(JSON.stringify({ok:true,nativeSequence:'actual prologue030 stages and edge.py tutorial encounter, local examples only',fullRoutes:['victory','snatch','distract and stone','retreat'],localRestartAndTopics:true,dialogueAlternatives:4,checkedArt:paths.length,gameAPI:false,localStorage:false}));

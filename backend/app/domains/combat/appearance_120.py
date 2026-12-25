@@ -26,6 +26,38 @@ def combat_appearance(char):
     return result
 
 
+def appearance_view211a(char, *, private=False):
+    """Only the verified exact preset travels to visual consumers.
+
+    Old JSON is not rewritten, and its other fields remain available to the
+    authenticated player. Missing/contradictory identities require selection.
+    """
+    raw = getattr(char, "appearance", None)
+    if not isinstance(raw, dict):
+        return {}
+    result = dict(raw) if private else {
+        k: v for k, v in raw.items()
+        if k in {"customized", "hairstyle", "clothing", "headgear"} and type(v) in (str, bool)
+    }
+    result.pop("preset", None)
+    if preset := combat_appearance(char).get("preset"):
+        result["preset"] = preset
+    return result
+
+
+def allowed_preset211a(char, preset):
+    gender = getattr(getattr(char, "gender", None), "value", None)
+    marker = {"MALE": "M", "FEMALE": "F"}.get(gender)
+    return bool(marker and isinstance(preset, str) and _catalog(settings.game_data_dir).get(preset) == marker)
+
+
+def legacy_reselection211a(char):
+    """No new-player shortcut; only a genuinely unresolved old identity."""
+    raw = getattr(char, "narrative", None) or {}
+    return (not combat_appearance(char).get("preset") and
+            bool(char.customization_completed or char.onboarding_step >= 5 or raw.get("resident")))
+
+
 # Independent fitted accessory vocabulary. CLOAK remains deliberately absent
 # from gear_062 combat formulas; BELT/BACK keep their native non-protective
 # semantics. This helper only describes actual equipped inventory rows.

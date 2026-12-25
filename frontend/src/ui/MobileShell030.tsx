@@ -1168,25 +1168,25 @@ export function MobileShell030() {
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
   if(openRune193)return withMap(<Suspense fallback={<p role="status">Сверяем записи в Разломе…</p>}><GraveyardEntry173 key={"rune193:"+player.id} chapter="rune" token={token}
-    onClose={leaveRune193} forced={forceRune193} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
+    onClose={leaveRune193} forced={forceRune193} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openLeshy179)return withMap(<Suspense fallback={<p role="status">Сверяем следы хозяина леса…</p>}><GraveyardEntry173 key={"leshy179:"+player.id} chapter="leshy" token={token}
-    onClose={leaveLeshy179} forced={forceLeshy179} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
+    onClose={leaveLeshy179} forced={forceLeshy179} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openShrine178)return withMap(<Suspense fallback={<p role="status">Сверяем записи у Капища…</p>}><GraveyardEntry173 key={"shrine178:"+player.id} chapter="shrine" token={token}
-    onClose={leaveShrine178} forced={forceShrine178} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
+    onClose={leaveShrine178} forced={forceShrine178} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openStarosta177)return withMap(<Suspense fallback={<p role="status">Сверяем следы старосты…</p>}><GraveyardEntry173 key={"starosta177:"+player.id} chapter="starosta" token={token}
-    onClose={leaveStarosta177} forced={forceStarosta177} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
+    onClose={leaveStarosta177} forced={forceStarosta177} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openMemory175)return withMap(<Suspense fallback={<p role="status">Сверяем записи о памяти…</p>}><GraveyardEntry173 key={"memory175:"+player.id} chapter="memory" token={token}
-    onClose={leaveMemory175} forced={forceMemory175} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
+    onClose={leaveMemory175} forced={forceMemory175} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openGrave173)return withMap(<Suspense fallback={<p role="status">Открываем записи погоста…</p>}><GraveyardEntry173 key={player.id} token={token}
-    onClose={leaveGrave173} forced={forceGrave173} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
-  if(openRidge)return withMap(<Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/></Suspense>);
-  if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={state?.preset??player.appearance?.preset??fallbackPreset}/>);
+    onClose={leaveGrave173} forced={forceGrave173} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
+  if(openRidge)return withMap(<Suspense fallback={<p role="status">Открываем тропу…</p>}><RidgeEntry key={player.id} token={token} onClose={leaveRidge} forced={forceRidge} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
+  if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/>);
   if(activeHunt)return withMap(<Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
-    region={activeHunt} preset={state?.preset??player.appearance?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
+    region={activeHunt} preset={player.appearance?.preset??state?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
   if(state?.edge&&(fighting143(state.done,state.stage,state.edge)||
     (!state.done&&state.stage===3&&state.edge.shishigaOutcome143&&dismissedDuel143!==state.revision))){
     const edge=state.edge;
-    const preset=state.preset??player.appearance?.preset??fallbackPreset;
+    const preset=player.appearance?.preset??state.preset??fallbackPreset;
     const context={edge,busy,send:command,guidance:firstSteps&&!guideOff};
     // Keep the old functional controls if the lazy scene bundle is still loading.
     return withMap(<Suspense fallback={<main className="tma-shell hearth woodland"><Forest {...context}/></main>}>
@@ -1204,7 +1204,7 @@ export function MobileShell030() {
   return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge&&!authoredJourneyArt?{
       conditions:state.edge.mire?undefined:conditions,land:edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId),
-      scene:state.edge.scene,preset:state.preset??player.appearance?.preset??fallbackPreset,phase:state.edge.phase,
+      scene:state.edge.scene,preset:player.appearance?.preset??state.preset??fallbackPreset,phase:state.edge.phase,
       kit:state.travelKit182,hp:state.edge.hp,revision:state.revision,covered:worldMapOpen||panel!=="NONE",
       walkKey:JSON.stringify([state.edge.regionId,state.edge.area,state.edge.step,state.edge.visited]),
       move:busy&&!state.edge.event&&!state.edge.enemy,

@@ -202,10 +202,8 @@ def serialize_character_public(
         if not cellar.is_point_walkable((x*540, y*960)):
             sx, sy = cellar.waypoints["wp_stairs"]
             x, y = sx/540, sy/960
-    appearance = {
-        key: value for key, value in (char.appearance or {}).items()
-        if key in PUBLIC_APPEARANCE_FIELDS and type(value) in (str, bool)
-    }
+    from app.domains.combat.appearance_120 import appearance_view211a
+    appearance = appearance_view211a(char)
     # Only expose a canonical renderer projection on the existing hut wire;
     # private fields and raw material/genetics never leave this function.
     online = str(char.id) in online_set
@@ -267,11 +265,13 @@ def serialize_character_private(char: Character, online_ids: set[str] | list[str
     from app.domains.crafting import professions132
     from app.domains.world import life153
 
+    from app.domains.combat.appearance_120 import appearance_view211a, legacy_reselection211a
     base = serialize_character_public(char, online_ids)
     items = list(char.items or [])
     base.update(
         {
-            "appearance": dict(char.appearance or base["appearance"]),
+            "appearance": appearance_view211a(char, private=True),
+            "legacyAppearance211a": legacy_reselection211a(char),
             "skills": dict(char.skills or {}),
             "professions132": professions132.progress(char),
             "sparks153": life153.public(char.narrative),
@@ -372,6 +372,38 @@ async def _allocate_hut_with_lock(db: AsyncSession, max_players: int) -> Hut:
         )
     await db.flush()
     return new_hut
+def new_player_character(user_id, hut_id, first_name, snapshot):
+    """Single native constructor shared by onboarding and owner-only test reset."""
+    return Character(
+        user_id=user_id,
+        hut_id=hut_id,
+        name=(first_name or "Выживший")[:64],
+        gender=CharacterGender.MALE,
+        avatar_variant=0,
+        appearance={
+            "customized": False,
+            "hairstyle": "cropped",
+            "clothing": "peasant_linen",
+            "headgear": "none",
+        },
+        customization_completed=False,
+        room_location="izba",
+        pos_x=0.42,
+        pos_y=0.68,
+        hp=snapshot.balance.character.base_hp,
+        max_hp=snapshot.balance.character.base_hp,
+        stamina=snapshot.balance.character.base_stamina,
+        max_stamina=snapshot.balance.character.base_stamina,
+        has_chill=True,
+        status=CharacterStatus.IDLE,
+        night_duty=NightDuty.SLEEP,
+        skills={"crafting": {"level": 1, "exp": 0}},
+        traits={"DARING": 0, "FOLKSY": 0, "CAUTIOUS": 0, "SEER": 0},
+        unlocked_recipes=[],
+        onboarding_step=0,
+        biography_log=[{"ts": datetime.now(timezone.utc).isoformat(), "text": "Вошёл в остывшую избу старосты."}],
+    )
+
 class HutService:
     @staticmethod
     async def get_or_create_player_session(
@@ -397,35 +429,7 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             hut = await _allocate_hut_with_lock(db, max_players=max_players)
-            char = Character(
-                user_id=user.id,
-                hut_id=hut.id,
-                name=(first_name or "Выживший")[:64],
-                gender=CharacterGender.MALE,
-                avatar_variant=0,
-                appearance={
-                    "customized": False,
-                    "hairstyle": "cropped",
-                    "clothing": "peasant_linen",
-                    "headgear": "none",
-                },
-                customization_completed=False,
-                room_location="izba",
-                pos_x=0.42,
-                pos_y=0.68,
-                hp=snapshot.balance.character.base_hp,
-                max_hp=snapshot.balance.character.base_hp,
-                stamina=snapshot.balance.character.base_stamina,
-                max_stamina=snapshot.balance.character.base_stamina,
-                has_chill=True,
-                status=CharacterStatus.IDLE,
-                night_duty=NightDuty.SLEEP,
-                skills={"crafting": {"level": 1, "exp": 0}},
-                traits={"DARING": 0, "FOLKSY": 0, "CAUTIOUS": 0, "SEER": 0},
-                unlocked_recipes=[],
-                onboarding_step=0,
-                biography_log=[{"ts": datetime.now(timezone.utc).isoformat(), "text": "Вошёл в остывшую избу старосты."}],
-            )
+            char = new_player_character(user.id, hut.id, first_name, snapshot)
             db.add(char)
             await db.commit()
             char = (

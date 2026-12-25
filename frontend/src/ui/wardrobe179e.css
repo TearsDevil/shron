@@ -37,3 +37,10 @@
 .tma-shell .ui096-inventory .kit .kit-live179e,
 .tma-shell .ui096-inventory .kit .kit-live179e button[data-wardrobe-zoom],
 .tma-shell .ui096-inventory .kit .kit-live179e button[data-wardrobe-zoom-close]{pointer-events:auto}
+
+.legacy-appearance211a { padding:.65rem; margin:.4rem 0; background:#221b14cc; color:#f0d7b4; }
+.legacy-appearance211a p { margin:.3rem 0; font-size:.85rem; }
+.legacy-appearance211a [role="group"] { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; margin:.4rem 0; }
+.legacy-appearance211a [role="group"] button { display:flex; flex-direction:column; align-items:center; min-width:0; gap:.2rem; color:inherit; background:#34281f; border:1px solid #816744; border-radius:.3rem; padding:.25rem; font-size:.75rem; }
+.legacy-appearance211a [role="group"] button[aria-pressed="true"] { border-color:#efcf8c; outline:1px solid #efcf8c; }
+.legacy-appearance211a [role="group"] img { max-width:100%; height:auto; border-radius:.25rem; }

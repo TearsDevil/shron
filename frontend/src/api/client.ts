@@ -19,6 +19,10 @@ export type CraftResult = {
 };
 const base = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "/api" : "")).replace(/\/$/, "");
 
+export class ApiResponseError extends Error {
+  constructor(message:string, readonly status:number){super(message);this.name="ApiResponseError";}
+}
+
 export async function request<T>(path: string, token?: string, body?: object, signal?:AbortSignal, received?:()=>void): Promise<T> {
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -32,7 +36,7 @@ export async function request<T>(path: string, token?: string, body?: object, si
   if (!response.ok) {
     if(body && response.status===409)cue("ui-error");
     const failure = await response.json().catch(() => null);
-    throw new Error(typeof failure?.detail === "string" ? failure.detail : `Ошибка сервера (${response.status})`);
+    throw new ApiResponseError(typeof failure?.detail === "string" ? failure.detail : `Ошибка сервера (${response.status})`,response.status);
   }
   received?.();
   const result=await response.json() as T;

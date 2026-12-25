@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.domains.combat import coop_battle157
-from app.domains.auth.telegram import decode_session_token
+from app.domains.auth.telegram import decode_session_token, validate_owner_session
 from app.domains.hut.service import HutService
 from app.domains.world import coop156, map_presence154
 from app.models.game import Character
@@ -32,6 +32,11 @@ async def hut_websocket_endpoint(
         await websocket.close(code=4401)
         return
     async with AsyncSessionLocal() as db:
+        try:
+            await validate_owner_session(db,claims,lock=False)
+        except HTTPException:
+            await websocket.close(code=4401)
+            return
         char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
         if char is None:
             await websocket.close(code=4404)
@@ -91,6 +96,13 @@ async def hut_websocket_endpoint(
             if len(raw)>256 or time.time() >= claims["exp"]:
                 await websocket.close(code=4401)
                 break
+            if claims.get("tg") == settings.owner_reset211a_telegram_id:
+                async with AsyncSessionLocal() as db:
+                    try:
+                        await validate_owner_session(db,claims,lock=False)
+                    except HTTPException:
+                        await websocket.close(code=4401)
+                        break
             msg = json.loads(raw)
             msg_type = msg.get("type") if isinstance(msg, dict) else None
             if msg_type == "PING":
