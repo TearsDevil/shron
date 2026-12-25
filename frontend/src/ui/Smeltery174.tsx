@@ -53,7 +53,7 @@ export function SmelteryPanel174({mode,data,busy,send,close,regular,station}:{mo
  </>:<>
   <p>{!data.produced?"На наковальне лежит незавершённое изделие. Пока горн молчит, клеймо не разобрать.":data.clue?data.clueText??"На заготовке сохранился знак.": "Теперь свет из горна позволяет разглядеть выбитый знак."}</p>
   {data.produced&&!data.clue&&action("clue","Рассмотреть клинок и клеймо")}
-  {data.clue&&!data.decision&&data.decisions?.map(choice=><GameButton key={choice.id} tone="primary" disabled={busy} data-floor174-action={choice.id} onClick={()=>send(choice.id.startsWith("floor174:")?choice.id:"floor174:decision:"+choice.id)}>{choice.label}{choice.text&&<small>{choice.text}</small>}</GameButton>)}
+  {data.clue&&!data.decision&&data.decisions?.map(choice=><GameButton key={choice.id} tone="primary" disabled={busy} data-floor174-action={choice.id} onClick={()=>send(choice.id.startsWith("floor174:")?choice.id:"floor174:decision:"+choice.id)}>{choice.label}</GameButton>)}
   {data.decision&&<p role="status">{data.decisionText&&<><b>{data.decisionText}</b> </>}Решение сохранено. Вернись к Бориславу.</p>}
   {data.surveyed&&data.fired&&data.restored&&<GameButton data-floor174-action="anvil-book" disabled={busy} onClick={()=>station("anvil174")}>Открыть кузнечные рецепты</GameButton>}
  </>}

@@ -127,12 +127,8 @@ try {
  assert.notEqual(sA.session.privateText,sB.session.privateText);
  assert.doesNotMatch(JSON.stringify(sA),new RegExp(sB.session.privateText.replace(/[.*+?^$${}()|[\]\\]/g,"\\$&")));
  await shot(aa,"scene");await shot(bb,"scene");
- const offeredHint=action(aa,"hint");
- if(await offeredHint.count()){
-   await order(aa,"/coop156/command",offeredHint,"hint");
-   const shared=stage(bb).locator("[data-coop156-received-hint]"); await shared.waitFor(); assert.ok((await shared.textContent()).includes(sA.session.hint));
-   await shot(bb,"hint");
- }
+ assert.equal(await action(aa,"hint").count(),0,"No authored advice before scenario action");
+ assert.equal(await stage(bb).locator("[data-coop156-received-hint]").count(),0);
  // Reload the second independent signed page; server session must restore at
  // the same stage, and the first page receives an invalidation from the socket.
  await bb.context.setOffline(true);

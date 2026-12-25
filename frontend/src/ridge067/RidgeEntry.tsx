@@ -202,16 +202,10 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const showTravel=!!landscape&&s?.step!=="decision";
   const visibleChoices=showTravel?list.filter(c=>c.id!=="home"):list;
   const back=showTravel?list.find(c=>c.id==="home"):undefined;
-  const actionNotes=showTravel?visibleChoices.filter(choice=>choice.note):[];
-  // Weather reports heat costs in its existing presentation text, not the
-  // combat stamina field. Keep that actual number on the command itself.
-  const heatCost=(note?:string)=>note?.match(/[+−]\d+ тепла|тепло −\d+|тепло не тратится/iu)?.[0];
   const actions=<div className="ridge-actions" aria-busy={busy}>{visibleChoices.map(choice=><button type="button" key={choice.id}
     data-ridge-action={choice.id} disabled={busy||choice.enabled===false} onClick={()=>void send(choice.id)}>
     {showTravel?<span className="story095-art" aria-hidden="true"><TravelIcon name={ridgeIcon(choice.id,choice.label)}/></span>:<i aria-hidden="true">{glyph[choice.id]??"◇"}</i>}<span>{choice.label}</span>
-    {choice.cost!=null&&choice.cost>0&&<small>{choice.cost} сил</small>}
-    {(showTravel?(heatCost(choice.note)??(choice.enabled===false?choice.note:undefined)):choice.note)&&<small>{showTravel?heatCost(choice.note)??choice.note:choice.note}</small>}
-    {showTravel&&choice.id==="distract_wolf"&&choice.enabled!==false&&<small>Паёк ×1</small>}
+    {choice.enabled===false&&<small>Недоступно</small>}
   </button>)}</div>;
   if(showTravel&&s)return <main className="ridge-journey story-travel094" data-art095="trail" data-chapter094="trail" data-combat={false} data-travel081-mode="story">
    <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy} kit={s?.travelKit182} hp={s?.vitals?.hp} revision={s?.revision} walkKey={JSON.stringify([s?.step,s?.visited])}/>
@@ -238,7 +232,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
        {s.weather.hint&&<p>{s.weather.hint}</p>}
        {s.weather.visibility&&visibility[s.weather.visibility]&&<p>Обзор: {visibility[s.weather.visibility]}</p>}
        {s.weather.noise&&noise[s.weather.noise]&&<p>Звук: {noise[s.weather.noise]}</p>}
-       {actionNotes.map(choice=><p key={choice.id}><b>{choice.label}</b> · {choice.note}</p>)}</>},
+</>},
     ]}/>
   </main>;
   return <main className="ridge-journey story-travel094" data-chapter094={showTravel?"trail":s?.outcome?"resolution":undefined} data-combat={false} data-travel081-mode={landscape?"story":undefined}>
@@ -278,9 +272,9 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         {<details className="ridge-clues ridge-map-details story094-context" onToggle={e=>setMapOpen(e.currentTarget.open)}>
           <summary>Открыть рисунок карты</summary>{mapOpen&&<RidgeMapPlate current={routeIndex}/>}
         </details>}
-        {s.away&&(s.weather.hint||actionNotes.length>0)&&<details className="story094-context"><summary>Погода и тропа</summary>
+        {s.away&&(s.weather.hint)&&<details className="story094-context"><summary>Погода и тропа</summary>
           {s.weather.hint&&<p className="ridge-hint">≋ {s.weather.hint}</p>}
-          {actionNotes.map(choice=><p key={choice.id} className="ridge-hint"><b>{choice.label}</b> · {choice.note}</p>)}
+
         </details>}
         <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>
         {s.clues.length>0&&<details className="ridge-clues story094-context"><summary>Свидетельства · {s.clues.length}</summary>{s.discovery&&<p className="ridge-hint" data-story-discovery-122>{s.discovery}</p>}<ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></details>}

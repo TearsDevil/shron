@@ -18,4 +18,4 @@ for(const model of ["male","female","hunter","fisher","herbalist","guardsman","f
  assert.equal(wardrobeKit179e([{...row,equipped_slot:p.slot,genetics:{equipment160:id,custom_name:"wrong"}}])[which].visualVariant189,undefined);
  checks+=11;
 }
-console.log(JSON.stringify({checks,variants:2,exactPresets:9}));
+console.log(JSON.stringify({checks,variants:Object.keys(propVariants189).length,exactPresets:9}));

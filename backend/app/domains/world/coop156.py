@@ -160,7 +160,7 @@ async def present(db, char, row, catalogue, *, partner=None):
     allowed_appearance = map_presence154.public_player(partner, (None, None, None))["appearance"]
     public = {
         "id": str(row["id"]), "status": row["status"], "incoming": role == 1, "regionId": row["region"],
-        "title": story["title"], "minutes": story["minutes"], "risk": story["risk"],
+        "title": story["title"], "minutes": story["minutes"],
         "stage": row["stage"], "expiresAt": row["expires_at"],
         "partner": {
             "id": str(partner.id), "name": partner.name, "gender": partner.gender.value,
@@ -175,10 +175,8 @@ async def present(db, char, row, catalogue, *, partner=None):
         flags = set(state.get("flags", ()))
         echoes = [item["text"] for item in stage.get("echoes", ()) if flags.issuperset(item["requires"])]
         public.update(role=story["roles"][role], description=" ".join((stage["text"], *echoes)), privateText=stage["private"][role],
-                      hint=stage["hints"][role], ready=picks[role] is not None, partnerReady=picks[1-role] is not None,
+                      ready=picks[role] is not None, partnerReady=picks[1-role] is not None,
                       choices=stage["choices"][role] if picks[role] is None else [])
-        if hints[1-role]:
-            public["receivedHint"] = stage["hints"][1-role]
     if row["status"] == "finished":
         ending = story["endings"][state["ending"]]
         public["ending"] = {"title": ending["title"], "text": ending["text"]}
@@ -306,7 +304,30 @@ async def command(db, char, session_id, stage_no, action, choice, catalogue):
                 edge = stage["transitions"]["|".join(picks)]
                 flags = set(state.get("flags", ())) | set(edge.get("flags", ()))
                 branch = next((v for v in edge.get("variants", ()) if set(v["requires"]) <= flags), edge)
-                if ending := branch.get("ending"):
+                from app.domains.world import decision_memory196 as memory196, expedition
+                region_label = next((r["name"] for r in expedition.regions if r["id"] == row["region"]), None) or {
+                    "shelter":"Схрон", "overgrown_edge":"Заросшая опушка", "rotting_marsh":"Гнилая Топь",
+                    "burnt_graveyard":"Погост", "ancient_sanctum":"Древнее Капище", "swamp_gate":"Старая гать",
+                    "belltower":"Сухой Кряж",
+                }.get(row["region"], "Совместное приключение")
+                ending = branch.get("ending")
+                for index, member in enumerate((a, b)):
+                    selected = next(c for c in stage["choices"][index] if c["id"] == picks[index])
+                    if ending:
+                        end = story["endings"][ending]
+                        result = " ".join(filter(None, (end["text"], (end.get("results") or [None, None])[index])))
+                        outcome_id = ending
+                    else:
+                        new_stage = story["stages"][branch["next"]]
+                        echoes = [item["text"] for item in new_stage.get("echoes", ()) if flags.issuperset(item["requires"])]
+                        result = " ".join((new_stage["text"], *echoes, new_stage["private"][index]))
+                        outcome_id = f"stage:{branch['next']}"
+                    await memory196.record(db, member, scope="coop156", location_id=row["region"],
+                        location_label=region_label, story_id=story["id"], story_label=story["title"],
+                        stage_id=str(row["stage"]), stage_label=f"Этап {row['stage']+1}",
+                        decision_id=selected["id"], decision_label=selected["label"], result=result,
+                        changes=[], source=f"coop156:{row['id']}:{row['stage']}", outcome_id=outcome_id)
+                if ending:
                     outcome = story["endings"][ending]
                     results = outcome.get("results")
                     chronicle = outcome.get("chronicle")

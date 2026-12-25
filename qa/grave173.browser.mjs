@@ -125,7 +125,7 @@ try{
    await main.locator('[data-story095-tool="clues"]').click();
    const clues=page.getByRole("dialog",{name:"Собранные улики"});await clues.waitFor();assert.ok(await clues.locator("[data-grave173-clue]").count()>=5);
    await capture("06-clues");await clues.getByRole("button",{name:"Закрыть сведения"}).click();
-   assert.ok((await stage("fight_guard").innerText()).includes("искр"));await capture("07-warning");
+   assert.ok(!(await stage("fight_guard").innerText()).includes("искр"));await capture("07-warning");
    await perform("fight_guard");
    await page.locator(".battle098").waitFor();assert.equal((await read()).battle.enemy.id,"boundary_guard");assert.equal((await read()).battle.enemy.maxHp,54);
    await page.waitForFunction(()=>!!document.querySelector('[data-live-hero173]')||Array.from(document.querySelectorAll('img[data-grave173-hero]')).some(i=>i.complete&&i.naturalWidth>0));

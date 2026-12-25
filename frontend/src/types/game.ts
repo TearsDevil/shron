@@ -165,6 +165,7 @@ export interface HutState {
   floor172_enabled?:boolean;
   floor174_enabled?:boolean;
   floor176_enabled?:boolean;
+  floor194_enabled?:boolean;
   short_graveyard_176?:boolean;
   short_mire_174?:boolean;
   allowance?:{reserve:number;available:number;reason:string;day:string};

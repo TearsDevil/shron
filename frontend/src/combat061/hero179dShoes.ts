@@ -1,6 +1,6 @@
 import type {Part179d,Rig179d,RigModel179d} from "./hero179dModel.ts";
 import type {CoatArmor179d} from "./hero179dCoat.ts";
-export const shoeNames179d={bast_lapti:"Крепкие онучи и лапти",marsh_boots:"Болотные сапоги", "160_raven_boots":"Сапоги обходчика колоколов"} as const;
+export const shoeNames179d={bast_lapti:"Крепкие онучи и лапти",marsh_boots:"Болотные сапоги", "160_raven_boots":"Сапоги обходчика колоколов","160_firm_lapti":"Двойные ходовые лапти"} as const;
 export type ShoeCode179d=keyof typeof shoeNames179d;
 export type Shoe179d={version:1;model:RigModel179d;preset:string;item:ShoeCode179d;baseAtlasSha256:string;sourceSize:[832,1248];atlas:{src:string;width:number;height:number;sha256:string};parts:Part179d[];suppress:string[]};
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x);

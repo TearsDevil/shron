@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "room": "sanctum_5",
+  "coordinateSpace": {
+    "width": 540,
+    "height": 960
+  },
+  "background": {
+    "file": "bg.webp",
+    "width": 756,
+    "height": 1344,
+    "bytes": 273736,
+    "sha256": "2d39e9400fa5bd568cd491a12b2309138296e53858d54e37a881272995de8e24"
+  },
+  "altar": {
+    "file": "altar.webp",
+    "width": 480,
+    "height": 327,
+    "bytes": 43486,
+    "sha256": "50f079d730d2e682d616fd2ce4cc3c0589392dc06433504118c1c9ec5241da2d",
+    "placement": {
+      "x": 350,
+      "y": 647,
+      "width": 102,
+      "height": 69,
+      "depthY": 716
+    }
+  }
+}

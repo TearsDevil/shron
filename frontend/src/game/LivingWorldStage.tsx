@@ -1,3 +1,5 @@
+import type {SanctumState194} from "../ui/Sanctum194";
+import "../ui/sanctum194.css";
 import type {HerbalistState176} from "../ui/Herbalist176";
 import "../ui/herbalist176.css";
 import type {SmelteryState174} from "../ui/Smeltery174";
@@ -135,12 +137,13 @@ type Props = {
   self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; campaignElder171?:boolean; label?:string;
   floor172?:ButcheryState172;floorTarget172?:string;onFloorGate172?:()=>void;
   floor174?:SmelteryState174;floorTarget174?:string;onFloorGate174?:()=>void;forgeEffect174?:number;
+  floor194?:SanctumState194;onFloorGate194?:()=>void;
   floor176?:HerbalistState176;floorTarget176?:string;onFloorGate176?:()=>void;herbalistEffect176?:number;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const local=useGameStore(s=>s.snapshot?.me);
   const [picked,pick]=React.useState<string>();
@@ -159,13 +162,14 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
   const butchery=room==="butchery_2";
   const smeltery=room==="smeltery_3";
   const herbalist=room==="herbalist_4";
+  const sanctum=room==="sanctum_5";
   const [cauldronHotReady176,setCauldronHotReady176]=React.useState(false);
   React.useEffect(()=>{if(!herbalist)setCauldronHotReady176(false)},[herbalist]);
   const [lidReady,setLidReady]=React.useState(false);
   const [forgeHotReady174,setForgeHotReady174]=React.useState(false);
   React.useEffect(()=>{if(!smeltery)setForgeHotReady174(false)},[smeltery]);
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"Подняться",workbench:"Верстак"};
-  const layered=done&&!cellar&&!butchery&&!smeltery&&!herbalist;
+  const layered=done&&!cellar&&!butchery&&!smeltery&&!herbalist&&!sanctum;
 
   const stove=fire==="prepared" || fire==="damaged" ? fire : "cold";
   const layers:Record<string,string>={bed:"bed",door:"door",stove:stove||"cold",chest:chestOpen?"open":"chest",hatch_stand:"hatch"};
@@ -190,7 +194,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
   // owns exact collision polygons and movement endpoints.
   const floorProp=(id:string,label:string,src:string,x:number,y:number,w:number,h:number,action:()=>void,depth=y,disabled=false,scale?:number)=>
     <button type="button" className="fixture floor172-fixture" data-goal-fixture141={id} data-floor172-object={id}
-      data-floor172-target={floorTarget172===id||undefined} data-floor174-object={(smeltery||id==="lower_hatch174")?id:undefined} data-floor174-target={floorTarget174===id||undefined} data-floor176-object={(herbalist||id==="lower_hatch176")?id:undefined} data-floor176-target={floorTarget176===id||undefined} aria-label={label}
+      data-floor172-target={floorTarget172===id||undefined} data-floor174-object={(smeltery||id==="lower_hatch174")?id:undefined} data-floor174-target={floorTarget174===id||undefined} data-floor176-object={(herbalist||id==="lower_hatch176")?id:undefined} data-floor176-target={floorTarget176===id||undefined} data-floor194-object={(sanctum||id==="lower_hatch194")?id:undefined} aria-label={label}
       disabled={interactionDisabled||disabled} onClick={e=>{e.stopPropagation();action();}}
       style={{...feet([x,y]),width:w/5.4+"%",height:h/9.6+"%",zIndex:depth}}>
       <img className="floor172-prop" alt="" src={contentAsset147(src)} data-forge174-replaced={id==="forge174"&&floor174?.restored&&forgeHotReady174||undefined} data-cauldron176-replaced={id==="cauldron"&&floor176?.restored&&cauldronHotReady176||undefined} style={scale?{width:scale+"%",height:scale+"%",left:(100-scale)/2+"%",top:(100-scale)/2+"%"}:undefined} decoding="async"/>
@@ -199,7 +203,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       {id==="cauldron"&&<img className="cauldron176-hot" alt="" src={contentAsset147("/assets/176-herbalist/cauldron-hot.webp")}
         data-show={!!floor176?.restored&&cauldronHotReady176} decoding="async" fetchPriority="low" onLoad={()=>setCauldronHotReady176(true)} onError={()=>setCauldronHotReady176(false)}/>}
       {id==="anvil174"&&<span className="floor174-anvil-hit" aria-hidden="true"/>}
-      {(herbalist||id==="lower_hatch176")&&<span className="floor176-hit" aria-hidden="true"/>}
+      {(herbalist||sanctum||id==="lower_hatch176")&&<span className="floor176-hit" aria-hidden="true"/>}
       <img className="floor172-pin" alt="" src="/assets/056/marker.png"/>
       <span className="floor172-object-name" aria-hidden="true">{label}</span>
     </button>;
@@ -217,9 +221,14 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
-    <img className="layer" src={contentAsset147(herbalist?"/assets/176-herbalist/bg.webp":smeltery?"/assets/174-smeltery/bg.webp":butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
-    {herbalist ? <>
+  return <div data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room194={sanctum?"sanctum_5":undefined} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",sanctum?"sanctum194":herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height])}}}>
+    <img className="layer" src={contentAsset147(sanctum?"/assets/194-sanctum/bg.webp":herbalist?"/assets/176-herbalist/bg.webp":smeltery?"/assets/174-smeltery/bg.webp":butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png")} alt="" fetchPriority="high" decoding="async"/>
+    {sanctum ? <>
+      {/* The side arch belongs to the backdrop. Only its return route is interactive. */}
+      <button type="button" className="fixture floor172-fixture sanctum194-exit" data-floor194-object="up5" data-goal-fixture141="up5" aria-label="В Знахарский чулан" disabled={interactionDisabled} style={{...feet([120,657]),width:80/5.4+"%",height:78/9.6+"%",zIndex:658}} onClick={e=>{e.stopPropagation();move("up5");}}><img className="floor172-pin" src="/assets/056/marker.png" alt=""/><span className="floor172-object-name">В чулан</span></button>
+      {floorProp("altar194","Каменный алтарь","/assets/194-sanctum/altar.webp",401,716,102,69,()=>move("floor194:altar"))}
+      {!constrained&&!sceneCovered&&<span className="sanctum194-atmosphere" aria-hidden="true"><i/><i/></span>}
+    </> : herbalist ? <>
       {floorProp("up4","В Старую плавильню","/assets/056/stairs.png",326,633,112,101,()=>move("up4"))}
       {floor176?.enabled&&<>
         {floor176.restored&&<span key={"glow"+herbalistEffect176} className={"cauldron176-glow"+(herbalistEffect176?" flare":"")} aria-hidden="true"/>}
@@ -230,6 +239,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         <img className="floor172-occluder" src="/assets/041/book.webp" alt="" style={{...feet([408,749]),width:38/5.4+"%",height:38/9.6+"%",zIndex:788,transform:"translate(-50%,-100%)"}} decoding="async"/>
         {floorProp("ledger","Журнал знахаря","/assets/041/book.webp",301,704,76,76,()=>move("floor176:station:ledger"),704,false,0)}
         <img className="floor172-occluder" src="/assets/041/lantern.webp" alt="" style={{...feet([379,650]),width:42/5.4+"%",height:54/9.6+"%",zIndex:650,transform:"translate(-50%,-100%)"}} decoding="async"/>
+        {floor194?.enabled&&onFloorGate194&&floorProp("lower_hatch194",floor194.open&&floor194.eligible?"В Запечатанное капище":"Запечатанный спуск",floor194.open?"/assets/0511/descent.webp":"/assets/0511/closed.webp",112,908,88,floor194.open?99:66,onFloorGate194)}
         {floor176.restored&&!!herbalistEffect176&&<span key={herbalistEffect176} className="cauldron176-steam" aria-hidden="true"><i/><i/></span>}
       </>}
     </> : smeltery ? <>

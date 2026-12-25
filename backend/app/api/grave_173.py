@@ -69,7 +69,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                    "Доступная глава завершена. Отмечен запечатанный путь; физическая плавильня ещё недоступна.")
     elif stage=="paused":
         title="У очага";text="Расследование можно продолжить с отмеченного места. Улики и принятые решения сохранены."
-        objective="Соберись и вернись к корневой арке." if ch.KEY=="leshy179" else "Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
+        objective="Соберись и вернись к корневой арке." if ch.KEY=="leshy179" else "Соберись и вернись в Разлом под корнями." if ch.KEY=="rune193" else "Соберись и вернись в Капище." if ch.KEY=="shrine178" else "Соберись и вернись на Каменную межу." if alternate else "Соберись и вернись на Погост."
     elif stage=="battle":
         title="Испытание бурелома" if ch.KEY=="leshy179" else "У каменного стража";text=scene.get("text","")
         objective="Читай движения хозяина леса, выбирай подходящую тактику." if ch.KEY=="leshy179" else "Следи за стойкой Межевого сторожа."
@@ -83,12 +83,16 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                 text="Улики и принятые решения сохранены. Доберись до указанного места, чтобы узнать больше."
             else:
                 text+=ch.scene_context(char,scene)
+                if ch.KEY=="rune193" and stage=="route":
+                    text+=" "+ch.key_status(s,items)
         objective=scene.get("objective","Продолжить расследование.")
     result=dict(revision=s.get("revision",0),away=bool(s.get("away")),step=stage,title=title,text=text,
-                objective=objective,choices=ch.choices(char,s,items,draining=draining),
+                objective=objective,choices=ch.choices(char,s,items,draining=draining) if stage=="battle" else [
+                    {k:v for k,v in row.items() if k in {"id","label","enabled"}}
+                    for row in ch.choices(char,s,items,draining=draining)],
                 clues=(ch.clue_rows(s) if alternate else [{"id":key,**data["clues"][key]} for key in s.get("clues",()) if key in data["clues"]]),
                 vitals=story_vitals(char),sparks153=life153.public(raw),applied=applied,
-                complete=ch.complete(s),viewerId=str(char.id),reward=s.get("rewardText"),note=s.get("lastNote"))
+                complete=ch.complete(s),viewerId=str(char.id),memory196Enabled=settings.enable_decision_memory196,reward=s.get("rewardText"),note=s.get("lastNote"))
     # Read-only native chapter projection uses the same campaign book as the
     # actual shelter response, including the just-accepted revision.
     projected_raw={**raw,ch.KEY:s}
@@ -96,10 +100,12 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
         result.update(location=ch.location(s),currentRoom=char.room_location,region=ch.REGION,relic=ch.relic(s))
         if ch.KEY in {"shrine178","leshy179"} and scene.get("art") and stage not in {"paused","complete"} and (s.get("away") or char.room_location==ch.location(s)):
             result["art"]=scene["art"]
+        if ch.KEY=="rune193" and stage=="records" and "FLAG_193_VELTA_KNOWN" in s.get("flags",()) and char.room_location=="izba":
+            result["speaker"]="velta"
         if ch.KEY=="shrine178" and (s.get("away") or any(site["flag"] in s.get("flags",()) for site in data.get("sites",()))):
             result["sites"]=[{"id":site["id"],"title":site["title"],"visited":site["flag"] in s.get("flags",())} for site in data.get("sites",())]
     result["campaign171"]=campaign171.project(projected_raw,
-        {"done":True,({"leshy179":"leshyStory","shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
+        {"done":True,({"rune193":"runeStory","leshy179":"leshyStory","shrine178":"shrineStory","starosta177":"starostaStory","memory175":"memoryStory"}.get(ch.KEY,"graveStory")):ch.entry(projected_raw),"recover":survival.recovery(raw),
          "sparks153":result["sparks153"],"room":raw.get("room","izba")},
         restore(char),mire_scope=mire063.binding_scope(url),ridge_url=url,biography=char.biography_log or [])
     if ch.KEY=="leshy179" and stage=="challenge":
@@ -352,8 +358,8 @@ async def command(body:Command,user_id:uuid.UUID=UserId,db:AsyncSession=Database
 async def chapter_command(body,user_id,db,*,chapter=ch):
     ch=chapter
     alternate=ch.KEY!="grave173"
-    from app.domains.world import grave173,memory175,starosta177,shrine178,leshy179
-    others=tuple(d for d in (grave173,memory175,starosta177,shrine178,leshy179) if d.KEY!=ch.KEY)
+    from app.domains.world import grave173,memory175,starosta177,shrine178,leshy179,rune193
+    others=tuple(d for d in (grave173,memory175,starosta177,shrine178,leshy179,rune193) if d.KEY!=ch.KEY)
     if ch.KEY=="leshy179":
         # Settle an expired reservation before taking native hut/character locks.
         # The cooperative adapter uses those same locks to resolve both heroes.
@@ -392,8 +398,11 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     if action not in {"home","retreat"}:
         life153.ensure_alive(raw)
     scene=ch.active_scene(s)
+    from app.domains.world import decision_memory196 as memory196
+    memory_before=deepcopy(char.narrative or {})
     old_away=s["away"]
     old_step=s["step"]
+    prior_checkpoint=s.get("checkpoint")
     s.pop(receipts.KEY,None);s.pop("outcome",None)
     if ch.KEY in {"shrine178","leshy179"}:
         s.pop(traits169.NOTICE,None)
@@ -410,9 +419,12 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     elif s["step"]=="battle":
         notes.append(await battle_step(db,char,raw,s,items,action,chapter=ch))
     elif action=="resume" and s["step"]=="paused":
+        rested_hp,rested_stamina=char.hp,char.stamina
         depart(char,raw,s,items)
         s["step"]=s.pop("checkpoint")
         notes.append("Ты вернулся к отмеченному месту. Записи остались при тебе.")
+        if ch.KEY=="rune193" and (char.hp>rested_hp or char.stamina>rested_stamina):
+            notes.append("Отдых у очага помог восстановиться перед возвращением.")
     elif action=="home":
         require(s["away"],"Ты уже у очага.")
         await pause_at_home(db,char,raw,s,checkpoint=s["step"])
@@ -450,7 +462,10 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
             if alternate and kind=="avoid":
                 s["encounterResolved"]=True
             if kind=="depart":
+                rested_hp,rested_stamina=char.hp,char.stamina
                 depart(char,raw,s,items)
+                if ch.KEY=="rune193" and (char.hp>rested_hp or char.stamina>rested_stamina):
+                    notes.append("Пока ты разбирал записи у очага, успел отдохнуть перед дорогой.")
             if kind=="home":
                 require(s["away"],"Ты уже у очага.")
                 await pause_at_home(db,char,raw,s,checkpoint=scene["id"])
@@ -504,6 +519,15 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
             receipt["changes"].append(dict(kind="spark",name="Искры жизни",before=spark_before,after=spark_after,delta=spark_after-spark_before))
         s[receipts.KEY]=receipt
         char.narrative={**raw,ch.KEY:s}
+    if memory196.enabled() and receipt and (old_step!="battle" or s.get("outcome")) and action not in {"resume","home"}:
+        # Keep the actual choice, not future branches or future chapter rights.
+        memory_result={**receipt,"changes":[r for r in receipt["changes"] if r["kind"]!="spark"]+
+            memory196.sparks_delta(memory_before,raw)}
+        await memory196.receipt(db,char,scope=ch.KEY,location_id=getattr(ch,"REGION","graveyard"),
+            location_label=getattr(ch,"PLACE","Заброшенный погост"),
+            story_id=ch.KEY,story_label=getattr(ch,"TITLE","Железо погоста"),
+            stage_id=prior_checkpoint or old_step if old_step=="battle" else old_step,decision_id=action,result=memory_result,source=s["revision"],
+            extra_effects=memory196.life_effects(s.get(life153.RECEIPT) if (s.get(life153.RECEIPT) or {}).get("id")==f"{ch.KEY}:{s['revision']}" else None))
     await db.commit()
     if old_away!=s["away"]:
         await publish_resident(db,char)

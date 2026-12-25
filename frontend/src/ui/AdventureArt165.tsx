@@ -12,7 +12,7 @@ export type AdventureArt165Data={src:string;effects:string[]};
 const aliases={candle:"candle",flame:"candle",stove:"stove",warmth:"stove",warm:"stove",fire:"stove",fog:"fog",mist:"fog",dust:"dust",water:"water",ripple:"water",apparition:"apparition",ghost:"apparition",snow:"snow"} as const;
 type Effect=typeof aliases[keyof typeof aliases];
 export function validAdventureArt165(art?:AdventureArt165Data):art is AdventureArt165Data{
- return !!art&&typeof art.src==="string"&&/^\/assets\/(069-adventures\/069_\d{2}_\d{2}|070-adventures\/070_0[3-8]_0[123])_[a-z0-9_]+\.webp$/i.test(art.src);
+ return !!art&&typeof art.src==="string"&&/^\/assets\/(069-adventures\/069_\d{2}_\d{2}|070-adventures\/070_0[3-8]_0[123]|195-adventures\/195_(09|10|11|12)_0[12])_[a-z0-9_]+\.webp$/i.test(art.src);
 }
 function permittedEffects(art:AdventureArt165Data):Effect[]{
  return [...new Set((Array.isArray(art.effects)?art.effects:[]).filter((effect):effect is keyof typeof aliases=>typeof effect==="string"&&Object.hasOwn(aliases,effect)).map(effect=>aliases[effect]))].slice(0,3);
@@ -29,7 +29,7 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false}:{ar
  const [failed,fail]=useState<string[]>([]),[loaded,setLoaded]=useState<string>();
  const [expanded,setExpanded]=useState(false);
  const primary=contentAsset147(art.src);
- const newer=art.src.startsWith("/assets/070-adventures/"),width=newer?1344:1440,height=newer?756:810;
+ const newer=!art.src.startsWith("/assets/069-adventures/"),width=newer?1344:1440,height=newer?756:810;
  const src=[primary,fallback,secondary].find((path):path is string=>!!path&&!failed.includes(path));
  const display=!!src;
  const ready=display&&loaded===src;

@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179, rune193
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -18,6 +18,7 @@ CHAPTERS = (
     {"id": "starosta", "number": 6, "title": "Тот, кто запер двери"},
     {"id": "shrine", "number": 7, "title": "Капище забытых имён"},
     {"id": "leshy", "number": 8, "title": "Леший-Костолом"},
+    {"id": "rune", "number": 9, "title": "Ключ без замка"},
 )
 HEARTH = (
     ("wake", "Пробуждение", "Борислав приютил выжившего у очага."),
@@ -324,7 +325,7 @@ def _memory_goal(raw,view,active):
 
 
 def _starosta_goal(raw,view,active):
-    if not active or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw):
+    if not active or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw) or rune193.away(raw):
         return active
     rooms=(*_MEMORY_ROOMS,"herbalist_4")
     names=(*_MEMORY_NAMES,"Знахарский чулан")
@@ -691,6 +692,28 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     blocked=facts179.get("blocked") if active179 else (None if complete else "Исследование приостановлено; сведения сохранены.")
                     recap=recap.replace(shrine178.COMPLETION,"Копии доставлены к очагу; след найден.")
                     recap+=" "+facts179.get("recap","")
+        admitted193=rune193.eligible(raw)
+        active193=admitted193 and (rune193.enabled() or rune193.away(raw))
+        if raw.get(rune193.KEY) or active193:
+            facts193=rune193.campaign_facts(raw)
+            if facts193:
+                steps.extend(facts193.get("steps",()))
+                clues.extend(facts193.get("clues",()))
+                decisions.extend(facts193.get("decisions",()))
+                characters.extend(_clue(c["name"],c["text"]) for c in facts193.get("characters",()))
+                if admitted193:
+                    chapter=11
+                    progress=facts193["progress"]
+                    checks=[True]*progress["done"]+[False]*(progress["total"]-progress["done"])
+                    complete=bool(facts193["complete"])
+                    active=_starosta_goal(raw,view,facts193.get("goal")) if active193 and not complete else None
+                    blocked=facts193.get("blocked") if active193 else (None if complete else "Исследование приостановлено; сведения сохранены.")
+                    recap=recap.replace(leshy179.COMPLETION,"Личное испытание завершено.")
+                    recap+=" "+facts193.get("recap","")
+                    sanctum=view.get("sanctum194") or {}
+                    if complete and sanctum.get("enabled") and sanctum.get("eligible"):
+                        recap+=(" Теперь община открыла капище: войди из Знахарского чулана; повторная плата не нужна."
+                                if sanctum.get("open") else " У нижней печати Знахарского чулана можно проверить условия открытия.")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):

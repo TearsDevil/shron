@@ -31,6 +31,7 @@ from app.api.memory_175 import router as memory_175_router
 from app.api.starosta_177 import router as starosta_177_router
 from app.api.shrine_178 import router as shrine_178_router
 from app.api.leshy_179 import router as leshy_179_router
+from app.api.rune_193 import router as rune_193_router
 from app.api.voices_072 import router as voices_072_router
 from app.api.night import router as night_router
 from app.api.ws_hut import router as ws_hut_router
@@ -45,7 +46,7 @@ from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
 from app.domains.narrative.handlers import register_domain_handlers
-from app.domains.world import mire063, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179
+from app.domains.world import mire063, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179, rune193, floor194
 from app.scheduler.msk_cycle import msk_scheduler, restore_msk_cycle
 
 logging.basicConfig(
@@ -57,9 +58,12 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158:
+    if settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
         await ready()
     await game_data_manager.reload(trigger="startup")
+    if not rune193.enabled() and settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await rune193.evacuate_all(db)
     if not leshy179.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await leshy179.evacuate_all(db)
@@ -69,6 +73,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if not starosta177.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await starosta177.evacuate_all(db)
+    if settings.app_env.lower() == "production":
+        async with AsyncSessionLocal() as db:
+            await floor194.evacuate_all(db)
     if not floor176.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
             await floor176.evacuate_all(db)
@@ -102,7 +109,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.40",
+    version="0.8.43",
     lifespan=lifespan,
 )
 
@@ -132,6 +139,7 @@ app.include_router(memory_175_router)
 app.include_router(starosta_177_router)
 app.include_router(shrine_178_router)
 app.include_router(leshy_179_router)
+app.include_router(rune_193_router)
 app.include_router(voices_072_router)
 app.include_router(night_router)
 app.include_router(ws_hut_router)
@@ -168,6 +176,10 @@ async def ready() -> dict[str, str]:
                     "SELECT to_regclass('public.shron_coop_battle157') IS NOT NULL AND "
                     "to_regclass('public.shron_coop_battle_actor157') IS NOT NULL")):
                 raise HTTPException(503, "Не завершена установка совместных боёв")
+            if settings.enable_decision_memory196 and not await connection.scalar(text(
+                    "SELECT to_regclass('public.shron_memory196') IS NOT NULL AND "
+                    "to_regclass('public.shron_memory_operation196') IS NOT NULL")):
+                raise HTTPException(503, "Не завершена установка Памяти решений")
             if settings.enable_chronicle158 and not await connection.scalar(text(
                     "SELECT to_regclass('public.shron_chronicle_entry158') IS NOT NULL AND "
                     "to_regclass('public.shron_chronicle_state158') IS NOT NULL AND "
@@ -212,13 +224,17 @@ async def health_check() -> dict[str, str | bool | int]:
         "floor174": floor174.enabled(),
         "memory175": memory175.enabled(),
         "floor176": floor176.enabled(),
+        "floor194": floor194.enabled(),
+        "floor194Charge": floor194.charge_enabled(),
         "starosta177": starosta177.enabled(),
         "shrine178": shrine178.enabled(),
         "leshy179": leshy179.enabled(),
+        "rune193": rune193.enabled(),
         "grave173": settings.enable_grave173,
         "traits169": settings.enable_traits169 and settings.enable_equipment160 and settings.enable_gear160,
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
+        "decisionMemory196": settings.enable_decision_memory196,
         "coop156_adventures": len(coop_stories),
         "adventure164": adventure164.enabled(),
         "adventure164_stories": len(adventure164.catalogue()) if adventure164.enabled() else 0,

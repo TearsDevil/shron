@@ -119,10 +119,10 @@ def location(s):
 
 
 def entry(raw):
-    from app.domains.world import grave173,hunt087,mire063,ridge067,starosta177,shrine178,leshy179
+    from app.domains.world import grave173,hunt087,mire063,ridge067,starosta177,shrine178,leshy179,rune193
     if away(raw):
         return {"canOpen":True,"mustResume":True,"location":"field"}
-    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (grave173,hunt087,mire063,ridge067,starosta177,shrine178,leshy179)):
+    if not enabled() or not eligible(raw) or raw.get("edge") or any(d.away(raw) for d in (grave173,hunt087,mire063,ridge067,starosta177,shrine178,leshy179,rune193)):
         return None
     s=state(raw)
     if complete(s):

@@ -286,8 +286,7 @@ def present(char, edge, *, air=None):
             visible["chapter"] = f"{chain['title']} · {step['stage']}/{len(chain['stages'])}"
         visible["event"] = dict(id=event["id"],description=event["text"], title=event["title"],
             sign=" · ".join(event["danger_signs"]),
-            choices=[dict(id=c["id"], label=life153.risk_label(c["label"], "story")
-                          if edge.get(life153.MARK) and (event["id"], c["id"]) in DANGEROUS_153 else c["label"],
+            choices=[dict(id=c["id"], label=c["label"],
                           stamina_cost=cost(edge,c),
                           supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
@@ -559,11 +558,13 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
 
 
 async def advance(db, char, action, *, story_flags=(), mire_house=None, public_before=None):
+    from app.domains.world import decision_memory196 as memory196
     from app.domains.combat import traits169
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
     context = receipts.locate(public_before if public_before is not None else present(char, edge), action) if edge else None
+    memory_identity = memory196.road_identity(edge,context,action) if context and memory196.enabled() else None
     selected_items = await inventory(db, char) if context else None
     before_result = receipts.capture(char, edge, selected_items) if context else None
     spark_before = sparks153.public(raw, now=life153.now())["sparks"] if context and action.startswith(adventure164.PREFIX) and life153.enabled() else None
@@ -588,6 +589,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             after_result=receipts.capture(char,edge,receipts.rows_after(db,char,await inventory(db,char)))
             edge[receipts.KEY]=receipts.create(raw["revision"],context,before_result,after_result,
                 edge[legacy155.KEY].get("detail", ""))
+        if memory_identity:
+            await memory196.receipt(db,char,scope="road",**memory_identity,result=edge.get(receipts.KEY),
+                                    source=raw["revision"])
         char.narrative = raw
         await db.commit()
         return
@@ -737,8 +741,42 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                     raw["mire060"]["receipt"][receipts.KEY] = result
             else:
                 edge[receipts.KEY] = result
+            if memory_identity:
+                # The receipt is already a server-measured delta. Include real
+                # loss of a spark even in legacy roadside choices, never odds.
+                memory_result={**result,"changes":[row for row in result["changes"] if row["kind"]!="spark"] +
+                    memory196.sparks_delta(char.narrative or {},raw)}
+                outcome=(raw.get("return_summary",{}).get("lifeOutcome153") if returned else None)
+                await memory196.receipt(db,char,scope="road",**memory_identity,result=memory_result,
+                    source=raw.get("revision",0)+1,extra_effects=memory196.life_effects(outcome))
+        elif memory_identity:
+            measured=receipts.changes(before_result,after_result)
+            await memory196.record(db,char,scope="road",**memory_identity,stage_label=context["title"],
+                decision_label=context["choice"],result=receipts.fallback_prose(measured),
+                changes=measured,source=raw.get("revision",0)+1)
     elif edge:
         edge.pop(receipts.PROSE, None)
+    if memory196.enabled():
+        previous=char.narrative or {}
+        # Explicitly capture delayed notices at the instant they become visible.
+        # Never inspect pending prose to build an entry before its due moment.
+        if edge and previous.get("edge") is None:
+            old_echoes=set((previous.get(adventure164.DEFER) or {}).get("echoes",{}))
+            new_echoes=set((raw.get(adventure164.DEFER) or {}).get("echoes",{}))
+            if old_echoes - new_echoes and edge.get("notice"):
+                ident=memory196.road_identity(edge,{"title":"Дорога"},action)
+                await memory196.record(db,char,scope="road-delayed",**ident,
+                    stage_label="На тропе",decision_label="Возвращение на тропу",result=edge["notice"],
+                    source=f"{raw.get('revision',0)+1}:arrival")
+        if edge and previous.get("edge") is not None and not raw.get("edge"):
+            for key in set(raw.get("trail_applied",()))-set(previous.get("trail_applied",())):
+                effect=next((v for v in effects.values() if v["effect_id"]==key),None)
+                if effect:
+                    ident=memory196.road_identity(edge,{"title":"Дорога"}, "home")
+                    ident.update(story_id="trail-delayed",story_label="Следы решений",stage_id=key,decision_id=key)
+                    await memory196.record(db,char,scope="road-delayed",**ident,stage_label="Возвращение",
+                        decision_label="Наступило последствие",result=effect["description"],
+                        source=f"{raw.get('revision',0)+1}:{key}")
     raw.update(resident=True, revision=raw.get("revision",0)+1)
     char.narrative = raw
     await db.commit()

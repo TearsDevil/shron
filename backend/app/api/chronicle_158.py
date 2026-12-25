@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
-from app.domains.world import chronicle158
+from app.domains.world import chronicle158, decision_memory196
 from app.models.game import Character
 
 router = APIRouter(prefix="/chronicle158", tags=["Летопись общины"])
@@ -41,3 +41,15 @@ async def profile(response: Response, character_id: UUID, user_id: UUID = UserId
     if not other:
         raise HTTPException(404, "Житель не найден")
     return chronicle158.actor(other)
+
+
+@router.get("/memory")
+async def memory(response: Response,
+                 before: Annotated[int | None, Query(ge=1,le=9223372036854775807)] = None,
+                 limit: Annotated[int, Query(ge=1,le=40)] = 20,
+                 story: Annotated[str | None, Query(max_length=180)] = None,
+                 user_id: UUID = UserId, db: AsyncSession = Database):
+    response.headers["Cache-Control"] = "private, no-store"
+    if not decision_memory196.enabled():
+        raise HTTPException(404, "Память пока закрыта")
+    return await decision_memory196.page(db, await load_character(db,user_id), before=before,limit=limit,story=story)

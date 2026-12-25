@@ -62,7 +62,7 @@ export default function CoopScene({token,session:s}:{token:string;session:CoopSe
     <div className="coop156-story" tabIndex={0} role="region" aria-label="На тропе">
      {s.status==="invited"&&<>
       <h3>{s.incoming?"Тебя зовут в вылазку":"Приглашение отправлено"}</h3>
-      <p>{s.minutes>0&&`Около ${s.minutes} мин. · `}{s.risk}</p>
+      {s.minutes>0&&<p>Около {s.minutes} мин.</p>}
       {inviteDeadline&&<p>Ответ до {inviteDeadline} по местному времени.</p>}
       {!s.incoming&&<p>Можно свернуть окно и вернуться к игре, пока напарник решает.</p>}
      </>}
@@ -70,7 +70,6 @@ export default function CoopScene({token,session:s}:{token:string;session:CoopSe
      {s.status==="active"&&(s.role||s.privateText)&&<aside className="coop156-private">
       {s.role&&<strong><CoopIcon art="20_secret" className="coop156-status-icon" fallback="note"/>{s.role}</strong>}{s.privateText&&<p>{s.privateText}</p>}
      </aside>}
-     {s.receivedHint&&<p className="coop156-hint" data-coop156-received-hint role="status"><CoopIcon art="19_whisper" className="coop156-status-icon" fallback="note"/>Подсказка напарника: «{s.receivedHint}»</p>}
      {terminal[s.status]&&<><h3 data-coop156-result>{s.ending?.title??terminal[s.status]}</h3>{s.ending?.text&&<p>{s.ending.text}</p>}{s.ending?.personal&&<p className="coop156-private"><strong>Твой итог. </strong>{s.ending.personal}</p>}</>}
     </div>
     <div className="coop156-deck">
@@ -83,7 +82,6 @@ export default function CoopScene({token,session:s}:{token:string;session:CoopSe
       {s.ready?<p className="coop156-wait" role="status"><CoopIcon art="21_wait" className="coop156-status-icon"/>Твоё решение записано. {s.partner.online?"Ждём напарника.":"Напарник может вернуться в игру."}</p>:
         <div className="coop156-actions">{s.choices?.map((choice,i)=>action("choose",choice.label,choiceIcons[i]??"hand",choice.id,"hand"))}</div>}
       <div className="coop156-actions coop156-secondary">
-       {s.hint&&action("hint","Передать подсказку","19_whisper",undefined,"note")}
        {action("leave","Выйти из вылазки","back")}
       </div>
      </>}

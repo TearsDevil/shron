@@ -1,3 +1,5 @@
+import {requestMemory196} from "./memoryIntent196";
+import {useGameStore} from "../store/useGameStore";
 import type {Trait169} from "../types/game";
 import {TraitCard169,RareReveal169} from "./Trait169";
 import {contentAsset147} from "../art/contentAssets147";
@@ -26,8 +28,9 @@ import "./journey094.css";
 import "./adventure164.css";
 
 export type JourneyEdge={trait169_notice?:string;
+ memoryStory196?:string;
  decisionResult163?:DecisionResult163Data;
- adventure164?:{title:string;stage:string;stageNumber?:number;art?:string;art165?:AdventureArt165Data};
+ adventure164?:{title:string;stage:string;stageNumber?:number;art?:string;art165?:AdventureArt165Data;storyId?:string;memory196?:boolean};
  adventureOffer164?:{id:string;name:string};
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
@@ -127,31 +130,30 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const loot=Object.entries(e.bag);
  const home=e.mire?"mire:return":"home";
  const homeLabel="Вернуться домой";
- function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false,warning?:string,risk?:string){
+ function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false,scenario=false){
    const entries=Object.entries(supplies);
    const missing=entries.some(([code,qty])=>(e.stock?.[code]??0)<qty);
    const disabled=reason||(cost>e.energy?"Не хватает сил":missing?"Не хватает припасов":"");
    const tag=id.startsWith("path:")||id==="mire:approach"?"path":id===home?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined;
-   return <button type="button" className="journey-choice travel094-action" data-lite={lite||undefined} data-primary={primary||undefined} key={id}
-     data-journey-action={tag} data-travel094-action={id} data-adventure164-warning={!!warning||undefined} disabled={busy||!!disabled} onClick={()=>send(id)}>
+   return <button type="button" className="journey-choice travel094-action" data-lite={lite||undefined} data-primary={(!scenario&&primary)||undefined} key={id}
+     data-journey-action={tag} data-travel094-action={id} disabled={busy||!!disabled} onClick={()=>send(id)}>
      <span className="travel094-medallion" aria-hidden="true"><TravelIcon name={icon}/></span>
      <span className="travel095-action-copy"><strong>{label}</strong>
-       {(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
+       {!scenario&&(cost>0||entries.length>0||!!requirements?.length||disabled)&&<small>
          {cost>0&&<b className="travel094-energy-cost" aria-label={cost+" сил"}><DecisionEffectIcon kind="stamina" name="Силы"/>{cost}</b>}
          {entries.map(([code,qty])=><b key={code} className="travel095-cost-item"><Goods code={code}/> ×{qty}</b>)}
          {requirements?.map(tool=><b key={tool}>{tool}</b>)}
          {disabled&&<span>{readable(disabled)}</span>}
        </small>}
-       {risk&&risk!==warning&&<small className="travel164-risk">{readable(risk)}</small>}
-       {warning&&<small className="travel164-warning">{readable(warning)}</small>}
+       {scenario&&disabled&&<small>Недоступно</small>}
      </span>
    </button>
  }
  const transitions:ReactNode=mode==="enemy"?<>
-   {action("strike","Ударить","blade",2,{},undefined,undefined,true)}
-   {e.ambushChoices?.map(c=>action(c.id,c.label,c.mark,c.staminaCost,{},undefined,c.requirements))}
+   {action("strike","Ударить","blade",2,{},undefined,undefined,false,false,true)}
+   {e.ambushChoices?.map(c=>action(c.id,c.label,c.mark,c.staminaCost,{},undefined,undefined,false,false,true))}
  </>:
-   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,c.requirements,true,false,adventure?c.warning:undefined,adventure?c.risk:undefined)):
+   mode==="event"?e.event?.choices.map(c=>action(c.id,c.label,travelVerb(c.id,c.label),c.stamina_cost,c.supplies,c.unavailable,undefined,false,false,true)):
    mode==="road"?e.road?(e.paths??[]).map(p=>action(p.id,p.name,"road",e.step,{},undefined,undefined,true)):
    e.area?!e.exhausted&&action("explore","Идти по следу","road",3,{},undefined,undefined,true):
    places.map((id,i)=>action(id,labels[i],"road",3,{},e.visited.includes(id)?"Уже осмотрено":undefined,undefined,true)):null;
@@ -166,7 +168,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      <div>{conditions?<WorldBadge130 conditions={conditions} location="route"/>:e.phase?.toLowerCase()==="night"&&<small>НОЧНАЯ ТРОПА</small>}<h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
        {onValleyMap&&<button type="button" className="travel094-bag" data-coop156-world-map onClick={onValleyMap} aria-label="Живая карта долины"><TravelIcon name="eye"/></button>}
-       {onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
+       {e.memoryStory196&&viewerId?<button type="button" className="travel094-bag memory196-revisit" aria-label="Открыть память этой истории" onClick={()=>{requestMemory196(viewerId,e.memoryStory196!);useGameStore.getState().setActiveModal("CHRONICLE");}}><img src="/assets/041/book.webp" alt="" width={24} height={24}/></button>:onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
        <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>onJourneyMap?onJourneyMap():showDrawer("map")} aria-label={mapTitle}><TravelIcon name="map"/></button>
        <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
          <TravelIcon name="bag"/>{loot.length>0&&<b>{loot.length}</b>}</button>
@@ -188,8 +190,8 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      {outcomeArt165&&<div className="art165-outcome"><AdventureArt165 key={outcomeArt165.src} art={outcomeArt165} fallback={artFallback165} title={e.decisionResult163?.title??"Итог событий"}/></div>}
      {mode==="enemy"&&<Skirmish098 className="travel094-encounter" name={e.enemyName} hp={e.enemy}/>}
      {remains155&&showRemains&&<JourneyRemains155 data={remains155} terrain={e.mire?"swamp":remainsTerrain157a(e.regionId)} onHide={()=>foldRemains(revision)} actions={<>
-       {action("expedition.remains.search","Обыскать останки","hand",0,{},undefined,undefined,true)}
-       {action("expedition.remains.pass","Пройти мимо","back")}
+       {action("expedition.remains.search","Обыскать останки","hand",0,{},undefined,undefined,false,false,true)}
+       {action("expedition.remains.pass","Пройти мимо","back",0,{},undefined,undefined,false,false,true)}
      </>}/>}
    </div>
    <div className="travel094-deck" ref={adventureDeck} tabIndex={adventure?0:undefined} role={adventure?"region":undefined} aria-label={adventure?"Решения и последствия":undefined}>

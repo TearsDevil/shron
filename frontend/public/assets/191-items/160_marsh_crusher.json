@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "160_marsh_crusher",
+  "base": "marsh_crusher",
+  "propSha256": "ac0376df787386840a94101b728bf0f3e869e30f2e8d7bbb6ae8292a0aaadc5c",
+  "iconSha256": "34f6160eff5f1aee228a55b72c68b6767cf3eb8d471d8814d8134a5e53c4d351",
+  "grip": [
+    117.475,
+    390.419
+  ],
+  "tip": [
+    461.893,
+    73.065
+  ]
+}

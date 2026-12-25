@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "model": "fisher",
+  "preset": "preset_f_fisher_0",
+  "item": "160_road_coat",
+  "baseAtlasSha256": "135efae931ff117fd76bcaf5805c295a7c1265d15786dd5e86cd2268a2bd8463",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "atlas": {
+    "src": "fisher-road-coat.webp",
+    "width": 512,
+    "height": 432,
+    "sha256": "210a7e901b9f0e630d6adffd79ac79e0e62be1a72893a8e42a861bee3f8ec0ea"
+  },
+  "parts": [
+    {
+      "id": "coat_torso",
+      "parent": "torso",
+      "pivot": [
+        410,
+        570
+      ],
+      "z": 41,
+      "origin": [
+        294,
+        270
+      ],
+      "rect": [
+        5,
+        5,
+        224,
+        316
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_front",
+      "parent": "skirt_front",
+      "pivot": [
+        411,
+        589
+      ],
+      "z": 41,
+      "origin": [
+        350,
+        586
+      ],
+      "rect": [
+        238,
+        5,
+        116,
+        99
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_near",
+      "parent": "skirt_near",
+      "pivot": [
+        309,
+        590
+      ],
+      "z": 39,
+      "origin": [
+        286,
+        586
+      ],
+      "rect": [
+        363,
+        5,
+        87,
+        96
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_waist_band",
+      "parent": "torso",
+      "pivot": [
+        410,
+        570
+      ],
+      "z": 41,
+      "origin": [
+        286,
+        524
+      ],
+      "rect": [
+        5,
+        330,
+        239,
+        89
+      ],
+      "scale": 1
+    },
+    {
+      "id": "coat_hem_far",
+      "parent": "skirt_far",
+      "pivot": [
+        500,
+        590
+      ],
+      "z": 39,
+      "origin": [
+        444,
+        586
+      ],
+      "rect": [
+        253,
+        330,
+        81,
+        79
+      ],
+      "scale": 1
+    }
+  ],
+  "suppress": []
+}

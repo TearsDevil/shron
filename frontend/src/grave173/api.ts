@@ -16,7 +16,7 @@ export type GraveBattle173={
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null;rooted?:boolean|number};
  actions:GraveChoice173[];lastEvent?:string;trait169_notice?:string;round?:number;
 };
-export type Grave173={
+export type Grave173={speaker?:string;memory196Enabled?:boolean;
  heroAfter186?:import("../combat061/hero179d").Hero179dKit;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;applied?:boolean;note?:string;
  visualAccessories?:VisualAccessory179d[];choices:GraveChoice173[];clues:(Evidence171&{id:string})[];battle?:GraveBattle173|null;
  outcome?:BattleReceipt153|null;lifeOutcome153?:LifeOutcome153;sparks153?:SparksState153;

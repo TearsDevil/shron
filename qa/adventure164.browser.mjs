@@ -80,7 +80,9 @@ try{
   for(const [i,c] of state.edge.event.choices.entries()){
    const button=choices.nth(i);assert.equal(await button.getAttribute('data-travel094-action'),c.id);
    assert.ok((await button.innerText()).includes(c.label));
-   if(c.warning)assert.ok(await button.locator('.travel164-warning').isVisible());
+   assert.ok(!('warning' in c)&&!('risk' in c)&&!('requirements' in c));
+   assert.equal(await button.locator('.travel164-warning,.travel164-risk').count(),0);
+   assert.equal(await button.getAttribute('data-adventure164-warning'),null);
    if(c.unavailable)assert.equal(await button.isDisabled(),true);
    await button.scrollIntoViewIfNeeded();
    const rect=await button.boundingBox();assert.ok(rect&&rect.height>=44&&rect.x>=-1&&rect.x+rect.width<=width+1,"action hit area outside viewport");

@@ -8,7 +8,7 @@ export type Adventure164Record={
  id:string;title:string;description:string;firstSeenAt?:string|number;lastSeenAt?:string|number;
  decisions:{stage:string;choice:string;result:string}[];
  ending?:{id:string;title:string;text:string}|null;endings?:{id:string;title:string;text:string}[];
- openedEndings:number;totalEndings:number;
+ openedEndings:number;
 };
 function seenDate(value?:string|number){
  if(value===undefined||value===null||value==="")return undefined;
@@ -28,14 +28,14 @@ export function Adventure164Chronicle({records,finished=false}:{records:Adventur
    const date=seenDate(row.firstSeenAt);
    return <details className="chron164-entry" key={row.id} data-adventure164-record={row.id}>
     <summary><span><strong>{readable(row.title)}</strong><small>{date&&<>Встречено <time dateTime={date.iso}>{date.text}</time> · </>}{row.ending?"Есть развязка":"История продолжается"}</small></span>
-      <b className="chron164-count" aria-label={`Открыто концовок ${row.openedEndings} из ${row.totalEndings}`}>{row.openedEndings}/{row.totalEndings}</b></summary>
+      </summary>
     <p>{readable(row.description)}</p>
     {row.ending&&<div className="chron164-end"><h4>Последняя развязка · {readable(row.ending.title)}</h4><p>{readable(row.ending.text)}</p></div>}
     {!!row.endings?.some(ending=>ending.id!==row.ending?.id)&&<details className="chron164-endings"><summary><span><strong>Другие открытые развязки</strong></span></summary>{row.endings.filter(ending=>ending.id!==row.ending?.id).map(ending=><div key={ending.id} className="chron164-end"><h4>{readable(ending.title)}</h4><p>{readable(ending.text)}</p></div>)}</details>}
     {!!row.decisions?.length&&<><h4>Ключевые решения</h4><ol className="chron164-decisions">{row.decisions.map((decision,i)=><li key={i}>
       <details><summary><span><small>{readable(decision.stage)}</small><strong>{readable(decision.choice)}</strong></span></summary><p>{readable(decision.result)}</p></details>
     </li>)}</ol></>}
-    <p><small>Открыто концовок {row.openedEndings}/{row.totalEndings}</small></p>
+
    </details>;
   })}
   {!!maxPage&&<nav className="chron097-pager" aria-label="Страницы приключений"><GameMedallion aria-label="Предыдущая страница приключений" disabled={index===0} icon={<TravelIcon name="back"/>} onClick={()=>setPage(index-1)}/><span aria-live="polite">{index+1} / {maxPage+1}</span><GameMedallion aria-label="Следующая страница приключений" disabled={index===maxPage} icon={<TravelIcon name="road"/>} onClick={()=>setPage(index+1)}/></nav>}

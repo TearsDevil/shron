@@ -4,6 +4,10 @@ from app.models.game import ItemCategory
 PROPS189 = {
     "160_grip_club": ("knotted_cudgel", "Дубина с плотным хватом", "UNCOMMON", "MAIN_HAND", ItemCategory.WEAPON),
     "160_hunter_buckler": ("bark_buckler", "Щиток костяного зацепа", "RARE", "OFF_HAND", ItemCategory.ARMOR),
+    "160_leech_spear": ("hunter_spear", "Копьё болотного промысловика", "RARE", "MAIN_HAND", ItemCategory.WEAPON),
+    "160_marsh_crusher": ("marsh_crusher", "Костолом тлеющей гати", "EPIC", "MAIN_HAND", ItemCategory.WEAPON),
+    "160_boundary_pike": ("polearm_pike", "Рогатина каменной межи", "EPIC", "MAIN_HAND", ItemCategory.WEAPON),
+    "160_watch_cleaver": ("iron_cleaver", "Последний караул", "LEGENDARY", "MAIN_HAND", ItemCategory.WEAPON),
 }
 
 
