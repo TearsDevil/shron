@@ -198,7 +198,8 @@ async def resolve_siege_wave_for_hut(
                 guards.append(c)
                 c.stamina = max(0, c.stamina - d_cfg.stamina_cost)
                 for eq in items_by_char.get(c.id, []):
-                    eq.durability = max(0, (eq.durability or 0) - d_cfg.weapon_wear_on_wave)
+                    if eq.category == ItemCategory.WEAPON and eq.equipped_slot == "MAIN_HAND":
+                        eq.durability = max(0, (eq.durability or 0) - d_cfg.weapon_wear_on_wave)
                 skill_note = f", пустив в ход «{skill_used}»" if skill_used else ""
                 chronicle_lines.append(
                     f"• {c.name} встал в сенях с оружием наперевес{skill_note} (отбил {guard_score} натиска)."
@@ -230,6 +231,9 @@ async def resolve_siege_wave_for_hut(
             for g in guards:
                 dmg = max(5, unblocked_damage // max(1, len(guards)))
                 g.hp = max(1, g.hp - dmg)
+                for eq in items_by_char.get(g.id, []):
+                    if eq.category == ItemCategory.ARMOR and eq.equipped_slot == "BODY":
+                        eq.durability = max(0, (eq.durability or 0) - duties_cfg["WATCH_GUARD"].weapon_wear_on_wave)
                 if g.hp <= 15:
                     g.status = CharacterStatus.INFIRMARY
             if hut.door_hp == 0:
@@ -394,7 +398,9 @@ async def run_cooperative_raid(
         loot_awarded: list[dict[str, Any]] = []
         for c in chars:
             for eq in items_by_char.get(c.id, []):
-                eq.durability = max(0, (eq.durability or 0) - (8 if victory else 14))
+                if ((damage_by_char[c.id] and eq.category == ItemCategory.WEAPON and eq.equipped_slot == "MAIN_HAND")
+                        or (taken_by_char[c.id] and eq.category == ItemCategory.ARMOR and eq.equipped_slot == "BODY")):
+                    eq.durability = max(0, (eq.durability or 0) - (8 if victory else 14))
             if c.hp <= 15:
                 c.status = CharacterStatus.INFIRMARY
             bio = list(c.biography_log or [])

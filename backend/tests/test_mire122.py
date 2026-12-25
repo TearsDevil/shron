@@ -84,7 +84,7 @@ async def test_torch_bypass_debits_exactly_once_and_cannot_reopen_encounter(isol
         await db.commit()
         torch_id = torch.id
     before = await get(c, auth)
-    assert next(ch["label"] for ch in before["choices"] if ch["id"] == "skirt_leech").endswith("факел −1")
+    assert next(ch["label"] for ch in before["choices"] if ch["id"] == "skirt_leech") == "Обойти Пиявочника по корням"
     after = await run(c, auth, before, "skirt_leech")
     assert "silt_path" in after["optional"] and "pilot_leech" not in after["defeated"]
     duplicate = await post(c, auth, before, "skirt_leech")

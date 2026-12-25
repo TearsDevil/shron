@@ -8,6 +8,7 @@ import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./A
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Goal141} from "./Goal141";
+import {HearthSigil171} from "./Campaign171";
 import type {Campaign171,Objective141} from "./objective141";
 import {markTravel137} from "../lifecycle/departure137";
 import {WorldBadge130} from "../world130/WorldBadge130";
@@ -178,13 +179,13 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <SparksHud/>
        <div className="travel094-progress">{meter}</div>
      </div>
-     {adventure&&adventure.title!==e.event?.title&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b aria-label={"Сцена "+adventure.stageNumber}>{adventure.stageNumber}</b>}</div>}
+     {adventure&&adventure.title!==e.event?.title&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b aria-label={"Сцена "+adventure.stageNumber}>{adventure.stageNumber}</b>}{campaign&&onCampaign&&<button type="button" className="campaign207-road-link" aria-label="Открыть книгу «Последний очаг»" onClick={onCampaign}><HearthSigil171/></button>}</div>}
      {(mode==="road"||mode==="return")&&campaign&&onCampaign?<Goal141 campaign={campaign} compact onDetails={onCampaign} onFollow={()=>{}}/>:
        !campaign&&!adventure&&goal&&onGoal&&<Goal141 goal={goal} disabled={busy} onFollow={onGoal}/>}
    </div>
    <div className="travel094-view" key={sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
-       art165={activeArt165} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title!==e.title?e.event.title:undefined} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
+       storyInDeck={!!adventure} art165={activeArt165} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined} title={e.event.title!==e.title?e.event.title:undefined} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {outcomeArt165&&<div className="art165-outcome"><AdventureArt165 key={outcomeArt165.src} art={outcomeArt165} fallback={artFallback165} title={e.decisionResult163?.title??"Итог событий"}/></div>}
@@ -212,6 +213,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {!!changes.length&&<ul className="travel094-hazards" aria-label="Последствия предыдущего действия">{changes.map((row,i)=><li key={i}><DecisionEffectIcon {...row}/><span>{readable(row.name)} {row.delta>0?"+":"−"}{Math.abs(row.delta)}{row.kind==="gear"&&" ("+row.before+" → "+row.after+")"}</span></li>)}</ul>}
        {quip&&<small className="shron129-aside">«{quip}»</small>}
      </div>}
+     {adventure&&e.event&&<section className="travel207-story" aria-label="Текущая сцена"><p>{e.event.description}</p></section>}
      <div className="travel095-dock">
      <div className="trail-choices travel094-actions">{transitions}
        {(mode==="road"||mode==="return")&&e.adventureOffer164&&action(e.adventureOffer164.id,e.adventureOffer164.name,"note")}

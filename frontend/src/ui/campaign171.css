@@ -90,3 +90,8 @@
 .campaign171-book .campaign179ux-notes>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:#674419;font:700 15px/1.22 var(--campaign171-title)}
 .campaign171-book .campaign179ux-notes>summary::after{content:"";width:8px;height:8px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-inline-start:auto;flex:none}
 .campaign171-book .campaign179ux-notes[open]>summary::after{transform:rotate(225deg)}
+
+.campaign171-open .campaign207-goal{font-size:11px;font-weight:600;line-height:1.2;color:#fff0d3;overflow-wrap:anywhere;margin-top:3px}
+.campaign207-previous,.campaign207-resume{margin:8px 0;padding:0 0 6px;border-bottom:1px dotted #a58251}
+.campaign207-resume h3{margin:6px 0;font:700 16px/1.2 var(--campaign171-title);color:#674419}
+.campaign207-resume p{margin:4px 0;font:14px/1.34 Georgia,serif;color:#422b16;overflow-wrap:anywhere}

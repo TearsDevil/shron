@@ -185,9 +185,9 @@ export function RecentJourneyStage148({current}:{current?:JourneyBackdrop148}){
  const art=current??last.current;
  return art?<JourneyStage {...art} parked={!active}/>:null;
 }
-export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165}:{
+export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165,storyInDeck=false}:{
  id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;art165?:AdventureArt165Data;
- onReadFlavor?:()=>{label:string;text:string}|undefined;
+ onReadFlavor?:()=>{label:string;text:string}|undefined;storyInDeck?:boolean;
 }){
  const primary=priority??event081Art(id);
  const [failed,setFailed]=useState(false);
@@ -197,7 +197,7 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
  return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} aria-label={title||"Событие в пути"}>
   <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/>}</figure>
   <div className="event095-story">
-   <div>{title&&<h2>{title}</h2>}<p>{description}</p>{sign&&<small className="event095-omen">{sign.split(" · ")[0]}</small>}{children}</div>
+   <div>{title&&<h2>{title}</h2>}{!storyInDeck&&<p>{description}</p>}{sign&&<small className="event095-omen">{sign.split(" · ")[0]}</small>}{children}</div>
    <JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>
   </div>
  </section>;

@@ -443,6 +443,11 @@ export function MobileShell030() {
       unsubscribe();
     }
   },[token,player.id]);
+  useEffect(()=>{
+    if(!foreground||!state?.recover||state.edge)return;
+    const timeout=window.setTimeout(()=>void sync(),(state.recover+1)*1000);
+    return ()=>window.clearTimeout(timeout);
+  },[foreground,state?.recover,state?.revision,state?.edge]);
   async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string,floorDebitConfirm?:string){
     if(!state || !action || gate.current)return;
     if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
@@ -572,7 +577,7 @@ export function MobileShell030() {
           // Re-read once after the physical approach rather than guess it or
           // poll; only then can the confirmed unlock control become active.
           if(action==="floor172:mark"||action==="floor174:inspect"||action.startsWith("floor174:station:")||action==="floor176:inspect"||action.startsWith("floor176:station:")||action==="floor194:inspect")pending.current=true;
-          else if((action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
+          else if((action==="bed_open"||action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
           return;
         }
         const before=store().snapshot;

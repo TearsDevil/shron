@@ -131,23 +131,28 @@ def check(ok, reason):
         raise HTTPException(409, reason)
 
 
-def recovery(raw):
-    return max(0, math.ceil(raw.get("recover_until", 0) - time.time()))
+def recovery(raw, now=None):
+    return max(0, math.ceil(raw.get("recover_until", 0) - (time.time() if now is None else now)))
 
 
 def rest(char, raw, now, extra=0):
-    elapsed = max(0, now - raw.get("rest", now)) + extra
+    # Never rewind the persisted anchor if wall-clock time moves backwards.
+    # Otherwise the same elapsed interval can be paid twice.
+    last = raw.get("rest", now)
+    if now < last:
+        extra = 0
+    elapsed = max(0, now - last) + extra
     strength, raw["rest_s"] = divmod(elapsed + raw.get("rest_s", 0), 10)
     healing, raw["rest_h"] = divmod(elapsed + raw.get("rest_h", 0), 30)
     char.stamina = min(char.max_stamina, char.stamina + strength)
     char.hp = min(char.max_hp, char.hp + healing)
-    if raw.get("recover_until") and not recovery(raw):
+    if raw.get("recover_until") and not recovery(raw, now):
         char.hp = max(char.hp, char.max_hp // 2)
         char.stamina = max(char.stamina, char.max_stamina // 2)
         raw.pop("recover_until")
     if char.status == CharacterStatus.INFIRMARY and char.hp >= char.max_hp * .6:
         char.status = CharacterStatus.IDLE
-    raw["rest"] = now
+    raw["rest"] = max(last, now)
 
 
 BED_COOLDOWN = 300
@@ -170,7 +175,7 @@ def interrupt_bed_sleep(raw):
 def bed_rest_action(char, raw, now, action):
     bed = bed_rest_state(raw, now)
     if action == "bed_collect":
-        check(bed["sleepUntil"] and not bed["sleepSeconds"] and not recovery(raw), "Сон ещё не закончен")
+        check(bed["sleepUntil"] and not bed["sleepSeconds"] and not recovery(raw, now), "Сон ещё не закончен")
         char.hp, char.stamina = char.max_hp, char.max_stamina
         raw.pop("bed_sleep_until", None)
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
@@ -185,7 +190,7 @@ def bed_rest_action(char, raw, now, action):
         else:
             char.hp = min(char.max_hp, char.hp + 10)
             char.stamina = min(char.max_stamina, char.stamina + 20)
-    if char.status == CharacterStatus.INFIRMARY and not recovery(raw) and char.hp >= char.max_hp * .6:
+    if char.status == CharacterStatus.INFIRMARY and not recovery(raw, now) and char.hp >= char.max_hp * .6:
         char.status = CharacterStatus.IDLE
 
 
@@ -448,9 +453,12 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         entry = random.choices(entries, weights=[r["weight"] for r in entries])[0]
         notes.append(add_material(edge, entry["item_id"], random.randint(entry["min_qty"], entry["max_qty"])))
     # Only successful searches can yield a regional building resource.
+    used_tools = set()
     if outcome.get("loot_gain"):
         for item in gear:
-            if item.template_code in mastery.rules["foraging"]:
+            rule = mastery.rules["foraging"].get(item.template_code)
+            if rule and rule[0] == edge["area"]:
+                used_tools.add(item.template_code)
                 catch = mastery.forage(item, edge["area"], random.random())
                 if catch:
                     notes.append(add_material(edge, catch, 1))
@@ -493,7 +501,17 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         if outcome.get("loot_gain") and job not in practiced:
             mastery.train(char, job, mastery.rules["trip_xp"])
             practiced.add(job)
-        if slot not in (item.equipped_slot, item.category.value):
+        # No debit merely for being equipped. Ordinary climbing/walking
+        # is accounted on the explore command; authored failures below
+        # still apply exactly once, overriding routine wear.
+        synergy = choice.get("equipment_synergy", ())
+        wielded = item.equipped_slot == "MAIN_HAND" and (
+            item.category == ItemCategory.WEAPON and "weapon" in synergy
+            or item.category == ItemCategory.TOOL and ("tool" in synergy or "hook" in synergy and code == "bone_fishing_rod")
+        )
+        used = (wielded or code in used_tools
+                or item.equipped_slot == "BODY" and bool(outcome.get("wound")))
+        if used and slot not in (item.equipped_slot, item.category.value):
             item.durability -= 1
             if not item.durability:
                 notes.append("Сломано · " + (getattr(item,"genetics",None) or {}).get("custom_name","снаряжение"))
@@ -706,6 +724,8 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         available = pool(raw,edge,char.stamina-3)
         check(available, "Нет доступных следов. Пора домой.")
         char.stamina -= 3
+        from app.domains.world import expedition
+        expedition.wear(selected_items if selected_items is not None else await inventory(db, char), movement=True)
         event = random.choices(available,weights=[e["weight"] * (2 if e["id"] in stages else 1) for e in available])[0]
         edge["visited"].append(event["id"])
         edge.update(event=event["id"], notice="")

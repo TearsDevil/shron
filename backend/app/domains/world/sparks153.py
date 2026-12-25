@@ -67,6 +67,9 @@ def _state(raw: dict | None, now: int | float) -> tuple[dict, int]:
                 saved["regen_at"] = due + gained * step
             else:
                 saved.pop("regen_at", None)
+    # Eliminate vestigial timers on legacy saves already at/above the cap.
+    if saved["sparks"] == 0 or saved["sparks"] >= cfg["natural_regen_cap"]:
+        saved.pop("regen_at", None)
     if saved.get("heavy_wound_until", 0) <= now:
         saved.pop("heavy_wound_until", None)
     return saved, now
@@ -78,6 +81,8 @@ def _public(saved: dict, now: int) -> dict:
     return {
         "version": saved["version"], "sparks": saved["sparks"], "maxSparks": cfg["max_sparks"], "spirit": spirit,
         "returnAt": saved.get("return_at"), "regenAt": saved.get("regen_at"), "now": now,
+        "naturalRegenCap": cfg["natural_regen_cap"], "naturalRegenHours": cfg["natural_regen_hours"],
+        "returnHours": cfg["return_hours"], "minimumReturnHours": cfg["minimum_return_hours"],
         "heavyWoundUntil": saved.get("heavy_wound_until"), "lastOutcome": saved.get("last"),
         "commandRev": saved.get("command_rev", 0),
         "actions": [

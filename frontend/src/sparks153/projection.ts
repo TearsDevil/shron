@@ -6,7 +6,7 @@ export function publishSparks153(state?:SparksState153){
   const {snapshot}=useGameStore.getState();
   if(!snapshot)return;
   const previous=snapshot.me.sparks153;
-  if(previous&&previous.now>state.now)return;
+  if(previous&&((previous.commandRev??0)>(state.commandRev??0)||previous.now>state.now))return;
   const {now:_,...current}=state;
   if(previous){
     const {now:_previous,...old}=previous;

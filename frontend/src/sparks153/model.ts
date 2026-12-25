@@ -3,6 +3,7 @@ export type SparkAction153 = SpiritAction153 | "resurrect" | "ritual4" | "ritual
 export type Ritual153 = {target:number;cost:Record<string,number>;available?:boolean};
 export type SparksState153 = {
   enabled:boolean;version:number;commandRev?:number;sparks:number;maxSparks:number;spirit:boolean;
+  naturalRegenCap?:number;naturalRegenHours?:number;returnHours?:number;minimumReturnHours?:number;
   returnAt:number|null;regenAt:number|null;now:number;
   actions:{id:SpiritAction153;label:string;hours:number;done:boolean}[];
   rituals:Ritual153[]|Record<string,Record<string,number>>;

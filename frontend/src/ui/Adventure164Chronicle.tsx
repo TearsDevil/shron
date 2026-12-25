@@ -8,7 +8,7 @@ export type Adventure164Record={
  id:string;title:string;description:string;firstSeenAt?:string|number;lastSeenAt?:string|number;
  decisions:{stage:string;choice:string;result:string}[];
  ending?:{id:string;title:string;text:string}|null;endings?:{id:string;title:string;text:string}[];
- openedEndings:number;
+ openedEndings:number;resume?:{place:string;stage:string}|null;
 };
 function seenDate(value?:string|number){
  if(value===undefined||value===null||value==="")return undefined;
@@ -27,9 +27,10 @@ export function Adventure164Chronicle({records,finished=false}:{records:Adventur
   {known.slice(index*size,(index+1)*size).map(row=>{
    const date=seenDate(row.firstSeenAt);
    return <details className="chron164-entry" key={row.id} data-adventure164-record={row.id}>
-    <summary><span><strong>{readable(row.title)}</strong><small>{date&&<>Встречено <time dateTime={date.iso}>{date.text}</time> · </>}{row.ending?"Есть развязка":"История продолжается"}</small></span>
+    <summary><span><strong>{readable(row.title)}</strong><small>{date&&<>Встречено <time dateTime={date.iso}>{date.text}</time> · </>}{row.resume?"Есть продолжение":row.ending?"Есть развязка":"История продолжается"}</small></span>
       </summary>
     <p>{readable(row.description)}</p>
+    {row.resume&&<p><b>Где продолжить:</b> {row.resume.place} · {row.resume.stage}</p>}
     {row.ending&&<div className="chron164-end"><h4>Последняя развязка · {readable(row.ending.title)}</h4><p>{readable(row.ending.text)}</p></div>}
     {!!row.endings?.some(ending=>ending.id!==row.ending?.id)&&<details className="chron164-endings"><summary><span><strong>Другие открытые развязки</strong></span></summary>{row.endings.filter(ending=>ending.id!==row.ending?.id).map(ending=><div key={ending.id} className="chron164-end"><h4>{readable(ending.title)}</h4><p>{readable(ending.text)}</p></div>)}</details>}
     {!!row.decisions?.length&&<><h4>Ключевые решения</h4><ol className="chron164-decisions">{row.decisions.map((decision,i)=><li key={i}>

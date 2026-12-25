@@ -201,6 +201,7 @@ export function ChronicleBookModal(){
             onClick={()=>{close();facts.followGoal?.();}}>К цели</GameButton></>
         :<><h3>{goal}</h3><p>{facts?.place&&actual==="travelling"?facts.place+" · ":""}{facts?.projection.detail??context}</p></>}</div>
       </section>}
+      {facts?.projection.adventure164?.some(row=>row.resume)&&<section className="campaign207-resume" aria-label="Прерванные приключения"><h3>Прерванные приключения</h3>{facts.projection.adventure164.filter(row=>row.resume).map(row=><p key={row.id}><b>{row.title}</b><br/>{row.resume?.place} · {row.resume?.stage}</p>)}<p>Вернись в указанную местность и продолжи начатый рассказ.</p></section>}
       {feedback&&/^https:\/\/t\.me\/\+[A-Za-z0-9_-]{8,64}$/.test(feedback)&&
        <GameButton className="chron097-action" data-feedback151 onClick={()=>{
         const app=telegramWebApp();
