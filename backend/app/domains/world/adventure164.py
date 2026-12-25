@@ -20,6 +20,7 @@ PREFIX = "side164:"
 OPEN = PREFIX + "open:"
 MARK = "stories164"
 DEFER = "roadStories164Deferred"
+ENDING_RECEIPT = "_adventure164CommittedEnding"
 FATAL = {"fatal", "captured_fatal", "cursed_fatal"}
 PROFESSIONS = {
     "PROFESSION_CRAFTSMAN": ("smith", "carpenter", "tanner"),
@@ -441,6 +442,8 @@ async def choose(db,char,raw,edge,region,action,items):
         if ending["id"] not in saved["endings"]:
             saved["endings"].append(ending["id"])
         saved["lastEnding"]=ending["id"]
+        # Transient server-only marker; consumed by the measured result receipt.
+        edge[ENDING_RECEIPT]=ending["id"]
         saved["lastDecisions"]=list(saved["decisions"])
         saved.setdefault("endingDecisions",{}).setdefault(ending["id"],[
             {"stage":d["stage"],"choice":d["choice"]} for d in saved["decisions"]])

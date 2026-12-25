@@ -35,10 +35,10 @@ try{
  const binary=process.env.CHROME?null:(await import("@sparticuz/chromium")).default;
  browser=await chromium.launch({executablePath:binary?await binary.executablePath():process.env.CHROME,args:[...(binary?binary.args.filter(x=>x!=="--single-process"):[]),"--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
  const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
- const page=await ctx.newPage(),errors=[],writes=[];
+ const page=await ctx.newPage(),errors=[],writes=[],artRequests=[];
  page.setDefaultTimeout(25000);
  page.on("pageerror",error=>errors.push(error.message));
- page.on("request",r=>{if(new URL(r.url()).pathname==="/v030/command"&&r.method()==="POST")writes.push(r.postDataJSON())});
+ page.on("request",r=>{if(r.url().includes("/195-adventures/"))artRequests.push(r.url());if(new URL(r.url()).pathname==="/v030/command"&&r.method()==="POST")writes.push(r.postDataJSON())});
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.route("https://telegram.org/**",route=>route.fulfill({body:"",contentType:"application/javascript"}));
  await page.addInitScript(init=>{
@@ -64,6 +64,16 @@ try{
   await journey.waitFor();
   await page.locator(`[data-adventure164-stage="${stage}"]`).waitFor();
   await page.locator('.travel094 .event095 figure img').evaluate(async img=>{await img.decode();if(!img.naturalWidth)throw Error("Missing illustration");});
+  assert.ok(!artRequests.some(url=>url.includes("_END_")),"future finale requested");
+  if(width!==320&&["S01","S04"].includes(stage)){
+   const expected=stage==="S01"?"195_13_01_SUMMER_SNOW":"195_13_02_CUSTOMER";
+   assert.ok(state.edge.adventure164.art165.src.endsWith(expected+".webp"));
+   const image=page.locator('[data-art165-src$="'+expected+'.webp"]');await image.waitFor();await image.locator("img").evaluate(img=>img.decode());
+   await image.getByRole("button",{name:"Увеличить иллюстрацию"}).click();
+   const dialog=page.locator("dialog.art165-reader");await dialog.waitFor();
+   assert.equal(await dialog.locator("img").evaluate(img=>img.naturalWidth),1344);
+   await dialog.getByRole("button",{name:"Закрыть иллюстрацию"}).click();await dialog.waitFor({state:"detached"});
+  }
   const choices=journey.locator('.travel094-actions button');
   assert.equal(await choices.count(),state.edge.event.choices.length);
   for(const [i,c] of state.edge.event.choices.entries()){
@@ -113,6 +123,20 @@ try{
  assert.equal(known.openedEndings,1);
  if(width===320){assert.equal(current.returnSummary.lifeOutcome153.severity,"death");assert.equal(current.sparks153.sparks,1);await page.locator('dialog[data-return-outcome="defeat"]').waitFor();}
  else {assert.equal(current.sparks153.sparks,width===390?3:2);assert.equal(known.ending.title,width===390?"Один день лета":"Оттепель");}
+ const finalResult=(current.edge||current.returnSummary).decisionResult163;
+ assert.equal(finalResult.endingId,width===320?"END_164_09_D":width===390?"END_164_13_J":"END_164_13_G");
+ if(width!==402){
+  const name=width===320?"195_09_END_FULL_PAYMENT":"195_13_END_ONE_SUMMER";
+  assert.ok(finalResult.art165.src.endsWith(name+".webp"));
+  const image=page.locator('[data-art165-src$="'+name+'.webp"]');await image.waitFor();await image.locator("img").evaluate(img=>img.decode());
+  await image.getByRole("button",{name:"Увеличить иллюстрацию"}).click();
+  const dialog=page.locator("dialog.art165-reader");await dialog.waitFor();
+  assert.equal(await dialog.locator("img").evaluate(img=>img.naturalWidth),1344);
+  await page.screenshot({path:`${proof}/${width}-final-zoom.png`});
+  await dialog.getByRole("button",{name:"Закрыть иллюстрацию"}).click();await dialog.waitFor({state:"detached"});
+  await page.reload({waitUntil:"domcontentloaded"});await image.waitFor();
+  assert.equal((await get()).revision,current.revision);assert.equal(writes.length,steps.length);
+ }else{assert.ok(!finalResult.art165);assert.ok(!artRequests.some(url=>url.includes("_END_")));}
  await page.screenshot({path:`${proof}/${width}-final.png`});
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({width,storyId,ending:known.ending.title,sparks:current.sparks153.sparks,writes:writes.length,errors,beforeReload,afterReload}));
