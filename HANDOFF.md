@@ -1,3 +1,7 @@
+## SHR-DEV-211A · Production 0.8.46
+
+PR №164, SHA `e8c02e5a4989a9e684a0f711d279fbf436678cc3`, Render `dep-dcn80tv40ujc73ah7um0` Live, 25.12.2026 14:42:37 UTC. Сверены CI 51799283863/51799281758 SUCCESS, готовность API, клиент и Telegram. Снимок 16 таблиц/2 sequence восстановлен; новая закрытая таблица `shron_owner_reset211a` пустая при окончании smoke, схема 0004 прежняя, 17 таблиц отныне. Владелец сам выполняет один reset по подтверждённому сервером ID, двойному подтверждению; в реальных данных ничего не удалялось. См. [PROJECT_STATE](PROJECT_STATE.md), [права и откат](docs/SHRON_211A_OWNER_RESET.md). 0.9.0 закрытый, не устанавливать; сам reset в 0005 заблокирован, session generation сохраняется.
+
 ## SHR-DEV-207 · Production 0.8.45
 
 Production 0.8.45 подтверждена 25.12.2026 11:30:07 UTC (14:30:07 МСК). [PR №163](https://github.com/TearsDevil/shron/pull/163) объединён; runtime SHA `b698f181dfb593a2ee81109ed0cf044b5374287d`, итоговый head `0e398c0119a36aa2f5b561996d9d477f2727c47d`, точное дерево `2b7699ec6c6faf21b59a5745024972763f9ba9e5`. CI [Player feedback 207](https://github.com/TearsDevil/shron/actions/runs/51777184751) и [Shelter checks](https://github.com/TearsDevil/shron/actions/runs/51777183519) SUCCESS; Shelter: 920 passed, 102 skipped (отключённые/условные профили), 37 subtests passed. Локально 140 целевых тестов + 11 повторных (смена старого ожидания bed_open, из них 10 уже включены в 140); клиент TypeScript/Vite, три подписанных сценария 320/390/402 px, две ширины кампании и UI-стенд искр 320/390/402 PASS. Физический iPhone не проверялся.
