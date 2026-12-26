@@ -31,7 +31,9 @@ jobs:
       - name: Explicit exact approved derivative and tracked-only Docker context
         run: python qa/release229/approved_docker_context.py "$RUNNER_TEMP/shron229-context"
       - name: Install local test dependencies
-        run: pip install ./backend
+        run: |
+          pip install ./backend pillow
+          npm ci --prefix frontend --ignore-scripts --no-audit --no-fund
       - name: Test release and lifecycle guards
         run: |
           python -m pytest -q qa/release229/test_approved_docker_context.py
