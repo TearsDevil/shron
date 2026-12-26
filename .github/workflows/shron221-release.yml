@@ -1,0 +1,81 @@
+name: Price of Fate 223 release gates
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'release/shr-dev-221' || github.head_ref == 'release/shr-dev-223'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check exact approved publication list
+        run: |
+          SHRON_221_ART_RELEASE=1 VITE_FATE201_PRIVATE_ART=1 VITE_SHRON217_PRIVATE_ART=1 VITE_SHRON218_PRIVATE_ART=1 VITE_SHRON219_PRIVATE_ART=1 VITE_SHRON220_PRIVATE_ART=1 VITE_SHRON221_PRIVATE_ART=1 node frontend/build/release221Guard.mjs frontend/public/assets qa/release221/results/publication221.json
+      - name: Lifecycle and release fence regression
+        run: node --experimental-strip-types --test qa/lifecycle136.mjs qa/release221/publication_guard.test.mjs qa/state223/client_order.test.mjs
+      - name: Backend domain tests on synthetic fixtures
+        run: |
+          cd backend
+          pip install .
+          pytest -q tests/test_recovery221.py tests/test_coop156_pinned_221.py tests/test_prepared_combat221.py tests/test_fate201_magic.py tests/test_game_data_and_auth.py
+      - name: Real isolated Redis locking, no fallback
+        env:
+          REDIS_URL: redis://127.0.0.1:6379/9
+        run: |
+          cd backend
+          python - <<'PYTEST'
+          import asyncio, uuid
+          from app.core.redis import redis_client, redis_lock
+          async def run():
+              assert await redis_client.ping()
+              key = "221-ci-" + uuid.uuid4().hex
+              async with redis_lock(key) as locked:
+                  assert locked and await redis_client.exists("lock:" + key) == 1
+                  async with redis_lock(key) as second:
+                      assert not second
+              assert not await redis_client.exists("lock:" + key)
+              async with redis_lock(key) as locked:
+                  assert locked
+              await redis_client.aclose()
+          asyncio.run(run())
+          PYTEST
+      - name: Exact same-major PostgreSQL and native regressions
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17
+          fi
+          python qa/ui221/run_native_release_tests.py /usr/lib/postgresql/17/bin "$RUNNER_TEMP/221-native"
+      - name: Build the exact release Docker image
+        run: |
+          docker build --tag shron221:ci --build-arg SHRON_221_ART_RELEASE=1 \
+            --build-arg VITE_FATE201_PRIVATE_ART=1 --build-arg VITE_SHRON217_PRIVATE_ART=1 \
+            --build-arg VITE_SHRON218_PRIVATE_ART=1 --build-arg VITE_SHRON219_PRIVATE_ART=1 \
+            --build-arg VITE_SHRON220_PRIVATE_ART=1 --build-arg VITE_SHRON221_PRIVATE_ART=1 .
+      - name: Check released runtime dependencies and required version
+        run: |
+          docker run --rm --entrypoint python shron221:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend") == "0.9.0"'

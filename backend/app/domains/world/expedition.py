@@ -1,4 +1,5 @@
 """Long routes inside the existing edge transaction. No independent wallet or commit."""
+from app.domains.world import curse202, wood226
 from collections import Counter
 import json
 import random
@@ -7,7 +8,7 @@ from app.core.config import settings
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
 from app.domains.world import survival as core, saga, choices123, asides129, weather130, secrets131, mire146
-from app.domains.world import legacy155, life153, map163, adventure164
+from app.domains.world import legacy155, life153, map163, adventure164, first_evening224, progression222
 
 cfg = json.loads((settings.game_data_dir / "expeditions_045.json").read_text())
 regions = cfg["regions"]
@@ -44,6 +45,11 @@ def regional_loot(region_id):
 map_loot = {region["id"]: regional_loot(region["id"]) for region in regions}
 
 
+def wood_sources(region_id):
+    return tuple(sorted({"dry_branch"} | {material for (event, _, _), (material, _, _) in wood226.SALVAGE.items()
+                         if events[event]["region_id"] == region_id}))
+
+
 def allowed(obj, flags):
     return (all(k in flags for k in obj.get("required_flags", []))
             and not any(k in flags for k in obj.get("forbidden_flags", []))
@@ -55,11 +61,15 @@ def found_keeper_trace(raw, region):
 
 
 def lock(raw, r):
+    if progression222.active(raw) and r["id"] in raw[progression222.KEY].get("admitted", ()):
+        return ""
+    if first_evening224.initial_route(raw) and r["id"]!="REG_045_BLACKWOODS":
+        return "Сначала исследуй Чернолесье"
     if raw.get("road_count", 0) < r["need"]:
         return f"Заверши походов · {r['need']}"
     if r["any"] and not found_keeper_trace(raw, r):
         return "Найди след Хранителей на меже или погосте"
-    return ""
+    return progression222.lock(raw, r["id"])
 
 
 def plan(raw):
@@ -73,23 +83,37 @@ def plan(raw):
                 needs=[f"{core.materials[k]['name']} ×{n}" for k,n in price(c).items()]
                 choices.append(dict(id="tale:"+event["id"]+":"+c["id"],
                                     label=" · ".join([c["text"],*needs])))
-            at_home.append(dict(title=event["title"],text=event["description"],choices=choices))
+            at_home.append(dict(title=event["title"],text=saga.scene_description(raw,event),choices=choices))
     fate=saga.journal(raw)
     hints = saga.hint_entries(raw, regions)
+    if progression222.active(raw):
+        hints=[(region,label) for region,label in hints if not region or progression222.known(raw,region)]
+    elif first_evening224.initial_route(raw):
+        hints=[(region,label) for region,label in hints if region=="REG_045_BLACKWOODS"]
     completed = raw.get("road_count", 0)
     mapped = []
-    for r in regions:
+    for n,r in enumerate(regions):
+        if progression222.active(raw) and lock(raw,r):
+            if progression222.story_known(raw,r["id"]):
+                mapped.append(dict(id=r["id"],name=r["name"],tier=r["tier"],lock="Личный сюжетный путь",routeIndex=n,storyOnly=True,loot=[],hints=[],purpose="",step=0,main=True,countNeeded=0,clueRequired=False,clueFound=False,enemy=""))
+            continue
+        if first_evening224.initial_route(raw) and r["id"]!="REG_045_BLACKWOODS":
+            continue
         step, main, purpose, spotlight = map_notes[r["id"]]
-        mapped.append(dict(id=r["id"], name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"],
+        if progression222.active(raw):
+            purpose = progression222.local_purpose(r["id"])
+        mapped.append(dict(id=r["id"], routeIndex=n, name=r["name"], tier=r["tier"], lock=lock(raw,r), enemy=r["enemy"],
                            countNeeded=r["need"], clueRequired=bool(r["any"]),
                            clueFound=found_keeper_trace(raw, r),
-                           step=step, main=main, purpose=purpose,
-                           loot=[{"code": code, "name": core.materials[code]["name"]} for code in spotlight
-                                 if code in map_loot[r["id"]]],
+                           step=step, main=main, purpose=" ".join(filter(None, (purpose, progression222.ordinary_goal(raw, r["id"])))),
+                           loot=[{"code": code, "name": core.materials[code]["name"]} for code in dict.fromkeys(
+                                 (*spotlight, *(wood_sources(r["id"]) if settings.enable_wood226 else ())))
+                                 if code in map_loot[r["id"]] or settings.enable_wood226 and code in wood_sources(r["id"])],
                            hints=[label for region_id, label in hints if region_id == r["id"]]))
     return dict(home=at_home,hints=[label for _,label in hints],last=fate.get("last"),
                 finished=[saga.endings[k]["title"] for k in fate.get("complete",{}).values()],
-                formats=formats, completed=completed, regions=mapped)
+                formats=formats, completed=completed, regions=mapped,
+                knownTrails=progression222.known_trails(raw) if progression222.active(raw) else None)
 
 
 def equipped(items):
@@ -146,28 +170,29 @@ async def evade_ambush122(db, char, edge, items, action):
         if not bait.quantity:
             items.remove(bait)
             await db.delete(bait)
-        notice = "Ты бросил еду в камыши и прошёл, пока преследователь отвлёкся."
+        notice = "Еда брошена в камыши; удалось пройти, пока преследователь отвлёкся."
     else:
         core.check(armor is not None, "Нужна крепкая броня")
         armor.durability -= AMBUSH_ARMOR_COST_122
         char.stamina -= AMBUSH_EFFORT_122
-        notice = "Ты оттеснил преследователя и прошёл. Броня приняла удар."
+        notice = "Удалось оттеснить преследователя и пройти. Броня приняла удар."
     # The pending scene was not resolved, so its decision stays available.
     edge.update(foe=0, notice=notice)
 
 
-def refresh(items, edge):
+def refresh(items, edge, char=None):
+    usable=curse202.suppress_weapon(char,items)
     edge["stock"] = dict(resources(items))
     edge["gear"] = [dict(name=(i.genetics or {}).get("custom_name") or "Снаряжение",
-                         now=i.durability, maximum=i.max_durability) for i in items if i.equipped_slot]
+                         now=i.durability, maximum=i.max_durability) for i in usable if i.equipped_slot]
     edge["supplies"] = [dict(id=str(i.id), name=supplies[i.template_code]) for i in items
                         if i.template_code in supplies and i.category == ItemCategory.CONSUMABLE and i.quantity == 1]
-    edge["routes"] = [n for n,r in enumerate(regions) if prepared(items,r["tier"])]
-    adventure164.refresh(items,edge)
+    edge["routes"] = [n for n,r in enumerate(regions) if prepared(usable,r["tier"])]
+    adventure164.refresh(usable,edge)
     if edge.get("choices123"):
-        edge["sideGear123"] = [i.template_code for i in equipped(items) if i.quantity > 0]
+        edge["sideGear123"] = [i.template_code for i in equipped(usable) if i.quantity > 0]
     if edge.get("secrets131"):
-        edge["secretGear131"] = [i.template_code for i in equipped(items) if i.quantity > 0]
+        edge["secretGear131"] = [i.template_code for i in equipped(usable) if i.quantity > 0]
     if edge.get("progress122"):
         bait, armor = ambush_kit122(items)
         edge["ambush122Kit"] = {"bait": bait.template_code if bait else None, "armor": armor is not None}
@@ -226,28 +251,37 @@ def destinations(raw, edge):
     return candidates
 
 
-def start(raw, edge, code, items):
+def start(raw, edge, code, items, char=None):
     from app.domains.combat import traits169
     pairs = {f"road:{r}:{f}": (r,f) for r in range(len(regions)) for f in range(len(formats))}
     core.check(code in pairs, "Маршрут не найден")
     n,f = pairs[code]
     r = regions[n]
     core.check(not lock(raw,r), lock(raw,r))
-    core.check(prepared(items,r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
+    core.check(prepared(curse202.suppress_weapon(char,items),r["tier"]), "Нужно оружие лучше дубины, на четвёртом уровне также броня")
     # Pin only after admission: rejected route requests must not mutate the
     # prospective edge. Accepted journeys keep the identical trait snapshot.
     if traits169.FLAG not in edge:
         traits169.pin_journey(edge,items)
     edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True, mire146=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
+    wood226.pin(edge)
     if adventure164.enabled():
         edge[adventure164.MARK]=True
         edge["adventureAir164"]=weather130.conditions().public()
-    refresh(items,edge)
+    refresh(items,edge,char)
     capacity = sum(1 for region in edge["routes"] if not lock(raw,regions[region]) for _ in pool(raw,edge,region))
     core.check(capacity >= edge["limit"], "Мало открытых троп. Выбери более короткий путь")
     core.check(n in destinations(raw,edge), "Сейчас здесь тихо. Выбери другую область")
     mire146.begin(raw, edge, r["id"])
+    if progression222.enrolled(raw):
+        edge["origin222"] = r["id"]
+        edge["originSolved225"] = 0
+        # Snapshot every region already available under the admission mode of
+        # this accepted departure. No legacy save is migrated or restricted.
+        for admitted in regions:
+            if not lock(raw, admitted):
+                progression222.admit(raw, admitted["id"])
 
 
 def store_scene(edge):
@@ -268,6 +302,22 @@ def restore_scene(edge):
 
 def step_cost(edge):
     return 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
+
+
+def wood_offer226(char,edge):
+    # Not during combat, an unresolved outcome or an old route, and not a
+    # shortcut for a forced early return. A full normal route may collect once
+    # before the player returns home (the bag remains exposed to loss).
+    if (not edge.get(wood226.MARK) or edge.get("woodGathered226") or edge.get("stop")
+            or edge.get("solved",0)<2 or edge.get("foe") or edge.get("encounter")
+            or edge.get("scene047") or edge.get("scene122")
+            or any(edge.get(key) for key in (adventure164.SCENE,mire146.SCENE,choices123.SCENE,asides129.SCENE,weather130.SCENE,secrets131.SCENE))):
+        return None
+    cost=max(0,-curse202.stamina(char,-wood226.GATHER_COST))
+    if char.stamina<cost:
+        return None
+    label=wood226.GATHER_LABELS.get(regions[edge["region"]]["id"])
+    return dict(id=wood226.GATHER,name=label,cost=cost) if label else None
 
 
 def present(char, edge, *, air=None):
@@ -305,7 +355,7 @@ def present(char, edge, *, air=None):
         visible["event"] = choices123.present(char, edge, opened)
         visible["chapter"] = opened[0]["label"]
     elif opened_aside := asides129.current(raw, edge, r["id"]):
-        visible["event"] = asides129.present(opened_aside)
+        visible["event"] = asides129.present(opened_aside,raw,edge)
     elif opened_weather := weather130.current(raw, edge, r["id"]):
         visible["event"] = weather130.present(opened_weather, edge)
     elif opened_secret := secrets131.current(raw, edge, r["id"]):
@@ -317,7 +367,7 @@ def present(char, edge, *, air=None):
             visible["marsh146"] = marsh
         if offered := choices123.offer(raw, edge, r["id"]):
             visible["sideStory"] = {"id": choices123.OPEN, "name": offered["label"]}
-        if aside := asides129.offer(raw, edge, r["id"]):
+        if aside := asides129.offer(raw, edge, r["id"],char):
             visible["aside129"] = {"id": asides129.OPEN, "name": aside["label"]}
         air = air or weather130.conditions()
         if secret := secrets131.offer(char, raw, edge, r["id"], air):
@@ -326,6 +376,8 @@ def present(char, edge, *, air=None):
             visible["weatherScene130"] = dict(id=weather130.opening(weather), name=weather["label"],
                                               part=air.part, weather=air.weather, slot=air.slot)
         visible["paths"] = [dict(id=f"path:{n}",name=regions[n]["name"],regionId=regions[n]["id"]) for n in destinations(raw,edge)]
+        if gather := wood_offer226(char,edge):
+            visible["woodGather226"]=gather
     # Earlier saves may already hold a new encounter alongside the previous
     # encounter's result. Keep prose only if it was produced inside this scene.
     if "event" in visible and not edge.get("noticeWithinEvent153"):
@@ -351,15 +403,15 @@ async def spend(db, items, costs, *, edge=None):
 # Routine travel and physical work must not silently damage every slot.
 # Explicit authored hazards remain dangerous to the affected clothing and
 # the item actually used, rather than to spare/irrelevant equipment.
-def wear(items, extra=0, *, weapon=False, armor=False, movement=False, tools=(), slots=()):
-    for i in equipped(items):
+def wear(items, extra=0, char=None, *, weapon=False, armor=False, movement=False, tools=(), slots=()):
+    for i in equipped(curse202.suppress_weapon(char,items)):
         slot = i.equipped_slot.upper()
         if (weapon and slot == "MAIN_HAND" and i.category == ItemCategory.WEAPON
                 or armor and slot == "BODY" and i.category == ItemCategory.ARMOR
                 or movement and slot == "BOOTS"
                 or slot in slots
                 or i.category == ItemCategory.TOOL and i.template_code in tools):
-            i.durability = max(0, i.durability - 1 - max(0, extra))
+            i.durability = max(0, i.durability - curse202.wear(char,1+max(0, extra)))
 
 
 # Catalog ids, not text heuristics: these choices explicitly use a weapon.
@@ -391,13 +443,13 @@ _EXPOSURE_CHOICES = {
 }
 
 
-def wear_outcome(items, event, choice, outcome):
+def wear_outcome(items, event, choice, outcome, char=None):
     key = (event["id"], choice["id"])
     extra = max(0, outcome.get("gear_wear", 0))
     # Injury without a gear_wear field costs one to protective clothing.
     # An explicit hazard replaces that base cost, never an additional debit.
     slots = _EXPOSURE_CHOICES.get(key, ()) if extra else ()
-    wear(items, extra=extra, weapon=key in _WEAPON_CHOICES,
+    wear(items, extra=extra, char=char, weapon=key in _WEAPON_CHOICES,
          armor=bool(outcome.get("injury")), slots=slots)
 
 
@@ -407,7 +459,7 @@ async def use(db, char, raw, edge, items, action):
                    and not edge.get("foe") and not edge.get("encounter"), "Здесь нельзя разбить лагерь")
         await spend(db,items,Counter(dry_branch=1),edge=edge)
         edge["camps"] += 1
-        char.stamina = min(char.max_stamina,char.stamina+round(25*(1+saga.bonus(raw,regions[edge["region"]]["id"],"camp"))))
+        char.stamina = min(char.max_stamina,char.stamina+curse202.recover(char,round(25*(1+saga.bonus(raw,regions[edge["region"]]["id"],"camp")))))
         edge["notice"] = "Огонёк занялся на сухой ветке. У костра удалось перевести дух."
     elif action == "mend":
         piece = next((i for i in items if i.equipped_slot and i.durability < i.max_durability),None)
@@ -433,13 +485,13 @@ async def use(db, char, raw, edge, items, action):
                 raw.pop("fever",None)
         else:
             core.check(char.stamina<char.max_stamina,"Силы полны")
-            char.stamina = min(char.max_stamina,char.stamina+round(mastery.stats(item)["energy"]))
+            char.stamina = min(char.max_stamina,char.stamina+curse202.recover(char,round(mastery.stats(item)["energy"])))
         items.remove(item)
         core.journey_spend(edge, code, 1)
         await db.delete(item)
         edge["notice"] = {
             "antivenom": "Горькое противоядие обожгло язык, зато отрава отступила.",
-            "field_wrap": "Ты затянул повязку и перевёл дыхание.",
+            "field_wrap": "Повязка затянута; дыхание выровнялось.",
             "tonic": "Глоток настоя оказался горше воспоминаний. Стало легче.",
             "trail_ration": "Ты наскоро подкрепился пайком и восстановил силы.",
             "dried_catch": "Вяленая рыба не обрадовала зубы, зато вернула силы.",
@@ -458,7 +510,7 @@ async def resolve(db,char,raw,edge,items,action):
     await spend(db,items,price(choice),edge=edge)
     outcomes = choice["outcomes"]
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
-    _,armor,ward,thrift = mastery.benefits(equipped(items))
+    _,armor,ward,thrift = mastery.benefits(equipped(curse202.suppress_weapon(char,items)))
     notes = [outcome["narrative"]]
     prose = [outcome["narrative"]]
     region=event["region_id"]
@@ -478,24 +530,30 @@ async def resolve(db,char,raw,edge,items,action):
         notes.append(f"Утеряно · {core.lose(edge['bag'],outcome['loot_loss_fraction'])}")
     for code in outcome.get("loot_gain",[]):
         notes.append(core.add_material(edge,cfg["loot"][code],1))
+    if salvage := wood226.reward(edge, event, choice, outcome):
+        material, qty, detail = salvage
+        notes.extend((detail, core.add_material(edge, material, qty)))
+        prose.append(detail)
     if outcome.get("loot_gain"):
         professions = {mastery.rules["recipes"][i.template_code][0] for i in equipped(items)
                        if i.template_code in mastery.rules["recipes"] and i.template_code!="smith_hammer"}
         for job in professions:
             mastery.train(char,job,mastery.rules["trip_xp"])
-    wear_outcome(items,event,choice,outcome)
+    wear_outcome(items,event,choice,outcome,char=char)
     exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
     effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
     effort = precise_effort if precise_effort is not None else round(effort*(1+saga.bonus(raw,region,"effort")))
     if precise_effort is None and (exhausted or outcome.get("stamina_cost",0)) and effort>0 and char.stamina>0:
         effort=traits169.travel(edge,items,"160_firm_lapti",min(effort,char.stamina),cap=1)
     if effort:
+        effort=-curse202.stamina(char,-effort)
         notes.append(f"Силы −{min(char.stamina,effort)}")
         char.stamina = max(0,char.stamina-effort)
     if outcome.get("injury"):
         loss = max(1,round(cfg["wounds"][outcome["injury"]]*(1-armor)))
         loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
         edge["wounds"] += 1
+        loss=curse202.damage(char,loss)
         char.hp -= loss
         notes.append(f"Рана −{loss}")
     if outcome.get("poison"):
@@ -511,7 +569,17 @@ async def resolve(db,char,raw,edge,items,action):
     flags.update(outcome.get("set_flags",[]))
     flags.update(m["flag"] for m in outcome.get("story_modifiers",[]) if m["type"]=="set_flag")
     raw["road_flags"] = sorted(flags)
+    from app.domains.world import xp203
+    if char.hp>0:
+        if outcome.get("ending_id") and event["id"] in saga.scenes:
+            finale=saga.endings[outcome["ending_id"]]
+            if quality:=xp203.saga_quality(finale["id"]):
+                await xp203.award(db,char,"adventure",finale["chain_id"],quality=quality)
+        if "FLAG_045_SAVED_MIRE_TRAVELER" in outcome.get("set_flags",()):
+            await xp203.award(db,char,"rescue","mire_traveler")
     edge["solved"] += 1
+    if event["region_id"] == edge.get("origin222"):
+        edge["originSolved225"] = edge.get("originSolved225",0) + 1
     if notice:=edge.get(traits169.NOTICE):
         prose.append(notice)
         notes.append(notice)
@@ -530,6 +598,7 @@ def settle(char,raw,edge,defeated):
     if not defeated and edge["solved"] >= edge["limit"]:
         raw["road_count"] = raw.get("road_count",0)+1
         flags.add("FLAG_045_EXPEDITION_INITIATED")
+        progression222.record_full_route(raw, edge)
         notes.append("Маршрут пройден")
     if edge["solved"] and not defeated:
         turn = raw["road_turn"] = raw.get("road_turn",0)+1
@@ -555,7 +624,7 @@ def settle(char,raw,edge,defeated):
 async def advance(db,char,raw,edge,action,*,items=None):
     edge.pop("noticeWithinEvent153", None)
     items = await core.inventory(db,char) if items is None else items
-    refresh(items,edge)
+    refresh(items,edge,char)
     if action == "home":
         # No active event is resolved by returning.
         loss = core.lose(edge["bag"],.25) if edge.get("foe") else 0
@@ -590,7 +659,16 @@ async def advance(db,char,raw,edge,action,*,items=None):
         edge.pop(weather130.SCENE)
     if edge.get(secrets131.SCENE) and not secrets131.current(raw, edge, region):
         edge.pop(secrets131.SCENE)
-    if action.startswith(secrets131.OPEN):
+    if action==wood226.GATHER:
+        offer=wood_offer226(char,edge)
+        core.check(offer is not None, "На этом месте больше нельзя собрать хворост")
+        char.stamina-=offer["cost"]
+        edge["woodGathered226"]=True
+        found=core.add_material(edge,"dry_branch",2)
+        edge["notice"]="По дороге удалось собрать сухие обломки, пригодные для ремонта. "+found+"."
+        from app.domains.world.decision_receipt163 import PROSE
+        edge[PROSE]=edge["notice"]
+    elif action.startswith(secrets131.OPEN):
         offered = secrets131.offer(char, raw, edge, region, weather130.conditions())
         core.check(offered is not None and secrets131.opening(offered[0]) == action, "На этом месте больше нет следа")
         secrets131.open_scene(edge, region, *offered)
@@ -598,12 +676,15 @@ async def advance(db,char,raw,edge,action,*,items=None):
         stage = secrets131.current(raw, edge, region)
         core.check(stage is not None, "Эта находка уже изучена")
         secrets131.choose(raw, edge, stage, action, char)
+        if char.hp>0 and stage["id"] in secrets131.found(raw):
+            from app.domains.world import xp203
+            await xp203.award(db,char,"rare","secret:"+stage["id"])
         if settings.enable_chronicle158 and "riddle" in stage and stage["id"] in secrets131.found(raw):
             from app.domains.world import chronicle158
             await chronicle158.record(db, "discovery", [char], f"discovery:{char.id}:{stage['id']}")
     elif action == "retreat" and edge.get(secrets131.SCENE):
         edge.pop(secrets131.SCENE)
-        edge["notice"] = "Ты оставил этот след на потом."
+        edge["notice"] = "Этот след остаётся на потом."
     elif action.startswith(weather130.OPEN):
         core.check(not edge.get(secrets131.SCENE), "Сначала реши, что делать с находкой")
         air = weather130.conditions()
@@ -618,20 +699,21 @@ async def advance(db,char,raw,edge,action,*,items=None):
         record(char, scene["title"], {"narrative": result})
     elif action == "retreat" and edge.get(weather130.SCENE):
         edge.pop(weather130.SCENE)
-        edge["notice"] = "Ты оставил находку у тропы."
+        edge["notice"] = "Находка оставлена у тропы."
     elif action == asides129.OPEN:
         core.check(not (edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала закончи встречу")
-        aside = asides129.offer(raw, edge, region)
+        aside = asides129.offer(raw, edge, region,char)
         core.check(aside is not None, "Здесь больше нечего расспрашивать")
+        asides129.opened(raw,aside)
         edge.update({asides129.SCENE: aside["id"], "asideUsed129": True, "notice": ""})
     elif action.startswith(asides129.PREFIX):
         aside = asides129.current(raw, edge, region)
         core.check(aside is not None, "Этот разговор завершён")
-        result = asides129.choose(raw, edge, aside, action)
+        result = asides129.choose(raw, edge, aside, action,char)
         record(char, aside["title"], {"narrative": result})
     elif action == "retreat" and edge.get(asides129.SCENE):
         edge.pop(asides129.SCENE)
-        edge["notice"] = "Ты оставил спор на тропе."
+        edge["notice"] = "Спор остаётся на тропе."
     elif action == choices123.OPEN:
         core.check(not (edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала закончи разговор")
         offered = choices123.offer(raw, edge, region)
@@ -644,7 +726,7 @@ async def advance(db,char,raw,edge,action,*,items=None):
         record(char, title, {"narrative": result})
     elif action == "retreat" and edge.get(choices123.SCENE):
         edge.pop(choices123.SCENE)
-        edge["notice"] = "Ты оставил этот след до следующего похода."
+        edge["notice"] = "Этот след остаётся до следующего похода."
     elif action in ("camp","mend") or action.startswith("use:"):
         core.check(action != "camp" or not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала реши, что делать с находкой")
         await use(db,char,raw,edge,items,action)
@@ -655,23 +737,25 @@ async def advance(db,char,raw,edge,action,*,items=None):
         await evade_ambush122(db,char,edge,items,action)
     elif edge.get("foe"):
         core.check(action=="strike" and char.stamina>=2,"Для удара нужны силы")
-        attack,armor,_,_ = mastery.benefits(equipped(items))
-        char.stamina-=2
+        attack,armor,_,_ = mastery.benefits(equipped(curse202.suppress_weapon(char,items)))
+        char.stamina=max(0,char.stamina+curse202.stamina(char,-2))
         damage = random.randint(4,7)+round(attack*45)
         edge["foe"]=max(0,edge["foe"]-damage)
-        wear(items, weapon=True, armor=bool(edge["foe"]))
+        wear(items, char=char, weapon=True, armor=bool(edge["foe"]))
         if edge["foe"]:
             hit = round((regions[edge["region"]]["tier"]*3+2)*(1-armor))
-            char.hp-=hit
+            char.hp-=curse202.damage(char,hit)
             edge["notice"]=f"Удар {damage} · ранение −{hit}"
             from app.domains.world.decision_receipt163 import PROSE
-            edge[PROSE]="Ты нанёс удар, но противник успел ответить. Пройти дальше пока нельзя."
+            edge[PROSE]="Твой удар достиг цели, но противник успел ответить. Пройти дальше пока нельзя."
             if char.hp <= 0 and life153.enabled():
                 enemy_name = regions[edge["region"]]["enemy"]
                 edge["defeatContext153"] = {"kind": "normal", "cause": enemy_name,
                                             "event": edge.get("encounter")}
                 edge["battleOutcome153"] = {"kind": "defeat", "enemyName": enemy_name, "loot": []}
         else:
+            from app.domains.world import xp203
+            await xp203.award(db,char,"enemy","road:"+regions[edge["region"]]["id"])
             edge["notice"]="Путь свободен"
             from app.domains.world.decision_receipt163 import PROSE
             edge[PROSE]="Противник больше не преграждает дорогу. Можно оглядеться и решить, куда идти дальше."
@@ -683,8 +767,8 @@ async def advance(db,char,raw,edge,action,*,items=None):
         core.check(not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала реши, что делать с находкой")
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
         core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
-        char.stamina-=step_cost(edge)
-        wear(items, movement=True)
+        char.stamina=max(0,char.stamina+curse202.stamina(char,-step_cost(edge)))
+        wear(items, char=char, movement=True)
         delayed164=adventure164.consume_deferred_poison(raw,edge)
         if delayed164:
             from app.domains.world.decision_receipt163 import PROSE
@@ -699,19 +783,20 @@ async def advance(db,char,raw,edge,action,*,items=None):
         # After helping at the lantern, inspect the known marker at the next
         # eligible Mire path; the player need not repeat blind expeditions.
         follow = next((ev for ev in candidates if ev["id"] == "EVT_122_MIRE_CACHE"), None)
-        event = story or follow or random.choice(candidates)
+        trace = progression222.trace_event(raw, regions[n]["id"], candidates)
+        event = trace or story or follow or random.choice(candidates)
         edge["visited"].append(event["id"])
         edge.update(region=n,encounter=event["id"],notice="")
         mire146.begin(raw, edge, regions[n]["id"])
         tier=regions[n]["tier"]
-        if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0) + saga.bonus(raw,regions[n]["id"],"ambush"):
+        if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0) + saga.bonus(raw,regions[n]["id"],"ambush") + (.08 if "hunter_shadow" in curse202.active_codes(char) else 0):
             edge.update(foe=6+4*tier,notice="Засада на тропе")
             from app.domains.world.decision_receipt163 import PROSE
             edge[PROSE] = " ".join(filter(None, (edge.get(PROSE), "На тропе послышалось движение. Преследователь преградил дорогу.")))
     if char.hp<=0:
         await core.finish(db,char,raw,edge,True)
     else:
-        refresh(items,edge)
+        refresh(items,edge,char)
 
 
 def record(char,note,outcome):

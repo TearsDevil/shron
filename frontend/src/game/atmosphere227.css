@@ -1,0 +1,7 @@
+.shron227-atmosphere {display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.shron227-atmosphere canvas {display:block;width:100%;height:100%;pointer-events:none}
+.hearth-scene>.shron227-atmosphere {z-index:530}
+.travel082-plane>.shron227-atmosphere {z-index:0}
+.travel082-plane:has(.shron227-atmosphere[data-ready227]) :is(.travel081-haze,.travel081-dust,.travel081-fires,.travel219-weather){display:none}
+.travel082-plane:has(.shron227-atmosphere[data-ready227][data-atmosphere227="rain"],.shron227-atmosphere[data-ready227][data-atmosphere227="storm"]) .travel130-weather::after{display:none}
+.sparks227-carving {width:112px;max-width:31%;height:auto;object-fit:contain;float:right;margin:0 0 5px 8px;filter:drop-shadow(0 3px 4px #0e0e0bbd)}

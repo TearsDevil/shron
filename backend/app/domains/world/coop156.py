@@ -9,7 +9,6 @@ import logging
 import time
 import uuid
 from datetime import datetime, timezone
-from hashlib import sha256
 from secrets import choice as select_story
 
 from fastapi import HTTPException
@@ -17,6 +16,7 @@ from sqlalchemy import select, text
 
 from app.core.config import settings
 from app.domains.world import life153, map_presence154
+from app.domains.world.coop156_content import fingerprint, pinned_story_0847
 from app.models.game import Character, Hut
 from app.ws.manager import ws_manager
 
@@ -34,13 +34,15 @@ def stories():
     return catalogue()
 
 
-def fingerprint(story):
-    return sha256(json.dumps(story, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
-
-
 def current_content(row, catalogue):
     story = catalogue.get(row["story"])
-    return story if story and row["state"].get("version") == fingerprint(story) else None
+    version = row["state"].get("version")
+    if not story or not isinstance(version, str):
+        return None
+    # Existing exact-version behavior is unchanged. For the known production
+    # 0.8.47 fingerprint only, reconstruct the original personal ending text
+    # (QA029 adjusted grammatical gender), without modifying the saved state.
+    return story if version == fingerprint(story) else pinned_story_0847(story, version)
 
 
 def clock():
@@ -332,6 +334,9 @@ async def command(db, char, session_id, stage_no, action, choice, catalogue):
                     results = outcome.get("results")
                     chronicle = outcome.get("chronicle")
                     for index, member in enumerate((a, b)):
+                        from app.domains.world import xp203
+                        if quality:=xp203.coop_quality(ending):
+                            await xp203.award(db,member,"coop",story["id"],quality=quality)
                         if chronicle or results:
                             report = results[index] if results else None
                             entry = " ".join(filter(None, (chronicle or story["title"] + ".", report)))

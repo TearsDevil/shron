@@ -18,7 +18,7 @@ from app.api.mire_063 import apply_wear, gear_rows, here, require, story_loadout
 from app.api.ridge_067 import RIDGE_SUPPLIES, tracked_weapon, worn
 from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
 from app.domains.combat.visual186 import combat_kit186
-from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062
+from app.domains.combat import gear_062, ridge_067 as ridge_fight, sandbox_061 as mire_fight, supplies_062, fate201_magic as magic, fate202_mire_magic as magic_mire
 from app.domains.combat.service import grant_item_to_character
 from app.core.config import settings
 from app.domains.narrative import bestiary084
@@ -131,9 +131,12 @@ def public(char, raw, saved, items, url, *, applied=False):
             if why:
                 row.update(enabled=False, reason=why)
             view["supplies"].append(row)
+        if region == "mire" and status=="active":view["actions"]=magic_mire.choices(char,items,battle)
         if region == "ridge":
-            view["actions"] = [x for x in view["actions"] if x["id"] not in RIDGE_SUPPLIES]
+            view["actions"] = [x for x in (magic.choice_rows(char,items,battle) if status=="active" else []) if x["id"] not in RIDGE_SUPPLIES]
         data["combat"] = view
+        if receipt:=battle.get("incantationReceipt201"):
+            data["magicReceipt201"]={**receipt,"text":battle["lastEvent"]}
     return data
 
 
@@ -157,9 +160,12 @@ async def finish(db, char, raw, saved, status, note):
                 db, char, raw, saved, key=f"hunt:{saved['revision']+1}", encounter=life153.foe_class(enemy),
                 place="Гнилая Топь" if saved["region"] == "mire" else "Сухой Кряж",
                 cause="Поражение от противника: " + hunt.label(enemy), enemy=enemy,
+                allow_optional_hunt_ferry=True,
             )
             if outcome:
                 saved[life153.RECEIPT] = outcome
+                if outcome.get("lastFerry210"):
+                    note += " " + outcome["lastFerry210"]["message"]
         char.has_chill = True
         raw["recover_until"] = now + survival.rules["recovery_seconds"]
     loot = hunt.cap_receipt(saved["enemy"], status)
@@ -167,6 +173,8 @@ async def finish(db, char, raw, saved, status, note):
         await grant_item_to_character(db, char.id, char.hut_id, row["code"], "RESOURCE",
                                       row["quantity"], row["name"])
     if drop := await trophies.settle(db, char, raw, saved, status):
+        from app.domains.world import xp203
+        await xp203.award(db,char,"rare","hunt:"+drop["code"])
         loot.append(drop)
         # One entry per resident and actually granted trophy, never for a normal
         # material or an inventory count. Keep the specific item private.
@@ -174,6 +182,7 @@ async def finish(db, char, raw, saved, status, note):
                                   landmark=f"rare:{drop['code']}")
         from app.domains.crafting import equipment160
         if found := await equipment160.settle_hunt(db, char, raw, saved, drop):
+            await xp203.award(db,char,"rare","hunt:"+found["variant"])
             loot.append(found)
             await chronicle158.record(db, "rare", [char], f"rare:{char.id}:{found['variant']}",
                                       landmark=f"rare:{found['variant']}")
@@ -202,13 +211,17 @@ def begin_combat(char, saved, items, approach, result):
         max_hp=char.max_hp, max_stamina=char.max_stamina, mire_loadout=story_loadout(char, items, gear160=saved.get("gear160") is True, trait169=saved.get("trait169") is True),
         ridge_kit=kit, style=worn(items,gear160=saved.get("gear160") is True)[0], condition=max(0, weapon.durability) if weapon else 0,
         seed=saved["roll"])
+    if saved["region"]=="ridge" and saved.get("fate201MagicBirth") is True and getattr(settings,"enable_fate201",False):
+        magic.pin_battle(battle,True)
+        if battle.get(magic.FLAG)==1 and weapon is not None: battle["weaponItemId"]=str(weapon.id)
+    if saved["region"]=="mire" and saved.get("fate201MagicBirth") is True:magic_mire.pin(battle,saved["gearRows"].get("weapon"))
     injury = max(0, char.hp - battle["hp"])
     char.hp = battle["hp"]
     char.stamina = battle["stamina"]
     saved.update(status="active", battle=battle, note={
         "forced": "След вывел прямо к противнику. " +
                   (f"Он успел нанести удар. Потеряно здоровья: {injury}." if injury else "Удалось избежать ранения."),
-        "ambush":"Ты занял удобную позицию перед первым обменом ударами.",
+        "ambush":"Удобная позиция перед первым обменом ударами занята.",
         "contact":"След привёл к противнику.",
     }[result])
     bestiary084.observe_hunt(char, saved["enemy"], saved)
@@ -246,9 +259,9 @@ async def combat_turn(db, char, raw, saved, items, body):
             protective = [worn_armor[piece["slot"]] for piece in armor if piece["protection"]]
             condition["armor"] = min((n for n in protective if n > 0), default=0 if protective else None)
         try:
-            next_ = mire_fight.advance(battle, body.action, consumable=row.template_code if row else None,
+            next_ = await magic_mire.advance(db,char,raw,items,battle,body.action, consumable=row.template_code if row else None,
                                        debit={"before":row.quantity,"after":row.quantity-1} if row else None)
-        except mire_fight.InvalidAction as error:
+        except ValueError as error:
             raise HTTPException(409, str(error)) from error
         apply_wear(saved, next_, items)
     else:
@@ -258,7 +271,7 @@ async def combat_turn(db, char, raw, saved, items, body):
             battle = deepcopy(battle)
             gear_062.reconcile(kit,battle["gearCondition"],saved["gearRows"],active,items)
         try:
-            next_ = ridge_fight.advance(battle, row.template_code if row else body.action)
+            next_ = await magic.advance_locked(db,char,raw,items,battle,row.template_code if row else body.action)
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
         if weapon is not None:
@@ -276,6 +289,8 @@ async def combat_turn(db, char, raw, saved, items, body):
     status = next_["status"]
     if status in hunt.TERMINAL:
         if status == "victory":
+            from app.domains.world import xp203
+            await xp203.award(db,char,"hunt",saved["enemy"])
             history = (char.bestiary084 or {}).get(bestiary084.HUNT_PROGRESS_KEY) or {}
             first = not any(row.get("wins", 0) > 0 for row in history.values())
             bestiary084.observe_hunt(char, saved["enemy"], saved, won=True)
@@ -284,7 +299,7 @@ async def combat_turn(db, char, raw, saved, items, body):
         note = {
             "victory":"Охота завершилась победой. Добыча в сумке.",
             "defeat":"Охота прервана. Отдохни у печи.",
-            "retreated":"Ты отступил без добычи.",
+            "retreated":"Отступление без добычи.",
         }[status]
         if status == "defeat" and battle.get("huntTactics") == 1:
             combat_view = (mire_fight.view if region == "mire" else ridge_fight.view)(battle)
@@ -298,6 +313,8 @@ async def combat_turn(db, char, raw, saved, items, body):
             if advice:
                 note += f" {advice}"
             note += " Восстановись у печи."
+        if next_.get("incantationReceipt201"):
+            note = next_["lastEvent"] + " " + note
         await finish(db, char, raw, saved, status, note)
 
 
@@ -333,6 +350,9 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         require(status == "idle" and body.enemyId in hunt.REGIONS, "Выбери доступную цель")
         region = hunt.REGIONS[body.enemyId]
         require(hunt.availability(raw, url)[region], "Сначала закончи сюжет этой области")
+        from app.domains.world import state223
+        await state223.settle_home(db,char,house=house,force=True)
+        raw = dict(char.narrative or {})
         reason = blocked(char, raw)
         require(reason is None, reason or "Нельзя выйти на охоту")
         picks = Counter(body.itemIds)
@@ -346,6 +366,8 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         # Pin both 160 revisions at attempt creation, not the later encounter.
         saved["equipment160"] = bool(settings.enable_equipment160)
         saved["gear160"] = bool(getattr(settings, "enable_gear160", False))
+        if getattr(settings,"enable_fate201",False):
+            saved["fate201MagicBirth"]=True
         from app.domains.combat import traits169
         saved["trait169"] = traits169.enabled()
         life153.start_marker(saved)
@@ -355,21 +377,21 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         require(status in hunt.TERMINAL, "Охота ещё не завершена")
         saved = {**hunt.preserve_budget(saved), "revision":saved["revision"], "status":"idle"}
     elif status == "tracks" and action == "abort":
-        await finish(db, char, raw, saved, "retreated", "Ты оставил след. Попытка учтена.")
+        await finish(db, char, raw, saved, "retreated", "След оставлен. Попытка учтена.")
     elif status == "tracks" and action in hunt.APPROACHES:
         cost = hunt.APPROACHES[action].stamina
         require(char.stamina >= cost, "Не хватает сил для выбранного подхода")
         char.stamina -= cost
         result = hunt.trail(action, saved["roll"])
         if result == "lost":
-            await finish(db, char, raw, saved, "lost", "След потерян. Ты вернулся без добычи.")
+            await finish(db, char, raw, saved, "lost", "След потерян. Возвращение без добычи.")
         elif result == "found":
             await finish(db, char, raw, saved, "found", "Вместо схватки нашёл немного полезного сырья.")
         else:
             begin_combat(char, saved, items, action, result)
     elif status == "active":
-        options = mire_fight.action_ids(saved["battle"]) if saved["region"] == "mire" else tuple(
-            a["id"] for a in ridge_fight.view(saved["battle"])["actions"] if a["id"] not in RIDGE_SUPPLIES
+        options = tuple(a["id"] for a in magic_mire.choices(char,items,saved["battle"])) if saved["region"] == "mire" else tuple(
+            a["id"] for a in magic.choice_rows(char,items,saved["battle"]) if a["id"] not in RIDGE_SUPPLIES
         )
         require(action in {*options, "use"}, "Такой ход сейчас недоступен")
         await combat_turn(db, char, raw, saved, items, body)

@@ -93,6 +93,7 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
                 clues=(ch.clue_rows(s) if alternate else [{"id":key,**data["clues"][key]} for key in s.get("clues",()) if key in data["clues"]]),
                 vitals=story_vitals(char),sparks153=life153.public(raw),applied=applied,
                 complete=ch.complete(s),viewerId=str(char.id),memory196Enabled=settings.enable_decision_memory196,reward=s.get("rewardText"),note=s.get("lastNote"))
+    if s.get("magicReceipt201"):result["magicReceipt201"]=s["magicReceipt201"]
     # Read-only native chapter projection uses the same campaign book as the
     # actual shelter response, including the just-accepted revision.
     projected_raw={**raw,ch.KEY:s}
@@ -113,6 +114,8 @@ def project(char,s,items,*,url,applied=False,chapter=ch):
         result["visualAccessories"]=visual_accessories179d(items)
     if b:=s.get("battle"):
         battle=fight.view(b)
+        from app.domains.combat.fate201_magic import choice_rows
+        battle["actions"]=choice_rows(char,items,b)
         if draining:
             battle["actions"]=[x for x in battle["actions"] if x["id"]=="retreat"]
         if identity:=combat_appearance(char):
@@ -233,10 +236,10 @@ async def pause_at_home(db,char,raw,s,*,checkpoint,defeated=False,result=None):
         s[life153.RECEIPT]=result
 
 
-def depart(char,raw,s,items):
+def depart(char,raw,s,items,*,hearth_flags=None):
     life153.ensure_alive(raw)
     require(here(char,raw) and not survival.recovery(raw),"Сначала восстановись у очага.")
-    survival.rest(char,raw,int(time.time()))
+    survival.rest(char,raw,int(time.time()),hearth_flags=hearth_flags)
     require(char.status==CharacterStatus.IDLE and char.hp>1 and char.stamina>0,"Восстанови здоровье и силы.")
     survival.interrupt_bed_sleep(raw)
     char.status=CharacterStatus.EXPEDITION
@@ -278,6 +281,8 @@ def start_battle(char,s,items,next_step,*,chapter=ch):
         battle["weaponItemId"]=rows["weapon"]
     if gear_062.is_versioned(kit):
         battle["gearRows"]=rows
+    from app.domains.combat.fate201_magic import pin_battle
+    pin_battle(battle,getattr(settings,"enable_fate201",False))
     life153.start_marker(battle)
     bestiary084.observe(char,ch.FOE,battle)
     s.update(step="battle",checkpoint=s["step"],battleNext=next_step,battle=battle)
@@ -298,7 +303,8 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
     if kit:=previous.get("gearKit"):
         gear_062.reconcile(kit,previous["gearCondition"],previous["gearRows"],gear_rows(items),items)
     try:
-        b=fight.advance(previous,action)
+        from app.domains.combat import fate201_magic as magic
+        b=await magic.advance_locked(db,char,raw,items,previous,action)
     except ValueError as exc:
         raise HTTPException(409,str(exc)) from exc
     if bit is not None:
@@ -306,6 +312,9 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
         if not bit.quantity:
             await db.delete(bit)
     s["battle"]=b
+    s.pop("magicReceipt201",None)
+    if receipt:=b.get("incantationReceipt201"):
+        s["magicReceipt201"]={**receipt,"text":b["lastEvent"]}
     bestiary084.observe(char,b["foe"],b,won=b["status"]=="victory")
     if weapon is not None and b.get("weaponCondition") is not None:
         weapon.durability=min(weapon.durability,b["weaponCondition"])
@@ -316,8 +325,11 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
     if b["status"]=="active":
         return b.get("lastEvent") or ""
     status=b["status"]
+    magic_note=(b.get("lastEvent") or "")+" " if b.get("incantationReceipt201") else ""
     s["outcome"]={"kind":"retreat" if status=="retreated" else status,"enemyId":b["foe"]}
     if status=="victory":
+        from app.domains.world import xp203
+        await xp203.award(db,char,"boss" if life153.foe_class(b["foe"],getattr(ch,"FOE",None))=="boss" else "enemy",b["foe"])
         s["guardianVictory"]=True
         scene=ch.scenes()[s["checkpoint"]]
         if ch.KEY!="grave173":
@@ -333,7 +345,7 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
         notes=await transition(db,char,raw,s,items,next_step,chapter=ch)
         if ch.KEY=="leshy179":
             await chronicle158.record(db,"boss",[char],f"boss:{char.id}:{ch.FOE}",landmark=f"boss:{ch.FOE}")
-        return " ".join([prose,*notes])
+        return magic_note+" ".join([prose,*notes])
     result=None
     if status=="defeat" and b["hp"]<=0:
         result=await life153.defeat(db,char,raw,previous,key=f"{ch.KEY}:{s['revision']+1}",
@@ -343,11 +355,11 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
     await pause_at_home(db,char,raw,s,checkpoint=s["checkpoint"],defeated=status=="defeat",result=result)
     if ch.KEY=="leshy179":
         if result and result.get("lost_spark"):
-            return "Предел удержал Леший. Потеряна искра; восстановись у очага, прежде чем повторить испытание. Улики не исчезли."
+            return magic_note+"Предел удержал Леший. Потеряна искра; восстановись у очага, прежде чем повторить испытание. Улики не исчезли."
         if status=="defeat":
-            return "Силы иссякли у корней. Восстановись у очага; испытание предстоит пройти вновь, а улики сохранились."
-        return "Ты отступил из бурелома; победа не засчитана, искры не потеряны. Возвращайся после подготовки."
-    return "Ты вернулся к очагу. Улики сохранены; расследование продолжится с места схватки."
+            return magic_note+"Силы иссякли у корней. Восстановись у очага; испытание предстоит пройти вновь, а улики сохранились."
+        return magic_note+"Отступление из бурелома; победа не засчитана, искры не потеряны. Возвращайся после подготовки."
+    return magic_note+"Ты снова у очага. Улики сохранены; расследование продолжится с места схватки."
 
 
 @router.post("/command")
@@ -390,7 +402,8 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     row=await coop156.actor_live(db,char.id) if coop156.stories() else None
     require(not (row and row["status"]=="active" and row["expires_at"]>coop156.clock())
             and not await coop_battle157.active(db,char.id),"Сначала заверши совместное приключение.")
-    require(not ch.complete(s),"История уже завершена.")
+    was_complete=ch.complete(s)
+    require(not was_complete,"История уже завершена.")
     action=body.action
     allowed=ch.choices(char,s,items,draining=not ch.enabled())
     selection=next((x for x in allowed if x["id"]==action and x.get("enabled",True)),None)
@@ -403,7 +416,7 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     old_away=s["away"]
     old_step=s["step"]
     prior_checkpoint=s.get("checkpoint")
-    s.pop(receipts.KEY,None);s.pop("outcome",None)
+    s.pop(receipts.KEY,None);s.pop("outcome",None);s.pop("magicReceipt201",None)
     if ch.KEY in {"shrine178","leshy179"}:
         s.pop(traits169.NOTICE,None)
     if action not in legacy155.ACTIONS:
@@ -420,15 +433,15 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
         notes.append(await battle_step(db,char,raw,s,items,action,chapter=ch))
     elif action=="resume" and s["step"]=="paused":
         rested_hp,rested_stamina=char.hp,char.stamina
-        depart(char,raw,s,items)
+        depart(char,raw,s,items,hearth_flags=house.world_flags or {})
         s["step"]=s.pop("checkpoint")
-        notes.append("Ты вернулся к отмеченному месту. Записи остались при тебе.")
+        notes.append("Ты снова на отмеченном месте. Записи остались при тебе.")
         if ch.KEY=="rune193" and (char.hp>rested_hp or char.stamina>rested_stamina):
             notes.append("Отдых у очага помог восстановиться перед возвращением.")
     elif action=="home":
         require(s["away"],"Ты уже у очага.")
         await pause_at_home(db,char,raw,s,checkpoint=s["step"])
-        notes.append("Ты вернулся к очагу. Находки и принятые решения сохранены." if alternate else "Ты вернулся с Погоста. Находки и принятые решения сохранены.")
+        notes.append("Ты снова у очага. Находки и принятые решения сохранены." if alternate else "Путь с Погоста позади. Находки и принятые решения сохранены.")
     else:
         require(scene is not None,"Неизвестный этап расследования.")
         choice=next((x for x in scene["choices"] if x["id"]==action),None)
@@ -463,9 +476,9 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
                 s["encounterResolved"]=True
             if kind=="depart":
                 rested_hp,rested_stamina=char.hp,char.stamina
-                depart(char,raw,s,items)
+                depart(char,raw,s,items,hearth_flags=house.world_flags or {})
                 if ch.KEY=="rune193" and (char.hp>rested_hp or char.stamina>rested_stamina):
-                    notes.append("Пока ты разбирал записи у очага, успел отдохнуть перед дорогой.")
+                    notes.append("Разбор записей у очага дал время отдохнуть перед дорогой.")
             if kind=="home":
                 require(s["away"],"Ты уже у очага.")
                 await pause_at_home(db,char,raw,s,checkpoint=scene["id"])
@@ -509,6 +522,9 @@ async def chapter_command(body,user_id,db,*,chapter=ch):
     # The report can create a brand-new old-raid resource stack. Chronicle
     # writes may autoflush it before rows_after sees db.new; fetch the actual
     # locked inventory for this one terminal command so the receipt is exact.
+    from app.domains.world import xp203
+    if not was_complete and ch.complete(s):
+        await xp203.award(db,char,"chapter",ch.KEY)
     after_items=(await owned(db,char.id,lock=True) if ch.KEY=="leshy179" and old_step=="report" and s.get("rewarded")
                  else receipts.rows_after(db,char,items))
     after=receipts.capture(char,s,after_items)

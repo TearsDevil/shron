@@ -2,6 +2,7 @@
 from app.models.game import ItemCategory
 
 PROPS189 = {
+    "209_last_bank_oar": ("ember_brand", "Весло последнего берега", "RARE", "MAIN_HAND", ItemCategory.WEAPON),
     "160_grip_club": ("knotted_cudgel", "Дубина с плотным хватом", "UNCOMMON", "MAIN_HAND", ItemCategory.WEAPON),
     "160_hunter_buckler": ("bark_buckler", "Щиток костяного зацепа", "RARE", "OFF_HAND", ItemCategory.ARMOR),
     "160_leech_spear": ("hunter_spear", "Копьё болотного промысловика", "RARE", "MAIN_HAND", ItemCategory.WEAPON),
@@ -20,6 +21,9 @@ def prop_variant189(item, slot):
     code = genetics.get("equipment160")
     spec = PROPS189.get(code) if isinstance(code, str) else None
     meta = genetics.get("equipment160Meta")
+    if code=="209_last_bank_oar":
+        from app.domains.world.relic209 import authentic
+        if not authentic(item):return None
     if not spec or not isinstance(meta, dict):
         return None
     base, name, rarity, actual_slot, category = spec

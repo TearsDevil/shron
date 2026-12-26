@@ -1,3 +1,7 @@
+import {FirstWorkbenchLesson220} from "./FirstWorkbenchLesson220";
+import {readWorkbenchLesson220,rememberWorkbenchLesson220,materialRows220,requirements220} from "../workshop160/presentation220";
+import {Art220} from "./Art220";
+import {NavigationArt217} from "./NavigationArt217";
 import {localMoment,remark} from "../narrative129/engine";
 import {ArtMark, inventoryTheme} from "./InventoryArt080";
 import {GameButton, GameHeading, GameMedallion, GameMeter, GameNotice, GameWindow} from "./GameUi096";
@@ -29,7 +33,6 @@ export const WorkbenchModal: React.FC = () => {
   const firstCraft = useGameStore((s) => s.firstCraft);
   const craftItem = useGameStore((s) => s.craftItem);
   const transcribeRiddle = useGameStore((s) => s.transcribeRiddle);
-  const [actionDock,setActionDock]=useState<HTMLDivElement|null>(null);
   const tracked=useTrackedRecipe160();
   const [initialIntent]=useState(()=>pendingWorkbenchFocus160());
   const trackedId=tracked?.recipeId??"";
@@ -39,6 +42,8 @@ export const WorkbenchModal: React.FC = () => {
   const [focusJob,setFocusJob]=useState<string>();
   const [focusEpoch,setFocusEpoch]=useState(0);
   const [expanded,setExpanded]=useState(Boolean(initialIntent||trackedId));
+  const [lesson,setLesson]=useState(()=>!initialIntent&&!trackedId&&!readWorkbenchLesson220(viewer));
+  const closeLesson=()=>{rememberWorkbenchLesson220(viewer);setLesson(false)};
   const [more,setMore]=useState(false);
   const [booksOpen,setBooksOpen]=useState(false);
   const [focusMaterial,setFocusMaterial]=useState<string>();
@@ -48,7 +53,7 @@ export const WorkbenchModal: React.FC = () => {
   const focusPanel=useRef<HTMLDivElement>(null);
   const recipePanel=useRef<HTMLDivElement>(null);
   const selectFocus=(focus:WorkshopFocus160,scroll=true)=>{
-    setExpanded(true);setMore(false);setBooksOpen(false);
+    closeLesson();setExpanded(true);setMore(false);setBooksOpen(false);
     setMode(focus.mode);setArea(focus.area??"native");setCategory(focus.category??"all");
     setFocusJob(focus.job);setFocusRecipe(focus.recipe);setFocusMaterial(focus.material);setFocusEpoch(value=>value+1);
     if(focus.repairId)chooseRepair(focus.repairId);
@@ -100,7 +105,7 @@ export const WorkbenchModal: React.FC = () => {
     setBusy(true);
     setReceipt(null);
     try{
-      if(isStep3Tutorial){await firstCraft();return;}
+      if(isStep3Tutorial){await firstCraft();if(useGameStore.getState().snapshot?.me.onboarding_step!==3)rememberWorkbenchLesson220(viewer);return;}
       const result=await craftItem({
         base_item_id:ids?ids[0]:baseItem!.id,
         binding_item_id:ids?(ids[1]||null):(bindingItem?.id??null),
@@ -142,6 +147,7 @@ export const WorkbenchModal: React.FC = () => {
   const riddles = craftingBook?.riddles??[];
   const gearBook=equipmentBook160(craftingBook);
   const recipeActive=(mode==="craft"||mode==="favorite"||mode==="upgrade");
+  const lessonMaterials=materialRows220(["dry_branch","bast"],new Map(["dry_branch","bast"].map(code=>[code,resources.filter(x=>x.template_code===code).reduce((sum,x)=>sum+x.quantity,0)])));
   const advice=advice161(inventory,craftingBook,gearBook,wbLevel);
   const sectionName=mode==="repair"?"Починка":mode==="salvage"?"Разбор":mode==="upgrade"?"Улучшения":mode==="favorite"?"Избранное":focusJob?craftingBook?.jobs.find(j=>j.id===focusJob)?.name??"Рецепты":"Рецепты";
   const bookName=area==="gear"?"Трофейные изделия":area==="supplies"?"Припасы":"Обычные чертежи";
@@ -159,16 +165,23 @@ export const WorkbenchModal: React.FC = () => {
       {close=><>
         <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>
         <div className="inv081-bench-scroll">
-        <GameHeading title="Верстак" eyebrow="Сырая клеть" className="bench-header" art={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}>
+        <GameHeading title="Верстак" eyebrow="Сырая клеть" className="bench-header" art={<NavigationArt217 name="forge" fallback={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}/>}>
           <span className="bench-level096">Ур. {wbLevel}</span>
-          {token && <VoicePoint token={token} ids={["first_workbench"]} />}
+
         </GameHeading>
         {!isStep3Tutorial&&<>
-          <WorkshopScene160 choose={selectFocus} busy={busy}/>
-          {advice&&<section className="workshop161-master-advice" aria-label="Совет мастера">
-            <div><small>Совет мастера</small><p>{advice.text}</p></div>
-            <GameButton disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</GameButton>
-          </section>}
+          {!expanded&&<>
+            <p className="room-object-purpose">Выбери рабочее место. На карточках видно, чего достаточно и чего не хватает.</p>
+            {lesson&&<FirstWorkbenchLesson220 mode="repeat" busy={busy} materials={lessonMaterials} onCraft={()=>selectFocus({mode:"craft",area:"native",recipe:"knotted_cudgel"})} onExit={closeLesson}/>}
+            <WorkshopScene160 choose={selectFocus} busy={busy}/>
+            {advice&&<details className="workshop161-recipe-filter"><summary>Совет мастера</summary><section className="workshop161-master-advice" aria-label="Совет мастера">
+              <div><p>{advice.text}</p></div>
+              <GameButton disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</GameButton>
+            </section></details>}
+            {!lesson&&<GameButton disabled={busy} icon={<Art220 name="recipe" size={22}/>} onClick={()=>setLesson(true)}>Помощь по ремеслу</GameButton>}
+            {token&&<details className="bench-extra"><summary>Записки дозора</summary><VoicePoint token={token} ids={["first_workbench"]}/></details>}
+          </>}
+          {expanded&&<GameButton className="recipe220-to-stations" disabled={busy} onClick={()=>{setExpanded(false);setMore(false);setBooksOpen(false);setReceipt(null)}}>‹ Рабочие места</GameButton>}
           <details className="workshop161-all-sections" open={more} onToggle={e=>setMore(e.currentTarget.open)}>
             <summary>{expanded?"Сменить раздел · "+sectionName:"Все разделы"}</summary>
             <div className="stations bench-modes workshop160-modes" role="group" aria-label="Разделы мастерской">
@@ -226,12 +239,12 @@ export const WorkbenchModal: React.FC = () => {
               </div></details>}
             {mode!=="upgrade"&&area!=="supplies"&&<WorkshopCategories160 category={category} choose={setCategory} busy={busy}/>}
             {area==="native"&&mode!=="upgrade"&&<Practice key={focusEpoch} book={craftingBook} resources={resources} items={inventory} bench={wbLevel}
-              busy={busy||bookStatus!=="ready"} actionDock={actionDock} category={category}
+              busy={busy||bookStatus!=="ready"} category={category}
               favorites={favorites} toggleFavorite={toggleFavorite} favoriteOnly={mode==="favorite"} focusJob={focusJob} focusRecipe={focusRecipe} focusMaterial={focusMaterial}
               craft={(ids,recipe)=>void handleCraft(ids,recipe)}/>}
             {(area==="gear"||mode==="upgrade")&&gearBook&&<EquipmentRecipes160 key={focusEpoch} book={craftingBook} items={inventory}
               category={category} busy={busy||bookStatus!=="ready"} favorites={favorites} toggle={toggleFavorite}
-              favoriteOnly={mode==="favorite"} upgradeOnly={mode==="upgrade"} actionDock={actionDock} lock={setBusy} receipt={setReceipt}
+              favoriteOnly={mode==="favorite"} upgradeOnly={mode==="upgrade"} bench={wbLevel} lock={setBusy} receipt={setReceipt}
               focusRecipe={focusRecipe} focusMaterial={focusMaterial}/>}
             {mode==="upgrade"&&!gearBook&&<p>Редкие улучшения пока недоступны.</p>}
             {craftingBook.workshop125&&mode!=="upgrade"&&area==="supplies"&&
@@ -255,13 +268,8 @@ export const WorkbenchModal: React.FC = () => {
           )}
         </div>
         {isStep3Tutorial ? (
-          <div className="bench-tutorial">
-            <p style={{ margin: "0 0 8px", fontSize: 13 }}>
-              У тебя есть <strong>Сухой сук</strong> и <strong>Лыко</strong> — как раз то, о чём
-              гласит нацарапанная на стене загадка.
-            </p>
-          </div>
-        ) : expanded&&mode==="craft"&&area==="native"? (
+          <FirstWorkbenchLesson220 mode="legacy" busy={busy} materials={lessonMaterials} onCraft={()=>void handleCraft()} onExit={closeLesson}/>
+       ) : expanded&&mode==="craft"&&area==="native"? (
           <details className="bench-extra bench-manual"><summary><img src="/assets/041/knot.webp" alt="" decoding="async"/>Ручная сборка</summary>
             <div className="wb-grid">
               {([
@@ -322,9 +330,7 @@ export const WorkbenchModal: React.FC = () => {
           </details>
         ):null}
         </div>
-        {(isStep3Tutorial||expanded)&&!repair&&mode!=="salvage"&&<div className="inv081-craft-dock" ref={setActionDock}>
-          {isStep3Tutorial&&<GameButton type="button" tone="primary" className="iron-btn bench-submit" disabled={busy} onClick={()=>void handleCraft()}>Смастерить Суковатую дубину</GameButton>}
-        </div>}
+
       </>}
     </GameWindow>
   );

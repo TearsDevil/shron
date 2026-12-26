@@ -24,3 +24,4 @@
  .hearth .travel094 .travel095-tools{gap:2px}
  .hearth .travel094 .travel095-tools .travel094-bag{width:44px;min-width:44px;min-height:44px}
 }
+.hearth header:has(.campaign217-rail){padding-bottom:10px}

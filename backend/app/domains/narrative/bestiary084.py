@@ -49,7 +49,7 @@ LESHY = Profile("leshy_bonebreaker", "Леший-Костолом",
                 repeatable=False)
 PROFILES = {profile.id: profile for profile in (*PROFILE_LIST, LESHY)}
 assert set(_mire) == set(mire063.VICTORY_LOOT)
-assert set(_ridge) == (set(ridge_067.PROFILES) - {LESHY.id})
+assert set(_ridge) == (set(ridge_067.PROFILES) - {LESHY.id, ridge_067.KEEPER, ridge_067.SCRIBE})
 
 
 def observe(character, profile_id: str, attempt: dict, *, won: bool = False) -> None:

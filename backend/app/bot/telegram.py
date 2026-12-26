@@ -30,6 +30,7 @@ from app.bot.asset_pilot150 import invite_matches, issue_claim, valid_claim
 from app.bot.feedback151 import feedback_invite
 from app.bot.notifier import build_launch_keyboard
 from app.core.config import settings
+from app.core import campaign228
 from app.domains.auth.telegram import verify_telegram_init_data
 
 logger = logging.getLogger("skhron.bot")
@@ -103,6 +104,10 @@ class TelegramLaunch:
         message = update.message
         if message is None or message.chat.type != "private" or not message.text:
             return
+
+        world=campaign228.configured()
+        if world is not None and message.date.timestamp() < world.starts_at:
+            return  # do not deliver an old queued Telegram update after cutover
 
         command = message.text.split(maxsplit=1)[0].partition("@")[0]
         if command != "/start":

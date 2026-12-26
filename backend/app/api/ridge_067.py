@@ -15,7 +15,7 @@ from app.api.hut import Database, UserId, load_character
 from app.api.mire_063 import gear_rows, here, require, story_vitals
 from app.domains.combat.appearance_120 import combat_appearance, ridge_render_kit
 from app.domains.combat.visual186 import combat_kit186, after_kit186
-from app.domains.combat import gear_062, ridge_067 as fight
+from app.domains.combat import gear_062, ridge_067 as fight, fate201_magic as magic
 from app.domains.combat.service import grant_item_to_character
 from app.domains.crafting import ridge_gear163
 from app.domains.narrative import bestiary084
@@ -84,6 +84,9 @@ async def craft(db,char,action,items):
     db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=code,category=ItemCategory.ARMOR if code==ridge_gear163.CLOAK else ItemCategory.TOOL,
                 quantity=1,durability=100,max_durability=100,
                 genetics={"custom_name":name,"ridgeCraft":True}))
+    from app.domains.world import xp203
+    await xp203.craft(db,char,code)
+
 
 
 RIDGE_SUPPLIES = ("field_wrap","tonic")
@@ -189,6 +192,7 @@ def view(s, items, *, char, applied=False, mode="on"):
     battle_view = None
     if s["battle"]:
         battle_view = fight.view(s["battle"])
+        battle_view["actions"] = magic.choice_rows(char, items, s["battle"])
         if identity := combat_appearance(char):
             battle_view["hero"] = identity
         if kit := ridge_render_kit(char, items, s["battle"], tracked_weapon,
@@ -214,7 +218,8 @@ def view(s, items, *, char, applied=False, mode="on"):
             **({receipts.KEY:s[receipts.KEY]} if s.get(receipts.KEY) else {}),
             "consequence":ch.CONSEQUENCES[s["firstDecision"]] if s["choice"] else None,
             "reward":ch.TROPHY["name"] if s["rewardGranted"] else None,
-            "note":s["log"][-1] if s["log"] else None,"applied":applied}
+            "note":" ".join(t for t in ((s.get("magicReceipt201") or {}).get("text") if not s["battle"] else None, s["log"][-1] if s["log"] else None) if t) or None,"applied":applied,
+            **({"magicReceipt201": s["magicReceipt201"]} if s.get("magicReceipt201") else {})}
 
 
 def chapter_response(s, items, *, char, mode, url, applied=False):
@@ -282,6 +287,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return {**s, "bag": {LOOT[key][0]: {"name":LOOT[key][1], "qty":1}
                             for key in s.get("gathered", ()) if key in LOOT and key not in s.get("delivered", ())}}
     s.pop(receipts.KEY, None)
+    s.pop("magicReceipt201", None)
     if action not in legacy155.ACTIONS:
         s.pop(legacy155.KEY, None)
         if action in {"depart", "resume"}:
@@ -307,7 +313,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             gear_062.reconcile(kit, previous["gearCondition"], previous["gearRows"], gear_rows(items), items)
         try:
             bell_visual = {} if previous["foe"] == fight.BOSS and action != "retreat" else None
-            s["battle"] = fight.advance(previous,action,bell_visual=bell_visual)
+            s["battle"] = await magic.advance_locked(db,char,raw,items,previous,action,bell_visual=bell_visual)
         except ValueError as exc:
             raise HTTPException(409,str(exc)) from exc
         if bit is not None:
@@ -315,6 +321,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if bit.quantity==0:
                 await db.delete(bit)
         b=s["battle"]
+        if receipt := b.get("incantationReceipt201"):
+            s["magicReceipt201"] = {**receipt, "text": b["lastEvent"]}
         bestiary084.observe(char, b["foe"], b, won=b["status"] == "victory")
         if weapon is not None and b.get("weaponCondition") is not None:
             # Validated under the same character/item locks as the authoritative
@@ -327,6 +335,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         if b["status"] in {"victory","defeat","retreated"}:
             s["presentationOutcome"]={"kind": "retreat" if b["status"]=="retreated" else b["status"], "enemyId": b["foe"]}
         if b["status"]=="victory":
+            from app.domains.world import xp203
+            await xp203.award(db,char,"boss" if b["foe"]==fight.BOSS else "enemy",b["foe"])
             s["battle"]=None
             if b["foe"]==fight.BOSS:
                 s["bossDefeated"]=True
@@ -385,7 +395,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             s.pop(life153.RECEIPT, None)
             require(not survival.recovery(raw),"Сначала отдохни у печи")
             survival.interrupt_bed_sleep(raw)
-            survival.rest(char,raw,int(time.time()))
+            house = hut if hut is not None else await db.get(Hut,char.hut_id)
+            survival.rest(char,raw,int(time.time()),hearth_flags=(house.world_flags or {}) if house else {})
             require(char.status==CharacterStatus.IDLE and char.hp>1,"Восстанови силы у очага")
             char.status=CharacterStatus.EXPEDITION
             s["away"]=True
@@ -410,7 +421,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 if not ration.quantity:
                     await db.delete(ration)
                 s["weather"] = weather.detour(wx, windproof=True)
-                remember_log(s, "Волк свернул к пайку. Ты прошёл, не теряя тепла.")
+                remember_log(s, "Волк свернул к пайку. Твой переход обошёлся без потери тепла.")
             ch.remember(s,"settled",s["encounter"])
             s["encounter"]=None
             if action=="avoid":
@@ -445,6 +456,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if equipped is not None:
                 s["battle"]["weaponItemId"]=slot
             s["battle"]["maxHp"]=char.max_hp
+            magic.pin_battle(s["battle"],getattr(settings,"enable_fate201",False))
             life153.start_marker(s["battle"])
             ch.change(s,"battle")
             bestiary084.observe(char, foe, s["battle"])
@@ -509,12 +521,15 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     if action not in legacy155.ACTIONS and s["away"] and s["step"] not in {"battle", "return"} and (
             from_step != s["step"] or action in {"depart", "resume"}):
         await legacy155.offer(db, char, raw, s, loc=legacy155.RIDGE, event=s["step"], now=life153.now())
+    from app.domains.world import campaign171,xp203
+    if from_step!="complete" and campaign171._ridge_done(s):
+        await xp203.award(db,char,"chapter","ridge")
     if receipt_context:
         prose = s["log"][-1] if s["log"] and tuple(s["log"]) != prior_log else ""
         if action == "ridge_high":
-            prose = "Ты прошёл по открытому гребню."
+            prose = "Открытый гребень остаётся позади."
         elif action == "ridge_low":
-            prose = "Ты держался подветренной тропы."
+            prose = "Твой путь лежал подветренной тропой."
         elif action == "ridge_shelter":
             prose = "Удалось укрыться у камней."
         elif action == "prepare_shelter":

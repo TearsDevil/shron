@@ -158,3 +158,9 @@ class Item(Base):
     genetics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
     owner: Mapped[Character | None] = relationship(back_populates="items")
     hut: Mapped[Hut] = relationship(back_populates="items")
+
+# 201 custody is a database-wide inventory availability invariant, independent
+# of the story flag. This installs the ordinary ORM read filter for every
+# existing AsyncSession/Session factory after Item is defined.
+from app.domains.world import custody201 as _custody201
+_custody201.install_orm_guard(Item)

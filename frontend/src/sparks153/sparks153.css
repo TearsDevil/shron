@@ -44,3 +44,7 @@ button.sparks153-hud,.hearth button.sparks153-hud {
 .sparks153-rite-glow{position:fixed;inset:23% 10%;width:80%;height:54%;object-fit:contain;pointer-events:none;z-index:20;animation:sparks153-rite 1200ms ease-out both}
 @keyframes sparks153-rite{0%,100%{opacity:0}32%{opacity:.83}}
 @media(prefers-reduced-motion:reduce){.sparks153-rite-glow{display:none}}
+/* 220: always distinguish the numerical life reserve; the introductory label appears
+   once in the existing post-hearth dialogue. */
+.sparks220-count{display:inline-flex;flex-direction:column;align-items:center;font:650 11px/1.15 system-ui;font-variant-numeric:tabular-nums;color:#ffe6b4}
+.sparks220-count>span{font-size:10px;white-space:nowrap}

@@ -38,3 +38,14 @@
 .decision163-event-title{margin:0;color:#ffdf9a;font:700 14px/1.2 Georgia,serif;overflow-wrap:normal;word-break:normal}
 .decision163 .decision163-read{min-width:52px;max-width:56px}
 .decision163 .decision163-read span{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:11px}
+
+/* 217: a long tale already has one scrolling window. Never nest a tiny
+   prose scroller or clip a last line. Ordinary compact road receipts retain
+   their existing details reader. */
+.decision163[data-full-text]{gap:6px;padding:8px 7px;background:linear-gradient(110deg,#34291bb3,#25241975)}
+.decision163[data-full-text] .decision163-main{display:flex;flex-direction:column;align-items:stretch}
+.decision163[data-full-text] .decision163-scroll{max-height:none;overflow:visible;overscroll-behavior:auto;touch-action:auto;padding:0}
+.decision163[data-full-text] .decision163-scroll p{margin:0;line-height:1.45}
+.decision163[data-full-text] .decision163-controls{justify-content:flex-end}
+.decision163[data-full-text] .decision163-read{flex-direction:row;max-width:none;padding-inline:8px}
+.decision163[data-full-text] .decision163-effects{flex-wrap:wrap;overflow:visible;touch-action:auto}

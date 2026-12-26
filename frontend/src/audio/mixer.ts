@@ -15,16 +15,21 @@ try {
   }
 } catch { /* Private sessions can disable storage. */ }
 
-type Voice={media:HTMLAudioElement;bus:GainNode;name:string;timer?:number};
+type Voice={media:HTMLAudioElement;source:MediaElementAudioSourceNode;trim:GainNode;envelope:GainNode;bus:GainNode;name:string;timer?:number;generation:number;active:boolean};
 let context:AudioContext|undefined;
 let limiter:DynamicsCompressorNode|undefined;
 const loops:Partial<Record<"music"|"ambient",Voice>>={};
 const retiring=new Set<Voice>();
 const effects=new Set<Voice>();
+// An AudioContext can retain a MediaElementAudioSourceNode even after every
+// edge is disconnected. Reuse a bounded set of element/source pairs for its
+// entire lifetime (2 loops + up to 3 effects + 4 still fading voices).
+const voices=new Set<Voice>();
+const MAX_VOICES=9;
 const last=new Map<string,number>();
 let score="",bed="",listening=false;
 let playSceneMusic=true;
-const url=(name:string)=>contentAsset147("/assets/046/"+name+".mp3");
+const url=(name:string)=>contentAsset147(name==="intro225-breath"?"/assets/shron225-private/prologue/breath.mp3":"/assets/046/"+name+".mp3");
 export const volume=()=>({...levels});
 const audible=()=>listening&&isForeground136();
 
@@ -35,12 +40,7 @@ function ramp(node:GainNode,value:number,seconds=.25){
   node.gain.linearRampToValueAtTime(value,now+seconds);
 }
 
-function voice(name:string,loop:boolean):Voice {
-  const media=new Audio();
-  media.loop=loop;
-  media.preload="none";
-  const bus=context!.createGain();
-  bus.gain.value=0;
+function voice(name:string,loop:boolean):Voice|undefined {
   const ctx=context!;
   if(!limiter){
     limiter=ctx.createDynamicsCompressor();
@@ -51,13 +51,35 @@ function voice(name:string,loop:boolean):Voice {
     limiter.release.value=.18;
     limiter.connect(ctx.destination);
   }
-  const trim=ctx.createGain();
+  let v=[...voices].find(candidate=>!candidate.active);
+  if(!v&&voices.size>=MAX_VOICES){
+    // If rapid scene changes fill the fading allowance, finish the oldest
+    // fade before allocating another source. Current loops/effects are untouched.
+    const oldest=retiring.values().next().value as Voice|undefined;
+    if(oldest){release(oldest);v=oldest;}
+    else return; // strict allocation bound; never interrupt gameplay
+  }
+  if(!v){
+    const media=new Audio();
+    media.preload="none";
+    const source=ctx.createMediaElementSource(media);
+    v={media,source,trim:ctx.createGain(),envelope:ctx.createGain(),bus:ctx.createGain(),name,active:false,generation:0};
+    voices.add(v);
+  }
+  const {media,source,trim,envelope,bus}=v;
+  const generation=++v.generation;
+  v.active=true;
+  v.name=name;
+  media.loop=loop;
+  // A reused voice cannot inherit the previous fade or channel volume.
+  for(const node of [trim,envelope,bus])node.gain.cancelScheduledValues(ctx.currentTime);
   trim.gain.value=trims[name]??1;
-  const envelope=ctx.createGain();
   envelope.gain.value=0;
-  ctx.createMediaElementSource(media).connect(trim).connect(envelope).connect(bus).connect(limiter);
+  bus.gain.value=0;
+  source.connect(trim).connect(envelope).connect(bus).connect(limiter);
   // Smooth abrupt waveform boundaries separately from channel volume and scene fades.
   const shape=()=>{
+    if(!v.active||v.generation!==generation)return;
     if(!audible()){media.pause();return;}
     if(!Number.isFinite(media.duration)||media.paused)return;
     const now=ctx.currentTime, remaining=media.duration-media.currentTime;
@@ -73,11 +95,15 @@ function voice(name:string,loop:boolean):Voice {
   media.onplaying=shape;
   media.onseeked=shape;
   media.src=url(name);
-  return {name,bus,media};
+  return v;
 }
 
 function release(v:Voice){
+  if(!v.active)return;
+  v.active=false;
+  v.generation++;
   window.clearTimeout(v.timer);
+  v.timer=undefined;
   v.media.onplaying=null;
   v.media.onseeked=null;
   v.media.onended=null;
@@ -85,6 +111,12 @@ function release(v:Voice){
   v.media.pause();
   v.media.removeAttribute("src");
   v.media.load();
+  // Disconnect the complete per-voice graph, not only its final bus.
+  // Chromium otherwise retains the detached HTMLAudioElement via the
+  // MediaElementAudioSourceNode long after its src has been cleared.
+  v.source.disconnect();
+  v.trim.disconnect();
+  v.envelope.disconnect();
   v.bus.disconnect();
   retiring.delete(v);
   effects.delete(v);
@@ -92,10 +124,16 @@ function release(v:Voice){
 
 function play(v:Voice,onFailure:()=>void=()=>{}){
   if(!audible())return;
-  const current=()=>Object.values(loops).includes(v)||effects.has(v)||retiring.has(v);
+  const generation=v.generation;
+  const current=()=>v.active&&v.generation===generation&&(Object.values(loops).includes(v)||effects.has(v)||retiring.has(v));
   void v.media.play().then(()=>{
     // A pending play from a previous scene (or mount) must not resurrect it.
     // A quick hide/show may have validly restarted this very same loop.
+    if(v.generation!==generation){
+      // A stale promise from a previous use must not pause a new active voice.
+      if(!v.active||!audible())v.media.pause();
+      return;
+    }
     if(!audible()||!current())v.media.pause();
   }).catch(()=>{if(current())onFailure()});
 }
@@ -104,16 +142,36 @@ function sync(channel:"music"|"ambient",name:string){
   if(!context||!audible())return;
   let v=loops[channel];
   if(v && (v.name!==name||!levels[channel])){
+    if(channel==="music"){
+      // At most one score stream: fade the old track out fully before
+      // allocating the next source. The callback reads the latest desired
+      // scene, never the outdated request which started this transition.
+      if(v.timer===undefined){
+        const old=v,generation=old.generation;
+        ramp(old.bus,0,.32);
+        old.timer=window.setTimeout(()=>{
+          if(loops.music!==old||old.generation!==generation)return;
+          delete loops.music;release(old);refresh();
+        },350);
+      }
+      return;
+    }
     delete loops[channel];
     const old=v;
     retiring.add(old);
     ramp(old.bus,0,.35);
-    old.timer=window.setTimeout(()=>{if(retiring.has(old))release(old)},400);
+    const generation=old.generation;
+    old.timer=window.setTimeout(()=>{if(old.generation===generation&&retiring.has(old))release(old)},400);
     v=undefined;
+  }
+  if(channel==="music"&&v?.timer!==undefined){
+    // Scene bounced back before the score ended: preserve playback position.
+    window.clearTimeout(v.timer);v.timer=undefined;
   }
   if(!levels[channel]||!name)return;
   if(!v){
     v=voice(name,true);
+    if(!v)return;
     loops[channel]=v;
   }
   if(v.media.paused)play(v);
@@ -148,9 +206,11 @@ export function cue(name:string){
   if(now-(last.get(name)??-1000)<160)return;
   last.set(name,now);
   const v=voice(name,false);
+  if(!v)return;
   effects.add(v);
   v.bus.gain.value=level/100;
-  const end=()=>{if(effects.has(v))release(v)};
+  const generation=v.generation;
+  const end=()=>{if(v.generation===generation&&effects.has(v))release(v)};
   v.media.onended=end;
   v.media.onerror=end;
   v.timer=window.setTimeout(end,12000);
@@ -202,6 +262,7 @@ export function listen(){
     for(const v of Object.values(loops))release(v);
     delete loops.music;
     delete loops.ambient;
+    voices.clear();
     void context?.close().catch(()=>{});
     limiter=undefined;
     context=undefined;

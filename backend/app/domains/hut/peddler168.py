@@ -17,8 +17,20 @@ LEGACY = frozenset({"rusty_nails", "wolf_sinew", "bog_amber", "riddle_iron_cleav
 
 def catalogue(cfg=None):
     cfg = cfg or game_data_manager.current
-    return {offer.template_code: offer for offer in cfg.monsters_bosses.peddler_day_pool
-            if settings.enable_peddler168 or offer.template_code in LEGACY}
+    offers = {offer.template_code: offer for offer in cfg.monsters_bosses.peddler_day_pool
+              if settings.enable_peddler168 or offer.template_code in LEGACY}
+    if settings.enable_wood226 and "raw_firewood" in offers:
+        # Limited daily trade, payment in useful surplus rather than the very
+        # material it is meant to spare. Current day's stored price is intact;
+        # new price enters once through initialize_day at the next DAY.
+        offers["raw_firewood"] = offers["raw_firewood"].model_copy(
+            update={"price_code":"bast", "price_qty":2, "rotation":None, "kind":"basic"})
+        # The seller also brings common usable branches, paid with Mire finds.
+        # This is not a free grant and is never needed for accessing the Mire.
+        offers["dry_branch"] = offers["raw_firewood"].model_copy(
+            update={"template_code":"dry_branch","name":"Сухой сук","price_code":"bog_amber",
+                    "price_qty":2,"stock":3,"region":"mire","kind":"regional"})
+    return offers
 
 
 def stock_for_day(day, cfg=None):

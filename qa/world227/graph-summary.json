@@ -1,0 +1,42 @@
+[
+  {
+    "story": "ADV_164_02_NAMING_WELL",
+    "region": "REG_045_DEAD_VILLAGE",
+    "new_scenes": 14,
+    "new_actions": 37,
+    "longest_no_gear": 15,
+    "new_endings": 4
+  },
+  {
+    "story": "ADV_164_04_EYES_MERCHANT",
+    "region": "REG_045_STONE_MEZHA",
+    "new_scenes": 14,
+    "new_actions": 39,
+    "longest_no_gear": 15,
+    "new_endings": 4
+  },
+  {
+    "story": "ADV_164_09_FLOUR",
+    "region": "REG_045_DROWNED_MILL",
+    "new_scenes": 14,
+    "new_actions": 40,
+    "longest_no_gear": 15,
+    "new_endings": 4
+  },
+  {
+    "story": "ADV_164_13_THAW",
+    "region": "REG_045_SHATTERED_IDOL_SHRINE",
+    "new_scenes": 14,
+    "new_actions": 37,
+    "longest_no_gear": 15,
+    "new_endings": 4
+  },
+  {
+    "story": "ADV_164_12_ECHO",
+    "region": "REG_045_ROOT_RIFT",
+    "new_scenes": 14,
+    "new_actions": 39,
+    "longest_no_gear": 15,
+    "new_endings": 4
+  }
+]

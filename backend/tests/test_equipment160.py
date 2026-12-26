@@ -195,10 +195,12 @@ async def test_real_named_legendary_craft_once_and_trophy_authentication(local, 
 
 
 async def test_real_hunt_pinned_reward_once_after_native_trophy(local, monkeypatch):
+    from ._prepared_combat221 import equip, choose
     client, sessions = local
     monkeypatch.setattr(hunt_trophies088, "roll_percent", lambda: 0)
     cid, headers = await actor(client, sessions)
     await prepare(sessions, cid)
+    await equip(sessions,cid,weapon_code="spiked_club")
     foe = "pilot_leech"
     async def fight():
         v = await get(client, headers)
@@ -207,7 +209,7 @@ async def test_real_hunt_pinned_reward_once_after_native_trophy(local, monkeypat
             if v["status"] != "active":
                 break
             before = v
-            step = hunt_response(v, foe)
+            step = choose(v["combat"],"hunt")
             results = await asyncio.gather(*(send(client, headers, before, step) for _ in range(2)))
             assert all(r.status_code == 200 for r in results)
             one, two = [r.json() for r in results]
@@ -217,11 +219,9 @@ async def test_real_hunt_pinned_reward_once_after_native_trophy(local, monkeypat
         assert v["status"] == "victory", v
         return v
     async def heal_reset():
-        async with sessions() as db:
-            char = await db.get(Character, cid)
-            char.hp = char.max_hp
-            char.stamina = char.max_stamina
-            await db.commit()
+        # This reward/replay contract isolates three fresh, prepared battles.
+        # Repair the exact equipped UUIDs; do not generate or replace items.
+        await equip(sessions,cid,repair=True)
     monkeypatch.setattr(settings, "enable_equipment160", False)
     await go(client, headers, await get(client, headers), "start", enemyId=foe)
     monkeypatch.setattr(settings, "enable_equipment160", True)

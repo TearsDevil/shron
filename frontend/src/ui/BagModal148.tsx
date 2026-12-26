@@ -20,6 +20,8 @@ import {wardrobeKit179e,wardrobeModel179e,wardrobePreviewSlot179e} from "./wardr
 import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
 import "./bag100.css";
+import "../fate201/nav201.css";
+import {NavigationArt217} from "./NavigationArt217";
 import type {InventoryItem} from "../types/game";
 import { useGameStore } from "../store/useGameStore";
 const itemSlots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь",CLOAK:"Накидка"};
@@ -55,11 +57,7 @@ function LegacyAppearance211a({gender,onBusy}:{gender:"MALE"|"FEMALE";onBusy:(bu
   pending.current=true;setBusy(true);onBusy(true);setError("");
   try{
    const next=await request<{snapshot:HutSnapshot}>("/hut/appearance/resolve",token,{preset:chosen});
-   // Preserve the fresh current game session if it changed while waiting.
-   useGameStore.setState(s=>s.snapshot?.me.id===snapshot.me.id?{snapshot:{...s.snapshot,
-     me:{...s.snapshot.me,appearance:next.snapshot.me.appearance,legacyAppearance211a:next.snapshot.me.legacyAppearance211a},
-     residents:s.snapshot.residents.map(r=>r.id===snapshot.me.id?{...r,appearance:next.snapshot.me.appearance}:r)
-   }}:{});
+   useGameStore.getState().publishSnapshot223(next.snapshot);
   }catch(e){setError(e instanceof Error?e.message:"Не удалось сохранить облик.")}
   finally{pending.current=false;setBusy(false);onBusy(false);}
  }
@@ -78,6 +76,9 @@ function LegacyAppearance211a({gender,onBusy}:{gender:"MALE"|"FEMALE";onBusy:(bu
 
 /* 3. Сумка персонажа: authoritative inventory, visual inspection only. */
 export const BagModal: React.FC = () => {
+  const fate201Enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true);
+  const fate201Saved=useGameStore(s=>s.snapshot?.me.fate201_tale_saved===true);
+  const weaponDisabled=useGameStore(s=>s.snapshot?.me.weapon_disabled===true);
   const hasSnapshot = useGameStore(s=>Boolean(s.snapshot));
   const inventory=useGameStore(s=>s.snapshot?.me.inventory??emptyItems);
   const preset=useGameStore(s=>s.snapshot?.me.appearance?.preset);
@@ -125,7 +126,7 @@ export const BagModal: React.FC = () => {
   const slotOf=React.useCallback((i:InventoryItem)=>i.expedition_item?i.equip_slot??null:i.equipped_slot||
     (equipmentTypes.has(i.category)?equipmentSlots.get(i.template_code)||wardrobePreviewSlot179e(i)||"MAIN_HAND":null),[equipmentSlots]);
   const wardrobeModel=wardrobeModel179e(gender,preset);
-  const trySlot=React.useCallback((i:InventoryItem)=>wardrobeModel?wardrobePreviewSlot179e(i,equipmentSlots.get(i.template_code),wardrobeModel):undefined,[wardrobeModel,equipmentSlots]);
+  const trySlot=React.useCallback((i:InventoryItem)=>wardrobeModel&&!(weaponDisabled&&i.category==="WEAPON")?wardrobePreviewSlot179e(i,equipmentSlots.get(i.template_code),wardrobeModel):undefined,[wardrobeModel,equipmentSlots,weaponDisabled]);
   const pick=React.useCallback((id:string)=>{
     selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     const chosen=items.find(i=>i.id===id);
@@ -141,7 +142,7 @@ export const BagModal: React.FC = () => {
   const item=visible.find(i=>i.id===selected);
   const previewSlot=gear&&item&&item.id===previewId?trySlot(item):undefined;
   const preview=previewSlot&&item?{id:item.id,slot:previewSlot}:null;
-  const visualKit=useMemo(()=>wardrobeModel?wardrobeKit179e(inventory,preview):undefined,[inventory,wardrobeModel,preview?.id,preview?.slot]);
+  const visualKit=useMemo(()=>wardrobeModel?wardrobeKit179e(weaponDisabled?inventory.filter(i=>i.category!=="WEAPON"):inventory,preview):undefined,[inventory,wardrobeModel,preview?.id,preview?.slot,weaponDisabled]);
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
@@ -169,11 +170,11 @@ export const BagModal: React.FC = () => {
         className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
         <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
       </GameHeading>
-      <nav className="carry-tabs" aria-label="Разделы рюкзака">{[
-        ["Сумка","/assets/057/pack-097.webp"], ["Снаряжение","/assets/041/bark_buckler.webp"],
-      ].map(([label,icon],index)=><GameButton key={label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
-        <img src={icon} width="26" height="26" alt="" decoding="async"/><span>{label}</span>
-      </GameButton>)}</nav>
+      <nav className="carry-tabs" data-fate201={fate201Enabled||fate201Saved||undefined} aria-label="Разделы рюкзака">{[
+        ["Сумка","/assets/057/pack-097.webp"], ["Надето","/assets/041/bark_buckler.webp"],
+      ].map(([label,icon],index)=><GameButton key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
+        <NavigationArt217 name={index===1?"equipment":"backpack"} fallback={<img src={icon} width="26" height="26" alt="" decoding="async"/>}/><span>{label}</span>
+      </GameButton>)}{fate201Enabled&&<GameButton icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой</GameButton>}{!fate201Enabled&&fate201Saved&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</GameButton>}</nav>
       {gear?<><div ref={kitPanel} className="kit">
         <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview}/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
@@ -231,6 +232,7 @@ export const BagModal: React.FC = () => {
           {!!material.uses.length&&<p>Рецепты: {material.uses.join(" · ")}</p>}
           {material.repair&&<p>Подходит для починки снаряжения.</p>}
         </details>}
+        {weaponDisabled&&item.category==="WEAPON"&&<small>Мёртвая кисть: оружие недоступно</small>}
         {equippable&&item.max_durability>0&&<div className="ui096-item-condition">
           <GameMeter label="Прочность" value={item.durability} max={item.max_durability}/><small>Качество <b>{item.quality_score}</b></small>
         </div>}
@@ -242,7 +244,7 @@ export const BagModal: React.FC = () => {
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
           {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
-           disabled={busy||(!item.equipped_slot&&item.durability<=0)} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
+           disabled={busy||(!item.equipped_slot&&(item.durability<=0||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
           </GameButton>}
           {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}

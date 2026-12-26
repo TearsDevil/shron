@@ -1,0 +1,49 @@
+/* Painted rooms have their own calibrated perspective. Object footprints and
+   the same projected actor points stay aligned; stage controls are not decorations. */
+.hearth-scene[data-room-composition219r1] .floor172-fixture .floor172-prop,
+.hearth-scene[data-room-composition219r1] .room217-static-image,
+.hearth-scene[data-room-composition219r1] .room217-fixture .prop{
+ object-fit:contain;object-position:center bottom;filter:brightness(.93) saturate(.80) drop-shadow(0 1px 2px #15110d55);
+}
+.hearth-scene[data-room-composition219r1=izba].night :is(.room217-static-image,.room217-fixture .prop){filter:brightness(.79) saturate(.67) drop-shadow(0 1px 2px #0e080555)}
+.hearth-scene[data-room-composition219r1=smeltery_3] .floor172-prop{filter:brightness(.86) saturate(.8) drop-shadow(0 1px 3px #20130e70)}
+.hearth-scene[data-room-composition219r1=herbalist_4] .floor172-prop{filter:brightness(.85) saturate(.83) drop-shadow(0 1px 3px #131c1250)}
+.hearth-scene[data-room-composition219r1=sanctum_5] .floor172-prop{filter:brightness(.84) saturate(.69) drop-shadow(0 2px 3px #0b130e80)}
+/* All real buttons remain, including floor portals, but decorative sparks no
+   longer appear under every piece of furniture. Only quest/active focus. */
+.hearth-scene[data-room-composition219r1] .floor172-pin{opacity:0}
+.hearth-scene[data-room-composition219r1] :is([data-floor172-target=true],[data-floor174-target=true],[data-floor176-target=true],.focus,:focus-visible) .floor172-pin{opacity:1}
+.hearth-scene[data-room-composition219r1] [data-composition-surface=true] .floor172-prop{visibility:visible!important;object-fit:contain}
+.hearth-scene[data-room-composition219r1] [data-composition-surface=true]{z-index:728}
+.hearth-scene[data-room-composition219r1] .floor172-occluder[hidden]{display:none!important}
+.hearth-scene[data-room-composition219r1] .room219-detail[data-shade]::before{height:13%;width:90%;left:5%;bottom:-1%;opacity:.8}
+.hearth-scene[data-room-composition219r1] .room218-contact{opacity:.9}
+.hearth-scene[data-room-composition219r1] .floor172-fixture[data-composition-portal=true]{background:none}
+.hearth-scene[data-room-composition219r1=herbalist_4] [data-floor194-object=lower_hatch194] .floor176-hit{bottom:0;left:50%;height:100%;width:100%}
+@media(max-height:680px){
+ .hearth-scene[data-room-composition219r1=herbalist_4] [data-floor194-object=lower_hatch194] .floor176-hit{bottom:50%;left:85%;height:60%;width:100%}
+}
+/* Image size follows its real support, while the independent target remains
+   finger-sized. The book is a small book, not a signboard on a barrel. */
+.hearth-scene[data-room-composition219r1] [data-composition-surface=true] .floor172-prop{
+ inset:auto 24% 0;width:52%;height:52%;object-fit:contain;object-position:center bottom
+}
+.hearth-scene[data-room-composition219r1=smeltery_3] .forge174-glow{left:2%;top:38%;width:61%;height:38%;background:radial-gradient(ellipse at 38% 65%,#f9ae4430,rgba(148,70,0,.06) 45%,transparent 73%)}
+.hearth-scene[data-room-composition219r1=herbalist_4] .cauldron176-glow{left:1%;top:57%;width:55%;height:30%;background:radial-gradient(ellipse at 29% 56%,#edbb6935,rgba(148,70,0,.06) 45%,transparent 73%)}
+/* The upper right portals must not sit behind the community chat. Keep its
+   utility control in the same narrow header gutter as F1. */
+@media(max-height:680px){
+ .hearth:has(.hearth-scene:is([data-room-composition219r1=smeltery_3],[data-room-composition219r1=herbalist_4]))>header .talk-key{
+  left:8px;right:auto;top:calc(var(--headroom) + 102px);width:76px;min-width:64px;max-width:76px;
+  display:flex;align-items:center;justify-content:center;padding:4px 6px;min-height:44px;height:44px;white-space:nowrap;line-height:1;
+ }
+}
+
+/* R2: the artwork is the interactive target. No permanent name plaques or
+   universal map pins over furniture. A real story objective or keyboard
+   focus can still guide the player without adding a label. */
+.hearth .hearth-scene button.fixture:not(.focus):not([data-floor172-target=true]):not([data-floor174-target=true]):not([data-floor176-target=true])::after{display:none}
+.hearth .hearth-scene .floor172-fixture .floor172-pin{opacity:0}
+.hearth .hearth-scene .floor172-fixture:is([data-floor172-target=true],[data-floor174-target=true],[data-floor176-target=true],.focus,:focus-visible) .floor172-pin{opacity:1}
+.hearth .hearth-scene button.fixture:focus-visible{outline:2px solid #ffdc95;outline-offset:2px}
+.room-object-purpose{font-size:clamp(13px,3.6vw,15px);line-height:1.38;color:#d9c6a5;margin:6px 0 10px}

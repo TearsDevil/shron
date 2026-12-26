@@ -18,6 +18,7 @@ async def execute_night_tunnel_sortie(
     db: AsyncSession,
     char_id: uuid.UUID,
     action: TunnelAction,
+    *, operation_id: uuid.UUID | None = None, expected_day: int | None = None,
 ) -> dict[str, Any]:
     tunnel_cfg = game_data_manager.current.monsters_bosses.tunnel
     char = (await db.execute(select(Character).where(Character.id == char_id))).scalar_one_or_none()
@@ -34,6 +35,23 @@ async def execute_night_tunnel_sortie(
             )
         char = await db.scalar(select(Character).where(Character.id == char_id).with_for_update()
                                .execution_options(populate_existing=True))
+        if char is None or char.hut_id != hut.id:
+            raise HTTPException(409,"Состав избы изменился")
+        from app.domains.hut import siege226
+        from app.domains.world import decision_memory196 as memory
+        from sqlalchemy import text
+        durable = siege226.enabled() or siege226.marked(hut)
+        if durable:
+            from app.domains.hut.service import compute_msk_cycle
+            phase,day,_=compute_msk_cycle()
+            if operation_id is None or expected_day != hut.day_number or day != hut.day_number or phase != HutPhase.NIGHT:
+                raise HTTPException(409,"Ночная вылазка относится к другой смене. Обнови общину.")
+            digest=memory.digest(["tunnel226",str(hut.id),day,action])
+            previous=(await db.execute(text("""SELECT digest,response FROM public.shron_fate201_operation
+                WHERE character_id=:c AND operation=:o"""),{"c":char.id,"o":operation_id})).mappings().first()
+            if previous:
+                if previous["digest"]!=digest:raise HTTPException(409,"Команда не совпадает")
+                return previous["response"]
         cellar = (
             await db.execute(
                 select(HutRoom).where(HutRoom.hut_id == hut.id, HutRoom.room_code == "cellar_1")
@@ -44,7 +62,8 @@ async def execute_night_tunnel_sortie(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала отоприте люк в Сырую клеть",
             )
-        from app.domains.world import life153, mire063
+        from app.domains.world import life153, mire063, state223
+        await state223.settle_home(db, char, house=hut, force=True)
         life153.ensure_alive(char.narrative or {})
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
@@ -97,6 +116,11 @@ async def execute_night_tunnel_sortie(
                 prev = float(flags.get("wave_sabotage_pct", 0.0))
                 flags["wave_sabotage_pct"] = min(0.5, round(prev + sabotage_pct, 2))
                 flags["wave_saboteur_name"] = char.name
+                from app.domains.hut import siege226
+                if siege226.enabled() or siege226.marked(hut):
+                    # Only the actual added reduction counts, not a capped
+                    # repeated sortie or a hypothetical sabotage.
+                    siege226.record_sabotage(flags,hut.day_number,char,flags["wave_sabotage_pct"]-prev)
                 hut.world_flags = flags
                 narrative = f"{char.name} совершил ночную диверсию через подкоп и ослабил вожака волны на {int(sabotage_pct * 100)}%!"
                 bio.append({"ts": now_iso, "text": "Совершил ночную диверсию через Тайный Подкоп."})
@@ -124,7 +148,8 @@ async def execute_night_tunnel_sortie(
             narrative = f"У выхода из подкопа {char.name} попал в засаду (−{hp_loss} ОЗ) и угодил в лазарет."
             bio.append({"ts": now_iso, "text": "Попал в засаду у Тайного Подкопа и лёг в лазарет."})
         char.biography_log = bio[-30:]
-        await db.commit()
+        import time
+        state223.reset_character_anchor(char, int(time.time()), interrupt_sleep=True)
         result = {
             "action": action,
             "success": succeeded,
@@ -135,5 +160,9 @@ async def execute_night_tunnel_sortie(
             "stamina": char.stamina,
             "status": char.status.value,
         }
+        if durable:
+            await db.execute(text("""INSERT INTO public.shron_fate201_operation(character_id,operation,digest,response)
+                VALUES(:c,:o,:d,CAST(:r AS jsonb))"""),{"c":char.id,"o":operation_id,"d":digest,"r":memory.canonical(result)})
+        await db.commit()
         await ws_manager.broadcast_hut(hut.id, "TUNNEL_SORTIE_RESOLVED", {"char_id": str(char.id), **result})
         return result

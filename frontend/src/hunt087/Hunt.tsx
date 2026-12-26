@@ -1,3 +1,4 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {GearWarning160} from "../ui/GearWarning160";
 import {openGearPrep160} from "../ui/gearPrepIntent160";
 import {displayRarity} from "../ui/rarity160";
@@ -70,7 +71,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  const latest=useRef(onChange);latest.current=onChange;
  function sync(snapshot:HuntSnapshot){
   if(snapshot.revision<revision.current)return;
-  publishSparks153(snapshot.sparks153);
+  publishSparks153(snapshot.sparks153,snapshot);
   revision.current=snapshot.revision;
   if(snapshot.status==="idle")setKit(old=>{
    const counts=new Map(snapshot.supplies.map(item=>[item.id,item.quantity]));
@@ -79,7 +80,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   set(snapshot);latest.current(snapshot);
  }
  async function refresh(){
-  if(outstanding.current)return;
+  if(outstanding.current||!isForeground136()||!navigator.onLine)return;
   work.current?.abort();
   const controller=work.current=new AbortController();
   try{const response=await readHunt(token,controller.signal);if(!controller.signal.aborted&&!outstanding.current){showMove(undefined);setWolfCue(undefined);setRigCue(undefined);setFinishCue(undefined);sync(response);setError("");}}
@@ -87,9 +88,9 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
  }
  useEffect(()=>{
   void refresh();
-  const resume=()=>{if(!document.hidden)void refresh();};
-  document.addEventListener("visibilitychange",resume);window.addEventListener("online",resume);
-  return()=>{work.current?.abort();document.removeEventListener("visibilitychange",resume);window.removeEventListener("online",resume);};
+  const resume=()=>{if(isForeground136())void refresh();else if(!outstanding.current)work.current?.abort();};
+  const dispose=subscribeForeground136(resume);window.addEventListener("online",resume);
+  return()=>{work.current?.abort();dispose();window.removeEventListener("online",resume);};
  },[token]);
  async function send(action:string,options:Parameters<typeof actHunt>[3]={}){
   if(!state||outstanding.current)return;
@@ -99,6 +100,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   try{
    const next=await actHunt(token,state.revision,action,options,controller.signal);
    if(controller.signal.aborted)return;
+   if(action==="incantation"&&next.applied===true)action=(next as {magicReceipt201?:{nativeAction?:string}}).magicReceipt201?.nativeAction??action;
    sync(next);open(false);
    const wolfr=next.status==="victory"||next.status==="defeat"||next.status==="retreated"?next.status:undefined;
    setWolfCue(synchronizeRidgeFoe186(ridgeCue134(state.status==="active"?state.combat:undefined,next.combat,next.revision,
@@ -172,7 +174,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     {region==="mire"&&!mireStage&&<JourneyStage land="swamp-path" scene="rotting_marsh" preset={preset}/>}
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
-     condition={weaponCondition} details={status==="active"&&spoken?<p className="shron129-aside">«{spoken}»</p>:undefined} pulses={move?.pulses} feedback={battle.lastEvent} traitNotice={battle.trait169_notice} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
+     condition={weaponCondition} details={status==="active"&&spoken?<p className="shron129-aside">«{spoken}»</p>:undefined} pulses={move?.pulses} magicNotice={state.magicReceipt201?.text} magicVisual={move&&state.magicReceipt201?{key:"hunt:"+state.revision,code:state.magicReceipt201.code}:undefined} feedback={battle.lastEvent} traitNotice={battle.trait169_notice} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
      actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}
      drawer={drawer&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}

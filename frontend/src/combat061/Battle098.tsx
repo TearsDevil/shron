@@ -8,8 +8,10 @@ import {ItemMark} from "./Prep";
 import {GEAR_ART_062} from "./gearArt062";
 import {heldShield,heldWeapon,heroFrame,heroPose,type HeroIdentity} from "./heroArt063";
 import {Goods} from "../ui/Artwork";
+import {EnergyIcon220} from "../ui/Art220";
 import type {ActionId,Gear,TurnEvent} from "./api";
 import "./battle098.css";
+import "./magic202.css";
 
 const paths:Record<string,string>={
  home:"M3 11 12 3 21 11M5 10v11h14V10M10 21v-7h4v7",trail:"M3 19c4-7 11 2 15-6m-2-2 6 1-2 5",
@@ -21,15 +23,16 @@ const paths:Record<string,string>={
 };
 const smallLabel:Record<string,string>={attack:"Удар",heavy:"Сильный",guard:"Защита",dodge:"Уклон",cover:"Укрытие",flank:"Обход",lure:"Приманка",rest:"Передышка",retreat:"Отступить",use:"Припасы",tonic:"Настой",field_wrap:"Повязка"};
 const how:Record<string,string>={attack:"Обычная атака оружием или без него.",heavy:"Усиленная атака. Смотри, не готовит ли противник защиту.",guard:"Принять удар в защите.",dodge:"Попытаться уйти с линии удара.",use:"Открыть только взятые в бой припасы.",retreat:"Выйти из боя, если это разрешено.",tonic:"Использовать настой.",field_wrap:"Использовать повязку."};
+const art218Combat:Readonly<Record<string,string>>={attack:"strike",heavy:"heavy_strike",guard:"block",dodge:"dodge",cover:"cover",lure:"distract",flank:"flank",retreat:"retreat",field_wrap:"bandage"};
 export function BattleGlyph({id,code}:{id:string;code?:string}){
- const url=code&&GEAR_ART_062[code];
+ const url=(code&&GEAR_ART_062[code])||(import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"&&art218Combat[id]?"/assets/shron217-private/combat/"+art218Combat[id]+".webp":undefined);
  const [loaded,setLoaded]=useState<string>();
  return <span className="battle098-glyph" aria-hidden="true">
    {(!url||loaded!==url)&&<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[id]??paths.use}/></svg>}
    {url&&<img src={url} alt="" hidden={loaded!==url} onLoad={()=>setLoaded(url)} onError={()=>setLoaded(undefined)} decoding="async"/>}
  </span>;
 }
-export type BattleAction098={id:string;label:string;cost?:number;enabled?:boolean;reason?:string;note?:string;art?:string};
+export type BattleAction098={id:string;label:string;cost?:number;enabled?:boolean;reason?:string;note?:string;art?:string;magicLabel?:string};
 type Vitals={hp:number;maxHp:number;stamina:number;maxStamina:number};
 type Intent={id?:string;label:string;tip?:string};
 export type Pulse098={id:string;kind:string;side:"hero"|"enemy";label:string};
@@ -77,11 +80,11 @@ function BattleMeter100({label,value,max,kind}:{label:string;value:number;max:nu
 type P={
  backdrop:ReactNode;region:string;enemy:{id?:string;name:string;hp:number;maxHp:number;intent:Intent;hideHP?:boolean};player:Vitals;
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
- notice?:string;statusNotice?:string;phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;
+ notice?:string;statusNotice?:string;phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;magicNotice?:string|null;magicVisual?:{key:string;code?:string};
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
  drawerOpen?:boolean;wornGear?:readonly Gear[];hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
 };
-export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,notice,statusNotice,phase,round,opening,details,error,feedback,traitNotice,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
+export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,notice,statusNotice,phase,round,opening,details,error,feedback,traitNotice,magicNotice,magicVisual,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
  const [info,showInfo]=useState(false),id=useId();
  const leshy=enemy.id==="leshy_bonebreaker";
  const root=useRef<HTMLElement>(null),top=useRef<HTMLDivElement>(null),bottom=useRef<HTMLDivElement>(null);
@@ -111,11 +114,14 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
   return()=>observer.disconnect();
  },[leshy]);
  const intentLabel=leshy?enemy.intent.label.replace(/^Леший(?:-Костолом)?\s*[:—–]?\s+/iu,"").replace(/^./u,ch=>ch.toLocaleUpperCase("ru")):enemy.intent.label;
+ const paidOffer=actions.find(a=>a.id==="incantation")?.magicLabel;
+ const passiveAction=actions.find(a=>a.id!=="incantation"&&a.magicLabel);
+ const paidPrice=paidOffer&&passiveAction?paidOffer+" · Также при: "+(smallLabel[passiveAction.id]??passiveAction.id):paidOffer;
  const danger=enemy.intent.id==="heavy"||["pounce","dive","thrust","feint","swing","bell","rampage","leshy_cleave","leshy_sweep","leshy_stomp","leshy_wood_shards","leshy_root_grab","leshy_root_crush","leshy_shatter","leshy_ravage"].includes(enemy.intent.id??"");
  const protective=enemy.intent.id==="brace"||enemy.intent.id==="guard"||enemy.intent.id==="leshy_support";
  const why=(a:BattleAction098)=>a.reason??(a.enabled===false?(a.cost!=null&&a.cost>player.stamina?"Не хватает сил":"Действие недоступно"):undefined);
  return <section ref={root} className="battle098" data-battle098="active" data-battle117="live" data-leshy179-battle={leshy||undefined} data-battle100-art="d1" data-art100="battle" data-art101="battle" aria-label="Сражение" onKeyDown={e=>{if(e.key==="Escape"&&info){e.stopPropagation();showInfo(false);}}}>
-  <div className="battle098-world" aria-hidden="true"><div className="battle098-ridge-fx" key={pulses?.find(p=>p.side==="enemy")?.id??"no-reaction"} data-hit={pulses?.some(p=>p.side==="enemy"&&p.kind==="damage")||undefined}/>{backdrop}</div>
+  <div className="battle098-world" aria-hidden="true"><div className="battle098-ridge-fx" key={pulses?.find(p=>p.side==="enemy")?.id??"no-reaction"} data-hit={pulses?.some(p=>p.side==="enemy"&&p.kind==="damage")||undefined}/>{backdrop}{magicVisual&&!document.hidden&&<i key={magicVisual.key} className="magic202-flash" data-seal={magicVisual.code??"seal"} aria-hidden="true"/>}</div>
   <div ref={top} className="battle098-top">
    <header className="battle098-heading">
     <div><small>{leshy?"Глава VIII":region}{typeof round==="number"&&round>0?` · Ход ${round}`:""}</small><h1>{enemy.name}</h1></div>
@@ -147,13 +153,14 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
   </aside>}
   <div ref={bottom} className="battle098-bottom">
    <div className="battle098-signals" aria-live="polite">
-    {traitNotice?<span className="battle098-feedback battle169-feedback" data-trait169-proc title={traitNotice}>{traitNotice}</span>:pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
+    {(magicNotice||paidPrice)&&<span className="magic202-price" title={magicNotice??paidPrice}>{magicNotice??paidPrice}</span>}
+    {traitNotice?<span className="battle098-feedback battle169-feedback" data-trait169-proc title={traitNotice}>{traitNotice}</span>:pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback&&!magicNotice?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
    </div>
    {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
    <div className="battle100-instruments">
    <div className="battle098-vitals">
     {([["Здоровье",player.hp,player.maxHp,"health","life"],["Силы",player.stamina,player.maxStamina,"energy","energy"]] as const).map(([label,hp,max,kind,icon])=>
-     <div key={label} data-stat={kind}><BattleGlyph id={icon}/><span><b>{label} {hp}/{max}</b><BattleMeter100 label={label} value={hp} max={max} kind={kind}/></span></div>)}
+     <div key={label} data-stat={kind}><span className="battle098-glyph">{kind==="energy"?<EnergyIcon220 size={22}/>:<BattleGlyph id={icon}/>}</span><span><b>{label} {hp}/{max}</b><BattleMeter100 label={label} value={hp} max={max} kind={kind}/></span></div>)}
    </div>
    <SparksHud/>
    {drawer}
@@ -164,7 +171,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
       tone={a.id==="retreat"?"danger":a.id==="attack"||a.id==="heavy"?"primary":"quiet"} className="battle098-action"
       icon={<BattleGlyph id={a.id} code={["use","field_wrap","tonic"].includes(a.id)?a.art:undefined}/>} disabled={locked||a.enabled===false}
       aria-expanded={a.id==="use"?drawerOpen:undefined} aria-label={actionTitle} title={actionTitle} onClick={()=>onAction(a.id)}>
-      <span>{(a.id==="rest"?"Отдых":leshy&&a.id==="retreat"?"Отход":leshy&&a.id==="field_wrap"?"Бинт":leshy&&a.id==="lure"?"Отвлечь":undefined)??smallLabel[a.id]??a.label}</span>{a.cost!=null&&a.cost>0&&<small>{a.cost} сил</small>}
+      <span>{(a.id==="rest"?"Отдых":leshy&&a.id==="retreat"?"Отход":leshy&&a.id==="field_wrap"?"Бинт":leshy&&a.id==="lure"?"Отвлечь":undefined)??(a.id==="incantation"?"Наговор":smallLabel[a.id]??a.label)}</span>{a.cost!=null&&a.cost>0&&<small><EnergyIcon220 size={13}/> {a.cost} сил</small>}
      </GameButton>;
     })}
    </div>

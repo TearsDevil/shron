@@ -37,7 +37,9 @@ export type ModalKind =
   | "CHEST"
   | "COMMUNITY"
   | "CHRONICLE"
-  | "COMMUNITY_CHRONICLE";
+  | "COMMUNITY_CHRONICLE"
+  | "CHARACTER201"
+  | "TALE201";
 export interface InventoryItem {
   id: string;
   template_code: string;
@@ -59,6 +61,7 @@ export interface InventoryItem {
   genetics: {
     custom_name?: string;
     equipment160?: string;
+    relic209Binding?:string;
     huntTrophy?: string;
     materials?: string[];
     stats?: Record<string, number>;
@@ -107,6 +110,17 @@ export interface ProfessionProgress132 {
   benefit: string;
 }
 export interface CharacterSelf extends ResidentPublic {
+  fate201_enabled?: boolean;
+  /** Only observed invitations and pre-existing saved tales, not a future catalogue. */
+  fate215_discovery?: boolean;
+  fate215_known?: number;
+  /** Actual server curse effects, not a change of owned items or canonical identity. */
+  weapon_disabled?: boolean;
+  appearance_cursed?: boolean;
+  fate201_tale_active?: boolean;
+  fate201_tale_saved?: boolean;
+  fate209_enabled?: boolean;
+  fate212_enabled?: boolean;
   legacyAppearance211a?: boolean;
   sparks153?:SparksState153;
   professions132?: ProfessionProgress132[];
@@ -147,6 +161,21 @@ export interface NeedState170 {
     successText:string;partialText:string;failureText:string;reward:{eligible:boolean;claimed:boolean;text:string};effect:null|{text:string;until:number}};
   nextAt:number|null;serverTime:number;canContribute:boolean;reason:string;pendingRewards?:{eventId:string;title:string;text:string}[];
 }
+export interface SiegeWave226 {
+  hour:number; enemy:string; active:number; scores:Record<string,number>; defense:number; threat:number;
+  held:boolean; damage:number; doorBefore:number; doorAfter:number; sabotage?:Record<string,number>; sabotagePercent?:number;
+}
+export interface SiegeMorning226 {
+  day:number; result:"held"|"strained"|"unattended"|"raids"; waves:SiegeWave226[]; missingHours:number[];
+  participants:{id:string;name:string;role:NightDuty;given:number;fuel:number;repair:number;spent:Record<string,number>;score:number;sabotage?:number}[];
+  spent:Record<string,number>; damage:number; protected:number;
+  raids:{boss:string;victory:boolean;members:string[]}[];
+}
+export interface Night226 {
+  day:number; role:NightDuty; canPrepare:boolean; given:number; fuel:number; repair:number;
+  waves:SiegeWave226[]; morning:SiegeMorning226|null;
+  community:{day:number;activeHuts:number;watchHuts:number;heldHuts:number;activePeople:number;raidVictories:number}|null;
+}
 export interface HutState {
   id: string;
   name: string;
@@ -156,10 +185,11 @@ export interface HutState {
   door_hp: number;
   door_max_hp: number;
   max_players: number;
-  hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number};
+  hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";intensity?:"cold"|"prepared"|"strong"|"normal"|"weak"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number;sleepSeconds?:number;sleepThermal?:boolean;repairNeeded?:boolean;firesUntilRepair?:number;fuelOptions?:{action:string;material:string;qty:number;available:number;label:string}[]};
   shared_storage: Record<string, number>;
   bulk_deposit_materials?: Record<string,number>;
   peddler_stock: Record<string, PeddlerOffer168>;
+  night226?:Night226|null;
   needs170?: {enabled?:boolean;active:boolean;title:string|null;id?:string|null;remaining?:Record<string,number>};
   msk_countdown?: string;
   next_floor?:{id?:string;name:string;cost:Record<string,number>};
@@ -173,6 +203,7 @@ export interface HutState {
   world_flags: { repairs053?:Record<string,number>; ledger053?:{line:string;delta:Record<string,number>}[]; bench_parts?:number; gifts?:Record<string,number>; chronicle?:string[]; community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };
 }
 export interface HutSnapshot {
+  serverTime?: number;
   hut: HutState;
   rooms: HutRoomState[];
   me: CharacterSelf;

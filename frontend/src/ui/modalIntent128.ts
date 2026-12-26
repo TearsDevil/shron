@@ -17,3 +17,8 @@ export function openWatch093(){
  watch=true;
  useGameStore.getState().setActiveModal("COMMUNITY");
 }
+
+// One-shot read-only navigation to the known ferry page, not a story command.
+let ferryOath211=false;
+export function openFerryOath211(){ferryOath211=true;useGameStore.getState().setActiveModal("TALE201");}
+export function takeFerryOath211(){const wanted=ferryOath211;ferryOath211=false;return wanted;}

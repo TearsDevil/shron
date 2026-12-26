@@ -2,15 +2,15 @@ import {create} from "zustand";
 import {request} from "../api/client";
 import {isForeground136} from "../lifecycle/foreground136";
 
-export type CoopAction = "accept"|"decline"|"cancel"|"attack"|"defend"|"cover"|"distract"|"aid"|"free"|"retreat";
+export type CoopAction = "accept"|"decline"|"cancel"|"attack"|"defend"|"cover"|"distract"|"aid"|"free"|"retreat"|"incantation";
 type Piece={code:string;condition:number;slot?:string;name?:string;visualVariant189?:string};
 export type Hero = {id:string;name:string;hp:number;maxHp:number;stamina:number;maxStamina:number;down:boolean;defeated:boolean;retreated:boolean;rooted?:boolean;opening?:boolean;renderKit?:{weapon?:Piece|null;shield?:Piece|null;armor?:Piece[];visualAccessories?:Piece[]};art?:{preset?:string;model?:string;weapon?:Piece|null;shield?:Piece|null;armor?:Piece[]}};
 export type CoopSession = {
  id:string;status:"invited"|"active"|"victory"|"defeat"|"retreated"|"expired"|"declined"|"cancelled";
  round:number;foe:string;name:string;enemyHp:number;enemyMaxHp:number;phase:number;intent:string;intentLabel?:string;phaseLabel?:string;heroIndex:number;
  heroes:Hero[];canAct:CoopAction[];ownReady:boolean;partnerOnline:boolean;role:"sender"|"recipient";
- balance159?:1; costs?:Partial<Record<CoopAction,number>>; tacticalHint?:string;
- events:{type:string;actor?:number|"enemy";target?:number|"enemy";value?:number;action?:string}[];deadline:number;
+ magicOffer?:{label:string;cost:number;passiveAction?:CoopAction}; magicReceipt201?:{text:string}; balance159?:1; costs?:Partial<Record<CoopAction,number>>; tacticalHint?:string;
+ events:{type:string;actor?:number|"enemy";target?:number|"enemy";value?:number;action?:string;source?:string}[];deadline:number;
 };
 type Envelope={enabled:boolean;session:CoopSession|null;peers?:{id:string;name:string}[]};
 type CoopState=Envelope&{visible:boolean;busy:boolean;error?:string};

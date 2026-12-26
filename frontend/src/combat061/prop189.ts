@@ -1,5 +1,30 @@
 /** Exact read-only variant art; gameplay code remains the canonical template. */
 export const propVariants189 = {
+  "209_last_bank_oar": {
+  "base": "ember_brand",
+  "name": "Весло последнего берега",
+  "rarity": "RARE",
+  "slot": "MAIN_HAND",
+  "category": "WEAPON",
+  "url": "/assets/fate201-private/relic209/oar.webp",
+  "sha256": "acc03ca6a61a3d5236a6a76610b48969732798079aaf113dff596e715c415765",
+  "width": 51,
+  "height": 512,
+  "grip": [
+    25.5,
+    421.101
+  ],
+  "tip": [
+    25.763,
+    7.685
+  ],
+  "contactLength": 566.2,
+  "iconSha256": "c70532357efed2594133b2c5bbfe8b5a79aa3e4c7b63160cff2199270206ef2d",
+  "supportGrip": [
+    25.5,
+    374.725
+  ]
+},
   "160_grip_club": {
     "base": "knotted_cudgel",
     "name": "Дубина с плотным хватом",

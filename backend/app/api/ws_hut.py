@@ -6,8 +6,9 @@ import time
 from app.api.talk import history
 from app.models.game import Hut
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
-from sqlalchemy import select
+from sqlalchemy import select,text
 from app.core.config import settings
+from app.core import campaign228
 from app.core.database import AsyncSessionLocal
 from app.domains.combat import coop_battle157
 from app.domains.auth.telegram import decode_session_token, validate_owner_session
@@ -34,10 +35,10 @@ async def hut_websocket_endpoint(
     async with AsyncSessionLocal() as db:
         try:
             await validate_owner_session(db,claims,lock=False)
+            char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
         except HTTPException:
             await websocket.close(code=4401)
             return
-        char = (await db.execute(select(Character).where(Character.user_id == user_id))).scalar_one_or_none()
         if char is None:
             await websocket.close(code=4404)
             return
@@ -96,9 +97,11 @@ async def hut_websocket_endpoint(
             if len(raw)>256 or time.time() >= claims["exp"]:
                 await websocket.close(code=4401)
                 break
-            if claims.get("tg") == settings.owner_reset211a_telegram_id:
+            if campaign228.configured() or claims.get("tg") == settings.owner_reset211a_telegram_id:
                 async with AsyncSessionLocal() as db:
                     try:
+                        if campaign228.configured():
+                            await db.execute(text("SELECT 1"))  # every PING checks active marker, even non-owner
                         await validate_owner_session(db,claims,lock=False)
                     except HTTPException:
                         await websocket.close(code=4401)
@@ -123,6 +126,11 @@ async def hut_websocket_endpoint(
                     if not hidden:
                         await refresh_needs()
                     await publish_coop_presence()
+    except HTTPException:
+        try:
+            await websocket.close(code=4401)
+        except RuntimeError:
+            pass
     except (TimeoutError, ValueError, KeyError):
         try:
             await websocket.close(code=4408)
@@ -135,5 +143,10 @@ async def hut_websocket_endpoint(
         was_away = ws_manager.away(hut_id, char_id)
         await ws_manager.close_session(hut_id, char_id, active_sid)
         if count != len(await ws_manager.get_online_char_ids(hut_id)) or was_away != ws_manager.away(hut_id, char_id):
-            await publish_map()
-            await publish_coop_presence()
+            try:
+                await publish_map()
+                await publish_coop_presence()
+            except HTTPException:
+                # A cutover/maintenance transaction closed the database fence.
+                # Do not recreate any world state from an old disconnected tab.
+                pass

@@ -27,6 +27,9 @@ def enabled():
             and getattr(settings,"enable_leshy179_art_ready",False) and shrine178.enabled())
 
 def eligible(raw):
+    from app.domains.world import progression222
+    if not progression222.chapter_available(raw, REGION, KEY):
+        return False
     return shrine178.complete(shrine178.saved(raw))
 
 def saved(raw):

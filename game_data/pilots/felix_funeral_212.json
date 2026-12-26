@@ -1,0 +1,3445 @@
+{
+  "id": "ADV_212_FUNERAL",
+  "version": 2,
+  "rules_version": "201.candidate.1",
+  "title": "Покойник по найму",
+  "region": "REG_045_ABANDONED_GRAVEYARD",
+  "description": "На заброшенном погосте повозка ждёт вечернего звона.",
+  "start_scene": "F01",
+  "flags": [
+    "felix_saved",
+    "felix_betrayed",
+    "felix_debt",
+    "felix_crime",
+    "felix_dead",
+    "felix_trusted",
+    "felix_grudge",
+    "funeral_witness",
+    "funeral_seal",
+    "funeral_suspect",
+    "funeral_page",
+    "funeral_ledger",
+    "funeral_name",
+    "funeral_undertaker",
+    "funeral_contract",
+    "funeral_body",
+    "funeral_receipt",
+    "funeral_guard",
+    "funeral_grave",
+    "funeral_testimony",
+    "funeral_paid",
+    "felix_memorial_visited",
+    "felix_debt_paid",
+    "funeral_taken_page",
+    "felix_recovery_only212",
+    "funeral_buried",
+    "funeral_under_knock"
+  ],
+  "scenes": [
+    {
+      "id": "F01",
+      "title": "Гроб с дыркой",
+      "text": "На заброшенном погосте у тропы стоит повозка с гробом. Под колёсами свежая подстилка, рядом на колу висит платок могильщика. Кто-то в часовне переставляет свечи.",
+      "location": "Погост: дорога к часовне",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F01_1",
+          "label": "Подойти к повозке и постучать по борту",
+          "outcomes": [
+            {
+              "id": "O212F_F01_1_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Феликс узнаёт голос: «Снова вы. Прикройте щель, пожалуйста».",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F02",
+              "when": {
+                "eq": [
+                  "flag.felix_trusted",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212F_F01_1_2",
+              "priority": 90,
+              "weight": 1,
+              "result_text": "Феликс умолкает, узнав голос, а затем просит говорить при могильщике.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F02",
+              "when": {
+                "eq": [
+                  "flag.felix_betrayed",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212F_F01_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Изнутри отвечают тремя ударами. Человек в гробу шепчет, что нанялся лежать до вечернего звона.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F02"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "not": {
+              "eq": [
+                "flag.felix_dead",
+                true
+              ]
+            }
+          }
+        },
+        {
+          "id": "C212F_F01_2",
+          "label": "Пройти мимо кладбища по дороге",
+          "outcomes": [
+            {
+              "id": "O212F_F01_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты оставляешь повозку и часовню за спиной.",
+              "effects": [
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_REFUSAL"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F01_3",
+          "label": "Осмотреть пустую стоянку и оставленные вещи",
+          "outcomes": [
+            {
+              "id": "O212F_F01_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Под полотном на телеге лежит пустой старый плащ. Посыльный сообщает, чей он был.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F23"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.felix_dead",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F01_4",
+          "label": "Вернуться к полке сторожки по знакомой описи",
+          "outcomes": [
+            {
+              "id": "O212F_F01_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты находишь сторожку, где когда-то остались твои вещи. Еремей сверяет старые пометки.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "R01"
+            }
+          ],
+          "sim_tags": [
+            "recovery",
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.left",
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Наёмный мертвец",
+      "text": "Человек за крышкой называет себя Феликсом. «Настоящий покойник сбежал. Вернее, не явился. Мне платят за гроб, а договор составил не я». Из часовни видна старуха в чёрном платке. Она ждёт кого-то, кто донесёт гроб.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F02_1",
+          "label": "Спросить о договоре и нанимателе",
+          "outcomes": [
+            {
+              "id": "O212F_F02_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс указывает на узел в ногах гроба. Там лежит свёрнутая бумага.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F03"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212F_F02_2",
+          "label": "Открыть крышку и предложить уйти",
+          "outcomes": [
+            {
+              "id": "O212F_F02_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс садится, но не сходит с телеги: если бросит чужой гроб, его будут искать. Ты предлагаешь сначала выяснить, кто подписал бумагу.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F03"
+            }
+          ],
+          "sim_tags": [
+            "rescue"
+          ]
+        },
+        {
+          "id": "C212F_F02_3",
+          "label": "Окликнуть старуху и сказать, что внутри человек",
+          "outcomes": [
+            {
+              "id": "O212F_F02_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Старуха требует открыть крышку. Феликс вылезает под её ругань и объявляет, что больше наниматься на собственные похороны не станет.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_EXPOSED"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Феликс"
+    },
+    {
+      "id": "F03",
+      "title": "Плата и подпись",
+      "text": "Феликс передаёт узкую расписку: за день лежания — хлеб, за вечер — плата. Особые слова «разрешение на имя» приписаны другой рукой. Вощёный шнур удерживает печать.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F03_1",
+          "label": "Снять отпечаток печати на старой бумаге",
+          "outcomes": [
+            {
+              "id": "O212F_F03_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "В оттиске виден полумесяц с тремя зарубками. Ты сохраняешь рисунок.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_seal"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F04"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F03_2",
+          "label": "Расспросить, кто принёс расписку",
+          "outcomes": [
+            {
+              "id": "O212F_F03_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс помнит человека с медным ключом, но не видел лица.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F04"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F03_3",
+          "label": "Назваться поручителем Феликса",
+          "outcomes": [
+            {
+              "id": "O212F_F03_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс благодарит за слово; в расписку поручительство пока не внесено.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F04"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_F03_SEAL",
+          "label": "Разобрать, как вырезана матрица печати",
+          "guard": {
+            "gte": [
+              "profession.smith",
+              3
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_F03_SEAL_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "По заусенцу на отпечатке ты различаешь переделанный полумесяц с тремя зарубками. Зарисовываешь его отдельно.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_seal"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F04"
+            }
+          ],
+          "sim_tags": [
+            "craft",
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Феликс"
+    },
+    {
+      "id": "F04",
+      "title": "Плач по расписанию",
+      "text": "У ворот стоит нанятая плакальщица Прасковья. Она читает из-за полотняной занавески: «Твоя жизнь была достойной... сколько? сорок два года?» Заметив тебя, бросает лист и спрашивает, кто нынче лежит в гробу.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F04_1",
+          "label": "Попросить показать лист с именами",
+          "outcomes": [
+            {
+              "id": "O212F_F04_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На листе два разных имени под одной датой. Прасковья подтверждает, что исправления внесли утром.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_witness"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F05"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212F_F04_2",
+          "label": "Ответить, что не знаешь имени покойника",
+          "outcomes": [
+            {
+              "id": "O212F_F04_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Прасковья пожимает плечами: ей всё равно, кого оплакивать, но лист могильщика отдавать отказывается.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F05"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F04_3",
+          "label": "Отдать Прасковье пайку за копию листа",
+          "outcomes": [
+            {
+              "id": "O212F_F04_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Прасковья переписывает два имени и прячет пайку в рукав.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "trail_ration",
+                  "quantity": 1
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_witness"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F05"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "item.trail_ration",
+              true
+            ]
+          }
+        }
+      ],
+      "speaker": "Прасковья"
+    },
+    {
+      "id": "F05",
+      "title": "Человек с ключом",
+      "text": "В сторожке у ограды могильщик Еремей правит железную лопату. На его поясе висит медный ключ. На дверях висит дощечка с перечнем сегодняшних похорон.",
+      "location": "Погост: сторожка",
+      "art": "205_BG_08_HOUSE.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F05_1",
+          "label": "Спросить, зачем на одной дате два имени",
+          "outcomes": [
+            {
+              "id": "O212F_F05_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей отвечает, что переносил строки из церковной книги. Один лист он оставил у печи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_undertaker"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F06"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_witness",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F05_2",
+          "label": "Помочь Еремею перенести пустой ящик",
+          "outcomes": [
+            {
+              "id": "O212F_F05_2_STAT",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Ты переносишь тяжёлый ящик в сени, не останавливаясь. Еремей благодарит и оставляет дверь открытой.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F06",
+              "when": {
+                "gte": [
+                  "stat.endurance",
+                  8
+                ]
+              }
+            },
+            {
+              "id": "O212F_F05_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей приводит тебя к дальним сеням и велит поставить ящик у печи.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F06"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F05_3",
+          "label": "Потребовать ключ у могильщика",
+          "outcomes": [
+            {
+              "id": "O212F_F05_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей убирает ключ под рубаху и зовёт помощника. Тебе приходится отойти к стене.",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": -1
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_suspect"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F06"
+            }
+          ],
+          "sim_tags": [
+            "force"
+          ]
+        }
+      ],
+      "speaker": "Еремей"
+    },
+    {
+      "id": "F06",
+      "title": "Лист у печи",
+      "text": "Глиняная печь в сенях едва тёплая. Под скалкой прижат уголок старого реестра. Дрова сложены у заднего выхода. Еремей разговаривает с помощником за дверью.",
+      "location": "Погост: сени сторожки",
+      "art": "205_BG_08_HOUSE.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F06_1",
+          "label": "Рассмотреть оборот листа, не сдвигая его",
+          "outcomes": [
+            {
+              "id": "O212F_F06_1_STAT",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Ты замечаешь старую приписку на полях и порядок номеров: одну строку вклеили уже после смерти Степана.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_page"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_ledger"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F07",
+              "when": {
+                "gte": [
+                  "stat.intellect",
+                  8
+                ]
+              }
+            },
+            {
+              "id": "O212F_F06_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты видишь пометку о могиле у сухой рябины. На обороте перечислены внесённые имена.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_page"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F07"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect"
+          ]
+        },
+        {
+          "id": "C212F_F06_2",
+          "label": "Вынести лист на свет",
+          "outcomes": [
+            {
+              "id": "O212F_F06_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Бумага освещает другую подпись. Помощник замечает пропажу листа и поспешно закрывает сени.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_page"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_suspect"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_taken_page"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F07"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F06_3",
+          "label": "Вернуть лист на место и уйти к часовне",
+          "outcomes": [
+            {
+              "id": "O212F_F06_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты запоминаешь, что лист из старой книги, но не успеваешь прочитать список.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F07"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_F06_LAMP",
+          "label": "Повернуть лист к огню прямо на столе",
+          "guard": {
+            "all": [
+              {
+                "gte": [
+                  "stat.intellect",
+                  8
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "curse.crooked_sight",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_F06_LAMP_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "При косом свете видна вторая подпись. Ты запоминаешь её, не вынося лист за порог; помощник не замечает пропажи, потому что лист остался на месте.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_page"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F07"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "title": "Задняя скамья",
+      "text": "За часовней у задней скамьи сидит старуха в чёрном — Анна. На коленях у неё мешочек с землёй. Она говорит, что сын умер год назад, но по книге всё ещё числится живым. Она боится, что чужие похороны заменят его имя другим.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F07_1",
+          "label": "Попросить Анну назвать сына",
+          "outcomes": [
+            {
+              "id": "O212F_F07_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Имя — Степан. Она показывает выцветшую тесёмку с его инициалами.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_name"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F08"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F07_2",
+          "label": "Спросить, видела ли Анна человека с медным ключом",
+          "outcomes": [
+            {
+              "id": "O212F_F07_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Анна видела ключ у могильщика, но договор к гробу привёз незнакомец.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F08"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F07_3",
+          "label": "Отдать Анне копию оттиска",
+          "outcomes": [
+            {
+              "id": "O212F_F07_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Анна узнаёт знак на оплатной дощечке, которую когда-то выдали её сыну.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_contract"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F08"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_seal",
+              true
+            ]
+          }
+        }
+      ],
+      "speaker": "Анна"
+    },
+    {
+      "id": "F08",
+      "title": "Место у сухой рябины",
+      "text": "Анна ведёт тебя по дорожке к сухой рябине у ограды. Под деревом два шатких надгробия. Одно новое, хотя земля вокруг не тронута. Сквозь траву видны края глиняной таблички.",
+      "location": "Погост: ряд могил",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F08_1",
+          "label": "Сравнить инициалы на табличке с тесёмкой Анны",
+          "outcomes": [
+            {
+              "id": "O212F_F08_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На обоих предметах буквы разные: чужое имя приделано поверх старого.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_grave"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_name",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F08_2",
+          "label": "Проверить землю руками и посмотреть под табличку",
+          "outcomes": [
+            {
+              "id": "O212F_F08_2_STAT",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Ты обходишь рыхлую землю по камням и поднимаешь только край таблички. Под ним виден старый отпечаток.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_grave"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F09",
+              "when": {
+                "gte": [
+                  "stat.dexterity",
+                  8
+                ]
+              }
+            },
+            {
+              "id": "O212F_F08_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Сухая земля крошится. Под табличкой отпечатался полумесяц.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_grave"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F08_3",
+          "label": "Не трогать могилы и расспросить Анну о дате",
+          "outcomes": [
+            {
+              "id": "O212F_F08_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Анна помнит день смерти сына, но не может объяснить второе надгробие.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Торговец именами",
+      "text": "У покосившейся ограды стоит худой писарь Савел с кожаной сумкой. Он объясняет, что переписывает имена для хранителей кладбища. Узнав о записях, предлагает вернуть старый лист ему; обещает, что с любыми претензиями разберётся сам.",
+      "location": "Погост: ограда часовни",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F09_1",
+          "label": "Показать писарю оттиск и спросить, чей он",
+          "outcomes": [
+            {
+              "id": "O212F_F09_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел называет знак знаком подрядчика и слишком быстро меняет тему.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_testimony"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F10"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_seal",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F09_2",
+          "label": "Выслушать его рассказ до конца",
+          "outcomes": [
+            {
+              "id": "O212F_F09_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел объясняет, что имя из книги можно снять только при свидетеле. Согласия на его услуги с твоей стороны не было.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F10"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F09_3",
+          "label": "Передать Савелу лист, чтобы не спорить",
+          "outcomes": [
+            {
+              "id": "O212F_F09_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Писарь прячет лист. Он обещает Феликсу плату, не называя новой даты.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_suspect"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F10"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_taken_page",
+              true
+            ]
+          }
+        }
+      ],
+      "speaker": "Савел"
+    },
+    {
+      "id": "F10",
+      "title": "Договор на дне гроба",
+      "text": "Ты возвращаешься к повозке. Феликс ещё внутри и ворчит, что положенную за лежание пайку кто-то съел. Под выстилкой есть второй карман. Оттуда пахнет свечным воском.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F10_1",
+          "label": "Вместе с Феликсом осмотреть карман",
+          "outcomes": [
+            {
+              "id": "O212F_F10_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы находите двойную расписку: в первой имя нанятого покойника, во второй — пустая графа для чужого имени. Феликс вылезает из гроба и предлагает проверить, куда повезут подставного покойника.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_contract"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F25"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212F_F10_2",
+          "label": "Предложить Феликсу уйти, а повозку оставить",
+          "outcomes": [
+            {
+              "id": "O212F_F10_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс выбирается из гроба, но замечает, что Савел перекрыл главную дорогу и проверяет записи. Он предлагает узнать, куда направляется чужая похоронная повозка.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F25"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F10_3",
+          "label": "Закрыть крышку и передать повозку писарю",
+          "outcomes": [
+            {
+              "id": "O212F_F10_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел принимает гроб. Феликс изнутри узнаёт голос и перестаёт отвечать. Вскоре повозка скрывается за оградой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_SOLD"
+            }
+          ],
+          "sim_tags": [
+            "betray"
+          ]
+        }
+      ],
+      "speaker": "Феликс"
+    },
+    {
+      "id": "F11",
+      "title": "Опись в сторожке",
+      "text": "Савел и помощник кладут на стол толстую книгу. Они требуют предъявить подпись поручителя. Еремей слушает спор, не выпуская ключа. Феликс ждёт у повозки; с места виден весь двор.",
+      "location": "Погост: сторожка",
+      "art": "205_BG_08_HOUSE.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F11_1",
+          "label": "Попросить Еремея сверить номера строк",
+          "outcomes": [
+            {
+              "id": "O212F_F11_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей находит разный порядок номеров и кладёт книгу раскрытой на стол.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_ledger"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F12"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F11_2",
+          "label": "Предложить Савелу обмен: расписка за проход",
+          "outcomes": [
+            {
+              "id": "O212F_F11_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел соглашается обсуждать сделку после просмотра книги. Пока с твоей стороны ничего не передано.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F12"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F11_3",
+          "label": "Выхватить книгу и оттолкнуть помощника",
+          "outcomes": [
+            {
+              "id": "O212F_F11_3_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Помощник перехватывает книгу, тебя выталкивают к дверям. Ты успеваешь рассмотреть корешок.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -9
+                },
+                {
+                  "type": "wound",
+                  "delta": 1
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_suspect"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F12",
+              "when": {
+                "lte": [
+                  "stat.strength",
+                  5
+                ]
+              }
+            },
+            {
+              "id": "O212F_F11_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Помощник хватает тебя за рукав, но ты удерживаешь книгу.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_ledger"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F12"
+            }
+          ],
+          "sim_tags": [
+            "force",
+            "strength"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "title": "Печать на живом имени",
+      "text": "Еремей кладёт рядом книгу и восковую печать. Савел поясняет, что до звона надо подтвердить хотя бы одну строку; после этого люди перестанут о ней спорить. Из-под доски высыпается серая пыль.",
+      "location": "Погост: сторожка",
+      "art": "205_BG_08_HOUSE.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F12_1",
+          "label": "Сравнить полумесяц с оттиском",
+          "outcomes": [
+            {
+              "id": "O212F_F12_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Старые зарубки совпадают: печатью помечали откупные записи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_seal"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F13"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_seal",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F12_2",
+          "label": "Сдуть пыль и прочитать мелкую приписку",
+          "outcomes": [
+            {
+              "id": "O212F_F12_2_STAT",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Ты удерживаешь дыхание, смахиваешь налёт рукавом и читаешь слова «за живого свидетеля». Пыль остаётся на ткани.",
+              "effects": [
+                {
+                  "type": "wear",
+                  "slot": "armor",
+                  "amount": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F13",
+              "when": {
+                "gte": [
+                  "stat.will",
+                  9
+                ]
+              }
+            },
+            {
+              "id": "O212F_F12_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты различаешь слова «за живого свидетеля», но серый налёт цепляется к горлу.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "ash_thirst"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F13"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F12_3",
+          "label": "Отойти от стола и попросить Еремея продолжить",
+          "outcomes": [
+            {
+              "id": "O212F_F12_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей выносит печать к дверям. Ты слышишь, как Савел требует последней подписи.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F13"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F12_4",
+          "label": "Поднести наговорённую рукоять к восковой печати",
+          "guard": {
+            "eq": [
+              "magic.ember_mark",
+              true
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O212F_F12_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Рукоять теплеет, и пепел собирается в узкую полоску. Под ним видны следы прежней печати.",
+              "effects": [
+                {
+                  "type": "magic",
+                  "code": "ember_mark"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_seal"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F13"
+            }
+          ],
+          "sim_tags": [
+            "magic",
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "title": "Сторож у ворот",
+      "text": "На выходе из сторожки стоит помощник могильщика. В руках деревянная палка. Он не хочет драки, но держит ворота закрытыми, пока Савел не даст знак. Из-за ограды зовёт Анна.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F13_1",
+          "label": "Попросить помощника позвать Анну свидетелем",
+          "outcomes": [
+            {
+              "id": "O212F_F13_1_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Помощник требует дать слово, что Анна уйдёт невредимой, и только тогда зовёт её.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_guard"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14",
+              "when": {
+                "lte": [
+                  "stat.charisma",
+                  4
+                ]
+              }
+            },
+            {
+              "id": "O212F_F13_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Он открывает боковую калитку и зовёт Анну.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_guard"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "charisma"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F13_2",
+          "label": "Согласиться оставить вещи у помощника и пройти",
+          "outcomes": [
+            {
+              "id": "O212F_F13_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Помощник сверяет всё, что можно оставить на полке, и запирает её. Он выдаёт отметку для возврата.",
+              "effects": [
+                {
+                  "type": "capture"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_receipt"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212F_F13_3",
+          "label": "Обойти запертую калитку вдоль ограды",
+          "outcomes": [
+            {
+              "id": "O212F_F13_3_HEAVY",
+              "priority": 70,
+              "weight": 1,
+              "when": {
+                "eq": [
+                  "gear.heavy",
+                  true
+                ]
+              },
+              "result_text": "Тяжёлая экипировка задевает прутья; проскользнуть удаётся только после долгих усилий.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -9
+                },
+                {
+                  "type": "wear",
+                  "slot": "armor",
+                  "amount": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14"
+            },
+            {
+              "id": "O212F_F13_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты огибаешь ржавую решётку и протискиваешься между прутьями.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14"
+            }
+          ],
+          "sim_tags": [
+            "stealth",
+            "dexterity"
+          ]
+        },
+        {
+          "id": "C212F_F13_4",
+          "label": "Прикрыть рукоятью наговорённого оружия скрипящий засов",
+          "guard": {
+            "eq": [
+              "magic.silence_step",
+              true
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O212F_F13_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Засов смолкает; ты осторожно открываешь калитку и обходишь помощника.",
+              "effects": [
+                {
+                  "type": "magic",
+                  "code": "silence_step"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14"
+            }
+          ],
+          "sim_tags": [
+            "magic",
+            "stealth"
+          ]
+        },
+        {
+          "id": "C212F_F13_5",
+          "label": "Молча указать помощнику на Анну за калиткой",
+          "guard": {
+            "eq": [
+              "state.voice",
+              false
+            ]
+          },
+          "sim_tags": [
+            "social",
+            "observation"
+          ],
+          "outcomes": [
+            {
+              "id": "O212F_F13_5_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Помощник понимает жест и зовёт Анну через калитку. Ей не приходится ждать твоего голоса.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_guard"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F14"
+            }
+          ]
+        }
+      ],
+      "speaker": "Помощник"
+    },
+    {
+      "id": "F14",
+      "title": "Свидетель и подмена",
+      "text": "Анна пришла к часовне. Она показывает на двойную запись. Савел говорит, что имя Степана можно оставить, если назвать кого-то вместо него. Феликс резко возражает, что на такую службу не нанимался.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F14_1",
+          "label": "Поддержать Анну и потребовать свидетелей",
+          "outcomes": [
+            {
+              "id": "O212F_F14_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Анна распрямляется и называет дату смерти сына при собравшихся.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_testimony"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F15"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212F_F14_2",
+          "label": "Назвать своё имя вместо чужого",
+          "outcomes": [
+            {
+              "id": "O212F_F14_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел записывает имя карандашом, не заверяя печатью. На ладони появляется серый след.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "oath_bind"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F15"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F14_3",
+          "label": "Сказать писарю, что Феликс добровольно согласился",
+          "outcomes": [
+            {
+              "id": "O212F_F14_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел принимает слова за подтверждение. Феликса отводят к телеге; Анна отворачивается от тебя.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_FALSE_WITNESS"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_F14_SIGNS",
+          "label": "Рядом с Анной показать собравшимся даты на листе",
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "curse.mute",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_page",
+                  true
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_F14_SIGNS_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты показываешь Анне рядом стоящие даты. Она сама называет имя сына при всех, а писарь вынужден отложить книгу.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_testimony"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F15"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Анна"
+    },
+    {
+      "id": "F15",
+      "title": "Похоронный колокол",
+      "text": "Еремей приносит ключ и ведёт всех под навес у часовни. Колокол висит низко, его язык перетянут мокрой верёвкой. Савел просит потянуть за второй конец после проверки книги.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F15_1",
+          "label": "Попросить отложить звон до проверки могилы",
+          "outcomes": [
+            {
+              "id": "O212F_F15_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей оставляет верёвку на крюке и ведёт тебя к сухой рябине.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_undertaker"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F16"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F15_2",
+          "label": "Потянуть за верёвку, не дожидаясь Савела",
+          "outcomes": [
+            {
+              "id": "O212F_F15_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Воздух под навесом становится тяжёлым. Звон стягивает имя к неизвестной строке; тебе удаётся выбежать, но звук не оставляет в покое.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "sleepless"
+                },
+                {
+                  "type": "hp",
+                  "delta": -18
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_NIGHT_BELL"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F15_3",
+          "label": "Договориться о проходе в склеп прежде звона",
+          "outcomes": [
+            {
+              "id": "O212F_F15_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей соглашается показать склеп, где хранилась старая опись.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F16"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Еремей"
+    },
+    {
+      "id": "F16",
+      "title": "Склеп без покойника",
+      "text": "От могилы у сухой рябины Еремей ведёт к каменной нише рядом с оградой. За дверцей пустая лежанка, на стене след от сорванной дощечки, в углу старая корзина с бумагами. Крышка одного ящика перевязана свежей верёвкой.",
+      "location": "Погост: старый склеп",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F16_1",
+          "label": "Осмотреть пустую лежанку и крепление дощечки",
+          "outcomes": [
+            {
+              "id": "O212F_F16_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Отверстия на стене совпадают с гвоздями на надгробии: чужая табличка перенесена сюда.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_body"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F17"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F16_2",
+          "label": "Развязать корзину с бумагами",
+          "outcomes": [
+            {
+              "id": "O212F_F16_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты находишь копию старой описи, которую можно сравнить с новой книгой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_body"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_ledger"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F17"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F16_3",
+          "label": "Не ждать остальных и открыть перевязанный ящик",
+          "outcomes": [
+            {
+              "id": "O212F_F16_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "В ящике — влажная сажа. Её запах преследует тебя даже за оградой. Ты бросаешь ящик и уходишь.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "hunter_shadow"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -8
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_CURSED_BOX"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_F16_CARPENTER",
+          "label": "Осмотреть шипы и старые отверстия от гвоздей",
+          "guard": {
+            "gte": [
+              "profession.carpenter",
+              3
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_F16_CARPENTER_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На стене остались гвозди с двумя разными изгибами. Они совпадают со снятой надгробной дощечкой: её действительно переносили.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_body"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F17"
+            }
+          ],
+          "sim_tags": [
+            "craft",
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "title": "Чужой долг",
+      "text": "У склепа Савел приносит книгу и свежую оплатную дощечку. Он объясняет, что живому надо поставить знак, а потом имя можно перенести. Феликс предлагает распутать это до темноты: нанимался лежать, а не занимать в книге чужое место.",
+      "location": "Погост: старый склеп",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F17_1",
+          "label": "Попросить Феликса повторить, что именно было обещано",
+          "outcomes": [
+            {
+              "id": "O212F_F17_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс вслух называет обещанную плату и предъявляет расписку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_contract"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F18"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212F_F17_2",
+          "label": "Предъявить старую опись и потребовать объяснить подмену",
+          "outcomes": [
+            {
+              "id": "O212F_F17_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел признаёт, что таблички менялись, и требует свидетеля.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_testimony"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F18"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_body",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_F17_3",
+          "label": "Принять поручительство на себя и отвести Феликса к воротам",
+          "outcomes": [
+            {
+              "id": "O212F_F17_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс уходит с кладбища. Ты получаешь серую отметку поручителя и несёшь её дальше.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                },
+                {
+                  "type": "curse",
+                  "code": "oath_bind"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_SURETY"
+            }
+          ],
+          "sim_tags": [
+            "rescue"
+          ]
+        }
+      ],
+      "speaker": "Феликс"
+    },
+    {
+      "id": "F18",
+      "title": "Плата по описи",
+      "text": "На крыльце часовни помощник сверяет пометки из сторожки. Он готов открыть полку, если предъявлена отметка, и ждёт окончания спора. Савел пытается распоряжаться его ключом.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F18_1",
+          "label": "Предъявить отметку о переданных вещах",
+          "outcomes": [
+            {
+              "id": "O212F_F18_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Помощник сверяет опись и возвращает вещи, хранившиеся на полке.",
+              "effects": [
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                },
+                {
+                  "type": "flag",
+                  "name": "funeral_paid"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F19"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "flag.funeral_receipt",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "custody.held",
+                  true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "C212F_F18_2",
+          "label": "Оставить спор и пройти до повозки",
+          "outcomes": [
+            {
+              "id": "O212F_F18_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел спорит с помощником; ты проходишь к повозке, пока они заняты.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F19"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F18_3",
+          "label": "Выхватить ключ у помощника, открыть ворота",
+          "outcomes": [
+            {
+              "id": "O212F_F18_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ключ падает на землю; помощник отходит, и тебе удаётся открыть калитку.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F19"
+            }
+          ],
+          "sim_tags": [
+            "force"
+          ]
+        },
+        {
+          "id": "C212F_F18_4",
+          "label": "Согласиться на изъятие одной вещи из оставленной описи",
+          "outcomes": [
+            {
+              "id": "O212F_F18_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Помощник оставляет один экземпляр по условиям расписки и отдаёт остальное. Ты покидаешь погост.",
+              "effects": [
+                {
+                  "type": "loss",
+                  "limit": 1
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_SEIZED"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.held",
+              true
+            ]
+          }
+        }
+      ],
+      "speaker": "Помощник"
+    },
+    {
+      "id": "F19",
+      "title": "Гроб на краю могилы",
+      "text": "Пока все спорили, Савел прикатил повозку к яме. Гроб удерживает клин в колесе. Феликс стоит рядом; он просит убрать телегу с края. Еремей замечает две разные дощечки. На дне ямы прислонена сломанная доска.",
+      "location": "Погост: край могильной ямы",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F19_1",
+          "label": "Подложить камень под колесо и отвести телегу",
+          "outcomes": [
+            {
+              "id": "O212F_F19_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Повозка останавливается; Феликс отходит от ямы.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -4
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F20"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "strength"
+          ]
+        },
+        {
+          "id": "C212F_F19_2",
+          "label": "Позвать Еремея придержать повозку",
+          "outcomes": [
+            {
+              "id": "O212F_F19_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей ставит лопату поперёк колеса и удерживает телегу.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F20"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "rescue"
+          ]
+        },
+        {
+          "id": "C212F_F19_3",
+          "label": "Толкнуть телегу с гробом в яму",
+          "outcomes": [
+            {
+              "id": "O212F_F19_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Гроб и телега падают в яму, но Феликс успевает отпрыгнуть; Савел зовёт сторожа.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F20"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F19_4",
+          "label": "Спуститься в яму за доской у стенки",
+          "outcomes": [
+            {
+              "id": "O212F_F19_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "В мокрой яме над тобой осыпаются тяжёлые края, земля закрывает свет.",
+              "effects": [
+                {
+                  "type": "death",
+                  "encounter": "boss"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEATH"
+            }
+          ],
+          "sim_tags": [
+            "force"
+          ]
+        },
+        {
+          "id": "C212F_F19_5",
+          "label": "Отпустить клин и дать писарю увести телегу",
+          "outcomes": [
+            {
+              "id": "O212F_F19_5_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел дёргает поводья. Феликс спускается за распиской, колесо срывается с края и гроб падает в яму. Анна и Еремей достают его слишком поздно.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_dead"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_FELIX_LOST"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.funeral_suspect",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C215_F19_WHEEL",
+          "label": "Подхватить ось с той стороны, где колесо провалилось",
+          "guard": {
+            "all": [
+              {
+                "gte": [
+                  "stat.strength",
+                  10
+                ]
+              },
+              {
+                "gte": [
+                  "state.stamina",
+                  12
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_F19_WHEEL_ADVERSE",
+              "priority": 80,
+              "weight": 1,
+              "when": {
+                "eq": [
+                  "state.heavy_wound",
+                  true
+                ]
+              },
+              "result_text": "От усилия рана открывается. Телега сдвигается, Феликс отскакивает от края, но удержать ось пришлось ценой крови.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "hp",
+                  "delta": -7
+                },
+                {
+                  "type": "stamina",
+                  "delta": -10
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F20"
+            },
+            {
+              "id": "O215_F19_WHEEL_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ось поднимается ровно настолько, чтобы отвести телегу от ямы. Феликс отпрыгивает на твёрдую землю.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -8
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F20"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "force"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F20",
+      "title": "Живой свидетель",
+      "text": "У могилы Еремей разворачивает книгу. Анна держит старую тесёмку, Феликс — расписку. Савел предлагает оставить бумагу при нём и разойтись до звона. Можно назвать настоящие обстоятельства при всех либо договориться без свидетелей.",
+      "location": "Погост: ограда часовни",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F20_1",
+          "label": "Выложить найденные свидетельства на книгу",
+          "outcomes": [
+            {
+              "id": "O212F_F20_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Анна и Еремей сверяют то, что у тебя с собой. Савел уже не может спорить в одиночку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_testimony"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F21"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "any": [
+              {
+                "eq": [
+                  "flag.funeral_body",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_ledger",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_grave",
+                  true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "C212F_F20_2",
+          "label": "Договориться о плате Феликсу, не трогая книгу",
+          "outcomes": [
+            {
+              "id": "O212F_F20_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс требует получить обещанное, Савел соглашается обсуждать плату на крыльце.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F21"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F20_3",
+          "label": "Уйти с Феликсом через боковую калитку",
+          "outcomes": [
+            {
+              "id": "O212F_F20_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы выбираетесь на дорогу, не закончив спор. Феликс благодарит за живые ноги, но не считает дело решённым.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_ESCAPE"
+            }
+          ],
+          "sim_tags": [
+            "escape",
+            "rescue"
+          ]
+        }
+      ],
+      "speaker": "Еремей"
+    },
+    {
+      "id": "F21",
+      "title": "Откупная запись",
+      "text": "На столе у часовни лежат книга, расписка и найденные улики. Анна просит вернуть имя Степана в старую строку. Феликс просит не делать из него нового покойника. Еремей ищет подходящую строку, Савел держит в руке печать.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F21_1",
+          "label": "Сверить старую могилу, оттиск и книгу при Анне",
+          "outcomes": [
+            {
+              "id": "O212F_F21_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Подлинный порядок строк восстанавливается. Анна ставит тесёмку у имени сына, а Еремей отводит печать Савела.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_contract"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F22"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect"
+          ],
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "flag.funeral_grave",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_ledger",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_seal",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_name",
+                  true
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.felix_betrayed",
+                        true
+                      ]
+                    }
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          "flag.funeral_witness",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.funeral_body",
+                          true
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "C212F_F21_2",
+          "label": "Предложить вернуть имя Степана без полного разбора печати",
+          "outcomes": [
+            {
+              "id": "O212F_F21_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей оставляет прежнюю запись Степана; спорные строки не зачёркнуты. Анна получает право приходить к могиле.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_HALF_TRUTH"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F21_3",
+          "label": "Потребовать расписку за соучастие и оставить книгу Савелу",
+          "outcomes": [
+            {
+              "id": "O212F_F21_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Савел пишет расписку. Ты знаешь, что подмена могла продолжиться, но скрываешь это от Анны.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_ACCOMPLICE"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F21_4",
+          "label": "Вписать своё имя в оставленную строку",
+          "outcomes": [
+            {
+              "id": "O212F_F21_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Чужая строка принимает твой почерк и на мгновение становится пустой. Ты возвращаешься с проклятием, не решив спора.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "crooked_sight"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_NAME_LOST"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Анна"
+    },
+    {
+      "id": "F22",
+      "title": "Свеча у старой строки",
+      "text": "Еремей перечёркивает откупную запись, не уничтожая имя Степана. Анна ставит свечу, Феликс прячет расписку. На медной дощечке возле свечи проступает небольшая царапина: такая же была на старом надгробии.",
+      "location": "Погост: ограда часовни",
+      "art": "205_BG_05_CHAPEL.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F22_1",
+          "label": "Оставить свечу Анне и проводить Феликса на дорогу",
+          "outcomes": [
+            {
+              "id": "O212F_F22_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Анне возвращено имя Степана в книге. Феликс вышел из договора живым. Ты оставляешь свечу догорать.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_JUSTICE"
+            }
+          ],
+          "sim_tags": [
+            "rescue"
+          ]
+        },
+        {
+          "id": "C212F_F22_2",
+          "label": "Положить старую дощечку рядом со свечой",
+          "outcomes": [
+            {
+              "id": "O212F_F22_2_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На миг воск вспыхивает золотым огоньком. Тепло проходит в ладони; над строкой больше нет второй тени.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "spark",
+                  "claim": "212_funeral_true_name"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_JACKPOT"
+            },
+            {
+              "id": "O212F_F22_2_0",
+              "priority": 0,
+              "weight": 9,
+              "result_text": "Дощечка остывает, и Анна благодарит тебя. На этот раз свеча догорает без чудес.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_JUSTICE"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "flag.funeral_witness",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_body",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.funeral_paid",
+                  true
+                ]
+              },
+              {
+                "lte": [
+                  "state.sparks",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "C212F_F22_3",
+          "label": "Попросить Еремея отдать оставшуюся часть платы Анне",
+          "outcomes": [
+            {
+              "id": "O212F_F22_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Еремей отдаёт остаток платы Анне, а Феликс довольствуется тем, что вышел из гроба живым.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_ALMS"
+            }
+          ],
+          "sim_tags": [
+            "rescue"
+          ]
+        },
+        {
+          "id": "C212F_F22_4",
+          "label": "Отдать собственную пайку Феликсу в расчёт по старому долгу",
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "flag.felix_debt",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "item.trail_ration",
+                  true
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O212F_F22_4_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс принимает пайку в счёт старого долга и убирает расписку. Анна остаётся у свечи.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "trail_ration",
+                  "quantity": 1
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_debt_paid"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_JUSTICE"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        }
+      ],
+      "speaker": "Еремей"
+    },
+    {
+      "id": "F23",
+      "title": "Последний плащ",
+      "text": "Посыльный кладёт старый плащ Феликса на пустую повозку. Он знает о гибели наёмника и не предлагает считать другого человека Феликсом. В подкладке видна сложенная расписка.",
+      "location": "Погост: дорога к часовне",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F23_1",
+          "label": "Передать расписку посыльному для памяти",
+          "outcomes": [
+            {
+              "id": "O212F_F23_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Посыльный уносит бумагу. Ты покидаешь погост, не выдавая покойного за живого.",
+              "effects": [
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_memorial_visited"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_MEMORIAL"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F23_2",
+          "label": "Оставить плащ на телеге и уйти",
+          "outcomes": [
+            {
+              "id": "O212F_F23_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Плащ остаётся на пустой телеге. Ты уходишь по кладбищенской дороге.",
+              "effects": [
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_memorial_visited"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_REFUSAL"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "title": "Старая опись",
+      "text": "У полки в сторожке помощник Еремея достаёт запись о вещах, оставленных здесь прежде. Сохранилась ли сама вещь, покажет проверка. Феликса здесь нет; его судьбу помощник не выдумывает.",
+      "location": "Погост: сторожка",
+      "art": "205_BG_08_HOUSE.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_R01_1",
+          "label": "Попросить вернуть то, что осталось по описи",
+          "outcomes": [
+            {
+              "id": "O212F_R01_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Помощник открывает полку и сверяет записи. Возвращённое имущество указано в последующем перечне.",
+              "effects": [
+                {
+                  "type": "recover"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_212_F_RECOVERY"
+            }
+          ],
+          "sim_tags": [
+            "recovery",
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.left",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212F_R01_2",
+          "label": "Оставить вещи и вернуться к дороге",
+          "outcomes": [
+            {
+              "id": "O212F_R01_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты уходишь без разбора старой описи.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_212_F_REFUSAL"
+            }
+          ],
+          "sim_tags": [
+            "recovery",
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "title": "Вторая смена покойника",
+      "text": "У повозки Феликс предлагает поменяться местами. Пока он остаётся на виду, писарь не заподозрит подмену; ты услышишь, какие слова произнесут над гробом. «После первого звона выкопаю, — обещает Феликс. — Ямы-то тут наперечёт, что мне, не справиться?» Он предлагает запомнить, где повозка остановится.",
+      "speaker": "Феликс",
+      "location": "Погост: повозка у часовни",
+      "art": "bg_burnt_graveyard.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F25_1",
+          "label": "Лечь в гроб и попросить Феликса следить за повозкой",
+          "outcomes": [
+            {
+              "id": "O212F_F25_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Крышку притягивают ремнями. Через щели слышен скрип осей, затем бормотание писаря о живом свидетеле. Гроб опускают в могилу; комья земли глухо бьют по доскам. Повозка удаляется.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_buried"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F26"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F25_2",
+          "label": "Не лезть в гроб и проследить за писарем снаружи",
+          "outcomes": [
+            {
+              "id": "O212F_F25_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс остаётся у пустой повозки, а ты идёшь вслед за Савелом к сторожке. Гроб увозят без вас.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "F11"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F25_3",
+          "label": "Согласиться, но попросить Феликса пометить крышку",
+          "outcomes": [
+            {
+              "id": "O212F_F25_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс привязывает к скобе клочок ткани. Крышку закрывают. После звона гроб опускают в могилу и засыпают. Сверху остаётся только глухой шорох земли.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_buried"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F26"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "title": "Кто-то снизу",
+      "text": "Ты лежишь в настоящей могиле, в темноте. Воздух сырой, земля сыплется сквозь щель в крышке. Издалека доносится голос Феликса: «Который же?.. Я вроде возле рябины видел. Нет, и это не тот!» Заступ звякает в стороне: он забыл, в какой могиле оставил тебя. Затем под самым днищем — три отчётливых стука. Нижняя доска шатается, и сквозь щель тянет сквозняком старой каменной кладки.",
+      "location": "Погост: под землёй",
+      "art": null,
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212F_F26_1",
+          "label": "Ответить на стук и ощупать шаткую доску",
+          "outcomes": [
+            {
+              "id": "O212F_F26_1_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Три стука повторяются. Доска проваливается в старый водоотвод; ты выбираешься из гроба и ползёшь по каналу до незапертой решётки у сторожки. Наверху находишь Еремея. Феликс прибегает с другого ряда могил, грязный и виноватый.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_under_knock"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F11"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212F_F26_2",
+          "label": "Упереться плечом в днище и позвать Феликса",
+          "outcomes": [
+            {
+              "id": "O212F_F26_2_1",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Ты выталкиваешь шаткую доску и находишь старый водоотвод. Канал выводит к сторожке, куда с лопатой прибегает растерянный Феликс.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_under_knock"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F11",
+              "when": {
+                "gte": [
+                  "stat.strength",
+                  8
+                ]
+              }
+            },
+            {
+              "id": "O212F_F26_2_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Доска ломается. Через старый водоотвод ты выбираешься к сторожке. Плечо саднит; Феликс прибегает с другого конца кладбища и признаётся, что перепутал ряд.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_under_knock"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -5
+                },
+                {
+                  "type": "hp",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F11"
+            }
+          ],
+          "sim_tags": [
+            "force",
+            "strength"
+          ]
+        },
+        {
+          "id": "C212F_F26_3",
+          "label": "Не трогать доски и ждать, пока Феликс найдёт могилу",
+          "outcomes": [
+            {
+              "id": "O212F_F26_3_0",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Снаружи стихает голос Феликса. Стук снизу повторяется, доски оседают; воздух заканчивается, и темнота больше не отступает.",
+              "effects": [
+                {
+                  "type": "death",
+                  "encounter": "boss"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEATH"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_F26_BREATHE",
+          "label": "Поджать ноги и раскачать днище, делая паузы между толчками",
+          "guard": {
+            "all": [
+              {
+                "gte": [
+                  "stat.endurance",
+                  9
+                ]
+              },
+              {
+                "gte": [
+                  "state.stamina",
+                  10
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_F26_BREATHE_ADVERSE",
+              "priority": 80,
+              "weight": 1,
+              "when": {
+                "eq": [
+                  "state.poison",
+                  true
+                ]
+              },
+              "result_text": "Тошнота сбивает дыхание; доска всё же отходит. Ты выползаешь через водоотвод к сторожке, ободрав плечо.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_under_knock"
+                },
+                {
+                  "type": "hp",
+                  "delta": -5
+                },
+                {
+                  "type": "stamina",
+                  "delta": -10
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F11"
+            },
+            {
+              "id": "O215_F26_BREATHE_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Доска расшатывается, и за ней открывается старый водоотвод. Канал выводит тебя к сторожке, куда вскоре прибегает Феликс.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "funeral_under_knock"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -9
+                }
+              ],
+              "xp": 0,
+              "next_scene": "F11"
+            }
+          ],
+          "sim_tags": [
+            "movement",
+            "endurance"
+          ]
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "END_212_F_REFUSAL",
+      "title": "Мимо могил",
+      "description": "Незаконченные похороны остались на погосте. Судьба нанявшихся мне неизвестна.",
+      "chronicle": "Незаконченные похороны остались на погосте. Судьба нанявшихся мне неизвестна.",
+      "category": "voluntary_refusal",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_EXPOSED",
+      "title": "Покойник встал",
+      "description": "Плакальщица и наниматели узнали правду: гроб занял живой человек. Феликс ушёл своим путём, не получив платы.",
+      "chronicle": "Плакальщица и наниматели узнали правду: гроб занял живой человек. Феликс ушёл своим путём, не получив платы.",
+      "category": "survival",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_SOLD",
+      "title": "Крышка закрыта",
+      "description": "Повозка с живым человеком передана писарю. Что стало с Феликсом после этого, мне неизвестно.",
+      "chronicle": "Повозка с живым человеком передана писарю. Что стало с Феликсом после этого, мне неизвестно.",
+      "category": "special",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_FALSE_WITNESS",
+      "title": "Лживое свидетельство",
+      "description": "Чужая подмена получила моё подтверждение. Анна осталась без объяснения; Феликса отвели к повозке.",
+      "chronicle": "Чужая подмена получила моё подтверждение. Анна осталась без объяснения; Феликса отвели к повозке.",
+      "category": "special",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_NIGHT_BELL",
+      "title": "Звон без звонаря",
+      "description": "Мой звон раздался раньше разбора записей. С погоста удалось уйти без гибели; след этого звона остался со мной.",
+      "chronicle": "Мой звон раздался раньше разбора записей. С погоста удалось уйти без гибели; след этого звона остался со мной.",
+      "category": "survival",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_CURSED_BOX",
+      "title": "Прах без имени",
+      "description": "Ящик открыт, но от склепа пришлось отступить. Спор могильщика и писаря остался неоконченным.",
+      "chronicle": "Ящик открыт, но от склепа пришлось отступить. Спор могильщика и писаря остался неоконченным.",
+      "category": "survival",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_SURETY",
+      "title": "Чужая расписка",
+      "description": "Феликс ушёл с кладбища благодаря моему поручительству. Отметка договора теперь со мной.",
+      "chronicle": "Феликс ушёл с кладбища благодаря моему поручительству. Отметка договора теперь со мной.",
+      "category": "partial_success",
+      "xpEligible": true,
+      "success": true
+    },
+    {
+      "id": "END_212_F_SEIZED",
+      "title": "Удержано по описи",
+      "description": "Помощник оставил одну вещь из описи согласно нашему соглашению; остальное вернул. Разобрать книгу не довелось.",
+      "chronicle": "Помощник оставил одну вещь из описи согласно нашему соглашению; остальное вернул. Разобрать книгу не довелось.",
+      "category": "defeat",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_ESCAPE",
+      "title": "Двое на дороге",
+      "description": "Феликса удалось вывести через боковую калитку. Книга и спорное имя остались на погосте.",
+      "chronicle": "Феликса удалось вывести через боковую калитку. Книга и спорное имя остались на погосте.",
+      "category": "escape",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_HALF_TRUTH",
+      "title": "Имя на старом месте",
+      "description": "Анна получила право поминать Степана: его имя оставлено. Другие подозрительные строки не разобраны.",
+      "chronicle": "Анна получила право поминать Степана: его имя оставлено. Другие подозрительные строки не разобраны.",
+      "category": "partial_success",
+      "xpEligible": true,
+      "success": true
+    },
+    {
+      "id": "END_212_F_ACCOMPLICE",
+      "title": "Подпись соучастника",
+      "description": "Подмена осталась писарю, спорная запись скрыта от Анны по моей воле. Никакая справедливость не восстановлена.",
+      "chronicle": "Подмена осталась писарю, спорная запись скрыта от Анны по моей воле. Никакая справедливость не восстановлена.",
+      "category": "special",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_NAME_LOST",
+      "title": "Имя на чужой строке",
+      "description": "Вместо чужого имени в книге теперь моё. Спор не закончился, и я не знаю, чью строку теперь несу с собой.",
+      "chronicle": "Вместо чужого имени в книге теперь моё. Спор не закончился, и я не знаю, чью строку теперь несу с собой.",
+      "category": "survival",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_JUSTICE",
+      "title": "Настоящая запись",
+      "description": "При свидетелях восстановлена прежняя книга. Феликс вышел из найма живым, а Анна получила имя сына и право на могилу.",
+      "chronicle": "При свидетелях восстановлена прежняя книга. Феликс вышел из найма живым, а Анна получила имя сына и право на могилу.",
+      "category": "victory",
+      "xpEligible": true,
+      "success": true
+    },
+    {
+      "id": "END_212_F_JACKPOT",
+      "title": "Искра над дощечкой",
+      "description": "Анна получила имя сына, Феликс освобождён от договора. Над старой дощечкой вспыхнул огонёк; его действительный дар указан в последствиях.",
+      "chronicle": "Анна получила имя сына, Феликс освобождён от договора. Над старой дощечкой вспыхнул огонёк; его действительный дар указан в последствиях.",
+      "category": "special",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_ALMS",
+      "title": "Плата за живого",
+      "description": "Остаток платы передан Анне, книга исправлена. Феликс предпочёл уйти живым и остаться без денег.",
+      "chronicle": "Остаток платы передан Анне, книга исправлена. Феликс предпочёл уйти живым и остаться без денег.",
+      "category": "victory",
+      "xpEligible": true,
+      "success": true
+    },
+    {
+      "id": "END_212_F_FELIX_LOST",
+      "title": "Покойник по-настоящему",
+      "description": "По моей воле повозка ушла. Феликс погиб у могилы; Еремей и Анна не смогли его спасти.",
+      "chronicle": "По моей воле повозка ушла. Феликс погиб у могилы; Еремей и Анна не смогли его спасти.",
+      "category": "defeat",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_MEMORIAL",
+      "title": "Последняя расписка",
+      "description": "Феликса больше нет. Его старая расписка передана посыльному, но память о нём со мной.",
+      "chronicle": "Феликса больше нет. Его старая расписка передана посыльному, но память о нём со мной.",
+      "category": "survival",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_DEATH",
+      "title": "Могила без имени",
+      "description": "Земля закрыла последний свет. Ни колокола, ни голосов больше не слышно. Книга осталась непрочитанной.",
+      "chronicle": "Земля закрыла последний свет. Ни колокола, ни голосов больше не слышно. Книга осталась непрочитанной.",
+      "category": "death",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_COLLAPSE",
+      "title": "Тяжёлый выход",
+      "description": "Сознание померкло на погосте. После поражения удалось очнуться; дальнейший спор остался неизвестным.",
+      "chronicle": "Сознание померкло на погосте. После поражения удалось очнуться; дальнейший спор остался неизвестным.",
+      "category": "defeat",
+      "xpEligible": false,
+      "success": false
+    },
+    {
+      "id": "END_212_F_RECOVERY",
+      "title": "По старой описи",
+      "description": "Возвращение к знакомой сторожке; оставленное имущество сверено. Вернуть можно лишь то, что действительно сохранилось.",
+      "chronicle": "Сверена старая опись погоста.",
+      "category": "survival",
+      "xpEligible": false,
+      "success": false
+    }
+  ]
+}

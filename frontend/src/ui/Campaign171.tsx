@@ -1,5 +1,6 @@
 import type {Campaign171,Evidence171} from "./objective141";
 import {GameButton} from "./GameUi096";
+import {NavigationArt217,shron217PrivateArt} from "./NavigationArt217";
 import "./campaign171.css";
 
 // A small original vector mark, shared by the existing objective and map.
@@ -38,28 +39,51 @@ export function RelicRecord175({relic}:{relic:NonNullable<Campaign171["relic"]>}
    {decision&&<p><b>Решение:</b> {decision}</p>}</section>;
 }
 const roman=["","I","II","III","IV","V","VI","VII","VIII","IX"];
+const roomChapterLabels:Partial<Record<Campaign171["chapter"]["id"],string>>={
+ butchery:"Подземелье · Мясницкий погреб",
+ smeltery:"Подземелье · Старая плавильня",
+ herbalist:"Подземелье · Знахарский чулан",
+};
+export function campaignChapterLabel217(chapter:Campaign171["chapter"]){
+ return roomChapterLabels[chapter.id]??("Глава "+(roman[chapter.number]??chapter.number)+(chapter.id==="hearth"?"":". "+chapter.title));
+}
 export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
  const c=campaign;
- return <article className="campaign171-book" aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>
+ // Shared chapter numbers (II/IV/V) intentionally also contain room chapters.
+ // Projected order, not a guessed chapter index, identifies the last fact.
+ const last=c.steps.at(-1), previous=c.steps.at(-2);
+ const previousText=[previous,last].filter((step):step is NonNullable<typeof last>=>!!step)
+  .map(step=>step.summary??step.title).filter((text,index,rows)=>rows.indexOf(text)===index);
+ return <article className="campaign171-book" data-shron217-art={shron217PrivateArt||undefined} aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>
    <header className="campaign171-book-head">
-     <HearthSigil171/><div><small>Основная кампания</small><h2>Последний очаг</h2></div>
+     <NavigationArt217 name="quest" fallback={<HearthSigil171/>}/><div><h2>Последний очаг</h2></div>
    </header>
-   <h3>Глава {roman[c.chapter.number]??c.chapter.number}. {c.chapter.title}</h3>
-   <CampaignProgress171 campaign={c}/>
+   <h3 className="campaign217-chapter">{campaignChapterLabel217(c.chapter)}</h3>
+   {roomChapterLabels[c.chapter.id]&&<p className="campaign217-branch">{c.chapter.id!=="herbalist"?c.chapter.title+" · ":""}Связь с главой {roman[c.chapter.number]??c.chapter.number}</p>}
+   <div className="campaign217-progress"><small>Этапы задания</small><CampaignProgress171 campaign={c}/></div>
    <section className="campaign171-task" aria-labelledby="campaign171-task-title">
      <h4 id="campaign171-task-title">{c.complete?"Доступная история завершена":"Что делать дальше"}</h4>
-     {c.goal?<><strong>{c.goal.action}</strong><p>{c.goal.why}</p><p><b>Куда:</b> {c.goal.where}</p></>:<p>{c.complete?"Новые сюжетные главы ещё не открыты. Знакомые дороги и побочные занятия остаются доступны.":"Продолжение пока недоступно. Проверь условия текущей главы."}</p>}
+     {c.goal?<><strong className="campaign215-goal-action" data-campaign215-goal>{c.goal.action}</strong><p><b>Куда:</b> {c.goal.where}</p><p>{c.goal.why}</p></>:<p>{c.complete?"Новые сюжетные главы ещё не открыты. Знакомые дороги и побочные занятия остаются доступны.":"Продолжение пока недоступно. Проверь условия текущей главы."}</p>}
      {c.blocked&&<p className="campaign171-condition">{c.blocked}</p>}
      {c.goal&&away&&<p className="campaign171-condition">Текущий поход сохранён. Основная история продолжится, когда вернёшься к её маршруту.</p>}
      {c.goal&&follow&&!away&&<GameButton className="chron097-action" data-goal-chronicle141={c.goal.id} onClick={follow}>К цели</GameButton>}
    </section>
+   {c.destination&&<section className="campaign217-destination" aria-labelledby="campaign217-destination-title">
+     <h4 id="campaign217-destination-title">Известное место · {c.destination.name}</h4>
+     <strong>{c.destination.action}</strong><p>{c.destination.where}. {c.destination.text}</p>
+   </section>}
    <section className="campaign207-previous"><h4>Что уже произошло</h4>
-     {c.steps.length>0?<p>{c.steps.slice(-2).map(step=>step.summary??step.title).join(" ")}</p>:<p>{c.recap}</p>}
+     {last?<div data-campaign215-last><strong>Последняя запись: {last.title}</strong><p>{previousText.join(" ")}</p></div>:<p>{c.recap}</p>}
      {c.steps.length>0&&c.recap&&<details className="campaign179ux-notes"><summary>Вспомнить весь путь</summary><p className="campaign171-recap">{c.recap}</p></details>}
    </section>
-   {!!c.steps.length&&<details className="campaign179ux-notes"><summary>Пройденные этапы · {c.steps.length}</summary><ol className="campaign171-steps">{c.steps.map(step=><li key={step.id}><span aria-hidden="true">✓</span><strong>{step.title}</strong>{step.summary&&<p>{step.summary}</p>}</li>)}</ol></details>}
-   {!!c.clues.length&&<details className="campaign179ux-notes"><summary>Собранные улики · {c.clues.length}</summary><dl>{c.clues.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}<EvidenceBadge175 row={a}/></dt><dd>{a.text}</dd>{a.refutedBy&&<dd className="evidence175-refutation">Опровержение: {a.refutedBy}</dd>}</div>)}</dl></details>}
-   {!!c.characters.length&&<details className="campaign179ux-notes"><summary>Известные персонажи · {c.characters.length}</summary><dl>{c.characters.map(a=><div key={a.name}><dt>{a.name}</dt><dd>{a.text}</dd></div>)}</dl></details>}
+   {!!c.steps.length&&<details className="campaign179ux-notes"><summary>Записи всех пройденных этапов</summary><ol className="campaign171-steps">{c.steps.map(step=><li key={step.id}><span aria-hidden="true">✓</span><strong>{step.title}</strong>{step.summary&&<p>{step.summary}</p>}</li>)}</ol></details>}
+   <section data-investigation227 aria-labelledby="investigation227-title">
+    <h4 id="investigation227-title">Что мы знаем</h4>
+    {c.investigation227?.questions?.length?<details className="campaign179ux-notes" open><summary>Открытые вопросы</summary><ul>{c.investigation227.questions.map(q=><li key={q}>{q}</li>)}</ul></details>:null}
+    {!!(c.investigation227?.facts??c.clues).length&&<details className="campaign179ux-notes"><summary>Улики и известные связи</summary><dl>{(c.investigation227?.facts??c.clues).map((a,i)=><div key={a.title+":"+i}><dt>{a.title}<EvidenceBadge175 row={a}/></dt><dd>{a.text}</dd>{a.refutedBy&&<dd className="evidence175-refutation">Опровержение: {a.refutedBy}</dd>}</div>)}</dl></details>}
+    {!!(c.investigation227?.characters??c.characters).length&&<details className="campaign179ux-notes"><summary>Известные персонажи</summary><dl>{(c.investigation227?.characters??c.characters).map((a,i)=><div key={a.name+":"+i}><dt>{a.name}</dt><dd>{a.text}</dd></div>)}</dl></details>}
+    {!!c.investigation227?.recent.length&&<details className="campaign179ux-notes"><summary>Последние события</summary><dl>{c.investigation227.recent.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}</dt><dd>{a.text}</dd></div>)}</dl></details>}
+   </section>
    {c.relic&&<RelicRecord175 relic={c.relic}/>}
    {!!c.decisions.length&&<details className="campaign179ux-notes"><summary>Твои решения · {c.decisions.length}</summary><dl>{c.decisions.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}</dt><dd>{a.text}</dd></div>)}</dl></details>}
  </article>;

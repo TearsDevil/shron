@@ -1,0 +1,48 @@
+name: Price of Fate 228 release gates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.ref_name == 'release/shr-dev-228'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Explicit exact approved derivative guard
+        run: |
+          SHRON_228_ART_RELEASE=1 VITE_FATE201_PRIVATE_ART=1 VITE_SHRON217_PRIVATE_ART=1 VITE_SHRON218_PRIVATE_ART=1 VITE_SHRON219_PRIVATE_ART=1 VITE_SHRON220_PRIVATE_ART=1 VITE_SHRON221_PRIVATE_ART=1 VITE_SHRON225_PRIVATE_ART=1 VITE_SHRON227_PRIVATE_ART=1 node frontend/build/release228Guard.mjs frontend/public/assets qa/release228/publication228.json
+      - name: Install local test dependencies
+        run: pip install ./backend
+      - name: Test release and lifecycle guards
+        run: node --experimental-strip-types --test qa/lifecycle136.mjs qa/state223/client_order.test.mjs qa/feedback227/vitals227.test.mjs qa/atmosphere227/contract.mjs qa/release228/publication_guard.test.mjs
+      - name: PostgreSQL 17 runtime
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17
+          fi
+      - name: Synthetic native integration and world fence
+        run: |
+          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/native228.log" tests/test_campaign228.py tests/test_heat_wood226.py tests/test_siege226.py tests/test_state223.py tests/test_recovery207.py tests/test_recovery221.py tests/test_bed_rest_065.py tests/test_prologue217.py tests/test_edge218.py tests/test_first_evening224.py tests/test_progression222.py tests/test_expeditions045.py tests/test_wear225.py tests/test_attributes225.py tests/test_economy225.py tests/test_elite226.py tests/test_world_stories227.py tests/test_feedback227.py tests/test_adventure164.py tests/test_adventure195.py tests/test_integration197.py tests/test_residents124.py tests/test_campaign171.py
+          python qa/campaign228/rehearse.py --pg-bin /usr/lib/postgresql/17/bin --port 55456 --http-port 18456 --report "$RUNNER_TEMP/generation228.json"
+      - name: Exact Docker release build
+        run: |
+          docker build --tag shron228:ci --build-arg SHRON_228_ART_RELEASE=1 --build-arg VITE_FATE201_PRIVATE_ART=1 --build-arg VITE_SHRON217_PRIVATE_ART=1 --build-arg VITE_SHRON218_PRIVATE_ART=1 --build-arg VITE_SHRON219_PRIVATE_ART=1 --build-arg VITE_SHRON220_PRIVATE_ART=1 --build-arg VITE_SHRON221_PRIVATE_ART=1 --build-arg VITE_SHRON225_PRIVATE_ART=1 --build-arg VITE_SHRON227_PRIVATE_ART=1 .
+          docker run --rm --entrypoint python shron228:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend")=="0.9.0"'

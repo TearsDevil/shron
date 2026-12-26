@@ -150,3 +150,31 @@ frontend/public/assets/069-adventures/*
 !frontend/public/assets/069-adventures/069_02_04_ROPE.webp
 !frontend/public/assets/069-adventures/069_02_05_SHADOW.webp
 !frontend/public/assets/069-adventures/069_02_06_MEDALLION.webp
+
+# Closed SHR-DEV-201/202 story visuals and local acceptance data.
+/frontend/public/assets/fate201-private/
+/frontend/public/assets/shron218-private/
+/.fate201-local-secret
+
+/frontend/node_modules
+
+# SHR-DEV-217/218: closed art; never publish without explicit per-file consent.
+/frontend/public/assets/shron217-private/
+
+/frontend/public/assets/shron219-private/
+
+# SHR-ART-220 sources and derived assets remain closed.
+/frontend/public/assets/shron220-private/
+
+# SHR-ART-221: approved visual masters remain closed; runtime derivatives are private.
+/frontend/public/assets/shron221-private/
+
+# Private 208 pilot: only explicitly approved stage may be force-added.
+/frontend/public/assets/pilot208/
+
+# Closed private cinematic and exploration art 225; no publication without explicit owner approval.
+/frontend/public/assets/shron225-private/
+
+# Closed 227 art (including 226 hearth), no publication.
+# Closed approved 227 atmosphere derivatives, not publishable.
+/frontend/public/assets/shron227-private/

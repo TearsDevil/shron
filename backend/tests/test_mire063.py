@@ -131,7 +131,9 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     # This route verifies idempotence; the R1 matrix separately exercises 8 seeds.
     monkeypatch.setattr(battle.gatekeeper_063, "randbits", lambda bits: 42)
     c,ss=isolated
+    from ._prepared_combat221 import equip, choose
     id,h=await player(c,ss)
+    await equip(ss,id)
     old=await game_view(c,h)
     community_before=await community(ss,id)
     v=await until_bolotnik(c,h,await get(c,h))
@@ -140,7 +142,9 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     assert set(seen) == {"bog_wraith"} and not seen["bog_wraith"]["victory"]
     assert (await c.post("/v030/command",json={"revision":old["revision"],"action":"depart:mire"},headers=h)).status_code==409
     assert (await post(c,h,v,"win",hp=999)).status_code==422
-    v=await win(c,h,v)
+    for _ in range(30):
+        if v["status"]!="combat": break
+        v=await run(c,h,v,choose(v["combat"],"mire"))
     assert v["status"]=="aftermath" and "bog_wraith" in v["defeated"]
     studied_foe = (await bestiary(c,h))["bog_wraith"]
     assert studied_foe["wins"] == 1 and studied_foe["studied"] and "guide" in studied_foe
@@ -152,13 +156,15 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     async with ss() as db:
         char=await db.get(Character,id)
         assert char.hp<100
-        weap=next(i for i in (await db.scalars(select(Item).where(Item.owner_char_id==id))).all() if i.category==ItemCategory.WEAPON)
-        assert weap.durability<35
+        weap=next(i for i in (await db.scalars(select(Item).where(Item.owner_char_id==id))).all() if i.equipped_slot=="MAIN_HAND")
+        assert weap.durability<weap.max_durability
         # This independent encounter QA fixture simulates legitimate repair/rest
         # between battles; the browser smoke exercises normal entry separately.
         char.hp=char.max_hp
         char.stamina=char.max_stamina
-        weap.durability=35
+        weap.durability=weap.max_durability
+        for item in (await db.scalars(select(Item).where(Item.owner_char_id==id))).all():
+            if item.equipped_slot: item.durability=item.max_durability
         await db.commit()
     v=await run(c,h,v,"resume")
     v=await run(c,h,v,"prepare_boss")
@@ -168,7 +174,10 @@ async def test_complete_route_real_turns_forgery_and_idempotent_claim(isolated, 
     assert sum(r.json()["commandApplied"] for r in (r1,r2))==1
     v=await get(c,h)
     phases=set()
-    v=await win(c,h,v,phases)
+    for _ in range(30):
+        if v["status"]!="combat": break
+        phases.add(v["combat"]["enemy"]["phase"]["number"])
+        v=await run(c,h,v,choose(v["combat"],"mire"))
     assert v["status"]=="decision",v
     assert phases=={1,2,3} and v["rewardStatus"]=="earned"
     observed_boss = (await bestiary(c,h))[story.BOSS]
@@ -261,7 +270,20 @@ async def test_production_gate_with_isolated_binding(isolated,monkeypatch):
     c,ss=isolated
     _,h=await player(c,ss)
     monkeypatch.setattr(settings,"app_env","production")
+    # With valid production signing configuration, a development-only JWT
+    # must be refused before live story admission. Without a signing key,
+    # scope is unavailable and no API is exposed.
+    monkeypatch.setattr(settings,"bot_token","")
     assert (await c.get(PATH,headers=h)).status_code==404
+    monkeypatch.setattr(settings,"bot_token","123456:LOCAL_TEST_BOT")
+    monkeypatch.setattr(settings,"enable_mire063_live",False)
+    assert (await c.get(PATH,headers=h)).status_code==401
+    import uuid
+    from .test_package5_integration import _build_signed_init_data
+    signed=_build_signed_init_data(uuid.uuid4().int%2**50,"QA isolated",settings.bot_token)
+    r=await c.post("/auth/telegram",json={"init_data":signed});assert r.status_code==200
+    authenticated={"Authorization":"Bearer "+r.json()["access_token"]}
+    assert (await c.get(PATH,headers=authenticated)).status_code==404
 
 
 @pytest.mark.parametrize("status,episode,at_hut,drain,decision,fragment,actions", [

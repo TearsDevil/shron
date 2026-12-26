@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.domains.world import coop156
 from app.models.game import Character
 from app.ws.manager import ws_manager
-from tests.test_package5_integration import _build_signed_init_data, test_client
+from tests.test_package5_integration import _build_signed_init_data, test_client, fresh_hut_per_test
 
 class BackSocket:
     def __init__(self):
@@ -29,6 +29,7 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("fresh_hut_per_test")
 async def test_coop_signed_api(test_client, monkeypatch):
     client, dbs = test_client
     # The fixture creates three disposable characters. Never target remote data.

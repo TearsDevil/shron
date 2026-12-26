@@ -1,5 +1,6 @@
 import {useState,useMemo} from "react";
 import {useGameStore} from "../store/useGameStore";
+import {Art220} from "./Art220";
 import {TravelIcon} from "./TrailIcon095";
 import {itemName} from "./Artwork";
 import {GameButton} from "./GameUi096";
@@ -14,7 +15,7 @@ export function RecipeTracking160({recipeId,name,needs}:{recipeId:string;name:st
  const active=tracked?.recipeId===recipeId;
  const trade=recipeId.startsWith("trade168:")||recipeId.startsWith("needs170:");
  return <GameButton className="recipe160-track-button" type="button" aria-pressed={active}
-  data-recipe-track160={recipeId} icon={<TravelIcon name="map"/>}
+  data-recipe-track160={recipeId} icon={<Art220 name="track" size={22} fallback={<TravelIcon name="map"/>}/>}
   onClick={()=>trackRecipe160(viewer,active?null:{recipeId,name,needs})}>
   {active?"Не отслеживать":trade?"Отслеживать материалы":"Отслеживать рецепт"}
  </GameButton>;
@@ -49,19 +50,19 @@ export function MaterialSource160({code,initiallyOpen=false}:{code:string;initia
     {examples.length>0&&<ul className="material160-source-list">{examples.map((row,i)=>{
       const foe=row.foe?admission?.foes.find(f=>f.id===row.foe):undefined;
       // Authenticated enemy labels and progress are present only for admitted hunts.
-      const cost=Object.entries(row.cost??{}).map(([k,n])=>material(k)+" ×"+n).join(", ");
+      const narrative=row.kind==="road"||row.kind==="trail";
+      const cost=narrative?"":Object.entries(row.cost??{}).map(([k,n])=>material(k)+" ×"+n).join(", ");
       return <li key={row.location+":"+i}>
        <strong>{index.locations[row.location]}{foe?" · "+foe.name:""}</strong>
-       <small>{row.kind==="road"||row.kind==="trail"?"Например: "+row.title+" · результат зависит от решения."
+       <small>{narrative?"Встречается во время вылазки; находка не гарантирована."
         :row.kind==="rareSearch"?"Редкая находка при удачном поиске."
         :row.kind==="success"?"Иногда встречается при удачном поиске."
         :row.kind==="forage"?"С удачной находкой, если надет исправный инструмент: "+row.tool+"."
         :row.kind==="huntTrack"?"Возможная находка вместо боя при поиске следа."
         :huntTitle(row.kind==="trophy")}</small>
-       {row.kind==="trophy"&&foe?.trophyProgress&&<small>Шанс {foe.trophyProgress.chancePercent}% · гарантия на {foe.trophyProgress.guaranteedAt}-й победе без трофея.</small>}
        {cost&&<small>Для этого варианта: {cost}.</small>}
-       {!!row.stamina&&<small>Силы: от {row.stamina}.</small>}
-       {!!row.time?.length&&row.time.length<3&&<small>Время: {row.time.map(t=>materialTimes[t]??t).join(", ")}.</small>}
+       {!narrative&&!!row.stamina&&<small>Силы: от {row.stamina}.</small>}
+       {!narrative&&!!row.time?.length&&row.time.length<3&&<small>Время: {row.time.map(t=>materialTimes[t]??t).join(", ")}.</small>}
       </li>;
     })}</ul>}
     {stock&&stock.stock>0&&<p><b>Коробейник.</b> {stock.locked_reason?stock.locked_reason:"В наличии; цена "+material(stock.price_code)+" ×"+stock.price_qty+", торговля днём."}</p>}

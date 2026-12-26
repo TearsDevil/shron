@@ -19,7 +19,7 @@ REMAINS = "_remains153"
 RECEIPT = "lifeOutcome153"
 EPITAPHS = (
     "Проверил, крепко ли держится земля. Земля не подвела.",
-    "Ушёл за добычей. Добыча вернулась не вся.",
+    "Поход за добычей. Добыча вернулась не вся.",
     "Совет у очага был дельный. Жаль, слушал вполуха.",
     "Место хорошее, тихое. Теперь уже точно.",
     "Не оставил долгов. Кредиторы с этим не согласны.",
@@ -131,24 +131,38 @@ async def equipped(db, char):
 
 
 async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_id=None,
-                 enemy=None, items=None, bag=None, location155=None, deep_wound=False):
+                 enemy=None, items=None, bag=None, location155=None, deep_wound=False,
+                 roll_override=None, loot_roll_override=None, allow_optional_hunt_ferry=False):
     if not enabled() or not context.get(MARK):
         return None
     from app.domains.world import sparks153
 
     timestamp = now()
+    roll = randbelow(100) if roll_override is None else roll_override
     updated, result = sparks153.resolve_defeat(raw, now=timestamp, outcome_id=key,
-                                               encounter=encounter, roll=randbelow(100), deep_wound=deep_wound)
+                                               encounter=encounter, roll=roll, deep_wound=deep_wound)
     if not result.get("applied"):
         return None
+    from app.domains.world import last_ferry210
+    ferry = None
+    fatal = result["lost_spark"]
+    # Only the ordinary hunt endpoint opts in. A story boss, authored death,
+    # ritual payment, other scripted combat or unapproved death cannot use it.
+    if fatal and allow_optional_hunt_ferry and key.startswith("hunt:") and encounter in {"normal", "elite"}:
+        ferry = await last_ferry210.attempt(db, char, raw, key=key, now=result["state"]["now"])
+        if ferry:
+            updated, result = sparks153.resolve_defeat(raw, now=timestamp, outcome_id=key,
+                encounter=encounter, roll=roll, deep_wound=deep_wound, preserve_by_ferry=True)
     raw.update(updated)
+    if fatal and not ferry:
+        last_ferry210.on_unrescued_death(raw)
     timestamp = result["state"]["now"]
     outcome = {"id": key, "severity": result["severity"], "lost_spark": result["lost_spark"],
                "time": timestamp, "place": place, "cause": cause, "eventId": event_id}
     if enemy:
         outcome["enemyId"] = enemy
-    if result["lost_spark"]:
-        loss_percent = round(100 * sparks153.loot_fraction(randbelow(100)))
+    if fatal:
+        loss_percent = round(100 * sparks153.loot_fraction(randbelow(100) if loot_roll_override is None else loot_roll_override))
         outcome.update(loss_percent=loss_percent, loot=take_journey_loot(bag or {}, loss_percent), worn=[])
         for item in (items if items is not None else await equipped(db, char)):
             if item.equipped_slot and item.durability > 0:
@@ -156,6 +170,12 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
                 loss = min(loss, item.durability)
                 item.durability -= loss
                 outcome["worn"].append({"code": item.template_code, "conditionLost": loss})
+    if ferry:
+        from app.domains.world.relic209 import CODE
+        outcome["lastFerry210"] = {k:v for k,v in ferry.items() if k != "itemId"}
+        outcome["worn"].append({"code":CODE,"conditionLost":ferry["wear"]})
+        raw[sparks153.KEY]["last"]["message"] = ferry["message"]
+    if result["lost_spark"]:
         epigraph = EPITAPHS[(char.id.int + timestamp + randbelow(100)) % len(EPITAPHS)]
         outcome["epigraph"] = epigraph
         record = {**outcome, "expiresAt": timestamp + 72 * 3600}

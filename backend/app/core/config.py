@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 
-from pydantic import ValidationInfo, field_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,8 +16,19 @@ class Settings(BaseSettings):
     )
 
     app_env: str = "development"
+    # 228: fixed physical-world binding, defaults off. Operator never switches it in-process.
+    campaign228_id: str = ""
+    campaign228_epoch: int = 0
+    campaign228_started_at: int = 0
+    enable_first_evening224: bool = False  # explicit fresh private admission; saved introductions drain
+    enable_origin222: bool = False  # QA013: native new creation only
+    enable_elite226: bool = False  # newly started road Lovchiy, no global difficulty changes
+    enable_siege226: bool = False  # closed 226 watch; no legacy attendance-derived costs
+    enable_stove222: bool = False  # 226A warm/cold sleep; existing sleep deadlines drain
+    enable_wood226: bool = False  # 226B regional salvage and alternative fuel
+    enable_wear222: bool = False  # 225C closed QA; newly started ordinary solo Mire only
     enable_owner_reset211a: bool = False
-    enable_owner_reset211b: bool = False  # repeat generations; separate owner opt-in
+    enable_owner_reset211b: bool = False  # 0.9 refuses both reset flags
     owner_reset211a_telegram_id: int = 0
     enable_combat_061: bool = False
     enable_combat_062_inventory: bool = False
@@ -63,10 +74,27 @@ class Settings(BaseSettings):
     enable_preparation166: bool = True  # only new boss expeditions with gear160; set false to stop rollout
     enable_chronicle158: bool = False
     enable_decision_memory196: bool = False  # enable only after private additive SQL
+    enable_world_progression222: bool = False  # isolated birth-cohort experiment, not release
     enable_adventure164: bool = False
+    enable_world_stories227: bool = False  # five additional local routes; saved stages always readable
+    enable_fate201: bool = False  # opt-in mechanics; preserve true for compatible admission-only drain
+    enable_fate201_new_tales: bool = True  # only effective with master true; closes fresh starts without disabling mechanics
+    enable_fate209: bool = False  # separate private second-tale admission; active runs drain
+    enable_fate212: bool = False  # closed Felix content; existing runs drain
+    enable_fate215_discovery: bool = False  # natural invitations; independent closed candidate gate
+    enable_fate213: bool = False  # Scribe battle admission only; active battles drain
+    enable_fate213_relic: bool = False  # experimental ability, never automatically enabled
+    enable_fate210_last_ferry: bool = False  # private experiment; no new rescues until approved
+    fate203_progression: Literal["slow", "moderate", "intensive"] = "moderate"
+    fate201_secret: str = ""  # persistent private >=32 characters; no test fallback
 
     database_session_pooler_host: str = ""
     database_url: str = "postgresql+asyncpg://skhron_user:skhron_pass@localhost:5432/skhron_db"
+    # Supavisor Nano supplies a default pool of 15 per role. Limit the new
+    # campaign runtime to a smaller, predictable number of held sessions.
+    database_pool_size: int | None = Field(default=None, ge=1, le=60)
+    database_max_overflow: int | None = Field(default=None, ge=0, le=60)
+    database_pool_timeout: int | None = Field(default=None, ge=1, le=120)
     redis_url: str = "redis://localhost:6379/0"
 
     game_data_dir: Path = Path("/app/game_data")
@@ -106,6 +134,23 @@ class Settings(BaseSettings):
         parts = urlsplit(url)
         params = [("ssl" if key == "sslmode" else key, val) for key, val in parse_qsl(parts.query)]
         return urlunsplit(parts._replace(query=urlencode(params)))
+
+    def database_pool_options(self) -> dict[str, int]:
+        # A partial world config must not inadvertently use the legacy larger
+        # pool; the separate world guard rejects malformed binding at startup.
+        bound = bool(self.campaign228_id or self.campaign228_epoch or self.campaign228_started_at)
+        size = self.database_pool_size if self.database_pool_size is not None else (5 if bound else 15)
+        overflow = self.database_max_overflow if self.database_max_overflow is not None else (5 if bound else 25)
+        timeout = self.database_pool_timeout if self.database_pool_timeout is not None else (10 if bound else 30)
+        if bound and size + overflow > 12:
+            raise ValueError("Новая кампания: pool_size + max_overflow не более 12 подключений на runtime")
+        return {"pool_size": size, "max_overflow": overflow, "pool_timeout": timeout}
+
+    @model_validator(mode="after")
+    def validate_pool_options(self):
+        self.database_pool_options()
+        return self
+
 
 
 settings = Settings()

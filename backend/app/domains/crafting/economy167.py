@@ -47,4 +47,9 @@ def salvage_policy(item):
         return "protected"
     if equipment160.display(item) in {"RARE", "EPIC", "LEGENDARY", "MYTHIC", "RELIC"}:
         return "valuable"
+    # Even a plain weapon can have a legitimately bound rare incantation.
+    # Use existing confirmation path, never alter its repair/yield economics.
+    from app.domains.world import fate200
+    if fate200.incantation(item):
+        return "valuable"
     return "ordinary"

@@ -61,6 +61,7 @@ async def go(c,h,v,action):
 
 @pytest.mark.parametrize("branch,pending,route",[("restore",False,"ridge_high"),("burn",False,"ridge_low"),("secret",True,"ridge_low")])
 async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
+    from ._prepared_combat221 import equip, choose
     c,ss=isolated
     id,h,old=await prepare(c,ss,branch,pending=pending)
     v=await get(c,h)
@@ -99,6 +100,7 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
     v=await go(c,h,v,"home")
     assert v["step"]=="paused" and v["clues"]==clues
     v=await go(c,h,v,"craft_cloak")
+    await equip(ss,id)
     v=await go(c,h,v,"resume")
     v=await go(c,h,v,"prepare_boss")
     phases=set()
@@ -107,14 +109,9 @@ async def test_old_saves_reach_ridge_once(isolated,branch,pending,route):
             break
         combat=v["battle"]
         phases.add(combat["enemy"]["phase"]["number"])
-        intent=combat["enemy"]["intent"]["id"]
-        tactic={"listen":"flank","swing":"flank","bell":"cover","rampage":"cover","rest":"heavy"}.get(intent,"guard")
         state=await c.get(PATH,headers=h)
         assert state.json()["battle"]["enemy"]["intent"]==combat["enemy"]["intent"]
-        if combat["opening"] and combat["player"]["stamina"]>=10:
-            tactic="heavy"
-        if intent=="rest" and combat["player"]["stamina"]<10:
-            tactic="attack" if combat["player"]["stamina"]>=3 else "cover"
+        tactic=choose(combat,"bell")
         v=await go(c,h,v,tactic)
     assert phases=={1,2,3} and v["step"]=="decision",v
     published = (await encyclopedia())["deaf_bellringer"]

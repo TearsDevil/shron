@@ -41,6 +41,9 @@ def enabled():
 
 
 def eligible(raw):
+    from app.domains.world import progression222
+    if not progression222.chapter_available(raw, REGION, KEY):
+        return False
     from app.domains.world import floor176, memory175
     raw = raw or {}
     s = floor176.personal(raw)

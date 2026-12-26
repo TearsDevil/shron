@@ -5,6 +5,8 @@ import type {CharacterSelf} from "../types/game";
 import type {ReturnSummary} from "./ExpeditionReturnModal";
 import {MireClueIcon} from "./MireArt";
 import "../styles/mire060.css";
+import {BorislavPortrait219} from "./BorislavPortrait219";
+import {mireEmotion219} from "./borislav219Model";
 
 export type Mire={stage:"brief"|"prepare"|"debrief"|"goal";text:string;attempt:number;known:boolean;clue:boolean;
   clueId?:string;outcome?:string;label?:string;receipt?:ReturnSummary};
@@ -20,7 +22,7 @@ export function MireConversation({mire,current,busy,send,close,pack,receipt,comm
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return ()=>{if(el?.open)el.close()}},[]);
  return <dialog ref={ref} className="mire-dialog" aria-label="Борислав" onCancel={e=>{e.preventDefault();close()}}>
   <article>
-   <div className="mire-dialog-title"><img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>
+   <div className="mire-dialog-title"><BorislavPortrait219 emotion={mireEmotion219(mire)}/>
     <div><small>АКТ II · ГНИЛЬ ТОПИ</small><h2>Борислав</h2></div>
     <button className="wax-close" autoFocus aria-label="Закрыть" onClick={close}>✕</button></div>
    {voices}

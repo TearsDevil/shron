@@ -23,7 +23,7 @@ function Layers({effects}:{effects:Effect[]}){
 }
 
 /** A single cached WebP with separate compositor-only overlays; no prefetch or JS ticker. */
-export function AdventureArt165({art,fallback,secondary,title,compact=false}:{art:AdventureArt165Data;fallback?:string;secondary?:string;title:string;compact?:boolean}){
+export function AdventureArt165({art,fallback,secondary,title,compact=false,deferred=false}:{art:AdventureArt165Data;fallback?:string;secondary?:string;title:string;compact?:boolean;deferred?:boolean}){
  const opener=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLDialogElement>(null);
  const foreground=useForeground136(),light=useLightCombat138();
  const [failed,fail]=useState<string[]>([]),[loaded,setLoaded]=useState<string>();
@@ -35,7 +35,7 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false}:{ar
  const ready=display&&loaded===src;
  const animate=ready&&src===primary&&foreground&&!light;
  const effects=animate?permittedEffects(art):[];
- useLayoutEffect(()=>{if(ready&&foreground&&!compact)markTravel137("background")},[ready,foreground,compact]);
+ useLayoutEffect(()=>{if(ready&&foreground&&!compact&&!deferred)markTravel137("background")},[ready,foreground,compact,deferred]);
  const mode=!foreground?"paused":light?"light":"full";
  const caption="Иллюстрация: "+title;
  function error(){if(src)fail(previous=>previous.includes(src)?previous:[...previous,src])}
@@ -49,7 +49,7 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false}:{ar
   data-art165-fallback={failed.includes(primary)||undefined} data-art165-compact={compact||undefined}>
   <button type="button" className="art165-open" ref={opener} aria-label="Увеличить иллюстрацию" disabled={!display} onClick={()=>setExpanded(true)}>
    <span className="art165-frame"><span className="art165-picture">
-    {display&&<img key={src} src={src} alt={caption} width={width} height={height} loading={compact?"lazy":"eager"} decoding="async" onLoad={()=>setLoaded(src)} onError={error}/>}
+    {display&&<img key={src} src={src} alt={caption} width={width} height={height} loading={compact||deferred?"lazy":"eager"} decoding="async" onLoad={()=>setLoaded(src)} onError={error}/>}
     {!expanded&&!compact&&effects.length>0&&<Layers effects={effects}/>}
    </span></span>
    <span aria-hidden="true" className="art165-enlarge"><TravelIcon name="eye"/>{!compact&&<span>Рассмотреть</span>}</span>

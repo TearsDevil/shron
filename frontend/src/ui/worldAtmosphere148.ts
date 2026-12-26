@@ -27,11 +27,9 @@ function terrain(){
  }
  g.moveTo(420,215).bezierCurveTo(150,460,590,555,273,1020).bezierCurveTo(40,1170,550,1270,510,1344)
   .stroke({width:90,color:0x314e51});
- g.moveTo(477,244).bezierCurveTo(292,460,515,584,377,702).bezierCurveTo(270,835,386,917,307,990)
-  .stroke({width:6,color:0x988266,alpha:.6});
  for(let i=0;i<110;i++){
   const x=(i*89)%749,y=(i*137)%1325;
-  if(points.some(p=>Math.hypot(x-p.x*W,y-p.y*H)<80))continue;
+  if(Math.hypot(x-points[0].x*W,y-points[0].y*H)<80)continue;
   const h=12+i%14;
   g.poly([x-9,y,x+8,y,x+1,y-h]).fill(i%2?0x172b2a:0x304b42);
  }
@@ -95,21 +93,23 @@ function terrain(){
    app.stage.addChild(world);world.addChild(camera);camera.addChild(backdrop,landmarks,atmosphere);
    const placeholder=terrain();backdrop.addChild(placeholder);
 
-   const shadow=new Graphics();landmarks.addChild(shadow);
+   const shadowLayer=new Container();landmarks.addChild(shadowLayer);
+   const shadows:Graphics[]=[],fallbackStructures:Graphics[]=[];
    const weatherLayer=makeMapWeather130(W,H);camera.addChild(weatherLayer.layer);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
-   const smoke=new Container(), particles=new Graphics(), lockedMist=new Graphics();
-   const conceal=new Container();
+   const smoke=new Container(), particles=new Graphics();
    const privateLandmark: (Sprite|undefined)[]=[];
-   const privateMist: (Sprite|undefined)[]=[];
-   atmosphere.addChild(...fog,lockedMist,conceal,smoke,particles);
-   const fallbackStructures=new Graphics();landmarks.addChild(fallbackStructures);
+   atmosphere.addChild(...fog,smoke,particles);
+   const allowed=(i:number)=>i===0||(i===1?admission.current.mire:admission.current.ridge);
    for(const [i,p] of points.entries()){
     const x=p.x*W,y=p.y*H;
-    shadow.ellipse(x,y+5,p.w*.35,14).fill({color:0x081517,alpha:.58});
-    fallbackStructures.rect(x-p.w*.26,y-p.w*.31,p.w*.52,p.w*.31).fill(0x524a39);
-    if(i===2) fallbackStructures.rect(x-23,y-140,46,130).fill(0x43433b);
-    fallbackStructures.poly([x-p.w*.32,y-p.w*.31,x,y-p.w*.59,x+p.w*.32,y-p.w*.31]).fill(0x342f2b);
+    const shadow=new Graphics().ellipse(x,y+5,p.w*.35,14).fill({color:0x081517,alpha:.58});
+    const fallback=new Graphics().rect(x-p.w*.26,y-p.w*.31,p.w*.52,p.w*.31).fill(0x524a39);
+    if(i===2) fallback.rect(x-23,y-140,46,130).fill(0x43433b);
+    fallback.poly([x-p.w*.32,y-p.w*.31,x,y-p.w*.59,x+p.w*.32,y-p.w*.31]).fill(0x342f2b);
+    shadow.visible=fallback.visible=allowed(i);
+    shadows[i]=shadow;fallbackStructures[i]=fallback;
+    shadowLayer.addChild(shadow);landmarks.addChild(fallback);
    }
    for(let i=0;i<fog.length;i++){
     const layer=new Graphics();fog[i].addChild(layer);
@@ -118,17 +118,20 @@ function terrain(){
    function place(layer:Container,t:Texture|undefined,x:number,y:number,width:number,ay=.5){
     if(!t)return;const s=new Sprite(t);s.anchor.set(.5,ay);s.position.set(x,y);s.width=width;s.height=width*t.height/t.width;layer.addChild(s);return s;
    }
-   let structuresStarted=false, effectsStarted=false;
+   const structuresStarted=new Set<number>();let effectsStarted=false;
    const prepareArt=()=>{
     if(!privateAssets||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
     const refresh=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current){draw(0);app.render();}};
-    if(!structuresStarted){structuresStarted=true;void Promise.all(points.map(p=>texture(p.art))).then(textures=>{
-     if(dead)return;
-     for(const [i,p] of points.entries())privateLandmark[i]=place(landmarks,textures[i],p.x*W,p.y*H,p.w,p.anchor);
-     if(textures.every(Boolean))fallbackStructures.visible=false;
-     refresh();
-     performance.mark("shron-map:landmarks");
-    });}
+    // No speculative fetch for a silhouette hidden by future progression.
+    for(const [i,p] of points.entries())if(allowed(i)&&!structuresStarted.has(i)){
+     structuresStarted.add(i);void texture(p.art).then(tex=>{
+      if(dead||disposed)return;
+      privateLandmark[i]=place(landmarks,tex,p.x*W,p.y*H,p.w,p.anchor);
+      if(privateLandmark[i])privateLandmark[i]!.visible=allowed(i);
+      refresh();
+      performance.mark("shron-map:landmarks");
+     }).catch(()=>{/* the admitted fallback remains */});
+    }
     // The map stays interactive while decorative assets upload.
     if(effectsStarted||effectsTimer!==undefined)return;
     effectsTimer=window.setTimeout(()=>{
@@ -137,7 +140,6 @@ function terrain(){
      effectsStarted=true;
      void Promise.all(["fog_low","fog_dense","smoke"].map(texture)).then(([low,dense,wisp])=>{
      if(dead)return;
-     for(const i of [1,2]){const p=points[i];privateMist[i]=place(conceal,dense,p.x*W,p.y*H-40,425);}
      for(let i=0;i<3;i++){const veil=place(fog[i],i%2?dense:low,W/2,330+i*365,W*1.30);if(veil)veil.alpha=[.21,.17,.27][i];}
      place(smoke,wisp,0,0,124,.86);
      refresh();
@@ -149,28 +151,23 @@ function terrain(){
    renderFrame.current=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current&&!app.ticker.started){draw(0);app.render();}};
    const fit=()=>{if(dead||disposed)return;const {width,height}=host!.getBoundingClientRect();if(!visibleRef.current||!width||!height)return;app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current)app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
-   let mireMist=admission.current.mire?0:1,ridgeMist=admission.current.ridge?0:1;
    const draw=(dt:number)=>{
     if(dead||disposed||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
     const still=motion.matches;
     time+=still?0:Math.min(dt,.1);
     const k=still?0:time;
     const weather=weatherRef.current?.weather;
-    shadow.alpha=Math.min(1,weatherLayer.draw(weatherRef.current,k,still,lightweight));
+    shadowLayer.alpha=Math.min(1,weatherLayer.draw(weatherRef.current,k,still,lightweight));
     const drift=weather==="wind"?1.8:weather==="storm"?1.45:1;
     const fogStrength=weather==="fog"?1.58:weather==="rain"||weather==="storm"?1.17:weather==="clear"?.85:1;
     syncView();
     fog.forEach((f,i)=>{f.alpha=fogStrength>1?1:Math.min(fogStrength,1);f.scale.y=fogStrength;f.x=Math.sin(k*drift/(6+i)+i)*(32+i*15);f.y=Math.cos(k/(10+i)+i)*13;});
-    mireMist+=((admission.current.mire?0:1)-mireMist)*.055;
-    ridgeMist+=((admission.current.ridge?0:1)-ridgeMist)*.055;
-    lockedMist.clear();
-    for(const [index,strength] of [[1,mireMist],[2,ridgeMist]] as const){
-     const q=points[index];
-     const landmark=privateLandmark[index];if(landmark)landmark.alpha=1-strength*.96;
-     const veil=privateMist[index];
-     if(veil){veil.alpha=strength*.82;veil.x=W*q.x+Math.sin(k/9+index)*26;veil.y=H*q.y-55+Math.cos(k/7+index)*12;}
-     else if(strength>.01)for(let j=0;j<11;j++)
-      lockedMist.ellipse(W*q.x+Math.sin(k/8+j)*39,H*q.y-45+j*4,166-j*8,105-j*5).fill({color:0x8cafa6,alpha:strength*.046});
+    for(const i of points.keys()){
+     const shown=allowed(i);
+     const landmark=privateLandmark[i];
+     if(landmark)landmark.visible=shown;
+     shadows[i].visible=shown;
+     fallbackStructures[i].visible=shown&&!landmark;
     }
     const sx=points[0].x*W-21,sy=points[0].y*H-116;
     smoke.position.set(sx+Math.sin(k/3)*17,sy-(k*13)%48);smoke.alpha=.64-(k*.14)% .45;

@@ -88,11 +88,15 @@ def position(char, *, stamp=None):
 def allowed_locations(viewer, season_chapter, url, *, butchery_open=False, smeltery_open=False):
     """Use the recipient's discovery gates before serializing any peer."""
     from app.domains.narrative.repository_030 import restore
-    from app.domains.world import expedition, mire063, ridge067
+    from app.domains.world import expedition, mire063, ridge067, first_evening224, progression222
     if viewer.onboarding_step < 5:
         return set()
     raw = viewer.narrative or {}
+    if first_evening224.initial_route(raw):
+        return {"shelter","overgrown_edge","REG_045_BLACKWOODS"}
     allowed = {"shelter", *_TRAILS[:season_chapter]}
+    if progression222.active(raw):
+        allowed.intersection_update({"shelter", *progression222.known_trails(raw)})
     from app.domains.world import ore174, floor176
     if ore174.legacy_right(raw, butchery_open, viewer.onboarding_step):
         allowed.add("rotting_marsh")
@@ -125,12 +129,15 @@ def public_player(char, where):
     origins, presets = _catalog()
     location, activity, until = where
     appearance = char.appearance if isinstance(char.appearance, dict) else {}
-    preset = appearance.get("preset")
+    from app.domains.combat.appearance_120 import combat_appearance
+    from app.domains.world import curse202
+    gender = curse202.appearance(char)["gender"]
+    preset = combat_appearance(char).get("preset")
     origin = appearance.get("origin")
     return {
         "id": str(char.id), "name": char.name,
-        "gender": char.gender.value, "avatar_variant": char.avatar_variant,
-        "appearance": {"preset": preset} if isinstance(preset, str) and presets.get(preset) == {"MALE": "M", "FEMALE": "F"}.get(char.gender.value) else {},
+        "gender": gender, "avatar_variant": char.avatar_variant,
+        "appearance": {"preset": preset} if isinstance(preset, str) and presets.get(preset) == {"MALE": "M", "FEMALE": "F"}.get(gender) else {},
         "profession": {"id": origin, "name": origins[origin]} if isinstance(origin, str) and origin in origins else None,
         "activity": activity, "location": location,
         **({"activityUntil": until} if until is not None else {}),

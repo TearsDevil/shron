@@ -101,7 +101,8 @@ def world_kit182(char, items, *, public=False):
     """
     if combat_appearance(char).get("preset") not in RIGS:
         return None
-    items = tuple(items)
+    from app.domains.world import curse202
+    items = tuple(curse202.suppress_weapon(char,items))
     main = _occupied(items, "MAIN_HAND")
     off = _occupied(items, "OFF_HAND")
     weapon = (_piece(main) if main and main.category == ItemCategory.WEAPON

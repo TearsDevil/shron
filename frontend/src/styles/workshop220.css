@@ -1,0 +1,101 @@
+/* One catalog or one selected recipe; no floating footer covers the comparison. */
+.workbench-modal .workshop220-catalog{min-width:0;margin:6px 0 10px}
+.workbench-modal .workshop220-catalog>h3{display:flex;align-items:baseline;gap:7px;margin:6px 0;font:700 17px/1.2 Georgia,serif;color:#f5dcad}
+.workbench-modal .workshop220-catalog>h3 small{font:12px/1.3 system-ui,sans-serif;color:#d4be99}
+.tma-shell .workbench-modal .recipe220-grid,.workbench-modal .recipe220-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;align-items:stretch;gap:7px;padding:0;overflow:visible;scroll-snap-type:none;min-width:0;
+}
+.tma-shell .workbench-modal .recipe220-grid>.recipe220-card,.workbench-modal .recipe220-grid>.recipe220-card{
+ box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:start;justify-items:stretch;min-width:0;width:100%;height:auto;max-width:100%;gap:5px;padding:8px 6px;border:1px solid #97734a;border-image:none;border-radius:4px;background:linear-gradient(180deg,#34291d,#211b14);color:#f7e4c4;box-shadow:inset 0 1px #b3955950,0 2px 3px #100c0980;font:13px/1.25 system-ui,sans-serif;text-shadow:0 1px 2px #100a05;overflow-wrap:normal;word-break:normal;text-align:center;
+}
+.tma-shell .workbench-modal .recipe220-grid>.recipe220-card:active,.workbench-modal .recipe220-card:active{filter:brightness(.88)}
+.workbench-modal .recipe220-card:focus-visible{outline:2px solid #ffdb9c;outline-offset:-2px}
+.workbench-modal .recipe220-card>.ui096-item-art{display:grid;justify-items:center;min-width:0;width:100%}
+.tma-shell .workbench-modal .recipe220-card .goods,.workbench-modal .recipe220-card .goods{display:grid;justify-items:center;gap:4px;width:100%;min-width:0}
+.tma-shell .workbench-modal .recipe220-card .goods-label,.workbench-modal .recipe220-card .goods-label{white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.2;text-wrap:pretty;font-weight:650;font-size:13px;min-height:2.4em}
+.tma-shell .workbench-modal .recipe220-card .socket,.workbench-modal .recipe220-card .socket{height:56px;width:56px;display:grid;place-items:center}
+.workbench-modal .recipe220-card .recipe220-materials{display:grid;min-width:0;gap:2px;text-align:left;width:100%;border-block:1px solid #b3975c44;padding:4px 0}
+.workbench-modal .recipe220-materials>span{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;padding:2px;border-radius:2px;color:#e8d2ae;gap:1px;font-size:12px;line-height:1.19}
+.workbench-modal .recipe220-materials>span[data-missing=true]{background:#55312366;color:#ffe4ce}
+.workbench-modal .recipe220-materials small{font-size:11px;line-height:1.25;color:#ddd2b0;white-space:normal;margin:0}
+.workbench-modal .recipe220-materials .recipe220-shortage{color:#ffbfa7}
+.workbench-modal .recipe220-card>.recipe-availability{min-width:0;text-wrap:pretty;line-height:1.22;color:#e4c8aa}
+.workbench-modal .recipe220-card>.recipe-availability[data-ready=true]{color:#e9dfb1}
+.workbench-modal .recipe220-back,.workbench-modal .recipe220-to-stations{min-height:44px;width:100%;font-size:14px;text-align:center;justify-content:center;margin:4px 0 7px}
+.workbench-modal .recipe220-detail{scroll-margin-block:8px;min-width:0;max-width:100%;box-sizing:border-box}
+.workbench-modal .recipe220-detail .bench-product h3{margin:4px 0}
+.workbench-modal .recipe220-material-title{font:600 15px/1.3 Georgia,serif;margin:12px 0 5px;color:#f4d8a4}
+.tma-shell .workbench-modal .recipe220-detail .recipe220-ingredients,.workbench-modal .recipe220-detail .recipe220-ingredients{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:4px 0 10px;padding:0;min-width:0;width:100%;list-style:none}
+.tma-shell .workbench-modal .recipe220-detail .recipe220-ingredients>li,.workbench-modal .recipe220-detail .recipe220-ingredients>li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:left;gap:5px;padding:6px;min-width:0;background:#241d16;border:1px solid #896744;border-image:none;border-radius:4px;box-sizing:border-box}
+.tma-shell .workbench-modal .recipe220-detail .recipe220-ingredients>li[data-missing=true],.workbench-modal .recipe220-detail li[data-missing=true]{border:1px solid #c08066;background:#35231b;outline:none}
+.tma-shell .workbench-modal .recipe220-detail .recipe220-ingredients>li>.goods,.workbench-modal .recipe220-ingredients>li>.goods{display:flex;align-items:center;justify-content:flex-start;gap:5px;text-align:left;min-width:0}
+.workbench-modal .recipe220-ingredients .goods .socket{flex:none;width:36px;height:36px}
+.workbench-modal .recipe220-ingredients .goods-label{min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.17}
+.workbench-modal .recipe220-quantity{display:grid;min-width:0;line-height:1.18;color:#eddfbd;align-content:center;justify-items:start}
+.workbench-modal .recipe220-quantity strong{font:600 12px/1.2 system-ui,sans-serif;color:#ffbda9}
+.workbench-modal .recipe220-ingredients .material160-source{grid-column:1/-1;min-width:0;max-width:100%;margin:1px 0 0;padding:0;border-top:1px solid #b49b6433;background:none;box-sizing:border-box}
+.workbench-modal .recipe220-ingredients .material160-source summary{display:flex;align-items:center;padding:7px 5px;line-height:1.2;min-height:44px;white-space:normal;word-break:normal;overflow-wrap:normal}
+.workbench-modal .recipe220-ingredients .material160-info{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-wrap:break-word}
+.workbench-modal .recipe220-requirement{display:grid;gap:3px;line-height:1.3}
+.workbench-modal .recipe220-detail .bench-submit{min-height:48px;width:100%;margin:9px 0 5px;white-space:normal;text-align:center;justify-content:center}
+.workbench-modal .inv081-bench-scroll{padding-bottom:max(16px,env(safe-area-inset-bottom));scroll-padding-bottom:16px;box-sizing:border-box}
+.workbench-modal .recipe220-lesson{padding:7px 5px;margin:6px 0;max-width:100%;min-width:0}
+.recipe220-lesson .recipe220-lesson-card{width:100%;min-height:72px;display:flex;justify-content:center;align-items:center;gap:8px;color:#f7deb0}
+.recipe220-lesson .recipe220-lesson-card .goods{display:flex;align-items:center;gap:7px;min-width:0}
+.recipe220-lesson .recipe220-lesson-card .socket{flex:none;width:54px;height:54px}
+.recipe220-lesson .recipe220-lesson-nav{display:grid;gap:5px;margin-top:8px}
+.recipe220-lesson .recipe220-lesson-nav button{min-height:44px;width:100%;white-space:normal;justify-content:center}
+.recipe220-lesson .recipe220-lesson-materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:6px 0;list-style:none;margin:0}
+.recipe220-lesson .recipe220-lesson-materials li{display:grid;gap:4px;min-width:0;align-items:center;justify-items:center;text-align:center;border-bottom:1px solid #a68b5e66;padding-bottom:5px}
+.recipe220-lesson .recipe220-lesson-materials .goods{display:grid;justify-items:center;gap:3px;white-space:normal;min-width:0}
+.recipe220-lesson .recipe220-lesson-materials small{font-size:12px;line-height:1.18}
+.recipe220-lesson p{margin:6px 0;line-height:1.35}
+.recipe220-prologue-window{width:min(94vw,420px);max-width:100%;padding:10px;overflow:auto;max-height:min(80dvh,calc(100dvh - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px) - 48px));box-sizing:border-box}
+.recipe220-prologue-window h2{padding-right:44px;margin:4px 0 8px}
+@media(max-width:350px){.workbench-modal .recipe220-grid{gap:4px}.workbench-modal .recipe220-card .socket{width:48px;height:48px}.workbench-modal .recipe220-card .goods-label{font-size:12px}.workbench-modal .recipe220-materials>span{font-size:11px}.workbench-modal .recipe220-ingredients .goods{gap:3px!important}.workbench-modal .recipe220-ingredients .goods .socket{width:30px;height:30px}}
+
+.recipe220-lesson-product{display:grid;grid-template-columns:clamp(86px,27vw,112px) minmax(0,1fr);align-items:center;gap:8px;margin:6px 0 8px}
+.recipe220-lesson-product>.goods{display:grid;justify-items:center;align-content:center;gap:3px;white-space:normal;min-width:0;text-align:center;font-weight:600;line-height:1.2}
+.recipe220-lesson-product .socket,.recipe220-lesson-product .socket>img{width:clamp(67px,22vw,91px);height:clamp(67px,22vw,91px);object-fit:contain}
+.recipe220-lesson-product p{margin:0;line-height:1.3}
+.recipe220-ingredients .hunt088-trophy-mark{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:normal}
+.recipe220-ingredients .hunt088-trophy-mark .rarity160-trophy{flex:none;width:34px;height:34px}
+.recipe220-ingredients .hunt088-trophy-mark img{width:34px;height:34px;object-fit:contain}
+/* The old workbench specifically forced a horizontal auto-column strip;
+   override its more specific selector even when skin imports are later. */
+.tma-shell .workbench-modal.inv080 .workshop220-catalog .recipe220-grid,
+.workbench-modal.inv080 .workshop220-catalog .recipe220-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;grid-auto-flow:row;overflow:visible;overscroll-behavior:initial;scroll-snap-type:none;
+}
+.tma-shell .workbench-modal.inv080 .workshop220-catalog .recipe220-grid>.recipe220-card,
+.workbench-modal.inv080 .workshop220-catalog .recipe220-grid>.recipe220-card{
+ box-sizing:border-box;min-width:0;width:100%;max-width:100%;height:auto;grid-template-rows:auto;align-content:start;justify-items:stretch;overflow-wrap:normal;word-break:normal;scroll-snap-align:none;
+}
+/* Image inherits the actual square tile, rather than the old 32px item row. */
+.tma-shell .workbench-modal.inv080 .recipe220-card .socket>img,
+.workbench-modal.inv080 .recipe220-card .socket>img{width:100%;height:100%;object-fit:contain}
+/* 220 final visual correction: override the old inventory-grid 34px slot
+   only inside recipe cards, keeping material and inventory slots unchanged. */
+.tma-shell .workbench-modal.inv080 .workshop220-catalog .recipe220-grid>.recipe220-card .socket,
+.workbench-modal.inv080 .workshop220-catalog .recipe220-grid>.recipe220-card .socket{
+ width:56px;height:56px;
+}
+@media(max-width:350px){
+ .tma-shell .workbench-modal.inv080 .workshop220-catalog .recipe220-grid>.recipe220-card .socket,
+ .workbench-modal.inv080 .workshop220-catalog .recipe220-grid>.recipe220-card .socket{width:48px;height:48px}
+}
+/* Native recipes retain .bench-plan (legacy manual-grid styling). This
+   high-specificity scope keeps the visual material list a single column. */
+.tma-shell .workbench-modal.inv080 .recipe220-detail .recipe220-ingredients{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+}
+.tma-shell .workbench-modal.inv080 .recipe220-detail .recipe220-ingredients>li{
+ display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;justify-items:stretch;
+ gap:6px;padding:6px;min-width:0;box-sizing:border-box;
+}
+.tma-shell .workbench-modal.inv080 .recipe220-detail .recipe220-ingredients>li>.goods{
+ display:flex;align-items:center;justify-content:flex-start;max-width:100%;min-width:0;
+}
+.tma-shell .workbench-modal.inv080 .recipe220-detail .recipe220-ingredients>li .recipe220-quantity{
+ white-space:normal;overflow-wrap:normal;min-width:0;max-width:100%;
+}

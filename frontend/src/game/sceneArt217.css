@@ -1,0 +1,144 @@
+/* SHRON-217: foreground props and actor feet share the established normalized
+   plane; letterbox on narrow screens instead of stretching the paintings. */
+.hearth .hearth-scene[data-room-art217] {
+  --room217-h:min(calc(var(--tg-viewport-stable-height,100dvh) - var(--safe-bottom,0px)),177.7778vw);
+  width:calc(var(--room217-h)*.5625);height:var(--room217-h);
+  left:50%;bottom:calc((var(--tg-viewport-stable-height,100dvh) - var(--safe-bottom,0px) - var(--room217-h))/2 + var(--safe-bottom,0px));
+  transform:translateX(-50%);background:#201c16;
+}
+.hearth:has(.hearth-scene[data-room-art217]) {background:linear-gradient(#18140e,#24201a 52%,#14100c);}
+.hearth .hearth-scene[data-room-art217] > img.layer:first-child {object-fit:contain;filter:none;}
+.hearth .hearth-scene[data-room-art217].izba.night > img.layer:first-child {filter:brightness(.63) saturate(.70);}
+.hearth .hearth-scene[data-room-art217] .dusk {box-shadow:none;background:radial-gradient(ellipse at 50% 56%,transparent 42%,#130d082d);}
+.hearth .hearth-scene[data-room-art217].izba.night .dusk {background:radial-gradient(ellipse at 18% 52%,transparent 40%,#10182b40);}
+.hearth-scene[data-room-art217] .room217-static,.hearth-scene[data-room-art217] .room217-fixture .prop {
+  position:absolute;object-fit:contain;object-position:center bottom;pointer-events:none;
+  filter:brightness(.88) drop-shadow(0 3px 4px #0e0805a8);
+}
+.hearth-scene[data-room-art217] .room217-static {transform:translate(-50%,-100%);}
+.hearth-scene[data-room-art217] .room217-fixture .prop {inset:0;width:100%;height:100%;}
+.hearth-scene[data-room-art217].night .room217-static,
+.hearth-scene[data-room-art217].night .room217-fixture .prop {filter:brightness(.67) saturate(.75) drop-shadow(0 3px 4px #080613cc);}
+.hearth-scene[data-room-art217] .room217-fixture.hatch_stand .prop[src$="descent.webp"] {height:158%;top:-58%;}
+.hearth-scene[data-room-art217] .room217-fixture.stove::before,.hearth-scene[data-room-art217] .room217-fixture.door::before {inset:30% 3% 3%;background:radial-gradient(ellipse,#ffdb8a38,transparent 65%);transform:none;}
+.hearth-scene[data-room-art217] .room217-label {position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:650 clamp(11px,3vw,13px)/1.15 Georgia,serif;color:#ffe0a2;background:#21170dc9;border-radius:4px;padding:2px 6px;text-shadow:0 1px 3px #100905;}
+.hearth-scene[data-room-art217] .fixture.room217-fixture::after {display:none;}
+.hearth-scene[data-room-art217] .fixture.room217-fixture.focus::after {display:block;position:absolute;top:auto;bottom:25px;left:50%;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:none;box-shadow:none;border:solid #ffe095;border-width:0 3px 3px 0;}
+.hearth-scene[data-room-art217] .room217-door-damage {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+.hearth-scene[data-room-art217] .room217-stove-light {position:absolute;left:0;top:36%;width:44%;height:24%;background:radial-gradient(ellipse at 40% 50%,#ffb34d55,transparent 65%);z-index:531;pointer-events:none;}
+.hearth-scene[data-room-art217] .room217-stove-fire {position:absolute;left:10%;top:40%;width:14%;height:9%;object-fit:contain;object-position:center bottom;z-index:532;pointer-events:none;animation:fire .75s ease-in-out infinite alternate;}
+.hearth-scene[data-room-art217][data-fire=dying] .room217-stove-fire {transform-origin:center bottom;transform:scale(.6);opacity:.64;animation:none;}
+.hearth-scene[data-room-art217][data-fire=dying] .room217-stove-light {opacity:.55;}
+.hearth-scene[data-room-art217] .floor172-fixture .floor172-prop {object-fit:contain;object-position:center bottom;filter:brightness(.9) drop-shadow(0 3px 4px #100b0799);}
+.hearth-scene[data-room-art217] .floor172-fixture .room217-forge-fire,.hearth-scene[data-room-art217] .floor172-fixture .room217-cauldron-fire {position:absolute;object-fit:contain;object-position:center bottom;pointer-events:none;animation:fire .8s ease-in-out infinite alternate;}
+.hearth-scene[data-room-art217] .room217-forge-fire {left:32%;bottom:17%;width:34%;height:25%;}
+.hearth-scene[data-room-art217] .room217-cauldron-fire {left:31%;bottom:3%;width:38%;height:24%;}
+.hearth-scene[data-room-art217][data-room182-budget=light] :is(.room217-stove-fire,.room217-forge-fire,.room217-cauldron-fire){animation:none;}
+/* Position markers near their respective stations rather than floating over
+   the decorative background doorways. Existing routes and gate actions remain. */
+.hearth-scene[data-room-art217] .floor172-fixture .floor172-object-name {font-size:clamp(10px,2.9vw,13px);padding:3px 5px;}
+.hearth-scene[data-room-art217] .sanctum194-exit .floor172-object-name {bottom:0;left:58%;}
+@media(prefers-reduced-motion:reduce){.hearth-scene[data-room-art217] :is(.room217-stove-fire,.room217-forge-fire,.room217-cauldron-fire){animation:none}}
+/* Human stature follows the new camera, keeping every pivot attached to the
+   original authoritative contact point, including movement and equipped rig. */
+.hearth .hearth-scene[data-room-art217] :is(.traveller,.elder) {width:21%;height:18%;}
+.hearth-scene[data-room-art217] [data-room217-open-portal=true] {visibility:hidden;}
+/* No second miniature gate on the already-painted first-floor doorway. */
+.hearth-scene[data-room-art217].workshop [data-floor172-object=rune_door172] .floor172-object-name {bottom:3%;left:50%;}
+.hearth-scene[data-room-art217].workshop [data-floor172-object=rune_door172] .floor172-pin {bottom:14%;}
+.hearth-scene[data-room-art217].workshop [data-floor172-object=rune_door172] .floor172-prop {inset:auto 0 0;width:100%;height:316.6667%;object-fit:contain;object-position:center bottom;pointer-events:none;}
+/* The southwest sealed descent and cauldron share a narrow x coordinate but
+   not their floor depths. Put the descent label/tap in front of the low hatch. */
+.hearth-scene[data-room-art217].herbalist176 [data-floor194-object=lower_hatch194] .floor172-object-name {bottom:-5%;left:73%;font-size:11px;min-width:100px;}
+.hearth-scene[data-room-art217].herbalist176 [data-floor194-object=lower_hatch194] .floor172-pin {bottom:30%;}
+.hearth-scene[data-room-art217].herbalist176 [data-floor194-object=lower_hatch194] .floor176-hit {bottom:0;height:100%;width:115%;}
+.hearth-scene[data-room-art217].herbalist176 [data-floor176-object=shelf] .floor172-object-name {bottom:55%;}
+/* Known-tales entry is an actual HUD control, not a clickable part of the
+   room backdrop. The previous narrow first-child ellipsis clipped it. */
+main.tma-shell.hearth>header div>small:first-child:has([data-fate215-open]) {display:flex;flex-wrap:wrap;align-items:center;gap:4px;overflow:visible;white-space:normal;text-overflow:clip;}
+main.tma-shell.hearth>header [data-fate215-open] {position:relative;z-index:2;pointer-events:auto;font:600 11px/1.15 system-ui,sans-serif;color:#f4d396;border:1px solid #977042;border-radius:4px;background:#1f1b13dd;padding:5px 7px;min-height:38px;margin-inline:0;max-width:100%;white-space:normal;}
+@media (max-height:680px){
+ .hearth-scene[data-room-art217].herbalist176 [data-floor194-object=lower_hatch194] .floor172-object-name {bottom:61%;left:145%;}
+ .hearth-scene[data-room-art217].herbalist176 [data-floor194-object=lower_hatch194] .floor172-pin {bottom:57%;}
+ .hearth-scene[data-room-art217].herbalist176 [data-floor194-object=lower_hatch194] .floor176-hit {bottom:80%;left:145%;height:60%;width:115%;}
+ .hearth-scene[data-room-art217].herbalist176 [data-floor176-object=cauldron] .floor172-object-name {bottom:32%;}
+}
+
+/* SHR-218: staged contact and light, not another renderer. The current 217
+   normalized routes/hitboxes are intentionally untouched. The full-body
+   pose and the authoritative foot point stay in the same perspective plane. */
+.hearth .hearth-scene[data-room-art217] :is(.traveller,.elder) {width:22.75%;height:19.5%;}
+
+/* The previous drop shadow outlined the whole sprite, making feet/legs look
+   detached. The physical furniture footprint is now shaded separately;
+   rectangular transparent margins and painted door/hatch never cast a blob. */
+.hearth-scene[data-room-art217] .room218-contact {
+  position:absolute;display:block;left:50%;bottom:-1%;width:79%;height:12%;
+  transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(ellipse at center,#17130dc2 0%,#1b160d83 40%,#1c130a19 69%,transparent 80%);
+}
+.hearth-scene[data-room-art217] [data-contact218=bed] {bottom:6%;width:78%;height:14%;}
+.hearth-scene[data-room-art217] [data-contact218=tall] {bottom:-.5%;width:86%;height:7%;}
+.hearth-scene[data-room-art217] [data-contact218=wide] {bottom:-.5%;width:88%;height:11%;}
+.hearth-scene[data-room-art217] [data-contact218=low] {bottom:0;width:88%;height:14%;}
+.hearth-scene[data-room-art217] .room217-static {filter:none;display:block;}
+.hearth-scene[data-room-art217] .room217-static-image {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;
+}
+.hearth-scene[data-room-art217] :is(.room217-static-image,.room217-fixture .prop,.floor172-fixture .floor172-prop) {
+  filter:brightness(.93) saturate(.91) drop-shadow(0 1px 2px #0e08055c);
+}
+.hearth-scene[data-room-art217].sanctum194 .floor172-fixture .floor172-prop {filter:brightness(.89) saturate(.8) drop-shadow(0 1px 2px #0b130e73);}
+.hearth .hearth-scene[data-room-art217].izba.night>img.layer:first-child {filter:brightness(.70) saturate(.63);}
+.hearth .hearth-scene[data-room-art217].izba.night .dusk {
+  background:radial-gradient(ellipse at 74% 31%,#b4cbe71b,transparent 46%),radial-gradient(ellipse at 18% 52%,transparent 40%,#111d3340);
+}
+.hearth-scene[data-room-art217].night .room217-static {filter:none;}
+.hearth-scene[data-room-art217].night :is(.room217-static-image,.room217-fixture .prop) {
+  filter:brightness(.78) saturate(.71) drop-shadow(0 1px 2px #08061380);
+}
+.hearth-scene[data-room-art217].izba.night :is(.room182-facing,.elder img) {filter:brightness(.87) saturate(.83);}
+.hearth-scene[data-room-art217] .elder {transform-origin:50% 100%;filter:none;}
+.hearth-scene[data-room-art217] .room218-static-npc>img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+.hearth-scene[data-room-art217] .room218-npc-contact {
+  position:absolute;left:21%;bottom:1.6%;width:58%;height:7%;pointer-events:none;
+  background:radial-gradient(ellipse,#15120dd4,transparent 72%);
+}
+.hearth-scene[data-room-art217] .traveller:not(.player153-spirit):not(:has(.room182-origin [data-hero-render="skeletal179d"]))::before {
+  left:20%;bottom:1.2%;width:60%;height:7%;background:radial-gradient(ellipse,#15120dc7,transparent 73%);
+}
+.hearth-scene[data-room-art217] .traveller.player153-spirit::before {background:none;}
+
+/* Local reflected light only on the lit floor. No screen blend, blur,
+   full-scene pulse or per-frame JS. */
+.hearth-scene[data-room-art217] .room218-stove-floor-light {
+  position:absolute;left:1%;top:46%;width:50%;height:19%;z-index:530;pointer-events:none;
+  background:radial-gradient(ellipse at 34% 31%,#ffb05a45,#ff8f2f17 39%,transparent 74%);
+}
+.hearth-scene[data-room-art217][data-fire=dying] .room218-stove-floor-light {opacity:.46;}
+.hearth-scene[data-room-art217] .forge174-glow {left:0;top:61%;width:44%;height:26%;background:radial-gradient(ellipse at 46% 48%,#ffad4b45,transparent 72%);}
+.hearth-scene[data-room-art217] .cauldron176-glow {left:0;top:66%;width:43%;height:25%;background:radial-gradient(ellipse at 49% 53%,#ffba643a,transparent 73%);}
+.hearth-scene[data-room-art217] :is(.room217-stove-fire,.floor172-fixture .room217-forge-fire,.floor172-fixture .room217-cauldron-fire) {
+  animation:room218-settle-fire .85s ease-in-out 2 alternate both;
+}
+@keyframes room218-settle-fire {from{opacity:.83;transform:scaleY(.95)}to{opacity:1;transform:scaleY(1)}}
+.hearth-scene[data-room-art217] :is(.room217-stove-fire,.room217-forge-fire,.room217-cauldron-fire) {transform-origin:50% 100%;}
+.hearth-scene[data-room-art217][data-fire=dying] .room217-stove-fire,
+.hearth-scene[data-room-art217][data-room182-budget=light] :is(.room217-stove-fire,.floor172-fixture .room217-forge-fire,.floor172-fixture .room217-cauldron-fire) {animation:none;}
+.hearth-scene[data-room-art217] .room218-work-effect {
+  position:absolute;pointer-events:none;object-fit:contain;object-position:center bottom;opacity:0;
+  animation:room218-work-rise 1.65s ease-out 1 both;
+}
+.hearth-scene[data-room-art217] .room218-forge-effect {left:35%;bottom:29%;width:28%;height:34%;}
+.hearth-scene[data-room-art217] .room218-cauldron-effect {left:35%;bottom:42%;width:28%;height:34%;}
+@keyframes room218-work-rise {0%{opacity:0;transform:translateY(4%) scale(.8)}22%{opacity:.66}72%{opacity:.28}100%{opacity:0;transform:translateY(-32%) scale(1.13)}}
+.hearth-scene[data-room-art217] .sanctum194-atmosphere {animation:none;}
+@media(prefers-reduced-motion:reduce){
+ .hearth-scene[data-room-art217] :is(.room217-stove-fire,.room217-forge-fire,.room217-cauldron-fire,.room218-work-effect){animation:none!important}
+}
+
+/* 226: reuse the accepted hearth flame, scale/reflect only within the mouth. */
+.hearth-scene[data-room-art217][data-fire=weak] .room217-stove-fire {animation:none;transform:scale(.75);opacity:.72}
+.hearth-scene[data-room-art217][data-fire=weak] :is(.room217-stove-light,.room218-stove-floor-light){opacity:.65}
+.hearth-scene[data-room-art217][data-fire=strong] .room217-stove-fire {animation:none;transform:scale(1.12);opacity:1}
+.hearth-scene[data-room-art217][data-fire=strong] :is(.room217-stove-light,.room218-stove-floor-light){filter:brightness(1.15)}

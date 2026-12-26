@@ -4,6 +4,7 @@ No new API, scheduler, wallet or commit. The current edge owns the visible
 scene and the character narrative owns durable progress/one-time claims.
 """
 from __future__ import annotations
+from app.domains.world import curse202
 
 import hashlib
 import json
@@ -22,6 +23,41 @@ MARK = "stories164"
 DEFER = "roadStories164Deferred"
 ENDING_RECEIPT = "_adventure164CommittedEnding"
 FATAL = {"fatal", "captured_fatal", "cursed_fatal"}
+# Audited outcomes where the danger was left behind rather than permanently
+# resolved, a named NPC killed, or a spirit put to rest. A return is a fresh
+# encounter with remembered choices, never an undo of consequences.
+RETRYABLE227 = {
+    "END_164_01_COSTLY_ESCAPE",
+    "END_164_02_COSTLY_RETREAT",
+    "END_164_04_PLUNDERED_ROAD",
+    "END_164_08_PARTIAL_LOOT",
+    "END_164_08_BITTERSWEET_PEACE",
+    "END_164_09_L",
+    "END_164_11_S",
+    "END_164_13_S",
+    "END_164_02_L227_R", "END_164_04_L227_R", "END_164_09_L227_R",
+    "END_164_12_L227_R", "END_164_13_L227_R",
+}
+RETRY_WAIT227 = 4
+RETRY_LIMIT227 = 2
+RETURN_TEXT227 = {
+    "END_164_01_COSTLY_ESCAPE":"В прошлый раз удалось вырваться с этого порога. Раны и потери той дороги не исчезли.",
+    "END_164_02_COSTLY_RETREAT":"Сруб знаком. В прошлый раз колодец остался позади; холодная вода так и не поведала всего.",
+    "END_164_04_PLUNDERED_ROAD":"Память о пустой повозке не отпускает. При предыдущем торге пропала часть припасов.",
+    "END_164_08_PARTIAL_LOOT":"Тогда удалось унести часть добычи, но главный тайник оставался нетронутым.",
+    "END_164_08_BITTERSWEET_PEACE":"В прошлый раз перекрёсток остался в покое. Сегодня знакомые виселицы видны снова.",
+    "END_164_09_L":"В прошлый раз мельница взяла плату из припасов; удалось выбраться на отмель.",
+    "END_164_11_S":"Тогда лесоруб продолжал работу после твоего ухода. Знакомые удары снова доносятся из леса.",
+    "END_164_13_S":"В прошлый раз покупка не состоялась. Знакомый торг вспомнился на этой дороге.",
+}
+
+
+def retryable227(saved):
+    return (saved.get("lastEnding") in RETRYABLE227
+            and set(saved.get("endings", ())) <= RETRYABLE227
+            and int(saved.get("retries227",0)) < RETRY_LIMIT227)
+
+
 PROFESSIONS = {
     "PROFESSION_CRAFTSMAN": ("smith", "carpenter", "tanner"),
     "PROFESSION_HERBALIST": ("herbalist",),
@@ -53,12 +89,37 @@ CUES = {
 }
 LIGHT = {"hearth_torch", "pitch_torch", "lichen_torch"}
 
-@lru_cache(maxsize=1)
-def catalogue():
+@lru_cache(maxsize=2)
+def _catalogue(expanded):
     data = json.loads((settings.game_data_dir / "road_stories_164.json").read_text(encoding="utf-8"))
     if data["schema"] != 1:
         raise ValueError("Unsupported adventure schema")
-    return {story["id"]: story for story in data["stories"]}
+    stories = {story["id"]: story for story in data["stories"]}
+    if expanded:
+        extra = json.loads((settings.game_data_dir / "road_stories_227.json").read_text(encoding="utf-8"))
+        if extra["schema"] != 1:
+            raise ValueError("Unsupported long adventure schema")
+        for ext in extra["extensions"]:
+            story = stories[ext["story"]]
+            entry = next(s for s in story["scenes"] if s["id"] == ext["entry"]["scene"])
+            entry["choices"].append(ext["entry"]["choice"])
+            story["scenes"].extend(ext["scenes"])
+            story["endings"].extend(ext["endings"])
+    return stories
+
+
+def catalogue(raw=None):
+    """Legacy graph retained exactly when no 227 content is configured or saved.
+
+    If admission is closed, previously committed long branches remain readable
+    and finishable; a new long entry still checks the server flag.
+    """
+    ledger = (raw or {}).get(STATE) or {}
+    saved = any(
+        isinstance(row, dict) and (str(row.get("stage", "")).startswith("L227_")
+            or any("_L227_" in str(e) for e in row.get("endings", ())))
+        for row in ledger.values())
+    return _catalogue(bool(settings.enable_world_stories227 or saved))
 
 
 def enabled():
@@ -81,7 +142,7 @@ def current(raw, edge, region):
     marker = edge.get(SCENE)
     if not isinstance(marker, dict) or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122"):
         return None
-    story = catalogue().get(marker.get("id"))
+    story = catalogue(raw).get(marker.get("id"))
     if not story or story["region"] != region:
         return None
     saved = progress(raw, story["id"])
@@ -92,32 +153,38 @@ def current(raw, edge, region):
 
 
 def offer(char, raw, edge, region):
-    if (not enabled() or not edge.get(MARK) or edge.get("sideUsed164") or not raw.get("road_count")
+    from app.domains.world import progression222
+    if (not enabled() or not edge.get(MARK) or edge.get("sideUsed164")
+            or (not raw.get("road_count") and not progression222.active(raw))
             or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122")
             or edge.get(SCENE) or edge.get("stop")
             or any(edge.get(key) for key in ("sideScene123", "roadAsideScene129", "roadWeatherScene130",
                                              "roadSecretScene131", "mireScene146"))
             or (edge.get("_remains155") or {}).get("status") in {"offered", "full"}):
         return None
-    candidates = [s for s in catalogue().values() if s["region"] == region]
+    candidates = [s for s in catalogue(raw).values() if s["region"] == region]
     pending = [s for s in candidates if progress(raw, s["id"]).get("stage")]
     if pending:
         return pending[0]
     if not edge.get("solved"):
         return None
+    if required := progression222.guaranteed_story(raw, region, candidates):
+        return required
     turn = raw.get("journeys", 0)
     initial = [s for s in candidates if not progress(raw,s["id"]).get("firstSeenAt")]
-    repeat = [s for s in candidates if progress(raw,s["id"]).get("firstSeenAt")
-              and turn - progress(raw,s["id"]).get("lastTurn", turn) >= 8
-              and len(progress(raw,s["id"]).get("endings", [])) < len(s["endings"])]
+    repeat = [s for s in candidates if retryable227(progress(raw,s["id"]))
+              and turn - progress(raw,s["id"]).get("lastTurn", turn) >= RETRY_WAIT227]
     roll = encounter_roll(char, raw, region)
     # Atmospheric conditions affect the chance gently but are never a
     # requirement. Departure captures them once; reopening cannot reroll.
     air=edge.get("adventureAir164") or {}
     bonus=5 if air.get("part") in {"dusk","night"} or air.get("weather") in {"fog","rain"} else 0
+    due=[s for s in repeat if turn-progress(raw,s["id"]).get("lastTurn",turn)>=6]
+    if due:
+        return due[roll % len(due)]
     if initial and roll < 22+bonus:
         return initial[roll % len(initial)]
-    if not initial and repeat and roll < 8+bonus:
+    if repeat and roll < 16+bonus:
         return repeat[roll % len(repeat)]
     return None
 
@@ -150,7 +217,21 @@ def requirement(char, edge, saved, choice):
     flags = set(saved.get("flags", ()))
     gear = set(edge.get("adventureGear164", ()))
     for req in choice["requirements"]:
-        if req.startswith("FLAG_"):
+        if req == "STORY_227_ENTRY":
+            if not settings.enable_world_stories227:
+                return "Путь пока закрыт"
+        elif req.startswith("HISTORY227_"):
+            past = {
+                "HISTORY227_WELL_WITNESS": ("ADV_164_02_NAMING_WELL", "END_164_02_L227_J"),
+                "HISTORY227_MERCHANT_WITNESS": ("ADV_164_04_EYES_MERCHANT", "END_164_04_L227_J"),
+            }.get(req)
+            if not past or past[1] not in progress(getattr(char, "narrative", None) or {}, past[0]).get("endings", ()):
+                return "Условие пока не выполнено"
+        elif req.startswith("STAT227_"):
+            from app.domains.world import attributes203
+            if attributes203.excess(char, req.removeprefix("STAT227_")) < 3:
+                return "Условие пока не выполнено"
+        elif req.startswith("FLAG_"):
             if req not in flags:
                 return "Не хватает сведений из предыдущих событий"
         elif req in PROFESSIONS:
@@ -158,7 +239,7 @@ def requirement(char, edge, saved, choice):
             if not any(origin == job or mastery.level(mastery.experience(char, job)) >= 2 for job in PROFESSIONS[req]):
                 return REQ_NAMES[req]
         elif req in REQ_NAMES:
-            if req not in gear:
+            if req not in gear or (req=="EQUIP_WEAPON" and curse202.no_weapon(char)):
                 return REQ_NAMES[req]
         else:
             return "Условие пока не выполнено"
@@ -171,8 +252,12 @@ def action_id(story, scene, choice):
 
 def public_offer(story, raw=None):
     name = CUES.get(story["id"], "Осмотреть необычный след")
-    if raw is not None and progress(raw, story["id"]).get("stage"):
-        name = "Продолжить: " + story["title"]
+    if raw is not None:
+        saved = progress(raw,story["id"])
+        if saved.get("stage"):
+            name = "Продолжить: " + story["title"]
+        elif retryable227(saved):
+            name = "Вернуться к истории: " + story["title"]
     return {"id": OPEN + story["id"], "name": name}
 
 
@@ -180,16 +265,20 @@ def present(char, edge, opened):
     story, saved, scene = opened
     choices=[]
     for c in scene["choices"]:
-        row = dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0)
-        # Requirements remain authoritative in choose, but the reason is not a hint.
+        # Hidden answers are absent until their server-side requirement
+        # is met. Direct/stale commands are still denied in choose().
         if requirement(char,edge,saved,c):
-            row["unavailable"]="Недоступно"
-        choices.append(row)
+            continue
+        choices.append(dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0))
     from app.domains.world import adventure_art165
     meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"])
     if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",()),saved.get("decisions",())):
         meta["art165"]=illustration
-    return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=scene["text"],
+    description=scene["text"]
+    if saved.get("retries227") and scene["id"]==story["start_scene"]:
+        recall=RETURN_TEXT227.get(saved.get("lastEnding"),"Дело осталось незавершённым. Предыдущие решения и их последствия не забылись.")
+        description="Знакомое место. "+recall+"\n\n"+description
+    return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=description,
                  art=story["art"],choices=choices),meta)
 
 
@@ -202,6 +291,15 @@ def open_scene(char, raw, edge, region, action):
     saved=rows.setdefault(story["id"],{"firstSeenAt":now,"endings":[]})
     repeat=bool(saved.get("lastDecisions") or saved.get("decisions"))
     if not saved.get("stage"):
+        if saved.get("lastEnding"):
+            core.check(retryable227(saved),"История уже имеет окончательную развязку")
+            saved["retries227"]=int(saved.get("retries227",0))+1
+            # Retain exact past choices and observed flags. Do not mix branch
+            # checks across mutually exclusive encounters; prior effects and
+            # reward claims are stored elsewhere and never restored.
+            saved.setdefault("attempts227",[]).append({
+                "ending":saved["lastEnding"],"decisions":list(saved.get("lastDecisions",())),
+                "flags":list(saved.get("lastFlags227",()))})
         saved.update(stage=story["start_scene"],flags=[],decisions=[])
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
     edge.update({SCENE:{"id":story["id"],"stage":saved["stage"],"memory196":repeat and settings.enable_decision_memory196},"sideUsed164":True,"notice":""})
@@ -290,7 +388,7 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
             _,armor,_,_=mastery.benefits(_worn(items))
             loss=max(1,round(expedition.cfg["wounds"][effect["severity"]]*(1-armor)))
             loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
-            char.hp-=loss
+            char.hp-=curse202.damage(char,loss)
             edge["wounds"]+=1
         elif kind=="poison":
             apply_poison(raw,edge)
@@ -303,7 +401,7 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
             delta=effect["delta"]
             if delta<0 and char.stamina>0:
                 delta=-traits169.travel(edge,items,"160_firm_lapti",min(-delta,char.stamina),cap=1)
-            char.stamina=max(0,min(char.max_stamina,char.stamina+delta))
+            char.stamina=max(0,min(char.max_stamina,char.stamina+curse202.stamina(char,delta)))
         elif kind=="hp":
             char.hp=min(char.max_hp,char.hp+effect["delta"])
         elif kind=="medicine":
@@ -328,7 +426,7 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
             slot=effect["slot"]
             target=next((i for i in _worn(items) if slot=="ANY" or i.equipped_slot==slot),None)
             if target:
-                target.durability=max(0,target.durability-effect["amount"])
+                target.durability=max(0,target.durability-curse202.wear(char,effect["amount"]))
             else:
                 notes.append("Надетой вещи, которую можно было повредить, не оказалось.")
         elif kind=="delayed":
@@ -438,6 +536,9 @@ async def choose(db,char,raw,edge,region,action,items):
         if char.hp<=0:
             edge["defeatContext153"]={"kind":"story","cause":ending["title"],"event":story["id"]+":"+scene["id"],"deep_wound":fatal}
         if char.hp>0:
+            from app.domains.world import xp203
+            if quality:=xp203.road_quality(ending):
+                await xp203.award(db,char,"adventure",story["id"],quality=quality)
             reward_note=await _reward(db,char,raw,edge,items,saved,story,ending.get("reward"))
         else:
             reward_note=""
@@ -448,6 +549,7 @@ async def choose(db,char,raw,edge,region,action,items):
         # Transient server-only marker; consumed by the measured result receipt.
         edge[ENDING_RECEIPT]=ending["id"]
         saved["lastDecisions"]=list(saved["decisions"])
+        saved["lastFlags227"]=list(saved.get("flags", ()))
         saved.setdefault("endingDecisions",{}).setdefault(ending["id"],[
             {"stage":d["stage"],"choice":d["choice"]} for d in saved["decisions"]])
         # An alternative ending is exploration, never a new wallet.
@@ -472,12 +574,12 @@ async def choose(db,char,raw,edge,region,action,items):
     if char.hp<=0:
         await core.finish(db,char,raw,edge,True)
     else:
-        expedition.refresh(items,edge)
+        expedition.refresh(items,edge,char)
 
 
 def retreat(raw,edge):
     edge.pop(SCENE,None)
-    edge["notice"]="Ты оставил этот след. К истории можно вернуться позднее."
+    edge["notice"]="Этот след остаётся позади. К истории можно вернуться позднее."
 
 
 def chronicle(raw):
@@ -488,7 +590,7 @@ def chronicle(raw):
     region_names = {r["id"]: r["name"] for r in expedition.regions}
     result=[]
     for story_id,progress_data in saved.items():
-        story=catalogue().get(story_id)
+        story=catalogue(raw).get(story_id)
         if not story or not progress_data.get("firstSeenAt"):
             continue
         ending=next((e for e in story["endings"] if e["id"]==progress_data.get("lastEnding")),None)
@@ -500,5 +602,8 @@ def chronicle(raw):
                            firstSeenAt=progress_data["firstSeenAt"],lastSeenAt=progress_data.get("lastSeenAt"),
                            decisions=progress_data.get("decisions") if progress_data.get("stage") else progress_data.get("lastDecisions",[]),
                            ending={"id":ending["id"],"title":ending["title"],"text":ending["chronicle_text"]} if ending else None,
-                           endings=known,openedEndings=len(known),**({} if settings.enable_decision_memory196 else {"totalEndings":len(story["endings"])})))
+                           endings=known,openedEndings=len(known),
+                           returnPossible227=bool(retryable227(progress_data)) and not stage,
+                           attempts227=[dict(ending=a["ending"],decisions=a.get("decisions",[])) for a in progress_data.get("attempts227",[])],
+                           **({} if settings.enable_decision_memory196 else {"totalEndings":len(story["endings"])})))
     return sorted(result,key=lambda r:r["lastSeenAt"] or r["firstSeenAt"], reverse=True)

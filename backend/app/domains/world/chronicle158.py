@@ -29,7 +29,8 @@ def actor(char: Character) -> dict:
         return {"id":str(char.id),"name":"Выживший","gender":None,"appearance":{}}
     from app.domains.combat.appearance_120 import combat_appearance
     preset = combat_appearance(char).get("preset")
-    gender = getattr(char.gender, "value", char.gender)
+    from app.domains.world import curse202
+    gender = curse202.appearance(char)["gender"]
     display = "".join(c for c in str(char.name)[:64] if c.isprintable()).strip() or "Выживший"
     return {
         "id": str(char.id),

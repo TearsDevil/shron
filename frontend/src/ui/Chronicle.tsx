@@ -16,6 +16,7 @@ import {CampaignBook171} from "./Campaign171";
 import {Adventure164Chronicle} from "./Adventure164Chronicle";
 import {DecisionMemory196} from "./DecisionMemory196";
 import {takeMemory196} from "./memoryIntent196";
+import {RescueReplay224} from "./RescuePrologue224";
 import {takeBestiaryLink} from "./bestiary084Link";
 const Bestiary084=lazy(()=>import("./Bestiary084"));
 
@@ -140,6 +141,7 @@ export function ChronicleBookModal(){
  const setActiveModal=useGameStore(s=>s.setActiveModal);
  const facts=useChronicle097(me?.id);
  const [chapter,setChapter]=useState<Page>("goal");
+ const [rescueReplay224,setRescueReplay224]=useState(false);
  const previous=useRef<Page>("goal");
  const [memoryStory,setMemoryStory]=useState<string>();
  const [enemy,chooseEnemy]=useState<string|null>();
@@ -185,13 +187,16 @@ export function ChronicleBookModal(){
     art={<img src="/assets/041/book.webp" alt="" width={65} height={59} decoding="async"/>}>
      <GameMedallion className="wax-close" aria-label="Закрыть" autoFocus icon={<TravelIcon name="close"/>} onClick={close}/>
    </GameHeading>
-   <GameButton className="chron097-action chron158-personal-link" data-chron158-open
-    icon={<img src="/assets/058/hearth.png" alt=""/>} onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Летопись общины</GameButton>
+   <nav className="chron217-scope" aria-label="Чья летопись">
+    <GameButton disabled aria-pressed={true} aria-label="Моя летопись">Моя</GameButton>
+    <GameButton data-chron158-open aria-label="Летопись общины" onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Общины</GameButton>
+   </nav>
    <nav className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
     {bookmarks.map(([id,label,full,icon])=><GameButton key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter||(chapter==="memory"&&id==="records")}
       onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</GameButton>)}
    </nav>
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
+    {facts?.intro224&&rescueReplay224&&<RescueReplay224 intro={facts.intro224} onClose={()=>setRescueReplay224(false)}/>}
     {chapter==="goal"?<>
       {facts?.campaign171?<CampaignBook171 campaign={facts.campaign171} away={facts.campaignAway171??!!facts.place} follow={facts.followGoal?()=>{close();facts.followGoal?.();}:undefined}/>:<section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
@@ -223,7 +228,9 @@ export function ChronicleBookModal(){
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
     </>:chapter==="memory"?token&&<DecisionMemory196 key={me.id+"-"+(memoryStory??"all")} token={token} story={memoryStory}
       back={()=>{setMemoryStory(undefined);turn("records");}} all={()=>setMemoryStory(undefined)}/>:chapter==="records"?<>
+      {!!facts?.intro224?.pages.length&&<GameButton data-rescue224-replay icon={<Sigil kind="story"/>} onClick={()=>setRescueReplay224(true)}>Пролог · Первый вечер</GameButton>}
       {facts?.projection.memory196Enabled&&<GameButton className="memory196-access" data-memory196-open icon={<Sigil kind="story"/>} onClick={()=>{setMemoryStory(undefined);turn("memory");}}>Память решений</GameButton>}
+      {!!facts?.projection.voicesRead217?.length&&<details className="chron097-latest-fate" data-voices-read217><summary>Разговоры у очага</summary>{facts.projection.voicesRead217.map(note=><div key={note.id}><h4>{note.title}</h4><p>{note.choice}</p><p>{note.response}</p></div>)}</details>}
       {!!facts?.projection.adventure164?.length&&<Adventure164Chronicle records={facts.projection.adventure164}/>}
       {facts?.projection.chapter145&&<details className="chron097-latest-fate" data-mire145-chronicle>
         <summary>Тайны Гнилой Топи</summary>

@@ -148,6 +148,12 @@ def road_identity(edge, context, action):
         if len(parts)==3 and parts[0] in opened:
             story_id,stage_id,_=parts
             story_label=opened[story_id]["title"]
+    elif action.startswith("aside129:tale215_") or str(stage_id).startswith("EVT_215_TALE215_"):
+        from app.domains.world import tale_discovery215
+        story_id,story_label=tale_discovery215.STORY,tale_discovery215.STORY_LABEL
+    elif action.startswith("aside129:felix212_") or str(stage_id).startswith("FELIX212_"):
+        from app.domains.world import felix212
+        story_id,story_label=felix212.STORY,felix212.STORY_LABEL
     elif stage_id in expedition.saga.source:
         chain,stage=expedition.saga.source[stage_id]
         story_id,story_label=chain["id"],chain["title"]

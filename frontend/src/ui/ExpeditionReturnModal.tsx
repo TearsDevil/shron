@@ -4,6 +4,7 @@ import {DecisionResult163,type DecisionResult163Data} from "./DecisionResult163"
 import {displayRarity,rarityLabel160} from "./rarity160";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods} from "./Artwork";
+import {EnergyIcon220} from "./Art220";
 import {ArtTrailIcon} from "./TrailIcon095";
 import {BattleConsequences153} from "../sparks153/BattleReceipt153";
 import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153} from "../sparks153/battleReceipt";
@@ -88,7 +89,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
     <div className="return-card">
       <header className="return-heading">
         <ReturnBackdrop key={kind} kind={kind}/>
-        <div className="return-caption"><h2 id="return-title">Вернулся в схрон</h2><p>{badge}</p></div>
+        <div className="return-caption"><h2 id="return-title">Возвращение в схрон</h2><p>{badge}</p></div>
       </header>
       <div className="return-scroll" tabIndex={0} role="region" aria-label="Итоги путешествия">
         {summary.decisionResult163&&<DecisionResult163 result={summary.decisionResult163}/>}
@@ -99,7 +100,10 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
           <span><ArtTrailIcon name="home"/><b>Схрон</b></span>
           {(summary.credited||journey)&&<small>
             {summary.credited&&!journey&&<span>Путь завершён</span>}
-            {journey&&<span>{journey.solved!==undefined&&journey.limit!==undefined?`Этапы: ${journey.solved} / ${journey.limit}`:`Событий в пути: ${journey.visited}`}</span>}
+            {journey&&<span>{journey.solved!==undefined&&journey.limit!==undefined?`Этапы маршрута: ${journey.solved} / ${journey.limit}`:`Событий в пути: ${journey.visited}`}</span>}
+            {summary.credited&&journey&&<span>Разведка зачтена.</span>}
+            {!summary.credited&&journey?.limit!==undefined&&<span>Разведка не зачтена: маршрут не завершён.</span>}
+            {!summary.credited&&journey&&journey.limit===undefined&&summary.location==="Заросшая опушка"&&<span>Это отдельная вылазка на Опушку, не маршрут основной разведки.</span>}
           </small>}
         </div>
         <section>
@@ -124,7 +128,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
           <h3>Расход в пути</h3>
           <div className="return-costs">
             {(journey?.hpLost??0)>0&&<p><b>−{journey?.hpLost}</b> здоровья</p>}
-            {(journey?.staminaSpent??0)>0&&<p><b>−{journey?.staminaSpent}</b> сил</p>}
+            {(journey?.staminaSpent??0)>0&&<p><EnergyIcon220 size={17}/> <b>−{journey?.staminaSpent}</b> сил</p>}
             {spent.map(([code,quantity])=><div className="return-share" key={code}><Goods code={code}/><b>−{quantity}</b></div>)}
           </div>
         </section>}
@@ -138,7 +142,7 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
         {(summary.lostOnReturn>0||(injury&&!life))&&<section className="return-loss">
           <h3>Потери при возвращении</h3>
           {summary.lostOnReturn>0&&<p>Утеряно сырья: {summary.lostOnReturn} ед.</p>}
-          {injury&&!life&&<p>{summary.defeated?"Герой ранен. Отдохни перед новым выходом.":"Герой ранен."}</p>}
+          {injury&&!life&&<p>{summary.defeated?"У тебя рана. Отдохни перед новым выходом.":"У тебя рана."}</p>}
         </section>}
         {foundClue&&<section className="return-discovery"><h3>Сюжетная находка</h3><p>Весть с межевой сваи. Расскажи о ней Бориславу.</p></section>}
         {postBattleAdvice}

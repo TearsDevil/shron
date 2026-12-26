@@ -1,3 +1,4 @@
+import {beginRequest223,stampResponse223} from "../store/snapshot223";
 import type {Campaign171} from "../ui/objective141";
 import type {DecisionResult163Data} from "../ui/DecisionResult163";
 import type {GearWarning160} from "../ui/gearPrepIntent160";
@@ -49,6 +50,7 @@ function base(){
  return url.origin+url.pathname.replace(/\/$/,"");
 }
 async function request<T>(path:string,signal:AbortSignal,token?:string,body?:object):Promise<T>{
+ const stamp=beginRequest223(token,!!body);
  const headers=new Headers({Accept:"application/json"});
  if(token)headers.set("Authorization","Bearer "+token);
  if(body)headers.set("Content-Type","application/json");
@@ -56,6 +58,7 @@ async function request<T>(path:string,signal:AbortSignal,token?:string,body?:obj
  const result=await response.json().catch(()=>null);
  if(!response.ok)throw new ApiFailure(response.status,typeof result?.detail==="string"?result.detail:`Ошибка сервера (${response.status})`);
  if(!result)throw new Error("Сервер не вернул состояние расследования.");
+ stampResponse223(result,stamp);
  return result as T;
 }
 
@@ -71,7 +74,7 @@ export async function session(signal:AbortSignal){
  catch(error){if(!(error instanceof ApiFailure)||![401,403].includes(error.status))throw error;}
  const tg=(window as Window&{Telegram?:{WebApp?:{initData?:string}}}).Telegram?.WebApp?.initData;
  // The regular dev entry uses this same synthetic identity. No automatic route completion.
- const result=await request<{access_token:string}>("/auth/telegram",signal,undefined,tg?{init_data:tg}:{dev_tg_id:100001});
+ const result=await request<{access_token:string}>("/auth/telegram",signal,undefined,tg?{init_data:tg,campaign_protocol:228}:{dev_tg_id:100001,campaign_protocol:228});
  if(!result.access_token)throw new Error("Нет тестовой сессии.");
  return result.access_token;
 }

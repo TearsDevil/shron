@@ -160,3 +160,7 @@
 .world093__card-head:has(>img[hidden]){grid-template-columns:minmax(0,1fr)}
 
 .world079 .world093__sheet{min-height:0}
+
+/* QA035: paint only the terrain around actually known route markers.
+   The same existing camera transform is reused; no hidden pin/hitbox. */
+.world220__veil{position:absolute;inset:0 auto auto 0;transform-origin:top left;pointer-events:none;max-width:none;max-height:none;overflow:hidden}

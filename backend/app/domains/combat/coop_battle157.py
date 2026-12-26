@@ -157,7 +157,7 @@ def leshy_render_kit179d(actor, visual_items=()):
 
 
 async def present(db, char, row, *, include_peers=False):
-    from app.domains.combat import duo157
+    from app.domains.combat import duo157, fate202_duo_magic as magic
     envelope = {"enabled": True, "session": None, "peers": []}
     if row is None:
         if include_peers:
@@ -194,6 +194,7 @@ async def present(db, char, row, *, include_peers=False):
     events = [{k: e[k] for k in ("type", "actor", "target", "value", "action", "source",
                   "amount", "hp", "phase", "splash") if k in e} for e in battle.get("events", [])[-20:]]
     pending = data.get("pending", [None, None])
+    allowed,q=await magic.available(db,char,battle,idx) if row["status"]=="active" and pending[idx] is None else ([],None)
     envelope["session"] = {
         "id": str(row["id"]), "status": row["status"], "round": row["round_no"],
         "foe": row["foe"], "name": NAMES[row["foe"]], "heroIndex": idx, "heroes": heroes,
@@ -201,7 +202,7 @@ async def present(db, char, row, *, include_peers=False):
         "phase": battle.get("phase", 1), "intent": battle.get("intent", ""),
         "role": ("sender", "recipient")[idx], "ownReady": pending[idx] is not None,
         "partnerOnline": await coop156.online(row["hut_id"], both[1 - idx]),
-        "canAct": duo157.available(battle, idx) if row["status"] == "active" and pending[idx] is None else [],
+        "canAct":allowed,
         "events": events, "deadline": row["expires_at"],
     }
     if battle.get("balance159") == 1:
@@ -214,7 +215,16 @@ async def present(db, char, row, *, include_peers=False):
             barkDamaged=battle["phase"]==3,teamOpening=bool(battle.get("teamOpening")),
             tacticalHint=duo157.tactical_hint(battle,idx))
     if battle.get("foe")==leshy.ID or battle.get("balance159") == 1 or ("heroes" in battle and duo157.equipment_condition(battle["heroes"][idx]) is not None):
-        envelope["session"]["costs"] = {a: duo157.action_cost(battle, idx, a) for a in duo157.action_ids(battle)}
+        envelope["session"]["costs"] = {a: duo157.action_cost(magic.effective(char,battle,idx), idx, a) for a in duo157.action_ids(battle)}
+    if q:
+        from app.domains.combat.fate201_magic import cost_label
+        envelope["session"]["magicOffer"]={"label":cost_label(q[1],q[3]),"cost":q[4]}
+        if magic.passive(q,battle,q[2]):
+            envelope["session"]["magicOffer"]["passiveAction"]=q[2]
+            envelope["session"].setdefault("costs",{})[q[2]]=q[4]
+        envelope["session"].setdefault("costs",{})["incantation"]=q[4]
+    own=(battle.get("magicReceipts201") or [None,None])[idx]
+    if own:envelope["session"]["magicReceipt201"]=own
     return envelope
 
 async def read(db, char):
@@ -283,7 +293,7 @@ async def invite(db, char, target_id):
     return out
 
 async def command(db, char, sid, round_no, action):
-    from app.domains.combat import coop_mire157, duo157
+    from app.domains.combat import coop_mire157, duo157, fate202_duo_magic as magic
     from app.domains.world import chronicle158
     cid = char.id
     initial = await by_member(db, sid, cid)
@@ -314,20 +324,26 @@ async def command(db, char, sid, round_no, action):
             heroes = [await coop_mire157.reserve(db, p, sid, foe) for p in ids]
             data = {"battle": duo157.initial(foe, heroes, balance159=settings.enable_duo_balance159,
                       **({"seed":sid.int % 12} if foe==leshy.ID else {})), "pending": [None, None]}
+            from app.domains.combat import coop_leshy179
+            key=coop_leshy179.KEY if foe==leshy.ID else coop_mire157.KEY
+            magic.pin(data["battle"], [((members[p].narrative or {}).get(key) or {}).get("weapon") for p in ids])
             row = await update(db, row, "active", data, 1, clock() + ROUND_SECONDS)
     else:
         pending, battle = data["pending"], data["battle"]
         if pending[idx] is not None:
             require(pending[idx] == action, "Действие уже выбрано")
             return await present(db, char, row)
-        require(action in duo157.available(battle, idx), "Действие недоступно")
+        allowed,_=await magic.available(db,char,battle,idx)
+        require(action in allowed, "Действие недоступно")
         pending[idx] = action
         if all(pending[pos] is not None or not duo157.available(battle, pos)
                for pos in range(2)):
-            battle = duo157.turn(battle, pending)
+            battle = await magic.resolve(db,[members[p] for p in ids],battle,pending)
             for event in battle["events"]:
                 if event["type"] == "rescue":
                     actor, target = event["actor"], event["target"]
+                    from app.domains.world import xp203
+                    await xp203.award(db,members[ids[actor]],"rescue","duo:"+row["foe"])
                     await chronicle158.record(db, "rescue", [members[ids[actor]], members[ids[target]]],
                                               f"rescue:{sid}:{current}:{actor}", landmark="rescue")
             data = {"battle": battle, "pending": [None, None]}

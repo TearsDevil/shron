@@ -3,6 +3,7 @@ import { Goods } from "./Artwork";
 import "../styles/expedition-map.css";
 
 export type Region = {
+  routeIndex?:number; storyOnly?:boolean;
   id?:string; name:string; tier:number; enemy:string; lock:string; step?:number; main?:boolean;
   purpose?:string; countNeeded?:number; clueRequired?:boolean; clueFound?:boolean;
   loot?:{code:string;name:string}[]; hints?:string[];

@@ -9,10 +9,11 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 from app.core.config import settings
+from app.main import app
 from app.models.game import Character, Item, ItemCategory
 from tests.test_package5_integration import test_client, _build_signed_init_data
 
-pytestmark=[pytest.mark.asyncio, pytest.mark.skipif(os.getenv("SHRON_OWNER_RESET211A_TEST")!="1", reason="Dedicated isolated owner reset DB with private extension tables required")]
+pytestmark=[pytest.mark.asyncio, pytest.mark.skipif(app.version.startswith("0.9"), reason="Legacy reset permanently disabled in Fate schema"), pytest.mark.skipif(os.getenv("SHRON_OWNER_RESET211A_TEST")!="1", reason="Dedicated isolated owner reset DB with private extension tables required")]
 
 async def login(client,tg, name):
     r=await client.post("/auth/telegram",json={"init_data":_build_signed_init_data(tg,name,settings.bot_token)})
@@ -66,7 +67,7 @@ async def test_owner_reset_auth_atomic_replay_and_isolation(actors,monkeypatch):
     assert (await client.get("/owner-reset/status",headers=peer_h)).status_code==404
     dev=await client.post("/auth/telegram",json={"dev_tg_id":owner})
     assert (await client.get("/owner-reset/status",headers={"Authorization":"Bearer "+dev.json()["access_token"]})).status_code==404
-    assert (await client.get("/owner-reset/status",headers=h)).json()=={"available":True,"eligible":True,"resetCount":0,"repeatEnabled":False}
+    assert (await client.get("/owner-reset/status",headers=h)).json()=={"available":True,"eligible":True}
     prep=(await client.post("/owner-reset/prepare",headers=h,json={})).json()
     body={"token":prep["token"],"confirmationText":prep["confirmationText"]}
     assert (await client.post("/owner-reset/confirm",headers=h,json={**body,"confirmationText":"нет"})).status_code==409

@@ -112,7 +112,8 @@ def book(char, snapshot, seer, altar):
     for code, recipe, slots in patterns(snapshot):
         job, rank, need, bonus = mastery(char, code)
         mats = [snapshot.get_material(k) for k in slots if k]
-        score = sum(m.tier_value for m in mats) + general*q.skill_multiplier + rank-1 + bonus
+        from app.domains.world import curse202, attributes203
+        score = sum(m.tier_value for m in mats) + general*q.skill_multiplier + rank-1 + bonus - curse202.craft_penalty(char) + attributes203.craft_bonus(char)
         cat = snapshot.get_material("bog_amber").tier_value + q.catalyst_rng_shift
         if seer:
             cat += q.seer_trait_catalyst_bonus

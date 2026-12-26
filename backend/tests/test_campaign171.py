@@ -489,3 +489,45 @@ def test_starosta_path_all_rooms():
     field=dict(active,room="izba",mapId=starosta177.REGION)
     for room,target in [("herbalist_4","up4"),("smeltery_3","up3"),("butchery_2","up2"),("cellar_1","stairs")]:
         assert campaign._starosta_goal({"room":room},{},field)["target"]==target
+
+@pytest.mark.parametrize("enabled,eligible,opened,finished,expected",[
+    (True,True,False,True,"Осмотреть нижнюю печать"),
+    (True,True,True,True,"Посетить капище"),
+    (True,False,True,True,None),
+    (False,True,True,True,None),
+    (True,True,False,False,None),
+])
+def test_217_post_ix_known_destination_is_not_a_new_quest_or_debit(monkeypatch,enabled,eligible,opened,finished,expected):
+    rune=campaign.rune193
+    monkeypatch.setattr(rune,"enabled",lambda:True)
+    raw={"leshy179":{"step":"complete","rewarded":True,"guardianVictory":True,
+                      "encounterResolved":True,"runeInquiryRight":True,"ending":"protect"}}
+    s=rune.initial(raw)
+    if finished:
+        rune.finish_fields(s,rune.endings()["custodian"])
+    raw[rune.KEY]=s
+    # Public fields supplied by existing floor194 admission, never an action.
+    book=view(raw,sanctum194={"enabled":enabled,"eligible":eligible,"open":opened})
+    assert book["chapter"]["id"]=="rune"
+    assert book["complete"] is finished
+    if expected:
+        assert book["goal"] is None
+        assert book["destination"]["action"]==expected
+        assert book["destination"]["where"]=="Знахарский чулан"
+        assert book["progress"]["done"]==book["progress"]["total"]
+        assert s["futureKeyCredit"]=={"kind":"personal_verification","quantity":1,"used":False}
+    else:
+        assert "destination" not in book
+
+def test_217_post_ix_destination_inside_does_not_send_player_back_through_open_gate(monkeypatch):
+    rune=campaign.rune193
+    monkeypatch.setattr(rune,"enabled",lambda:True)
+    raw={"leshy179":{"step":"complete","rewarded":True,"guardianVictory":True,
+                      "encounterResolved":True,"runeInquiryRight":True,"ending":"protect"}}
+    s=rune.initial(raw)
+    rune.finish_fields(s,rune.endings()["custodian"])
+    raw[rune.KEY]=s
+    f5={"enabled":True,"eligible":True,"open":True}
+    assert view(raw,room="sanctum_5",sanctum194=f5)["destination"]["action"]=="Осмотреть каменный алтарь"
+    raw["floor194AltarSeen"]=True
+    assert view(raw,room="sanctum_5",sanctum194=f5)["destination"]["action"]=="Капище открыто"

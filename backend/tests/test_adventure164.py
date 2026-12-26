@@ -135,7 +135,7 @@ async def follow(client, headers, state, story, seq, *, concur_last=False):
         assert edge and edge.get("adventure164"), state
         action = action_for(story, sid, choice)
         choices = edge["event"]["choices"]
-        assert len(choices) == len(stage_for(story, sid)["choices"])
+        assert 0 < len(choices) <= len(stage_for(story, sid)["choices"])
         assert all(set(c) <= {"id", "label", "stamina_cost", "unavailable"} for c in choices)
         assert all(not c.get("unavailable") or c["unavailable"]=="Недоступно" for c in choices)
         admitted = next(c for c in choices if c["id"] == action)

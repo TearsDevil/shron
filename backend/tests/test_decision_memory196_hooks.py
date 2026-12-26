@@ -12,7 +12,7 @@ from app.core.config import settings
 from app.domains.world import decision_memory196 as memory
 from . import test_coop156_integration as coop, test_floor172 as floor2, test_floor174 as floor3
 from . import test_floor176 as floor4, test_voices072 as voices
-from .test_package5_integration import test_client
+from .test_package5_integration import test_client, fresh_hut_per_test
 
 pytestmark = pytest.mark.skipif(os.getenv('ENABLE_DECISION_MEMORY196','').lower() != 'true',
                                 reason='Explicit isolated decision-memory SQL required')
@@ -48,7 +48,7 @@ async def test_voice_memory_after_accepted_response(test_client,monkeypatch,seen
     await persisted(test_client[1],rows)
 
 @pytest.mark.asyncio
-async def test_coop_memory_each_member_own_choice_and_consequence(test_client,monkeypatch,seen):
+async def test_coop_memory_each_member_own_choice_and_consequence(test_client,monkeypatch,seen,fresh_hut_per_test):
     monkeypatch.setattr(settings,'enable_coop156',True)
     await coop.test_coop_signed_api(test_client,monkeypatch)
     rows=[(u,p) for u,p in seen if p['scope']=='coop156']

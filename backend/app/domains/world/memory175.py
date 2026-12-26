@@ -37,6 +37,9 @@ def enabled():
 
 
 def eligible(raw):
+    from app.domains.world import progression222
+    if not progression222.chapter_available(raw, REGION, KEY):
+        return False
     from app.domains.world import floor174
     floor=floor174.personal(raw or {})
     return floor174.eligible(raw or {}) and floor["reported"] and floor["clue"] and floor["decision"] in floor174.DECISIONS

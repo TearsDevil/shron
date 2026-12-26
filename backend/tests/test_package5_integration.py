@@ -32,6 +32,38 @@ def _build_signed_init_data(tg_id: int, first_name: str, bot_token: str) -> str:
     params["hash"] = signature
     return urllib.parse.urlencode(params)
 @pytest.fixture()
+def fresh_hut_per_test(monkeypatch):
+    """Use a real native hut allocation, scoped to this test's actors.
+
+    The native auth intentionally shares huts across accounts. In combined QA
+    suites that made a previous warm-hearth fixture leak into a later cold
+    recovery test. Each opted-in test now starts a new native hut and shares
+    it only among its own synthetic characters. No destructive DB cleanup,
+    runtime patch, changed production allocator or altered recovery formula.
+    """
+    from app.domains.hut import service
+    from app.models.game import Hut
+    original = service._allocate_hut_with_lock
+    own = []
+
+    async def isolated(db, max_players):
+        import sqlalchemy as sa
+        for hid in own:
+            found = await db.get(Hut, hid)
+            if found is None:
+                continue
+            count = await db.scalar(sa.select(sa.func.count(Character.id)).where(Character.hut_id == hid))
+            if int(count or 0) < max_players:
+                return found
+        # Native constructor, with no eligible previous hut. Auth still holds
+        # the same transaction advisory lock; only pytest allocation is scoped.
+        found = await original(db, 0)
+        own.append(found.id)
+        return found
+
+    monkeypatch.setattr(service, '_allocate_hut_with_lock', isolated)
+
+@pytest.fixture()
 async def test_client(monkeypatch):
     url = os.getenv("SHRON_TEST_DATABASE_URL")
     if not url:

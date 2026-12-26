@@ -1,0 +1,33 @@
+/* One image, no preload or animation loop. Flag-off uses the established panel. */
+.hearth .first217-conversation[data-borislav219]{padding:9px 10px 10px}
+.hearth .first217-conversation[data-borislav219]::before{display:none}
+.hearth .first217-conversation[data-borislav219] .borislav219-utterance{display:grid;grid-template-columns:clamp(98px,32vw,145px) minmax(0,1fr);align-items:end;gap:8px}
+.hearth .first217-conversation[data-borislav219] .borislav219-utterance .borislav219-portrait{display:block;width:100%;height:auto;max-height:172px;object-fit:contain;object-position:center bottom;pointer-events:none;align-self:start;margin:0;filter:drop-shadow(0 3px 4px #160c08aa)}
+.hearth .first217-conversation[data-borislav219] .borislav219-utterance h2{margin:0 0 5px;text-align:left}
+.hearth .first217-conversation[data-borislav219] .borislav219-utterance p{line-height:1.28;margin:0;overflow-wrap:break-word}
+.hearth .first217-conversation[data-borislav219] .first217-narration{font-size:clamp(12px,3.55vw,14px);line-height:1.22;margin:6px 0}
+.hearth .first217-conversation[data-borislav219] .first217-responses{margin-top:7px}
+.voices072-hero[data-speaker="Борислав"] img[data-borislav-portrait]{height:120%;object-position:center top;bottom:-24%;right:5%;width:73%}
+.mire-dialog:has([data-borislav-portrait]) .mire-dialog-title img{width:clamp(96px,32vw,140px);height:auto;max-height:140px}
+.mire-dialog:has([data-borislav-portrait])::backdrop{background:linear-gradient(#130d0820,#130d0860)}
+[data-borislav-portrait]{animation:borislav219-enter .18s ease-out both}
+@keyframes borislav219-enter{from{opacity:.42}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){[data-borislav-portrait]{animation:none}}
+@media(max-height:650px){
+ .hearth .first217-conversation[data-borislav219] .borislav219-utterance{grid-template-columns:clamp(94px,30vw,118px) minmax(0,1fr);gap:7px}
+ .hearth .first217-conversation[data-borislav219] .borislav219-utterance p{font-size:13px}
+ .hearth .first217-conversation[data-borislav219] .borislav219-utterance h2{font-size:18px}
+ .mire-dialog:has([data-borislav-portrait]) .mire-dialog-title img{width:100px}
+ .voices072-hero[data-speaker="Борислав"] img[data-borislav-portrait]{height:130%;bottom:-35%}
+}
+.mire145-borislav219{display:inline-block;width:clamp(72px,23vw,100px);height:auto;vertical-align:middle;object-fit:contain;filter:drop-shadow(0 3px 4px #160c08aa)}
+/* 224: preserve the portrait, but allow long first-evening speech to continue
+   across the full width beneath it. At the shortest screen the old fixed
+   two-column text caused the life explanation to occupy nearly all the scene. */
+.hearth[data-first-evening224] .first217-conversation .borislav219-utterance p{white-space:pre-line}
+@media(max-width:350px){
+ .hearth[data-first-evening224] .first217-conversation[data-borislav219] .borislav219-utterance{display:flow-root}
+ .hearth[data-first-evening224] .first217-conversation[data-borislav219] .borislav219-utterance .borislav219-portrait{float:left;width:82px;max-height:100px;margin:2px 9px 7px 0;object-fit:contain}
+ .hearth[data-first-evening224] .first217-conversation[data-borislav219] .borislav219-utterance>div{display:block}
+ .hearth[data-first-evening224] .first217-conversation[data-borislav219] .borislav219-utterance h2{margin-bottom:4px}
+}

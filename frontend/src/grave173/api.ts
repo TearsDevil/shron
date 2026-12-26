@@ -9,14 +9,14 @@ import type {Campaign171,Evidence171} from "../ui/objective141";
 import type {StoryVitals094} from "../ui/StoryVitals094";
 
 export type VisualAccessory179d={code:string;name:string;slot:string;condition:number};
-export type GraveChoice173={id:string;label:string;note?:string;enabled?:boolean;cost?:number;warning?:string};
+export type GraveChoice173={id:string;label:string;magicLabel?:string;note?:string;enabled?:boolean;cost?:number;warning?:string};
 export type GraveBattle173={
  heroKit186?:import("../combat061/hero179d").Hero179dKit;hero?:MireBattle["hero"];renderKit?:(DisplayKit118&{visualAccessories?:VisualAccessory179d[]})|null;status?:string;opening:boolean;
  enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip?:string}};
  player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null;rooted?:boolean|number};
  actions:GraveChoice173[];lastEvent?:string;trait169_notice?:string;round?:number;
 };
-export type Grave173={speaker?:string;memory196Enabled?:boolean;
+export type Grave173={magicReceipt201?:{text:string;nativeAction:string;code?:string};speaker?:string;memory196Enabled?:boolean;
  heroAfter186?:import("../combat061/hero179d").Hero179dKit;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;applied?:boolean;note?:string;
  visualAccessories?:VisualAccessory179d[];choices:GraveChoice173[];clues:(Evidence171&{id:string})[];battle?:GraveBattle173|null;
  outcome?:BattleReceipt153|null;lifeOutcome153?:LifeOutcome153;sparks153?:SparksState153;

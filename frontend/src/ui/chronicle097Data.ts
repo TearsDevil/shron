@@ -1,3 +1,4 @@
+import type {RescueIntro224} from "./RescuePrologue224";
 import type {Adventure164Record} from "./Adventure164Chronicle";
 import type {MireChapter145} from "../mire063/api";
 import type {Objective141,Campaign171} from "./objective141";
@@ -7,6 +8,7 @@ export type MarshPoint146={id:string;title:string;body:string};
 type MarshRecord146={id:string;title:string;result:string;followup?:string|null};
 export type ChronicleProjection097={
   memory196Enabled?:boolean;
+  voicesRead217?:{id:string;title:string;choice:string;response:string}[];
   adventure164?:Adventure164Record[];
   mire146?:{points:MarshPoint146[];quests:(MarshRecord146&{done:boolean;place:string})[];records:MarshRecord146[]};
   chapter145?:MireChapter145;
@@ -17,7 +19,7 @@ export type ChronicleProjection097={
   objective:"return"|"travelling"|"ridge_resume"|"mire_resume"|"ridge_report"|"mire_report"|"mire_claim"|
     "recover"|"ridge"|"mire"|"mire_talk"|"mire_legacy"|"forest"|"free";
 };
-type Reader={viewer:string;projection:ChronicleProjection097;finished:string[];last?:string;place?:string; navigation?:Objective141;followGoal?:()=>void;campaign171?:Campaign171;campaignAway171?:boolean};
+type Reader={viewer:string;intro224?:RescueIntro224;projection:ChronicleProjection097;finished:string[];last?:string;place?:string; navigation?:Objective141;followGoal?:()=>void;campaign171?:Campaign171;campaignAway171?:boolean};
 let read:Reader|undefined;
 const listeners=new Set<()=>void>();
 const subscribe=(commit:()=>void)=>{listeners.add(commit);return ()=>{listeners.delete(commit);};};

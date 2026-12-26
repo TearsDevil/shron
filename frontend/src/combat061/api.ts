@@ -1,6 +1,6 @@
 export type Pose="idle"|"warning"|"attack"|"hurt"|"defend"|"defeated";
 export type ActionId="start"|"attack"|"heavy"|"guard"|"dodge"|"tonic"|"retreat"|"use";
-export type Action={id:ActionId;label:string;cost:number;enabled:boolean;reason?:string};
+export type Action={id:ActionId;label:string;cost:number;enabled:boolean;reason?:string;magicLabel?:string};
 export type Gear={code:string;name:string;condition?:number|null;visualVariant189?:string};
 export type Supply={id:string;code:string;name:string;quantity:number;selected:number;effect?:"heal"|"stamina"|"antidote";enabled:boolean;reason?:string};
 export type EnemyArtId="deaf_bellringer"|"gatekeeper"|"bog_wraith"|"mavka"|"pilot_leech"|"pilot_marsh_hunter";
@@ -11,6 +11,7 @@ export type TurnEvent={
  target:"player"|"enemy"|"item";amount?:number;before?:number;after?:number;code?:string;slot?:string;source?:string;
 };
 export type Battle={
+ magicReceipt201?:{text:string;nativeAction:string;code?:string};
  heroKit186?:import("./hero179d").Hero179dKit;
  renderKit?:Pick<NonNullable<Battle["loadout"]>,"weapon"|"shield"|"armor">|null;
  trait169_notice?:string;turnEvents?:TurnEvent[];commandApplied?:boolean;hero?:{model:"male"|"female";preset?:string};
@@ -62,7 +63,7 @@ export async function pilotSession(signal:AbortSignal){
    id=1000000000+crypto.getRandomValues(new Uint32Array(1))[0]%1000000000;
    localStorage.setItem(idKey,String(id));
  }
- const result=await request<{access_token:string}>("/auth/telegram",signal,undefined,{dev_tg_id:id,dev_name:"Ратибор (арена)"});
+ const result=await request<{access_token:string}>("/auth/telegram",signal,undefined,{dev_tg_id:id,dev_name:"Ратибор (арена)",campaign_protocol:228});
  if(!result.access_token)throw new Error("Нет тестовой сессии.");
  return result.access_token;
 }

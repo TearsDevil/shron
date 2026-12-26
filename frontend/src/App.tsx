@@ -4,12 +4,14 @@ import { NightGate, LinkStatus } from "./ui/NightGate";
 import {GameNotice} from "./ui/GameUi096";
 import {readable} from "./ui/Artwork";
 import {openBestiary} from "./ui/bestiary084Link";
-import React, { lazy, Suspense, useEffect } from "react";
+import React, { lazy, Suspense, useEffect,useRef } from "react";
 import { useGameStore } from "./store/useGameStore";
 import { ScoutTravel081 } from "./ui/Travel081";
 import { MobileShell030 } from "./ui/MobileShell030";
 const modals=()=>import("./ui/Modals");
 import {loadBag148} from "./ui/loadBag148";
+const Tale201=lazy(()=>import("./fate201/Tale201"));
+const Character201=lazy(()=>import("./fate201/Character201"));
 const BagModal=lazy(()=>loadBag148().then(m=>({default:m.BagModal})));
 const ChestModal=lazy(()=>modals().then(m=>({default:m.ChestModal})));
 const ChronicleBookModal=lazy(()=>import("./ui/Chronicle").then(m=>({default:m.ChronicleBookModal})));
@@ -31,6 +33,11 @@ class ModalAssetBoundary extends React.Component<{children:React.ReactNode},{fai
   render(){return this.state.failed?null:this.props.children;}
 }
 export const App: React.FC = () => {
+  const fate201Enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true);
+  const fate201Saved=useGameStore(s=>s.snapshot?.me.fate201_tale_saved===true);
+  const fate201Active=useGameStore(s=>s.snapshot?.me.fate201_tale_active===true);
+  const fate201Viewer=useGameStore(s=>s.snapshot?.me.id);
+  const resumed201=useRef<string>();
   const hasSnapshot = useGameStore((s) => !!s.snapshot);
   const scouting = useGameStore((s) => s.snapshot?.me.status==="EXPEDITION"&&s.snapshot.me.onboarding_step===1);
   const isLoading = useGameStore((s) => s.isLoading);
@@ -54,9 +61,15 @@ export const App: React.FC = () => {
     window.addEventListener("shron:open-bestiary-084",reveal);
     return()=>window.removeEventListener("shron:open-bestiary-084",reveal);
   },[]);
+  useEffect(()=>{
+    if(fate201Viewer&&fate201Enabled&&fate201Active&&!scouting&&resumed201.current!==fate201Viewer){
+      resumed201.current=fate201Viewer;
+      if(activeModal==="NONE")setActiveModal("TALE201");
+    }
+  },[fate201Viewer,fate201Enabled,fate201Active,scouting,activeModal,setActiveModal]);
   if (isLoading || error || !hasSnapshot) return <NightGate error={error} retry={initGame}/>;
   return (
-    <div className="tma-shell">
+    <div className="tma-shell" data-ui218-art={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
       {scouting?<ScoutTravel081/>:<MobileShell030 />}
       <LinkStatus/>
       <ModalAssetBoundary><CoopHost156 /><DuoHost157 /></ModalAssetBoundary>
@@ -66,6 +79,8 @@ export const App: React.FC = () => {
       {!scouting && activeModal === "MAP" && <MapModal />}
       {!scouting && activeModal === "WORKBENCH" && <WorkbenchModal />}
       {!scouting && activeModal === "BAG" && <BagModal />}
+      {!scouting && fate201Enabled && activeModal === "CHARACTER201" && <Character201 />}
+      {!scouting && (fate201Enabled||fate201Saved) && activeModal === "TALE201" && <Tale201 />}
       {!scouting && activeModal === "CHEST" && <ChestModal />}
       {!scouting && activeModal === "CHRONICLE" && <ChronicleBookModal />}
       {!scouting && activeModal === "COMMUNITY_CHRONICLE" && <ChronicleBook158 key={activeModal}/>}

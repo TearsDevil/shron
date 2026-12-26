@@ -132,12 +132,12 @@ async def unlock(db,char,house,room,method,expected,debit_confirm=None):
     decision_id, label, outcome, effects = method, "", "", []
     if method=="shared":
         label="Внести ключ из общего ларя"
-        outcome="Ты вложил общий ключ в печать. Камень сдвинулся, проход открыт."
+        outcome="Общий ключ вложен в печать. Камень сдвинулся, проход открыт."
         effects=[dict(label="Общий ларь · Рунный ключ",text="−1")]
         house.shared_storage={**(house.shared_storage or {}),"rune_key":stock-1}
     elif method=="credit":
         label="Приложить свидетельство"
-        outcome="По оттиску из Разлома ты сверил отметку у печати. Проход открыт; свидетельство зачтено."
+        outcome="Отметка у печати сверена по оттиску из Разлома. Проход открыт; свидетельство зачтено."
         effects=[dict(label="Свидетельство из Разлома",text="Зачтено")]
         raw=char.narrative or {}; prior=rune193.saved(raw)
         char.narrative={**raw,rune193.KEY:{**prior,"futureKeyCredit":{**prior["futureKeyCredit"],"used":True}}}
@@ -145,7 +145,7 @@ async def unlock(db,char,house,room,method,expected,debit_confirm=None):
         key=next(k for k in keys if str(k.id)==method)
         decision_id="personal_"+key.category.value.lower()
         label="Внести свой Рунный ключ ("+("сюжетный" if key.category==ItemCategory.QUEST else "обычный")+")"
-        outcome="Ты вложил свой ключ в печать. Камень сдвинулся, проход открыт."
+        outcome="Твой ключ вложен в печать. Камень сдвинулся, проход открыт."
         effects=[dict(label="Рунный ключ",text="−1")]
         if key.quantity==1:await db.delete(key)
         else:key.quantity-=1

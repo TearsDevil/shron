@@ -1,3 +1,7 @@
+import {roadVitals227} from "./vitals227";
+import {roadAmbient227,homeAmbient227} from "../audio/context227";
+import {roomWalkDuration227} from "../combat061/elderWalk227";
+import {RECOVERY_REFRESH223,admitsClock223,advanceClock223,currentRequest223,projectionClock223,requestStamp223,type ProjectionClock223,type SelfVitals223} from "../store/snapshot223";
 import {SanctumPanel194,type SanctumState194,type SanctumPanelMode194} from "./Sanctum194";
 import {HerbalistPanel176,type HerbalistState176,type FloorPanel176,type FloorStationId176} from "./Herbalist176";
 import {SmelteryPanel174,type SmelteryState174,type FloorPanel174,type FloorStationId174} from "./Smeltery174";
@@ -12,9 +16,10 @@ import {SparksHud} from "../sparks153/SparksHud";
 import {publishSparks153} from "../sparks153/projection";
 import type {SparksState153} from "../sparks153/model";
 import {exchange143,fighting143,type Exchange143} from "../combat061/firstSkirmishModel143";
-import {compactDialogue142,readGuide142,writeGuide142} from "./firstSteps142";
+import {readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
 import {Goal141} from "./Goal141";
+import {NavigationArt217} from "./NavigationArt217";
 import {requestCampaign171} from "./campaignIntent171";
 import {RecipeGoal160} from "./RecipeTracking160";
 import {publishAdmission160,useTrackingProgress160} from "../workshop160/tracking";
@@ -23,7 +28,7 @@ import {confirmedDeparture137,confirmsDeparture137,isDeparture137,markTravel137}
 import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {WorldBadge130} from "../world130/WorldBadge130";
 import {useWorld130} from "../world130/useWorld130";
-import {residentWeather130,type Conditions130} from "../world130/conditions";
+import {residentWeather130,partLabel130,type Conditions130} from "../world130/conditions";
 import {remark} from "../narrative129/engine";
 import {excursionMoment} from "../narrative129/context";
 import {TravelIcon} from "./TrailIcon095";
@@ -32,19 +37,26 @@ import {GameButton} from "./GameUi096";
 import {publishChronicle097,requestRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import {openWatch093,openEquipment093,openNeeds170} from "./modalIntent128";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
-import {RecentJourneyStage148,edgeLand} from "./Travel081";
+import {RecentJourneyStage148,JourneyStage,edgeLand} from "./Travel081";
+import {roomArt217Enabled} from "../game/sceneArt217";
 import {warmBag148} from "./loadBag148";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
 import {validAdventureArt165} from "./AdventureArt165";
-import {JourneyReading153,longJourneyText153} from "./JourneyReading153";
-import {HeroCreation,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
+import {JourneyReading153} from "./JourneyReading153";
+import {HeroCreation,clearHeroDraft224,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
+import {RescuePrologue224,HearthBeat225,PRIVATE_PROLOGUE225,type HearthKind225,type RescueIntro224} from "./RescuePrologue224";
 import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
+import {borislavArt219,BorislavPortrait219} from "./BorislavPortrait219";
+import {prologueEmotion219} from "./borislav219Model";
+import {FirstWorkbenchWindow220,type CraftProjection224} from "./FirstWorkbenchLesson220";
+import {rememberWorkbenchLesson220} from "../workshop160/presentation220";
 import {Talk} from "./Talk";
 import {MireConversation,mireOutcomes,type Mire} from "./MireQuest";
 import {MireClueIcon,mireEncounterArt} from "./MireArt";
 import {BedRestModal,type BedRestState} from "./BedRestModal";
 import {ExpeditionReturnModal,type ReturnSummary} from "./ExpeditionReturnModal";
-import { gearNeed, recommendedRegion, routeRequirements141, type Region } from "./ExpeditionMap";
+import { gearNeed, routeRequirements141, type Region } from "./ExpeditionMap";
+import {regularMapDiscovered220,trailMapDiscovered220} from "./worldDiscovery220";
 import { createPortal } from "react-dom";
 import type { MapAction,MapDestination } from "./LivingWorldMap078";
 import {knownJourneyStops163,routeArt163,type JourneyMap163} from "./journeyMap163";
@@ -58,6 +70,7 @@ import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
+import "../fate201/nav201.css";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
 
@@ -106,11 +119,13 @@ class FloorStationBoundary172 extends React.Component<{children:React.ReactNode;
  </div></div>:this.props.children;}
 }
 
-type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[]};
+type Roads={home:{title:string;text:string;choices:{id:string;label:string}[]}[];hints:string[];finished:string[];last?:string;completed:number;formats:{name:string;steps:number;camp:boolean}[];regions:Region[];knownTrails?:string[]|null};
 type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;task:string;
   practice132?:{id:string;name:string;topic:string;text:string}[];
   scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
+  serverTime?:number; selfVitals?:SelfVitals223;
+  heroMax217?:{hp:number;energy:number};
   sparks153?:SparksState153;
   travelKit182?:import("../combat061/hero179d").Hero179dKit;
   world130?:Conditions130;
@@ -133,8 +148,8 @@ type Story = {
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
   action?:string; target?:string; label?:string; trust:number;
-  presets?:HeroPreset[];
-  guide142?:boolean; opening142?:boolean; dialogueId142?:string;
+  presets?:HeroPreset[]; intro224Seen?:boolean;intro224?:RescueIntro224;craft224?:CraftProjection224;firstEvening224?:boolean;initialRoute224?:boolean;personalStove224?:string;
+  guide142?:boolean; opening142?:boolean; dialogueId142?:string; nightPhase217?:"night"|"dawn"; voicesRead217?:{id:string;title:string;choice:string;response:string}[];
   dialogue?:{speaker:string; narration?:string; text:string; choices:{id:string;label:string}[]};
   journal:{label?:string;title?:string}[]; items:Record<string,number>;
 };
@@ -147,6 +162,7 @@ export function MobileShell030() {
   const duoBusy161=useCoop157(s=>isCoopOpen157(s.session)||s.visible);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
+  const [saved224,setSaved224]=useState<number>();
   const floor172=state?.butchery172;
   const floor176=state?.herbalist176;
   const floor194=state?.sanctum194;
@@ -190,8 +206,13 @@ export function MobileShell030() {
   const [skirmishExchange143,recordExchange143]=useState<Exchange143>();
   const [dismissedDuel143,dismissDuel143]=useState<number>();
   const firstSteps=Boolean(state?.guide142&&!state.done);
+  const [hearthBeat225,setHearthBeat225]=useState<HearthKind225>();
+  const openingIntro224=!!state?.presets?.length&&!!state.intro224?.pages.length&&!state.intro224Seen;
+  useEffect(()=>{if(state&&!state.presets?.length)clearHeroDraft224(player.id)},[state?.presets,player.id]);
   const [guideOff,setGuideOff]=useState(()=>readGuide142(player.id));
   const [kitView,setKitView]=useState<"bag"|"gear">();
+  const [firstBenchLesson220,setFirstBenchLesson220]=useState<string>();
+  useEffect(()=>{if(state?.flags.includes("first_weapon_crafted")){rememberWorkbenchLesson220(player.id);setFirstBenchLesson220(undefined)}},[player.id,state?.flags]);
   const firstRoad=firstSteps&&state?.action==="depart"&&!state.edge;
   const opening=!!state?.opening142;
   const concise=firstSteps&&guideOff
@@ -228,7 +249,12 @@ export function MobileShell030() {
   function interactStory(){
     if(opening)void command("approach_stove142");
     else if(firstRoad&&!guideOff)openWorldMap("overgrown_edge");
-    else void command(concise?.id??state?.action);
+    else {
+      const action=concise?.id??state?.action;
+      if(state?.firstEvening224&&action==="first_weapon_equipped"){setKitView("gear");return;}
+      if(!state?.done&&(action==="first_weapon_crafted"||action==="skip_bench_inspection142")){setFirstBenchLesson220(action);return;}
+      void command(action);
+    }
   }
   const sceneRoot=useRef<HTMLElement>(null);
   const latestFollowGoal=useRef<()=>void>(()=>{});
@@ -236,8 +262,8 @@ export function MobileShell030() {
   const foreground=useForeground136();
   useEffect(()=>{
     if(state&&(state.chronicleBook||state.campaign171)){
-      publishChronicle097({viewer:player.id,projection:state.chronicleBook??{chapters:[],objective:"free"},finished:state.roads?.finished??[],
-        campaign171:state.campaign171,campaignAway171:!!state.edge||(!!state.shrineStory?.mustResume||!!state.leshyStory?.mustResume||!!state.runeStory?.mustResume),last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
+      publishChronicle097({viewer:player.id,projection:state.chronicleBook??{chapters:[],objective:"free",voicesRead217:state.voicesRead217},finished:state.roads?.finished??[],
+        intro224:state.intro224Seen?state.intro224:undefined,campaign171:state.campaign171,campaignAway171:!!state.edge||(!!state.shrineStory?.mustResume||!!state.leshyStory?.mustResume||!!state.runeStory?.mustResume),last:state.roads?.last,place:state.edge?.title,navigation:goal,followGoal:()=>latestFollowGoal.current()});
     }else publishChronicle097(undefined);
     return ()=>publishChronicle097(undefined);
   },[player.id,state,guideOff]);
@@ -249,6 +275,7 @@ export function MobileShell030() {
   const returnFromKit=useRef(false);
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
   function openWorldMap(target?:string,readOnlyJourney=false){
+    store().clearToast();
     if(spirit153){window.dispatchEvent(new Event("sparks153-open"));return;}
     journeyMapOrigin.current=readOnlyJourney?document.querySelector<HTMLElement>('.travel094 button[aria-label="Карта текущего пути"]'):null;
     selectWorld(target);setReadOnlyJourneyMap(readOnlyJourney);
@@ -286,10 +313,11 @@ export function MobileShell030() {
   const heardWeather=useRef(new Set<string>());
   const [travelQuip,setTravelQuip]=useState<{revision:number;line:string}>();
   function openResident(id:Resident124Id, allowQuip=true){
+    store().clearToast();
     const row=state?.residents124?.find(x=>x.id===id);
-    const pool=({elder:"borislav",savvana:"savvana",velta:"velta"} as const)[id];
+    const pool=id==="eremey227"||id==="demyan227"?undefined:({elder:"borislav",savvana:"savvana",velta:"velta"} as const)[id];
     let aside:string|undefined;
-    if(allowQuip&&row?.scene.status==="completed"&&!row.marker&&!state?.recover){
+    if(allowQuip&&pool&&id!=="eremey227"&&id!=="demyan227"&&row?.scene.status==="completed"&&!row.marker&&!state?.recover){
       if(conditions){
         const key=player.id+":"+id+":"+conditions.part+":"+conditions.weather;
         if(!heardWeather.current.has(key)){
@@ -348,6 +376,7 @@ export function MobileShell030() {
   },[state?.revision,state?.edge,player.id,player.max_stamina]);
   const gate=useRef(false);
   const seq=useRef(0);
+  const storyClock223=useRef<ProjectionClock223>();
   const motion=useRef<Animation>();
   const channel=useRef<BroadcastChannel>();
   const pending=useRef(false);
@@ -359,11 +388,10 @@ export function MobileShell030() {
     if(!isForeground136())return;
     sideRead.current?.abort();
     const controller=sideRead.current=new AbortController();
-    const before=store().snapshot;
     const timeout=window.setTimeout(()=>controller.abort(),2500);
     void gameApi.getSnapshot(token,controller.signal).then(snapshot=>{
-      if(!controller.signal.aborted && ticket===seq.current && before===store().snapshot)
-        useGameStore.setState({snapshot});
+      if(!controller.signal.aborted && ticket===seq.current)
+        useGameStore.getState().publishSnapshot223(snapshot);
     }).catch(()=>{/* The movement was committed; keep the last authoritative hut snapshot. */}).finally(()=>{
       clearTimeout(timeout);
       if(sideRead.current===controller)sideRead.current=undefined;
@@ -375,7 +403,16 @@ export function MobileShell030() {
       rememberAdvice161(player.id,"road-return:"+summary.revision);
     }
   }
-  const apply=(s:Story)=>{publishSparks153(s.sparks153);set(old=>old && old.revision>s.revision?old:s);};
+  const acceptsStory223=(s:Story)=>currentRequest223(requestStamp223(s),store().token)&&
+    admitsClock223(storyClock223.current,projectionClock223(s,requestStamp223(s)));
+  const apply=(s:Story)=>{
+    if(!acceptsStory223(s))return false;
+    storyClock223.current=advanceClock223(storyClock223.current,projectionClock223(s,requestStamp223(s)));
+    if(s.selfVitals)store().publishVitals223(s);
+    else publishSparks153(s.sparks153,s);
+    set(s);
+    return true;
+  };
   async function sync(){
     if(!isForeground136())return;
     if(gate.current){pending.current=true;return}
@@ -386,19 +423,19 @@ export function MobileShell030() {
     const ticket=++seq.current;
     try {
       const latest=await request<Story>("/v030/snapshot",token,undefined,controller.signal);
-      if(ticket!==seq.current)return;
+      if(ticket!==seq.current||controller.signal.aborted||!apply(latest))return;
       rememberAutoReturn161(latest,lastState.current);
-      apply(latest); fail("");
+      fail("");
       if(latest.edge){
         store().setActiveModal("NONE");closeWorldMap();
       }
-      if(latest.done && !latest.edge){
-        const before=store().snapshot;
+      if(!latest.edge&&(latest.done||latest.firstEvening224&&!latest.presets?.length)){
+        // A resumed/new tutorial uses the same authoritative bag and actual
+        // appearance as the cabin. This is one lifecycle/broadcast read, not
+        // a timer or a client-side reconstruction of items.
         const snapshot=await gameApi.getSnapshot(token,controller.signal);
-        if(ticket===seq.current && before===store().snapshot){
-          useGameStore.setState({snapshot});
+        if(ticket===seq.current&&!controller.signal.aborted&&store().publishSnapshot223(snapshot)&&latest.done)
           readyAdviceAtHome161(snapshot.me);
-        }
       }
     } catch {
       if(ticket===seq.current&&isForeground136())fail("Связь прервалась. Сверить прогресс?")
@@ -408,6 +445,7 @@ export function MobileShell030() {
     }
   }
   useEffect(()=>{
+    storyClock223.current=undefined;lastState.current=undefined;
     void sync();
     const wake=()=>{
       if(isForeground136())void sync();
@@ -450,6 +488,7 @@ export function MobileShell030() {
   },[foreground,state?.recover,state?.revision,state?.edge]);
   async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string,floorDebitConfirm?:string){
     if(!state || !action || gate.current)return;
+    store().clearToast();
     if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
     gate.current=true;
     syncRead.current?.abort();syncRead.current=undefined;
@@ -465,7 +504,8 @@ export function MobileShell030() {
         entering?()=>markTravel137("headers"):undefined);
       const next=entering?await confirmedDeparture137(post,
         signal=>request<Story>("/v030/snapshot",token,undefined,signal),state.revision,isForeground136):await post;
-      if(ticket!==seq.current || next.revision<state.revision)return;
+      if(ticket!==seq.current)return;
+      if(next.revision<state.revision||!acceptsStory223(next)){pending.current=true;return;}
       if(entering&&confirmsDeparture137(next,state.revision)){
         if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
         markTravel137("authority");
@@ -477,6 +517,7 @@ export function MobileShell030() {
         return;
       }
       if(next.revision===state.revision+1){
+        if(next.firstEvening224)setSaved224(next.revision);
         if(action==="strike"&&state.edge&&next.edge&&fighting143(state.done,state.stage,state.edge))
           recordExchange143(exchange143(state.edge,next.edge,next.revision));
         else if(action==="retreat"&&state.edge&&next.edge?.shishigaOutcome143==="retreat"&&fighting143(state.done,state.stage,state.edge))
@@ -508,7 +549,7 @@ export function MobileShell030() {
       const path=next.route;
       if(path && path.length>1){
         const length=path.reduce((n,[x,y],i)=>i?n+Math.hypot(x-path[i-1][0],y-path[i-1][1]):0,0);
-        const duration=Math.ceil(length*3.5);
+        const duration=roomWalkDuration227(length,player.appearance?.preset);
         if(length>1 && isForeground136()){
           const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
           if(hero.current&&!reduce){
@@ -526,6 +567,7 @@ export function MobileShell030() {
         }
       }
       if(ticket!==seq.current)return;
+      if(!acceptsStory223(next)){pending.current=true;return;}
       const line=state.done&&next.done&&next.revision===state.revision+1
         ?remark(player.id,"road:"+next.revision,excursionMoment({action,old:state.edge,next:next.edge,
           returned:next.returnSummary,revision:next.revision,maxEnergy:player.max_stamina})):undefined;
@@ -533,11 +575,23 @@ export function MobileShell030() {
       flushSync(()=>{
         setTravelQuip(line?{revision:next.revision,line}:undefined);
         walk(false);apply(next);if(next.edge || next.room!=="izba")closeWorldMap();
+        if(PRIVATE_PROLOGUE225&&state.firstEvening224&&!state.done&&next.revision===state.revision+1){
+          const burning=next.personalStove224?.toLowerCase()==="burning";
+          if(action==="stove_inspected")setHearthBeat225(burning?"burning":"embers");
+          if(action==="stove_lit"&&burning)setHearthBeat225(state.personalStove224?.toLowerCase()==="burning"?"burning":"lit");
+        }
       });
       motion.current?.cancel();motion.current=undefined;
       if(state.edge && !next.edge && next.receipt && !(next.returnSummary && next.returnSummary.revision>state.revision)){
-        const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
-        store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. добычи":"Вернулся без добычи");
+        if(!state.done){
+          // Tutorial key is a distinct quest fact, not a row in edge.bag.
+          // Render the server's committed home receipt, including legal key
+          // transfer, instead of incorrectly inferring a result from stacks.
+          store().showToast(next.receipt);
+        }else{
+          const amount=state.edge.area && next.lastUnits!=null?next.lastUnits:Object.values(state.edge.bag).reduce((sum,item)=>sum+item.qty,0);
+          store().showToast(next.recover?"Ранение · потеряна часть сырья. Отдых 2 мин.":amount?"В сумке · "+amount+" ед. находок":"Возвращение в избу");
+        }
       }
       if(action==="floor176:restore"&&next.revision===state.revision+1&&next.herbalist176?.fired){setHerbalistEffect176(v=>v+1);cue("item-repair");}
       if(action==="floor176:treat"&&next.revision===state.revision+1)cue("combat-heal");
@@ -577,18 +631,14 @@ export function MobileShell030() {
           // Re-read once after the physical approach rather than guess it or
           // poll; only then can the confirmed unlock control become active.
           if(action==="floor172:mark"||action==="floor174:inspect"||action.startsWith("floor174:station:")||action==="floor176:inspect"||action.startsWith("floor176:station:")||action==="floor194:inspect")pending.current=true;
-          else if((action==="bed_open"||action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
+          else if((!next.selfVitals||action==="bed_open"||action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
           return;
         }
-        const before=store().snapshot;
         const flight=gameApi.getSnapshot(token,controller.signal);
         if(state.edge) returning.current={revision:next.revision,result:flight};
         const snapshot=await flight;
         if(ticket!==seq.current)return;
-        if(before===store().snapshot){
-          useGameStore.setState({snapshot});
-          readyAdviceAtHome161(snapshot.me);
-        }
+        if(store().publishSnapshot223(snapshot))readyAdviceAtHome161(snapshot.me);
         if(state.edge) returnReadAt.current=next.revision;
         if(next.arrived==="bed"){
           const me=snapshot.me;
@@ -602,6 +652,19 @@ export function MobileShell030() {
             :snapshot.me.hp>=snapshot.me.max_hp && snapshot.me.stamina>=snapshot.me.max_stamina
               ?"Здоровье и силы уже полные.":"Нужно ещё немного времени.");
         }
+      }else if(next.firstEvening224&&!next.edge&&next.revision>state.revision&&(
+        // Creation changes preset/gender/skills; return and tutorial supplies
+        // change actual inventory; craft/equip must hydrate the shared rig.
+        // Only confirmed material changes or these specific transitions
+        // warrant a full read. Dialogue and ordinary movement stay cheap.
+        !!state.presets?.length&&!next.presets?.length||!!state.edge||
+        ["first_weapon_crafted","skip_bench_inspection142","first_weapon_equipped",
+          "tinder_collected","firewood_collected","stove_lit","cellar_key_found",
+          "hatch_unlocked","loot_deposited_to_chest"].includes(action))){
+        if(isForeground136()){
+          const snapshot=await gameApi.getSnapshot(token,controller.signal);
+          if(ticket===seq.current&&!controller.signal.aborted)store().publishSnapshot223(snapshot);
+        }else pending.current=true;
       }
     }catch(e){
       if(ticket===seq.current){
@@ -659,19 +722,18 @@ export function MobileShell030() {
     }
   },[panel]);
   useEffect(()=>{
-    const trip=state?.edge, night=phase==="NIGHT";
+    if(openingIntro224)return; // The prologue controls only the existing mixer while it is mounted.
+    const trip=state?.edge, night=conditions?conditions.part==="night":phase==="NIGHT";
     const danger=trip?.scene==="ancient_sanctum" || trip?.title==="Разлом под корнями";
-    const place:Record<string,string>={"Чернолесье":"forest","Гнилая топь":"pond","Заброшенный погост":"nav-forest",
-      "Мёртвая деревня":"rain","Каменная межа":"mine","Затопленная мельница":"mill",
-      "Капище расколотого Идола":"nav-presence","Разлом под корнями":"nav-dungeon"};
     if(panel==="CHRONICLE"||panel==="COMMUNITY_CHRONICLE")scene("12-chronicle","tavern");
     else if(panel==="WORKBENCH"||floorStation174)scene("01-yav","forge");
-    else if(trip?.enemy || (state?.stage===8&&!state.done))scene("06-combat","night");
-    else if(trip)scene(danger?"05-nav":trip.event?"12-chronicle":"01-yav",place[trip.title||""]||"forest");
-    else if(panel==="COMMUNITY"&&night)scene("06-combat","night");
-    else if(!state?.done)scene("09-prologue",state?.flags.includes("stove_lit")?"campfire":"rain");
-    else scene(night?"05-nav":"01-yav",(state.room==="smeltery_3"&&floor174?.restored||state.room==="herbalist_4"&&floor176?.restored)?"campfire":state.room!=="izba"?"mine":house.hearth?.seconds?"campfire":night?"night":"village");
-  },[state,panel,house.hearth?.state,phase,floorStation174,floor174?.restored,floor176?.restored]);
+    else if(trip?.enemy)scene("06-combat",roadAmbient227(trip.regionId,trip.title,conditions));
+    else if(state?.stage===8&&!state.done&&state.nightPhase217!=="dawn")scene("06-combat","night");
+    else if(trip)scene(danger?"05-nav":trip.event?"12-chronicle":"01-yav",roadAmbient227(trip.regionId,trip.title,conditions));
+    else if(panel==="COMMUNITY"&&phase==="NIGHT")scene("06-combat","night");
+    else if(!state?.done)scene("09-prologue",state?.personalStove224?.toLowerCase()==="burning"||state?.flags.includes("stove_lit")?"campfire":"rain");
+    else scene(night?"05-nav":"01-yav",homeAmbient227(state.room,house.hearth?.state,night,conditions?.weather,!!floor174?.restored,!!floor176?.restored));
+  },[state,panel,house.hearth?.state,phase,floorStation174,floor174?.restored,floor176?.restored,openingIntro224,conditions?.part,conditions?.weather]);
   const forceRune193=!!state?.runeStory?.mustResume&&runeScreen!=="returned";
   const openRune193=forceRune193||runeScreen==="open";
   useEffect(()=>{
@@ -809,6 +871,18 @@ export function MobileShell030() {
     return()=>{controller.abort();window.removeEventListener("online",update);};
   },[foreground,token,huntCanRead,huntRegion]);
   const activeHunt= huntCanRead ? huntRegion??(huntState?.status!=="idle"?huntState?.region:undefined) : undefined;
+  const recoveringHome223=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!openLeshy179&&!openRune193&&!activeHunt&&!duoBusy161&&!spirit153&&!player.fate201_tale_active&&
+    (player.hp<player.max_hp||player.stamina<player.max_stamina);
+  useEffect(()=>{
+    if(!foreground||!recoveringHome223)return;
+    // Interval is intentionally coarse and never mutates or retries a command.
+    // The existing foreground/online sync covers immediate wake and recovery.
+    const timer=window.setInterval(()=>{
+      if(isForeground136()&&navigator.onLine&&!gate.current&&!syncRead.current&&!sideRead.current)
+        void store().refreshSnapshot223();
+    },RECOVERY_REFRESH223);
+    return()=>window.clearInterval(timer);
+  },[foreground,recoveringHome223,token,player.id]);
   const adviceAtHome161=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!openLeshy179&&!activeHunt&&!duoBusy161&&!spirit153;
   // Normally the existing return sync marks this ready. If its result was superseded,
   // perform one read-only sync once the actual shelter view is active; never open a modal outside it.
@@ -819,19 +893,16 @@ export function MobileShell030() {
     // Give the existing return sync first opportunity; normally it completes before this one-shot fallback.
     const delay=window.setTimeout(()=>{
       if(syncRead.current||controller.signal.aborted)return;
-      const before=store().snapshot;
       timeout=window.setTimeout(()=>controller.abort(),5000);
       void gameApi.getSnapshot(token,controller.signal).then(snapshot=>{
-        if(!controller.signal.aborted&&before===store().snapshot&&snapshot.me.id===player.id){
-          useGameStore.setState({snapshot});readyAdviceAtHome161(snapshot.me);
-        }
+        if(!controller.signal.aborted&&snapshot.me.id===player.id&&store().publishSnapshot223(snapshot))readyAdviceAtHome161(snapshot.me);
       }).catch(()=>{/* Remain silent until a normal return/reconnect refresh. */}).finally(()=>clearTimeout(timeout));
     },500);
     return()=>{clearTimeout(delay);clearTimeout(timeout);controller.abort();};
   },[postBattle161?.key,postBattle161?.homeReady,adviceAtHome161,foreground,busy,token,player.id]);
   const homeTip161=postBattle161?.homeReady&&adviceAtHome161&&player.in_home===true&&!player.on_road?homeAdvice161(player.inventory):undefined;
   const showHomeTip161=homeTip161&&postBattle161;
-  function closeReturn163(){markReturn163(player.id,returned?.decisionResult163?.id);showReturned(undefined);}
+  function closeReturn163(){store().clearToast();markReturn163(player.id,returned?.decisionResult163?.id);showReturned(undefined);}
   function followHomeTip161(){
     if(!postBattle161||!homeTip161||!adviceAtHome161||busy||walking||player.status!=="IDLE")return;
     const live=store().snapshot?.me;
@@ -846,8 +917,8 @@ export function MobileShell030() {
   useEffect(()=>{
     const atHome=!!state?.done&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!openLeshy179&&!activeHunt&&!spirit153;
     publishAdmission160({owner:player.id,
-      roads:atHome?(state?.roads?.regions??[]).filter(r=>!r.lock).flatMap(r=>r.id??world093Routes[r.name]?.id??[]):[],
-      trails:atHome?areas.filter(([id],index)=>index<house.season_chapter||id==="rotting_marsh"&&house.short_mire_174||id==="burnt_graveyard"&&house.short_graveyard_176).map(([id])=>id):[],
+      roads:atHome?(state?.roads?.regions??[]).filter(r=>regularMapDiscovered220(r.lock,false)).flatMap(r=>r.id??world093Routes[r.name]?.id??[]):[],
+      trails:atHome?areas.filter(([id],index)=>(!state?.roads?.knownTrails||state.roads.knownTrails.includes(id)||(id==="rotting_marsh"&&house.short_mire_174)||(id==="burnt_graveyard"&&house.short_graveyard_176))&&trailMapDiscovered220(index,house.season_chapter,id,!!house.short_mire_174,!!house.short_graveyard_176)).map(([id])=>id):[],
       foes:atHome?(huntState?.enemies??[]).filter(f=>huntState?.regions[f.region]):[],
       completed:atHome?(state?.roads?.completed??0):0});
   },[player.id,state?.done,state?.edge,state?.roads,openRidge,openMire,openGrave173,openMemory175,openStarosta177,openShrine178,openLeshy179,activeHunt,spirit153,house.season_chapter,house.short_mire_174,house.short_graveyard_176,huntState]);
@@ -994,12 +1065,11 @@ export function MobileShell030() {
     if(pendingReturn&&pendingReturn.revision===revision)await pendingReturn.result.catch(()=>undefined);
     if(revision===undefined||returnReadAt.current!==revision){
       // E.g. an old persisted receipt opened in a later session.
-      const before=store().snapshot;
       const controller=new AbortController();
       const timeout=window.setTimeout(()=>controller.abort(),5000);
       try{
         const fresh=await gameApi.getSnapshot(token,controller.signal);
-        if(before===store().snapshot)useGameStore.setState({snapshot:fresh});
+        store().publishSnapshot223(fresh);
       }catch{
         store().showToast("Не удалось обновить сумку. Проверьте связь и попробуйте ещё раз.");
         return;
@@ -1022,25 +1092,27 @@ export function MobileShell030() {
   const destinations:MapDestination[]=[];
   if(worldMapOpen&&firstRoad){
     const trail=world093Trails.overgrown_edge;
-    destinations.push({id:trail.id,title:"Заросшая опушка",label:trail.label,
+    destinations.push({id:trail.id,discovered:true,title:"Заросшая опушка",label:trail.label,
       point:{x:trail.x,y:trail.y,object:trail.art},image:trail.cardArt,intro:trail.short,
-      details:["У старой дороги остались следы телеги старосты."],
+      details:[state.stage===3?"У старой дороги остались следы телеги старосты. По пути пригодятся сухой сук и лыко для первого оружия.":"За порогом — знакомая тропа. Собери припасы и вернись к очагу."],
       goal:storyMapId===trail.id,side:true,via:trail.via,primary:primary("depart-first142","Выйти на опушку",()=>void command("depart"))});
   }
-  if(worldMapOpen && state && roads) {
-    const suggested=recommendedRegion(roads.regions,roads.completed);
+  if(worldMapOpen && state && roads && !firstRoad) {
     const storyPoint=storyMapId;
     for(const area of ["mire","ridge"] as const){
+      if(state.initialRoute224)continue;
       const art=world093StoryArt[area];
       const open=area==="mire"?!!state.mireStory?.canOpen:!!state.ridgeStory?.canOpen;
       const prereq=area==="mire"?"Завершить поручение Борислава у старой гати":"Завершить расследование в Топи и доложить Бориславу";
       const inquiry=area==="mire"&&open?state.chronicleBook?.chapter145?.current:undefined;
-      destinations.push({id:art.id,title:art.label,goal:storyPoint===art.id,image:art.cardArt,via:art.via,
+      if(!open&&!(area==="mire"?huntState?.regions.mire:huntState?.regions.ridge))continue;
+      destinations.push({id:art.id,discovered:true,title:art.label,goal:storyPoint===art.id,image:art.cardArt,via:art.via,
         ...(inquiry?{intro:`Дело ${inquiry.number}/8 · ${inquiry.title}`,details:[inquiry.summary]}:{}),
         marshPoints:area==="mire"?state.chronicleBook?.mire146?.points:undefined,
-        requirements:[{label:prereq,met:open}]});
+        requirements:open?[{label:prereq,met:true}]:undefined});
     }
     roads.regions.forEach((place,index)=>{
+      if(state.initialRoute224&&place.name!=="Чернолесье")return;
       const art=world093Routes[place.name]??{id:"road-"+index,label:place.name,x:.34+(index%3)*.15,y:.24+(index%5)*.11,
         art:"/assets/world078-private/world_map_marker_available.webp",cardArt:"/assets/0510/forest.jpg",
         short:"Неизведанная дорога долины.",via:"shelter"};
@@ -1053,46 +1125,53 @@ export function MobileShell030() {
       const shrineChapter=art.id==="REG_045_SHATTERED_IDOL_SHRINE"&&goal?.kind==="shrine178"&&goal.mapId===art.id&&!!state.shrineStory?.canOpen;
       const starostaChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="starosta177"&&goal.mapId===art.id&&!!state.starostaStory?.canOpen;
       const memoryChapter=art.id==="REG_045_STONE_MEZHA"&&goal?.kind==="memory175"&&goal.mapId===art.id&&!!state.memoryStory?.canOpen;
-      const locked=place.lock?(shrineChapter||leshyChapter||runeChapter?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
+      const storyKnown=legacyMire||graveChapter||runeChapter||leshyChapter||shrineChapter||starostaChapter||memoryChapter;
+      if(!regularMapDiscovered220(place.lock,storyKnown))return;
+      const locked=place.lock?(storyKnown?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
-      const advice=place.clueRequired&&!place.clueFound&&roads.completed>=(place.countNeeded??0)
-        ?primary("show-trace","К следу Хранителей",()=>selectWorld(world093Routes["Заброшенный погост"]?.id))
-        :index!==suggested?primary("show-next-road","К доступной дороге",()=>selectWorld(world093Routes[roads.regions[suggested]?.name]?.id)):undefined;
-      const depart=(mode:number)=>void command("depart:road:"+index+":"+mode);
+      const depart=(mode:number)=>void command("depart:road:"+(place.routeIndex??index)+":"+mode);
       const alternatives=locked?[]:roads.formats.slice(1).map((format,n)=>primary("depart-road-"+(n+1),format.name+" · "+format.steps+" решений",()=>depart(n+1)));
+      if((state.initialRoute224||roads.knownTrails)&&art.id==="REG_045_BLACKWOODS"&&!recoveryBlock&&player.stamina>=7)alternatives.unshift(primary("depart-gather224","Собрать припасы у опушки",()=>void command("depart:overgrown_edge")));
       if(legacyMire&&!locked)alternatives.unshift(primary("depart-road","В путь · обычный маршрут",()=>depart(0)));
+      // Map hints describe only the already admitted place, not its later prerequisite targets.
+      const herePurpose:Record<string,string>={
+        REG_045_ABANDONED_GRAVEYARD:"Поищи старые межевые следы и материалы для ремесла.",
+        REG_045_STONE_MEZHA:"Исследуй старые межевые знаки и насечки на камнях.",
+        REG_045_SHATTERED_IDOL_SHRINE:"Исследуй каменное основание и старые межевые знаки.",
+      };
       const details=[
-        frontier?undefined:place.purpose, ...warnings,
+        frontier?undefined:(herePurpose[art.id]??place.purpose), ...warnings,
         ...(frontier?[]:(place.hints??[])),
         legacyMire?"Проверь межевую сваю. Можно идти без редкого снаряжения, но свет и целая обувь помогут.":"",
         ...(legacyMire?["Оружие, обувь и свет лучше проверить перед выходом."]:[]),
       ].filter((line):line is string=>!!line);
       destinations.push({
-        id:art.id,title:place.name,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,
+        id:art.id,discovered:true,title:state.initialRoute224&&place.name==="Чернолесье"?"Чернолесье · Заросшая опушка":place.name,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,
         intro:legacyMire&&state.chronicleBook?.chapter145?.current
           ?`Дело ${state.chronicleBook.chapter145.current.number}/8 · ${state.chronicleBook.chapter145.current.title}`:art.short,
         marshPoints:place.name==="Гнилая топь"?state.chronicleBook?.mire146?.points:undefined,
-        danger:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
-        requirements:routeRequirements141(place,roads.completed,kit),
-        goal:storyPoint===art.id, side:!place.main,via:art.via,
+        danger:frontier?undefined:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
+        requirements:frontier?undefined:routeRequirements141(place,roads.completed,kit),
+        goal:storyPoint===art.id, side:!place.main,via:state.initialRoute224?"shelter":art.via,
         storyAction:runeChapter?primary("open-rune193","Ключ без замка · основная история",enterRune193):leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
         primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
-          :place.lock?advice:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
+          :place.lock?undefined:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
       });
     });
     for(const [index,[id,title]] of areas.entries()){
+      if(state.initialRoute224||(roads.knownTrails&&id==="overgrown_edge"))continue;
       const art=world093Trails[id];
       if(!art)continue;
-      const closed=index>=house.season_chapter&&!(id==="rotting_marsh"&&house.short_mire_174||id==="burnt_graveyard"&&house.short_graveyard_176)?"В общине нужно открыть ярус "+(index+1)+".":"";
-      const locked=closed||recoveryBlock||(player.stamina<7?"Нужно хотя бы 7 сил.":"");
+      if(roads.knownTrails&&!roads.knownTrails.includes(id)&&!(id==="rotting_marsh"&&house.short_mire_174)&&!(id==="burnt_graveyard"&&house.short_graveyard_176))continue;
+      if(!trailMapDiscovered220(index,house.season_chapter,id,!!house.short_mire_174,!!house.short_graveyard_176))continue;
+      const locked=recoveryBlock||(player.stamina<7?"Нужно хотя бы 7 сил.":"");
       const raid=id==="burnt_graveyard"?"Жаровник":id==="ancient_sanctum"?"Леший-Костолом":undefined;
-      const community=()=>{closeWorldMap();store().setActiveModal("COMMUNITY")};
       destinations.push({
-        id,title:id==="rotting_marsh"?"Ближняя тропа в Гнилую топь":title,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,intro:art.short,
-        danger:"Опасность зависит от события",loot:closed?undefined:world093TrailLoot[id],locked,side:true,via:art.via,
-        details:[...warnings,...(raid&&!closed?[raid+" · ночной рейд: Община → Дозор → Рейд."]:[])],
-        primary:closed?primary("open-floors","Открыть общину",community):(state.recover||player.stamina<7)?bedAction():locked?undefined:primary("depart-side","Выйти на тропу",()=>void command("depart:"+id)),
-        alternatives:raid&&!closed&&phase==="NIGHT"?[primary("raid:"+id,"Ночной рейд · "+raid,()=>{closeWorldMap();openWatch093()})]:[],
+        id,discovered:true,title:id==="rotting_marsh"?"Ближняя тропа в Гнилую топь":title,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,intro:art.short,
+        danger:"Опасность зависит от события",loot:world093TrailLoot[id],locked,side:true,via:art.via,
+        details:[...warnings,...(raid?["Ночной рейд: Община → Дозор → Рейд."]:[])],
+        primary:(state.recover||player.stamina<7)?bedAction():locked?undefined:primary("depart-side","Выйти на тропу",()=>void command("depart:"+id)),
+        alternatives:raid&&phase==="NIGHT"?[primary("raid:"+id,"Ночной рейд",()=>{closeWorldMap();openWatch093()})]:[],
       });
     }
   }
@@ -1100,16 +1179,16 @@ export function MobileShell030() {
   // Show its real art and position only for an admitted personal chapter;
   // never create a generic departure button or expose regular-route loot.
   const shrineRouteArt=world093Routes["Капище расколотого Идола"];
-  if(worldMapOpen&&state?.room==="izba"&&!state.edge&&((state.shrineStory?.canOpen&&goal?.kind==="shrine178")||(state.leshyStory?.canOpen&&goal?.kind==="leshy179"))&&goal.mapId===shrineRouteArt.id&&!destinations.some(stop=>stop.id===shrineRouteArt.id)){
-    destinations.push({id:shrineRouteArt.id,title:shrineRouteArt.label,label:shrineRouteArt.label,
+  if(worldMapOpen&&state?.room==="izba"&&!state.initialRoute224&&!state.edge&&((state.shrineStory?.canOpen&&goal?.kind==="shrine178")||(state.leshyStory?.canOpen&&goal?.kind==="leshy179"))&&goal.mapId===shrineRouteArt.id&&!destinations.some(stop=>stop.id===shrineRouteArt.id)){
+    destinations.push({id:shrineRouteArt.id,discovered:true,title:shrineRouteArt.label,label:shrineRouteArt.label,
       point:{x:shrineRouteArt.x,y:shrineRouteArt.y,object:shrineRouteArt.art},image:shrineRouteArt.cardArt,
       goal:true,side:false,via:shrineRouteArt.via,intro:"След старосты привёл к личному расследованию.",
       locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
       storyAction:goal.kind==="leshy179"?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):primary("open-shrine178","Капище забытых имён · основная история",enterShrine178)});
   }
   const runeRouteArt=world093Routes["Разлом под корнями"];
-  if(worldMapOpen&&state?.room==="izba"&&!state.edge&&state.runeStory?.canOpen&&goal?.kind==="rune193"&&goal.mapId===runeRouteArt.id&&!destinations.some(stop=>stop.id===runeRouteArt.id)){
-    destinations.push({id:runeRouteArt.id,title:runeRouteArt.label,label:runeRouteArt.label,
+  if(worldMapOpen&&state?.room==="izba"&&!state.initialRoute224&&!state.edge&&state.runeStory?.canOpen&&goal?.kind==="rune193"&&goal.mapId===runeRouteArt.id&&!destinations.some(stop=>stop.id===runeRouteArt.id)){
+    destinations.push({id:runeRouteArt.id,discovered:true,title:runeRouteArt.label,label:runeRouteArt.label,
       point:{x:runeRouteArt.x,y:runeRouteArt.y,object:runeRouteArt.art},image:runeRouteArt.cardArt,
       goal:true,side:false,via:runeRouteArt.via,intro:"След поверки ведёт к Разлому.",
       locked:"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.",
@@ -1136,7 +1215,7 @@ export function MobileShell030() {
       // A server-confirmed region with no art may still be read, but must
       // not be assigned fabricated coordinates. Keep the current textual card.
       if(!art&&id!==journeyMap.currentId)continue;
-      destinations.push({id,title:id===journeyMap.currentId?journeyMap.region:journeyMap.paths?.find(path=>path.regionId===id)?.name??art!.label,
+      destinations.push({id,discovered:true,title:id===journeyMap.currentId?journeyMap.region:journeyMap.paths?.find(path=>path.regionId===id)?.name??art!.label,
        label:art?.label,point:art?{x:art.x,y:art.y,object:art.range==="story"?undefined:art.art}:undefined,image:art?.cardArt,intro:art?.short,side:art?.range==="trail"});
     }
   }
@@ -1146,7 +1225,7 @@ export function MobileShell030() {
   if(worldMapOpen&&fieldRegion&&!destinations.some(stop=>stop.id===fieldRegion)){
     const activeArt=[...Object.values(world093Routes),...Object.values(world093Trails)]
       .find(art=>art.id===fieldRegion);
-    if(activeArt)destinations.push({id:fieldRegion,title:state?.edge?.title??activeArt.label,
+    if(activeArt)destinations.push({id:fieldRegion,discovered:true,title:state?.edge?.title??activeArt.label,
       label:activeArt.label,point:{x:activeArt.x,y:activeArt.y,object:activeArt.art},
       image:activeArt.cardArt,intro:activeArt.short,side:activeArt.range==="trail",via:activeArt.via});
   }
@@ -1156,7 +1235,7 @@ export function MobileShell030() {
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
-      <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
+      <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad||!!state?.initialRoute224&&!state.edge} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={storyMapId} storyObjective={goal} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         trackedStops={gathering160.stops}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
@@ -1164,7 +1243,9 @@ export function MobileShell030() {
         mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
         ridge={{open:!!state?.ridgeStory?.canOpen,reopen:state?.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}{screen}</>;
-  if(state?.presets?.length)return withMap(<HeroCreation key={player.id} presets={state.presets} origins={state.origins??[]}
+  if(openingIntro224&&state?.intro224)return withMap(<RescuePrologue224 key={player.id} viewer={player.id} intro={state.intro224}
+    busy={busy} error={error} onRetry={()=>void sync()} onComplete={()=>void command("intro224_seen")}/>);
+  if(state?.presets?.length)return withMap(<HeroCreation viewer={state.intro224?player.id:undefined} key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
   if(openRune193)return withMap(<Suspense fallback={<p role="status">Сверяем записи в Разломе…</p>}><GraveyardEntry173 key={"rune193:"+player.id} chapter="rune" token={token}
@@ -1173,6 +1254,7 @@ export function MobileShell030() {
     onClose={leaveLeshy179} forced={forceLeshy179} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openShrine178)return withMap(<Suspense fallback={<p role="status">Сверяем записи у Капища…</p>}><GraveyardEntry173 key={"shrine178:"+player.id} chapter="shrine" token={token}
     onClose={leaveShrine178} forced={forceShrine178} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
+  const roadVitals=roadVitals227(state,player);
   if(openStarosta177)return withMap(<Suspense fallback={<p role="status">Сверяем следы старосты…</p>}><GraveyardEntry173 key={"starosta177:"+player.id} chapter="starosta" token={token}
     onClose={leaveStarosta177} forced={forceStarosta177} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/></Suspense>);
   if(openMemory175)return withMap(<Suspense fallback={<p role="status">Сверяем записи о памяти…</p>}><GraveyardEntry173 key={"memory175:"+player.id} chapter="memory" token={token}
@@ -1192,7 +1274,7 @@ export function MobileShell030() {
     return withMap(<Suspense fallback={<main className="tma-shell hearth woodland"><Forest {...context}/></main>}>
       <FirstSkirmish {...context} onTrail={()=>dismissDuel143(state.revision)}
         exchange={skirmishExchange143?.revision===state.revision?skirmishExchange143:undefined}
-        maxHP={player.max_hp} maxEnergy={player.max_stamina} inventory={player.inventory}
+        maxHP={roadVitals.max_hp} maxEnergy={roadVitals.max_stamina} inventory={player.inventory}
         model={preset.startsWith("preset_f_")?"female":"male"} preset={preset}/>
     </Suspense>);
   }
@@ -1201,15 +1283,22 @@ export function MobileShell030() {
   const authoredJourneyArt=!!state?.done&&!!state.edge&&!state.edge.enemy&&
     (state.edge.event?validAdventureArt165(state.edge.adventure164?.art165):
       !state.edge.remains155&&validAdventureArt165(state.edge.decisionResult163?.art165));
-  return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
+  return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-evening224={state?.firstEvening224||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
+    {roomArt217Enabled&&state&&!state.done&&state.edge&&<JourneyStage intro217 land="forest" scene={state.edge.scene}
+      preset={player.appearance?.preset??state.preset??fallbackPreset} inventory={player.inventory}
+      phase={state.edge.phase} hp={state.edge.hp} revision={state.revision} covered={!foreground||worldMapOpen||panel!=="NONE"}
+      introCart217={state.edge.visited.length===0||state.edge.event?.id==="overturned_cart_shishiga"}
+      move={busy&&!state.edge.event&&!state.edge.enemy}/>}
     {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge&&!authoredJourneyArt?{
       conditions:state.edge.mire?undefined:conditions,land:edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId),
+      region221:state.edge.road&&!state.edge.mire&&!state.edge.event&&!state.edge.enemy?state.edge.regionId:undefined,
       scene:state.edge.scene,preset:player.appearance?.preset??state.preset??fallbackPreset,phase:state.edge.phase,
       kit:state.travelKit182,hp:state.edge.hp,revision:state.revision,covered:worldMapOpen||panel!=="NONE",
       walkKey:JSON.stringify([state.edge.regionId,state.edge.area,state.edge.step,state.edge.visited]),
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
-    {state && !state.edge && <LivingWorldStage covered={!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.state} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+    {hearthBeat225&&<HearthBeat225 kind={hearthBeat225} onClose={()=>setHearthBeat225(undefined)}/>}
+    {state && !state.edge && <LivingWorldStage covered={!!hearthBeat225||!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!firstBenchLesson220||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.intensity??house.hearth?.state} tutorialFire224={!state.done?state.personalStove224?.toLowerCase():undefined} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
       floor194={floor194} onFloorGate194={()=>{if(!floor194?.enabled)return;if(floor194.eligible)void command("floor194:inspect");else setFloorPanel194("gate");}}
       floor176={floor176} floorTarget176={goal?.kind==="floor176"||goal?.kind==="starosta177"&&state.room==="herbalist_4"?goal.target:undefined} herbalistEffect176={herbalistEffect176}
       onFloorGate176={()=>{if(!floor176?.enabled)return;if(floor176.eligible&&floor176.briefed)void command("floor176:inspect");else setFloorPanel176("gate");}}
@@ -1217,7 +1306,7 @@ export function MobileShell030() {
       onFloorGate174={()=>{if(!floor174?.enabled)return;if(floor174.eligible&&floor174.briefed)void command("floor174:inspect");else setFloorPanel174("gate");}}
       floor172={floor172} floorTarget172={goal?.kind==="floor172"||goal?.kind==="starosta177"&&state.room==="butchery_2"?goal.target:undefined}
       onFloorGate172={()=>{if(!floor172?.enabled)return;if(floor172.eligible&&floor172.briefed)void command("floor172:mark");else setFloorPanel172("gate");}}
-      guideHidden={firstSteps&&guideOff} interactionDisabled={(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8}
+      guideHidden={firstSteps&&guideOff} interactionDisabled={(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8&&state.nightPhase217!=="dawn"}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;
@@ -1238,26 +1327,37 @@ export function MobileShell030() {
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
-    {!(state?.edge&&state.done)&&<header>
+    {!(state?.edge&&state.done)&&<header className="hud218-header">
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
-      <div><small>{state?.done?player.name:"ПОСЛЕДНИЙ ОЧАГ · "+(state?.stage||1)+"/8"}</small>
-        <h2>{state?.edge?.title || (state?.edge?"Заросшая опушка":state?.title)}</h2>
-        {(state?.done || state?.edge) && <small className="vitals">
-          <Gauge type="heart" value={state?.edge?.hp ?? player.hp} max={player.max_hp}/>
-          <Gauge type="energy" value={state?.edge?.energy ?? player.stamina} max={player.max_stamina}/>
-          {state.done&&conditions?<WorldBadge130 conditions={conditions} location="cabin"/>:(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}
-        </small>}
-        {state&&<SparksHud cabin={state.room==="izba"&&!state.edge}/>}
+      <div><small>{state?.done?(player.fate201_enabled===true?<button type="button" className="fate201-open-hero" aria-label="Персонаж" onClick={()=>store().setActiveModal("CHARACTER201")}>Герой: {player.name}</button>:player.name):"ПОСЛЕДНИЙ ОЧАГ"}
+        {state?.done&&state.room==="izba"&&!state.edge&&player.fate215_discovery&&
+         (Boolean(player.fate215_known)||player.fate201_tale_saved)&&
+         <button type="button" className="fate215-hearth-entry" data-fate215-open
+          onClick={()=>store().setActiveModal("TALE201")} aria-label={player.fate201_tale_active?"Продолжить предание":"Встреченные предания"}>
+          {player.fate201_tale_active?"Продолжить предание":"Предания"+(player.fate215_known?" · "+player.fate215_known:"")}
+         </button>}</small>
+        <h2>{state?.edge?.title || (state?.edge?"Заросшая опушка":state?.title)}</h2>{state?.firstEvening224&&!state.done&&saved224===state.revision&&<span className="first224-saved" role="status">✓ Сохранено</span>}
+        {(state?.done || state?.edge||state?.firstEvening224&&state.flags.includes("stove_lit"))?<div className="vitals hud218-vitals" aria-label="Состояние героя">
+          <div className="hud218-meter-row">
+            <Gauge type="heart" value={roadVitals.hp} max={roadVitals.max_hp}/>
+            <Gauge type="energy" value={roadVitals.stamina} max={roadVitals.max_stamina}/>
+          </div>
+          <div className="hud218-condition-row">
+            <span className="hud218-period" data-hud218-time>{state.done&&conditions?<>{partLabel130[conditions.part]}<WorldBadge130 conditions={conditions} location="cabin"/></>:(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}</span>
+            <SparksHud cabin={state.room==="izba"&&!state.edge} explain={!state.done&&state.dialogueId142==="node_key_riddle"}/>
+          </div>
+        </div>:state&&<SparksHud cabin={state.room==="izba"&&!state.edge} explain={state.dialogueId142==="node_key_riddle"}/>}
       </div>
-      {state && !state.done && !state.edge && <button onClick={()=>{setKitView(undefined);read(!journal)}}>{journal?"Назад":"Летопись"}</button>}
+      {state && !state.done && !state.edge && <button onClick={()=>{store().clearToast();setKitView(undefined);if(journal)read(false);else if(campaign){requestRecords141(player.id);store().setActiveModal("CHRONICLE");}else read(true);}}>{journal?"Назад":"Летопись"}</button>}
       {(goal||campaign)&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
-        <Goal141 goal={goal} campaign={campaign} defaultFolded={goal?.kind!=="memory175"&&goal?.kind!=="starosta177"&&(state?.room==="butchery_2"||state?.room==="smeltery_3"||state?.room==="herbalist_4"||state?.room==="sanctum_5")} announcement={campaignNews} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
+        <Goal141 goal={state?.edge?localGoal:goal} campaign={campaign} announcement={state?.edge?undefined:campaignNews} compact={!!state?.edge} walking={walking} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
       {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
         <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
           complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}
       {postBattlePanel161&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
     </header>}
 
+    {firstBenchLesson220&&!state?.done&&!state?.flags.includes("first_weapon_crafted")&&panel==="NONE"&&createPortal(<FirstWorkbenchWindow220 craft={state?.craft224} busy={busy||walking} initialDetails={guideOff} onClose={()=>setFirstBenchLesson220(undefined)} onCraft={()=>void command(firstBenchLesson220)}/>,document.body)}
     {floorPanel194&&floor194?.enabled&&panel==="NONE"&&<SanctumPanel194 mode={floorPanel194} data={floor194} token={token} busy={busy||walking} close={()=>setFloorPanel194(undefined)} send={(action,quote,debitConfirm)=>void command(action,undefined,undefined,quote,debitConfirm)}/>}
     {floorPanel176&&floor176?.enabled&&panel==="NONE"&&<HerbalistPanel176 mode={floorPanel176} data={floor176} busy={busy||walking}
       send={(action,quote)=>void command(action,undefined,undefined,quote)} close={()=>setFloorPanel176(undefined)}
@@ -1307,7 +1407,7 @@ export function MobileShell030() {
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
       onClose={closeReturn163} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
-      <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} recovery={state.recover}
+      <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} hearth={house.hearth} recovery={state.recover}
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
     {error && !resident && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
@@ -1317,47 +1417,55 @@ export function MobileShell030() {
         <VoicePoint token={token} ids={["first_expedition"]} version={state.revision}/>
         <TravelNotes roads={state.roads} tracks={state.tracks} locked={busy||state.recover>0} send={command}/>
       </div>,notesMount)}
-    {state?.edge ? (state.done?<Journey094 onJourneyMap={journeyRegion?()=>openWorldMap(journeyRegion,true):undefined} onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={localGoal} campaign={campaign} onCampaign={openCampaign} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={player.max_hp} maxEnergy={player.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
+    {state?.edge ? (state.done?<Journey094 onJourneyMap={journeyRegion?()=>openWorldMap(journeyRegion,true):undefined} onValleyMap={coopEnabled&&fieldRegion?()=>openWorldMap(fieldRegion):undefined} viewerId={player.id} edge={state.edge} goal={localGoal} campaign={campaign} onCampaign={openCampaign} onGoal={()=>latestFollowGoal.current()} onRecords={()=>{requestRecords141(player.id);store().setActiveModal("CHRONICLE");}} conditions={conditions} quip={state.revision===travelQuip?.revision?travelQuip.line:undefined} send={command} busy={busy} revision={state.revision} maxHP={roadVitals.max_hp} maxEnergy={roadVitals.max_stamina}/>:<Forest edge={state.edge} send={command} busy={busy} guidance={firstSteps&&!guideOff}/>) : !state ? <p>Зажигаем лучину…</p> : journal && !state.done ?
       <section className="story-panel"><h2>{state.name}</h2>Доверие Борислава · {state.trust}<p>{state.receipt}</p>
         {Object.keys(state.items).filter(k=>state.items[k]>0).map(k=><p key={k}><Goods code={k} name={k}/> × {state.items[k]}</p>)}
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
+        {state.voicesRead217?.map(note=><details key={note.id}><summary>{note.title}</summary><p>{note.choice}</p><p>{note.response}</p></details>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
     : kitView && firstSteps ? <section className="story-panel first142-kit" aria-label="Сборы в избе">
         <h2>{kitView==="bag"?"Рюкзак":"Снаряжение"}</h2>
-        <div><button type="button" aria-pressed={kitView==="bag"} onClick={()=>setKitView("bag")}>Рюкзак</button>
-          <button type="button" aria-pressed={kitView==="gear"} onClick={()=>setKitView("gear")}>Снаряжение</button></div>
+        <div><button type="button" aria-pressed={kitView==="bag"} onClick={()=>{store().clearToast();setKitView("bag");}}>Рюкзак</button>
+          <button type="button" aria-pressed={kitView==="gear"} onClick={()=>{store().clearToast();setKitView("gear");}}>Снаряжение</button></div>
         {kitView==="bag"?<div className="first142-goods">{Object.entries(state.items).filter(([,n])=>n>0).map(([name,n])=>
           <span key={name}><Goods code={name==="Суковатая дубина"?"knotted_cudgel":name} name={name}/> × {n}</span>)}
           {!Object.values(state.items).some(n=>n>0)&&<p>Пока пусто.</p>}</div>:
-          <p>Правая рука · {state.flags.includes("first_weapon_equipped")?"Суковатая дубина": "Пусто"}</p>}
+          <div className="first224-equipped">
+            <p>Правая рука · {state.craft224?.craftedItem?.equipped_slot?state.craft224.craftedItem.name:state.flags.includes("first_weapon_equipped")?"Суковатая дубина":"Пусто"}</p>
+            {state.craft224?.craftedItem&&<><Goods code={state.craft224.craftedItem.template_code} name={state.craft224.craftedItem.name}/><p>Прочность {state.craft224.craftedItem.durability}/{state.craft224.craftedItem.max_durability}
+              {typeof state.craft224.craftedItem.genetics.stats?.dmg_min==="number"&&typeof state.craft224.craftedItem.genetics.stats?.dmg_max==="number"?` · Урон ${state.craft224.craftedItem.genetics.stats.dmg_min}–${state.craft224.craftedItem.genetics.stats.dmg_max}`:""}</p></>}
+          </div>}
         {state.action==="first_weapon_equipped"&&kitView==="gear"&&
           <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
-        <button type="button" onClick={()=>setKitView(undefined)}>К делу</button>
+        <button type="button" onClick={()=>{store().clearToast();setKitView(undefined);}}>К делу</button>
       </section>
-    : state.done ? <footer className="home">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map" onClick={()=>openWorldMap()}>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}>Сумка</button>
-      <button className="hut" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}>Община</button>
+    : state.done ? <footer className="home">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map nav217-entry" onClick={()=>openWorldMap()}><NavigationArt217 name="map" fallback={<img src="/assets/041/map.webp" alt=""/>}/>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag nav217-entry" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}><NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>Сумка</button>
+      <button className="hut nav217-entry" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":house.phase==="DAY"&&house.night226?.morning?"Община: утренняя сводка":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}><NavigationArt217 name="community" fallback={<img src="/assets/041/hut.webp" alt=""/>}/>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
-      <button className="book" onClick={()=>store().setActiveModal("CHRONICLE")}>Летопись</button>
-      {state.room==="izba"&&<button className="chron158-entrance" type="button" data-chron158-open aria-label="Летопись общины"
-        onClick={()=>store().setActiveModal("COMMUNITY_CHRONICLE")}>Общая</button>}</footer>
-    : talk ? <section key={state.revision} className={"story-panel"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141>
-        <img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>
-        <h2>{talk.speaker}</h2>
-        {firstSteps?<><p>{compactDialogue142[state.dialogueId142??""]??talk.text}</p>
-          {!guideOff&&talk.narration&&<details><summary>Прислушаться</summary><p>{talk.narration}</p></details>}</>:
-          <><p>{talk.narration}</p><p>{talk.text}</p></>}
-        <VoicePoint token={token} ids={["meet_borislav"]} version={state.revision}/>
-        {talk.choices.map(c=><button key={c.id} disabled={busy} onClick={()=>command(c.id)}>{c.label}</button>)}
+      <button className="book nav217-entry" onClick={()=>store().setActiveModal("CHRONICLE")}><NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>Летопись</button></footer>
+    : talk ? <section key={state.revision} className={"story-panel first217-conversation"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141 data-night-event={state.stage===8||undefined} data-art217={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined} data-borislav219={borislavArt219&&state.stage!==8&&talk.speaker==="Борислав"||undefined}>
+        {borislavArt219&&state.stage!==8&&talk.speaker==="Борислав"?<>
+         {talk.narration&&state.dialogueId142==="prologue_wake"&&<p className="first217-narration">{talk.narration}</p>}
+         <div className="borislav219-utterance"><BorislavPortrait219 className="speaker borislav219-portrait" emotion={prologueEmotion219(state.dialogueId142)} legacy={art+"avatars/avatar_elder_borislav.png"}/><div><h2>{talk.speaker}</h2><p>{talk.text}</p></div></div>
+         {talk.narration&&state.dialogueId142!=="prologue_wake"&&(state.firstEvening224?<p className="first224-narration">{talk.narration}</p>:<details><summary>Прислушаться</summary><p>{talk.narration}</p></details>)}
+        </>:<>
+         {state.stage!==8&&talk.speaker==="Борислав"&&<img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>}
+         <h2>{talk.speaker}</h2>
+         {talk.narration&&((state.dialogueId142==="prologue_wake"||state.firstEvening224)?<p className="first217-narration">{talk.narration}</p>:<details><summary>Прислушаться</summary><p>{talk.narration}</p></details>)}
+         <p>{talk.text}</p>
+        </>}
+        {state.dialogueId142==="node_stove_briefing"&&<VoicePoint token={token} ids={["meet_borislav"]} version={state.revision} inline/>}
+        <div className="first217-responses" data-choice-count={talk.choices.length}>{talk.choices.map(c=><button key={c.id} data-prologue-choice={c.id} disabled={busy} onClick={()=>command(c.id)}>{c.label}</button>)}</div>
       </section>
     : <footer>
         {firstSteps&&<div className="first142-inset">
           {opening&&!guideOff&&<p data-first142-quip>«Тепло само не придёт. Я пробовал ждать.»</p>}
           {!opening&&state.flags.includes("tinder_collected")&&
-            <button type="button" onClick={()=>setKitView("bag")}>Рюкзак</button>}
+            <button type="button" onClick={()=>{store().clearToast();setKitView("bag");}}>Рюкзак</button>}
           {state.action==="first_weapon_equipped"&&
-            <button type="button" onClick={()=>setKitView("gear")}>Снаряжение</button>}
+            <button type="button" onClick={()=>{store().clearToast();setKitView("gear");}}>Снаряжение</button>}
           {firstRoad&&guideOff&&<button type="button" onClick={()=>openWorldMap("overgrown_edge")}>Карта</button>}
-          <button type="button" aria-pressed={guideOff} aria-description="Подсказки и осмотры можно пропустить. Сюжетные решения сохраняются." onClick={toggleGuide}>{guideOff?"Вернуть подсказки":"Пропустить обучение"}</button>
+          <button type="button" aria-pressed={guideOff} aria-description="Подсказки и осмотры можно пропустить. Сюжетные решения сохраняются." onClick={toggleGuide}>{guideOff?"Вернуть подсказки":"Скрыть подсказки"}</button>
         </div>}
         <button className="primary" disabled={busy} onClick={interactStory}>{opening?"Подойти к печи":firstRoad&&!guideOff?"Открыть карту":concise?.label??state.label}</button>
       </footer>}
@@ -1435,31 +1543,28 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
      {gearFold}
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
-   {e.notice && (longJourneyText153(e.notice)?<div className="road-notice travel153-result" role="status">
-    <span>{e.notice}</span><JourneyReading153 key={e.notice} result title="Итог события" text={e.notice}/>
-   </div>:<p role="status" className="road-notice">{e.notice}</p>)}
+   {e.notice && <div className="road-notice" role="status">
+    {e.visited.length>0&&!e.event&&!e.enemy&&<small className="road218-result-label">Последнее действие</small>}
+    <JourneyReading153 key={e.notice} result title="Итог события" text={e.notice}/>
+   </div>}
    {e.enemy>0?<><Skirmish098 name={e.enemyName} hp={e.enemy}/>
      {guidance&&<p className="first142-hint">Удар тратит 2 силы. Если Шишига устоит, она ударит в ответ. Можно отступить.</p>}
      {btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
-     {e.mire ? <p className="expedition-scene-text">{e.event.description}</p> : e.area && e.event.sign ? <><small className="omen">{e.event.sign}</small>
-       <ExpeditionFold title="Осмотреться"><p>{e.event.description}</p></ExpeditionFold></>
-       : e.road ? <ExpeditionFold title="Что впереди" expanded><p>{e.event.description}</p></ExpeditionFold>
-       : <div className="travel153-result"><p className="expedition-scene-text">{e.event.description}</p>
-         {longJourneyText153(e.event.description)&&<JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description}/>}</div>}
+     <JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign}/>
      {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,"",c.supplies,c.unavailable,true))}</div></>:
      e.road ? <>
        {e.mire==="return"?<h2>{mireOutcomes[e.mireOutcome||""]||"Путь домой"}</h2>:e.complete?<p>Маршрут пройден. Отнеси добычу домой.</p>:e.paths?.length?
          e.paths.map(p=>btn(p.id,"Идти · "+p.name,e.step)):<p>Дальше прохода нет. Возвращайся с добычей.</p>}
        {e.camp && !e.complete && btn("camp","Привал · сухой сук",0,"",{dry_branch:1})}
-     </> : e.area ? <>{e.exhausted?<p>{e.energy<13?"На новые следы не хватает сил.":"Следы оборвались."}</p>:btn("explore","Идти по следу",3)}</>
+     </> : e.area ? <>{e.exhausted?<p>Мест больше нет. Пора вернуться в избу с находками.</p>:btn("explore","Идти по следу",3)}</>
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
        {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
    {e.mire && <div className="mire-gear">{gearFold}</div>}
    {!e.mire && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
-   {!!Object.keys(e.bag).length&&<strong>Несём домой</strong>}
+   {(!!Object.keys(e.bag).length||e.key)&&<strong>Находки в дороге</strong>}
    <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
     {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
-   {btn(e.mire?"mire:return":"home","Вернуться домой")}
+   {btn(e.mire?"mire:return":"home","Вернуться в избу")}
  </section>
 }

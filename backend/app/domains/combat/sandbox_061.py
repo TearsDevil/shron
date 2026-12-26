@@ -1,11 +1,23 @@
 """Deterministic, isolated training battle. No game inventory or quest writes."""
 from __future__ import annotations
-from app.domains.combat import hunt_tactics_088 as hunt, traits169
+from app.domains.combat import hunt_tactics_088 as hunt, traits169, elite226
 
 from copy import deepcopy
-from app.domains.combat import enemies_063, gatekeeper_063, gear_062, supplies_062
+from app.domains.world import curse202
+from app.domains.combat import enemies_063, gatekeeper_063, gear_062, supplies_062, wear222
 
 KEY = "_combat061"
+# Only new native Mire/hunt encounters can opt in; the teaching engine,
+# Gatekeeper campaign and older saved battles retain their original rules.
+ATTR_VERSION = "attributes225"
+ATTR_TURN = "_effectiveAttributes225"
+
+def contextual_attributes(state):
+    if (state.get(ATTR_VERSION)==1 and state.get("enemyProfile") in enemies_063.PROFILES
+            and gear_062.is_versioned(state.get("loadout") or {})):
+        return state.get(ATTR_TURN, {})
+    return {}
+
 TURN_LIMIT = 30
 ENEMY_HP = 110
 TONICS = 2
@@ -59,8 +71,10 @@ def initial(loadout=None, enemy_profile="pressure"):
 def action_cost(state, action):
     base = state["loadout"].get("costs", {}).get(action, COST[action])
     if gear_062.is_versioned(state["loadout"]):
-        return gear_062.stamina_cost(state["loadout"], state.get("condition") or {}, base)
-    return base
+        base=gear_062.stamina_cost(state["loadout"], state.get("condition") or {}, base)
+    if action == "dodge":
+        base=max(1,base-min(2,contextual_attributes(state).get("dexterity",0)//6))
+    return -curse202.combat_stamina(state.get("curse202",()),-base)
 
 
 def action_ids(state):
@@ -143,7 +157,7 @@ def view(state):
             payload["enemy"]["opening"] = bool(openings)
         payload["loadout"] = gear_062.show(state["loadout"], state["condition"])
         payload["enemy"]["profile"] = profile
-    if hunt.live(state, key):
+    if hunt.live(state, key) or elite226.live(state, key):
         payload["enemy"]["tacticHint"] = hunt.hint(key,state["intent"],bool(state.get("opening")))
         payload["enemy"]["opening"] = bool(state.get("opening"))
     return payload
@@ -162,11 +176,13 @@ def _movement(state, kind, target, before, after, **data):
 
 def _set_meter(state, meter, value, kind, target, **data):
     before = state.get(meter, 0)
+    if meter=="hp" and target=="player" and kind=="damage":value=max(0,before-curse202.combat_damage(state.get("curse202",()),max(0,before-value)))
     state[meter] = value
     _movement(state, kind, target, before, value, **data)
 
 
 def _armor_hit(state, stats, condition, amount, *, is_062, source):
+    amount=curse202.combat_wear(state.get("curse202",()),amount)
     if is_062:
         for changed in gear_062.armor_wear(stats, condition, gear_062.wear_cost(stats, condition, amount)):
             _movement(state, "wear", "item", changed["before"], changed["after"],
@@ -177,15 +193,19 @@ def _armor_hit(state, stats, condition, amount, *, is_062, source):
         _movement(state, "wear", "item", before, condition["armor"], source=source, slot="armor")
 
 
-def advance(state, action, loadout=None, enemy_profile="pressure", consumable=None, debit=None, *, enemy_seed=None):
+def advance(state, action, loadout=None, enemy_profile="pressure", consumable=None, debit=None, *, enemy_seed=None, incantation_effect=None):
     """Return one new state. A failed action never mutates its input."""
+    if incantation_effect not in (None,"force","guard","quiet","escape","ward","rally","break"):
+        raise InvalidAction("Неизвестный наговор")
     why = supplies_062.reason(state, consumable) if action == "use" else reason(state, action)
     if why:
         raise InvalidAction(why)
     nxt = deepcopy(state)
+    nxt.pop(ATTR_TURN, None)
     nxt["revision"] += 1
     nxt["turnEvents"] = []
     nxt.pop(traits169.NOTICE,None)
+    nxt.pop(wear222.HIT,None)
     if action == "start":
         name = enemies_063.PROFILES.get(enemy_profile, {}).get("name")
         fresh = initial(loadout, enemy_profile)
@@ -197,7 +217,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                 fresh["pose"] = "warning"
         return fresh
     if action == "retreat":
-        notice = "Ты отступил. Награды за этот бой нет."
+        notice = "Отступление. Награды за этот бой нет."
         if state.get("rules") == 62:
             notice += " Использованные припасы не возвращаются."
         nxt.update(status="retreated", pose="idle", effect=None, lastEvent=notice)
@@ -246,7 +266,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         dealt = 11 + power
         if flank and damage_type != "blunt":
             dealt += 4 if damage_type == "slash" else 2
-            action_note = "Ты ударил в открытый бок"
+            action_note = "Удар в открытый бок"
         elif intent == "brace" and mechanic == "counter":
             _record(nxt, "dodge", "enemy", amount=dealt, source="hunter")
             dealt, action_note = 0, "Ловчий ушёл от удара"
@@ -269,7 +289,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             dealt = {"pierce": 15, "slash": 10, "blunt": 22}[damage_type] + power
         if flank:
             dealt = {"pierce": 33, "slash": 25, "blunt": 28}[damage_type] + power
-            action_note = "Ты ударил в открытый бок"
+            action_note = "Удар в открытый бок"
         elif braced:
             if story:
                 dealt = {"pierce": 24, "slash": 16, "blunt": 13}[damage_type] + power
@@ -278,7 +298,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                     dealt = {"pierce": 33, "slash": 21, "blunt": 20}[damage_type] + power
                 else:
                     dealt = {"pierce": 26, "slash": 23, "blunt": 31}[damage_type] + power
-            action_note = "Ты пробил защиту"
+            action_note = "Защита пробита"
     elif action == "use":
         if debit:
             _movement(nxt, "item_debit", "item", debit["before"], debit["after"], code=consumable, source="use")
@@ -297,11 +317,11 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
         nxt["trait169PreviousGuard"]=nxt["revision"] if action=="guard" and intent!="brace" else None
     if action in {"attack", "heavy"} and story_open:
         dealt += {"pierce": 3, "slash": 6, "blunt": 9}[damage_type]
-        action_note = "Ты ударил, пока Гатейник искал опору"
+        action_note = "Удар пришёлся на миг, когда Гатейник искал опору"
     if action in {"attack", "heavy"} and breach:
         dealt += 9
-        action_note = "Ты попал в брешь после промаха"
-    if hunt.live(state, profile):
+        action_note = "Удар пришёлся в брешь после промаха"
+    if hunt.live(state, profile) or elite226.live(state, profile):
         dealt, nxt["opening"], hunt_recoil = hunt.rule(profile,intent,action,bool(state.get("opening")),dealt,damage_type)
     else:
         hunt_recoil = 0
@@ -315,8 +335,24 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                               intent=intent,opening=bool(state.get("opening")),previous_guard=(type(state.get("trait169PreviousGuard")) is int and state.get("trait169PreviousGuard")==state["revision"]),
                               enemy_hp=state["enemyHp"],enemy_max=enemy_stats["hp"] if enemy_stats else ENEMY_HP,
                               hp=state["hp"],max_hp=stats["hp"])
+    # Same small scale as Keeper/Scribe: actual armed contact only; a
+    # failed strike or unusable weapon cannot become a supernatural hit.
+    if action in ("attack","heavy") and dealt>0 and condition.get("weapon"):
+        dealt+=min(3,contextual_attributes(state).get("strength",0)//6)
+    if dealt>0 and action=="heavy":
+        if incantation_effect=="force":dealt+=3
+        elif incantation_effect=="break" and state.get("opening"):dealt+=5
     _set_meter(nxt,"enemyHp",max(0,nxt["enemyHp"]-dealt),"damage","enemy",source=action)
-    if dealt and condition["weapon"] is not None:
+    if dealt and wear222.KEY in nxt and action in ("attack","heavy"):
+        # Persist and charge integer physical units; percentage remains a
+        # display/effect threshold, not a second source of inventory debit.
+        old_condition=condition["weapon"]
+        before,after=wear222.charge(nxt,action)
+        if before!=after:
+            _record(nxt,"wear","item",before=old_condition,after=condition["weapon"],
+                    amount=old_condition-condition["weapon"],source=action,slot="weapon",
+                    code=(stats.get("weapon") or {}).get("code"),units222=before-after)
+    elif dealt and condition["weapon"] is not None:
         old_condition = condition["weapon"]
         base_wear = 16 if action == "heavy" else 8
         if story and stats.get("preparation166") and stats.get("weaponMaxDurability"):
@@ -324,7 +360,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             # haft lasts longer, instead of every weapon losing a fixed percentage.
             max_dur = stats["weaponMaxDurability"]
             base_wear = ((6 if action == "heavy" else 3) * 100 + max_dur - 1) // max_dur
-        condition["weapon"] = max(0, old_condition - gear_062.wear_cost(stats, condition, base_wear))
+        condition["weapon"] = max(0, old_condition - curse202.combat_wear(state.get("curse202",()),gear_062.wear_cost(stats, condition, base_wear)))
         weapon = stats.get("weapon") or {}
         _movement(nxt,"wear","item",old_condition,condition["weapon"],source=action,slot="weapon",code=weapon.get("code"))
     if not nxt["enemyHp"]:
@@ -371,8 +407,8 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
             raw -= 4
         if action == "dodge":
             _record(nxt, "dodge", "player", amount=raw, source="enemy")
-            action_note = ("Ты ушёл из-под удара и открыл брешь" if ordinary or story else
-                           "Ты ушёл из-под удара и открыл бок стража") if nxt["opening"] else "Ты ушёл из-под удара"
+            action_note = ("Уход из-под удара открыл брешь" if ordinary or story else
+                           "Уход из-под удара открыл бок стража") if nxt["opening"] else "Удалось уйти из-под удара"
             if nxt["opening"] and not story:
                 _record(nxt, "opening", "enemy", source="flank", after=1)
         else:
@@ -380,9 +416,10 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                 before_guard = raw
                 raw = gear_062.guard_damage(stats, condition, raw)
                 _record(nxt, "block", "player", amount=before_guard-raw, source="guard")
-                action_note = "Ты сдержал удар"
+                action_note = "Удар сдержан"
                 traits169.arm_guard(nxt,stats,condition)
             received = max(1, raw - armor)
+            if action=="guard" and incantation_effect in ("guard","ward"):received=max(0,received-4)
             _set_meter(nxt,"hp",max(0,nxt["hp"]-received),"damage","player",source="enemy")
             _armor_hit(nxt, stats, condition, 12 if intent == "heavy" else 7, is_062=is_062, source="enemy")
             if is_062 and profile == "bulwark" and intent == "heavy" and action != "guard":
@@ -393,6 +430,7 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
                 drain = 4 if action == "guard" else 13
                 drain -= drain * gear_062.trait(stats, condition, "morok_resist_pct") // 100
                 drain=traits169.reduction(nxt,stats,condition,"160_bark_ward",drain)
+                drain=max(0,drain-min(3,contextual_attributes(state).get("will",0)//6))
                 _set_meter(nxt, "stamina", max(0, nxt["stamina"] - drain), "stamina", "player", source="curse")
                 if action != "guard":
                     nxt["curse"] = 1
@@ -402,19 +440,21 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     if hunt_recoil and nxt["hp"]:
         _set_meter(nxt,"hp",max(0,nxt["hp"]-max(1,hunt_recoil-armor//2)),"damage","player",source="hunt_counter")
     if not nxt["hp"]:
-        notice = ("Ты проиграл. Герой и снаряжение не пострадали; использованные припасы не возвращаются."
-                  if is_062 else "Ты проиграл. Герой и настоящие припасы не пострадали.")
+        notice = ("Поражение. Герой и снаряжение не пострадали; использованные припасы не возвращаются."
+                  if is_062 else "Поражение. Герой и настоящие припасы не пострадали.")
         if story:
             notice = "Гатейник удержал шлюз. Отступи в избу, восстановись и попробуй снова: улики сохранены."
         nxt.update(status="defeat", pose="attack", effect=None, lastEvent=notice)
         _record(nxt,"defeat","player")
         return traits169.append_notice(nxt)
     if nxt["round"] >= (gatekeeper_063.TURN_LIMIT if story else TURN_LIMIT):
-        nxt.update(status="retreated", pose="idle", effect=None, lastEvent=("Гать скрылась в тумане; ты отступил." if story else "Учебный бой завершён по лимиту ходов."))
+        nxt.update(status="retreated", pose="idle", effect=None, lastEvent=("Гать скрылась в тумане; бой оставлен позади." if story else "Учебный бой завершён по лимиту ходов."))
         return traits169.append_notice(nxt)
     nxt["round"] += 1
     intents = enemy_stats["pattern"] if enemy_stats else INTENTS
     nxt["intent"] = intents[(nxt["round"] - 1) % len(intents)]
+    if elite226.live(nxt, profile):
+        nxt["intent"] = elite226.intent(nxt)
     if story:
         new_phase = gatekeeper_063.number(nxt["enemyHp"])
         step = state.get("phaseStep", 0) + 1 if new_phase == phase_num else 0
@@ -430,10 +470,15 @@ def advance(state, action, loadout=None, enemy_profile="pressure", consumable=No
     recovery = 18 if action == "guard" else 5
     if story and stats.get("preparation166") and action == "guard" and intent != "brace":
         recovery = 15  # recovering under the cudgel is less efficient than a safe pause
+    if incantation_effect in ("quiet","escape") and action=="dodge" and intent!="brace":recovery+=3
+    if incantation_effect=="rally" and action=="guard" and intent!="brace":recovery+=4
+    if action=="guard" and intent!="brace":
+        recovery+=min(2,contextual_attributes(state).get("endurance",0)//9)
     if state.get("curse"):
         recovery //= 2
     if action=="dodge" and intent!="brace" and nxt["stamina"]+recovery<stats["stamina"] and traits169.activate(nxt,stats,condition,"160_raven_boots"):
         recovery += 2
+    recovery=curse202.combat_recovery(state.get("curse202",()),recovery)
     _set_meter(nxt,"stamina",min(stats["stamina"],nxt["stamina"]+recovery),
                "stamina","player",source="recover")
     nxt["pose"] = "warning" if action in {"guard", "dodge"} and nxt["intent"] == "heavy" else pose

@@ -29,3 +29,37 @@
 @media(max-height:650px){
  .hearth[data-first-action142="firewood_collected"] .first142-inset{max-width:178px}
 }
+/* One conversation sheet for the opening; the optional watch note is a continuation,
+   not another modal. Night events belong to the room, not an NPC portrait. */
+.hearth .first217-conversation{max-height:min(65dvh,calc(100% - var(--headroom) - var(--footroom) - 78px));padding:12px 14px;background:linear-gradient(180deg,#271b13f5,#140f0bef);border-radius:8px;box-shadow:0 6px 26px #0e0906}
+.hearth .first217-conversation h2{margin:2px 0 7px;font:700 clamp(17px,5vw,25px)/1.14 Georgia,serif;color:#f1d29a}
+.hearth .first217-conversation .first217-narration{color:#d0bea5;font-style:italic;clear:both}
+.hearth .first217-conversation[data-night-event]{max-height:min(48dvh,calc(100% - var(--headroom) - var(--footroom) - 78px));}
+.first217-voice{padding-block:7px;margin:9px 0 6px;border-top:1px solid #97714c55;border-bottom:1px solid #97714c55}
+.hearth .first217-voice button{min-height:44px;background:linear-gradient(180deg,#3b2b1d,#281c13);color:#e8c998;border:1px solid #a4774d;border-radius:4px;}
+@media(max-height:650px){.hearth .first217-conversation{max-height:min(68dvh,calc(100% - var(--headroom) - var(--footroom) - 58px));}.hearth .first217-conversation[data-night-event]{max-height:min(50dvh,calc(100% - var(--headroom) - var(--footroom) - 58px));}}
+.hearth .first217-conversation[data-art217]{border:13px solid #6d4b2d;border-image:url(/assets/shron217-private/panels/journal_backplate.webp) 64 fill stretch;background:#281c13;padding:5px 8px;box-shadow:0 6px 26px #0e0906}
+.hearth .first217-conversation[data-art217] .first217-responses button,.hearth .first217-conversation[data-art217] .first217-voice button{border-width:7px 12px;border-style:solid;border-image:url(/assets/shron217-private/panels/wood_button.webp) 42 70 fill stretch;background:#2c1f15;color:#ffebc5;text-shadow:0 1px 2px #170e08}
+
+/* Fit four equal options at narrow widths without shrinking the prose or hiding
+   choices below Telegram controls. One scroll surface remains for long text. */
+.hearth .first217-conversation[data-goal-dialogue141]{box-sizing:border-box;max-height:min(74dvh,calc(100% - var(--headroom,0px) - var(--footroom,0px) - 78px));}
+.hearth .first217-conversation[data-night-event][data-goal-dialogue141]{max-height:min(58dvh,calc(100% - var(--headroom,0px) - var(--footroom,0px) - 60px))}
+.hearth .first217-responses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px;clear:both}
+.hearth .first217-responses[data-choice-count="1"]{grid-template-columns:1fr}
+.hearth .first217-responses button{display:block;min-width:0;width:100%;margin:0;min-height:44px;padding:4px 6px;max-width:100%;overflow-wrap:normal;word-break:normal;font:600 clamp(13px,3.8vw,15px)/1.18 Georgia,serif}
+.hearth .first217-conversation[data-art217] .first217-responses button{border-width:7px 10px;padding:3px 4px;box-shadow:none;background:#2c1f15}
+.hearth .first217-conversation .first217-voice>summary{min-height:32px}
+.hearth .first217-conversation .first217-voice{padding-block:3px;margin-block:5px}
+@media(min-height:700px){.hearth .first217-conversation[data-goal-dialogue141]{max-height:min(67dvh,500px)}}
+/* Avoid the older caption theme's dark lettering over the dark wooden frame. */
+.tma-shell.hearth[data-first-steps142] footer>button.primary {
+ color:#fff1cf;text-shadow:0 1px 3px #100905,0 0 3px #100905;
+ font-weight:700;background-color:#38261a;
+}
+/* 224: recap appears only for a committed revision; it occupies no new panel. */
+.hearth .first224-saved{display:inline-block;color:#ddbd84;font:600 10.5px/1.15 system-ui,sans-serif;letter-spacing:.03em;text-shadow:0 1px 2px #100b05}
+.hearth[data-first-evening224] .first224-narration{color:#e5d0ae;font-style:normal;font-size:clamp(13px,3.65vw,15px);line-height:1.35;margin:8px 0}
+.hearth .first224-equipped{text-align:center}
+.hearth .first224-equipped>span{display:inline-flex;align-items:center;gap:5px}
+.hearth .first224-equipped img{max-width:100%;max-height:76px;object-fit:contain}

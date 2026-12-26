@@ -15,6 +15,11 @@ import "./styles/gate.css";
 import "./styles/physical.css";
 
 import "./styles/lifecycle136.css";
+import "./styles/ui218.css";
+import "./styles/ui219.css";
+if(import.meta.env.VITE_SHRON219_PRIVATE_ART==="1")document.documentElement.dataset.ui219Art="true";
+if(import.meta.env.VITE_SHRON220_PRIVATE_ART==="1")document.documentElement.dataset.ui220Art="true";
+if(import.meta.env.VITE_SHRON221_PRIVATE_ART==="1")document.documentElement.dataset.ui221Art="true";
 
 
 // No pilot worker is registered by the normal Render build. If the pilot is

@@ -95,3 +95,36 @@
 .campaign207-previous,.campaign207-resume{margin:8px 0;padding:0 0 6px;border-bottom:1px dotted #a58251}
 .campaign207-resume h3{margin:6px 0;font:700 16px/1.2 var(--campaign171-title);color:#674419}
 .campaign207-resume p{margin:4px 0;font:14px/1.34 Georgia,serif;color:#422b16;overflow-wrap:anywhere}
+
+/* Current objective reads as a single short direction, even when folded. */
+.campaign215-where{display:block;color:#ecd3a1;font-weight:400;line-height:1.16;margin-top:1px;overflow-wrap:anywhere}
+.campaign171-book .campaign215-goal-action{display:block;font:700 18px/1.18 var(--campaign171-title);color:#4b3318;overflow-wrap:anywhere}
+.campaign171-book [data-campaign215-last]>strong{font-size:13px;color:#674419}
+
+/* 217: a single unboxed objective rail and the existing shared parchment book.
+   The scroll contains art, but not a second title or second progress counter. */
+.navigation217-art{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 2px #1a1008);flex:none}
+.hearth .campaign217-rail{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 100%!important;width:100%;margin:1px 0 0;padding:0;min-height:44px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.hearth .campaign217-rail .campaign217-scroll{display:grid;place-items:center;flex:0 0 48px;min-width:48px;width:48px;min-height:44px;padding:1px;color:#ffe5a0;background:transparent;border:0;box-shadow:none}
+.campaign217-scroll .navigation217-art{width:46px;height:43px}
+.hearth .campaign217-rail .campaign217-current{flex:1;min-width:0;width:auto;min-height:44px;padding:4px 2px;text-align:left;background:transparent;border:0;color:#fff3d4;box-shadow:none;font:700 clamp(14px,4.2vw,17px)/1.2 var(--campaign171-title);text-shadow:0 1px 4px #160e04,0 1px 12px #160e04;overflow-wrap:anywhere}
+.hearth .campaign217-rail .campaign217-current:disabled{opacity:.68}
+.campaign217-news{color:#f9d690;position:absolute;left:40px;top:0;pointer-events:none;text-shadow:0 1px 2px black}
+.campaign171-book .campaign217-chapter{padding:9px 5px;text-align:center;margin:8px 0 2px}
+.campaign171-book[data-shron217-art] .campaign217-chapter{border:solid transparent;border-width:9px 18px;border-image:url("/assets/shron217-private/panels/title_ribbon.webp") 55 92 fill / 9px 21px stretch;padding:4px 8px;color:#3c2616}
+.campaign171-book .campaign217-branch{margin:0 0 3px;color:#74542e;text-align:center;font-style:italic}
+.campaign217-progress{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+.campaign217-progress>small{font-size:11px;color:#69481e}
+.campaign171-book-head .navigation217-art{width:44px;height:42px}
+.campaign217-destination{border-bottom:1px dotted #a58251;padding:5px 8px}
+.campaign217-destination strong{font:700 17px/1.2 var(--campaign171-title)}
+@media(max-width:350px){.hearth .campaign217-rail{gap:4px}.campaign171-book[data-shron217-art] .campaign217-chapter{padding-inline:14px}}
+.hearth footer.home button.nav217-entry::before{display:none}
+.hearth footer.home button.nav217-entry{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-height:44px}
+.hearth footer.home .nav217-entry>img{width:100%;height:clamp(32px,6dvh,54px);max-width:64px;object-fit:contain;filter:drop-shadow(0 3px 3px #080400)}
+.chron217-scope{display:flex;gap:6px;align-items:center;padding:3px 8px;flex-shrink:0}
+.chron217-scope .ui096-button{flex:1;min-height:44px;padding:4px 8px}
+.chron217-scope .ui096-button[aria-pressed=true]{color:#ffebc5;background:#69502d;border-color:#b88a45}
+.chron217-scope .ui096-button[aria-pressed=true]:disabled{opacity:1}
+/* A transient loot receipt should never cover the one current objective. */
+.tma-shell:has(.hearth .campaign217-rail):not(:has(.story-panel,dialog[open],.modal-backdrop,.ui096-backdrop)) .tactile-toast{top:auto;bottom:calc(var(--footroom,0px) + 136px)}

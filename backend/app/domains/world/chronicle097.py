@@ -44,6 +44,8 @@ def public_chronicle(raw, view):
     else:
         active = "free"
     book = {"chapters": chapters, "objective": active}
+    if notes := view.get("voicesRead217"):
+        book["voicesRead217"] = notes
     if chapter := mire145.overview(raw, view):
         book["chapter145"] = chapter
     if marsh := mire146.collection(raw):

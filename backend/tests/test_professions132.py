@@ -16,7 +16,8 @@ from app.domains.crafting import mastery, professions132 as p, workshop125 as wo
 from app.domains.narrative import residents124
 from app.domains.world import expedition, secrets131 as secrets, survival
 from app.models.game import Character, HutRoom, Item, ItemCategory
-from tests.test_package5_integration import test_client
+from tests.test_package5_integration import test_client, fresh_hut_per_test
+from ._home_clock229 import fixed_home_clock229,initialized_legacy_home229
 from tests.test_secrets131 import DAY, hero
 from tests.test_weather130 import road
 
@@ -107,7 +108,7 @@ async def test_road_technique_first_action_normal_fallback_and_replay(job, monke
     assert mastery.experience(novice, job) == p.FIELD_XP
 
 
-async def test_professional_recipe_concurrent_http_earns_paid_xp_once(test_client, monkeypatch):
+async def test_professional_recipe_concurrent_http_earns_paid_xp_once(test_client, monkeypatch, fresh_hut_per_test, fixed_home_clock229):
     client, sessions = test_client
     monkeypatch.setattr(settings, "app_env", "development")
     auth = await client.post("/auth/telegram", json={"dev_tg_id": uuid4().int % 2**51})
@@ -145,4 +146,4 @@ async def test_professional_recipe_concurrent_http_earns_paid_xp_once(test_clien
     assert {i["template_code"]: i["quantity"] for i in me["inventory"] if i["template_code"] in {"rags", "bast", "scrap_metal"}} == {"rags": 3, "bast": 4, "scrap_metal": 4}
     async with sessions() as db:
         char = await db.get(Character, cid)
-        assert char.narrative == {"resident": True, "revision": 7, "unchanged": "test"}
+        assert char.narrative == initialized_legacy_home229({"resident": True, "revision": 7, "unchanged": "test"},fixed_home_clock229)

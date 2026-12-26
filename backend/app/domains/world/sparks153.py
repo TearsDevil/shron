@@ -20,7 +20,7 @@ _MESSAGES = {
     "wound": "Ранение. Искра не угасла.",
     "heavy_wound": "Тяжёлая рана. Следующее поражение до выздоровления погасит искру.",
     "death": "Одна искра угасла.",
-    "spirit": "Последняя искра угасла. Ты остался в Нави.",
+    "spirit": "Последняя искра угасла. Теперь ты в Нави.",
 }
 
 
@@ -111,7 +111,7 @@ def _return(raw, saved, now, reason, *, applied=False, **fields):
     return {**(raw or {}), KEY: saved}, result
 
 
-def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, deep_wound=False):
+def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, deep_wound=False, preserve_by_ferry=False):
     """Classify a final, accepted defeat. Never call for a failed or repeated request."""
     cfg = _config()
     if encounter not in cfg["death_chance"]:
@@ -137,7 +137,12 @@ def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, dee
     if not saved["sparks"]:
         return _return(raw, saved, now, "spirit", severity=None, lost_spark=False)
     chance = 100 if deep_wound or saved.get("heavy_wound_until", 0) > now else cfg["death_chance"][encounter]
-    if roll < chance:
+    if roll < chance and preserve_by_ferry and encounter in {"normal", "elite"}:
+        # Only the paid server-side native adapter may request this. Keep the
+        # original roll, authoritative receipt/watermark and the heavy-wound clock.
+        severity = "heavy_wound"
+        saved["heavy_wound_until"] = now + cfg["heavy_wound_hours"] * _HOUR
+    elif roll < chance:
         severity = "death"
         saved["sparks"] -= 1
         saved.pop("heavy_wound_until", None)
@@ -223,3 +228,19 @@ def story_restore(raw, *, now):
     else:
         saved.setdefault("regen_at", now + cfg["natural_regen_hours"] * _HOUR)
     return _return(raw,saved,now,"story_restored",applied=True)
+
+def story_pay(raw, *, now, outcome_id):
+    """Accepted explicit story sacrifice. One living spark, never final life.
+    The same native save, regeneration clock and receipt fence as defeat;
+    it is payment, not a fictional combat death. Caller owns operation lock."""
+    saved, now = _state(raw, now)
+    receipts=saved.get("outcomes",[])
+    if not isinstance(outcome_id,str) or not 1<=len(outcome_id)<=144:raise ValueError("payment outcome")
+    if any(key==outcome_id for key,_ in receipts):return _return(raw,saved,now,"duplicate",lost_spark=False)
+    if saved["sparks"]<=1:return _return(raw,saved,now,"last_spark",lost_spark=False)
+    saved["sparks"]-=1
+    cfg=_config()
+    if saved["sparks"]<cfg["natural_regen_cap"]:saved.setdefault("regen_at",now+cfg["natural_regen_hours"]*_HOUR)
+    saved["outcomes"]=[*receipts,[outcome_id,"sacrifice"]][-_MAX_RECEIPTS:]
+    saved["last"]={"message":"Одна искра отдана в уплату.","dead":False,"severity":"sacrifice","encounter":"story","at":now,"id":outcome_id}
+    return _return(raw,saved,now,"sacrifice",applied=True,lost_spark=True,severity="sacrifice")

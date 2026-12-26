@@ -10,7 +10,7 @@ def restore(char):
     # finished. Preserve their old history, but recognize Act II eligibility
     # without claiming that they actually played the current first-night scene.
     existing_resident = ((getattr(char,"onboarding_step",0) or 0) >= 5 and
-                         (not (raw.keys() - {"_combat061"}) or raw.get("resident")))
+                         (not (raw.keys() - {"_combat061","fate201Presence","fate201Conditions"}) or raw.get("resident")))
     # A modern narrative record has its own explicit first-night gate. Never
     # infer that gate from chapter_completed/resident/aggregate stage numbers.
     legacy_record = "narrative" not in raw and (

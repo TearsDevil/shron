@@ -12,11 +12,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.combat_061 import owned
+from app.core.config import settings
 from app.api.hut import Database, load_character
 from app.domains.auth.telegram import bearer_claims, validate_owner_session
 from app.domains.combat.appearance_120 import combat_appearance
 from app.domains.combat.visual186 import combat_kit186
-from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies
+from app.domains.combat import fate202_mire_magic as magic_mire
+from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies, wear222
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
@@ -93,6 +95,8 @@ def combat_public(char, s, items, draining):
     if not b:
         return None
     view = battle.view(b)
+    view["actions"]=magic_mire.choices(char,items,b)
+    if receipt:=b.get("incantationReceipt201"):view["magicReceipt201"]={**receipt,"text":b["lastEvent"]}
     view.pop("enemyProfiles", None)
     view["hero"] = combat_appearance(char)
     if kit := combat_kit186(char, items, (s.get("gearRows") or {}).get("weapon"), b.get("condition", {}).get("weapon"), percent=True):
@@ -260,19 +264,29 @@ def require(ok, msg):
 
 def apply_wear(state, turn, items):
     lookup = {str(item.id):item for item in items}
+    # The reducer records contact separately, even if a fractional
+    # whetstone discount makes this particular hit cost zero. Save the
+    # remaining credit to that exact item, never to replacement equipment.
+    if wear222.KEY in turn and turn.get(wear222.HIT):
+        row=lookup.get(state["gearRows"].get("weapon"))
+        if row is not None:
+            row.genetics={**(row.genetics or {}),wear222.CREDIT:turn[wear222.CREDIT]}
     for e in turn["turnEvents"]:
         if e["type"] != "wear":
             continue
         row = lookup.get(state["gearRows"].get(e["slot"]))
         if row is not None:
             # Each server percent corresponds to one fraction of initial max durability.
-            target = (row.max_durability * e["after"] + 99)//100
-            row.durability = min(row.durability,target)
+            if e["slot"]=="weapon" and wear222.KEY in turn:
+                target=turn[wear222.KEY]
+            else:
+                target = (row.max_durability * e["after"] + 99)//100
+            row.durability = max(0,min(row.durability,target))
 
 
 async def combat_step(db,char,raw,s,body,items):
     old = s["battle"]
-    require(body.action in {*battle.ACTIVE,"use"}, "Недопустимое действие в бою")
+    require(body.action in {*battle.ACTIVE,"use","incantation"}, "Недопустимое действие в бою")
     require(not body.itemIds and ((body.action == "use") == bool(body.itemId)), "Выбери один взятый припас")
     chosen = next((i for i in items if i.id==body.itemId),None) if body.itemId else None
     if body.itemId:
@@ -280,11 +294,15 @@ async def combat_step(db,char,raw,s,body,items):
                 "Припас не взят в бой или закончился")
     if gear.is_versioned(old["loadout"]):
         old = deepcopy(old)
-        gear.reconcile(old["loadout"], old["condition"], s["gearRows"], gear_rows(items), items)
+        active=gear_rows(items)
+        gear.reconcile(old["loadout"], old["condition"], s["gearRows"], active, items)
+        weapon_id=s["gearRows"].get("weapon")
+        weapon=next((row for row in items if str(row.id)==weapon_id),None)
+        wear222.reconcile(old,weapon,weapon_id==active.get("weapon"))
     try:
-        nxt = battle.advance(old,body.action,consumable=chosen.template_code if chosen else None,
+        nxt = await magic_mire.advance(db,char,raw,items,old,body.action,consumable=chosen.template_code if chosen else None,
                              debit={"before":chosen.quantity,"after":chosen.quantity-1} if chosen else None)
-    except battle.InvalidAction as exc:
+    except ValueError as exc:
         raise HTTPException(409,str(exc)) from exc
     apply_wear(s,nxt,items)
     if chosen:
@@ -304,6 +322,8 @@ async def settle_combat_result(db,char,raw,s,old,nxt,items,*,joint=False):
     bestiary084.observe(char, s["activeEnemy"], nxt, won=nxt["status"] == "victory")
     if nxt["status"] == "victory":
         enemy = s["activeEnemy"]
+        from app.domains.world import xp203
+        await xp203.award(db,char,"boss" if enemy==story.BOSS else "enemy",enemy)
         story.remember(s,"defeated",enemy)
         if enemy == story.BOSS:
             s.update(status="decision",rewardStatus="earned",note="Гатейник пал. Что делать со старой переправой?")
@@ -320,7 +340,7 @@ async def settle_combat_result(db,char,raw,s,old,nxt,items,*,joint=False):
             s.update(status="aftermath",note="Добыча вернётся с тобой. Улики не зависят от трофеев.")
     elif nxt["status"] in {"defeat","retreated"}:
         s.update(status="return",note=("Вернись в избу, отдохни и подготовься. Свидетельства сохранены."
-                    if nxt["status"]=="defeat" else "Ты отступил. Свидетельства сохранены."))
+                    if nxt["status"]=="defeat" else "Отступление. Свидетельства сохранены."))
         if nxt["status"] == "defeat":
             char.has_chill = True
             foe = s["activeEnemy"]
@@ -460,8 +480,10 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             survival.interrupt_bed_sleep(raw)
             require(complete_old(char,raw),"Сначала закончи действующий маршрут старой гати")
             require(not survival.recovery(raw),"Рана заживает. Отдохни у печи.")
-            # A finished recovery uses the same floor and cooldown as other outings.
-            survival.rest(char,raw,int(time.time()))
+            # Direct chapter departure settles the same earned home/heat time
+            # as the general hut path, even without a preceding HUD read.
+            house = hut if hut is not None else await db.get(Hut,char.hut_id)
+            survival.rest(char,raw,int(time.time()),hearth_flags=(house.world_flags or {}) if house else {})
             require(char.status == CharacterStatus.IDLE and char.hp>1,"Сначала восстановись у печи")
             char.status = CharacterStatus.EXPEDITION
             s["gear160"] = bool(settings.enable_gear160)
@@ -480,6 +502,16 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             start.update(hp=char.hp,stamina=min(char.stamina,kit["stamina"]),
                          selectedSupplies={str(k):v for k,v in Counter(body.itemIds).items()})
             life153.start_marker(start)
+            if settings.enable_elite226 and s["activeEnemy"] == "pilot_marsh_hunter":
+                from hashlib import sha256
+                from app.domains.combat import elite226
+                # One committed encounter sequence; replay/reload uses saved marker.
+                seed = int.from_bytes(sha256(f"{char.id}:{s['attempt']}".encode()).digest()[:4], "big")
+                elite226.pin(start,seed)
+            if settings.enable_wear222:
+                weapon_id=gear_rows(items).get("weapon")
+                wear222.pin(start,next((row for row in items if str(row.id)==weapon_id),None))
+            magic_mire.pin(start,gear_rows(items).get("weapon"))
             s.update(status="combat",attempt=s["attempt"]+1,battle=start,gearRows=gear_rows(items))
             bestiary084.observe(char, s["activeEnemy"], start)
         elif action == "use_torch" or (action == "skirt_leech" and "silt_path" not in s["optional"]):
@@ -505,6 +537,9 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
     for entry in s["chronicle"]:
         if entry not in before:
             char.biography_log = [*(char.biography_log or []),{"ts":f"mire063:{s['revision']+1}","text":entry}]
+    from app.domains.world import campaign171,xp203
+    if campaign171._mire_done(s) and not campaign171._mire_done(saved or {}):
+        await xp203.award(db,char,"chapter","mire")
     if receipt_context:
         new_dialogue = mire145.read_dialogue(s, draining) or {}
         response_text = (new_dialogue.get("answer") if action.startswith("lore_") else None) or (

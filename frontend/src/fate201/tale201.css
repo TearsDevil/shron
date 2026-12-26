@@ -1,0 +1,41 @@
+.tale201-body{display:grid;gap:8px;min-width:0;padding:3px;color:#f4e2c0}
+.tale201 .ui096-heading-copy h2{font-size:clamp(18px,5.2vw,23px)}
+.tale201-vitals{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:500 11px/1.2 system-ui,sans-serif;color:#d8c6a7}
+.tale201-vitals b{color:#fee2a7}
+.tale201-vitals .ui096-button{min-height:34px;font-size:11px;padding:3px 6px;margin-left:auto}
+.tale201-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:5px 1px 5px 1px;max-height:190px}
+.tale201-scene,.tale201-ending{color:#ead7b7;min-width:0;display:flow-root}
+.tale201-scene h3,.tale201-ending h3{font:bold 20px/1.12 Georgia,serif;color:#f7d197;margin:4px 0}
+.tale201-scene small,.tale201-ending small{color:#b9a382;font:500 12px/1.25 system-ui,sans-serif}
+.tale201-scene p,.tale201-ending p{font:15px/1.4 Georgia,serif;margin:5px 0;overflow-wrap:anywhere}
+.tale201-speaker{display:flex;align-items:center;gap:6px;min-height:24px;color:#eac491;font:600 13px system-ui,sans-serif}
+.tale201-portrait{width:50px;height:50px;object-fit:cover;border:1px solid #9e7d5b;border-radius:50%}
+.tale201-choices,.tale201-feedback{display:grid;gap:5px}
+.tale201-choices button{justify-content:start;text-align:left;font:600 14px/1.3 system-ui,sans-serif;color:#f1dfbe;min-height:44px;padding:8px}
+.tale201-observed{list-style:none;margin:2px 0;padding:0;color:#ddc7a2;font:12px/1.35 system-ui,sans-serif}
+.tale201-observed li{padding:3px 0;border-bottom:1px solid #96714455}
+.tale201-saved{color:#bca68a;font:11px/1.4 system-ui,sans-serif}
+@media(max-width:350px){.tale201-body{gap:5px;padding:2px}.tale201-choices button{font-size:13px}.tale201-art{max-height:160px}}
+
+.tale201-condition{margin:0;color:#ffc3a1;font:12px/1.35 system-ui,sans-serif}.tale201-custody{font:12px/1.4 system-ui,sans-serif;color:#d9c5a2}.tale201-custody summary{cursor:pointer;color:#e7c58a}.tale201-custody ul{list-style:none;padding:0;margin:3px 0}.tale201-custody li{display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid #8a684c60;padding:3px 0}.tale201-custody li small{color:#e8a580}
+
+/* N06: preserve the burning shed at the right edge in every cover crop. */
+.tale201-art[data-tale201-fire]{object-position:right center}
+
+.tale209-select{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px;min-width:0}.tale209-select button{flex:1;min-width:120px;min-height:44px}.tale209-select button:disabled{opacity:.82}
+
+/* Current accepted 205-H painting: full aspect retained, no cover crop. */
+.tale201-art205h{width:100%;aspect-ratio:16/9;max-height:190px;min-width:0}
+@media(max-width:350px){.tale201-art205h{max-height:160px}}
+
+/* A read-on-reopen reminder, not a second story window or extra command. */
+.tale215-resume{margin:4px 0 7px;padding:0 0 7px;border-bottom:1px dotted #a88a5f80;color:#dfc9a4;font:14px/1.35 Georgia,serif;overflow-wrap:anywhere;white-space:normal}
+.tale215-resume>strong{display:block;color:#f0d39e;font:600 12px/1.2 system-ui,sans-serif;margin-bottom:3px}
+
+.tale201[data-battle-view] .tale201-body{gap:4px;padding:1px}
+.tale201[data-battle-view] .ui096-heading{background:#211b16;min-height:44px;margin-bottom:0}
+.tale201-ending{padding-top:3px;border-top:1px solid #93795266}
+.tale201-vitals:has(+.tale201-ending){margin-bottom:3px}
+
+/* Miron218: one portrait on a stable canvas, optional body look, no animation. */
+.miron218{position:relative;display:inline-flex;flex:0 0 auto}.miron218-button{border:0;background:none;padding:0;display:grid;place-items:center;min-width:50px;min-height:50px;cursor:pointer}.miron218-button img{object-fit:cover;display:block}.miron218-inspect{position:absolute;z-index:6;left:0;top:100%;display:grid;gap:4px;width:min(190px,56vw);padding:8px;background:#211c17f5;border:1px solid #806345;box-shadow:0 6px 18px #090705cc;border-radius:8px}.miron218-inspect img{display:block;width:100%;height:auto;max-height:252px;object-fit:contain}.miron218-close{display:block;min-height:44px;background:#403225;color:#f1dcba;border:1px solid #8d7752;border-radius:6px}

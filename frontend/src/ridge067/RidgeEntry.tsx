@@ -1,3 +1,4 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {CampaignBook171,CampaignProgress171,HearthSigil171} from "../ui/Campaign171";
 import type {Campaign171} from "../ui/objective141";
 import {DecisionResult163,type DecisionResult163Data} from "../ui/DecisionResult163";
@@ -40,9 +41,9 @@ import {RidgeMapPlate,RidgeTerrain,RidgeTrophy} from "./RidgeArt";
 import {Battle098,RidgeActor098,ridgePulses098,type Pulse098} from "../combat061/Battle098";
 import {useGameStore} from "../store/useGameStore";
 
-type Choice={id:string;label:string;note?:string;enabled?:boolean;cost?:number};
+type Choice={id:string;label:string;magicLabel?:string;note?:string;enabled?:boolean;cost?:number};
 type Battle={heroKit186?:import("../combat061/hero179d").Hero179dKit;trait169_notice?:string;hero?:MireBattle["hero"];renderKit?:DisplayKit118|null;status?:string;opening:boolean;enemy:{id:string;name:string;hp:number;maxHp:number;phase?:{number:number;label:string};intent:{id?:string;label:string;tip:string}};player:{hp:number;maxHp:number;stamina:number;maxStamina:number;weaponCondition?:number|null};actions:Choice[];lastEvent?:string};
-type Ridge={heroAfter186?:import("../combat061/hero179d").Hero179dKit;visited?:string[];travelKit182?:import("../combat061/hero179d").Hero179dKit;campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
+type Ridge={magicReceipt201?:{text:string;nativeAction:string;code?:string};heroAfter186?:import("../combat061/hero179d").Hero179dKit;visited?:string[];travelKit182?:import("../combat061/hero179d").Hero179dKit;campaign171?:Campaign171;trait169_notice?:string;gearWarnings?:GearWarning[];decisionResult163?:DecisionResult163Data;remains155?:JourneyRemains155Data;sparks153?:SparksState153;vitals?:StoryVitals094;encounter?:{id:string;name:string}|null;revision:number;away:boolean;step:string;title:string;text:string;objective?:string;discovery?:string|null;suppliesPreview?:Record<string,number>;clues:string[];note?:string;consequence?:string;reward?:string;outcome?:FightReceipt|{kind:"home";enemyId?:undefined};lifeOutcome153?:LifeOutcome153;weather:{heat:number;maxHeat:number;wind?:string;windLabel:string;hint:string;route?:string;sheltered?:boolean;visibility?:string;noise?:string};choices:Choice[];battle?:Battle;bellTurn?:BellTurn151;applied:boolean};
 
 const bellAction151=(action?:string):ActionId|undefined=>
  action==="cover"?"guard":action==="flank"||action==="lure"?"dodge":action==="field_wrap"?"use":
@@ -111,26 +112,32 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
   const shield=useGameStore(store=>store.snapshot?.me.inventory.find(item=>item.equipped_slot==="OFF_HAND"&&item.quantity>0));
   const lock=useRef(false);
   const revision=useRef(-1);
+  const reading=useRef<AbortController>();
   const load=useCallback(async(signal?:AbortSignal)=>{
     try{
       const latest=await request<Ridge>("/v067/ridge",token,undefined,signal);
-      if(!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setRigCue(undefined);setWolfEnding(undefined);setBellCue(undefined);setBellEnding(undefined);revision.current=latest.revision;publishSparks153(latest.sparks153);set(latest);setError("");}
+      if(!signal?.aborted&&!lock.current&&latest.revision>=revision.current){if(latest.revision!==revision.current)setCombatCue(undefined);setWolfCue(undefined);setRigCue(undefined);setWolfEnding(undefined);setBellCue(undefined);setBellEnding(undefined);revision.current=latest.revision;publishSparks153(latest.sparks153,latest);set(latest);setError("");}
     }catch(e){if(!signal?.aborted&&!lock.current)setError(e instanceof Error?e.message:"Не удалось сверить путь.");}
   },[token]);
   useEffect(()=>{
-    const work=new AbortController();
-    const resync=()=>{if(!document.hidden&&!lock.current)void load(work.signal);};
+    const resync=()=>{
+      if(!isForeground136()){reading.current?.abort();return;}
+      if(lock.current||!navigator.onLine)return;
+      reading.current?.abort();const work=reading.current=new AbortController();
+      void load(work.signal);
+    };
     resync();
     window.addEventListener("online",resync);
-    document.addEventListener("visibilitychange",resync);
-    return()=>{work.abort();window.removeEventListener("online",resync);document.removeEventListener("visibilitychange",resync);};
+    const dispose=subscribeForeground136(resync);
+    return()=>{reading.current?.abort();dispose();window.removeEventListener("online",resync);};
   },[load]);
   async function send(action:string){
     if(lock.current||!s||wolfEnding||bellEnding)return;
-    lock.current=true;setBusy(true);setError("");
+    reading.current?.abort();lock.current=true;setBusy(true);setError("");
     try{
       const updated=await request<Ridge>("/v067/ridge/command",token,{action,revision:s.revision});
       if(updated.revision>=revision.current){
+   if(action==="incantation"&&updated.applied===true)action=(updated as {magicReceipt201?:{nativeAction?:string}}).magicReceipt201?.nativeAction??action;
        if(updated.applied&&updated.revision===s.revision+1&&updated.battle&&s.battle){
          setCombatCue({revision:updated.revision,action,pulses:ridgePulses098("ridge:"+updated.revision,s.battle,updated.battle)});
        }else setCombatCue(undefined);
@@ -154,7 +161,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         ?{revision:updated.revision,battle:{...s.battle,heroKit186:s.battle.heroKit186?updated.heroAfter186:undefined,status:outcome,enemy:{...s.battle.enemy,hp:outcome==="victory"?0:s.battle.enemy.hp},
           player:{...s.battle.player,...(updated.vitals?{hp:updated.vitals.hp,stamina:updated.vitals.stamina}:{})}}}
         :undefined);
-       revision.current=updated.revision;publishSparks153(updated.sparks153);set(updated);
+       revision.current=updated.revision;publishSparks153(updated.sparks153,updated);set(updated);
       }
     }catch(e){setError(e instanceof Error?e.message:"Команда не подтверждена.");}
     finally{lock.current=false;setBusy(false);}
@@ -187,7 +194,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
       legacy={<RidgeHero126 look={ridgeLook126(b.hero,b.renderKit)} action={cue?.action} sequence={cue?.revision}
        reaction={cue?.pulses.find(x=>x.side==="hero")?.kind} result={b.status}
        fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/>}/>}</>}
-     region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} feedback={b.lastEvent} traitNotice={b.trait169_notice}
+     region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} magicNotice={s.magicReceipt201?.text} magicVisual={cue&&s.magicReceipt201?{key:"ridge:"+s.revision,code:s.magicReceipt201.code}:undefined} feedback={b.lastEvent} traitNotice={b.trait169_notice}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
      hook="data-ridge-action" locked={busy||!!wolfAftermath||!!bellAftermath} working={busy}
      error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void load()}>Сверить</button></>}
@@ -211,7 +218,7 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
    <JourneyStage land={landscape} scene="night_thicket" preset={heroPreset} move={busy} kit={s?.travelKit182} hp={s?.vitals?.hp} revision={s?.revision} walkKey={JSON.stringify([s?.step,s?.visited])}/>
    <StoryScene095 campaign={s.campaign171} region="Сухой Кряж" title={s.encounter?.name??s.title} description={s.text} note={!s.outcome&&!s.decisionResult163?s.note:undefined} vitals={s.vitals}
     remains={s.remains155&&<JourneyRemains155Chapter terrain="ridge" data={s.remains155} revision={s.revision} busy={busy} send={id=>void send(id)}/>}
-    outcome={<>{s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
+    outcome={<><GearWarning160 warnings={s.gearWarnings}/>{s.outcome&&(s.outcome.kind==="home"?<Outcome084 compact kind="home" note={s.note}/>:
      <BattleReceipt153 compact region="ridge" receipt={s.outcome} life={s.lifeOutcome153} note={s.note} objective={goal} adviceKey={"ridge:"+s.revision} adviceVitals={s.vitals}/>)}
      {s.decisionResult163&&<DecisionResult163 result={s.decisionResult163}/>}
      {s.trait169_notice&&!s.decisionResult163?.text.includes(s.trait169_notice)&&!s.note?.includes(s.trait169_notice)&&<p className="trait169-proc" role="status">{s.trait169_notice}</p>}</>}
@@ -220,11 +227,11 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     scene={<>{s.step==="watch"&&ridgeWatchArt&&<img className="story095-watch" src={ridgeWatchArt} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
      {s.encounter&&<RidgeTerrain step={s.step} enemy={s.encounter} sheltered={s.weather.sheltered} strongWind={false}/>}</>}
     pressure={error&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void load()} disabled={busy}>Сверить</button></div>}
-    actions={<><GearWarning160 warnings={s.gearWarnings}/>{actions}</>}
+    actions={actions}
     exit={back&&<button type="button" className="story095-medal story095-exit" data-ridge-action="home" disabled={busy||back.enabled===false} aria-label={back.label} title={back.label} onClick={()=>void send(back.id)}><TravelIcon name="home"/></button>}
     pockets={[
      {id:"map",label:"Открыть рисунок карты",content:<><RidgeMap current={routeIndex} route={s.weather.route} hideFuture/><CoopCompanions156 regionId="belltower"/>{routeIndex>=4&&<RidgeMapPlate current={routeIndex}/>}</>},
-     {id:"read",label:"Прочитать об этом месте",content:<><h3>{s.encounter?.name??s.title}</h3><p>{s.text}</p>{!s.decisionResult163&&s.note&&<p>{s.note}</p>}<p><b>Цель:</b> {goal}</p>
+     {id:"read",label:"Путевые сведения",content:<><p><b>Цель:</b> {goal}</p>
        <VoicePoint token={token} ids={["ridge_witness_note"]} version={s.revision} notices/>
        {s.discovery&&<p className="ridge-hint" data-story-discovery-122>{s.discovery}</p>}
        {s.clues.length>0&&<><h3>Свидетельства</h3><ul>{s.clues.map(clue=><li key={clue}>{clue}</li>)}</ul></>}</>},

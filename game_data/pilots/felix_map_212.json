@@ -1,0 +1,4491 @@
+{
+  "id": "ADV_212_MAP",
+  "version": 2,
+  "rules_version": "201.candidate.1",
+  "title": "Я только посмотреть",
+  "region": "REG_045_BLACKWOODS",
+  "description": "На лесной тропе Феликс висит вниз головой в силке. Одну карту сокровищ он продал трём разбойничьим шайкам; все три пришли одновременно и разбудили древнего сторожа межи.",
+  "start_scene": "M01",
+  "flags": [
+    "clue_circle",
+    "clue_cross",
+    "clue_dates",
+    "clue_deed",
+    "clue_exit",
+    "clue_false",
+    "clue_marks",
+    "clue_name",
+    "clue_order",
+    "clue_original",
+    "clue_redcord",
+    "clue_seal",
+    "clue_store",
+    "clue_tracks",
+    "door_held",
+    "entered_ditch",
+    "entered_gate",
+    "felix_betrayed",
+    "felix_crime",
+    "felix_dead",
+    "felix_debt",
+    "felix_saved",
+    "felix_trusted",
+    "gate_pass",
+    "heard_clerk",
+    "heard_key",
+    "heard_original",
+    "helped_keeper",
+    "ink_touched",
+    "map_captured",
+    "map_faction_deal",
+    "map_recovered",
+    "map_revolt",
+    "map_studied",
+    "map_uncaptured",
+    "messenger_helped",
+    "messenger_threatened",
+    "noisy",
+    "offered_record",
+    "proved_contract",
+    "proved_forgery",
+    "proved_name",
+    "saw_drain",
+    "spoke_name",
+    "submitted",
+    "witness_read",
+    "scribe_battle_available213",
+    "scribe_request213",
+    "scribe_victory213",
+    "scribe_retreat213",
+    "scribe_felix_absent213"
+  ],
+  "scenes": [
+    {
+      "id": "M01",
+      "title": "Шут на лесной верёвке",
+      "text": "У старой ели кто-то покачивается вниз головой: лесной силок поймал Феликса за щиколотку. Из его перевёрнутой сумы выпала свёрнутая береста. Из-за трёх соседних просек в один миг несутся крики разных разбойников, а следом гул камня, будто под землёй хлопнула исполинская дверь. «Я только посмотреть! — кричит Феликс. — Одна карта, три покупателя. Кто ж знал, что придут разом?»",
+      "location": "Чернолесье: Старая ель",
+      "art": "ART204_01_SMOKE_ROAD.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M01_1",
+          "label": "Освободить Феликса и спросить, откуда карта",
+          "outcomes": [
+            {
+              "id": "O212M_M01_1_1",
+              "priority": 75,
+              "weight": 1,
+              "result_text": "Ты ослабляешь петлю, придерживая Феликса. На земле он узнаёт тебя и молча отдаёт карту в руки: помнит твой поступок в прошлый раз.",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": 2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M02",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.felix_saved",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.felix_trusted",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M01_1_2",
+              "priority": 90,
+              "weight": 1,
+              "result_text": "Ты опускаешь Феликса на землю. Он прижимает край карты пальцем: «С тебя сперва слово. Второй раз я в ту же щель не полезу».",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M02",
+              "when": {
+                "eq": [
+                  "flag.felix_betrayed",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M01_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты ослабляешь силок и опускаешь его на землю. Феликс разворачивает бересту и показывает выскобленные строки.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M02"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M01_2",
+          "label": "Освободить Феликса и спросить о покупателях",
+          "outcomes": [
+            {
+              "id": "O212M_M01_2_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Ты отвязываешь верёвку. Феликс называет знакомого посредника, но держит карту при себе. Прошлая сделка оставила неприятный счёт.",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M02",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.felix_crime",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.felix_debt",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M01_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты освобождаешь Феликса. Он называет скупщика и признаётся, что продал одну и ту же карту людям Сыча, Рыжего и Беззубого.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M02"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M01_3",
+          "label": "Снять Феликса с силка и уйти",
+          "outcomes": [
+            {
+              "id": "O212M_M01_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты осторожно опускаешь Феликса на землю, но карту не рассматриваешь. Он убирает бересту в суму, а ты уходишь по тракту.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_REFUSAL"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M01_RECOVER",
+          "label": "Вернуться к ограде за оставленным узлом",
+          "guard": {
+            "eq": [
+              "custody.left",
+              true
+            ]
+          },
+          "sim_tags": [
+            "recovery"
+          ],
+          "outcomes": [
+            {
+              "id": "O212M_M01_RECOVER",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты узнаёшь развилку и возвращаешься к ограде, где остались твои вещи.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "R01"
+            }
+          ]
+        }
+      ],
+      "speaker": "Феликс"
+    },
+    {
+      "id": "M02",
+      "title": "Одна карта, три шайки",
+      "text": "Феликс отряхивает юбку балахона. На его бересте нарисована деревня, которой нет на обычных дорожных приметах. Под ней слово «опись» и след печати. Он признаётся: трижды скопировал одну и ту же карту сокровищ. Сычу назначил путь с запада, Рыжему — с низины, Беззубому — с ручья, пометив им разные деревья. Все три дороги сходятся у древней плиты. Никто из покупателей не знал об остальных. «Я думал, разойдутся во времени, как приличные люди. Разве ж разбойники приличные?» У скупщика он оставил плату за оригинальную бересту, но теперь боится, что тот потребует остаток.",
+      "location": "Чернолесье: Старая ель",
+      "art": "ART204_01_SMOKE_ROAD.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M02_1",
+          "label": "Вместе сверить рисунок с дорогой",
+          "outcomes": [
+            {
+              "id": "O212M_M02_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы находите первую из трёх зарубок у корней. Они обозначают разные подходы, а не разные сокровища.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "map_studied"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M03"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M02_2",
+          "label": "Взять на себя разговор со скупщиком",
+          "outcomes": [
+            {
+              "id": "O212M_M02_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс просит помнить обещание. Он теперь считает тебя поручителем перед скупщиком, пока три шайки ждут объяснения.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M03"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ],
+          "tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212M_M02_3",
+          "label": "Предложить вернуть карту целиком",
+          "outcomes": [
+            {
+              "id": "O212M_M02_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс заворачивает карту, чтобы сначала показать скупщику старую печать: кажется, покупатели приняли её за тайник.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M03"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Феликс"
+    },
+    {
+      "id": "M03",
+      "title": "Торговый ящик",
+      "text": "У тракта под навесом сидит безымянный скупщик, оттуда видно три дороги. Он кладёт перед вами обломок древней печати: на нём такой же знак, как на карте. Он видел, как люди Сыча, Рыжего и Беззубого пришли к одной плите одновременно, начали спорить об одном сокровище и сорвали печать, каждый пытаясь открыть её первым. Из камня поднялась фигура с берестяной короной, и погасли все три костра. Скупщик узнаёт старую карту и требует вернуть её.",
+      "location": "Чернолесье: Навес скупщика",
+      "art": "ART204_03_RAIDER_CAMP.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M03_1",
+          "label": "Спросить о печати и прежнем владельце",
+          "outcomes": [
+            {
+              "id": "O212M_M03_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Скупщик говорит о Старом Писаре, древнем страже межи. Пока печать стояла целой, опись оставалась запертой. Теперь люди с трёх сторон ищут пропавших и требуют виновного.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "heard_clerk"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M04"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M03_2",
+          "label": "Передать бересту скупщику",
+          "outcomes": [
+            {
+              "id": "O212M_M03_2_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Скупщик признал твоё поручительство и не дал ничего. Феликс ушёл вместе с тобой; теперь счёт предъявят тебе.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_debt"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_DEBT",
+              "when": {
+                "eq": [
+                  "flag.felix_debt",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M03_2_FIND",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Скупщик спрятал карту и отдал обещанный обломок железа.",
+              "effects": [
+                {
+                  "type": "find",
+                  "code": "iron_strip",
+                  "claim": "212_jackpot_map_sale",
+                  "quantity": 1
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_SOLD",
+              "when": {
+                "not": {
+                  "eq": [
+                    "flag.felix_debt",
+                    true
+                  ]
+                }
+              }
+            },
+            {
+              "id": "O212M_M03_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Скупщик спрятал карту и отодвинул ящик. Больше он ничего не сказал.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_SOLD"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M03_3",
+          "label": "Оставить скупщика без ответа, двинуться по зарубкам",
+          "outcomes": [
+            {
+              "id": "O212M_M03_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы уходите прежде, чем он успел закрыть дорогу.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M04"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Скупщик"
+    },
+    {
+      "id": "M04",
+      "title": "Три зарубки",
+      "text": "На отводе старого тракта растут три сосны: на одной зарубка смотрит к дороге, на двух — к низине. Это именно три метки, которыми Феликс разводил покупателей по разным подходам к одной плите. В грязи видны три свежие группы следов, перемешавшиеся у одного поворота; обратных следов почти нет.",
+      "location": "Чернолесье: Сосновая развилка",
+      "art": "bg_night_thicket.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M04_1",
+          "label": "Сверить зарубки с рисунком",
+          "outcomes": [
+            {
+              "id": "O212M_M04_1_1",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Видно, что две зарубки старые, а третья свежая и ведёт не ту сторону. На одной бересте все три подхода всё равно сходятся у одной плиты.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_marks"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_false"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M05",
+              "when": {
+                "any": [
+                  {
+                    "gte": [
+                      "stat.intellect",
+                      8
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "profession.hunter",
+                      2
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M04_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты замечаешь, что одна засечка позднее остальных. Все три указывают на одну и ту же низину.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_marks"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M05"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M04_2",
+          "label": "Пройти вдоль следов",
+          "outcomes": [
+            {
+              "id": "O212M_M04_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "У насыпи следы обрываются. Приходится обходить глиняный склон.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M05"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M04_3",
+          "label": "Вернуться к тракту",
+          "outcomes": [
+            {
+              "id": "O212M_M04_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Дорога ещё различима. Вы уходите от зарубок.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_RETURN"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_M04_HUNTER",
+          "label": "Различить следы тех, кто шёл к ручью последним",
+          "guard": {
+            "gte": [
+              "profession.hunter",
+              3
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_M04_HUNTER_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Свежие следы сходятся у старого спуска к воде. Ты выбираешь тропу по твёрдой земле, не лезешь на глиняный склон.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M05"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "title": "Камни в ручье",
+      "text": "Ручей перебил старую дорогу. Под водой лежит плоский камень, на котором повторяется знак печати, рядом обломок Рыжего копья. Феликс предлагает не трогать камень и перейти по поваленному стволу.",
+      "location": "Чернолесье: Переправа",
+      "art": "bg_night_thicket.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M05_1",
+          "label": "Проверить камень посохом или рукой",
+          "outcomes": [
+            {
+              "id": "O212M_M05_1_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Камень удаётся повернуть, не намочив ног. Второй знак отличается от первого.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_cross"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06",
+              "when": {
+                "eq": [
+                  "gear.tool",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M05_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На нижней стороне видна вторая засечка. Ты запоминаешь её, но рука холодеет.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_cross"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M05_2",
+          "label": "Пройти по стволу первым",
+          "outcomes": [
+            {
+              "id": "O212M_M05_2_1",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Подошвы удержались на коре; ты протягиваешь Феликсу руку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                },
+                {
+                  "type": "wear",
+                  "slot": "boots",
+                  "amount": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06",
+              "when": {
+                "eq": [
+                  "gear.boots",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M05_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ствол скользкий; ты спускаешься на другой берег.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M05_3",
+          "label": "Перебраться рядом вброд",
+          "outcomes": [
+            {
+              "id": "O212M_M05_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вода обожгла ноги, но береста осталась сухой.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -4
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_M05_WARD",
+          "label": "Перейти на камнях, придерживая край одежды",
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "gear.boots",
+                  true
+                ]
+              },
+              {
+                "gte": [
+                  "gear.boots_rating",
+                  2
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_M05_WARD_ADVERSE",
+              "priority": 80,
+              "weight": 1,
+              "when": {
+                "eq": [
+                  "gear.heavy",
+                  true
+                ]
+              },
+              "result_text": "Тяжёлая поклажа тянет в сторону, и ты ступаешь в воду. Бересту удаётся уберечь, но ноги сводит от холода.",
+              "effects": [
+                {
+                  "type": "wear",
+                  "slot": "boots",
+                  "amount": 2
+                },
+                {
+                  "type": "hp",
+                  "delta": -4
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06"
+            },
+            {
+              "id": "O215_M05_WARD_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Подошвы удерживаются на мокром камне. Ты выходишь на другой берег, не намочив бересту.",
+              "effects": [
+                {
+                  "type": "wear",
+                  "slot": "boots",
+                  "amount": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M06"
+            }
+          ],
+          "sim_tags": [
+            "movement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "title": "Ворота без усадьбы",
+      "text": "По обе стороны тропы лежат сгнившие брёвна. Над ними ещё стоит дуга ворот с вырезанной буквой. На снегу перемешаны следы трёх шаек, бежавших от камня. За воротами пустой двор, хотя в колодце плавает свежая щепа.",
+      "location": "Чернолесье: Пустая окраина",
+      "art": "bg_abandoned_well.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M06_1",
+          "label": "Прочитать букву на воротах",
+          "outcomes": [
+            {
+              "id": "O212M_M06_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Под верхней надписью проступает другое имя.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_name"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M07"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M06_2",
+          "label": "Позвать живых во дворе",
+          "outcomes": [
+            {
+              "id": "O212M_M06_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ответа нет. Затем из дома слышится стук посуды.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M07"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M06_3",
+          "label": "Осмотреть следы вокруг",
+          "outcomes": [
+            {
+              "id": "O212M_M06_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Снег на пороге смят, но изнутри дверь заперта.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_tracks"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M07"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "title": "Окно хозяйки",
+      "text": "У окна стоит седая женщина. Не называет имени: «Кто записан под моим, тот теперь и зовётся мной». Она слышала, как ночью три шайки спорили у древней плиты, потом из камня поднялся Старый Писарь и голоса дворов стали пропадать. Просит вернуть надпись на воротах: когда-то именно по именам страж знал, кому принадлежит земля.",
+      "location": "Чернолесье: Дом у колодца",
+      "art": "bg_abandoned_well.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M07_1",
+          "label": "Переписать надпись при ней",
+          "outcomes": [
+            {
+              "id": "O212M_M07_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Женщина находит свою старую букву и говорит, что писарь носил красный шнур.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "helped_keeper"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_redcord"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M08"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ],
+          "tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212M_M07_2",
+          "label": "Оставить ей карту и помочь восстановить надпись",
+          "outcomes": [
+            {
+              "id": "O212M_M07_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы вместе прибили старую доску, женщина закрыла её ладонью.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "helped_keeper"
+                },
+                {
+                  "type": "rescue",
+                  "id": "map_keeper"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_HOUSE"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M07_3",
+          "label": "Спросить, куда подевались остальные дворы",
+          "outcomes": [
+            {
+              "id": "O212M_M07_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Женщина указывает к низине: там старый писарь собирал дощечки, а потом пришли люди с закрытыми лицами.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M08"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Хозяйка"
+    },
+    {
+      "id": "M08",
+      "title": "Колодезная верёвка",
+      "text": "Колодец накрыт тяжёлой доской. На верёвке привязана береста с двумя датами, где погода записана как долг. Под ободом видна свежая кровь.",
+      "location": "Чернолесье: Колодец",
+      "art": "bg_abandoned_well.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M08_1",
+          "label": "Вытянуть бересту за верёвку",
+          "outcomes": [
+            {
+              "id": "O212M_M08_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты достаёшь её, не спускаясь в колодец. В строке повторяется имя хозяйки.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_dates"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M08_2",
+          "label": "Сначала осмотреть обод и кровавый след",
+          "outcomes": [
+            {
+              "id": "O212M_M08_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "След обрывается у зарубки. Ты отмечаешь направление.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_tracks"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M08_3",
+          "label": "Сжечь карту у колодца и уйти",
+          "outcomes": [
+            {
+              "id": "O212M_M08_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Береста свернулась в огне; женщина отвела глаза.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_BURNED"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M08_4",
+          "label": "Проверить кровь на ободе пальцем",
+          "outcomes": [
+            {
+              "id": "O212M_M08_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Красная корка липнет к коже. Пока ты отряхиваешь руку, по телу расползается тошнота.",
+              "effects": [
+                {
+                  "type": "poison",
+                  "value": true
+                },
+                {
+                  "type": "hp",
+                  "delta": -3
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_tracks"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_M08_HERBS",
+          "label": "Приглядеться к засохшему следу и разводам вокруг него",
+          "guard": {
+            "gte": [
+              "profession.herbalist",
+              3
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_M08_HERBS_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты отличаешь кровь от растёртого растительного сока в разводах. Настоящий след обрывается у зарубки: кто-то пытался скрыть направление.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_tracks"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M09"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "title": "Пустой стол",
+      "text": "В соседнем доме стол сервирован на троих. Вместо тарелок — дощечки с именами. Одна дощечка лежит лицом вниз. На стене нарисован ход к старому складу.",
+      "location": "Чернолесье: Покинутый дом",
+      "art": "bg_abandoned_well.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M09_1",
+          "label": "Перевернуть дощечку",
+          "outcomes": [
+            {
+              "id": "O212M_M09_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Имя зачёркнуто, но рядом проставлена другая дата.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_deed"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M10"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M09_2",
+          "label": "Сверить рисунок склада с картой",
+          "outcomes": [
+            {
+              "id": "O212M_M09_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "В обоих рисунках указан один и тот же обходной путь.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_store"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M10"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M09_3",
+          "label": "Не касаться дощечек, идти к складу",
+          "outcomes": [
+            {
+              "id": "O212M_M09_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы уходите, оставив чашки на столе.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M10"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "title": "Следы телеги",
+      "text": "На дороге видны колеи, ведущие к ограде из сырого частокола. Люди Сыча заняли двор и держат там захваченных людей Рыжего и Беззубого, выясняя, кто снова откроет печать. Под корягой зашит красный шнур. Посыльный с корзиной стоит в стороне и смотрит, как вы подходите.",
+      "location": "Чернолесье: Лесная колея",
+      "art": "bg_night_thicket.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M10_1",
+          "label": "Показать ему красный шнур",
+          "outcomes": [
+            {
+              "id": "O212M_M10_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Он узнаёт шнур: такие завязывают на описях, которые везут к старой каменной печати.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_redcord"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M11"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.clue_redcord",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M10_2",
+          "label": "Спросить, что перевозят за ограду",
+          "outcomes": [
+            {
+              "id": "O212M_M10_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Из корзины выглядывают куски бересты. Посыльный говорит, что возят чужие имена.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M11"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M10_3",
+          "label": "Проследить за посыльным молча",
+          "outcomes": [
+            {
+              "id": "O212M_M10_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Он не сразу замечает вас и показывает тропу к складу.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M11"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "title": "Красная перевязь",
+      "text": "Посыльный боится идти дальше: люди Сыча держат его брата у склада, а Рыжий и Беззубый спорят, кому достанется пленник, знающий путь к плите. Сегодня меняется караул. За корзиной у посыльного спрятана записка с поручением на имя старшего сторожа.",
+      "location": "Чернолесье: Подступы к ограде",
+      "art": "ART204_03_RAIDER_CAMP.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M11_1",
+          "label": "Обменяться записками",
+          "outcomes": [
+            {
+              "id": "O212M_M11_1_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Он узнаёт Феликса по прошлой помощи и даёт прочитать оборот поручения.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_order"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_deed"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M12",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.felix_saved",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.felix_trusted",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M11_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Он показывает поручение на имя старшего сторожа. Ты узнаёшь порядок описи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_order"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M12"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M11_2",
+          "label": "Помочь донести корзину до укрытия",
+          "outcomes": [
+            {
+              "id": "O212M_M11_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Посыльный благодарит и оставляет корзину за валуном. Пишет на бересте имя своего брата.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "messenger_helped"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M12"
+            }
+          ],
+          "sim_tags": [
+            "rescue"
+          ],
+          "tags": [
+            "rescue"
+          ]
+        },
+        {
+          "id": "C212M_M11_3",
+          "label": "Пригрозить рассказать о нём сторожам",
+          "outcomes": [
+            {
+              "id": "O212M_M11_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Он бросает записку на землю и исчезает в лесу.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "messenger_threatened"
+                },
+                {
+                  "type": "trust",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M12"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ],
+          "tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C215_M11_RELATION",
+          "label": "Попросить посыльного указать, кому принадлежит корзина, и помочь донести её",
+          "guard": {
+            "all": [
+              {
+                "gte": [
+                  "stat.charisma",
+                  8
+                ]
+              },
+              {
+                "eq": [
+                  "state.voice",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "flag.felix_trusted",
+                  true
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_M11_RELATION_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты не обещаешь посыльному чужих денег. Он доверяет разговору, оставляет корзину за валуном и называет брата, которому можно передать весть.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "messenger_helped"
+                },
+                {
+                  "type": "trust",
+                  "delta": 2
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M12"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "social"
+          ]
+        }
+      ],
+      "speaker": "Посыльный"
+    },
+    {
+      "id": "M12",
+      "title": "Дыра в ограде",
+      "text": "Среди сосен видна ограда людей Сыча. С одной стороны под ней сырая канава, с другой — проход у караульной будки. За деревьями слышен свист людей Рыжего; Беззубые стучат по бревну у задних ворот. Феликса ищут все трое.",
+      "location": "Чернолесье: Ограда сторожей",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M12_1",
+          "label": "Подойти к часовому с поручением",
+          "outcomes": [
+            {
+              "id": "O212M_M12_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Часовой видит красную перевязь и требует предъявить бересту.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "entered_gate"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M13"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M12_2",
+          "label": "Проверить канаву",
+          "outcomes": [
+            {
+              "id": "O212M_M12_2_1",
+              "priority": 65,
+              "weight": 1,
+              "result_text": "Тихо пробираешься под оградой. Феликс идёт следом.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "entered_ditch"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                },
+                {
+                  "type": "wear",
+                  "slot": "boots",
+                  "amount": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M13",
+              "when": {
+                "eq": [
+                  "gear.quiet",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M12_2_2",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Броня зацепилась за торчащее бревно; часовой услышал шум.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "entered_ditch"
+                },
+                {
+                  "type": "flag",
+                  "name": "noisy"
+                },
+                {
+                  "type": "wear",
+                  "slot": "armor",
+                  "amount": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M13",
+              "when": {
+                "eq": [
+                  "gear.heavy",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M12_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты спускаешься в сырой ров и находишь место под оградой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "entered_ditch"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M13"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M12_3",
+          "label": "Вернуться к хозяйке",
+          "outcomes": [
+            {
+              "id": "O212M_M12_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы оставляете ограду и сворачиваете на знакомые следы.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_RETURN"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "title": "Печать у часового",
+      "text": "У деревянной будки люди Сыча считают узлы. Часовой не спускает глаз с Феликса: Рыжий назначил цену за него, а Беззубый предлагает вернуть пленников в обмен на карту. Через щель в воротах видно двор и склад, где над дверью висит опись.",
+      "location": "Чернолесье: Караульная будка",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M13_1",
+          "label": "Попросить провести к описи",
+          "outcomes": [
+            {
+              "id": "O212M_M13_1_1",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Часовой признаёт поручение. Разговор будет без обыска.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "gate_pass"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M14",
+              "when": {
+                "eq": [
+                  "flag.clue_order",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M13_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Часовой велит пройти в будку и объяснить цель.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M14"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M13_2",
+          "label": "Показать на Феликса и назвать его вором",
+          "outcomes": [
+            {
+              "id": "O212M_M13_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Часовой схватил Феликса. Тебе велели уходить.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "trust",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_FELIX_BETRAYED"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M13_3",
+          "label": "Проскользнуть во двор, пока часовой отворачивается",
+          "outcomes": [
+            {
+              "id": "O212M_M13_3_1",
+              "priority": 65,
+              "weight": 1,
+              "result_text": "Ты с Феликсом достигаешь сарая, минуя будку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "gate_pass"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M14",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.entered_ditch",
+                      true
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "gte": [
+                          "stat.dexterity",
+                          8
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "gear.quiet",
+                          true
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M13_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Часовой возвращается слишком быстро и преграждает проход.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "noisy"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M14"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Часовой"
+    },
+    {
+      "id": "M14",
+      "title": "Опись у старшего",
+      "text": "Старший сторож Сыча говорит, что Рыжий требует карту и Феликса, а Беззубый предлагает обменять заложников на проход к плите. Между шайками вот-вот начнётся новая драка. Перед сторожем две ведомости: вещи путников и имена пропавших дворов. Он предлагает оставить имущество под замком на время разговора.",
+      "location": "Чернолесье: Караульная будка",
+      "art": "ART204_05_INTERROGATION.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M14_1",
+          "label": "Спросить, по чьему приказу он держит описи",
+          "outcomes": [
+            {
+              "id": "O212M_M14_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Сторож показывает отпечаток древней печати. Подписывать бумаги не спешит.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_seal"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M15"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M14_2",
+          "label": "Выставить перед ним пустые руки и согласиться ждать",
+          "outcomes": [
+            {
+              "id": "O212M_M14_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Сторож ведёт в соседний двор и велит оставить вещи на скамье.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "submitted"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M15"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M14_3",
+          "label": "Напомнить о поручении посыльного",
+          "outcomes": [
+            {
+              "id": "O212M_M14_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Сторож сверяет записи и признаёт знакомую перевязь.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "gate_pass"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M15"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.clue_order",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M14_4",
+          "label": "Предложить старшему передать заложников Беззубому за доступ к описи",
+          "sim_tags": [
+            "social",
+            "charisma"
+          ],
+          "tags": [
+            "social"
+          ],
+          "outcomes": [
+            {
+              "id": "O212M_M14_4_DEAL",
+              "priority": 65,
+              "weight": 1,
+              "result_text": "Старший согласился: он отдаёт часть пленников Беззубому, а тебе показывает ведомость. Однако караульный Рыжего всё ещё у ворот.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "map_faction_deal"
+                },
+                {
+                  "type": "flag",
+                  "name": "gate_pass"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_order"
+                },
+                {
+                  "type": "rescue",
+                  "id": "map_exchanged_prisoners"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M15",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.clue_order",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      8
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M14_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Старший не доверяет посредничеству. Он велит второму караульному проверить ваши вещи.",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": -1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M15"
+            }
+          ]
+        }
+      ],
+      "speaker": "Старший сторож"
+    },
+    {
+      "id": "M15",
+      "title": "Дверь в кладовую",
+      "text": "У сторожа звонят ключи. К воротам подходит второй караульный: люди Рыжего требуют выдать Феликса, шумят и бьют по брёвнам. Караульный требует показать, что лежит в суме, и не замечает пустой проход за бочками.",
+      "location": "Чернолесье: Двор ограды",
+      "art": "ART200_04_STOCKADE_COURTYARD.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M15_1",
+          "label": "Отдать вещи на пересчёт",
+          "outcomes": [
+            {
+              "id": "O212M_M15_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Караульный записал переносимые вещи и отвёл тебя к пустой камере. Феликса заперли отдельно.",
+              "effects": [
+                {
+                  "type": "capture"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_captured"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M16"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M15_2",
+          "label": "Проникнуть в проход за бочками",
+          "outcomes": [
+            {
+              "id": "O212M_M15_2_1",
+              "priority": 65,
+              "weight": 1,
+              "result_text": "Ты с Феликсом уходишь через пустой проход, пока караульный спорит со старшим.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "map_uncaptured"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17_FREE",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.gate_pass",
+                      true
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.noisy",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M15_2_2",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Ты пролезаешь в узкий зазор, помогая Феликсу выбраться.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "map_uncaptured"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17_FREE",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "stat.dexterity",
+                      9
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "gear.heavy",
+                      false
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M15_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Караульный заметил движение и велел запереть тебя. Он изъял переносимые вещи.",
+              "effects": [
+                {
+                  "type": "capture"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_captured"
+                },
+                {
+                  "type": "hp",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M16"
+            }
+          ],
+          "sim_tags": [
+            "stealth"
+          ],
+          "tags": [
+            "stealth"
+          ]
+        },
+        {
+          "id": "C212M_M15_3",
+          "label": "Предложить оставить карту вместо вещей",
+          "outcomes": [
+            {
+              "id": "O212M_M15_3_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Старший признаёт печать на карте и даёт пройти во двор без обыска.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "map_uncaptured"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17_FREE",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.clue_seal",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      8
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M15_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Караульный не принял карту, забрал вещи и запер тебя.",
+              "effects": [
+                {
+                  "type": "capture"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_captured"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M16"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C215_M15_SILENCE",
+          "label": "Провести лезвием по волокну и проскользнуть за бочками",
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "magic.silence_step",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "state.voice",
+                  true
+                ]
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_M15_SILENCE_ADVERSE",
+              "priority": 80,
+              "weight": 1,
+              "when": {
+                "eq": [
+                  "gear.heavy",
+                  true
+                ]
+              },
+              "result_text": "Магия гасит скрип, но тяжёлая поклажа опрокидывает бочку. Стража отбирает вещи и запирает тебя.",
+              "effects": [
+                {
+                  "type": "magic",
+                  "code": "silence_step"
+                },
+                {
+                  "type": "capture"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_captured"
+                },
+                {
+                  "type": "hp",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M16"
+            },
+            {
+              "id": "O215_M15_SILENCE_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Скрип шагов тонет в шуме у ворот. Ты минуешь бочки и оказываешься в пустом караульном ходе, сохранив свои вещи.",
+              "effects": [
+                {
+                  "type": "magic",
+                  "code": "silence_step"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_uncaptured"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17_FREE"
+            }
+          ],
+          "sim_tags": [
+            "magic",
+            "escape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M16",
+      "title": "Камера без окна",
+      "text": "За печной трубой кто-то скребётся. В углу лежит плохо закреплённая доска; за решёткой стража перекликается. Феликс отзывается из соседнего закутка только один раз. В другой камере сидят схваченные люди Рыжего и Беззубого вместе с посыльным братом. Они готовы вырваться, если кто-то откроет общий засов.",
+      "location": "Чернолесье: Камера",
+      "art": "ART204_06_PRISON_CELL.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M16_1",
+          "label": "Проверить доску и сток под печью",
+          "outcomes": [
+            {
+              "id": "O212M_M16_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Под доской есть узкая щель; им можно поддеть засов.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "saw_drain"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M16_2",
+          "label": "Окликнуть Феликса и дождаться ответа",
+          "outcomes": [
+            {
+              "id": "O212M_M16_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс шепчет, что один ключ висит у общей двери.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "heard_key"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M16_3",
+          "label": "Попросить сторожа воды",
+          "outcomes": [
+            {
+              "id": "O212M_M16_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Сторож подходит близко. Ты замечаешь, где он держит ключи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "heard_key"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M17"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M17",
+      "title": "Дверь на щеколде",
+      "text": "У нижней доски есть длинный скол. Стража не видит дверь со стороны печи. Слышен кашель Феликса, затем спокойный стук его каблука. За соседней дверью пленники просят подать знак. Если общий засов поддастся, люди смогут сами подняться на стражу, пока три шайки спорят у ворот.",
+      "location": "Чернолесье: Камера",
+      "art": "ART204_06_PRISON_CELL.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M17_1",
+          "label": "Поддеть щеколду сколом доски",
+          "outcomes": [
+            {
+              "id": "O212M_M17_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Щеколда поддалась с третьего раза. Ты выходишь в пустой коридор.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M17_2",
+          "label": "Использовать оставленную полоску железа",
+          "outcomes": [
+            {
+              "id": "O212M_M17_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Полоска гнётся, но засов открывается.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "iron_strip",
+                  "quantity": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "item.iron_strip",
+              true
+            ]
+          },
+          "tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M17_3",
+          "label": "Отвести внимание сторожа разговором",
+          "outcomes": [
+            {
+              "id": "O212M_M17_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс стучит в стену. Сторож отворачивается, и вы отодвигаете щеколду.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -2
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          },
+          "tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212M_M17_4",
+          "label": "Поддеть щеколду, открыть соседнюю камеру и поднять пленников",
+          "sim_tags": [
+            "rescue",
+            "will"
+          ],
+          "tags": [
+            "rescue",
+            "social"
+          ],
+          "outcomes": [
+            {
+              "id": "O212M_M17_4_REVOLT",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Ты поддеваешь засов и подаёшь знак. Пленники вышли в коридор, опрокинули караульную скамью и вырвались во двор. Под шум ты с Феликсом достигаешь кладовой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "map_revolt"
+                },
+                {
+                  "type": "rescue",
+                  "id": "map_prisoners"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.heard_key",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.will",
+                      8
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M17_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Пленники замешкались у открытой двери: караульный ударил тебя в плечо. Одному удалось выскользнуть с тобой в коридор; остальные остались за дверью, а ты уже у кладовой.",
+              "effects": [
+                {
+                  "type": "rescue",
+                  "id": "map_prisoner_one"
+                },
+                {
+                  "type": "hp",
+                  "delta": -7
+                },
+                {
+                  "type": "wound",
+                  "delta": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M17_FREE",
+      "title": "Пустой караульный ход",
+      "text": "За оградой лежат дрова и старая верёвка. Сквозь доски видны склад и камеры людей Рыжего и Беззубого. Феликс показывает боковой проход к нему, не поднимая головы.",
+      "location": "Чернолесье: Двор ограды",
+      "art": "ART200_04_STOCKADE_COURTYARD.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M17_FREE_1",
+          "label": "Пройти к складу через тень",
+          "outcomes": [
+            {
+              "id": "O212M_M17_FREE_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы обходите караул и видите ведомость на стене.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_store"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M17_FREE_2",
+          "label": "Спрятаться за возом и дождаться смены",
+          "outcomes": [
+            {
+              "id": "O212M_M17_FREE_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На двор выходит новая стража, и проход освобождается.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M18"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M17_FREE_3",
+          "label": "Вывести Феликса наружу",
+          "outcomes": [
+            {
+              "id": "O212M_M17_FREE_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Вы выбираетесь из ограды, не трогая склад.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_RETURN"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M18",
+      "title": "Чужие узлы",
+      "text": "На полке кладовой лежат мешки с бирками. На одной строке свежие чернила, на другой — след выскобленного имени. От входа слышен шаг сторожа; в стене за шкафом щель. У описи вспыхнула сухая тряпка, когда лампа упала с полки.",
+      "location": "Чернолесье: Кладовая",
+      "art": "ART204_07_CONFISCATED_STORAGE.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M18_1",
+          "label": "Найти собственную бирку и открыть узлы",
+          "outcomes": [
+            {
+              "id": "O212M_M18_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты сверяешь опись и забираешь принадлежащие тебе сохранившиеся вещи.",
+              "effects": [
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_recovered"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M19"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.held",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M18_2",
+          "label": "Потушить горящий край ведомости и вынести узел",
+          "outcomes": [
+            {
+              "id": "O212M_M18_2_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Ты успеваешь сбить огонь полой куртки. Оставшиеся вещи возвращены.",
+              "effects": [
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_recovered"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M19",
+              "when": {
+                "gte": [
+                  "stat.dexterity",
+                  9
+                ]
+              }
+            },
+            {
+              "id": "O212M_M18_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Пламя съело часть имущества прежде чем тебе удалось его погасить. Остальные сохранившиеся вещи возвращены.",
+              "effects": [
+                {
+                  "type": "loss",
+                  "limit": 1
+                },
+                {
+                  "type": "return"
+                },
+                {
+                  "type": "release"
+                },
+                {
+                  "type": "flag",
+                  "name": "map_recovered"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M19"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.held",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M18_3",
+          "label": "Захватить чужую приоткрытую опись и идти дальше",
+          "outcomes": [
+            {
+              "id": "O212M_M18_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты снимаешь опись со стены, не трогая узлы. В строках видны места доставки.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_deed"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_store"
+                },
+                {
+                  "type": "leave"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M19"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M18_4",
+          "label": "Уйти через щель, не разбирая мешков",
+          "outcomes": [
+            {
+              "id": "O212M_M18_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты спускаешься в сток. Вещи, которые не были забраны, остаются в кладовой.",
+              "effects": [
+                {
+                  "type": "leave"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_ESCAPE_EMPTY"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M19",
+      "title": "Путь через сток",
+      "text": "Нижний ход зарос корнями. У края пролома сидит Феликс, ухватившись за локоть: руку зажало дверной скобой. Через верхнюю решётку видно дальнейший путь к древнему камню.",
+      "location": "Чернолесье: Сток под оградой",
+      "art": "ART204_08_ESCAPE_TUNNEL.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M19_1",
+          "label": "Освободить его руку и помочь выйти",
+          "outcomes": [
+            {
+              "id": "O212M_M19_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты приподнимаешь скобу и выводишь Феликса. Он проверяет, не сломана ли рука.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M20"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M19_2",
+          "label": "Выбраться первым и поискать опору снаружи",
+          "outcomes": [
+            {
+              "id": "O212M_M19_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты закрепляешь доску, после чего Феликс выбирается следом.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M20"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M19_3",
+          "label": "Оставить его под караулом, забрать опись",
+          "outcomes": [
+            {
+              "id": "O212M_M19_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс протянул руку, но ты уходишь. Караульный шагнул к пролому и снова опустил решётку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "trust",
+                  "delta": -2
+                },
+                {
+                  "type": "leave"
+                },
+                {
+                  "type": "release"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_FELIX_BETRAYED"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M20",
+      "title": "Круг у корней",
+      "text": "На лесной поляне лежат каменные плиты. По краям вырублены метки из карты, в середине — след старого красного шнура. Три разбросанных кострища и три оборванных знака на краях показывают, где одновременно подошли три шайки. Древняя печать расколота их рычагами; из-под неё слышно, как кто-то диктует чужие имена.",
+      "location": "Чернолесье: Межевой круг",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_M20_1",
+          "label": "Сопоставить круг с зарубками",
+          "outcomes": [
+            {
+              "id": "O212M_M20_1_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Ты подтверждаешь поддельную зарубку и находишь настоящий выход из круга.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_circle"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_exit"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M21",
+              "when": {
+                "eq": [
+                  "flag.clue_false",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M20_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Две метки совпадают с соснами, третья на карте лишняя.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_circle"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M21"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M20_2",
+          "label": "Сверить опись со знаками камня",
+          "outcomes": [
+            {
+              "id": "O212M_M20_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Строки описи точно повторяют одну из каменных лент.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_seal"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M21"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.clue_deed",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M20_3",
+          "label": "Окликнуть того, кто диктует",
+          "outcomes": [
+            {
+              "id": "O212M_M20_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Голос обрывается. Феликс просит держаться ближе.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M21"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M20_4",
+          "label": "Достать противоядие и переждать тошноту",
+          "outcomes": [
+            {
+              "id": "O212M_M20_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты пьёшь снадобье у камня и ждёшь, пока желудок перестаёт сводить.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "antivenom",
+                  "quantity": 1
+                },
+                {
+                  "type": "poison",
+                  "value": false
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M21"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "state.poison",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "item.antivenom",
+                  true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "C215_M20_WARD",
+          "label": "Прижать оберег к груди и пройти вдоль вырезанного круга",
+          "guard": {
+            "eq": [
+              "gear.ward",
+              true
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O215_M20_WARD_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "У круга оберег нагревается. По краю резьбы ты замечаешь повторяющийся знак и отмечаешь его перед встречей с Писарем.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_circle"
+                },
+                {
+                  "type": "wear",
+                  "slot": "ward",
+                  "amount": 2
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M21"
+            }
+          ],
+          "sim_tags": [
+            "supernatural",
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M21",
+      "title": "Старый Писарь",
+      "text": "Из-за сорванной разбойниками плиты выступает древний сторож межи — Старый Писарь. Под берестяной короной не видно лица. Пером он царапает камень. «Кто записан, тот мой. Кто не записан, того допишу. Трижды пришли за одним сокровищем, трижды потребовали чужое. Теперь имена мои». Под ногами скрипит пыль, словно бумага.",
+      "location": "Чернолесье: Каменная печать",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": "scribe214/portrait.webp",
+      "choices": [
+        {
+          "id": "C212M_M21_1",
+          "label": "Попросить прочитать старые строки вслух",
+          "outcomes": [
+            {
+              "id": "O212M_M21_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Писарь называет имена, знакомые по пустым дворам.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "heard_original"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M22"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M21_2",
+          "label": "Прочитать строку на нижнем камне",
+          "outcomes": [
+            {
+              "id": "O212M_M21_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Чернила расползаются по камню. Ты замечаешь, что последняя строка новее остальных.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_original"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M22"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M21_3",
+          "label": "Ударить по перу оружием",
+          "outcomes": [
+            {
+              "id": "O212M_M21_3_1",
+              "priority": 75,
+              "weight": 1,
+              "result_text": "Рукоять выдержала; перо сломалось. Писарь отступил к камню.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "clue_original"
+                },
+                {
+                  "type": "wear",
+                  "slot": "weapon",
+                  "amount": 2
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M22",
+              "when": {
+                "gte": [
+                  "stat.strength",
+                  9
+                ]
+              }
+            },
+            {
+              "id": "O212M_M21_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Перо треснуло, но чёрные буквы ударили обратно.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -12
+                },
+                {
+                  "type": "wear",
+                  "slot": "weapon",
+                  "amount": 3
+                },
+                {
+                  "type": "wound",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M22"
+            }
+          ],
+          "sim_tags": [
+            "attack"
+          ],
+          "guard": {
+            "eq": [
+              "gear.weapon",
+              true
+            ]
+          },
+          "tags": [
+            "attack"
+          ]
+        },
+        {
+          "id": "C212M_M21_4",
+          "label": "Произнести угольный зарок у пера",
+          "outcomes": [
+            {
+              "id": "O212M_M21_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Наговор отозвался теплом. Писарь отвёл перо, и стала видна черта старой записи.",
+              "effects": [
+                {
+                  "type": "magic",
+                  "code": "ember_mark"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_original"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M22"
+            }
+          ],
+          "sim_tags": [
+            "magic",
+            "supernatural"
+          ],
+          "guard": {
+            "eq": [
+              "magic.ember_mark",
+              true
+            ]
+          },
+          "tags": [
+            "magic",
+            "supernatural"
+          ]
+        },
+        {
+          "id": "C212M_M21_5",
+          "label": "Повернуть клинок к чернильному отражению",
+          "outcomes": [
+            {
+              "id": "O212M_M21_5_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Наговор нарушил отражение. На секунду показалась черта старой записи.",
+              "effects": [
+                {
+                  "type": "magic",
+                  "code": "mirror_ward"
+                },
+                {
+                  "type": "flag",
+                  "name": "clue_original"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M22"
+            }
+          ],
+          "sim_tags": [
+            "magic",
+            "supernatural"
+          ],
+          "guard": {
+            "eq": [
+              "magic.mirror_ward",
+              true
+            ]
+          },
+          "tags": [
+            "magic",
+            "supernatural"
+          ]
+        },
+        {
+          "id": "C213M_M21_BATTLE",
+          "label": "Встать между Писарем и каменной плитой",
+          "guard": {
+            "eq": [
+              "flag.scribe_battle_available213",
+              true
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O213M_M21_BATTLE_REQUEST",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Писарь поворачивается к тебе. Перо медленно поднимается над плитой, и с его кончика срывается чернильная капля.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "scribe_request213"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M213_BATTLE"
+            }
+          ],
+          "sim_tags": [
+            "attack"
+          ],
+          "tags": [
+            "attack"
+          ]
+        }
+      ],
+      "speaker": "Старый Писарь"
+    },
+    {
+      "id": "M22",
+      "title": "Три строки",
+      "text": "Писарь кладёт на камень три дощечки. В одной узнаётся имя хозяйки; в другой — знак скупщика, третья пока пуста. Феликс держит опись так крепко, что костяшки белеют.",
+      "location": "Чернолесье: Каменная печать",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": "scribe214/portrait.webp",
+      "choices": [
+        {
+          "id": "C212M_M22_1",
+          "label": "Сравнить даты и настоящее имя хозяйки",
+          "outcomes": [
+            {
+              "id": "O212M_M22_1_1",
+              "priority": 85,
+              "weight": 1,
+              "result_text": "Писарь отводит перо: даты и имя сошлись с показаниями, а печать не соответствует новой записи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "proved_name"
+                },
+                {
+                  "type": "flag",
+                  "name": "proved_forgery"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M23",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.clue_dates",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.clue_name",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.clue_deed",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M22_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты показываешь противоречие между двумя строками, не вычёркивая ни одного имени.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "proved_name"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M23"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M22_2",
+          "label": "Попросить Феликса прочитать опись рядом с камнем",
+          "outcomes": [
+            {
+              "id": "O212M_M22_2_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Феликс читает каждое имя спокойно. Он верит тебе и показывает приписанную строку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "witness_read"
+                },
+                {
+                  "type": "flag",
+                  "name": "proved_forgery"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M23",
+              "when": {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "flag.felix_saved",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.felix_trusted",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.clue_deed",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "O212M_M22_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Феликс называет строки, а ты проверяешь их порядок.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "witness_read"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M23"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M22_3",
+          "label": "Провести пальцем по пустой дощечке",
+          "outcomes": [
+            {
+              "id": "O212M_M22_3_WILL",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Ты не отвечаешь чужому имени, отдёргиваешь руку и удерживаешь в памяти своё лицо.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "ink_touched"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M23",
+              "when": {
+                "gte": [
+                  "stat.will",
+                  9
+                ]
+              }
+            },
+            {
+              "id": "O212M_M22_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "На пальце остаются чернила, хотя перо никто не трогал. Камень пытается исказить твои черты.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "crooked_sight"
+                },
+                {
+                  "type": "flag",
+                  "name": "ink_touched"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M23"
+            }
+          ],
+          "sim_tags": [
+            "supernatural"
+          ],
+          "tags": [
+            "supernatural"
+          ]
+        }
+      ],
+      "speaker": "Старый Писарь"
+    },
+    {
+      "id": "M23",
+      "title": "Слова на пороге",
+      "text": "Писарь отодвигает одну плиту. Под ней пустой проход и красный шнур. Он предлагает записать имя вместо одного пропавшего. Феликс делает шаг назад и перестаёт шутить.",
+      "location": "Чернолесье: Каменная печать",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": "scribe214/portrait.webp",
+      "choices": [
+        {
+          "id": "C212M_M23_1",
+          "label": "Удерживать проход, пока Феликс сверяет опись",
+          "outcomes": [
+            {
+              "id": "O212M_M23_1_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Плита упирается в твои плечи. Ты удерживаешь её без рывка.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "door_held"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M24",
+              "when": {
+                "gte": [
+                  "stat.endurance",
+                  9
+                ]
+              }
+            },
+            {
+              "id": "O212M_M23_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Плита тяжёлая, но ты даёшь ему время сверить запись.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                },
+                {
+                  "type": "flag",
+                  "name": "door_held"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M24"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M23_2",
+          "label": "Сказать Писарю, чьё имя он не вправе вычёркивать",
+          "outcomes": [
+            {
+              "id": "O212M_M23_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Он останавливает перо на мгновение. Феликс поднимает опись.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "spoke_name"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M24"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "state.voice",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M23_3",
+          "label": "Толкнуть Феликса вместо себя в проход",
+          "outcomes": [
+            {
+              "id": "O212M_M23_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Плита захлопнулась. Голос Феликса стих под камнем. Удалось выбраться наружу в одиночку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_betrayed"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_dead"
+                },
+                {
+                  "type": "hp",
+                  "delta": -6
+                },
+                {
+                  "type": "curse",
+                  "code": "oath_bind"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_FELIX_DEAD"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M23_4",
+          "label": "Шагнуть в проход на зов Писаря",
+          "outcomes": [
+            {
+              "id": "O212M_M23_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Каменные буквы сдавили грудь; воздух исчез.",
+              "effects": [
+                {
+                  "type": "death",
+                  "encounter": "boss"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEATH"
+            }
+          ],
+          "sim_tags": [
+            "supernatural"
+          ],
+          "tags": [
+            "supernatural"
+          ]
+        },
+        {
+          "id": "C212M_M23_5",
+          "label": "Попробовать сдвинуть плиту голыми руками",
+          "sim_tags": [
+            "strength",
+            "defense"
+          ],
+          "tags": [
+            "defense"
+          ],
+          "outcomes": [
+            {
+              "id": "O212M_M23_5_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Камень рухнул на плечо. Тебе удалось вытолкнуть Феликса наружу, но сознание померкло.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "death",
+                  "encounter": "normal"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_COLLAPSE"
+            }
+          ]
+        }
+      ],
+      "speaker": "Старый Писарь"
+    },
+    {
+      "id": "M24",
+      "title": "Поддельная опись",
+      "text": "Писарь открывает книгу. Внизу видна приписка скупщика, сверху — старые имена, которые ещё можно прочитать. Камень подрагивает: за порогом слышны голоса давно исчезнувших людей.",
+      "location": "Чернолесье: Каменная печать",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": "scribe214/portrait.webp",
+      "choices": [
+        {
+          "id": "C212M_M24_1",
+          "label": "Потребовать сверить старую запись с показаниями",
+          "outcomes": [
+            {
+              "id": "O212M_M24_1_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Ты показываешь подделку; Писарь уже не может закрыть старые имена.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "proved_contract"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M25",
+              "when": {
+                "eq": [
+                  "flag.proved_forgery",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M24_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Писарь не признаёт слова без доказательства, но отдаёт край книги.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M25"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M24_2",
+          "label": "Вложить найденную опись в книгу",
+          "outcomes": [
+            {
+              "id": "O212M_M24_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Одна линия совпадает, вторая нет. Писарь спрашивает, кто принёс её.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "offered_record"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M25"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "flag.clue_deed",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_M24_3",
+          "label": "Заклинить плиту сухим поленом",
+          "outcomes": [
+            {
+              "id": "O212M_M24_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Полено заклинило плиту. Проход теперь можно удерживать, но книга осталась закрыта.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "dry_branch",
+                  "quantity": 1
+                },
+                {
+                  "type": "flag",
+                  "name": "door_held"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "M25"
+            }
+          ],
+          "sim_tags": [
+            "defense"
+          ],
+          "guard": {
+            "eq": [
+              "item.dry_branch",
+              true
+            ]
+          },
+          "tags": [
+            "defense"
+          ]
+        },
+        {
+          "id": "C212M_M24_4",
+          "label": "Забрать знакомый узел и договориться о молчании",
+          "outcomes": [
+            {
+              "id": "O212M_M24_4_BASE_FIND",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Твой знак поставлен на ложной записи. Писарь отдал янтарь в уплату и оставил книгу открытой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "find",
+                  "code": "bog_amber",
+                  "quantity": 1,
+                  "claim": "212_jackpot_map_crime"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_CRIME",
+              "when": {
+                "not": {
+                  "eq": [
+                    "flag.felix_crime",
+                    true
+                  ]
+                }
+              }
+            },
+            {
+              "id": "O212M_M24_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Твой знак поставлен на ложной записи. Писарь признал твою подпись и оставил книгу открытой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_CRIME"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Старый Писарь"
+    },
+    {
+      "id": "M25",
+      "title": "Чужая печать",
+      "text": "У книги два края: исходный и пристёгнутый поддельный лист. Феликс стоит у прохода, опираясь на камень. Писарь тянет перо к твоей руке.",
+      "location": "Чернолесье: Каменная печать",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": "scribe214/portrait.webp",
+      "choices": [
+        {
+          "id": "C212M_M25_1",
+          "label": "Разорвать только поддельный лист",
+          "outcomes": [
+            {
+              "id": "O212M_M25_1_1",
+              "priority": 85,
+              "weight": 1,
+              "result_text": "Поддельные строки исчезли. Настоящие имена остались на камне, а жители отозвались из-за порога. Среди крошек печати обнаружился янтарь.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "rescue",
+                  "id": "map_villagers"
+                },
+                {
+                  "type": "find",
+                  "code": "bog_amber",
+                  "quantity": 1,
+                  "claim": "212_jackpot_map_truth"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_TRUTH",
+              "when": {
+                "eq": [
+                  "flag.proved_contract",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M25_1_TRUTH_REPEAT",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Поддельные строки исчезли. Настоящие имена остались на камне, а жители отозвались из-за порога.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "rescue",
+                  "id": "map_villagers"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_TRUTH",
+              "when": {
+                "eq": [
+                  "flag.proved_contract",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M25_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Лист порвался, но остальные слова не распались. Тебе удалось вытащить Феликса из круга.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "door_held"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_WARD"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M25_2",
+          "label": "Вывести Феликса и запереть проход",
+          "outcomes": [
+            {
+              "id": "O212M_M25_2_1",
+              "priority": 75,
+              "weight": 1,
+              "result_text": "Плита зацепилась за клин, вы вывели друг друга. Писарь остался за запертой дверью.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -2
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_REDIRECT",
+              "when": {
+                "eq": [
+                  "flag.door_held",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "O212M_M25_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты уводишь Феликса и закрываешь плиту за спиной. Книга остаётся внутри.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_saved"
+                },
+                {
+                  "type": "flag",
+                  "name": "felix_trusted"
+                },
+                {
+                  "type": "rescue",
+                  "id": "felix"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_PROTECT"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_M25_3",
+          "label": "Оставить своё имя на чистой дощечке",
+          "outcomes": [
+            {
+              "id": "O212M_M25_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Перо прошло по коже; Писарь отпустил тебя, но указал на чужое отражение.",
+              "effects": [
+                {
+                  "type": "curse",
+                  "code": "mirror_flesh"
+                },
+                {
+                  "type": "flag",
+                  "name": "ink_touched"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_REWRITE"
+            }
+          ],
+          "sim_tags": [
+            "supernatural"
+          ],
+          "tags": [
+            "supernatural"
+          ]
+        },
+        {
+          "id": "C212M_M25_4",
+          "label": "Сорвать железную скобу, пока Писарь держит книгу",
+          "outcomes": [
+            {
+              "id": "O212M_M25_4_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Скоба вырвалась. Плита закрыта, но книга осталась внутри.",
+              "effects": [
+                {
+                  "type": "wear",
+                  "slot": "weapon",
+                  "amount": 3
+                },
+                {
+                  "type": "hp",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_REDIRECT"
+            }
+          ],
+          "sim_tags": [
+            "attack"
+          ],
+          "guard": {
+            "eq": [
+              "gear.weapon",
+              true
+            ]
+          },
+          "tags": [
+            "attack"
+          ]
+        },
+        {
+          "id": "C212M_M25_5",
+          "label": "Принять предложение Писаря и унести плату",
+          "outcomes": [
+            {
+              "id": "O212M_M25_5_BASE_FIND",
+              "priority": 60,
+              "weight": 1,
+              "result_text": "Твой знак поставлен на ложной записи. Писарь отдал янтарь в уплату и оставил книгу открытой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                },
+                {
+                  "type": "find",
+                  "code": "bog_amber",
+                  "quantity": 1,
+                  "claim": "212_jackpot_map_crime"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_CRIME",
+              "when": {
+                "not": {
+                  "eq": [
+                    "flag.felix_crime",
+                    true
+                  ]
+                }
+              }
+            },
+            {
+              "id": "O212M_M25_5_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Твой знак поставлен на ложной записи. Писарь признал твою подпись и оставил книгу открытой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "felix_crime"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_CRIME"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ],
+      "speaker": "Старый Писарь"
+    },
+    {
+      "id": "R01",
+      "title": "Старая ограда",
+      "text": "На воротах висит новая дощечка. Часовой узнаёт опись, но говорит, что часть узлов давно перенесли в другой сарай. У нижнего прохода всё ещё виден старый сток.",
+      "location": "Чернолесье: Двор ограды",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_R01_1",
+          "label": "Договориться о возвращении своих узлов",
+          "outcomes": [
+            {
+              "id": "O212M_R01_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Часовой соглашается сверить бирки, прежде чем открывать дверь.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "R02"
+            }
+          ],
+          "sim_tags": [
+            "social"
+          ],
+          "tags": [
+            "social"
+          ]
+        },
+        {
+          "id": "C212M_R01_2",
+          "label": "Подойти к боковому стоку",
+          "outcomes": [
+            {
+              "id": "O212M_R01_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты замечаешь старый путь в кладовую.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "next_scene": "R02"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C212M_R01_3",
+          "label": "Отказаться от поисков и уйти",
+          "outcomes": [
+            {
+              "id": "O212M_R01_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты оставляешь узлы там, где они были. Никто не выдал новые вещи взамен.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_ESCAPE_EMPTY"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "title": "Сверка бирок",
+      "text": "За шкафом лежат те же мешки, на полке — обугленный край описи. Часовой держит край двери. Ты узнаёшь собственную бирку, если она ещё уцелела. От горячего огарка у края полки уже идёт дым.",
+      "location": "Чернолесье: Кладовая",
+      "art": "ART204_07_CONFISCATED_STORAGE.jpg",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C212M_R02_1",
+          "label": "Сверить свою бирку и забрать сохранившееся",
+          "outcomes": [
+            {
+              "id": "O212M_R02_1_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты сверяешь опись и возвращаешь сохранившиеся собственные экземпляры.",
+              "effects": [
+                {
+                  "type": "recover"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_RECOVER"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.left",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_R02_2",
+          "label": "Потянуть собственный узел через горящий край полки",
+          "outcomes": [
+            {
+              "id": "O212M_R02_2_1",
+              "priority": 70,
+              "weight": 1,
+              "result_text": "Тебе удалось сдвинуть узел с полки и погасить искру.",
+              "effects": [
+                {
+                  "type": "recover"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_RECOVER",
+              "when": {
+                "gte": [
+                  "stat.dexterity",
+                  9
+                ]
+              }
+            },
+            {
+              "id": "O212M_R02_2_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Часть узла сгорела, прежде чем удалось его оттащить. Остальное сохранившееся возвращено.",
+              "effects": [
+                {
+                  "type": "loss",
+                  "limit": 1
+                },
+                {
+                  "type": "recover"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_MAP_LOST"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ],
+          "guard": {
+            "eq": [
+              "custody.left",
+              true
+            ]
+          }
+        },
+        {
+          "id": "C212M_R02_3",
+          "label": "Уйти, не трогая чужие вещи",
+          "outcomes": [
+            {
+              "id": "O212M_R02_3_BASE",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Опись осталась в кладовой, узлы не переместились.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_MAP_ESCAPE_EMPTY"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M213_BATTLE",
+      "title": "У каменной плиты",
+      "text": "Каменная печать ещё дрожит. На плите остались смазанные чернильные строки. За спиной виден выход из древнего двора, у стены — ряд дощечек, с которыми начинался спор.",
+      "location": "Чернолесье: Каменная печать",
+      "art": "bg_ancient_sanctum.webp",
+      "portrait": null,
+      "choices": [
+        {
+          "id": "C213M_BATTLE_VICTORY",
+          "label": "Осмотреть плиту и завершить дело у печати",
+          "guard": {
+            "eq": [
+              "flag.scribe_victory213",
+              true
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O213M_BATTLE_VICTORY",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Над плитой больше не скрипит перо. Ты оставляешь чернильные строки там, где их можно разобрать без нового сражения.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_SCRIBE_BATTLE_WIN"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C213M_BATTLE_RECORDS",
+          "label": "Вернуться к разбору трёх записей",
+          "guard": {
+            "all": [
+              {
+                "eq": [
+                  "flag.scribe_retreat213",
+                  true
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.felix_dead",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.scribe_felix_absent213",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "id": "O213M_BATTLE_RECORDS",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты отходишь к камню и возвращаешься к оставленным дощечкам.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "M22"
+            }
+          ],
+          "sim_tags": [
+            "observation"
+          ]
+        },
+        {
+          "id": "C213M_BATTLE_EXIT",
+          "label": "Оставить плиту и выйти со двора",
+          "outcomes": [
+            {
+              "id": "O213M_BATTLE_EXIT",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты выходишь за древнюю ограду. Спорные записи остаются у плиты.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_SCRIBE_RETREAT"
+            }
+          ],
+          "sim_tags": [
+            "escape"
+          ]
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "END_MAP_REFUSAL",
+      "title": "Не по моей дороге",
+      "description": "Карта осталась у Феликса. На тракте пахло мокрой корой, а не тайной. Твой путь лежал назад по собственным следам.",
+      "success": false,
+      "category": "voluntary_refusal",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_SOLD",
+      "title": "Купленная тишина",
+      "description": "Карта передана скупщику. Он спрятал её в ящик, но в темноте теперь слышен скрип чужих перьев. На другой день слухи о дороге оборвались.",
+      "success": true,
+      "category": "partial_success",
+      "xpEligible": true
+    },
+    {
+      "id": "END_MAP_DEBT",
+      "title": "Чужая расписка",
+      "description": "Феликс остался жив и получил выговор от скупщика. Твоя подпись теперь стоит рядом с его долгом. Шутка закончилась, когда он перестал смеяться.",
+      "success": false,
+      "category": "survival",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_RETURN",
+      "title": "Пустой костёр",
+      "description": "Расследование оставлено. Под остывшим костром ещё лежат обломки бересты; возможно, кто-нибудь другой прочтёт их.",
+      "success": false,
+      "category": "escape",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_HOUSE",
+      "title": "Двор с именами",
+      "description": "Благодаря тебе старая хозяйка вернула надпись на воротах. Дом больше не кажется чужим, хотя причина исчезновения дворов осталась в лесу.",
+      "success": true,
+      "category": "partial_success",
+      "xpEligible": true
+    },
+    {
+      "id": "END_MAP_BURNED",
+      "title": "Бумага в золе",
+      "description": "Сгорела карта, но не лес. Дорога назад уже без стрелок. Хозяйка закрыла за тобой ставни.",
+      "success": false,
+      "category": "escape",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_ESCAPE_EMPTY",
+      "title": "За воротами без узла",
+      "description": "Твой путь наружу прошёл через старый сток. Часть имущества осталась в кладовой; вернуться за ним можно будет лишь добровольно.",
+      "success": false,
+      "category": "escape",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_LOST",
+      "title": "Опись на пепле",
+      "description": "В кладовой пепел вместо части твоих вещей. Запись об утрате настоящая; впредь эти экземпляры не появятся снова.",
+      "success": false,
+      "category": "survival",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_RECOVER",
+      "title": "Знакомый узел",
+      "description": "Твоя опись найдена, путь к кладовой открыт. Возвращено именно то, что ещё лежало у сторожа. Утраченного там не оказалось.",
+      "success": true,
+      "category": "partial_success",
+      "xpEligible": true
+    },
+    {
+      "id": "END_MAP_FELIX_BETRAYED",
+      "title": "Чужое имя под замком",
+      "description": "По твоему обвинению Феликс остался у стражи. Они выпустили тебя; из ворот доносился кашель человека, который прежде смеялся.",
+      "success": false,
+      "category": "survival",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_FELIX_DEAD",
+      "title": "Пустой колокольчик",
+      "description": "Феликс не успел выйти из прохода. На снегу остался его колокольчик. В следующий раз на дороге уже некому будет улыбнуться под капюшоном.",
+      "success": false,
+      "category": "defeat",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_WARD",
+      "title": "Порог остался",
+      "description": "Твои руки удержали створку, и люди выбрались наружу. Хозяин печати отступил в камень. Однако сама печать осталась целой — дорога закрыта, тайна не раскрыта.",
+      "success": true,
+      "category": "partial_success",
+      "xpEligible": true
+    },
+    {
+      "id": "END_MAP_TRUTH",
+      "title": "Ворота без долга",
+      "description": "Свидетельства настоящих жителей сошлись с записью под камнем. Благодаря тебе их имена возвращены, ложная опись разорвана, живые не вычеркнуты.",
+      "success": true,
+      "category": "victory",
+      "xpEligible": true
+    },
+    {
+      "id": "END_MAP_REWRITE",
+      "title": "Переписанный человек",
+      "description": "Хозяин счёта остался там, где назвал тебя чужим именем. Ты уже за воротами, но знакомый мир кажется перекошенным.",
+      "success": false,
+      "category": "survival",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_PROTECT",
+      "title": "Последний смешок",
+      "description": "Феликс и узел бересты вынесены благодаря тебе. Смеяться он смог только за ручьём; впервые не попросил за это платы.",
+      "success": true,
+      "category": "victory",
+      "xpEligible": true
+    },
+    {
+      "id": "END_MAP_CRIME",
+      "title": "Опись с твоим знаком",
+      "description": "Выручка у тебя, в книге осталась твоя подпись. Жители больше не поверят рассказу о простом путнике.",
+      "success": false,
+      "category": "special",
+      "xpEligible": false
+    },
+    {
+      "id": "END_MAP_REDIRECT",
+      "title": "Ключник у порога",
+      "description": "Старые ключи вернулись в скобу. Договор не разорван, но путь тому, кто пользовался им без спроса, теперь заперт.",
+      "success": true,
+      "category": "partial_success",
+      "xpEligible": true
+    },
+    {
+      "id": "END_COLLAPSE",
+      "title": "Лес не выпустил сразу",
+      "description": "У старого межевого камня твоё сознание померкло. Что удалось унести, а что осталось за воротами, определили произошедшие события.",
+      "success": false,
+      "category": "defeat",
+      "xpEligible": false
+    },
+    {
+      "id": "END_DEATH",
+      "title": "В описи новая строка",
+      "description": "Старый хозяин межи забрал дыхание. Твоё имя стало ещё одной строкой там, где живых не отличают от записанных.",
+      "success": false,
+      "category": "death",
+      "xpEligible": false
+    },
+    {
+      "id": "END_SCRIBE_BATTLE_WIN",
+      "title": "Перо умолкло",
+      "description": "Бой у Каменной печати завершён. Старый Писарь больше не преграждает путь. На холодной плите остаются строки, которые не стали исчезать от одного удара; их прежняя история не решена вместо тебя.",
+      "chronicle": "Победа над Старым Писарем у Каменной печати. Спорные имена остались в старой записи.",
+      "category": "victory",
+      "xpEligible": true,
+      "success": true
+    },
+    {
+      "id": "END_SCRIBE_RETREAT",
+      "title": "За древней оградой",
+      "description": "Каменная печать осталась позади, разбор записей не продолжен. Двор скрывается за деревьями, а записи остаются на плите.",
+      "chronicle": "Уход от Каменной печати без завершения разбора записей.",
+      "category": "escape",
+      "xpEligible": false,
+      "success": false
+    }
+  ]
+}

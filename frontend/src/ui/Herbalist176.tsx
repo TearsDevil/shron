@@ -59,6 +59,7 @@ export function HerbalistPanel176({mode,data,busy,send,close,regular,station}:{m
   {!data.canCredit&&<GameNotice tone="quiet">Сверь условия и смету прохода. Повторный зачёт не выдаётся.</GameNotice>}
   {regular&&<GameButton disabled={busy} onClick={regular}>К прежним кузнечным работам</GameButton>}
  </>:mode==="healer"?<>
+  <p className="room-object-purpose">Здесь готовят перевязи и обрабатывают травмы.</p>
   <p>{data.surveyed?data.surveyText??"Лекарское место готово к работе.":"Осмотри стол. Под пылью и корнями уцелели сосуды, перевязочный материал и ступка."}</p>
   {!data.surveyed&&action("survey","Восстановить рабочее место")}
   {data.surveyed&&!data.fired&&<p>Проверь розжиг котла, прежде чем приступать к приготовлению.</p>}
@@ -68,6 +69,7 @@ export function HerbalistPanel176({mode,data,busy,send,close,regular,station}:{m
       {data.treatmentReason&&<p role="status">{data.treatmentReason}</p>}{pay("treat","Обработать травму",data.treatmentQuote,data.treatmentCost,!!data.canTreat,data.treatmentEffect)}</>}
   </>}
  </>:mode==="cauldron"?<>
+  <p className="room-object-purpose">В котле готовят отвары, лечебные смеси и фильтры.</p>
   <p>{data.fired?data.fireText??"Котёл готов к приготовлению.":data.surveyed?"Осмотри старую треногу и восстанови розжиг.":"Сначала проверь лекарский стол."}</p>
   {data.surveyed&&!data.fired&&<>
     {data.restored?<p>Котёл уже восстановлен общиной. Повторно платить не нужно.</p>:<Costs rows={data.restoreCost??[]}/>}
@@ -76,6 +78,7 @@ export function HerbalistPanel176({mode,data,busy,send,close,regular,station}:{m
   {operational&&work("cauldron","Открыть лекарские рецепты")}
   {data.produced&&<p role="status">Приготовление отмечено в личной книге. Можно искать архив знахаря.</p>}
  </>:mode==="shelf"?<>
+  <p className="room-object-purpose">Здесь хранят травы, старые записи и материалы для оберегов.</p>
   <p>{data.archived?data.archiveText??"Архив осмотрен.":data.produced?"Между склянками и свёртками сохранились старые лекарские записи.":"В полумраке трудно читать старые записи. Начни с приготовления."}</p>
   {data.produced&&!data.archived&&action("archive","Исследовать архив")}
   {operational&&work("shelf","Открыть рецепт оберега")}

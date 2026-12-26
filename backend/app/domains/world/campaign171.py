@@ -4,7 +4,7 @@ We intentionally derive the next campaign action from native story records rathe
 than the current activity (hunt, side adventure, calendar, community need, etc.).
 No campaign quest flags, progress counters, or rewards are stored separately.
 """
-from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179, rune193
+from app.domains.world import expedition, mire060, mire063, ridge067, floor172, grave173, floor174, memory175, floor176, starosta177, shrine178, leshy179, rune193, first_evening224
 
 CHAPTERS = (
     {"id": "hearth", "number": 1, "title": "Последний очаг"},
@@ -71,7 +71,7 @@ SMELTERY = (
     ("decision", "След прошлого", "Принято решение о найденном знаке."),
     ("reported", "Доклад у очага", "Бориславу переданы сведения о плавильне."),
 )
-WHY = ("Межевой Идол треснул, по долине пошёл Чёрный Мор. "
+WHY = ("На Межевом Идоле найден раскол; причина Чёрного Мора ещё не доказана. "
        "Очаг укрывает выживших; нужно понять, что осталось от прежней защиты долины, "
        "и найти дорогу для живых.")
 PROLOGUE_REASONS = (
@@ -111,18 +111,41 @@ def _hearth_goal(raw, view):
     n = max(1,min(8,view.get("stage",1)))
     reason = PROLOGUE_REASONS[n-1]
     if view.get("presets"):
-        return goal("hero", "Начало пути", "Вспомнить, кем ты был", reason, "dialogue")
+        if view.get("firstEvening224") and not view.get("intro224Seen"):
+            return goal("intro224","Начало пути","Вспомнить спасение","Туман, лесная тропа и голос у огня.","dialogue")
+        return goal("hero", "Начало пути", "Вспомнить своё прошлое", reason, "dialogue")
     if view.get("edge"):
-        if (raw.get("edge") or {}).get("key"):
+        e=raw.get("edge") or {}
+        purpose=e.get("purpose224")
+        if purpose in ("materials","outing"):
+            if e.get("gathered224") and not e.get("event"):
+                return goal("return","Заросшая опушка","Вернуться с припасами","Неси находки в избу.","trail",target="home",map_id="overgrown_edge")
+            return goal("gather224","Заросшая опушка","Собрать хворост" if purpose=="outing" else "Собрать сук и лыко",
+                        "Осмотри валежник или продолжи поиски.","trail",map_id="overgrown_edge")
+        if e.get("key"):
             return goal("return", "Заросшая опушка", "Вернуться с ключом", reason, "trail",target="home",map_id="overgrown_edge")
         return goal("key", "Заросшая опушка", "Отыскать ключ старосты", reason, "trail",map_id="overgrown_edge")
     if view.get("opening142"):
         return goal("approach_stove142","Изба · печь","Подойти к печи",reason,"fixture",target="stove",map_id="shelter")
     if view.get("dialogue"):
+        if n == 8:
+            dawn = raw.get("night_index", 0) >= 2
+            return goal("prologue-dialogue", "Изба", "Встретить рассвет" if dawn else "Ответить на ночную тревогу",
+                        "Ночь позади: пора решить, с чего начать утро." if dawn else reason, "dialogue", map_id="shelter")
         return goal("prologue-dialogue","Изба" if view.get("room")!="cellar_1" else "Сырая клеть",
-                    "Ответить на угрозу" if n==8 else "Выслушать Борислава",
-                    reason,"dialogue",map_id="shelter")
+                    "Выслушать Борислава", reason,"dialogue",map_id="shelter")
+    if n == 8 and raw.get("night_index", 0) >= 3:
+        reason = "Ночь позади: проверь очаг и заверши первый день."
     if view.get("action")=="depart":
+        if first_evening224.marked(raw):
+            if n == 6:
+                return goal("depart","Карта · Заросшая опушка","Собрать хворост",reason,
+                            "map",target="door",map_id="overgrown_edge")
+            if n == 3 and raw.get("key"):
+                return goal("depart","Карта · Заросшая опушка","Собрать сук и лыко","Ключ уже при тебе. Запасись материалом для верстака.",
+                            "map",target="door",map_id="overgrown_edge")
+        if n == 3 and raw.get("visits", 0) > 0 and not raw.get("key"):
+            reason = "Борислав советует снова поискать: у телеги, колодца или межевого камня."
         return goal("depart","Карта · Заросшая опушка","Найти ключ старосты",
                     reason,"map" if view.get("guide142") else "fixture",
                     target="door",map_id="overgrown_edge")
@@ -143,6 +166,13 @@ def _ridge_done(saved):
 def _mire_goal(raw, view, prelude, mire, mire_open):
     state = prelude.get("state","brief")
     if not mire and expedition.lock(raw,mire060.REGION):
+        from app.domains.world import progression222
+        detail = progression222.ordinary_goal(raw, progression222.ORDER[0])
+        if detail:
+            return goal("forest","Карта · Чернолесье","Продолжить исследование леса",detail,"map",map_id=progression222.ORDER[0]),None
+        if first_evening224.initial_route(raw):
+            return goal("forest","Карта · Чернолесье","Исследовать лес",
+                        "Опушка — начало лесной дороги. Осмотрись, вернись с добытыми припасами и подготовься к следующему пути.","map",map_id="REG_045_BLACKWOODS"),None
         return goal("forest","Карта · Чернолесье","Завершить первую разведку",
                     "Вернись после полного маршрута, чтобы открыть дорогу к старой гати.","map",map_id="REG_045_BLACKWOODS"),None
     if not view.get("_campaignMireEligible",True) and not mire:
@@ -439,18 +469,25 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     ridge.get("bossDefeated") is True,
                     ridge.get("choice") in ridge067.DECISIONS,
                     ridge_done]
-    steps = _steps(HEARTH,hearth_checks,1)
+    hearth_rows=HEARTH
+    if first_evening224.marked(raw):
+        hearth_rows=tuple((key,title,{"outside":"Хворост действительно собран и принесён с опушки.",
+             "home":"Принесённые припасы проверены и сохранены в рюкзаке."}.get(key,summary))
+             for key,title,summary in HEARTH)
+    steps = _steps(hearth_rows,hearth_checks,1)
     clues = []
     characters = []
     decisions = []
-    recap = WHY
+    recap = ("Чёрный Мор застал тебя в дороге. Борислав помог добраться до схрона."
+             if "FLAG_045_IDOL_RIFT_TRUTH" not in set(raw.get("road_flags",[])) else WHY)
     memory_relic = None
+    destination = None
     if flags & {"asked_identity","asked_location","asked_rescue","tried_leave_early","prologue_dialogue_done"} or view.get("done"):
         characters.append(_clue("Борислав","Старейшина избы, помогает выжившим и ведёт расследование долины."))
     if "asked_identity" in flags:
         clues.append(_clue("Хранители Межи","Борислав назвался последним учеником межевого знахаря: схрон строили, чтобы удержать подземный разлом."))
     if "asked_rescue" in flags:
-        clues.append(_clue("Утраченная память","Борислав нашёл тебя у занесённой тропы. Ты шептал про колокол и шаги в тумане."))
+        clues.append(_clue("Утраченная память","Борислав нашёл тебя у занесённой тропы. В твоём шёпоте слышались слова про колокол и шаги в тумане."))
     if "key_riddle_heard" in flags:
         characters.append(_clue("Пропавший староста","Он вёз ключ Сырой клети через Заросшую опушку."))
     if "cellar_key_found" in flags or raw.get("key") and not view.get("done"):
@@ -467,7 +504,7 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
         # Legacy accounts with authoritative completed admission retain access,
         # without inventing conversations, items or undocumented stages.
         recap += (" Первая глава завершена." if st.chapter_completed and not legacy else
-                  " Ты уже обосновался в общем срубе; подробности раннего пути не сохранились.")
+                  " Общий сруб уже стал твоим домом; подробности раннего пути не сохранились.")
         old_clue = prelude.get("clue") and (prelude.get("outcome") in mire060.SUCCESS_OUTCOMES)
         if old_clue:
             known.add(mire060.CLUE_ID)
@@ -712,15 +749,45 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     recap+=" "+facts193.get("recap","")
                     sanctum=view.get("sanctum194") or {}
                     if complete and sanctum.get("enabled") and sanctum.get("eligible"):
+                        opened = bool(sanctum.get("open"))
+                        inside = opened and view.get("room")=="sanctum_5"
+                        action = ("Капище открыто" if raw.get("floor194AltarSeen") else "Осмотреть каменный алтарь") if inside else (
+                            "Посетить капище" if opened else "Осмотреть нижнюю печать")
+                        destination = dict(
+                            name="Запечатанное капище", action=action,
+                            where="Запечатанное капище" if inside else "Знахарский чулан",
+                            text=("Проход открыт; повторный вклад не нужен." if opened else
+                                  "У печати можно узнать об открытии прохода."))
                         recap+=(" Теперь община открыла капище: войди из Знахарского чулана; повторная плата не нужна."
-                                if sanctum.get("open") else " У нижней печати Знахарского чулана можно проверить условия открытия.")
+                                if opened else " У нижней печати Знахарского чулана можно проверить условия открытия.")
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):
             blocked="Сейчас ты в Нави. Вернись к жизни, чтобы продолжить основную историю."
+    if view.get("done") and first_evening224.initial_route(raw):
+        # The next chapter name is not known simply because training ended.
+        # The two actual forest returns finish this initial route; no counter
+        # from the future Mire chapter competes with the prologue.
+        chapter=0
+        roads=raw.get("road_count",0)
+        checks=[*hearth_checks,roads>=1,roads>=2]
+        if roads>=1:
+            steps.append(dict(id="hearth:forest_return",title="Разведка Чернолесья",
+                      summary="Первый полный лесной маршрут пройден; припасы принесены домой.",done=True,chapter=1))
+    from app.domains.world import progression222
+    if view.get("done") and active is None and (local:=progression222.next_local_goal(raw)):
+        region,detail=local
+        name=next(r["name"] for r in expedition.regions if r["id"]==region)
+        active=goal("regional_progress225","Карта · "+name,"Продолжить исследование",detail,"map",map_id=region)
+        complete=False
+        blocked=None
     done_count = len(checks) if (chapter==1 and mire_done or chapter==2 and ridge_done) else sum(checks)
     result=dict(chapter=CHAPTERS[chapter],goal=active,progress={"done":done_count,"total":len(checks)},
                 recap=recap,steps=steps,clues=clues,characters=[dict(name=c["title"],text=c["text"]) for c in characters],decisions=decisions,complete=complete)
+    from app.domains.world import known227
+    result["investigation227"]=known227.investigation(raw,clues,result["characters"],steps,active,biography)
+    if destination:
+        result["destination"]=destination
     if blocked:
         result["blocked"]=blocked
     if memory_relic:

@@ -1,3 +1,6 @@
+import {RecipeCards220,RecipeDetailBack220,RecipeMaterialRows220,revealRecipe220} from "./RecipeCards220";
+import {fmtStat220,plainStatLabel220,requirements220} from "../workshop160/presentation220";
+import {Art220} from "./Art220";
 import {TraitCard169,RareReveal169} from "./Trait169";
 import {createPortal} from "react-dom";
 import {useEffect,useMemo,useRef,useState} from "react";
@@ -75,17 +78,17 @@ export function useWorkshopFavorites160(hero?:string){
 export function FavoriteButton160({id,favorites,toggle,busy=false}:{id:string;favorites:ReadonlySet<string>;toggle:(id:string)=>void;busy?:boolean}){
  const active=favorites.has(id);
  return <GameButton className="workshop160-favorite-button" type="button" disabled={busy} aria-pressed={active} onClick={()=>toggle(id)}>
-   <img src="/assets/041/book.webp" alt="" decoding="async"/>{active?"В избранном":"В избранное"}
+   <Art220 name="favorite" size={22} fallback={<img src="/assets/041/book.webp" alt="" decoding="async"/>}/>{active?"В избранном":"В избранное"}
  </GameButton>;
 }
 
-const stations:readonly {id:string;name:string;label:string;focus:WorkshopFocus160;x:number;y:number}[]=[
- {id:"anvil",name:"Наковальня",label:"Ковка",focus:{mode:"craft",area:"native",job:"smith"},x:74.87,y:41.99},
- {id:"grindstone",name:"Точильный камень",label:"Починка",focus:{mode:"repair"},x:46.69,y:51.13},
- {id:"tools",name:"Инструменты",label:"Разбор",focus:{mode:"salvage"},x:40.08,y:15.45},
- {id:"leather",name:"Кожевенное место",label:"Кожа",focus:{mode:"craft",area:"native",job:"tanner"},x:23.28,y:68.53},
- {id:"materials",name:"Ящик материалов",label:"Припасы",focus:{mode:"craft",area:"supplies"},x:77.12,y:70.73},
- {id:"book",name:"Стол чертежей",label:"Рецепты",focus:{mode:"craft",area:"native"},x:51.06,y:78.59},
+const stations:readonly {id:string;name:string;label:string;focus:WorkshopFocus160;x:number;y:number;icon:Parameters<typeof Art220>[0]["name"]}[]=[
+ {id:"anvil",icon:"weapon",name:"Наковальня",label:"Ковка",focus:{mode:"craft",area:"native",job:"smith"},x:74.87,y:41.99},
+ {id:"grindstone",icon:"repair",name:"Точильный камень",label:"Починка",focus:{mode:"repair"},x:46.69,y:51.13},
+ {id:"tools",icon:"wood",name:"Инструменты",label:"Разбор",focus:{mode:"salvage"},x:40.08,y:15.45},
+ {id:"leather",icon:"tailor",name:"Кожевенное место",label:"Кожа",focus:{mode:"craft",area:"native",job:"tanner"},x:23.28,y:68.53},
+ {id:"materials",icon:"cook",name:"Ящик материалов",label:"Припасы",focus:{mode:"craft",area:"supplies"},x:77.12,y:70.73},
+ {id:"book",icon:"recipe",name:"Стол чертежей",label:"Рецепты",focus:{mode:"craft",area:"native"},x:51.06,y:78.59},
 ];
 
 export function WorkshopScene160({choose,busy}:{choose:(focus:WorkshopFocus160)=>void;busy:boolean}){
@@ -98,7 +101,7 @@ export function WorkshopScene160({choose,busy}:{choose:(focus:WorkshopFocus160)=
    {stations.map(station=><button type="button" key={station.id} className="workshop160-hotspot" disabled={busy}
      style={{left:station.x+"%",top:station.y+"%"}} aria-label={station.name+": "+station.label}
      data-station={station.id} data-selected={active===station.id||undefined} onClick={()=>{setActive(station.id);choose(station.focus)}}>
-      <span className="workshop160-pin" aria-hidden="true">✦</span><span>{station.label}</span>
+      <span className="workshop160-pin" aria-hidden="true"><Art220 name={station.icon} size={22} fallback={<>✦</>}/></span><span>{station.label}</span>
     </button>)}
   </div>
   <figcaption>Коснись рабочего места</figcaption>
@@ -110,15 +113,15 @@ const labels:Record<string,string>={dmg_min:"Урон от",dmg_max:"Урон д
   stamina_save_pct:"Экономия сил, %",craft:"Качество ремесла",speed_bonus:"Скорость",fire_damage_pct:"Огонь, %",
   fishing_power:"Рыбалка",mining_power:"Добыча",carry_weight:"Поклажа",trap_yield_bonus:"Силки",trap_damage:"Урон силка",
   heal:"Здоровье",energy:"Силы",antidote:"Снимает яд",fever:"Снимает жар"};
-export function measures160(stats:Record<string,number>={}){return Object.entries(stats).filter(([k])=>labels[k]).map(([k,v])=>["antidote","fever"].includes(k)?labels[k]:labels[k]+" "+Math.round(v)).join(" · ");}
+export function measures160(stats:Record<string,number>={}){return Object.entries(stats).filter(([k])=>labels[k]).map(([k,v])=>["antidote","fever"].includes(k)?labels[k]:plainStatLabel220(k,labels[k])+" "+fmtStat220(k,v)).join(" · ");}
 const fmt=(x:number)=>Number(x.toFixed(2)).toLocaleString("ru-RU");
 type Bounds161={minimum:number;maximum:number};
 type Preview161=NonNullable<CraftingBook["catalog"][number]["preview161"]>;
 const signFmt=(v:number)=>(v>0?"+":"")+fmt(v);
 const boundsText=(b:Bounds161,signed=false)=>{const format=signed?signFmt:fmt;return b.minimum===b.maximum?format(b.minimum):format(b.minimum)+"…"+format(b.maximum);};
 // Allow a range to break only between whole numbers on compact phone widths.
-function RangeCell161({value,signed=false}:{value:Bounds161;signed?:boolean}){
- const format=signed?signFmt:fmt;
+function RangeCell161({value,signed=false,statKey}:{value:Bounds161;signed?:boolean;statKey:string}){
+ const format=(v:number)=>fmtStat220(statKey,v,signed);
  return value.minimum===value.maximum?format(value.minimum):<><span className="workshop161-num">{format(value.minimum)}…</span><wbr/><span className="workshop161-num">{format(value.maximum)}</span></>;
 }
 export function RecipeComparison160({stats,slot,items,range,preview,product,upgradeId,wornStats,productLabel="По рецепту"}:{stats:Record<string,number>;slot?:string|null;items:InventoryItem[];
@@ -131,11 +134,11 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
  const rawCurrent=broken?{}:worn?(wornStats?.[worn.id]??worn.genetics.stats??{}):{};
  const current=Object.fromEntries(Object.entries(rawCurrent).filter(([,v])=>typeof v==="number"&&Number.isFinite(v)));
  const values=preview?.stats??Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,range?.key===k?range:{minimum:v,maximum:v}]));
- const keys=[...new Set([...Object.keys(values),...Object.keys(current),"stamina_save_pct"])].filter(k=>labels[k]);
+ const keys=[...new Set([...Object.keys(values),...Object.keys(current)])].filter(k=>labels[k]);
  const oldPerks=!broken?worn?.genetics.perks?.map(p=>p.name):undefined;
  const special=keys.filter(k=>!["dmg_min","dmg_max","armor","stamina_save_pct"].includes(k));
  return <section className="workshop160-comparison" aria-label="Сравнить с надетым" data-comparison161>
-  <h4>Сравнение с надетым</h4>
+  <h4><Art220 name="compare" size={22}/> Сравнение с надетым</h4>
   <div className="workshop161-compare-items">
    <div><small>Сейчас</small>{worn?<><Goods code={artCode160(worn)} variant={worn.equipment160?.id??worn.genetics.equipment160} name={worn.name} rarity={rarity160(worn)}/><GameRarity code={rarity160(worn)}/><small>{broken?"Сломано · бонусов нет":"Прочность "+worn.durability+"/"+worn.max_durability}</small></>:<strong>Пустой слот</strong>}</div>
    <div><small>{productLabel}</small>{product&&<Goods code={product.art} variant={product.variant} name={product.name} rarity={product.rarity}/>}
@@ -144,13 +147,13 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
    </div>
   </div>
   {upgrading&&upgrading.id!==worn?.id&&<p className="workshop161-compare-note">Улучшается вещь из рюкзака: {upgrading.name}; сравнение с надетым предметом.</p>}
-  {!!keys.length&&<table role="table" className="workshop161-stat-table"><thead role="rowgroup"><tr role="row"><th role="columnheader" className="workshop161-stat-title">Свойство</th><th role="columnheader">Сейчас</th><th role="columnheader">{productLabel==="В лавке"?"В лавке":"Получится"}</th><th role="columnheader">±</th></tr></thead>
+  {!!keys.length&&<table role="table" className="workshop161-stat-table"><thead role="rowgroup"><tr role="row"><th role="columnheader" className="workshop161-stat-title">Свойство</th><th role="columnheader">Сейчас</th><th role="columnheader">{productLabel==="В лавке"?"В лавке":product?.rarity?"По чертежу":"Прогноз"}</th><th role="columnheader">±</th></tr></thead>
   <tbody role="rowgroup">{keys.map(key=>{
    const a=current[key]??0,b=values[key]??{minimum:0,maximum:0};const diff={minimum:b.minimum-a,maximum:b.maximum-a};
    // If the server has not yet supplied the preview, only the legacy known
    // bound is a forecast; do not present other base stats as guaranteed rolls.
    const unknown=!preview&&!product?.rarity&&range?.key!==key&&Object.hasOwn(stats,key);
-   return <tr role="row" key={key}><th scope="row" role="rowheader">{labels[key]}</th><td role="cell">{fmt(a)}</td><td role="cell">{unknown?"—":<RangeCell161 value={b}/>}</td><td role="cell" data-change={unknown?undefined:diff.minimum>0?1:diff.maximum<0?-1:0}>{unknown?"—":<RangeCell161 value={diff} signed/>}</td></tr>;
+   return <tr role="row" key={key}><th scope="row" role="rowheader">{plainStatLabel220(key,labels[key])}</th><td role="cell">{fmtStat220(key,a)}</td><td role="cell">{unknown?"—":<RangeCell161 value={b} statKey={key}/>}</td><td role="cell" data-change={unknown?undefined:diff.minimum>0?1:diff.maximum<0?-1:0}>{unknown?"—":<RangeCell161 value={diff} statKey={key} signed/>}</td></tr>;
   })}</tbody></table>}
   {(product?.durability!=null||preview)&&<p className="workshop161-compare-note">Макс. прочность: {worn?.max_durability??0} → {product?.durability??boundsText(preview!.durability)}{worn&&worn.durability<worn.max_durability?" · надетое сейчас изношено":""}.</p>}
   {(oldPerks?.length||preview?.perks.length||preview?.active_skills||special.length>0||product?.special)&&<div className="workshop161-compare-note">
@@ -161,9 +164,9 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
   {(worn?.equipment160?.trait169||product?.trait169)&&<div className="trait169-compare">
    <TraitCard169 item={worn} heading="Сейчас · характер вещи" compact/>
    <TraitCard169 trait={product?.trait169} heading={productLabel+" · характер вещи"}/>
-   {!product?.trait169&&<small>У выбранной вещи нет индивидуального свойства.</small>}
+   {!product?.trait169&&<small>{product?.rarity?"У выбранной вещи нет индивидуального свойства.":"Индивидуальное свойство станет известно после изготовления."}</small>}
   </div>}
-  <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?productLabel==="В лавке"?"Свойства предложенного изделия.":"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою: на него влияют экипировка, состояние и правила встречи.</small>
+  <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?productLabel==="В лавке"?"Свойства предложенного изделия.":"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою; разница процентов дана в процентных пунктах. На боевой итог влияют экипировка, состояние и правила встречи.</small>
  </section>;
 }
 
@@ -205,9 +208,9 @@ export function WorkshopReceipt160View({receipt,busy,back,closeBag,equip}:{recei
  </div>;
 }
 
-export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe,focusMaterial}:{
+export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe,focusMaterial,bench}:{
  book:CraftingBook;items:InventoryItem[];category:WorkshopCategory160;busy:boolean;favorites:ReadonlySet<string>;toggle:(id:string)=>void;
- favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;focusMaterial?:string;
+ favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;focusMaterial?:string;bench?:number;
 }){
  const recipes=equipmentBook160(book);
  const [id,select]=useState(focusRecipe??"");
@@ -217,7 +220,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
  const keyFor=(r:EquipmentRecipe160)=>r.id+(r.upgrade_item_id?":"+r.upgrade_item_id:"");
  const rows=useMemo(()=>[...(upgradeOnly?recipes?.upgrades??[]:[...(recipes?.recipes??[]),...(recipes?.loot??[])])].filter(r=>(category==="all"||workshopCategory160(r.art_code,r.slot,r.category)===category)&&(!favoriteOnly||favorites.has("gear:"+r.id)))
   .sort((a,b)=>Number(b.ready)-Number(a.ready)||(a.workbench_level??99)-(b.workbench_level??99)),[recipes,category,favoriteOnly,favorites,upgradeOnly]);
- const chosen=rows.find(r=>keyFor(r)===id||r.id===id)??rows[0];
+ const chosen=rows.find(r=>keyFor(r)===id||r.id===id);
  const locked=busy||!chosen?.ready;
  async function make(){
   const state=useGameStore.getState();
@@ -225,7 +228,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
   pending.current=true;lock(true);setConfirm(false);
   try{
    const data=await request<{result:{items:InventoryItem[]};snapshot:HutSnapshot}>("/crafting/gear160",state.token,{recipe_id:chosen.id,version:book.inventory_version,...(chosen.upgrade_item_id?{upgrade_item_id:chosen.upgrade_item_id}:{})});
-   useGameStore.setState({snapshot:data.snapshot});
+   useGameStore.getState().publishSnapshot223(data.snapshot);
    const item=data.result.items[0];
    if(item){
     finishTracked160(data.snapshot.me.id,chosen.upgrade_item_id?"upgrade:"+keyFor(chosen):"gear:"+chosen.id);
@@ -235,19 +238,14 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
   finally{await state.loadCraftingBook(true);pending.current=false;lock(false);}
  }
  if(!recipes)return <p>Пока нет доступных трофейных чертежей.</p>;
- const button=chosen&&chosen.workbench_level!==null&&<GameButton type="button" tone="primary" className="iron-btn bench-submit" disabled={locked}
-   icon={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}
+ const button=chosen&&chosen.workbench_level!==null&&<GameButton type="button" tone="primary" className="iron-btn bench-submit art220-craft-button" disabled={locked}
+   icon={<Art220 name="craft" fallback={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}/>}
    aria-label={chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.upgrade_item_id?"Улучшить":"Смастерить"} · {chosen.name}</span>}</GameButton>;
  return <div className="practice workshop160-gear">
-  <details className="workshop161-recipe-picker"><summary>Выбрать изделие · {rows.length}</summary>
-  <div className="patterns inv080-recipes" role="group" aria-label="Трофейные чертежи">
-   {rows.map(r=><GameItemTile key={keyFor(r)} art={<Goods code={r.art_code} variant={r.id} name={r.name} rarity={r.rarity} defer/>}
-     rarity={r.rarity} disabled={busy} aria-pressed={chosen===r} onClick={e=>{select(keyFor(r));setConfirm(false);const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>
-    {r.upgrade_item_name&&<small>Из: {r.upgrade_item_name}</small>}
-    <small className="recipe-availability" data-ready={r.ready}>{r.ready?"Можно собрать":r.lock??"Не хватает сырья"}</small>
-   </GameItemTile>)}
-  </div></details>
-  {chosen?<section className="bench-plan workshop160-recipe-detail" aria-label="Выбранное изделие">
+  {!chosen&&<RecipeCards220 label={upgradeOnly?"Улучшения":"Трофейные чертежи"} cards={rows.map(r=>({id:keyFor(r),name:r.name,art:r.art_code,variant:r.id,rarity:r.rarity,ready:r.ready,reason:r.lock,materials:r.cost,variantLabel:r.upgrade_item_name?"Из: "+r.upgrade_item_name:undefined}))}
+    busy={busy} onChoose={key=>{select(key);setConfirm(false);revealRecipe220();}} empty={favoriteOnly?"Здесь будут избранные трофейные чертежи.":upgradeOnly?"Нет подходящих ненадетых обычных изделий для улучшения.":"Нет рецептов этой категории."}/>}
+  {chosen&&<section className="bench-plan workshop160-recipe-detail recipe220-detail" aria-label="Выбранное изделие">
+   <RecipeDetailBack220 busy={busy} back={()=>{select("");setConfirm(false);revealRecipe220();}}/>
    <header className="bench-product">
     <Goods code={chosen.art_code} variant={chosen.id} name={chosen.name} rarity={chosen.rarity}/>
     <GameRarity code={chosen.rarity}/><small>{workshopCategory160(chosen.art_code,chosen.slot,chosen.category)==="armor"?"Защитное снаряжение":"Снаряжение для походов"}</small>
@@ -256,21 +254,19 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
    </header>
    <div className="workshop160-requirements">
     <strong>Прогноз качества {chosen.quality?chosen.quality.min+"–"+chosen.quality.max:"после изготовления"}</strong>
-    <small>Прочность {chosen.durability}{chosen.workbench_level!==null?" · верстак "+chosen.workbench_level:" · редкая добыча"}</small>
-    {chosen.profession&&<small>{chosen.profession.name}: ранг {chosen.profession.rank}/{chosen.profession.required} · инструмент +{chosen.profession.tool_bonus}</small>}
+    <small>Прочность по чертежу: {chosen.durability}</small>
+    {chosen.workbench_level!==null?<strong>{bench!==undefined?requirements220(bench,chosen.workbench_level,"Верстак"):"Нужен верстак уровня "+chosen.workbench_level}</strong>:<small>Редкая добыча, не изготовление</small>}
+    {chosen.profession&&<small>{chosen.profession.name}: ранг {chosen.profession.rank}, нужен {chosen.profession.required} · инструмент +{chosen.profession.tool_bonus}</small>}
     {chosen.estimated_hunt_wins!=null&&<small>Ориентир · {fmt(chosen.estimated_hunt_wins)} побед на охоте</small>}
    </div>
    <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items} product={{name:chosen.name,art:chosen.art_code,variant:chosen.id,rarity:chosen.rarity,durability:chosen.durability,trait169:chosen.trait169}} upgradeId={chosen.upgrade_item_id} wornStats={book.worn_stats161}/>
-   <ul className="ingredients" aria-label="Материалы">{chosen.cost.map(m=><li key={m.code} data-missing={m.have<m.quantity}>
-    <Goods code={m.code} name={m.name}/><small>{m.have<m.quantity?"Не хватает · ":""}{m.have} / {m.quantity}</small>
-    {m.have<m.quantity&&<MaterialSource160 code={m.code} initiallyOpen={focusMaterial===m.code}/>}
-   </li>)}</ul>
+   <RecipeMaterialRows220 rows={chosen.cost} renderSource={row=><MaterialSource160 code={row.code} initiallyOpen={focusMaterial===row.code}/>}/>
    {chosen.lock&&<p className="bench-missing">{chosen.lock}{chosen.workbench_level===null&&chosen.source?" · "+chosen.source:""}</p>}
    <div className="workshop160-recipe-tools"><FavoriteButton160 id={"gear:"+chosen.id} favorites={favorites} toggle={toggle} busy={busy}/>
     {chosen.cost.length>0&&<RecipeTracking160 recipeId={chosen.upgrade_item_id?"upgrade:"+keyFor(chosen):"gear:"+chosen.id} name={chosen.name} needs={chosen.cost.map(m=>({code:m.code,quantity:m.quantity}))}/>}
    </div>
    {actionDock?createPortal(button,actionDock):button}
-  </section>:<p>{favoriteOnly?"Здесь будут избранные трофейные чертежи.":upgradeOnly?"Нет подходящих ненадетых обычных изделий для улучшения.":"Нет рецептов этой категории."}</p>}
+  </section>}
   {confirm&&chosen&&<GameConfirm title={chosen.upgrade_item_id?"Улучшить вещь?":"Израсходовать редкий трофей?"} description={(chosen.upgrade_item_name?"Изделие "+chosen.upgrade_item_name+" изменится. ":"")+chosen.cost.filter(m=>m.code.startsWith("hunt_trophy_")).map(m=>m.name+" ×"+m.quantity).join(", ")} ok={chosen.upgrade_item_id?"Улучшить":"Изготовить"} busy={busy} onConfirm={()=>void make()} onCancel={()=>setConfirm(false)}/>}
  </div>;
 }
@@ -292,7 +288,7 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
   pending.current=true;lock(true);setDone("");setConfirm(null);
   try{
    const result=await request<{result:{recovered_component?:{name:string}};snapshot:HutSnapshot}>("/crafting/salvage",store.token,{item_id:id,component,version:book.inventory_version,confirm_valuable:valuable});
-   useGameStore.setState({snapshot:result.snapshot});
+   useGameStore.getState().publishSnapshot223(result.snapshot);
    setDone(result.result.recovered_component?"Снята деталь: "+result.result.recovered_component.name:"Разобрано · "+name);
    select("");
   }catch(e){store.showToast((e as Error).message);}

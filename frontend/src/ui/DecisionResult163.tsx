@@ -8,6 +8,7 @@ import {ArtTrailIcon,TravelIcon} from "./TrailIcon095";
 import {Art157a} from "../art/Art157a";
 import {contentAsset147} from "../art/contentAssets147";
 import {art045} from "../sparks153/art045";
+import {EnergyIcon220} from "./Art220";
 import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
 import "./decisionResult163.css";
 
@@ -16,7 +17,7 @@ export type DecisionResult163Data={id:string;title:string;choice:string;text:str
 const resource=(row:DecisionDelta163)=>row.kind==="bag"||row.kind==="inventory"||row.kind==="gear";
 const label=(row:DecisionDelta163)=>{
  const name=resource(row)&&row.code?itemName(row.code,row.name):readable(row.name);
- return row.kind==="bag"?"Походная сумка · "+name:row.kind==="inventory"?"Рюкзак · "+name:row.kind==="gear"?"Прочность · "+name:row.kind==="xp"?"Опыт · "+name:name;
+ return row.kind==="bag"?"Походная сумка · "+name:row.kind==="inventory"?"Рюкзак · "+name:row.kind==="gear"?"Прочность · "+name:row.kind==="xp"?(name==="Опыт героя"?name:"Опыт · "+name):name;
 };
 const shortStatus=(name:string)=>/отравлен/i.test(name)?"яд":/кровотеч/i.test(name)?"кровь":/лихорад/i.test(name)?"жар":/проклят/i.test(name)?"проклятие":readable(name);
 const amount=(row:DecisionDelta163)=>row.kind==="status"?(row.delta>0?"+":"−")+shortStatus(row.name):(row.delta>0?"+":"−")+Math.abs(row.delta);
@@ -35,7 +36,7 @@ function VitalArt({path,icon="fire"}:{path:string;icon?:"fire"|"flask"|"note"|"h
 export function DecisionEffectIcon({kind,name,code,artCode,variant,rarity}:Pick<DecisionDelta163,"kind"|"name"|"code"|"artCode"|"variant"|"rarity">){
  return <span className="decision163-icon" aria-hidden="true">{
  kind==="hp"?<VitalArt path="/assets/041/heart.webp" icon="hand"/>:
- kind==="stamina"?<VitalArt path="/assets/041/energy.webp"/>:
+ kind==="stamina"?<EnergyIcon220/>:
  kind==="spark"?<VitalArt path={art045("spark-lit")??"/assets/0.3.0/effects/fire_0.png"}/>:
  kind==="heat"?<ArtTrailIcon name="fire"/>:
  kind==="xp"?<ArtTrailIcon name="note"/>:
@@ -66,7 +67,7 @@ function Loot({result}:{result:DecisionResult163Data}){
   </div>)}</div>}</>;
 }
 /** A read-only view of the committed receipt; no new game command. */
-export function DecisionResult163({result,hideArt=false,artFallback="/assets/041/forest.webp"}:{result:DecisionResult163Data;hideArt?:boolean;artFallback?:string}){
+export function DecisionResult163({result,hideArt=false,fullText=false,artFallback="/assets/041/forest.webp"}:{result:DecisionResult163Data;hideArt?:boolean;fullText?:boolean;artFallback?:string}){
  const reader=useRef<HTMLDialogElement>(null), button=useRef<HTMLButtonElement>(null), scroll=useRef<HTMLDivElement>(null);
  const origin=useRef<HTMLElement|null>(null);
  const restoreParent=useRef<(()=>void)|undefined>();
@@ -87,10 +88,10 @@ export function DecisionResult163({result,hideArt=false,artFallback="/assets/041
   if(area)area.scrollTop=0;
   if(selected!==undefined)reader.current?.querySelector<HTMLElement>('[data-effect-index="'+selected+'"]')?.scrollIntoView({block:"nearest"});
  },[readerOpen,selected]);
- return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения">
+ return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения" data-full-text={fullText||undefined}>
    <h3 className="decision163-event-title">{readable(result.title)}</h3>
    <div className="decision163-main">
-    <div ref={scroll} className="decision163-scroll" tabIndex={0} role="region" aria-label="Последствия решения"><p className="decision163-text">{readable(result.text)}</p></div>
+    <div ref={scroll} className="decision163-scroll" tabIndex={fullText?undefined:0} role={fullText?undefined:"region"} aria-label={fullText?undefined:"Последствия решения"}><p className="decision163-text">{readable(result.text)}</p></div>
     <div className="decision163-controls">{!hideArt&&validAdventureArt165(result.art165)&&<AdventureArt165 key={result.id} art={result.art165} fallback={artFallback} title={readable(result.title)} compact/>}
     <button ref={button} type="button" className="decision163-read" aria-label="Прочитать итог полностью" aria-haspopup="dialog" onClick={()=>open()}><ArtTrailIcon name="note"/><span>Детали</span></button></div>
    </div>

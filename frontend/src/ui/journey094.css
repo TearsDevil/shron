@@ -244,3 +244,45 @@
 @media(max-height:600px){
  .travel094:has(.decision163){grid-template-rows:auto minmax(80px,1fr) minmax(0,auto)}
 }
+/* One on-road quest scroll, not another cabin panel. */
+.travel095-tools .navigation217-art{width:32px;height:32px;max-width:100%;max-height:100%}
+.travel095-tools button.travel217-quest{border-color:#b89a56}
+.travel217-local{grid-column:1/-1;color:#f5e0ac;margin:0;font:650 13px/1.2 Georgia,serif;text-shadow:0 2px 6px #000}
+.travel217-receipt{min-width:0}
+.travel217-receipt>h3{margin:2px 0;color:#d9bd8f;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.03em}
+@media(min-width:300px) and (max-width:420px){
+ .travel094-hud:has(.travel217-quest) .travel095-tools{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+ .travel094-hud:has(.travel217-quest) .travel095-tools:has(>button:nth-child(5)){grid-column:1/-1;justify-content:flex-start}
+}
+/* 220: the primary movement/return command is a physical-looking button,
+   never a result row. Scenario answers retain equal presentation. */
+.hearth .travel094 .travel094-actions button.travel094-action[data-primary],
+.hearth .travel094 .travel094-exits button.travel094-action[data-primary]{
+ min-height:50px;display:grid;grid-template-columns:30px minmax(0,1fr) 30px;
+ align-items:center;padding:5px 8px;text-align:center;
+ background:linear-gradient(#775030,#49301b 49%,#2e1e13 100%);box-shadow:inset 0 1px 2px #f7d29d55,0 3px 4px #0008;
+}
+.hearth .travel094 .travel094-action[data-primary] .travel095-action-copy strong{font-size:15px;font-weight:750}
+.hearth .travel094 .travel094-action[data-primary] small{justify-content:center}
+.hearth .travel094 .travel094-action[data-primary]:active:not(:disabled){transform:translateY(1px);filter:brightness(.88)}
+html[data-ui220-art] .hearth .travel094 :is(.travel094-actions,.travel094-exits) button.art220-travel-button[data-primary]{
+ border:7px solid #92693c;border-image:var(--frame220,url(/assets/shron220-private/ui/wood-normal.webp)) 30 36 fill / 7px 10px stretch;background:#43301d;
+}
+html[data-ui220-art] .hearth .travel094 :is(.travel094-actions,.travel094-exits) button.art220-travel-button[data-primary]:active:not(:disabled){--frame220:url(/assets/shron220-private/ui/wood-pressed.webp)}
+html[data-ui220-art] .hearth .travel094 :is(.travel094-actions,.travel094-exits) button.art220-travel-button[data-primary]:disabled{--frame220:url(/assets/shron220-private/ui/wood-disabled.webp)}
+.travel094[data-travel094-mode="return"] .travel094-notice p{margin:3px 0}
+/* 221: route movement is a full-width action, not a half-width cell
+   squeezed beside optional discoveries. Story answers are untouched. */
+.hearth .travel094[data-travel094-mode="road"] .travel094-actions>button.travel094-action[data-primary],
+.hearth .travel094[data-travel094-mode="return"] .travel094-actions>button.travel094-action[data-primary]{
+ grid-column:1/-1;
+}
+.hearth .travel094 .travel094-action[data-primary] .travel094-energy-cost{white-space:nowrap;flex-wrap:nowrap}
+.hearth .travel094 .travel094-action:not([data-primary]) strong{word-break:normal;overflow-wrap:break-word}
+/* Optional observations often have long Russian labels on narrow devices.
+   Keep them full-width within the bounded scrollable journey deck rather than
+   splitting a word between two tiny cells; actual story answers remain equal. */
+.hearth .travel094[data-travel094-mode="road"] .travel094-actions>button.travel094-action:not([data-primary]),
+.hearth .travel094[data-travel094-mode="return"] .travel094-actions>button.travel094-action:not([data-primary]){
+ grid-column:1/-1;
+}

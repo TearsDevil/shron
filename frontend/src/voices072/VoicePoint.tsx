@@ -7,6 +7,8 @@ import {contentAsset147} from "../art/contentAssets147";
 import gatekeeperPortrait from "../combat061/art/gatekeeper-idle.webp";
 import {suspendDialogueParent179} from "./dialogueLayer179";
 import "./voices.css";
+import {borislavArt219,BorislavPortrait219} from "../ui/BorislavPortrait219";
+import {voiceEmotion219} from "../ui/borislav219Model";
 
 type Status="locked"|"available"|"completed";
 type Choice={id:string;label:string};
@@ -21,19 +23,19 @@ const enableLocal=import.meta.env.VITE_SHRON_VOICES072==="1";
 const allowed=new Set(["localhost","127.0.0.1","[::1]"]);
 export type VoiceId="meet_borislav"|"first_workbench"|"first_expedition"|"gatekeeper_warning"|"gatekeeper_return"|"ridge_witness_note";
 
-export function VoicePoint({token,ids,version=0,notices=false}:{
-  token:string;ids:readonly VoiceId[];version?:number;notices?:boolean;
+export function VoicePoint({token,ids,version=0,notices=false,inline=false}:{
+  token:string;ids:readonly VoiceId[];version?:number;notices?:boolean;inline?:boolean;
 }){
   // Built Render images do not receive Vite runtime variables. On HTTPS
   // the authenticated server owns availability; disabled servers return 404.
   const enabled=allowed.has(location.hostname)?enableLocal:
     import.meta.env.PROD&&location.protocol==="https:";
   if(!enabled||!token)return null;
-  return <LocalVoicePoint key={token} token={token} ids={ids} version={version} notices={notices}/>;
+  return <LocalVoicePoint key={token} token={token} ids={ids} version={version} notices={notices} inline={inline}/>;
 }
 
-function LocalVoicePoint({token,ids,version,notices}:{
-  token:string;ids:readonly VoiceId[];version:number;notices:boolean;
+function LocalVoicePoint({token,ids,version,notices,inline}:{
+  token:string;ids:readonly VoiceId[];version:number;notices:boolean;inline:boolean;
 }){
   const [snapshot,setSnapshot]=useState<Voices>();
   const [opened,open]=useState<string>();
@@ -49,16 +51,17 @@ function LocalVoicePoint({token,ids,version,notices}:{
     void request<Voices>(endpoint,token,undefined,controller.signal)
       .then(update).catch(()=>{}).finally(()=>window.clearTimeout(timeout));
     return ()=>{controller.abort();window.clearTimeout(timeout);};
-  },[token,version,opened]);
+  },[token,version,inline?undefined:opened]);
   useEffect(()=>()=>action.current?.abort(),[token]);
-  const entries=(snapshot?.scenes.filter(s=>ids.includes(s.id as VoiceId)&&s.status!=="locked")??[]);
+  const entries=(snapshot?.scenes.filter(s=>ids.includes(s.id as VoiceId)&&s.status!=="locked"&&(s.id!=="meet_borislav"||s.status!=="completed"||s.id===opened))??[]);
   if(notices)for(const note of snapshot?.notices??[]){
     const latest=note.lines[0];
     if(latest)entries.push({id:note.id,title:note.title,speaker:latest.speaker,text:latest.text,lines:note.lines,status:"completed",choices:[]});
   }
-  const scene=entries.find(s=>s.id===opened);
+  const scene=inline?entries[0]:entries.find(s=>s.id===opened);
   async function choose(choiceId:string){
     if(action.current || !snapshot || !scene || scene.status!=="available")return;
+    if(inline)open(scene.id);
     const prev=retry.current;
     const body = prev?.sceneId===scene.id && prev.choiceId===choiceId ? prev :
       {revision:snapshot.revision,sceneId:scene.id,choiceId,operationId:crypto.randomUUID()};
@@ -88,6 +91,14 @@ function LocalVoicePoint({token,ids,version,notices}:{
     catch{setError("Не удалось сверить диалог. Попробуй снова.");}
   }
   if(!entries.length)return null;
+  if(inline&&scene)return <details className="first217-voice" aria-label="Записка дозора" aria-busy={sending}>
+    <summary>{scene.status==="completed"?"Записка дозора · ответ получен":"Записка дозора (необязательно)"}</summary>
+    {scene.status==="available"?<>
+      <p>{scene.text}</p>
+      <div className="first217-responses">{scene.choices.map(c=><button type="button" key={c.id} data-voice-choice={c.id} disabled={sending} onClick={()=>void choose(c.id)}>{c.label}</button>)}</div>
+    </>:scene.response?<p role="status">{scene.response}</p>:null}
+    {error&&<><p role="status">{error}</p><button type="button" disabled={sending} onClick={()=>void refresh()}>Сверить диалог</button></>}
+  </details>;
   return <div className="voices072-points">
     {entries.map(s=><button type="button" key={s.id} className="voices072-trigger" data-voice-scene={s.id} aria-haspopup="dialog"
       onClick={e=>{opener.current=e.currentTarget;setError("");open(s.id);}}>
@@ -133,7 +144,7 @@ export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismi
    onCancel={e=>{e.preventDefault();e.stopPropagation();onDismiss();}} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()} aria-busy={sending}>
   <div className="voices072-sheet">
    <div className="voices072-hero" data-speaker={speaker} data-player-speaking={playerSpeaking||undefined} data-no-portrait={!showPortrait||undefined}>
-    {showPortrait&&<img key={portraitURL} src={contentAsset147(portraitURL!)} alt="" width="240" height="240" decoding="async"
+    {speaker==="Борислав"&&borislavArt219?<BorislavPortrait219 emotion={voiceEmotion219(scene,line)} voice/>:showPortrait&&<img key={portraitURL} src={contentAsset147(portraitURL!)} alt="" width="240" height="240" decoding="async"
       data-voice-portrait={playerSpeaking?"player":speaker==="Гатейник"?"gatekeeper":"npc"} onError={()=>failPortrait(portraitURL)}/>}
     <div className="voices072-nameplate">{shownName}</div>
     {scene.status!=="completed"&&<button type="button" className="voices072-close" aria-label="Закрыть" onClick={onDismiss} autoFocus>✕</button>}

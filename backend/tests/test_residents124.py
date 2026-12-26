@@ -75,7 +75,7 @@ def test_guests_require_actual_world_history_and_mediation_requires_other():
     assert row(raw, "savvana")["scene"]["id"] == "savvana:waiting"
     raw[choices123.STATE]["borrowed_boards"] = {"stage": 3, "last": "keep_two_routes"}
     savvana = row(raw, "savvana")["scene"]
-    assert savvana["id"] == "savvana:errand" and "укрепить обе тропы" in savvana["text"]
+    assert savvana["id"] == "savvana:errand" and "Благодаря тебе укреплены обе тропы" in savvana["text"]
     with pytest.raises(ValueError):
         npc.apply(raw, act("savvana", "errand", "mediate"))
     raw[choices123.STATE]["mill_impressions"] = {"stage": 3, "last": "leave_with_velta"}
@@ -109,6 +109,7 @@ async def test_real_route_checks_same_revision_and_hut_state(monkeypatch):
     db = SimpleNamespace(get_bind=lambda: SimpleNamespace(url=None), commit=AsyncMock())
     load = AsyncMock(return_value=hero)
     monkeypatch.setattr(router, "load_character", load)
+    monkeypatch.setattr(router.state223, "settle_home", AsyncMock(return_value=False))
     monkeypatch.setattr(router, "restore", lambda _hero: SimpleNamespace(prologue_space=None))
     monkeypatch.setattr(router.floor172, "public", AsyncMock(return_value={"enabled": True, "eligible": False}))
     monkeypatch.setattr(router, "view", lambda *_args, **_kwargs: {**home, "revision": hero.narrative.get("revision", 0)})

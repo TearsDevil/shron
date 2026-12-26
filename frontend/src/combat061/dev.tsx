@@ -129,7 +129,7 @@ function BattleApp(){
    return ()=>window.clearTimeout(timer);
  },[reaction]);
  const active=snapshot?.status==="active";
- const terminal=snapshot?.status==="victory"?"Победа":snapshot?.status==="defeat"?"Поражение":snapshot?.status==="retreated"?"Ты отошёл":null;
+ const terminal=snapshot?.status==="victory"?"Победа":snapshot?.status==="defeat"?"Поражение":snapshot?.status==="retreated"?"Отступление":null;
  const start=snapshot?.actions.find(a=>a.id==="start");
  const blocked=busy||needsSync||!!reaction;
  const ready=snapshot?.status==="ready"||(!active&&!!snapshot&&preparing);

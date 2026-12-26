@@ -251,6 +251,8 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         floor174.mark_production(char)
         raw = char.narrative or {}
         char.narrative = {**raw, "revision": raw.get("revision",0)+1}
+        from app.domains.world import xp203
+        await xp203.craft(db,char,recipe_id)
         return [item]
     if (char.narrative or {}).get("room", char.room_location) == "smeltery_3" or char.room_location == "smeltery_3":
         raise HTTPException(409, "Этот рецепт готовят в обычной мастерской")
@@ -265,6 +267,8 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
                     category=ItemCategory.RESOURCE, quantity=row["qty"], durability=10, max_durability=10,
                     quality_score=40, rarity=ItemRarity.COMMON, genetics={"custom_name": material.name})
         db.add(item)
+        from app.domains.world import xp203
+        await xp203.craft(db,char,recipe_id)
         return [item]
     await spend(db, floor172_ingredients(char.items) if at_herbalist else char.items, row["cost"])
     recipe = cfg.recipes_riddles.recipes[row["out"]]
@@ -284,4 +288,6 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         floor176.mark_production(char)
         raw=char.narrative or {}
         char.narrative={**raw,"revision":raw.get("revision",0)+1}
+    from app.domains.world import xp203
+    await xp203.craft(db,char,recipe_id)
     return result

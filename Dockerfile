@@ -23,7 +23,18 @@ ENV VITE_WORLD078_PRIVATE_ART=1 \
     VITE_SHRON_SHISHIGA154=1 \
     VITE_SHRON_LESHY179=1
 ARG SHRON_ASSET_EDGE147
-RUN npm run build
+# 228: source-only default; closed art requires an explicit exact approved list.
+ARG SHRON_228_ART_RELEASE=0
+ARG VITE_FATE201_PRIVATE_ART=0
+ARG VITE_SHRON217_PRIVATE_ART=0
+ARG VITE_SHRON218_PRIVATE_ART=0
+ARG VITE_SHRON219_PRIVATE_ART=0
+ARG VITE_SHRON220_PRIVATE_ART=0
+ARG VITE_SHRON221_PRIVATE_ART=0
+ARG VITE_SHRON225_PRIVATE_ART=0
+ARG VITE_SHRON227_PRIVATE_ART=0
+COPY qa/release228/publication228.json /tmp/shron-228-art-approval.json
+RUN node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && npm run build
 
 FROM python:3.12-slim
 
@@ -46,6 +57,7 @@ COPY backend/pyproject.toml ./
 RUN pip install --no-cache-dir .
 COPY backend/ ./
 COPY game_data/ ./game_data/
+COPY ops/shron201_custody.sql ops/shron201_fate.sql ./ops/
 COPY --from=frontend-build /build/dist/ ./frontend_dist/
 COPY qa/shron083_assets_manifest.json qa/verify_shron083_assets.py \
      qa/shron086_assets_manifest.json qa/verify_shron086_assets.py \
@@ -66,4 +78,4 @@ RUN python /tmp/shron-release-assets/verify_shron083_assets.py --root /app/front
     && rm -rf /tmp/shron-release-assets
 
 # Render starts only against an explicitly migrated schema. No automatic re-upgrade after rollback.
-CMD ["sh", "-ec", "if [ \"${RENDER:-}\" = true ] || [ -n \"${RENDER_SERVICE_ID:-}\" ]; then python -m app.core.release_schema086; else alembic upgrade head; fi; exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
+CMD ["sh", "-ec", "if [ \"${RENDER:-}\" = true ] || [ -n \"${RENDER_SERVICE_ID:-}\" ] || [ -n \"${CAMPAIGN228_ID:-}\" ] || [ -n \"${CAMPAIGN228_EPOCH:-}\" ] || [ -n \"${CAMPAIGN228_STARTED_AT:-}\" ]; then python -m app.core.release_schema086; else alembic upgrade head; fi; exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]

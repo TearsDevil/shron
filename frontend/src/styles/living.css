@@ -80,7 +80,8 @@
 .gauge i {position:absolute;inset:0;background:linear-gradient(#c36147,#7d201a)}
 .gauge b {position:relative;display:block;color:#fff3da;font:bold 11px/14px Georgia;text-shadow:0 1px 2px #000}
 .heart {--badge:url(/assets/041/heart.webp)}
-.energy {--badge:url(/assets/041/energy.webp)}
+.gauge.energy:before {background:none}
+.gauge .gauge220-energy{position:absolute;left:-17px;top:-2px;width:19px;height:19px;z-index:1}
 .energy i,.wear i {background:linear-gradient(#efb953,#834319)}
 .wear {margin:0;background-image:url(/assets/041/gauge.webp);background-size:100% 100%}
 .woodland {background:linear-gradient(transparent 27%,#150c07d9 60%),var(--landscape,url(/assets/041/forest.webp)) center var(--headroom)/auto 44% no-repeat, #20160c var(--timber) center/cover}

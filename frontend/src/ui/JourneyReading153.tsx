@@ -1,33 +1,54 @@
-import {useRef,useState} from "react";
-import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
+import {useLayoutEffect,useRef,useState} from "react";
+import "./storyReading220.css";
 
+/** One in-scene reading field. It owns no game actions or modal state.
+ * Scroll progress is a passive visual indicator, even on mobile engines
+ * that hide native scrollbars. Only intentional opening of the existing
+ * optional local lore note consumes its old cosmetic one-roll budget. */
 export function JourneyReading153({title,text,sign,result=false,onReadFlavor}:{
  title:string;text:string;sign?:string;result?:boolean;
  onReadFlavor?:()=>{label:string;text:string}|undefined;
 }){
- const sheet=useRef<HTMLDialogElement>(null), opener=useRef<HTMLButtonElement>(null);
+ const frame=useRef<HTMLDivElement>(null), viewport=useRef<HTMLDivElement>(null);
+ const prose=useRef<HTMLDivElement>(null), thumb=useRef<HTMLSpanElement>(null);
  const [flavor,setFlavor]=useState<{label:string;text:string}|undefined>();
- const attempted=useRef(false);
- const close=()=>{sheet.current?.close();opener.current?.focus();};
- const label=result?"Прочитать итог полностью":"Прочитать описание события";
- return <>
-  <button type="button" ref={opener} className="travel094-bag travel153-read" aria-label={label} onClick={()=>{
-   const dialog=sheet.current;
-   if(!dialog||dialog.open)return;
-   if(!attempted.current&&onReadFlavor){attempted.current=true;setFlavor(onReadFlavor());}
-   const scroll=dialog.querySelector(".event095-full");
-   dialog.showModal();
-   if(scroll)scroll.scrollTop=0;
-  }}>
-   <TravelIcon name="note"/><span aria-hidden="true">{result?"Итог":"Читать"}</span>
-  </button>
-  <dialog ref={sheet} className="travel094-kit travel153-reader" aria-label={result?"Полный итог события":"Описание: "+title} onCancel={e=>{e.preventDefault();close();}}>
-   <div className="travel094-kit-head"><h3>{title}</h3><button type="button" className="travel094-bag" autoFocus aria-label={result?"Закрыть итог":"Закрыть описание"} onClick={close}><TravelIcon name="close"/></button></div>
-   <div className="travel094-kit-scroll event095-full" tabIndex={0} role="region" aria-label={result?"Текст итога":"Полный текст события"}>
-    <p>{text}</p>{sign&&<p className="omen">{sign}</p>}
-    {flavor&&<aside data-road-lore144><strong>{flavor.label}</strong><p>{flavor.text}</p></aside>}
+ const [attempted,setAttempted]=useState(false), once=useRef(false);
+ function measure(){
+   const outer=frame.current,scroll=viewport.current,indicator=thumb.current;
+   if(!outer||!scroll||!indicator)return;
+   const height=scroll.clientHeight,total=scroll.scrollHeight,range=Math.max(0,total-height);
+   outer.dataset.scrollable=String(range>1);
+   if(range<=1||height<=0)return;
+   const length=Math.min(height,Math.max(14,height*height/total));
+   const offset=(height-length)*Math.min(1,Math.max(0,scroll.scrollTop/range));
+   indicator.style.height=length+"px";
+   indicator.style.transform="translateY("+offset+"px)";
+ }
+ useLayoutEffect(()=>{
+   if(viewport.current)viewport.current.scrollTop=0;
+   once.current=false;setAttempted(false);setFlavor(undefined);
+   measure();
+   const observer=typeof ResizeObserver==="undefined"?undefined:new ResizeObserver(measure);
+   if(viewport.current)observer?.observe(viewport.current);
+   if(prose.current)observer?.observe(prose.current);
+   window.addEventListener("resize",measure);
+   return()=>{observer?.disconnect();window.removeEventListener("resize",measure);};
+ },[title,text,sign]);
+ return <div ref={frame} className="story220-reader" data-story-scroll220={result?"result":"scene"} data-scrollable="false">
+   <div ref={viewport} className="story220-scroll" role="region" aria-label={result?"Текст итога":"Текст события: "+title} tabIndex={0} onScroll={measure}>
+    <div className="story220-prose" ref={prose}>
+     <p>{text}</p>
+     {sign&&<p className="story220-observation">{sign}</p>}
+     {onReadFlavor&&<details className="story220-extra" onToggle={event=>{
+       if(!event.currentTarget.open||once.current)return;
+       once.current=true;setAttempted(true);setFlavor(onReadFlavor());
+      }}>
+       <summary>Осмотреть детали</summary>
+       {flavor?<aside data-road-lore144><strong>{flavor.label}</strong><p>{flavor.text}</p></aside>:
+         attempted?<small>Больше примет не заметно.</small>:null}
+     </details>}
+    </div>
    </div>
-  </dialog>
- </>;
+   <span aria-hidden="true" className="story220-scroll-track"><span ref={thumb}/></span>
+ </div>;
 }
-export function longJourneyText153(text:string){return text.length>88||text.includes("\n");}

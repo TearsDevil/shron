@@ -9,12 +9,13 @@ export type Campaign171={
  goal:Objective141|null;progress:{done:number;total:number};recap:string;
  steps:{id:string;title:string;summary?:string;done:true;chapter:number}[];
  clues:Evidence171[];characters:{title?:string;name:string;text:string}[];
- decisions:{title:string;text:string}[];complete:boolean;blocked?:string;relic?:{id?:string;title?:string;text?:string;record?:string;status?:string;decision?:string|null;traceKnown?:boolean;restoration?:string};
+ investigation227?:{facts:Evidence171[];characters:{name:string;text:string}[];questions:string[];recent:{title:string;text:string}[]};
+ decisions:{title:string;text:string}[];complete:boolean;destination?:{name:string;action:string;where:string;text:string};blocked?:string;relic?:{id?:string;title?:string;text?:string;record?:string;status?:string;decision?:string|null;traceKnown?:boolean;restoration?:string};
 };
 type Facts={
- done:boolean;stage:number;room:string;
+ done:boolean;stage:number;room:string;firstEvening224?:boolean;
  action?:string;target?:string;label?:string;
- dialogue?:unknown; opening142?:boolean; guide142?:boolean; dialogueId142?:string;
+ dialogue?:unknown; opening142?:boolean; guide142?:boolean; dialogueId142?:string; nightPhase217?:"night"|"dawn";
  edge?:{title?:string;complete?:boolean;exhausted?:boolean;enemy:number;event?:unknown;mire?:string;paths?:unknown[];road?:boolean};
  mireStory?:{canOpen:boolean};ridgeStory?:{canOpen:boolean};mire?:{stage:string};
  chronicleBook?:ChronicleProjection097;campaign171?:Campaign171;
@@ -55,19 +56,19 @@ export function objective141(s:Facts|undefined):Objective141|undefined{
  const step=s.chronicleBook?.objective;
  if(s.edge){
   const e=s.edge,where=e.title??"Заросшая опушка";
-  const returning=step==="return"||(!e.event&&!e.enemy&&(e.complete||e.mire==="return"||e.exhausted));
+  const returning=step==="return"||(!e.event&&!e.enemy&&(e.complete||e.mire==="return"||e.exhausted||e.road&&!e.mire&&Array.isArray(e.paths)&&!e.paths.length));
   if(e.enemy)return {id:"trail-enemy",where,action:"Решить, как пройти встречу",why:"Выбрать доступное действие или отступить.",kind:"trail",target:"strike"};
   if(e.event)return {id:"trail-event",where,action:"Разобраться с находкой",why:"Оглядеться и выбрать следующий шаг.",kind:"trail"};
   if(returning)return {id:"return",where,action:"Вернуться в избу",why:"Завершить путь и отнести находки.",kind:"trail",target:"home"};
-  return {id:"travelling",where,action:"Продолжить путь",why:s.done?"Выбрать следующий шаг.":"Отыскать ключ старосты.",kind:"trail",target:e.road?"path":undefined};
+  return {id:"travelling",where,action:"Продолжить путь",why:s.done?"Выбрать следующий шаг.":s.firstEvening224&&s.stage!==3?"Собрать припасы и вернуться к очагу.":s.firstEvening224?"Найти ключ и собрать сук с лыком.":"Отыскать ключ старосты.",kind:"trail",target:e.road?"path":undefined};
  }
  if(!s.done){
   if(s.opening142)return {id:"approach_stove142",where:"Изба · печь",action:"Подойти к печи",why:"У очага ждёт Борислав.",kind:"fixture",target:"stove"};
   const why=(s.guide142&&s.action?guidance142[s.action]:undefined)??prologueReasons[s.stage]??"Продолжить начатый шаг.";
   if(s.guide142&&s.action==="depart"&&!s.dialogue)return {id:"depart",where:"Карта · Заросшая опушка",
-   action:"Найти ключ старосты",why:"Начни поиски у телеги.",kind:"map",mapId:"overgrown_edge"};
-  if(s.dialogue)return {id:"prologue-dialogue",where:s.room==="cellar_1"?"Сырая клеть":"Изба",action:s.stage===8?"Ответить на угрозу":"Выслушать Борислава",why,kind:"dialogue"};
-  if(s.action&&s.label)return {id:s.action,where:names[s.target??""]??"Изба",action:s.label,why,kind:"fixture",target:s.target};
+   action:s.firstEvening224&&s.stage!==3?"Собрать припасы на опушке":"Найти ключ старосты",why:s.firstEvening224&&s.stage!==3?"Знакомая тропа ведёт обратно к огню.":s.firstEvening224?"По дороге собери сук и лыко для оружия.":"Начни поиски у телеги.",kind:"map",mapId:"overgrown_edge"};
+  if(s.dialogue)return {id:"prologue-dialogue",where:s.room==="cellar_1"?"Сырая клеть":"Изба",action:s.stage===8?(s.nightPhase217==="dawn"?"Встретить рассвет":"Ответить на ночную тревогу"):"Выслушать Борислава",why:s.nightPhase217==="dawn"?"Ночь позади: пора решить, с чего начать утро.":why,kind:"dialogue"};
+  if(s.action&&s.label)return {id:s.action,where:names[s.target??""]??"Изба",action:s.label,why:s.nightPhase217==="dawn"?"Ночь позади: проверь очаг.":why,kind:"fixture",target:s.target};
   return;
  }
  if(!step||step==="return"||step==="travelling")return;

@@ -70,9 +70,18 @@ async def test_final_blow_no_phantom_damage(monkeypatch):
     char=SimpleNamespace(hp=60,stamina=20,max_stamina=100)
     edge=dict(visited=[],mode=1,camps=0,region=0,foe=1,encounter="pending")
     monkeypatch.setattr(road.random,"randint",lambda *a:6)
+    # This unit resolver has no DB. Keep real 0.9 victory XP call observable
+    # without pretending the synthetic object has a persistence transaction.
+    from app.domains.world import xp203
+    awards=[]
+    async def award(db, hero, kind, identity):
+        assert hero is char
+        awards.append((kind,identity))
+    monkeypatch.setattr(xp203,"award",award)
     await road.advance(None,char,{},edge,"strike",items=items)
     assert not edge["foe"] and char.hp==60
     assert values(items)==[34,35,35,35,35,35]
+    assert awards==[("enemy","road:"+road.regions[0]["id"])]
 
 from .test_package5_integration import test_client  # noqa:F401
 

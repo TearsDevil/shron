@@ -12,8 +12,14 @@ import type {VisualWeather130} from "./weather130";
 import "./journeyWeather130.css";
 import {sole,travelGround,type TravelLand as Land} from "./travelGround082";
 import {WorldHero182} from "../game/WorldHero182";
+import {art217,edgeArt217} from "../game/sceneArt217";
+import {environment219,environment219Enabled} from "../game/sceneArt219";
+import "../game/sceneArt219.css";
 import type {Hero179dKit} from "../combat061/hero179d";
 import type {InventoryItem} from "../types/game";
+import {Atmosphere227} from "../game/Atmosphere227";
+import {roadAtmosphere227} from "../game/atmosphere227Model";
+import {locationPlate221} from "./locationArt221";
 
 const privateArt=import.meta.env.VITE_TRAVEL081_PRIVATE_ART==="1";
 const names:Record<Land,string>={
@@ -34,6 +40,9 @@ export const ridgeLand=(step?:string):Land|undefined=>step==="ascent"?"ridge-foo
 const eventStems:Record<string,string>={
  PROP_042_EVT_OE_04:"event_broken_cart",
  PROP_042_EVT_OE_06:"event_abandoned_camp",
+ EVT_045_R1A_BW_01:"travel_forest_edge",
+ EVT_123_CHARCOAL_WHISTLE_2:"travel_forest_edge",
+ EVT_123_CHARCOAL_WHISTLE_3:"travel_forest_edge",
  PROP_042_EVT_RM_03:"event_broken_crossing",
  EVT_045_RM_01:"event_lost_traveller",
 };
@@ -86,9 +95,9 @@ function TravelActor182({preset,fallback,move,active,light,kit,inventory,hurt}:{
  </span>;
 }
 type JourneyBackdrop148={conditions?:VisualWeather130;land?:Land;scene?:string;phase?:string;preset?:string;move?:boolean;fallback?:string;
- kit?:Hero179dKit; inventory?:readonly InventoryItem[];hp?:number;revision?:number;walkKey?:string;covered?:boolean;};
+ kit?:Hero179dKit; inventory?:readonly InventoryItem[];hp?:number;revision?:number;walkKey?:string;covered?:boolean;intro217?:boolean;introCart217?:boolean;region221?:string;};
 
-export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions,parked=false,kit,inventory,hp,revision,walkKey,covered=false}:JourneyBackdrop148&{parked?:boolean}){
+export function JourneyStage({land,scene,phase,preset,move=false,fallback,conditions,parked=false,kit,inventory,hp,revision,walkKey,covered=false,intro217=false,introCart217=false,region221}:JourneyBackdrop148&{parked?:boolean}){
  const foreground=useForeground136();
  const visible=foreground&&!parked&&!covered;
  // Animate only a consecutive, server-confirmed loss of health. A reconnect,
@@ -124,13 +133,19 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  const lightweight=connection?.saveData||/2g/.test(connection?.effectiveType??"");
  const [effectsSource,allowEffects]=useState<string>();
- const night=scene==="night_thicket"||(conditions?conditions.part==="night":phase?.toLowerCase()==="night");
  const swamp=land?.startsWith("swamp")||scene==="rotting_marsh";
  const [failedSource,failSource]=useState<string>();
+ const [failed221,fail221]=useState<string>();
  const [shownSource,showSource]=useState<string>();
- const privateSource=privateArt&&land?stem("travel_"+names[land]):undefined;
- const presented=privateSource&&failedSource!==privateSource?privateSource:background(scene);
- const usingPrivate=presented===privateSource;
+ const edgeSource=land==="forest"?edgeArt217:undefined;
+ const privateSource=edgeSource??(privateArt&&land?stem("travel_"+names[land]):undefined);
+ const location221=locationPlate221({region:region221,land,intro:intro217});
+ const locationSource=location221?contentAsset147("/assets/shron221-private/backgrounds/"+location221.id+".webp"):undefined;
+ const legacySource=privateSource&&failedSource!==privateSource?privateSource:background(scene);
+ const presented=locationSource&&failed221!==locationSource?locationSource:legacySource;
+ const newLocation=!!location221&&presented===locationSource;
+ const usingPrivate=newLocation||presented===privateSource;
+ const night=((!newLocation||(!conditions&&!phase))&&scene==="night_thicket")||(conditions?conditions.part==="night":phase?.toLowerCase()==="night");
  const paintEffects=visible&&effectsSource===presented;
  const animate=paintEffects&&visible&&!reduce&&!lightweight;
  useEffect(()=>{
@@ -139,23 +154,43 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
   return()=>clearTimeout(timer);
  },[visible,presented,shownSource,effectsSource]);
  useLayoutEffect(()=>{if(visible&&shownSource===presented)markTravel137("background");},[visible,presented,shownSource]);
- const place=travelGround(land,scene,usingPrivate);
+ const newEdge=!!edgeSource&&presented===edgeSource;
+ const place=newLocation?location221!.ground:newEdge?(intro217?{x:.68,y:.405,height:.132,aspect:941/1672}:{x:.55,y:.51,height:.155,aspect:941/1672}):travelGround(land,scene,usingPrivate);
  const plane={
   "--plane-w":place.aspect*100+"cqh","--plane-h":100/place.aspect+"cqw",
   "--feet-x":place.x*100+"%","--feet-y":place.y*100+"%",
   "--hero-h":place.height*100+"%",
  } as CSSProperties;
- const fg=usingPrivate?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
- return <div className="travel081-stage" hidden={parked} data-land={land} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
+ // Scenery belongs to the reviewed forest camera, not an event illustration.
+ // No prefetch: only draw active details after the current backdrop loaded.
+ const details219=environment219Enabled&&newEdge&&paintEffects&&visible&&!reduce&&!lightweight;
+ const atmosphere219=environment219Enabled&&paintEffects&&visible&&!reduce&&!lightweight&&usingPrivate&&conditions?
+   conditions.weather==="fog"?"fog":conditions.weather==="rain"||conditions.weather==="storm"?"rain":conditions.weather==="wind"&&land==="forest"?"wind_leaves":
+   newEdge&&conditions.weather==="clear"&&conditions.part==="dawn"?"sunrays":undefined:undefined;
+ const fg=usingPrivate&&!newEdge&&!newLocation?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
+ return <div className="travel081-stage" hidden={parked} data-land={land} data-background221={newLocation?location221?.id:undefined} data-edge217={newEdge||undefined} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
    <div className="travel082-plane" style={plane}>
    <img key={presented} className="travel081-bg" src={presented} alt="" fetchPriority="high" decoding="async"
-    onLoad={()=>showSource(presented)} onError={()=>{if(usingPrivate)failSource(presented);}}/>
+    onLoad={()=>showSource(presented)} onError={()=>{if(newLocation)fail221(presented);else if(usingPrivate)failSource(presented);}}/>
    {!parked&&<>
+   {newEdge&&introCart217&&shownSource===presented&&<>
+    <img className="travel217-edge-cart" src={contentAsset147(art217("props","broken_cart"))} alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
+    <img className="travel217-edge-wheel" src={contentAsset147(art217("props","wheel"))} alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
+   </>}
+   {details219&&<>
+    <img className="travel219-detail" data-detail219="fern" style={{left:"7%",top:"47%",width:"15%",height:"10%"}} src={contentAsset147(environment219("fern"))} decoding="async" fetchPriority="low" alt="" onError={e=>{e.currentTarget.hidden=true}}/>
+    <img className="travel219-detail" data-detail219="moss_stone" style={{left:"78%",top:"50%",width:"14%",height:"10%"}} src={contentAsset147(environment219("moss_stone"))} decoding="async" fetchPriority="low" alt="" onError={e=>{e.currentTarget.hidden=true}}/>
+    <img className="travel219-detail" data-detail219="dry_leaves" style={{left:"11%",top:"70%",width:"19%",height:"7%"}} src={contentAsset147(environment219("dry_leaves"))} decoding="async" fetchPriority="low" alt="" onError={e=>{e.currentTarget.hidden=true}}/>
+   </>}
+   {atmosphere219&&<img key={atmosphere219} className="travel219-weather" data-weather219={atmosphere219}
+    style={atmosphere219==="fog"?{left:"7%",top:"30%",width:"88%",height:"28%",opacity:.32}:atmosphere219==="rain"?{left:"31%",top:"54%",width:"44%",height:"22%",opacity:.28}:atmosphere219==="wind_leaves"?{left:"65%",top:"34%",width:"28%",height:"25%",opacity:.37}:{left:"8%",top:"10%",width:"46%",height:"40%",opacity:.38}}
+    src={contentAsset147(environment219(atmosphere219))} decoding="async" fetchPriority="low" alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
    {conditions&&<i className="travel130-weather" />}
    <i className="travel081-haze"/>
    {land?.startsWith("ridge")&&<i className="travel081-cloud"/>}
    {(land==="forest"||land==="gatekeeper"||land==="ridge-tower")&&<i className="travel081-glow"/>}
    {!lightweight&&<i className={swamp?"travel081-fires":"travel081-dust"}/>}
+   <Atmosphere227 visible={usingPrivate&&paintEffects&&visible&&!reduce&&!lightweight} plan={roadAtmosphere227(region221,conditions,land,scene)}/>
    {shownSource===presented&&<TravelActor182 key={preset??fallback} preset={preset} fallback={fallback}
     active={visible} light={reduce||!!lightweight} move={(move||walkPulse)&&animate} kit={kit} inventory={inventory} hurt={hurt}/>}
    {paintEffects&&visible&&!lightweight&&privateArt&&fg&&<img fetchPriority="low" className="travel081-near" src={stem("travel_foreground_"+fg)} alt="" decoding="async" onError={e=>e.currentTarget.hidden=true}/>}
@@ -185,9 +220,9 @@ export function RecentJourneyStage148({current}:{current?:JourneyBackdrop148}){
  const art=current??last.current;
  return art?<JourneyStage {...art} parked={!active}/>:null;
 }
-export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165,storyInDeck=false}:{
+export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165,storyInDeck=false,portrait}:{
  id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;art165?:AdventureArt165Data;
- onReadFlavor?:()=>{label:string;text:string}|undefined;storyInDeck?:boolean;
+ onReadFlavor?:()=>{label:string;text:string}|undefined;storyInDeck?:boolean;portrait?:ReactNode;
 }){
  const primary=priority??event081Art(id);
  const [failed,setFailed]=useState(false);
@@ -196,9 +231,8 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
  const illustrated=validAdventureArt165(art165);
  return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} aria-label={title||"Событие в пути"}>
   <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/>}</figure>
-  <div className="event095-story">
-   <div>{title&&<h2>{title}</h2>}{!storyInDeck&&<p>{description}</p>}{sign&&<small className="event095-omen">{sign.split(" · ")[0]}</small>}{children}</div>
-   <JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>
+  <div className="event095-story" data-story220-in-deck={storyInDeck||undefined}>
+   <div>{title&&<h2>{title}</h2>}{portrait}{!storyInDeck&&<JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>} {children}</div>
   </div>
  </section>;
 }
@@ -227,7 +261,7 @@ export function ScoutTravel081(){
   <div className="travel081-scout-head"><small>РАЗВЕДКА</small><h1>Заросшая Опушка</h1>
    <div className="travel094-vitals" aria-label="Состояние персонажа"><Gauge type="heart" value={player.hp} max={player.max_hp}/><Gauge type="energy" value={player.stamina} max={player.max_stamina}/></div></div>
   <div className="travel081-scout-control">
-   <strong>{waiting?"В пути":remaining===0?"Разведка завершена":"Готов вернуться?"}</strong>
+   <strong>{waiting?"В пути":remaining===0?"Разведка завершена":"Пора возвращаться?"}</strong>
    {waiting&&<progress aria-label="Разведка в пути"/>}
    {remaining===0&&<progress aria-label="Разведка завершена" value={1} max={1}/>}
    {remaining!==undefined&&<p aria-live="off">Осталось {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</p>}

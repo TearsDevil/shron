@@ -118,6 +118,9 @@ def describe(raw, who, people):
     elif now == "done":
         scene = entries["trusted"]
         text = scene["text"]
+    from app.domains.narrative import npc_reactions215
+    if reaction := npc_reactions215.resident_text(raw, who):
+        text += " " + reaction
     options = []
     if now in ("intro", "errand", "trusted"):
         options = [
@@ -140,7 +143,8 @@ def view(raw):
     data = saved(raw)
     if data is None:
         return []
-    return [describe(raw, who, data["people"]) for who in PEOPLE if known(raw, who)]
+    from app.domains.world import known227
+    return [describe(raw, who, data["people"]) for who in PEOPLE if known(raw, who)] + known227.residents(raw)
 
 
 def relationships(rows):

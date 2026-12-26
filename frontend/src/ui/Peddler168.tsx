@@ -50,7 +50,7 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
   if(!foreground||!token)return;
   const prior=useGameStore.getState().snapshot,controller=new AbortController();
   void gameApi.getSnapshot(token,controller.signal).then(fresh=>{
-   if(!controller.signal.aborted&&useGameStore.getState().snapshot===prior)useGameStore.setState({snapshot:fresh});
+   if(!controller.signal.aborted)useGameStore.getState().publishSnapshot223(fresh);
   }).catch(()=>{});
   return()=>controller.abort();
  },[foreground,token]);

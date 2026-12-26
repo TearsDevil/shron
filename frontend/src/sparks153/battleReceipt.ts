@@ -2,6 +2,7 @@ import type {Trait169} from "../types/game";
 export type LifeOutcome153={
  id:string; severity:"wound"|"heavy_wound"|"death"; lost_spark:boolean; cause:string; place:string;
  enemyId?:string; time:number; epigraph?:string;
+ lastFerry210?:{name:string;message:string;wear:number;cost:Record<string,number>;debt:Record<string,number>};
  loot?:{code:string;quantity:number;name:string}[]; worn?:{code:string;conditionLost:number}[];
 };
 export type BattleReceipt153={

@@ -1,0 +1,27 @@
+.travel094-view:has(.exploration225-object),.travel094-view:has(.exploration225-choices){position:relative;container-type:size}
+.hearth .travel094 button.exploration225-object{
+ position:absolute;right:9%;bottom:8%;z-index:3;max-width:145px;min-width:44px;
+ min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+ filter:drop-shadow(0 5px 4px #0e100bc0);
+}
+.hearth .travel094 button.exploration225-object[hidden]{display:none}
+.exploration225-object img{width:100%;height:auto;max-height:42cqh;object-fit:contain;display:block}
+.exploration225-touch{
+ position:absolute;right:0;bottom:0;min-width:24px;min-height:24px;border-radius:50%;
+ line-height:22px;text-align:center;background:#26251be6;color:#eddfbd;border:1px solid #9a7951;
+ font:bold 21px/22px Georgia,serif;box-shadow:0 2px 6px #0008
+}
+.exploration225-object:focus-visible{outline:2px solid #e3cda5;outline-offset:3px}
+.exploration225-choices{
+ position:absolute;z-index:4;bottom:4px;left:2px;right:2px;max-height:calc(100% - 8px);overflow:auto;
+ border-radius:12px;background:#1a1b12f2;border:1px solid #806c48;padding:5px;color:#eddfbd;
+ overscroll-behavior:contain;touch-action:pan-y;
+}
+.exploration225-choice-heading{display:flex;align-items:center;justify-content:space-between;padding:0 5px;font:600 16px Georgia,serif}
+.hearth .travel094 .exploration225-choice-heading button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font:25px Georgia,serif}
+.exploration225-choices .travel094-actions{max-height:none!important}
+@container(max-height:95px){.hearth .travel094 button.exploration225-object{display:none}}
+/* Reserve the title's text column; it must never be covered by the foreground object. */
+.travel094-view:has(.exploration225-object:not([hidden])) .event095-story{width:66%;grid-template-columns:minmax(0,1fr)}
+
+.hearth .travel094 button.exploration225-back{grid-column:1/-1;width:100%;min-height:44px;background:#1a1b12d9;border:1px solid #806c48;color:#eddfbd;border-radius:8px;font:600 14px/1.2 system-ui,sans-serif;padding:6px 12px;text-align:center}

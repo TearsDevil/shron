@@ -1,0 +1,10 @@
+/* One transient local light on the confirmed caster; no particles, canvas,
+   event subscriptions, or continuous animation. No effect on pending input. */
+.magic202-flash {position:absolute;z-index:7;pointer-events:none;left:27%;top:53%;width:clamp(48px,17vw,94px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(241,203,132,.36) 0%,rgba(191,147,75,.22) 28%,rgba(109,77,41,.08) 49%,transparent 69%);opacity:0;animation:magic202-brief .62s ease-out 1 both}
+.magic202-flash[data-seal="cold_iron"],.magic202-flash[data-seal="frost_word"]{background:radial-gradient(circle,rgba(207,228,226,.5),rgba(126,177,190,.28) 29%,rgba(93,133,155,.09) 50%,transparent 70%)}
+.magic202-flash[data-seal="silence_step"]{background:radial-gradient(circle,rgba(16,28,26,.7),rgba(29,36,30,.3) 40%,transparent 70%)}
+@keyframes magic202-brief{0%{opacity:0;scale:.7}28%{opacity:.85;scale:1}100%{opacity:0;scale:1.15}}
+@media(prefers-reduced-motion:reduce){.magic202-flash{animation:none;opacity:.22}}
+
+/* A single price/receipt row avoids overflowing narrow action-button grids. */
+.magic202-price{flex:1 0 100%;box-sizing:border-box;min-width:0;max-width:100%;padding:3px 6px;border-radius:5px;background:#1b2019ed;color:#f6e2c5;font-size:11px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}

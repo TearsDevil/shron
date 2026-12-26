@@ -1,4 +1,5 @@
 """Expeditions after the tutorial. Caller owns the character row lock and commit."""
+from app.domains.world import curse202, attributes203
 from copy import deepcopy
 import json
 import math
@@ -107,7 +108,7 @@ def add_material(edge, code, qty):
 
 
 def odds(char, edge, choice, items, flags):
-    gear = [i for i in items if i.equipped_slot and i.durability > 0]
+    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0]
     tags = {i.category.value.lower() for i in gear}
     if any(i.template_code == "bone_fishing_rod" for i in gear):
         tags.add("hook")
@@ -118,7 +119,8 @@ def odds(char, edge, choice, items, flags):
     power, _, ward, _ = mastery.benefits(gear)
     advantage = .04 * affinity + max(synergy, power, ward if edge["phase"] == "night" else 0)
     advantage -= .2 * (char.hp < char.max_hp / 3) + .1 * (edge["phase"] == "night")
-    advantage -= edge.get("alarm", 0)
+    advantage -= edge.get("alarm", 0) + curse202.awareness(char)
+    advantage += attributes203.travel_bonus(char, edge.get("event"), choice.get("id"))
     if edge.get("event") == "PROP_042_EVT_AS_04":
         advantage += .35 if "PROP_042_FLAG_MIKULA_SAVED" in flags else -.35
     antidote = "PROP_042_NPC_ULITA_HERBALIST_KNOWN" in flags
@@ -135,24 +137,46 @@ def recovery(raw, now=None):
     return max(0, math.ceil(raw.get("recover_until", 0) - (time.time() if now is None else now)))
 
 
-def rest(char, raw, now, extra=0):
-    # Never rewind the persisted anchor if wall-clock time moves backwards.
-    # Otherwise the same elapsed interval can be paid twice.
+def rest(char, raw, now, extra=0, *, hearth_flags=None):
+    """Settle elapsed rest and the recovery floor at its actual deadline.
+
+    A recovery deadline is a time boundary, not a reward for polling. Settle
+    the elapsed interval before it, apply the existing floor once, then settle
+    the remaining time. Keep fractional remainders across both segments. The
+    caller may supply the last real shared fire (only when at home); allocating
+    its extra credit per segment also makes an expiring fire cadence-neutral.
+    The old aggregate extra argument is retained for isolated/legacy callers.
+    """
     last = raw.get("rest", now)
     if now < last:
         extra = 0
-    elapsed = max(0, now - last) + extra
-    strength, raw["rest_s"] = divmod(elapsed + raw.get("rest_s", 0), 10)
-    healing, raw["rest_h"] = divmod(elapsed + raw.get("rest_h", 0), 30)
-    char.stamina = min(char.max_stamina, char.stamina + strength)
-    char.hp = min(char.max_hp, char.hp + healing)
-    if raw.get("recover_until") and not recovery(raw, now):
+    elapsed = max(0, now - last)
+    period = attributes203.rest_period(char, now)
+    def settle(stamp, credit):
+        anchor = raw.get("rest", last)
+        if hearth_flags is not None and stamp >= anchor:
+            from app.domains.hut.hearth import warmth
+            credit = warmth(hearth_flags, raw, stamp)
+        seconds = max(0, stamp - anchor) + credit
+        strength, raw["rest_s"] = divmod(seconds + raw.get("rest_s", 0), period)
+        healing, raw["rest_h"] = divmod(seconds + raw.get("rest_h", 0), 30)
+        char.stamina = min(char.max_stamina, char.stamina + strength)
+        char.hp = min(char.max_hp, char.hp + healing)
+        # Never rewind the persisted anchor if wall-clock time moves backwards.
+        raw["rest"] = max(anchor, stamp)
+    due = raw.get("recover_until")
+    if due and not recovery(raw, now):
+        boundary = min(now, max(last, math.ceil(due)))
+        before_extra = extra * max(0, boundary-last) // elapsed if elapsed else 0
+        settle(boundary, before_extra)
         char.hp = max(char.hp, char.max_hp // 2)
         char.stamina = max(char.stamina, char.max_stamina // 2)
         raw.pop("recover_until")
+        settle(now, extra-before_extra)
+    else:
+        settle(now, extra)
     if char.status == CharacterStatus.INFIRMARY and char.hp >= char.max_hp * .6:
         char.status = CharacterStatus.IDLE
-    raw["rest"] = max(last, now)
 
 
 BED_COOLDOWN = 300
@@ -164,20 +188,23 @@ def bed_rest_state(raw, now=None):
     until = raw.get("bed_sleep_until") or 0
     return {"sleepUntil": until, "sleepSeconds": max(0, math.ceil(until - now)),
             "cooldown": max(0, math.ceil((raw.get("bed_cooldown_until") or 0) - now)),
-            "interrupted": bool(raw.get("bed_interrupted"))}
+            "interrupted": bool(raw.get("bed_interrupted")),
+            **({"duration": raw["bed_sleep_duration226"]} if until and "bed_sleep_duration226" in raw else {})}
 
 
 def interrupt_bed_sleep(raw):
     if raw.pop("bed_sleep_until", None):
+        raw.pop("bed_sleep_duration226", None)
         raw["bed_interrupted"] = True
 
 
-def bed_rest_action(char, raw, now, action):
+def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
     bed = bed_rest_state(raw, now)
     if action == "bed_collect":
         check(bed["sleepUntil"] and not bed["sleepSeconds"] and not recovery(raw, now), "Сон ещё не закончен")
-        char.hp, char.stamina = char.max_hp, char.max_stamina
+        char.hp, char.stamina = char.max_hp, min(char.max_stamina,char.stamina+curse202.recover(char,char.max_stamina-char.stamina))
         raw.pop("bed_sleep_until", None)
+        raw.pop("bed_sleep_duration226", None)
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
     else:
         check(not bed["sleepUntil"], "Сначала закончи сон")
@@ -186,12 +213,23 @@ def bed_rest_action(char, raw, now, action):
         raw.pop("bed_interrupted", None)
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
         if action == "bed_sleep":
-            raw["bed_sleep_until"] = max(now + BED_COOLDOWN, math.ceil(raw.get("recover_until", 0)))
+            from app.domains.hut.hearth import sleep_duration
+            duration = sleep_duration(hearth_flags or {}, now)
+            raw["bed_sleep_until"] = max(now + duration, math.ceil(raw.get("recover_until", 0)))
+            if settings.enable_stove222:
+                raw["bed_sleep_duration226"] = raw["bed_sleep_until"] - now
         else:
             char.hp = min(char.max_hp, char.hp + 10)
-            char.stamina = min(char.max_stamina, char.stamina + 20)
+            char.stamina = min(char.max_stamina, char.stamina + curse202.recover(char,20))
     if char.status == CharacterStatus.INFIRMARY and not recovery(raw, now) and char.hp >= char.max_hp * .6:
         char.status = CharacterStatus.IDLE
+
+
+def needs_basic_recovery224(raw,edge):
+    from app.domains.world import first_evening224, progression222
+    return ((first_evening224.initial_route(raw) or progression222.active(raw)) and edge["area"]=="overgrown_edge"
+            and any(edge.get("stock",{}).get(code,0)+edge.get("bag",{}).get(code,{}).get("qty",0)<1
+                    for code in ("dry_branch","bast")))
 
 
 def pool(raw, edge, stamina):
@@ -210,6 +248,13 @@ def pool(raw, edge, stamina):
             if step["sets_flag"] in flags or step["sets_flag"] in raw.get("pending", {}):
                 continue
         available.append(e)
+    # The existing all-phase broken-cart encounter offers a real common
+    # recovery action. Admission is restricted to enrolled heroes lacking
+    # ordinary repair ingredients; no additional rare roll or free auto grant.
+    if needs_basic_recovery224(raw,edge):
+        chosen=next((e for e in available if e["id"]=="PROP_042_EVT_OE_04"),None)
+        if chosen:
+            return [chosen]
     recent = raw.get("recent", [])
     fresh = [e for e in available if not any(e["id"] in trip for trip in recent[-e["repeat_limits"]["cooldown_expeditions"]:])]
     # With a small night pool prefer the least recently visited eligible encounter.
@@ -380,6 +425,14 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
         if item["qty"] > 0:
             granted.append({"code": code, "name": item["name"], "quantity": item["qty"]})
+    if not defeated and char.hp>0:
+        from app.domains.world import xp203
+        if "region" in edge:
+            identity=expedition.regions[edge["region"]]["id"]
+            if raw.get("road_count",0)>roads_before:
+                await xp203.award(db,char,"region",identity)
+        elif edge["visited"] and granted:
+            await xp203.award(db,char,"expedition",edge["area"])
     # This optional receipt and grants are persisted by the same transaction in advance.
     raw["return_summary"] = {
         "revision": raw.get("revision", 0) + 1, "location": title, "loot": granted,
@@ -403,7 +456,7 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
     prefix = ("Ранение. Половина сырья потеряна, отдых 2 мин." if defeated else "Возвращение.")
     if consequence:
         prefix = {"death": "Угасла одна искра.", "heavy_wound": "Тяжёлая рана. Новое поражение смертельно.",
-                  "wound": "Герой ранен, искра сохранена."}[consequence["severity"]]
+                  "wound": "Получена рана, искра сохранена."}[consequence["severity"]]
     raw.update(last_units=sum(x["qty"] for x in edge["bag"].values()), edge=None, rest=now, rest_s=0, rest_h=0, receipt=" · ".join([*notes,f"{prefix} {summary}"]))
     entry = {"ts": str(now), "text": title + ". " + raw["receipt"]}
     if clue_id:
@@ -439,22 +492,28 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     from app.domains.combat import traits169
     items = await inventory(db, char) if items is None else items
     await consume(db, items, choice["action_cost"].get("supplies", {}), edge=edge)
-    gear = [i for i in items if i.equipped_slot and i.durability > 0]
+    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0]
     _, armor, _, thrift = mastery.benefits(gear)
     options = choice["possible_outcomes"]
     weights = odds(char, edge, choice, items, raw.get("trail_flags", []))
-    outcome = random.choices(options, weights=weights)[0]
+    common_recovery=(needs_basic_recovery224(raw,edge) and edge.get("event")=="PROP_042_EVT_OE_04" and choice["id"]=="c2")
+    # Existing c2 action has a tangible successful gathering outcome. For a
+    # depleted starter guarantee only those two common parts, still spend the
+    # usual action/travel energy, and never allow a rare or regional bonus.
+    outcome = options[0] if common_recovery else random.choices(options, weights=weights)[0]
+    rare_discovery = None
     notes = []
     prose = [outcome["narrative"]] if outcome.get("narrative") else []
     for code in outcome.get("loot_gain", []):
         notes.append(add_material(edge, code, 1))
-    if outcome.get("loot_gain") and len(options) > 1 and random.random() < trails["rare_chance"]:
+    if outcome.get("loot_gain") and not common_recovery and len(options) > 1 and random.random() < trails["rare_chance"]:
         entries = rare[edge["area"]]
         entry = random.choices(entries, weights=[r["weight"] for r in entries])[0]
+        rare_discovery = "trail:"+edge["area"]+":"+entry["item_id"]
         notes.append(add_material(edge, entry["item_id"], random.randint(entry["min_qty"], entry["max_qty"])))
     # Only successful searches can yield a regional building resource.
     used_tools = set()
-    if outcome.get("loot_gain"):
+    if outcome.get("loot_gain") and not common_recovery:
         for item in gear:
             rule = mastery.rules["foraging"].get(item.template_code)
             if rule and rule[0] == edge["area"]:
@@ -512,12 +571,12 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         used = (wielded or code in used_tools
                 or item.equipped_slot == "BODY" and bool(outcome.get("wound")))
         if used and slot not in (item.equipped_slot, item.category.value):
-            item.durability -= 1
+            item.durability = max(0,item.durability-curse202.wear(char,1))
             if not item.durability:
                 notes.append("Сломано · " + (getattr(item,"genetics",None) or {}).get("custom_name","снаряжение"))
     for item in gear:
         if slot in (item.equipped_slot, item.category.value):
-            dmg = min(item.durability, wear.get("amount", item.durability))
+            dmg = min(item.durability, curse202.wear(char,wear.get("amount", item.durability)))
             item.durability -= dmg
             notes.append(f"Прочность −{dmg}")
             break
@@ -528,6 +587,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         discounted=traits169.travel(edge,items,"160_firm_lapti",actual,cap=1)
         if discounted<actual:
             delta=-discounted
+    delta=curse202.stamina(char,delta)
     char.stamina = min(char.max_stamina,max(0,char.stamina + delta))
     if delta:
         notes.append(f"Силы {delta:+}")
@@ -538,6 +598,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     if outcome.get("wound"):
         loss = max(1, round(outcome["wound"]["hp_loss"] * (1 - armor)))
         loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
+        loss=curse202.damage(char,loss)
         char.hp -= loss
         notes.append(f"Рана −{loss}")
     flags = set(raw.get("trail_flags", []))
@@ -570,6 +631,9 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         incident = edge["event"]
         edge["defeatContext153"] = {"kind": "story", "cause": "Опасный выбор: " + choice["label"],
                                     "event": incident}
+    if rare_discovery and char.hp>0:
+        from app.domains.world import xp203
+        await xp203.award(db,char,"rare",rare_discovery)
     edge.update(event=None, notice=" · ".join(notes) or choice["label"])
     if char.hp <= 0:
         await finish(db,char,raw,edge,True)
@@ -600,7 +664,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             from app.domains.world import expedition
             fresh = await inventory(db,char)
             if "region" in edge:
-                expedition.refresh(fresh, edge)
+                expedition.refresh(fresh, edge,char)
             else:
                 edge["stock"] = stock(fresh)
         raw["revision"] = raw.get("revision", 0) + 1
@@ -621,14 +685,13 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     if not edge:
         check(raw.get("room","izba") == "izba", "Поднимись в сруб")
         check(char.status in {CharacterStatus.IDLE,CharacterStatus.INFIRMARY}, "Сначала заверши текущее дело")
-        from app.domains.hut.hearth import warmth
         house = await db.get(Hut, char.hut_id)
         flags = house.world_flags or {}
-        rest(char, raw, now, warmth(flags, raw, now))
+        rest(char, raw, now, hearth_flags=flags)
         if flags.get("stove044", {}).get("until", 0) > now:
             char.has_chill = False
         if action in BED_ACTIONS:
-            bed_rest_action(char, raw, now, action)
+            bed_rest_action(char, raw, now, action, hearth_flags=flags)
             from app.domains.hut import needs170
             needs170.apply_nap(house,char,raw,needs170.now(),action)
         elif action.startswith("mire:"):
@@ -643,6 +706,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             check(not recovery(raw) and char.status == CharacterStatus.IDLE, "Сначала восстановись у печи")
             life153.ensure_alive(raw)
             area = action.removeprefix("depart:")
+            from app.domains.world import first_evening224
+            if first_evening224.initial_route(raw):
+                check(area=="overgrown_edge" or area.startswith("road:0:"),"Сначала исследуй Чернолесье")
             mire = area == "mire"
             if mire:
                 from app.domains.world import mire060
@@ -658,6 +724,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             from app.domains.world import floor176
             old_smeltery = await floor176.room_open(db, house.id) if area == "burnt_graveyard" and floor176.legacy_right(raw, True, char.onboarding_step) else False
             legacy_graveyard = area=="burnt_graveyard" and floor176.legacy_right(raw, old_smeltery, char.onboarding_step)
+            from app.domains.world import progression222
+            if not road and progression222.active(raw):
+                check(area in progression222.known_trails(raw) or legacy_mire or legacy_graveyard,"Сначала исследуй открытые тропы")
             check(area in list(areas)[:house.season_chapter] or legacy_mire or legacy_graveyard, "Открой соответствующий этаж")
             flags = set(raw.get("trail_flags", []))
             pending = dict(raw.get("pending", {}))
@@ -689,7 +758,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                 if mire:
                     mire060.start(raw, edge, departure_items, warm=not char.has_chill)
                 else:
-                    expedition.start(raw,edge,route,departure_items)
+                    expedition.start(raw,edge,route,departure_items,char)
                     adventure164.arrive_deferred(char,raw,edge)
             check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             interrupt_bed_sleep(raw)
@@ -710,22 +779,22 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     elif action == "home":
         await finish(db,char,raw,edge)
     elif action == "retreat" and edge.get("event"):
-        edge.update(event=None,notice="Ты обошёл опасное место.")
+        edge.update(event=None,notice="Опасное место удалось обойти.")
     elif edge.get("event"):
         event = catalog[edge["event"]]
         choice = next((c for c in event["choices"] if c["id"] == action),None)
         check(choice, "Выбор недоступен")
         amount = cost(edge, choice)
         check(char.stamina >= amount, "Не хватает сил")
-        char.stamina -= amount
+        char.stamina=max(0,char.stamina+curse202.stamina(char,-amount))
         await resolve(db,char,raw,edge,choice,items=selected_items)
     else:
         check(action == "explore" and len(edge["visited"]) < 5, "Путь закрыт")
         available = pool(raw,edge,char.stamina-3)
         check(available, "Нет доступных следов. Пора домой.")
-        char.stamina -= 3
+        char.stamina=max(0,char.stamina+curse202.stamina(char,-3))
         from app.domains.world import expedition
-        expedition.wear(selected_items if selected_items is not None else await inventory(db, char), movement=True)
+        expedition.wear(selected_items if selected_items is not None else await inventory(db, char), char=char, movement=True)
         event = random.choices(available,weights=[e["weight"] * (2 if e["id"] in stages else 1) for e in available])[0]
         edge["visited"].append(event["id"])
         edge.update(event=event["id"], notice="")

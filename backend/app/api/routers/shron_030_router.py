@@ -1,8 +1,8 @@
 
-from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193
+from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193, origin222, first_evening224
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
-from app.domains.world import floor172, floor174, floor176, floor194, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130
+from app.domains.world import floor172, floor174, floor176, floor194, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -23,7 +23,7 @@ from app.domains.narrative.story_engine_030 import StoryEngine030
 from app.domains.world.navigation_030 import DEFAULT_IZBA_NAVMESH as hut, DEFAULT_CELLAR_1_NAVMESH as cellar, LIVING_IZBA_NAVMESH as shared_hut, DEFAULT_BUTCHERY_2_NAVMESH as butchery, DEFAULT_SMELTERY_3_NAVMESH as smeltery, DEFAULT_HERBALIST_4_NAVMESH as herbalist, DEFAULT_SANCTUM_5_NAVMESH as sanctum
 from app.domains.world import chronicle158, legacy155, life153, adventure164, adventure_art165
 from app.domains.world import map_presence154, visual182, decision_memory196 as memory196
-from app.domains.hut.service import publish_resident
+from app.domains.hut.service import publish_resident, repair_old_craft_room229
 from app.models.game import Character, CharacterGender, Hut, HutRoom, Item, ItemCategory
 
 router = APIRouter(prefix="/v030", tags=["Последний очаг"])
@@ -31,12 +31,6 @@ engine = StoryEngine030(json.loads((settings.game_data_dir / "prologue_030.json"
 night_events=json.loads((settings.game_data_dir/"night.json").read_text())["events"]
 lines = json.loads((settings.game_data_dir / "dialogues.json").read_text())["dialogues"]
 origins = json.loads((settings.game_data_dir / "origins.json").read_text())["backgrounds"]
-engine.nodes["node_first_expedition_briefing"]["text"]="— Ты знаешь, что скрывается за порогом. Забери хворост и проверь засов до темноты."
-engine.nodes["node_key_riddle"]["choices"][0]["label"]="Отправлюсь за ключом."
-engine.nodes["node_key_riddle"]["text"]="— Староста вёз ключ от клети через опушку. На опушке ещё видны следы его телеги."
-engine.nodes["prologue_wake"]["narration"] = " ".join(lines[1]["lines"])
-engine.nodes["prologue_wake"]["text"] = " ".join(lines[2]["lines"])
-engine.nodes["node_stove_briefing"]["narration"] = " ".join(lines[3]["lines"])
 presets = json.loads((settings.game_data_dir / "characters_030.json").read_text())["starter_presets"]
 # A target is resolved against the current room, never a position supplied by a client.
 steps = [
@@ -56,27 +50,71 @@ steps = [
     (6, "first_expedition_resolved", "door", "Взять хворост у порога"),
     (7, "door_entered", "door", "Затворить дверь"),
     (7, "loot_deposited_to_chest", "chest", "Сложить хворост в сундук"),
-    (8, "first_night_survived", "stove", "Поддерживать огонь до рассвета"),
+    (8, "first_night_survived", "stove", "Проверить очаг на рассвете"),
 ]
 
 
+def dialogue_node224(raw,st,node_id):
+    """Visible prose and the exact text recorded after a native choice share
+    one source. Old saves keep their original dialogue and trust effects."""
+    node=engine.nodes.get(node_id,{})
+    row={k:node[k] for k in ("text","narration") if k in node}
+    fresh=first_evening224.marked(raw)
+    if fresh:
+        warm=st.prologue_space.stove_state=="BURNING" and "stove_lit" not in st.server_flags
+        if node_id=="prologue_wake":
+            row["text"]=("— Уже в сознании? Я Борислав, старший в этом схроне. Нашёл тебя у тропы на рассвете, почти без признаков жизни. "
+                "На тебе — знак Хранителей Межи. За стеной Чёрный Мор. Пока держится огонь, у нас есть время.")
+        elif node_id=="node_where_am_i":
+            row["text"]="— В межевой избе на краю долины. Чёрный Мор всё ближе. Подойдём к очагу."
+        elif node_id=="node_need_to_leave":
+            row["text"]="— За порогом туман и хворь, а у тебя ни орудия, ни припасов. Сначала позаботимся об огне."
+        elif node_id=="node_stove_briefing":
+            work="Подложи немного дров в печь, чтобы огонь не погас." if warm else "Раздуй угли и разожги печь."
+            row["text"]=("— По долине стелется ледяной туман, ночью тьма тянется к живому теплу. "
+                "Лучина в сундуке, дрова у стены. "+work+" Потом найдём ключ. Каждый подтверждённый шаг остаётся в сохранении.")
+            row["narration"]="Борислав поправляет полено в горящем очаге." if warm else "Борислав смотрит на остывший очаг."
+        elif node_id=="node_first_expedition_briefing":
+            row["text"]=("— Теперь у тебя есть оружие. Проверь засов и выйди за хворостом на опушку. "
+                "Не забывай возвращаться к дыму над избой. За порогом бывает всякое.")
+    if fresh and node_id=="node_key_riddle":
+        row["text"]=row.get("text","")+" По дороге собери сухой сук и лыко: из них у верстака сделаем оружие."
+    if node_id=="node_key_riddle" and "stove_lit" in st.server_flags and life153.enabled():
+        prefix=("— Видишь пять огоньков? Пять искр — пять жизней. Поражение не всегда означает смерть: можно вернуться с раной. Когда погибаешь, гаснет одна искра. Сердце — здоровье, золотая молния — силы. Коснись огоньков, чтобы узнать, как их вернуть.\n\n"
+            if fresh else "— Видишь пять огоньков? Это твои жизни, не здоровье и не силы. Поражение не всегда означает смерть: можно вернуться с раной. Когда погибаешь, гаснет одна искра. Коснись огоньков, чтобы узнать, как их вернуть. ")
+        row["text"]=prefix+row.get("text","")
+    return row
+
 def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery172=None, smeltery174=None, herbalist176=None, sanctum194=None):
+    from app.domains.world import curse202
+    trust_penalty=int("oath_bind" in curse202.active_codes(char))
     raw = char.narrative or {}
     st = restore(char)
     room = "cellar_1" if 4 in st.completed_stages and "upstairs" not in st.server_flags else "izba"
     node = engine.nodes.get(st.current_dialogue_node)
     trip = raw.get("edge") or {}
     air = weather130.conditions()
-    result = dict(edge=survival.present(char,trip,air=air) if trip.get("area") else present(char), world130=air.public(),
+    result = dict(serverTime=state223.server_time(),selfVitals=state223.vitals(char),edge=survival.present(char,trip,air=air) if trip.get("area") else present(char), world130=air.public(),
                   recover=survival.recovery(raw),poison=raw.get("poison",0),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
                   title=engine.stages_by_id[st.active_stage]["title"], room=room,
                   position=raw.get("position", [185, 765]), preset=visual182.combat_appearance(char).get("preset"),
-                  name=char.name, trust=st.elder_trust, flags=sorted(st.server_flags),
+                  name=char.name, heroMax217={"hp": char.max_hp, "energy": char.max_stamina},
+                  trust=st.elder_trust-trust_penalty, flags=sorted(st.server_flags),
                   journal=st.chronicle, items=st.prologue_space.tutorial_items)
+    if first_evening224.offered(char):
+        result.update(firstEvening224=True,intro224Seen=first_evening224.marked(raw),
+                      intro224={"pages":list(first_evening224.INTRO)},
+                      initialRoute224=first_evening224.initial_route(raw),
+                      personalStove224=st.prologue_space.stove_state)
+        if st.active_stage==2 and st.prologue_space.stove_state=="BURNING" and "stove_lit" not in st.server_flags:
+            result["title"]="Тёплый очаг"
     def campaign():
         return campaign171.project(raw,result,st,mire_scope=mire_scope,ridge_url=ridge_url,
                                    ridge_enabled=ridge_enabled,biography=char.biography_log or [])
     result["sparks153"] = life153.public(raw)
+    from app.domains.narrative.voices_072 import completed_notes217
+    if notes := completed_notes217(raw):
+        result["voicesRead217"] = notes
     if butchery172 is not None:
         result["butchery172"] = butchery172
     if smeltery174 is not None:
@@ -87,7 +125,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
         result["herbalist176"] = herbalist176
     if room=="izba" and not hut.is_point_walkable(tuple(result["position"])):
         result["position"]=[185,765]
-    if st.chapter_completed or (char.onboarding_step >= 5 and (not (raw.keys() - {COMBAT_TEST_KEY}) or raw.get("resident"))):
+    if st.chapter_completed or (char.onboarding_step >= 5 and (not (raw.keys() - {COMBAT_TEST_KEY,"fate201Presence","fate201Conditions"}) or raw.get("resident"))):
         if not trip:
             result["bedRest"] = survival.bed_rest_state(raw)
             from app.domains.world.expedition import plan
@@ -97,7 +135,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
                 receipt=summary.get("decisionResult163")
                 result["returnSummary"] = ({**summary,"decisionResult163":adventure_art165.project_receipt(receipt)}
                                            if receipt else summary)
-        result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)),done=True,room=raw.get("room","izba"),title="Общий сруб")
+        result.update(lastUnits=raw.get("last_units"),fever=bool(raw.get("fever")),alarm=bool(raw.get("alarm")),tracks=list(survival.tracks(raw)),trust=max(-20,st.elder_trust+raw.get("trust_delta",0)-trust_penalty),done=True,room=raw.get("room","izba"),title="Общий сруб")
         mire = mire060.state(raw, st.server_flags, result["trust"])
         if mire:
             result["mire"] = mire
@@ -164,22 +202,44 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
         result["guide142"] = True
         if st.current_dialogue_node == "prologue_wake" and "first_approach142" not in st.server_flags:
             result["opening142"] = True
-        if node:
-            result["dialogueId142"] = st.current_dialogue_node
+    if node:
+        result["dialogueId142"] = st.current_dialogue_node
+    if st.active_stage==8:
+        result["nightPhase217"] = "dawn" if raw.get("night_index",0)>=2 else "night"
     if st.active_stage==8 and raw.get("night_index",0)<3:
+        result["dialogueId142"] = night_events[raw.get("night_index",0)]["id"]
         event=night_events[raw.get("night_index",0)]
         result["dialogue"]=dict(speaker=event["title"],text=event["description"],choices=[{"id":c["id"],"label":c["label"]} for c in event["choices"]])
         result["campaign171"] = campaign()
         return result
     if not char.customization_completed and not char.onboarding_step:
-        result.update(presets=presets, origins=origins, intro=" ".join(lines[0]["lines"]))
+        result.update(presets=presets, origins=origin222.public(origins) if settings.enable_origin222 else origins, intro=" ".join(lines[0]["lines"]))
     elif node:
         result["dialogue"] = {k:v for k,v in node.items() if k in {"speaker","text","narration","portrait"}} | {
             "choices":[{"id": c["id"], "label": c["label"]} for c in node.get("choices", ())]}
+        result["dialogue"].update(dialogue_node224(raw,st,st.current_dialogue_node))
+        if first_evening224.marked(raw) and st.prologue_space.stove_state=="BURNING" and "stove_lit" not in st.server_flags:
+            for choice in result["dialogue"]["choices"]:
+                if choice["id"]=="confirm_stove":
+                    choice["label"]="Поддержать огонь в печи"
+                elif choice["id"]=="go_stove":
+                    choice["label"]="Подойду к огню"
     else:
         _, action, target, label = next(row for row in steps if row[0] == st.active_stage and row[1] not in st.server_flags)
         if action=="cellar_key_found" and not raw.get("key"):
             action,target,label="depart","door","Искать ключ на Заросшей опушке"
+        if first_evening224.marked(raw):
+            if st.prologue_space.stove_state=="BURNING" and "stove_lit" not in st.server_flags:
+                if action=="stove_inspected":
+                    label="Осмотреть горящую печь"
+                elif action=="stove_lit":
+                    label="Поддержать огонь"
+            if action=="first_expedition_resolved" and not first_evening224.outing_returned(raw):
+                action,target,label="depart","door","Собрать хворост на опушке"
+            elif action=="first_expedition_resolved":
+                label="Вернуться с хворостом"
+            elif action=="loot_deposited_to_chest":
+                label="Пересчитать принесённые припасы"
         result.update(action=action, target=target, label=label)
     result["campaign171"] = campaign()
     return result
@@ -192,7 +252,32 @@ async def world(response: Response):
     return weather130.conditions().public()
 
 
+async def first_evening_projection(db,char,response):
+    if not first_evening224.active_tutorial(char) or not char.customization_completed:
+        return response
+    stage=response["stage"]
+    rows=await first_evening224.owned_rows(db,char)
+    # Local tinder/key props remain illustrative only; all actual loot and the
+    # weapon are projected from the authoritative personal inventory rows.
+    response["items"]={**response["items"],**first_evening224.inventory_view(rows)}
+    if stage not in (3,5) or response.get("edge"):
+        return response
+    craft=await first_evening224.project_craft(db,char,rows=rows)
+    if stage==5:
+        response["craft224"]=craft
+        if response.get("action")=="first_weapon_crafted" and not craft["ready"]:
+            response.update(action="gather_materials224",target="stairs",label="Сходить за суком и лыком")
+    elif response.get("action")=="cellar_key_found" and not craft["ready"]:
+        response.update(action="depart",target="door",label="Собрать сук и лыко на опушке")
+    # Current goal must follow the same projection, never the previous label.
+    if "campaign171" in response:
+        active=campaign171._hearth_goal(char.narrative or {},response)
+        response["campaign171"]["goal"]=active
+    return response
+
+
 async def travel_visual182(db, char, response):
+    response=await first_evening_projection(db,char,response)
     # The story state deliberately retains a compact durability receipt only.
     # Project actual equipped rows after the command, not into the save.
     if not response.get("edge") or not response.get("done"):
@@ -221,7 +306,8 @@ async def travel_visual182(db, char, response):
 
 
 @router.get("/snapshot")
-async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+async def snapshot(response: Response, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
+    response.headers["Cache-Control"] = "private, no-store"
     url = db.get_bind().url
     char=await load_character(db,user_id)
     if floor194.ROOM in (floor172.current_room(char),char.room_location):
@@ -248,14 +334,26 @@ async def snapshot(user_id: uuid.UUID = UserId, db: AsyncSession = Database):
             if not floor172.accessible(char,await floor172.load_room(db,char)) and floor172.evacuate(char):
                 await db.commit()
                 await publish_resident(db,char)
-    return await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
+    # Re-read under the writer lock after any evacuation transaction. Holding
+    # the row while projecting the authentic state also serializes snapshots
+    # racing ordinary travel/battle/crafting commands.
+    char=await load_character(db,user_id,lock=True,allow_fate201=True)
+    repaired_room = await repair_old_craft_room229(db,char)
+    changed = await state223.settle_home(db, char)
+    changed = await first_evening224.settle_home(db,char) or changed
+    result = await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
+    if changed or repaired_room:
+        await db.commit()
+    if repaired_room:
+        await publish_resident(db,char)
+    return result
 
 
 @router.post("/command")
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     # Same lock order as shared-stock actions and scheduled night combat: hut, character, items.
     house = None
-    if body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:")):
+    if (settings.enable_stove222 and body.action=="stove_lit") or body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:")):
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             house = await db.get(Hut, hut_id, with_for_update=True, populate_existing=True)
@@ -305,10 +403,17 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     async def projection(*, equipped=True):
         url = db.get_bind().url
         response = view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char))
-        return await travel_visual182(db, char, response) if equipped else response
+        return await travel_visual182(db, char, response) if equipped else await first_evening_projection(db,char,response)
+    changed_rest = await state223.settle_home(db, char, house=house)
+    changed_rest = await first_evening224.settle_home(db,char) or changed_rest
     current = await projection(equipped=False)
     if body.revision != current["revision"]:
-        return await travel_visual182(db, char, current)
+        # No gameplay action is replayed. Any already-earned elapsed recovery
+        # is independent of the supplied revision.
+        result = await travel_visual182(db, char, current)
+        if changed_rest:
+            await db.commit()
+        return result
     st = restore(char)
     action = body.action
     if action == "depart" or action.startswith(("depart:", "tale:")):
@@ -366,6 +471,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if action.startswith("floor194:open:"):
                 room=await floor194.load_room(db,char,lock=True)
                 if await floor194.unlock(db,char,house,room,action.removeprefix("floor194:open:"),body.floorQuote,body.floorDebitConfirm):
+                    from app.domains.world import xp203
+                    await xp203.award(db,char,"room","sanctum_5")
                     char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                     await db.commit()
                     await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",{"id":str(char.id),"action":"floor194:open"},exclude_char_id=char.id)
@@ -377,12 +484,18 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 if floor176.story_action(char,action,room):
                     char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                     await record_floor_choice(floor176, "Знахарский чулан", "Знахарский чулан", "Судьба записи")
+                    if action=="floor176:report":
+                        from app.domains.world import xp203
+                        await xp203.award(db,char,"chapter","herbalist")
                     await db.commit()
                 return {**(await projection()),"arrived":action}
             if action in {"floor176:unlock","floor176:restore","floor176:credit","floor176:treat"}:
                 room=await floor176.load_room(db,char,lock=True)
                 op={"floor176:unlock":floor176.unlock,"floor176:restore":floor176.restore_cauldron,"floor176:credit":floor176.forge_credit,"floor176:treat":floor176.treat}[action]
                 if await op(db,char,house,room,body.floorQuote):
+                    if action=="floor176:unlock":
+                        from app.domains.world import xp203
+                        await xp203.award(db,char,"room","herbalist_4")
                     char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                     await db.commit()
                     await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",
@@ -397,12 +510,18 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if floor174.story_action(char,action,room):
                 char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                 await record_floor_choice(floor174, "Дым старого горна", "Старая плавильня", "Судьба клинка")
+                if action=="floor174:report":
+                    from app.domains.world import xp203
+                    await xp203.award(db,char,"chapter","smeltery")
                 await db.commit()
             return {**(await projection()),"arrived":action}
         if action in {"floor174:unlock","floor174:restore"}:
             room=await floor174.load_room(db,char,lock=True)
             op=floor174.unlock if action=="floor174:unlock" else floor174.restore_forge
             if await op(db,char,house,room,body.floorQuote):
+                if action=="floor174:unlock":
+                    from app.domains.world import xp203
+                    await xp203.award(db,char,"room","smeltery_3")
                 char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                 await db.commit()
                 await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",
@@ -414,11 +533,16 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             if floor172.story_action(char,action):
                 char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                 await record_floor_choice(floor172, "Под половицами", "Мясницкий погреб", "Книга учёта")
+                if action=="floor172:report":
+                    from app.domains.world import xp203
+                    await xp203.award(db,char,"chapter","butchery")
                 await db.commit()
             return {**(await projection()),"arrived":action}
         if action=="floor172:unlock":
             room=await floor172.load_room(db,char,lock=True)
             if await floor172.unlock(db,char,house,room,body.floorQuote):
+                from app.domains.world import xp203
+                await xp203.award(db,char,"room","butchery_2")
                 char.narrative={**(char.narrative or {}),"revision":body.revision+1}
                 await db.commit()
                 await ws_manager.broadcast_hut(char.hut_id,"ACTIVITY",
@@ -459,10 +583,10 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif map_before != map_presence154.position(char):
             await map_presence154.try_publish(db, char.hut_id)
         return await projection()
-    if active or (action=="depart" and current.get("action")=="depart"):
+    if active or (action in {"depart","gather_materials224"} and current.get("action")==action):
         map_before = map_presence154.position(char)
         await advance(db,char,action,not current["done"])
-        if action in {"home","depart"}:
+        if action in {"home","depart","gather_materials224"}:
             await publish_resident(db, char)
         elif map_before != map_presence154.position(char):
             await map_presence154.try_publish(db, char.hut_id)
@@ -578,24 +702,44 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         await moved()
         return {**(await projection()),"route":route,"arrived":action}
     memory_entry = None
-    if "presets" in current:
+    if "presets" in current and action=="intro224_seen" and current.get("firstEvening224"):
+        if not first_evening224.marked(char.narrative):
+            now=int(time.time())
+            existing_house=await db.get(Hut,char.hut_id)
+            if existing_house and ((existing_house.world_flags or {}).get("stove044") or {}).get("until",0)>now:
+                st.prologue_space.stove_state="BURNING"
+            first_evening224.activate(char,now)
+        else:
+            if changed_rest:
+                await db.commit()
+            return await projection()
+    elif "presets" in current:
+        if current.get("firstEvening224") and not current.get("intro224Seen"):
+            raise HTTPException(409,"Сначала прочитай или пропусти вступление")
         preset = next((p for p in presets if p["id"] == action), None)
         if not preset or not body.name.strip().isprintable() or not body.name.strip():
             raise HTTPException(400, "Выберите облик и укажите имя")
         origin=next((o for o in origins if o["id"]==body.origin),None)
         if not origin or body.motive not in ["Вернуть близких","Раскрыть тайну Мора","Защитить общину"]:
             raise HTTPException(400,"Неизвестное прошлое")
-        for skill, bonus in origin["stat_modifiers"].items():
-            if skill=="stamina":
-                char.max_stamina+=bonus
-                char.stamina+=bonus
-            elif skill in char.skills:
-                char.skills={**char.skills,skill:{**char.skills[skill],"level":char.skills[skill]["level"]+bonus}}
+        if settings.enable_origin222:
+            origin222.grant(char,origin["id"])
+        else:
+            for skill, bonus in origin["stat_modifiers"].items():
+                if skill=="stamina":
+                    char.max_stamina+=bonus
+                    char.stamina+=bonus
+                elif skill in char.skills:
+                    char.skills={**char.skills,skill:{**char.skills[skill],"level":char.skills[skill]["level"]+bonus}}
         char.name = body.name.strip()
         char.gender = CharacterGender.MALE if preset["gender"] == "M" else CharacterGender.FEMALE
         char.appearance = {**char.appearance, "origin":body.origin,"motive":body.motive,"preset": action, "customized": True}
         char.customization_completed = True
         st.server_flags.add("onboarding142")
+        if first_evening224.marked(char.narrative):
+            raw=dict(char.narrative or {})
+            state223.reset_anchor(raw,int(time.time()))
+            char.narrative=raw
     elif action == "approach_stove142" and current.get("opening142"):
         # A real, server-validated movement, not an automatic dialogue choice.
         # Only record the optional marker so older builds can still finish stage 1.
@@ -632,8 +776,10 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         if not engine.choose_dialogue_option(st, key, node_id, action).ok:
             raise HTTPException(409, "Ответ недоступен")
         # Only the response that is now visible; do not reveal a later branch.
-        response = engine.nodes.get(st.current_dialogue_node, {}).get("text") or "Разговор завершён."
+        response = dialogue_node224(char.narrative or {},st,st.current_dialogue_node).get("text") or "Разговор завершён."
         if selected:
+            if first_evening224.marked(char.narrative) and st.chronicle and st.chronicle[-1].get("type")=="DIALOGUE_DECISION":
+                st.chronicle[-1]["label"]=selected["label"]
             memory_entry = dict(scope="prologue030", location_id=current["room"],
                 location_label="Изба" if current["room"] == "izba" else "Сырая клеть",
                 story_id="CHAPTER_1_LAST_HEARTH", story_label="Последний очаг", stage_id=node_id,
@@ -672,10 +818,23 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif action == "firewood_collected":
             items["Дрова"] = 1
         elif action == "stove_lit":
+            # 226: the two tutorial finds are consumed by the first real
+            # hearth, not a gratuitous refill of an existing communal stove.
+            has_tutorial_fuel = bool(items.get("Лучина") and items.get("Дрова"))
             items.clear()
             space.stove_state = "BURNING"
             if not char.onboarding_step:
                 char.has_chill = False
+            if (settings.enable_stove222 and has_tutorial_fuel and house is not None
+                    and first_evening224.marked(char.narrative)):
+                flags226=dict(house.world_flags or {})
+                if "stove044" not in flags226:
+                    existing_resident = await db.scalar(select(Character.id).where(
+                        Character.hut_id==house.id,Character.onboarding_step>=5).limit(1))
+                    if existing_resident is None:
+                        from app.domains.hut.hearth import first_tutorial_fire226
+                        if first_tutorial_fire226(flags226,int(time.time())):
+                            house.world_flags=flags226
         elif action == "cellar_key_found":
             items["Ключ"] = 1
         elif action == "hatch_unlocked":
@@ -685,20 +844,36 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         elif action == "descended_to_cellar_1":
             pos = list(cellar.waypoints["wp_stairs"])
         elif action == "first_weapon_crafted":
-            items["Суковатая дубина"] = 1
+            if first_evening224.marked(char.narrative):
+                from app.domains.crafting.service import CraftingService
+                crafted=await CraftingService.craft_first_evening(db,char)
+                first_evening224.record_craft(char,crafted["item"]["id"])
+                char.biography_log=[*char.biography_log,{"ts":"first_evening224","text":"На верстаке изготовлена "+crafted["item"]["name"]+" из принесённого сука и лыка."}]
+            else:
+                items["Суковатая дубина"] = 1
         elif action == "first_weapon_equipped":
+            if first_evening224.marked(char.narrative):
+                from app.domains.crafting.service import CraftingService
+                item_id=first_evening224.craft_id(char.narrative)
+                if not item_id:
+                    raise HTTPException(409,"Сначала изготовь дубину")
+                await CraftingService.equip_first_evening(db,char,uuid.UUID(item_id))
             space.equipped_weapon = "knotted_cudgel"
             space.workbench_state = "COMPLETED"
         elif action == "upstairs":
             pos = list(hut.waypoints["wp_hatch_stand"])
         elif action == "first_expedition_resolved":
-            items["Хворост"] = 2
+            if not first_evening224.marked(char.narrative):
+                items["Хворост"] = 2
+            elif not first_evening224.outing_returned(char.narrative):
+                raise HTTPException(409,"Сначала принеси хворост с опушки")
         elif action == "loot_deposited_to_chest":
-            items.pop("Хворост")
+            items.pop("Хворост",None)
         required = engine.stages_by_id[st.active_stage]["required_server_flags"]
         if set(required) <= st.server_flags:
             engine.complete_active_stage(st, "stage:" + key, st.active_stage)
-    if st.chapter_completed and not char.onboarding_step:
+    first_completion = st.chapter_completed and not char.onboarding_step
+    if first_completion:
         room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == char.hut_id,
                               HutRoom.room_code == "cellar_1").with_for_update())
         room.is_unlocked = True
@@ -706,12 +881,20 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         char.pos_x,char.pos_y=pos[0]/540,pos[1]/960
         char.onboarding_step = 5
         char.unlocked_recipes = list(dict.fromkeys([*char.unlocked_recipes, "knotted_cudgel"]))
-        db.add(Item(owner_char_id=char.id, hut_id=char.hut_id, category=ItemCategory.WEAPON,
-                    template_code="knotted_cudgel", equipped_slot="MAIN_HAND", durability=35,
-                    max_durability=35, genetics={"custom_name": "Суковатая дубина"}))
+        if not first_evening224.marked(char.narrative):
+            db.add(Item(owner_char_id=char.id, hut_id=char.hut_id, category=ItemCategory.WEAPON,
+                        template_code="knotted_cudgel", equipped_slot="MAIN_HAND", durability=35,
+                        max_durability=35, genetics={"custom_name": "Суковатая дубина"}))
         char.biography_log = [*char.biography_log, {"ts": "chapter_1", "text": "Последний очаг. Первая ночь позади."}]
         await chronicle158.record(db, "arrival", [char], f"arrival:{char.id}")
     save(char, st, body.revision + 1, pos)
+    if first_completion:
+        raw = dict(char.narrative or {})
+        state223.reset_anchor(raw, int(time.time()))
+        char.narrative = raw
+        from app.domains.world import xp203
+        await xp203.award(db,char,"chapter","hearth")
+        await xp203.award(db,char,"room","cellar_1")
     if memory_entry:
         await memory196.record(db, char, **memory_entry)
     await db.commit()

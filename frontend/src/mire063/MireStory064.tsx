@@ -1,3 +1,5 @@
+import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {BorislavPortrait219} from "../ui/BorislavPortrait219";
 import {CampaignBook171,CampaignProgress171,HearthSigil171} from "../ui/Campaign171";
 import {DecisionResult163} from "../ui/DecisionResult163";
 import {DuoInvite157} from "../coop157/DuoHost157";
@@ -128,7 +130,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse,living
   region="Гнилая Топь" round={battle.round} player={battle.player} wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip:battle.enemy.tacticHint}}}
   phase={story.bossPhase?`Фаза ${story.bossPhase.number} · ${story.bossPhase.label}`:undefined} opening={battle.enemy.opening}
   effects={battle.player.effects} pulses={signal?[signal]:undefined} condition={battle.player.condition?.weapon}
-  feedback={pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note} traitNotice={battle.trait169_notice} details={story.knowledge&&<p>{story.knowledge}</p>}
+  magicNotice={battle.magicReceipt201?.text} magicVisual={livingCue&&battle.magicReceipt201?{key:livingCue.key,code:battle.magicReceipt201.code}:undefined} feedback={pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note} traitNotice={battle.trait169_notice} details={story.knowledge&&<p>{story.knowledge}</p>}
   actions={controls} locked={blocked} working={!!pending} hook="data-action"
   drawerOpen={pouch} onAction={id=>id==="use"?open(v=>!v):send(id)}
   drawer={pouch&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}
@@ -195,6 +197,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    if(viewerId&&next.viewerId!==viewerId)throw new Error("Сеанс другого героя. Открой игру снова.");
    if(!live.current||running.current!==controller||last&&next.revision<last.revision)return;
    if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
+    if(action==="incantation")action=(next.combat as {magicReceipt201?:{nativeAction?:string}}|undefined)?.magicReceipt201?.nativeAction??action;
     const turn=currentTurnEvents(next.combat);
     queue(turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type)).slice(0,3));
     animate(action as ActionId);
@@ -206,7 +209,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     const changed=storyPulse(last,next);
     if(changed)setPulse(changed);
    }else if(!last||next.revision!==last.revision)setPulse(undefined);
-   publishSparks153(next.sparks153);
+   publishSparks153(next.sparks153,next);
    current.current=next;show(next);requireSync(false);
   }catch(cause){
    if(!live.current||running.current!==controller)return;
@@ -223,12 +226,11 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  useEffect(()=>{
   live.current=true;
   void refresh();
-  const online=()=>void refresh();
-  const visible=()=>{if(!document.hidden)void refresh();};
+  const online=()=>{if(isForeground136()&&navigator.onLine)void refresh();};
+  const dispose=subscribeForeground136(online);
   window.addEventListener("online",online);
   window.addEventListener("shron:duo157-finish",online);
-  document.addEventListener("visibilitychange",visible);
-  return ()=>{live.current=false;running.current?.abort();running.current=undefined;window.removeEventListener("online",online);window.removeEventListener("shron:duo157-finish",online);document.removeEventListener("visibilitychange",visible);};
+  return ()=>{live.current=false;running.current?.abort();running.current=undefined;window.removeEventListener("online",online);window.removeEventListener("shron:duo157-finish",online);dispose();};
  },[]);
  useEffect(()=>{root.current?.scrollTo({top:0,behavior:"instant"});},[story?.status,story?.episode]);
  useEffect(()=>{
@@ -267,7 +269,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  if(story&&routeJournal)return <main ref={root} className="combat-shell mire-shell story-travel094" data-art095="trail" data-chapter094="trail" data-view="prep" aria-label="Хозяин мёртвой гати" data-status={story.status} data-revision={story.revision} data-travel081-mode="story">
   <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy} kit={story?.travelKit182} hp={story?.vitals?.hp} revision={story?.revision} walkKey={JSON.stringify([story?.episode,story?.visited])}/>
   <StoryScene095 key={story.episode+":"+story.status} campaign={story.campaign171} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
-   note={!story.decisionResult163&&!result&&story.note&&story.note!==story.epilogue&&/ран|потер|урон|истощ|силы|припас|недоступ|не хватает|слом|опас|заметил/i.test(story.note)?story.note:undefined} vitals={story.vitals}
+   note={!story.decisionResult163&&!result&&story.note&&story.note!==story.epilogue?story.note:undefined} vitals={story.vitals}
    remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
    outcome={<>{result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
@@ -276,13 +278,14 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}</>}
    scene={isDiscovery?<img className="mire-discovery095" src={enemyFrame("gatekeeper","idle").url} alt="Гатейник в полный рост" width={512} height={512} decoding="async"/>:undefined}
    pressure={<>{pulse&&<StorySignal pulse={pulse}/>}{(error||resync)&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}</>}
+   conversation={story.chapter145?.dialogue&&<ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/>}
    actions={<ChoiceButtons choices={story.choices.filter(choice=>choice.id!==back?.id)} busy={blocked} send={send}/>}
    exit={back&&<button type="button" className="story095-medal story095-exit" data-choice={back.id} aria-label={back.label} title={back.label} disabled={blocked} onClick={()=>send(back.id)}><TravelIcon name="home"/></button>}
    pockets={[
     {id:"map",label:"Тропа старой гати",content:<><MireRoute story={story}/><p>{story.objective}</p><CoopCompanions156 regionId="swamp_gate"/>
      {story.chapter145&&<ChapterGoal145 chapter={story.chapter145}/>}
      {story.visited.length>0&&<ol>{(story.episodes??story.visited.map(id=>({id,title:episodic[id]??"Запись у гати"}))).map(episode=><li key={episode.id}>{episode.title}</li>)}</ol>}</>},
-    {id:"read",label:story.chapter145?.dialogue?"Прочитать разговор":"Прочитать об этом месте",content:<><h3>{title}</h3>{story.episodeData?.text&&<p>{story.episodeData.text}</p>}{!story.decisionResult163&&story.note&&<p>{story.note}</p>}<p><b>Цель:</b> {story.objective}</p>{voices?.(story.revision)}{story.chapter145&&<><ChapterGoal145 chapter={story.chapter145}/><ChapterDialogue145 chapter={story.chapter145} busy={blocked} send={send}/></>}</>},
+    {id:"read",label:"Путевые сведения",content:<><p><b>Цель:</b> {story.objective}</p>{voices?.(story.revision)}{story.chapter145&&<ChapterGoal145 chapter={story.chapter145}/>}</>},
     {id:"clues",label:"Журнал расследования",content:<Journal story={story} pulse={pulse} openBook/>},
    ]}/>
  </main>;
@@ -328,7 +331,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    {story.atHut&&(onClose?<button type="button" className="mire-backlink" onClick={close} disabled={busy||resync}>В избу к печи и верстаку</button>:
     <a className="mire-backlink" href="/">{story.status==="locked"?"Вернуться к Бориславу":"В избу к печи и верстаку"}</a>)}
    {story.decisionLabel&&<aside className="mire-epilogue" aria-label="Судьба переправы">
-    <img src="/assets/0.3.0/portraits/portrait_elder_borislav.png" alt=""/>
+    {story.epilogue&&<BorislavPortrait219 emotion="tired"/>}
     <div><small>{story.epilogue?"БОРИСЛАВ · ПОСЛЕДСТВИЯ":"ТВОЁ РЕШЕНИЕ"}</small><h2>{story.decisionLabel}</h2>
     {story.epilogue&&<p>{story.epilogue}</p>}</div></aside>}
    {story.trophy&&<OutcomeAward084 className="mire-trophy" theme={inventoryTheme} name={story.trophy.name}

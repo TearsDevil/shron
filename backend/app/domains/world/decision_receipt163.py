@@ -74,6 +74,9 @@ def capture(char, state, items, *, hp=None):
     from app.domains.crafting.mastery import rules
     xp = {rules["names"][job]: (getattr(char,"skills",None) or {}).get("profession_"+job, {}).get("exp", 0)
           for job in rules["names"]}
+    from app.core.config import settings
+    if settings.enable_fate201:
+        xp["Опыт героя"] = ((getattr(char,"skills",None) or {}).get("fate090") or {}).get("xp",0)
     weather = state.get("weather") or {}
     return dict(hp=max(0, char.hp if hp is None else hp), stamina=char.stamina, gear=gear,
                 inventory=inventory, bag=bag, xp=xp,
@@ -154,7 +157,7 @@ def create(revision, context, before, after, text="", *, scope="road", omit_inve
     # A bare legacy heading is not a description of what happened. Preserve the
     # real result, but turn the confirmed retreat into readable prose.
     if text == "Отступление":
-        text = "Ты оставил опасное место позади." + (" " + fallback_prose(delta) if delta else "")
+        text = "Опасное место позади." + (" " + fallback_prose(delta) if delta else "")
     text = text or fallback_prose(delta)
     return dict(id=f"{scope}:{revision}", title=context["title"], choice=context["choice"],
                 text=text, changes=delta,

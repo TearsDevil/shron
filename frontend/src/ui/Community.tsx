@@ -1,3 +1,4 @@
+import {useForeground136} from "../lifecycle/foreground136";
 import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {wantsWatch,resetWatch} from "./modalIntent128";
 import {HuntTrophyMark,isHuntTrophy} from "./HuntTrophy088";
@@ -54,10 +55,11 @@ export function CommunityModal(){
      art={<img src="/assets/042/palisade.webp" alt=""/>}/>
     <div className="council" aria-label="Разделы общины">{[
       ["Изба","/assets/058/hearth.png"],["Запасы","/assets/041/chest.webp"],
-      [hut.phase==="DAY"?"Обмен":"Дозор","/assets/058/watch.png"],
+      [hut.phase==="DAY"&&!hut.night226?"Обмен":"Дозор","/assets/058/watch.png"],
     ].map(([label,art],i)=><GameButton className="council-marker" key={i} aria-pressed={tab===i}
       onClick={()=>pick(i)}><img src={art} alt=""/><span>{label}</span></GameButton>)}</div>
     {tab===0 && <>
+      {hut.night226&&<GameButton icon={<img src="/assets/058/watch.png" alt=""/>} onClick={()=>pick(2)}>{hut.phase==="DAY"&&hut.night226.morning?"Утренняя сводка":"Подготовка дозора"}</GameButton>}
       <CommunityNeeds170/>
       <section className="hut-residents">
       <div className="hut-section-heading"><h3>Жители</h3><span className="hut-chip">На связи · {here}</span>
@@ -80,6 +82,7 @@ export function CommunityModal(){
       <Community repair/>
       <HutFold title="Устройство избы" badge={`Ярусов: ${open.length}`}>
         <p>Ночная осада · 03, 13 и 21 ч по Москве</p>
+        {hut.night226&&<p>Дневной вклад и назначение дозора учитываются без ночного онлайна. Припасы остаются целы.</p>}
         <p>Открыто · {open.map(r=>r.name).join(", ")||"Нет открытых ярусов"}</p>
       </HutFold>
       <GameButton data-chron158-open icon={<img src="/assets/041/book.webp" alt=""/>}
@@ -226,6 +229,16 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
  const [note,show]=useState("");
  const floor=hut.next_floor;
  const pending=useRef(false);
+ const foreground=useForeground136();
+ const [tick,setTick]=useState(0);
+ const fireClock=useRef({snapshot:hut.hearth,start:performance.now()});
+ if(fireClock.current.snapshot!==hut.hearth)fireClock.current={snapshot:hut.hearth,start:performance.now()};
+ useEffect(()=>{
+   if(!stove||!foreground||!hut.hearth?.seconds)return;
+   setTick(performance.now());
+   const timer=window.setInterval(()=>setTick(performance.now()),1000);
+   return ()=>window.clearInterval(timer);
+ },[stove,foreground,hut.hearth]);
  async function act(code:string,quantities?:Record<string,number>){
    if(pending.current)return false;
    pending.current=true;
@@ -234,12 +247,12 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    if(chest)show("");
    try{
      const res=await request<{snapshot:HutSnapshot;result:{note:string}}>("/hut/community",token,{code,revision:hut.world_flags.community_rev||0,...(quantities?{materials:Object.keys(quantities),quantities}:{})});
-     useGameStore.setState({snapshot:res.snapshot});show(res.result.note);
+     useGameStore.getState().publishSnapshot223(res.snapshot);show(res.result.note);
      return true;
    }catch(e){
      show((e as Error).message);
      const snapshot=await gameApi.getSnapshot(token).catch(()=>null);
-     if(snapshot)useGameStore.setState({snapshot});
+     if(snapshot)useGameStore.getState().publishSnapshot223(snapshot);
      return false;
    }finally{pending.current=false;wait(false)}
  }
@@ -250,19 +263,32 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
  if(stove){
    const fire=hut.hearth;
    if(!fire)return <p>Сверяем состояние печи…</p>;
-   const {state,seconds,bonus}=fire;
-   const required=state==='cold'?fire.cost:1;
-   const label={cold:"Печь остыла",prepared:"Растопка готова",burning:"Дрова горят",dying:"Угли догорают",damaged:"Заслонка треснула"}[state];
-   return <div aria-live="polite">
+   const {state,bonus}=fire;
+   const seconds=Math.max(0,fire.seconds-Math.max(0,Math.floor((tick-fireClock.current.start)/1000)));
+   const sleepSeconds=fire.sleepThermal?480-Math.floor(3*Math.min(300,seconds)/5):300;
+   const labels={cold:"Печь остыла",prepared:"Растопка готова",burning:"Дрова горят",dying:"Тлеющие угли",damaged:"Заслонка треснула",weak:"Слабый огонь",normal:"Ровный огонь",strong:"Пламя разгорелось"};
+   const label=labels[fire.intensity??state];
+   const imageState=fire.intensity==="burning"?"normal":fire.intensity??state;
+   const fallback="/assets/052/"+state+".png";
+   const picture=import.meta.env.VITE_SHRON227_PRIVATE_ART==="1"&&state!=="damaged"?
+     "/assets/shron227-private/atmosphere/stove_"+(imageState==="burning"?"normal":imageState)+".webp":fallback;
+   const options=fire.fuelOptions??[{action:"fuel",material:"dry_branch",qty:fire.cost,available:hut.shared_storage.dry_branch||0,label:"Сухой сук"}];
+   return <div aria-live="polite" className="hearth226-status">
     <h3>{label}</h3>
-    {seconds>0 ? <p>Тепла ещё на {Math.ceil(seconds/60)} мин. Здоровье и силы восстанавливаются на {bonus}% быстрее.</p> :
+    <div className="hearth226-picture"><img alt="" src={picture} onError={e=>{if(e.currentTarget.getAttribute("src")!==fallback)e.currentTarget.src=fallback}}/></div>
+    {fire.seconds>0 ? <><p>Тепла ещё на {Math.ceil(seconds/60)} мин. Восстановление на {bonus}% быстрее.</p>
+      {fire.repairNeeded&&<small>После затухания понадобится починить заслонку.</small>}</> :
      state==="prepared" ? <button className="birch-choice" disabled={busy} onClick={()=>void act("ignite")}>Высечь искру</button> :
+     state==="damaged" ? <><p>Нужен 1 сухой сук из общего ларя.</p><button className="birch-choice" disabled={busy||!(hut.shared_storage.dry_branch||0)} onClick={()=>void act("mend_stove")}>Починить заслонку</button></> :
      <>
-      <p>В общем ларе сухих сучьев · {hut.shared_storage.dry_branch||0}</p>
-      {(hut.shared_storage.dry_branch||0)<required ? <button className="birch-choice" onClick={()=>useGameStore.getState().setActiveModal("CHEST")}>В ларь · нужно {required}</button> :
-       <button disabled={busy} className="birch-choice" onClick={()=>void act(state==="cold"?"fuel":"mend_stove")}>{state==="cold"?"Уложить растопку":"Починить заслонку"} · сухой сук ×{required}</button>}
+      <p>Одна растопка даёт 4 часа огня. Выбери топливо из общего ларя.</p>
+      {options.map(o=><button key={o.action} disabled={busy||o.available<o.qty} className="birch-choice" onClick={()=>void act(o.action)}>{o.label} · {o.qty} из {o.available}</button>)}
      </>}
-    <small>{note}</small>
+    {fire.seconds>0&&<small>Топливо в ларе: {options.map(o=>o.label+" "+o.available).join(" · ")}</small>}
+    {fire.sleepThermal&&<p>Полный сон сейчас · {Math.floor(sleepSeconds/60)}:{String(sleepSeconds%60).padStart(2,"0")}.</p>}
+    {fire.firesUntilRepair!==undefined&&<small>Растопок до ремонта · {fire.firesUntilRepair}</small>}
+    {(state==="cold"||state==="damaged")&&<><p>Даже без топлива можно отдохнуть на лежанке.</p><button className="birch-choice" onClick={()=>useGameStore.getState().setActiveModal("CHEST")}>Открыть общий ларь</button></>}
+    <small role="status">{note}</small>
    </div>
  }
  if(repair){
@@ -280,7 +306,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        {damaged&&<GameButton tone="primary" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
          {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</GameButton>}
        <HutFold title="О двери" badge={`Вклад: +${hut.world_flags.repairs053?.[me.id]||0}`}>
-         <p>{!hut.door_hp?"При прорыве пропадёт часть общих запасов.":damaged?"Один сухой сук возвращает до 15 прочности.":"Засов крепок. Ремонт не требуется."}</p>
+         <p>{!hut.door_hp?(hut.night226?"Двери требуется ремонт. Ночной дозор не уничтожает запасы.":"При прорыве пропадёт часть общих запасов."):damaged?"Один сухой сук возвращает до 15 прочности.":"Засов крепок. Ремонт не требуется."}</p>
          <p>Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
        </HutFold>
      </section>

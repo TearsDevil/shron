@@ -1,11 +1,11 @@
 {
-  "version": "0.8.47",
-  "name": "Многократное тестирование владельцем",
-  "status": "owner_reset211b_candidate",
-  "revision": "0004_bestiary084",
-  "requires": "0.8.46",
-  "baseline_candidate": "e8c02e5a4989a9e684a0f711d279fbf436678cc3",
-  "changes": "SHR-DEV-211B: отдельные архивы последовательных поколений, серверная проверка текущей сессии, только подтверждённый владелец. Без новой графики и изменения обычного прогресса.",
+  "version": "0.9.0",
+  "name": "Цена судьбы",
+  "status": "private_candidate_not_deployed",
+  "revision": "0005_fate201",
+  "requires": "0.8.47",
+  "baseline_candidate": "830e07794d1c4f13b51b7280640a31085d3beb03",
+  "changes": "SHR-DEV-229: закрытая стабилизация 0.9.0; выпуск и новое поколение требуют отдельной финальной приёмки.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -21,6 +21,8 @@
     "ops/shron157_battles.sql",
     "ops/shron158_chronicle.sql",
     "ops/shron196_decision_memory.sql",
+    "ops/shron201_custody.sql",
+    "ops/shron201_fate.sql",
     "ops/shron211a_owner_reset.sql",
     "ops/shron211b_owner_reset_generations.sql"
   ],
@@ -649,22 +651,130 @@
     },
     "payment_policy_approved": true
   },
+  "fate201": {
+    "feature_flag": "ENABLE_FATE201",
+    "default_enabled": false,
+    "story": "ADV_200_WOLFSKINS",
+    "rules_version": "201.candidate.1",
+    "scenes": 22,
+    "choices": 125,
+    "authored_outcomes": 304,
+    "endings": 35,
+    "award_refusal_xp": 0,
+    "private_art_published": false,
+    "isolated_only": true,
+    "rollback_requires_no_active_or_blocked": true
+  },
+  "fate202": {
+    "based_on": "757014010e567dd175c27e66702272f2465f3af0",
+    "feature_flag": "ENABLE_FATE201",
+    "default_enabled": false,
+    "incantations": 12,
+    "curses": 10,
+    "schema": "0005_fate201",
+    "isolated_only": true,
+    "private_art_published": false,
+    "rollback_schema_preserving": true
+  },
   "owner_reset211a": {
     "feature_flag": "ENABLE_OWNER_RESET211A",
     "default_enabled": false,
+    "reset_supported_in_090": false,
+    "legacy_archive_generation_supported": true,
     "private_table": "shron_owner_reset211a",
-    "one_reset_per_account": "only when repeat flag off",
-    "public_owner_id": false,
-    "actual_reset_performed": false,
-    "rollback_sha": "b698f181dfb593a2ee81109ed0cf044b5374287d"
+    "public_owner_id": false
   },
-  "owner_reset211b": {
-    "feature_flag": "ENABLE_OWNER_RESET211B",
-    "default_enabled": false,
-    "private_table": "shron_owner_reset211b",
-    "initial_archive_immutable": true,
-    "latest_generation_required": true,
-    "actual_reset_performed": false,
-    "rollback_sha": "e8c02e5a4989a9e684a0f711d279fbf436678cc3"
+  "release221": {
+    "production_baseline_version": "0.8.47",
+    "production_baseline_sha": "830e07794d1c4f13b51b7280640a31085d3beb03",
+    "main": "be581010c5be0211719d16c93c7b8ce40d47f7d0",
+    "candidate_base": "fadf8b4a3e0ad8a25a0fedbd671cb56775d07fce",
+    "version": "0.9.0",
+    "schema": "0005_fate201",
+    "private_art_proposed": {
+      "webp": 172,
+      "manifest": 12,
+      "bytes": 17113179,
+      "approvedForPublic": false,
+      "reserve_excluded": 24
+    },
+    "experimental_relics": false,
+    "owner_reset211a_b": false,
+    "progression": "moderate",
+    "global_unlock_change": false,
+    "stove_balance_change": false,
+    "old_pr155_included": false,
+    "physical_iphone_verified": false,
+    "release_authorization_conditional": true,
+    "installed": false,
+    "expected_live_backup": {
+      "pre_tables": 18,
+      "post_tables": 22,
+      "sequences": 2,
+      "latest_snapshot_missing": [
+        "shron_owner_reset211b"
+      ]
+    },
+    "expected_feature_flags": {
+      "ENABLE_FATE201": true,
+      "ENABLE_FATE201_NEW_TALES": true,
+      "ENABLE_FATE209": true,
+      "ENABLE_FATE212": true,
+      "ENABLE_FATE213": true,
+      "ENABLE_FATE215_DISCOVERY": true,
+      "FATE203_PROGRESSION": "moderate",
+      "ENABLE_FATE210_LAST_FERRY": false,
+      "ENABLE_FATE213_RELIC": false,
+      "ENABLE_OWNER_RESET211A": false,
+      "ENABLE_OWNER_RESET211B": false
+    },
+    "release_ci_verified": false,
+    "live_fresh_restore_verified": false,
+    "visual_owner_acceptance": false,
+    "audioPool": {
+      "maxVoicesPerContext": 9,
+      "diagnosedRetainedBefore": [
+        63,
+        112,
+        159
+      ],
+      "postFixRetained": [
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "postFixNativeCommands": 89,
+      "postFixWorkloadSeconds": 96.96,
+      "physicalDeviceVerified": false
+    }
+  },
+  "release229": {
+    "baseline228": "5869f921b19d33479d10c52678b4062f54392fca",
+    "closedCandidate": true,
+    "installed": false,
+    "productionMutations": false,
+    "newGlobalMechanicsFrozen": true,
+    "physicalIphoneAccepted": false,
+    "telegramWebViewAccepted": false,
+    "freshProductionRestoreVerified": false,
+    "publicCiRun": false,
+    "ociImageVerified": false,
+    "ownerPublicationApproved": false,
+    "ownerReleaseApproved": false,
+    "experimentalRelics": false,
+    "oldOwnerResetEnabled": false,
+    "requiredReleaseFlags": "qa/release228/release-flags.json",
+    "publication": {
+      "file": "qa/release228/publication228.json",
+      "fingerprint": "8e4644f949a31a6ac59a42eb5f675601c00a9122eda459854d291db6ccc4913f",
+      "webp": 206,
+      "manifest": 13,
+      "foley": 1,
+      "bytes": 20311863,
+      "reserveExcluded": 25
+    },
+    "decision": "NO-GO until all gates validated"
   }
 }

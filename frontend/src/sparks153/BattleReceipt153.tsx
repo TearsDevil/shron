@@ -13,6 +13,7 @@ export function BattleConsequences153({life}:{life?:LifeOutcome153}){
  const worn=life.worn?.filter(it=>positiveAmount153(it.conditionLost))??[];
  return <section className="battle153-consequences" aria-label="Последствия боя" data-life-outcome153={life.id}>
   <p><TravelIcon name="fire"/><strong>{wounds153[life.severity]}</strong>{life.lost_spark&&<span className="battle153-spark">−1 искра</span>}</p>
+  {life.lastFerry210&&<p><b>{life.lastFerry210.name}:</b> {life.lastFerry210.message} Цена: болотный янтарь ×{life.lastFerry210.cost.bog_amber}, зола ×{life.lastFerry210.cost.ash_dust}.</p>}
   {life.epigraph&&<p className="battle153-epigraph">«{life.epigraph}»</p>}
   {losses.length>0&&<div className="battle153-items" aria-label="Потерянная добыча">{losses.map(it=>
     <div key={it.code}><Goods code={it.code} name={it.name}/><b>−{it.quantity}</b></div>)}</div>}

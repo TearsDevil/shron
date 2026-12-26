@@ -19,6 +19,9 @@ def enabled():
     return getattr(settings, "enable_shrine178", False) and starosta177.enabled()
 
 def eligible(raw):
+    from app.domains.world import progression222
+    if not progression222.chapter_available(raw, REGION, KEY):
+        return False
     return starosta177.complete(starosta177.saved(raw))
 
 def saved(raw):

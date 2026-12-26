@@ -4,6 +4,8 @@ import {GameButton,GameHeading,GameMedallion,GameMeter,GameNotice} from "./GameU
 import {TravelIcon} from "./TrailIcon095";
 import {applyReplay211A,beginReplay211A,replayArt211A,replayItems211A,replayTopics211A,viewReplay211A} from "./tutorialReplay211aModel";
 import "./tutorialReplay211a.css";
+import {BorislavPortrait219} from "./BorislavPortrait219";
+import {replayEmotion219} from "./borislav219Model";
 
 /** A native top-layer dialog keeps the live screen mounted but inert.
  * No GameStore, requests, auth, localStorage, or native command IDs.
@@ -32,7 +34,7 @@ export function TutorialReplay211A({onClose}:{onClose:()=>void}){
    <div className="tutorial211a-progress"><span>Урок {view.lesson} из 8</span><meter min={0} max={8} value={view.lesson} aria-label="Номер учебного урока"/></div>
    <figure className="tutorial211a-scene" data-scene={view.art}>
     <img className="tutorial211a-backdrop" src={replayArt211A[view.art]} alt="" decoding="async"/>
-    {view.speaker&&<img className="tutorial211a-portrait" src={replayArt211A.elder} alt="Борислав" decoding="async"/>}
+    {view.speaker&&<BorislavPortrait219 className="tutorial211a-portrait" emotion={replayEmotion219(state.step,state.introReply)} legacy={replayArt211A.elder} alt="Борислав"/>}
     {view.foe&&<img className="tutorial211a-foe" src={replayArt211A.foe} alt="Шишига" decoding="async"/>}
     <figcaption>{view.place}</figcaption>
    </figure>

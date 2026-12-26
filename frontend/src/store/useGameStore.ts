@@ -1,3 +1,7 @@
+import {admitsClock223,advanceClock223,beginRequest223,currentRequest223,newestSparks223,projectionClock223,requestStamp223,resetGeneration223,stampResponse223,validVitals223,type ProjectionClock223,type SelfVitals223} from "./snapshot223";
+import type {SparksState153} from "../sparks153/model";
+import {mergeLetters,type Letter} from "../community220/readCursor";
+export type {Letter} from "../community220/readCursor";
 import {clearCoop157,refreshCoop157} from "../coop157/session";
 import {clearCoop156,markCoopOffline156,refreshCoop156} from "../coop156/session";
 import {mapRoster154} from "../community154/mapWire";
@@ -5,7 +9,7 @@ import type {MapPresencePlayer154} from "../community154/presence";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import { create } from "zustand";
 import {applyWalk,elapsedWalk,finishWalk,mergeResident,replaceResident,type WalkEvent} from "../community152/presence";
-import { gameApi, type CraftResult } from "../api/client";
+import { gameApi, ApiResponseError, type CraftResult } from "../api/client";
 import { openTelegramFullscreen } from "../telegram";
 import type {
   CraftingBook,
@@ -34,11 +38,15 @@ interface GameStore {
   toast: string | null;
   chroniclePopup: ChroniclePopupData | null;
   wsConnected: boolean;
+  publishSnapshot223:(incoming:HutSnapshot)=>boolean;
+  publishVitals223:(incoming:{serverTime?:number;revision:number;selfVitals?:SelfVitals223;sparks153?:SparksState153;edge?:unknown})=>boolean;
+  refreshSnapshot223:()=>Promise<boolean>;
   initGame: () => Promise<void>;
   disposeGame: () => void;
   setActiveModal: (modal: ModalKind) => void;
   closeChroniclePopup: () => void;
   showToast: (text: string) => void;
+  clearToast: () => void;
   moveLocalCharacter: (roomLocation: string, posX: number, posY: number) => void;
   stokeStove: (choice: TraitCode) => Promise<void>;
   startScout: () => Promise<void>;
@@ -64,11 +72,11 @@ let toastTimer: number | null = null;
 let releaseSocket: (()=>void) | undefined;
 let releaseNetwork: (()=>void) | undefined;
 let lifecycle = 0;
-export type Letter={id:string;seq:number;at:number;sender:string;name:string;text:string};
 export const useLetters=create<{lines:Letter[]}>(()=>({lines:[]}));
 export function receive(lines:Letter[]){
-  const byId=new Map([...useLetters.getState().lines,...lines].map(m=>[m.id,m]));
-  useLetters.setState({lines:Array.from(byId.values()).sort((a,b)=>a.seq-b.seq).slice(-50)});
+  const previous=useLetters.getState().lines;
+  const next=mergeLetters(previous,lines);
+  if(next!==previous)useLetters.setState({lines:next});
 }
 function buildWsUrl(hutId: string): string {
   const apiEnv = import.meta.env.VITE_API_URL as string | undefined;
@@ -80,10 +88,40 @@ function buildWsUrl(hutId: string): string {
   return `${proto}//${window.location.host}/ws/hut/${hutId}`;
 }
 export const useGameStore = create<GameStore>((set, get) => {
+  let snapshotClock:ProjectionClock223|undefined;
+  let lastFullAt=-Infinity;
+  let refreshFlight:{token:string;controller:AbortController;promise:Promise<boolean>}|undefined;
+  let reconcileTimer:number|undefined;
+  const stopRefresh=()=>{
+    refreshFlight?.controller.abort();refreshFlight=undefined;
+    if(reconcileTimer!==undefined){window.clearTimeout(reconcileTimer);reconcileTimer=undefined;}
+  };
+  const reconcile=()=>{
+    if(!isForeground136()||!navigator.onLine||reconcileTimer!==undefined)return;
+    reconcileTimer=window.setTimeout(()=>{
+      reconcileTimer=undefined;void get().refreshSnapshot223();
+    },150);
+  };
+  const publishSnapshot=(incoming:HutSnapshot)=>{
+    const current=get().snapshot,token=get().token,stamp=requestStamp223(incoming);
+    if(!current||current.me.id!==incoming.me.id||!currentRequest223(stamp,token))return false;
+    const clock=projectionClock223({serverTime:incoming.serverTime,revision:incoming.me.motion_rev},stamp);
+    if(!admitsClock223(snapshotClock,clock)){
+      // A confirmed mutation may have completed out of request order. Never
+      // replay it; one fresh read reconciles resource/item/condition facts.
+      if(stamp?.mutation)reconcile();
+      return false;
+    }
+    snapshotClock=advanceClock223(snapshotClock,clock);lastFullAt=performance.now();
+    const sparks153=newestSparks223(current.me.sparks153,incoming.me.sparks153);
+    set({snapshot:sparks153===incoming.me.sparks153?incoming:{...incoming,me:{...incoming.me,sparks153}}});
+    return true;
+  };
   let bookLoad: {token:string;controller:AbortController;promise:Promise<void>} | undefined;
   let loadedBook: {token:string;key:string;at:number} | undefined;
   const bookKey=(s:HutSnapshot)=>JSON.stringify([s.hut.id,s.me.onboarding_step,
     s.rooms.find(r=>r.room_code==="cellar_1")?.stations?.workbench,
+    Object.entries(s.hut.shared_storage??{}).sort(([a],[b])=>a.localeCompare(b)),
     s.me.inventory.map(i=>JSON.stringify([i.id,i.quantity,i.durability,i.equipped_slot])).sort()]);
   const stopSocket=()=>{
     releaseSocket?.();releaseSocket=undefined;
@@ -104,7 +142,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     const beforeInitial=new Set<string>();
     const rows=()=>get().liveResidents??get().snapshot?.residents??[];
     let initial=false;
-    const openingSnapshot=get().snapshot;
+    const openingRequest=beginRequest223(token);
     const clearEffects=()=>{
       for(const id of effects.values())window.clearTimeout(id);
       effects.clear();
@@ -166,14 +204,12 @@ export const useGameStore = create<GameStore>((set, get) => {
         // A simultaneous local action must not drop the updates to the other players.
         for(let attempt=0;attempt<2;attempt++){
           again=false;
-          const prior=get().snapshot;
           const baseline=new Map(rows().map(r=>[r.id,r]));
           const fresh=await gameApi.getSnapshot(token,controller.signal);
           if(wsInstance!==ws||!isForeground136()||controller.signal.aborted)return;
           const changed=new Set(rows().filter(r=>baseline.get(r.id)!==r).map(r=>r.id));
           const liveResidents=syncRows(fresh.residents,id=>changed.has(id));
-          if(prior===get().snapshot)set({snapshot:fresh,liveResidents});
-          else set({liveResidents});
+          publishSnapshot(fresh);set({liveResidents});
           if(!again)break;
         }
       }catch{/* Do not close a healthy socket just because an HTTP snapshot failed. */}
@@ -216,16 +252,15 @@ export const useGameStore = create<GameStore>((set, get) => {
         }
         if(!isForeground136()){
           // Preserve letters during a short minimize, but do not render or animate.
-          if(msg.type==="LETTERS")queuedLetters=(msg.payload as {lines:Letter[]}).lines.slice(-50);
-          else if(msg.type==="LETTER")queuedLetters=[...queuedLetters,msg.payload as Letter].slice(-50);
+          if(msg.type==="LETTERS")queuedLetters=mergeLetters(queuedLetters,(msg.payload as {lines:Letter[]}).lines);
+          else if(msg.type==="LETTER")queuedLetters=mergeLetters(queuedLetters,[msg.payload as Letter]);
           else missed=true;
           return;
         }
         if (msg.type === "HUT_SNAPSHOT") {
           const snapshot=msg.payload as HutSnapshot;
           const liveResidents=syncRows(snapshot.residents,id=>beforeInitial.has(id));
-          if(get().snapshot===openingSnapshot)set({snapshot,liveResidents});
-          else set({liveResidents});
+          stampResponse223(snapshot,openingRequest);publishSnapshot(snapshot);set({liveResidents});
           initial=true;beforeInitial.clear();
         } else if(msg.type==="LETTERS")receive((msg.payload as {lines:Letter[]}).lines);
         else if(msg.type==="LETTER")receive([msg.payload as Letter]);
@@ -263,7 +298,7 @@ export const useGameStore = create<GameStore>((set, get) => {
           if(m.action==="floor174:unlock"||m.action==="floor174:restore")window.dispatchEvent(new Event("shron:floor174:changed"));
           if(["floor176:unlock","floor176:credit","floor176:restore"].includes(m.action))window.dispatchEvent(new Event("shron:floor176:changed"));
           if((m.action==="floor194:open"||m.action.startsWith("floor194:open:")))window.dispatchEvent(new Event("shron:floor194:changed"));
-          const activity=((m.action==="floor194:open"||m.action.startsWith("floor194:open:"))?"Открыл капище":undefined)||({"floor172:unlock":"Открыл погреб","floor174:unlock":"Открыл плавильню","floor174:restore":"Восстановил горн","floor176:unlock":"Открыл чулан","floor176:credit":"Подготовил горн","floor176:restore":"Разжёг котёл","floor176:treat":"Обработал травму",craft:"Занимался ремеслом",repair:"Чинил снаряжение",heal:"Лечился",eat:"Поел",ignite:"Растопил печь",fuel:"Добавил топливо",mend_stove:"Починил печь",rest_bench:"Отдохнул",reinforce:"Укрепил дверь",build_bench:"Строил лавку",unlock:"Открыл этаж"} as Record<string,string>)[m.action]||"Пополнил ларь";
+          const activity=((m.action==="floor194:open"||m.action.startsWith("floor194:open:"))?"Открытие капища":undefined)||({"floor172:unlock":"Открытие погреба","floor174:unlock":"Открытие плавильни","floor174:restore":"Восстановление горна","floor176:unlock":"Открытие чулана","floor176:credit":"Подготовка горна","floor176:restore":"Розжиг котла","floor176:treat":"Обработка травмы",craft:"Ремесло",repair:"Ремонт снаряжения",heal:"Лечение",eat:"Еда",ignite:"Растопка печи",fuel:"Добавление топлива",mend_stove:"Ремонт печи",rest_bench:"Отдых",reinforce:"Укрепление двери",build_bench:"Строительство лавки",unlock:"Открытие этажа"} as Record<string,string>)[m.action]||"Пополнение ларя";
           patch(m.id,r=>({...r,activity}));
           later(m.id+":activity",()=>patch(m.id,r=>r.activity===activity?{...r,activity:undefined}:r),4000);
         }else void refresh();
@@ -296,21 +331,57 @@ export const useGameStore = create<GameStore>((set, get) => {
     toast: null,
     chroniclePopup: null,
     wsConnected: false,
+    publishSnapshot223:publishSnapshot,
+    publishVitals223:(incoming)=>{
+      const current=get().snapshot,token=get().token,stamp=requestStamp223(incoming);
+      if(!current||!currentRequest223(stamp,token)||!validVitals223(incoming.selfVitals))return false;
+      const clock=projectionClock223(incoming,stamp);
+      if(!admitsClock223(snapshotClock,clock))return false;
+      snapshotClock=advanceClock223(snapshotClock,clock);
+      const sparks153=newestSparks223(current.me.sparks153,incoming.sparks153);
+      const {hp,max_hp,stamina,max_stamina,has_chill,status}=incoming.selfVitals;
+      // Away scenes display their own authoritative encounter counters. The
+      // shared store keeps persistent fields, but the new command clock
+      // fences an older cabin snapshot that arrives after departure.
+      set({snapshot:{...current,serverTime:incoming.serverTime??current.serverTime,me:{...current.me,hp,max_hp,stamina,max_stamina,
+        ...(typeof has_chill==="boolean"?{has_chill}:{}),...(status?{status}:{}),
+        ...(incoming.edge?{in_home:false,on_road:true}:{}),sparks153,motion_rev:incoming.revision}}});
+      return true;
+    },
+    refreshSnapshot223:()=>{
+      const token=get().token;
+      if(!token||!isForeground136()||!navigator.onLine)return Promise.resolve(false);
+      if(refreshFlight?.token===token)return refreshFlight.promise;
+      const controller=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),6000);
+      const promise=gameApi.getSnapshot(token,controller.signal).then(snapshot=>
+        !controller.signal.aborted&&get().token===token&&publishSnapshot(snapshot)
+      ).catch(()=>false).finally(()=>{
+        window.clearTimeout(timeout);
+        if(refreshFlight?.controller===controller)refreshFlight=undefined;
+      });
+      refreshFlight={token,controller,promise};
+      return promise;
+    },
     initGame: async () => {
       useLetters.setState({lines:[]});
+      clearCoop156(); clearCoop157();
+      get().clearToast();
       const current = ++lifecycle;
+      resetGeneration223();snapshotClock=undefined;lastFullAt=-Infinity;stopRefresh();
       releaseNetwork?.(); releaseNetwork=undefined; stopSocket();
       pending?.abort();
       const attempt = pending = new AbortController();
       const timeout = window.setTimeout(() => attempt.abort(), 35000);
       bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
-      set({ isLoading: true, restoring:false, error: null, craftingBook:null, craftingBookStatus:"idle", liveResidents:null, mapPresence:[], wsConnected:false, reconnecting:false });
+      set({ token:null, snapshot:null, activeModal:"NONE", chroniclePopup:null, isLoading: true, restoring:false, error: null, craftingBook:null, craftingBookStatus:"idle", liveResidents:null, mapPresence:[], wsConnected:false, reconnecting:false });
       try {
         openTelegramFullscreen();
         const auth = await gameApi.authTelegram(attempt.signal, () => {
           if (current === lifecycle) set({restoring:true});
         });
         if (current !== lifecycle) return;
+        snapshotClock=projectionClock223({serverTime:auth.snapshot.serverTime,revision:auth.snapshot.me.motion_rev},requestStamp223(auth.snapshot));lastFullAt=performance.now();
         set({
           token: auth.access_token,
           snapshot: auth.snapshot,
@@ -321,7 +392,10 @@ export const useGameStore = create<GameStore>((set, get) => {
           if(current===lifecycle && isForeground136() && navigator.onLine && !wsInstance && reconnectTimer===null)
             connectWs(auth.snapshot.hut.id,auth.access_token);
         };
-        const unsubscribe=subscribeForeground136(wake);
+        // Status notifications belong to the visible action. Telegram can
+        // suspend a webview without running the remaining wall-clock timer.
+        const visibility=()=>{if(!isForeground136()){get().clearToast();stopRefresh();}else wake();};
+        const unsubscribe=subscribeForeground136(visibility);
         window.addEventListener("online",wake);
         releaseNetwork=()=>{unsubscribe();window.removeEventListener("online",wake);};
         wake();
@@ -329,7 +403,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         if (current !== lifecycle) return;
         set({
           isLoading: false,
-          error: attempt.signal.aborted ? "Сервер долго не отвечает" : "Проверьте связь и откройте игру из @ShronGameBot",
+          error: attempt.signal.aborted ? "Сервер долго не отвечает" : err instanceof ApiResponseError && [401,426,503].includes(err.status) ? err.message : "Проверьте связь и откройте игру из @ShronGameBot",
         });
       } finally {
         window.clearTimeout(timeout);
@@ -338,32 +412,42 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
     disposeGame: () => {
       clearCoop156(); clearCoop157();
-      lifecycle++;
+      lifecycle++;resetGeneration223();snapshotClock=undefined;lastFullAt=-Infinity;stopRefresh();
       bookLoad?.controller.abort(); bookLoad=undefined; loadedBook=undefined;
       pending?.abort();
       releaseNetwork?.();releaseNetwork=undefined;
       stopSocket();
-      if(toastTimer!==null){window.clearTimeout(toastTimer);toastTimer=null;}
+      get().clearToast();
     },
     setActiveModal: (modal) => {
       if(get().activeModal===modal)return;
+      get().clearToast();
       set({ activeModal: modal });
+      // Local-only panels don't run a narrative command. Reconcile once if
+      // the last full projection has aged; coalesce repeated opens and reads.
+      if(modal!=="NONE"&&get().snapshot?.me.in_home&&performance.now()-lastFullAt>=4000)
+        void get().refreshSnapshot223();
       if (modal === "WORKBENCH") {
         void get().loadCraftingBook();
       }
     },
-    closeChroniclePopup: () => set({ chroniclePopup: null }),
+    closeChroniclePopup: () => {get().clearToast();set({ chroniclePopup: null });},
+    clearToast: () => {
+      if(toastTimer!==null){window.clearTimeout(toastTimer);toastTimer=null;}
+      if(get().toast!==null)set({toast:null});
+    },
     showToast: (text) => {
-      if (toastTimer !== null) window.clearTimeout(toastTimer);
-      set({ toast: text });
-      toastTimer = window.setTimeout(() => set({ toast: null }), 3400);
+      if(toastTimer!==null){window.clearTimeout(toastTimer);toastTimer=null;}
+      if(!isForeground136()){get().clearToast();return;}
+      set({toast:text});
+      toastTimer=window.setTimeout(()=>{toastTimer=null;set({toast:null});},3400);
     },
     moveLocalCharacter: (roomLocation, posX, posY) => {
       const { token, snapshot } = get();
       if (!token || !snapshot) return;
       void gameApi.moveCharacter(token, roomLocation, posX, posY).then((position) => {
         const current = get().snapshot;
-        if (!current || current.me.id !== snapshot.me.id) return;
+        if (get().token!==token||!current || current.me.id !== snapshot.me.id || (current.me.motion_rev??0)>(snapshot.me.motion_rev??0)) return;
         set({ snapshot: {
           ...current,
           me: { ...current.me, ...position },
@@ -378,7 +462,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.stokeStove(token, choice);
-        set({ snapshot: res.snapshot, activeModal: "NONE" });
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);set({activeModal:"NONE"});
         get().showToast("Печь загудела теплом! Озноб отступил, дверь открыта.");
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Не удалось растопить печь");
@@ -389,7 +474,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.startScout(token);
-        set({ snapshot: res.snapshot, activeModal: "NONE" });
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);set({activeModal:"NONE"});
         get().showToast("Выживший вышел на Заросшую Опушку (30 сек)...");
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Не удалось выйти в разведку");
@@ -400,8 +486,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.claimScout(token);
-        set({
-          snapshot: res.snapshot,
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);set({
           activeModal: "NONE",
           chroniclePopup: {
             title: "Заросшая Опушка — Вылазка завершена",
@@ -418,8 +504,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.unlockHatch(token);
-        set({
-          snapshot: res.snapshot,
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);set({
           chroniclePopup: {
             title: "Сырая клеть открыта",
             body: res.result.unlock_text,
@@ -434,7 +520,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.firstCraft(token);
-        set({ snapshot: res.snapshot, activeModal: "NONE" });
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);set({activeModal:"NONE"});
         get().showToast(`Смастерено: ${String(res.result.item_name ?? "Суковатая дубина")}`);
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Ошибка сборки");
@@ -445,8 +532,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.contributeCommunity(token, target);
-        set({
-          snapshot: res.snapshot,
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);set({
           activeModal: "NONE",
           chroniclePopup: {
             title: "Первый вклад в общину",
@@ -469,15 +556,21 @@ export const useGameStore = create<GameStore>((set, get) => {
       const controller=new AbortController();
       const timeout=window.setTimeout(()=>controller.abort(),10_000);
       set({craftingBookStatus:"loading"});
+      let inventoryChanged=false;
       const promise=gameApi.getCraftingBook(token,controller.signal).then(book=>{
         if(bookLoad?.controller!==controller||get().token!==token)return;
+        const current=get().snapshot;
+        if(!current||bookKey(current)!==key){inventoryChanged=true;return;}
         loadedBook={token,key,at:Date.now()};
         set({craftingBook:book,craftingBookStatus:"ready"});
       }).catch(()=>{
         if(bookLoad?.controller===controller && get().token===token)set({craftingBookStatus:"error"});
       }).finally(()=>{
         clearTimeout(timeout);
-        if(bookLoad?.controller===controller)bookLoad=undefined;
+        if(bookLoad?.controller===controller){
+          bookLoad=undefined;
+          if(inventoryChanged&&get().token===token)void get().loadCraftingBook(true);
+        }
       });
       bookLoad={token,controller,promise};
       return promise;
@@ -487,7 +580,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return null;
       try {
         const res = await gameApi.craftItem(token, {...payload,version:get().craftingBook?.inventory_version || ""});
-        set({ snapshot: res.snapshot });
+        if(get().token!==token)return null;
+        publishSnapshot(res.snapshot);
         await get().loadCraftingBook(true);
         get().showToast(res.result.outcome === "SUCCESS"
           ? `Качество Q: ${res.result.quality_breakdown?.total_q ?? "—"}`
@@ -505,7 +599,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.salvageItem(token, itemId, component, get().craftingBook?.inventory_version,confirmValuable);
-        set({ snapshot: res.snapshot });
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);
         get().showToast(res.result.recovered_component ? "Снята деталь: "+res.result.recovered_component.name : "Предмет разобран на утиль и материалы.");
         void get().loadCraftingBook(true);
       } catch (err) {
@@ -518,7 +613,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.transcribeRiddle(token, recipeCode);
-        set({ snapshot: res.snapshot });
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);
         void get().loadCraftingBook(true);
         get().showToast(res.result.message || "Загадка переписана на бересту!");
       } catch (err) {
@@ -530,7 +626,8 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!token) return;
       try {
         const res = await gameApi.toggleEquip(token, itemId, equip);
-        set({ snapshot: res.snapshot });
+        if(get().token!==token)return;
+        publishSnapshot(res.snapshot);
         get().showToast(equip ? "Экипировано." : "Снято в сумку.");
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : "Не удалось сменить снаряжение");

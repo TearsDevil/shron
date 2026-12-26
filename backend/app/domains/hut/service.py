@@ -8,10 +8,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, cast, String
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.config import settings
+from app.core import campaign228
 from app.core.event_bus import OnboardingStepCompleted, event_bus
 from app.core.game_data import GameDataSnapshot, game_data_manager
 from app.models.game import (
@@ -32,7 +33,8 @@ def compute_msk_cycle(now_utc: datetime | None = None) -> tuple[HutPhase, int, s
     now = now_utc or datetime.now(timezone.utc)
     msk_tz = ZoneInfo(settings.tz)
     now_msk = now.astimezone(msk_tz)
-    epoch_date = datetime(2026, 12, 8, 0, 0, 0, tzinfo=msk_tz).date()
+    world = campaign228.configured()
+    epoch_date = world.date if world else datetime(2026, 12, 8, 0, 0, 0, tzinfo=msk_tz).date()
     days_since = (now_msk.date() - epoch_date).days
     phase = HutPhase.DAY if days_since % 2 == 0 else HutPhase.NIGHT
     day_number = max(1, (days_since // 2) + 1)
@@ -61,6 +63,10 @@ def synchronize_hut_phase(hut: Hut) -> bool:
     hut.phase, hut.day_number = phase, day
     hut.peddler_stock = peddler_stock_for_day(day) if phase == HutPhase.DAY else {}
     flags = {**(hut.world_flags or {}), "raid_ready": {}}
+    from app.domains.hut import siege226
+    if siege226.KEY in flags:
+        siege226.ensure(flags, day)
+    flags.pop("raid_magic202",None)
     if phase == HutPhase.NIGHT:
         flags.pop(peddler168.KEY, None)
     hut.world_flags = flags
@@ -125,6 +131,51 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
     return room, in_home, on_road
 
 
+async def repair_old_craft_room229(db: AsyncSession, char: Character) -> bool:
+    """Restore only the known old craft/hatch mirror divergence.
+
+    The native movement record is authoritative. Never infer a room from
+    an absent/invalid record, bypass access, move an active expedition,
+    or modify the narrative revision/position of an already accepted walk.
+    Caller holds the character row lock. No currency/vitals are changed.
+    """
+    import math, time
+    from app.domains.world.navigation_030 import LIVING_IZBA_NAVMESH, DEFAULT_CELLAR_1_NAVMESH
+    from app.domains.world import state223
+    raw=char.narrative or {}
+    arrives=raw.get("arrive_at",0)
+    if (char.onboarding_step<5 or char.status!=CharacterStatus.IDLE
+            or char.room_location!="cellar_1" or type(arrives) not in (int,float)
+            or not math.isfinite(arrives) or arrives>time.time()
+            or not state223.at_home(char)):
+        return False
+    # Exactly the two coordinates written by the former craft and legacy
+    # hatch methods; no general migration of other old saves or projections.
+    if not any(math.isclose(char.pos_x,x,abs_tol=1e-6) and
+               math.isclose(char.pos_y,y,abs_tol=1e-6)
+               for x,y in ((.34,.72),(.45,.65))):
+        return False
+    room,in_home,_=resident_location(char)
+    # Repair only the evidenced Izba/cellar projections; deeper paid or
+    # chapter-gated rooms always require the existing native access path.
+    nav={"izba":LIVING_IZBA_NAVMESH,"cellar_1":DEFAULT_CELLAR_1_NAVMESH}.get(room)
+    pos=raw.get("position")
+    if (not in_home or room!=raw.get("room") or nav is None
+            or not isinstance(pos,(list,tuple)) or len(pos)!=2
+            or not all(type(v) in (float,int) for v in pos)
+            or not nav.is_point_walkable(tuple(pos))):
+        return False
+    if room=="cellar_1" and not await db.scalar(select(HutRoom.is_unlocked).where(
+            HutRoom.hut_id==char.hut_id,HutRoom.room_code=="cellar_1")):
+        return False
+    x,y=pos[0]/540,pos[1]/960
+    if char.room_location==room and math.isclose(char.pos_x,x,abs_tol=1e-6) and math.isclose(char.pos_y,y,abs_tol=1e-6):
+        return False
+    char.room_location=room
+    char.pos_x,char.pos_y=x,y
+    return True
+
+
 @dataclass
 class ResidentEquipment182:
     """Internal query rows: retain the old public slot/code list unchanged."""
@@ -147,6 +198,7 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
             Item.genetics["equipment160"].astext,
             func.jsonb_typeof(Item.genetics["equipment160Meta"]),
             Item.genetics["equipment160Meta"]["rarity"].astext,
+            (Item.genetics["relic209Binding"].astext == cast(Item.id,String)),
         )
         .where(Item.owner_char_id.in_(char_ids), Item.equipped_slot.is_not(None), Item.quantity > 0)
         .order_by(Item.equipped_slot, Item.template_code)
@@ -154,12 +206,12 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
     # A verified empty kit is distinct from an omitted/legacy packet.
     result = {char_id: ResidentEquipment182() for char_id in char_ids}
     for (char_id, slot, template_code, category, quantity, durability, maximum,
-         genetics_type, custom_name, name, variant, variant_meta_type, variant_rarity) in rows:
+         genetics_type, custom_name, name, variant, variant_meta_type, variant_rarity, relic_verified) in rows:
         record = result[char_id]
         record.public.append({"slot": slot, "template_code": template_code})
         record.visual_rows.append(SimpleNamespace(
             equipped_slot=slot, template_code=template_code, category=category,
-            quantity=quantity, durability=durability, max_durability=maximum,
+            quantity=quantity, durability=durability, max_durability=maximum, relic209_verified=relic_verified,
             genetics={"custom_name": custom_name, "name": name, "equipment160": variant,
                       **({"equipment160Meta": {"rarity": variant_rarity}} if variant_meta_type == "object" else {})}
             if genetics_type == "object" else None,
@@ -173,7 +225,9 @@ def serialize_character_public(
     from app.ws.manager import ws_manager
     from app.domains.world import life153
     online_set = set(str(x) for x in online_ids)
-    gender_val = char.gender.value if isinstance(char.gender, CharacterGender) else str(char.gender)
+    from app.domains.world import curse202
+    look=curse202.appearance(char)
+    gender_val = look["gender"]
     room, in_home, on_road = resident_location(char)
     x, y = char.pos_x, char.pos_y
     if room == "izba":
@@ -211,6 +265,8 @@ def serialize_character_public(
     visual182 = None
     if isinstance(equipment, ResidentEquipment182):
         public_equipment = equipment.public
+        if curse202.no_weapon(char):
+            public_equipment=[row for row in equipment.public if not any(v.equipped_slot==row["slot"] and getattr(v.category,"value",v.category)=="WEAPON" for v in equipment.visual_rows)]
         if online and in_home and not spirit:
             from app.domains.world.visual182 import world_kit182
             visual182 = world_kit182(char, equipment.visual_rows, public=True)
@@ -221,6 +277,7 @@ def serialize_character_public(
         "name": char.name,
         "gender": gender_val,
         "avatar_variant": char.avatar_variant,
+        **({"appearance_cursed":True} if look["changed"] else {}),
         "appearance": appearance,
         "equipment": public_equipment,
         **({"visual182": visual182} if visual182 is not None else {}),
@@ -253,8 +310,15 @@ async def publish_resident(db: AsyncSession, char: Character) -> None:
     if not any(peer_id != str(char.id) for peer_id in online_ids):
         return
     equipment = await equipped_resident_items(db, [char.id])
+    public=serialize_character_public(char, online_ids, equipment.get(char.id))
+    from app.domains.hut import siege226
+    flags=await db.scalar(select(Hut.world_flags).where(Hut.id==char.hut_id))
+    if siege226.enabled() or siege226.KEY in (flags or {}):
+        book=(flags or {}).get(siege226.KEY,{})
+        _, day, _=compute_msk_cycle()
+        public["night_duty"]=book.get("members",{}).get(str(char.id),{}).get("role","SLEEP") if book.get("day")==day else "SLEEP"
     await ws_manager.broadcast_hut(
-        char.hut_id, "PLAYER_UPDATED", serialize_character_public(char, online_ids, equipment.get(char.id)),
+        char.hut_id, "PLAYER_UPDATED", public,
         exclude_char_id=char.id,
     )
     from app.domains.world import map_presence154
@@ -263,15 +327,25 @@ async def publish_resident(db: AsyncSession, char: Character) -> None:
 
 def serialize_character_private(char: Character, online_ids: set[str] | list[str]) -> dict[str, Any]:
     from app.domains.crafting import professions132
-    from app.domains.world import life153
+    from app.domains.world import life153, fate201, curse202
 
     from app.domains.combat.appearance_120 import appearance_view211a, legacy_reselection211a
     base = serialize_character_public(char, online_ids)
     items = list(char.items or [])
+    from app.domains.world import tale_discovery215
     base.update(
         {
             "appearance": appearance_view211a(char, private=True),
             "legacyAppearance211a": legacy_reselection211a(char),
+            "fate201_enabled": fate201.accessible(char),
+            "fate209_enabled": fate201.ferry_enabled(),
+            "fate212_enabled": fate201.felix_enabled(),
+            "fate201_tale_active": fate201.away(char.narrative),
+            "fate201_tale_saved": fate201.saved_tale(char.narrative),
+            **({"fate215_discovery": True,
+                "fate215_known": len(tale_discovery215.known_ids(char.narrative))}
+               if tale_discovery215.enabled() else {}),
+            **({"weapon_disabled":True} if curse202.no_weapon(char) else {}),
             "skills": dict(char.skills or {}),
             "professions132": professions132.progress(char),
             "sparks153": life153.public(char.narrative),
@@ -308,10 +382,13 @@ async def _add_item_stack(
                 select(Item)
                 .where(
                     Item.owner_char_id == char.id,
+                    Item.hut_id == char.hut_id,
                     Item.template_code == template_code,
                     Item.category == ItemCategory.RESOURCE,
                 )
-                .with_for_update()
+                # Custody can cause two separate, valid stacks after a return:
+                # merge a subsequent award into one deterministic available row.
+                .order_by(Item.id).limit(1).with_for_update()
             )
         ).scalar_one_or_none()
         if existing is not None:
@@ -374,7 +451,9 @@ async def _allocate_hut_with_lock(db: AsyncSession, max_players: int) -> Hut:
     return new_hut
 def new_player_character(user_id, hut_id, first_name, snapshot):
     """Single native constructor shared by onboarding and owner-only test reset."""
+    from app.domains.world import progression222
     return Character(
+        **({"narrative": cohort} if (cohort := progression222.new_narrative()) else {}),
         user_id=user_id,
         hut_id=hut_id,
         name=(first_name or "Выживший")[:64],
@@ -401,7 +480,7 @@ def new_player_character(user_id, hut_id, first_name, snapshot):
         traits={"DARING": 0, "FOLKSY": 0, "CAUTIOUS": 0, "SEER": 0},
         unlocked_recipes=[],
         onboarding_step=0,
-        biography_log=[{"ts": datetime.now(timezone.utc).isoformat(), "text": "Вошёл в остывшую избу старосты."}],
+        biography_log=[{"ts": datetime.now(timezone.utc).isoformat(), "text": "Вход в остывшую избу старосты."}],
     )
 
 class HutService:
@@ -448,42 +527,50 @@ class HutService:
         user_id: uuid.UUID,
         online_ids: set[str] | list[str],
     ) -> dict[str, Any]:
+        # A clean authenticated snapshot reads the character AND its own bag
+        # under the writer lock; no stale half of a concurrent accepted action.
+        from app.domains.world import state223
         clean_for_conversion = not (db.new or db.dirty or db.deleted)
-        char = (
-            await db.execute(
-                select(Character)
-                .where(Character.user_id == user_id)
-                .options(selectinload(Character.items))
-                .execution_options(populate_existing=True)
-            )
-        ).scalar_one_or_none()
+        query = (select(Character).where(Character.user_id == user_id)
+                 .options(selectinload(Character.items)).execution_options(populate_existing=True))
+        char = (await db.execute(query.with_for_update() if clean_for_conversion else query)).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         # Small, targeted lazy conversion of old chapter gear. Only characters
         # actually carrying obsolete rows take the write lock; no global scan and
         # no rewrite of active excursions or other equipment.
         from app.domains.crafting import ridge_gear163
+        converted = False
         if clean_for_conversion and ridge_gear163.can_convert(char) and any(ridge_gear163.needs_home_conversion(i) for i in char.items):
-            locked = await db.scalar(select(Character).where(Character.id == char.id)
-                .options(selectinload(Character.items)).execution_options(populate_existing=True).with_for_update())
-            if locked is not None:
-                char = locked
-                if ridge_gear163.can_convert(char) and ridge_gear163.convert_at_home(char.items):
-                    await db.commit()
+            converted = ridge_gear163.convert_at_home(char.items)
         hut = (await db.execute(select(Hut).where(Hut.id == char.hut_id))).scalar_one()
+        changed_rest = await state223.settle_home(db, char, house=hut) if clean_for_conversion else False
+        if clean_for_conversion:
+            from app.domains.world import first_evening224
+            changed_rest=await first_evening224.settle_home(db,char) or changed_rest
+        if converted or changed_rest:
+            await db.flush()
+        sampled_at = state223.server_time()
         server_phase, server_day, countdown = compute_msk_cycle()
         import time as clock
         from app.domains.hut.hearth import public
         from app.domains.hut.stores import allowance, bulk_deposit_totals
         from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
-        from app.domains.hut import needs170
+        from app.domains.hut import needs170, siege226
         from app.domains.world import floor172, floor174, floor176, floor194, ore174
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
         equipped = await equipped_resident_items(db, [resident.id for resident in residents])
         snapshot = game_data_manager.current
         narrative = snapshot.onboarding.steps.step_0_intro.narrative
-        return {
+        public_residents = [serialize_character_public(c, online_ids, equipped.get(c.id)) for c in residents]
+        if siege226.enabled() or siege226.marked(hut):
+            book=(hut.world_flags or {}).get(siege226.KEY,{})
+            choices=book.get("members",{}) if book.get("day")==server_day else {}
+            for row in public_residents:
+                row["night_duty"]=choices.get(row["id"],{}).get("role","SLEEP")
+        result = {
+            "serverTime": sampled_at,
             "hut": {
                 "id": str(hut.id),
                 "name": hut.name,
@@ -505,14 +592,15 @@ class HutService:
                 "peddler_stock": public_stock(merged_stock(hut), char) if (
                     server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
                 ) else {},
-                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY, needs170.KEY)},
+                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY, needs170.KEY,"raid_magic202","raid_last202","raid_ops202",siege226.KEY)},
                 "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
                 "bulk_deposit_materials": bulk_deposit_totals(i for i in char.items if i.hut_id == char.hut_id) if (
                     char.onboarding_step >= 5 and resident_location(char)[1]
                 ) else {},
-                "hearth": public(hut.world_flags or {}, int(clock.time())),
+                "hearth": public(hut.world_flags or {}, int(clock.time()), hut.shared_storage or {}),
                 "max_players": snapshot.balance.hut.max_players,
                 "needs170": needs170.indicator(hut),
+                "night226": await siege226.public(db,hut,char,server_phase,server_day),
             },
             "rooms": [
                 {
@@ -524,10 +612,15 @@ class HutService:
                 }
                 for r in rooms
             ],
-            "residents": [serialize_character_public(c, online_ids, equipped.get(c.id)) for c in residents],
+            "residents": public_residents,
             "me": serialize_character_private(char, online_ids),
             "onboarding_narrative": narrative,
         }
+        if converted or changed_rest:
+            # Only this clean authenticated snapshot's normal elapsed recovery
+            # and pre-existing equipment conversion can be persisted here.
+            await db.commit()
+        return result
     @staticmethod
     async def stoke_stove(
         db: AsyncSession,
@@ -541,6 +634,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import first_evening224
+        first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
@@ -560,7 +655,8 @@ class HutService:
         traits[cfg.trait] = traits.get(cfg.trait, 0) + cfg.trait_delta
         char.traits = traits
         char.has_chill = False
-        char.stamina = min(char.max_stamina, char.stamina + 20)
+        from app.domains.world import curse202
+        char.stamina = min(char.max_stamina, char.stamina + curse202.recover(char,20))
         if char.onboarding_step == 0:
             char.onboarding_step = 1
         char.biography_log = [
@@ -591,6 +687,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import first_evening224
+        first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
@@ -615,6 +713,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import first_evening224
+        first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
@@ -646,7 +746,7 @@ class HutService:
         incident_text = "У перевёрнутой телеги мелькнула Шишига — вы успели подобрать ключ старосты и связку хвороста."
         char.biography_log = [
             *(char.biography_log or []),
-            {"ts": now.isoformat(), "text": "Вернулся с Заросшей Опушки с ключом старосты и берестой."},
+            {"ts": now.isoformat(), "text": "Возвращение с Заросшей Опушки с ключом старосты и берестой."},
         ]
         await db.commit()
         await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=2))
@@ -672,6 +772,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import first_evening224
+        first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
@@ -691,11 +793,15 @@ class HutService:
             raise HTTPException(403, "Сначала вернитесь с разведки")
         if char.onboarding_step == 2:
             char.onboarding_step = 3
-        char.room_location = "cellar_1"
-        char.pos_x = 0.45
-        char.pos_y = 0.65
-        await db.commit()
-        await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=3))
+            from app.domains.world import xp203
+            await xp203.award(db,char,"room","cellar_1")
+            # Only the actual old onboarding step enters the cellar. Repeated
+            # calls are receipts, not an unrestricted resident teleport.
+            char.room_location = "cellar_1"
+            char.pos_x = 0.45
+            char.pos_y = 0.65
+            await db.commit()
+            await event_bus.publish(OnboardingStepCompleted(hut_id=char.hut_id, char_id=char.id, step=3))
         return {"unlock_text": "Ржавый засов поддался — впереди Сырая клеть и старый верстак."}
     @staticmethod
     async def contribute_community(db: AsyncSession, user_id: uuid.UUID, target: str) -> dict[str, Any]:
@@ -713,6 +819,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
+        from app.domains.world import first_evening224
+        first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
             raise HTTPException(409,"Сначала вернись из расследования на старой гати")
@@ -743,14 +851,18 @@ class HutService:
                 prog = dict(butchery.unlock_progress or {})
                 prog["rusty_nails"] = int(prog.get("rusty_nails", 0)) + 1
                 butchery.unlock_progress = prog
-                if prog["rusty_nails"] >= 2:
+                if prog["rusty_nails"] >= 2 and not butchery.is_unlocked:
                     butchery.is_unlocked = True
+                    from app.domains.world import xp203
+                    await xp203.award(db,char,"room","butchery_2")
             msg = "Гвозди вложены в расчистку Мясницкого погреба."
         else:
             hut.door_hp = min(hut.door_max_hp, hut.door_hp + 15)
             msg = "Дубовая дверь избы укреплена (+15 прочности)."
         if char.onboarding_step < 5:
             char.onboarding_step = 5
+            from app.domains.world import xp203
+            await xp203.award(db,char,"chapter","hearth")
             from app.domains.world import chronicle158
             await chronicle158.record(db, "arrival", [char], f"arrival:{char.id}")
         char.biography_log = [

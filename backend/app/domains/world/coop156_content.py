@@ -6,6 +6,8 @@ A missing transition is never repaired with an inferred or default outcome.
 from __future__ import annotations
 
 from collections import defaultdict
+from copy import deepcopy
+from hashlib import sha256
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -298,3 +300,47 @@ def catalogue():
     from app.core.config import settings
 
     return _load_catalogue(settings.game_data_dir)
+
+
+def fingerprint(story):
+    return sha256(json.dumps(story, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+@lru_cache(maxsize=4)
+def _legacy_results_0847(root):
+    """Archived result text only, pinned to exact known old and new hashes.
+
+    Keep the original narrative for in-flight and finished 0.8.47 sessions.
+    A future rules/choice change does not weaken the existing version guard:
+    this compatibility record is usable only for the exact approved current
+    fingerprint and an independently verified legacy fingerprint.
+    """
+    target = Path(root) / "coop156" / "compat_0847_results.json"
+    if not target.is_file():
+        return {}
+    payload = json.loads(target.read_text(encoding="utf-8"))
+    require(payload.get("schema") == 1, "coop156 compatibility schema")
+    current = _load_catalogue(root)
+    result = {}
+    for code, row in payload["stories"].items():
+        story = current.get(code)
+        # Do not apply an old result patch to a changed future graph.
+        if not story or fingerprint(story) != row["current"]:
+            continue
+        restored = deepcopy(story)
+        for ending, pair in row["results"].items():
+            require(ending in restored["endings"] and "results" in restored["endings"][ending],
+                    "coop156 legacy ending")
+            require(isinstance(pair, list) and len(pair) == 2, "coop156 legacy results")
+            for line in pair:
+                literal(line, "coop156 legacy personal result", limit=360)
+            restored["endings"][ending]["results"] = pair
+        require(fingerprint(restored) == row["legacy"], "coop156 compatibility fingerprint mismatch")
+        result[(code, row["legacy"])] = (row["current"], restored)
+    return result
+
+
+def pinned_story_0847(story, version):
+    from app.core.config import settings
+    old = _legacy_results_0847(settings.game_data_dir).get((story["id"], version))
+    return old[1] if old and old[0] == fingerprint(story) else None

@@ -65,6 +65,13 @@ def choices(raw,e):
 quest_items={k for e in scenes.values() for c in e["choices"] for o in c["outcomes"] for k in o.get("grant_items",[])}
 
 
+def scene_description(raw,event):
+    if event["id"]=="EVT_045_R1E_CHN09_S1":
+        companion="Ходок Еремей" if journal(raw).get("complete",{}).get("CHN_045_01_SAVED_RETURN")=="END_045_01_ALLY" else "Межевой переписчик Тимофей, укрывшийся здесь от грозы"
+        return event["description"].split(" В тени сеней стоит",1)[0]+" В тени сеней стоит "+companion+"."
+    return event["description"]
+
+
 def apply(raw,e,c,outcome):
     chain,stage=source[e["id"]]
     index,start=cursor(raw,chain)
@@ -75,6 +82,9 @@ def apply(raw,e,c,outcome):
     complete=state.setdefault("complete",{})
     if cid in complete:
         raise HTTPException(409,"Эта история уже завершена")
+    if cid=="CHN_045_09_ALLY_BETRAYAL" and index==0:
+        state.setdefault("actors227",{}).setdefault(cid,
+            "eremey" if complete.get("CHN_045_01_SAVED_RETURN")=="END_045_01_ALLY" else "timofey")
     flags=set(raw.get("road_flags",[]))
     flags.update(outcome.get("set_flags",[]))
     held=set(state.get("items",[]))
@@ -110,8 +120,13 @@ def apply(raw,e,c,outcome):
 
 def bonus(raw,region,kind):
     # The strongest positive and negative effects offset one another.
-    values=[m["amount"] for m in journal(raw).get("effects",{}).values()
-            if m["kind"]==kind and m["scope"] in ("all_regions",region)
+    state=journal(raw)
+    personal_exile=(state.get("actors227",{}).get("CHN_045_09_ALLY_BETRAYAL")=="eremey"
+          and state.get("complete",{}).get("CHN_045_09_ALLY_BETRAYAL") in
+          {"END_045_09_SEVERED_TIES","END_045_09_BITTER_TRUCE"})
+    values=[m["amount"] for key,m in state.get("effects",{}).items()
+            if not (personal_exile and key.startswith("END_045_01_ALLY:"))
+            and m["kind"]==kind and m["scope"] in ("all_regions",region)
             and (m["until"] is None or raw.get("road_turn",0)<m["until"])]
     cap=.07 if kind=="ambush" else .2
     return max(-cap,min(cap,min([0,*values])+max([0,*values])))

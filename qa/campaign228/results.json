@@ -1,0 +1,52 @@
+{
+  "postgres_version": "170012",
+  "native": {
+    "concurrent_auth": 12,
+    "accounts": 4,
+    "characters": 4,
+    "fresh_huts": 1,
+    "old_client_426": true,
+    "precutover_telegram_401": true,
+    "legacy_token_shared_key_401": true,
+    "legacy_ws_rejected": 2,
+    "native_ws_pong": true,
+    "old_reset_routes_404": true,
+    "intro_and_creation_native": true,
+    "native_craft_and_equip_duplicate_once": true,
+    "duplicate_command_same_revision": true,
+    "repeat_prepare_activate_no_reset": true
+  },
+  "old_archive": {
+    "public_tables": 18,
+    "all_nonempty": true,
+    "sequences": 2,
+    "exact": true,
+    "sha256": "ded61b587bc4b36fa66421ba1ef277d09cbb90a84eaf801a8887d3a98bd9b114",
+    "old_unchanged": true
+  },
+  "new_archive": {
+    "public_tables": 22,
+    "private_marker_tables": 1,
+    "sequences": 2,
+    "exact": true,
+    "sha256": "2d8ed93dcb94f437a2aff233c6910189f438ffb8a7e82c5c5e10680a829cb6cb",
+    "active_progress_preserved_on_restart": true
+  },
+  "fences": {
+    "old_connection_terminated": true,
+    "old_role_connect_denied": true,
+    "new_role_archive_connect_denied": true,
+    "prepared_dml_denied": true,
+    "unstamped_dml_denied": true,
+    "bad_stamp_denied": true,
+    "marker_write_denied": true,
+    "trigger_disable_denied": true,
+    "archived_stamped_job_denied": true,
+    "reactivation_denied": true,
+    "active_scheduler_pass": true,
+    "wrong_epoch_and_archived_scheduler_blocked": true,
+    "inflight_transaction_drained_before_archive": true,
+    "already_open_ws_closed_4401": true,
+    "archive_health_ready_503": true
+  }
+}

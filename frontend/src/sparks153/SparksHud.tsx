@@ -1,3 +1,4 @@
+import {atmosphere227Art,atmosphere227Enabled} from "../game/atmosphere227Model";
 import {useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {request} from "../api/client";
@@ -9,14 +10,19 @@ import {Goods} from "../ui/Artwork";
 import {GameButton,GameWindow} from "../ui/GameUi096";
 import {ready153,rituals153,sparkCount153,timeLeft153,type SparkAction153,type SparksState153} from "./model";
 import {art045} from "./art045";
-import {publishSparks153} from "./projection";
 import "./sparks153.css";
 
 const sparkArt="/assets/0.3.0/effects/fire_0.png";
 
-export function SparksHud({cabin=false}:{cabin?:boolean}){
+export function SparksHud({cabin=false,explain=false}:{cabin?:boolean;explain?:boolean}){
   const state=useGameStore(s=>s.snapshot?.me.sparks153);
   const [open,show]=useState(false);
+  useEffect(()=>{
+    if(!open)return;
+    document.documentElement.setAttribute("data-sparks227-overlay","");
+    window.dispatchEvent(new Event("sparks227-visibility"));
+    return ()=>{document.documentElement.removeAttribute("data-sparks227-overlay");window.dispatchEvent(new Event("sparks227-visibility"))};
+  },[open]);
   const foreground=useForeground136();
   const attemptedDue=useRef<string>();
   // The backend owns restoration. Refresh only at a server deadline, not
@@ -35,7 +41,7 @@ export function SparksHud({cabin=false}:{cabin?:boolean}){
       try{
         const snapshot=await request<HutSnapshot>("/hut/snapshot",game.token!,undefined,controller.signal);
         if(!controller.signal.aborted&&useGameStore.getState().snapshot?.me.id===snapshot.me.id)
-          publishSparks153(snapshot.me.sparks153);
+          useGameStore.getState().publishSnapshot223(snapshot);
       }catch{/* Explicit refresh and the regular reconnect remain available. */}
       finally{window.clearTimeout(timeout);}
     },Math.max(0,(due-state.now+1)*1000));
@@ -56,6 +62,7 @@ export function SparksHud({cabin=false}:{cabin?:boolean}){
       <span className="sparks153-icons" aria-hidden="true">
         {[0,1,2,3,4].map(i=><img key={i} alt="" data-lit={i<count} src={art045(i<count?"spark-lit":"spark-empty")??contentAsset147(sparkArt)} data-art045={!!art045(i<count?"spark-lit":"spark-empty")||undefined} width={20} height={20}/>)}
       </span>
+      <span className="sparks220-count">{explain&&<span>Искры жизни</span>} {count}/5</span>
       {count<=1&&<span className="sparks153-warning">{state.spirit?"Навь":"Последняя"}</span>}
     </button>
     {open&&<SparkDetails state={state} cabin={cabin} close={()=>show(false)}/>}
@@ -93,8 +100,7 @@ function SparkDetails({state,cabin,close}:{state:SparksState153;cabin:boolean;cl
       const answer=await request<{snapshot:HutSnapshot;applied?:boolean}>("/sparks153/action",game.token,{action,revision:state.commandRev??0},controller.signal);
       const current=useGameStore.getState().snapshot;
       if(current?.me.id!==id)return;
-      if(current===game.snapshot)useGameStore.setState({snapshot:answer.snapshot});
-      else {publishSparks153(answer.snapshot.me.sparks153);window.dispatchEvent(new Event("workshop-sync"));}
+      if(!useGameStore.getState().publishSnapshot223(answer.snapshot))window.dispatchEvent(new Event("workshop-sync"));
       if(!answer.applied){
         const reason=(answer as {reason?:string}).reason;
         if(reason==="too_early")setError("Время возвращения ещё не пришло.");
@@ -121,8 +127,7 @@ function SparkDetails({state,cabin,close}:{state:SparksState153;cabin:boolean;cl
       const snapshot=await request<HutSnapshot>("/hut/snapshot",game.token,undefined,controller.signal);
       const current=useGameStore.getState().snapshot;
       if(current?.me.id===id){
-        if(current===game.snapshot)useGameStore.setState({snapshot});
-        else publishSparks153(snapshot.me.sparks153);
+        useGameStore.getState().publishSnapshot223(snapshot);
       }
     }catch{setError("Не удалось сверить состояние. Проверьте связь.");}
     finally{window.clearTimeout(timeout);if(flight.current===controller){flight.current=undefined;gate.current=false;}}
@@ -132,6 +137,7 @@ function SparkDetails({state,cabin,close}:{state:SparksState153;cabin:boolean;cl
     <GameWindow label="Пять искр" className="sparks153-details" data-sparks153-dialog onClose={close} canClose={!pending}>{dismiss=><>
       <GameButton className="wax-close" aria-label="Закрыть" onClick={dismiss} disabled={!!pending}>✕</GameButton>
       <h2>Пять искр <small>{count} / 5</small></h2>
+      {atmosphere227Enabled&&<img className="sparks227-carving" src={contentAsset147(atmosphere227Art("five_sparks_ritual"))} alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>}
       {state.spirit?<><p>Ты в Нави. Возвращение через {state.returnHours??24} ч после гибели. Помощь очагу сокращает ожидание до {state.minimumReturnHours??12} ч.</p>
         {!cabin&&<p>Для возвращения поднимись в общий сруб к очагу.</p>}
         <p><b>Возвращение:</b> {state.returnAt===null?"ожидает подтверждения":timeLeft153(state.returnAt,now)}</p>
@@ -141,7 +147,7 @@ function SparkDetails({state,cabin,close}:{state:SparksState153;cabin:boolean;cl
           <GameButton data-sparks153-action="resurrect" tone="primary" disabled={!returned||!!pending} onClick={()=>void act("resurrect")}>Вернуться у очага</GameButton>
         </div>}
       </>:<>
-        <p>Искры — запас жизней, отдельно от здоровья и сил. Одна возвращается каждые {state.naturalRegenHours??48} ч, до {state.naturalRegenCap??3} искр.</p>
+        <p>Искры — запас жизней, отдельно от здоровья и сил. Поражение может оставить рану, а смерть гасит одну искру. Одна возвращается каждые {state.naturalRegenHours??48} ч, до {state.naturalRegenCap??3} искр.</p>
         {count>=(state.naturalRegenCap??3)&&count<5&&<p>Четвёртая и пятая искры возвращаются обрядами у очага, не ожиданием.</p>}
         {count===5&&<p>Все искры горят.</p>}
         {!cabin&&count<5&&<p>Обряды доступны в общем срубе у очага.</p>}

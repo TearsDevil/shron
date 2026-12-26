@@ -247,7 +247,8 @@ async def use_supply(body: UseRequest, user_id: uuid.UUID = Depends(get_current_
     elif item.template_code == "antivenom" and raw.get("poison"):
         raw.pop("poison")
     elif item.template_code in ("trail_ration", "dried_catch"):
-        char.stamina = min(char.max_stamina, char.stamina + round(stats(item)["energy"]))
+        from app.domains.world import curse202
+        char.stamina = min(char.max_stamina, char.stamina + curse202.recover(char,round(stats(item)["energy"])))
     if old == (char.hp, char.stamina, raw.get("poison"), raw.get("fever")):
         raise HTTPException(409, "Сейчас это не поможет")
     raw["revision"] = raw.get("revision", 0) + 1

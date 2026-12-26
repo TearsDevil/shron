@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import parse_qsl
 from fastapi import Depends, Header, HTTPException, status
 from app.core.config import settings
+from app.core import campaign228
 from app.core.database import get_db
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +23,7 @@ def issue_session_token(user_id: uuid.UUID, tg_id: int, *, telegram_verified: bo
         "sub": str(user_id),
         "tg": tg_id,
         "exp": int(time.time()) + TOKEN_TTL_SECONDS,
+        **campaign228.claims_for(user_id),
     }
     if owner_reset_generation:
         body["ownerReset211a"] = owner_reset_generation
@@ -42,9 +44,16 @@ def decode_session_token(token: str) -> dict[str, Any]:
     expected_sig = _sign_payload(raw)
     if not hmac.compare_digest(expected_sig, provided_sig):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Неверная подпись токена сессии")
-    data = json.loads(raw.decode("utf-8"))
-    if int(data.get("exp", 0)) < int(time.time()):
+    try:
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data,dict):
+            raise ValueError()
+        expires=int(data.get("exp",0))
+    except (TypeError,ValueError,UnicodeDecodeError) as exc:
+        raise HTTPException(401,"Некорректная сессия") from exc
+    if expires < int(time.time()):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Срок действия сессии истёк")
+    campaign228.validate_claims(data)
     return data
 def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
     """
@@ -61,7 +70,8 @@ def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
     if not received_hash:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует hash")
     try:
-        age = int(time.time()) - int(pairs.get("auth_date", ""))
+        auth_date=int(pairs.get("auth_date", ""))
+        age = int(time.time()) - auth_date
     except ValueError as exc:
         raise HTTPException(401, "Некорректный auth_date") from exc
     if not -60 <= age <= settings.init_data_ttl_seconds:
@@ -71,6 +81,7 @@ def verify_telegram_init_data(init_data: str, bot_token: str) -> dict[str, Any]:
     computed_hash = hmac.new(secret_key, data_check_string.encode("utf-8"), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(computed_hash, received_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Недействительная подпись Telegram initData")
+    campaign228.validate_init_date(auth_date)
     raw_user = pairs.get("user")
     if not raw_user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="В initData отсутствует блок user")
@@ -143,6 +154,7 @@ async def owner_reset_generation(db, user_id, tg_id, *, lock=True):
 
 
 async def validate_owner_session(db, claims, *, lock=True):
+    campaign228.validate_claims(claims)
     uid=session_user(claims)
     generation=await owner_reset_generation(db,uid,claims.get("tg"),lock=lock)
     if generation is not None and claims.get("ownerReset211a") != generation:

@@ -17,11 +17,12 @@ import {WorldBadge130} from "../world130/WorldBadge130";
 import type {HuntRegion} from "../hunt087/api";
 import { createPortal } from "react-dom";
 import { useWorldCamera } from "./world079Camera";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useId, type CSSProperties } from "react";
 import { Goods } from "./Artwork";
 import {MapMaterialCard163} from "./MapMaterialCard163";
 import {JourneyMapNotes163} from "./JourneyMapNotes163";
 import {knownJourneyStops163,observedLinks163,type JourneyMap163} from "./journeyMap163";
+import {visibleMapStops220,visibleMapLinks220} from "./worldDiscovery220";
 import { world093Routes, world093Trails, world093StoryArt, world093BossArt } from "./world093Catalog";
 import { request } from "../api/client";
 import type { Mire } from "../mire063/api";
@@ -39,7 +40,7 @@ const points=[
 ] as const;
 type Entry={open:boolean; reopen?:boolean; action:()=>void};
 export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string};
-export type MapDestination={id:string;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
+export type MapDestination={id:string;discovered?:boolean;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;storyAction?:MapAction;alternatives?:MapAction[]};
 type Props={journey?:JourneyMap163;prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
@@ -70,6 +71,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
  const [loadedLandmarks,setLoadedLandmarks]=useState(new Set<string>());
  const profileEquipment=useGameStore(state=>visible&&profileId?
    (state.liveResidents??state.snapshot?.residents)?.find(p=>p.id===profileId)?.equipment:undefined);
+ const veilId=useId().replace(/:/g,"")+"-known220";
  const map=useWorldCamera(visible),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const busyRef=useRef(busy),visibleRef=useRef(visible),rendererState=useRef(()=>{});
@@ -112,7 +114,6 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
   }).catch(()=>{});}
   return()=>abort.abort();
  },[visible,active,token,mire.open,ridge.open,browseRegion]);
- admission.current={mire:mire.open&&(!journey||knownJourneyStops163(journey).includes("swamp_gate")),ridge:ridge.open&&(!journey||knownJourneyStops163(journey).includes("belltower"))};
  // The ground, destinations and route controls are independently useful.
  // Don't let decorative module parse, Canvas init or optional decodes take
  // the first interaction frame, including when the existing map is parked.
@@ -172,20 +173,20 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
  useEffect(()=>{setDetails(false);setMaterial(undefined);},[activeId]);
  const fixed:MapDestination[]=points.map((p,i)=>{
   const entry=i===1?mire:ridge,huntKey=i===2?"ridge":"mire";
+  const admitted=i===0||!!entry.open||!!entry.reopen||!!hunt?.[huntKey];
   const state=status[i], title=p.title, known=entry.open?state?.knownEnemy:undefined;
   const art=i===0?world093StoryArt.home:i===1?world093StoryArt.mire:world093StoryArt.ridge;
-  return {id:p.art,title,point:{x:p.x,y:p.y}, image:i===0?art.cardArt:known?(i===1?world093BossArt.mire.cardArt:world093BossArt.ridge.cardArt):privateAssets?art.cardArt:undefined, enemy:i>0?known:undefined,
+  return {id:p.art,discovered:admitted,title,point:{x:p.x,y:p.y}, image:i===0?art.cardArt:known?(i===1?world093BossArt.mire.cardArt:world093BossArt.ridge.cardArt):privateAssets?art.cardArt:undefined, enemy:i>0?known:undefined,
    goal:i>0&&!!entry.reopen, side:false,
    intro:i===0?"Здесь можно отдохнуть и подготовиться к походу.":entry.open?(state?.goal??(entry.reopen?"Продолжи начатый путь.":"Сверь цель и припасы перед дорогой.")):undefined,
-   locked:i===0||entry.open?undefined:i===2?"Заверши болотное расследование и сдай отчёт.":"Поговори с Бориславом и продолжи расследование.",
+   locked:admitted?undefined:i===2?"Заверши болотное расследование и сдай отчёт.":"Поговори с Бориславом и продолжи расследование.",
    details:state?.label?[state.label]:undefined,
    primary:i===0?{label:"К очагу",action:home}:entry.open?{label:entry.reopen?"Продолжить поход":"Открыть поход",action:entry.action}:undefined,
    alternatives:i>0&&hunt?.[huntKey]?[{id:"hunt:"+huntKey,label:"Выйти на охоту",action:hunt[huntKey]!}]:[],
   };
  });
  const knownIds=readOnly&&journey?new Set(knownJourneyStops163(journey)):undefined;
- const stops=[...(firstRoute?fixed.slice(0,1):fixed).map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))]
-  .filter(stop=>!knownIds||knownIds.has(stop.id))
+ const stops=visibleMapStops220([...(firstRoute?fixed.slice(0,1):fixed).map(p=>({...p,...destinations.find(d=>d.id===p.id),point:destinations.find(d=>d.id===p.id)?.point??p.point})),...destinations.filter(d=>!fixed.some(p=>p.id===d.id))],knownIds)
   .map(stop=>{
    const marked=stop.id===storyGoal?{...stop,goal:true}:stop;
    if(readOnly){
@@ -197,10 +198,15 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    return browseRegion?{...marked,primary:undefined,storyAction:undefined,alternatives:[],...(stop.id===browseRegion?{locked:undefined}:{})}:marked;
   });
 
+ const knownLandmarks=stops.filter(s=>points.some(p=>p.art===s.id)).map(s=>s.id).join(",");
+ admission.current={mire:stops.some(s=>s.id==="swamp_gate"),ridge:stops.some(s=>s.id==="belltower")};
+ useEffect(()=>{if(visible){rendererState.current();renderFrame.current();}},[knownLandmarks,visible]);
+ useEffect(()=>{if(visible&&activeId&&!stops.some(s=>s.id===activeId))setSelection(undefined);},[visible,activeId,stops.map(s=>s.id).join(",")]);
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
+ const links=visibleMapLinks220(located,readOnly&&journey?observedLinks163(journey):undefined);
  const objects:Record<string,NonNullable<ReturnType<typeof landmarkBox>>>={};
  if(visible&&world102Enabled){
-  const fixedArt=points.filter((_,i)=>i===0||(i===1?mire.open:ridge.open)).map(p=>{
+  const fixedArt=points.filter(p=>stops.some(s=>s.id===p.art)).map(p=>{
    const w=p.w*map.view.scale;
    return {x:map.view.x+p.x*W*map.view.scale-w/2,y:map.view.y+p.y*H*map.view.scale-w*p.anchor,w,h:w};
   });
@@ -259,16 +265,31 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
     fetchPriority="high" onLoad={markBaseReady} onError={()=>allowRenderer(true)}
     style={{opacity:baseReady?1:0,transform:`translate3d(${map.view.x}px,${map.view.y}px,0) scale(${map.view.scale})`}}/>}
    <div ref={mount} className="world079__canvas" aria-hidden="true"/>
+   <svg className="world220__veil" aria-hidden="true" width={W} height={H} viewBox={`0 0 ${W} ${H}`}
+    style={{transform:`translate3d(${map.view.x}px,${map.view.y}px,0) scale(${map.view.scale})`}}>
+    <defs>
+     <linearGradient id={veilId+"-tone"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#162321"/><stop offset="1" stopColor="#101b1a"/></linearGradient>
+     <radialGradient id={veilId+"-clear"}>
+      <stop offset="0" stopColor="black"/><stop offset=".69" stopColor="black"/>
+      <stop offset=".84" stopColor="black" stopOpacity=".6"/><stop offset="1" stopColor="black" stopOpacity="0"/>
+     </radialGradient>
+     <mask id={veilId} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} style={{maskType:"luminance"}}>
+      <rect width={W} height={H} fill="white"/>
+      {/* Black clears fog; transparency at the edge blends into unknown terrain.
+          Static vector gradient, no blur filter, ticker or added bitmap. */}
+      {[{w:125,a:.22},{w:102,a:.40},{w:80,a:1}].map(layer=><g key={layer.w} fill="none" stroke="black" opacity={layer.a} strokeLinecap="round">
+       {links.map(({from,to})=><path key={from.id+":"+to.id} d={`M ${from.point.x*W} ${from.point.y*H-22} L ${to.point.x*W} ${to.point.y*H-22}`} strokeWidth={layer.w}/>)}
+      </g>)}
+      {located.map(p=><ellipse key={p.id} cx={p.point.x*W} cy={p.point.y*H-28} rx={159} ry={175} fill={`url(#${veilId}-clear)`}/>)}
+     </mask>
+    </defs>
+    <rect width={W} height={H} fill={`url(#${veilId}-tone)`} mask={`url(#${veilId})`}/>
+   </svg>
    <svg className="world093__routes" aria-hidden="true" width={map.view.width} height={map.view.height}>
-    {readOnly&&journey?observedLinks163(journey).map(link=>{
-      const from=located.find(o=>o.id===link.from),to=located.find(o=>o.id===link.to);
-      return from&&to?<path key={link.to} data-journey-link163={link.to}
-       d={`M ${from.cx} ${from.cy} L ${to.cx} ${to.cy}`}/>:null;
-    }):located.filter(p=>p.id!=="shelter").map(p=>{
-     const from=located.find(o=>o.id===(p.via??"shelter"));
-     if(!from||from===p)return null;
+    {links.map(({from,to:p})=>{
+     if(readOnly)return <path key={p.id} data-journey-link163={p.id} data-link220-from={from.id} data-link220-to={p.id} d={`M ${from.cx} ${from.cy} L ${p.cx} ${p.cy}`}/>;
      const bend=Math.max(-36,Math.min(36,(p.cx-from.cx)*.33));
-     return <path key={p.id} data-closed={!!p.locked} data-side={!!p.side} data-goal={!!p.goal}
+     return <path key={p.id} data-link220-from={from.id} data-link220-to={p.id} data-closed={!!p.locked} data-side={!!p.side} data-goal={!!p.goal}
       d={`M ${from.cx} ${from.cy} Q ${(from.cx+p.cx)/2+bend} ${(from.cy+p.cy)/2+bend} ${p.cx} ${p.cy}`}/>;
     })}
 

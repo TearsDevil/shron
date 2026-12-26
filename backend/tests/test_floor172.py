@@ -134,7 +134,7 @@ async def test_story_sequence_open_navigation_reconnect_and_flag_off(test_client
     s=await read(client,h)
     assert s["butchery172"]["open"] and s["butchery172"]["eligible"]
     s=await step(client,h,s,"floor172:brief")
-    assert s["butchery172"]["briefed"] and "переправу" in s["butchery172"]["briefText"]
+    assert s["butchery172"]["briefed"] and "Переправа снова у людей благодаря тебе" in s["butchery172"]["briefText"]
     s=await step(client,h,s,"down");await arrive(ss,cid)
     assert s["room"]=="cellar_1"
     assert (await command(client,h,s,"down2")).status_code==409

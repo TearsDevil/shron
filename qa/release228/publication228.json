@@ -1,0 +1,2607 @@
+{
+  "version": 228,
+  "approvedForPublic": false,
+  "ownerApprovalReference": null,
+  "approvedFingerprint": null,
+  "filesFingerprint": "8e4644f949a31a6ac59a42eb5f675601c00a9122eda459854d291db6ccc4913f",
+  "privateOnly": true,
+  "count": 220,
+  "bytes": 20311863,
+  "fileTypes": {
+    "WebP": 206,
+    "manifest": 13,
+    "originalFoley": 1
+  },
+  "files": [
+    {
+      "file": "fate201-private/01_radogor_portrait.webp",
+      "bytes": 34676,
+      "sha256": "e320522f003eb36f2ae4bf0fb67fe9fd2a5fbdf54cda80afc16d9c901f53ec70",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e320522f003eb36f2ae4bf0fb67fe9fd2a5fbdf54cda80afc16d9c901f53ec70"
+    },
+    {
+      "file": "fate201-private/02_tverdyata_portrait.webp",
+      "bytes": 27450,
+      "sha256": "f4f0f87ed5a1a81ae8e921a1efa86b381e5b353afd3de170eb93adb463e7a660",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f4f0f87ed5a1a81ae8e921a1efa86b381e5b353afd3de170eb93adb463e7a660"
+    },
+    {
+      "file": "fate201-private/03_luka_portrait.webp",
+      "bytes": 22282,
+      "sha256": "3e7c3548acd33ff10363ac475dd76cd311d324d7b066294e9d392987e947ca76",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "3e7c3548acd33ff10363ac475dd76cd311d324d7b066294e9d392987e947ca76"
+    },
+    {
+      "file": "fate201-private/04_onisim_portrait.webp",
+      "bytes": 28212,
+      "sha256": "edab91ec3f1bb1c4887aaf4e62d23ac347e3527c86da2143a355b7c2445d8c44",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "edab91ec3f1bb1c4887aaf4e62d23ac347e3527c86da2143a355b7c2445d8c44"
+    },
+    {
+      "file": "fate201-private/05_marena_portrait.webp",
+      "bytes": 30222,
+      "sha256": "b83dda84400f431ff51d02bc51b6404fa2739d6de8845f2ac6c094a0801b0b8e",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "b83dda84400f431ff51d02bc51b6404fa2739d6de8845f2ac6c094a0801b0b8e"
+    },
+    {
+      "file": "fate201-private/06_gordey_portrait.webp",
+      "bytes": 26148,
+      "sha256": "16c3770506af8679fe6e8a1730722d8ef67c13c8d54b086298b220ae5006ceed",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "16c3770506af8679fe6e8a1730722d8ef67c13c8d54b086298b220ae5006ceed"
+    },
+    {
+      "file": "fate201-private/07_fedot_portrait.webp",
+      "bytes": 26228,
+      "sha256": "00b06ffdebee3b5bcca6ec9f0a881a22e1566f92c61a94d136ba28c31b762380",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "00b06ffdebee3b5bcca6ec9f0a881a22e1566f92c61a94d136ba28c31b762380"
+    },
+    {
+      "file": "fate201-private/08_aksinya_portrait.webp",
+      "bytes": 31346,
+      "sha256": "3223b067737ecc4d02f1610c440264c78ea2165d60cb939fb545b447b6f978ee",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "3223b067737ecc4d02f1610c440264c78ea2165d60cb939fb545b447b6f978ee"
+    },
+    {
+      "file": "fate201-private/205_BG_01_PIER.webp",
+      "bytes": 170292,
+      "sha256": "2337aa2c604748a439f6ad41bc3ce4dfe6d5057649c94797c38871ad7b713664",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2337aa2c604748a439f6ad41bc3ce4dfe6d5057649c94797c38871ad7b713664"
+    },
+    {
+      "file": "fate201-private/205_BG_02_RIVER_R2.webp",
+      "bytes": 158644,
+      "sha256": "5c546aaf235deb9b5b51d58f82cf28c88ab298c0c7fbad45434c8cf8fa5c9529",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "5c546aaf235deb9b5b51d58f82cf28c88ab298c0c7fbad45434c8cf8fa5c9529"
+    },
+    {
+      "file": "fate201-private/205_BG_03_FARMSTEAD.webp",
+      "bytes": 224240,
+      "sha256": "8b86ea9227dd5c92edbd876d4bc77de8de74d0717655a05174abbc7e8c7ed80b",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "8b86ea9227dd5c92edbd876d4bc77de8de74d0717655a05174abbc7e8c7ed80b"
+    },
+    {
+      "file": "fate201-private/205_BG_04_MIDWIFE.webp",
+      "bytes": 152958,
+      "sha256": "f904013812d11482b7d44a8261b68cce978e9668ad255bf82d1207725acf7ebf",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f904013812d11482b7d44a8261b68cce978e9668ad255bf82d1207725acf7ebf"
+    },
+    {
+      "file": "fate201-private/205_BG_05_CHAPEL.webp",
+      "bytes": 171522,
+      "sha256": "2b7f6c0fbaf4f081c24424d1e96aed6912224a02569c81c88eef6f98687feb45",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2b7f6c0fbaf4f081c24424d1e96aed6912224a02569c81c88eef6f98687feb45"
+    },
+    {
+      "file": "fate201-private/205_BG_06_ISLAND.webp",
+      "bytes": 236316,
+      "sha256": "90a20637d799c65412db7a3d8ca789836362d2d356b4d00bcf9949dd160c0db1",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "90a20637d799c65412db7a3d8ca789836362d2d356b4d00bcf9949dd160c0db1"
+    },
+    {
+      "file": "fate201-private/205_BG_07_GRAVEYARD.webp",
+      "bytes": 191882,
+      "sha256": "1ceb07a34333111dad9d10c6c3692c41b581b55f37de01725656cd72a9348c4d",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "1ceb07a34333111dad9d10c6c3692c41b581b55f37de01725656cd72a9348c4d"
+    },
+    {
+      "file": "fate201-private/205_BG_08_HOUSE.webp",
+      "bytes": 170738,
+      "sha256": "314bdc2548a9dc2772cb76f1fa22926fd7b7aeed14b75c885b6b2073da92f06b",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "314bdc2548a9dc2772cb76f1fa22926fd7b7aeed14b75c885b6b2073da92f06b"
+    },
+    {
+      "file": "fate201-private/205_SCENE_01_FIFTH_OAR.webp",
+      "bytes": 211540,
+      "sha256": "7d27d96ac90b7fb4350391f0fd04a67ce8962b3a699111d0129a0c80863d4e62",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "7d27d96ac90b7fb4350391f0fd04a67ce8962b3a699111d0129a0c80863d4e62"
+    },
+    {
+      "file": "fate201-private/205_SCENE_02_UNDER_TARP.webp",
+      "bytes": 159366,
+      "sha256": "ebb85567977b7e66c2d08624db1a17008684dfb2f7e9bbbda068081a97a615f5",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "ebb85567977b7e66c2d08624db1a17008684dfb2f7e9bbbda068081a97a615f5"
+    },
+    {
+      "file": "fate201-private/205_SCENE_03_NAME_COLLECTOR.webp",
+      "bytes": 246760,
+      "sha256": "aee48d2c00e832531eed357b62f906c1200360ae065463ecb76d30da368e7a14",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "aee48d2c00e832531eed357b62f906c1200360ae065463ecb76d30da368e7a14"
+    },
+    {
+      "file": "fate201-private/205_npc_01_foma_portrait.webp",
+      "bytes": 24214,
+      "sha256": "bc14c81a40d8c39a3a2148a6568acd51168e51306d935ee0cd6e4f03c4807297",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "bc14c81a40d8c39a3a2148a6568acd51168e51306d935ee0cd6e4f03c4807297"
+    },
+    {
+      "file": "fate201-private/205_npc_02_lukyan_portrait.webp",
+      "bytes": 28542,
+      "sha256": "f9667579876de89784d624be3b3cad4c21f75bde728e76fea4d1ce40fe746a2d",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f9667579876de89784d624be3b3cad4c21f75bde728e76fea4d1ce40fe746a2d"
+    },
+    {
+      "file": "fate201-private/205_npc_03_erofey_portrait.webp",
+      "bytes": 23664,
+      "sha256": "562c0b91dfc79a317832cb0659dafca9f0efae73acfae1b53eab9aea75fc5ad1",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "562c0b91dfc79a317832cb0659dafca9f0efae73acfae1b53eab9aea75fc5ad1"
+    },
+    {
+      "file": "fate201-private/205_npc_04_agafya_portrait.webp",
+      "bytes": 23984,
+      "sha256": "5f36d8ca44ede0a877c279d2da5ad38ea542d243006f972d6e8e5af0878d98d7",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "5f36d8ca44ede0a877c279d2da5ad38ea542d243006f972d6e8e5af0878d98d7"
+    },
+    {
+      "file": "fate201-private/205_npc_05_ulyana_portrait.webp",
+      "bytes": 21626,
+      "sha256": "f7654a666cd9c64f95e614b90aa5b550059180c7cf1476e5363973bb1bd5dc4c",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f7654a666cd9c64f95e614b90aa5b550059180c7cf1476e5363973bb1bd5dc4c"
+    },
+    {
+      "file": "fate201-private/205_npc_06_marena_mire_portrait.webp",
+      "bytes": 28250,
+      "sha256": "6c4897364c3877a2f0b68511e04ccfb0ed35cffc79e46a1ab8d02e7c2716d93c",
+      "dimensions": [
+        320,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6c4897364c3877a2f0b68511e04ccfb0ed35cffc79e46a1ab8d02e7c2716d93c"
+    },
+    {
+      "file": "fate201-private/ART200_01_RIVER_CROSSING.webp",
+      "bytes": 192862,
+      "sha256": "ed89f3b59e3ef4551cdd0695660169067fc6825d62c1de372166144b318349a6",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "ed89f3b59e3ef4551cdd0695660169067fc6825d62c1de372166144b318349a6"
+    },
+    {
+      "file": "fate201-private/ART200_02_STOCKADE_FIRE.webp",
+      "bytes": 193682,
+      "sha256": "20b3c4c488ea1c0017b88edffb1dd1303e5469bfc4f826d495cff324c54762a4",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "20b3c4c488ea1c0017b88edffb1dd1303e5469bfc4f826d495cff324c54762a4"
+    },
+    {
+      "file": "fate201-private/ART200_04_STOCKADE_COURTYARD.webp",
+      "bytes": 197606,
+      "sha256": "19e9aeb442834ab7691299dec210dfdc3825cbe169e31b4809ade9f697dba1c5",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "19e9aeb442834ab7691299dec210dfdc3825cbe169e31b4809ade9f697dba1c5"
+    },
+    {
+      "file": "fate201-private/ART204_01_SMOKE_ROAD.webp",
+      "bytes": 248290,
+      "sha256": "7999b5b52890af34a7a41da5c736ea41f642a450143680b2eed9d3a5030fada4",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "7999b5b52890af34a7a41da5c736ea41f642a450143680b2eed9d3a5030fada4"
+    },
+    {
+      "file": "fate201-private/ART204_02_BURNING_VILLAGE.webp",
+      "bytes": 184990,
+      "sha256": "68a3e4d11a27846f66142b099f0ee817582e5d46f4452a9b3ca8a91f8ff00bfb",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "68a3e4d11a27846f66142b099f0ee817582e5d46f4452a9b3ca8a91f8ff00bfb"
+    },
+    {
+      "file": "fate201-private/ART204_03_RAIDER_CAMP.webp",
+      "bytes": 245958,
+      "sha256": "1988a69f25e022f5847351891724751414be8e57fd9fd5380705d0e3e9ad3e33",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "1988a69f25e022f5847351891724751414be8e57fd9fd5380705d0e3e9ad3e33"
+    },
+    {
+      "file": "fate201-private/ART204_04_STOCKADE.webp",
+      "bytes": 174936,
+      "sha256": "d4439f40ac944d1aea2c29226f2e5f55559d8299ccf786451fdb139d015819ce",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d4439f40ac944d1aea2c29226f2e5f55559d8299ccf786451fdb139d015819ce"
+    },
+    {
+      "file": "fate201-private/ART204_05_INTERROGATION.webp",
+      "bytes": 126730,
+      "sha256": "e52e1890866557e983c9ea0eb09cc5933f1878b192a5615af77944b5afc00192",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e52e1890866557e983c9ea0eb09cc5933f1878b192a5615af77944b5afc00192"
+    },
+    {
+      "file": "fate201-private/ART204_06_PRISON_CELL.webp",
+      "bytes": 147264,
+      "sha256": "b2a00ef973c5517c567620bb70790220101729c60f4ad1d2b2a42e3036a14adb",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "b2a00ef973c5517c567620bb70790220101729c60f4ad1d2b2a42e3036a14adb"
+    },
+    {
+      "file": "fate201-private/ART204_07_CONFISCATED_STORAGE.webp",
+      "bytes": 150836,
+      "sha256": "04f6e7ff98b0d7dc4a250582a184516d0668ee0156ca4e72179d990b8292bc46",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "04f6e7ff98b0d7dc4a250582a184516d0668ee0156ca4e72179d990b8292bc46"
+    },
+    {
+      "file": "fate201-private/ART204_08_ESCAPE_TUNNEL.webp",
+      "bytes": 189340,
+      "sha256": "f247e26db00636adee619f27ab38f36ff07bba5783cc6c25432dd449d8263786",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f247e26db00636adee619f27ab38f36ff07bba5783cc6c25432dd449d8263786"
+    },
+    {
+      "file": "fate201-private/felix214/atlas.webp",
+      "bytes": 469252,
+      "sha256": "6934bbe26dbe08b257f4bf6f243192ebbb150783d0d90dd8c9bb1c46a306b4ff",
+      "dimensions": [
+        1024,
+        870
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6934bbe26dbe08b257f4bf6f243192ebbb150783d0d90dd8c9bb1c46a306b4ff"
+    },
+    {
+      "file": "fate201-private/felix214/emotions/fear.webp",
+      "bytes": 27154,
+      "sha256": "e034a94659bd4d57912c16d3948cdae6e8531caeace83d0a021f0a94d92314cc",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e034a94659bd4d57912c16d3948cdae6e8531caeace83d0a021f0a94d92314cc"
+    },
+    {
+      "file": "fate201-private/felix214/emotions/guilty.webp",
+      "bytes": 28370,
+      "sha256": "9fa90a46c79930a282778a47ed64f6e2d9944240fd32c60fe6d9c1d3d7b2f981",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "9fa90a46c79930a282778a47ed64f6e2d9944240fd32c60fe6d9c1d3d7b2f981"
+    },
+    {
+      "file": "fate201-private/felix214/emotions/laugh.webp",
+      "bytes": 27384,
+      "sha256": "c0b289ee1aa7a5af066745cf0f1bbdf87117a3c33cdee697344dc8d1f7aa16db",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "c0b289ee1aa7a5af066745cf0f1bbdf87117a3c33cdee697344dc8d1f7aa16db"
+    },
+    {
+      "file": "fate201-private/felix214/emotions/serious.webp",
+      "bytes": 27180,
+      "sha256": "f9162e2722b6d21bed99cfa0c7b4eb95f4caba1845ef6b0fc7ef9ea2680ca62a",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f9162e2722b6d21bed99cfa0c7b4eb95f4caba1845ef6b0fc7ef9ea2680ca62a"
+    },
+    {
+      "file": "fate201-private/felix214/emotions/smirk.webp",
+      "bytes": 27604,
+      "sha256": "be4b233f0f0266045c1bb64d231dd4e240c831c553ca482f2b8a2e8000ffc59a",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "be4b233f0f0266045c1bb64d231dd4e240c831c553ca482f2b8a2e8000ffc59a"
+    },
+    {
+      "file": "fate201-private/felix214/emotions/whisper.webp",
+      "bytes": 29600,
+      "sha256": "9c02e138ab8800ba7bf7cf589ac3c5d5251c78d895e3b5ba8fcecd87913b7028",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "9c02e138ab8800ba7bf7cf589ac3c5d5251c78d895e3b5ba8fcecd87913b7028"
+    },
+    {
+      "file": "fate201-private/felix214/ghost.webp",
+      "bytes": 31390,
+      "sha256": "2d5d73299073702dfbcd83c4371b5335ecf0976358851ac99f21fece678ff965",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2d5d73299073702dfbcd83c4371b5335ecf0976358851ac99f21fece678ff965"
+    },
+    {
+      "file": "fate201-private/felix214/manifest.json",
+      "bytes": 3456,
+      "sha256": "e5a1f5bc81c4f19979f529e1e59ea87cedbc3f60c7642bb2c2c61b92ab90380e",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "e5a1f5bc81c4f19979f529e1e59ea87cedbc3f60c7642bb2c2c61b92ab90380e"
+    },
+    {
+      "file": "fate201-private/felix214/portrait.webp",
+      "bytes": 27578,
+      "sha256": "18df3bd99fab25355475f11b0bea431cb6089be7f507376ee5a5539b8accbaaa",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "18df3bd99fab25355475f11b0bea431cb6089be7f507376ee5a5539b8accbaaa"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_FUNERAL_BURIED.webp",
+      "bytes": 213642,
+      "sha256": "6458ce15ac9faa5e4c401f74c1fd0b9be55fdcb600fca943f234d211d8ac1124",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6458ce15ac9faa5e4c401f74c1fd0b9be55fdcb600fca943f234d211d8ac1124"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_FUNERAL_CART.webp",
+      "bytes": 209890,
+      "sha256": "292c0f43eb0225464f85449a3205ccf61e3bb78485e3ecab854ffe367bfe6777",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "292c0f43eb0225464f85449a3205ccf61e3bb78485e3ecab854ffe367bfe6777"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_FUNERAL_CRYPT.webp",
+      "bytes": 173752,
+      "sha256": "28c3a404131cae2410aaf8509fc62cc4d81506bab14ee1558627179ea75c0057",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "28c3a404131cae2410aaf8509fc62cc4d81506bab14ee1558627179ea75c0057"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_FUNERAL_LEDGER.webp",
+      "bytes": 168160,
+      "sha256": "cb65b22aac75a35e46fcc1c1dd1e44919cfe91457393a7bde9125739b1ec9e6e",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "cb65b22aac75a35e46fcc1c1dd1e44919cfe91457393a7bde9125739b1ec9e6e"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_MAP_ABANDONED_VILLAGE.webp",
+      "bytes": 271276,
+      "sha256": "d9b7e4c7dbb9e56cdd53ce033a679798a078a6d89ec608116f69171420d2dcee",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d9b7e4c7dbb9e56cdd53ce033a679798a078a6d89ec608116f69171420d2dcee"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_MAP_THREE_BANDS.webp",
+      "bytes": 248694,
+      "sha256": "2f46cce555c545d71990deff440ede0e50787dde3c87ab635d0ead46a43894a2",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2f46cce555c545d71990deff440ede0e50787dde3c87ab635d0ead46a43894a2"
+    },
+    {
+      "file": "fate201-private/felix214/scenes/ART212_MAP_TRAP.webp",
+      "bytes": 305680,
+      "sha256": "d68d4a61a8038681be3b07a547e038910971680c1eb3f2353500fc82e1e0db5d",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d68d4a61a8038681be3b07a547e038910971680c1eb3f2353500fc82e1e0db5d"
+    },
+    {
+      "file": "fate201-private/felix214/standing.webp",
+      "bytes": 34932,
+      "sha256": "178d400fbbfe56442de2a780fca03ea693a2631734aee7e638161e7a0a51f602",
+      "dimensions": [
+        416,
+        624
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "178d400fbbfe56442de2a780fca03ea693a2631734aee7e638161e7a0a51f602"
+    },
+    {
+      "file": "fate201-private/relic209/discovery.webp",
+      "bytes": 165936,
+      "sha256": "e86546e22dbafec0132c06df59bc4b05876b823632b55855e87d1318d9104da1",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e86546e22dbafec0132c06df59bc4b05876b823632b55855e87d1318d9104da1"
+    },
+    {
+      "file": "fate201-private/relic209/icon.webp",
+      "bytes": 5860,
+      "sha256": "c70532357efed2594133b2c5bbfe8b5a79aa3e4c7b63160cff2199270206ef2d",
+      "dimensions": [
+        256,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "c70532357efed2594133b2c5bbfe8b5a79aa3e4c7b63160cff2199270206ef2d"
+    },
+    {
+      "file": "fate201-private/relic209/manifest.json",
+      "bytes": 698,
+      "sha256": "e2b89d7893b04501d28452d1decbb563815bbf08277a22a39bf4e687c1e6c39a",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "e2b89d7893b04501d28452d1decbb563815bbf08277a22a39bf4e687c1e6c39a"
+    },
+    {
+      "file": "fate201-private/relic209/oar.webp",
+      "bytes": 8810,
+      "sha256": "acc03ca6a61a3d5236a6a76610b48969732798079aaf113dff596e715c415765",
+      "dimensions": [
+        51,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "acc03ca6a61a3d5236a6a76610b48969732798079aaf113dff596e715c415765"
+    },
+    {
+      "file": "fate201-private/scribe214/arena.webp",
+      "bytes": 328998,
+      "sha256": "6dcd8fd88cde98cd8b44d6dc7fd82b0b2bdcf94eab8f2a8b166eed90f77a2955",
+      "dimensions": [
+        1344,
+        756
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6dcd8fd88cde98cd8b44d6dc7fd82b0b2bdcf94eab8f2a8b166eed90f77a2955"
+    },
+    {
+      "file": "fate201-private/scribe214/defeat.webp",
+      "bytes": 61720,
+      "sha256": "27061995ad2f700d8cacbbd18c160640df16e4b623ce5aafb1f3b4404d048b56",
+      "dimensions": [
+        620,
+        258
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "27061995ad2f700d8cacbbd18c160640df16e4b623ce5aafb1f3b4404d048b56"
+    },
+    {
+      "file": "fate201-private/scribe214/manifest.json",
+      "bytes": 12724,
+      "sha256": "35c479548ca51b69550275fa54e5f961800ea4badc4381d7404745e8e20c8fad",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "35c479548ca51b69550275fa54e5f961800ea4badc4381d7404745e8e20c8fad"
+    },
+    {
+      "file": "fate201-private/scribe214/portrait.webp",
+      "bytes": 33694,
+      "sha256": "6a1bf1d582af55ba7536e793c3421acb3133de43ccdff1fbb9559f2fda0778ac",
+      "dimensions": [
+        448,
+        448
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6a1bf1d582af55ba7536e793c3421acb3133de43ccdff1fbb9559f2fda0778ac"
+    },
+    {
+      "file": "fate201-private/scribe214/scribe.webp",
+      "bytes": 1295714,
+      "sha256": "aa7f2d91eb54163a1e6944a79d05ce0556e119e47f6e6ea2874e43ce2ad4531d",
+      "dimensions": [
+        2048,
+        1029
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "aa7f2d91eb54163a1e6944a79d05ce0556e119e47f6e6ea2874e43ce2ad4531d"
+    },
+    {
+      "file": "fate201-private/scribe214/standing.webp",
+      "bytes": 102118,
+      "sha256": "a9a0f20a6490d4064ca914a7a13fa43bee18565e8177d7320fc5f6b424145c20",
+      "dimensions": [
+        443,
+        780
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a9a0f20a6490d4064ca914a7a13fa43bee18565e8177d7320fc5f6b424145c20"
+    },
+    {
+      "file": "pilot208/keeper.webp",
+      "bytes": 1261444,
+      "sha256": "5038091da485cbf6dad9d1aff2a9037fcb88c3e9d433cf3e1d7e2aa96c7b5151",
+      "dimensions": [
+        2048,
+        1316
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "5038091da485cbf6dad9d1aff2a9037fcb88c3e9d433cf3e1d7e2aa96c7b5151"
+    },
+    {
+      "file": "pilot208/manifest.json",
+      "bytes": 44018,
+      "sha256": "bc0cf5cb98a67aef8af25f153f250055eab857e90cf83bc24e954a7857381834",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "bc0cf5cb98a67aef8af25f153f250055eab857e90cf83bc24e954a7857381834"
+    },
+    {
+      "file": "pilot208/portrait.webp",
+      "bytes": 48910,
+      "sha256": "e6b3f257046c4db65d955ad7ff15c7cce4d55b565a93290004b0408ac2c7e4f6",
+      "dimensions": [
+        448,
+        448
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e6b3f257046c4db65d955ad7ff15c7cce4d55b565a93290004b0408ac2c7e4f6"
+    },
+    {
+      "file": "shron217-private/backgrounds/01_cellar.webp",
+      "bytes": 224332,
+      "sha256": "f9aee58ccf23166ebac577c20d728192a172b1542a1656be45f480631c41363a",
+      "dimensions": [
+        810,
+        1439
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f9aee58ccf23166ebac577c20d728192a172b1542a1656be45f480631c41363a"
+    },
+    {
+      "file": "shron217-private/backgrounds/02_larder.webp",
+      "bytes": 240786,
+      "sha256": "b118dfff64e2c7920bc2900186a05ae8a3dda79c2f3163979bfcf0f354f67399",
+      "dimensions": [
+        810,
+        1439
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "b118dfff64e2c7920bc2900186a05ae8a3dda79c2f3163979bfcf0f354f67399"
+    },
+    {
+      "file": "shron217-private/backgrounds/03_smeltery.webp",
+      "bytes": 233750,
+      "sha256": "3234680b5cd9db3c32afef2e9bce58e83c3070a09b08df205f4d1bddbab3c9c0",
+      "dimensions": [
+        810,
+        1439
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "3234680b5cd9db3c32afef2e9bce58e83c3070a09b08df205f4d1bddbab3c9c0"
+    },
+    {
+      "file": "shron217-private/backgrounds/04_herbalist.webp",
+      "bytes": 279188,
+      "sha256": "9446086d45a552d024f4ef821060444cccd3f3fab8cfba48e2ae956c251790a0",
+      "dimensions": [
+        810,
+        1439
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "9446086d45a552d024f4ef821060444cccd3f3fab8cfba48e2ae956c251790a0"
+    },
+    {
+      "file": "shron217-private/backgrounds/05_sanctum.webp",
+      "bytes": 255880,
+      "sha256": "21d5afc4fac704844ebab6690f6b3454d68b8f5539ddcb60eb5c2492865c3967",
+      "dimensions": [
+        810,
+        1439
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "21d5afc4fac704844ebab6690f6b3454d68b8f5539ddcb60eb5c2492865c3967"
+    },
+    {
+      "file": "shron217-private/backgrounds/edge.webp",
+      "bytes": 295164,
+      "sha256": "239daefb6c1f8524782bee71bd6fb841d6f702f38c9b419abbc7268def1aa62f",
+      "dimensions": [
+        810,
+        1439
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "239daefb6c1f8524782bee71bd6fb841d6f702f38c9b419abbc7268def1aa62f"
+    },
+    {
+      "file": "shron217-private/backgrounds/izba.webp",
+      "bytes": 260178,
+      "sha256": "9520dca0aa70206428bd75724470e3f590b1add1499cd67f3dde0fecdd57b0ae",
+      "dimensions": [
+        810,
+        1440
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "9520dca0aa70206428bd75724470e3f590b1add1499cd67f3dde0fecdd57b0ae"
+    },
+    {
+      "file": "shron217-private/combat/bandage.webp",
+      "bytes": 37516,
+      "sha256": "0036f67027bd83d22414d08cfb0e6a2b72fa3f54e685bc52ed29a78fa52376a8",
+      "dimensions": [
+        241,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0036f67027bd83d22414d08cfb0e6a2b72fa3f54e685bc52ed29a78fa52376a8"
+    },
+    {
+      "file": "shron217-private/combat/block.webp",
+      "bytes": 30086,
+      "sha256": "1cc67f5a2c2dac3c91889638fef3d5185d2ad85be0428ac9f9e8fe2eafb12280",
+      "dimensions": [
+        254,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "1cc67f5a2c2dac3c91889638fef3d5185d2ad85be0428ac9f9e8fe2eafb12280"
+    },
+    {
+      "file": "shron217-private/combat/cover.webp",
+      "bytes": 34630,
+      "sha256": "13291b9f81c2934b8ce9e6c99ad774bf0148238199b78fb2fbcb56d0158d8137",
+      "dimensions": [
+        256,
+        244
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "13291b9f81c2934b8ce9e6c99ad774bf0148238199b78fb2fbcb56d0158d8137"
+    },
+    {
+      "file": "shron217-private/combat/distract.webp",
+      "bytes": 29718,
+      "sha256": "07e2addeff607ea3a1b1534c080e761aa00508643df238b7cf5cff43d6cd6c66",
+      "dimensions": [
+        256,
+        238
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "07e2addeff607ea3a1b1534c080e761aa00508643df238b7cf5cff43d6cd6c66"
+    },
+    {
+      "file": "shron217-private/combat/dodge.webp",
+      "bytes": 31508,
+      "sha256": "0534ba55f22d8730ca6ef5d3601f3a6a02e6df5cdcf40a2dedaeea2637bfebaa",
+      "dimensions": [
+        256,
+        249
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0534ba55f22d8730ca6ef5d3601f3a6a02e6df5cdcf40a2dedaeea2637bfebaa"
+    },
+    {
+      "file": "shron217-private/combat/flank.webp",
+      "bytes": 37180,
+      "sha256": "d21d74277c5780710966d81a57946435aa7d8286fe53685a509e7ab85da564d8",
+      "dimensions": [
+        252,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d21d74277c5780710966d81a57946435aa7d8286fe53685a509e7ab85da564d8"
+    },
+    {
+      "file": "shron217-private/combat/heavy_strike.webp",
+      "bytes": 26428,
+      "sha256": "cc8ca7f442ff57a0ff6f18674cb95f9e423cff198348956dacf6135e624c5dba",
+      "dimensions": [
+        256,
+        234
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "cc8ca7f442ff57a0ff6f18674cb95f9e423cff198348956dacf6135e624c5dba"
+    },
+    {
+      "file": "shron217-private/combat/retreat.webp",
+      "bytes": 29756,
+      "sha256": "419c54bc0d0ed7d5a25a0bc0a18a4eb32a2df6f06d3334def0702876070ec59e",
+      "dimensions": [
+        256,
+        248
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "419c54bc0d0ed7d5a25a0bc0a18a4eb32a2df6f06d3334def0702876070ec59e"
+    },
+    {
+      "file": "shron217-private/combat/strike.webp",
+      "bytes": 27130,
+      "sha256": "8cec2367c25f4d5069af00e7a2360a768391e923456c38dcf93d232bf3a7de67",
+      "dimensions": [
+        256,
+        249
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "8cec2367c25f4d5069af00e7a2360a768391e923456c38dcf93d232bf3a7de67"
+    },
+    {
+      "file": "shron217-private/effects/embers.webp",
+      "bytes": 36692,
+      "sha256": "bd1ca23a665198da1d87b65e7ce4b3f35b75166de79fcf5efea96c3419f78538",
+      "dimensions": [
+        225,
+        292
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "bd1ca23a665198da1d87b65e7ce4b3f35b75166de79fcf5efea96c3419f78538"
+    },
+    {
+      "file": "shron217-private/effects/flame.webp",
+      "bytes": 23452,
+      "sha256": "0e8ed34a09d432f96665d39adf7aac7840e765a7ff0468570140b50e237359b5",
+      "dimensions": [
+        173,
+        306
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0e8ed34a09d432f96665d39adf7aac7840e765a7ff0468570140b50e237359b5"
+    },
+    {
+      "file": "shron217-private/effects/forge_fire.webp",
+      "bytes": 42696,
+      "sha256": "48ad49838e1d6a5582aceb49263b41b700d6d14c9ab4c811bfc51d013edac7c0",
+      "dimensions": [
+        331,
+        272
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "48ad49838e1d6a5582aceb49263b41b700d6d14c9ab4c811bfc51d013edac7c0"
+    },
+    {
+      "file": "shron217-private/effects/steam.webp",
+      "bytes": 35818,
+      "sha256": "37d59d09d862f432a99954ad1e435d7c2e91938c6440b4f4a665a5f2eb392331",
+      "dimensions": [
+        209,
+        358
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "37d59d09d862f432a99954ad1e435d7c2e91938c6440b4f4a665a5f2eb392331"
+    },
+    {
+      "file": "shron217-private/icons/backpack.webp",
+      "bytes": 38214,
+      "sha256": "a3c884dd4310c1110eb1c2fb521d3360eec28deccc9555d9e3cdda9e347d87a7",
+      "dimensions": [
+        256,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a3c884dd4310c1110eb1c2fb521d3360eec28deccc9555d9e3cdda9e347d87a7"
+    },
+    {
+      "file": "shron217-private/icons/chronicle.webp",
+      "bytes": 33448,
+      "sha256": "4166f372fc347764abe05accb06444c3f569dd538270631e818f4bf78ac15e97",
+      "dimensions": [
+        243,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "4166f372fc347764abe05accb06444c3f569dd538270631e818f4bf78ac15e97"
+    },
+    {
+      "file": "shron217-private/icons/community.webp",
+      "bytes": 35382,
+      "sha256": "0675daed74f8196f7f6d6550c7db6f9b1a54a77fa1debeaa6473fdfb4f6e4a6f",
+      "dimensions": [
+        256,
+        225
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0675daed74f8196f7f6d6550c7db6f9b1a54a77fa1debeaa6473fdfb4f6e4a6f"
+    },
+    {
+      "file": "shron217-private/icons/equipment.webp",
+      "bytes": 35212,
+      "sha256": "d4ce7c922e1ce095dc4ae6c28260757e23b9a142ebec93018625d63f9fc6c534",
+      "dimensions": [
+        238,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d4ce7c922e1ce095dc4ae6c28260757e23b9a142ebec93018625d63f9fc6c534"
+    },
+    {
+      "file": "shron217-private/icons/forge.webp",
+      "bytes": 27934,
+      "sha256": "d2fcff8e671e8d67c1f5c031c63146d67e1d2ae1ce8073eb6c05d8806e438a81",
+      "dimensions": [
+        256,
+        232
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d2fcff8e671e8d67c1f5c031c63146d67e1d2ae1ce8073eb6c05d8806e438a81"
+    },
+    {
+      "file": "shron217-private/icons/map.webp",
+      "bytes": 33284,
+      "sha256": "ed279a90857118ff0c1c895196208649be1ca2219b6e57e514a00d2531b4c7c6",
+      "dimensions": [
+        256,
+        209
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "ed279a90857118ff0c1c895196208649be1ca2219b6e57e514a00d2531b4c7c6"
+    },
+    {
+      "file": "shron217-private/icons/quest.webp",
+      "bytes": 31892,
+      "sha256": "fa0b0ae1785e69a3aaf039e9e9030d13297a47b791e9175cb713e45c48171c84",
+      "dimensions": [
+        256,
+        210
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "fa0b0ae1785e69a3aaf039e9e9030d13297a47b791e9175cb713e45c48171c84"
+    },
+    {
+      "file": "shron217-private/manifest.json",
+      "bytes": 14926,
+      "sha256": "c799a275a2850c0fce48a334223cec3fdb9aa56f28ffd51f4eb952bdd568a640",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "4c13967f56fa86c5571b10dfda7a95378406a47cc5936bd5623eaddee02fe83a"
+    },
+    {
+      "file": "shron217-private/panels/journal_backplate.webp",
+      "bytes": 66292,
+      "sha256": "1903560f3c9474c93d979c6c80f21a92ebed3e9e0b1e808fe693ad77cd0fcb76",
+      "dimensions": [
+        549,
+        539
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "1903560f3c9474c93d979c6c80f21a92ebed3e9e0b1e808fe693ad77cd0fcb76"
+    },
+    {
+      "file": "shron217-private/panels/title_ribbon.webp",
+      "bytes": 54226,
+      "sha256": "f498df220170fcff24b5a6358a9b1cbc1ae629e4ec6bcca6eaabcab86d5c3bcf",
+      "dimensions": [
+        596,
+        241
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f498df220170fcff24b5a6358a9b1cbc1ae629e4ec6bcca6eaabcab86d5c3bcf"
+    },
+    {
+      "file": "shron217-private/panels/wood_button.webp",
+      "bytes": 38364,
+      "sha256": "8e207b61035e7ffba42a1cd37fd983b1a4800369566c6047293ef753a2f70d3d",
+      "dimensions": [
+        578,
+        202
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "8e207b61035e7ffba42a1cd37fd983b1a4800369566c6047293ef753a2f70d3d"
+    },
+    {
+      "file": "shron217-private/props/broken_cart.webp",
+      "bytes": 55250,
+      "sha256": "ba21ddb5a7867c38fdb1d261c115fef571829cf3a51ff70acee40c431cf14a32",
+      "dimensions": [
+        404,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "ba21ddb5a7867c38fdb1d261c115fef571829cf3a51ff70acee40c431cf14a32"
+    },
+    {
+      "file": "shron217-private/props/chest.webp",
+      "bytes": 45404,
+      "sha256": "2d7dfd486f2ec63f214b6a30c3567e1f00b051a8a51116d9be0ff4bc6f2c923d",
+      "dimensions": [
+        380,
+        328
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2d7dfd486f2ec63f214b6a30c3567e1f00b051a8a51116d9be0ff4bc6f2c923d"
+    },
+    {
+      "file": "shron217-private/props/firewood.webp",
+      "bytes": 54304,
+      "sha256": "f0662313d9ea77564eeff0759f692bc90204f620311f445a7655222d82095db9",
+      "dimensions": [
+        389,
+        303
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f0662313d9ea77564eeff0759f692bc90204f620311f445a7655222d82095db9"
+    },
+    {
+      "file": "shron217-private/props/hatch.webp",
+      "bytes": 42774,
+      "sha256": "84642dbf15fc30b830709e7efe77e532d4841bbc0ac93ac145f6737a6e74ce46",
+      "dimensions": [
+        413,
+        255
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "84642dbf15fc30b830709e7efe77e532d4841bbc0ac93ac145f6737a6e74ce46"
+    },
+    {
+      "file": "shron217-private/props/wheel.webp",
+      "bytes": 57834,
+      "sha256": "404fb47cffcb9abb14d804ccfeac11bcf63f9dcdfc3211fba4b3df084eb5cb63",
+      "dimensions": [
+        319,
+        357
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "404fb47cffcb9abb14d804ccfeac11bcf63f9dcdfc3211fba4b3df084eb5cb63"
+    },
+    {
+      "file": "shron217-private/resources/ash_dust.webp",
+      "bytes": 28102,
+      "sha256": "3f49a62b60574bd9c8b781477582a5001c4fd640de37a575014cc9891513b677",
+      "dimensions": [
+        256,
+        190
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "3f49a62b60574bd9c8b781477582a5001c4fd640de37a575014cc9891513b677"
+    },
+    {
+      "file": "shron217-private/resources/bast.webp",
+      "bytes": 38236,
+      "sha256": "51adcf6f5c95be59524ae771131c8165663c1cbb45c51853be13e6969273054a",
+      "dimensions": [
+        256,
+        243
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "51adcf6f5c95be59524ae771131c8165663c1cbb45c51853be13e6969273054a"
+    },
+    {
+      "file": "shron217-private/resources/dry_branch.webp",
+      "bytes": 21612,
+      "sha256": "5c12f051deecf2b964db21ca7acd4112b94d245c0b2feff685877c32b2b080f7",
+      "dimensions": [
+        251,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "5c12f051deecf2b964db21ca7acd4112b94d245c0b2feff685877c32b2b080f7"
+    },
+    {
+      "file": "shron217-private/resources/iron_strip.webp",
+      "bytes": 18950,
+      "sha256": "b36c9bb488818c42e8983eb50e80f5da0cdefcee4b656b2448714febc0fc65d0",
+      "dimensions": [
+        256,
+        226
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "b36c9bb488818c42e8983eb50e80f5da0cdefcee4b656b2448714febc0fc65d0"
+    },
+    {
+      "file": "shron217-private/resources/marsh_ore.webp",
+      "bytes": 27474,
+      "sha256": "6d9e9228db5a7dd67badaf82a559ec81d8c054562aef9500b9e5e06fd0ebfa78",
+      "dimensions": [
+        256,
+        237
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6d9e9228db5a7dd67badaf82a559ec81d8c054562aef9500b9e5e06fd0ebfa78"
+    },
+    {
+      "file": "shron217-private/resources/ridge_bell_bronze.webp",
+      "bytes": 25546,
+      "sha256": "81db53971288223d63be8f9546584ee6878beddca85d489ad8b27d620e020294",
+      "dimensions": [
+        247,
+        256
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "81db53971288223d63be8f9546584ee6878beddca85d489ad8b27d620e020294"
+    },
+    {
+      "file": "shron217-private/resources/ridge_slate.webp",
+      "bytes": 24014,
+      "sha256": "bd8f63b5ff38a9a7b98ea4ad9d3125c4011ffc23817caa3e6fe51722d931e3b3",
+      "dimensions": [
+        256,
+        213
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "bd8f63b5ff38a9a7b98ea4ad9d3125c4011ffc23817caa3e6fe51722d931e3b3"
+    },
+    {
+      "file": "shron217-private/resources/ridge_watch_felt.webp",
+      "bytes": 32170,
+      "sha256": "5096023067c4a2abefc18958ac8353b0465c0a7c4395322f7ef150da78426e13",
+      "dimensions": [
+        256,
+        232
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "5096023067c4a2abefc18958ac8353b0465c0a7c4395322f7ef150da78426e13"
+    },
+    {
+      "file": "shron217-private/stations/altar.webp",
+      "bytes": 45348,
+      "sha256": "6b484998ba0fa54ee073c9586fb4651d01f537b76f6e7c930ec6c6769a9ee33a",
+      "dimensions": [
+        398,
+        276
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "6b484998ba0fa54ee073c9586fb4651d01f537b76f6e7c930ec6c6769a9ee33a"
+    },
+    {
+      "file": "shron217-private/stations/butcher_block.webp",
+      "bytes": 45374,
+      "sha256": "c590356845ee06df6e6720c1731a2e5a49baee1e7bebefc2ac3a1f948f51d9d9",
+      "dimensions": [
+        337,
+        398
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "c590356845ee06df6e6720c1731a2e5a49baee1e7bebefc2ac3a1f948f51d9d9"
+    },
+    {
+      "file": "shron217-private/stations/cauldron.webp",
+      "bytes": 51510,
+      "sha256": "d149ac62a3b163dc570b24dbe6b046f1482b3607af882e8009c230ddd9021494",
+      "dimensions": [
+        352,
+        407
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "d149ac62a3b163dc570b24dbe6b046f1482b3607af882e8009c230ddd9021494"
+    },
+    {
+      "file": "shron217-private/stations/drying_rack.webp",
+      "bytes": 72826,
+      "sha256": "aa2f97a633b48435b7d81f0b6d63d36722df63804596698e3637d3534430c056",
+      "dimensions": [
+        375,
+        359
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "aa2f97a633b48435b7d81f0b6d63d36722df63804596698e3637d3534430c056"
+    },
+    {
+      "file": "shron217-private/stations/forge.webp",
+      "bytes": 49052,
+      "sha256": "993058140b4f0d02d09149c7a4677bf403faba9dfcab7c6183713145630a0a12",
+      "dimensions": [
+        389,
+        402
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "993058140b4f0d02d09149c7a4677bf403faba9dfcab7c6183713145630a0a12"
+    },
+    {
+      "file": "shron217-private/stations/grindstone.webp",
+      "bytes": 49036,
+      "sha256": "faca8ce3e8ff3ac639678728d270b00882bbc8973c5058a2208159c8af123fad",
+      "dimensions": [
+        386,
+        399
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "faca8ce3e8ff3ac639678728d270b00882bbc8973c5058a2208159c8af123fad"
+    },
+    {
+      "file": "shron217-private/stations/medicine_shelf.webp",
+      "bytes": 49298,
+      "sha256": "9c8b18fad29252ca74bce00250bb5358de4a36b4560e459296fe1d1c092397eb",
+      "dimensions": [
+        299,
+        407
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "9c8b18fad29252ca74bce00250bb5358de4a36b4560e459296fe1d1c092397eb"
+    },
+    {
+      "file": "shron217-private/stations/tanning_vat.webp",
+      "bytes": 45698,
+      "sha256": "3210c73640c570070b57b8a79839538709a26ff468c79074163f3e4f05963d54",
+      "dimensions": [
+        365,
+        320
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "3210c73640c570070b57b8a79839538709a26ff468c79074163f3e4f05963d54"
+    },
+    {
+      "file": "shron217-private/stations/workbench.webp",
+      "bytes": 44160,
+      "sha256": "055988efd4b4f60ea37fd919fd5a0213276c48a29d2519737087b827f7b058b4",
+      "dimensions": [
+        383,
+        299
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "055988efd4b4f60ea37fd919fd5a0213276c48a29d2519737087b827f7b058b4"
+    },
+    {
+      "file": "shron218-private/manifest.json",
+      "bytes": 3678,
+      "sha256": "ba2ccdd71c453fd9503cb8ba24ff41784e3aaae34e6c9cd6db5f7e1e727cbf2a",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "ba2ccdd71c453fd9503cb8ba24ff41784e3aaae34e6c9cd6db5f7e1e727cbf2a"
+    },
+    {
+      "file": "shron218-private/miron/grief.webp",
+      "bytes": 31698,
+      "sha256": "84396876118adc22f91ad180cdcb2c2990ae2fbd72e0b775ad2449c7098706c7",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "84396876118adc22f91ad180cdcb2c2990ae2fbd72e0b775ad2449c7098706c7"
+    },
+    {
+      "file": "shron218-private/miron/neutral.webp",
+      "bytes": 31202,
+      "sha256": "a648e1f3b67b1017d6613ffdf399dc2b32cc593d24f98b5e4cb4ea3717cfb8a1",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a648e1f3b67b1017d6613ffdf399dc2b32cc593d24f98b5e4cb4ea3717cfb8a1"
+    },
+    {
+      "file": "shron218-private/miron/smile.webp",
+      "bytes": 31408,
+      "sha256": "85192b55a70a250b7784fb1497beca31907af1f3346efab444e16bf9795d4f42",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "85192b55a70a250b7784fb1497beca31907af1f3346efab444e16bf9795d4f42"
+    },
+    {
+      "file": "shron218-private/miron/standing.webp",
+      "bytes": 34574,
+      "sha256": "503f67e30fbc493b4294465c2d9dc02e84e19519f782afa89c82c6c3ff84edc0",
+      "dimensions": [
+        416,
+        624
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "503f67e30fbc493b4294465c2d9dc02e84e19519f782afa89c82c6c3ff84edc0"
+    },
+    {
+      "file": "shron218-private/miron/warning.webp",
+      "bytes": 31608,
+      "sha256": "011aa53d6c931259cc101dbe79a4c6361c211570b645b7507176c46e35204e54",
+      "dimensions": [
+        384,
+        384
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "011aa53d6c931259cc101dbe79a4c6361c211570b645b7507176c46e35204e54"
+    },
+    {
+      "file": "shron218-private/scribe/write_atlas.webp",
+      "bytes": 251826,
+      "sha256": "fb45f3397dcbf1f0f353883db5caf1116da01b4c9d415945af437acb889f8985",
+      "dimensions": [
+        768,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "fb45f3397dcbf1f0f353883db5caf1116da01b4c9d415945af437acb889f8985"
+    },
+    {
+      "file": "shron219-private/borislav/anger.webp",
+      "bytes": 71812,
+      "sha256": "373c5ca2c80a48923f370f163b6806068860fe765abbc4b841448551140a8057",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "373c5ca2c80a48923f370f163b6806068860fe765abbc4b841448551140a8057"
+    },
+    {
+      "file": "shron219-private/borislav/concern.webp",
+      "bytes": 72120,
+      "sha256": "8e6ccce451396da94f92700721c6a80532da6facab87a2e08cce3fccb3d5c828",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "8e6ccce451396da94f92700721c6a80532da6facab87a2e08cce3fccb3d5c828"
+    },
+    {
+      "file": "shron219-private/borislav/grief.webp",
+      "bytes": 72620,
+      "sha256": "323943cb6606417e0fff16d1f304ce12548542e4d4f0985ab5f38a29f4651af7",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "323943cb6606417e0fff16d1f304ce12548542e4d4f0985ab5f38a29f4651af7"
+    },
+    {
+      "file": "shron219-private/borislav/manifest.json",
+      "bytes": 3102,
+      "sha256": "4f5d8b494a89b640d9f6a9f292243653563f09bcb9d4d1fbea33d78072deae9e",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "4f5d8b494a89b640d9f6a9f292243653563f09bcb9d4d1fbea33d78072deae9e"
+    },
+    {
+      "file": "shron219-private/borislav/secret.webp",
+      "bytes": 72030,
+      "sha256": "f9b918383dc90b284d0caabe72e70bb642842dcf6128d1005e13b513cf40acd1",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f9b918383dc90b284d0caabe72e70bb642842dcf6128d1005e13b513cf40acd1"
+    },
+    {
+      "file": "shron219-private/borislav/smile.webp",
+      "bytes": 72012,
+      "sha256": "1deb926228a4b7ccde24ab7a8603b9c629c1f2531b8dece5c3e4e70c0d64e390",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "1deb926228a4b7ccde24ab7a8603b9c629c1f2531b8dece5c3e4e70c0d64e390"
+    },
+    {
+      "file": "shron219-private/borislav/tired.webp",
+      "bytes": 72678,
+      "sha256": "ab1e651fc916d50524df8ad00b6fbf4cabea6e1799aebf650564310dd5995e8f",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "ab1e651fc916d50524df8ad00b6fbf4cabea6e1799aebf650564310dd5995e8f"
+    },
+    {
+      "file": "shron219-private/borislav/warning.webp",
+      "bytes": 72774,
+      "sha256": "a9c09904f68bcccc4deefdb5cd0377ddc94e10fa2a097861777f8e34324db6b9",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a9c09904f68bcccc4deefdb5cd0377ddc94e10fa2a097861777f8e34324db6b9"
+    },
+    {
+      "file": "shron219-private/borislav/welcome.webp",
+      "bytes": 72336,
+      "sha256": "dcafc58feaa2055fc3739557c30e1315c49a0ef24d4e02567e026ad7b58603e2",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "dcafc58feaa2055fc3739557c30e1315c49a0ef24d4e02567e026ad7b58603e2"
+    },
+    {
+      "file": "shron219-private/environment/barrel.webp",
+      "bytes": 12802,
+      "sha256": "e5fbfbe77dc91980e52b05fa00e49fcfc2ba6e89890a4c3fa238b5b04dc9eb23",
+      "dimensions": [
+        200,
+        260
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e5fbfbe77dc91980e52b05fa00e49fcfc2ba6e89890a4c3fa238b5b04dc9eb23"
+    },
+    {
+      "file": "shron219-private/environment/coal_sack.webp",
+      "bytes": 18520,
+      "sha256": "a8c1d8a8410c76d2e28038c1320f262634ed11da49476a4cb9ba125c7e3bd5a3",
+      "dimensions": [
+        251,
+        260
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a8c1d8a8410c76d2e28038c1320f262634ed11da49476a4cb9ba125c7e3bd5a3"
+    },
+    {
+      "file": "shron219-private/environment/dry_leaves.webp",
+      "bytes": 16924,
+      "sha256": "0fc7951b82de47f4d2663b3222e9602fb92c9c8dcd3fbfacc39b20fb546d5d0d",
+      "dimensions": [
+        260,
+        158
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0fc7951b82de47f4d2663b3222e9602fb92c9c8dcd3fbfacc39b20fb546d5d0d"
+    },
+    {
+      "file": "shron219-private/environment/fern.webp",
+      "bytes": 33228,
+      "sha256": "f2f8b42bcded3559de0ce685fd42a182d1cda32a5aee1d23ef8c348e22c9e9bc",
+      "dimensions": [
+        260,
+        211
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f2f8b42bcded3559de0ce685fd42a182d1cda32a5aee1d23ef8c348e22c9e9bc"
+    },
+    {
+      "file": "shron219-private/environment/fog.webp",
+      "bytes": 31880,
+      "sha256": "ae918cb73e726c4282ad7787ce816b461999a8fb674cff0c4b0f5daca623f419",
+      "dimensions": [
+        388,
+        227
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "ae918cb73e726c4282ad7787ce816b461999a8fb674cff0c4b0f5daca623f419"
+    },
+    {
+      "file": "shron219-private/environment/manifest.json",
+      "bytes": 1917,
+      "sha256": "7f20619175b34cd40dd8f55966ae89b4a4eb43356f958ff9e69ea175a51e7995",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "2b95e06bf21e8b45068552266541c18e6ca4ba67456170d7d712f191e6d3c12e"
+    },
+    {
+      "file": "shron219-private/environment/moss_stone.webp",
+      "bytes": 15212,
+      "sha256": "a9ca7f8483ac6eca275fc2b03014e2a927d9ba686ae420c65385ba542c09a59b",
+      "dimensions": [
+        260,
+        208
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a9ca7f8483ac6eca275fc2b03014e2a927d9ba686ae420c65385ba542c09a59b"
+    },
+    {
+      "file": "shron219-private/environment/rain.webp",
+      "bytes": 81668,
+      "sha256": "b539bc54bd2d60459377cda102bf0e63ea41e538f334ca6a3483eb976e434a00",
+      "dimensions": [
+        388,
+        367
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "b539bc54bd2d60459377cda102bf0e63ea41e538f334ca6a3483eb976e434a00"
+    },
+    {
+      "file": "shron219-private/environment/sunrays.webp",
+      "bytes": 39668,
+      "sha256": "cf00bd17e6080bffe1d5bbe8f8cc5260bd24e39692958dccc2e2cd25122f8886",
+      "dimensions": [
+        353,
+        388
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "cf00bd17e6080bffe1d5bbe8f8cc5260bd24e39692958dccc2e2cd25122f8886"
+    },
+    {
+      "file": "shron219-private/environment/wind_leaves.webp",
+      "bytes": 42660,
+      "sha256": "7f91eb2c2854524a6f60ed945728a34f395513445cbcdc8abaf805c64f1f125f",
+      "dimensions": [
+        388,
+        335
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "7f91eb2c2854524a6f60ed945728a34f395513445cbcdc8abaf805c64f1f125f"
+    },
+    {
+      "file": "shron219-private/ui/choice.webp",
+      "bytes": 10996,
+      "sha256": "70251b69e604889d495d33d06fadc96859adc9aab0149ca5da9411e273e660eb",
+      "dimensions": [
+        512,
+        132
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "70251b69e604889d495d33d06fadc96859adc9aab0149ca5da9411e273e660eb"
+    },
+    {
+      "file": "shron219-private/ui/dialog-dark.webp",
+      "bytes": 9366,
+      "sha256": "8f6f25101c6be28dd9de2f0bbf43aa01ec681cd666050dff142b4eae987eec0b",
+      "dimensions": [
+        640,
+        235
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "8f6f25101c6be28dd9de2f0bbf43aa01ec681cd666050dff142b4eae987eec0b"
+    },
+    {
+      "file": "shron219-private/ui/manifest.json",
+      "bytes": 2559,
+      "sha256": "ebcf3148e7e92a307fdcd0c5175988f6fcb467e5c9e375d03e09edf5ae215062",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "ebcf3148e7e92a307fdcd0c5175988f6fcb467e5c9e375d03e09edf5ae215062"
+    },
+    {
+      "file": "shron219-private/ui/nameplate.webp",
+      "bytes": 12910,
+      "sha256": "7a5681a16a27619dfc9aea69107125089e2899e9d47c16ec34b67f8f8f21cb4f",
+      "dimensions": [
+        512,
+        126
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "7a5681a16a27619dfc9aea69107125089e2899e9d47c16ec34b67f8f8f21cb4f"
+    },
+    {
+      "file": "shron219-private/ui/panel.webp",
+      "bytes": 16072,
+      "sha256": "0780a5954661098165c9881f8499f52cc2c827c941e1166f4fbe5c8af1b2ed9d",
+      "dimensions": [
+        768,
+        404
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0780a5954661098165c9881f8499f52cc2c827c941e1166f4fbe5c8af1b2ed9d"
+    },
+    {
+      "file": "shron219-private/ui/parchment.webp",
+      "bytes": 29084,
+      "sha256": "f8dc0279fb7b4994171ca43c56087fcb59c850394b26dfd482f68169d8ce2fd0",
+      "dimensions": [
+        640,
+        331
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f8dc0279fb7b4994171ca43c56087fcb59c850394b26dfd482f68169d8ce2fd0"
+    },
+    {
+      "file": "shron220-private/ui/chat.webp",
+      "bytes": 3808,
+      "sha256": "3fe57ffb639b3ad0cf65088e14a8ee7b4677cbdf686f536371c4a896dcee795a",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "3fe57ffb639b3ad0cf65088e14a8ee7b4677cbdf686f536371c4a896dcee795a"
+    },
+    {
+      "file": "shron220-private/ui/compare.webp",
+      "bytes": 5940,
+      "sha256": "a9007ba5d3a349e14334d0177213c29ec1ae63e794e598ddee42c1537809d432",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a9007ba5d3a349e14334d0177213c29ec1ae63e794e598ddee42c1537809d432"
+    },
+    {
+      "file": "shron220-private/ui/cook.webp",
+      "bytes": 4354,
+      "sha256": "0b1697665bcbeccf83df5e13499247d313e9ae692b8f2f088572e5b8adacf287",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0b1697665bcbeccf83df5e13499247d313e9ae692b8f2f088572e5b8adacf287"
+    },
+    {
+      "file": "shron220-private/ui/craft.webp",
+      "bytes": 4792,
+      "sha256": "0c2f5e26842b03758c9bee3ed608188ae95d4c38599280aada0baa2b74232ff1",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0c2f5e26842b03758c9bee3ed608188ae95d4c38599280aada0baa2b74232ff1"
+    },
+    {
+      "file": "shron220-private/ui/energy.webp",
+      "bytes": 3096,
+      "sha256": "da9b40ffaaedeb954396e968434d79e7ec45ccd632e86204bf2e1f37d5f2479a",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "da9b40ffaaedeb954396e968434d79e7ec45ccd632e86204bf2e1f37d5f2479a"
+    },
+    {
+      "file": "shron220-private/ui/hand.webp",
+      "bytes": 4374,
+      "sha256": "9f13b33b00065208d022f936f7eedf6bcc7a6fdb85d33c6f1afad1793241f76b",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "9f13b33b00065208d022f936f7eedf6bcc7a6fdb85d33c6f1afad1793241f76b"
+    },
+    {
+      "file": "shron220-private/ui/home.webp",
+      "bytes": 4634,
+      "sha256": "4eb299c14f7ed8012669e902ce337bd34ab8ef7f207eec7ba8711417bdb27f01",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "4eb299c14f7ed8012669e902ce337bd34ab8ef7f207eec7ba8711417bdb27f01"
+    },
+    {
+      "file": "shron220-private/ui/inspect.webp",
+      "bytes": 6142,
+      "sha256": "77a2e33b652d2a46afc1a6cd15d2d988fd6dd707f32164ac42078fe77cf32f27",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "77a2e33b652d2a46afc1a6cd15d2d988fd6dd707f32164ac42078fe77cf32f27"
+    },
+    {
+      "file": "shron220-private/ui/manifest.json",
+      "bytes": 4200,
+      "sha256": "f68e3111741e68dd5c804adb767299b645f42cc5394e84a7e7cb97a5839df9a2",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "77f49808e7ddb55d746fcb03f5d5f38dc736b0bdc79e7a411d14c23998fb30c3"
+    },
+    {
+      "file": "shron220-private/ui/recipe.webp",
+      "bytes": 4352,
+      "sha256": "189f1b539bf768325da13f6e0d06eb317092677b452cf9ded075a25ffd9aef8c",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "189f1b539bf768325da13f6e0d06eb317092677b452cf9ded075a25ffd9aef8c"
+    },
+    {
+      "file": "shron220-private/ui/repair.webp",
+      "bytes": 4628,
+      "sha256": "176a985664aa3d0d91efe588b224b3f8c2ddbb3abb0101ff4a14cb9f97321795",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "176a985664aa3d0d91efe588b224b3f8c2ddbb3abb0101ff4a14cb9f97321795"
+    },
+    {
+      "file": "shron220-private/ui/tailor.webp",
+      "bytes": 4814,
+      "sha256": "42ed2c6a0672edc8b44c069189eeea8902fc15a7a0b9f2c3e5bb0d5faa5ddc5d",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "42ed2c6a0672edc8b44c069189eeea8902fc15a7a0b9f2c3e5bb0d5faa5ddc5d"
+    },
+    {
+      "file": "shron220-private/ui/track.webp",
+      "bytes": 4556,
+      "sha256": "66d23c86494b32ae2905f56cdee981b4c2fbdfe52da546232924520dc4ba017f",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "66d23c86494b32ae2905f56cdee981b4c2fbdfe52da546232924520dc4ba017f"
+    },
+    {
+      "file": "shron220-private/ui/walk.webp",
+      "bytes": 6744,
+      "sha256": "1223d7d59abdea6ca712f12105e92238e0022cbc1ee987b47bb56fc9e97b16f6",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "1223d7d59abdea6ca712f12105e92238e0022cbc1ee987b47bb56fc9e97b16f6"
+    },
+    {
+      "file": "shron220-private/ui/weapon.webp",
+      "bytes": 3962,
+      "sha256": "aad12302b4b91be4ae0345bd98cbdd468ced1d0fe7247bc35e4f6f2d0e48a2da",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "aad12302b4b91be4ae0345bd98cbdd468ced1d0fe7247bc35e4f6f2d0e48a2da"
+    },
+    {
+      "file": "shron220-private/ui/wood-disabled.webp",
+      "bytes": 8290,
+      "sha256": "f06408d77e642d14530d1d54fc17ffcb840654a2203d7b825015acc3b9369f72",
+      "dimensions": [
+        302,
+        130
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f06408d77e642d14530d1d54fc17ffcb840654a2203d7b825015acc3b9369f72"
+    },
+    {
+      "file": "shron220-private/ui/wood-normal.webp",
+      "bytes": 9270,
+      "sha256": "0ffb7ee6f53ceb2a8148f285aff1d18ad3088874dc79110a2b41102824bc55e2",
+      "dimensions": [
+        302,
+        130
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "0ffb7ee6f53ceb2a8148f285aff1d18ad3088874dc79110a2b41102824bc55e2"
+    },
+    {
+      "file": "shron220-private/ui/wood-pressed.webp",
+      "bytes": 8472,
+      "sha256": "e7970203e0fc93e993e2d376f4e09db2df5df76138b310e70549f9a7b5a4a440",
+      "dimensions": [
+        302,
+        130
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "e7970203e0fc93e993e2d376f4e09db2df5df76138b310e70549f9a7b5a4a440"
+    },
+    {
+      "file": "shron220-private/ui/wood.webp",
+      "bytes": 4136,
+      "sha256": "b420727fa601b283e1851d86cc6a3180f54f15445ae82084ff6675cd092ce432",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "b420727fa601b283e1851d86cc6a3180f54f15445ae82084ff6675cd092ce432"
+    },
+    {
+      "file": "shron221-private/backgrounds/blackwoods.webp",
+      "bytes": 221202,
+      "sha256": "a5547ba8b4e68511365cdd760899d9c44ba86edc3d6931779f89bb5a7063bd65",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "a5547ba8b4e68511365cdd760899d9c44ba86edc3d6931779f89bb5a7063bd65"
+    },
+    {
+      "file": "shron221-private/backgrounds/dead_village.webp",
+      "bytes": 233792,
+      "sha256": "13f120684f142ce623e51da8a17d605486410eb7314c7e31b5b61cdc1a96300b",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "13f120684f142ce623e51da8a17d605486410eb7314c7e31b5b61cdc1a96300b"
+    },
+    {
+      "file": "shron221-private/backgrounds/drowned_mill.webp",
+      "bytes": 238488,
+      "sha256": "02944040bb50b2a55b8ee5f149fbd41c8f8c0e8981de773cf76118ab81fbd88c",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "02944040bb50b2a55b8ee5f149fbd41c8f8c0e8981de773cf76118ab81fbd88c"
+    },
+    {
+      "file": "shron221-private/backgrounds/dry_ridge.webp",
+      "bytes": 189588,
+      "sha256": "f1999a661ab38800bdfe129e2610f90c2a344b2ea4f7c71405934c1fc36ed9e4",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "f1999a661ab38800bdfe129e2610f90c2a344b2ea4f7c71405934c1fc36ed9e4"
+    },
+    {
+      "file": "shron221-private/backgrounds/graveyard.webp",
+      "bytes": 244258,
+      "sha256": "80405c857494bc8d5f4cafb7f96c150a806c2e8f933e8a4dfa6d3633a73f5911",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "80405c857494bc8d5f4cafb7f96c150a806c2e8f933e8a4dfa6d3633a73f5911"
+    },
+    {
+      "file": "shron221-private/backgrounds/manifest.json",
+      "bytes": 2808,
+      "sha256": "613a56746993aaef6820bb3e1d84351530cb6ee0540ff1f354f6d479d5ef27b2",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "613a56746993aaef6820bb3e1d84351530cb6ee0540ff1f354f6d479d5ef27b2"
+    },
+    {
+      "file": "shron221-private/backgrounds/outer_shrine.webp",
+      "bytes": 259090,
+      "sha256": "cf380abdc3ca4c108c930b2e4cab35795cf9f975deccd9c3dde305f094fa5207",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "cf380abdc3ca4c108c930b2e4cab35795cf9f975deccd9c3dde305f094fa5207"
+    },
+    {
+      "file": "shron221-private/backgrounds/rotten_mire.webp",
+      "bytes": 226340,
+      "sha256": "2aaced7c3ab108831c1e9558892f717a0fac3f8720203ebade0350429ad6767b",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2aaced7c3ab108831c1e9558892f717a0fac3f8720203ebade0350429ad6767b"
+    },
+    {
+      "file": "shron221-private/backgrounds/stone_mezha.webp",
+      "bytes": 242632,
+      "sha256": "2264637f77be534ab68834f385224e3db6a8460790b90218c0d5e81d8db6e7a2",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "2264637f77be534ab68834f385224e3db6a8460790b90218c0d5e81d8db6e7a2"
+    },
+    {
+      "file": "shron221-private/ui/favorite.webp",
+      "bytes": 4406,
+      "sha256": "fc45aa92f0696b7d745701155553f5a4c1f6bedeaee9c0c930f00cd47395e097",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "fc45aa92f0696b7d745701155553f5a4c1f6bedeaee9c0c930f00cd47395e097"
+    },
+    {
+      "file": "shron221-private/ui/manifest.json",
+      "bytes": 715,
+      "sha256": "75531c88b74836ee6ea5e40a375e023ca8b169f14e1bb8eb7225c26ae552e4a0",
+      "dimensions": null,
+      "kind": "manifest",
+      "closedCheckpointSha256": "75531c88b74836ee6ea5e40a375e023ca8b169f14e1bb8eb7225c26ae552e4a0"
+    },
+    {
+      "file": "shron221-private/ui/slot-wood.webp",
+      "bytes": 7548,
+      "sha256": "be8594a5e1eac098d62f273fc69b028fda85ee98755782dd59e86ff2febebcd8",
+      "dimensions": [
+        192,
+        192
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "be8594a5e1eac098d62f273fc69b028fda85ee98755782dd59e86ff2febebcd8"
+    },
+    {
+      "file": "shron221-private/ui/write.webp",
+      "bytes": 4536,
+      "sha256": "33153aaf46ffc48cd070a20c2b28a0a4d9cd8cc40572b013d5a5c5567cb0d61b",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP",
+      "closedCheckpointSha256": "33153aaf46ffc48cd070a20c2b28a0a4d9cd8cc40572b013d5a5c5567cb0d61b"
+    },
+    {
+      "file": "shron225-private/explore/chest.webp",
+      "bytes": 17854,
+      "sha256": "1377c2dff21bf46b66c223fe81b394d927794670e0c9563949d268970aa56429",
+      "dimensions": [
+        256,
+        220
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/drag_marks.webp",
+      "bytes": 25640,
+      "sha256": "3c647f0d847135b459e76239c0fce1890171eec79308562a91390d1186872c03",
+      "dimensions": [
+        256,
+        220
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/footprints.webp",
+      "bytes": 22564,
+      "sha256": "1273a5b25dd1c356005f6cfb3d632c48d203d944c123b7f99c1bf0671d39585e",
+      "dimensions": [
+        256,
+        227
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/jaw_trap.webp",
+      "bytes": 20312,
+      "sha256": "21f8f92ee5116ee4ecdf5c099bf39c8089a0667b95f578f55c7ab2e08dc175c1",
+      "dimensions": [
+        256,
+        179
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/lantern.webp",
+      "bytes": 16744,
+      "sha256": "a39a1af7c223bbeb091f16f9c6331a3a41d2789a39c6dc06e0b584f695f01163",
+      "dimensions": [
+        128,
+        256
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/manifest.json",
+      "bytes": 2176,
+      "sha256": "6e87869acfaba11aa3c8451b68ae0b279993f767fc5080ab2cef5240a3339dfd",
+      "dimensions": null,
+      "kind": "manifest"
+    },
+    {
+      "file": "shron225-private/explore/snare.webp",
+      "bytes": 26114,
+      "sha256": "d20dbbf7de0f3cc07189a3d31584383edbdbc3740b2e6484e31b674cc08d5f66",
+      "dimensions": [
+        256,
+        208
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/stone_cache.webp",
+      "bytes": 18092,
+      "sha256": "8dc76c91a9fab7dda5b4e2fee4dd557d8aa00466f015e1d2d70e68a4a91856a3",
+      "dimensions": [
+        256,
+        182
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/explore/tinder_stump.webp",
+      "bytes": 20100,
+      "sha256": "48289c2b2e57c4ba289e81db634ce2d5fb69483f72cf771b6edf84cf0a83731e",
+      "dimensions": [
+        256,
+        209
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/01_black_plague.webp",
+      "bytes": 177812,
+      "sha256": "8750216f8ff9c6264b198c1471f81b17f720fed410bdd11dbee8e9869f7db898",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/02_last_road.webp",
+      "bytes": 247740,
+      "sha256": "4a7316af3159b21ab086bcc9912d874d060bec468a94c36a6eb0b855bbc2fcaf",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/03_the_mor_approaches.webp",
+      "bytes": 223286,
+      "sha256": "105f7698a568fbeba1b85a61f22580bcf9fd7e633bca2efce968f346d0758cb5",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/04_collapse.webp",
+      "bytes": 290830,
+      "sha256": "5e60602f94f8b9923ce8a17658394a3ffe42c9592f833754a8500d54882d989b",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/05_lantern.webp",
+      "bytes": 150038,
+      "sha256": "f301a93b5fc0bd22ac26979418c70b1c82b3da2deda0928eca638c22cf7ff730",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/06_hidden_shelter.webp",
+      "bytes": 290618,
+      "sha256": "cd3b78bcb5258e04e0d88df06a09773d762f8d5527b000faf8a1d01116e74db7",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/07_open_door.webp",
+      "bytes": 218160,
+      "sha256": "decc71dee07c9af17ca7ecb9ffb77b5d14a4af3b3162fc64d5e1b33cecf29f45",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/08_awakening.webp",
+      "bytes": 196230,
+      "sha256": "7fa0478f32f042ce0b74f6ed2d786d4d37ef8b1b177251d54b3d40a85e0dbcda",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/09_last_embers.webp",
+      "bytes": 200474,
+      "sha256": "369414d667c08c7ae6c18e85feec4dd29ce9723123149d582b3d1b3b7cd5cda7",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/10_first_flame.webp",
+      "bytes": 200458,
+      "sha256": "3212566bbb1c3e25fc5daa43e9b845e8e8bf0eb848d2af289da4c31a02b47ee9",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron225-private/prologue/breath.mp3",
+      "bytes": 16364,
+      "sha256": "2263507cafdd741df260b3c351a5882dc8997f3c2926d64b6b2cd1814f3ce12f",
+      "dimensions": null,
+      "kind": "originalFoley"
+    },
+    {
+      "file": "shron227-private/atmosphere/black_plague.webp",
+      "bytes": 167616,
+      "sha256": "cf77d46aa2ea9df38b283ab3456c70b3a4da741f9b9c1bc3522be370202cebfa",
+      "dimensions": [
+        768,
+        768
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/dust_light.webp",
+      "bytes": 33892,
+      "sha256": "d4bc8096eba13463fb643972beb76747a871e451e72ae84b6ed7352887e501d4",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/falling_leaves.webp",
+      "bytes": 53886,
+      "sha256": "41f008f0881c5ddfbf4af24f7f17a9566c958bc707e1546cf727d21eb55da2c4",
+      "dimensions": [
+        512,
+        384
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/fire_embers.webp",
+      "bytes": 18344,
+      "sha256": "a8cbceaacf920465275642cf3172067f93a251d5c5270960a18cbe28e54d0dda",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/five_sparks_ritual.webp",
+      "bytes": 35848,
+      "sha256": "4372d8e61ccc60743e949bda950148cfbf2bcc751ea6da122bdb967af2077630",
+      "dimensions": [
+        360,
+        321
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/fog_deep.webp",
+      "bytes": 110434,
+      "sha256": "d64b4d1288d34436b122ede29d8d96b92484c788477a1c944481e62cb1d0f61a",
+      "dimensions": [
+        768,
+        768
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/fog_ground.webp",
+      "bytes": 103892,
+      "sha256": "53dc3dfc12cfdecdd9fad3c35f838598083e3c38d182306a7c9a6ba579cd6d85",
+      "dimensions": [
+        768,
+        768
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/forest_pollen.webp",
+      "bytes": 12110,
+      "sha256": "955f436fffcc2243d834d8f20b3a9ce5818d802b2da4739d04dedba0778dd11b",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/hearth_smoke.webp",
+      "bytes": 39896,
+      "sha256": "852bd98a378c7fe7ed4398eca75be3bca643d1378f3ee5ec46163992f9b77ab0",
+      "dimensions": [
+        512,
+        512
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/stove_cold.webp",
+      "bytes": 17224,
+      "sha256": "94bf2d40aadea3629cc196c08dce6a24f0231126f85bad13a58e8b2c64b1f7f0",
+      "dimensions": [
+        342,
+        342
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/stove_dying.webp",
+      "bytes": 17926,
+      "sha256": "856ef8f30fd13a238570ab70604c32ad76b6f4ffd0519aaa6775f00cf5272093",
+      "dimensions": [
+        342,
+        342
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/stove_normal.webp",
+      "bytes": 19814,
+      "sha256": "64b618a236701972c91f575f0db75643634def011eb182ecbf2d68343f01b0d3",
+      "dimensions": [
+        342,
+        342
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/stove_prepared.webp",
+      "bytes": 18540,
+      "sha256": "dc80662829a9f0d4d8ba47c10026ed0e5bed849caea729373cafcf06538d2b84",
+      "dimensions": [
+        342,
+        342
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/stove_strong.webp",
+      "bytes": 20022,
+      "sha256": "d050dfee85274a253288acab9f97ed01f403978a699adec14cf7d7a658d24ae3",
+      "dimensions": [
+        342,
+        342
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/stove_weak.webp",
+      "bytes": 19018,
+      "sha256": "6d16d1c36c62c7d344e05d2fd37f8f9f88fb88e1e2132ca38d7cef98674d8997",
+      "dimensions": [
+        342,
+        342
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/swamp_mist.webp",
+      "bytes": 128616,
+      "sha256": "b4cddca0f6d60a07f1889d1a234622f801c58ab16d918e0877e262bba6abda4d",
+      "dimensions": [
+        768,
+        768
+      ],
+      "kind": "WebP"
+    }
+  ],
+  "reserveExcluded": [
+    {
+      "file": "shron217-private/effects/curse_mist.webp",
+      "bytes": 51114,
+      "sha256": "60ba73adbe309fd4c8578e9f79f176e1cf7e1fcad9bfa72857e4f00c643635b1",
+      "dimensions": [
+        338,
+        359
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/effects/halo.webp",
+      "bytes": 48734,
+      "sha256": "70973445132e8837c1beed80945dbaf123d330a2dd8ad773103e21c8cc702a16",
+      "dimensions": [
+        315,
+        307
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/effects/herbal_vapour.webp",
+      "bytes": 48034,
+      "sha256": "9c46826e32fa3de13fb20882a131980e27573a2fc1a8e29e0165d67a5d4fbde0",
+      "dimensions": [
+        266,
+        355
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/effects/impact.webp",
+      "bytes": 44052,
+      "sha256": "7692a962f1655a60a3ca86b945311ad88bc1893dfa89a37a1630fa4e0f04ad0e",
+      "dimensions": [
+        294,
+        276
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/effects/slash.webp",
+      "bytes": 33282,
+      "sha256": "7fa444e1e09854ec4ffef699e8a73880e9d79cee621d244867bde5f073444fe2",
+      "dimensions": [
+        292,
+        269
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/icons/horn.webp",
+      "bytes": 27996,
+      "sha256": "d6ae2ba9b03c9bcc2fc758029d03f4ccc3cdfe4fc9e0077bece7ca6e063d5110",
+      "dimensions": [
+        256,
+        217
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/icons/lantern.webp",
+      "bytes": 20132,
+      "sha256": "a7b6af0a17a1b5cc0d2a54479df58f0f8306db7aaa980aaef108d7e9ef18553a",
+      "dimensions": [
+        142,
+        256
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/panels/quest_page.webp",
+      "bytes": 110058,
+      "sha256": "d991b05454af91e7218af39026a72bfa5e8912106b6671cb612ac13240d36542",
+      "dimensions": [
+        583,
+        590
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/props/sack.webp",
+      "bytes": 51784,
+      "sha256": "54b5dfa0d7b3e613cb76f6a1d41502f3f8edade33b0009a3445121f4a39a8ed4",
+      "dimensions": [
+        385,
+        350
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/props/sign.webp",
+      "bytes": 36760,
+      "sha256": "f86f06cd38007c942791b4fca570219c8c7712d859c6f109549e94a6f1e47d2b",
+      "dimensions": [
+        388,
+        415
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/props/stones.webp",
+      "bytes": 60504,
+      "sha256": "0659838724c7cf81d4392aa58dbe5548c149fdcd8d0ed68e073a1edb40b90675",
+      "dimensions": [
+        415,
+        361
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/props/stump.webp",
+      "bytes": 59332,
+      "sha256": "78706633740e9dfee8b1392913f7a0312e6e06e71afe1748c81aa99c887ed6d7",
+      "dimensions": [
+        407,
+        364
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron217-private/resources/hide.webp",
+      "bytes": 25458,
+      "sha256": "eef106f7eafb053fa89636fb31808760507e9c3ce20fb136517a8196b9e37e47",
+      "dimensions": [
+        256,
+        227
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/blanket.webp",
+      "bytes": 15950,
+      "sha256": "70d9d7ae9f0b605eb93321034e30288f81de4f1668ffa3bba1d7cf59ca474e89",
+      "dimensions": [
+        260,
+        213
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/bones.webp",
+      "bytes": 13068,
+      "sha256": "270dd025ad9c75257038d87c859b7eaeeb33915a0c26826d871b7782efbfa643",
+      "dimensions": [
+        260,
+        207
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/broken_jug.webp",
+      "bytes": 14384,
+      "sha256": "11222c52598de3303e13cc4b5c25168916f47e42cea0a9d4f3f6a7a92160f38e",
+      "dimensions": [
+        260,
+        254
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/clay_jug.webp",
+      "bytes": 7482,
+      "sha256": "2ea0723bb759b237f01ea69c45cfbb97873e75347c7f946581e1b960b30d3791",
+      "dimensions": [
+        166,
+        260
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/dust.webp",
+      "bytes": 45694,
+      "sha256": "44c3ca82ffe943a99421c417c98c5f22f528408b6fef7fc694912c598eb18751",
+      "dimensions": [
+        388,
+        347
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/straw_charm.webp",
+      "bytes": 26204,
+      "sha256": "85cd0fcbbd2057fa43c3ad068d18317c1b5f54d6566f6f4347a64c4f91f12b13",
+      "dimensions": [
+        220,
+        260
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/tool_crate.webp",
+      "bytes": 18286,
+      "sha256": "7bd3fe2a1b93c11bd3947812be2bc5fce510844ae758205bc447ef5491ca3f20",
+      "dimensions": [
+        260,
+        256
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron219-private/environment/wooden_bowl.webp",
+      "bytes": 9334,
+      "sha256": "4bd9c1d97a63b993d1f20f67597d374d02dd343f58ba5874b21c2b274d647294",
+      "dimensions": [
+        260,
+        177
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron220-private/ui/herb.webp",
+      "bytes": 4624,
+      "sha256": "9b4535e7efdb33249bbd1d916fe49503a4edfbe4e119583264992d0cc1bac96c",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron220-private/ui/mastery.webp",
+      "bytes": 5014,
+      "sha256": "22663df675fa8838510e8287eef3a8fc32684a443cf87bedc9d2cd4159fe5494",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron220-private/ui/talk.webp",
+      "bytes": 4398,
+      "sha256": "4bc391cc0987fbb1003fd54dc4e29a460ff75609adce3324f1a5bc4f02698d7c",
+      "dimensions": [
+        96,
+        96
+      ],
+      "kind": "WebP"
+    },
+    {
+      "file": "shron227-private/atmosphere/chimney_smoke.webp",
+      "bytes": 96850,
+      "sha256": "52a80af365f97d5b700c2aaae362acc87859b667f23e31abc942c9c1450c5e70",
+      "kind": "WebP"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ from app.api.routers.shron_030_router import router as story_router
 from app.api.sparks_153 import router as sparks_153_router
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
+from app.api.fate_201 import router as fate201_router
 from app.api.hunt_087 import router as hunt_087_router
 from app.api.bestiary_084 import router as bestiary_084_router
 from app.api.hut import router as hut_router
@@ -38,10 +39,12 @@ from app.api.ws_hut import router as ws_hut_router
 from app.api.coop_156 import router as coop_156_router
 from app.api.chronicle_158 import router as chronicle_158_router
 from app.api.coop_battle_157 import router as coop_battle_157_router
-from app.domains.world import coop156, adventure164
+from app.domains.world import coop156, adventure164, fate201
 from app.bot.feedback151 import feedback_invite
 from app.bot.telegram import router as telegram_router, run_telegram
 from app.core.config import settings
+from app.core import campaign228
+from app.core.fate201_schema import CHECK_SQL as FATE201_SCHEMA_CHECK, PERSISTED_SQL as FATE201_PERSISTED, FERRY_HISTORY_SQL
 from app.core.static_assets import BuildAssets, client_cache_policy
 from app.core.database import engine, AsyncSessionLocal
 from app.core.game_data import game_data_manager
@@ -57,8 +60,11 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    campaign228.release_requirements(require_bound=settings.app_env.lower()=="production")
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
-    if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a or settings.enable_owner_reset211b or settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
+    fate_release_readiness()
+    # Production always verifies the compatible schema/secret before starting any writer.
+    if campaign228.configured() is not None or settings.app_env.lower() == "production" or settings.owner_reset211a_telegram_id or settings.enable_fate201 or settings.enable_fate212 or settings.enable_fate213 or settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
         await ready()
     await game_data_manager.reload(trigger="startup")
     if not rune193.enabled() and settings.app_env.lower() == "production":
@@ -109,7 +115,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.8.47",
+    version="0.9.0",
     lifespan=lifespan,
 )
 
@@ -127,6 +133,7 @@ from app.api.owner_reset211a import router as owner_reset_router
 app.include_router(owner_reset_router)
 app.include_router(admin_router)
 app.include_router(auth_router)
+app.include_router(fate201_router)
 app.include_router(hunt_087_router)
 app.include_router(bestiary_084_router)
 app.include_router(hut_router)
@@ -161,15 +168,56 @@ def mire_readiness() -> dict[str, str | bool]:
             "mire_story_mode": settings.mire063_mode if scope == "live" and settings.enable_mire063_live else "off"}
 
 
+def fate_release_readiness():
+    if settings.app_env.lower() == "production" and (settings.enable_owner_reset211a or settings.enable_owner_reset211b):
+        raise HTTPException(503,"Личный сброс 0.8 несовместим с закрытыми журналами 0.9")
+    if settings.app_env.lower() == "production" and settings.enable_fate213_relic:
+        raise HTTPException(503,"Эксперимент реликвии Писаря не принят для Production")
+    if settings.enable_fate213 and not (settings.enable_fate201 and settings.enable_fate212):
+        raise HTTPException(503,"Для схватки с Писарем необходим режим преданий Феликса")
+    # Experiment 210 was not approved for Production. Fail closed even if an
+    # operator accidentally overrides the default false environment variable.
+    if settings.app_env.lower() == "production" and settings.enable_fate210_last_ferry:
+        raise HTTPException(503,"Эксперимент Последний перевоз не принят для Production")
+
+
 @app.get("/ready", tags=["system"])
 async def ready() -> dict[str, str]:
     mire_readiness()
+    fate_release_readiness()
     try:
         async with engine.connect() as connection:
+            await campaign228.readiness(connection)
             revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
+            candidate_schema=await connection.scalar(text(FATE201_SCHEMA_CHECK))
+            if not candidate_schema:
+                raise HTTPException(503,"Не завершена установка защищённого журнала 0.9.0")
+            if settings.enable_fate212 and not settings.enable_fate201:
+                raise HTTPException(503,"Феликсу необходим совместимый режим преданий")
+            if settings.enable_fate201 or await connection.scalar(text(FATE201_PERSISTED)):
+                fate201.secret()
+                if not settings.five_sparks153_enabled or not settings.enable_decision_memory196:
+                    raise HTTPException(503,"Для предания нужны Пять искр и Память решений")
+                fate201.catalogue()
+                if settings.enable_fate209 or await connection.scalar(text(FERRY_HISTORY_SQL)):
+                    fate201.catalogue(fate201.FERRY)
+                from app.core.fate201_schema import FELIX_HISTORY_SQL
+                if settings.enable_fate212 or await connection.scalar(text(FELIX_HISTORY_SQL)):
+                    for story in fate201.FELIX_STORIES:fate201.catalogue(story)
+
+            # A restored archived owner must not silently lose their session
+            # generation barrier through an omitted/mismatched private ID.
+            if settings.app_env.lower() == "production":
+                for relation in ("shron_owner_reset211a", "shron_owner_reset211b"):
+                    if await connection.scalar(text("SELECT to_regclass(:relation) IS NOT NULL"), {"relation": "public."+relation}):
+                        mismatch = await connection.scalar(text(f"""SELECT EXISTS(
+                            SELECT 1 FROM public.{relation} a LEFT JOIN public.users u ON u.id=a.user_id
+                            WHERE u.tg_id IS DISTINCT FROM :owner)"""), {"owner": settings.owner_reset211a_telegram_id})
+                        if mismatch:
+                            raise HTTPException(503,"Не настроено защищённое поколение архивного владельца")
             if settings.enable_owner_reset211a and (settings.owner_reset211a_telegram_id <= 0 or settings.secret_key in ("", "skhron_dev_secret_key_change_in_prod")):
                 raise HTTPException(503, "Защита управления персонажем не готова")
-            if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a:
+            if settings.owner_reset211a_telegram_id or settings.enable_owner_reset211a or settings.enable_owner_reset211b:
                 if not await connection.scalar(text("SELECT to_regclass('public.shron_owner_reset211a') IS NOT NULL")):
                     raise HTTPException(503, "Защищённый архив персонажа не установлен")
                 if not await connection.scalar(text("""SELECT c.relrowsecurity
@@ -191,11 +239,13 @@ async def ready() -> dict[str, str]:
                       AND NOT EXISTS(SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated','service_role')
                         AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
                       AND EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND t.tgname='shron_owner_reset211b_append' AND t.tgenabled IN ('O','A'))
+                      AND NOT EXISTS(SELECT 1 FROM pg_roles r WHERE r.rolname IN ('anon','authenticated','service_role')
+                        AND has_function_privilege(r.oid,'public.shron_owner_reset211b_append()','EXECUTE'))
                     FROM pg_class c WHERE c.oid='public.shron_owner_reset211b'::regclass
                     """)):
                     raise HTTPException(503,"Права архива повторных прохождений не готовы")
-                owner=await connection.scalar(text("SELECT u.id FROM users u JOIN characters c ON c.user_id=u.id WHERE u.tg_id=:owner"),{"owner":settings.owner_reset211a_telegram_id})
-                if settings.enable_owner_reset211b and owner is None:
+                owner=await connection.scalar(text("SELECT u.id FROM users u WHERE u.tg_id=:owner" if campaign228.configured() else "SELECT u.id FROM users u JOIN characters c ON c.user_id=u.id WHERE u.tg_id=:owner"),{"owner":settings.owner_reset211a_telegram_id})
+                if settings.app_env.lower() == "production" and settings.owner_reset211a_telegram_id and owner is None:
                     raise HTTPException(503,"Учётная запись владельца не найдена")
                 if owner is not None:
                     await owner_reset_history(connection,owner)
@@ -222,7 +272,7 @@ async def ready() -> dict[str, str]:
                 raise HTTPException(503, "Не завершена установка летописи общины")
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
-    if revision != "0004_bestiary084":
+    if revision != "0005_fate201":
         raise HTTPException(503, "Не завершено обновление схемы базы данных")
     return {"status": "ok", "database_revision": revision}
 
@@ -232,11 +282,25 @@ app.middleware("http")(client_cache_policy)
 
 @app.get("/health", tags=["system"])
 async def health_check() -> dict[str, str | bool | int]:
+    fate_release_readiness()
+    if campaign228.configured():
+        await ready()  # do not report health while the new world is fenced
+    from app.domains.world import last_ferry210, progression222
     snapshot = game_data_manager.current
     coop_stories = coop156.stories()
     return {
         "status": "ok",
         "version": app.version,
+        "campaign228": bool(campaign228.configured()),
+        "firstEvening224": settings.enable_first_evening224,
+        "origin222": settings.enable_origin222,
+        "worldProgression222": progression222.configured(),
+        "wear222": settings.enable_wear222,
+        "stove222": settings.enable_stove222,
+        "wood226": settings.enable_wood226,
+        "siege226": settings.enable_siege226,
+        "elite226": settings.enable_elite226,
+        "worldStories227": adventure164.enabled() and settings.enable_world_stories227,
         "commit": os.getenv("RENDER_GIT_COMMIT", ""),
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
@@ -269,8 +333,12 @@ async def health_check() -> dict[str, str | bool | int]:
         "equipment160": settings.enable_equipment160,
         "chronicle158": settings.enable_chronicle158,
         "decisionMemory196": settings.enable_decision_memory196,
-        "ownerReset211a": settings.enable_owner_reset211a and settings.owner_reset211a_telegram_id > 0,
-        "ownerReset211b": settings.enable_owner_reset211b and settings.enable_owner_reset211a and settings.owner_reset211a_telegram_id > 0,
+        "fate201": settings.enable_fate201, "fate209": fate201.ferry_enabled(), "fate212": fate201.felix_enabled(), "fate213": fate201.scribe_enabled(),
+        "fate201NewTales": fate201.new_tales_enabled(), "fate209NewTales": fate201.new_tales_enabled(fate201.FERRY),
+        "fate215Discovery": settings.enable_fate201 and settings.enable_fate215_discovery,
+        "lastFerry210": last_ferry210.enabled(),
+        "ownerReset211a": False,  # 0.8-only archive cannot safely reset Fate ledgers.
+        "ownerReset211b": False,
         "coop156_adventures": len(coop_stories),
         "adventure164": adventure164.enabled(),
         "adventure164_stories": len(adventure164.catalogue()) if adventure164.enabled() else 0,

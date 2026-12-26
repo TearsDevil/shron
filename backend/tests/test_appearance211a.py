@@ -9,7 +9,8 @@ from app.core.config import settings
 from app.domains.combat.appearance_120 import appearance_view211a, combat_appearance
 from app.domains.world.visual182 import world_kit182
 from app.models.game import Character, CharacterGender, Item, ItemCategory
-from tests.test_package5_integration import _build_signed_init_data, test_client
+from tests.test_package5_integration import _build_signed_init_data, test_client, fresh_hut_per_test
+from ._home_clock229 import fixed_home_clock229,initialized_legacy_home229
 
 
 @pytest.mark.parametrize("gender,wrong,preset", [
@@ -18,7 +19,7 @@ from tests.test_package5_integration import _build_signed_init_data, test_client
     (CharacterGender.MALE,"unsupported_legacy","preset_m_fisherman_0"),
 ])
 @pytest.mark.asyncio
-async def test_explicit_reselection_preserves_character(test_client,monkeypatch,gender,wrong,preset):
+async def test_explicit_reselection_preserves_character(test_client,monkeypatch,gender,wrong,preset,fresh_hut_per_test,fixed_home_clock229):
     client,sessions=test_client
     token="211001:TEST_BOT_TOKEN"
     monkeypatch.setattr(settings,"bot_token",token)
@@ -82,7 +83,10 @@ async def test_explicit_reselection_preserves_character(test_client,monkeypatch,
         char=await db.get(Character,cid)
         after=(char.gender,char.narrative,char.hp,char.stamina,char.skills,char.traits,char.unlocked_recipes,
                   char.onboarding_step,char.customization_completed,char.name,char.id,char.hut_id,char.avatar_variant)
-        assert original==after
+        # QA045's canonical first recovery anchor is expected on initial
+        # snapshot, never an appearance mutation or an economy/story change.
+        expected=(original[0],initialized_legacy_home229(original[1],fixed_home_clock229),*original[2:])
+        assert expected==after
         item=await db.get(Item,item_id)
         assert item.durability==22 and item.max_durability==27 and item.equipped_slot=="MAIN_HAND"
         kit=world_kit182(char,[item])

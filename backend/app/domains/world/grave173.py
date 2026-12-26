@@ -23,6 +23,9 @@ def enabled():
 
 
 def eligible(raw):
+    from app.domains.world import progression222
+    if not progression222.chapter_available(raw, REGION, KEY):
+        return False
     from app.domains.world import floor172, ridge067
     ridge=(raw or {}).get(ridge067.KEY) or {}
     floor=floor172.personal(raw or {})
@@ -44,7 +47,7 @@ def away(raw):
 def any_away(raw):
     """One guard for competing native investigation sessions."""
     from app.domains.world import memory175,starosta177,shrine178,leshy179,rune193
-    return away(raw) or memory175.away(raw) or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw) or rune193.away(raw)
+    return away(raw) or memory175.away(raw) or starosta177.away(raw) or shrine178.away(raw) or leshy179.away(raw) or rune193.away(raw) or bool(((raw or {}).get("fate201Presence") or {}).get("active"))
 
 
 def entry(raw):
@@ -140,7 +143,8 @@ def choices(char,s,items,*,draining=False,chapter=None):
             return [{"id":"retreat","label":"Отступить к очагу","enabled":True}]
         return [{"id":"home","label":"Вернуться в избу","enabled":True}] if s.get("away") else []
     if s.get("step")=="battle":
-        return fight.view(s["battle"])["actions"]
+        from app.domains.combat.fate201_magic import choice_rows
+        return choice_rows(char,items,s["battle"])
     if s.get("step")=="paused":
         why="Сначала восстановись у очага." if survival.recovery(char.narrative or {}) else None
         if life153.spirit(char.narrative):
@@ -156,7 +160,8 @@ def choices(char,s,items,*,draining=False,chapter=None):
             continue
         row=choice_row(char,s,choice,boss=bool(chapter and chapter.KEY=="leshy179"))
         # A failed hidden condition must not disclose a secret choice.
-        if (choice.get("hidden") or choice.get("action")=="report") and not row["enabled"]:
+        if not row["enabled"] and (choice.get("hidden") or choice.get("action")=="report"
+                or any(req.startswith(("FLAG_","PROFESSION_")) for req in choice.get("requirements",()))):
             continue
         if life153.spirit(char.narrative):
             row.update(enabled=False,note="Сначала вернись к жизни у очага.")
@@ -265,7 +270,7 @@ async def evacuate_all(db, *, chapter=None):
         s.update(away=False,step="paused",checkpoint=checkpoint,battle=None,bag={},revision=s["revision"]+1)
         s.pop("battleNext",None)
         s.pop("battleEarned",None)
-        s["lastNote"]="Ты вернулся к очагу. Расследование временно приостановлено; сведения сохранены."
+        s["lastNote"]="Ты снова у очага. Расследование временно приостановлено; сведения сохранены."
         raw.update({key:s,"revision":raw.get("revision",0)+1,"room":"izba",
                     "rest":int(time.time()),"rest_s":0,"rest_h":0})
         if s.get("poison"):

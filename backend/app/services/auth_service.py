@@ -137,7 +137,9 @@ async def get_or_create_player_session(
         chosen_variant = avatar_variant if avatar_variant in (1, 2, 3, 4) else ((tg_id % 4) + 1)
         char_name = (custom_char_name or first_name or f"Выживший #{tg_id % 1000}")[:64]
 
+        from app.domains.world import progression222
         char = Character(
+            **({"narrative": cohort} if (cohort := progression222.new_narrative()) else {}),
             user_id=user.id,
             hut_id=hut.id,
             name=char_name,

@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select,text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -25,11 +25,14 @@ UserId = Depends(get_current_user_id)
 Database = Depends(get_db)
 
 
-async def load_character(db: AsyncSession, user_id: uuid.UUID, *, lock: bool = False) -> Character:
+async def load_character(db: AsyncSession, user_id: uuid.UUID, *, lock: bool = False, allow_fate201: bool = False) -> Character:
     query = select(Character).where(Character.user_id == user_id)
     char = await db.scalar(query.with_for_update().execution_options(populate_existing=True) if lock else query)
     if char is None:
         raise HTTPException(404, "Персонаж не найден")
+    if lock and not allow_fate201:
+        from app.domains.world import fate201
+        fate201.ensure_not_away(char)
     return char
 
 
@@ -82,6 +85,14 @@ async def resolve_appearance211a(body: ResolveAppearance211a, user_id: uuid.UUID
     if current == body.preset:
         # A retry cannot reapply progression or alter any other field.
         return {"result": {"preset": current}, "snapshot": await snapshot_for(db, char)}
+    from app.domains.world import curse202, fate201
+    if curse202.appearance(char)["changed"] or fate201.away(char.narrative):
+        raise HTTPException(409, "Сначала заверши предание или сними проклятие облика")
+    state = await fate201.read_state(db,char,lock=True)
+    if fate201.active(state.get("run")):
+        raise HTTPException(409, "Сначала заверши предание")
+    if await db.scalar(text("SELECT EXISTS(SELECT 1 FROM public.shron_item_custody090 WHERE owner_char_id=:c AND state IN ('held','left','lost'))"), {"c":char.id}):
+        raise HTTPException(409, "Сначала уладь судьбу изъятых вещей")
     if not legacy_reselection211a(char):
         raise HTTPException(409, "Выбранный облик уже сохранён")
     if not resident_location(char)[1] or life153.spirit(char.narrative):
@@ -228,6 +239,10 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     from app.domains.world import hunt087, ridge067
     if char.onboarding_step<5 or raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175, starosta177, shrine178, leshy179, rune193)):
         raise HTTPException(409,"Вернитесь в общую избу")
+    from app.domains.hut import siege226
+    if siege226.enabled():
+        from app.domains.hut.service import synchronize_hut_phase
+        synchronize_hut_phase(house)
     flags=dict(house.world_flags)
     if body.revision!=flags.get("community_rev",0):
         raise HTTPException(409,"Запасы изменились. Проверьте ларь.")
@@ -307,7 +322,7 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         gain = min(15, char.max_stamina - char.stamina)
         char.stamina += gain
         note = f"Передышка · +{gain} сил"
-    elif body.code in {"fuel", "ignite", "mend_stove"}:
+    elif body.code in {"fuel", "fuel_wood", "fuel_chips", "ignite", "mend_stove"}:
         import time
         from app.domains.hut.hearth import change
         if (char.narrative or {}).get("room", "izba") != "izba":
@@ -344,6 +359,8 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
             stock[k]-=v
         room=rooms[floor["id"]]
         room.is_unlocked=True
+        from app.domains.world import xp203
+        await xp203.award(db,char,"room",floor["id"])
         if floor["floor"]==5:
             room.stations={**room.stations,"altar":1}
         house.season_chapter=max(house.season_chapter,floor["floor"])
@@ -378,6 +395,9 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     if changes:
         entry = {"line": line, "delta": changes}
         flags["ledger053"] = [entry, *flags.get("ledger053", [])[:19]]
+    if siege226.enabled():
+        siege226.record_materials(flags, house.day_number, char, body.code, changes,
+                                  repair=gain if body.code=="reinforce" else 0)
     house.shared_storage=stock
     house.world_flags={**flags,"community_rev":body.revision+1,"community_note":note}
     await db.commit()

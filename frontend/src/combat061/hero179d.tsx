@@ -1,3 +1,6 @@
+import {elderWalkBones227,type ElderWalk227} from "./elderWalk227";
+import {routes} from "../game/Stride";
+import {supportOar209,oarFallAngle209} from "./relic209Grip";
 import {useEffect,useRef,useState,useMemo,type ReactNode} from "react";
 import {contentAsset147} from "../art/contentAssets147";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
@@ -306,11 +309,17 @@ function weaponGeometry(p?:Equipped):ContactProp179d|undefined{
  if(!p||p.art.kind!=="weapon")return;
  const {art,page}=p,base=baseProp189(p.code) as RigWeapon;return {width:page.width,height:page.height,grip:[art.x,art.y],head:art.tip??[...propHeads179d[base]],size:propScale191(p),pierce:base!=="ember_brand"&&held118[base as keyof typeof held118].family==="pierce"};
 }
-export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d,wardrobe=false,world=false,grip?:GripPage189){
+export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d,wardrobe=false,world=false,grip?:GripPage189,elderWalk?:ElderWalk227){
  const peace=wardrobe||world;
- const sample=world?sampleWorld182(rig.model,ms,light,pose):wardrobe?sampleWardrobe179e(rig.model,ms,light):sample179d(pose,rig.model,ms,light),geom=weaponGeometry(weapon);
- const resting=peace?groundedBones179d(rig,sample.angles,sample.support,sample.step,sample.nextSupport,sample.supportMix):undefined;
- const frame=resting?{bones:resting,...tip179d(rig,resting,geom),advance:0,error:-1}:contactFrame179d(rig,pose,ms,light,geom,solution),bones=frame.bones;
+ const cycle=world&&rig.model==="herbalist"&&elderWalk?elderWalk.distance/490*850:ms;
+ const sample=world?sampleWorld182(rig.model,cycle,light,pose):wardrobe?sampleWardrobe179e(rig.model,ms,light):sample179d(pose,rig.model,ms,light),geom=weaponGeometry(weapon);
+ const resting=world&&rig.model==="herbalist"&&pose==="stepForward"&&!light&&elderWalk?elderWalkBones227(rig,sample.angles,elderWalk):peace?groundedBones179d(rig,sample.angles,sample.support,sample.step,sample.nextSupport,sample.supportMix):undefined;
+ const frame=resting?{bones:resting,...tip179d(rig,resting,geom),advance:0,error:-1}:contactFrame179d(rig,pose,ms,light,geom,solution);
+ const isOar=weapon?.code==="209_last_bank_oar"&&!shield&&!!geom;
+ const oarVector=isOar?contactVector179d(geom!):undefined;
+ const oarRest=peace&&oarVector?-Math.PI*.62-Math.atan2(oarVector[1],oarVector[0])+frame.bones.get("hand_near")!.a*.17:undefined;
+ const support=isOar&&pose!=="death"&&pose!=="defeat"?supportOar209(rig,frame.bones,geom!,oarRest):undefined;
+ const bones=support?.bones??frame.bones;
  // Foot/contact depth follows the painted anatomy. No single floating
  // full-body drop shadow, and no new GPU effects or filters on iPhone.
  ctx.save();ctx.fillStyle="rgba(18,20,14,.42)";
@@ -334,14 +343,14 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   // In the cabin, lower short weapons beside the thigh. Long shafts
   // remain upright at a slight outward lean, held at the same true grip.
   const v=art.kind==="weapon"&&geom&&peace?contactVector179d(geom):undefined;
-  const restAngle=v&&geom?((geom.pierce||p.code==="ember_brand")?-Math.PI*.38:Math.PI*.37)-Math.atan2(v[1],v[0])+hand.a*.17:undefined;
+  const restAngle=v&&geom?(p.code==="209_last_bank_oar"?-Math.PI*.62:(geom.pierce||baseProp189(p.code)==="ember_brand")?-Math.PI*.38:Math.PI*.37)-Math.atan2(v[1],v[0])+hand.a*.17:undefined;
   const rotation=art.kind==="tool"&&peace?(art.rest??0)+hand.a*.17:restAngle??(art.kind==="weapon"&&geom?propAngle179d(geom,hand.a):hand.a);
-  ctx.rotate(p.code==="ember_brand"&&(pose==="death"||pose==="defeat")?staffFallAngle183(rotation,pos[1],rig.ground[1]):rotation);
+  ctx.rotate(pose==="death"||pose==="defeat"?(p.code==="ember_brand"?staffFallAngle183(rotation,pos[1],rig.ground[1]):p.code==="209_last_bank_oar"&&geom?oarFallAngle209(rotation,pos[1],rig.ground[1],geom):rotation):rotation);
   ctx.drawImage(p.page.image,-art.x*w,-art.y*h,w,h);ctx.restore();
  }
  const has=(id:string)=>rig.parts.some(p=>p.id===id);
  const mainGrip=!!weapon&&has("hand_near_grip")&&has("hand_near_grip_front");
- const offGrip=!!shield&&has("hand_far_grip")&&has("hand_far_grip_front");
+ const offGrip=(!!shield||!!support)&&has("hand_far_grip")&&has("hand_far_grip_front");
  // Do not introduce a fist while the actor is drinking or manipulating roots.
  const variant=grip&&!peace&&["breath","alert","attack","heavy","side","windup","guard","shieldGuard","stagger","hurt","defeat","death","victory"].includes(pose)?gripVariant189(weapon?baseProp189(weapon.code):undefined):undefined;
  function paintGrip189(kind:GripVariant189,layer:"back"|"front"){
@@ -371,6 +380,7 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   if(p.id==="acc_snare_sash"&&(fitted||accessories?.pages.some(a=>a.accessory.item==="smith_hammer"||a.accessory.item==="whetstone_strap")))continue;
   if(accessory){drawPart(p,accessory.page.image,accessorySecondary179d((p as AccessoryPart179d).secondary,pose,rig.model,world&&pose==="stepForward"?(ms%(rigGender179d(rig.model)==="male"?970:850))*duration179d(pose,rig.model)/(rigGender179d(rig.model)==="male"?970:850):ms,light));continue;}
   const id=p.id;
+  if(support&&id==="hand_far_grip_front")continue;
   if(mainGrip&&(id==="hand_near"||id==="hand_near_front")||offGrip&&(id==="hand_far"||id==="hand_far_front"))continue;
   if(!mainGrip&&(id==="hand_near_grip"||id==="hand_near_grip_front")||!offGrip&&(id==="hand_far_grip"||id==="hand_far_grip_front"))continue;
   if(weapon&&!weaponDrawn&&(id==="hand_near_grip_front"&&mainGrip||id==="hand_near_front"&&!mainGrip)){prop(weapon,"main");weaponDrawn=true;}
@@ -382,6 +392,7 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
   if(weapon&&!weaponDrawn&&!mainGrip&&id==="hand_near"&&!has("hand_near_front")){prop(weapon,"main");weaponDrawn=true;}
  }
  if(shield&&!shieldDrawn)prop(shield,"off");if(weapon&&!weaponDrawn)prop(weapon,"main");
+ if(support){const fingers=rig.parts.find(p=>p.id==="hand_far_grip_front");if(fingers)drawPart(fingers);}
  return frame;
 }
 export function HeroRig179d(props:Props){
@@ -518,7 +529,18 @@ export function HeroRig179d(props:Props){
    const exactCoat=equippedCoatCode179d(p.kit?.armor),currentCoat=coat.current,fitted=exactCoat&&currentCoat?.coat.model===model&&currentCoat?.coat.item===exactCoat?currentCoat:undefined;
    const exactShoe=equippedShoes179d(p.kit?.armor),feet=exactShoe&&shoe.current&&shoe.current.shoe.model===model&&shoe.current.shoe.item===exactShoe?shoe.current:undefined;
    const currentAccessories=p.accessories;
-   const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution,fitted,feet,currentAccessories,p.wardrobe,!!p.world,(!requestedWeapon||requestedWeapon.condition===0||eq.weapon)&&!p.light?grip189.current:undefined);
+   let elderWalk:ElderWalk227|undefined;
+   if(p.world&&model==="herbalist"&&pose==="stepForward"&&!p.light){
+    const traveller=c.closest<HTMLElement>(".traveller"),route=traveller&&routes.get(traveller);
+    const room=traveller?.closest<HTMLElement>(".hearth-scene");
+    if(route&&room){
+     const progress=Math.max(0,Math.min(1,Number(route.travel.currentTime)/route.duration));
+     const scale=(room.clientWidth/540+room.clientHeight/960)/2/cssScale;
+     const distance=progress*route.length*scale,remaining=(1-progress)*route.length*scale;
+     elderWalk={distance,weight:Math.min(1,distance/68,remaining/68),horizontal:route.segments.find(s=>s.offset>=progress)?.horizontal??0};
+    }else if(!room)elderWalk={distance:Math.max(0,elapsed)*.54,weight:.62,horizontal:.8};
+   }
+   const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution,fitted,feet,currentAccessories,p.wardrobe,!!p.world,(!requestedWeapon||requestedWeapon.condition===0||eq.weapon)&&!p.light?grip189.current:undefined,elderWalk);
    const drawnAccessories=currentAccessories?.pages.map(a=>a.accessory.item).join(",")??"";
    if(accessoriesPainted!==drawnAccessories){accessoriesPainted=drawnAccessories;setRenderedAccessories(drawnAccessories);}
    if(coatPainted!==fitted?.coat.item){coatPainted=fitted?.coat.item;setRenderedCoat(coatPainted);}

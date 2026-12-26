@@ -79,7 +79,7 @@ class CraftingService:
     async def _load_char_with_rooms(
         db: AsyncSession,
         user_id: uuid.UUID,
-        *, lock: bool = False,
+        *, lock: bool = False, allow_first_evening: bool = False,
     ) -> tuple[Character, dict[str, HutRoom]]:
         query = select(Character).where(Character.user_id == user_id).options(
             selectinload(Character.items)
@@ -88,6 +88,11 @@ class CraftingService:
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
         if lock:
+            from app.domains.world import first_evening224
+            if not allow_first_evening:
+                first_evening224.preserve_private(char)
+            from app.domains.world import fate201
+            fate201.ensure_not_away(char)
             from app.domains.world import hunt087, mire063, ridge067
             raw = char.narrative or {}
             if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175, starosta177, shrine178, leshy179, rune193)):
@@ -171,6 +176,31 @@ class CraftingService:
             "riddles": riddles_list,
         }
     @staticmethod
+    async def craft_first_evening(db: AsyncSession, char: Character) -> dict[str, Any]:
+        """Exact native starter recipe within the caller's story transaction.
+        Caller has already checked the revision/waypoint. No public API can
+        select the private bench or bypass the normal shared-room guard.
+        """
+        from app.domains.world import first_evening224
+        from app.domains.narrative.repository_030 import restore
+        state=restore(char)
+        if (not first_evening224.active_tutorial(char) or state.active_stage!=5
+                or "descended_to_cellar_1" not in state.server_flags
+                or "first_weapon_crafted" in state.server_flags
+                or first_evening224.craft_id(char.narrative)):
+            raise HTTPException(409,"Сначала доберись до своего верстака")
+        recipe=game_data_manager.current.recipes_riddles.recipes[first_evening224.RECIPE]
+        rows=(await db.scalars(select(Item).where(Item.owner_char_id==char.id,Item.category==ItemCategory.RESOURCE,
+                             Item.quantity>0).order_by(Item.id).with_for_update())).all()
+        materials={}
+        for row in rows:
+            materials.setdefault(row.template_code,row.id)
+        if any(code and code not in materials for code in (recipe.slots.base,recipe.slots.binding,recipe.slots.working_part)):
+            raise HTTPException(409,"Нужны сухой сук и лыко. Их можно снова собрать на опушке.")
+        return await CraftingService.craft_item(db,char.user_id,materials[recipe.slots.base],
+                    materials.get(recipe.slots.binding),materials.get(recipe.slots.working_part),_first_evening=True)
+
+    @staticmethod
     async def craft_item(
         db: AsyncSession,
         user_id: uuid.UUID,
@@ -179,8 +209,10 @@ class CraftingService:
         working_part_item_id: uuid.UUID | None = None,
         catalyst_item_id: uuid.UUID | None = None,
         version: str | None = None,
+        *,
+        _first_evening: bool = False,
     ) -> dict[str, Any]:
-        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True,allow_first_evening=_first_evening)
         if version is not None and (inventory_version(char)!=version or char.onboarding_step<3 or (char.narrative or {}).get("edge")):
             raise HTTPException(409,"Состав сумки изменился или верстак недоступен")
         if char.status not in {CharacterStatus.IDLE, CharacterStatus.CRAFTING}:
@@ -189,14 +221,14 @@ class CraftingService:
                 detail="Персонаж сейчас занят и не может стоять у верстака",
             )
         cellar = rooms_map.get("cellar_1")
-        if cellar is None or not cellar.is_unlocked:
+        if not _first_evening and (cellar is None or not cellar.is_unlocked):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Сначала откройте кованый люк в Сырую клеть",
             )
-        workbench_lvl = int((cellar.stations or {}).get("workbench", 1))
+        workbench_lvl = 1 if _first_evening else int((cellar.stations or {}).get("workbench", 1))
         sanctum = rooms_map.get("sanctum_5")
-        at_altar = bool(sanctum and sanctum.is_unlocked and int((sanctum.stations or {}).get("altar", 0)) >= 1)
+        at_altar = not _first_evening and bool(sanctum and sanctum.is_unlocked and int((sanctum.stations or {}).get("altar", 0)) >= 1)
         if catalyst_item_id is not None and workbench_lvl < 2:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -274,6 +306,8 @@ class CraftingService:
             from app.domains.hut.stores import depositable
             if any(not depositable(items_by_id[uid]) or items_by_id[uid].rarity not in (ItemRarity.COMMON,ItemRarity.TRASH) for uid in usage_counts):
                 raise HTTPException(409, "Особые и экипированные вещи не могут служить материалом")
+        if _first_evening and (not matched or matched[0]!="knotted_cudgel" or catalyst_item_id is not None):
+            raise HTTPException(409,"Для обучения выбери рецепт суковатой дубины")
         recipe_valid = False
         if matched is not None:
             code, recipe = matched
@@ -311,9 +345,13 @@ class CraftingService:
                     await db.delete(inv_item)
             for scrap_code, qty in scrap_gained.items():
                 await _add_resource_stack(db, char, snapshot, scrap_code, qty)
-            char.room_location = "cellar_1"
-            char.pos_x = 0.34
-            char.pos_y = 0.72
+            if _first_evening or char.onboarding_step < 5:
+                # The legacy/new tutorial owns its station transition. A
+                # resident's ordinary crafting never moves the hero; /v030
+                # movement owns the actual room, position and revision.
+                char.room_location = "cellar_1"
+                char.pos_x = 0.34
+                char.pos_y = 0.72
             await db.commit()
             if not lost_names:
                 return {"outcome": "FAILED", "message": "Материалы сохранены. Проверь сочетание."}
@@ -359,7 +397,8 @@ class CraftingService:
             catalyst_bonus += qf.catalyst_rng_shift
             if dominant_trait == "SEER":
                 catalyst_bonus += qf.seer_trait_catalyst_bonus
-        quality_score = round(b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus + rank - 1 + bonus)
+        from app.domains.world import curse202, attributes203
+        quality_score = round(b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus + rank - 1 + bonus - curse202.craft_penalty(char) + attributes203.craft_bonus(char))
         rarity_code, tier_cfg = snapshot.resolve_rarity_tier(
             quality_score=quality_score,
             has_catalyst=cat_mat is not None,
@@ -429,8 +468,11 @@ class CraftingService:
         )
         hammer = mastery.tool(char)
         if hammer:
-            hammer.durability -= 1
+            hammer.durability = max(0, hammer.durability - curse202.wear(char,1))
         mastery.train(char, job, mastery.rules["craft_xp"])
+        # 201 is disabled by default; only the newly born item can receive a seal.
+        from app.domains.combat.fate201_magic import maybe_bind_new_weapon
+        maybe_bind_new_weapon(crafted_item)
         db.add(crafted_item)
         unlocked_list = list(char.unlocked_recipes or [])
         is_new_discovery = recipe_code not in unlocked_list
@@ -447,24 +489,41 @@ class CraftingService:
             raw = char.narrative or {}
             char.narrative = {**raw, "revision":raw.get("revision",0)+1}
         else:
-            char.room_location = "cellar_1"
-            char.pos_x = 0.34
-            char.pos_y = 0.72
+            if _first_evening or char.onboarding_step < 5:
+                # The legacy/new tutorial owns its station transition. A
+                # resident's ordinary crafting never moves the hero; /v030
+                # movement owns the actual room, position and revision.
+                char.room_location = "cellar_1"
+                char.pos_x = 0.34
+                char.pos_y = 0.72
         if rarity_code == "MYTHIC":
             from app.domains.world import chronicle158
             await chronicle158.record(db, "craft", [char], f"craft:{char.id}:{recipe_code}")
-        await db.commit()
-        await db.refresh(crafted_item)
-        await event_bus.publish(
-            ItemCrafted(
-                hut_id=char.hut_id,
-                char_id=char.id,
-                recipe_code=recipe_code,
-                quality_score=quality_score,
-                rarity=rarity_code,
-                is_new_discovery=is_new_discovery,
+        from app.domains.world import xp203
+        await xp203.craft(db,char,recipe_code,rarity_code)
+        if _first_evening:
+            # The receipt, inventory debit, resulting UUID and both XP systems
+            # must commit together with the 030 story revision. The ordinary
+            # event handler performs its update in a separate transaction;
+            # here reuse its native math without an early commit or duplicate.
+            from app.domains.narrative.handlers import apply_skill_exp
+            exp=snapshot.balance.crafting.skill_exp
+            gain=exp.craft_success_base+(exp.recipe_discovered_bonus if is_new_discovery else 0)
+            apply_skill_exp(char,"crafting",gain)
+            await db.flush()
+        else:
+            await db.commit()
+            await db.refresh(crafted_item)
+            await event_bus.publish(
+                ItemCrafted(
+                    hut_id=char.hut_id,
+                    char_id=char.id,
+                    recipe_code=recipe_code,
+                    quality_score=quality_score,
+                    rarity=rarity_code,
+                    is_new_discovery=is_new_discovery,
+                )
             )
-        )
         return {
             "outcome": "SUCCESS",
             "is_new_discovery": is_new_discovery,
@@ -489,6 +548,9 @@ class CraftingService:
         target = next((it for it in (char.items or []) if it.id == item_id), None)
         if target is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
+        from app.domains.world import curse202
+        if target.category == ItemCategory.WEAPON and curse202.no_weapon(char):
+            raise HTTPException(409,"Мёртвая кисть не держит оружие")
         if target.category not in {ItemCategory.WEAPON, ItemCategory.ARMOR, ItemCategory.TOOL}:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -642,13 +704,25 @@ class CraftingService:
             "scroll": serialize_item(scroll),
         }
     @staticmethod
+    async def equip_first_evening(db: AsyncSession, char: Character, item_id: uuid.UUID) -> dict[str, Any]:
+        from app.domains.world import first_evening224
+        from app.domains.narrative.repository_030 import restore
+        st=restore(char)
+        if (not first_evening224.active_tutorial(char) or st.active_stage!=5
+            or "first_weapon_crafted" not in st.server_flags or str(item_id)!=first_evening224.craft_id(char.narrative)):
+            raise HTTPException(409,"Сначала изготовь оружие")
+        return await CraftingService.toggle_equip_item(db,char.user_id,item_id,True,_first_evening=True)
+
+    @staticmethod
     async def toggle_equip_item(
         db: AsyncSession,
         user_id: uuid.UUID,
         item_id: uuid.UUID,
         equip: bool,
+        *,
+        _first_evening: bool = False,
     ) -> dict[str, Any]:
-        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True,allow_first_evening=_first_evening)
         target = next((it for it in (char.items or []) if it.id == item_id), None)
         if target is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
@@ -666,6 +740,9 @@ class CraftingService:
             target.equipped_slot = None
             await db.commit()
             return {"item_id": str(target.id), "equipped_slot": None}
+        from app.domains.world import curse202
+        if target.category == ItemCategory.WEAPON and curse202.no_weapon(char):
+            raise HTTPException(409,"Мёртвая кисть не держит оружие")
         if target.category not in {ItemCategory.WEAPON, ItemCategory.ARMOR, ItemCategory.TOOL}:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Этот предмет нельзя экипировать")
         if target.durability <= 0:
@@ -673,6 +750,8 @@ class CraftingService:
         snapshot = game_data_manager.current
         recipe = snapshot.recipes_riddles.recipes.get(target.template_code)
         slot_name = recipe.equipped_slot if (recipe and recipe.equipped_slot) else "MAIN_HAND"
+        from app.domains.world.relic209 import enforce_equip
+        enforce_equip(target,char.items or [],slot_name)
         for other in char.items or []:
             if other.id != target.id and other.equipped_slot == slot_name:
                 if other.template_code == ridge_gear163.CLOAK:
@@ -688,5 +767,8 @@ class CraftingService:
                 else:
                     other.equipped_slot = None
         target.equipped_slot = slot_name
-        await db.commit()
+        if _first_evening:
+            await db.flush()
+        else:
+            await db.commit()
         return {"item_id": str(target.id), "equipped_slot": slot_name}

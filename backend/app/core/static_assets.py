@@ -82,8 +82,16 @@ class BuildAssets(StaticFiles):
 async def client_cache_policy(request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path in ("/", "/index.html", "/health"):
+    if path in ("/", "/index.html", "/health", "/ready"):
         response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/auth/") or request.headers.get("authorization"):
+        # Preserve the endpoint's stronger/exact private policy, adding one
+        # only if it has no no-store directive. Never make an authenticated
+        # game projection cacheable across generations.
+        current = response.headers.get("Cache-Control", "")
+        directives = {part.strip().lower() for part in current.split(",")}
+        if "no-store" not in directives or "public" in directives:
+            response.headers["Cache-Control"] = "private, no-store"
     elif path.startswith("/assets/"):
         response.headers.setdefault("Cache-Control", "no-cache")
     return response

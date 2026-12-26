@@ -75,3 +75,9 @@
 .travel182-origin{position:absolute;display:block;left:var(--feet-x);top:var(--feet-y);height:var(--hero-h);width:0;isolation:isolate;pointer-events:none}
 .travel182-origin .travel081-hero{left:0;top:0;height:100%}
 .travel182-origin .hero179d{z-index:auto}
+.travel081-stage[data-edge217] .travel217-edge-cart,
+.travel081-stage[data-edge217] .travel217-edge-wheel {position:absolute;inset:auto;object-fit:contain;object-position:center bottom;pointer-events:none;filter:brightness(.86) drop-shadow(0 3px 4px #18130ca8);}
+/* Intro panel is anchored to the bottom. Keep the hero on the visible bend
+   of this actual path and the cart on the far left grassy shoulder. */
+.travel081-stage[data-edge217] .travel217-edge-cart {left:16%;top:27%;width:23%;height:13%;}
+.travel081-stage[data-edge217] .travel217-edge-wheel {left:17%;top:36%;width:9%;height:6%;}

@@ -42,6 +42,7 @@ export function SmelteryPanel174({mode,data,busy,send,close,regular,station}:{mo
   {data.open&&data.eligible&&data.briefed&&data.marked&&<GameButton tone="primary" data-floor174-action="down3" disabled={busy} onClick={()=>{close();send("down3");}}>Спуститься в плавильню</GameButton>}
   {data.reason&&(!data.open||!data.marked)&&<p role="status">{data.reason}</p>}
  </>:mode==="forge"?<>
+  <p className="room-object-purpose">Здесь выплавляют металл и подготавливают заготовки для кузницы.</p>
   <p>{data.fired?data.fireText??"Горн разожжён.":data.surveyed?data.surveyText??"Горн ждёт работы.": "Под слоем золы уцелел каменный горн. Осмотри мехи и кладку."}</p>
   {!data.surveyed&&action("survey","Осмотреть заброшенный горн")}
   {data.surveyed&&!data.fired&&<>
@@ -51,6 +52,7 @@ export function SmelteryPanel174({mode,data,busy,send,close,regular,station}:{mo
   {data.surveyed&&data.fired&&data.restored&&<GameButton tone="primary" data-floor174-action="forge-book" disabled={busy} onClick={()=>station("forge174")}>Выплавка и ковка</GameButton>}
   {data.produced&&<p role="status">Первая производственная операция отмечена. Можно осмотреть наковальню.</p>}
  </>:<>
+  <p className="room-object-purpose">На наковальне из металла куют оружие и снаряжение.</p>
   <p>{!data.produced?"На наковальне лежит незавершённое изделие. Пока горн молчит, клеймо не разобрать.":data.clue?data.clueText??"На заготовке сохранился знак.": "Теперь свет из горна позволяет разглядеть выбитый знак."}</p>
   {data.produced&&!data.clue&&action("clue","Рассмотреть клинок и клеймо")}
   {data.clue&&!data.decision&&data.decisions?.map(choice=><GameButton key={choice.id} tone="primary" disabled={busy} data-floor174-action={choice.id} onClick={()=>send(choice.id.startsWith("floor174:")?choice.id:"floor174:decision:"+choice.id)}>{choice.label}</GameButton>)}

@@ -28,6 +28,7 @@ def rows(cfg):
 def canonical(code):
     # For DTO clients that know only the variant ID. Persisted equipment always
     # stores the genuine base code so previous clients can equip/repair it.
+    if code=="209_last_bank_oar":return "ember_brand"
     if not isinstance(code, str) or not code.startswith("160_"):
         return code
     from app.core.game_data import game_data_manager
@@ -39,7 +40,10 @@ def metadata(item):
     genetics = getattr(item, "genetics", None) or {}
     name = genetics.get(KEY)
     meta = genetics.get(META)
-    if not isinstance(name, str) or not name.startswith("160_") or not isinstance(meta, dict):
+    if name=="209_last_bank_oar":
+        from app.domains.world.relic209 import authentic
+        if not authentic(item):return None
+    elif not isinstance(name, str) or not name.startswith("160_") or not isinstance(meta, dict):
         return None
     if meta.get("rarity") not in STORAGE:
         return None
@@ -66,6 +70,7 @@ def display(item):
 def is_protected(item):
     genetics = getattr(item, "genetics", None) or {}
     meta = genetics.get(META)
+    if genetics.get(KEY)=="209_last_bank_oar":return True  # no dismantling; custody rules remain independent
     return bool(genetics.get(KEY) and (not isinstance(meta, dict) or meta.get("protected")))
 
 
@@ -170,7 +175,8 @@ def _quality(char, row):
     tool = min(10, max(0, round(mastery.stats(hammer).get("craft", 0)))) if hammer else 0
     if hammer and hammer.durability * 3 < hammer.max_durability:
         tool //= 2
-    base = 54 + rank * 2 + tool
+    from app.domains.world import curse202, attributes203
+    base = 54 + rank * 2 + tool - curse202.craft_penalty(char) + attributes203.craft_bonus(char)
     return rank, tool, min(90, base - 3), min(90, base + 3)
 
 
@@ -319,6 +325,8 @@ async def make(db, char, cfg, level, recipe_id, upgrade_item_id=None):
                       category=ItemCategory(base.category), quantity=1, quality_score=quality,
                       rarity=ItemRarity(STORAGE[entry.rarity]), durability=entry.durability,
                       max_durability=entry.durability, genetics=_genetics(entry, base))
+        from app.domains.combat.fate201_magic import maybe_bind_new_weapon
+        maybe_bind_new_weapon(target)
         db.add(target)
     else:
         target.genetics = _genetics(entry, base, old=target.genetics)
@@ -327,11 +335,14 @@ async def make(db, char, cfg, level, recipe_id, upgrade_item_id=None):
         target.rarity = ItemRarity(STORAGE[entry.rarity])
         target.durability = target.max_durability = entry.durability
     if hammer := mastery.tool(char):
-        hammer.durability -= 1
+        from app.domains.world import curse202
+        hammer.durability=max(0,hammer.durability-curse202.wear(char,1))
     mastery.train(char, entry.craft.profession, mastery.rules["craft_xp"])
     if entry.unique:
         from app.domains.world import chronicle158
         await chronicle158.record(db, "craft", [char], f"craft:160:{char.id}:{entry.id}")
+    from app.domains.world import xp203
+    await xp203.craft(db,char,recipe_id,entry.rarity)
     return target
 
 
@@ -350,10 +361,16 @@ async def settle_hunt(db, char, raw, attempt, drop):
     if not _hold_claim(raw, entry):
         return None
     base = cfg.recipes_riddles.recipes[entry.base]
-    db.add(Item(owner_char_id=char.id, hut_id=char.hut_id, template_code=entry.base,
+    item = Item(owner_char_id=char.id, hut_id=char.hut_id, template_code=entry.base,
                 category=ItemCategory(base.category), quantity=1, rarity=ItemRarity(STORAGE[entry.rarity]),
                 durability=entry.durability, max_durability=entry.durability,
-                quality_score=entry.quality, genetics=_genetics(entry, base)))
+                quality_score=entry.quality, genetics=_genetics(entry, base))
+    # An old hunt that was already running when the flag was enabled keeps its
+    # original reward contract. A single newly born unique weapon may be sealed.
+    if attempt.get("fate201MagicBirth") is True:
+        from app.domains.combat.fate201_magic import maybe_bind_new_weapon
+        maybe_bind_new_weapon(item)
+    db.add(item)
     from app.domains.combat import traits169
     return dict(code=entry.base, name=entry.name, quantity=1, kind="equipment",
                 rarity=entry.rarity.lower(), variant=entry.id, art_code=entry.base, **traits169.fields(entry.id))
@@ -393,7 +410,10 @@ async def grant_story_reward(db,char,raw,items,code,story_title):
     base=cfg.recipes_riddles.recipes[entry.base]
     genetics=_genetics(entry,base)
     genetics[META]={**genetics[META],"source":"Находка в истории: "+story_title}
-    db.add(Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=entry.base,
+    item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=entry.base,
                 category=ItemCategory(base.category),quantity=1,rarity=ItemRarity(STORAGE[entry.rarity]),
-                durability=entry.durability,max_durability=entry.durability,quality_score=60,genetics=genetics))
+                durability=entry.durability,max_durability=entry.durability,quality_score=60,genetics=genetics)
+    from app.domains.combat.fate201_magic import maybe_bind_new_weapon
+    maybe_bind_new_weapon(item)
+    db.add(item)
     return entry.name

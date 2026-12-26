@@ -1,6 +1,7 @@
 """Pure authoritative turn resolver for two-player Mire encounters."""
 from copy import deepcopy
 
+from app.domains.world import curse202
 from . import enemies_063, gatekeeper_063 as boss, gear_062 as gear, leshy179 as leshy, traits169
 
 ACTIONS = ("attack", "defend", "cover", "distract", "aid", "retreat")
@@ -76,7 +77,8 @@ def equipment_condition(hero):
         return None
     snapshot = gear.initial_condition(kit)
     if snapshot["weapon"] is not None:
-        snapshot["weapon"] = max(0, snapshot["weapon"] - hero.get("weaponWear", 0))
+        snapshot["weapon"] = max(0, snapshot["weapon"] - hero.get("weaponWear", 0) - hero.get("magicWear",0))
+    if hero.get("magicDisarmed"):snapshot["weapon"]=0
     gear.armor_wear(kit, snapshot, hero.get("armorWear", 0))
     return snapshot
 
@@ -90,10 +92,10 @@ def action_cost(state, position, action):
         note = leshy.CLUE_PRACTICE.get(state.get("intent"))
         if action in ("cover", "distract") and note and note[0] == "tactic_foot" and "tactic_foot" in hero.get("leshyClues", ()):
             base = max(1,base-2)
-        return gear.stamina_cost(kit, snap, base) if snap is not None else base
+        return -curse202.combat_stamina(hero.get("curse202",()),-(gear.stamina_cost(kit,snap,base) if snap is not None else base))
     if snap is not None:
         base = kit["costs"]["attack"] if action == "attack" else COST[action]
-        return gear.stamina_cost(kit,snap,base)
+        return -curse202.combat_stamina(hero.get("curse202",()),-gear.stamina_cost(kit,snap,base))
     if state.get("balance159") == 1 and action == "attack":
         return max(7, min(9, int(state["heroes"][position].get("attackCost", COST["attack"]))))
     return COST[action]
@@ -164,7 +166,9 @@ def tactical_hint(state, position):
     return "Береги силы. При ранении можно безопасно отойти."
 
 
-def turn(state, actions):
+def turn(state, actions, *, incantation_effects=None):
+    effects=incantation_effects or (None,None)
+    if len(effects)!=2 or any(e not in (None,"force","guard","quiet","escape","ward","rally","break") for e in effects):raise ValueError("invalid incantation")
     if state["status"] != "active" or len(actions) != 2:
         raise ValueError("invalid turn")
     for i, action in enumerate(actions):
@@ -209,7 +213,7 @@ def turn(state, actions):
             if is_leshy:
                 h["rooted"] = False
         if action == "defend":
-            h["stamina"] = min(h["maxStamina"], h["stamina"] + 12)
+            h["stamina"] = min(h["maxStamina"], h["stamina"] + curse202.combat_recovery(h.get("curse202",()),12))
 
     if is_leshy:
         # Simultaneous liberation happens before the announced root crush.
@@ -231,7 +235,7 @@ def turn(state, actions):
                     event("free", i, i, 0)
                     kit, snap = hs[i].get("gearKit"), equipment_condition(hs[i])
                     if snap is not None and snap.get("weapon"):
-                        hs[i]["weaponWear"] += min(snap["weapon"], gear.wear_cost(kit,snap,3))
+                        hs[i]["weaponWear"] += min(snap["weapon"], curse202.combat_wear(hs[i].get("curse202",()),gear.wear_cost(kit,snap,3)))
                     elif snap is None:
                         hs[i]["weaponWear"] += 1
 
@@ -256,7 +260,7 @@ def turn(state, actions):
 
     # Incoming intent is already public; players may draw or redirect it.
     if is_leshy:
-        _leshy_reply(state, actions, prior_open, cut_roots, staggered, event)
+        _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects)
     elif intent != "brace" and any(standing(h) for h in hs):
         target = max((i for i in range(2) if standing(hs[i])),
                      key=lambda i: (hs[i]["threat"] +
@@ -287,9 +291,11 @@ def turn(state, actions):
                 damage = max(1, damage * 4 // 5)
             if cover and not splash:
                 damage = max(1, damage // 2 if snap is not None and gear.shield_condition(kit,snap) else damage * 2 // 3)
+            if effects[index] in ("guard","ward"):damage=max(0,damage-4)
+            damage=curse202.combat_damage(h.get("curse202",()),damage)
             h["hp"] = max(0, h["hp"] - damage)
             if armor:
-                h["armorWear"] += gear.wear_cost(kit,snap,6 if intent == "heavy" else 4) if snap is not None else 2 if intent == "heavy" else 1
+                h["armorWear"] += curse202.combat_wear(h.get("curse202",()),gear.wear_cost(kit,snap,6 if intent == "heavy" else 4) if snap is not None else 2 if intent == "heavy" else 1)
             event("hurt", "enemy", index, damage)
             if revised and intent == "heavy" and actions[index] == "attack":
                 staggered.add(index)
@@ -330,12 +336,14 @@ def turn(state, actions):
             damage = gear.scale_damage(kit,snap,damage)
         floor = ({1: 92, 2: 44, 3: 0}[phase] if is_boss else
                  (2 * state["enemyMaxHp"] // 3, state["enemyMaxHp"] // 3, 0)[phase-1] if is_leshy else 0)
+        if damage>0 and effects[i]=="force":damage+=3
+        elif damage>0 and effects[i]=="break" and (prior_open[i] or previous_team_opening):damage+=5
         actual = min(damage, max(0, state["enemyHp"] - floor))
         state["enemyHp"] -= actual
         if snap is None:
             h["weaponWear"] += 1
         elif snap["weapon"] and actual:
-            h["weaponWear"] += min(snap["weapon"],gear.wear_cost(kit,snap,4 if is_leshy else 5))
+            h["weaponWear"] += min(snap["weapon"],curse202.combat_wear(h.get("curse202",()),gear.wear_cost(kit,snap,4 if is_leshy else 5)))
         if actual:
             event("damage", i, "enemy", actual)
 
@@ -346,9 +354,10 @@ def turn(state, actions):
         ):
             h["defeated"] = True
             event("defeated", "enemy", i, 0)
+        if standing(h) and effects[i] in ("quiet","escape","rally") and intent not in ("brace","rest"):h["stamina"]=min(h["maxStamina"],h["stamina"]+(4 if effects[i]=="rally" else 3))
         if standing(h) and actions[i] != "defend":
             recovery = (3 if actions[i] == "attack" and intent == "rest" else 0 if actions[i]=="attack" else 3) if is_leshy else (0 if actions[i] == "attack" else 3) if revised else 2 if actions[i] == "attack" and equipment_condition(h) is not None else 5
-            h["stamina"] = min(h["maxStamina"], h["stamina"] + recovery)
+            h["stamina"] = min(h["maxStamina"], h["stamina"] + curse202.combat_recovery(h.get("curse202",()),recovery))
     if is_leshy:
         for i,h in enumerate(hs):
             if actions[i] != "attack":
@@ -396,7 +405,7 @@ def turn(state, actions):
 
 
 
-def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event):
+def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects=(None,None)):
     """Team resolution of the same public Leshy intents as solo.
 
     Enemy chooses a real standing hero; root crush specifically pursues a
@@ -416,6 +425,7 @@ def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event):
             kit,snap=h.get("gearKit"),equipment_condition(h)
             armor=gear.boss_body_armor166(kit,snap) if snap is not None else max(0,h.get("armor",0)-h["armorWear"]//4)
             damage=max(1,leshy.INTENTS[intent][2]//2-armor)
+            damage=curse202.combat_damage(h.get("curse202",()),damage)
             h["hp"]=max(0,h["hp"]-damage)
             event("hurt","enemy",i,damage)
             if not h["hp"]:
@@ -468,8 +478,10 @@ def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event):
         elif cover and not splash:
             after = max(1,after*(2 if snap is not None and gear.shield_condition(kit,snap) else 3)//5)
             correct = True
+        if effects[index] in ("guard","ward"):after=max(0,after-4)
         if after and armor:
-            h["armorWear"] += gear.wear_cost(kit,snap,5 if heavy else 3) if snap is not None else 2 if heavy else 1
+            h["armorWear"] += curse202.combat_wear(h.get("curse202",()),gear.wear_cost(kit,snap,5 if heavy else 3) if snap is not None else 2 if heavy else 1)
+        after=curse202.combat_damage(h.get("curse202",()),after)
         h["hp"] = max(0,h["hp"]-after)
         event("hurt","enemy",index,after)
         if heavy and actions[index]=="attack":

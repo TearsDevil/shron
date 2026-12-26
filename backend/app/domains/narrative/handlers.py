@@ -35,24 +35,30 @@ def _compute_level_from_exp(exp: int, min_lvl: int, max_lvl: int) -> int:
         lvl += 1
         threshold = int(threshold * 1.25)
     return lvl
-async def _grant_skill_exp(char_id: uuid.UUID, skill_code: str, exp_delta: int) -> None:
-    if exp_delta <= 0:
-        return
+def apply_skill_exp(char: Character, skill_code: str, exp_delta: int) -> int:
+    """Same native skill rule, available inside an already-locked transaction."""
     snapshot = game_data_manager.current
     min_lvl = snapshot.balance.character.min_skill_level
     max_lvl = snapshot.balance.character.max_skill_level
+    skills = dict(char.skills or {})
+    entry = dict(skills.get(skill_code, {"level": min_lvl, "exp": 0}))
+    new_exp = int(entry.get("exp", 0)) + exp_delta
+    new_level = _compute_level_from_exp(new_exp, min_lvl, max_lvl)
+    entry["exp"] = new_exp
+    entry["level"] = new_level
+    skills[skill_code] = entry
+    char.skills = skills
+    return new_level
+
+
+async def _grant_skill_exp(char_id: uuid.UUID, skill_code: str, exp_delta: int) -> None:
+    if exp_delta <= 0:
+        return
     async with AsyncSessionLocal() as db:
         char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
         if char is None:
             return
-        skills = dict(char.skills or {})
-        entry = dict(skills.get(skill_code, {"level": min_lvl, "exp": 0}))
-        new_exp = int(entry.get("exp", 0)) + exp_delta
-        new_level = _compute_level_from_exp(new_exp, min_lvl, max_lvl)
-        entry["exp"] = new_exp
-        entry["level"] = new_level
-        skills[skill_code] = entry
-        char.skills = skills
+        new_level=apply_skill_exp(char,skill_code,exp_delta)
         await db.commit()
     await event_bus.publish(
         SkillExpGained(

@@ -1,0 +1,36 @@
+/* One natural reading surface, no duplicate preview or modal. Short scenes
+   take their intrinsic height; long scenes scroll in place on iOS/Android.
+   The passive custom thumb is independent of overlay-scrollbar policy. */
+.story220-reader{position:relative;min-width:0;max-width:100%;isolation:isolate;color:#f8e6bf;--story220-cap:clamp(70px,19dvh,152px)}
+.story220-scroll{
+ min-width:0;max-height:var(--story220-cap);overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+ scrollbar-width:none;padding-inline:0 12px;scroll-padding-block:3px;
+}
+.story220-scroll::-webkit-scrollbar{display:none}
+.story220-prose{min-width:0;display:grid;gap:4px;padding-block:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.story220-reader .story220-prose>p,.story220-reader .story220-extra p{
+ display:block;overflow:visible;-webkit-line-clamp:unset;max-height:none;white-space:pre-wrap;
+ overflow-wrap:anywhere;margin:0;font:clamp(14px,3.8vw,16px)/1.35 Georgia,serif;color:#f8e6bf
+}
+.story220-reader .story220-prose>p.story220-observation{color:#e5c998;font-style:italic}
+.story220-scroll-track{display:none;position:absolute;inset:0 2px 0 auto;width:4px;border-radius:4px;background:#a889552e;pointer-events:none}
+.story220-reader[data-scrollable=true] .story220-scroll-track{display:block}
+.story220-scroll-track>span{display:block;position:absolute;inset:0 0 auto;background:#dfbd82;border-radius:4px;box-shadow:0 1px 2px #1a1109}
+.story220-scroll:focus-visible{outline:2px solid #eac685;outline-offset:-2px;border-radius:2px}
+.story220-extra{white-space:normal;color:#e3c592;font:600 12px/1.26 system-ui,sans-serif}
+.story220-extra>summary{min-height:44px;display:list-item;padding:12px 0;cursor:pointer}
+.story220-extra>aside{padding:3px 4px;background:#1a190e9e}
+.story220-extra>aside strong{display:block;margin-bottom:3px}
+.travel207-story[data-story220-inline]{padding-block:3px}
+.story095-caption>.story220-reader{--story220-cap:clamp(70px,18dvh,145px)}
+.story095-caption>.story220-reader[data-story-scroll220=result]{--story220-cap:min(12dvh,96px)}
+.travel094-notice .story220-reader{--story220-cap:min(13dvh,108px)}
+.road-notice .story220-reader{--story220-cap:min(19dvh,150px)}
+@media(max-height:620px){
+ .story220-reader{--story220-cap:clamp(66px,17dvh,100px)}
+ .story095-caption>.story220-reader{--story220-cap:clamp(66px,16dvh,98px)}
+}
+
+.travel094 .event095-story[data-story220-in-deck]{grid-template-columns:minmax(0,1fr)}
+.hearth .travel094 .event095[data-art165] .story220-reader{pointer-events:auto}

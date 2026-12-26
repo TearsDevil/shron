@@ -220,7 +220,7 @@ async def test_found_lost_forced_and_supply_are_truthful(local, monkeypatch):
     assert (await send(c,h,v,"use",itemId=item_id)).status_code==409
     v=await go(c,h,v,"retreat")
     assert v["status"]=="retreated" and not v["receipt"]["loot"]
-    assert "отступил" in v["combat"]["lastEvent"].lower()
+    assert v["combat"]["lastEvent"] == "Отступление без добычи."
 
 
 async def test_defeat_preserves_story_and_missing_loot_and_requires_recovery(local, monkeypatch):

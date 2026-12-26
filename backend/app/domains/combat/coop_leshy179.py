@@ -126,6 +126,8 @@ async def settle(db,char_id,session_id,state,position,status):
         personal="retreated"
     s.pop(life153.RECEIPT,None)
     if personal=="victory":
+        from app.domains.world import xp203
+        await xp203.award(db,char,"boss",fight.ID)
         bestiary084.observe(char,fight.ID,reservation["native"],won=True)
         prose=chapter.coop_victory(s)
         require(bool(prose),"Личный ход испытания изменился")
@@ -138,7 +140,7 @@ async def settle(db,char_id,session_id,state,position,status):
                 encounter="boss",place=chapter.PLACE,cause=fight.NAME,enemy=fight.ID,
                 event_id="leshy179:challenge",items=items,bag=s["bag"],location155="road:"+chapter.REGION)
         await pause_at_home(db,char,raw,s,checkpoint="challenge",defeated=personal=="defeat",result=result)
-        prose=("Ты вернулся к очагу. Испытание можно повторить с места встречи."
+        prose=("Ты снова у очага. Испытание можно повторить с места встречи."
                if personal=="retreated" else "Бой окончен поражением. Улики и место встречи сохранены.")
         s["lastNote"]=prose
     else:

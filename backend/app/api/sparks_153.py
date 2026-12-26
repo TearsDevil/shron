@@ -66,6 +66,9 @@ async def action(body: Action, response: Response, user_id: UUID = UserId, db: A
     if result["applied"]:
         if body.action == "resurrect":
             updated.pop("recover_until", None)
+            from app.domains.world import survival, state223
+            state223.reset_anchor(updated, now)
+            survival.interrupt_bed_sleep(updated)
             char.hp = max(char.hp, max(1, char.max_hp // 3))
             char.stamina = max(char.stamina, max(1, char.max_stamina // 3))
             # Command revisions increment only on genuinely accepted commands.

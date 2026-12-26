@@ -53,7 +53,8 @@ export function wardrobePreviewSlot179e(item:InventoryItem,recipeSlot?:string|nu
 export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:string;slot:string}|null):Hero179dKit{
  const active=items.find(i=>i.id===preview?.id);
  const candidate=active&&preview&&!active.equipped_slot&&wardrobeSupported179e(active,preview.slot)?{item:active,slot:preview.slot}:undefined;
- const rows=items.filter(i=>i.quantity>0&&i.equipped_slot&&(!candidate||visualSlot(i.equipped_slot)!==visualSlot(candidate.slot)))
+ const oar=candidate?.item.equipment160?.id==="209_last_bank_oar";
+ const rows=items.filter(i=>i.quantity>0&&i.equipped_slot&&(!candidate||visualSlot(i.equipped_slot)!==visualSlot(candidate.slot))&&!(oar&&i.equipped_slot==="OFF_HAND"))
   .map(item=>({item,slot:item.equipped_slot!}));
  if(candidate)rows.push(candidate);
  // Any competing occupied row suppresses the fitted visual, even if the
@@ -68,7 +69,7 @@ export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:stri
   const variant=isProp189(id)?propVariants189[id]:undefined;
   const exactProp=variant&&item.genetics.equipment160===id&&item.equipment160?.rarity===variant.rarity&&
     item.template_code===variant.base&&item.name===variant.name&&item.genetics.custom_name===variant.name&&
-    item.category===variant.category&&actual===variant.slot;
+    item.category===variant.category&&actual===variant.slot&&(id!=="209_last_bank_oar"||item.genetics.relic209Binding===item.id);
   return {code,name:garmentNames[code]??item.name,condition:item.durability,slot:actual,...(exactProp?{visualVariant189:id}: {})};
  };
  const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);

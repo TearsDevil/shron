@@ -11,6 +11,8 @@ permissions:
   contents: read
 jobs:
   render-image:
+    # The 221 release workflow builds the exact approved art and flags instead.
+    if: github.head_ref != 'release/shr-dev-221'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

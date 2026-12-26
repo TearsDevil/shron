@@ -13,7 +13,7 @@ from app.domains.world import life153, mire063
 from app.models.game import Character, CharacterStatus, Item, ItemCategory
 from app.ws.manager import ws_manager
 from tests.test_coop156_integration import BackSocket
-from tests.test_package5_integration import _build_signed_init_data, test_client
+from tests.test_package5_integration import _build_signed_init_data, test_client, fresh_hut_per_test
 
 
 def isolated_mire_database():
@@ -27,7 +27,7 @@ def isolated_mire_database():
 
 @pytest.mark.skipif(not isolated_mire_database(), reason="requires the isolated Mire test route; run SHR-DEV-157 CI")
 @pytest.mark.asyncio
-async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypatch):
+async def test_coop157_signed_concurrent_round_and_timeout(test_client, monkeypatch, fresh_hut_per_test):
     client, dbs = test_client
     token = "123456:LOCAL_TEST_BOT"
     for key, value in {

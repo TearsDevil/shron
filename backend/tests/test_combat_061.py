@@ -11,7 +11,8 @@ from app.core.config import settings
 from app.domains.combat import sandbox_061 as combat
 from app.domains.world import weather130
 from app.models.game import Character, Item
-from .test_package5_integration import test_client
+from .test_package5_integration import test_client, fresh_hut_per_test
+from ._home_clock229 import fixed_home_clock229,initialized_legacy_home229
 
 PATH = "/v061/combat"
 TACTICAL = {"strike": "attack", "heavy": "dodge", "brace": "heavy"}
@@ -114,7 +115,7 @@ async def test_feature_rejected_without_flag_and_in_production(test_client, monk
 
 
 @pytest.mark.asyncio
-async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolation(test_client, monkeypatch):
+async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolation(test_client, monkeypatch, fresh_hut_per_test, fixed_home_clock229):
     client, sessions = test_client
     monkeypatch.setattr(settings, "app_env", "development")
     monkeypatch.setattr(settings, "enable_combat_061", True)
@@ -139,6 +140,10 @@ async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolatio
     real_before, hp_before, stamina_before, inv_before = await persisted(sessions, character_id)
     story_before = await read(client, headers, "/v030/snapshot")
     assert story_before["done"]
+    # First admitted legacy snapshot installs QA045's canonical anchor.
+    baseline=await persisted(sessions, character_id)
+    assert baseline==(initialized_legacy_home229(real_before,fixed_home_clock229,empty_legacy=True),hp_before,stamina_before,inv_before)
+    real_before=baseline[0]
     assert (await read(client, headers))["status"] == "ready"
     assert (await cmd(client, headers, 0, "attack")).status_code == 409
     assert (await cmd(client, headers, 99, "start")).status_code == 409
@@ -181,4 +186,6 @@ async def test_real_route_persistence_concurrency_rewards_and_noncombat_isolatio
     assert raw.pop(combat.KEY)["rewardEarned"] is True
     assert raw == real_before
     assert (hp, stamina, bag) == (hp_before, stamina_before, inv_before)
-    assert await read(client, headers, "/v030/snapshot") == story_before
+    story_after=await read(client, headers, "/v030/snapshot")
+    assert story_after.pop("serverTime")>story_before.pop("serverTime")
+    assert story_after==story_before

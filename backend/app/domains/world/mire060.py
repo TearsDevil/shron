@@ -2,7 +2,7 @@
 from collections import Counter
 import time
 
-from app.domains.world import expedition as road, survival as core
+from app.domains.world import expedition as road, survival as core, curse202
 from app.models.game import CharacterStatus, ItemCategory
 
 KEY = "mire060"
@@ -157,7 +157,7 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
         amount = road.step_cost(edge)
         core.check(char.stamina >= amount, "Не хватает сил")
         char.stamina -= amount
-        road.wear(items, movement=True)
+        road.wear(items, char=char, movement=True)
         data["known"] = True
         edge.update(mire="pile", visited=[PILE], notice="")
         return
@@ -176,7 +176,7 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
     amount = cost(edge)
     core.check(char.stamina >= amount, "Не хватает сил")
     char.stamina -= amount
-    gear = road.equipped(items)
+    gear = road.equipped(curse202.suppress_weapon(char,items))
     traits = char.traits or {}
     weapon = any(i.category == ItemCategory.WEAPON and i.quality_score >= 50 for i in gear)
     torch = usable_torch(items)
@@ -193,32 +193,32 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
     # Perform the actual work once, irrespective of its result. A torch
     # may be held in the backpack in this historical story.
     if action == "mire:force" and weapon:
-        road.wear(items, weapon=True)
+        road.wear(items, char=char, weapon=True)
     elif action == "mire:light":
         torch_item = next(i for i in items if i.template_code == "hearth_torch" and i.quantity > 0 and i.durability > 0)
-        torch_item.durability -= 1
+        torch_item.durability = max(0, torch_item.durability - curse202.wear(char,1))
     if ready and char.hp > harm:
         outcome = "A_FULL"
         core.add_material(edge, "bog_oak", 2)
         add_slime(edge)
-        notice = "Свая держится. Ты снял ремень и нашёл крепкий дуб."
+        notice = "Свая держится. Ремень снят, а крепкий дуб найден."
     else:
         harm=traits169.travel(edge,items,"160_road_coat",harm,minimum=1)
         char.hp -= harm
-        road.wear(items, extra=2, armor=True, movement=True)
+        road.wear(items, extra=2, char=char, armor=True, movement=True)
         add_slime(edge)
         if char.hp <= 0:
             from app.domains.world.decision_receipt163 import PROSE
-            edge[PROSE] = "Верёвка порвалась. Ты получил ранение в трясине."
+            edge[PROSE] = "Верёвка порвалась. Трясина оставила тебе рану."
             await core.finish(db, char, raw, edge, True)
             return
         outcome = "B_PARTIAL"
         wear = core.lose(edge["bag"], .5)
         core.add_material(edge, "bog_oak", 1)
         edge["wounds"] = 1
-        notice = f"Верёвка порвалась. Ты ранен (−{harm} здоровья), но ремень и кусок дуба у тебя."
+        notice = f"Верёвка порвалась. У тебя рана (−{harm} здоровья), но ремень и кусок дуба у тебя."
     from app.domains.world.decision_receipt163 import PROSE
-    edge[PROSE] = notice if outcome=="A_FULL" else "Верёвка порвалась. Ты ранен, но ремень и кусок дуба у тебя."
+    edge[PROSE] = notice if outcome=="A_FULL" else "Верёвка порвалась. У тебя рана, но ремень и кусок дуба у тебя."
     edge.update(mire="return", mire_result=outcome, mire_loss=wear, solved=1, notice=notice)
     road.refresh(items, edge)
 

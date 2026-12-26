@@ -1,0 +1,93 @@
+/* SHR-DEV-218: consistent typography / ink / oak for the interactive
+   shell. Explicit selectors leave rig scenes and combat/inventory geometry
+   untouched. Narrative typography stays serif, controls stay legible. */
+:root{
+ --ui218-lore:Georgia,"Times New Roman",serif;
+ --ui218-control:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --ui218-cream:#ffedc8;
+ --ui218-gold:#e9c58f;
+ --ui218-ink:#422b16;
+ --ui218-wood:#2c1f15;
+ --ui218-edge:#a47b4e;
+}
+.hearth>header.hud218-header h2{color:var(--ui218-cream);font-family:var(--ui218-lore);overflow-wrap:normal}
+.hearth>header.hud218-header .hud218-vitals{
+ display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;width:100%;margin-top:3px;
+}
+.hearth>header.hud218-header .hud218-meter-row{
+ flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+ gap:26px;width:min(100%,235px);padding:4px 7px 4px 20px;box-sizing:border-box;
+}
+.hearth>header.hud218-header .hud218-meter-row .gauge{
+ width:100%;min-width:0;margin:0;
+}
+.hearth>header.hud218-header .hud218-meter-row .gauge b{
+ font:700 12px/16px var(--ui218-control);white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.hearth>header.hud218-header .hud218-condition-row{
+ flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;width:100%;min-height:28px;
+}
+.hearth>header.hud218-header .hud218-period{
+ display:inline-flex;align-items:center;gap:4px;color:var(--ui218-cream);
+ font:650 12px/1.2 var(--ui218-control);white-space:nowrap;
+}
+.hearth>header.hud218-header .hud218-condition-row>.sparks153-hud{
+ min-width:44px;min-height:44px;width:max-content;padding:0 4px;
+}
+/* The dimmed goal is a status during movement, never a misleading old
+   action. The scroll remains the actual existing chronicle entrance. */
+.hearth .campaign217-current{font-family:var(--ui218-lore);color:var(--ui218-cream)}
+.hearth .campaign217-current:focus-visible,.hearth .campaign217-scroll:focus-visible{
+ outline:2px solid var(--ui218-gold);outline-offset:1px
+}
+.campaign171-book{font-family:var(--ui218-lore);line-height:1.4;color:var(--ui218-ink)}
+.hearth .forest.expedition-panel:not(.travel094) .road-notice{margin:4px 0;color:var(--ui218-gold);font:500 14px/1.35 var(--ui218-lore)}
+.hearth .forest.expedition-panel:not(.travel094) .expedition-scene-text{color:var(--ui218-cream);font:15px/1.38 var(--ui218-lore)}
+/* Match the tutorial's existing dialogue atlas without expanding global
+   button hitboxes or touching new battle controls. Every scenario answer
+   uses the same frame; neither colors nor labels disclose hidden outcomes. */
+[data-ui218-art] .hearth .forest.expedition-panel:not(.travel094){
+ border:10px solid #6d4b2d;border-image:url(/assets/shron217-private/panels/journal_backplate.webp) 64 fill stretch;
+ background:#281c13;padding:6px 9px;
+}
+[data-ui218-art] .hearth .forest.expedition-panel:not(.travel094) .trails{
+ background:none;margin:5px 0;padding:0;gap:6px;
+}
+[data-ui218-art] .hearth .forest.expedition-panel:not(.travel094) :is(.trails button,button.journey-choice):not(.skirmish098-action){
+ min-height:44px;box-sizing:border-box;border:7px solid #6d4b2d;border-image:url(/assets/shron217-private/panels/wood_button.webp) 42 70 fill / 7px 10px stretch;
+ padding:4px 7px!important;background:var(--ui218-wood);color:var(--ui218-cream);
+ text-shadow:0 1px 2px #170e08;font:650 clamp(13px,3.8vw,15px)/1.2 var(--ui218-control);
+ border-radius:0;box-shadow:none;
+}
+/* The two chronicle scopes share the same warm wood navigation treatment;
+   selected tabs are navigation state, never a story outcome indicator. */
+[data-ui218-art] :is(.chron097-book,.chron158-dialog) .chron217-scope .ui096-button,
+[data-ui218-art] .chron158-tabs .ui096-button,
+[data-ui218-art] .chron158-paper .chron158-filter-trigger{
+ background:var(--ui218-wood);border:7px solid #6d4b2d;border-image:url(/assets/shron217-private/panels/wood_button.webp) 42 70 fill / 7px 10px stretch;
+ padding:4px 7px;min-height:44px;color:var(--ui218-cream);border-radius:0;box-shadow:none;
+ text-shadow:0 1px 2px #170e08;font-family:var(--ui218-control);
+}
+[data-ui218-art] :is(.chron097-book,.chron158-dialog) .chron217-scope .ui096-button[aria-pressed=true],
+[data-ui218-art] .chron158-tabs .ui096-button[aria-pressed=true]{
+ filter:brightness(1.28);box-shadow:inset 0 -2px var(--ui218-gold);color:#fff4d8;
+}
+@media(max-width:350px){
+ .hearth>header.hud218-header .hud218-meter-row{gap:25px;padding-inline-start:19px;padding-inline-end:6px}
+ [data-ui218-art] .chron158-tabs .ui096-button{padding-inline:3px;font-size:12px}
+}
+.hearth .road218-result-label{display:block;color:var(--ui218-gold);font:650 11px/1.2 var(--ui218-control);letter-spacing:.02em;margin-bottom:3px}
+/* Real 320×568 acceptance with a simulated 52px Telegram top inset found
+   that the older absolutely-positioned forest panel could mask the goal.
+   Stack the actual header and scrolling panel as two layout rows: no magic
+   viewport subtraction, observer, extra timer, or overlap on larger text. */
+.hearth.woodland:not(.active-travel081):has(>header.hud218-header):has(>.forest.expedition-panel){
+ display:grid;grid-template-rows:auto minmax(0,1fr);padding-bottom:calc(var(--footroom,0px) + 10px);
+}
+.hearth.woodland:not(.active-travel081):has(>.forest.expedition-panel)>header.hud218-header{
+ position:relative;inset:auto;grid-row:1;align-self:start;
+}
+.hearth.woodland:not(.active-travel081):has(>header.hud218-header)>.forest.expedition-panel{
+ position:relative;inset:auto;grid-row:2;align-self:end;justify-self:center;max-height:100%;min-height:0;
+ width:92%;margin:0;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+}

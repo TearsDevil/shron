@@ -9,7 +9,9 @@ MSK = timezone(timedelta(hours=3))
 
 def allowance(flags, stock, char, now=None):
     today = (now or datetime.now(MSK)).date().isoformat()
-    reserve = COST + 1
+    from app.core.config import settings
+    alternative = settings.enable_wood226 and (stock.get("raw_firewood", 0) >= 1 or stock.get("wood_chips", 0) >= 3)
+    reserve = 1 if alternative else COST + 1
     remaining = max(0, stock.get("dry_branch", 0) - reserve)
     narrative = char.narrative or {}
     from app.domains.world import floor172, floor174, floor176
@@ -20,7 +22,7 @@ def allowance(flags, stock, char, now=None):
             or narrative.get("room", "izba") != "izba" or narrative.get("edge")):
         reason = "Сначала вернись в избу и закончи дела"
     elif flags.get("issued053", {}).get(str(char.id)) == today:
-        reason = "Сегодня уже получил. Новая выдача после полуночи по Москве"
+        reason = "Сегодняшняя выдача уже получена. Новая выдача после полуночи по Москве"
     elif not remaining:
         reason = "Остался только запас для печи и двери"
     else:

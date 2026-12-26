@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 import redis.asyncio as aioredis
 from app.core.config import settings
+from app.core.campaign228 import namespace
 redis_client: aioredis.Redis = aioredis.from_url(
     settings.redis_url,
     encoding="utf-8",
@@ -22,7 +23,7 @@ async def redis_lock(lock_name: str, ttl_ms: int = 5000) -> AsyncIterator[bool]:
     Распределённая блокировка в Redis (для общего ларя, лавки Коробейника,
     осад и рейдов) с безопасным локальным fallback при недоступности Redis.
     """
-    key = f"lock:{lock_name}"
+    key = namespace(f"lock:{lock_name}")
     token = str(uuid.uuid4())
     acquired = False
     used_redis = False

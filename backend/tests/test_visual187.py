@@ -54,13 +54,13 @@ async def test_resident_narrow_rarity_projection_not_raw_genetics():
     from uuid import uuid4
     cid=uuid4()
     fake_row=(cid, COAT[3], COAT[0], ItemCategory.ARMOR, 1, 21, 60,
-              "object", COAT[2], None, COAT[1], "object", "RARE")
+              "object", COAT[2], None, COAT[1], "object", "RARE", False)
     class Response:
         def all(self):return [fake_row]
     class DB:
         async def execute(self, query):
             # No entire Item/JSONB or inventory IDs; only bounded fields.
-            assert len(query.selected_columns)==13
+            assert len(query.selected_columns)==14  # extra boolean checks relic binding without exposing UUID or whole genetics
             return Response()
     row=(await equipped_resident_items(DB(),[cid]))[cid]
     assert row.public==[{"slot":COAT[3],"template_code":COAT[0]}]

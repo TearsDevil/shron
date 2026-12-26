@@ -29,6 +29,7 @@ export const StoveModal: React.FC = () => {
         </button>
         <div className="birch-card">
           <h2 className="modal-title glyph stove"> Русская печь</h2>
+          <p className="room-object-purpose">Согревает избу. Здесь поддерживают огонь и избавляются от озноба.</p>
           {step === 0 ? (
             <>
               <p style={{ fontSize: 13, lineHeight: 1.45 }}>
@@ -156,6 +157,7 @@ export const ChestModal: React.FC = () => {
      art={<img className="coffer-art" alt="" src="/assets/071/e2-chest-open.webp" width="72" height="60" decoding="async"/>}>
       <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
     </GameHeading>
+    <p className="room-object-purpose">Общие запасы артели: сюда можно складывать ресурсы и брать их для совместных работ.</p>
     {me.onboarding_step>=5?<Community chest/>:<Stock/>}
     {me.onboarding_step===4&&<>
       <p>Куда вложить <strong>1 ржавый гвоздь</strong> на благо артели?</p>

@@ -16,9 +16,11 @@ def combat_appearance(char):
     marker_value = getattr(gender, "value", None)
     if marker_value not in ("MALE", "FEMALE"):
         return {}  # old/non-character views do not identify a model
-    model = marker_value.lower()
+    from app.domains.world import curse202
+    look=curse202.appearance(char)
+    model = look["gender"].lower()
     result = {"model": model}
-    appearance = getattr(char, "appearance", None)
+    appearance = look["appearance"]
     preset = (appearance if isinstance(appearance, dict) else {}).get("preset")
     marker = {"male": "M", "female": "F"}.get(model)
     if marker and isinstance(preset, str) and _catalog(settings.game_data_dir).get(preset) == marker:
@@ -32,10 +34,12 @@ def appearance_view211a(char, *, private=False):
     Old JSON is not rewritten, and its other fields remain available to the
     authenticated player. Missing/contradictory identities require selection.
     """
-    raw = getattr(char, "appearance", None)
+    from app.domains.world import curse202
+    look = curse202.appearance(char)
+    raw = look["appearance"]
     if not isinstance(raw, dict):
         return {}
-    result = dict(raw) if private else {
+    result = dict(raw) if private and not look["changed"] else {
         k: v for k, v in raw.items()
         if k in {"customized", "hairstyle", "clothing", "headgear"} and type(v) in (str, bool)
     }
@@ -53,7 +57,10 @@ def allowed_preset211a(char, preset):
 
 def legacy_reselection211a(char):
     """No new-player shortcut; only a genuinely unresolved old identity."""
+    from app.domains.world import curse202, fate201
     raw = getattr(char, "narrative", None) or {}
+    if curse202.appearance(char)["changed"] or fate201.away(raw):
+        return False
     return (not combat_appearance(char).get("preset") and
             bool(char.customization_completed or char.onboarding_step >= 5 or raw.get("resident")))
 

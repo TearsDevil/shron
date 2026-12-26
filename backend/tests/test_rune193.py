@@ -163,7 +163,7 @@ async def test_rune_departure_only_normal_hearth_recovery(pg,monkeypatch,elapsed
     depart_state=s
     s=await act(s,"depart")
     assert (s["vitals"]["hp"],s["vitals"]["stamina"])==expected
-    assert ("успел отдохнуть" in s["note"])==bool(elapsed)
+    assert ("дал время отдохнуть перед дорогой" in s["note"])==bool(elapsed)  # canonical gender-neutral 223/224 text
     assert (s["decisionResult163"]["changes"]!=[])==bool(elapsed)
     # A duplicate departure or a read while away must not grant rest again,
     # including after an arbitrary additional elapsed period.

@@ -10,6 +10,7 @@ export type HuntRegion="mire"|"ridge";
 export type HuntStatus="idle"|"tracks"|"active"|"victory"|"defeat"|"retreated"|"found"|"lost";
 export type HuntEnemy={id:string;name:string;region:HuntRegion;trophyProgress?:TrophyProgress};
 export type HuntSnapshot={
+ magicReceipt201?:{text:string;nativeAction:string;code?:string};
  travelKit182?:import("../combat061/hero179d").Hero179dKit;
  sparks153?:SparksState153;gearWarnings?:GearWarning160[];
  revision:number;status:HuntStatus;regions:Record<HuntRegion,boolean>;enemies:HuntEnemy[];

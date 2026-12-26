@@ -66,12 +66,18 @@ async def process_settlement_expiry() -> None:
 
 
 async def process_siege_wave(wave_hour_msk: int, *, notify: bool = True) -> None:
+    from app.domains.hut import siege226
+    if siege226.enabled():
+        # A restarted/missed midnight job must not apply a wave to yesterday's hut.
+        await process_midnight_phase_switch(notify=False)
+        if compute_msk_cycle()[0] != HutPhase.NIGHT:
+            return
     async with AsyncSessionLocal() as db:
         hut_ids = (await db.scalars(select(Hut.id).where(Hut.phase == HutPhase.NIGHT))).all()
     for hut_id in hut_ids:
         async with AsyncSessionLocal() as db:
             result = await resolve_siege_wave_for_hut(db, hut_id, wave_hour_msk)
-            if result.get("skipped") or not notify:
+            if result.get("skipped") or not notify or (siege226.enabled() and not result.get("active")):
                 continue
             summary = "\n".join(result["chronicle_pages"][:3])
             await notify_hut_players(db, hut_id, f"⚔️ Ночная волна ({wave_hour_msk:02d}:00 МСК)\n{summary}")

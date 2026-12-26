@@ -67,15 +67,7 @@ export function CommunityNeeds170(){
    const reply=await request<Reply>(path,token,body);
    const store=useGameStore.getState();
    if(store.token===token&&store.snapshot?.me.id===reply.snapshot.me.id){
-    if(store.snapshot===prior)useGameStore.setState({snapshot:reply.snapshot});
-    else {
-     // A concurrent peer message may have refreshed the community while we
-     // wrote. Reconcile from the signed server, never replace newer state.
-     const before=store.snapshot;
-     const current=await gameApi.getSnapshot(token).catch(()=>null);
-     if(current&&useGameStore.getState().snapshot===before&&useGameStore.getState().token===token)useGameStore.setState({snapshot:current});
-     refreshAgain.current=true;
-    }
+    if(!useGameStore.getState().publishSnapshot223(reply.snapshot))refreshAgain.current=true;
    }
    if(!mounted.current)return;
    accept(reply.state);setRetry(null);setNote(reply.result.message);

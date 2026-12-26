@@ -77,3 +77,7 @@ async def test_bed_sleep_interrupted_by_outing(test_client):
     home = await command(client, headers, depart.json()["revision"], "home")
     assert home.status_code == 200, home.text
     assert home.json()["bedRest"]["interrupted"] and not home.json()["bedRest"]["sleepUntil"]
+
+# Native auth keeps neighbors within this test but never reuses a prior test's hut.
+from tests.test_package5_integration import fresh_hut_per_test
+pytestmark = pytest.mark.usefixtures("fresh_hut_per_test")

@@ -1,0 +1,10 @@
+.felix214-portrait{display:inline-block;width:56px;height:56px;object-fit:contain;object-position:center bottom;vertical-align:middle;border-radius:4px;background:radial-gradient(ellipse at bottom,#65584073,transparent 72%)}
+.felix214-dialogue{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.felix214-portrait-button{background:transparent!important;border:0!important;padding:0!important;min-width:0!important;margin:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:2px;color:inherit}
+.felix214-portrait-button small{font-size:10px;line-height:1}
+.felix214-model{width:100px;height:215px;overflow:hidden;flex-shrink:0}
+.felix214-model canvas,.felix214-model img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.felix214-road{float:left;margin:0 6px 2px 0}
+.keeper209-companion .felix214-portrait{width:42px;height:42px;margin-inline-end:6px}
+.felix214-road-expand{position:relative;display:inline-block}
+.felix214-road-model{position:absolute;bottom:calc(100% + 24px);left:6px;display:block;width:116px;height:228px;background:radial-gradient(ellipse at center,#252317b8,transparent 71%);pointer-events:none}

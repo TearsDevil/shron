@@ -15,13 +15,13 @@ import "./duo.css";
 import "../combat061/leshy179.css";
 
 const Stage=lazy(()=>import("./DuoStage157"));
-const labels:Record<CoopAction,string>={accept:"Принять бой",decline:"Отказаться",cancel:"Отозвать зов",attack:"Удар",defend:"Защита",cover:"Прикрыть",distract:"Отвлечь",aid:"Помочь",free:"Освободить",retreat:"Отойти"};
+const labels:Record<CoopAction,string>={accept:"Принять бой",decline:"Отказаться",cancel:"Отозвать зов",attack:"Удар",defend:"Защита",cover:"Прикрыть",distract:"Отвлечь",aid:"Помочь",free:"Освободить",retreat:"Отойти",incantation:"Наговор"};
 const intents:Record<string,string>={heavy:"Тяжёлый замах",strike:"Быстрый выпад",brace:"Защитная стойка"};
 const endings:Record<CoopSession["status"],string>={active:"",invited:"",victory:"Победа",defeat:"Поражение",retreated:"Отступление",expired:"Бой завершён по таймауту",declined:"Приглашение отклонено",cancelled:"Приглашение отменено"};
 const actionArt:Record<CoopAction,[asset:string,fallback:TrailIconName]>={
  accept:["15_accept","hand"],decline:["16_decline","close"],cancel:["07_back","back"],
  attack:["03_blade","blade"],defend:["16_defence_active","hand"],cover:["01_cover","hand"],
- distract:["07_distract","ear"],aid:["04_bandage","flask"],free:["03_rescue","hand"],retreat:["10_retreat_together","back"],
+ distract:["07_distract","ear"],aid:["04_bandage","flask"],free:["03_rescue","hand"],retreat:["10_retreat_together","back"], incantation:["03_blade","blade"],
 };
 const emblem=(name:string,fallback?:TrailIconName)=> <Art157a name={name} fallback={fallback?<TrailContour095 name={fallback}/>:null}/>;
 
@@ -31,7 +31,7 @@ function DuoStats({hero:h,mine,leshy=false}:{hero:Hero;mine:boolean;leshy?:boole
  // Legacy entry art remains a labelled fallback, not reported as current.
  const kit=h.renderKit??h.art;
  const pieces=[kit?.weapon,kit?.shield,...(kit?.armor??[]),...(h.renderKit?.visualAccessories??[])].filter((p):p is NonNullable<typeof p>=>!!p).filter((p,i,all)=>all.findIndex(q=>q.code===p.code&&(q.slot===p.slot||!q.slot||!p.slot))===i);
- const status=h.defeated?"Повержен":h.retreated?"Отступил":h.down?"Нужна помощь":undefined;
+ const status=h.defeated?"Поражение":h.retreated?"Отступление":h.down?"Нужна помощь":undefined;
  const mark=h.defeated||h.down?"13_partner_down":!h.retreated&&h.hp*2<h.maxHp?"12_partner_wounded":undefined;
  return <div className="duo157-vitals" aria-label={h.name}>
   <div className="duo157-hero-name">
@@ -121,10 +121,11 @@ export function DuoHost157(){
  {live&&<div className="duo157-note" data-waiting={waiting||undefined} role="status" data-coop157-own-ready={String(session.ownReady)} data-coop157-partner-online={String(session.partnerOnline)}>
   {promptArt&&<span className="duo157-emblem">{emblem(promptArt)}</span>}<span>{prompt}</span>
  </div>}
+ {(session.magicReceipt201||session.magicOffer)&&<p className="duo157-note magic202-price" role="status">{session.magicReceipt201?.text??(session.magicOffer?.label+(session.magicOffer?.passiveAction?" · Также при: "+labels[session.magicOffer.passiveAction]:""))}</p>}
  {error&&<div className="duo157-error" role="alert">{error} <GameButton onClick={()=>void refreshCoop157(token,true)}>Сверить бой</GameButton></div>}
  {!!actions.length&&<footer className={live?"duo157-actions":"duo157-letter-actions"} aria-label="Действия в бою" aria-busy={busy||artLoading}>{actions.map(action=>{
   const [asset,fallback]=action==="aid"&&rescue?["03_rescue","hand"] as const:actionArt[action];
-  const label=action==="aid"&&rescue?"Спасти":action==="free"&&!other?.rooted?"Вырваться":labels[action];
+  const label=action==="incantation"?labels[action]:action==="aid"&&rescue?"Спасти":action==="free"&&!other?.rooted?"Вырваться":labels[action];
   const cost=session.costs?.[action];
   return <GameButton data-coop157-action={action} key={action} tone={action==="retreat"||action==="decline"?"danger":"quiet"}
    aria-label={action==="retreat"&&retreat?"Подтвердить отступление":cost!==undefined?label+", силы: "+cost:undefined}

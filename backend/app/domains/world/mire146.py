@@ -126,7 +126,7 @@ def act(raw, edge, region, action):
     if active:
         if action == "retreat":
             edge.pop(SCENE)
-            edge["notice"] = "Ты оставил эту историю до другой вылазки."
+            edge["notice"] = "Эта история отложена до другой вылазки."
             return
         survival.check(action in {ANSWER+"0", ANSWER+"1"}, "Сначала реши, что делать на болотной тропе")
         choose(raw, edge, active, int(action[-1]))
@@ -186,7 +186,7 @@ def choose(raw, edge, scene, slot):
             state.setdefault("points", {})[point] = trip["n"]
             edge["notice"] += " На карте: " + POINTS[point]["title"] + "."
     else:
-        edge["notice"] = "Ты оставил эту историю до другой вылазки."
+        edge["notice"] = "Эта история отложена до другой вылазки."
 
 
 def collection(raw):

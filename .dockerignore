@@ -154,3 +154,31 @@ frontend/public/assets/069-adventures/*
 !frontend/public/assets/069-adventures/069_02_04_ROPE.webp
 !frontend/public/assets/069-adventures/069_02_05_SHADOW.webp
 !frontend/public/assets/069-adventures/069_02_06_MEDALLION.webp
+
+# SHR-DEV-216: unreleased 0.9.0 art is excluded until exact owner approval.
+frontend/public/assets/fate201-private/
+frontend/public/assets/shron218-private/
+frontend/public/assets/pilot208/
+!frontend/build/fate216ReleaseGuard.mjs
+
+# SHR-DEV-217/218: closed art, not part of the approval list 216.
+frontend/public/assets/shron217-private/
+
+frontend/public/assets/shron219-private/
+
+# SHR-ART-220: closed visual candidate, not a public build input.
+frontend/public/assets/shron220-private/
+
+# SHR-ART-221 is closed and excluded from public build inputs.
+frontend/public/assets/shron221-private/
+
+!frontend/build/release221Guard.mjs
+
+# 225–228 closed candidates; never shipped without a new exact allowlist.
+frontend/public/assets/shron225-private/
+frontend/public/assets/shron226-private/
+frontend/public/assets/shron227-private/
+
+!frontend/build/release228Guard.mjs
+
+!qa/release228/publication228.json

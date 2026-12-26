@@ -1,4 +1,5 @@
 import {GameButton} from "./GameUi096";
+import {Art220} from "./Art220";
 import {TravelIcon} from "./TrailIcon095";
 import {useRef,useState} from "react";
 import {request} from "../api/client";
@@ -21,12 +22,12 @@ export function Maintain({level,item_id,disabled=false,onSuccess,patch,onBusy,sh
     try{
       if(!s.token)return;
       const {snapshot}=await request<{snapshot:HutSnapshot}>("/crafting/maintain",s.token,{level,item_id,patch:!!patch,version:s.craftingBook?.inventory_version});
-      useGameStore.setState({snapshot});
+      useGameStore.getState().publishSnapshot223(snapshot);
       void s.loadCraftingBook(true);
       s.showToast(level?"Верстак улучшен":patch?"Заплата поставлена":"Прочность восстановлена");
       onSuccess?.();
     }catch(err){s.showToast((err as Error).message);void s.loadCraftingBook(true)}
     finally{pending.current=false;lock(false);onBusy?.(false)}
   }
-  return <GameButton type="button" disabled={busy||disabled||missing} className="iron-btn" icon={<TravelIcon name="hand"/>} onClick={apply}>{level?"Улучшить · сук × "+2*level+" · гвозди × "+level :patch ? (patch.guided?"Заплата Борислава":"Поставить заплату") :price?"Починить · "+price:"Починить"}</GameButton>
+  return <GameButton type="button" disabled={busy||disabled||missing} className="iron-btn" icon={<Art220 name={level?"craft":"repair"} size={22} fallback={<TravelIcon name="hand"/>}/>} onClick={apply}>{level?"Улучшить · сук × "+2*level+" · гвозди × "+level :patch ? (patch.guided?"Заплата Борислава":"Поставить заплату") :price?"Починить · "+price:"Починить"}</GameButton>
 }

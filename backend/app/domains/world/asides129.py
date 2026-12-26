@@ -19,7 +19,12 @@ def safe(edge):
                         ("foe", "encounter", "sideScene123", "stop", "sick", "bleed", "curse", "fever", "wounds")))
 
 
-def offer(raw, edge, region):
+def offer(raw, edge, region, char=None):
+    from app.domains.world import felix212, tale_discovery215
+    if event:=tale_discovery215.offer(raw,edge,region,char):
+        return event
+    if event:=felix212.offer(char,raw,edge,region):
+        return event
     if not safe(edge) or edge.get(SCENE) or edge.get("asideUsed129"):
         return None
     scene = by_region.get(region)
@@ -27,6 +32,11 @@ def offer(raw, edge, region):
 
 
 def current(raw, edge, region):
+    from app.domains.world import felix212, tale_discovery215
+    if isinstance(edge.get(SCENE),str) and edge[SCENE].startswith(tale_discovery215.PREFIX):
+        return tale_discovery215.current(raw,edge,region)
+    if isinstance(edge.get(SCENE),str) and edge[SCENE].startswith(felix212.PREFIX):
+        return felix212.current(raw,edge,region)
     if not safe(edge):
         return None
     scene = by_id.get(edge.get(SCENE))
@@ -37,14 +47,24 @@ def action_id(scene, choice):
     return PREFIX + scene["id"] + ":" + choice["id"]
 
 
-def present(scene):
+def present(scene,raw=None,edge=None):
+    from app.domains.world import felix212, tale_discovery215
+    if scene["id"].startswith(tale_discovery215.PREFIX):
+        return tale_discovery215.present(scene,raw)
+    if scene["id"].startswith(felix212.PREFIX):
+        return felix212.present(raw,edge,scene)
     return dict(id="EVT_129_" + scene["id"].upper(),
                 title=scene["title"], description=scene["description"],
                 art=scene.get("art"), background=scene.get("background"),
                 choices=[dict(id=action_id(scene, c), label=c["label"], stamina_cost=0) for c in scene["choices"]])
 
 
-def choose(raw, edge, scene, action):
+def choose(raw, edge, scene, action, char=None):
+    from app.domains.world import felix212, tale_discovery215
+    if scene["id"].startswith(tale_discovery215.PREFIX):
+        return tale_discovery215.choose(raw,edge,scene,action)
+    if scene["id"].startswith(felix212.PREFIX):
+        return felix212.choose(char,raw,edge,scene,action)
     from app.domains.world import survival
 
     choice = next((c for c in scene["choices"] if action_id(scene, c) == action), None)
@@ -53,3 +73,9 @@ def choose(raw, edge, scene, action):
     edge.pop(SCENE, None)
     edge["notice"] = choice["result"]
     return choice["result"]
+
+
+def opened(raw,scene):
+    from app.domains.world import felix212
+    if scene["id"].startswith(felix212.PREFIX):
+        felix212.opened(raw,scene)

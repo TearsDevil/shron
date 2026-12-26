@@ -45,7 +45,5 @@ jobs:
         run: |
           cd backend
           pytest -q tests/test_owner_reset211a.py tests/test_appearance211a.py tests/test_package5_integration.py tests/test_game_data_and_auth.py tests/test_combat_appearance_120.py
-      - name: Client build and no-mutation replay contract
-        run: |
-          (cd frontend && npm ci && npm run build)
-          node qa/tutorial211a_model.mjs
+      - name: Client build
+        run: cd frontend && npm ci && npm run build

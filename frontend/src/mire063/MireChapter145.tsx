@@ -1,5 +1,6 @@
 import type {MireChapter145,MireTurn145} from "./api";
 import "./mireChapter145.css";
+import {borislavArt219,BorislavPortrait219} from "../ui/BorislavPortrait219";
 
 function Turns145({turns}:{turns:MireTurn145[]}){
  return <ul className="mire145-turns">{turns.map((turn,i)=>
@@ -15,7 +16,7 @@ export function ChapterDialogue145({chapter,busy,send}:{chapter:MireChapter145;b
  const dialogue=chapter.dialogue;
  if(!dialogue)return null;
  return <section className="mire145-dialogue" aria-label="Разговор">
-  <h3>{dialogue.speaker}</h3>
+  <h3>{borislavArt219&&dialogue.speaker.startsWith("Борислав")&&<BorislavPortrait219 className="mire145-borislav219" emotion={dialogue.id==="report"?"grief":dialogue.id==="alarm"?"concern":"warning"}/>} {dialogue.speaker}</h3>
   <Turns145 turns={dialogue.turns}/>
   <div aria-live="polite">{dialogue.answer&&<p className="mire-knowledge">{dialogue.answer}</p>}</div>
   {dialogue.choices.length>0&&<div className="mire063-actions" aria-label="Варианты ответа">

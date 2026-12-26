@@ -179,7 +179,21 @@ def descriptor(key):
     return {"src": ROOT + key + ".webp", "effects": list(ART[key])} if key else None
 
 
+# 227: reuse only establishing art at a location the character has
+# actually reached. No picture of a prize, ghost or future outcome. New
+# interior scenes use the normal neutral story backdrop pending dedicated art.
+LONG227 = {
+    TWO: {"L227_02_11": ROPE},
+    FOUR: {"L227_04_08": MERCHANT},
+    FLOUR195: {"L227_09_05": "195_09_01_MILL", "L227_09_10": "195_09_01_MILL"},
+    ECHO195: {"L227_12_14": "195_12_01_WINCH"},
+    THAW195: {"L227_13_07": "195_13_01_SUMMER_SNOW"},
+}
+
+
 def scene_key(story_id, stage, flags=(), decisions=()):
+    if isinstance(stage, str) and stage.startswith("L227_"):
+        return LONG227.get(story_id, {}).get(stage)
     if story_id == ONE:
         return ONE_SCENES.get(stage)
     if story_id == TWO:

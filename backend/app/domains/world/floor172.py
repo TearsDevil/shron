@@ -24,8 +24,8 @@ from app.models.game import Character, CharacterStatus, Hut, HutRoom, Item, Item
 
 KEY = "floor172"
 ROOM = "butchery_2"
-CODES = ("dry_branch","bast","wolf_fang","rusty_nails")
-NAMES = {"dry_branch":"Сухой сук","bast":"Пучок лыка","wolf_fang":"Волчий клык","rusty_nails":"Ржавые гвозди"}
+CODES = ("dry_branch","raw_firewood","hazel_rod","bast","wolf_fang","rusty_nails")
+NAMES = {"dry_branch":"Сухой сук","bast":"Пучок лыка","wolf_fang":"Волчий клык","rusty_nails":"Ржавые гвозди","raw_firewood":"Дрова","hazel_rod":"Гибкий орешник"}
 STATIONS = ("table172","vat172","drying172")
 MOVES = {"floor172:inspect":"wp_ledger","floor172:chest":"wp_chest",
          **{"floor172:station:"+name:"wp_"+name for name in STATIONS}}
@@ -35,7 +35,7 @@ DECISIONS = {
     "question": ("Отметить несходящуюся дату","Отметка осталась в книге. Борислав задумался: кто-то знал, что под прежним заслоном ещё есть живое."),
 }
 BRANCH_LINES = {
-    "restore":"— Ты вернул людям переправу. Пора вернуть и то, что мы прятали под своим очагом.",
+    "restore":"— Переправа снова у людей благодаря тебе. Пора вернуть и то, что мы прятали под своим очагом.",
     "burn":"— Старую гать мы не вернём. Но кое-что уцелело у нас под ногами; это может пригодиться людям с сухой дороги.",
     "secret":"— Ты умеешь держать при себе непонятные знаки. Один такой на двери под нашими половицами; пора взглянуть.",
 }
@@ -122,11 +122,21 @@ def payment(stock,owned,progress):
     # Existing shared stock first. A missing fang is replaced by two nails;
     # previously contributed single legacy nail is only credited if not in stock.
     need={"dry_branch":20,"bast":10,"wolf_fang":min(5,max(0,stock.get("wolf_fang",0))+max(0,owned.get("wolf_fang",0)))}
+    if settings.enable_wood226:
+        # Keep exactly 20 units of real construction wood. The quote lists
+        # actual alternate lumber only when ordinary branches are insufficient.
+        # Never charge an already paid room or an unconfirmed substitute.
+        available=lambda code:max(0,stock.get(code,0))+max(0,owned.get(code,0))
+        left=20-min(20,available("dry_branch"))
+        for code in ("raw_firewood","hazel_rod"):
+            need[code]=min(left,available(code))
+            left-=need[code]
+        need["dry_branch"]=20-need["raw_firewood"]-need["hazel_rod"]
     need["rusty_nails"]=2*(5-need["wolf_fang"])
     credit=min(need["rusty_nails"],max(0,min(1,progress.get("rusty_nails",0))-stock.get("rusty_nails",0)))
     rows=[]
     for code in CODES:
-        n=need[code]
+        n=need.get(code,0)
         if not n:
             continue
         st=max(0,stock.get(code,0)); own=max(0,owned.get(code,0))
@@ -177,7 +187,7 @@ async def public(db,char,*,house=None,room=None):
     if s["briefed"]:
         result["briefText"]=BRANCH_LINES[raw[mire063.KEY]["decision"]]+BRIEF
     if s["marked"]:
-        result["markText"]=MARK
+        result["markText"]=MARK+(" Вместо недостающих сучьев подойдут дрова или ореховые прутья; в смете будет указан точный расход." if settings.enable_wood226 else "")
     if s["ledger"]:
         result["ledgerText"]=LEDGER
         result["decisions"]=[{"id":k,"label":v[0]} for k,v in DECISIONS.items()]

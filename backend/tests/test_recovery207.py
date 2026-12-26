@@ -72,18 +72,21 @@ def test_legacy_stale_regen_timer_is_not_displayed_at_cap():
 import asyncio
 import time
 from app.domains.world.navigation_030 import LIVING_IZBA_NAVMESH
-from app.models.game import Character
+from app.models.game import Character, Hut
 from tests.test_mire060 import make_hero, command, game_view
 from tests.test_package5_integration import test_client
 
 
 @pytest.mark.asyncio
-async def test_open_bed_settles_elapsed_rest_once_across_duplicate_clients(test_client):
+@pytest.mark.parametrize("warm,expected_energy", [(False,16),(True,17)])
+async def test_open_bed_settles_elapsed_rest_once_across_duplicate_clients(test_client,warm,expected_energy):
     client, sessions = test_client
     hero_id, headers = await make_hero(client, sessions, hp=10)
     async with sessions() as db:
         char = await db.get(Character, hero_id)
         char.stamina = 10
+        house = await db.get(Hut,char.hut_id)
+        house.world_flags = {"stove044":{"until":int(time.time())+3600,"fires":1}} if warm else {}
         char.narrative = {**char.narrative, "position": list(LIVING_IZBA_NAVMESH.waypoints["wp_bed"]),
                           "rest": int(time.time())-60, "rest_s":0, "rest_h":0}
         await db.commit()
@@ -93,4 +96,8 @@ async def test_open_bed_settles_elapsed_rest_once_across_duplicate_clients(test_
     assert all(r.json()["revision"] == start["revision"]+1 for r in replies)
     for _ in range(2):
         reopened = (await client.get("/hut/snapshot",headers=headers)).json()["me"]
-        assert reopened["hp"] == 12 and reopened["stamina"] == 16
+        assert reopened["hp"] == 12 and reopened["stamina"] == expected_energy
+
+# Native auth keeps neighbors within this test but never reuses a prior test's hut.
+from tests.test_package5_integration import fresh_hut_per_test
+pytestmark = pytest.mark.usefixtures("fresh_hut_per_test")

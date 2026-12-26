@@ -11,7 +11,10 @@ from app.domains.combat.visual186 import combat_kit186
 HERO=SimpleNamespace(gender=CharacterGender.MALE,appearance={"preset":"preset_m_wanderer_0"})
 def row(code):
  base,name,rarity,slot,cat=PROPS189[code]
- return SimpleNamespace(id=uuid4(),template_code=base,equipped_slot=slot,category=cat,quantity=1,durability=50,max_durability=60,genetics={"equipment160":code,"custom_name":name,"equipment160Meta":{"rarity":rarity}})
+ ident=uuid4()
+ genetics={"equipment160":code,"custom_name":name,"equipment160Meta":{"rarity":rarity}}
+ if code=="209_last_bank_oar":genetics["relic209Binding"]=str(ident)
+ return SimpleNamespace(id=ident,template_code=base,equipped_slot=slot,category=cat,quantity=1,durability=50,max_durability=60,genetics=genetics)
 @pytest.mark.parametrize("code",PROPS189)
 def test_projection(code):
  x=row(code);before=deepcopy(x);which="weapon" if x.category==ItemCategory.WEAPON else "shield"
@@ -36,3 +39,15 @@ def test_fail_closed(code,bad):
  if bad=="duplicate":rows.append(deepcopy(x))
  if bad=="snapshot_name":piece["name"]="other"
  assert project_prop189(piece,rows,slot,require_name=True)==piece
+
+
+def test_oar_forged_binding_is_not_projected():
+ x=row("209_last_bank_oar");x.id=uuid4()
+ visual=world_kit182(HERO,[x])["weapon"]
+ assert "visualVariant189" not in visual
+
+
+@pytest.mark.parametrize("metadata", [None, "RARE", [], True, 1])
+def test_oar_malformed_metadata_is_not_projected(metadata):
+ x=row("209_last_bank_oar");x.genetics["equipment160Meta"]=metadata
+ assert "visualVariant189" not in world_kit182(HERO,[x])["weapon"]

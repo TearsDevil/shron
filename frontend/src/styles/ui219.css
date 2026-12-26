@@ -1,0 +1,96 @@
+/* Private art pass 219. Real nine-slice frames; fallback color and existing
+   geometry remain. Only visible components request their decorative images.
+   All narrative choices use the identical normal frame. */
+html[data-ui219-art]{
+ --ui219-panel:url(/assets/shron219-private/ui/panel.webp);
+ --ui219-dark:url(/assets/shron219-private/ui/dialog-dark.webp);
+ --ui219-paper:url(/assets/shron219-private/ui/parchment.webp);
+ --ui219-button:url(/assets/shron219-private/ui/choice.webp);
+ --ui219-nameplate:url(/assets/shron219-private/ui/nameplate.webp);
+}
+html[data-ui219-art] :is(.hearth .first217-conversation[data-art217],.hearth .forest.expedition-panel:not(.travel094),.voices072-scroll,.tale201:not([data-battle-view]),.decision163-reader,.story095-sheet){
+ border:8px solid #73573d;
+ border-image:var(--ui219-panel) 32 30 fill stretch;
+ background:#251f18;
+ border-radius:0;
+ color:#f8e6c6;
+ box-shadow:0 6px 20px #150f0b52;
+ box-sizing:border-box;
+}
+html[data-ui219-art] .hearth .first217-conversation[data-art217]{
+ padding:5px 8px;
+}
+html[data-ui219-art] :is(.decision163,.travel207-story,.inspect-item,.ui096-hint-copy,.oak-modal:not(.ui096-window)>.birch-card){
+ border:6px solid #73563d;
+ border-image:var(--ui219-dark) 24 fill stretch;
+ background:#28221b;
+ border-radius:0;
+ color:#f8e6c6;
+ box-sizing:border-box;
+}
+html[data-ui219-art] .decision163[data-full-text]{border-image:var(--ui219-dark) 24 fill stretch;background:#28221b}
+html[data-ui219-art] .campaign171-book[data-shron217-art] .campaign217-chapter{
+ border:10px solid #b69e6e;
+ border-image:var(--ui219-paper) 45 42 fill stretch;
+ background:#e5d6b6;color:#35271b;
+}
+html[data-ui219-art] :is(.voices072-nameplate,.tale201-speaker>strong,.borislav219-name){
+ border:5px solid #816141;
+ border-image:var(--ui219-nameplate) 22 52 fill / 6px 13px stretch;
+ background:#392c21;
+ color:#fff1d2;
+ text-shadow:0 1px 2px #1e140d;
+ box-sizing:border-box;
+ border-radius:0;
+}
+html[data-ui219-art] .tale201-speaker>strong{padding:5px 12px;min-width:110px;text-align:center}
+html[data-ui219-art] :is(.hearth .first217-conversation[data-art217] .first217-responses button,.first217-voice .first217-responses button,.voices072-dialog .voices072-actions button,.tale201-choices button,.hearth .forest.expedition-panel:not(.travel094) .trails button,.hearth .forest.expedition-panel:not(.travel094) button.journey-choice,.hearth .travel094[data-adventure164] .travel094-actions button,.story095-rail button):not(.skirmish098-action){
+ border:7px solid #866341;
+ border-image:var(--ui219-button) 26 43 fill / 7px 10px stretch;
+ color:#fff1d2;
+ background:#3d2e22;
+ text-shadow:0 1px 2px #180f0a;
+ box-shadow:none;
+ border-radius:0;
+ min-height:44px;
+ box-sizing:border-box;
+}
+html[data-ui219-art] :is(.first217-responses,.voices072-actions,.tale201-choices,.travel094[data-adventure164] .travel094-actions,.story095-rail) button:not(:disabled):active{filter:brightness(.91)}
+html[data-ui219-art] :is(.first217-responses,.voices072-actions,.tale201-choices,.travel094[data-adventure164] .travel094-actions,.story095-rail) button:focus-visible{outline:2px solid #ffdc95;outline-offset:-2px}
+/* Compact actions still retain their 44px targets, text wrapping and
+   original scroll ownership; do not stack supplemental lore frames. */
+html[data-ui219-art] .tale201-scene{border:0;background:none}
+html[data-ui219-art] .tale201-scene p{line-height:1.45}
+html[data-ui219-art] .decision163-text{color:#f8e6c6}
+@media(max-width:350px){
+ html[data-ui219-art] :is(.decision163,.travel207-story,.inspect-item,.ui096-hint-copy){border-width:5px}
+ html[data-ui219-art] .tale201:not([data-battle-view]){border-width:6px}
+}
+/* Small object-interaction sheets use the same material as the result
+   reader. Workshop item grids and battle controls retain their old geometry. */
+html[data-ui219-art] :is(.floor172-window,.world163-material-card){
+ border:7px solid #73573d;
+ border-image:var(--ui219-panel) 32 30 fill stretch;
+ background:#251f18;
+ border-radius:0;
+ color:#f8e6c6;
+ box-sizing:border-box;
+}
+html[data-ui219-art] .floor172-window .ui096-button:not(.ui096-medallion):not([data-ui096-tone="danger"]){
+ border:6px solid #866341;
+ border-image:var(--ui219-button) 26 43 fill / 6px 10px stretch;
+ background:#3d2e22;color:#fff1d2;
+ box-sizing:border-box;min-height:44px;
+}
+html[data-ui219-art] .mire-dialog{
+ border:8px solid #73573d;
+ border-image:var(--ui219-panel) 32 30 fill stretch;
+ background:#251f18;
+ border-radius:0;
+}
+html[data-ui219-art] .mire-dialog .mire-actions button{
+ border:7px solid #866341;
+ border-image:var(--ui219-button) 26 43 fill / 7px 10px stretch;
+ background:#3d2e22;color:#fff1d2;
+ min-height:44px;box-sizing:border-box;
+}

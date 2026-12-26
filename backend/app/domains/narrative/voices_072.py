@@ -9,15 +9,15 @@ from app.domains.world import mire063, ridge067
 KEY = "voices072"
 WITNESS_SCENE = "ridge_witness_note"
 SCENES = {
-    "meet_borislav": ("Знакомство в избе", "Я Борислав, старшой в этом схроне. За стенами гуляет Чёрный Мор. Здесь нас пока бережёт огонь.",
+    "meet_borislav": ("Записка дозора", "У огня можно передать весточку тем, кто пойдёт на дозор следом.",
                       "Если захочешь, запиши пару примет для следующего дозора."),
     "first_workbench": ("Первый верстак", "Видишь зарубки? Здесь мастерят снаряжение. Начни с сука и лыка, если нужен простой ударный инструмент.",
                         "Такая зарубка и есть первая примета для дозора."),
     "first_expedition": ("У порога", "У порога проверь суму и припасы. Запомни дым над избой: на обратном пути он лучше карты.",
                          "Вторая примета: дым над избой видно от порога."),
     "gatekeeper_warning": ("Перед Гатейником", "Смотри не на воду, а на доски. Если он замер, не спеши шагать туда, где нет опоры.",
-                           "Помни: вернуться живым важнее, чем успеть первым."),
-    "gatekeeper_return": ("Снова у очага", "Хорошо, что вернулся. Сядь у огня. О том, что случилось на гати, можно сказать позже.",
+                           "Помни: выжить важнее, чем опередить всех."),
+    "gatekeeper_return": ("Снова у очага", "Хорошо, что ты снова здесь. Сядь у огня. О том, что случилось на гати, можно сказать позже.",
                           "Стены ещё держат тепло. Теперь можно выдохнуть."),
     WITNESS_SCENE: ("Письмо на ветру", "В дозорной записи есть имена. Для рассказа о тропе имена не обязательны.",
                     "Пусть люди сами решат, что можно рассказать о них."),
@@ -130,8 +130,8 @@ def view(state, available, *, applied=False, boss_nearby=False):
     note_status = ("completed" if done_note else "in_progress" if open_note else "declined" if "meet_borislav" in heard
                    else "available" if available.get("meet_borislav") else "locked")
     emotions = ("спокойно", "внимательно", "сдержанно", "настороженно", "с облегчением", "серьёзно")
-    prompts = ("Почему здесь нельзя гасить огонь?", "Кто оставил эти зарубки?", "Что запомнить у порога?",
-               "На что смотреть у гати?", "Я вернулся.", "Как рассказать о дозоре и не выдать людей?")
+    prompts = ("Что пригодится следующему дозору?", "Кто оставил эти зарубки?", "Что запомнить у порога?",
+               "На что смотреть у гати?", "Я снова здесь.", "Как рассказать о дозоре и не выдать людей?")
     def scene_lines(key, index, text):
         opening = {"speaker": "Герой", "emotion": "тихо", "text": prompts[index]}
         if key == "gatekeeper_warning" and boss_nearby and available.get(key):
@@ -152,6 +152,15 @@ def view(state, available, *, applied=False, boss_nearby=False):
                       "title": "Записка дозора",
                       "summary": "Обе приметы записаны." if done_note else "Записка не обязательна." if note_status=="declined" else "Выслушай приметы у верстака и у порога.",
                       "clues": [key for key in ("first_workbench", "first_expedition") if open_note and key in heard]}}
+
+
+def completed_notes217(raw):
+    """Known optional prologue note from exact saved choice; no fabricated earlier prose."""
+    choice = saved(raw)["heard"].get("meet_borislav")
+    if not choice:
+        return []
+    response = "Хорошо. Это только для желающих." if choice == "decline_note" else SCENES["meet_borislav"][2]
+    return [{"id": "meet_borislav", "title": "Записка дозора", "choice": LABELS[choice], "response": response}]
 
 
 # Vetted excerpts from CH2_FIELD_DIALOGUES: presentational only, no source effects.

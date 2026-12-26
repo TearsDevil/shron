@@ -35,7 +35,7 @@ const c=(id:string,label:string,art?:ReplayAsset211A,disabled?:boolean):Choice=>
 const wakeReplies:Record<string,string>={
  where:"— В межевой избе на краю долины, где Чёрный Мор сжимает кольцо. Сначала согреем очаг у левой стены.",
  who:"— Борислав я, последний ученик межевого знахаря. Хранители Межи строили схрон, чтобы удержать подземный разлом.",
- what:"— Нашёл тебя на рассвете у занесённой тропы. Ты шептал про колокол и шаги в тумане. Отогреешься — разберёмся.",
+ what:"— Нашёл тебя на рассвете у занесённой тропы. В твоём шёпоте слышались слова про колокол и шаги в тумане. Отогреешься — разберёмся.",
  leave:"— За порогом туман и хворь, а у тебя ни огня, ни орудия. Сначала растопи печь.",
 };
 export const replayItems211A:Readonly<Record<Item,{label:string;art:ReplayAsset211A}>>={
@@ -49,7 +49,7 @@ export function viewReplay211A(s:ReplayState211A):ReplayView211A{
  const night=(title:string,description:string,choices:Choice[]):ReplayView211A=>({lesson:8,title,place:"Изба · первая ночь",description,art:"night",choices});
  switch(s.step){
   case "wake":return room(1,"Пробуждение","В личном прологе отметка цели ведёт к предмету. Нажми на печь, чтобы подойти к Бориславу.",[c("demo_approach","Подойти к печи","stove")]);
-  case "intro":return room(1,"Борислав","— Очнулся? Хорошо. Я уж думал, придётся греть избу на одного.",[c("demo_where","Где я?"),c("demo_who","Кто ты такой?"),c("demo_what","Что произошло со мной?"),c("demo_leave","Мне нужно выйти отсюда")],true);
+  case "intro":return room(1,"Борислав","— Как самочувствие? Хорошо, что глаза открылись. Я уж думал, придётся греть избу на одного.",[c("demo_where","Где я?"),c("demo_who","Кто ты такой?"),c("demo_what","Что произошло со мной?"),c("demo_leave","Мне нужно выйти отсюда")],true);
   case "introReply":return room(1,"Борислав",s.introReply??"— Сначала огонь.",[c("demo_dialogue","Подойти к растопке","stove")],true);
   case "brief":return room(1,"Согреть очаг","Лучина в сундуке, дрова у стены. Собери их и разожги печь.",[c("demo_brief","Приняться за растопку печи","stove")],true);
   case "stove":return room(2,"Холодная печь","В начале осмотри объект, указанный текущей целью.",[c("demo_inspect","Осмотреть холодную печь","stove")]);
@@ -71,7 +71,7 @@ export function viewReplay211A(s:ReplayState211A):ReplayView211A{
   case "craft":return cellar(5,"Первое ремесло","В прологе Борислав оставил всё нужное для первого орудия. Изготовленная вещь ещё не обязательно надета.",[c("demo_craft","Смастерить суковатую дубину","weapon")]);
   case "equip":return cellar(5,"Снаряжение","Учебная дубина лежит в сумке. В игре надевание переносит оружие в правую руку: только надетое и исправное оружие помогает в бою.",[c("demo_equip","Взять дубину в руку","weapon")]);
   case "stairs":return cellar(6,"Подняться в избу","Снаряжение проверено. Поднимись по лестнице в избу.",[c("demo_up","Подняться по лестнице","hatch")]);
-  case "nightBrief":return room(6,"Сборы к первой ночи","— Забери хворост и проверь засов до темноты, — напоминает Борислав.",[c("demo_ready","К походу и ночи готов","door")],true);
+  case "nightBrief":return room(6,"Сборы к первой ночи","— Забери хворост и проверь засов до темноты, — напоминает Борислав.",[c("demo_ready","Можно начинать сборы","door")],true);
   case "bar":return room(6,"Засов","Перед первой ночью проверь дверь, затем подбери хворост у порога.",[c("demo_bar","Проверить засов","door")]);
   case "brush":return room(6,"Хворост у порога","Собери учебный хворост для очага.",[c("demo_brush","Взять хворост у порога","brush")]);
   case "closeDoor":return room(7,"Возвращение","Вернись под крышу и затвори дверь.",[c("demo_close","Затворить дверь","door")]);
@@ -80,7 +80,7 @@ export function viewReplay211A(s:ReplayState211A):ReplayView211A{
   case "night2":return night("Холодный морок у окон","Серая дымка скользит по стёклам; в углу становится зябко, несмотря на печь.",[c("demo_breath","Сохранить спокойствие и следить за пламенем"),c("demo_share","Поделиться припасами и перемолвиться с соседями")]);
   case "dawn":return night("Первый рассвет","Сквозь щели сруба пробивается бледный рассвет. Ночь позади, но Чёрный Мор не ушёл.",[c("demo_scout","Собраться с силами и наметить утренний выход"),c("demo_supplies","Проверить припасы, инвентарь и мастерскую")]);
   case "finishNight":return night("Поддержать огонь","В настоящем прологе этот отдельный шаг завершает первую ночь.",[c("demo_finish","Поддерживать огонь до рассвета","stove")]);
-  case "done":return room(8,"Учебный путь пройден","Ты повторил основные действия первого очага. Здесь ничего не выдаётся: учебные вещи и последствия исчезнут при закрытии. Настоящий герой остаётся в том же месте своего пути.",[]);
+  case "done":return room(8,"Учебный путь пройден","Основные действия первого очага повторены. Здесь ничего не выдаётся: учебные вещи и последствия исчезнут при закрытии. Настоящий герой остаётся в том же месте своего пути.",[]);
  }
 }
 /** Only visible local actions accepted. A stale/foreign command is a no-op. */
@@ -89,7 +89,7 @@ export function applyReplay211A(s:ReplayState211A,id:string):ReplayState211A{
  const to=(step:Step,notice:string,extra:Partial<ReplayState211A>={}):ReplayState211A=>({...s,step,notice,...extra});
  const spend=(n:number)=>Math.max(0,s.energy-n);
  switch(id){
-  case "demo_approach":return to("intro","Ты подошёл к печи в учебной сцене.");
+  case "demo_approach":return to("intro","В учебной сцене ты подходишь к печи.");
   case "demo_where":case "demo_who":case "demo_what":case "demo_leave":return to("introReply","",{introReply:wakeReplies[id.slice(5)]});
   case "demo_dialogue":return to("brief","");case "demo_brief":return to("stove","");
   case "demo_inspect":return to("chest","Печь холодная.");
@@ -100,8 +100,8 @@ export function applyReplay211A(s:ReplayState211A,id:string):ReplayState211A{
   case "demo_depart":return to("trailSelect","Учебная вылазка началась; выбери точку пути.");
   case "demo_cart":return to("cart","Переход к телеге в учебном примере стоил 3 силы.",{energy:spend(3)});
   case "demo_fight":return to("fight","Шишига бросается из кустов.",{energy:spend(12),foe:45,strikes:0});
-  case "demo_snatch":return to("trail","В учебном примере ты выхватил ключ, но получил царапину.",{energy:spend(9),hp:Math.max(1,s.hp-4),keyFound:true});
-  case "demo_distract":return to("trail","Ты отвлёк Шишигу; ключ ещё предстоит найти.",{energy:spend(6)});
+  case "demo_snatch":return to("trail","Ключ в учебной сумке, но на руке — царапина.",{energy:spend(9),hp:Math.max(1,s.hp-4),keyFound:true});
+  case "demo_distract":return to("trail","Шишига отвлечена; ключ ещё предстоит найти.",{energy:spend(6)});
   case "demo_strike":{
    // Native first prologue encounter: 6–10 unarmed damage, 2 energy,
    // 9 incoming if foe survives. Deterministic illustrative rolls (not live RNG).
@@ -111,11 +111,11 @@ export function applyReplay211A(s:ReplayState211A,id:string):ReplayState211A{
    if(hp===1)return to("trail","Едва уцелев, учебный герой отступил на тропу.",{foe:0,energy,hp,retreated:true,strikes:s.strikes+1});
    return to("fight",`Учебный удар −${damage}. Ответный удар −9 здоровья.`,{foe,energy,hp,strikes:s.strikes+1});
   }
-  case "demo_retreat":return to("trail","Ты вышел из боя. У травы виден след, по которому можно искать ключ.",{foe:0,retreated:true});
+  case "demo_retreat":return to("trail","Бой оставлен позади. У травы виден след, по которому можно искать ключ.",{foe:0,retreated:true});
   case "demo_home_empty":return to("map","Учебный выход завершён без ключа. Можно снова потренироваться на отдохнувшем примере.",{hp:100,energy:100,foe:0,strikes:0,retreated:false,keyFound:false});
-  case "demo_stone":return to("stone","Ты подошёл к межевому камню.",{energy:spend(3)});
+  case "demo_stone":return to("stone","Ты подходишь к межевому камню.",{energy:spend(3)});
   case "demo_find":return to("trail","Учебная находка отмечена: ключ.",{keyFound:true});
-  case "demo_home":return to("home",s.keyFound?"Ты вернулся с учебным ключом.":"После отхода ты нашёл учебный ключ в траве у тропы.",{keyFound:true,retreated:false,items:{...s.items,key:1}});
+  case "demo_home":return to("home",s.keyFound?"Учебный ключ доставлен в избу.":"После отхода учебный ключ нашёлся в траве у тропы.",{keyFound:true,retreated:false,items:{...s.items,key:1}});
   case "demo_fit":return to("hatch","Учебный ключ подошёл к замку.");
   case "demo_unlock":{const {key:_,...items}=s.items;return to("cellar","В учебной сцене люк открыт; ключ использован.",{items});}
   case "demo_descend":return to("bench","");case "demo_inspect_bench":return to("craft","Верстак осмотрен.");

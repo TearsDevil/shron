@@ -19,6 +19,9 @@ def enabled():
     return bool(getattr(settings,"enable_rune193",False) and leshy179.enabled())
 
 def eligible(raw):
+    from app.domains.world import progression222
+    if not progression222.chapter_available(raw, REGION, KEY):
+        return False
     return leshy179.complete(leshy179.saved(raw))
 
 

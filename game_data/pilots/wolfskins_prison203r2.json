@@ -1,0 +1,2209 @@
+{
+  "continuation_roots": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12"
+  ],
+  "flags": [
+    "prison_shift_seen",
+    "prison_companion_helped",
+    "prison_warden_helped",
+    "prison_luka_work",
+    "prison_transfer_seen",
+    "prison_dispute_seen",
+    "prison_prior_betrayal",
+    "prison_repeated_force",
+    "prison_betrayed_fedot"
+  ],
+  "scenes": [
+    {
+      "id": "D01",
+      "title": "Чужая связка ключей",
+      "text": "У решётки больше не слышно привычного кашля. Лука сменил караул: ключи висят на другом поясе, а пустые миски несут через дальнюю калитку. Двое спорят о порядке ночного обхода; шаги в коридоре то удаляются, то возвращаются.",
+      "art": "ART204_06_PRISON_CELL.jpg",
+      "portrait": "03_luka_portrait.webp",
+      "location": "Острог: решётка",
+      "choices": [
+        {
+          "id": "CD01_A",
+          "label": "Следить, куда уносят пустые миски",
+          "outcomes": [
+            {
+              "id": "OD01_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "По ходу мисок замечаешь, как долго пустует дальняя калитка. Удается проскользнуть в коридор.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "shift_known"
+                },
+                {
+                  "type": "flag",
+                  "name": "prison_shift_seen"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "any": [
+                  {
+                    "gte": [
+                      "stat.intellect",
+                      8
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.dexterity",
+                      8
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD01_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Запоминаешь новый порядок, но дверь за мисками закрывают раньше, чем удаётся подойти.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_shift_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect",
+            "stealth"
+          ]
+        },
+        {
+          "id": "CD01_B",
+          "label": "Показать Луке треснувшую миску",
+          "outcomes": [
+            {
+              "id": "OD01_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Лука велит отнести черепки во двор. Пока он разбирает связку, ты замечаешь ход под лестницей.",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N02",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "state.voice",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      8
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD01_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Лука молча меняет миску. Новый караульный оставляет тебя под замком.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "charisma",
+            "craft"
+          ]
+        },
+        {
+          "id": "CD01_C",
+          "label": "Выдернуть руку сторожа из щели",
+          "outcomes": [
+            {
+              "id": "OD01_C_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Сторожа уже предупредили о прежней возне у двери. Он не даёт подойти, ударяет торцом ключа и ведёт назад.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -5
+                },
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT",
+              "when": {
+                "eq": [
+                  "flag.prison_repeated_force",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "OD01_C_2",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Ты на мгновение удерживаешь руку сторожа. За спиной расползается проход под лестницей.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -10
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "stat.strength",
+                      12
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      18
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD01_C_3",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ключ падает за порогом. Сторож захлопывает дверь и отводит тебя в камеру.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -8
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "Сосед на досках",
+      "text": "В соседней части камеры на новых досках лежит Федот. Его привели из стана с перевязанной ногой; Гордей помогает ему сесть. Надзиратель велел пересчитать заключённых. У двери остаётся пустая ниша, а край подстилки едва достаёт до Федота.",
+      "art": "ART204_06_PRISON_CELL.jpg",
+      "portrait": "07_fedot_portrait.webp",
+      "location": "Острог: камера",
+      "choices": [
+        {
+          "id": "CD02_A",
+          "label": "Подвинуть Федоту край подстилки",
+          "outcomes": [
+            {
+              "id": "OD02_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Федот показывает рукой, за какой доской осталась пустая ниша. Он не просит отобранного добра, только запомнить, где его держат.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N03",
+              "when": {
+                "all": [
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      6
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD02_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Федот принимает подстилку и успевает нарисовать зарубку у двери. Караул отводит вас по разным углам.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "social",
+            "recovery"
+          ]
+        },
+        {
+          "id": "CD02_B",
+          "label": "Спросить Гордея про пустую нишу",
+          "outcomes": [
+            {
+              "id": "OD02_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Гордей замечает знакомую зарубку: за доской есть ход во двор. Он прикрывает щель подстилкой.",
+              "effects": [],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_companion_helped",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.intellect",
+                      10
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD02_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Гордей не знает, кто раньше лежал здесь. Снаружи уже пересчитывают имена.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect",
+            "social"
+          ]
+        },
+        {
+          "id": "CD02_C",
+          "label": "Стащить тюфяк к двери и заслонить проход",
+          "outcomes": [
+            {
+              "id": "OD02_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Тюфяк поддаётся, но за дверью стоят двое. Они растаскивают доски и возвращают тебя на место.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -7
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Федот"
+    },
+    {
+      "id": "D03",
+      "title": "Пустой стул Твердяты",
+      "text": "Твердяты у стола нет. Из-за занавески доносится тяжёлый кашель; Лука проверяет связку ключей в одиночку. Рядом чаша тёплой воды, старое полотно и открытая книга. Лука стоит между столом и проходом к кладовой.",
+      "art": "ART204_05_INTERROGATION.jpg",
+      "portrait": "03_luka_portrait.webp",
+      "location": "Острог: стол надзирателя",
+      "choices": [
+        {
+          "id": "CD03_A",
+          "label": "Подать чашу через край стола",
+          "outcomes": [
+            {
+              "id": "OD03_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Твердята выпивает воду. По его знаку Лука выводит тебя с чашей во двор; в проходе никого нет.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_warden_helped"
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N02",
+              "when": {
+                "all": [
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      5
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD03_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Воду передают за занавеску. Лука отмечает поступок и отводит тебя обратно.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_warden_helped"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "medicine",
+            "social"
+          ]
+        },
+        {
+          "id": "CD03_B",
+          "label": "Разглядеть открытую книгу на столе",
+          "outcomes": [
+            {
+              "id": "OD03_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "В раскрытой книге узнаёшь зарубки, ведущие к кладовой. Лука отходит за водой, и ты идёшь по узкому ходу.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "storage_known"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S06",
+              "when": {
+                "gte": [
+                  "stat.intellect",
+                  10
+                ]
+              }
+            },
+            {
+              "id": "OD03_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Успеваешь увидеть имя на полях, но Лука замечает след на столе и возвращает тебя под замок.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "known_name"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect",
+            "loot"
+          ]
+        },
+        {
+          "id": "CD03_C",
+          "label": "Попытаться оттолкнуть Луку",
+          "outcomes": [
+            {
+              "id": "OD03_C_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Лука удерживает дверь плечом, а второй сторож успевает схватить за локоть.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -7
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT",
+              "when": {
+                "eq": [
+                  "flag.prison_repeated_force",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "OD03_C_2",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "На мгновение Лука теряет равновесие. Ты уходишь за занавеску в проход.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -12
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "stat.strength",
+                      13
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      20
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD03_C_3",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Лука не отходит от ключей. Ты снова за решёткой.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -7
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Лука"
+    },
+    {
+      "id": "D04",
+      "title": "Цена узла",
+      "text": "У стола надзирателя Твердята вернулся к описи. На дощечке рядом с твоей строкой он ставит новую зарубку и оставляет пустую чашу.\n— Старые долги тоже можно выкупить, — говорит он. — Что принесёшь? Он поглядывает в сторону дровяного навеса.",
+      "art": "ART204_05_INTERROGATION.jpg",
+      "portrait": "02_tverdyata_portrait.webp",
+      "location": "Острог: опись выкупа",
+      "choices": [
+        {
+          "id": "CD04_A",
+          "label": "Положить янтарь в чашу",
+          "outcomes": [
+            {
+              "id": "OD04_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Твердята принимает янтарь и перечёркивает твою строку. Уводит к калитке; кладовую он не открывает.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "bog_amber"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEAL_FREE",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_warden_helped",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      9
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD04_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Янтарь стучит о дно чаши. Твердята прячет его, но строку не зачёркивает: говорит о ещё одном долге.",
+              "effects": [
+                {
+                  "type": "consume",
+                  "code": "bog_amber"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEAL_CAPTURE"
+            }
+          ],
+          "sim_tags": [
+            "trade",
+            "loot",
+            "charisma"
+          ],
+          "guard": {
+            "eq": [
+              "item.bog_amber",
+              true
+            ]
+          }
+        },
+        {
+          "id": "CD04_B",
+          "label": "Предложить работу у дровяного навеса",
+          "outcomes": [
+            {
+              "id": "OD04_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Твердята велит Луке отвести тебя к дровам на общий двор. Обыскивать свёртки не позволяет.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -6
+                },
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N02",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "state.stamina",
+                      14
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "flag.prison_warden_helped",
+                          true
+                        ]
+                      },
+                      {
+                        "gte": [
+                          "stat.endurance",
+                          9
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD04_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Твердята оставляет чашу пустой. Работу сегодня поручает другому, тебя возвращают под замок.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEAL_CAPTURE"
+            }
+          ],
+          "sim_tags": [
+            "endurance",
+            "social",
+            "craft"
+          ]
+        },
+        {
+          "id": "CD04_C",
+          "label": "Отодвинуть чашу и потребовать ключи",
+          "outcomes": [
+            {
+              "id": "OD04_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Твердята убирает дощечку. Двое уводят тебя из-за стола; старые свёртки остаются под его замком.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Твердята"
+    },
+    {
+      "id": "D05",
+      "title": "Лука зовёт к телеге",
+      "text": "Лука зовёт к телеге во дворе. На новой дощечке — отметка о работе: нужно катить бочки и смотреть за дорогой.\n— Рук не хватает. Хотел ли ты ходить с людьми Радогора? — спрашивает Лука, придерживая колесо.",
+      "art": "ART204_03_RAIDER_CAMP.jpg",
+      "portrait": "03_luka_portrait.webp",
+      "location": "Острог: телега",
+      "choices": [
+        {
+          "id": "CD05_A",
+          "label": "Взяться за обод колеса",
+          "outcomes": [
+            {
+              "id": "OD05_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Когда бочка ложится в кузов, Лука доверяет придержать телегу у ворот. Ты замечаешь, куда ведёт боковая дверь.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_luka_work"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -8
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N02",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "state.stamina",
+                      12
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "gte": [
+                          "stat.endurance",
+                          8
+                        ]
+                      },
+                      {
+                        "gte": [
+                          "stat.strength",
+                          8
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD05_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Колесо заедает в колее. Ты помогаешь до вечера, но Лука отдаёт работу другому и велит вернуться.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_luka_work"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "endurance",
+            "social",
+            "craft"
+          ]
+        },
+        {
+          "id": "CD05_B",
+          "label": "Спросить, зачем ему ещё люди",
+          "outcomes": [
+            {
+              "id": "OD05_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Лука рассказывает о ссоре с Радогором. Отправляет тебя вынести старую верёвку через боковую дверь.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_dispute_seen"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "state.voice",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      10
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD05_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Лука не отвечает. На дощечке ставит короткую метку и закрывает за тобой решётку.",
+              "effects": [],
+              "xp": 0,
+              "ending_id": "END_DEAL_CAPTURE"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "charisma",
+            "observation"
+          ]
+        },
+        {
+          "id": "CD05_C",
+          "label": "Толкнуть телегу поперёк двора",
+          "outcomes": [
+            {
+              "id": "OD05_C_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Колесо упирается в порог. Караул разбегается, а ты успеваешь спрятаться за досками.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -15
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "stat.strength",
+                      15
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      20
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_repeated_force",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD05_C_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Лука удерживает телегу вместе с караулом. Тебя переводят к другой решётке.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -4
+                },
+                {
+                  "type": "stamina",
+                  "delta": -8
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Лука"
+    },
+    {
+      "id": "D06",
+      "title": "Связка переводимых",
+      "text": "Во дворе Гордею и Федоту связывают запястья короткими верёвками. Твердята переносит их имена в другую опись: людей ведут к старому навесу, твоя строка записана рядом. На новых верёвках видны зарубки; Гордей неловко придерживает локоть.",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": "06_gordey_portrait.webp",
+      "location": "Острог: перевод заключённых",
+      "choices": [
+        {
+          "id": "CD06_A",
+          "label": "Разглядеть зарубки на новых верёвках",
+          "outcomes": [
+            {
+              "id": "OD06_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Запоминаешь, за какой дверью поворачивает связка. В толпе у навеса удаётся отойти к доскам.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_transfer_seen"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_shift_seen",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.intellect",
+                      9
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD06_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Перевод заканчивается раньше, чем успеваешь отойти. Зато порядок новых дверей остаётся в памяти.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_transfer_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_SENTENCE"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect",
+            "dexterity"
+          ]
+        },
+        {
+          "id": "CD06_B",
+          "label": "Поддержать Гордея за локоть",
+          "outcomes": [
+            {
+              "id": "OD06_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Гордей ведёт тебя рядом. Федот закрывает проход от караула, пока вы прячетесь за дверью общего помещения.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N03",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_companion_helped",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.endurance",
+                      10
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD06_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Гордей благодарно кивает. Твердята разводит задержавшихся по разным углам.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_SENTENCE"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "social",
+            "endurance"
+          ]
+        },
+        {
+          "id": "CD06_C",
+          "label": "Рвануть связку в сторону ворот",
+          "outcomes": [
+            {
+              "id": "OD06_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Верёвки натягиваются. Вы не успеваете отойти друг от друга, прежде чем подбегает караул.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -6
+                },
+                {
+                  "type": "stamina",
+                  "delta": -10
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Гордей"
+    },
+    {
+      "id": "D07",
+      "title": "Ссора у столба",
+      "text": "У столба во дворе Лука спорит с Твердятой о телеге: кто-то вычеркнул людей из старой описи, и Радогор требует ответа. Двое караульных отворачиваются от двери, не глядя друг на друга. Между спорящими и дверью пока остаётся промежуток.",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": "03_luka_portrait.webp",
+      "location": "Острог: общий двор",
+      "choices": [
+        {
+          "id": "CD07_A",
+          "label": "Дождаться паузы между их словами",
+          "outcomes": [
+            {
+              "id": "OD07_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Лука и Твердята расходятся по разным углам. Ты проходишь вдоль штабеля в знакомый ход.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_dispute_seen",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.prison_transfer_seen",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.dexterity",
+                      9
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD07_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ссора не стихает, но один из караульных возвращается к решётке прежде, чем ты двигаешься.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_dispute_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "stealth",
+            "observation",
+            "dexterity"
+          ]
+        },
+        {
+          "id": "CD07_B",
+          "label": "Показать Луке зарубку с телеги",
+          "outcomes": [
+            {
+              "id": "OD07_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Лука узнаёт отметку и отводит тебя к бочкам, чтобы узнать, кто велел двигать телегу. Там видна дверь кладовой.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "storage_known"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S06",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.prison_luka_work",
+                      true
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD07_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Лука хмурится, но не спорит при Твердяте. На твоей дощечке появляется ещё одна черта.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_dispute_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "observation",
+            "intellect"
+          ]
+        },
+        {
+          "id": "CD07_C",
+          "label": "Пойти между спорящими к двери",
+          "outcomes": [
+            {
+              "id": "OD07_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ты протискиваешься между людьми, но дверь уже закрыли на новый запор.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -5
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Лука"
+    },
+    {
+      "id": "D08",
+      "title": "Два пустых места",
+      "text": "На рассвете у столба не хватает двоих караульных. На их крюках остались мокрые плащи, на земле размокла зола. Гордей смотрит туда, где обычно ставили ведро. Вдоль стены проходят люди с бадьями; запор всё ещё на месте.",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": "06_gordey_portrait.webp",
+      "location": "Острог: редкий караул",
+      "choices": [
+        {
+          "id": "CD08_A",
+          "label": "Идти вдоль стены за ведром",
+          "outcomes": [
+            {
+              "id": "OD08_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "За пустым крюком обнаруживается отворённый ход. Ты успеваешь укрыться под лестницей до окрика.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_shift_seen",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.dexterity",
+                      9
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD08_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Ведро стоит на виду. Пока подходишь, караульный возвращается и уводит тебя в помещение.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_shift_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "stealth",
+            "dexterity",
+            "observation"
+          ]
+        },
+        {
+          "id": "CD08_B",
+          "label": "Подать Гордею знак глазами",
+          "outcomes": [
+            {
+              "id": "OD08_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Гордей понимает знак. Он показывает Федоту дальнюю дверь; вы отходите к узлам под навесом.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N03",
+              "when": {
+                "eq": [
+                  "flag.prison_companion_helped",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "OD08_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Гордей не успевает показать ход. Вы оба остаетесь у решётки до пересчёта.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "social",
+            "observation"
+          ]
+        },
+        {
+          "id": "CD08_C",
+          "label": "Опустить на землю сторожевой столб",
+          "outcomes": [
+            {
+              "id": "OD08_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Столб поворачивается, зато караульный из другого угла успевает схватить его. Проход закрыт.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -10
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Гордей"
+    },
+    {
+      "id": "D09",
+      "title": "Онисим у двери",
+      "text": "У двери камеры появляется Онисим. За его спиной Лука сверяет имена. Онисим не обещает открыть замок; он ждёт, узнаешь ли ты прежнюю зарубку на доске. Руки у него дрожат, рядом стоит ведро с водой.",
+      "art": "ART204_06_PRISON_CELL.jpg",
+      "portrait": "04_onisim_portrait.webp",
+      "location": "Острог: дверь камеры",
+      "choices": [
+        {
+          "id": "CD09_A",
+          "label": "Показать Онисиму прежнюю зарубку",
+          "outcomes": [
+            {
+              "id": "OD09_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Онисим узнаёт тебя и молча указывает на старый проход. Лука в это время возится с описью.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "onisim_help"
+                },
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "state.known",
+                      true
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "past.helped",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.prison_companion_helped",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD09_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Онисим выслушивает жест, но не рискует подходить к ключам. Оставляет на доске новую зарубку.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_shift_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "observation",
+            "rescue"
+          ]
+        },
+        {
+          "id": "CD09_B",
+          "label": "Попросить Луку дать Онисиму воды",
+          "outcomes": [
+            {
+              "id": "OD09_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Лука велит взять воду в общем дворе. Онисим показывает, в какую сторону нести её.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N02",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "state.voice",
+                      true
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "flag.prison_luka_work",
+                          true
+                        ]
+                      },
+                      {
+                        "gte": [
+                          "stat.charisma",
+                          10
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD09_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Воду приносят другие. Лука ещё раз проверяет список и запирает дверь.",
+              "effects": [
+                {
+                  "type": "trust",
+                  "delta": 1
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "charisma",
+            "medicine"
+          ]
+        },
+        {
+          "id": "CD09_C",
+          "label": "Держать дверь плечом, когда Онисим отойдёт",
+          "outcomes": [
+            {
+              "id": "OD09_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Онисим отходит в сторону. Сторож не оставляет дверь без присмотра; тебя удерживают за плечи.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -4
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Онисим"
+    },
+    {
+      "id": "D10",
+      "title": "Чужое имя в описи",
+      "text": "За столом надзирателя Твердята кладёт перед тобой дощечку с именем Федота.\n— Кто сдвинул доски в общем помещении? — спрашивает он. На обороте дощечки пусто, в той же описи осталась строка Гордея.",
+      "art": "ART204_05_INTERROGATION.jpg",
+      "portrait": "02_tverdyata_portrait.webp",
+      "location": "Острог: разговор о подписях",
+      "choices": [
+        {
+          "id": "CD10_A",
+          "label": "Указать Твердяте на Федота",
+          "outcomes": [
+            {
+              "id": "OD10_A_1",
+              "priority": 80,
+              "weight": 1,
+              "result_text": "Твердята отмечает имя Федота, но тебе не верит: прежние показания уже перечёркнуты. Караул уводит обоих.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_prior_betrayal"
+                },
+                {
+                  "type": "trust",
+                  "delta": -1
+                },
+                {
+                  "type": "flag",
+                  "name": "prison_betrayed_fedot"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_BETRAYED",
+              "when": {
+                "eq": [
+                  "flag.prison_prior_betrayal",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "OD10_A_2",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Твердята перечёркивает строку Федота и выводит тебя за калитку. Ты остаёшься без своей поклажи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_prior_betrayal"
+                },
+                {
+                  "type": "trust",
+                  "delta": -2
+                },
+                {
+                  "type": "flag",
+                  "name": "prison_betrayed_fedot"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEAL_FREE",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "state.voice",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      11
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD10_A_3",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Твердята вписывает имя. Он не вычёркивает твоё и велит вернуть тебя под замок.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_prior_betrayal"
+                },
+                {
+                  "type": "trust",
+                  "delta": -1
+                },
+                {
+                  "type": "flag",
+                  "name": "prison_betrayed_fedot"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_BETRAYED"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "betrayal",
+            "charisma"
+          ]
+        },
+        {
+          "id": "CD10_B",
+          "label": "Перевернуть дощечку пустой стороной",
+          "outcomes": [
+            {
+              "id": "OD10_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Твердята отсылает тебя вместе с Гордеем в общий двор; тот понимает, что чужое имя от тебя не прозвучало.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N03",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_companion_helped",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.will",
+                      9
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD10_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Твердята ждёт слов, затем убирает дощечку. Ты возвращаешься к решётке.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_SENTENCE"
+            }
+          ],
+          "sim_tags": [
+            "will",
+            "social",
+            "observation"
+          ]
+        },
+        {
+          "id": "CD10_C",
+          "label": "Смять дощечку о стол",
+          "outcomes": [
+            {
+              "id": "OD10_C_1",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Дощечка трещит, но надзиратель уже запомнил имена. Тебя возвращают под замок.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -5
+                },
+                {
+                  "type": "stamina",
+                  "delta": -6
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEAL_CAPTURE"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Твердята"
+    },
+    {
+      "id": "D11",
+      "title": "Двор поднимается",
+      "text": "Во дворе Гордей и Федот стоят у перекошенной створки. Из навеса слышны голоса; кто-то уже подложил обломок под запор. Лука выходит из-за угла, не понимая, зачем люди переставили бочки. За створкой ещё видно проход.",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": "07_fedot_portrait.webp",
+      "location": "Острог: двор перед бунтом",
+      "choices": [
+        {
+          "id": "CD11_A",
+          "label": "Подать Гордею знак и остаться у створки",
+          "outcomes": [
+            {
+              "id": "OD11_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Гордей принимает знак. Федот держит бочку у двери, и вы готовите выход вместе.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "riot_started"
+                },
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N05",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_companion_helped",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.charisma",
+                      10
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD11_A_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Люди не решаются двигаться вместе. Караул успевает развести вас по дверям.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_companion_helped"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_CAUGHT"
+            }
+          ],
+          "sim_tags": [
+            "rescue",
+            "social",
+            "leadership"
+          ]
+        },
+        {
+          "id": "CD11_B",
+          "label": "Проследить, куда уводят людей за навес",
+          "outcomes": [
+            {
+              "id": "OD11_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Из-за навеса виден ход между бочками. Ты идёшь за последним узником в сторону ворот.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "next_scene": "S05",
+              "when": {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.prison_transfer_seen",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.intellect",
+                      10
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD11_B_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Замечаешь луговую тропу за стеной, но створка уже закрыта снаружи.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "prison_transfer_seen"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_SENTENCE"
+            }
+          ],
+          "sim_tags": [
+            "observation",
+            "intellect",
+            "stealth"
+          ]
+        },
+        {
+          "id": "CD11_C",
+          "label": "Упереться в перекошенную створку и толкнуть её",
+          "outcomes": [
+            {
+              "id": "OD11_C_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Гордей ловит створку с другой стороны. Вы открываете людям щель, не вступая в драку со всем караулом.",
+              "effects": [
+                {
+                  "type": "flag",
+                  "name": "riot_started"
+                },
+                {
+                  "type": "stamina",
+                  "delta": -12
+                }
+              ],
+              "xp": 0,
+              "next_scene": "N05",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.prison_companion_helped",
+                      true
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "stat.strength",
+                      12
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      16
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD11_C_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Створку удерживают снаружи. Караул разбивает упор; людей снова разводят по камерам.",
+              "effects": [
+                {
+                  "type": "hp",
+                  "delta": -6
+                },
+                {
+                  "type": "stamina",
+                  "delta": -9
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_RIOT_CRUSHED"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ],
+      "speaker": "Федот"
+    },
+    {
+      "id": "D12",
+      "title": "Край двора",
+      "text": "У края двора, по приказу Радогора, поставили скамью. Твердята сверяет твои зарубки; Онисим и Лука стоят по разные стороны телеги. Связанные руки один за другим проводят мимо скамьи к боковой калитке. У ножки скамьи свернули пустой саван, а телега перекрывает часть двора.",
+      "art": "ART204_04_STOCKADE.jpg",
+      "portrait": "01_radogor_portrait.webp",
+      "location": "Острог: последний перевод",
+      "choices": [
+        {
+          "id": "CD12_A",
+          "label": "Подать Онисиму знак знакомых людей",
+          "outcomes": [
+            {
+              "id": "OD12_A_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Онисим принимает знак. Лука отводит взгляд, пока ты прячешься за телегой и уходишь наружу.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_EMPTY_FREE",
+              "when": {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "past.helped",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.prison_companion_helped",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD12_A_2",
+              "priority": 0,
+              "weight": 2,
+              "result_text": "Онисим не подходит. Когда телега поворачивает, охрана теряет из виду твою верёвку; ты выскальзываешь к ручью.",
+              "effects": [
+                {
+                  "type": "wound",
+                  "delta": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -4
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_WOUNDED_FREE"
+            },
+            {
+              "id": "OD12_A_3",
+              "priority": 0,
+              "weight": 2,
+              "result_text": "Радогор останавливает связку людей, отзывает Онисима и выводит тебя к скамье. Последним слышится удар дерева.",
+              "effects": [
+                {
+                  "type": "death",
+                  "encounter": "boss"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEATH"
+            }
+          ],
+          "sim_tags": [
+            "social",
+            "rescue",
+            "observation"
+          ]
+        },
+        {
+          "id": "CD12_B",
+          "label": "Опустить связанные руки и идти за телегой",
+          "outcomes": [
+            {
+              "id": "OD12_B_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "Ты держишься рядом с телегой и отходишь вместе с людьми, которых Лука гонит к лесу. За стеной верёвку удаётся ослабить.",
+              "effects": [
+                {
+                  "type": "stamina",
+                  "delta": -5
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_EMPTY_FREE",
+              "when": {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "flag.prison_luka_work",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.prison_transfer_seen",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_prior_betrayal",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD12_B_2",
+              "priority": 0,
+              "weight": 2,
+              "result_text": "Калитку открывают сразу для нескольких людей. За телегой ты остаёшься незамеченным и выбираешься к ручью, не забрав ничего.",
+              "effects": [
+                {
+                  "type": "wound",
+                  "delta": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -3
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_WOUNDED_FREE"
+            },
+            {
+              "id": "OD12_B_3",
+              "priority": 0,
+              "weight": 2,
+              "result_text": "Твердята сверяет твою строку и велит остаться у скамьи. Лука не оглядывается, когда закрывают ворота.",
+              "effects": [
+                {
+                  "type": "death",
+                  "encounter": "boss"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEATH"
+            }
+          ],
+          "sim_tags": [
+            "retreat",
+            "will",
+            "stealth"
+          ]
+        },
+        {
+          "id": "CD12_C",
+          "label": "Вырваться из связки у скамьи",
+          "outcomes": [
+            {
+              "id": "OD12_C_1",
+              "priority": 50,
+              "weight": 1,
+              "result_text": "У телеги ты разрываешь натянутую верёвку. Лука не удерживает тебя, когда ты бросаешься в открытую калитку.",
+              "effects": [
+                {
+                  "type": "wound",
+                  "delta": 1
+                },
+                {
+                  "type": "stamina",
+                  "delta": -12
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_WOUNDED_FREE",
+              "when": {
+                "all": [
+                  {
+                    "gte": [
+                      "stat.strength",
+                      15
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "state.stamina",
+                      20
+                    ]
+                  },
+                  {
+                    "not": {
+                      "eq": [
+                        "flag.prison_repeated_force",
+                        true
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "OD12_C_2",
+              "priority": 0,
+              "weight": 1,
+              "result_text": "Радогор отходит на шаг. Караул удерживает тебя у скамьи, затем глохнут все голоса двора.",
+              "effects": [
+                {
+                  "type": "death",
+                  "encounter": "boss"
+                }
+              ],
+              "xp": 0,
+              "ending_id": "END_DEATH"
+            }
+          ],
+          "sim_tags": [
+            "combat",
+            "force",
+            "strength"
+          ]
+        }
+      ]
+    }
+  ]
+}

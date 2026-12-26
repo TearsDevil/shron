@@ -12,6 +12,7 @@ import {leshyComposition179} from "../combat061/leshyComposition179";
 import {duoStageLayout186} from "../combat061/stageHero186";
 import {useLightCombat138} from "../combat061/combatBudget138";
 import "../combat061/leshy179.css";
+import "../combat061/magic202.css";
 import type {CoopSession} from "./session";
 const LeshyActor=lazy(()=>import("../combat061/LeshyActor179"));
 // 179B authored clip timing (seconds), shared with the candidate atlas.
@@ -113,6 +114,11 @@ export default function DuoStage157({session,onArtReady,artLoading=false,onRetry
   return <HeroRig179d key={h.id} model={h.art?.model} preset={h.art?.preset} name={h.name}
      kit={{weapon:h.renderKit?.weapon,shield:h.renderKit?.shield,armor:h.renderKit?.armor,visualAccessories:h.renderKit?.visualAccessories}} {...layout} cue={cue} light={light} facing={facing} fallback={fallback}/>;
  })}{foe&&<img hidden={!!(visibleBits&1)} className="duo157-foe" src={contentAsset147(foe.url)} alt={session.name}/>}
+ {isForeground136()&&session.events.filter(e=>e.type==="incantation"&&typeof e.actor==="number"&&cues[e.actor]?.revision===session.round).map(e=>{
+  const i=e.actor as number;
+  const layout=leshy?{left:composition.heroXs[i],ground:composition.floor,height:composition.heroHeight}:duoStageLayout186(bounds.width,bounds.height,session.foe==="story_gatekeeper"?"gatekeeper":"bog_wraith",i,!!(visibleBits&1));
+  return <i key={session.id+":"+session.round+":"+i} className="magic202-flash" data-seal={e.source??"seal"} style={{left:layout.left,top:layout.ground-layout.height*.55}} aria-hidden="true"/>;
+ })}
  {usePostcard&&<Suspense fallback={null}><LeshyActor intent={session.intent} fallen={session.status==="victory"} onReady={ok=>setPostcard(ok?"ready":"loading")} onFailed={()=>setPostcard("failed")} postcard/></Suspense>}
  {leshy&&!foePainted&&<div className="leshy179-duo-notice" role="status">{leshyArt179?artText?<><p>Не удалось загрузить сцену. Доступен текстовый бой, ход сохранён.</p>{session.status==="active"&&<button type="button" onClick={onRetryArt}>Повторить загрузку сцены</button>}</>:ready<0?"Загрузка облегчённой сцены…":"Леший выходит из тумана…":"Кандидат: суставная графика Лешего ожидает приёмки."}</div>}
  </div>;

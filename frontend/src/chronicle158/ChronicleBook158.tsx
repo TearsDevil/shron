@@ -214,8 +214,11 @@ export default function ChronicleBook158(){
     art={<img alt="" src={contentAsset147("/assets/bestiary084-private/01_bestiary_book_closed.webp")} width={58} height={53} decoding="async"/>}>
     <GameMedallion autoFocus aria-label="Закрыть летопись общины" onClick={close} icon={<TrailContour095 name="close"/>}/>
    </GameHeading>
+   <nav className="chron217-scope" aria-label="Чья летопись">
+    <GameButton data-chron158-tab="personal" aria-label="Моя летопись" onClick={()=>setModal("CHRONICLE")}>Моя</GameButton>
+    <GameButton disabled aria-pressed={true} aria-label="Летопись общины">Общины</GameButton>
+   </nav>
    <nav className="chron158-tabs" aria-label="Разделы летописи общины">
-    <GameButton data-chron158-tab="personal" onClick={()=>setModal("CHRONICLE")}>Моя история</GameButton>
     {bookmarks.map(([id,label])=><GameButton key={id} data-chron158-tab={id} aria-pressed={section===id} onClick={()=>{
       if(id===section)return;
       setSection(id);setFilter("");paper.current?.scrollTo(0,0);
