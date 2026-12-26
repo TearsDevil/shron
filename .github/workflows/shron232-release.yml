@@ -31,7 +31,9 @@ jobs:
           git diff --exit-code 8d50e29b9152139af2ddba2ded3b255c3d70a924 HEAD -- backend/alembic ops frontend/public/assets qa/release228/publication228.json backend/app/core/campaign228.py backend/app/api/owner_reset211a.py backend/app/domains/auth/telegram.py
           SHRON_228_ART_RELEASE=1 VITE_FATE201_PRIVATE_ART=1 VITE_SHRON217_PRIVATE_ART=1 VITE_SHRON218_PRIVATE_ART=1 VITE_SHRON219_PRIVATE_ART=1 VITE_SHRON220_PRIVATE_ART=1 VITE_SHRON221_PRIVATE_ART=1 VITE_SHRON225_PRIVATE_ART=1 VITE_SHRON227_PRIVATE_ART=1 node frontend/build/release228Guard.mjs frontend/public/assets qa/release228/publication228.json
       - name: Dependencies
-        run: pip install ./backend
+        run: |
+          pip install ./backend
+          npm --prefix frontend ci --no-audit --no-fund
       - name: PostgreSQL 17.12
         run: |
           if ! test -x /usr/lib/postgresql/17/bin/initdb; then
