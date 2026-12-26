@@ -31,6 +31,10 @@ def locate(public, action):
     ambush = next((c for c in public.get("ambushChoices", []) if c["id"]==action), None)
     if ambush:
         return dict(title="Засада на тропе", choice=ambush["label"], category="event")
+    if (offer := public.get("woodGather226")) and offer.get("id") == action:
+        return dict(title="Хворост у тропы", choice=offer["name"], category="event")
+    if action == "explore" and public.get("area") and not (event or public.get("enemy") or public.get("exhausted")):
+        return dict(title=title, choice="Идти по следу", category="path")
     path = next((p for p in public.get("paths", []) if p["id"]==action), None)
     if path:
         return dict(title=title, choice="Путь: "+path["name"], category="path")
@@ -69,7 +73,9 @@ def capture(char, state, items, *, hp=None):
         name = genetics.get("custom_name") or genetics.get("name") or materials.get(code,{}).get("name") or code
         counts[code] += row.quantity
         inventory[code] = (name, counts[code])
-        if row.equipped_slot and row.max_durability > 0 and row.id is not None:
+        # Some actual tools (the Mire torch, for example) are used from the
+        # backpack. Measuring only equipped slots silently hides their wear.
+        if row.id is not None and (row.max_durability or 0) > 0:
             gear[str(row.id)] = (name, row.durability, code)
     from app.domains.crafting.mastery import rules
     xp = {rules["names"][job]: (getattr(char,"skills",None) or {}).get("profession_"+job, {}).get("exp", 0)
@@ -139,6 +145,10 @@ def create(revision, context, before, after, text="", *, scope="road", omit_inve
     # Remove only legacy technical notice fragments paired with measured changes.
     # Authored paragraphs remain intact. A legacy notice may mix prose and numbers.
     text = (text or "").strip()
+    if text == context.get("choice", "").strip():
+        # A historical resolver may supply the pressed button. This is never
+        # an observed outcome. Reuse measured consequences instead.
+        text = ""
     if " · " in text or re.fullmatch(r"(?:Рана|Ранение|Здоровье|Силы|Утеряно|Потеряно сырья)\s*[+−-]?\s*\d+", text, re.IGNORECASE):
         parts=text.split(" · ")
         cleaned=[]
@@ -154,6 +164,8 @@ def create(revision, context, before, after, text="", *, scope="road", omit_inve
             cleaned.append(part)
             i+=1
         text=" ".join(cleaned)
+        if text == context.get("choice", "").strip():
+            text = ""
     # A bare legacy heading is not a description of what happened. Preserve the
     # real result, but turn the confirmed retreat into readable prose.
     if text == "Отступление":

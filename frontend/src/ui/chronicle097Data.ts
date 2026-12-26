@@ -30,6 +30,13 @@ export function publishChronicle097(next:Reader|undefined){
  read=next;
  for(const update of listeners)update();
 }
+/** Only the authenticated voice receipt updates this one known sub-section.
+ * The normal story synchronization reconciles the complete chronicle next.
+ */
+export function publishVoiceNotes230(viewer:string,notes:NonNullable<ChronicleProjection097["voicesRead217"]>){
+ if(read?.viewer!==viewer)return;
+ publishChronicle097({...read,projection:{...read.projection,voicesRead217:notes}});
+}
 export function useChronicle097(viewer?:string){
  const current=useSyncExternalStore(subscribe,snapshot);
  return current?.viewer===viewer?current:undefined;

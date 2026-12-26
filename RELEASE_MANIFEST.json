@@ -1,11 +1,11 @@
 {
-  "version": "0.9.0",
-  "name": "Цена судьбы",
-  "status": "private_candidate_not_deployed",
+  "version": "0.9.1",
+  "name": "Ночная стража · Дороги помнят",
+  "status": "approved_candidate_pending_ci_and_deploy",
   "revision": "0005_fate201",
-  "requires": "0.8.47",
-  "baseline_candidate": "830e07794d1c4f13b51b7280640a31085d3beb03",
-  "changes": "SHR-DEV-229: закрытая стабилизация 0.9.0; выпуск и новое поколение требуют отдельной финальной приёмки.",
+  "requires": "0.9.0",
+  "baseline_candidate": "8d50e29b9152139af2ddba2ded3b255c3d70a924",
+  "changes": "SHR-DEV-230 + SHR-DEV-232: обновление действующей кампании, без сброса.",
   "hunt": {
     "daily_attempt_cap": 10,
     "daily_timezone": "Europe/Moscow",
@@ -776,5 +776,40 @@
       "reserveExcluded": 25
     },
     "decision": "NO-GO until all gates validated"
+  },
+  "release230": {
+    "installed": false,
+    "productionMutations": false,
+    "campaignChange": false,
+    "reset": false,
+    "baseTree": "9a2532b78a93718a69b0a12adf69c96944187739",
+    "releaseApproval": true,
+    "existingArtApprovalUnchanged": true,
+    "status": "approved_candidate_pending_ci_and_deploy",
+    "runtimeVerifiedSha": "5a59317feecebb2cf50d6b15b948ef7e006f2452",
+    "nativePassed": 1574,
+    "nativeSkipped": 2,
+    "nativeFailed": 0,
+    "jsPassed": 26,
+    "nightSimulations": 19000,
+    "waveSimulations": 57000,
+    "physicalIphoneVerified": false,
+    "ociImageVerified": false,
+    "hostedCiVerified": false,
+    "syntheticInPlaceRestore": {
+      "tables": 23,
+      "sequences": 2,
+      "sameCampaign": true
+    }
+  },
+  "road_content232": {
+    "base230": "33004656dec58819cd8c27727dea936936e003f7",
+    "closed": false,
+    "newAdmissionDefault": false,
+    "newAdmissionFlag": "ENABLE_ROAD_CONTENT232",
+    "artPublicationRequired": false,
+    "draftCurseApprovalRequired": false,
+    "migrationRequired": false,
+    "draftCurseEffects": "Literary facts only; global mechanics deferred for separate acceptance"
   }
 }

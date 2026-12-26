@@ -38,3 +38,12 @@
 .first143-stage:has(.combat-stage-host[data-shishiga-clip154]) .first143-foe-ground{visibility:hidden}
 
 .first143-stage:has(.combat-stage[data-stage186]) .first143-hero-fallback{visibility:hidden}
+
+/* Keep the bottom of the illustrated road above controls. The accepted
+   780×585 painting projects into 85% of stage height, cropped towards the
+   clear lane right of the cart; CSS and cartArena230 share these constants. */
+.first143-stage{background-color:#162019;background-size:auto 85%;background-position:80% top;background-repeat:no-repeat}
+.first143-stage::before{content:"";position:absolute;inset:0 0 15%;background-image:inherit;background-position:80% center;background-size:cover;mask-image:linear-gradient(black 91%,transparent);pointer-events:none}
+.first143-stage[data-cart-plane230] .first143-hero-fallback{left:var(--cart-hero-x);top:var(--cart-hero-y);height:var(--cart-hero-h);width:auto}
+.first143-stage[data-cart-plane230] .first143-foe-ground{left:var(--cart-foe-x);top:var(--cart-foe-y);height:var(--cart-foe-h);width:calc(var(--cart-foe-h) * .88)}
+.first143-stage[data-cart-plane230] .first143-foe{height:100%}

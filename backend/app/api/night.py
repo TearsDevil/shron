@@ -49,6 +49,23 @@ async def start_tunnel_sortie(
 ) -> dict[str, Any]:
     char = await _get_char_for_user(db, user_id)
     return await sync_hut(db, user_id, await execute_night_tunnel_sortie(db, char.id, body.action, operation_id=body.operation_id,expected_day=body.day))
+
+class NightEventRequest(BaseModel):
+    eventId: str = Field(min_length=1,max_length=80)
+    choiceId: Literal["0","1"]
+
+@router.post("/event")
+async def choose_night_event(body: NightEventRequest,
+        user_id: uuid.UUID = Depends(get_current_user_id),
+        db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    from app.domains.hut import night230
+    # The same actor lock as other native operations guards duplicate choices,
+    # including a simultaneous second session. No wave is advanced here.
+    char=await load_character(db,user_id,lock=True)
+    result=await night230.decide(db,char,body.eventId,body.choiceId)
+    await db.commit()
+    return await sync_hut(db,user_id,result)
+
 class RaidReadyRequest(BaseModel):
     ready: bool
     magicItemId: uuid.UUID | None = None

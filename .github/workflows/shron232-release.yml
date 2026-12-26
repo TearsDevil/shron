@@ -1,0 +1,59 @@
+name: Shron 232 approved release
+on:
+  push:
+    branches: ['release/shr-dev-232']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Runtime source/unchanged campaign and graphics
+        run: |
+          git merge-base --is-ancestor 8d50e29b9152139af2ddba2ded3b255c3d70a924 HEAD
+          git diff --exit-code 8d50e29b9152139af2ddba2ded3b255c3d70a924 HEAD -- backend/alembic ops frontend/public/assets qa/release228/publication228.json backend/app/core/campaign228.py backend/app/api/owner_reset211a.py backend/app/domains/auth/telegram.py
+          SHRON_228_ART_RELEASE=1 VITE_FATE201_PRIVATE_ART=1 VITE_SHRON217_PRIVATE_ART=1 VITE_SHRON218_PRIVATE_ART=1 VITE_SHRON219_PRIVATE_ART=1 VITE_SHRON220_PRIVATE_ART=1 VITE_SHRON221_PRIVATE_ART=1 VITE_SHRON225_PRIVATE_ART=1 VITE_SHRON227_PRIVATE_ART=1 node frontend/build/release228Guard.mjs frontend/public/assets qa/release228/publication228.json
+      - name: Dependencies
+        run: pip install ./backend
+      - name: PostgreSQL 17.12
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)'
+      - name: Targeted 232 story native receipts
+        run: |
+          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55465 --memory --chronicle --out "$RUNNER_TEMP/stories232.log" --junit "$RUNNER_TEMP/stories232.xml" tests/test_content232.py || { tail -100 "$RUNNER_TEMP/stories232.log"; exit 1; }
+      - name: Targeted 230 scheduler, equipment and receipts
+        run: |
+          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --out "$RUNNER_TEMP/regression230.log" --junit "$RUNNER_TEMP/regression230.xml" tests/test_edge_receipt230.py tests/test_msk_cycle230.py tests/test_night230.py tests/test_progress230.py tests/test_progression222.py tests/test_siege226.py tests/test_state223.py tests/test_equipment160.py || { tail -100 "$RUNNER_TEMP/regression230.log"; exit 1; }
+          node --experimental-strip-types --test qa/gait232.mjs qa/lifecycle136.mjs qa/state223/client_order.test.mjs qa/feedback227/vitals227.test.mjs qa/atmosphere227/contract.mjs qa/tutorial230/progress.test.mjs qa/perfviz230/cartArena230.test.mjs
+      - name: In-place campaign upgrade
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/shron232-baseline" 8d50e29b9152139af2ddba2ded3b255c3d70a924
+          python qa/release232/campaign_in_place.py --baseline "$RUNNER_TEMP/shron232-baseline" --pg-bin /usr/lib/postgresql/17/bin --port 55462 --http-port 18462 --out "$RUNNER_TEMP/in-place232.json"
+      - name: Docker build and runtime version
+        run: |
+          mkdir "$RUNNER_TEMP/shron232-context"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/shron232-context"
+          docker build --tag shron232:ci "$RUNNER_TEMP/shron232-context"
+          docker run --rm --entrypoint python shron232:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend")=="0.9.1"'

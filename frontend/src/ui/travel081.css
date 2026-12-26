@@ -81,3 +81,24 @@
    of this actual path and the cart on the far left grassy shoulder. */
 .travel081-stage[data-edge217] .travel217-edge-cart {left:16%;top:27%;width:23%;height:13%;}
 .travel081-stage[data-edge217] .travel217-edge-wheel {left:17%;top:36%;width:9%;height:6%;}
+
+/* 230: a real illustrated fallback stays in the scene until the intended
+   background paints; a failed private source can still fall back normally. */
+.travel230-await{position:absolute;inset:0;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 55% 42%,#667469 0,#303d34 25%,#18241f 62%,#0d1916 100%)}
+.travel230-await img{filter:brightness(.72);object-fit:cover}
+.travel230-await span{position:absolute;top:31%;left:50%;transform:translateX(-50%);width:max-content;max-width:75%;padding:5px 12px;color:#ffe7b0;text-shadow:0 1px 4px #000;font:700 14px/1.35 Georgia,serif;background:#141e17bf;text-align:center;border-radius:3px}
+.travel081-stage .travel081-bg:not([data-ready230]){opacity:0}
+/* The same path proportions: a cart body is over a man's height when
+   including its tilted shafts; a detached wheel is not taller than a man. */
+.travel081-stage[data-edge217] .travel217-edge-cart {left:13%;top:30%;width:31%;height:16%;}
+.travel081-stage[data-edge217] .travel217-edge-wheel{left:12%;top:41%;width:11%;height:6.8%;}
+
+.travel082-plane{transform:translate(-50%,calc(-50% + var(--travel-camera-y230,0px)))}
+/* Initial edge: dialogue/receipt and actual travel controls scroll naturally
+   within their deck. Reserve the visible road instead of raising the pane
+   over the hero. Main/other journey layouts are not changed. */
+main.hearth.woodland:not(.active-travel081):has(>header.hud218-header):has(>.travel081-stage[data-intro230]):has(>.forest.expedition-panel)>.forest.expedition-panel{max-height:min(100%,49dvh)}
+@media(max-height:660px){
+ main.hearth.woodland:not(.active-travel081):has(>header.hud218-header):has(>.travel081-stage[data-intro230]):has(>.forest.expedition-panel)>.forest.expedition-panel{max-height:min(100%,42dvh)}
+}

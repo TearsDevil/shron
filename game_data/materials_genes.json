@@ -271,6 +271,87 @@
       "is_catalyst": false,
       "tier_value": 10,
       "gene_perk": null
+    },
+    "watch_black_pin": {
+      "name": "Чёрная закалённая шпилька",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_spring": {
+      "name": "Пружина старого засова",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_burnt_cord": {
+      "name": "Обугленная тетива",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_hort_tendon": {
+      "name": "Крепкая жила хорта",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_moon_hide": {
+      "name": "Серебристый лоскут шкуры",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_black_fang": {
+      "name": "Чёрный зуб ночного зверя",
+      "group": "BONE",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_bitter_root": {
+      "name": "Горький корень",
+      "group": "FOOD",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_field_resin": {
+      "name": "Живица с медовым запахом",
+      "group": "CATALYST",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "watch_silver_moss": {
+      "name": "Серебристый лекарский мох",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 21,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
     }
   }
 }

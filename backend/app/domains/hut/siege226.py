@@ -5,11 +5,14 @@ and wave key remain the scheduler's; no new timed jobs, currencies or
 rewards. Orders expire at each cycle, are never inferred from old duty
 preferences or presence, and don't spend HP, stamina or equipment while
 an account is offline. Daytime material expenditure remains in the
-normal community ledger. A raid is still the separate, consented battle.
+normal community ledger. 230 adds once-only role rewards and optional personal
+choices in the same committed wave. A raid is still the separate, consented battle.
 """
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from math import ceil
 from typing import Any
 
@@ -45,6 +48,17 @@ def eligible(char: Character) -> bool:
                 and not fate201.away(char.narrative) and not life153.spirit(char.narrative))
 
 
+async def available_for_role(db,char):
+    if not eligible(char):return False
+    import time
+    from app.domains.world import coop156
+    from app.domains.combat import coop_battle157
+    if settings.enable_coop156:
+        run=await coop156.actor_live(db,char.id)
+        if run and run["status"]=="active" and run["expires_at"]>int(time.time()):return False
+    return not await coop_battle157.active(db,char.id)
+
+
 def summarize(book: dict) -> dict:
     waves = list(book["waves"].values())
     participants = sorted(
@@ -58,6 +72,19 @@ def summarize(book: dict) -> dict:
     active_waves = [w for w in waves if w["active"]]
     result = (("raids" if book["raids"] else "unattended") if not active_waves else "held" if all(w["held"] for w in active_waves)
               else "strained")
+    # Actual per-wave posts, not the final selected post, determine rewards.
+    for row in participants:
+        paid = [w.get("personal", {}).get(row["id"]) for w in waves]
+        row.update(rewards={}, xp=0, roleWaves={}, practice=0, equipment=[], events=[])
+        for one in filter(None, paid):
+            role=one["role"]
+            row["roleWaves"][role]=row["roleWaves"].get(role,0)+1
+            row["xp"] += one.get("xp",0)
+            row["practice"] += one.get("practice",0)
+            for code,n in one.get("rewards",{}).items():
+                row["rewards"][code]=row["rewards"].get(code,0)+n
+            if one.get("equipment"): row["equipment"].append(one["equipment"])
+            if one.get("event"): row["events"].append(one["event"])
     spent: dict[str, int] = {}
     for row in participants:
         for code, n in row.get("spent", {}).items():
@@ -104,7 +131,7 @@ def record_materials(flags: dict, day: int, char: Character, code: str,
     wood = ("dry_branch", "raw_firewood", "wood_chips")
     given = sum(max(0, changes.get(k, 0)) for k in wood) if code in {"deposit_bulk", *wood} else 0
     fuel = code == "fuel" or code.startswith("fuel_") or code == "ignite"
-    supply = fuel or code == "mend_stove" or code == "reinforce"
+    supply = fuel or code in {"mend_stove","reinforce","reinforce_watch_pin"}
     if not (given or supply):
         return
     row = member(ensure(flags, day), char)
@@ -143,7 +170,7 @@ def record_raid(flags: dict, day: int, chars, boss: str, victory: bool):
 
 def wave(book: dict, *, hour: int, members: dict[str, dict], door: int,
          maximum: int, base: int, rooms: int, power_per_room: int,
-         multiplier: float, sabotage: float=0.0) -> dict:
+         multiplier: float, sabotage: float=0.0, population: int=1) -> dict:
     """Deterministic group-size scaling and bounded property damage.
 
     'members' contains only actual accepted preparations/available defenders,
@@ -153,54 +180,90 @@ def wave(book: dict, *, hour: int, members: dict[str, dict], door: int,
         return {"skipped": True}
     scores = {cid: max(0, row["power"]) for cid, row in members.items()
               if row["power"] > 0}
-    prepared_count = len(scores)
     saboteurs = book.pop("pendingSabotage",{})
     for cid in saboteurs:
         scores.setdefault(cid,0)
     count = len(scores)
-    # First active person faces a small threat; each additional active
-    # contributor adds diminishing pressure. Existing room progression stays.
-    threat = (max(12, ceil((base * .48 + rooms * min(power_per_room, 8)
-                          + 17 * (max(1,prepared_count)-1)) * multiplier * (1-min(.5, max(0., sabotage)))))
-              if count else 0)
+    # The same hut's threat MUST NOT grow when someone accepts a duty.
+    # Scale only by trained resident roster and rooms, including sleepers.
+    # Cap at the existing community maximum so dormant accounts cannot create
+    # unbounded pressure. With the same roster every contribution monotonically
+    # reduces (or leaves unchanged) damage versus a night of sleep.
+    roster=max(1,min(10,population))
+    threat=max(12,ceil((base*.40 + rooms*min(power_per_room,6) + 10*(roster-1))
+                         * multiplier*(1-min(.5,max(0.,sabotage)))))
     defense = sum(scores.values())
-    held = bool(count and defense >= threat)
+    held = defense >= threat
     # A strained defense dents, but cannot destroy or loot communal assets.
     floor = max(1, ceil(maximum * .35))
-    damage = min(DAMAGE_LIMIT, max(0, door-floor), max(0, threat-defense)) if count else 0
+    damage = min(DAMAGE_LIMIT, max(0, door-floor), max(0, threat-defense))
     report = {"hour": hour, "enemy": ENEMIES[hour], "active": count,
               "scores": scores, "defense": defense, "threat": threat,
               "held": held, "damage": damage, "doorBefore": door, "doorAfter": door-damage,
-              "sabotage":saboteurs,"sabotagePercent":round(100*min(.5,max(0.,sabotage)))}
+              "population":roster,"sabotage":saboteurs,"sabotagePercent":round(100*min(.5,max(0.,sabotage)))}
     book["waves"][str(hour)] = report
     return report
 
 
-def role_score(role, char, equipped, duties):
-    from app.domains.world import curse202
+def role_score(role, char, equipped, duties, *, supplies=(), door=100, maximum=250):
+    from app.domains.world import curse202, attributes203
+    from app.domains.crafting import mastery,equipment160
+    from app.domains.hut.night230 import BONUSES
     from app.models.game import ItemCategory
     skills = char.skills or {}
+    def skill(name): return max(1,min(10,int(skills.get(name,{}).get("level",1))))
+    def stat(name): return attributes203.excess(char,name)
+    equipped=[i for i in curse202.suppress_weapon(char,equipped)
+              if i.durability>0 and i.quantity>0 and i.equipped_slot]
+    def condition(i): return min(1,max(0,i.durability/max(1,i.max_durability)))
+    def rank(name): return max(1,mastery.level(mastery.experience(char,name)))
+    special=sum(round(amount*condition(i)) for i in equipped
+                if (entry:=BONUSES.get((i.genetics or {}).get('equipment160'))) and entry[0]==role
+                and equipment160.canonical((i.genetics or {}).get('equipment160'))==i.template_code
+                for _,amount in [entry])
+    appropriate_tools={"DOOR_TRAPS":{"smith_hammer","forest_snare","iron_pick_axe"},
+                       "HEARTH_MEDIC":{"hearth_torch"}}.get(role,set())
+    tools=sum(round(3*condition(i)) for i in equipped if i.category==ItemCategory.TOOL and i.template_code in appropriate_tools)
     if role == "DOOR_TRAPS":
-        return duties[role].trap_damage_base + min(12, int(skills.get("housekeeping", {}).get("level", 1))*2)
+        return min(75,duties[role].trap_damage_base+skill('housekeeping')*2
+                   + min(12,stat('intellect')+stat('dexterity'))
+                   + min(10,2*(rank('smith')+rank('carpenter')-2))
+                   + min(6,tools)+round(4*max(0,min(1,door/max(1,maximum))))+special)
     if role == "HEARTH_MEDIC":
-        return 16 + min(12, int(skills.get("housekeeping", {}).get("level", 1))*2)
-    if role != "WATCH_GUARD":
-        return 0
-    weapon = next((i for i in curse202.suppress_weapon(char,equipped)
-                   if i.equipped_slot == "MAIN_HAND" and i.category == ItemCategory.WEAPON and i.durability > 0), None)
-    if weapon is None:
-        return 18
-    stats = (weapon.genetics or {}).get("stats") or {}
-    return min(44, 22+int(skills.get("blunt_weapons", {}).get("level", 1))*2
-               + min(12, max(0, int(stats.get("dmg_min", 4)))))
+        meds=sum(max(0,i.quantity) for i in supplies if i.category==ItemCategory.CONSUMABLE
+                 and i.template_code in {'field_wrap','antivenom','tonic'} and not i.equipped_slot)
+        return min(70,16+skill('housekeeping')+min(16,stat('intellect')+stat('will')+stat('charisma'))
+                   + min(12,(rank('herbalist')-1)*3)+min(4,tools)+min(4,meds)+special)
+    if role != "WATCH_GUARD": return 0
+    weapon=next((i for i in equipped if i.equipped_slot=='MAIN_HAND' and i.category==ItemCategory.WEAPON),None)
+    armor=sum(round(min(6,int((i.genetics or {}).get('stats',{}).get('armor',0)))*condition(i))
+              for i in equipped if i.category==ItemCategory.ARMOR)
+    arms=0
+    if weapon:
+        stats=(weapon.genetics or {}).get('stats') or {}
+        arms=round((4+min(14,max(0,int(stats.get('dmg_min',4)))))*(.4+.6*condition(weapon)))
+    # Current native catalogue has one actual learned weapon skill, blunt.
+    # Do not invent blade/spear mastery or grant blunt training to those arms.
+    blunt = weapon and weapon.template_code in {"knotted_cudgel","spiked_club","marsh_crusher"}
+    weapon_skill = min(12,skill('blunt_weapons')*2) if blunt else 2
+    return min(80,15+weapon_skill+arms+min(10,armor)
+               + min(18,stat('strength')+stat('dexterity')+stat('endurance'))
+               + min(6,rank('hunter')-1)+special)
 
 
-async def public(db, hut, char, phase, day):
+async def public(db, hut, char, phase, day, *, clock_paused=False):
     if not enabled() and not marked(hut):
         return None
     original = (hut.world_flags or {}).get(KEY) or fresh(day)
-    book = original if original["day"] == day else fresh(day, summarize(original))
+    if (not isinstance(original,dict) or not isinstance(original.get("day"),int)
+            or not isinstance(original.get("members"),dict) or not isinstance(original.get("waves"),dict)
+            or not isinstance(original.get("raids"),list)):
+        # Only a read-side fallback; never mutate malformed stored data.
+        original=fresh(day)
+    book = original if original["day"] == day else fresh(day,
+        summarize(original) if original['waves'] or original['members'] or original['raids'] else original.get('last'))
     previous = book.get("last")
+    if previous and previous.get("day",0)>=day: previous=None
     community = None
     if previous:
         # Aggregate across active huts only, without sharing their participant
@@ -222,6 +285,44 @@ async def public(db, hut, char, phase, day):
                                          set(cid for r in active for raid in r["raids"] for cid in raid["members"])),
                      "raidVictories":sum(sum(raid["victory"] for raid in r["raids"]) for r in active)}
     mine = book["members"].get(str(char.id), {})
-    return {"day": day, "role": mine.get("role","SLEEP"), "canPrepare": enabled() and eligible(char),
+    from app.models.game import HutPhase
+    from app.domains.hut import night230
+    from app.core.game_data import game_data_manager
+    now=datetime.now(ZoneInfo(settings.tz))
+    nightdate=now.date()+timedelta(days=1 if phase==HutPhase.DAY else 0)
+    hour=next((h for h in HOURS if str(h) not in book["waves"]),None)
+    next_day=day
+    if hour is None:
+        hour=HOURS[0]; nightdate+=timedelta(days=2); next_day+=1
+    when=datetime.combine(nightdate,datetime.min.time(),tzinfo=now.tzinfo).replace(hour=hour)
+    # A fully missed night may leave no wave row at all. A new hut created
+    # after that night must not receive a false loss report.
+    previous_night=now.date()-timedelta(days=1 if phase==HutPhase.DAY else 2)
+    created=getattr(hut,'created_at',None)
+    missed=None
+    if not clock_paused and day>1 and created and created.astimezone(now.tzinfo).date() <= previous_night:
+        if not previous or previous.get('day',0)<day-1:
+            missed={'day':day-1,'missingHours':list(HOURS)}
+        elif previous.get('day')==day-1 and previous.get('missingHours'):
+            missed={'day':day-1,'missingHours':previous['missingHours']}
+    names={code: game_data_manager.current.get_material(code).name for code in
+           night230.MATERIALS | {outcome[2] for row in night230.EVENTS for outcome in row[3:]}}
+    names["field_wrap"]="Перевязь"
+    # Share communal outcome and contribution, not another actor's pending clue.
+    waves=deepcopy(list(book["waves"].values()))
+    previous=deepcopy(previous)
+    mine_id=str(char.id)
+    for wave_row in waves + (previous.get("waves",[]) if previous else []):
+        if "personal" in wave_row:
+            own=wave_row["personal"].get(mine_id)
+            wave_row["personal"]={mine_id:own} if own else {}
+    if previous:
+        for participant in previous.get("participants",[]):
+            if participant["id"] != mine_id:
+                for key in ("events","equipment","rewards","practice","xp"):
+                    participant.pop(key,None)
+    return {"day": day, "clockPaused":clock_paused, "nextWave":None if clock_paused else {"day":next_day,"hour":hour,"when":when.isoformat()},
+            "rewardNames":names, "missedNight":missed, **night230.public(char),
+            "role": mine.get("role","SLEEP"), "canPrepare": enabled() and not clock_paused and eligible(char),
             "given": mine.get("given",0), "fuel": mine.get("fuel",0), "repair": mine.get("repair",0),
-            "waves": list(book["waves"].values()), "morning": previous, "community": community}
+            "waves": waves, "morning": previous, "community": community, "rewardsEnabled":settings.enable_night230}

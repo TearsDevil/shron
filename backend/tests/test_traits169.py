@@ -47,7 +47,14 @@ def snap(k,foe,seed=0):
 
 @pytest.mark.asyncio
 async def test_catalogue_projection_preserves_existing_rows_and_flags(cfg,monkeypatch):
-    assert set(t.PROPERTIES)==set(eq.rows(cfg)) and len(t.PROPERTIES)==12
+    from app.domains.hut.night230 import BONUSES
+    # All prior combat properties are retained; watch-only additions have
+    # their own server-post property, never a second implicit battle effect.
+    assert set(t.PROPERTIES)|set(BONUSES)==set(eq.rows(cfg)) and len(t.PROPERTIES)==12 and len(BONUSES)==6
+    assert not set(t.PROPERTIES)&set(BONUSES)
+    for code in BONUSES:
+        row=variant(cfg,code)
+        assert eq.metadata(row)["id"]==code and t.FLAG not in eq.metadata(row) and t.item_code(row) is None
     for code in t.PROPERTIES:
         row=variant(cfg,code)
         saved=deepcopy(row.genetics)

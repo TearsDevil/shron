@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.domains.crafting import mastery
-from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163, adventure164, sparks153, adventure_art165
+from app.domains.world import decision_receipt163 as receipts, legacy155, life153, map163, adventure164, sparks153, adventure_art165, content232
 from app.models.game import CharacterStatus, Hut, Item, ItemCategory
 from app.domains.combat.service import grant_item_to_character
 
@@ -329,7 +329,10 @@ def present(char, edge, *, air=None):
         visible["remains155"] = remains
     if edge.get(receipts.KEY):
         visible[receipts.KEY] = edge[receipts.KEY]
-    if event:
+    if opened164:=adventure164.current(char.narrative,edge,content232.EDGE):
+        visible["event"],visible["adventure164"]=adventure164.present(char,edge,opened164)
+        visible["notice"]=""
+    elif event:
         visible["notice"] = ""
         if event["id"] in stages:
             chain, step = stages[event["id"]]
@@ -340,6 +343,8 @@ def present(char, edge, *, air=None):
                           stamina_cost=cost(edge,c),
                           supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
+    elif offered:=adventure164.offer(char,char.narrative,edge,content232.EDGE):
+        visible["adventureOffer164"]=adventure164.public_offer(offered,char.narrative)
     return visible
 
 
@@ -634,7 +639,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     if rare_discovery and char.hp>0:
         from app.domains.world import xp203
         await xp203.award(db,char,"rare",rare_discovery)
-    edge.update(event=None, notice=" · ".join(notes) or choice["label"])
+    edge.update(event=None, notice=" · ".join(notes) or receipts.fallback_prose([]))
     if char.hp <= 0:
         await finish(db,char,raw,edge,True)
 
@@ -649,7 +654,7 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     memory_identity = memory196.road_identity(edge,context,action) if context and memory196.enabled() else None
     selected_items = await inventory(db, char) if context else None
     before_result = receipts.capture(char, edge, selected_items) if context else None
-    spark_before = sparks153.public(raw, now=life153.now())["sparks"] if context and action.startswith(adventure164.PREFIX) and life153.enabled() else None
+    spark_before = sparks153.public(raw, now=life153.now())["sparks"] if context and life153.enabled() else None
     if edge:
         edge.pop(receipts.KEY, None)
         edge.pop(receipts.PROSE, None)
@@ -760,6 +765,8 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                 else:
                     expedition.start(raw,edge,route,departure_items,char)
                     adventure164.arrive_deferred(char,raw,edge)
+            if (road and not mire) or (not road and area==content232.EDGE):
+                content232.mark_departure(char,raw,edge,departure_items)
             check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
             interrupt_bed_sleep(raw)
             raw["edge"] = edge
@@ -778,6 +785,18 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             expedition.store_scene(edge)
     elif action == "home":
         await finish(db,char,raw,edge)
+    elif edge.get(adventure164.SCENE):
+        check(adventure164.current(raw,edge,content232.EDGE) is not None,"Этот рассказ уже закончился")
+        if action=="retreat":
+            adventure164.retreat(raw,edge)
+        else:
+            await adventure164.choose(db,char,raw,edge,content232.EDGE,action,selected_items)
+    elif action.startswith(adventure164.OPEN):
+        check(edge.get("area")==content232.EDGE,"На этой тропе нет нового следа")
+        adventure164.refresh(curse202.suppress_weapon(char,await inventory(db,char)),edge)
+        adventure164.open_scene(char,raw,edge,content232.EDGE,action)
+    elif action.startswith(adventure164.PREFIX):
+        check(False,"Этот рассказ уже закончился")
     elif action == "retreat" and edge.get("event"):
         edge.update(event=None,notice="Опасное место удалось обойти.")
     elif edge.get("event"):
@@ -788,6 +807,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         check(char.stamina >= amount, "Не хватает сил")
         char.stamina=max(0,char.stamina+curse202.stamina(char,-amount))
         await resolve(db,char,raw,edge,choice,items=selected_items)
+        if raw.get("edge") and edge.get(content232.MARK):
+            edge["resolved232"]=int(edge.get("resolved232",0))+1
+            adventure164.refresh(curse202.suppress_weapon(char,selected_items or await inventory(db,char)),edge)
     else:
         check(action == "explore" and len(edge["visited"]) < 5, "Путь закрыт")
         available = pool(raw,edge,char.stamina-3)
@@ -799,6 +821,13 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         edge["visited"].append(event["id"])
         edge.update(event=event["id"], notice="")
         await legacy155.offer(db, char, raw, edge, loc="trail:"+edge["area"], event=event["id"], now=life153.now())
+    if raw.get("edge") and edge.get(content232.MARK) and not edge.get("mire"):
+        if "region" in edge:
+            from app.domains.world import expedition
+            region232=expedition.regions[edge["region"]]["id"]
+        else:
+            region232=edge["area"]
+        content232.pin(char,raw,edge,region232)
     if before is not None:
         totals = journey_vitals(edge, before, char, defeated=not raw.get("edge") and raw["return_summary"]["defeated"])
         if totals is not None and not raw.get("edge"):

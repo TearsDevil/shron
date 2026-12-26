@@ -105,7 +105,7 @@ export function Practice({book,resources,bench,busy,craft,actionDock,items=resou
       <small>{selected.slot?"Снаряжение для походов":"Расходуется при использовании"}</small>
       <div className="recipe220-requirement"><strong>{requirements220(bench,selected.level,"Верстак")}</strong><strong>{selectedJob?.name??"Ремесло"}: ранг {selectedJob?.rank??0}, нужен {selected.need}</strong></div>
       <small>{hammer?"Молот мастера +"+bonus+" к качеству":"Надетый Молот мастера повышает качество"}</small>
-      {!selected.slot&&<small>Свойства по чертежу: {measures(selected.stats)}{selected.forecast?" · прогноз: "+forecast(selected):""}</small>}
+      {!selected.slot&&<small>Базовые свойства по чертежу: {measures(selected.stats)}{selected.forecast?" · Возможное итоговое значение: "+forecast(selected):""}</small>}
     </div>
     <RecipeComparison160 slot={selected.slot} stats={selected.stats} items={items} range={selected.forecast} preview={selected.preview161} product={{name:selected.name,art:selected.code}} wornStats={book.worn_stats161}/>
     <RecipeMaterialRows220 rows={needs} renderSource={row=><MaterialSource160 code={row.code} initiallyOpen={focusMaterial===row.code}/>}/>

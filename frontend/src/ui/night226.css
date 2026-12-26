@@ -6,3 +6,55 @@
 .night226-morning small{color:#c1b292}
 
 .night226-morning{font-size:.875rem;line-height:1.35}.night226-morning p{margin:.32rem 0}.night226-morning h3{font-size:1.03rem}
+
+/* The watch reads like a note on the common table, not a statistics log. */
+.night230-intro,.night230-prep,.night230-waves,.night230-events{
+  min-width:0;margin:.15rem 0 .4rem;padding:.55rem .15rem;border:none;
+  border-bottom:1px solid #91724a55;color:#e8d7b8;font-size:.88rem;line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.night230-intro p{margin:.35rem 0}
+.night230-next{font-size:.83rem;color:#d8c29b}
+.night230-next strong,.night230-post b{color:#ffe0a1}
+.night230-post{font-size:.95rem}
+.night230-prep h3,.night230-waves h3,.night230-events h3{
+  margin:.18rem 0 .55rem;font:bold 1.04rem/1.25 Georgia,serif;color:#f5d6a2;
+}
+.night230-prep dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.35rem 0}
+.night230-prep dl div{display:flex;flex-direction:column;gap:.2rem}
+.night230-prep dt,.night230-prep small,.night230-member small{font:.76rem/1.28 system-ui,sans-serif;color:#cfbaa1}
+.night230-prep dd{margin:0;font:bold 1.12rem/1.2 Georgia,serif;color:#f6dbaa}
+.night230-waves ol,.night230-wave-list{margin:.2rem 0;padding:0;list-style:none}
+.night230-wave{display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:start;gap:.3rem;padding:.35rem 0;border-bottom:1px solid #84674838}
+.night230-wave time{color:#d9ae79;font-size:.83rem;font-variant-numeric:tabular-nums}
+.night230-wave span{min-width:0;display:grid;gap:.1rem}
+.night230-wave span small{line-height:1.35;color:#ddc8a9}
+.night230-duty-explanation,.night230-duty-details p{margin:.25rem .2rem .65rem;font-size:.83rem;line-height:1.42;color:#dcc8ad}
+.night230-duty-details b{color:#f0d4a2}
+.night230-personal{border-top:1px solid #c19c6955;padding-top:.5rem;margin-top:.5rem}
+.night230-personal h4,.night230-events h4{font:bold .95rem/1.2 Georgia,serif;margin:.3rem 0;color:#f3d5a2}
+.night230-rewards{color:#f5d9a5}
+.night230-member{display:flex;flex-direction:column;gap:.1rem;padding:.4rem 0;border-bottom:1px solid #826a4e55}
+.night230-events article{margin:.5rem 0;padding:.55rem;min-width:0;border-left:2px solid #af8a59;background:#38271c73}
+.night230-events article .ui096-button{width:100%;min-height:44px;margin:.3rem 0;text-align:start;white-space:normal}
+.night230-scroll{max-height:30vh;max-height:30dvh;overflow:auto;overscroll-behavior:contain}
+.night230-receipt{border-left-color:#d4ad76!important}
+.night230-missing{font-size:.8rem;color:#e1c19f}
+.community097 .council097-duty .duty-card{min-height:76px;align-items:center}
+.community097 .council097-duty .duty-card img{width:28px;height:31px}
+@media(max-width:365px){
+ .community097 .council097-duty .duty-card img{width:22px;height:27px}
+ .night230-prep dl{gap:.2rem}
+ .night230-prep dt{font-size:.7rem}
+}
+
+/* Keep the close affordance available while reading long morning chronicles. */
+.tma-shell .community097 .night230-board-head{
+ position:sticky;top:0;z-index:5;display:block;isolation:isolate;
+ padding:2px 48px 4px 0;margin:0 0 3px;min-height:46px;
+ background:linear-gradient(120deg,#352920,#21190f);
+ border-bottom:1px solid #97734d66;
+}
+.tma-shell .community097 .night230-board-head .ui096-heading{margin:0;padding-right:0;min-height:42px}
+.tma-shell .community097 .night230-board-head .wax-close{position:absolute;top:1px;right:1px;z-index:1}
+.night226-morning,.night230-events{scroll-margin-top:66px}

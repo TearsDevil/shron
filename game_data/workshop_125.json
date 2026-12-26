@@ -14,7 +14,115 @@
     "guard_press": {"name": "Перевязь из-под каменного пресса", "out": "field_wrap", "qty": 2, "resident": "elder", "cost": {"hunt_trophy_guard_shard": 1, "rags": 2}},
     "marsh_light_infusion": {"name": "Настой, выдержанный при болотном огне", "out": "tonic", "resident": "velta", "cost": {"hunt_trophy_marsh_light": 1, "bog_oak": 1, "bast": 1}},
     "cold_filter": {"name": "Холодный противоядный отвар", "out": "antivenom", "qty": 2, "resident": "velta", "cost": {"hunt_trophy_frost_heart": 1, "hazel_rod": 1, "bast": 1}},
-    "watch_press": {"name": "Паёк, спрессованный по мерке дозора", "out": "trail_ration", "qty": 2, "resident": "elder", "cost": {"hunt_trophy_watch_badge": 1, "wild_game": 2}}
+    "watch_press": {"name": "Паёк, спрессованный по мерке дозора", "out": "trail_ration", "qty": 2, "resident": "elder", "cost": {"hunt_trophy_watch_badge": 1, "wild_game": 2}},
+    "watch_prepare_black_pin": {
+      "name": "Выготовить: чёрная закалённая шпилька",
+      "out": "watch_black_pin",
+      "qty": 1,
+      "cost": {
+        "iron_strip": 1,
+        "rusty_nails": 3,
+        "raw_firewood": 1
+      },
+      "profession132": "smith",
+      "night230": true
+    },
+    "watch_prepare_spring": {
+      "name": "Выготовить: пружина старого засова",
+      "out": "watch_spring",
+      "qty": 1,
+      "cost": {
+        "scrap_metal": 3,
+        "iron_strip": 1,
+        "dry_branch": 1
+      },
+      "profession132": "smith",
+      "night230": true
+    },
+    "watch_prepare_burnt_cord": {
+      "name": "Выготовить: обугленная тетива",
+      "out": "watch_burnt_cord",
+      "qty": 1,
+      "cost": {
+        "wolf_sinew": 1,
+        "bast": 3,
+        "ash_dust": 1
+      },
+      "profession132": "carpenter",
+      "night230": true
+    },
+    "watch_prepare_hort_tendon": {
+      "name": "Выготовить: крепкая жила хорта",
+      "out": "watch_hort_tendon",
+      "qty": 1,
+      "cost": {
+        "wolf_sinew": 2,
+        "rawhide_strap": 1,
+        "bast": 2
+      },
+      "profession132": "hunter",
+      "night230": true
+    },
+    "watch_prepare_moon_hide": {
+      "name": "Выготовить: серебристый лоскут шкуры",
+      "out": "watch_moon_hide",
+      "qty": 1,
+      "cost": {
+        "rawhide_strap": 2,
+        "rags": 3,
+        "ash_dust": 1
+      },
+      "profession132": "tanner",
+      "night230": true
+    },
+    "watch_prepare_black_fang": {
+      "name": "Выготовить: чёрный зуб ночного зверя",
+      "out": "watch_black_fang",
+      "qty": 1,
+      "cost": {
+        "wolf_fang": 2,
+        "bone_splinters": 2,
+        "ash_dust": 1
+      },
+      "profession132": "hunter",
+      "night230": true
+    },
+    "watch_prepare_bitter_root": {
+      "name": "Выготовить: горький корень",
+      "out": "watch_bitter_root",
+      "qty": 1,
+      "cost": {
+        "bog_amber": 1,
+        "hazel_rod": 2,
+        "bast": 2
+      },
+      "profession132": "herbalist",
+      "night230": true
+    },
+    "watch_prepare_field_resin": {
+      "name": "Выготовить: живица с медовым запахом",
+      "out": "watch_field_resin",
+      "qty": 1,
+      "cost": {
+        "bog_amber": 2,
+        "wood_chips": 2,
+        "ash_dust": 1
+      },
+      "profession132": "herbalist",
+      "night230": true
+    },
+    "watch_prepare_silver_moss": {
+      "name": "Выготовить: серебристый лекарский мох",
+      "out": "watch_silver_moss",
+      "qty": 1,
+      "cost": {
+        "bog_amber": 1,
+        "bast": 3,
+        "rags": 2
+      },
+      "profession132": "herbalist",
+      "night230": true
+    }
   },
   "sources": {
     "dry_branch": "В вылазках: сухие ветки и древесина.",
@@ -39,6 +147,15 @@
     "eternal_ember": "В вылазках: берёзовое дупло и редкие находки на дальних тропах.",
     "bone_hook": "В вылазках: добыча из старого колодца.",
     "wolf_fang": "В вылазках: трофей хорта.",
-    "marsh_slime": "В вылазках: старый колодец; также добыча Пиявочника на охоте."
+    "marsh_slime": "В вылазках: старый колодец; также добыча Пиявочника на охоте.",
+    "watch_black_pin": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_spring": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_burnt_cord": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_hort_tendon": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_moon_hide": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_black_fang": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_bitter_root": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_field_resin": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака.",
+    "watch_silver_moss": "Редкая находка на ночной страже; можно выготовить из обычных материалов у верстака."
   }
 }

@@ -1,6 +1,7 @@
 import {approvedLooks} from "./approvedLooks211a";
 import {rigModel179d,savedHeroPortrait180} from "../combat061/hero179dModel";
 import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type PointerEvent} from "react";
+import {contentAsset147,warmAsset147} from "../art/contentAssets147";
 import {SoundSettings} from "../audio/Settings";
 import "../styles/hero-creation.css";
 
@@ -21,7 +22,18 @@ export function clearHeroDraft224(viewer:string){try{localStorage.removeItem(dra
 
 const art = "/assets/0.3.0/portraits/";
 const newArt=import.meta.env.VITE_SHRON217_PRIVATE_ART==="1";
-const LiveHero=lazy(()=>import("../combat061/hero179d").then(m=>({default:m.HeroRig179d})));
+const importPreviewRig230=()=>import("../combat061/hero179d");
+const LiveHero=lazy(()=>importPreviewRig230().then(m=>({default:m.HeroRig179d})));
+/** Warm only the look that the picker will actually open. Encoded HTTP cache
+ * rather than a second leased/decoded model; cancellation remains bounded. */
+export function warmCreation230(viewer:string|undefined,presets:HeroPreset[]){
+ const visible=presets.filter(p=>approvedLooks[p.id]?.gender===p.gender),saved=loadDraft224(viewer);
+ const gender=saved.gender&&visible.some(p=>p.gender===saved.gender)?saved.gender:visible[0]?.gender;
+ const look=visible.find(p=>p.gender===gender&&p.id===saved.lookId)??visible.find(p=>p.gender===gender);
+ const model=look&&rigModel179d(look.gender==="M"?"male":"female",look.id);
+ void importPreviewRig230().catch(()=>{});
+ return model?warmAsset147("/assets/hero179d/"+model+".webp"):undefined;
+}
 // Stable, server-supported value. The former third screen wrote appearance.motive
 // but neither dialogue nor mechanics consumed it. Do not edit historical saves.
 const defaultMotive="Вернуть близких";
@@ -63,7 +75,7 @@ function LookPreview({look,name,compact,browse}:{look:HeroPreset;name:string;com
     function resize(){if(!node)return;const width=Math.floor(node.clientWidth),height=Math.floor(node.clientHeight);setSize(s=>s.width===width&&s.height===height?s:{width,height});}
     resize();const ro=new ResizeObserver(resize);ro.observe(node);return()=>ro.disconnect();
   },[]);
-  const portrait=<img className="portrait" src={savedHeroPortrait180(look.id)??art+look.portrait+".png"} alt={failed===look.id?approvedLooks[look.id].label:""} onError={()=>setFailed(look.id)} decoding="async"/>;
+  const portrait=<img key={look.id} className="portrait" src={contentAsset147(savedHeroPortrait180(look.id)??art+look.portrait+".png")} alt={failed===look.id?approvedLooks[look.id].label:""} onError={()=>setFailed(look.id)} fetchPriority="high" decoding="async"/>;
   // One selected body and one leased atlas at a time; the existing renderer
   // releases its texture and stops RAF on pagehide. Narrow keyboard view does
   // not mount a live rig which would only be obscured by the keyboard.

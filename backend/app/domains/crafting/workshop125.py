@@ -12,7 +12,11 @@ from app.models.game import CharacterStatus, Item, ItemCategory, ItemRarity
 from . import mastery, professions132
 
 DATA = json.loads((settings.game_data_dir / "workshop_125.json").read_text(encoding="utf-8"))
-RECIPES = DATA["recipes"]
+# Keep old provision catalogue invariant: every entry makes a consumable.
+# Night metallurgy/herbal conversions use the same command and spending path,
+# but their output category is a material rather than a one-use supply.
+NIGHT230_RECIPES={code:row for code,row in DATA["recipes"].items() if row.get("night230")}
+RECIPES = {code:row for code,row in DATA["recipes"].items() if not row.get("night230")}
 PRACTICE_RECIPES = professions132.recipes(RECIPES)
 # No new inventory or recipe engine: the existing provision batch service
 # also supports one material conversion at the newly accessible tannery.
@@ -43,6 +47,8 @@ def endorsement(raw, who):
 
 def unlocked(char, entry, level):
     job = entry.get("profession132")
+    if entry.get("night230") and level < 2:
+        return "Нужен верстак 2-го уровня"
     if job:
         from app.domains.world import mire063, ridge067
 
@@ -187,9 +193,9 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
     from app.domains.world import floor174, floor176
     at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     forge_available = floor174.can_use_station(char, floor174_room, "forge174")
-    for code, row in (RECIPES | PRACTICE_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
+    for code, row in (RECIPES | PRACTICE_RECIPES | NIGHT230_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
                      (FLOOR174_RECIPES if forge_available else {})).items():
-        material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") else None
+        material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") or row.get("night230") else None
         out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
@@ -198,9 +204,10 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
             need=need or "Подойди к соответствующей лекарской станции"
         if row.get("resident") and need and not any(held[k] for k in row["cost"] if k in TROPHIES):
             continue
-        stock = counted(floor172_ingredients(char.items)) if material or at_herbalist else held
+        stock = counted(floor172_ingredients(char.items)) if (material and not row.get("night230")) or at_herbalist else held
         mats = [dict(code=k, name=name(cfg, k), quantity=n, have=stock[k]) for k,n in row["cost"].items()]
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
+                             materialOutput=bool(material),
                              stats={} if material else out.base_stats, cost=mats, lock=need, resident=PEOPLE.get(row.get("resident")),
                              floor172=row.get("floor172"), floor174=row.get("floor174"), floor176=station176,
                              ready=not need and all(m["have"] >= m["quantity"] for m in mats)))
@@ -227,7 +234,7 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
 
 
 async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_room=None, floor176_room=None):
-    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id)
+    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or NIGHT230_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id)
     from app.domains.world import floor174, floor176
     at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     if not row:
@@ -271,6 +278,16 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         await xp203.craft(db,char,recipe_id)
         return [item]
     await spend(db, floor172_ingredients(char.items) if at_herbalist else char.items, row["cost"])
+    if row.get("night230"):
+        material=cfg.get_material(row["out"])
+        item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=row["out"],
+                  category=ItemCategory.RESOURCE,quantity=1,durability=10,max_durability=10,
+                  quality_score=40,rarity=ItemRarity.COMMON,genetics={"custom_name":material.name})
+        db.add(item)
+        mastery.train(char,row["profession132"],professions132.PRACTICE_XP)
+        from app.domains.world import xp203
+        await xp203.craft(db,char,recipe_id)
+        return [item]
     recipe = cfg.recipes_riddles.recipes[row["out"]]
     result = []
     for _ in range(row.get("qty", 1)):

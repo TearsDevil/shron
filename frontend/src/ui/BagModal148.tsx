@@ -21,6 +21,7 @@ import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
 import "./bag100.css";
 import "../fate201/nav201.css";
+import {FreePoints230} from "../fate201/Progress230";
 import {NavigationArt217} from "./NavigationArt217";
 import type {InventoryItem} from "../types/game";
 import { useGameStore } from "../store/useGameStore";
@@ -77,6 +78,7 @@ function LegacyAppearance211a({gender,onBusy}:{gender:"MALE"|"FEMALE";onBusy:(bu
 /* 3. Сумка персонажа: authoritative inventory, visual inspection only. */
 export const BagModal: React.FC = () => {
   const fate201Enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true);
+  const progress230=useGameStore(s=>s.snapshot?.me.fate230_progress);
   const fate201Saved=useGameStore(s=>s.snapshot?.me.fate201_tale_saved===true);
   const weaponDisabled=useGameStore(s=>s.snapshot?.me.weapon_disabled===true);
   const hasSnapshot = useGameStore(s=>Boolean(s.snapshot));
@@ -174,7 +176,7 @@ export const BagModal: React.FC = () => {
         ["Сумка","/assets/057/pack-097.webp"], ["Надето","/assets/041/bark_buckler.webp"],
       ].map(([label,icon],index)=><GameButton key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
         <NavigationArt217 name={index===1?"equipment":"backpack"} fallback={<img src={icon} width="26" height="26" alt="" decoding="async"/>}/><span>{label}</span>
-      </GameButton>)}{fate201Enabled&&<GameButton icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой</GameButton>}{!fate201Enabled&&fate201Saved&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</GameButton>}</nav>
+      </GameButton>)}{fate201Enabled&&<GameButton icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой<FreePoints230 progress={progress230}/></GameButton>}{!fate201Enabled&&fate201Saved&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</GameButton>}</nav>
       {gear?<><div ref={kitPanel} className="kit">
         <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview}/>
         {Object.entries(itemSlots).map(([id,name],index)=>{

@@ -111,6 +111,10 @@ export interface ProfessionProgress132 {
 }
 export interface CharacterSelf extends ResidentPublic {
   fate201_enabled?: boolean;
+  /** Server ledger summary, never derived from a stale local XP estimate. */
+  fate230_progress?: {level:number;xp:number;earned:number;unspent:number;guideSeen:boolean};
+  /** Already observed names only. */
+  fate230_knownTales?: {id:string;title:string}[];
   /** Only observed invitations and pre-existing saved tales, not a future catalogue. */
   fate215_discovery?: boolean;
   fate215_known?: number;
@@ -163,17 +167,28 @@ export interface NeedState170 {
 }
 export interface SiegeWave226 {
   hour:number; enemy:string; active:number; scores:Record<string,number>; defense:number; threat:number;
-  held:boolean; damage:number; doorBefore:number; doorAfter:number; sabotage?:Record<string,number>; sabotagePercent?:number;
+  held:boolean; damage:number; doorBefore:number; doorAfter:number; sabotage?:Record<string,number>; sabotagePercent?:number; resolvedAt?:string;
+  personal?:Record<string,{role:NightDuty;power:number;rewards:Record<string,number>;xp:number;practice?:number;jackpot?:boolean;equipment?:string;event?:string}>;
 }
 export interface SiegeMorning226 {
   day:number; result:"held"|"strained"|"unattended"|"raids"; waves:SiegeWave226[]; missingHours:number[];
-  participants:{id:string;name:string;role:NightDuty;given:number;fuel:number;repair:number;spent:Record<string,number>;score:number;sabotage?:number}[];
+  participants:{id:string;name:string;role:NightDuty;given:number;fuel:number;repair:number;spent:Record<string,number>;score:number;sabotage?:number;rewards?:Record<string,number>;xp?:number;roleWaves?:Partial<Record<NightDuty,number>>;practice?:number;equipment?:string[];events?:string[]}[];
   spent:Record<string,number>; damage:number; protected:number;
   raids:{boss:string;victory:boolean;members:string[]}[];
+}
+export interface NightEvent230 {
+  id:string;title:string;text:string;choices:{id:string;label:string}[];
+}
+export interface NightEventReceipt230 {
+  id:string;title:string;text:string;changes:Record<string,number>;xp:number;hpDelta?:number;
 }
 export interface Night226 {
   day:number; role:NightDuty; canPrepare:boolean; given:number; fuel:number; repair:number;
   waves:SiegeWave226[]; morning:SiegeMorning226|null;
+  nextWave?:{day:number;hour:number;when:string}|null;
+  pendingEvents?:NightEvent230[];eventReceipts?:NightEventReceipt230[];
+  rewardNames?:Record<string,string>;rewardsEnabled?:boolean;
+  missedNight?:{day:number;missingHours:number[]}|null;clockPaused?:boolean;
   community:{day:number;activeHuts:number;watchHuts:number;heldHuts:number;activePeople:number;raidVictories:number}|null;
 }
 export interface HutState {
@@ -213,6 +228,7 @@ export interface HutSnapshot {
 export interface WorkshopPart {code:string;name:string;quantity:number}
 export interface WorkshopPatch extends WorkshopPart {target:number;guided:boolean}
 export interface WorkshopRecipe {
+  materialOutput?: boolean;
   floor172?: string | null;
   floor174?: string | null;
   practice132?:{name:string;xp:number};

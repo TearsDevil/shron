@@ -48,3 +48,7 @@
 }
 
 @media(max-height:635px){.voices072-hero[data-no-portrait]{height:60px}}
+
+.voices230-progress{margin:5px 0;padding:6px 8px;border-left:2px solid #b9955a;color:#e4d6b5;font:12px/1.45 system-ui,sans-serif;text-align:left}
+.voices230-progress b{color:#f6d691}
+.voices230-progress small{font:11px/1.4 system-ui,sans-serif;color:#cabca2}

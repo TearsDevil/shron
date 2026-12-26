@@ -145,17 +145,26 @@ def save_condition_state(char,run):
              "cooldowns":{str(k):v for k,v in (run.get("cooldowns") or {}).items() if type(v) is int and v>run.get("step",0)}}
     char.narrative={**(char.narrative or {}),CONDITIONS:selected}
 
+GUIDE230 = "attributeGuide230"
+
+def progress230(char,p=None):
+    """Minimal private projection; use the canonical point ledger, never write or predict."""
+    p=p or profile(char); level=base.level_for(p["xp"])
+    earned=(level-1)*base.POINTS_PER_LEVEL+len(p["milestones"])
+    return dict(level=level,xp=p["xp"],earned=earned,
+                unspent=earned-sum(p["allocated"].values()),
+                guideSeen=(char.narrative or {}).get(GUIDE230) is True)
+
 def public_profile(char,revision,p=None,*,run=None,items=None):
     from app.domains.world import curse202, last_ferry210
     ferry=last_ferry210.public(char,items)
-    p=p or profile(char); level=base.level_for(p["xp"])
-    earned=(level-1)*base.POINTS_PER_LEVEL+len(p["milestones"]); cs=condition_state(char)
+    p=p or profile(char); progress=progress230(char,p);level=progress["level"];earned=progress["earned"];cs=condition_state(char)
     conditions=[]
     if (char.narrative or {}).get("poison"):conditions.append({"code":"poison","name":"Отравление"})
     if (run or {}).get("wounds"):conditions.append({"code":"tale_wounds","name":"Раны предания: "+str(run["wounds"])})
     return dict(revision=revision,level=level,xp=p["xp"],nextXp=base.THRESHOLDS[level] if level<base.MAX_LEVEL else None,
        levelBaseXp=base.THRESHOLDS[level-1],maxLevel=base.MAX_LEVEL,maxStat=base.MAX_STAT,
-       earned=earned,unspent=earned-sum(p["allocated"].values()),
+       earned=earned,unspent=progress["unspent"],
        legacyCredit={"points":len(p["milestones"]),"labels":[MILESTONE_LABELS[k] for k in p["milestones"]]},
        stats=[dict(id=s,name=NAMES[s],value=base.BASE+p["allocated"][s],allocated=p["allocated"][s],effective=curse202.effective_stat(s,base.BASE+p["allocated"][s],cs["curses"])) for s in STATS],
        curses=curse202.public_curses(char,items),conditions=conditions,

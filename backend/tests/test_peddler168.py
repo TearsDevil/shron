@@ -11,7 +11,7 @@ from app.domains.crafting import equipment160, mastery, workshop125
 from app.domains.hut import peddler168
 from app.domains.hut.stores import depositable
 from app.models.game import Character, Hut, HutPhase, Item, ItemCategory
-from .test_package5_integration import test_client
+from .test_package5_integration import test_client,fresh_hut_per_test
 
 
 @pytest.mark.asyncio
@@ -82,7 +82,7 @@ async def test_catalogue_and_rotation_legacy_stock(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_native_stock_trust_gear_supplies_and_shared_race(test_client,monkeypatch):
+async def test_native_stock_trust_gear_supplies_and_shared_race(test_client,fresh_hut_per_test,monkeypatch):
     client, ss = test_client
     monkeypatch.setattr(settings,"app_env","development")
     monkeypatch.setattr(settings,"enable_peddler168",True)

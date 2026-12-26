@@ -14,13 +14,13 @@ def test_group_scaling():
     for count in (0,1,2,5,10,40):
         book=siege226.fresh(1)
         for hour in siege226.HOURS:
-            result=siege226.wave(book,hour=hour,members={str(i):{"power":28} for i in range(count)},
+            result=siege226.wave(book,hour=hour,members={str(i):{"power":28} for i in range(count)},population=max(1,count),
                 door=100,maximum=250,base=55,rooms=0,power_per_room=28,multiplier=1)
             assert result["active"]==count
             assert result["damage"]<=12
             assert siege226.wave(book,hour=hour,members={},door=1,maximum=250,base=55,
                 rooms=0,power_per_room=28,multiplier=1)["skipped"]
-        assert all(w["held"] for w in book["waves"].values()) if count else all(w["damage"]==0 for w in book["waves"].values())
+        assert all(w["held"] for w in book["waves"].values()) if count else all(w["damage"]==12 for w in book["waves"].values())
 
 def test_weak_door_not_destroyed_and_dormant_safe():
     for door in (0,1,89,250):
@@ -56,7 +56,7 @@ async def test_real_native_preparation_restart_morning(test_client,fresh_hut_per
     client,sessions=test_client
     monkeypatch.setattr(settings,"enable_siege226",True)
     monkeypatch.setattr(settings,"app_env","development")
-    clock=[HutPhase.DAY,35,"12:00"]
+    clock=[HutPhase.DAY,235,"12:00"]
     monkeypatch.setattr(service,"compute_msk_cycle",lambda:tuple(clock))
     actor,headers=await make_hero(client,sessions,arm=True)
     other,other_headers=await make_hero(client,sessions,arm=False)
@@ -64,27 +64,27 @@ async def test_real_native_preparation_restart_morning(test_client,fresh_hut_per
         char=await db.get(Character,actor)
         hut=await db.get(Hut,char.hut_id)
         hid=hut.id
-        hut.phase=HutPhase.DAY;hut.day_number=35
+        hut.phase=HutPhase.DAY;hut.day_number=235
         hut.door_hp=100
         hut.shared_storage={"dry_branch":6,"bast":2}
         hut.world_flags={}
         stranger=await db.get(Character,other)
-        # A registered dormant resident must not inflate the wave.
+        # A dormant resident contributes no personal role score or reward.
         stranger.night_duty=NightDuty.WATCH_GUARD
         await db.commit()
     # Missing/old order does not mutate a fresh day.
-    for day in (None,34):
+    for day in (None,234):
         res=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD",**({} if day is None else {"day":day})})
         assert res.status_code==409,res.text
-    report=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD","day":35,"revision":0})
+    report=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD","day":235,"revision":0})
     assert report.status_code==200,report.text
     snap=report.json()["snapshot"]
     assert snap["hut"]["night226"]["role"]=="WATCH_GUARD"
     assert siege226.KEY not in snap["hut"]["world_flags"]
     # Exact replay is harmless. A different stale order cannot replace it.
-    replay=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD","day":35,"revision":0})
+    replay=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD","day":235,"revision":0})
     assert replay.status_code==200 and replay.json()["snapshot"]["hut"]["world_flags"]["community_rev"]==1
-    conflict=await client.post("/night/duty",headers=headers,json={"duty":"DOOR_TRAPS","day":35,"revision":0})
+    conflict=await client.post("/night/duty",headers=headers,json={"duty":"DOOR_TRAPS","day":235,"revision":0})
     assert conflict.status_code==409
     # Real existing community repair: exactly one branch charge and contribution.
     rev=snap["hut"]["world_flags"]["community_rev"]
@@ -116,19 +116,19 @@ async def test_real_native_preparation_restart_morning(test_client,fresh_hut_per
     assert after[:7]==original[:7],"offline character/weapon/communal storage changed"
     assert after[7]>=88
     # Advance to the next day and check report via native snapshot after restart.
-    clock[:]=[HutPhase.DAY,36,"12:00"]
+    clock[:]=[HutPhase.DAY,236,"12:00"]
     async with sessions() as db:
         h=await db.get(Hut,hid,with_for_update=True)
         assert service.synchronize_hut_phase(h);await db.commit()
     morning=(await client.get("/hut/snapshot",headers=headers)).json()["hut"]["night226"]
-    assert morning["role"]=="SLEEP" and morning["morning"]["day"]==35
+    assert morning["role"]=="SLEEP" and morning["morning"]["day"]==235
     assert len(morning["morning"]["waves"])==3
     assert morning["morning"]["participants"][0]["id"]==str(actor)
     assert morning["morning"]["spent"]=={"dry_branch":1}
     assert morning["community"]["activeHuts"]==1
     assert morning["community"]["activePeople"]==1
     # Expired old duty request cannot attach to the new day.
-    stale=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD","day":35})
+    stale=await client.post("/night/duty",headers=headers,json={"duty":"WATCH_GUARD","day":235})
     assert stale.status_code==409
 
 @pytest.mark.asyncio

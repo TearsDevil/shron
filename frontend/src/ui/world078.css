@@ -164,3 +164,24 @@
 /* QA035: paint only the terrain around actually known route markers.
    The same existing camera transform is reused; no hidden pin/hitbox. */
 .world220__veil{position:absolute;inset:0 auto auto 0;transform-origin:top left;pointer-events:none;max-width:none;max-height:none;overflow:hidden}
+
+/* 230: the map is a travel instrument, not a web form. Use the existing
+   approved wood-button graphic only as a nine-slice: labels stay readable. */
+.world079 .world093__sheet{
+ min-height:0;max-height:43dvh;
+ border-radius:7px 7px 0 0;background:linear-gradient(155deg,#2f2319f7,#171c15fa);
+ box-shadow:0 -5px 22px #09100bbf;
+}
+.world079 .world093__sheet-actions .world079__action,
+.world079 .world093__details-toggle{
+ border:8px solid transparent;border-image:url(/assets/shron217-private/panels/wood_button.webp) 32% 20% fill stretch;
+ border-radius:0;background:#352419;box-shadow:none;color:#ffebbf;text-shadow:0 1px 3px #080500;padding:3px 7px;
+ min-height:44px;line-height:1.2;
+}
+.world079 .world093__sheet-actions .world079__action:disabled{filter:saturate(.4);opacity:.56}
+.world079 .world093__details-toggle{background:#211e16;color:#e2c697;font-weight:600}
+.world079[data-first-route142] .world093__sheet .world093__brief{flex:0 1 auto}
+
+.world230-fixed-landmark{position:absolute;pointer-events:none;object-fit:contain;
+ filter:drop-shadow(0 3px 4px #081517ad);}
+.world079__map[data-world-part=night] .world230-fixed-landmark{filter:brightness(.78) saturate(.84) drop-shadow(0 3px 4px #081517ad)}

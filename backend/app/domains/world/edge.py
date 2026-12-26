@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 import random
 import time
@@ -7,10 +8,11 @@ from app.core.config import settings
 from app.models.game import Item
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
-from app.domains.world import decision_memory196 as memory196, decision_receipt163, first_evening224
+from app.domains.world import decision_memory196 as memory196, decision_receipt163, edge_result230, first_evening224
 
 events=json.loads((settings.game_data_dir/"edge.json").read_text())["events"]
 tables=json.loads((settings.game_data_dir/"drops.json").read_text())["tables"]
+_CHOICE_LABELS = frozenset(c["label"] for event in events for c in event["choices"])
 places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"]
 
 
@@ -20,23 +22,51 @@ def present(char):
         return None
     event=next((e for e in events if e["id"]==edge.get("event")),None)
     visible = {**{k:v for k,v in edge.items() if k != "bestiary084"},"event":event,"hp":char.hp,"energy":char.stamina}
+    visible["exhausted"] = not event and not edge.get("enemy") and (
+        all(place in edge.get("visited", ()) for place in places) or char.stamina < 3)
     if event:
         # The authoritative event definitions contain outcomes, loot tables,
         # HP and trait deltas. Only currently actionable text/availability is public.
         visible["event"] = {k: event[k] for k in ("id", "title", "description") if k in event}
+        visible["event"].setdefault("title", edge_result230.PLACE_TITLES[event["poi"]])
         visible["event"]["choices"] = [
             {"id": c["id"], "label": c["label"], "stamina_cost": c["stamina_cost"]}
             for c in event["choices"]
         ]
     if event and not edge.get("enemy"):
         visible["notice"] = ""
+    elif edge.get("notice") in _CHOICE_LABELS:
+        # In-flight saves from before 230 may contain only the pressed label.
+        # Do not reconstruct a fictional past receipt or display that as an outcome.
+        visible["notice"] = "Итог прошлого действия не сохранился. Можно сверить походную сумку."
     return visible
 
 
 async def advance(db,char,action,first):
-    raw=dict(char.narrative or {})
+    raw=deepcopy(char.narrative or {})
     edge=dict(raw.get("edge") or {})
-    memory_entry = None
+    event_before = next((e for e in events if e["id"] == edge.get("event")), None)
+    # Same native receipt as the resident road resolver: a single accepted
+    # action, observed under the existing character lock, independent of
+    # optional Chronicle memory. Loading the page never executes the choice.
+    context = decision_receipt163.locate(present(char), action) if edge else None
+    if context and event_before:
+        context.update(title=edge_result230.PLACE_TITLES[event_before["poi"]], eventId=event_before["id"])
+    if context:
+        from app.domains.world.survival import inventory
+        items = await inventory(db, char)
+    else:
+        items = []
+    def observed(rows):
+        state = decision_receipt163.capture(char, edge, rows)
+        # This is a story key, not a manufactured inventory row. Show the
+        # observed one-time acquisition as a bag fact, not a second grant.
+        if edge.get("key") or (first and raw.get("key")):
+            state["bag"]["starosta_key"] = ("Ключ старосты", 1)
+        return state
+    before = observed(items) if context else None
+    edge.pop(decision_receipt163.KEY, None)
+    choice_result = None
     # Read-only presentation receipt for the active prologue outing. Moving
     # onward clears it; a reconnect can show the result without playing a turn.
     edge.pop("shishigaOutcome143", None)
@@ -138,7 +168,7 @@ async def advance(db,char,action,first):
             edge.update(event=None,notice="Шишига отпрянула в чащу. Ключ старосты теперь при тебе.")
         else:
             char.hp=max(1,char.hp-9)
-            edge["notice"]=f"Твой удар −{damage}. Шишига царапает руку −9."
+            edge["notice"]="Удар достиг цели, но Шишига успела оцарапать руку."
             if char.hp==1:
                 if first:
                     edge["shishigaOutcome143"]="escape"
@@ -150,8 +180,6 @@ async def advance(db,char,action,first):
         event=next(e for e in events if e["id"]==edge["event"])
         choice=next((c for c in event["choices"] if c["id"]==action),None)
         require(choice)
-        observed_before = decision_receipt163.capture(char, edge, []) if memory196.enabled() else None
-        key_before = bool(edge.get("key"))
         spend(choice["stamina_cost"])
         char.hp=max(1,min(char.max_hp,char.hp+choice.get("hp_delta",0)))
         traits=dict(char.traits)
@@ -170,28 +198,8 @@ async def advance(db,char,action,first):
                 # Existing guaranteed peaceful fallback: available before and after
                 # any encounter, but only when the player actually examines it.
                 edge["key"]=True
-            if first and not key_before and edge.get("key"):
-                place=event["poi"]
-                notice={
-                    "boundary_stone":"У основания камня, среди мха, обнаружился ржавый ключ старосты. Теперь он при тебе.",
-                    "starosta_cart":"Удалось вытянуть ключ из скарба у телеги. Ключ старосты при тебе.",
-                    "abandoned_well":"Из-под сруба удалось достать ржавый ключ старосты. Теперь он при тебе.",
-                    "return_trail":"Среди следов у тропы обнаружился ключ старосты. Теперь он при тебе.",
-                }.get(place,"Ключ старосты найден. Теперь он при тебе.")
-            else:
-                notice=choice["label"]
-            edge.update(event=None,notice=notice)
-        if observed_before is not None:
-            changes = decision_receipt163.changes(observed_before, decision_receipt163.capture(char, edge, []))
-            place = {"starosta_cart":"Телега старосты", "fallen_birch":"Упавшая берёза", "abandoned_well":"Заброшенный колодец",
-                     "boundary_stone":"Межевой камень", "return_trail":"Обратная тропа"}.get(event["poi"], "Заросшая опушка")
-            result = edge["notice"] if edge.get("enemy") else decision_receipt163.fallback_prose(changes)
-            if not key_before and edge.get("key"):
-                result += " " + edge["notice"] if first else " Ключ старосты найден."
-            memory_entry = dict(scope="prologue_edge", location_id="overgrown_edge", location_label="Заросшая опушка",
-                story_id="prologue_edge", story_label="Первый выход", stage_id=event["id"], stage_label=place,
-                decision_id=choice["id"], decision_label=choice["label"], result=result, changes=changes,
-                source=f"prologue_edge:{raw.get('revision',0)}:{event['id']}")
+            edge.update(event=None)
+        choice_result = action
     else:
         require(action in places and action not in edge["visited"])
         spend(3)
@@ -203,8 +211,27 @@ async def advance(db,char,action,first):
         canonical_gather = edge.get("purpose224") and action=="fallen_birch"
         event=pool[0] if canonical_key_event or canonical_gather else random.choices(pool,weights=[e["weight"] for e in pool])[0]
         edge.update(visited=[*edge["visited"],action],event=event["id"],notice="")
-    raw.update(edge=edge,revision=raw.get("revision",0)+1,resident=not first)
+    recording = None
+    revision = raw.get("revision", 0) + 1
+    if context and before is not None and edge is not None:
+        after = observed(decision_receipt163.rows_after(db, char, items))
+        changes = decision_receipt163.changes(before, after)
+        if choice_result:
+            prose = edge_result230.prose(choice_result, event_before["poi"], changes)
+        else:
+            # Real Shishiga exchanges/retreats retain their actual outcome.
+            # The victory/escape notice already states the key fact; avoid
+            # appending it twice. Loot/gear/vitals remain measured rows.
+            prose = edge["notice"]
+        recording = decision_receipt163.create(revision, context, before, after, prose, scope="prologue_edge")
+        if recording:
+            edge[decision_receipt163.KEY] = recording
+            edge["notice"] = recording["text"]  # compatible older readers
+    raw.update(edge=edge,revision=revision,resident=not first)
     char.narrative=raw
-    if memory_entry:
-        await memory196.record(db,char,**memory_entry)
+    if recording and event_before and memory196.enabled():
+        await memory196.receipt(db, char, scope="prologue_edge", location_id="overgrown_edge",
+            location_label="Заросшая опушка", story_id="prologue_edge", story_label="Первый выход",
+            stage_id=event_before["id"], decision_id=action, result=recording,
+            source=f"prologue_edge:{revision-1}:{event_before['id']}")
     await db.commit()

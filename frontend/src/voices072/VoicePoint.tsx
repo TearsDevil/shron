@@ -7,6 +7,7 @@ import {contentAsset147} from "../art/contentAssets147";
 import gatekeeperPortrait from "../combat061/art/gatekeeper-idle.webp";
 import {suspendDialogueParent179} from "./dialogueLayer179";
 import "./voices.css";
+import {publishVoiceNotes230,type ChronicleProjection097} from "../ui/chronicle097Data";
 import {borislavArt219,BorislavPortrait219} from "../ui/BorislavPortrait219";
 import {voiceEmotion219} from "../ui/borislav219Model";
 
@@ -15,7 +16,7 @@ type Choice={id:string;label:string};
 type Line={speaker:string;emotion?:string;text:string};
 type Scene={id:string;speaker:string;title:string;text:string;status:Status;choices:Choice[];response?:string|null;selected?:string|null;lines?:Line[]};
 type Notice={id:string;title:string;lines:Line[]};
-type Voices={revision:number;notices?:Notice[];applied?:boolean;scenes:Scene[];quest?:{status:Status|"declined"|"in_progress";title:string;summary:string}};
+type Voices={revision:number;notices?:Notice[];notes230?:ChronicleProjection097["voicesRead217"];applied?:boolean;scenes:Scene[];quest?:{status:Status|"declined"|"in_progress";title:string;summary:string;clues?:string[]}};
 const endpoint="/v072/voices";
 const voiceArt="/assets/073/voices/";
 const portrait="/assets/0.3.0/portraits/portrait_elder_borislav.png";
@@ -53,7 +54,12 @@ function LocalVoicePoint({token,ids,version,notices,inline}:{
     return ()=>{controller.abort();window.clearTimeout(timeout);};
   },[token,version,inline?undefined:opened]);
   useEffect(()=>()=>action.current?.abort(),[token]);
-  const entries=(snapshot?.scenes.filter(s=>ids.includes(s.id as VoiceId)&&s.status!=="locked"&&(s.id!=="meet_borislav"||s.status!=="completed"||s.id===opened))??[]);
+  const noteIds=["meet_borislav","first_workbench","first_expedition"];
+  const relevantNote=ids.some(s=>noteIds.includes(s));
+  const quest=snapshot?.quest;
+  const clueCount=quest?.clues?.length??0;
+  const noteProgress=!!quest&&relevantNote&&quest.status==="in_progress";
+  const entries=(snapshot?.scenes.filter(s=>ids.includes(s.id as VoiceId)&&s.status!=="locked"&&(!noteIds.includes(s.id)||s.status!=="completed"||s.id===opened))??[]);
   if(notices)for(const note of snapshot?.notices??[]){
     const latest=note.lines[0];
     if(latest)entries.push({id:note.id,title:note.title,speaker:latest.speaker,text:latest.text,lines:note.lines,status:"completed",choices:[]});
@@ -73,6 +79,11 @@ function LocalVoicePoint({token,ids,version,notices,inline}:{
     try{
       const result=await request<Voices>(endpoint,token,body,controller.signal);
       update(result);retry.current=undefined;
+      const current=useGameStore.getState();
+      if(current.token===token&&current.snapshot?.me.id&&result.notes230){
+        publishVoiceNotes230(current.snapshot.me.id,result.notes230);
+        window.dispatchEvent(new Event("shron:voices230-changed"));
+      }
       if(result.applied===false && result.scenes.find(s=>s.id===scene.id)?.status!=="completed")
         setError("Состояние изменилось. Можно выбрать ответ заново.");
     }catch{
@@ -90,16 +101,23 @@ function LocalVoicePoint({token,ids,version,notices,inline}:{
     try{update(await request<Voices>(endpoint,token,undefined,signal));retry.current=undefined;}
     catch{setError("Не удалось сверить диалог. Попробуй снова.");}
   }
-  if(!entries.length)return null;
+  const progress=noteProgress?<p className="voices230-progress" data-watch-note230 role="status">
+    <b>Записка дозора · {clueCount}/2</b><br/>
+    {quest?.clues?.includes("first_workbench")?"✓":"○"} Верстак · {quest?.clues?.includes("first_expedition")?"✓":"○"} Порог<br/>
+    <small>Добровольная записка. Ночной пост выбирают в общине отдельно.</small>
+  </p>:null;
+  if(!entries.length)return progress;
   if(inline&&scene)return <details className="first217-voice" aria-label="Записка дозора" aria-busy={sending}>
-    <summary>{scene.status==="completed"?"Записка дозора · ответ получен":"Записка дозора (необязательно)"}</summary>
+    <summary>{quest?.status==="in_progress"?`Записка дозора · ${clueCount}/2`:quest?.status==="completed"?"Записка дозора · в летописи":quest?.status==="declined"?"Записка дозора · отклонена":"Записка дозора (необязательно)"}</summary>
     {scene.status==="available"?<>
       <p>{scene.text}</p>
       <div className="first217-responses">{scene.choices.map(c=><button type="button" key={c.id} data-voice-choice={c.id} disabled={sending} onClick={()=>void choose(c.id)}>{c.label}</button>)}</div>
     </>:scene.response?<p role="status">{scene.response}</p>:null}
+    {progress}
     {error&&<><p role="status">{error}</p><button type="button" disabled={sending} onClick={()=>void refresh()}>Сверить диалог</button></>}
   </details>;
   return <div className="voices072-points">
+    {progress}
     {entries.map(s=><button type="button" key={s.id} className="voices072-trigger" data-voice-scene={s.id} aria-haspopup="dialog"
       onClick={e=>{opener.current=e.currentTarget;setError("");open(s.id);}}>
       <img alt="" src={voiceArt+(s.status==="completed"?"quest-complete.webp":"quest-new.webp")} width="25" height="25"/> {s.title}
@@ -153,7 +171,8 @@ export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismi
     <h2 id={title}>{scene.title}</h2>
     <p id={description} aria-live="polite" data-emotion={scene.status==="completed"?scene.lines?.find(l=>l.speaker===scene.speaker)?.emotion:line?.emotion}>{scene.status==="completed"?scene.text:line?.text??scene.text}</p>
     {scene.response && typeof scene.response==="string" && <p className="voices072-answer" data-speaker={scene.speaker} role="status">{scene.response}</p>}
-    {quest?.status!=="locked" && quest?.summary && <details><summary><img alt="" width="28" height="28" src={voiceArt+(quest.status==="completed"?"quest-complete.webp":"quest-new.webp")}/><span>{quest.title}<small>{questLabel}</small></span></summary><p>{quest.summary}</p></details>}
+    {quest?.status==="completed"&&scene.status==="completed"&&["first_workbench","first_expedition"].includes(scene.id)&&<p className="voices230-progress" role="status">Обе приметы записаны · 2/2. Записка теперь в летописи.</p>}
+    {quest?.status!=="locked" && quest?.summary && <details><summary><img alt="" width="28" height="28" src={voiceArt+(quest.status==="completed"?"quest-complete.webp":"quest-new.webp")}/><span>{quest.title}<small>{questLabel}{quest.status==="in_progress"||quest.status==="completed"?" · "+(quest.clues?.length??0)+"/2":""}</small></span></summary><p>{quest.summary}</p></details>}
     {context}
     {error && <p className="voices072-error" role="status">{error}</p>}
    </div>

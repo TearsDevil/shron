@@ -49,3 +49,10 @@
 .decision163[data-full-text] .decision163-controls{justify-content:flex-end}
 .decision163[data-full-text] .decision163-read{flex-direction:row;max-width:none;padding-inline:8px}
 .decision163[data-full-text] .decision163-effects{flex-wrap:wrap;overflow:visible;touch-action:auto}
+
+/* Numbers alone are ambiguous when a player has not learned the item icons.
+   Keep the name alongside each result, with all effects reachable on narrow screens. */
+.decision163-mini-name{font:600 11px/1.15 system-ui,sans-serif;color:#f1dfbc;max-inline-size:110px;min-inline-size:0;overflow-wrap:anywhere;text-align:start}
+.decision163-effects:has(.decision163-mini-name){flex-wrap:wrap;overflow:visible;touch-action:auto}
+.decision163-effects li{max-inline-size:100%}
+.decision163-effects button{max-inline-size:100%}

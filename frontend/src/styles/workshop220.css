@@ -99,3 +99,15 @@
 .tma-shell .workbench-modal.inv080 .recipe220-detail .recipe220-ingredients>li .recipe220-quantity{
  white-space:normal;overflow-wrap:normal;min-width:0;max-width:100%;
 }
+
+/* QA034 · narrow mobile reading. The CTA stays in the recipe flow. Sources
+   must not inherit the old recipe tile's three-column frame or nowrap. */
+.tma-shell .workbench-modal .recipe220-detail .bench-submit{position:relative;inset:auto;z-index:auto;width:100%;max-width:100%;min-height:48px;box-sizing:border-box;margin-bottom:12px}
+.tma-shell .workbench-modal .recipe220-detail .bench-submit span{min-width:0;white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
+.tma-shell .workbench-modal .inv081-bench-scroll{scroll-padding-block:14px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.tma-shell .workbench-modal .recipe220-ingredients .material160-source summary,.tma-shell .workbench-modal .recipe230-repair-ingredients .material160-source summary{width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;padding-inline:7px;gap:4px}
+.tma-shell .workbench-modal .recipe230-repair-ingredients{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0;list-style:none}
+.tma-shell .workbench-modal .recipe230-repair-ingredients>li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;gap:6px;text-align:left;min-width:0;padding:6px;box-sizing:border-box}
+.tma-shell .workbench-modal .recipe230-repair-ingredients>li>.goods{display:flex;align-items:center;min-width:0;max-width:100%;gap:4px}
+.tma-shell .workbench-modal .recipe230-repair-ingredients .goods-label{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.tma-shell .workbench-modal .workshop230-comparison-context{margin:3px 0 7px;color:#e8d2ae;font:12px/1.33 system-ui,sans-serif}

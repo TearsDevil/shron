@@ -72,7 +72,9 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
  const profileEquipment=useGameStore(state=>visible&&profileId?
    (state.liveResidents??state.snapshot?.residents)?.find(p=>p.id===profileId)?.equipment:undefined);
  const veilId=useId().replace(/:/g,"")+"-known220";
- const map=useWorldCamera(visible),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
+ const firstKnown=firstRoute&&!readOnly?destinations.find(p=>p.discovered===true&&!p.locked&&p.id!=="shelter"&&p.point)?.point:undefined;
+ const firstPair=firstKnown?[{x:points[0].x*W,y:points[0].y*H},{x:firstKnown.x*W,y:firstKnown.y*H}] as const:undefined;
+ const map=useWorldCamera(visible,firstPair),viewRef=useRef(map.view),renderFrame=useRef(()=>{}),swipe=useRef<number>(),closeButton=useRef<HTMLButtonElement>(null);
  viewRef.current=map.view;
  const busyRef=useRef(busy),visibleRef=useRef(visible),rendererState=useRef(()=>{});
  useLayoutEffect(()=>{
@@ -204,6 +206,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
  useEffect(()=>{if(visible&&activeId&&!stops.some(s=>s.id===activeId))setSelection(undefined);},[visible,activeId,stops.map(s=>s.id).join(",")]);
  const located=stops.filter((p):p is MapDestination&{point:NonNullable<MapDestination["point"]>}=>!!p.point).map(p=>({...p,cx:map.view.x+p.point.x*W*map.view.scale,cy:map.view.y+p.point.y*H*map.view.scale}));
  const links=visibleMapLinks220(located,readOnly&&journey?observedLinks163(journey):undefined);
+
  const objects:Record<string,NonNullable<ReturnType<typeof landmarkBox>>>={};
  if(visible&&world102Enabled){
   const fixedArt=points.filter(p=>stops.some(s=>s.id===p.art)).map(p=>{
@@ -242,6 +245,7 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
   if(!visible)return;
   if(brief.current)brief.current.scrollTop=0;
   if(!activeId || map.view.width<=1)return;
+  if(firstRoute&&!readOnly&&located.length===2)return;
   const point=located.find(stop=>stop.id===activeId);
   if(point&&(point.cy<insets.top+32||point.cy>map.view.height*.52||point.cx<36||point.cx>map.view.width-36))
    map.center(point.point.x*W,point.point.y*H,Math.max(1.28,map.view.zoom),.43);
@@ -264,6 +268,17 @@ export default function LivingWorldMap({prepareGear,token,home,trails,mire,ridge
    {privateAssets&&<img className="world079__ground" src={baseUrl} alt="" draggable={false} width={W} height={H}
     fetchPriority="high" onLoad={markBaseReady} onError={()=>allowRenderer(true)}
     style={{opacity:baseReady?1:0,transform:`translate3d(${map.view.x}px,${map.view.y}px,0) scale(${map.view.scale})`}}/>}
+   {/* Fixed landmark art is a normal, immediately requested image. It is
+       no longer delayed behind Pixi initialization or decoded twice.
+       Only known stops may request their own landmark. */}
+   {visible&&privateAssets&&points.filter(p=>stops.some(s=>s.id===p.art)).map(p=>
+    <img key={p.art} className="world230-fixed-landmark" data-landmark230={p.art}
+     src={contentAsset147("/assets/world078-private/world_map_"+p.art+".webp")}
+     alt="" draggable={false} decoding="async" fetchPriority={firstRoute?"high":"low"}
+     style={{left:map.view.x+p.x*W*map.view.scale,top:map.view.y+p.y*H*map.view.scale,
+      width:p.w*map.view.scale,height:p.w*map.view.scale,transform:`translate(-50%, -${p.anchor*100}%)`}}
+     onError={e=>{e.currentTarget.hidden=true;}}/>
+   )}
    <div ref={mount} className="world079__canvas" aria-hidden="true"/>
    <svg className="world220__veil" aria-hidden="true" width={W} height={H} viewBox={`0 0 ${W} ${H}`}
     style={{transform:`translate3d(${map.view.x}px,${map.view.y}px,0) scale(${map.view.scale})`}}>

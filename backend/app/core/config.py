@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     enable_origin222: bool = False  # QA013: native new creation only
     enable_elite226: bool = False  # newly started road Lovchiy, no global difficulty changes
     enable_siege226: bool = False  # closed 226 watch; no legacy attendance-derived costs
+    enable_night230: bool = False  # new rewards/events admission; existing fairness/receipts always persist
     enable_stove222: bool = False  # 226A warm/cold sleep; existing sleep deadlines drain
     enable_wood226: bool = False  # 226B regional salvage and alternative fuel
     enable_wear222: bool = False  # 225C closed QA; newly started ordinary solo Mire only
@@ -77,6 +78,7 @@ class Settings(BaseSettings):
     enable_world_progression222: bool = False  # isolated birth-cohort experiment, not release
     enable_adventure164: bool = False
     enable_world_stories227: bool = False  # five additional local routes; saved stages always readable
+    enable_road_content232: bool = False  # closed admission of 231/232; accepted tales drain
     enable_fate201: bool = False  # opt-in mechanics; preserve true for compatible admission-only drain
     enable_fate201_new_tales: bool = True  # only effective with master true; closes fresh starts without disabling mechanics
     enable_fate209: bool = False  # separate private second-tale admission; active runs drain

@@ -500,9 +500,12 @@ class GameDataSnapshot(BaseModel):
             if entry.craft:
                 if set(entry.craft.cost) - materials.keys() - trophy_codes:
                     raise ValueError(f"{entry.id}: unknown material")
-                if entry.rarity != "UNCOMMON" and not set(entry.craft.cost) & trophy_codes:
-                    raise ValueError(f"{entry.id}: high-tier recipe requires rare personal trophy")
-                if sum(n for code, n in entry.craft.cost.items() if code in materials) < 3:
+                from app.domains.hut.night230 import BONUSES, MATERIALS
+                watch_variant = entry.id in BONUSES and entry.rarity == "RARE" and sum(
+                    n for code,n in entry.craft.cost.items() if code in MATERIALS) >= 3
+                if entry.rarity != "UNCOMMON" and not set(entry.craft.cost) & trophy_codes and not watch_variant:
+                    raise ValueError(f"{entry.id}: high-tier recipe requires rare personal trophy or approved watch materials")
+                if sum(n for code, n in entry.craft.cost.items() if code in materials and code not in MATERIALS) < 3:
                     raise ValueError(f"{entry.id}: needs ordinary components")
         if self.onboarding.steps.step_4_craft.target_recipe_code not in self.recipes_riddles.recipes:
             raise ValueError("Онбординг ссылается на несуществующий рецепт")

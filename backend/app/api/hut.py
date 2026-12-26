@@ -241,7 +241,10 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         raise HTTPException(409,"Вернитесь в общую избу")
     from app.domains.hut import siege226
     if siege226.enabled():
-        from app.domains.hut.service import synchronize_hut_phase
+        from app.domains.hut.service import synchronize_hut_phase,compute_msk_cycle,phase_may_advance
+        phase,day,_=compute_msk_cycle()
+        if not phase_may_advance(house,phase,day):
+            raise HTTPException(409,"Смена дозора обновляется. Попробуй позже.")
         synchronize_hut_phase(house)
     flags=dict(house.world_flags)
     if body.revision!=flags.get("community_rev",0):
@@ -333,11 +336,16 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
                 char.has_chill = False
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
-    elif body.code=="reinforce":
-        if house.door_hp>=house.door_max_hp or stock.get("dry_branch",0)<1:
-            raise HTTPException(409,"Для ремонта нужен сухой сук и повреждённая дверь")
-        stock["dry_branch"]-=1
-        gain = min(15, house.door_max_hp - house.door_hp)
+    elif body.code in {"reinforce","reinforce_watch_pin"}:
+        rare=body.code=="reinforce_watch_pin"
+        material="watch_black_pin" if rare else "dry_branch"
+        missing=house.door_max_hp-house.door_hp
+        if rare and (not siege226.enabled() or not await siege226.available_for_role(db,char) or missing<=15):
+            raise HTTPException(409,"Шпилька нужна только для существенного ремонта двери в избе")
+        if missing<=0 or stock.get(material,0)<1:
+            raise HTTPException(409,"Для ремонта нужен материал и повреждённая дверь")
+        stock[material]-=1
+        gain = min(30 if rare else 15, missing)
         house.door_hp += gain
         repairs = dict(flags.get("repairs053", {}))
         repairs[key] = repairs.get(key, 0) + gain
@@ -397,7 +405,7 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         flags["ledger053"] = [entry, *flags.get("ledger053", [])[:19]]
     if siege226.enabled():
         siege226.record_materials(flags, house.day_number, char, body.code, changes,
-                                  repair=gain if body.code=="reinforce" else 0)
+                                  repair=gain if body.code in {"reinforce","reinforce_watch_pin"} else 0)
     house.shared_storage=stock
     house.world_flags={**flags,"community_rev":body.revision+1,"community_note":note}
     await db.commit()

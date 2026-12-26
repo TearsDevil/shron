@@ -8,7 +8,7 @@ import "../styles/rescue224.css";
 
 export type RescuePage224={id:string;title?:string;text:string};
 export type RescueIntro224={pages:RescuePage224[]};
-type Props={intro:RescueIntro224;viewer?:string;busy?:boolean;onComplete:()=>void;replay?:boolean;error?:string;onRetry?:()=>void};
+type Props={intro:RescueIntro224;viewer?:string;busy?:boolean;onComplete:()=>void;prepareNext?:()=>void|(()=>void);replay?:boolean;error?:string;onRetry?:()=>void};
 type Visual={background:string;symbol?:string;ambient:string};
 type Beat=RescuePage224&{visual:Visual;canonical:string;effect?:string};
 export const PRIVATE_PROLOGUE225=import.meta.env.VITE_SHRON225_PRIVATE_ART==="1";
@@ -38,7 +38,7 @@ function initialPage(viewer:string|undefined,pages:Beat[]){
  if(!viewer)return 0;
  try{const stored=localStorage.getItem(storageKey(viewer));const index=pages.findIndex(p=>p.id===stored);return Math.max(0,index<0?pages.findIndex(p=>p.canonical===stored):index);}catch{return 0;}
 }
-export function RescuePrologue224({intro,viewer,busy=false,onComplete,replay=false,error,onRetry}:Props){
+export function RescuePrologue224({intro,viewer,busy=false,onComplete,prepareNext,replay=false,error,onRetry}:Props){
  const pages=beats(intro);
  const cinematic=pages.length===8;
  const [page,setPage]=useState(()=>initialPage(replay?undefined:viewer,pages));
@@ -51,6 +51,10 @@ export function RescuePrologue224({intro,viewer,busy=false,onComplete,replay=fal
  const elapsed=useRef(0);
  const last=page>=pages.length-1;
  const [completeBeat,setCompleteBeat]=useState(false);
+ // The last illustrated beat has enough reading time for a single exact
+ // rig download. It never starts work on all nine looks.
+ const prepareRef=useRef(prepareNext);prepareRef.current=prepareNext;
+ useEffect(()=>{if(foreground&&last&&!replay)return prepareRef.current?.();},[foreground,last,replay]);
  useEffect(()=>{
   if(!replay&&viewer&&current)try{localStorage.setItem(storageKey(viewer),current.id);}catch{}
  },[current?.id,viewer,replay]);

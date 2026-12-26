@@ -1,3 +1,4 @@
+import {cartArena230} from "./cartArena230.ts";
 import type {Hero179dTarget} from "./hero179dContact.ts";
 import type {Hero179dCue,Hero179dPose} from "./hero179dMotion.ts";
 import type {LivingCue} from "./living117";
@@ -18,7 +19,15 @@ export function stageStaticBox186(w:number,h:number,frame:StaticFrame){
 /** The opponent remains on its original Pixi coordinate plane. The shared
  * rig is grounded on the corresponding hero plane and solves contact once,
  * against the accepted enemy art, never the command or combat clock. */
-export function stageHeroLayout186(w:number,h:number,enemy:StageEnemy186,live:boolean,frame?:StaticFrame){
+export function stageHeroLayout186(w:number,h:number,enemy:StageEnemy186,live:boolean,frame?:StaticFrame,cart=false){
+ if(enemy==="shishiga"&&cart){
+  const a=cartArena230(w,h),{hero,foe,height,k,ox,oy}=a;
+  const x=live?ox+590*k:foe.x-height*.05,y=live?oy+438*k:foe.y-height*.65;
+  const bareX=live?ox+633*k:x;
+  const target:Hero179dTarget={x,y,maxAdvance:Math.max(0,x-hero.x-height*.05),
+   bare:{x:bareX,y:hero.y-height*.60,maxAdvance:Math.max(0,bareX-hero.x-height*.02)}};
+  return {left:hero.x,ground:hero.y,height,target};
+ }
  const k=Math.min(w/506,h/795,1.05),ox=w*.5-527*k,oy=h*(h>=660?.685:.625)-585*k;
  const height=Math.min(w*.44,h*.46,260*k),ground=h*(h>=660?.66:.59);
  let x:number,y:number;

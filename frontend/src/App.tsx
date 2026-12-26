@@ -1,5 +1,6 @@
 import {DuoHost157} from "./coop157/DuoHost157";
 import {CoopHost156} from "./coop156/CoopHost";
+import {ProgressNotices230} from "./fate201/Progress230";
 import { NightGate, LinkStatus } from "./ui/NightGate";
 import {GameNotice} from "./ui/GameUi096";
 import {readable} from "./ui/Artwork";
@@ -106,6 +107,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      {!scouting&&<ProgressNotices230/>}
       {toast && <GameNotice className="tactile-toast">{readable(toast)}</GameNotice>}
     </div>
   );

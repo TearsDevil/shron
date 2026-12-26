@@ -116,6 +116,8 @@ def _hearth_goal(raw, view):
         return goal("hero", "Начало пути", "Вспомнить своё прошлое", reason, "dialogue")
     if view.get("edge"):
         e=raw.get("edge") or {}
+        if view["edge"].get("exhausted") and not e.get("event") and not e.get("enemy"):
+            return goal("return","Заросшая опушка","Вернуться в избу","Доступные места осмотрены или сил на поиски уже нет. Вернись к огню.","trail",target="home",map_id="overgrown_edge")
         purpose=e.get("purpose224")
         if purpose in ("materials","outing"):
             if e.get("gathered224") and not e.get("event"):

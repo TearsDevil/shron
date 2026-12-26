@@ -9,7 +9,7 @@ from app.domains.world import mire063, ridge067
 KEY = "voices072"
 WITNESS_SCENE = "ridge_witness_note"
 SCENES = {
-    "meet_borislav": ("Записка дозора", "У огня можно передать весточку тем, кто пойдёт на дозор следом.",
+    "meet_borislav": ("Записка дозора", "Это добровольная записка для тех, кто пойдёт на дозор следом. Узнай две приметы у верстака и у порога. Ночной пост выбирают отдельно, в общине.",
                       "Если захочешь, запиши пару примет для следующего дозора."),
     "first_workbench": ("Первый верстак", "Видишь зарубки? Здесь мастерят снаряжение. Начни с сука и лыка, если нужен простой ударный инструмент.",
                         "Такая зарубка и есть первая примета для дозора."),
@@ -140,6 +140,7 @@ def view(state, available, *, applied=False, boss_nearby=False):
         return [opening, {"speaker": "Борислав", "emotion": emotions[index], "text": text}]
 
     return {"version": 1, "revision": state["revision"], "applied": applied,
+            "notes230": completed_notes217({KEY:state}),
             "scenes": [{"id": key, "title": title, "speaker": "Борислав",
                         "text": text if key in heard or available.get(key) else "",
                         "lines": scene_lines(key, index, text) if key in heard or available.get(key) else [],
@@ -150,7 +151,9 @@ def view(state, available, *, applied=False, boss_nearby=False):
                        if key != WITNESS_SCENE or key in heard or available.get(key)],
             "quest": {"status": note_status,
                       "title": "Записка дозора",
-                      "summary": "Обе приметы записаны." if done_note else "Записка не обязательна." if note_status=="declined" else "Выслушай приметы у верстака и у порога.",
+                      "summary": "Обе приметы записаны. Записка осталась в летописи." if done_note else
+                                 "Записка не обязательна. Ночной пост выбирают отдельно, в общине." if note_status=="declined" else
+                                 "Добровольное поручение: узнай приметы у верстака и у порога. Это не назначение на ночной пост.",
                       "clues": [key for key in ("first_workbench", "first_expedition") if open_note and key in heard]}}
 
 
@@ -160,7 +163,16 @@ def completed_notes217(raw):
     if not choice:
         return []
     response = "Хорошо. Это только для желающих." if choice == "decline_note" else SCENES["meet_borislav"][2]
-    return [{"id": "meet_borislav", "title": "Записка дозора", "choice": LABELS[choice], "response": response}]
+    notes = [{"id": "meet_borislav", "title": "Записка дозора", "choice": LABELS[choice], "response": response}]
+    if choice == "watch_note":
+        heard = saved(raw)["heard"]
+        for key in ("first_workbench","first_expedition"):
+            if key in heard:
+                title, _, prose = SCENES[key]
+                notes.append({"id":key,"title":title,"choice":LABELS[heard[key]],"response":prose})
+        if len(notes)==3:
+            notes[0]["response"] += " Обе приметы записаны."
+    return notes
 
 
 # Vetted excerpts from CH2_FIELD_DIALOGUES: presentational only, no source effects.

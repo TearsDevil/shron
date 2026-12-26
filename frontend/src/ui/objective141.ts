@@ -60,6 +60,7 @@ export function objective141(s:Facts|undefined):Objective141|undefined{
   if(e.enemy)return {id:"trail-enemy",where,action:"Решить, как пройти встречу",why:"Выбрать доступное действие или отступить.",kind:"trail",target:"strike"};
   if(e.event)return {id:"trail-event",where,action:"Разобраться с находкой",why:"Оглядеться и выбрать следующий шаг.",kind:"trail"};
   if(returning)return {id:"return",where,action:"Вернуться в избу",why:"Завершить путь и отнести находки.",kind:"trail",target:"home"};
+  if(!s.done&&s.campaign171?.goal?.target==="home")return s.campaign171.goal;
   return {id:"travelling",where,action:"Продолжить путь",why:s.done?"Выбрать следующий шаг.":s.firstEvening224&&s.stage!==3?"Собрать припасы и вернуться к очагу.":s.firstEvening224?"Найти ключ и собрать сук с лыком.":"Отыскать ключ старосты.",kind:"trail",target:e.road?"path":undefined};
  }
  if(!s.done){

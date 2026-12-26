@@ -2,7 +2,7 @@ import {FelixRoad214} from "../felix214/Felix214";
 import {requestMemory196} from "./memoryIntent196";
 import {useGameStore} from "../store/useGameStore";
 import type {Trait169} from "../types/game";
-import {TraitCard169,RareReveal169} from "./Trait169";
+import {TraitCard169} from "./Trait169";
 import {contentAsset147} from "../art/contentAssets147";
 import {DecisionEffectIcon,DecisionResult163,type DecisionDelta163,type DecisionResult163Data} from "./DecisionResult163";
 import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
@@ -61,7 +61,6 @@ import {ArtTrailIcon as TravelIcon,travelVerb,type TrailIconName as Icon} from "
 const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
 const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
 type Mode="road"|"event"|"enemy"|"return";
-type FoundItem={code:string;name:string;qty:number;rarity?:string;trait169?:Trait169};
 // Art is an already published local path; never load arbitrary URLs from a story.
 const adventureArt164=(art?:string)=>art&&/^\/assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$/.test(art)?contentAsset147(art):undefined;
 export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,conditions,goal,campaign,onCampaign,onGoal,onRecords,viewerId,onValleyMap,onJourneyMap}:{
@@ -100,35 +99,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  useEffect(()=>{closeObject225()},[revision]);
 
  useLayoutEffect(()=>{if(adventureDeck.current)adventureDeck.current.scrollTop=0;},[adventure?.stage,sceneKey]);
- const [result,setResult]=useState<{revision:number;sceneKey:string;changes:DecisionDelta163[];found:FoundItem[]}>();
- const currentResult=result?.revision===revision&&result.sceneKey===sceneKey?result:undefined;
- const changes=e.decisionResult163?[]:currentResult?.changes??[], found=e.decisionResult163?[]:currentResult?.found??[];
- const previous=useRef<{e:JourneyEdge;revision:number}>();
- useEffect(()=>{
-   const old=previous.current;
-   previous.current={e,revision};
-   if(!old||revision===old.revision)return;
-   if(revision!==old.revision+1){setResult(undefined);return;}
-   const deltas:DecisionDelta163[]=[];
-   if(e.hp!==old.e.hp)deltas.push({kind:"hp",name:"Здоровье",before:old.e.hp,after:e.hp,delta:e.hp-old.e.hp});
-   if(e.energy!==old.e.energy)deltas.push({kind:"stamina",name:"Силы",before:old.e.energy,after:e.energy,delta:e.energy-old.e.energy});
-   // Match gear only when identity is unambiguous in both snapshots.
-   for(const g of e.gear??[]){
-     const match=(old.e.gear??[]).filter(p=>p.name===g.name&&p.maximum===g.maximum);
-     if(match.length===1&&e.gear?.filter(p=>p.name===g.name).length===1&&match[0].now>g.now)
-       deltas.push({kind:"gear",name:g.name,before:match[0].now,after:g.now,delta:g.now-match[0].now});
-   }
-   const gained:FoundItem[]=[];
-   for(const [code,item] of Object.entries(e.bag)){
-     const delta=item.qty-(old.e.bag[code]?.qty??0);
-     if(delta>0)gained.push({...item,code,qty:delta});
-   }
-   for(const [code,item] of Object.entries(old.e.bag)){
-     const after=e.bag[code]?.qty??0;
-     if(after<item.qty)deltas.push({kind:"bag",code,name:item.name,before:item.qty,after,delta:after-item.qty});
-   }
-   setResult({revision,sceneKey,changes:deltas,found:gained});
- },[e,revision,sceneKey]);
+ // DecisionResult163 contains the server's exact accepted-command deltas.
+ // Adjacent snapshots can differ due to other reads/recovery and are never
+ // a substitute for a receipt. Older saves retain their factual bag/HUD only.
  useEffect(()=>{
    const node=sheet.current;
    if(drawer&&node&&!node.open)node.showModal();
@@ -217,21 +190,23 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
      </>}/>}
    </div>
    <div className="travel094-deck" ref={adventureDeck} tabIndex={mode==="event"?0:undefined} role={mode==="event"?"region":undefined} aria-label={mode==="event"?"Решения и последствия":undefined}>
+     {/* Authored narrative transitions are shown in the order they happened:
+         the committed result, then the newly reached scene and its choices.
+         The same receipt component is used once; no independent UI reward. */}
+     {adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
      {mode==="event"&&e.event&&<section className="travel207-story" data-story220-inline aria-label="Текущая сцена"><JourneyReading153 key={sceneKey} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined}/></section>}
-     {e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
+     {!adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
      {e.trait169_notice&&!e.decisionResult163?.text.includes(e.trait169_notice)&&(e.decisionResult163||!e.notice?.includes(e.trait169_notice))&&<p className="trait169-proc" role="status">{e.trait169_notice}</p>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
        region={e.mire?"mire":"edge"} note={!e.decisionResult163&&e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}
-     {found.length>0&&!terminalFight?.loot?.length&&<div className="travel094-found" role="status" aria-label="Находки на тропе">{found.map(item=><span key={item.code}><Goods code={item.code} name={item.name} rarity={item.rarity}/> <b>+{item.qty}</b><RareReveal169 rarity={item.rarity}/><TraitCard169 trait={item.trait169}/></span>)}</div>}
-     {(hazards.length>0||(!e.decisionResult163&&!terminalFight&&e.notice)||changes.length>0||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
+     {(hazards.length>0||(!e.decisionResult163&&!terminalFight&&e.notice)||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
        {mode==="return"&&<h3 data-journey220-complete>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":e.exhausted?"Мест больше нет":"Маршрут пройден"}</h3>}
        {e.exhausted&&mode==="return"&&<p>{e.visited.length>=5?"Все доступные места осмотрены.":"Новых следов сейчас не найти."} Пора отнести находки в избу.</p>}
        {mode==="return"&&e.complete&&e.road&&!e.mire&&<p>Вернись в избу, чтобы завершить разведку.</p>}
        {!e.decisionResult163&&e.notice&&!terminalFight&&<JourneyReading153 key={revision+"-"+sceneKey} result title="Итог события" text={readable(e.notice)}/>}
        {noPath&&<p>Дальше нет доступного пути. Можно вернуться в избу с находками.</p>}
        {!!hazards.length&&<ul className="travel094-hazards" aria-label="Действующие состояния">{hazards.map(h=><li key={h.name}><DecisionEffectIcon kind={h.kind} name={h.name}/><span>{h.name}{h.value!==undefined&&" "+h.value}</span></li>)}</ul>}
-       {!!changes.length&&<ul className="travel094-hazards" aria-label="Последствия предыдущего действия">{changes.map((row,i)=><li key={i}><DecisionEffectIcon {...row}/><span>{readable(row.name)} {row.delta>0?"+":"−"}{Math.abs(row.delta)}{row.kind==="gear"&&" ("+row.before+" → "+row.after+")"}</span></li>)}</ul>}
        {quip&&<small className="shron129-aside">«{quip}»</small>}
      </div>}
      <div className="travel095-dock">

@@ -55,3 +55,10 @@
  position:relative;padding-top:calc(10px + var(--open-safe));
 }
 .chron097-book[data-full-bestiary=true] .b085-opening .wax-close{top:calc(4px + var(--open-safe))}
+/* Direct disclosure rows own the full page width. The 18px grid belongs
+   only to icon/text/action composites, never a <details> summary. */
+details.chron097-latest-fate{display:block;min-width:0}
+details.chron097-latest-fate>summary{display:list-item;min-height:36px;padding:9px 0;cursor:pointer;font-weight:700;color:#513520}
+[data-voices-read217]>div{padding:4px 0 8px;border-top:1px solid #ab80544d}
+[data-voices-read217] h4{margin:3px 0 4px}
+[data-voices-read217] p{margin:4px 0;line-height:1.45}

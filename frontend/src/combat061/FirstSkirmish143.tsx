@@ -1,7 +1,9 @@
-import {useId} from "react";
+import {cartArena230} from "./cartArena230";
+import {useId,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
 import {useForeground136} from "../lifecycle/foreground136";
 import type {InventoryItem} from "../types/game";
 import type {JourneyEdge} from "../ui/Journey094";
+import {DecisionResult163} from "../ui/DecisionResult163";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
 import {Battle098,battlePulse,type BattleAction098} from "./Battle098";
 import {Stage} from "./Stage";
@@ -23,6 +25,16 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
  busy:boolean;guidance:boolean;maxHP:number;maxEnergy:number;send:(id:string)=>void;onTrail:()=>void;
 }){
  const foreground=useForeground136(),light=useLightCombat138(),clip=useId();
+ const stageRef=useRef<HTMLDivElement>(null),[arenaSize,setArenaSize]=useState({width:0,height:0});
+ useLayoutEffect(()=>{
+  const el=stageRef.current;if(!el)return;
+  const resize=()=>{const width=el.clientWidth,height=el.clientHeight;setArenaSize(s=>s.width===width&&s.height===height?s:{width,height});};
+  resize();const observer=new ResizeObserver(resize);observer.observe(el);return()=>observer.disconnect();
+ },[]);
+ const plane=cartArena230(arenaSize.width,arenaSize.height);
+ const arenaStyle={backgroundImage:`url(${arena})`,"--cart-hero-x":`${plane.hero.x}px`,"--cart-hero-y":`${plane.hero.y}px`,
+ "--cart-hero-h":`${plane.height}px`,"--cart-foe-x":`${plane.foe.x}px`,"--cart-foe-y":`${plane.foe.y}px`,"--cart-foe-h":`${plane.foeHeight}px`} as CSSProperties;
+
  const won=edge.shishigaOutcome143==="victory",outcome=edge.shishigaOutcome143;
  const active=edge.enemy>0&&!outcome;
  const weapon=inventory.find(i=>i.equipped_slot==="MAIN_HAND");
@@ -46,7 +58,7 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
  const foeMode=outcome&&!exchange?"gone":won?"vanish":outcome?"leave":exchange?retaliation?"counter":"hit":"appear";
  const fallbackPreset=/^preset_[mf]_[a-z]+_\d+$/.test(preset)?preset:(model==="male"?"preset_m_hunter_0":"preset_f_herbalist_0");
  return <div className="first143" data-first-fight143={outcome??"active"} data-first143-fg={foreground} data-first143-light={light||undefined}>
-  <Battle098 backdrop={<div className="first143-stage" data-retreat-beat143={exchange?.kind==="retreat"||undefined} style={{backgroundImage:`url(${arena})`}}>
+  <Battle098 backdrop={<div className="first143-stage" ref={stageRef} data-cart-plane230={arenaSize.width>0||undefined} data-retreat-beat143={exchange?.kind==="retreat"||undefined} style={arenaStyle}>
    <Stage fullScene shishigaDuel={active||!!exchange} shishigaOutcome={outcome} hero={identity} heroKit={heroKit} heroPose="idle" revision={exchange?.revision??0}
      active={active||!!outcome} pose="idle" result={won?"victory":undefined}
      livingLook={look} livingCue={latest} heroDamaged={retaliation} reactionId={retaliation?latest?.key:undefined}/>
@@ -64,13 +76,14 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
   phase={active?"Первое столкновение":"Исход боя"}
   player={{hp:edge.hp,maxHp:maxHP,stamina:edge.energy,maxStamina:maxEnergy}}
   actions={actions} locked={busy} working={busy}
-  details={outcome&&<p>{edge.notice}</p>}
+  details={edge.decisionResult163?<DecisionResult163 result={edge.decisionResult163}/>:outcome&&<p>{edge.notice}</p>}
   pulses={active?pulses:undefined}
-  feedback={outcome?undefined:tutorial}
+  feedback={outcome?undefined:edge.decisionResult163?.text??tutorial}
   drawer={outcome&&<div className="first143-result" data-result143={outcome} role="status">
    <BattleReceipt153 receipt={{kind:won?"victory":outcome==="escape"?"defeat":"retreat",enemyId:"shishiga",
-    loot:won&&edge.key?[{code:"starosta_key",name:"Ключ старосты",quantity:1}]:undefined}}
-    compact note={edge.notice} objective={won?"Вернуться в схрон с ключом старосты.":"Вернуться в избу или продолжить поиск на тропе."}/>
+    loot:won&&edge.key&&!edge.decisionResult163?[{code:"starosta_key",name:"Ключ старосты",quantity:1}]:undefined}}
+    compact note={edge.decisionResult163?undefined:edge.notice} objective={won?"Вернуться в схрон с ключом старосты.":"Вернуться в избу или продолжить поиск на тропе."}/>
+   {edge.decisionResult163&&<DecisionResult163 result={edge.decisionResult163}/>}
   </div>}
   onAction={id=>{if(id==="trail"){onTrail();return;}send(id==="attack"?"strike":id);}}/>
  </div>;

@@ -422,6 +422,16 @@ async def test_native_new_224_hero_to_mire_without_grants(test_client, monkeypat
     assert item_id
     st=await getstate(client,h)
     assert not st["initialRoute224"] and st["roads"]["completed"]==2
+    # This separate recovery stress is run at real weather/time. Depending
+    # on earlier road fatigue the hero may have fewer than the 3 travel + 7
+    # action stamina needed for the actual cart. Use the legitimate free nap,
+    # not a test stamina grant, and wait only for the real bed movement.
+    if st["selfVitals"]["stamina"] < 16:
+        import asyncio, math
+        await step("bed_open")
+        path=st.get("route") or []
+        await asyncio.sleep(sum(math.dist(a,b) for a,b in zip(path,path[1:]))*.0035+.15)
+        await step("bed_nap")
     await step("depart:overgrown_edge")
     await step("explore")
     assert st["edge"]["event"]["id"]=="PROP_042_EVT_OE_04"

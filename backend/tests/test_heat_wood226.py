@@ -224,6 +224,11 @@ async def test_native_incidental_stop_after_two_events_once(test_client,enabled,
     s=r1.json();assert r1.json()["revision"]==r2.json()["revision"]
     assert s["edge"]["solved"]==2 and s["edge"]["bag"]["dry_branch"]["qty"]==bag+2
     assert s["selfVitals"]["stamina"]==energy-6 and "woodGather226" not in s["edge"]
+    result=s["edge"]["decisionResult163"]
+    assert r2.json()["edge"]["decisionResult163"]==result
+    assert {(r["kind"],r.get("code"),r["delta"]) for r in result["changes"]}=={
+        ("bag","dry_branch",2),("stamina",None,-6)}
+    assert "Сухой сук +2" not in result["text"]  # measured exactly once in effects
     await perform(wood226.GATHER,409)
     await perform("home")
     assert (await items_by_code(sessions,uid))["dry_branch"]==before["dry_branch"]+bag+2

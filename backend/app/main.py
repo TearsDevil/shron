@@ -115,7 +115,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.0",
+    version="0.9.1",
     lifespan=lifespan,
 )
 
@@ -299,8 +299,10 @@ async def health_check() -> dict[str, str | bool | int]:
         "stove222": settings.enable_stove222,
         "wood226": settings.enable_wood226,
         "siege226": settings.enable_siege226,
+        "night230": settings.enable_siege226 and settings.enable_night230,
         "elite226": settings.enable_elite226,
         "worldStories227": adventure164.enabled() and settings.enable_world_stories227,
+        "roadContent232": adventure164.enabled() and settings.enable_road_content232,
         "commit": os.getenv("RENDER_GIT_COMMIT", ""),
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,

@@ -6,7 +6,8 @@ import {SanctumPanel194,type SanctumState194,type SanctumPanelMode194} from "./S
 import {HerbalistPanel176,type HerbalistState176,type FloorPanel176,type FloorStationId176} from "./Herbalist176";
 import {SmelteryPanel174,type SmelteryState174,type FloorPanel174,type FloorStationId174} from "./Smeltery174";
 import {ButcheryPanel172,type ButcheryState172,type FloorPanel172,type FloorStationId172} from "./Butchery172";
-import {markedReturn163,markReturn163} from "./DecisionResult163";
+import {markedReturn163,markReturn163,DecisionResult163} from "./DecisionResult163";
+import {EnergyIcon220} from "./Art220";
 import {HomeAdvice161,dismissAdvice161,openCurrentHomeAdvice161,readyAdviceAtHome161,rememberAdvice161,useBattleAdvice161} from "./BattleAdvice161";
 import {homeAdvice161} from "./battleAdviceModel161";
 import {isCoopOpen157,useCoop157} from "../coop157/session";
@@ -37,13 +38,13 @@ import {GameButton} from "./GameUi096";
 import {publishChronicle097,requestRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import {openWatch093,openEquipment093,openNeeds170} from "./modalIntent128";
 import {readHunt,type HuntRegion,type HuntSnapshot} from "../hunt087/api";
-import {RecentJourneyStage148,JourneyStage,edgeLand} from "./Travel081";
+import {RecentJourneyStage148,JourneyStage,edgeLand,warmFirstTrail230} from "./Travel081";
 import {roomArt217Enabled} from "../game/sceneArt217";
 import {warmBag148} from "./loadBag148";
 import {Journey094,type JourneyEdge as Edge} from "./Journey094";
 import {validAdventureArt165} from "./AdventureArt165";
 import {JourneyReading153} from "./JourneyReading153";
-import {HeroCreation,clearHeroDraft224,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
+import {HeroCreation,warmCreation230,clearHeroDraft224,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {RescuePrologue224,HearthBeat225,PRIVATE_PROLOGUE225,type HearthKind225,type RescueIntro224} from "./RescuePrologue224";
 import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
 import {borislavArt219,BorislavPortrait219} from "./BorislavPortrait219";
@@ -71,6 +72,7 @@ import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
 import "../styles/hearth.css";
 import "../fate201/nav201.css";
+import {FreePoints230} from "../fate201/Progress230";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
 
@@ -463,6 +465,10 @@ export function MobileShell030() {
     if(bus)bus.onmessage=()=>void sync();
     window.addEventListener("online",wake);
     const changed=()=>{bus?.postMessage("sync");wake()};
+    // Optional dialogue writes have their own revision, not chapter steps.
+    // Cancel a pre-receipt read and reconcile the chronicle once after commit.
+    const voiceChanged=()=>{syncRead.current?.abort();syncRead.current=undefined;changed();};
+    window.addEventListener("shron:voices230-changed",voiceChanged);
     window.addEventListener("workshop-sync",changed);
     window.addEventListener("shron:duo157-finish",changed);
     window.addEventListener("shron:floor172:unlock",wake);
@@ -471,6 +477,7 @@ export function MobileShell030() {
     window.addEventListener("shron:floor194:changed",wake);
     return ()=>{
       seq.current++;syncRead.current?.abort();syncRead.current=undefined;sideRead.current?.abort();motion.current?.cancel();bus?.close();
+      window.removeEventListener("shron:voices230-changed",voiceChanged);
       window.removeEventListener("workshop-sync",changed);
       window.removeEventListener("shron:duo157-finish",changed);
       window.removeEventListener("shron:floor172:unlock",wake);
@@ -975,6 +982,12 @@ export function MobileShell030() {
   }
   const canWarmMap=!!state?.done&&state.room==="izba"&&!state.edge&&!openRidge&&!openMire&&!openGrave173&&!openMemory175&&!openStarosta177&&!openShrine178&&!openLeshy179&&!worldMapOpen&&!activeHunt;
   useEffect(()=>foreground&&canWarmMap?scheduleMapWarm():undefined,[foreground,canWarmMap]);
+  const firstTrailSoon230=!!state&&!state.done&&!state.edge&&state.stage===3;
+  useEffect(()=>{
+    const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+    if(!foreground||!firstTrailSoon230||connection?.saveData||/2g/.test(connection?.effectiveType??""))return;
+    return warmFirstTrail230();
+  },[foreground,firstTrailSoon230]);
   useEffect(()=>{
     if(mireScreen==="returned"&&!state?.mireStory?.mustResume)showMireScreen(undefined);
   },[mireScreen,state?.mireStory?.mustResume]);
@@ -1244,7 +1257,7 @@ export function MobileShell030() {
         ridge={{open:!!state?.ridgeStory?.canOpen,reopen:state?.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
     </Suspense>}{screen}</>;
   if(openingIntro224&&state?.intro224)return withMap(<RescuePrologue224 key={player.id} viewer={player.id} intro={state.intro224}
-    busy={busy} error={error} onRetry={()=>void sync()} onComplete={()=>void command("intro224_seen")}/>);
+    busy={busy} error={error} prepareNext={()=>warmCreation230(player.id,state.presets??[])} onRetry={()=>void sync()} onComplete={()=>void command("intro224_seen")}/>);
   if(state?.presets?.length)return withMap(<HeroCreation viewer={state.intro224?player.id:undefined} key={player.id} presets={state.presets} origins={state.origins??[]}
     intro={state.intro} initialName={player.name} busy={busy} error={error} retry={()=>void sync()}
     confirm={(id,draft)=>void command(id,undefined,draft)}/>);
@@ -1329,9 +1342,8 @@ export function MobileShell030() {
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
     {!(state?.edge&&state.done)&&<header className="hud218-header">
       <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
-      <div><small>{state?.done?(player.fate201_enabled===true?<button type="button" className="fate201-open-hero" aria-label="Персонаж" onClick={()=>store().setActiveModal("CHARACTER201")}>Герой: {player.name}</button>:player.name):"ПОСЛЕДНИЙ ОЧАГ"}
-        {state?.done&&state.room==="izba"&&!state.edge&&player.fate215_discovery&&
-         (Boolean(player.fate215_known)||player.fate201_tale_saved)&&
+      <div><small>{state?.done?(player.fate201_enabled===true?<button type="button" className="fate201-open-hero" aria-label="Персонаж" aria-description={player.fate230_progress?.unspent?("Очки развития: "+player.fate230_progress.unspent):undefined} onClick={()=>store().setActiveModal("CHARACTER201")}><span className="hero230-name">Герой: {player.name}</span><FreePoints230 progress={player.fate230_progress}/></button>:player.name):"ПОСЛЕДНИЙ ОЧАГ"}
+        {state?.done&&state.room==="izba"&&!state.edge&&player.fate215_discovery&&(player.fate201_enabled||player.fate201_tale_saved)&&
          <button type="button" className="fate215-hearth-entry" data-fate215-open
           onClick={()=>store().setActiveModal("TALE201")} aria-label={player.fate201_tale_active?"Продолжить предание":"Встреченные предания"}>
           {player.fate201_tale_active?"Продолжить предание":"Предания"+(player.fate215_known?" · "+player.fate215_known:"")}
@@ -1389,7 +1401,7 @@ export function MobileShell030() {
       portraitSrc={art+"portraits/"+resident124Art[resident.id].portrait+".png"}
       sending={busy} error={error} choose={id=>void command(id)} refresh={()=>void sync()}
       onDismiss={()=>{showResidentTalk(undefined);fail("");}} opener={residentOpener}
-      context={<>{resident.id==="elder"&&<VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state?.revision}/>}<p className="resident124-task"><b>{resident.relation}</b>{resident.task&&<> · {resident.task}</>}</p>
+      context={<>{resident.id==="elder"&&<VoicePoint token={token} ids={["meet_borislav","first_workbench","first_expedition","gatekeeper_return"]} version={state?.revision}/>}<p className="resident124-task"><b>{resident.relation}</b>{resident.task&&<> · {resident.task}</>}</p>
         {residentQuip&&resident.scene.status==="completed"&&<p className="shron129-aside">«{residentQuip}»</p>}
         {resident.practice132?.map(topic=><details key={topic.id} data-resident-practice-132={topic.id}>
           <summary><img src={"/assets/043/"+topic.id+".webp"} alt="" width={28} height={28} decoding="async" loading="lazy"/><span>{topic.topic}<small>{topic.name}</small></span></summary>
@@ -1397,7 +1409,7 @@ export function MobileShell030() {
         </details>)}</>}
       secondary={resident.id==="elder"&&state?.mire?{label:"Поговорить о старой гати",action:()=>{showResidentTalk(undefined);fail("");showMireTalk(true);}}:undefined}/>}
     {mireTalk && state?.mire && !returned && panel==="NONE" && <MireConversation
-      mire={state.mire} current={state.chronicleBook?.chapter145?.current} voices={<><VoicePoint token={token} ids={["meet_borislav","gatekeeper_return"]} version={state.revision}/>
+      mire={state.mire} current={state.chronicleBook?.chapter145?.current} voices={<><VoicePoint token={token} ids={["meet_borislav","first_workbench","first_expedition","gatekeeper_return"]} version={state.revision}/>
       {state.residents124?.some(r=>r.id==="elder")&&<button type="button" disabled={busy}
         onClick={()=>{showMireTalk(false);openResident("elder",false);}}>Личный разговор</button>}</>} busy={busy} send={command} close={()=>showMireTalk(false)}
       pack={()=>{showMireTalk(false);openWorldMap(world093Routes["Гнилая топь"]?.id)}}
@@ -1514,6 +1526,7 @@ function TravelNotes({roads,tracks,locked,send}:{roads:Roads;tracks?:string[];lo
 }
 function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;busy:boolean;guidance?:boolean}){
  const art=mireEncounterArt(e.event?.id);
+ const haulCount=Object.values(e.bag).reduce((n,row)=>n+row.qty,0)+Number(!!e.key);
  const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
  function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable="",scenario=false){
@@ -1543,7 +1556,7 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
      {gearFold}
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
-   {e.notice && <div className="road-notice" role="status">
+   {e.decisionResult163?<div className="edge-result230" role="status" aria-label="Последнее завершённое действие"><DecisionResult163 result={e.decisionResult163}/></div>:e.notice && <div className="road-notice" role="status">
     {e.visited.length>0&&!e.event&&!e.enemy&&<small className="road218-result-label">Последнее действие</small>}
     <JourneyReading153 key={e.notice} result title="Итог события" text={e.notice}/>
    </div>}
@@ -1558,13 +1571,16 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
          e.paths.map(p=>btn(p.id,"Идти · "+p.name,e.step)):<p>Дальше прохода нет. Возвращайся с добычей.</p>}
        {e.camp && !e.complete && btn("camp","Привал · сухой сук",0,"",{dry_branch:1})}
      </> : e.area ? <>{e.exhausted?<p>Мест больше нет. Пора вернуться в избу с находками.</p>:btn("explore","Идти по следу",3)}</>
+     : e.exhausted?<p className="edge-complete230" data-journey220-complete>{e.visited.length>=places.length?"Все места осмотрены.":"Сил на дальнейший путь не осталось."} Возвращайся с находками в избу.</p>
      : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
-       {labels[i]} {e.visited.includes(p)?"✓":e.energy<3?"· мало сил":"· 3"}</button>)}</div>}
+       <span className="forest-choice-label230">{labels[i]}</span><span className="forest-choice-cost230">{e.visited.includes(p)?"✓":e.energy<3?"Мало сил":<><EnergyIcon220 size={15}/>&nbsp;3</>}</span></button>)}</div>}
    {e.mire && <div className="mire-gear">{gearFold}</div>}
    {!e.mire && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
-   {(!!Object.keys(e.bag).length||e.key)&&<strong>Находки в дороге</strong>}
-   <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
-    {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
+   {haulCount>0&&<details className="edge-haul230" key={e.decisionResult163?.id??`haul:${e.visited.length}`}>
+     <summary aria-label={`Все находки в дороге: ${haulCount}${e.key?", ключ при тебе":""}`}><TravelIcon name="bag"/><span>Находки в дороге{e.key&&<small> · ключ</small>}</span><b>{haulCount}</b><i aria-hidden="true"/></summary>
+     <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
+       {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
+   </details>}
    {btn(e.mire?"mire:return":"home","Вернуться в избу")}
  </section>
 }

@@ -129,11 +129,18 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number,ela
   });
   const travel=node.animate(frames,{duration,fill:"forwards"});
   if(elapsed>0)travel.currentTime=elapsed;
-  const segments=path.slice(1).map(([x,y],i)=>{
-    const dx=Math.abs(x-path[i][0]);
-    return {offset:frames[i+1].offset,horizontal:dx/(Math.hypot(dx,y-path[i][1])||1)};
+  // Project once per route. The compositor owns the path clock and facing.
+  const room=node.closest<HTMLElement>(".hearth-scene");
+  const sx=(room?.clientWidth||540)/540,sy=(room?.clientHeight||960)/960;
+  let projectedLength=0;
+  const segments=projected.slice(1).map(([x,y],i)=>{
+    const dx=Math.abs(x-projected[i][0])*sx,dy=(y-projected[i][1])*sy;
+    const perspective=Math.max(.84,Math.min(1.12,.84+((y+projected[i][1])/2-600)/940));
+    const length=Math.hypot(dx,dy)/perspective,start=projectedLength;
+    projectedLength+=length;
+    return {from:frames[i].offset,offset:frames[i+1].offset,start,length,horizontal:dx/(Math.hypot(dx,dy)||1),facing:turns[i].transform.endsWith("(-1)")?-1:1};
   });
-  routes.set(node,{travel,length:total,duration,segments});
+  routes.set(node,{travel,length:total,duration,segments,projectedLength});
   wakeStride();
   const release=()=>{if(routes.get(node)?.travel===travel)routes.delete(node)};
   travel.addEventListener("cancel",release,{once:true});
@@ -360,7 +367,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         {/* The new backdrop already depicts the stove and the door. Their
             existing commands attach to the actual visible features. */}
         {cabin217("door",486,512,108,276)}
-        {cabin217("stove",95,530,190,325)}
+        {cabin217("stove",95,530,190,160)}
         {cabin217("chest",341,615,108,104,chestOpen?"/assets/056/open.png":art217("props","chest"),chestOpen?"/assets/056/open.png":"/assets/071/e2-chest-closed.webp",613)}
         {cabin217("hatch_stand",290,798,152,99,descending&&walking?"/assets/0511/descent.webp":art217("props","hatch"),"/assets/0511/closed.webp",1)}
         {still217("woodpile",57,650,70,58,art217("props","firewood"),"/assets/0511/woodpile.webp",652)}

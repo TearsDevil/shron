@@ -129,7 +129,7 @@ async def test_admission_only_drain_preserves_mechanics_captive_and_oath(monkeyp
             assert held["active"] and held["canStart"]
             v=await call(c,h_ferry,"/v201/tale?story="+fate201.FERRY)
             v,_=await command(c,h_ferry,v,"start",story=fate201.FERRY)
-            route=json.loads((Path(__file__).resolve().parents[2]/"docs/SHRON_209_A_DIRECTED_ROUTES.json").read_text())["routes"]["END_209_22"]["route"]
+            route=json.loads((Path(__file__).resolve().parent/"fixtures/route209-oath.json").read_text())
             for row in route:
                 v,_=await choose(c,h_ferry,v,row["choice"])
             assert v["ending"]["id"]=="END_209_22" and any(r["code"]=="dead_grip" for r in v["curses"])

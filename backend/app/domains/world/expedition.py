@@ -667,7 +667,7 @@ async def advance(db,char,raw,edge,action,*,items=None):
         found=core.add_material(edge,"dry_branch",2)
         edge["notice"]="По дороге удалось собрать сухие обломки, пригодные для ремонта. "+found+"."
         from app.domains.world.decision_receipt163 import PROSE
-        edge[PROSE]=edge["notice"]
+        edge[PROSE]="По дороге удалось собрать сухие обломки, пригодные для ремонта."
     elif action.startswith(secrets131.OPEN):
         offered = secrets131.offer(char, raw, edge, region, weather130.conditions())
         core.check(offered is not None and secrets131.opening(offered[0]) == action, "На этом месте больше нет следа")

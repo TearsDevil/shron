@@ -1,4 +1,4 @@
-import {elderWalkBones227,type ElderWalk227} from "./elderWalk227";
+import {roadBones232,pace232,routeWalk232,type RoadWalk232} from "./roadGait232";
 import {routes} from "../game/Stride";
 import {supportOar209,oarFallAngle209} from "./relic209Grip";
 import {useEffect,useRef,useState,useMemo,type ReactNode} from "react";
@@ -24,6 +24,11 @@ type ImagePage={image:CanvasImageSource;width:number;height:number;dispose:()=>v
 type RigPage={rig:Rig179d;page:ImagePage;contactMeasured?:boolean};
 function ensureContacts(pack:RigPage){if(!pack.contactMeasured){pack.contactMeasured=true;try{measureContact179d(pack.rig,pack.page.image);}catch{/* Existing sole fallback. */}}}
 const root="/assets/hero179d/";
+function measure230(name:string,start:number){
+ // Instrument only the latest sample; Safari timing support is optional and
+ // diagnostics must never prevent a validated body from being displayed.
+ try{performance.clearMeasures(name);performance.measure(name,{start,end:performance.now()});}catch{/* timing unavailable */}
+}
 async function decode(blob:Blob):Promise<ImagePage>{
  try{const b=await createImageBitmap(blob);return {image:b,width:b.width,height:b.height,dispose:()=>b.close()};}
  catch{const image=new Image(),url=URL.createObjectURL(blob);
@@ -41,16 +46,29 @@ function lease(model:RigModel179d){
    if(!await awaitCombatForeground138(signal))throw Error("hidden");
    const timer=window.setTimeout(()=>controller.abort(),10000);
    try{
-    const r=await fetch(contentAsset147(root+model+".json"),{signal});if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("manifest");
-    const rig=normalizeRig179d(await r.json(),model);if(!rig)throw Error("manifest bounds");
-    const res=await fetch(contentAsset147(root+rig.atlas.src),{signal});if(!res.ok||!res.headers.get("content-type")?.startsWith("image/webp"))throw Error("atlas");
-    const bytes=await res.arrayBuffer();if(bytes.byteLength>4*1024*1024)throw Error("compressed budget");
+    const started=performance.now();
+    // normalizeRig179d verifies atlas.src === model+".webp". The identity
+    // already selects that exact file; only the checksum and dimensions
+    // need the manifest. Parallelize the independent HTTP legs.
+    const [rig,bytes]=await Promise.all([
+     fetch(contentAsset147(root+model+".json"),{signal}).then(async r=>{
+      if(!r.ok||!r.headers.get("content-type")?.includes("json"))throw Error("manifest");
+      const rig=normalizeRig179d(await r.json(),model);if(!rig)throw Error("manifest bounds");return rig;
+     }),
+     fetch(contentAsset147(root+model+".webp"),{signal}).then(async res=>{
+      if(!res.ok||!res.headers.get("content-type")?.startsWith("image/webp"))throw Error("atlas");
+      const bytes=await res.arrayBuffer();if(bytes.byteLength>4*1024*1024)throw Error("compressed budget");return bytes;
+     }),
+    ]);
+    measure230("shron-hero230:network",started);
     const digest=await crypto.subtle.digest("SHA-256",bytes);
     if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("")!==rig.atlas.sha256.toLowerCase()||!await awaitCombatForeground138(signal))throw Error("checksum");
+    const decodeStarted=performance.now();
     const page=await decode(new Blob([bytes],{type:"image/webp"}));
     if(signal.aborted||page.width!==rig.atlas.width||page.height!==rig.atlas.height){page.dispose();throw Error("atlas size");}
+    measure230("shron-hero230:decode",decodeStarted);
     return mine.loaded={rig,page};
-   }finally{window.clearTimeout(timer);}
+   }finally{window.clearTimeout(timer);if(!mine.loaded)controller.abort();}
   })();
   pages.set(model,mine);entry=mine;
  }
@@ -309,11 +327,11 @@ function weaponGeometry(p?:Equipped):ContactProp179d|undefined{
  if(!p||p.art.kind!=="weapon")return;
  const {art,page}=p,base=baseProp189(p.code) as RigWeapon;return {width:page.width,height:page.height,grip:[art.x,art.y],head:art.tip??[...propHeads179d[base]],size:propScale191(p),pierce:base!=="ember_brand"&&held118[base as keyof typeof held118].family==="pierce"};
 }
-export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d,wardrobe=false,world=false,grip?:GripPage189,elderWalk?:ElderWalk227){
+export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:CanvasImageSource,pose:Hero179dPose,ms:number,light:boolean,weapon?:Equipped,shield?:Equipped,solution?:ContactPose179d,fitted?:CoatPage179d,shoes?:ShoePage179d,accessories?:Accessories179d,wardrobe=false,world=false,grip?:GripPage189,elderWalk?:RoadWalk232){
  const peace=wardrobe||world;
- const cycle=world&&rig.model==="herbalist"&&elderWalk?elderWalk.distance/490*850:ms;
+ const cycle=world&&elderWalk?elderWalk.distance/(2*(elderWalk.step??pace232(rig.model)))*850:ms;
  const sample=world?sampleWorld182(rig.model,cycle,light,pose):wardrobe?sampleWardrobe179e(rig.model,ms,light):sample179d(pose,rig.model,ms,light),geom=weaponGeometry(weapon);
- const resting=world&&rig.model==="herbalist"&&pose==="stepForward"&&!light&&elderWalk?elderWalkBones227(rig,sample.angles,elderWalk):peace?groundedBones179d(rig,sample.angles,sample.support,sample.step,sample.nextSupport,sample.supportMix):undefined;
+ const resting=world&&pose==="stepForward"&&!light&&elderWalk?roadBones232(rig,sample.angles,elderWalk,sampleWardrobe179e(rig.model,elderWalk.idleMs??ms,light).angles):peace?groundedBones179d(rig,sample.angles,sample.support,sample.step,sample.nextSupport,sample.supportMix):undefined;
  const frame=resting?{bones:resting,...tip179d(rig,resting,geom),advance:0,error:-1}:contactFrame179d(rig,pose,ms,light,geom,solution);
  const isOar=weapon?.code==="209_last_bank_oar"&&!shield&&!!geom;
  const oarVector=isOar?contactVector179d(geom!):undefined;
@@ -459,7 +477,7 @@ export function HeroRig179d(props:Props){
  useEffect(()=>{
   setReadyModel(undefined);const node=canvas.current,ctx=node?.getContext("2d",{alpha:true});if(!model||!node||!ctx)return;
   const c=node,context=ctx,asset=lease(model);
-  let closed=false,id=0,start=0,last=0,walkStart=0,worldWalking=false,painted=false,blocked=cueKey(latest.current.cue),anim:Hero179dCue|undefined;
+  let closed=false,id=0,start=0,last=0,walkStart=0,worldWalking=false,roadStop=0,roadStopElapsed=0,painted=false,blocked=cueKey(latest.current.cue),anim:Hero179dCue|undefined;
   const budget=combatFrameBudget138();let currentPose:Hero179dPose="breath",solveKey="",solution:ContactPose179d|undefined,markKey="",pendingStrike:ReturnType<typeof strikeWindow179r1>,coatPainted:CoatCode179d|undefined,shoePainted:ShoeCode179d|undefined,accessoriesPainted="";
   const stop=()=>{if(id)cancelAnimationFrame(id);id=0;budget.pause();};
   function draw(now:number){
@@ -493,8 +511,13 @@ export function HeroRig179d(props:Props){
    if(p.light&&anim){pose=anim.followUp?.pose??anim.reaction?.pose??anim.pose;elapsed=duration179d(pose,model!);pendingStrike=undefined;}
    if(p.world){
     const walk=pose==="breath"&&p.world.moving&&!p.light;
-    if(walk&&!worldWalking)walkStart=now;worldWalking=walk;
-    if(walk){pose="stepForward";elapsed=now-walkStart;}
+    if(walk&&!worldWalking){walkStart=now;roadStop=0;}
+    if(!walk&&worldWalking){roadStop=now;roadStopElapsed=Math.max(0,now-walkStart);}
+    worldWalking=walk;
+    // A road vignette moves in place. It may stop the instant a server
+    // result arrives; settle the lifted sole instead of snapping the rig.
+    const roadSettling=!walk&&pose==="breath"&&!p.light&&!c.closest(".hearth-scene")&&roadStop>0&&now-roadStop<160;
+    if(walk||roadSettling){pose="stepForward";elapsed=walk?now-walkStart:roadStopElapsed;}
    }
    const strike=p.world?undefined:strikeWindow179r1(anim);
    // If this RAF jumped from windup straight into a reaction, paint one
@@ -529,16 +552,19 @@ export function HeroRig179d(props:Props){
    const exactCoat=equippedCoatCode179d(p.kit?.armor),currentCoat=coat.current,fitted=exactCoat&&currentCoat?.coat.model===model&&currentCoat?.coat.item===exactCoat?currentCoat:undefined;
    const exactShoe=equippedShoes179d(p.kit?.armor),feet=exactShoe&&shoe.current&&shoe.current.shoe.model===model&&shoe.current.shoe.item===exactShoe?shoe.current:undefined;
    const currentAccessories=p.accessories;
-   let elderWalk:ElderWalk227|undefined;
-   if(p.world&&model==="herbalist"&&pose==="stepForward"&&!p.light){
+   let elderWalk:RoadWalk232|undefined;
+   if(p.world&&pose==="stepForward"&&!p.light){
     const traveller=c.closest<HTMLElement>(".traveller"),route=traveller&&routes.get(traveller);
     const room=traveller?.closest<HTMLElement>(".hearth-scene");
     if(route&&room){
      const progress=Math.max(0,Math.min(1,Number(route.travel.currentTime)/route.duration));
-     const scale=(room.clientWidth/540+room.clientHeight/960)/2/cssScale;
-     const distance=progress*route.length*scale,remaining=(1-progress)*route.length*scale;
-     elderWalk={distance,weight:Math.min(1,distance/68,remaining/68),horizontal:route.segments.find(s=>s.offset>=progress)?.horizontal??0};
-    }else if(!room)elderWalk={distance:Math.max(0,elapsed)*.54,weight:.62,horizontal:.8};
+     elderWalk=routeWalk232(route.segments,route.projectedLength,progress,cssScale,model!);
+    }else if(!room){
+     const step=pace232(pack.rig.model);
+     const stopWeight=worldWalking?1:Math.max(0,1-(now-roadStop)/160);
+     elderWalk={distance:elapsed*step/(pack.rig.model==="herbalist"?505:418),weight:Math.min(1,elapsed/160)*stopWeight,horizontal:.75};
+    }else elderWalk={distance:0,weight:0,horizontal:0};
+    elderWalk.idleMs=now;
    }
    const frame=paintHero179d(context,pack.rig,pack.page.image,pose,elapsed,p.light,pose==="consume"?undefined:eq.weapon,eq.shield,solution,fitted,feet,currentAccessories,p.wardrobe,!!p.world,(!requestedWeapon||requestedWeapon.condition===0||eq.weapon)&&!p.light?grip189.current:undefined,elderWalk);
    const drawnAccessories=currentAccessories?.pages.map(a=>a.accessory.item).join(",")??"";
@@ -557,7 +583,14 @@ export function HeroRig179d(props:Props){
   }
   function tick(now:number){
    id=0;if(closed||!isForeground136()||latest.current.light)return;
-   if(now-last>=1000/(latest.current.wardrobe||latest.current.world?12:24)){if(budget.frame(now)){shedCombat138();return;}last=now;draw(now);}
+   // The native route transform is compositor-driven. At the old idle
+   // 12Hz cadence the planted foot could visibly drift between draws even
+   // with the right IK target. Use the existing battle frame budget only
+   // for the brief moving/settling world segments; idle and preview stay 12Hz.
+   const p=latest.current;
+   const movingWorld=Boolean(p.world&&(p.world.moving||roadStop>0&&now-roadStop<160));
+   const fps=p.world?(movingWorld?24:12):p.wardrobe?12:24;
+   if(now-last>=1000/fps){if(budget.frame(now)){shedCombat138();return;}last=now;draw(now);}
    if(!closed&&!latest.current.light)id=requestAnimationFrame(tick);
   }
   function update(){
@@ -565,7 +598,7 @@ export function HeroRig179d(props:Props){
    if(latest.current.light){stop();draw(performance.now());}
    else if(!id&&loaded.current){draw(performance.now());id=requestAnimationFrame(tick);}
   }
-  const visibility=()=>{if(!isForeground136()){stop();blocked=cueKey(latest.current.cue);anim=undefined;pendingStrike=undefined;worldWalking=false;}else update();};
+  const visibility=()=>{if(!isForeground136()){stop();blocked=cueKey(latest.current.cue);anim=undefined;pendingStrike=undefined;worldWalking=false;roadStop=0;}else update();};
   const off=subscribeForeground136(visibility);refresh.current=update;
   asset.promise.then(pack=>{if(closed)return;if(!latest.current.wardrobe&&!latest.current.world)ensureContacts(pack);loaded.current=pack;start=performance.now();update();}).catch(()=>{if(!closed)setReadyModel(undefined);});
   return()=>{closed=true;stop();off();asset.release();loaded.current=undefined;refresh.current=()=>{};c.width=1;c.height=1;};

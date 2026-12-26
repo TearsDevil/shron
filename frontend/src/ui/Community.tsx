@@ -49,10 +49,12 @@ export function CommunityModal(){
  const open=rooms.filter(r=>r.is_unlocked);
  const chronicle=hut.world_flags.chronicle||[];
  return <GameWindow label="Община" className="community community097" data-art101="community" onClose={close}>{dismiss=><>
-   <button className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
    <div className="birch-card council097-board">
-    <GameHeading title="Община" eyebrow={`Жители · ${residents.length}/${hut.max_players}`}
-     art={<img src="/assets/042/palisade.webp" alt=""/>}/>
+    <div className="night230-board-head">
+      <GameHeading title="Община" eyebrow={`Жители · ${residents.length}/${hut.max_players}`}
+       art={<img src="/assets/042/palisade.webp" alt=""/>}/>
+      <button className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
+    </div>
     <div className="council" aria-label="Разделы общины">{[
       ["Изба","/assets/058/hearth.png"],["Запасы","/assets/041/chest.webp"],
       [hut.phase==="DAY"&&!hut.night226?"Обмен":"Дозор","/assets/058/watch.png"],
@@ -81,8 +83,8 @@ export function CommunityModal(){
       </section>
       <Community repair/>
       <HutFold title="Устройство избы" badge={`Ярусов: ${open.length}`}>
-        <p>Ночная осада · 03, 13 и 21 ч по Москве</p>
-        {hut.night226&&<p>Дневной вклад и назначение дозора учитываются без ночного онлайна. Припасы остаются целы.</p>}
+        <p>Сутки дня сменяются сутками ночи. Ночные волны · 03:00, 13:00 и 21:00 МСК.</p>
+        {hut.night226&&<p>Дневной вклад и назначение поста учитываются без ночного онлайна. Ночные решения принимаешь самостоятельно; запасы избы не разграбляются.</p>}
         <p>Открыто · {open.map(r=>r.name).join(", ")||"Нет открытых ярусов"}</p>
       </HutFold>
       <GameButton data-chron158-open icon={<img src="/assets/041/book.webp" alt=""/>}
@@ -305,8 +307,12 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
        </div>
        {damaged&&<GameButton tone="primary" disabled={busy||needBranch} onClick={()=>act("reinforce")}>
          {needBranch?"Внеси сук в запасы":`Укрепить дверь · +${Math.min(15,hut.door_max_hp-hut.door_hp)} за сук`}</GameButton>}
+       {hut.night226?.rewardNames?.watch_black_pin&&hut.door_max_hp-hut.door_hp>15&&<GameButton disabled={busy||!hut.night226.canPrepare||!(hut.shared_storage.watch_black_pin||0)} onClick={()=>act("reinforce_watch_pin")}>
+         {!hut.night226.canPrepare?"Для усиления засова вернись к очагу":(hut.shared_storage.watch_black_pin||0)>0?`Укрепить засов · +${Math.min(30,hut.door_max_hp-hut.door_hp)} за шпильку`:"Для усиления засова нужна чёрная шпилька в ларе"}
+       </GameButton>}
        <HutFold title="О двери" badge={`Вклад: +${hut.world_flags.repairs053?.[me.id]||0}`}>
          <p>{!hut.door_hp?(hut.night226?"Двери требуется ремонт. Ночной дозор не уничтожает запасы.":"При прорыве пропадёт часть общих запасов."):damaged?"Один сухой сук возвращает до 15 прочности.":"Засов крепок. Ремонт не требуется."}</p>
+         {!!hut.night226?.rewardNames?.watch_black_pin&&<p>При серьёзном повреждении чёрная закалённая шпилька из ларя вернёт до 30 прочности. Обычный ремонт сучьями остаётся доступен.</p>}
          <p>Твой вклад за всё время · +{hut.world_flags.repairs053?.[me.id]||0} прочности.</p>
        </HutFold>
      </section>

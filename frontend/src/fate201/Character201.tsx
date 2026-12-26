@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
-import {gameApi} from "../api/client";
+import {gameApi,request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {EquipmentHero097} from "../ui/EquipmentHero097";
@@ -11,6 +11,7 @@ import {openEquipment093,openFerryOath211} from "../ui/modalIntent128";
 import {cleanse201,lastFerry210,commit201,edit201,freePointForm201,getProfile201,countForm201,hourForm201,operation201,pointForm201,preview201,statDescriptions201,total201,
  type AllocationPreview201,type CharacterProfile201,type Delta201,type Stat201} from "./profile201";
 import "./character201.css";
+import {guideKnown230,rememberGuide230} from "./progress230Model";
 
 export default function Character201(){
  const token=useGameStore(s=>s.token),player=useGameStore(s=>s.snapshot?.me);
@@ -23,6 +24,20 @@ export default function Character201(){
  const [failure,setFailure]=useState(""),[notice,setNotice]=useState(""),[detail,setDetail]=useState<Stat201>();
  const live=useRef(true),pending=useRef(false),requestRef=useRef<AbortController>();
  const committed=useRef(false);
+ const [guideSeen,setGuideSeen]=useState(()=>guideKnown230(player?.id)),[guideSending,setGuideSending]=useState(false),[guideError,setGuideError]=useState(false);
+ useEffect(()=>{setGuideSeen(guideKnown230(player?.id));setGuideSending(false);setGuideError(false);},[player?.id]);
+ async function acknowledgeGuide(){
+  if(!token||guideSending)return;
+  const viewer=player?.id;
+  const same=()=>live.current&&useGameStore.getState().token===token&&useGameStore.getState().snapshot?.me.id===viewer;
+  setGuideSending(true);setGuideError(false);
+  try{
+   const ack=await request<{guideSeen:boolean}>("/v201/character/guide",token,{});
+   if(same()){if(ack.guideSeen===true){rememberGuide230(viewer);setGuideSeen(true);void useGameStore.getState().refreshSnapshot223();}else setGuideError(true);}
+  }catch{if(same())setGuideError(true);}
+  finally{if(same())setGuideSending(false);}
+ }
+
  const [cure,setCure]=useState<{curse:string;name:string;method:string;label:string;cost?:string;revision:number;operation:string}>();
  const [cureAttempt,setCureAttempt]=useState(false);
  const [ferryConfirm,setFerryConfirm]=useState<{action:"arm"|"cancel"|"pay";label:string;revision:number;operation:string}>();
@@ -190,6 +205,13 @@ export default function Character201(){
     {ferryConfirm&&<div className="character201-cure" role="region" aria-label="Подтверждение сделки перевозчика"><strong>{ferryConfirm.label}</strong><p>{ferryConfirm.action==="pay"?profile?.lastFerry210?.debtCost:ferryConfirm.action==="arm"?"Оплата только при фактическом спасении на обычной охоте.":"Без оплаты."}</p><div className="character201-actions"><GameButton disabled={busy||ferryAttempt} onClick={()=>setFerryConfirm(undefined)}>Отмена</GameButton><GameButton tone="primary" disabled={busy} onClick={()=>void performFerry()}>{ferryAttempt?"Повторить":"Подтвердить"}</GameButton></div></div>}
     {cure&&<div className="character201-cure" role="region" aria-label="Подтверждение очищения"><strong>{cure.name}: {cure.label}</strong>{cure.cost&&<p>{cure.cost}</p>}<div className="character201-actions"><GameButton disabled={busy||cureAttempt} onClick={()=>setCure(undefined)}>Отмена</GameButton><GameButton tone="primary" disabled={busy} onClick={()=>void performCure()}>{cureAttempt?"Повторить":"Подтвердить"}</GameButton></div></div>}
     {profile&&<>
+     {profile.earned>0&&!guideSeen&&!player.fate230_progress?.guideSeen&&player.onboarding_step>=5&&<aside className="character201-guide230" data-guide230-character>
+        <strong>Твой путь и развитие</strong>
+        <p>За настоящие дела и приключения приходит опыт. С новым уровнем появляются очки развития; отдельные вехи пути тоже могут принести очки.</p>
+        <p>Нажми на название характеристики, чтобы узнать её пользу. Знаки + и − меняют только пробный выбор. «Проверить очки», затем «Подтвердить» закрепляют распределение.</p>
+        <GameButton onClick={()=>void acknowledgeGuide()} disabled={guideSending} data-guide230-ack>{guideSending?"Записываем…":"Понятно"}</GameButton>
+        {guideError&&<small role="status">Памятка пока не отмечена. Можно повторить позже.</small>}
+     </aside>}
      <section className="character201-stats" aria-label="Характеристики">
       <header><h3>Характеристики</h3><span className="character201-points"><strong data-character201-free>{remaining}</strong> {freePointForm201(remaining)}</span></header>
       {profile.stats.map(s=>{

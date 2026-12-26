@@ -1,4 +1,4 @@
-import {contentAsset147} from "../art/contentAssets147.ts";
+import {contentAsset147,warmAsset147} from "../art/contentAssets147.ts";
 import {markTravel137} from "../lifecycle/departure137";
 import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
@@ -48,6 +48,8 @@ const eventStems:Record<string,string>={
 };
 export const event081Art=(id?:string)=>privateArt&&id&&eventStems[id]?stem(eventStems[id]):undefined;
 export const ridgeWatchArt=privateArt?stem("event_ridge_watchpost"):undefined;
+const firstCartArena230="/assets/travel081-private/event_broken_cart.webp";
+export const warmFirstTrail230=()=>warmAsset147(edgeArt217??"/assets/041/forest.webp");
 const background=(scene?:string)=>safe(scene)?contentAsset147("/assets/042/bg_"+scene+".webp"):"/assets/041/forest.webp";
 
 function Hero({preset,move,fallback}:{preset?:string;move:boolean;fallback?:string}){
@@ -137,7 +139,8 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  const [failedSource,failSource]=useState<string>();
  const [failed221,fail221]=useState<string>();
  const [shownSource,showSource]=useState<string>();
- const edgeSource=land==="forest"?edgeArt217:undefined;
+ const [failedBackdrop230,failBackdrop230]=useState<string>();
+ const edgeSource=land==="forest"&&edgeArt217?contentAsset147(edgeArt217):undefined;
  const privateSource=edgeSource??(privateArt&&land?stem("travel_"+names[land]):undefined);
  const location221=locationPlate221({region:region221,land,intro:intro217});
  const locationSource=location221?contentAsset147("/assets/shron221-private/backgrounds/"+location221.id+".webp"):undefined;
@@ -155,11 +158,38 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
  },[visible,presented,shownSource,effectsSource]);
  useLayoutEffect(()=>{if(visible&&shownSource===presented)markTravel137("background");},[visible,presented,shownSource]);
  const newEdge=!!edgeSource&&presented===edgeSource;
- const place=newLocation?location221!.ground:newEdge?(intro217?{x:.68,y:.405,height:.132,aspect:941/1672}:{x:.55,y:.51,height:.155,aspect:941/1672}):travelGround(land,scene,usingPrivate);
+ useEffect(()=>{
+  if(visible&&intro217&&introCart217&&newEdge&&shownSource===presented&&!lightweight)
+   return warmAsset147(firstCartArena230);
+ },[visible,intro217,introCart217,newEdge,shownSource,presented,lightweight]);
+ const place=newLocation?location221!.ground:newEdge?(intro217?{x:.64,y:.48,height:.135,aspect:810/1439}:{x:.55,y:.51,height:.155,aspect:810/1439}):travelGround(land,scene,usingPrivate);
+ const stageRef=useRef<HTMLDivElement>(null),[cameraY230,setCameraY230]=useState(0);
+ // Only the initial edge uses this framed composition. Reframe the complete
+ // art plane (background, cart, decorations and hero together), never move
+ // the figure off its painted road just because the action receipt grew.
+ useLayoutEffect(()=>{
+  const node=stageRef.current;
+  if(!node||!intro217||!visible){setCameraY230(0);return;}
+  const root=node.parentElement,deck=root?.querySelector<HTMLElement>(":scope > .forest.expedition-panel"),
+   head=root?.querySelector<HTMLElement>(":scope > header");
+  if(!deck)return;
+  const fit=()=>{
+   const box=node.getBoundingClientRect(),bottom=deck.getBoundingClientRect().top-box.top-12;
+   const top=(head?.getBoundingClientRect().bottom??box.top)-box.top+4;
+   if(box.height<=0||bottom<=0)return;
+   const planeHeight=Math.max(box.height,box.width/place.aspect);
+   const natural=(box.height-planeHeight)/2+planeHeight*place.y,body=planeHeight*place.height;
+   const desired=Math.min(bottom,Math.max(natural,top+body));
+   const shift=Math.round(desired-natural);
+   setCameraY230(old=>Math.abs(old-shift)<2?old:shift);
+  };
+  fit();const observer=new ResizeObserver(fit);observer.observe(node);observer.observe(deck);if(head)observer.observe(head);
+  return()=>observer.disconnect();
+ },[intro217,visible,revision,place.aspect,place.y,place.height]);
  const plane={
   "--plane-w":place.aspect*100+"cqh","--plane-h":100/place.aspect+"cqw",
   "--feet-x":place.x*100+"%","--feet-y":place.y*100+"%",
-  "--hero-h":place.height*100+"%",
+  "--hero-h":place.height*100+"%","--travel-camera-y230":cameraY230+"px",
  } as CSSProperties;
  // Scenery belongs to the reviewed forest camera, not an event illustration.
  // No prefetch: only draw active details after the current backdrop loaded.
@@ -168,10 +198,14 @@ export function JourneyStage({land,scene,phase,preset,move=false,fallback,condit
    conditions.weather==="fog"?"fog":conditions.weather==="rain"||conditions.weather==="storm"?"rain":conditions.weather==="wind"&&land==="forest"?"wind_leaves":
    newEdge&&conditions.weather==="clear"&&conditions.part==="dawn"?"sunrays":undefined:undefined;
  const fg=usingPrivate&&!newEdge&&!newLocation?(land==="forest"?"branches":land?.startsWith("ridge")?"ridge":land?"reeds":undefined):undefined;
- return <div className="travel081-stage" hidden={parked} data-land={land} data-background221={newLocation?location221?.id:undefined} data-edge217={newEdge||undefined} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
+ return <div className="travel081-stage" ref={stageRef} data-intro230={intro217||undefined} hidden={parked} data-land={land} data-background221={newLocation?location221?.id:undefined} data-edge217={newEdge||undefined} data-animate={animate} data-night={night||undefined} data-swamp={swamp||undefined} data-world-part={conditions?.part} data-world-weather={conditions?.weather} aria-hidden="true">
    <div className="travel082-plane" style={plane}>
-   <img key={presented} className="travel081-bg" src={presented} alt="" fetchPriority="high" decoding="async"
-    onLoad={()=>showSource(presented)} onError={()=>{if(newLocation)fail221(presented);else if(usingPrivate)failSource(presented);}}/>
+   {!parked&&shownSource!==presented&&<div className="travel230-await" data-forest={land==="forest"||undefined}>
+    {land==="forest"&&<img src={contentAsset147("/assets/041/forest.webp")} alt="" decoding="async"/>}
+    <span>{failedBackdrop230===presented?"Иллюстрация недоступна, но путь открыт":"Тропа проступает из тумана…"}</span>
+   </div>}
+   <img key={presented} className="travel081-bg" src={presented} alt="" data-ready230={shownSource===presented||undefined} fetchPriority="high" decoding="async"
+    onLoad={()=>showSource(presented)} onError={()=>{if(newLocation)fail221(presented);else if(usingPrivate)failSource(presented);else failBackdrop230(presented);}}/>
    {!parked&&<>
    {newEdge&&introCart217&&shownSource===presented&&<>
     <img className="travel217-edge-cart" src={contentAsset147(art217("props","broken_cart"))} alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>
@@ -206,10 +240,10 @@ export function RecentJourneyStage148({current}:{current?:JourneyBackdrop148}){
  const last=useRef<JourneyBackdrop148>();
  const [,redraw]=useState(0);
  const active=!!current;
- const {land,scene,phase,preset,fallback}=current??{};
+ const {land,scene,phase,preset,fallback,region221,intro217,introCart217}=current??{};
  useLayoutEffect(()=>{
-  if(active)last.current={land,scene,phase,preset,fallback};
- },[active,land,scene,phase,preset,fallback]);
+  if(active)last.current={land,scene,phase,preset,fallback,region221,intro217,introCart217};
+ },[active,land,scene,phase,preset,fallback,region221,intro217,introCart217]);
  useEffect(()=>{
   if(active||!last.current)return;
   const release=()=>{last.current=undefined;redraw(n=>n+1);};

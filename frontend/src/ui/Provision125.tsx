@@ -52,7 +52,7 @@ export function Provision125({book,disabled,lock,expanded=false,onResult,favorit
     {row&&<div className="bench-tutorial recipe220-detail" aria-label="Выбранный рецепт припасов">
       <RecipeDetailBack220 busy={disabled} back={()=>{select("");setConfirm(false);setReceipt("");revealRecipe220();}}/>
       <header className="bench-product"><Goods code={row.output} name={row.outputName}/> ×{row.quantity}<h3>{row.name}</h3>
-        <p>{row.stats.heal?"Восстанавливает здоровье: +"+row.stats.heal:row.stats.energy?"Восстанавливает силы: +"+row.stats.energy:row.floor172||row.floor174?"Материал для ремесла":row.stats.antidote?"Снимает отравление":"Расходный предмет"}</p>
+        <p>{row.stats.heal?"Восстанавливает здоровье: +"+row.stats.heal:row.stats.energy?"Восстанавливает силы: +"+row.stats.energy:row.floor172||row.floor174||row.materialOutput?"Материал для ремесла":row.stats.antidote?"Снимает отравление":"Расходный предмет"}</p>
       </header>
       <RecipeMaterialRows220 rows={row.cost} label="Материалы для припасов" renderSource={m=><MaterialSource160 code={m.code}/>}/>
       {row.lock?<p>{row.lock}</p>:row.resident?<p>По рецепту: {row.resident}</p>:null}

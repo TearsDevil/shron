@@ -59,7 +59,7 @@ const designs:Record<string,PropDesign>={
  // F5: altar belongs on the axis of the seal, never against the right wall.
  altar194:{size:[163,112],label:[300,658]},
  up5:{point:[43,518],size:[78,90],label:[48,536],portal:true},
- bed:{size:[220,165]},chest:{size:[110,96]},hatch_stand:{size:[152,96]},woodpile:{size:[70,50]},south_east:{size:[96,62]},
+ bed:{point:[111,870],size:[285,214],depth:864},chest:{size:[110,96]},hatch_stand:{size:[152,96]},woodpile:{size:[70,50]},south_east:{size:[96,62]},
 };
 export function propDesign219r1(room:string,id:string,p:RoomPoint,size:RoomPoint):{point:RoomPoint;size:RoomPoint;portal:boolean;label:RoomPoint;depth:number;surface:boolean}{
  const d=designs[id]??{};const point=d.point??stagePoint219r1(room,p);

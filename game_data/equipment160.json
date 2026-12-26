@@ -256,6 +256,145 @@
       "durability": 80,
       "drop": "frost_wanderer",
       "quality": 82
+    },
+    {
+      "id": "160_night_pin_shield",
+      "base": "bark_buckler",
+      "name": "Щит с ночной шпилькой",
+      "rarity": "RARE",
+      "history": "Старый засов служит ручкой щита. Исправный щит даёт до 4 очков защиты на засовах и ловушках.",
+      "stats": {
+        "armor": 6,
+        "block_chance_pct": 12
+      },
+      "durability": 64,
+      "craft": {
+        "profession": "smith",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "watch_black_pin": 2,
+          "watch_spring": 1,
+          "rusty_nails": 2,
+          "rags": 1
+        }
+      }
+    },
+    {
+      "id": "160_night_cord_belt",
+      "base": "whetstone_strap",
+      "name": "Пояс с обугленной тетивой",
+      "rarity": "RARE",
+      "history": "Шнур для ловушек и точильного камня. Исправный пояс даёт до 2 очков защиты на засовах и ловушках.",
+      "stats": {
+        "wear_reduction_pct": 17,
+        "armor": 1
+      },
+      "durability": 58,
+      "craft": {
+        "profession": "tanner",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "watch_burnt_cord": 2,
+          "watch_spring": 1,
+          "bast": 3,
+          "rags": 1
+        }
+      }
+    },
+    {
+      "id": "160_night_hort_club",
+      "base": "spiked_club",
+      "name": "Дубина с чёрным зубом",
+      "rarity": "RARE",
+      "history": "Зуб ночного зверя держит насечку. Исправная дубина даёт до 4 дополнительных очков защиты на карауле.",
+      "stats": {
+        "dmg_min": 11,
+        "dmg_max": 18
+      },
+      "durability": 60,
+      "craft": {
+        "profession": "smith",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "watch_hort_tendon": 1,
+          "watch_black_fang": 2,
+          "dry_branch": 2,
+          "rusty_nails": 1
+        }
+      }
+    },
+    {
+      "id": "160_night_moon_coat",
+      "base": "hide_coat",
+      "name": "Кафтан из серебристых лоскутов",
+      "rarity": "RARE",
+      "history": "Лоскуты смягчают удары. Исправный кафтан даёт до 3 дополнительных очков защиты на карауле.",
+      "stats": {
+        "armor": 6,
+        "chill_resist_pct": 10
+      },
+      "durability": 64,
+      "craft": {
+        "profession": "tanner",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "watch_moon_hide": 2,
+          "watch_hort_tendon": 1,
+          "rawhide_strap": 2,
+          "rags": 2
+        }
+      }
+    },
+    {
+      "id": "160_night_resin_ward",
+      "base": "bark_sign",
+      "name": "Лекарский знак на смоле",
+      "rarity": "RARE",
+      "history": "Смола и горький корень защищают от морока. Исправный знак даёт до 4 очков защиты в лазарете.",
+      "stats": {
+        "morok_resist_pct": 20,
+        "chill_resist_pct": 5
+      },
+      "durability": 56,
+      "craft": {
+        "profession": "seer",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "watch_field_resin": 2,
+          "watch_bitter_root": 1,
+          "dry_branch": 1,
+          "bast": 2
+        }
+      }
+    },
+    {
+      "id": "160_night_moss_boots",
+      "base": "bast_lapti",
+      "name": "Лапти с мягким лекарским мхом",
+      "rarity": "RARE",
+      "history": "Подкладка из сушёного мха помогает долго стоять на ногах. Исправные лапти дают до 2 очков защиты в лазарете.",
+      "stats": {
+        "armor": 2,
+        "stamina_save_pct": 14,
+        "chill_resist_pct": 5
+      },
+      "durability": 56,
+      "craft": {
+        "profession": "tanner",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "watch_silver_moss": 2,
+          "watch_field_resin": 1,
+          "bast": 2,
+          "rawhide_strap": 1
+        }
+      }
     }
   ]
 }

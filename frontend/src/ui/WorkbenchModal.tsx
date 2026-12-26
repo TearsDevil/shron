@@ -179,7 +179,7 @@ export const WorkbenchModal: React.FC = () => {
               <GameButton disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</GameButton>
             </section></details>}
             {!lesson&&<GameButton disabled={busy} icon={<Art220 name="recipe" size={22}/>} onClick={()=>setLesson(true)}>Помощь по ремеслу</GameButton>}
-            {token&&<details className="bench-extra"><summary>Записки дозора</summary><VoicePoint token={token} ids={["first_workbench"]}/></details>}
+            {token&&<VoicePoint token={token} ids={["first_workbench"]}/>}
           </>}
           {expanded&&<GameButton className="recipe220-to-stations" disabled={busy} onClick={()=>{setExpanded(false);setMore(false);setBooksOpen(false);setReceipt(null)}}>‹ Рабочие места</GameButton>}
           <details className="workshop161-all-sections" open={more} onToggle={e=>setMore(e.currentTarget.open)}>
@@ -204,12 +204,12 @@ export const WorkbenchModal: React.FC = () => {
              <small>После починки: {repairItem.max_durability}</small>
             </div>
             <h3>Материалы для починки</h3>
-            <ul className="ingredients">{repairRows.map(row=>{
+            <ul className="ingredients recipe230-repair-ingredients">{repairRows.map(row=>{
               const known=Number.isFinite(row.quantity)&&Boolean(row.code);
               return <li key={row.code??row.name} data-missing={known?row.have<row.quantity:undefined}>
                {row.code?<Goods code={row.code} name={row.name}/>:<strong>{row.name}</strong>}
                {known&&row.have<row.quantity&&<ArtMark asset="craft_material_missing"/>}
-               <small>{known?row.have+" / "+row.quantity:Number.isFinite(row.quantity)?"Нужно: "+row.quantity:"Нужно уточнить сырьё"}</small>
+               <small>{known?"Есть "+row.have+" / нужно "+row.quantity:Number.isFinite(row.quantity)?"Нужно: "+row.quantity:"Нужно уточнить сырьё"}</small>
                {known&&row.have<row.quantity&&row.code&&<MaterialSource160 code={row.code}/>}
               </li>;
             })}</ul>
@@ -315,7 +315,7 @@ export const WorkbenchModal: React.FC = () => {
               </div>
             )}
             {baseId && <p>{current ? <>
-              <Goods code={current.code} name={current.name}/> · {job?.name} {current.need} · верстак {current.level}<br/>
+              <Goods code={current.code} name={current.name}/> · {job?.name} {current.need} · {requirements220(wbLevel,current.level,"Верстак")}<br/>
               Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high} · {forecast(current,!!catalystItem)}
               </> : "Пробная сборка · возможна потеря сырья"}</p>}
             <GameButton

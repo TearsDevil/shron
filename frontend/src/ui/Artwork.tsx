@@ -11,6 +11,21 @@ import "./artwork217.css";
 
 const icons: Record<string,string> = names;
 const translations:Record<string,string> = {...labels,mire_gatekeeper_sign:"Знак смотрителя гати",ridge_cracked_clapper:"Расколотое било",ridge_watch_felt:"Войлок дозорного",ridge_bell_bronze:"Колокольная бронза",ridge_slate:"Сланец",ridge_wind_cloak:"Ветровая накидка",ridge_signal_mallet:"Сигнальный молоточек",ridge_trail_marker:"Путевая метка",rags:"Ветошь",wolf_sinew:"Волчья жила",...{"knotted_cudgel":"Суковатая дубина","bast_lapti":"Крепкие онучи и лапти","bone_fishing_rod":"Костяная удочка","hearth_torch":"Смоляной факел","forest_snare":"Лесной силок","whetstone_strap":"Точильный ремень с костью","rawhide_satchel":"Укреплённая перемётная сума","spiked_club":"Окованная палица","marsh_crusher":"Костолом Топи","bark_buckler":"Окованный щиток","iron_pick_axe":"Кирка-мотыга","amber_ward_talisman":"Янтарный оберег межи","polearm_pike":"Окованный рогатинник","iron_cleaver":"Кузнечный тесак","ember_brand":"Клеймёный головёшковый посох","field_wrap":"Лыковая повязка","antivenom":"Отвар от яда","tonic":"Знахарский настой","trail_ration":"Паёк дозорного","dried_catch":"Вяленый улов","bark_sign":"Берестяной знак","smith_hammer":"Молот мастера","hunter_spear":"Копьё межи","hide_coat":"Куртка ходока","marsh_boots":"Болотные сапоги","iron_strip":"Железная полоса","wild_game":"Мелкая дичь","fresh_fish":"Свежая рыба"}};
+// Distinct night materials use inspected silhouettes of their closest
+// existing counterparts; identity and displayed names always stay canonical.
+const nightMaterialNames:Record<string,string>={
+ watch_black_pin:"Чёрная закалённая шпилька",watch_spring:"Пружина старого засова",
+ watch_burnt_cord:"Обугленная тетива",watch_hort_tendon:"Крепкая жила хорта",
+ watch_moon_hide:"Серебристый лоскут шкуры",watch_black_fang:"Чёрный зуб ночного зверя",
+ watch_bitter_root:"Горький корень",watch_field_resin:"Живица с медовым запахом",
+ watch_silver_moss:"Серебристый лекарский мох",
+};
+const nightMaterialArt:Record<string,string>={
+ watch_black_pin:"rusty_nails",watch_spring:"iron_strip",watch_burnt_cord:"bast",
+ watch_hort_tendon:"wolf_sinew",watch_moon_hide:"rawhide_strap",watch_black_fang:"wolf_fang",
+ watch_bitter_root:"hazel_rod",watch_field_resin:"bog_amber",watch_silver_moss:"bast",
+};
+Object.assign(translations,nightMaterialNames);
 const provisions=new Set(["fresh_fish","trail_ration"]);
 const supplies = new Set(["raw_firewood","marsh_ore","rawhide_strap"]);
 const forestArt = new Set(["knotted_cudgel","wolf_fang","rusty_nails","bog_amber","dry_branch","starosta_key","bast","marsh_bone"]);
@@ -70,7 +85,7 @@ export function Goods({code,name,rarity,artCode,variant,defer=false}:{code:strin
   const localVariant=actualVariant&&Object.hasOwn(variantArt161,actualVariant)?variantArt161[actualVariant]:null;
   const variantSrc=localVariant&&failedVariant!==localVariant?contentAsset147(localVariant):null;
   const canonical191:Readonly<Record<string,string>> = {"209_last_bank_oar":"ember_brand","160_leech_spear": "hunter_spear", "160_marsh_crusher": "marsh_crusher", "160_boundary_pike": "polearm_pike", "160_watch_cleaver": "iron_cleaver"};
-  const key = aliases[artCode||code] || artCode || canonical191[code] || code;
+  const key = aliases[artCode||code] || artCode || canonical191[code] || nightMaterialArt[code] || code;
   const level=rarity160(rarity);
   const label=itemName(code,name);
   const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/hero183/ember_brand.webp":provisions.has(key)?"/assets/059/"+key+".png":

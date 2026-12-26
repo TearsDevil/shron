@@ -4,7 +4,7 @@ No new API, scheduler, wallet or commit. The current edge owns the visible
 scene and the character narrative owns durable progress/one-time claims.
 """
 from __future__ import annotations
-from app.domains.world import curse202
+from app.domains.world import curse202, content232
 
 import hashlib
 import json
@@ -89,8 +89,8 @@ CUES = {
 }
 LIGHT = {"hearth_torch", "pitch_torch", "lichen_torch"}
 
-@lru_cache(maxsize=2)
-def _catalogue(expanded):
+@lru_cache(maxsize=4)
+def _catalogue(expanded, author232=False):
     data = json.loads((settings.game_data_dir / "road_stories_164.json").read_text(encoding="utf-8"))
     if data["schema"] != 1:
         raise ValueError("Unsupported adventure schema")
@@ -105,7 +105,7 @@ def _catalogue(expanded):
             entry["choices"].append(ext["entry"]["choice"])
             story["scenes"].extend(ext["scenes"])
             story["endings"].extend(ext["endings"])
-    return stories
+    return content232.extend(stories) if author232 else stories
 
 
 def catalogue(raw=None):
@@ -119,7 +119,9 @@ def catalogue(raw=None):
         isinstance(row, dict) and (str(row.get("stage", "")).startswith("L227_")
             or any("_L227_" in str(e) for e in row.get("endings", ())))
         for row in ledger.values())
-    return _catalogue(bool(settings.enable_world_stories227 or saved))
+    author = any(isinstance(row,dict) and (story_id.startswith(content232.PREFIX) or row.get("content232"))
+                 for story_id,row in ledger.items())
+    return _catalogue(bool(settings.enable_world_stories227 or saved), bool(settings.enable_road_content232 or author))
 
 
 def enabled():
@@ -140,7 +142,7 @@ def encounter_roll(char, raw, region):
 
 def current(raw, edge, region):
     marker = edge.get(SCENE)
-    if not isinstance(marker, dict) or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122"):
+    if not isinstance(marker, dict) or edge.get("event") or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122"):
         return None
     story = catalogue(raw).get(marker.get("id"))
     if not story or story["region"] != region:
@@ -149,11 +151,23 @@ def current(raw, edge, region):
     if saved.get("stage") != marker.get("stage"):
         return None
     scene = next((s for s in story["scenes"] if s["id"] == saved.get("stage")), None)
+    if not scene and story["id"].startswith(content232.PREFIX) and isinstance(saved.get("pendingEnding232"),str):
+        ending_id=saved["pendingEnding232"]
+        if saved.get("stage")=="resume232_"+ending_id and any(e["id"]==ending_id for e in story["endings"]):
+            # The last authored decision was paid before a defeat interrupted
+            # the scene; resume directly without replaying its costs or prize.
+            scene=dict(id=saved["stage"], title="Знакомое место",
+                text="Здесь оборвалась прежняя встреча. Теперь можно вернуться к тому, что было оставлено незавершённым.",
+                choices=[dict(id="resume_end232",label="Вернуться к прерванной встрече",
+                              result_text="Встреча продолжается.",requirements=[],set_flags=[],effects=[],
+                              next_scene=None,ending_id=ending_id)])
     return (story, saved, scene) if scene else None
 
 
 def offer(char, raw, edge, region):
     from app.domains.world import progression222
+    if region==content232.EDGE:
+        return content232.offer(char,raw,edge,region)
     if (not enabled() or not edge.get(MARK) or edge.get("sideUsed164")
             or (not raw.get("road_count") and not progression222.active(raw))
             or edge.get("foe") or edge.get("encounter") or edge.get("scene047") or edge.get("scene122")
@@ -162,7 +176,7 @@ def offer(char, raw, edge, region):
                                              "roadSecretScene131", "mireScene146"))
             or (edge.get("_remains155") or {}).get("status") in {"offered", "full"}):
         return None
-    candidates = [s for s in catalogue(raw).values() if s["region"] == region]
+    candidates = [s for s in catalogue(raw).values() if s["region"] == region and not s["id"].startswith(content232.PREFIX)]
     pending = [s for s in candidates if progress(raw, s["id"]).get("stage")]
     if pending:
         return pending[0]
@@ -170,6 +184,9 @@ def offer(char, raw, edge, region):
         return None
     if required := progression222.guaranteed_story(raw, region, candidates):
         return required
+    new_offer=content232.offer(char,raw,edge,region)
+    if new_offer and (progress(raw,new_offer["id"]).get("stage") or new_offer.get("requires232")):
+        return new_offer
     turn = raw.get("journeys", 0)
     initial = [s for s in candidates if not progress(raw,s["id"]).get("firstSeenAt")]
     repeat = [s for s in candidates if retryable227(progress(raw,s["id"]))
@@ -182,11 +199,13 @@ def offer(char, raw, edge, region):
     due=[s for s in repeat if turn-progress(raw,s["id"]).get("lastTurn",turn)>=6]
     if due:
         return due[roll % len(due)]
+    if new_offer and (not initial or (turn % 3 != 0)):
+        return new_offer
     if initial and roll < 22+bonus:
         return initial[roll % len(initial)]
     if repeat and roll < 16+bonus:
         return repeat[roll % len(repeat)]
-    return None
+    return new_offer
 
 
 def refresh(items, edge):
@@ -210,6 +229,11 @@ def refresh(items, edge):
         tags.add("EQUIP_WARD")
     if any(i.equipped_slot == "MAIN_HAND" and i.category == ItemCategory.WEAPON for i in worn):
         tags.add("EQUIP_WEAPON")
+    if edge.get(content232.MARK):
+        if any(i.equipped_slot=="BOOTS" and i.template_code in {"bast_lapti","marsh_boots"} for i in worn):
+            tags.add("CONTENT232_BOOTS")
+        if any(i.equipped_slot=="MAIN_HAND" and i.template_code=="iron_cleaver" for i in worn):
+            tags.add("CONTENT232_KNIFE")
     edge["adventureGear164"] = sorted(tags)
 
 
@@ -217,7 +241,13 @@ def requirement(char, edge, saved, choice):
     flags = set(saved.get("flags", ()))
     gear = set(edge.get("adventureGear164", ()))
     for req in choice["requirements"]:
-        if req == "STORY_227_ENTRY":
+        if req=="CONTENT232_NEW":
+            if saved.get("content232") is not True:
+                return "Условие пока не выполнено"
+        elif req.startswith("CONTENT232:"):
+            if not content232.requirement(char,edge,saved,req.split(":",1)[1]):
+                return "Условие пока не выполнено"
+        elif req == "STORY_227_ENTRY":
             if not settings.enable_world_stories227:
                 return "Путь пока закрыт"
         elif req.startswith("HISTORY227_"):
@@ -251,7 +281,7 @@ def action_id(story, scene, choice):
 
 
 def public_offer(story, raw=None):
-    name = CUES.get(story["id"], "Осмотреть необычный след")
+    name = story.get("cue232") or CUES.get(story["id"], "Осмотреть необычный след")
     if raw is not None:
         saved = progress(raw,story["id"])
         if saved.get("stage"):
@@ -271,7 +301,8 @@ def present(char, edge, opened):
             continue
         choices.append(dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0))
     from app.domains.world import adventure_art165
-    meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=story["art"])
+    scene_art=scene.get("art232",story["art"])
+    meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=scene_art)
     if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",()),saved.get("decisions",())):
         meta["art165"]=illustration
     description=scene["text"]
@@ -279,7 +310,7 @@ def present(char, edge, opened):
         recall=RETURN_TEXT227.get(saved.get("lastEnding"),"Дело осталось незавершённым. Предыдущие решения и их последствия не забылись.")
         description="Знакомое место. "+recall+"\n\n"+description
     return (dict(id=story["id"]+":"+scene["id"],title=scene["title"],description=description,
-                 art=story["art"],choices=choices),meta)
+                 art=scene_art,choices=choices),meta)
 
 
 def open_scene(char, raw, edge, region, action):
@@ -301,7 +332,15 @@ def open_scene(char, raw, edge, region, action):
                 "ending":saved["lastEnding"],"decisions":list(saved.get("lastDecisions",())),
                 "flags":list(saved.get("lastFlags227",()))})
         saved.update(stage=story["start_scene"],flags=[],decisions=[])
+        if (content232.enabled() and edge.get(content232.MARK)) or story["id"].startswith(content232.PREFIX):
+            saved["content232"]=True
+            saved["facts232"]=[]
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
+    if saved.get("content232"):
+        from app.domains.world import weather130
+        if "air232" not in saved:
+            saved["air232"]=weather130.conditions().public()
+        edge["adventureAir164"]=dict(saved["air232"])
     edge.update({SCENE:{"id":story["id"],"stage":saved["stage"],"memory196":repeat and settings.enable_decision_memory196},"sideUsed164":True,"notice":""})
 
 
@@ -382,9 +421,30 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
     from app.domains.combat import traits169
     from app.domains.world import survival as core, expedition
     notes=[]
-    for effect in effects:
+    authored=story["id"].startswith(content232.PREFIX)
+    passed=saved.setdefault("effectClaims232",[]) if authored else []
+    for index,effect in enumerate(effects):
+        identity=f"{choice_key}:{index}"
+        if authored and identity in passed:
+            continue
         kind=effect["type"]
-        if kind=="injury":
+        if kind=="injury232":
+            _,armor,_,_=mastery.benefits(_worn(curse202.suppress_weapon(char,items)))
+            loss=max(1,round(effect["amount"]*(1-armor)))
+            loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
+            char.hp-=curse202.damage(char,loss)
+            edge["wounds"]=edge.get("wounds",0)+1
+        elif kind=="draft_curse232":
+            saved["facts232"]=sorted(set(saved.get("facts232",()))|{effect["code"]})
+            notes.append("След этой встречи остался в летописи: "+effect["name"]+".")
+        elif kind=="memento232":
+            facts=set(saved.get("facts232",()))
+            if effect["code"] not in facts:
+                notes.append("В летописи осталось: "+effect["name"]+".")
+            saved["facts232"]=sorted(facts|{effect["code"]})
+        elif kind=="fact232":
+            saved["facts232"]=sorted(set(saved.get("facts232",()))|{effect["code"]})
+        elif kind=="injury":
             _,armor,_,_=mastery.benefits(_worn(items))
             loss=max(1,round(expedition.cfg["wounds"][effect["severity"]]*(1-armor)))
             loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
@@ -456,6 +516,10 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
                 core.add_material(edge,code,qty)
         else:
             raise ValueError(f"Unknown normalized effect {kind}")
+        if authored:
+            passed.append(identity)
+            if char.hp<=0:
+                break
     return notes
 
 
@@ -513,8 +577,11 @@ async def choose(db,char,raw,edge,region,action,items):
     story,saved,scene=opened
     choice=next((c for c in scene["choices"] if action_id(story,scene,c)==action),None)
     core.check(choice is not None,"Такого решения нет")
-    refresh(items,edge)
+    items=await core.inventory(db,char) if items is None else items
+    refresh(curse202.suppress_weapon(char,items),edge)
     core.check(not requirement(char,edge,saved,choice),"Условие действия не выполнено")
+    if saved.get("content232"):
+        choice=content232.resolve_variant(char,edge,saved,choice)
     candidate_ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
     if candidate_ending and candidate_ending["outcome_type"] in FATAL:
         core.check(life153.enabled() and edge.get(life153.MARK),"Опасный исход сейчас недоступен. Можно вернуться домой.")
@@ -523,11 +590,22 @@ async def choose(db,char,raw,edge,region,action,items):
     saved["flags"]=sorted(set(saved.get("flags",())) | set(choice["set_flags"]))
     now=int(time.time())
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
-    saved.setdefault("decisions",[]).append({"stage":scene["title"],"stageId":scene["id"],"choiceId":choice["id"],"choice":choice["label"],"result":choice["result_text"]})
+    saved.setdefault("decisions",[]).append({"stage":scene["title"],"stageId":scene["id"],"choiceId":choice["id"],"choice":choice["label"],
+          "result":" ".join([choice["result_text"],*effect_notes]) if story["id"].startswith(content232.PREFIX) else choice["result_text"]})
     prose=[part for part in (delayed,choice["result_text"],*effect_notes) if part]
     ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
-    if ending:
-        end_notes=await _effects(db,char,raw,edge,items,saved,story,ending["id"],ending.get("effects",[]))
+    authored=story["id"].startswith(content232.PREFIX)
+    end_notes=await _effects(db,char,raw,edge,items,saved,story,ending["id"],ending.get("effects",[])) if ending and (not authored or char.hp>0) else []
+    if ending and authored and char.hp<=0:
+        # A lethal end effect interrupts the authorial scene before the final
+        # resolution too (no phantom wake-up or payment). Persist applied
+        # effect identities; the remaining effects resume only once.
+        prose += [*end_notes,"Встреча оборвалась прежде, чем удалось узнать, чем всё закончилось."]
+        saved["pendingEnding232"]=ending["id"]
+        saved["stage"]="resume232_"+ending["id"]
+        edge.pop(SCENE,None)
+        edge["defeatContext153"]={"kind":"story","cause":scene["title"],"event":story["id"]+":"+scene["id"]}
+    elif ending:
         fatal=ending["outcome_type"] in FATAL
         if fatal:
             # Explicitly warned fatal outcomes are actual terminal deep wounds
@@ -546,6 +624,13 @@ async def choose(db,char,raw,edge,region,action,items):
         if ending["id"] not in saved["endings"]:
             saved["endings"].append(ending["id"])
         saved["lastEnding"]=ending["id"]
+        if story["id"].startswith(content232.PREFIX):
+            # Record only facts whose effects actually completed and the exact
+            # final reached, never marks from paths not taken.
+            actual=set(saved.get("facts232",()))
+            saved.setdefault("endingFacts232",{})[ending["id"]]=sorted(actual & set(ending.get("facts232",())))
+            saved.setdefault("endingTimes232",{}).setdefault(ending["id"], now)
+            saved.pop("pendingEnding232",None)
         # Transient server-only marker; consumed by the measured result receipt.
         edge[ENDING_RECEIPT]=ending["id"]
         saved["lastDecisions"]=list(saved["decisions"])
@@ -558,7 +643,8 @@ async def choose(db,char,raw,edge,region,action,items):
         saved.pop("flags",None)
         edge.pop(SCENE,None)
         prose += [ending["description"],*end_notes,reward_note]
-        expedition.record(char,story["title"],{"narrative":ending["chronicle_text"]})
+        expedition.record(char,story["title"],{"narrative":" ".join([ending["chronicle_text"],*end_notes])
+                          if story["id"].startswith(content232.PREFIX) else ending["chronicle_text"]})
     elif char.hp<=0:
         edge["defeatContext153"]={"kind":"story","cause":scene["title"],"event":story["id"]+":"+scene["id"]}
         # No ending claimed if an incidental injury stopped the trip before
@@ -574,7 +660,17 @@ async def choose(db,char,raw,edge,region,action,items):
     if char.hp<=0:
         await core.finish(db,char,raw,edge,True)
     else:
-        expedition.refresh(items,edge,char)
+        if "region" in edge:
+            expedition.refresh(items,edge,char)
+        else:
+            edge["stock"]=core.stock(items)
+            refresh(curse202.suppress_weapon(char,items),edge)
+        if saved.get("content232") and saved.get("stage"):
+            from app.domains.world import weather130
+            # Each next scene snapshots its actual entrance's weather. Merely
+            # reopening the current scene never changes which options exist.
+            saved["air232"]=weather130.conditions().public()
+            edge["adventureAir164"]=dict(saved["air232"])
 
 
 def retreat(raw,edge):
@@ -588,22 +684,29 @@ def chronicle(raw):
         return []
     from app.domains.world import expedition
     region_names = {r["id"]: r["name"] for r in expedition.regions}
+    region_names[content232.EDGE]="Заросшая опушка"
     result=[]
     for story_id,progress_data in saved.items():
         story=catalogue(raw).get(story_id)
         if not story or not progress_data.get("firstSeenAt"):
             continue
         ending=next((e for e in story["endings"] if e["id"]==progress_data.get("lastEnding")),None)
-        known=[{"id":e["id"],"title":e["title"],"text":e["chronicle_text"]}
+        def ending_text(e):
+            facts=progress_data.get("endingFacts232",{}).get(e["id"],())
+            names=[content232.MEMENTOS[f] for f in facts if f in content232.MEMENTOS]
+            return e["chronicle_text"]+(" В летописи: "+", ".join(names)+"." if names else "")
+        known=[{"id":e["id"],"title":e["title"],"text":ending_text(e)}
                for e in story["endings"] if e["id"] in progress_data.get("endings",())]
         stage=next((sc for sc in story["scenes"] if sc["id"]==progress_data.get("stage")),None)
+        if not stage and progress_data.get("pendingEnding232"):
+            stage={"title":"Прерванная встреча"}
         result.append(dict(id=story_id,title=story["title"],description=story["description"],
                            resume={"place":region_names.get(story["region"],"Долина"),"stage":stage["title"]} if stage else None,
                            firstSeenAt=progress_data["firstSeenAt"],lastSeenAt=progress_data.get("lastSeenAt"),
                            decisions=progress_data.get("decisions") if progress_data.get("stage") else progress_data.get("lastDecisions",[]),
-                           ending={"id":ending["id"],"title":ending["title"],"text":ending["chronicle_text"]} if ending else None,
+                           ending={"id":ending["id"],"title":ending["title"],"text":ending_text(ending)} if ending else None,
                            endings=known,openedEndings=len(known),
                            returnPossible227=bool(retryable227(progress_data)) and not stage,
                            attempts227=[dict(ending=a["ending"],decisions=a.get("decisions",[])) for a in progress_data.get("attempts227",[])],
-                           **({} if settings.enable_decision_memory196 else {"totalEndings":len(story["endings"])})))
+                           **({} if settings.enable_decision_memory196 or story_id.startswith(content232.PREFIX) else {"totalEndings":len(story["endings"])})))
     return sorted(result,key=lambda r:r["lastSeenAt"] or r["firstSeenAt"], reverse=True)

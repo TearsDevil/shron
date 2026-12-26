@@ -160,6 +160,23 @@ async def profile(response:Response,user_id:uuid.UUID=UserId,db=Database):
         char=await char_read(db,user_id);st=await f.read_state(db,char)
         return f.public_profile(char,st["revision"],run=st.get("run"),items=await normal_items(db,char))
     except f.RuleError as e:generic(e)
+@router.post("/character/guide")
+async def acknowledge_guide230(body:Body,response:Response,user_id:uuid.UUID=UserId,db=Database):
+    """Reading the character lesson has no XP, items, revision or quest effects.
+    Lock the hero and keep the acknowledgement across devices and retries.
+    """
+    no_cache(response)
+    try:
+        char=await char_write(db,user_id)
+        progress=f.progress230(char)
+        if not progress["guideSeen"]:
+            if not f.enabled() or char.onboarding_step<5 or progress["earned"]<=0:
+                f.fail("Сначала продолжи свой путь")
+            char.narrative={**(char.narrative or {}),f.GUIDE230:True}
+            await db.commit()
+        return {"guideSeen":True}
+    except f.RuleError as e:generic(e)
+
 @router.post("/character/preview")
 async def preview(body:Preview,response:Response,user_id:uuid.UUID=UserId,db=Database):
     no_cache(response)

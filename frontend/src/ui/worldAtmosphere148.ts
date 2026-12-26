@@ -98,7 +98,6 @@ function terrain(){
    const weatherLayer=makeMapWeather130(W,H);camera.addChild(weatherLayer.layer);
    const fog:[Container,Container,Container]=[new Container(),new Container(),new Container()];
    const smoke=new Container(), particles=new Graphics();
-   const privateLandmark: (Sprite|undefined)[]=[];
    atmosphere.addChild(...fog,smoke,particles);
    const allowed=(i:number)=>i===0||(i===1?admission.current.mire:admission.current.ridge);
    for(const [i,p] of points.entries()){
@@ -118,20 +117,12 @@ function terrain(){
    function place(layer:Container,t:Texture|undefined,x:number,y:number,width:number,ay=.5){
     if(!t)return;const s=new Sprite(t);s.anchor.set(.5,ay);s.position.set(x,y);s.width=width;s.height=width*t.height/t.width;layer.addChild(s);return s;
    }
-   const structuresStarted=new Set<number>();let effectsStarted=false;
+   let effectsStarted=false;
    const prepareArt=()=>{
     if(!privateAssets||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
     const refresh=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current){draw(0);app.render();}};
-    // No speculative fetch for a silhouette hidden by future progression.
-    for(const [i,p] of points.entries())if(allowed(i)&&!structuresStarted.has(i)){
-     structuresStarted.add(i);void texture(p.art).then(tex=>{
-      if(dead||disposed)return;
-      privateLandmark[i]=place(landmarks,tex,p.x*W,p.y*H,p.w,p.anchor);
-      if(privateLandmark[i])privateLandmark[i]!.visible=allowed(i);
-      refresh();
-      performance.mark("shron-map:landmarks");
-     }).catch(()=>{/* the admitted fallback remains */});
-    }
+    // Approved fixed landmarks are mounted as DOM images by the map.
+    // Atmosphere never owns a second decoded copy of those images.
     // The map stays interactive while decorative assets upload.
     if(effectsStarted||effectsTimer!==undefined)return;
     effectsTimer=window.setTimeout(()=>{
@@ -164,10 +155,8 @@ function terrain(){
     fog.forEach((f,i)=>{f.alpha=fogStrength>1?1:Math.min(fogStrength,1);f.scale.y=fogStrength;f.x=Math.sin(k*drift/(6+i)+i)*(32+i*15);f.y=Math.cos(k/(10+i)+i)*13;});
     for(const i of points.keys()){
      const shown=allowed(i);
-     const landmark=privateLandmark[i];
-     if(landmark)landmark.visible=shown;
-     shadows[i].visible=shown;
-     fallbackStructures[i].visible=shown&&!landmark;
+     shadows[i].visible=shown&&!privateAssets;
+     fallbackStructures[i].visible=shown&&!privateAssets;
     }
     const sx=points[0].x*W-21,sy=points[0].y*H-116;
     smoke.position.set(sx+Math.sin(k/3)*17,sy-(k*13)%48);smoke.alpha=.64-(k*.14)% .45;

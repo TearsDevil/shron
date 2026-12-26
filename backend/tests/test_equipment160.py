@@ -22,9 +22,9 @@ pytestmark = pytest.mark.asyncio
 async def test_contract_legacy_mapping_and_finite_acquisitions():
     cfg = await game_data_manager.reload("equipment160")
     catalogue = e.rows(cfg)
-    assert len(catalogue) == 12
+    assert len(catalogue) == 18
     assert Counter(entry.rarity for entry in catalogue.values()) == {
-        "UNCOMMON": 4, "RARE": 4, "EPIC": 2, "LEGENDARY": 1, "RELIC": 1}
+        "UNCOMMON": 4, "RARE": 10, "EPIC": 2, "LEGENDARY": 1, "RELIC": 1}
     assert sum(entry.drop is not None for entry in catalogue.values()) == 3
     assert sum(entry.unique for entry in catalogue.values()) == 2
     from types import SimpleNamespace
@@ -38,7 +38,11 @@ async def test_contract_legacy_mapping_and_finite_acquisitions():
         if entry.craft:
             assert sum(e._cost(entry).values()) > sum(e._cost(entry, upgrade=object()).values()) >= 3
             if entry.rarity != "UNCOMMON":
-                assert e.trophy_foes(entry)
+                from app.domains.hut.night230 import BONUSES,MATERIALS
+                if entry.id in BONUSES:
+                    assert sum(n for code,n in entry.craft.cost.items() if code in MATERIALS)==3
+                    assert all(e._cost(entry,upgrade=object())[c]==n for c,n in entry.craft.cost.items() if c in MATERIALS)
+                else: assert e.trophy_foes(entry)
             assert all(e._cost(entry, upgrade=object())[code] == n for code, n in entry.craft.cost.items()
                        if code.startswith("hunt_trophy_"))
         for foe in e.trophy_foes(entry):
@@ -92,7 +96,7 @@ async def test_real_craft_upgrade_repair_salvage_and_no_spoilers(local, monkeypa
                 "perks": [{"code": "plait_grip", "modifiers": {"stamina_cost_mult": -0.1}}]})
     current = await book(client, headers)
     entries = current["equipment160"]
-    assert len(entries["recipes"]) == 4 and entries["locked_count"] == 8
+    assert len(entries["recipes"]) == 10 and entries["locked_count"] == 8
     assert not entries["loot"]
     recipe = next(r for r in entries["recipes"] if r["id"] == "160_grip_club")
     assert recipe["ready"] and recipe["rarity"] == "UNCOMMON" and recipe["estimated_hunt_wins"] is None
@@ -277,7 +281,7 @@ async def test_every_fixed_recipe_can_be_made_at_a_real_workbench(local, monkeyp
         response = await make(client, headers, entry.id, current["inventory_version"])
         assert response.status_code == 200, response.text
         actual.append(response.json()["result"]["items"][0])
-    assert len(actual) == 9
+    assert len(actual) == 15
     for item in actual:
         entry = e.rows(cfg)[item["equipment160"]["id"]]
         assert item["template_code"] == entry.base and item["genetics"]["stats"] == entry.stats

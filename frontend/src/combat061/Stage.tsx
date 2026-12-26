@@ -1,3 +1,4 @@
+import {cartArena230} from "./cartArena230";
 import {shishigaBeat154,type ShishigaOutcome154} from "./shishiga154";
 import {bellBeat151} from "./bellringer151";
 import {gateArenaPoster140,gateIdlePoster140} from "./gateRestore140";
@@ -356,7 +357,8 @@ export function Stage({heroKit,death,shishigaDuel,shishigaOutcome,bossPhase,enem
        livingFx.clear();
        if(heroLive||foeLive){
          // Match active hero/foe on one calibrated coordinate plane from 116.
-         const k=Math.min(w/506,h/795,1.05), ox=w*.5-527*k, oy=h*(h>=660?.685:.625)-585*k;
+         const arena230=current.shishigaDuel||current.shishigaOutcome?cartArena230(w,h):undefined;
+         const k=arena230?.k??Math.min(w/506,h/795,1.05), ox=arena230?.ox??w*.5-527*k, oy=arena230?.oy??h*(h>=660?.685:.625)-585*k;
          const elapsed=cueKey?now-cueAt:current.result?1500:Infinity;
          // Do not replay an exchange that finished while the optional atlas was
          // loading; reloads have no command cue even if the server still has events.
@@ -442,7 +444,7 @@ export function Stage({heroKit,death,shishigaDuel,shishigaOutcome,bossPhase,enem
    return()=>{closed=true;lifetime.abort();delete holder.dataset.live117;delete holder.dataset.live118Kit;delete holder.dataset.gateClip140;delete holder.dataset.bellClip151;delete holder.dataset.shishigaClip154;stop();markPainted(false);markActorPainted(false);setFoeLive186(false)};
  },[lightweight,gateScene,bellScene,heroOnly,exact]);
  const usePainted=heroOnly||!lightweight&&painted,useActor=exact||!lightweight&&actorPainted;
- const layout=exact&&size.w&&size.h?stageHeroLayout186(size.w,size.h,enemy??"shishiga",foeLive186,enemy?enemyFrame(enemy,"idle",bossPhase):undefined):undefined;
+ const layout=exact&&size.w&&size.h?stageHeroLayout186(size.w,size.h,enemy??"shishiga",foeLive186,enemy?enemyFrame(enemy,"idle",bossPhase):undefined,!!(shishigaDuel||shishigaOutcome)):undefined;
  const exactBox=exact&&size.w&&size.h&&frame?stageStaticBox186(size.w,size.h,frame):undefined;
  const fallback186=layout?<img className="stage186-exact-fallback" src={`/assets/0.3.0/characters/${identity.preset}.png`} style={{left:layout.left,top:layout.ground,height:layout.height}} alt=""/>:null;
  const gatePoster=gateScene&&sprite&&!usePainted&&gatePoseLoaded!==sprite&&!failed.includes(sprite);

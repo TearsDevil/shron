@@ -55,9 +55,40 @@ def peddler_stock_for_day(day: int | None = None) -> dict:
             if code in LEGACY}
 
 
+def phase_may_advance(hut, phase: HutPhase, day: int) -> bool:
+    """A backwards host clock must never rotate an already committed night."""
+    from app.domains.hut import siege226
+    if not (siege226.enabled() or siege226.marked(hut)):
+        return True
+    stored = (hut.world_flags or {}).get(siege226.KEY) or {}
+    if not isinstance(stored, dict):
+        return False
+    try:
+        ledger_day = int(stored.get("day", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    if max(hut.day_number, ledger_day) > day:
+        return False
+    # DAY and NIGHT use the same campaign day. NIGHT -> DAY at the same day
+    # number is a backwards clock, not the next morning.
+    return not (hut.day_number == day and hut.phase == HutPhase.NIGHT and phase == HutPhase.DAY)
+
+
+def accepted_watch_day(hut: Hut) -> int:
+    """Last committed cycle for a read-only projection while the clock is paused."""
+    from app.domains.hut import siege226
+    book=(hut.world_flags or {}).get(siege226.KEY) or {}
+    try:
+        return max(hut.day_number,int(book.get("day",0) or 0))
+    except (AttributeError,TypeError,ValueError):
+        return hut.day_number
+
+
 def synchronize_hut_phase(hut: Hut) -> bool:
     from app.domains.hut import peddler168
     phase, day, _ = compute_msk_cycle()
+    if not phase_may_advance(hut, phase, day):
+        return False
     if hut.phase == phase and hut.day_number == day:
         return peddler168.initialize_day(hut, day) if phase == HutPhase.DAY else False
     hut.phase, hut.day_number = phase, day
@@ -312,10 +343,13 @@ async def publish_resident(db: AsyncSession, char: Character) -> None:
     equipment = await equipped_resident_items(db, [char.id])
     public=serialize_character_public(char, online_ids, equipment.get(char.id))
     from app.domains.hut import siege226
-    flags=await db.scalar(select(Hut.world_flags).where(Hut.id==char.hut_id))
-    if siege226.enabled() or siege226.KEY in (flags or {}):
+    house=await db.get(Hut,char.hut_id)
+    flags=house.world_flags if house else {}
+    if house and (siege226.enabled() or siege226.KEY in (flags or {})):
         book=(flags or {}).get(siege226.KEY,{})
-        _, day, _=compute_msk_cycle()
+        phase, day, _=compute_msk_cycle()
+        if not phase_may_advance(house,phase,day):
+            day=accepted_watch_day(house)
         public["night_duty"]=book.get("members",{}).get(str(char.id),{}).get("role","SLEEP") if book.get("day")==day else "SLEEP"
     await ws_manager.broadcast_hut(
         char.hut_id, "PLAYER_UPDATED", public,
@@ -333,17 +367,28 @@ def serialize_character_private(char: Character, online_ids: set[str] | list[str
     base = serialize_character_public(char, online_ids)
     items = list(char.items or [])
     from app.domains.world import tale_discovery215
+    # 230: fail soft for an incompatible legacy ledger; the existing profile
+    # endpoint still reports the validation error. Do not prevent login.
+    progress = None
+    if fate201.accessible(char):
+        try:
+            progress = fate201.progress230(char)
+        except (fate201.RuleError, TypeError, KeyError, AttributeError):
+            pass
+    known = tale_discovery215.known_ids(char.narrative) if tale_discovery215.enabled() else []
     base.update(
         {
             "appearance": appearance_view211a(char, private=True),
             "legacyAppearance211a": legacy_reselection211a(char),
             "fate201_enabled": fate201.accessible(char),
+            **({"fate230_progress": progress} if progress is not None else {}),
             "fate209_enabled": fate201.ferry_enabled(),
             "fate212_enabled": fate201.felix_enabled(),
             "fate201_tale_active": fate201.away(char.narrative),
             "fate201_tale_saved": fate201.saved_tale(char.narrative),
             **({"fate215_discovery": True,
-                "fate215_known": len(tale_discovery215.known_ids(char.narrative))}
+                "fate215_known": len(known),
+                "fate230_knownTales": [{"id": key, "title": fate201.tale_title(key)} for key in known]}
                if tale_discovery215.enabled() else {}),
             **({"weapon_disabled":True} if curse202.no_weapon(char) else {}),
             "skills": dict(char.skills or {}),
@@ -552,6 +597,11 @@ class HutService:
             await db.flush()
         sampled_at = state223.server_time()
         server_phase, server_day, countdown = compute_msk_cycle()
+        clock_paused = not phase_may_advance(hut,server_phase,server_day)
+        if clock_paused:
+            # Do not present an old phase/day or offer a retroactive scheduled
+            # wave if the provider clock temporarily moves behind persisted facts.
+            server_phase,server_day,countdown=hut.phase,accepted_watch_day(hut),"Время дозора сверяется"
         import time as clock
         from app.domains.hut.hearth import public
         from app.domains.hut.stores import allowance, bulk_deposit_totals
@@ -590,7 +640,7 @@ class HutService:
                 "tunnel_level": hut.tunnel_level,
                 "shared_storage": dict(hut.shared_storage or {}),
                 "peddler_stock": public_stock(merged_stock(hut), char) if (
-                    server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
+                    not clock_paused and server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
                 ) else {},
                 "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY, needs170.KEY,"raid_magic202","raid_last202","raid_ops202",siege226.KEY)},
                 "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
@@ -600,7 +650,7 @@ class HutService:
                 "hearth": public(hut.world_flags or {}, int(clock.time()), hut.shared_storage or {}),
                 "max_players": snapshot.balance.hut.max_players,
                 "needs170": needs170.indicator(hut),
-                "night226": await siege226.public(db,hut,char,server_phase,server_day),
+                "night226": await siege226.public(db,hut,char,server_phase,server_day,clock_paused=clock_paused),
             },
             "rooms": [
                 {

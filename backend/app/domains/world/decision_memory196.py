@@ -142,7 +142,9 @@ def road_identity(edge, context, action):
     story_id=stage_id
     story_label=context["title"]
     if action.startswith(adventure164.PREFIX):
-        opened=adventure164.catalogue()
+        marker=edge.get(adventure164.SCENE) or {}
+        prior={adventure164.STATE:{marker["id"]:{"content232":True}}} if marker.get("id","").startswith("ADV_232_") else None
+        opened=adventure164.catalogue(prior)
         # Stable action ID is the same one already validated by the resolver.
         parts=action.removeprefix(adventure164.PREFIX).split(":")
         if len(parts)==3 and parts[0] in opened:

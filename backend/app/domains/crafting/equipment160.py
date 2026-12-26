@@ -115,6 +115,8 @@ def trophy_foes(entry):
 def material_source(cfg, code, available):
     from app.domains.world import hunt087
     from . import workshop125
+    from app.domains.hut.night230 import MATERIALS
+    if code in MATERIALS: return "Редкая находка дозора или самостоятельная выделка у верстака."
     if code in workshop125.TROPHIES:
         foe, _ = workshop125.TROPHIES[code]
         if not available[hunt087.REGIONS[foe]]:
@@ -187,7 +189,8 @@ def _cost(entry, upgrade=None):
     if upgrade is not None:
         # A real existing blank replaces one ordinary component; never refund
         # or discount the trophy. All recipes still consume >=3 units.
-        ordinary = next(code for code in result if not code.startswith("hunt_trophy_"))
+        from app.domains.hut.night230 import MATERIALS
+        ordinary = next(code for code in result if not code.startswith("hunt_trophy_") and code not in MATERIALS)
         result[ordinary] -= 1
         if not result[ordinary]:
             del result[ordinary]

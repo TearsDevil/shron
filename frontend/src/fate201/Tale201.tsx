@@ -158,8 +158,12 @@ export default function Tale201(){
        {!!state.observed?.length&&<ul className="tale201-observed" aria-label="Случившееся">{state.observed.map((o,i)=><li key={i}><b>{o.label}</b> {o.text}</li>)}</ul>}
        {stage&&<GameButton tone="primary" data-fate201-continue onClick={()=>setReceiptRead(true)} disabled={busy||!!retry}>Продолжить</GameButton>}
       </>}
+      {!stage&&!state.active&&state.discovery215&&!state.story&&<article className="tale201-scene" data-tale230-intro>
+       <h3>Истории за порогом</h3><p>Предание — долгое приключение, о котором можно услышать во время вылазки. Расспрашивай встречных путников: знакомые истории появятся здесь. У очага можно подготовиться и отправиться по запомнившейся дороге.</p>
+       <p>Начатые предания сохраняются после каждого решения. Вернувшись в игру, открой «Предания» у очага или в профиле героя, чтобы продолжить с того же места.</p>
+      </article>}
       {!stage&&!state.active&&state.discovery215&&state.summary215&&!state.ending&&<article className="tale201-scene" data-fate215-summary>
-       {state.region215&&<small>{state.region215}</small>}<p>{state.summary215}</p>
+       {state.region215&&<small>{state.region215}</small>}<p>{state.summary215}</p><p className="tale230-where">Встреча записана. У очага можно вернуться к этой истории; начатый путь сохраняется после каждого решения.</p>
       </article>}
       {!state.active&&state.curses?.some(c=>c.recoveryPath==="ferry_oath211")&&<aside className="character201-oath211" data-ferry-oath211>
        <strong>Обет у переправы</strong><p>{state.curses.find(c=>c.recoveryPath==="ferry_oath211")?.description}</p>
@@ -167,7 +171,7 @@ export default function Tale201(){
       {terminal&&!taleMenu&&!!state.tales&&state.tales.length>1&&<GameButton data-tale201-menu onClick={()=>setTaleMenu(true)} tone="primary" disabled={busy||!!retry}>К преданиям</GameButton>}
       {terminal&&taleMenu&&!!state.tales&&state.tales.length>1&&<nav className="tale209-select" aria-label="Предания">{state.tales.map(t=><GameButton key={t.id} data-tale209={t.id} disabled={busy||!!retry||t.id===state.story||!t.available} onClick={()=>void read(t.id)}>{t.title}</GameButton>)}</nav>}
       {!stage&&state.canStart&&<GameButton tone="primary" data-fate201-start onClick={start} disabled={busy||!!retry}>{state.started?"Вернуться к преданию":"Начать предание"}</GameButton>}
-      {!stage&&!state.canStart&&state.discovery215&&state.startHint215&&<p data-fate215-hint>{state.startHint215}</p>}
+      {!stage&&!state.canStart&&state.discovery215&&state.story&&state.startHint215&&<p data-fate215-hint>{state.startHint215}</p>}
       {!stage&&!state.canStart&&!state.ending&&!state.discovery215&&<p>Предание пока недоступно. Вернись в избу и подготовься к пути.</p>}
     </>}
    {error&&<div className="tale201-feedback"><GameNotice tone="danger">{error}</GameNotice>{retry&&<GameButton tone="primary" disabled={busy} onClick={()=>void perform(retry)}>Повторить команду</GameButton>}<GameButton disabled={busy} onClick={()=>void read(state?.story)}>Обновить запись</GameButton></div>}

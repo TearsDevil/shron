@@ -2,7 +2,7 @@ import React from "react";
 import {useForeground136} from "../lifecycle/foreground136";
 import {leg} from "./stride.mjs";
 
-type Route={travel:Animation;length:number;duration:number;segments:{offset:number;horizontal:number}[]};
+type Route={travel:Animation;length:number;duration:number;projectedLength:number;segments:{offset:number;horizontal:number;from:number;length:number;start:number;facing:number}[]};
 export const routes=new WeakMap<HTMLElement,Route>();
 const ticks=new Set<{draw:(now:number)=>void;moving:()=>boolean}>();
 let raf=0,timer:number|undefined,last=-100;

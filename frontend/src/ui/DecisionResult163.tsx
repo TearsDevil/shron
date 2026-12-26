@@ -97,7 +97,7 @@ export function DecisionResult163({result,hideArt=false,fullText=false,artFallba
    </div>
    {!!rows.length&&<ul className="decision163-effects" aria-label="Что изменилось">{rows.map((row,i)=><li key={row.kind+":"+row.code+":"+i} data-change={row.kind} data-delta={row.delta}>
     <button type="button" aria-label={label(row)+": "+changeText(row)} aria-haspopup="dialog" title={label(row)+": "+changeText(row)} onClick={event=>open(i,event.currentTarget)}>
-      <DecisionEffectIcon {...row}/><b data-negative={negative(row)||undefined}>{amount(row)}</b>
+      <DecisionEffectIcon {...row}/><span className="decision163-mini-name">{resource(row)&&row.code?itemName(row.code,row.name):readable(row.name)}</span><b data-negative={negative(row)||undefined}>{changeText(row)}</b>
     </button>
    </li>)}</ul>}
    {!!result.trait169_loot?.length&&<button type="button" className="decision163-rare" onClick={event=>open(undefined,event.currentTarget)}><ArtTrailIcon name="bag"/>Редкая находка · {result.trait169_loot.length}</button>}

@@ -35,9 +35,9 @@ async def set_character_night_duty(
     hut = await db.scalar(select(Hut).where(Hut.id == hut_id).with_for_update())
     new_watch = bool(hut and (siege226.enabled() or siege226.marked(hut)))
     if new_watch:
-        from app.domains.hut.service import synchronize_hut_phase, compute_msk_cycle
-        _, day, _ = compute_msk_cycle()
-        if expected_day != day:
+        from app.domains.hut.service import synchronize_hut_phase, compute_msk_cycle, phase_may_advance
+        phase, day, _ = compute_msk_cycle()
+        if expected_day != day or not phase_may_advance(hut, phase, day):
             raise HTTPException(409, "Смена дозора закончилась. Обнови общину.")
         if not siege226.enabled() and duty != "SLEEP":
             raise HTTPException(409, "Новый дозор на паузе. Можно отменить старое назначение.")
@@ -145,6 +145,7 @@ async def resolve_siege_wave_for_hut(
     db: AsyncSession,
     hut_id: uuid.UUID,
     wave_hour_msk: int,
+    *, expected_day: int | None = None,
 ) -> dict[str, Any]:
     from app.domains.world import curse202
     cfg = game_data_manager.current.monsters_bosses
@@ -154,8 +155,15 @@ async def resolve_siege_wave_for_hut(
         if not acquired:
             return {"skipped": True}
         hut = (await db.execute(select(Hut).where(Hut.id == hut_id).with_for_update())).scalar_one_or_none()
-        if not hut or hut.phase != HutPhase.NIGHT:
+        if not hut or hut.phase != HutPhase.NIGHT or (expected_day is not None and hut.day_number != expected_day):
             return {"skipped": True}
+        if expected_day is not None:
+            # Waiting for the hut lock may straddle midnight. A stale persisted
+            # phase alone must never authorize an expired wave's new writes.
+            from app.domains.hut.service import compute_msk_cycle,phase_may_advance
+            actual_phase,actual_day,_=compute_msk_cycle()
+            if actual_phase != HutPhase.NIGHT or actual_day != expected_day or not phase_may_advance(hut,actual_phase,actual_day):
+                return {"skipped": True}
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut_id))).scalars().all()
         unlocked_count = sum(1 for r in rooms if r.is_unlocked)
         chars = (
@@ -185,11 +193,20 @@ async def resolve_siege_wave_for_hut(
         world_flags["resolved_waves"] = resolved
         sabotage_pct = float(world_flags.pop("wave_sabotage_pct", 0.0))
         saboteur_name = world_flags.pop("wave_saboteur_name", None)
-        from app.domains.hut import siege226
+        from app.domains.hut import siege226, night230
         if siege226.enabled() or siege226.marked(hut):
             book = siege226.ensure(world_flags, hut.day_number)
             by_id = {str(c.id): c for c in chars}
             members = {}
+            roles = {}
+            # Read real medicine stock under the existing actor row locks.
+            # It is a preparedness bonus, not an automatic consumable spend.
+            medics=[c.id for c in chars if book["members"].get(str(c.id),{}).get("role")=="HEARTH_MEDIC"]
+            meds_by_char={}
+            if medics:
+                medicine=(await db.scalars(select(Item).where(Item.owner_char_id.in_(medics),
+                    Item.category==ItemCategory.CONSUMABLE).with_for_update())).all()
+                for item in medicine: meds_by_char.setdefault(item.owner_char_id,[]).append(item)
             for cid, record in book["members"].items():
                 c = by_id.get(cid)
                 if c is None:
@@ -198,17 +215,28 @@ async def resolve_siege_wave_for_hut(
                 # Physical duty is performed only by eligible residents, without
                 # pretending an absent player consented to a live combat.
                 supplies = min(16, 3 * record.get("fuel", 0) + record.get("repair", 0)//3)
-                role = siege226.role_score(record["role"], c, items_by_char.get(c.id, []), duties_cfg) if siege226.eligible(c) else 0
-                members[cid] = {"power": supplies + role}
+                power = siege226.role_score(record["role"], c, items_by_char.get(c.id, []), duties_cfg,
+                    supplies=meds_by_char.get(c.id,[]),door=hut.door_hp,maximum=hut.door_max_hp) if await siege226.available_for_role(db,c) else 0
+                if power>0: roles[cid]=(record["role"], power)
+                members[cid] = {"power": supplies + power}
             report = siege226.wave(book, hour=wave_hour_msk,members=members,door=hut.door_hp,
                                     maximum=hut.door_max_hp,base=siege_cfg.base_wave_power,
                                     rooms=unlocked_count,power_per_room=siege_cfg.power_per_unlocked_room,
-                                    multiplier=mult,sabotage=sabotage_pct)
+                                    multiplier=mult,sabotage=sabotage_pct,population=len(chars))
             if report.get("skipped"):
                 return report
             hut.door_hp = report["doorAfter"]
+            report["resolvedAt"] = datetime.now(timezone.utc).isoformat()
+            report["personal"] = {}
+            for cid,(role,power) in roles.items():
+                from app.core.config import settings
+                if not settings.enable_night230:
+                    report["personal"][cid] = {"role":role,"power":power,"xp":0,"practice":0,"rewards":{}}
+                    continue
+                report["personal"][cid] = await night230.settle_role(
+                    db,hut,by_id[cid],hut.day_number,wave_hour_msk,role,power,report["held"])
             if not report["active"]:
-                summary = "У стен слышали шорох. Дозор не собран; изба и припасы целы."
+                summary = f"{report['enemy']}: у стен слышали шорох. Дозор не собран; дверь потеряла {report['damage']} прочности, припасы целы."
             elif report["held"]:
                 summary = f"{report['enemy']}: заготовки дозора выручили, огонь под защитой."
             else:
@@ -223,6 +251,7 @@ async def resolve_siege_wave_for_hut(
                 resident.biography_log=[*(resident.biography_log or []),
                     {"ts":f"{hut.day_number}/{wave_hour_msk}","text":f"{summary} Личный вклад: {score}."}][-30:]
             payload={"wave_hour_msk":wave_hour_msk,"threat":report["threat"],"defense":report["defense"],
+                     "damage":report["damage"],"resolvedAt":report["resolvedAt"],
                      "door_hp":hut.door_hp,"door_max_hp":hut.door_max_hp,"plundered":{},
                      "chronicle_pages":[summary],"active":report["active"]}
             await db.commit()

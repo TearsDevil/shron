@@ -139,6 +139,7 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
  const special=keys.filter(k=>!["dmg_min","dmg_max","armor","stamina_save_pct"].includes(k));
  return <section className="workshop160-comparison" aria-label="Сравнить с надетым" data-comparison161>
   <h4><Art220 name="compare" size={22}/> Сравнение с надетым</h4>
+  <p className="workshop230-comparison-context">{preview?"Сейчас: действующие свойства. Прогноз: возможные значения после изготовления.":product?.rarity?"Сравниваем известные свойства двух вещей.":"Показаны только свойства, которые уже известны по чертежу."}</p>
   <div className="workshop161-compare-items">
    <div><small>Сейчас</small>{worn?<><Goods code={artCode160(worn)} variant={worn.equipment160?.id??worn.genetics.equipment160} name={worn.name} rarity={rarity160(worn)}/><GameRarity code={rarity160(worn)}/><small>{broken?"Сломано · бонусов нет":"Прочность "+worn.durability+"/"+worn.max_durability}</small></>:<strong>Пустой слот</strong>}</div>
    <div><small>{productLabel}</small>{product&&<Goods code={product.art} variant={product.variant} name={product.name} rarity={product.rarity}/>}
@@ -159,14 +160,14 @@ export function RecipeComparison160({stats,slot,items,range,preview,product,upgr
   {(oldPerks?.length||preview?.perks.length||preview?.active_skills||special.length>0||product?.special)&&<div className="workshop161-compare-note">
    <strong>Особые свойства</strong>
    <p>Сейчас: {oldPerks?.length?oldPerks.join(", "):worn?.genetics.active_skill&&!broken?"Активное умение: "+(worn.genetics.active_skill.name??worn.genetics.active_skill.code):"Нет дополнительных наследуемых свойств"}</p>
-   <p>{productLabel}: {preview?.perks.length?preview.perks.join(", "):special.length?special.map(k=>labels[k]).join(", "):product?.special??"Нет дополнительных заявленных свойств"}{preview?.active_skills?" · возможно активное умение":""}</p>
+   <p>{preview?.perks.length?"Возможные свойства":productLabel}: {preview?.perks.length?preview.perks.join(", "):special.length?special.map(k=>plainStatLabel220(k,labels[k])).join(", "):product?.special??"Нет дополнительных заявленных свойств"}{preview?.active_skills?" · возможно активное умение":""}</p>
   </div>}
   {(worn?.equipment160?.trait169||product?.trait169)&&<div className="trait169-compare">
    <TraitCard169 item={worn} heading="Сейчас · характер вещи" compact/>
    <TraitCard169 trait={product?.trait169} heading={productLabel+" · характер вещи"}/>
    {!product?.trait169&&<small>{product?.rarity?"У выбранной вещи нет индивидуального свойства.":"Индивидуальное свойство станет известно после изготовления."}</small>}
   </div>}
-  <small>{preview?"Прогноз без катализатора. Результат зависит от качества.":product?.rarity?productLabel==="В лавке"?"Свойства предложенного изделия.":"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это характеристики вещей, а не итоговый урон/расход сил героя в бою; разница процентов дана в процентных пунктах. На боевой итог влияют экипировка, состояние и правила встречи.</small>
+  <small>{preview?"Без катализатора; итог зависит от качества.":product?.rarity?productLabel==="В лавке"?"Свойства предложенного изделия.":"Свойства изделия по чертежу.":"Диапазон известного свойства; остальное определяется сервером."} Это свойства вещей, не итог боя. Разница процентов дана в процентных пунктах.</small>
  </section>;
 }
 
