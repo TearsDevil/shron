@@ -1,4 +1,4 @@
-name: Price of Fate 229 isolated diagnostics
+name: Price of Fate 229 final release gates
 on:
   push:
     branches: ['ci/shr-dev-229-e3e5fd6']
@@ -49,6 +49,13 @@ jobs:
           /usr/lib/postgresql/17/bin/postgres --version
           /usr/lib/postgresql/17/bin/pg_dump --version
           /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)' || { echo "Exact tested PostgreSQL 17.12 required, no version substitution"; exit 1; }
-      - name: Isolated release guard diagnostics
+      - name: Unified disjoint native regression and isolated generation rehearsal
         run: |
-          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --database shron_candidate211_release --out "$RUNNER_TEMP/guard.log" --junit "$RUNNER_TEMP/guard.xml" tests/test_fate211_release_guard.py || { tail -100 "$RUNNER_TEMP/guard.log"; exit 1; }
+          mkdir -p docs
+          echo '{"routes":{"END_209_22":{"route":[{"choice":"V3_S01_4"},{"choice":"V3_S05_2"},{"choice":"V3_S08_2"},{"choice":"V3_S15_3"},{"choice":"V3_S25_1"},{"choice":"V3_S30_3"},{"choice":"V3_S39_4"}]}}}' > docs/SHRON_209_A_DIRECTED_ROUTES.json
+          python qa/release229/unified_native.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --out "$RUNNER_TEMP/native229" || { cat "$RUNNER_TEMP/native229/summary.json"; exit 1; }
+          python qa/campaign228/rehearse.py --pg-bin /usr/lib/postgresql/17/bin --port 55456 --http-port 18456 --report "$RUNNER_TEMP/generation229.json"
+      - name: Exact Docker release build
+        run: |
+          docker build --tag shron229:ci --build-arg SHRON_228_ART_RELEASE=1 --build-arg VITE_FATE201_PRIVATE_ART=1 --build-arg VITE_SHRON217_PRIVATE_ART=1 --build-arg VITE_SHRON218_PRIVATE_ART=1 --build-arg VITE_SHRON219_PRIVATE_ART=1 --build-arg VITE_SHRON220_PRIVATE_ART=1 --build-arg VITE_SHRON221_PRIVATE_ART=1 --build-arg VITE_SHRON225_PRIVATE_ART=1 --build-arg VITE_SHRON227_PRIVATE_ART=1 "$RUNNER_TEMP/shron229-context"
+          docker run --rm --entrypoint python shron229:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend")=="0.9.0"'
