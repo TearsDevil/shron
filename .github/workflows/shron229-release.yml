@@ -19,9 +19,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          ref: e3e5fd69cdc55fbb4305a910a092a5990931c643
+          ref: 8d50e29b9152139af2ddba2ded3b255c3d70a924
       - name: Confirm exact release
-        run: test "$(git rev-parse HEAD)" = "e3e5fd69cdc55fbb4305a910a092a5990931c643"
+        run: test "$(git rev-parse HEAD)" = "8d50e29b9152139af2ddba2ded3b255c3d70a924"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
