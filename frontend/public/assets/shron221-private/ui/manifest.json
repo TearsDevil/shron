@@ -1,0 +1,35 @@
+{
+  "version": 221,
+  "assets": [
+    {
+      "id": "favorite",
+      "path": "favorite.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4406,
+      "sha256": "fc45aa92f0696b7d745701155553f5a4c1f6bedeaee9c0c930f00cd47395e097"
+    },
+    {
+      "id": "write",
+      "path": "write.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4536,
+      "sha256": "33153aaf46ffc48cd070a20c2b28a0a4d9cd8cc40572b013d5a5c5567cb0d61b"
+    },
+    {
+      "id": "slot-wood",
+      "path": "slot-wood.webp",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 7548,
+      "sha256": "be8594a5e1eac098d62f273fc69b028fda85ee98755782dd59e86ff2febebcd8"
+    }
+  ]
+}

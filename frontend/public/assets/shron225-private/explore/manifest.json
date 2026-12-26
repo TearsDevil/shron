@@ -1,0 +1,93 @@
+{
+  "version": 225,
+  "assets": [
+    {
+      "name": "chest",
+      "file": "chest.webp",
+      "atlas": 1,
+      "row": 3,
+      "col": 1,
+      "width": 256,
+      "height": 220,
+      "bytes": 17854,
+      "sha256": "1377c2dff21bf46b66c223fe81b394d927794670e0c9563949d268970aa56429"
+    },
+    {
+      "name": "tinder_stump",
+      "file": "tinder_stump.webp",
+      "atlas": 2,
+      "row": 3,
+      "col": 1,
+      "width": 256,
+      "height": 209,
+      "bytes": 20100,
+      "sha256": "48289c2b2e57c4ba289e81db634ce2d5fb69483f72cf771b6edf84cf0a83731e"
+    },
+    {
+      "name": "jaw_trap",
+      "file": "jaw_trap.webp",
+      "atlas": 4,
+      "row": 1,
+      "col": 1,
+      "width": 256,
+      "height": 179,
+      "bytes": 20312,
+      "sha256": "21f8f92ee5116ee4ecdf5c099bf39c8089a0667b95f578f55c7ab2e08dc175c1"
+    },
+    {
+      "name": "snare",
+      "file": "snare.webp",
+      "atlas": 4,
+      "row": 2,
+      "col": 1,
+      "width": 256,
+      "height": 208,
+      "bytes": 26114,
+      "sha256": "d20dbbf7de0f3cc07189a3d31584383edbdbc3740b2e6484e31b674cc08d5f66"
+    },
+    {
+      "name": "drag_marks",
+      "file": "drag_marks.webp",
+      "atlas": 8,
+      "row": 2,
+      "col": 2,
+      "width": 256,
+      "height": 220,
+      "bytes": 25640,
+      "sha256": "3c647f0d847135b459e76239c0fce1890171eec79308562a91390d1186872c03"
+    },
+    {
+      "name": "footprints",
+      "file": "footprints.webp",
+      "atlas": 8,
+      "row": 3,
+      "col": 1,
+      "width": 256,
+      "height": 227,
+      "bytes": 22564,
+      "sha256": "1273a5b25dd1c356005f6cfb3d632c48d203d944c123b7f99c1bf0671d39585e"
+    },
+    {
+      "name": "stone_cache",
+      "file": "stone_cache.webp",
+      "atlas": 9,
+      "row": 1,
+      "col": 2,
+      "width": 256,
+      "height": 182,
+      "bytes": 18092,
+      "sha256": "8dc76c91a9fab7dda5b4e2fee4dd557d8aa00466f015e1d2d70e68a4a91856a3"
+    },
+    {
+      "name": "lantern",
+      "file": "lantern.webp",
+      "atlas": 10,
+      "row": 3,
+      "col": 3,
+      "width": 128,
+      "height": 256,
+      "bytes": 16744,
+      "sha256": "a39a1af7c223bbeb091f16f9c6331a3a41d2789a39c6dc06e0b584f695f01163"
+    }
+  ]
+}

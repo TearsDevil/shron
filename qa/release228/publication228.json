@@ -1,10 +1,10 @@
 {
   "version": 228,
-  "approvedForPublic": false,
-  "ownerApprovalReference": null,
-  "approvedFingerprint": null,
+  "approvedForPublic": true,
+  "ownerApprovalReference": "SHRON_229_RELEASE_DECISION_2026-12-26",
+  "approvedFingerprint": "8e4644f949a31a6ac59a42eb5f675601c00a9122eda459854d291db6ccc4913f",
   "filesFingerprint": "8e4644f949a31a6ac59a42eb5f675601c00a9122eda459854d291db6ccc4913f",
-  "privateOnly": true,
+  "privateOnly": false,
   "count": 220,
   "bytes": 20311863,
   "fileTypes": {
@@ -2603,5 +2603,6 @@
       "sha256": "52a80af365f97d5b700c2aaae362acc87859b667f23e31abc942c9c1450c5e70",
       "kind": "WebP"
     }
-  ]
+  ],
+  "approvedSourceSha": "e5b5d4a763bafce88ff3b06f830b6461102f5f1c"
 }

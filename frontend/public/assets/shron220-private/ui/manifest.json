@@ -1,0 +1,197 @@
+{
+  "version": 220,
+  "assets": [
+    {
+      "id": "walk",
+      "path": "walk.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 6744,
+      "sha256": "1223d7d59abdea6ca712f12105e92238e0022cbc1ee987b47bb56fc9e97b16f6"
+    },
+    {
+      "id": "inspect",
+      "path": "inspect.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 6142,
+      "sha256": "77a2e33b652d2a46afc1a6cd15d2d988fd6dd707f32164ac42078fe77cf32f27"
+    },
+    {
+      "id": "hand",
+      "path": "hand.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4374,
+      "sha256": "9f13b33b00065208d022f936f7eedf6bcc7a6fdb85d33c6f1afad1793241f76b"
+    },
+    {
+      "id": "home",
+      "path": "home.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4634,
+      "sha256": "4eb299c14f7ed8012669e902ce337bd34ab8ef7f207eec7ba8711417bdb27f01"
+    },
+    {
+      "id": "craft",
+      "path": "craft.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4792,
+      "sha256": "0c2f5e26842b03758c9bee3ed608188ae95d4c38599280aada0baa2b74232ff1"
+    },
+    {
+      "id": "weapon",
+      "path": "weapon.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 3962,
+      "sha256": "aad12302b4b91be4ae0345bd98cbdd468ced1d0fe7247bc35e4f6f2d0e48a2da"
+    },
+    {
+      "id": "wood",
+      "path": "wood.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4136,
+      "sha256": "b420727fa601b283e1851d86cc6a3180f54f15445ae82084ff6675cd092ce432"
+    },
+    {
+      "id": "repair",
+      "path": "repair.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4628,
+      "sha256": "176a985664aa3d0d91efe588b224b3f8c2ddbb3abb0101ff4a14cb9f97321795"
+    },
+    {
+      "id": "tailor",
+      "path": "tailor.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4814,
+      "sha256": "42ed2c6a0672edc8b44c069189eeea8902fc15a7a0b9f2c3e5bb0d5faa5ddc5d"
+    },
+    {
+      "id": "cook",
+      "path": "cook.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4354,
+      "sha256": "0b1697665bcbeccf83df5e13499247d313e9ae692b8f2f088572e5b8adacf287"
+    },
+    {
+      "id": "recipe",
+      "path": "recipe.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4352,
+      "sha256": "189f1b539bf768325da13f6e0d06eb317092677b452cf9ded075a25ffd9aef8c"
+    },
+    {
+      "id": "energy",
+      "path": "energy.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 3096,
+      "sha256": "da9b40ffaaedeb954396e968434d79e7ec45ccd632e86204bf2e1f37d5f2479a"
+    },
+    {
+      "id": "compare",
+      "path": "compare.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 5940,
+      "sha256": "a9007ba5d3a349e14334d0177213c29ec1ae63e794e598ddee42c1537809d432"
+    },
+    {
+      "id": "track",
+      "path": "track.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 4556,
+      "sha256": "66d23c86494b32ae2905f56cdee981b4c2fbdfe52da546232924520dc4ba017f"
+    },
+    {
+      "id": "chat",
+      "path": "chat.webp",
+      "dimensions": [
+        96,
+        96
+      ],
+      "bytes": 3808,
+      "sha256": "3fe57ffb639b3ad0cf65088e14a8ee7b4677cbdf686f536371c4a896dcee795a"
+    },
+    {
+      "id": "wood-normal",
+      "path": "wood-normal.webp",
+      "dimensions": [
+        302,
+        130
+      ],
+      "bytes": 9270,
+      "sha256": "0ffb7ee6f53ceb2a8148f285aff1d18ad3088874dc79110a2b41102824bc55e2",
+      "slice": [
+        30,
+        36
+      ]
+    },
+    {
+      "id": "wood-pressed",
+      "path": "wood-pressed.webp",
+      "dimensions": [
+        302,
+        130
+      ],
+      "bytes": 8472,
+      "sha256": "e7970203e0fc93e993e2d376f4e09db2df5df76138b310e70549f9a7b5a4a440",
+      "slice": [
+        30,
+        36
+      ]
+    },
+    {
+      "id": "wood-disabled",
+      "path": "wood-disabled.webp",
+      "dimensions": [
+        302,
+        130
+      ],
+      "bytes": 8290,
+      "sha256": "f06408d77e642d14530d1d54fc17ffcb840654a2203d7b825015acc3b9369f72",
+      "slice": [
+        30,
+        36
+      ]
+    }
+  ]
+}

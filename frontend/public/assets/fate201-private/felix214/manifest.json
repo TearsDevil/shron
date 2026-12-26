@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "profile": "felix214_dialogue",
+  "sourceSize": [
+    832,
+    1248
+  ],
+  "ground": [
+    406,
+    1211
+  ],
+  "soles": {},
+  "parts": [
+    {
+      "id": "pelvis",
+      "parent": null,
+      "pivot": [
+        437,
+        580
+      ],
+      "origin": [
+        210,
+        534
+      ],
+      "scale": 1,
+      "z": 0,
+      "visible": 160694,
+      "restored": 6489,
+      "rect": [
+        2,
+        2,
+        385,
+        685
+      ]
+    },
+    {
+      "id": "arm_far_upper",
+      "parent": "torso",
+      "pivot": [
+        519,
+        286
+      ],
+      "origin": [
+        493,
+        242
+      ],
+      "scale": 1,
+      "z": 1,
+      "visible": 7235,
+      "restored": 4498,
+      "rect": [
+        726,
+        2,
+        87,
+        251
+      ]
+    },
+    {
+      "id": "arm_far_fore",
+      "parent": "arm_far_upper",
+      "pivot": [
+        563,
+        453
+      ],
+      "origin": [
+        524,
+        428
+      ],
+      "scale": 1,
+      "z": 2,
+      "visible": 6140,
+      "restored": 2218,
+      "rect": [
+        283,
+        689,
+        70,
+        155
+      ]
+    },
+    {
+      "id": "hand_far",
+      "parent": "arm_far_fore",
+      "pivot": [
+        575,
+        575
+      ],
+      "origin": [
+        534,
+        546
+      ],
+      "scale": 1,
+      "z": 3,
+      "visible": 4174,
+      "restored": 52,
+      "rect": [
+        491,
+        689,
+        63,
+        108
+      ]
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "pivot": [
+        437,
+        570
+      ],
+      "origin": [
+        208,
+        194
+      ],
+      "scale": 1,
+      "z": 4,
+      "visible": 68495,
+      "restored": 7986,
+      "rect": [
+        389,
+        2,
+        335,
+        396
+      ]
+    },
+    {
+      "id": "arm_near_upper",
+      "parent": "torso",
+      "pivot": [
+        299,
+        288
+      ],
+      "origin": [
+        199,
+        247
+      ],
+      "scale": 1,
+      "z": 5,
+      "visible": 14044,
+      "restored": 1410,
+      "rect": [
+        815,
+        2,
+        110,
+        230
+      ]
+    },
+    {
+      "id": "arm_near_fore",
+      "parent": "arm_near_upper",
+      "pivot": [
+        248,
+        451
+      ],
+      "origin": [
+        195,
+        423
+      ],
+      "scale": 1,
+      "z": 6,
+      "visible": 13271,
+      "restored": 1244,
+      "rect": [
+        132,
+        689,
+        149,
+        167
+      ]
+    },
+    {
+      "id": "hand_near",
+      "parent": "arm_near_fore",
+      "pivot": [
+        341,
+        544
+      ],
+      "origin": [
+        306,
+        496
+      ],
+      "scale": 1,
+      "z": 7,
+      "visible": 9581,
+      "restored": 0,
+      "rect": [
+        355,
+        689,
+        134,
+        120
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "pivot": [
+        413,
+        202
+      ],
+      "origin": [
+        359,
+        46
+      ],
+      "scale": 1,
+      "z": 8,
+      "visible": 17899,
+      "restored": 0,
+      "rect": [
+        2,
+        689,
+        128,
+        179
+      ]
+    }
+  ],
+  "atlas": {
+    "src": "atlas.webp",
+    "width": 1024,
+    "height": 870,
+    "sha256": "6934bbe26dbe08b257f4bf6f243192ebbb150783d0d90dd8c9bb1c46a306b4ff"
+  },
+  "sources": {
+    "master": "cde39ca0458564c964fa2a4527d8b1a2a49139f60ea82b48e89b6df11e51ad0f",
+    "portrait": "0917c108fc1f0aca5145e1d6000b965716d56cf73c90b5647a54b48f646de440"
+  },
+  "emotions": {
+    "neutral": "portrait.webp"
+  }
+}

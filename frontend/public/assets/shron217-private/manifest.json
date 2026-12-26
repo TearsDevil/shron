@@ -1,0 +1,647 @@
+{
+  "privateOnly": true,
+  "format": "individual WebP frames for lazy loading",
+  "files": [
+    {
+      "file": "backgrounds/edge.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1439,
+      "bytes": 295164,
+      "sha256": "239daefb6c1f8524782bee71bd6fb841d6f702f38c9b419abbc7268def1aa62f"
+    },
+    {
+      "file": "icons/quest.webp",
+      "frame": {
+        "x": 25,
+        "y": 71,
+        "w": 370,
+        "h": 303
+      },
+      "width": 256,
+      "height": 210,
+      "bytes": 31892,
+      "sha256": "fa0b0ae1785e69a3aaf039e9e9030d13297a47b791e9175cb713e45c48171c84"
+    },
+    {
+      "file": "icons/map.webp",
+      "frame": {
+        "x": 419,
+        "y": 46,
+        "w": 405,
+        "h": 331
+      },
+      "width": 256,
+      "height": 209,
+      "bytes": 33284,
+      "sha256": "ed279a90857118ff0c1c895196208649be1ca2219b6e57e514a00d2531b4c7c6"
+    },
+    {
+      "file": "icons/chronicle.webp",
+      "frame": {
+        "x": 869,
+        "y": 37,
+        "w": 355,
+        "h": 374
+      },
+      "width": 243,
+      "height": 256,
+      "bytes": 33448,
+      "sha256": "4166f372fc347764abe05accb06444c3f569dd538270631e818f4bf78ac15e97"
+    },
+    {
+      "file": "icons/backpack.webp",
+      "frame": {
+        "x": 26,
+        "y": 434,
+        "w": 376,
+        "h": 376
+      },
+      "width": 256,
+      "height": 256,
+      "bytes": 38214,
+      "sha256": "a3c884dd4310c1110eb1c2fb521d3360eec28deccc9555d9e3cdda9e347d87a7"
+    },
+    {
+      "file": "icons/equipment.webp",
+      "frame": {
+        "x": 432,
+        "y": 418,
+        "w": 373,
+        "h": 401
+      },
+      "width": 238,
+      "height": 256,
+      "bytes": 35212,
+      "sha256": "d4ce7c922e1ce095dc4ae6c28260757e23b9a142ebec93018625d63f9fc6c534"
+    },
+    {
+      "file": "icons/community.webp",
+      "frame": {
+        "x": 838,
+        "y": 441,
+        "w": 406,
+        "h": 357
+      },
+      "width": 256,
+      "height": 225,
+      "bytes": 35382,
+      "sha256": "0675daed74f8196f7f6d6550c7db6f9b1a54a77fa1debeaa6473fdfb4f6e4a6f"
+    },
+    {
+      "file": "icons/forge.webp",
+      "frame": {
+        "x": 13,
+        "y": 868,
+        "w": 397,
+        "h": 360
+      },
+      "width": 256,
+      "height": 232,
+      "bytes": 27934,
+      "sha256": "d2fcff8e671e8d67c1f5c031c63146d67e1d2ae1ce8073eb6c05d8806e438a81"
+    },
+    {
+      "file": "backgrounds/izba.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1440,
+      "bytes": 260178,
+      "sha256": "9520dca0aa70206428bd75724470e3f590b1add1499cd67f3dde0fecdd57b0ae"
+    },
+    {
+      "file": "panels/journal_backplate.webp",
+      "frame": {
+        "x": 667,
+        "y": 133,
+        "w": 549,
+        "h": 539
+      },
+      "width": 549,
+      "height": 539,
+      "bytes": 66292,
+      "sha256": "1903560f3c9474c93d979c6c80f21a92ebed3e9e0b1e808fe693ad77cd0fcb76"
+    },
+    {
+      "file": "panels/title_ribbon.webp",
+      "frame": {
+        "x": 16,
+        "y": 845,
+        "w": 596,
+        "h": 241
+      },
+      "width": 596,
+      "height": 241,
+      "bytes": 54226,
+      "sha256": "f498df220170fcff24b5a6358a9b1cbc1ae629e4ec6bcca6eaabcab86d5c3bcf"
+    },
+    {
+      "file": "panels/wood_button.webp",
+      "frame": {
+        "x": 653,
+        "y": 870,
+        "w": 578,
+        "h": 202
+      },
+      "width": 578,
+      "height": 202,
+      "bytes": 38364,
+      "sha256": "8e207b61035e7ffba42a1cd37fd983b1a4800369566c6047293ef753a2f70d3d"
+    },
+    {
+      "file": "props/chest.webp",
+      "frame": {
+        "x": 23,
+        "y": 38,
+        "w": 380,
+        "h": 328
+      },
+      "width": 380,
+      "height": 328,
+      "bytes": 45404,
+      "sha256": "2d7dfd486f2ec63f214b6a30c3567e1f00b051a8a51116d9be0ff4bc6f2c923d"
+    },
+    {
+      "file": "props/firewood.webp",
+      "frame": {
+        "x": 432,
+        "y": 59,
+        "w": 389,
+        "h": 303
+      },
+      "width": 389,
+      "height": 303,
+      "bytes": 54304,
+      "sha256": "f0662313d9ea77564eeff0759f692bc90204f620311f445a7655222d82095db9"
+    },
+    {
+      "file": "props/hatch.webp",
+      "frame": {
+        "x": 839,
+        "y": 77,
+        "w": 413,
+        "h": 255
+      },
+      "width": 413,
+      "height": 255,
+      "bytes": 42774,
+      "sha256": "84642dbf15fc30b830709e7efe77e532d4841bbc0ac93ac145f6737a6e74ce46"
+    },
+    {
+      "file": "props/broken_cart.webp",
+      "frame": {
+        "x": 10,
+        "y": 455,
+        "w": 404,
+        "h": 320
+      },
+      "width": 404,
+      "height": 320,
+      "bytes": 55250,
+      "sha256": "ba21ddb5a7867c38fdb1d261c115fef571829cf3a51ff70acee40c431cf14a32"
+    },
+    {
+      "file": "props/wheel.webp",
+      "frame": {
+        "x": 466,
+        "y": 435,
+        "w": 319,
+        "h": 357
+      },
+      "width": 319,
+      "height": 357,
+      "bytes": 57834,
+      "sha256": "404fb47cffcb9abb14d804ccfeac11bcf63f9dcdfc3211fba4b3df084eb5cb63"
+    },
+    {
+      "file": "backgrounds/01_cellar.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1439,
+      "bytes": 224332,
+      "sha256": "f9aee58ccf23166ebac577c20d728192a172b1542a1656be45f480631c41363a"
+    },
+    {
+      "file": "backgrounds/02_larder.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1439,
+      "bytes": 240786,
+      "sha256": "b118dfff64e2c7920bc2900186a05ae8a3dda79c2f3163979bfcf0f354f67399"
+    },
+    {
+      "file": "backgrounds/03_smeltery.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1439,
+      "bytes": 233750,
+      "sha256": "3234680b5cd9db3c32afef2e9bce58e83c3070a09b08df205f4d1bddbab3c9c0"
+    },
+    {
+      "file": "backgrounds/04_herbalist.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1439,
+      "bytes": 279188,
+      "sha256": "9446086d45a552d024f4ef821060444cccd3f3fab8cfba48e2ae956c251790a0"
+    },
+    {
+      "file": "backgrounds/05_sanctum.webp",
+      "frame": null,
+      "width": 810,
+      "height": 1439,
+      "bytes": 255880,
+      "sha256": "21d5afc4fac704844ebab6690f6b3454d68b8f5539ddcb60eb5c2492865c3967"
+    },
+    {
+      "file": "combat/strike.webp",
+      "frame": {
+        "x": 40,
+        "y": 48,
+        "w": 351,
+        "h": 341
+      },
+      "width": 256,
+      "height": 249,
+      "bytes": 27130,
+      "sha256": "8cec2367c25f4d5069af00e7a2360a768391e923456c38dcf93d232bf3a7de67"
+    },
+    {
+      "file": "combat/heavy_strike.webp",
+      "frame": {
+        "x": 450,
+        "y": 56,
+        "w": 355,
+        "h": 324
+      },
+      "width": 256,
+      "height": 234,
+      "bytes": 26428,
+      "sha256": "cc8ca7f442ff57a0ff6f18674cb95f9e423cff198348956dacf6135e624c5dba"
+    },
+    {
+      "file": "combat/block.webp",
+      "frame": {
+        "x": 862,
+        "y": 40,
+        "w": 350,
+        "h": 353
+      },
+      "width": 254,
+      "height": 256,
+      "bytes": 30086,
+      "sha256": "1cc67f5a2c2dac3c91889638fef3d5185d2ad85be0428ac9f9e8fe2eafb12280"
+    },
+    {
+      "file": "combat/dodge.webp",
+      "frame": {
+        "x": 25,
+        "y": 453,
+        "w": 343,
+        "h": 333
+      },
+      "width": 256,
+      "height": 249,
+      "bytes": 31508,
+      "sha256": "0534ba55f22d8730ca6ef5d3601f3a6a02e6df5cdcf40a2dedaeea2637bfebaa"
+    },
+    {
+      "file": "combat/cover.webp",
+      "frame": {
+        "x": 431,
+        "y": 438,
+        "w": 371,
+        "h": 354
+      },
+      "width": 256,
+      "height": 244,
+      "bytes": 34630,
+      "sha256": "13291b9f81c2934b8ce9e6c99ad774bf0148238199b78fb2fbcb56d0158d8137"
+    },
+    {
+      "file": "combat/distract.webp",
+      "frame": {
+        "x": 876,
+        "y": 451,
+        "w": 354,
+        "h": 329
+      },
+      "width": 256,
+      "height": 238,
+      "bytes": 29718,
+      "sha256": "07e2addeff607ea3a1b1534c080e761aa00508643df238b7cf5cff43d6cd6c66"
+    },
+    {
+      "file": "combat/flank.webp",
+      "frame": {
+        "x": 37,
+        "y": 854,
+        "w": 349,
+        "h": 355
+      },
+      "width": 252,
+      "height": 256,
+      "bytes": 37180,
+      "sha256": "d21d74277c5780710966d81a57946435aa7d8286fe53685a509e7ab85da564d8"
+    },
+    {
+      "file": "combat/retreat.webp",
+      "frame": {
+        "x": 436,
+        "y": 853,
+        "w": 369,
+        "h": 358
+      },
+      "width": 256,
+      "height": 248,
+      "bytes": 29756,
+      "sha256": "419c54bc0d0ed7d5a25a0bc0a18a4eb32a2df6f06d3334def0702876070ec59e"
+    },
+    {
+      "file": "combat/bandage.webp",
+      "frame": {
+        "x": 879,
+        "y": 864,
+        "w": 331,
+        "h": 352
+      },
+      "width": 241,
+      "height": 256,
+      "bytes": 37516,
+      "sha256": "0036f67027bd83d22414d08cfb0e6a2b72fa3f54e685bc52ed29a78fa52376a8"
+    },
+    {
+      "file": "effects/flame.webp",
+      "frame": {
+        "x": 127,
+        "y": 58,
+        "w": 173,
+        "h": 306
+      },
+      "width": 173,
+      "height": 306,
+      "bytes": 23452,
+      "sha256": "0e8ed34a09d432f96665d39adf7aac7840e765a7ff0468570140b50e237359b5"
+    },
+    {
+      "file": "effects/forge_fire.webp",
+      "frame": {
+        "x": 458,
+        "y": 77,
+        "w": 331,
+        "h": 272
+      },
+      "width": 331,
+      "height": 272,
+      "bytes": 42696,
+      "sha256": "48ad49838e1d6a5582aceb49263b41b700d6d14c9ab4c811bfc51d013edac7c0"
+    },
+    {
+      "file": "effects/embers.webp",
+      "frame": {
+        "x": 912,
+        "y": 69,
+        "w": 225,
+        "h": 292
+      },
+      "width": 225,
+      "height": 292,
+      "bytes": 36692,
+      "sha256": "bd1ca23a665198da1d87b65e7ce4b3f35b75166de79fcf5efea96c3419f78538"
+    },
+    {
+      "file": "effects/steam.webp",
+      "frame": {
+        "x": 120,
+        "y": 441,
+        "w": 209,
+        "h": 358
+      },
+      "width": 209,
+      "height": 358,
+      "bytes": 35818,
+      "sha256": "37d59d09d862f432a99954ad1e435d7c2e91938c6440b4f4a665a5f2eb392331"
+    },
+    {
+      "file": "resources/dry_branch.webp",
+      "frame": {
+        "x": 30,
+        "y": 29,
+        "w": 363,
+        "h": 370
+      },
+      "width": 251,
+      "height": 256,
+      "bytes": 21612,
+      "sha256": "5c12f051deecf2b964db21ca7acd4112b94d245c0b2feff685877c32b2b080f7"
+    },
+    {
+      "file": "resources/bast.webp",
+      "frame": {
+        "x": 437,
+        "y": 32,
+        "w": 381,
+        "h": 361
+      },
+      "width": 256,
+      "height": 243,
+      "bytes": 38236,
+      "sha256": "51adcf6f5c95be59524ae771131c8165663c1cbb45c51853be13e6969273054a"
+    },
+    {
+      "file": "resources/iron_strip.webp",
+      "frame": {
+        "x": 865,
+        "y": 54,
+        "w": 364,
+        "h": 321
+      },
+      "width": 256,
+      "height": 226,
+      "bytes": 18950,
+      "sha256": "b36c9bb488818c42e8983eb50e80f5da0cdefcee4b656b2448714febc0fc65d0"
+    },
+    {
+      "file": "resources/marsh_ore.webp",
+      "frame": {
+        "x": 25,
+        "y": 461,
+        "w": 368,
+        "h": 341
+      },
+      "width": 256,
+      "height": 237,
+      "bytes": 27474,
+      "sha256": "6d9e9228db5a7dd67badaf82a559ec81d8c054562aef9500b9e5e06fd0ebfa78"
+    },
+    {
+      "file": "resources/ridge_slate.webp",
+      "frame": {
+        "x": 855,
+        "y": 471,
+        "w": 379,
+        "h": 316
+      },
+      "width": 256,
+      "height": 213,
+      "bytes": 24014,
+      "sha256": "bd8f63b5ff38a9a7b98ea4ad9d3125c4011ffc23817caa3e6fe51722d931e3b3"
+    },
+    {
+      "file": "resources/ridge_bell_bronze.webp",
+      "frame": {
+        "x": 26,
+        "y": 855,
+        "w": 365,
+        "h": 379
+      },
+      "width": 247,
+      "height": 256,
+      "bytes": 25546,
+      "sha256": "81db53971288223d63be8f9546584ee6878beddca85d489ad8b27d620e020294"
+    },
+    {
+      "file": "resources/ridge_watch_felt.webp",
+      "frame": {
+        "x": 433,
+        "y": 877,
+        "w": 387,
+        "h": 351
+      },
+      "width": 256,
+      "height": 232,
+      "bytes": 32170,
+      "sha256": "5096023067c4a2abefc18958ac8353b0465c0a7c4395322f7ef150da78426e13"
+    },
+    {
+      "file": "resources/ash_dust.webp",
+      "frame": {
+        "x": 854,
+        "y": 912,
+        "w": 381,
+        "h": 283
+      },
+      "width": 256,
+      "height": 190,
+      "bytes": 28102,
+      "sha256": "3f49a62b60574bd9c8b781477582a5001c4fd640de37a575014cc9891513b677"
+    },
+    {
+      "file": "stations/workbench.webp",
+      "frame": {
+        "x": 21,
+        "y": 65,
+        "w": 383,
+        "h": 299
+      },
+      "width": 383,
+      "height": 299,
+      "bytes": 44160,
+      "sha256": "055988efd4b4f60ea37fd919fd5a0213276c48a29d2519737087b827f7b058b4"
+    },
+    {
+      "file": "stations/drying_rack.webp",
+      "frame": {
+        "x": 441,
+        "y": 23,
+        "w": 375,
+        "h": 359
+      },
+      "width": 375,
+      "height": 359,
+      "bytes": 72826,
+      "sha256": "aa2f97a633b48435b7d81f0b6d63d36722df63804596698e3637d3534430c056"
+    },
+    {
+      "file": "stations/tanning_vat.webp",
+      "frame": {
+        "x": 866,
+        "y": 52,
+        "w": 365,
+        "h": 320
+      },
+      "width": 365,
+      "height": 320,
+      "bytes": 45698,
+      "sha256": "3210c73640c570070b57b8a79839538709a26ff468c79074163f3e4f05963d54"
+    },
+    {
+      "file": "stations/butcher_block.webp",
+      "frame": {
+        "x": 41,
+        "y": 409,
+        "w": 337,
+        "h": 398
+      },
+      "width": 337,
+      "height": 398,
+      "bytes": 45374,
+      "sha256": "c590356845ee06df6e6720c1731a2e5a49baee1e7bebefc2ac3a1f948f51d9d9"
+    },
+    {
+      "file": "stations/forge.webp",
+      "frame": {
+        "x": 431,
+        "y": 406,
+        "w": 389,
+        "h": 402
+      },
+      "width": 389,
+      "height": 402,
+      "bytes": 49052,
+      "sha256": "993058140b4f0d02d09149c7a4677bf403faba9dfcab7c6183713145630a0a12"
+    },
+    {
+      "file": "stations/grindstone.webp",
+      "frame": {
+        "x": 847,
+        "y": 417,
+        "w": 386,
+        "h": 399
+      },
+      "width": 386,
+      "height": 399,
+      "bytes": 49036,
+      "sha256": "faca8ce3e8ff3ac639678728d270b00882bbc8973c5058a2208159c8af123fad"
+    },
+    {
+      "file": "stations/medicine_shelf.webp",
+      "frame": {
+        "x": 65,
+        "y": 826,
+        "w": 299,
+        "h": 407
+      },
+      "width": 299,
+      "height": 407,
+      "bytes": 49298,
+      "sha256": "9c8b18fad29252ca74bce00250bb5358de4a36b4560e459296fe1d1c092397eb"
+    },
+    {
+      "file": "stations/cauldron.webp",
+      "frame": {
+        "x": 440,
+        "y": 826,
+        "w": 352,
+        "h": 407
+      },
+      "width": 352,
+      "height": 407,
+      "bytes": 51510,
+      "sha256": "d149ac62a3b163dc570b24dbe6b046f1482b3607af882e8009c230ddd9021494"
+    },
+    {
+      "file": "stations/altar.webp",
+      "frame": {
+        "x": 843,
+        "y": 912,
+        "w": 398,
+        "h": 276
+      },
+      "width": 398,
+      "height": 276,
+      "bytes": 45348,
+      "sha256": "6b484998ba0fa54ee073c9586fb4651d01f537b76f6e7c930ec6c6769a9ee33a"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "source": "02_MIRON_PORTRAIT.png",
+      "sourceSha256": "c00fd51a83f5b69c628bf47212e367ae8060770ff5f6fad15a44c29a08f2edc8",
+      "file": "miron/neutral.webp",
+      "sha256": "a648e1f3b67b1017d6613ffdf399dc2b32cc593d24f98b5e4cb4ea3717cfb8a1",
+      "bytes": 31202,
+      "size": [
+        384,
+        384
+      ],
+      "removed": 358,
+      "role": "dialogue",
+      "emotion": "neutral"
+    },
+    {
+      "source": "03_MIRON_WARNING.png",
+      "sourceSha256": "d0fc5b37884b439e5a08885cf43502d3f1661dd10f049d5f83e3b5da1129c3ea",
+      "file": "miron/warning.webp",
+      "sha256": "011aa53d6c931259cc101dbe79a4c6361c211570b645b7507176c46e35204e54",
+      "bytes": 31608,
+      "size": [
+        384,
+        384
+      ],
+      "removed": 221,
+      "role": "dialogue",
+      "emotion": "warning"
+    },
+    {
+      "source": "04_MIRON_GRIEF.png",
+      "sourceSha256": "7f6bc5c5654d60a60d58659b000f8db3baf1b349897a3104cfe2f44c28c3ee4a",
+      "file": "miron/grief.webp",
+      "sha256": "84396876118adc22f91ad180cdcb2c2990ae2fbd72e0b775ad2449c7098706c7",
+      "bytes": 31698,
+      "size": [
+        384,
+        384
+      ],
+      "removed": 108,
+      "role": "dialogue",
+      "emotion": "grief"
+    },
+    {
+      "source": "05_MIRON_SMILE.png",
+      "sourceSha256": "c35d6afd6b7a67ab8fdf7677f5ea55f38323b0942fda4c7a084ca1c5d49618e0",
+      "file": "miron/smile.webp",
+      "sha256": "85192b55a70a250b7784fb1497beca31907af1f3346efab444e16bf9795d4f42",
+      "bytes": 31408,
+      "size": [
+        384,
+        384
+      ],
+      "removed": 99,
+      "role": "dialogue",
+      "emotion": "smile"
+    },
+    {
+      "source": "01_MIRON_MASTER.png",
+      "sourceSha256": "61b93812b748e729241777df782248fdeb2073da9516f42128066d0949a62bf9",
+      "file": "miron/standing.webp",
+      "sha256": "503f67e30fbc493b4294465c2d9dc02e84e19519f782afa89c82c6c3ff84edc0",
+      "bytes": 34574,
+      "size": [
+        416,
+        624
+      ],
+      "removed": 757,
+      "role": "voluntary full-body"
+    },
+    {
+      "file": "scribe/write_atlas.webp",
+      "sha256": "fb45f3397dcbf1f0f353883db5caf1116da01b4c9d415945af437acb889f8985",
+      "bytes": 251826,
+      "size": [
+        768,
+        512
+      ],
+      "role": "open ledger plus four corrected existing rig cells",
+      "baseAtlasSha256": "aa7f2d91eb54163a1e6944a79d05ce0556e119e47f6e6ea2874e43ce2ad4531d",
+      "maskedPixels": {
+        "pelvis": 1619,
+        "pouch_R": 531,
+        "sleeve_R": 1066,
+        "sleeve_L": 322
+      },
+      "cells": {
+        "ledger_open": [
+          2,
+          2,
+          320,
+          232
+        ],
+        "pelvis": [
+          326,
+          2,
+          333,
+          254
+        ],
+        "pouch_R": [
+          104,
+          260,
+          98,
+          132
+        ],
+        "sleeve_R": [
+          665,
+          2,
+          100,
+          318
+        ],
+        "sleeve_L": [
+          2,
+          234,
+          96,
+          278
+        ]
+      },
+      "origin": [
+        425,
+        385
+      ],
+      "pivot": [
+        674,
+        577
+      ],
+      "source": "ART213_SCRIBE_LEDGER_OPEN.png",
+      "sourceSha256": "c24a9e67aedd7cbe5a21a866000f241b5cb24d1083aa060acbaa489ef36a1dbe",
+      "sourceCrop": [
+        41,
+        194,
+        984,
+        878
+      ]
+    }
+  ],
+  "visualReference": {
+    "name": "ART213_SCRIBE_WRITING_PREVIEW.png",
+    "sha256": "0c530974d2236aafbae8bcd6c52074407ea2b10cdcdd899e1fcc663b0e5c1c79"
+  },
+  "ledgerPageTargets": [
+    [
+      500,
+      540
+    ],
+    [
+      540,
+      535
+    ],
+    [
+      570,
+      520
+    ],
+    [
+      500,
+      540
+    ]
+  ]
+}

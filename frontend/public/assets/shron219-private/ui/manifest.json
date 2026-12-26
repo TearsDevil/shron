@@ -1,0 +1,115 @@
+{
+  "privateOnly": true,
+  "files": [
+    {
+      "file": "parchment.webp",
+      "source": "UI_01_DIALOG_PARCHMENT.png",
+      "sourceSha256": "99ef727e7dc51254cb8425dadb293e3d1dcb3b3e03cb048af3f51dd853d05855",
+      "crop": [
+        144,
+        140,
+        2538,
+        1378
+      ],
+      "width": 640,
+      "height": 331,
+      "slices": [
+        45,
+        42,
+        45,
+        42
+      ],
+      "removedOutside": 878,
+      "bytes": 29084,
+      "sha256": "f8dc0279fb7b4994171ca43c56087fcb59c850394b26dfd482f68169d8ce2fd0"
+    },
+    {
+      "file": "dialog-dark.webp",
+      "source": "UI_02_DIALOG_DARK.png",
+      "sourceSha256": "df0a608de75dc98f88b23183421a3804cc84f97aa0587cb070d411bf19e1715d",
+      "crop": [
+        204,
+        339,
+        2484,
+        1177
+      ],
+      "width": 640,
+      "height": 235,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "removedOutside": 3,
+      "bytes": 9366,
+      "sha256": "8f6f25101c6be28dd9de2f0bbf43aa01ec681cd666050dff142b4eae987eec0b"
+    },
+    {
+      "file": "choice.webp",
+      "source": "UI_03_CHOICE_NORMAL.png",
+      "sourceSha256": "a103c432b9c95957737aa36a0ef45be44e508d178a5af0794afdf2d322baebdd",
+      "crop": [
+        200,
+        463,
+        2488,
+        1051
+      ],
+      "width": 512,
+      "height": 132,
+      "slices": [
+        26,
+        43,
+        26,
+        43
+      ],
+      "removedOutside": 63,
+      "bytes": 10996,
+      "sha256": "70251b69e604889d495d33d06fadc96859adc9aab0149ca5da9411e273e660eb"
+    },
+    {
+      "file": "nameplate.webp",
+      "source": "UI_06_NPC_NAMEPLATE.png",
+      "sourceSha256": "954c768dab4ba4e971b92be4195238584019e2faea99eb4db5a8f97f88765a2d",
+      "crop": [
+        91,
+        444,
+        2599,
+        1059
+      ],
+      "width": 512,
+      "height": 126,
+      "slices": [
+        22,
+        52,
+        22,
+        52
+      ],
+      "removedOutside": 61,
+      "bytes": 12910,
+      "sha256": "7a5681a16a27619dfc9aea69107125089e2899e9d47c16ec34b67f8f8f21cb4f"
+    },
+    {
+      "file": "panel.webp",
+      "source": "UI_DARK_PANEL_219_2688.png",
+      "sourceSha256": "69baaaa8a5f48645aa6c61649378c3fc7f1fd31d7ee83c1c42b3682f1fe349ab",
+      "crop": [
+        202,
+        155,
+        2486,
+        1357
+      ],
+      "width": 768,
+      "height": 404,
+      "slices": [
+        32,
+        30,
+        32,
+        30
+      ],
+      "removedOutside": 32,
+      "bytes": 16072,
+      "sha256": "0780a5954661098165c9881f8499f52cc2c827c941e1166f4fbe5c8af1b2ed9d"
+    }
+  ]
+}

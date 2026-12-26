@@ -1,0 +1,133 @@
+{
+  "version": 221,
+  "assets": [
+    {
+      "id": "blackwoods",
+      "region": "REG_045_BLACKWOODS",
+      "file": "blackwoods.webp",
+      "bytes": 221202,
+      "sha256": "a5547ba8b4e68511365cdd760899d9c44ba86edc3d6931779f89bb5a7063bd65",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.53,
+        0.62,
+        0.145
+      ]
+    },
+    {
+      "id": "rotten_mire",
+      "region": "REG_045_ROTTEN_MIRE",
+      "file": "rotten_mire.webp",
+      "bytes": 226340,
+      "sha256": "2aaced7c3ab108831c1e9558892f717a0fac3f8720203ebade0350429ad6767b",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.54,
+        0.605,
+        0.14
+      ]
+    },
+    {
+      "id": "graveyard",
+      "region": "REG_045_ABANDONED_GRAVEYARD",
+      "file": "graveyard.webp",
+      "bytes": 244258,
+      "sha256": "80405c857494bc8d5f4cafb7f96c150a806c2e8f933e8a4dfa6d3633a73f5911",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.53,
+        0.615,
+        0.145
+      ]
+    },
+    {
+      "id": "dead_village",
+      "region": "REG_045_DEAD_VILLAGE",
+      "file": "dead_village.webp",
+      "bytes": 233792,
+      "sha256": "13f120684f142ce623e51da8a17d605486410eb7314c7e31b5b61cdc1a96300b",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.515,
+        0.62,
+        0.145
+      ]
+    },
+    {
+      "id": "drowned_mill",
+      "region": "REG_045_DROWNED_MILL",
+      "file": "drowned_mill.webp",
+      "bytes": 238488,
+      "sha256": "02944040bb50b2a55b8ee5f149fbd41c8f8c0e8981de773cf76118ab81fbd88c",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.62,
+        0.64,
+        0.145
+      ]
+    },
+    {
+      "id": "stone_mezha",
+      "region": "REG_045_STONE_MEZHA",
+      "file": "stone_mezha.webp",
+      "bytes": 242632,
+      "sha256": "2264637f77be534ab68834f385224e3db6a8460790b90218c0d5e81d8db6e7a2",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.6,
+        0.64,
+        0.145
+      ]
+    },
+    {
+      "id": "dry_ridge",
+      "region": "ridge-foot",
+      "file": "dry_ridge.webp",
+      "bytes": 189588,
+      "sha256": "f1999a661ab38800bdfe129e2610f90c2a344b2ea4f7c71405934c1fc36ed9e4",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.53,
+        0.645,
+        0.145
+      ]
+    },
+    {
+      "id": "outer_shrine",
+      "region": "REG_045_SHATTERED_IDOL_SHRINE",
+      "file": "outer_shrine.webp",
+      "bytes": 259090,
+      "sha256": "cf380abdc3ca4c108c930b2e4cab35795cf9f975deccd9c3dde305f094fa5207",
+      "dimensions": [
+        756,
+        1344
+      ],
+      "anchor": [
+        0.64,
+        0.655,
+        0.145
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "runtimeFolder": "/assets/shron219-private/environment/",
+  "objects": {
+    "barrel": {
+      "size": [
+        200,
+        260
+      ],
+      "bytes": 12802,
+      "sha256": "e5fbfbe77dc91980e52b05fa00e49fcfc2ba6e89890a4c3fa238b5b04dc9eb23",
+      "runtime": true
+    },
+    "coal_sack": {
+      "size": [
+        251,
+        260
+      ],
+      "bytes": 18520,
+      "sha256": "a8c1d8a8410c76d2e28038c1320f262634ed11da49476a4cb9ba125c7e3bd5a3",
+      "runtime": true
+    },
+    "moss_stone": {
+      "size": [
+        260,
+        208
+      ],
+      "bytes": 15212,
+      "sha256": "a9ca7f8483ac6eca275fc2b03014e2a927d9ba686ae420c65385ba542c09a59b",
+      "runtime": true
+    },
+    "fern": {
+      "size": [
+        260,
+        211
+      ],
+      "bytes": 33228,
+      "sha256": "f2f8b42bcded3559de0ce685fd42a182d1cda32a5aee1d23ef8c348e22c9e9bc",
+      "runtime": true
+    },
+    "dry_leaves": {
+      "size": [
+        260,
+        158
+      ],
+      "bytes": 16924,
+      "sha256": "0fc7951b82de47f4d2663b3222e9602fb92c9c8dcd3fbfacc39b20fb546d5d0d",
+      "runtime": true
+    },
+    "fog": {
+      "size": [
+        388,
+        227
+      ],
+      "bytes": 31880,
+      "sha256": "ae918cb73e726c4282ad7787ce816b461999a8fb674cff0c4b0f5daca623f419",
+      "runtime": true
+    },
+    "sunrays": {
+      "size": [
+        353,
+        388
+      ],
+      "bytes": 39668,
+      "sha256": "cf00bd17e6080bffe1d5bbe8f8cc5260bd24e39692958dccc2e2cd25122f8886",
+      "runtime": true
+    },
+    "rain": {
+      "size": [
+        388,
+        367
+      ],
+      "bytes": 81668,
+      "sha256": "b539bc54bd2d60459377cda102bf0e63ea41e538f334ca6a3483eb976e434a00",
+      "runtime": true
+    },
+    "wind_leaves": {
+      "size": [
+        388,
+        335
+      ],
+      "bytes": 42660,
+      "sha256": "7f91eb2c2854524a6f60ed945728a34f395513445cbcdc8abaf805c64f1f125f",
+      "runtime": true
+    }
+  }
+}

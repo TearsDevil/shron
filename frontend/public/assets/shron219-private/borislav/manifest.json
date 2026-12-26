@@ -1,0 +1,122 @@
+{
+  "sourceSize": [
+    1024,
+    1024
+  ],
+  "size": [
+    512,
+    512
+  ],
+  "sameCrop": [
+    0,
+    0,
+    1024,
+    1024
+  ],
+  "files": {
+    "welcome": {
+      "file": "welcome.webp",
+      "sizeBytes": 72336,
+      "sha256": "dcafc58feaa2055fc3739557c30e1315c49a0ef24d4e02567e026ad7b58603e2",
+      "sourceSha256": "a2602b1449dc52205b571be6b2bea56bea445e07d309c86d14db54a060c52de4",
+      "detachedAlphaRemoved": 343,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    },
+    "concern": {
+      "file": "concern.webp",
+      "sizeBytes": 72120,
+      "sha256": "8e6ccce451396da94f92700721c6a80532da6facab87a2e08cce3fccb3d5c828",
+      "sourceSha256": "d1c2f8eebe7260b82d7e9ce492f997629de7a4b378e25371acf540f4e2562165",
+      "detachedAlphaRemoved": 1071,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    },
+    "anger": {
+      "file": "anger.webp",
+      "sizeBytes": 71812,
+      "sha256": "373c5ca2c80a48923f370f163b6806068860fe765abbc4b841448551140a8057",
+      "sourceSha256": "aaa6f89768f170e8dc92ae014184cfdea2aa235247162799d31e279ba18e45a3",
+      "detachedAlphaRemoved": 805,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    },
+    "smile": {
+      "file": "smile.webp",
+      "sizeBytes": 72012,
+      "sha256": "1deb926228a4b7ccde24ab7a8603b9c629c1f2531b8dece5c3e4e70c0d64e390",
+      "sourceSha256": "087ad8026d63886f8838d1e1b3c51f4e8534723c976ab50846d4c431acfb4b3d",
+      "detachedAlphaRemoved": 692,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1008
+      ]
+    },
+    "secret": {
+      "file": "secret.webp",
+      "sizeBytes": 72030,
+      "sha256": "f9b918383dc90b284d0caabe72e70bb642842dcf6128d1005e13b513cf40acd1",
+      "sourceSha256": "c6285dd3c31c5e718a3aed40a78d8acdec1cf6a04ae1d10ab5cac7905b477b6e",
+      "detachedAlphaRemoved": 1485,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    },
+    "grief": {
+      "file": "grief.webp",
+      "sizeBytes": 72620,
+      "sha256": "323943cb6606417e0fff16d1f304ce12548542e4d4f0985ab5f38a29f4651af7",
+      "sourceSha256": "2d178598fae6bbca7f1ce374f19e2ab5dd79ef162a848f3aafb1e388a2097486",
+      "detachedAlphaRemoved": 686,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    },
+    "warning": {
+      "file": "warning.webp",
+      "sizeBytes": 72774,
+      "sha256": "a9c09904f68bcccc4deefdb5cd0377ddc94e10fa2a097861777f8e34324db6b9",
+      "sourceSha256": "1724c4ed23a2c0b10e19fc1b915f9b2be9ebb7342640a65a921ed3aabdc522fc",
+      "detachedAlphaRemoved": 495,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    },
+    "tired": {
+      "file": "tired.webp",
+      "sizeBytes": 72678,
+      "sha256": "ab1e651fc916d50524df8ad00b6fbf4cabea6e1799aebf650564310dd5995e8f",
+      "sourceSha256": "805a158be8ef400b57e3eb16e5e8a8074fdb75176d58a5e3a771d8c4986737cb",
+      "detachedAlphaRemoved": 662,
+      "strongBounds": [
+        14,
+        69,
+        952,
+        1009
+      ]
+    }
+  }
+}
