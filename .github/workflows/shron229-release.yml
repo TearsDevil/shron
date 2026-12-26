@@ -1,11 +1,12 @@
 name: Price of Fate 229 final release gates
 on:
-  workflow_dispatch:
+  push:
+    branches: ['ci/shr-dev-229-e3e5fd6']
 permissions:
   contents: read
 jobs:
   release:
-    if: github.ref_name == 'release/shr-dev-229'
+    if: github.ref_name == 'ci/shr-dev-229-e3e5fd6'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -18,6 +19,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          ref: e3e5fd69cdc55fbb4305a910a092a5990931c643
+      - name: Confirm exact release
+        run: test "$(git rev-parse HEAD)" = "e3e5fd69cdc55fbb4305a910a092a5990931c643"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
