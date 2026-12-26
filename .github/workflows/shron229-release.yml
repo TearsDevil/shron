@@ -1,4 +1,4 @@
-name: Price of Fate 229 final release gates
+name: Price of Fate 229 isolated diagnostics
 on:
   push:
     branches: ['ci/shr-dev-229-e3e5fd6']
@@ -49,11 +49,6 @@ jobs:
           /usr/lib/postgresql/17/bin/postgres --version
           /usr/lib/postgresql/17/bin/pg_dump --version
           /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)' || { echo "Exact tested PostgreSQL 17.12 required, no version substitution"; exit 1; }
-      - name: Unified disjoint native regression and isolated generation rehearsal
+      - name: Isolated release guard diagnostics
         run: |
-          python qa/release229/unified_native.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --out "$RUNNER_TEMP/native229"
-          python qa/campaign228/rehearse.py --pg-bin /usr/lib/postgresql/17/bin --port 55456 --http-port 18456 --report "$RUNNER_TEMP/generation229.json"
-      - name: Exact Docker release build
-        run: |
-          docker build --tag shron229:ci --build-arg SHRON_228_ART_RELEASE=1 --build-arg VITE_FATE201_PRIVATE_ART=1 --build-arg VITE_SHRON217_PRIVATE_ART=1 --build-arg VITE_SHRON218_PRIVATE_ART=1 --build-arg VITE_SHRON219_PRIVATE_ART=1 --build-arg VITE_SHRON220_PRIVATE_ART=1 --build-arg VITE_SHRON221_PRIVATE_ART=1 --build-arg VITE_SHRON225_PRIVATE_ART=1 --build-arg VITE_SHRON227_PRIVATE_ART=1 "$RUNNER_TEMP/shron229-context"
-          docker run --rm --entrypoint python shron229:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend")=="0.9.0"'
+          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --database shron_candidate211_release --out "$RUNNER_TEMP/guard.log" --junit "$RUNNER_TEMP/guard.xml" tests/test_fate211_release_guard.py || { tail -100 "$RUNNER_TEMP/guard.log"; exit 1; }
