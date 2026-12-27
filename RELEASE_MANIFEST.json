@@ -1,7 +1,7 @@
 {
   "version": "0.9.1",
   "name": "Ночная стража · Дороги помнят",
-  "status": "approved_candidate_pending_ci_and_deploy",
+  "status": "production_live",
   "revision": "0005_fate201",
   "requires": "0.9.0",
   "baseline_candidate": "8d50e29b9152139af2ddba2ded3b255c3d70a924",
@@ -778,14 +778,14 @@
     "decision": "NO-GO until all gates validated"
   },
   "release230": {
-    "installed": false,
-    "productionMutations": false,
+    "installed": true,
+    "productionMutations": true,
     "campaignChange": false,
     "reset": false,
     "baseTree": "9a2532b78a93718a69b0a12adf69c96944187739",
     "releaseApproval": true,
     "existingArtApprovalUnchanged": true,
-    "status": "approved_candidate_pending_ci_and_deploy",
+    "status": "production_live",
     "runtimeVerifiedSha": "5a59317feecebb2cf50d6b15b948ef7e006f2452",
     "nativePassed": 1574,
     "nativeSkipped": 2,
@@ -794,8 +794,8 @@
     "nightSimulations": 19000,
     "waveSimulations": 57000,
     "physicalIphoneVerified": false,
-    "ociImageVerified": false,
-    "hostedCiVerified": false,
+    "ociImageVerified": true,
+    "hostedCiVerified": true,
     "syntheticInPlaceRestore": {
       "tables": 23,
       "sequences": 2,
@@ -808,8 +808,21 @@
     "newAdmissionDefault": false,
     "newAdmissionFlag": "ENABLE_ROAD_CONTENT232",
     "artPublicationRequired": false,
-    "draftCurseApprovalRequired": false,
+    "draftCurseApprovalRequired": true,
     "migrationRequired": false,
-    "draftCurseEffects": "Literary facts only; global mechanics deferred for separate acceptance"
+    "draftCurseEffects": "Literary facts only; global mechanics deferred for separate acceptance",
+    "installed": true,
+    "admissionEnabled": true,
+    "physicalIphoneVerified": false,
+    "production": {
+      "runtimeSha": "410867ebf42a7e8591b659762d046a9524537b21",
+      "renderDeploy": "dep-dco59t8ae00c738eitm0",
+      "ciRun": 52027924819,
+      "campaignUnchanged": true,
+      "reset": false,
+      "healthHttp": 200,
+      "readyHttp": 200,
+      "liveAt": "2026-12-27T00:01:39.758038Z"
+    }
   }
 }
