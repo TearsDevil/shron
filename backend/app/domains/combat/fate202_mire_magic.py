@@ -1,7 +1,7 @@
 """Paid incantations in native Mire / hunt turns. Not a parallel game engine."""
 from copy import deepcopy
 from app.domains.combat import fate201_magic as shared, sandbox_061 as native, gear_062 as gear, wear222
-from app.domains.world import fate200 as f, fate201, curse202, attributes203
+from app.domains.world import fate200 as f, fate201, curse202, attributes203, relic252
 from app.core.config import settings
 
 ACTIONS={"force":"heavy","guard":"guard","quiet":"dodge","escape":"dodge","ward":"guard","rally":"guard","break":"heavy"}
@@ -20,7 +20,7 @@ def quote(char,conditions,items,battle):
     code=f.ready_magic(char,conditions,items)
     if not code:return None
     spec=f.INCANTATIONS[code];action=ACTIONS[spec["benefit"]]
-    wear=shared.effective_wear(weapon,conditions,spec)
+    wear=shared.effective_wear(weapon,conditions,spec,char=char,items=items)
     if weapon.durability<=wear or battle["hp"]<=spec["hp"]:return None
     if spec["benefit"]=="ward" and not (battle["intent"]=="heavy" and battle["enemyProfile"] in {"bog_wraith","mavka","story_gatekeeper"}):return None
     if spec["benefit"]=="break" and not battle.get("opening"):return None
@@ -37,8 +37,8 @@ def passive(q,battle,action):
     if not q:return False
     return (q[1].get("passive"),action) in {("guard","guard"),("quiet","dodge"),("ward","guard")} and battle["intent"]!="brace"
 
-def effective(char,battle):
-    codes=curse202.active_codes(char);pre=deepcopy(battle)
+def effective(char,battle,items=None,rows=None):
+    global_=set(curse202.state(char)["curses"]); codes=global_|relic252.local_codes(char,relic252.combat_effect_items(char,items,battle,rows),global_codes=global_);pre=deepcopy(battle)
     if codes:pre["curse202"]=sorted(codes)
     else:pre.pop("curse202",None)
     if "dead_grip" in codes:
@@ -52,8 +52,8 @@ def effective(char,battle):
                               for stat in ("strength","dexterity","endurance","will")}
     return pre
 
-def choices(char,items,battle):
-    rows=native.view(effective(char,battle))["actions"]
+def choices(char,items,battle,rows=None):
+    rows=native.view(effective(char,battle,items,rows))["actions"]
     if not shared.enabled_for(battle):return rows
     conditions=fate201.condition_state(char)
     q=quote(char,conditions,items,battle)
@@ -65,14 +65,14 @@ def choices(char,items,battle):
     rows.append({"id":"incantation","label":label,"magicLabel":label,"cost":price,"enabled":True})
     return rows
 
-async def advance(db,char,raw,items,battle,action,**kwargs):
+async def advance(db,char,raw,items,battle,action,*,rows=None,**kwargs):
     enabled=shared.enabled_for(battle)
     conditions=fate201.condition_state(char)
-    if not enabled and not f.active_curses(conditions):return native.advance(battle,action,**kwargs)
+    if not enabled and not effective(char,battle,items,rows).get("curse202"):return native.advance(battle,action,**kwargs)
     q=quote(char,conditions,items,battle)
     cast=action=="incantation" or passive(q,battle,action)
     if cast and not q:raise native.InvalidAction("Наговор недоступен")
-    pre=effective(char,battle); obs=[]
+    pre=effective(char,battle,items,rows); obs=[]
     if cast:
         code,spec,native_action,wear,price=q
         weapon=f.actual_weapon(char,conditions,items); qty={str(i.id):i.quantity for i in items}
@@ -101,6 +101,7 @@ async def advance(db,char,raw,items,battle,action,**kwargs):
                 nxt.pop(wear222.HIT,None)
             nxt["turnEvents"]=[e for e in nxt["turnEvents"] if not (e["type"]=="wear" and e.get("slot")=="weapon")]
         nxt.pop("incantationReceipt201",None)
-    conditions["step"]+=1;f.expire_curses(conditions)
-    fate201.save_condition_state(char,conditions);raw[fate201.CONDITIONS]=deepcopy(char.narrative[fate201.CONDITIONS])
+    if enabled or conditions["curses"] or fate201.CONDITIONS in (char.narrative or {}):
+        conditions["step"]+=1;f.expire_curses(conditions)
+        fate201.save_condition_state(char,conditions);raw[fate201.CONDITIONS]=deepcopy(char.narrative[fate201.CONDITIONS])
     return nxt

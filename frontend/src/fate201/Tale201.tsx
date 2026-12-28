@@ -1,3 +1,4 @@
+import {JourneyReading153} from "../ui/JourneyReading153";
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {request,gameApi} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
@@ -142,7 +143,7 @@ export default function Tale201(){
         <small>{stage.location??state.location??"Чернолесье"}</small><h3>{stage.title}</h3>
         {stage.speaker&&<div className="tale201-speaker">{isFelixBrown214(stage.portrait)?<FelixTalePortrait214 portrait={stage.portrait}/>:isMiron218(stage.portrait)?<Miron218 key={stage.portrait} portrait={stage.portrait}/>:<StageArt201 key={stage.portrait} keyName={stage.portrait} portrait alt={stage.speaker}/>}<strong>{stage.speaker}</strong></div>}
         {isFelixBrown214(stage.felixCompanion)&&<div className="tale201-speaker" data-felix214-companion><FelixTalePortrait214 portrait={stage.felixCompanion}/><strong>Феликс</strong></div>}
-        <p>{stage.description}</p>
+        <JourneyReading153 title={stage.title} text={stage.description}/>
         {!result&&!!state.observed?.length&&<div className="tale201-observed" aria-label="Случившееся"><p>За время затишья силы немного вернулись.</p>{state.observed.map(o=>o.label+" "+o.text).join(" · ")}</div>}
        </article>
        <div className="tale201-choices" aria-label="Ответы">
@@ -170,7 +171,8 @@ export default function Tale201(){
       </aside>}
       {terminal&&!taleMenu&&!!state.tales&&state.tales.length>1&&<GameButton data-tale201-menu onClick={()=>setTaleMenu(true)} tone="primary" disabled={busy||!!retry}>К преданиям</GameButton>}
       {terminal&&taleMenu&&!!state.tales&&state.tales.length>1&&<nav className="tale209-select" aria-label="Предания">{state.tales.map(t=><GameButton key={t.id} data-tale209={t.id} disabled={busy||!!retry||t.id===state.story||!t.available} onClick={()=>void read(t.id)}>{t.title}</GameButton>)}</nav>}
-      {!stage&&state.canStart&&<GameButton tone="primary" data-fate201-start onClick={start} disabled={busy||!!retry}>{state.started?"Вернуться к преданию":"Начать предание"}</GameButton>}
+      {terminal&&<GameButton tone="primary" onClick={close}>Закончить рассказ</GameButton>}
+      {!stage&&state.canStart&&<GameButton tone="primary" data-fate201-start onClick={start} disabled={busy||!!retry}>{state.started?(terminal?"Откликнуться на зов":"Продолжить путь"):"Начать предание"}</GameButton>}
       {!stage&&!state.canStart&&state.discovery215&&state.story&&state.startHint215&&<p data-fate215-hint>{state.startHint215}</p>}
       {!stage&&!state.canStart&&!state.ending&&!state.discovery215&&<p>Предание пока недоступно. Вернись в избу и подготовься к пути.</p>}
     </>}

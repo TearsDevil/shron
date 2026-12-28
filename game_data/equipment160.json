@@ -395,6 +395,147 @@
           "rawhide_strap": 1
         }
       }
+    },
+    {
+      "id": "160_quiet_step",
+      "base": "bast_lapti",
+      "name": "Лапти «Не буди»",
+      "history": "Дед вплёл в подошвы волчий мех и дважды ходил за мёдом мимо спящего медведя. На третий раз пошёл босиком. Лапти берёг.",
+      "rarity": "RARE",
+      "stats": {
+        "armor": 1,
+        "stamina_save_pct": 20
+      },
+      "durability": 48,
+      "craft": {
+        "profession": "tanner",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_wolf_pelt": 1,
+          "bast": 3,
+          "rawhide_strap": 1
+        }
+      }
+    },
+    {
+      "id": "160_second_voice",
+      "base": "bark_sign",
+      "name": "Знак «Второй голос»",
+      "history": "Мавка с того берега звала голосом матери. Из-под рубахи отозвалась мать настоящая. По тому, какими словами она велела идти домой, сомнений не осталось.",
+      "rarity": "RARE",
+      "stats": {
+        "morok_resist_pct": 22,
+        "stamina_save_pct": 6
+      },
+      "durability": 45,
+      "craft": {
+        "profession": "seer",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_mavka_wreath": 1,
+          "dry_branch": 1,
+          "wolf_sinew": 1,
+          "bast": 2
+        }
+      }
+    },
+    {
+      "id": "160_gate_knocker",
+      "base": "spiked_club",
+      "name": "Колотушка привратника",
+      "history": "Привратник Савва стучал ею по воротам, когда шла нечисть. После третьего ремонта ворот староста велел стучать сразу по нечисти.",
+      "rarity": "RARE",
+      "stats": {
+        "dmg_min": 10,
+        "dmg_max": 15,
+        "armor": 2
+      },
+      "durability": 58,
+      "craft": {
+        "profession": "carpenter",
+        "rank": 2,
+        "level": 2,
+        "cost": {
+          "hunt_trophy_hunter_bone_hook": 1,
+          "watch_spring": 1,
+          "dry_branch": 2,
+          "rawhide_strap": 1,
+          "forged_spike": 1
+        }
+      }
+    },
+    {
+      "id": "160_last_thaw",
+      "base": "amber_ward_talisman",
+      "name": "Оберег «До первой капели»",
+      "history": "Сердце зимнего бродяги оттаяло в ладонях у знахарки. Внутри лежала вишнёвая косточка. Каждый февраль она тихонько стучит о янтарь. Просится в землю.",
+      "rarity": "EPIC",
+      "stats": {
+        "morok_resist_pct": 30,
+        "armor": 1
+      },
+      "durability": 62,
+      "craft": {
+        "profession": "herbalist",
+        "rank": 3,
+        "level": 3,
+        "cost": {
+          "hunt_trophy_frost_heart": 1,
+          "bog_amber": 1,
+          "wolf_sinew": 2,
+          "bog_oak": 1
+        }
+      }
+    },
+    {
+      "id": "160_third_rooster",
+      "base": "bark_buckler",
+      "name": "Щит «Третьи петухи»",
+      "history": "В ту ночь петухов съели первыми. До рассвета кузнец кукарекал сам, а ворон за оградой старательно поправлял его на каждой высокой ноте.",
+      "rarity": "EPIC",
+      "stats": {
+        "armor": 7,
+        "morok_resist_pct": 10
+      },
+      "durability": 80,
+      "craft": {
+        "profession": "smith",
+        "rank": 3,
+        "level": 3,
+        "cost": {
+          "hunt_trophy_bell_raven_feather": 1,
+          "watch_black_pin": 1,
+          "bog_oak": 2,
+          "iron_strip": 2,
+          "rawhide_strap": 1
+        }
+      }
+    },
+    {
+      "id": "160_reed_coat",
+      "base": "hide_coat",
+      "name": "Кафтан «Брод без имени»",
+      "history": "В подкладку зашили огонёк с гати. Он гаснет у каждой глубокой ямы. У корчмы тоже гаснет. Хозяин говорит, что это уже личное.",
+      "rarity": "EPIC",
+      "stats": {
+        "armor": 4,
+        "stamina_save_pct": 12,
+        "morok_resist_pct": 12
+      },
+      "durability": 68,
+      "craft": {
+        "profession": "tanner",
+        "rank": 3,
+        "level": 3,
+        "cost": {
+          "hunt_trophy_marsh_light": 1,
+          "watch_silver_moss": 1,
+          "rawhide_strap": 3,
+          "wolf_sinew": 2
+        }
+      }
     }
   ]
 }

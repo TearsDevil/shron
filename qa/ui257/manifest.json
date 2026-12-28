@@ -1,0 +1,76 @@
+{
+  "count": 10,
+  "approvedForPublic": false,
+  "files": [
+    {
+      "file": "ui257-private/slot_common.webp",
+      "bytes": 22800,
+      "sha256": "b1e9338af266b017c22dc45c0a1199f597bcadfead3c5842eaa61be2934f8562",
+      "width": 255,
+      "height": 256
+    },
+    {
+      "file": "ui257-private/slot_uncommon.webp",
+      "bytes": 29622,
+      "sha256": "f026ec16041579e515cd0b07da9529da6dc22c0c8261a5ba5e3b6af42c80760f",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "ui257-private/slot_rare.webp",
+      "bytes": 29194,
+      "sha256": "f8a57d4f4c79b4412b6c12ba925fa6a1292e950b8a7bf1a310e1d12807e5f396",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "ui257-private/slot_legendary.webp",
+      "bytes": 27516,
+      "sha256": "0cdac8d0eee782c1a9ea46494b99b525103cee57b8163469cf751018f7c52fb6",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "ui257-private/slot_cursed.webp",
+      "bytes": 35418,
+      "sha256": "9d01f59e9e8151cffa0078e4398a1f571c03d6b2cd5c3cc48391bee11fcd3bb0",
+      "width": 256,
+      "height": 255
+    },
+    {
+      "file": "ui257-private/slot_selected.webp",
+      "bytes": 44428,
+      "sha256": "3c503943513037b284e610158a347a94dd2ed2b85765240cb0b0661b422d12a1",
+      "width": 255,
+      "height": 256
+    },
+    {
+      "file": "ui257-private/repair_panel.webp",
+      "bytes": 29532,
+      "sha256": "beba500b7681c020172aeb71d4b0fe859b8d3ef7db8353dc2869d634b04eba62",
+      "width": 512,
+      "height": 250
+    },
+    {
+      "file": "ui257-private/reward_frame.webp",
+      "bytes": 64006,
+      "sha256": "4117b2bf2cb107aca7e824f8d98bd0061489d4718cfa505e0ecd2b7b18881f9b",
+      "width": 512,
+      "height": 255
+    },
+    {
+      "file": "ui257-private/scroll_track.webp",
+      "bytes": 16036,
+      "sha256": "c17dae3e4c411219348092c488614143535b990392861f1bc8b7b27a973e7731",
+      "width": 31,
+      "height": 512
+    },
+    {
+      "file": "ui257-private/scroll_thumb.webp",
+      "bytes": 9414,
+      "sha256": "814aab9c03ba877c0f8dfc3e8d878dd932406a467ca920532e3538e1dc971327",
+      "width": 38,
+      "height": 160
+    }
+  ]
+}

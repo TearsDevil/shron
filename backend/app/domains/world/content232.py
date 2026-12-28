@@ -79,6 +79,21 @@ def manuscripts():
                  for n in ("231", "232", "234"))
 
 
+# One finite, authored find per story. Existing supplies win.
+FINDS251={
+    "LIPA":"rawhide_strap","LAPOT":"bast","EGG":"wolf_sinew","SALT":"bog_oak",
+    "SHOES":"rawhide_strap","RING":"iron_strip","DOG":"wolf_fang","WAKE":"hazel_rod",
+    "PAY":"rusty_nails","STOVE":"forged_spike","BOG":"bog_amber","MUSH":"dry_branch",
+    "SUN":"bog_amber","BROOD":"rags","FLOAT":"bone_hook","KNOCK":"rusty_nails",
+    "CUCKOO":"hazel_rod","HAY":"bast","ROOF":"dry_branch","MILK":"rags",
+}
+
+def find251(story,ending,saved):
+    if saved.get("rewarded") or saved.get("stepClaims") or ending.get("reward"):return None
+    if ending["outcome_type"] not in {"good","bittersweet"}:return None
+    if not story.startswith(PREFIX):return None
+    return FINDS251.get(story[len(PREFIX):])
+
 def native_effects(codes):
     result = []
     supplies = {}

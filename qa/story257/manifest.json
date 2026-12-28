@@ -1,0 +1,142 @@
+{
+  "version": 257,
+  "batch": "SHR-ART-253/255",
+  "approvedForPublic": false,
+  "count": 12,
+  "bytes": 1226018,
+  "filesFingerprint": "4915c6d11592e7f273ac5a2b7d24446665fb8c013f4e142eeb6b3c7804293e51",
+  "files": [
+    {
+      "file": "relic-story257-private/253_amber_home.webp",
+      "bytes": 119206,
+      "sha256": "98ee471894e2516d27302a0c68565088882624f5e6cb082ae5ce6a66ca7c2a76",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_boots_causeway.webp",
+      "bytes": 94776,
+      "sha256": "31984d9238f3ccc9153e9035e45f4315d7959967a93d607412d571afe6691b22",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_cemetery_gate.webp",
+      "bytes": 109002,
+      "sha256": "26a08f9906db72607169246bcd400344d368df81c4e8c1fdeb0bc78dc0ceeffd",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_dead_queue.webp",
+      "bytes": 102838,
+      "sha256": "cb3b27299154db573c6eb007bf89751ab4371e160a4e41bf6cda07ff2a00db2f",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_domovoi_family.webp",
+      "bytes": 100732,
+      "sha256": "5b1a7d9924ce68fea87bb2ddf8cd21a390495901ad36e4fa4b976f8e4280c2dc",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_last_supper.webp",
+      "bytes": 106260,
+      "sha256": "de7e52ea54d02aa1eda1c2d2c024121940901588bd6e4541200805e5103f46a5",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_letter_road.webp",
+      "bytes": 113178,
+      "sha256": "9e7a69257e7e48166da99f6aee7e5a628b0db571bd1a69755a329fb6c09cb64d",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_sleeping_postman.webp",
+      "bytes": 77208,
+      "sha256": "0eb8bf7d40b06566b0be482892525b55dfe9fb1ad25c6eb29b68e92580d54c01",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/253_widow_yard.webp",
+      "bytes": 117014,
+      "sha256": "5f9e6ee8aa1bb8ece32d479edfcd909b6acf8ab670c31483603080e0ec977b27",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/255_empty_hearth.webp",
+      "bytes": 88442,
+      "sha256": "fcfaa8f219b77521f143066926c83be8b0984b1bed50b709782567e871b10332",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/255_last_guest.webp",
+      "bytes": 63998,
+      "sha256": "719bcdd59552e40ff8cded911ba6de6f95cd2cc9c1165616e567f715579f7a29",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    },
+    {
+      "file": "relic-story257-private/255_postman_return.webp",
+      "bytes": 133364,
+      "sha256": "7c403b232d7a62065a78b32f3749561d347b30cc48989885e0d408b57e24e5f0",
+      "size": [
+        639,
+        800
+      ],
+      "format": "WEBP",
+      "mode": "RGB"
+    }
+  ]
+}

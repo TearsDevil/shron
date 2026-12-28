@@ -167,3 +167,15 @@
 .hearth .travel094 .event095[data-road233] figure .art165[data-buffy245-art] .art165-frame img{object-fit:contain!important;object-position:center}
 .art165-reader[data-buffy245-art] .art165-reader-art{width:min(100%,950px);aspect-ratio:auto;max-height:72dvh}
 .art165-reader[data-buffy245-art] .art165-reader-art img{height:auto;max-height:72dvh;object-fit:contain}
+
+/* 257: portrait paintings are complete authored scenes. Give them a fixed
+   reading-friendly row, preserve faces and all frame edges at small widths. */
+.hearth .journey-scene.travel094[data-relic-story257]{
+ grid-template-rows:auto minmax(138px,min(85vw,33dvh)) minmax(0,1fr);
+}
+.hearth .travel094 .event095[data-road233] figure .art165[data-relic-story257-art] .art165-picture,
+.art165[data-relic-story257-art] .art165-picture{width:100%;height:100%;aspect-ratio:auto;max-height:100%}
+.art165[data-relic-story257-art] .art165-frame img,
+.hearth .travel094 .event095[data-road233] figure .art165[data-relic-story257-art] .art165-frame img{object-fit:contain!important;object-position:center}
+.art165-reader[data-relic-story257-art] .art165-reader-art{width:min(100%,640px);aspect-ratio:auto;max-height:72dvh}
+.art165-reader[data-relic-story257-art] .art165-reader-art img{height:auto;max-height:72dvh;object-fit:contain}

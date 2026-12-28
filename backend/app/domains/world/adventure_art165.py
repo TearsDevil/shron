@@ -277,6 +277,9 @@ def project_receipt(receipt):
     event_id=receipt.get("eventId")
     if not isinstance(event_id,str):
         return receipt
+    from app.domains.world import relic_art257
+    if relic_art := relic_art257.result(receipt):
+        return {**receipt,"art165":relic_art}
     story_id, sep, stage = event_id.partition(":")
     from app.domains.world import adventure_art239, adventure_art243, buffy245_stories, buffy246_stories
     if sep and buffy245_stories.is_story(story_id):

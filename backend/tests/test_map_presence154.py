@@ -19,7 +19,7 @@ def character(raw=None, *, status=CharacterStatus.IDLE, step=5):
 @pytest.mark.parametrize(("raw", "status", "expected"), [
     ({}, CharacterStatus.IDLE, ("shelter", None, None)),
     ({"bed_sleep_until": 161}, CharacterStatus.IDLE, ("shelter", "rest", 161)),
-    ({"bed_sleep_until": 100}, CharacterStatus.IDLE, ("shelter", None, None)),
+    ({"bed_sleep_until": 100}, CharacterStatus.IDLE, ("shelter", "rest", None)),
     ({"recover_until": 161}, CharacterStatus.INFIRMARY, ("shelter", "wounded", None)),
     ({"edge": {"area": "overgrown_edge"}}, CharacterStatus.EXPEDITION, ("overgrown_edge", "explore", None)),
     ({"edge": {"area": "overgrown_edge", "foe": 1}}, CharacterStatus.EXPEDITION, ("overgrown_edge", "combat", None)),

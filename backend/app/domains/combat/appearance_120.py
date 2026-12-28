@@ -99,10 +99,53 @@ _CRAFT_TIER_LABELS179D = {
 }
 
 
+# Only known canonical physical silhouettes while individual fitted art is
+# absent. Names/rarity must match authored variants; never infer from a custom
+# label or permit unknown IDs. This is read-only and not a combat stat source.
+# The same approved base rig files are reused for all nine heroes.
+BASE_SILHOUETTES252 = {
+    "160_night_cord_belt": ("whetstone_strap", "Пояс с обугленной тетивой", "RARE"),
+    "160_night_moon_coat": ("hide_coat", "Кафтан из серебристых лоскутов", "RARE"),
+    "160_night_resin_ward": ("bark_sign", "Лекарский знак на смоле", "RARE"),
+    "160_night_moss_boots": ("bast_lapti", "Лапти с мягким лекарским мхом", "RARE"),
+    "160_quiet_step": ("bast_lapti", "Лапти «Не буди»", "RARE"),
+    "160_second_voice": ("bark_sign", "Знак «Второй голос»", "RARE"),
+    "160_gate_knocker": ("spiked_club", "Колотушка привратника", "RARE"),
+    "160_last_thaw": ("amber_ward_talisman", "Оберег «До первой капели»", "EPIC"),
+    "160_third_rooster": ("bark_buckler", "Щит «Третьи петухи»", "EPIC"),
+    "160_reed_coat": ("hide_coat", "Кафтан «Брод без имени»", "EPIC"),
+    "250_axe": ("iron_cleaver", "Тесак «Вдовья доля»", "RELIC"),
+    "250_shield": ("bark_buckler", "Щит «Седьмой стук»", "RELIC"),
+    "250_boots": ("marsh_boots", "Сапоги «Без рассвета»", "RELIC"),
+    "250_ward": ("amber_ward_talisman", "Оберег «Тёплое место»", "RELIC"),
+}
+
+
+def base_silhouette252(item):
+    genetics = getattr(item, "genetics", None)
+    if not isinstance(genetics, dict):
+        return False
+    variant = genetics.get("equipment160")
+    spec = BASE_SILHOUETTES252.get(variant) if isinstance(variant, str) else None
+    meta = genetics.get("equipment160Meta")
+    if not (spec and isinstance(meta, dict) and (item.template_code, genetics.get("custom_name"), meta.get("rarity")) == spec):
+        return False
+    # A full private item can validate its actual relic binding. In the narrow
+    # public visual query only the canonical base/name/rarity are projected;
+    # neither identity nor relic state is exposed to observers.
+    if variant.startswith("250_") and getattr(item, "owner_char_id", None):
+        from app.domains.world import relic252
+        if relic252.state(item) is None:
+            return False
+    return True
+
+
 def standard_visual_name179d(item, name):
     genetics = item.genetics
-    if not isinstance(genetics, dict) or genetics.get("equipment160"):
+    if not isinstance(genetics, dict):
         return False
+    if genetics.get("equipment160"):
+        return base_silhouette252(item)
     custom = genetics.get("custom_name")
     if not custom:
         return (genetics.get("name") or item.template_code) in (name, item.template_code)
@@ -142,11 +185,16 @@ def visual_accessories179d(items):
         if variant:
             fitted = WARD_VARIANTS188.get(variant) if isinstance(variant, str) else None
             meta = genetics.get("equipment160Meta")
-            if (slot != "NECK" or not fitted or fitted[0] != code
-                    or not isinstance(meta, dict) or meta.get("rarity") != fitted[2]
-                    or genetics.get("custom_name") != fitted[1]):
+            if fitted:
+                if (slot != "NECK" or fitted[0] != code
+                        or not isinstance(meta, dict) or meta.get("rarity") != fitted[2]
+                        or genetics.get("custom_name") != fitted[1]):
+                    continue
+                code, name = variant, fitted[1]
+            elif not base_silhouette252(item):
                 continue
-            code, name = variant, fitted[1]
+            # Known variants without a fitted overlay use the canonical code
+            # plus canonical name (the frontend's exact rig/name gate).
         elif not standard_visual_name179d(item, name):
             continue
         pct = max(1, gear_062.condition(item))  # a sound item below 1% still exists

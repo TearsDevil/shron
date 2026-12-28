@@ -95,7 +95,7 @@ def combat_public(char, s, items, draining):
     if not b:
         return None
     view = battle.view(b)
-    view["actions"]=magic_mire.choices(char,items,b)
+    view["actions"]=magic_mire.choices(char,items,b,s.get('gearRows'))
     if receipt:=b.get("incantationReceipt201"):view["magicReceipt201"]={**receipt,"text":b["lastEvent"]}
     view.pop("enemyProfiles", None)
     view["hero"] = combat_appearance(char)
@@ -299,12 +299,15 @@ async def combat_step(db,char,raw,s,body,items):
         weapon_id=s["gearRows"].get("weapon")
         weapon=next((row for row in items if str(row.id)==weapon_id),None)
         wear222.reconcile(old,weapon,weapon_id==active.get("weapon"))
+    from app.domains.world import relic252
+    snapshot=relic252.combat_snapshot(char,items,old,s.get("gearRows"))
     try:
-        nxt = await magic_mire.advance(db,char,raw,items,old,body.action,consumable=chosen.template_code if chosen else None,
+        nxt = await magic_mire.advance(db,char,raw,items,old,body.action,rows=s.get('gearRows'),consumable=chosen.template_code if chosen else None,
                              debit={"before":chosen.quantity,"after":chosen.quantity-1} if chosen else None)
     except ValueError as exc:
         raise HTTPException(409,str(exc)) from exc
     apply_wear(s,nxt,items)
+    relic252.combat_finish(char,snapshot,old,nxt,action=body.action)
     if chosen:
         nxt["selectedSupplies"][str(chosen.id)] -= 1
         chosen.quantity -= 1

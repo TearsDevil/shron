@@ -60,7 +60,7 @@ async def test_bed_sleep_cooldown_and_duplicate_collection(test_client):
 
 
 @pytest.mark.asyncio
-async def test_bed_sleep_interrupted_by_outing(test_client):
+async def test_bed_sleep_blocks_outing_until_explicit_wake(test_client):
     client, sessions = test_client
     hero_id, headers = await make_hero(client, sessions, hp=34)
     async with sessions() as db:
@@ -70,13 +70,13 @@ async def test_bed_sleep_interrupted_by_outing(test_client):
     initial = await game_view(client, headers)
     sleep = await command(client, headers, initial["revision"], "bed_sleep")
     assert sleep.status_code == 200
-    depart = await command(client, headers, sleep.json()["revision"], "depart")
-    assert depart.status_code == 200, depart.text
-    blocked = await command(client, headers, depart.json()["revision"], "bed_collect")
-    assert blocked.status_code == 409
-    home = await command(client, headers, depart.json()["revision"], "home")
-    assert home.status_code == 200, home.text
-    assert home.json()["bedRest"]["interrupted"] and not home.json()["bedRest"]["sleepUntil"]
+    sleeping = sleep.json()
+    depart = await command(client, headers, sleeping["revision"], "depart")
+    assert depart.status_code == 409, depart.text
+    assert (await command(client, headers, sleeping["revision"], "bed_collect")).status_code == 409
+    current=await game_view(client,headers)
+    assert current["bedRest"]["sleepUntil"]==sleeping["bedRest"]["sleepUntil"]
+    assert not current["edge"] and not current["bedRest"]["interrupted"]
 
 # Native auth keeps neighbors within this test but never reuses a prior test's hut.
 from tests.test_package5_integration import fresh_hut_per_test

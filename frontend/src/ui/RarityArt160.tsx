@@ -18,6 +18,8 @@ function Frame({src}:{src:string}){
 export function RarityArt160({rarity}:{rarity?:string}){
  const level=rarity160(rarity);
  if(!level||level==="TRASH")return null;
+ // The new outer frames never reduce the inner illustration to 65%.
+ if(import.meta.env.VITE_SHRON256_PRIVATE_ART==="1"&&["COMMON","UNCOMMON","RARE","LEGENDARY"].includes(level))return null;
  const src=assets[level];
  if(!src.startsWith("/assets/by-content/")&&!(import.meta.env.DEV&&import.meta.env.VITE_SHRON_RARITY160_ART==="1"))return null;
  return <Frame key={src} src={src}/>;

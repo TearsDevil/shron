@@ -1,5 +1,6 @@
 """Expeditions after the tutorial. Caller owns the character row lock and commit."""
-from app.domains.world import curse202, attributes203
+from app.domains.world import curse202, attributes203, relic252
+from app.domains.hut import orders252
 from copy import deepcopy
 import json
 import math
@@ -196,6 +197,7 @@ def bed_rest_state(raw, now=None):
 def interrupt_bed_sleep(raw):
     raw.pop("buffyRestOutcome245",None)
     if raw.pop("bed_sleep_until", None):
+        orders252.interrupt_sleep(raw)
         raw.pop("bed_sleep_duration226", None)
         raw["bed_interrupted"] = True
 
@@ -211,6 +213,8 @@ def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
         raw.pop("bed_sleep_until", None)
         raw.pop("bed_sleep_duration226", None)
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
+        if note := orders252.finish_sleep(raw):
+            char.biography_log=[*(char.biography_log or []),{"ts":str(int(now)),"text":note}]
     else:
         check(not bed["sleepUntil"], "Сначала закончи сон")
         check(not bed["cooldown"], "До следующего сна ещё немного времени")
@@ -219,7 +223,7 @@ def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
         if action == "bed_sleep":
             from app.domains.hut.hearth import sleep_duration
-            duration = sleep_duration(hearth_flags or {}, now)
+            duration = orders252.sleep_duration(raw,sleep_duration(hearth_flags or {}, now),now)
             raw["bed_sleep_until"] = max(now + duration, math.ceil(raw.get("recover_until", 0)))
             if settings.enable_stove222:
                 raw["bed_sleep_duration226"] = raw["bed_sleep_until"] - now
@@ -277,8 +281,47 @@ def pool(raw, edge, stamina):
     return available
 
 
-def cost(edge, choice):
-    return math.ceil(choice["action_cost"].get("stamina", 0) * (1 + edge.get("fever", 0))) + int(edge.get("sick", False))
+def short_gear(char, items):
+    """The same real, usable equipment serves the quote and short resolver."""
+    active_relics={id(i) for i in relic252.effect_items(char,items)}
+    return [i for i in curse202.suppress_weapon(char,items)
+            if i.quantity > 0 and i.equipped_slot and i.durability > 0
+            and (not relic252.code_of(i) or id(i) in active_relics)
+            and getattr(i,"template_code",None)!="story_buffy_swallow"]
+
+
+def cost(edge, choice, char=None, *, thrift=0):
+    """Exact prepayment: legacy fever/poison surcharge, then nominal thrift.
+
+    Retain the authored short-road rounding and cap from mastery.benefits.
+    A gear discount is not stamina recovery and must never be halved by
+    sleepless or netted against an uncertain eventual stamina loss.
+    """
+    nominal = choice["action_cost"].get("stamina", 0)
+    base = math.ceil(nominal * (1 + edge.get("fever", 0))) + int(edge.get("sick", False))
+    return -curse202.stamina(char, -max(0,base-round(nominal*thrift)))
+
+
+def short_price_event(edge, public):
+    """A plain 042 choice only, never a 164/252/long expedition price."""
+    event = catalog.get(edge.get("event")) if edge and "region" not in edge else None
+    return event if event and (public.get("event") or {}).get("id")==event["id"] else None
+
+
+def project_short_prices(char, edge, public, items):
+    """Reprice a public response from authoritative equipped rows; no save or RNG."""
+    event=short_price_event(edge,public)
+    if not event:return
+    relic252.bind(char,items)
+    thrift=mastery.benefits(short_gear(char,items))[3]
+    prices={c["id"]:cost(edge,c,char,thrift=thrift) for c in event["choices"]}
+    for c in public["event"]["choices"]:
+        if c["id"] in prices:
+            c["stamina_cost"]=prices[c["id"]]
+
+
+def explore_cost(char):
+    return -curse202.stamina(char, -3)
 
 
 def warning(choice, hp=None):
@@ -329,8 +372,8 @@ def present(char, edge, *, air=None):
     event = catalog.get(edge.get("event"))
     visible = {k: edge[k] for k in ("area","visited","bag","notice","sick","stock")}
     visible.update(phase=edge["phase"],scene=landscape(edge), hp=char.hp, energy=char.stamina, title=areas[edge["area"]],
-                   exhausted=len(edge["visited"]) >= 5 or not pool(char.narrative, edge, char.stamina - 3))
-    visible["mapVisited163"] = map163.visited_notes(edge["visited"],catalog)
+                   step=explore_cost(char), exhausted=len(edge["visited"]) >= 5 or char.stamina < explore_cost(char) or not pool(char.narrative, edge, char.stamina - explore_cost(char)))
+    visible["mapVisited163"] = map163.visited_notes(edge["visited"],catalog,alternate={k:{"title":d["name"],"region_id":relic252.REGIONS[k]} for k,d in relic252.DATA.items()})
     if edge.get(traits169.NOTICE):
         visible[traits169.NOTICE] = edge[traits169.NOTICE]
     if life153.enabled() and edge.get("battleOutcome153"):
@@ -338,8 +381,11 @@ def present(char, edge, *, air=None):
     if remains := legacy155.public(edge):
         visible["remains155"] = remains
     if edge.get(receipts.KEY):
-        visible[receipts.KEY] = edge[receipts.KEY]
-    if opened164:=adventure164.current(char.narrative,edge,content232.EDGE):
+        visible[receipts.KEY] = adventure_art165.project_receipt(edge[receipts.KEY])
+    if relic_event:=relic252.present(char,edge):
+        visible["event"]=relic_event
+        visible["notice"]=edge.get("notice","") if edge.get("noticeWithinEvent153") else ""
+    elif opened164:=adventure164.current(char.narrative,edge,content232.EDGE):
         visible["event"],visible["adventure164"]=adventure164.present(char,edge,opened164)
         visible["notice"]=""
     elif event:
@@ -350,7 +396,7 @@ def present(char, edge, *, air=None):
         visible["event"] = dict(id=event["id"],description=event["text"], title=event["title"],
             sign=" · ".join(event["danger_signs"]),
             choices=[dict(id=c["id"], label=c["label"],
-                          stamina_cost=cost(edge,c),
+                          stamina_cost=cost(edge,c,char),
                           supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
         from app.domains.world import buffy245_rewards
@@ -362,12 +408,13 @@ def present(char, edge, *, air=None):
     return visible
 
 
-def lose(bag, ratio):
+def lose(bag, ratio, *, edge=None):
     lost = 0
     for code, item in list(bag.items()):
         if item["category"] != "RESOURCE" or code.startswith("story_buffy_"):
             continue
         amount = math.ceil(item["qty"] * ratio)
+        amount = orders252.protect_loss(edge,code,item,amount)
         item["qty"] -= amount
         lost += amount
         if item["qty"] <= 0:
@@ -416,6 +463,7 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
                 if item["category"] == "RESOURCE" and left and not code.startswith("story_buffy_"):
                     take = min(left, item["qty"])
                     left -= take
+                    take = orders252.protect_loss(edge,code,item,take)
                     lost_on_return += take
                     item["qty"] -= take
                     if not item["qty"]:
@@ -428,6 +476,9 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
     notes = after_trip(raw, edge) if edge["visited"] else []
     consequences = list(notes)
+    if order_note := await orders252.finish_road(db,char,raw,edge):
+        notes.append(order_note)
+        consequences.append(order_note)
     if consequence and consequence.get("buffyEcho245"):
         notes.append(consequence["buffyEcho245"]["message"])
         consequences.append(consequence["buffyEcho245"]["message"])
@@ -436,12 +487,25 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
     if "region" in edge:
         from app.domains.world import expedition
         title = expedition.regions[edge["region"]]["name"]
+        # Legacy tale completion history is recovered from authoritative
+        # snapshots on a real complete return, not invented from "known" titles.
+        from app.domains.world import fate201 as tales
+        presence=raw.get(tales.PRESENCE) or {}
+        saved_tales=presence.get("saved",())
+        saved_tales=set(saved_tales) if isinstance(saved_tales,(list,tuple,dict)) else set()
+        if presence.get("story") in tales.STORIES:saved_tales.add(presence["story"])
+        known_records=raw.get("tale251",{})
+        if (not defeated and edge["solved"]>=edge["limit"] and saved_tales
+                and any(k in tales.STORIES and not known_records.get(k,{}).get("run") for k in saved_tales)):
+            tales.repair_tale_history252(raw,await tales.read_state(db,char))
         road_notes = expedition.settle(char,raw,edge,defeated)
         notes += road_notes
         consequences.extend(note for note in road_notes if note != "Маршрут пройден")
         if edge.get("mire"):
             from app.domains.world import mire060
             notes.append(mire060.settle(char, raw, edge, defeated, mire_house))
+    if not defeated and "region" not in edge and edge.get("relic252ShortResolved",0)>=5 and edge["area"] in relic252.SHORT_REGIONS:
+        relic252.settle(raw,edge,relic252.SHORT_REGIONS[edge["area"]])
     granted = []
     for code, item in edge["bag"].items():
         await grant_item_to_character(db, char.id, char.hut_id, code, item["category"], item["qty"], item["name"])
@@ -487,8 +551,8 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
 
 
 async def inventory(db, char):
-    return list((await db.scalars(select(Item).where(Item.owner_char_id == char.id)
-                                     .order_by(Item.id).with_for_update())).all())
+    return relic252.bind(char,list((await db.scalars(select(Item).where(Item.owner_char_id == char.id)
+                                     .order_by(Item.id).with_for_update())).all()))
 
 
 def stock(items):
@@ -514,8 +578,13 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     from app.domains.combat import traits169
     items = await inventory(db, char) if items is None else items
     await consume(db, items, choice["action_cost"].get("supplies", {}), edge=edge)
-    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0 and getattr(i,"template_code",None)!="story_buffy_swallow"]
+    gear = short_gear(char,items)
     _, armor, _, thrift = mastery.benefits(gear)
+    boots=relic252.trigger_snapshot(char,gear,"250_boots")
+    neck=relic252.trigger_snapshot(char,gear,"250_ward")
+    paid_cost=cost(edge,choice,char,thrift=thrift)
+    thrift_no_boots=mastery.benefits([i for i in gear if i is not boots])[3] if boots is not None else thrift
+    boots_saved=boots is not None and cost(edge,choice,char,thrift=thrift_no_boots)>paid_cost
     options = choice["possible_outcomes"]
     weights = odds(char, edge, choice, items, raw.get("trail_flags", []))
     common_recovery=(needs_basic_recovery224(raw,edge) and edge.get("event")=="PROP_042_EVT_OE_04" and choice["id"]=="c2")
@@ -573,7 +642,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         if before.get(key,0) > number:
             notes.append(f"{materials[key]['name']} −{before[key]-number}")
     if outcome.get("loot_loss_ratio"):
-        notes.append(f"Потеряно сырья · {lose(edge['bag'], outcome['loot_loss_ratio'])}")
+        notes.append(f"Потеряно сырья · {lose(edge['bag'], outcome['loot_loss_ratio'], edge=edge)}")
     wear = outcome.get("gear_wear", {})
     slot = wear.get("slot") or outcome.get("gear_break_risk")
     practiced = set()
@@ -596,26 +665,29 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         used = (wielded or code in used_tools
                 or item.equipped_slot == "BODY" and bool(outcome.get("wound")))
         if used and slot not in (item.equipped_slot, item.category.value):
-            item.durability = max(0,item.durability-curse202.wear(char,1))
+            item.durability = max(0,item.durability-orders252.weapon_wear(edge,item,curse202.wear(char,1)))
             if not item.durability:
                 notes.append("Сломано · " + (getattr(item,"genetics",None) or {}).get("custom_name","снаряжение"))
     for item in gear:
         if slot in (item.equipped_slot, item.category.value):
-            dmg = min(item.durability, curse202.wear(char,wear.get("amount", item.durability)))
+            dmg = min(item.durability, orders252.weapon_wear(edge,item,curse202.wear(char,wear.get("amount", item.durability))))
             item.durability -= dmg
             notes.append(f"Прочность −{dmg}")
             break
+    # The road fee has already been paid exactly. Only the authored
+    # uncertain outcome changes stamina here, independently of thrift.
     delta = outcome.get("stamina_restore",0) - outcome.get("stamina_loss",0)
-    delta += round(choice["action_cost"].get("stamina", 0) * thrift)
     if delta<0 and outcome.get("stamina_loss") and char.stamina>0:
         actual=min(-delta,char.stamina)
         discounted=traits169.travel(edge,items,"160_firm_lapti",actual,cap=1)
         if discounted<actual:
             delta=-discounted
     delta=curse202.stamina(char,delta)
+    before_outcome=char.stamina
     char.stamina = min(char.max_stamina,max(0,char.stamina + delta))
-    if delta:
-        notes.append(f"Силы {delta:+}")
+    actual_delta=char.stamina-before_outcome
+    if actual_delta:
+        notes.append(f"Силы {actual_delta:+}")
     if outcome.get("poison"):
         edge["poison"] = max(edge.get("poison",0), outcome["poison"]["duration_expeditions"])
         edge["sick"] = True
@@ -660,16 +732,25 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
         from app.domains.world import xp203
         await xp203.award(db,char,"rare",rare_discovery)
     edge.update(event=None, notice=" · ".join(notes) or receipts.fallback_prose([]))
+    if relic252.enabled() and edge["area"] in relic252.SHORT_REGIONS:
+        edge["relic252ShortResolved"]=edge.get("relic252ShortResolved",0)+1
+        if paid_cost>0 or actual_delta<0:
+            if boots_saved:relic252.trigger(char,boots,edge)
+            relic252.trigger(char,neck,edge)
     if char.hp <= 0:
         await finish(db,char,raw,edge,True)
 
 
 async def advance(db, char, action, *, story_flags=(), mire_house=None, public_before=None):
+    from app.domains.world import fate201
+    if action != "bed_collect": fate201.require_awake251(char)
     from app.domains.world import decision_memory196 as memory196
     from app.domains.combat import traits169
+    await relic252.load(db,char)
     raw = deepcopy(char.narrative or {})
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
+    order_used_before=bool((edge or {}).get(orders252.KEY,{}).get("used"))
     context = receipts.locate(public_before if public_before is not None else present(char, edge), action) if edge else None
     selected_items = None
     if edge and not context and edge.get(adventure164.SCENE) and action.startswith(adventure164.PREFIX):
@@ -814,8 +895,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                     adventure164.arrive_deferred(char,raw,edge)
             if (road and not mire) or (not road and area==content232.EDGE):
                 content232.mark_departure(char,raw,edge,departure_items)
-            check(road or pool(raw,edge,char.stamina-3), "Нет доступных следов. Отдохни или выбери другую тропу.")
+            check(road or pool(raw,edge,char.stamina-explore_cost(char)), "Нет доступных следов. Отдохни или выбери другую тропу.")
             interrupt_bed_sleep(raw)
+            orders252.pin(raw,edge)
             raw["edge"] = edge
     elif edge.get("mire"):
         from app.domains.world import mire060
@@ -826,12 +908,17 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         was_fighting = bool(edge.get("foe"))
         await expedition.advance(db,char,raw,edge,action,items=selected_items)
         if raw.get("edge"):
-            if not edge.get("foe") and (action.startswith("path:") or (was_fighting and action == "strike")):
+            if not edge.get("foe") and not edge.get(relic252.SCENE) and (action.startswith("path:") or (was_fighting and action == "strike")):
                 loc = "road:" + expedition.regions[edge["region"]]["id"]
                 await legacy155.offer(db, char, raw, edge, loc=loc, event=edge.get("encounter"), now=life153.now())
             expedition.store_scene(edge)
     elif action == "home":
         await finish(db,char,raw,edge)
+    elif edge.get(relic252.SCENE) and relic252.enabled():
+        if action=="retreat":edge.pop(relic252.SCENE,None);edge["notice"]="След остаётся до следующего похода."
+        else:await relic252.choose(db,char,raw,edge,selected_items or await inventory(db,char),action,relic252.SHORT_REGIONS[edge["area"]])
+    elif action.startswith(relic252.PREFIX):
+        check(False,"Этот след уже исчез")
     elif edge.get(adventure164.SCENE):
         check(adventure164.current(raw,edge,content232.EDGE) is not None,"Этот рассказ уже закончился")
         if action=="retreat":
@@ -855,24 +942,37 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         else:
             choice = next((c for c in event["choices"] if c["id"] == action),None)
             check(choice, "Выбор недоступен")
-            amount = cost(edge, choice)
+            # Re-read locked rows if no receipt captured them. Never
+            # trust a persisted quote, a prior response or client price.
+            if selected_items is None:selected_items=await inventory(db,char)
+            thrift=mastery.benefits(short_gear(char,selected_items))[3]
+            amount = cost(edge, choice, char,thrift=thrift)
             check(char.stamina >= amount, "Не хватает сил")
-            char.stamina=max(0,char.stamina+curse202.stamina(char,-amount))
+            char.stamina -= amount
             await resolve(db,char,raw,edge,choice,items=selected_items)
         if raw.get("edge") and edge.get(content232.MARK):
             edge["resolved232"]=int(edge.get("resolved232",0))+1
             adventure164.refresh(curse202.suppress_weapon(char,selected_items or await inventory(db,char)),edge)
     else:
         check(action == "explore" and len(edge["visited"]) < 5, "Путь закрыт")
-        available = pool(raw,edge,char.stamina-3)
+        amount = explore_cost(char)
+        check(char.stamina >= amount, "Не хватает сил")
+        available = pool(raw,edge,char.stamina-amount)
         check(available, "Нет доступных следов. Пора домой.")
-        char.stamina=max(0,char.stamina+curse202.stamina(char,-3))
+        char.stamina -= amount
         from app.domains.world import expedition
         expedition.wear(selected_items if selected_items is not None else await inventory(db, char), char=char, movement=True)
         event = random.choices(available,weights=[e["weight"] * (2 if e["id"] in stages else 1) for e in available])[0]
-        edge["visited"].append(event["id"])
-        edge.update(event=event["id"], notice="")
-        await legacy155.offer(db, char, raw, edge, loc="trail:"+edge["area"], event=event["id"], now=life153.now())
+        region=relic252.SHORT_REGIONS.get(edge["area"])
+        rows=selected_items if selected_items is not None else await inventory(db,char)
+        if not relic252.enabled():edge.pop(relic252.SCENE,None)
+        if region and event["id"] not in stages and not needs_basic_recovery224(raw,edge) and relic252.connected(char,raw,edge,region,rows):
+            edge["visited"].append(edge[relic252.SCENE]["code"])
+            edge.update(event=None,notice="")
+        else:
+            edge["visited"].append(event["id"])
+            edge.update(event=event["id"], notice="")
+            await legacy155.offer(db, char, raw, edge, loc="trail:"+edge["area"], event=event["id"], now=life153.now())
     if raw.get("edge") and edge.get(content232.MARK) and not edge.get("mire"):
         if "region" in edge:
             from app.domains.world import expedition
@@ -880,6 +980,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         else:
             region232=edge["area"]
         content232.pin(char,raw,edge,region232)
+    if edge and raw.get("edge") and not order_used_before and (order := edge.get(orders252.KEY,{})).get("used"):
+        edge["notice"]=" · ".join(filter(None,(edge.get("notice"),order["description"])))
+        if edge.get(receipts.PROSE):
+            edge[receipts.PROSE]+=" "+order["description"]
     if before is not None:
         totals = journey_vitals(edge, before, char, defeated=not raw.get("edge") and raw["return_summary"]["defeated"])
         if totals is not None and not raw.get("edge"):

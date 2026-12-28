@@ -14,7 +14,7 @@ import {contentAsset147} from "../art/contentAssets147.ts";
 import {Stride,routes,wakeStride} from "./Stride";
 import type {InventoryItem,ResidentPublic} from "../types/game";
 import type {Hero179dKit} from "../combat061/hero179d";
-import {rigModel179d} from "../combat061/hero179dModel";
+import {rigModel179d,type RigModel179d} from "../combat061/hero179dModel";
 import {useLightCombat138} from "../combat061/combatBudget138";
 import {useForeground136} from "../lifecycle/foreground136";
 import {WorldHero182} from "./WorldHero182";
@@ -109,6 +109,30 @@ function RoomFigure182({preset,exactPreset,gender,name,inventory,kit,moving,cove
   </span>;
 }
 
+
+// Use the exact published head crop of the already selected rig. The bed's
+// painted blanket supplies the covered body; no standing actor or canvas
+// remains running while asleep. Rects come from the accepted hero179d atlases.
+const sleepHeads251:Record<RigModel179d,[number,number,number,number,number,number]> = {
+ male:[1536,848,497,101,130,128],female:[1536,901,982,358,163,187],
+ hunter:[1536,736,512,360,136,154],fisher:[1280,919,237,419,173,209],
+ herbalist:[1280,901,4,432,160,199],guardsman:[1536,784,1281,5,139,169],
+ fisherman:[1280,720,119,311,148,157],craftsman:[1536,752,927,354,160,151],
+ leatherworker:[1280,832,144,357,171,194],
+};
+function Sleeper251({gender,preset,name}:{gender?:string;preset?:string;name?:string}){
+ const model=rigModel179d(gender,preset);
+ const [aw,ah,x,y,w,h]=model?sleepHeads251[model]:[1,1,0,0,1,1];
+ return <span aria-label="Герой спит" role="img" className="sleeper251" data-sleeper-model={model}>
+   <span className="sleep-blanket251" aria-hidden="true"/>
+   {model&&<span className="sleep-head251" title={name} aria-hidden="true" style={{
+      aspectRatio:w+"/"+h,
+      backgroundImage:`url("${contentAsset147("/assets/hero179d/"+model+".webp")}")`,
+      backgroundSize:`${aw/w*100}% ${ah/h*100}%`,
+      backgroundPosition:`${x/(aw-w)*100}% ${y/(ah-h)*100}%`,
+   }}/>}
+ </span>;
+}
 export function followRoute(node:HTMLDivElement,path:Point[],duration:number,elapsed=0){
   const poses=node.querySelector<HTMLElement>(".facing");
   const viewRoom=node.closest<HTMLElement>("[data-room-composition219r1]")?.dataset.roomComposition219r1;
@@ -177,6 +201,7 @@ const room218FurnitureContact:Record<string,string>={
 const contact218=(id:string)=>room218FurnitureContact[id]&&<i className="room218-contact" data-contact218={room218FurnitureContact[id]} aria-hidden="true"/>;
 
 type Props = {
+  asleep251?:boolean;
   guideHidden?:boolean; interactionDisabled?:boolean; covered:boolean; descending:boolean; chestOpen:boolean; fire?:string; tutorialFire224?:string; broken:boolean; room:string; flags:string[]; preset?:string; target?:string; position:Point;
   hero:React.RefObject<HTMLDivElement>; walking:boolean; night:boolean;
   self:string;spirit?:boolean;done:boolean; move:(action:string,goal?:Point)=>void; interact:()=>void; meetElder?:()=>void; elderQuest?:boolean; campaignElder171?:boolean; label?:string;
@@ -189,12 +214,12 @@ type Props = {
   buffy245?:BuffyProjection245|null; buffy245Offer?:BuffyOffer245; buffy245Disabled?:boolean; onBuffy245?:()=>void; startBuffy245?:(offer:BuffyOffer245)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,tutorialFire224,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194,buffy245,buffy245Offer,buffy245Disabled,onBuffy245,startBuffy245}:Props) {
+export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,covered,descending,chestOpen,fire,tutorialFire224,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194,buffy245,buffy245Offer,buffy245Disabled,onBuffy245,startBuffy245}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const local=useGameStore(s=>s.snapshot?.me);
   const [picked,pick]=React.useState<string>();
   const others=done?residents.filter(r=>residentInRoom(r,self,room)):[];
-  const profile=covered?undefined:others.find(r=>r.id===picked);
+  const profile=covered||asleep251?undefined:others.find(r=>r.id===picked);
   const sceneCovered=covered||!!profile;
   const constrained=useLightCombat138();
   const foreground219=useForeground136();
@@ -235,6 +260,8 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     {contact218(id)}
     <img className="room217-static-image" src={contentAsset147(src)} alt="" onError={legacy?artFallback(legacy):e=>{e.currentTarget.hidden=true}} decoding="async"/>
   </span>};
+  const sleeping=!!asleep251&&room==="izba";
+  const sleeper=sleeping&&<Sleeper251 gender={local?.gender} preset={local?.appearance?.preset??preset} name={local?.name}/>;
   const cabin217=(id:string,x:number,y:number,w:number,h:number,src?:string,legacy?:string,depth=y)=>{
     const actionable=target===id||(done&&id!=="south_east");
     const picture=src&&<img className="prop" src={contentAsset147(src)} alt="" decoding="async" onError={legacy?artFallback(legacy):e=>{e.currentTarget.hidden=true}}/>;
@@ -242,12 +269,12 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     const label217=done?titles[id]:label;
     const d=staging&&id!=="door"&&id!=="stove"?design(id,[x,y],[w,h]):{point:[x,y] as Point,size:[w,h] as Point,depth};
     return <button type="button" className={"fixture room217-fixture "+id+(target===id&&!guideHidden?" focus":"")}
-      data-goal-fixture141={id} disabled={interactionDisabled} aria-label={label217}
+      data-goal-fixture141={id} disabled={interactionDisabled&&!(sleeping&&id==="bed")} aria-label={label217}
       aria-expanded={id==="chest"&&done?chestOpen:undefined}
       style={{...feet(d.point),width:d.size[0]/5.4+"%",height:d.size[1]/9.6+"%",zIndex:id==="hatch_stand"?1:d.depth}}
       onClick={e=>{e.stopPropagation();if(done&&id==="chest"&&chestOpen)return;done?move(({hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact();}}>
       {src&&contact218(id)}
-      {picture}
+      {picture}{id==="bed"&&sleeper}
       {id==="door"&&broken&&<img className="room217-door-damage" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
     </button>;
   };
@@ -264,12 +291,13 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     if(!(target===id || (done && id!=="south_east")))return null;
     const d=design(id,[x,y],[width,height]);
     return <button className={"fixture "+id+(target===id&&!guideHidden?" focus":"")} style={{...feet(d.point),zIndex:(layered||cellar)?(id==="hatch_stand"?1:(staging?d.depth:depth)):undefined,width:d.size[0]/5.4+"%",height:d.size[1]/9.6+"%"}}
-      data-goal-fixture141={id} disabled={interactionDisabled} aria-label={done?titles[id]:label} aria-expanded={id==="chest"&&done?chestOpen:undefined} onClick={e=>{e.stopPropagation();if(done&&id==="chest"&&chestOpen)return;done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
+      data-goal-fixture141={id} disabled={interactionDisabled&&!(sleeping&&id==="bed")} aria-label={done?titles[id]:label} aria-expanded={id==="chest"&&done?chestOpen:undefined} onClick={e=>{e.stopPropagation();if(done&&id==="chest"&&chestOpen)return;done?move(({stairs:"up",workbench:"bench",hatch_stand:"down",bed:"bed_open"} as Record<string,string>)[id]||id):interact()}}>{(cellar||(layered&&layers[id]))&&<>
         {scene217&&contact218(id)}
         {id==="chest"&&layered ? <div className="lid-states">
           <img className="prop" alt="" src="/assets/071/e2-chest-closed.webp"/>
           <img className="prop lid-open" alt="" src="/assets/071/e2-chest-open.webp" fetchPriority="low" decoding="async" onLoad={()=>setLidReady(true)} data-open={chestOpen&&lidReady}/>
         </div> : <img className="prop" alt="" src={contentAsset147(fixtureArt217(id,roomArt(id),scene217,chestOpen))} onError={artFallback(roomArt(id))}/>}
+        {id==="bed"&&sleeper}
         {id==="stove"&&lit&&<span className="stove-mouth" aria-hidden="true"><img src={contentAsset147(art+"effects/fire_0.png")} alt=""/></span>}
         {id==="door"&&broken&&<img className="splinters" src="/assets/042/broken.webp" alt="Дверь выбита"/>}
       </>}</button>;
@@ -306,7 +334,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     return <button key={id} type="button" className={"elder elder-interact resident124"+(id==="elder"?" mire-npc":"")}
       style={scene217?placement(project(data.point)):{...feet(data.point),zIndex:data.point[1]}} aria-label={name}
       aria-description={id==="elder"&&campaignElder171?"Цель основной кампании":marker?"Есть поручение":undefined} aria-haspopup="dialog"
-      data-resident124={id} data-campaign171-npc={id==="elder"&&campaignElder171||undefined} data-resident-quest={marker||undefined} onClick={e=>{
+      disabled={sleeping} data-resident124={id} data-campaign171-npc={id==="elder"&&campaignElder171||undefined} data-resident-quest={marker||undefined} onClick={e=>{
         e.stopPropagation();
         if(old)meetElder?.();else greet?.(id,e.currentTarget);
       }}>
@@ -315,7 +343,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-room-composition219r1={staging?room:undefined} data-room-art217={scene217||undefined} data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room194={sanctum?"sanctum_5":undefined} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",sanctum?"sanctum194":herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",logicalPoint219r1(staging?room:undefined,[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height]))}}}>
+  return <div data-sleeping251={sleeping||undefined} data-room-composition219r1={staging?room:undefined} data-room-art217={scene217||undefined} data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room194={sanctum?"sanctum_5":undefined} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",sanctum?"sanctum194":herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",logicalPoint219r1(staging?room:undefined,[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height]))}}}>
     <img className="layer" key={scene217?candidate217:legacyBackdrop} src={contentAsset147(scene217?candidate217!:legacyBackdrop)} onError={()=>{if(scene217)setUnavailable217(candidate217)}} alt="" fetchPriority="high" decoding="async"/>
     {sanctum ? <>
       {/* The side arch belongs to the backdrop. Only its return route is interactive. */}
@@ -413,13 +441,13 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
     </span>)}
     <Atmosphere227 visible={scene217&&foreground219&&!sceneCovered&&!constrained} plan={roomAtmosphere227(room,sceneFire,night,!!floor174?.restored)}/>
     <div className="dusk"/>
-    {others.map(r=><Neighbor key={r.id} r={r} viewRoom={staging?room:undefined} covered={sceneCovered} pick={pick} live={r.id===nearby}/>)}
-    <div className={"traveller"+(spirit?" player153-spirit":"")} ref={hero} style={placement(project(position))}>
-      <RoomFigure182 key={preset} preset={preset||"preset_m_wanderer_0"} exactPreset={local?.appearance?.preset}
+    {others.filter(r=>!r.sleeping251).map(r=><Neighbor key={r.id} r={r} viewRoom={staging?room:undefined} covered={sceneCovered||sleeping} pick={pick} live={r.id===nearby}/>)}
+    <div className={"traveller"+(spirit?" player153-spirit":"")} ref={hero} style={{...placement(project(position)),visibility:sleeping?"hidden":undefined}}>
+      {!sleeping&&<RoomFigure182 key={preset} preset={preset||"preset_m_wanderer_0"} exactPreset={local?.appearance?.preset}
         gender={local?.gender} inventory={local?.id===self?local.inventory:undefined} name={local?.name}
-        moving={walking} covered={sceneCovered} active={!spirit}/>
+        moving={walking} covered={sceneCovered} active={!spirit}/>}
     </div>
-    {layered&&room==="izba"&&onBuffy245&&startBuffy245&&<Buffy245Presence cat={buffy245} offer={buffy245Offer} staged={staging} covered={sceneCovered} disabled={buffy245Disabled} open={onBuffy245} start={startBuffy245}/>}
+    {layered&&room==="izba"&&onBuffy245&&startBuffy245&&<Buffy245Presence cat={buffy245} offer={buffy245Offer} staged={staging} covered={sceneCovered} disabled={buffy245Disabled||sleeping} open={onBuffy245} start={startBuffy245}/>}
     {profile&&<ResidentProfile key={profile.id} r={profile} preset={roomResidentPreset182(profile)} close={()=>pick(undefined)}/>}
   </div>
 }

@@ -297,10 +297,19 @@ async def travel_visual182(db, char, response):
                 story_id=identity["story_id"]
             if story_id and await memory196.known_story(db,char,story_id):
                 public_edge["memoryStory196"]=story_id
-    if visual182.combat_appearance(char).get("preset") not in visual182.RIGS:
+    # Short-road action prices must follow the actual physical equipment,
+    # including breakage/repair and the current relic flag, not cached travel
+    # or UI state. Reuse this same query for the ordinary 182 gear projection.
+    has_rig=visual182.combat_appearance(char).get("preset") in visual182.RIGS
+    short_event=survival.short_price_event((char.narrative or {}).get("edge"),response["edge"])
+    if not (has_rig or short_event):
         return response
     items = (await db.scalars(select(Item).where(
-        Item.owner_char_id == char.id, Item.equipped_slot.is_not(None)))).all()
+        Item.owner_char_id == char.id, Item.equipped_slot.is_not(None)).order_by(Item.id))).all()
+    if short_event:
+        survival.project_short_prices(char,(char.narrative or {}).get("edge"),response["edge"],items)
+    if not has_rig:
+        return response
     kit = visual182.world_kit182(char, items)
     if kit is not None:
         response["travelKit182"] = kit
@@ -314,32 +323,32 @@ async def snapshot(response: Response, user_id: uuid.UUID = UserId, db: AsyncSes
     char=await load_character(db,user_id)
     if floor194.ROOM in (floor172.current_room(char),char.room_location):
         if not await floor194.permitted_here(db,char):
-            char=await load_character(db,user_id,lock=True)
+            char=await load_character(db,user_id,lock=True,allow_sleep251=True)
             if not await floor194.permitted_here(db,char) and await floor194.evacuate_to(db,char):
                 await db.commit()
                 await publish_resident(db,char)
     if floor176.current_room(char)==floor176.ROOM or char.room_location==floor176.ROOM:
         if not await floor176.permitted_here(db,char):
-            char=await load_character(db,user_id,lock=True)
+            char=await load_character(db,user_id,lock=True,allow_sleep251=True)
             if not await floor176.permitted_here(db,char) and await floor176.evacuate_to(db,char):
                 await db.commit()
                 await publish_resident(db,char)
     if floor174.current_room(char)==floor174.ROOM or char.room_location==floor174.ROOM:
         if not await floor174.permitted_here(db,char):
-            char=await load_character(db,user_id,lock=True)
+            char=await load_character(db,user_id,lock=True,allow_sleep251=True)
             if not await floor174.permitted_here(db,char) and floor174.evacuate(char,await floor174.lower_open(db,char)):
                 await db.commit()
                 await publish_resident(db,char)
     if floor172.current_room(char)==floor172.ROOM or char.room_location==floor172.ROOM:
         if not floor172.accessible(char,await floor172.load_room(db,char)):
-            char=await load_character(db,user_id,lock=True)
+            char=await load_character(db,user_id,lock=True,allow_sleep251=True)
             if not floor172.accessible(char,await floor172.load_room(db,char)) and floor172.evacuate(char):
                 await db.commit()
                 await publish_resident(db,char)
     # Re-read under the writer lock after any evacuation transaction. Holding
     # the row while projecting the authentic state also serializes snapshots
     # racing ordinary travel/battle/crafting commands.
-    char=await load_character(db,user_id,lock=True,allow_fate201=True)
+    char=await load_character(db,user_id,lock=True,allow_fate201=True,allow_sleep251=True)
     repaired_room = await repair_old_craft_room229(db,char)
     changed = await state223.settle_home(db, char)
     changed = await first_evening224.settle_home(db,char) or changed
@@ -359,7 +368,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             house = await db.get(Hut, hut_id, with_for_update=True, populate_existing=True)
-    char = await load_character(db, user_id, lock=True)
+    char = await load_character(db, user_id, lock=True,allow_sleep251=body.action in {"bed_collect","bed_open"})
     if house is not None and char.hut_id != house.id:
         raise HTTPException(409, "Состав избы изменился")
     if floor194.ROOM in (floor172.current_room(char),char.room_location):
@@ -409,6 +418,11 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
     changed_rest = await state223.settle_home(db, char, house=house)
     changed_rest = await first_evening224.settle_home(db,char) or changed_rest
     current = await projection(equipped=False)
+    if body.action=="bed_open" and (char.narrative or {}).get("bed_sleep_until"):
+        # Read-only reopening of the already occupied bed. No movement,
+        # additional sleep, or move revision.
+        if changed_rest: await db.commit()
+        return {**(await travel_visual182(db,char,current)), "arrived":"bed_open"}
     if body.revision != current["revision"]:
         # No gameplay action is replayed. Any already-earned elapsed recovery
         # is independent of the supplied revision.
@@ -572,12 +586,24 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         await db.commit()
         return await projection()
     if current["done"] and action in survival.BED_ACTIONS:
-        map_before = map_presence154.position(char)
+        # Reservations and bed activation share the character row lock. Pending
+        # invitations can expire; active companions cannot be left in battle.
+        if action != "bed_collect":
+            from app.domains.combat import coop_battle157
+            from app.domains.world import coop156
+            row = await coop156.actor_live(db,char.id) if coop156.stories() else None
+            if await coop_battle157.active(db,char.id) or (row and row["status"]=="active" and row["expires_at"]>coop156.clock()):
+                raise HTTPException(409,"Сначала заверши совместное приключение.")
         if active or current["room"] != "izba" or math.dist(pos, shared_hut.waypoints["wp_bed"]) > 4:
             raise HTTPException(409, "Подойди к лежанке в избе")
+        if action=="bed_sleep":
+            # The logical bed position is already validated above; mirror
+            # it for old clients and room occupants before the atomic commit.
+            char.room_location="izba"
+            char.pos_x,char.pos_y=pos[0]/540,pos[1]/960
         await survival.advance(db, char, action, story_flags=st.server_flags)
-        if map_before != map_presence154.position(char):
-            await map_presence154.try_publish(db, char.hut_id)
+        await publish_resident(db,char)
+        await ws_manager.send_personal(char.hut_id,char.id,"BED_SLEEP251",{"revision":(char.narrative or {}).get("revision",0)})
         return await projection()
     if current["done"] and ((active and active.get("area")) or
                             (not active and (action in ("rest","depart") or action.startswith(("depart:","tale:","mire:"))))):

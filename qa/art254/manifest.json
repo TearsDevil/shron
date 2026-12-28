@@ -1,0 +1,131 @@
+{
+  "version": 254,
+  "artBatch": "SHR-ART-250",
+  "scope": "private-candidate-only",
+  "approvedForPublic": false,
+  "count": 10,
+  "bytes": 179586,
+  "filesFingerprint": "9864f68d91ca1d0290e98ae273c4094625cc4bfe777fd9a70af29acd4ef3f53d",
+  "files": [
+    {
+      "id": "160_gate_knocker",
+      "file": "items250-private/160_gate_knocker.webp",
+      "bytes": 10840,
+      "sha256": "802343046602066c0637c8e8c4cc4f495fced2804d13a1f7e76afb6f9465e851",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "160_last_thaw",
+      "file": "items250-private/160_last_thaw.webp",
+      "bytes": 12090,
+      "sha256": "8138110317f5b36df81e14e15ae7aa1b19bff805d56313fe9d513cc0bcced8d8",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "160_quiet_step",
+      "file": "items250-private/160_quiet_step.webp",
+      "bytes": 19142,
+      "sha256": "5c61219ee65d8ce62148aa5f1d7c3c6187984f7f257479061e90060c31d7cc50",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "160_reed_coat",
+      "file": "items250-private/160_reed_coat.webp",
+      "bytes": 20882,
+      "sha256": "c39ad8561d3e8e69a8bcc0099e6bd6f511b66604b083c6ca81ccc49d47029b20",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "160_second_voice",
+      "file": "items250-private/160_second_voice.webp",
+      "bytes": 40604,
+      "sha256": "a2d53ed52aa9e67169a0ff83e7475bd7d6f1ce197f666a25d75ced9b21758d99",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "160_third_rooster",
+      "file": "items250-private/160_third_rooster.webp",
+      "bytes": 17400,
+      "sha256": "03abe5685542a5bc8b83b20dd0876fdb6730a3da28c123626475852d7f4f74ae",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "250_axe",
+      "file": "items250-private/250_axe.webp",
+      "bytes": 11028,
+      "sha256": "0b11fc8e1ad331d0f1101173d83d858f7e2076b1a6ce44e3549fd3260920c1d8",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "250_boots",
+      "file": "items250-private/250_boots.webp",
+      "bytes": 15676,
+      "sha256": "e220624e6c1ba4b5f1a9ef18c6e9d093e84d6b6070ee17374eb227fd38ca51b0",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "250_shield",
+      "file": "items250-private/250_shield.webp",
+      "bytes": 18424,
+      "sha256": "03d37a6889db01c7988e75c878b9101b3052a389f762126a762338efbc876c7b",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "250_ward",
+      "file": "items250-private/250_ward.webp",
+      "bytes": 13500,
+      "sha256": "06e80dce9ac61edc8cd5867002092aab46400f9bcb00987db9e80447e67aa7cf",
+      "format": "WEBP",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

@@ -51,7 +51,17 @@ ARG SHRON_245D_ART_PRIVATE=0
 ARG VITE_SHRON245D_PRIVATE_ART=0
 COPY qa/art245d/manifest.json /tmp/shron-245d-private-art.json
 COPY qa/art247/manifest.json /tmp/shron-247-private-art.json
-RUN node build/release246Guard.mjs public/assets /tmp/shron-246-private-art.json /tmp/shron-245d-private-art.json /tmp/shron-247-private-art.json && node build/release245Guard.mjs public/assets /tmp/shron-245-private-art.json && node build/release234wGuard.mjs public/assets /tmp/shron-234w-private-art.json && node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && node build/release233Guard.mjs public/assets /tmp/shron-233-private-art.json && node build/release234tGuard.mjs public/assets /tmp/shron-234t-private-art.json && npm run build
+# SHR-ART-250 closed 254 candidate only, explicit build opt-in.
+ARG SHRON_250_ART_PRIVATE=0
+ARG VITE_SHRON250_PRIVATE_ART=0
+COPY qa/art254/manifest.json /tmp/shron-250-private-art.json
+# 257 closed candidate: exact accepted derivatives only.
+ARG SHRON_257_ART_PRIVATE=0
+ARG VITE_SHRON256_PRIVATE_ART=0
+ARG VITE_SHRON257_PRIVATE_ART=0
+COPY qa/story257/manifest.json /tmp/shron-257-story-art.json
+COPY qa/ui257/manifest.json /tmp/shron-257-ui-art.json
+RUN node build/release257Guard.mjs public/assets /tmp/shron-257-story-art.json /tmp/shron-257-ui-art.json && node build/release254Guard.mjs public/assets /tmp/shron-250-private-art.json && node build/release246Guard.mjs public/assets /tmp/shron-246-private-art.json /tmp/shron-245d-private-art.json /tmp/shron-247-private-art.json && node build/release245Guard.mjs public/assets /tmp/shron-245-private-art.json && node build/release234wGuard.mjs public/assets /tmp/shron-234w-private-art.json && node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && node build/release233Guard.mjs public/assets /tmp/shron-233-private-art.json && node build/release234tGuard.mjs public/assets /tmp/shron-234t-private-art.json && npm run build
 
 FROM python:3.12-slim
 

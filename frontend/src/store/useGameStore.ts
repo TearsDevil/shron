@@ -250,6 +250,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         if(wsInstance!==ws)return;
         const msg = JSON.parse(String(ev.data)) as { type: string; payload: unknown };
         if(msg.type==="PONG"){stopPong();return;}
+        if(msg.type==="BED_SLEEP251"){if(isForeground136()){window.dispatchEvent(new Event("shron:bed-sleep251"));void refresh();}else missed=true;return;}
         if(msg.type==="needs170:update"){if(isForeground136()){window.dispatchEvent(new Event("shron:needs170:update"));void refresh();}else missed=true;return;}
         if(msg.type==="chronicle158:update"){if(isForeground136())window.dispatchEvent(new Event("shron:chronicle158:update"));return;}
         if(msg.type==="coop157:update"){if(isForeground136())void refreshCoop157(token,false,true);return;}
@@ -429,6 +430,9 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
     setActiveModal: (modal) => {
       if(get().activeModal===modal)return;
+      if(get().snapshot?.me.sleeping251&&!get().snapshot?.me.sparks153?.spirit&&!["NONE","BAG","CHARACTER201","CHRONICLE","COMMUNITY_CHRONICLE"].includes(modal)){
+        get().showToast("Герой спит. Доступны снаряжение и летопись.");return;
+      }
       get().clearToast();
       set({ activeModal: modal });
       // Local-only panels don't run a narrative command. Reconcile once if

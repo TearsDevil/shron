@@ -34,3 +34,10 @@
 
 .travel094 .event095-story[data-story220-in-deck]{grid-template-columns:minmax(0,1fr)}
 .hearth .travel094 .event095[data-art165] .story220-reader{pointer-events:auto}
+
+.story220-reader[data-scrollable=true] .story220-scroll-track{width:6px;background:#23170e;box-shadow:0 0 0 1px #97764b}
+.story220-reader[data-scrollable=true] .story220-scroll-track>span{background:#ffda83}
+.decision163 .story220-reader{--story220-cap:clamp(96px,24dvh,230px)}
+
+.story220-reader[data-story-expanded251] .story220-scroll{max-height:none;overflow:visible;overscroll-behavior:auto;touch-action:auto;padding-inline:0}
+.story220-reader[data-story-expanded251] .story220-scroll-track{display:none}

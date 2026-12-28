@@ -80,8 +80,8 @@ def position(char, *, stamp=None):
         return "shelter", "wounded", None
     if recover > stamp:
         return "shelter", "wounded", int(recover)
-    if (sleep := raw.get("bed_sleep_until") or 0) > stamp:
-        return "shelter", "rest", int(sleep)
+    if sleep := raw.get("bed_sleep_until"):
+        return "shelter", "rest", int(sleep) if sleep > stamp else None
     return "shelter", None, None
 
 

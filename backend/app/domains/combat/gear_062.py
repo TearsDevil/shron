@@ -41,8 +41,24 @@ PROTECTIVE_SLOTS = frozenset(("BODY", "HEAD", "BOOTS", "FEET", "OFF_HAND"))
 VERSION = 160
 
 
+# 250A fixed recipes carry the full, authored set of properties. The old
+# canonical fallback is for incomplete legacy items, not an extra bonus on
+# top of a new fixed variant (notably buckler block and talisman chill).
+FIXED_STATS_250A = {
+    "160_quiet_step": "bast_lapti", "160_second_voice": "bark_sign",
+    "160_gate_knocker": "spiked_club", "160_last_thaw": "amber_ward_talisman",
+    "160_third_rooster": "bark_buckler", "160_reed_coat": "hide_coat",
+}
+
+
 def stats_for(item):
-    stats = (item.genetics or {}).get("stats")
+    from app.domains.world import relic252
+    exact=relic252.exact_stats(item)
+    if exact is not None:return exact
+    genetics = item.genetics or {}
+    stats = genetics.get("stats")
+    if FIXED_STATS_250A.get(genetics.get("equipment160")) == item.template_code and isinstance(stats, dict) and stats:
+        return dict(stats)
     return {**BASE_STATS.get(item.template_code, {}), **(stats if isinstance(stats, dict) else {})}
 
 
@@ -82,6 +98,8 @@ def projected(item, fallback):
 
 def build_loadout(items, *, gear160=False, preparation166=False, trait169=False):
     from . import traits169
+    from app.domains.world import relic252
+    if not relic252.enabled():items=[i for i in items if not relic252.code_of(i)]
     def item_quality(item):
         return (condition(item) > 0, bounded(item.quality_score, 100), condition(item), str(item.id))
     equipped = {}
@@ -116,7 +134,7 @@ def build_loadout(items, *, gear160=False, preparation166=False, trait169=False)
         pieces_weight += load
     effective_type = damage_type if not weapon or condition(weapon) else "blunt"
     power = (bounded(weapon.quality_score, 100) // 15 +
-             bounded((weapon.genetics or {}).get("stats", {}).get("dmg_max", 0), 40) // 14) if weapon and condition(weapon) else 0
+             bounded((stats_for(weapon) if relic252.code_of(weapon) else (weapon.genetics or {}).get("stats", {})).get("dmg_max", 0), 40) // 14) if weapon and condition(weapon) else 0
     if gear160 and weapon and condition(weapon):
         power = bounded(weapon.quality_score, 100) // 15 + bounded(stats_for(weapon).get("dmg_max", 0), 35) // 5
     profile = "quick" if pieces_weight <= 4 else "balanced" if pieces_weight <= 8 else "heavy"

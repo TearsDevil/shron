@@ -47,31 +47,27 @@ try{
  <script type="module" src="/src/qa-journey153.js"></script>`}));
  await page.goto(uri+"/_qa_journey_notes");
  const travel=page.locator(".travel094");
- const full=page.getByRole("region",{name:"Полный текст события"});
  const visibleResults=page.locator(".travel094-notice");
  for(const [i,title] of ["Реплика первого проводника","Рассказ второго проводника","Легенда третьей встречи"].entries()){
-  const event=travel.getByRole("region",{name:title});
+  const event=travel.getByRole("region",{name:"Текущая сцена"});
   await event.waitFor();
   assert.equal(await visibleResults.count(),0,"previous textual and numeric results must not follow to the next scene");
-  assert.equal(await travel.getByLabel("Находки на тропе").count(),0,"previous loot notification must disappear");
-  const opener=event.getByRole("button",{name:"Прочитать описание события"});
-  await opener.click();
-  const dialog=page.getByRole("dialog",{name:"Описание: "+title});
-  await dialog.waitFor();
+  const full=event.getByRole("region",{name:"Текст события: "+title});
+  await full.waitFor();
   const metrics=await full.evaluate(node=>{
    node.scrollTop=node.scrollHeight;
-   return {vh:window.innerHeight,h:node.clientHeight,sh:node.scrollHeight,max:getComputedStyle(node).maxHeight,overflow:getComputedStyle(node).overflowY,scroll:node.scrollTop, end:node.textContent.endsWith("абзац 20."), lines:getComputedStyle(node.querySelector("p")).whiteSpace};
+   return {h:node.clientHeight,sh:node.scrollHeight,scroll:node.scrollTop,end:node.textContent.endsWith("абзац 20."),lines:getComputedStyle(node.querySelector("p")).whiteSpace};
   });
   assert.ok(metrics.scroll>0&&metrics.end&&metrics.lines==="pre-wrap",JSON.stringify(metrics));
-  await dialog.getByRole("button",{name:"Закрыть описание"}).click();
-  assert.equal(await opener.evaluate(el=>el===document.activeElement),true);
-  await event.waitFor();
+  assert.ok(await event.locator(".story220-scroll-track").isVisible());
+  assert.equal(await event.getByRole("button",{name:"Прочитать описание события"}).count(),0);
   await travel.getByRole("button",{name:"Идти дальше"}).click();
-  const result=travel.getByRole("button",{name:"Прочитать итог полностью"});
-  await result.click();
-  const outcome=page.getByRole("dialog",{name:"Полный итог события"});
-  await outcome.getByText("Последствие встречи "+(i+1)+" — абзац 20.",{exact:false}).waitFor();
-  await outcome.getByRole("button",{name:"Закрыть итог"}).click();
+  const outcome=visibleResults.getByRole("region",{name:"Текст итога"});
+  await outcome.waitFor();
+  await outcome.evaluate(node=>node.scrollTop=node.scrollHeight);
+  assert.ok((await outcome.textContent()).endsWith("абзац 20."));
+  assert.ok(await visibleResults.locator(".story220-scroll-track").isVisible());
+  assert.equal(await travel.getByRole("button",{name:"Прочитать итог полностью"}).count(),0);
   if(i<2)await travel.locator('[data-travel094-action="path:1"]').filter({hasText:"Следующая тропа"}).click();
  }
  assert.deepEqual(errors,[]);

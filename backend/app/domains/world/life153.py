@@ -80,7 +80,8 @@ def eligible_material(code, item):
             and not code.startswith(("hunt_trophy_", "quest_", "story_", "riddle_")))
 
 
-def take_journey_loot(bag, percent):
+def take_journey_loot(bag, percent, *, edge=None):
+    from app.domains.hut import orders252
     """Integer loss rounded down, never quietly re-price or touch owned stacks."""
     pool = [(code, item) for code, item in sorted(bag.items()) if eligible_material(code, item)]
     total = sum(row["qty"] for _, row in pool)
@@ -96,6 +97,7 @@ def take_journey_loot(bag, percent):
     extra = units - sum(row[2] for row in plan)
     for position, (code, item, basic, _) in enumerate(plan):
         count = basic + (position < extra)
+        count = orders252.protect_loss(edge,code,item,count)
         if count:
             item["qty"] -= count
             ledger.append(dict(code=code, quantity=count, name=item.get("name", code)))
@@ -169,7 +171,7 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
         outcome["enemyId"] = enemy
     if fatal:
         loss_percent = round(100 * sparks153.loot_fraction(randbelow(100) if loot_roll_override is None else loot_roll_override))
-        outcome.update(loss_percent=loss_percent, loot=take_journey_loot(bag or {}, loss_percent), worn=[])
+        outcome.update(loss_percent=loss_percent, loot=take_journey_loot(bag or {}, loss_percent,edge=context), worn=[])
         for item in (items if items is not None else await equipped(db, char)):
             if item.equipped_slot and item.durability > 0 and item.template_code!="story_buffy_swallow":
                 loss = max(1, math.ceil(item.max_durability * sparks153.wear_percent() / 100))

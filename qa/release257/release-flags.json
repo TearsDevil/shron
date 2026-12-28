@@ -1,0 +1,12 @@
+{
+  "approved_for_public": true,
+  "production_mutation": false,
+  "schema": "0005_fate201",
+  "campaign": "preserve existing campaign ID, epoch, start, all fencing and credentials",
+  "closed_test_admission": {"ENABLE_RELIC252":"true"},
+  "initial_install": {"ENABLE_RELIC252":"false"},
+  "after_compatible_runtime_and_authorized_activation": {"ENABLE_RELIC252":"true"},
+  "must_stay_false": ["ENABLE_OWNER_RESET211A","ENABLE_OWNER_RESET211B","ENABLE_FATE210_LAST_FERRY","ENABLE_FATE213_RELIC","ENABLE_RAID_DAMAGE249"],
+  "build_args_one": ["SHRON_234W_ART_PRIVATE","SHRON_245_ART_PRIVATE","SHRON_246_ART_PRIVATE","VITE_SHRON246_PRIVATE_ART","SHRON_245D_ART_PRIVATE","VITE_SHRON245D_PRIVATE_ART","SHRON_250_ART_PRIVATE","VITE_SHRON250_PRIVATE_ART","SHRON_257_ART_PRIVATE","VITE_SHRON256_PRIVATE_ART","VITE_SHRON257_PRIVATE_ART"],
+  "rollback": "Close new admission, keep compatible readers and write fences. Never restore prior data over new live progress."
+}

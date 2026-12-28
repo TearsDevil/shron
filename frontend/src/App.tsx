@@ -41,6 +41,7 @@ export const App: React.FC = () => {
   const resumed201=useRef<string>();
   const [quietBuffy245,setQuietBuffy245]=React.useState(false);
   const hasSnapshot = useGameStore((s) => !!s.snapshot);
+  const sleeping251=useGameStore(s=>s.snapshot?.me.sleeping251===true&&!s.snapshot.me.sparks153?.spirit);
   const scouting = useGameStore((s) => s.snapshot?.me.status==="EXPEDITION"&&s.snapshot.me.onboarding_step===1);
   const isLoading = useGameStore((s) => s.isLoading);
   const error = useGameStore((s) => s.error);
@@ -74,7 +75,7 @@ export const App: React.FC = () => {
     <div className="tma-shell" data-ui218-art={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
       {scouting?<ScoutTravel081/>:<MobileShell030 onQuietBuffy245={setQuietBuffy245}/>}
       <LinkStatus/>
-      <ModalAssetBoundary><CoopHost156 /><DuoHost157 /></ModalAssetBoundary>
+      {!sleeping251&&<ModalAssetBoundary><CoopHost156 /><DuoHost157 /></ModalAssetBoundary>}
       <ModalAssetBoundary key={activeModal}><Suspense fallback={null}>
       {!scouting && activeModal === "COMMUNITY" && <CommunityModal />}
       {!scouting && activeModal === "STOVE" && <StoveModal />}
@@ -108,7 +109,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
-      {!scouting&&<ProgressNotices230 paused={quietBuffy245}/>}
+      {!scouting&&<ProgressNotices230 paused={quietBuffy245||sleeping251}/>}
       {toast && <GameNotice className="tactile-toast">{readable(toast)}</GameNotice>}
     </div>
   );

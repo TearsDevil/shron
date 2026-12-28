@@ -14,7 +14,7 @@ def quote(char,items):
     if not code or not w:return None
     spec=f.INCANTATIONS[code]
     if spec["benefit"] not in COMPATIBLE:return None
-    wear=m.effective_wear(w,cs,spec)
+    wear=m.effective_wear(w,cs,spec,char=char,items=items)
     if w.durability<=wear:return None
     if any(f.resources(char,cs,[v for v in items if not f.protected(v)])[k]<n for k,n in spec["price"].items()):return None
     return {"itemId":str(w.id),"code":code,"benefit":spec["benefit"],"label":m.cost_label(spec,wear)}

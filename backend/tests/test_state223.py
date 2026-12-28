@@ -86,14 +86,22 @@ async def test_parallel_snapshots_and_retry_do_not_pay_elapsed_twice(test_client
 
 
 @pytest.mark.asyncio
-async def test_road_return_sleep_interrupt_and_no_outside_clock_credit(test_client):
+async def test_road_return_after_explicit_wake_and_no_outside_clock_credit(test_client):
     client,sessions=test_client
     cid,headers=await setup(client,sessions,hp=75,stamina=53,elapsed=0)
     initial=await game_view(client,headers)
     sleep=await command(client,headers,initial['revision'],'bed_sleep')
     assert sleep.status_code==200,sleep.text
     assert sleep.json()['bedRest']['sleepUntil']
-    depart=await command(client,headers,sleep.json()['revision'],'depart')
+    blocked=await command(client,headers,sleep.json()['revision'],'depart')
+    assert blocked.status_code==409,blocked.text
+    async with sessions() as db:
+        hero=await db.get(Character,cid)
+        hero.narrative={**hero.narrative,'bed_sleep_until':int(time.time())-1}
+        await db.commit()
+    wake=await command(client,headers,sleep.json()['revision'],'bed_collect')
+    assert wake.status_code==200,wake.text
+    depart=await command(client,headers,wake.json()['revision'],'depart')
     assert depart.status_code==200,depart.text
     assert depart.json()['edge']
     # Only fixture time changes while the character is actually away, not HP,
@@ -102,7 +110,7 @@ async def test_road_return_sleep_interrupt_and_no_outside_clock_credit(test_clie
         hero=await db.get(Character,cid)
         hp,energy=hero.hp,hero.stamina
         raw=deepcopy(hero.narrative)
-        assert raw.get('bed_interrupted') and not raw.get('bed_sleep_until')
+        assert not raw.get('bed_interrupted') and not raw.get('bed_sleep_until')
         raw['rest']=int(time.time())-4000
         hero.narrative=raw
         await db.commit()
@@ -111,7 +119,7 @@ async def test_road_return_sleep_interrupt_and_no_outside_clock_credit(test_clie
     assert (hut['me']['hp'],hut['me']['stamina'])==pair(story)==(hp,energy)
     returned=await command(client,headers,story['revision'],'home')
     assert returned.status_code==200,returned.text
-    assert returned.json()['bedRest']['interrupted']
+    assert not returned.json()['bedRest']['interrupted']
     assert not returned.json()['bedRest']['sleepUntil']
     after=await game_view(client,headers)
     assert pair(after)==pair(returned.json())

@@ -45,7 +45,15 @@ def endorsement(raw, who):
     return residents124.trust(raw, who, data["people"].get(who, {})) >= 2
 
 
+def learned251(char,entry):
+    key=entry.get("story251")
+    if not key:return True
+    from app.domains.world.content232 import ADVERSE, PREFIX
+    record=((char.narrative or {}).get("roadStories164") or {}).get(key,{})
+    return bool(set(record.get("endings",()))-ADVERSE[key[len(PREFIX):]])
+
 def unlocked(char, entry, level):
+    if not learned251(char,entry):return "Этот рецепт пока неизвестен"
     if kind:=entry.get("buffy245"):
         if not buffy245_rewards.recipe_available(char.narrative or {},kind):return "Этот рецепт пока неизвестен или уже исполнен"
     job = entry.get("profession132")
@@ -197,6 +205,7 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
     forge_available = floor174.can_use_station(char, floor174_room, "forge174")
     for code, row in (RECIPES | PRACTICE_RECIPES | NIGHT230_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
                      (FLOOR174_RECIPES if forge_available else {}) | {k:v for k,v in buffy245_rewards.RECIPES.items() if buffy245_rewards.recipe_available(char.narrative or {},v["buffy245"])}).items():
+        if not learned251(char,row):continue
         material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") or row.get("night230") or row.get("buffy245") else None
         out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)

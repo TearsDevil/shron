@@ -22,6 +22,9 @@ def train(char, job, amount):
 
 
 def stats(item):
+    from app.domains.world import relic252
+    exact=relic252.exact_stats(item)
+    if exact is not None:return exact
     return (getattr(item, "genetics", None) or {}).get("stats", {})
 
 

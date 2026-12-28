@@ -29,6 +29,8 @@ def canonical(code):
     # For DTO clients that know only the variant ID. Persisted equipment always
     # stores the genuine base code so previous clients can equip/repair it.
     if code=="209_last_bank_oar":return "ember_brand"
+    from app.domains.world import relic252
+    if isinstance(code,str) and code in relic252.DATA:return relic252.DATA[code]["base"]
     if not isinstance(code, str) or not code.startswith("160_"):
         return code
     from app.core.game_data import game_data_manager
@@ -40,6 +42,10 @@ def metadata(item):
     genetics = getattr(item, "genetics", None) or {}
     name = genetics.get(KEY)
     meta = genetics.get(META)
+    from app.domains.world import relic252
+    if isinstance(name,str) and name in relic252.DATA:
+        if relic252.state(item) is None or not isinstance(meta,dict):return None
+        return {**meta,"protected":True,"id":name,"art_code":item.template_code,"properties":relic252.exact_stats(item),"relic252":relic252.card(item)}
     if name=="209_last_bank_oar":
         from app.domains.world.relic209 import authentic
         if not authentic(item):return None
@@ -70,6 +76,8 @@ def display(item):
 def is_protected(item):
     genetics = getattr(item, "genetics", None) or {}
     meta = genetics.get(META)
+    from app.domains.world import relic252
+    if isinstance(genetics.get(KEY),str) and genetics.get(KEY) in relic252.DATA:return True
     if genetics.get(KEY)=="209_last_bank_oar":return True  # no dismantling; custody rules remain independent
     return bool(genetics.get(KEY) and (not isinstance(meta, dict) or meta.get("protected")))
 
@@ -197,17 +205,33 @@ def _cost(entry, upgrade=None):
     return result
 
 
+def _reforge250a(entry):
+    from app.domains.combat.gear_062 import FIXED_STATS_250A
+    return FIXED_STATS_250A.get(entry.id) == entry.base
+
+
 def _upgradable(item, entry):
     genetics = item.genetics or {}
     old_stats = genetics.get("stats") or {}
-    return (item.template_code == entry.base and item.quantity == 1 and not item.equipped_slot
-            and not is_variant(item) and not genetics.get("unique") and not genetics.get("storyReward")
-            and item.category in {ItemCategory.ARMOR, ItemCategory.WEAPON}
-            and item.durability > 0
-            and entry.craft is not None and RANK[entry.rarity] >= RANK[display(item)]
-            and entry.durability >= item.max_durability
-            and all(type(value) in (int, float) and math.isfinite(value) and entry.stats.get(key, 0) >= value
-                    for key, value in old_stats.items()))
+    common = (item.template_code == entry.base and item.quantity == 1 and not item.equipped_slot
+              and not is_variant(item) and not genetics.get("unique") and not genetics.get("storyReward")
+              and item.category in {ItemCategory.ARMOR, ItemCategory.WEAPON}
+              and item.durability > 0 and entry.craft is not None and RANK[entry.rarity] >= RANK[display(item)]
+              and isinstance(old_stats, dict) and all(type(v) in (int, float) and math.isfinite(v)
+                                                       for v in old_stats.values()))
+    if not common:
+        return False
+    if _reforge250a(entry):
+        # These six authored recipes deliberately trade a property for another
+        # (e.g. low-armour silent boots); a strict dominance test would make
+        # an ordinary crafted blank ineligible. Require explicit confirmation
+        # with the actual comparison, preserve its UUID/perks/quality and
+        # exclude protected items. No old upgrade contract changes.
+        from app.domains.world import fate200
+        return (not fate200.protected(item) and not genetics.get("questReward") and
+                item.category == (ItemCategory.WEAPON if entry.id == "160_gate_knocker" else ItemCategory.ARMOR))
+    return entry.durability >= item.max_durability and all(entry.stats.get(key, 0) >= value
+                                                           for key, value in old_stats.items())
 
 
 def _view_allowed(entry, available, held):
@@ -257,6 +281,10 @@ def _recipe_view(char, cfg, entry, level, held, available, upgrade=None):
     row.update(traits169.fields(entry.id))
     if upgrade is not None:
         row.update(upgrade_item_id=str(upgrade.id), upgrade_item_name=(upgrade.genetics or {}).get("custom_name") or base.name)
+        if _reforge250a(entry):
+            from app.domains.combat.gear_062 import stats_for
+            row.update(reforge250a=True, upgrade_base_stats250a=stats_for(upgrade),
+                       upgrade_base_durability250a=upgrade.max_durability)
     return row
 
 
@@ -293,7 +321,7 @@ def _genetics(entry, base, *, old=None):
             KEY: entry.id, META: _metadata(entry, base)}
 
 
-async def make(db, char, cfg, level, recipe_id, upgrade_item_id=None):
+async def make(db, char, cfg, level, recipe_id, upgrade_item_id=None, *, confirm_reforge250a=False):
     from app.domains.world import hunt087, life153
     from . import workshop125
     if not settings.enable_equipment160:
@@ -315,6 +343,8 @@ async def make(db, char, cfg, level, recipe_id, upgrade_item_id=None):
     target = next((item for item in char.items if item.id == upgrade_item_id), None) if upgrade_item_id else None
     if upgrade_item_id and not (target and _upgradable(target, entry)):
         raise HTTPException(409, "Вещь нельзя улучшить без потери свойств: выбери подходящую ненадетую основу")
+    if target is not None and _reforge250a(entry) and not confirm_reforge250a:
+        raise HTTPException(409, "Сверь свойства заготовки с чертежом и подтверди перековку")
     await workshop125.spend(db, char.items, _cost(entry, target))
     base = cfg.recipes_riddles.recipes[entry.base]
     quality = low + randbelow(high - low + 1)

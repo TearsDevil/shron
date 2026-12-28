@@ -168,6 +168,9 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const duoBusy161=useCoop157(s=>isCoopOpen157(s.session)||s.visible);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
+  const sleeping251=!spirit153&&(!!state?.bedRest?.sleepUntil||!!player.sleeping251);
+  const sleepOrigin251=useRef({snapshot:state?.bedRest,start:performance.now()});
+  if(sleepOrigin251.current.snapshot!==state?.bedRest)sleepOrigin251.current={snapshot:state?.bedRest,start:performance.now()};
   const [saved224,setSaved224]=useState<number>();
   const floor172=state?.butchery172;
   const floor176=state?.herbalist176;
@@ -284,6 +287,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
   function openWorldMap(target?:string,readOnlyJourney=false){
     store().clearToast();
+    if(sleeping251){showBed(true);return;}
     if(state?.edge?.buffyHut245)return;
     if(spirit153){window.dispatchEvent(new Event("sparks153-open"));return;}
     journeyMapOrigin.current=readOnlyJourney?document.querySelector<HTMLElement>('.travel094 button[aria-label="Карта текущего пути"]'):null;
@@ -473,6 +477,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     channel.current=bus;
     if(bus)bus.onmessage=()=>void sync();
     window.addEventListener("online",wake);
+    window.addEventListener("shron:bed-sleep251",wake);
     const changed=()=>{bus?.postMessage("sync");wake()};
     // Optional dialogue writes have their own revision, not chapter steps.
     // Cancel a pre-receipt read and reconcile the chronicle once after commit.
@@ -494,6 +499,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       window.removeEventListener("shron:floor176:changed",wake);
       window.removeEventListener("shron:floor194:changed",wake);
       window.removeEventListener("online",wake);
+      window.removeEventListener("shron:bed-sleep251",wake);
       unsubscribe();
     }
   },[token,player.id]);
@@ -504,6 +510,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   },[foreground,state?.recover,state?.revision,state?.edge]);
   async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string,floorDebitConfirm?:string){
     if(!state || !action || gate.current)return;
+    if(sleeping251 && action!=="bed_collect"){if(action==="bed"||action==="bed_open")showBed(true);return;}
     store().clearToast();
     if(worldMapOpen&&isDeparture137(action))setMapDepartureError065(undefined);
     if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
@@ -715,6 +722,16 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const cellarWorkbench=Boolean(state?.done && !state.edge && state.room==="cellar_1");
   useEffect(()=>{if(cellarWorkbench)void store().loadCraftingBook()},[cellarWorkbench,token,store]);
   const panel=useGameStore(s=>s.activeModal);
+  useEffect(()=>{
+    if(!sleeping251)return;
+    motion.current?.cancel();motion.current=undefined;walk(false);
+    closeWorldMap();showMireTalk(false);showResidentTalk(undefined);setBuffyOpen245(false);
+    showMireScreen(undefined);showHunt(undefined);setRidge(undefined);setGraveScreen(undefined);setMemoryScreen(undefined);
+    setStarostaScreen(undefined);setShrineScreen(undefined);setLeshyScreen(undefined);setRuneScreen(undefined);
+    setFloorPanel172(undefined);setFloorStation172(undefined);setFloorPanel174(undefined);setFloorStation174(undefined);
+    setFloorPanel176(undefined);setFloorStation176(undefined);setFloorPanel194(undefined);
+    if(!["NONE","BAG","CHARACTER201","CHRONICLE","COMMUNITY_CHRONICLE"].includes(store().activeModal))store().setActiveModal("NONE");
+  },[sleeping251]);
   useEffect(()=>{
     if(panel!=="NONE" || !returnFromKit.current)return;
     returnFromKit.current=false;
@@ -1344,7 +1361,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
     {hearthBeat225&&<HearthBeat225 kind={hearthBeat225} onClose={()=>setHearthBeat225(undefined)}/>}
-    {state && !state.edge && <LivingWorldStage covered={showBuffyWindow245||!!hearthBeat225||!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!firstBenchLesson220||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.intensity??house.hearth?.state} tutorialFire224={!state.done?state.personalStove224?.toLowerCase():undefined} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+    {state && !state.edge && <LivingWorldStage asleep251={sleeping251} covered={showBuffyWindow245||!!hearthBeat225||!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!firstBenchLesson220||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.intensity??house.hearth?.state} tutorialFire224={!state.done?state.personalStove224?.toLowerCase():undefined} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
       floor194={floor194} onFloorGate194={()=>{if(!floor194?.enabled)return;if(floor194.eligible)void command("floor194:inspect");else setFloorPanel194("gate");}}
       floor176={floor176} floorTarget176={goal?.kind==="floor176"||goal?.kind==="starosta177"&&state.room==="herbalist_4"?goal.target:undefined} herbalistEffect176={herbalistEffect176}
       onFloorGate176={()=>{if(!floor176?.enabled)return;if(floor176.eligible&&floor176.briefed)void command("floor176:inspect");else setFloorPanel176("gate");}}
@@ -1352,8 +1369,8 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       onFloorGate174={()=>{if(!floor174?.enabled)return;if(floor174.eligible&&floor174.briefed)void command("floor174:inspect");else setFloorPanel174("gate");}}
       floor172={floor172} floorTarget172={goal?.kind==="floor172"||goal?.kind==="starosta177"&&state.room==="butchery_2"?goal.target:undefined}
       onFloorGate172={()=>{if(!floor172?.enabled)return;if(floor172.eligible&&floor172.briefed)void command("floor172:mark");else setFloorPanel172("gate");}}
-      guideHidden={firstSteps&&guideOff} interactionDisabled={(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8&&state.nightPhase217!=="dawn"}
-      buffy245={buffy245} buffy245Offer={buffyOffer245} buffy245Disabled={busy||walking} onBuffy245={()=>{if(!busy&&!walking&&buffy245)setBuffyOpen245(true)}} startBuffy245={startBuffy245}
+      guideHidden={firstSteps&&guideOff} interactionDisabled={sleeping251||(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking&&!sleeping251} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8&&state.nightPhase217!=="dawn"}
+      buffy245={buffy245} buffy245Offer={buffyOffer245} buffy245Disabled={busy||walking||sleeping251} onBuffy245={()=>{if(!busy&&!walking&&!sleeping251&&buffy245)setBuffyOpen245(true)}} startBuffy245={startBuffy245}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;
@@ -1375,9 +1392,9 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
     {!(state?.edge&&state.done)&&<header className="hud218-header">
-      <SoundSettings/>{state?.done&&<Talk key={player.id}/>}
+      <SoundSettings/>{state?.done&&!sleeping251&&<Talk key={player.id}/>}
       <div><small>{state?.done?(player.fate201_enabled===true?<button type="button" className="fate201-open-hero" aria-label="Персонаж" aria-description={player.fate230_progress?.unspent?("Очки развития: "+player.fate230_progress.unspent):undefined} onClick={()=>store().setActiveModal("CHARACTER201")}><span className="hero230-name">Герой: {player.name}</span><FreePoints230 progress={player.fate230_progress}/></button>:player.name):"ПОСЛЕДНИЙ ОЧАГ"}
-        {state?.done&&state.room==="izba"&&!state.edge&&player.fate215_discovery&&(player.fate201_enabled||player.fate201_tale_saved)&&
+        {state?.done&&state.room==="izba"&&!state.edge&&!sleeping251&&player.fate215_discovery&&(player.fate201_enabled||player.fate201_tale_saved)&&
          <button type="button" className="fate215-hearth-entry" data-fate215-open
           onClick={()=>store().setActiveModal("TALE201")} aria-label={player.fate201_tale_active?"Продолжить предание":"Встреченные предания"}>
           {player.fate201_tale_active?"Продолжить предание":"Предания"+(player.fate215_known?" · "+player.fate215_known:"")}
@@ -1390,17 +1407,17 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
           </div>
           <div className="hud218-condition-row">
             <span className="hud218-period" data-hud218-time>{state.done&&conditions?<>{partLabel130[conditions.part]}<WorldBadge130 conditions={conditions} location="cabin"/></>:(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}</span>
-            <SparksHud cabin={state.room==="izba"&&!state.edge} explain={!state.done&&state.dialogueId142==="node_key_riddle"}/>
+            <SparksHud cabin={state.room==="izba"&&!state.edge&&!sleeping251} explain={!state.done&&state.dialogueId142==="node_key_riddle"}/>
           </div>
-        </div>:state&&<SparksHud cabin={state.room==="izba"&&!state.edge} explain={state.dialogueId142==="node_key_riddle"}/>}
+        </div>:state&&<SparksHud cabin={state.room==="izba"&&!state.edge&&!sleeping251} explain={state.dialogueId142==="node_key_riddle"}/>}
       </div>
       {state && !state.done && !state.edge && <button onClick={()=>{store().clearToast();setKitView(undefined);if(journal)read(false);else if(campaign){requestRecords141(player.id);store().setActiveModal("CHRONICLE");}else read(true);}}>{journal?"Назад":"Летопись"}</button>}
-      {(goal||campaign)&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
+      {(goal||campaign)&&!sleeping251&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&
         <Goal141 goal={state?.edge?localGoal:goal} campaign={campaign} announcement={state?.edge?undefined:campaignNews} compact={!!state?.edge} walking={walking} onDetails={openCampaign} disabled={busy||walking} onFollow={()=>latestFollowGoal.current()}/>}
-      {state?.done&&!state.edge&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
+      {state?.done&&!state.edge&&!sleeping251&&!spirit153&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&gathering160.tracked&&
         <RecipeGoal160 tracked={gathering160.tracked} collected={gathering160.progress.collected} quantity={gathering160.progress.quantity}
           complete={gathering160.progress.complete} disabled={busy||walking} onFollow={followGather160}/>}
-      {postBattlePanel161&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
+      {postBattlePanel161&&!sleeping251&&panel==="NONE"&&!worldMapOpen&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!resident&&!returned&&!journal&&!kitView&&postBattlePanel161}
     </header>}
 
     {firstBenchLesson220&&!state?.done&&!state?.flags.includes("first_weapon_crafted")&&panel==="NONE"&&createPortal(<FirstWorkbenchWindow220 craft={state?.craft224} busy={busy||walking} initialDetails={guideOff} onClose={()=>setFirstBenchLesson220(undefined)} onCraft={()=>void command(firstBenchLesson220)}/>,document.body)}
@@ -1454,7 +1471,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
       onClose={closeReturn163} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
-      <BedRestModal player={player} warm={Boolean(house.hearth?.seconds)} hearth={house.hearth} recovery={state.recover}
+      <BedRestModal received251={sleepOrigin251.current.start} player={player} warm={Boolean(house.hearth?.seconds)} hearth={house.hearth} recovery={state.recover}
         busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
     {error && !resident && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
@@ -1486,7 +1503,11 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
           <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
         <button type="button" onClick={()=>{store().clearToast();setKitView(undefined);}}>К делу</button>
       </section>
-    : state.done ? <footer className="home">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map nav217-entry" onClick={()=>openWorldMap()}><NavigationArt217 name="map" fallback={<img src="/assets/041/map.webp" alt=""/>}/>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag nav217-entry" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}><NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>Сумка</button>
+    : state.done&&sleeping251 ? <footer className="home bed-home251" aria-label="Герой спит">
+      <button className="map nav217-entry" type="button" onClick={()=>showBed(true)}><img src="/assets/052/bed.png" alt=""/>Лежанка</button>
+      <button className="bag nav217-entry" type="button" onPointerDown={warmBag148} onClick={()=>openEquipment093()}><NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>Снаряжение</button>
+      <button className="book nav217-entry" type="button" onClick={()=>store().setActiveModal("CHRONICLE")}><NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>Летопись</button>
+    </footer> : state.done ? <footer className="home">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map nav217-entry" onClick={()=>openWorldMap()}><NavigationArt217 name="map" fallback={<img src="/assets/041/map.webp" alt=""/>}/>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag nav217-entry" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}><NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>Сумка</button>
       <button className="hut nav217-entry" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":house.phase==="DAY"&&house.night226?.morning?"Община: утренняя сводка":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}><NavigationArt217 name="community" fallback={<img src="/assets/041/hut.webp" alt=""/>}/>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book nav217-entry" onClick={()=>store().setActiveModal("CHRONICLE")}><NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>Летопись</button></footer>
@@ -1566,10 +1587,12 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
  function btn(id:string,label:string,cost=0,risk="",supplies:Record<string,number>={}, unavailable="",scenario=false){
    const missing=Object.entries(supplies).some(([k,n])=>(e.stock?.[k]||0)<n);
+   const fixedShortFee=scenario&&!e.road&&e.event?.id?.startsWith("PROP_042_EVT_")&&cost>0;
    const reason=unavailable||(cost>e.energy?"Не хватает сил":missing?"Нет припасов":"");
    const battleMark=e.enemy>0?(id==="strike"?"blade":id==="retreat"?"back":id==="home"||id==="mire:return"?"home":undefined):undefined;
    return <button key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":(id==="home"||id==="mire:return")?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
      disabled={busy||!!reason} onClick={()=>send(id)}>{battleMark?<><TravelIcon name={battleMark}/><span>{label}{cost>0?" · "+cost+" сил":""}</span></>:<>{label}{!scenario&&cost>0?" · "+cost:""}</>}
+     {fixedShortFee&&<small className="forest-choice-cost230" aria-label={cost+" сил"}><EnergyIcon220 size={15}/> {cost}</small>}
      {!scenario&&!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
      {reason && <small>{scenario?"Недоступно":reason}</small>}</button>
  }
@@ -1597,7 +1620,7 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
    </div>}
    {e.enemy>0?<><Skirmish098 name={e.enemyName} hp={e.enemy}/>
      {guidance&&<p className="first142-hint">Удар тратит 2 силы. Если Шишига устоит, она ударит в ответ. Можно отступить.</p>}
-     {btn("strike","Ударить",2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
+     {btn("strike","Ударить",e.strikeCost??2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
      <JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign}/>
      {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,"",c.supplies,c.unavailable,true))}</div></>:

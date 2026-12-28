@@ -17,7 +17,29 @@ export const equipmentBase234s:Readonly<Record<string,string>>={
  "160_night_pin_shield":"bark_buckler","160_night_cord_belt":"whetstone_strap",
  "160_night_hort_club":"spiked_club","160_night_moon_coat":"hide_coat",
  "160_night_resin_ward":"bark_sign","160_night_moss_boots":"bast_lapti",
+ // Keep the genuine bases for worn art and fallback if 250 icons cannot load.
+ "160_quiet_step":"bast_lapti","160_second_voice":"bark_sign",
+ "160_gate_knocker":"spiked_club","160_last_thaw":"amber_ward_talisman",
+ "160_third_rooster":"bark_buckler","160_reed_coat":"hide_coat",
+ "250_axe":"iron_cleaver","250_shield":"bark_buckler",
+ "250_boots":"marsh_boots","250_ward":"amber_ward_talisman",
 };
+/** Same known base-silhouette contract as server appearance_120.
+ * The label stays the variant's label everywhere except the read-only rig DTO. */
+export const baseSilhouetteNames252=Object.freeze({
+ "160_night_cord_belt":["Пояс с обугленной тетивой","RARE"],
+ "160_night_moon_coat":["Кафтан из серебристых лоскутов","RARE"],
+ "160_night_resin_ward":["Лекарский знак на смоле","RARE"],
+ "160_night_moss_boots":["Лапти с мягким лекарским мхом","RARE"],
+ "160_quiet_step":["Лапти «Не буди»","RARE"],"160_second_voice":["Знак «Второй голос»","RARE"],
+ "160_gate_knocker":["Колотушка привратника","RARE"],"160_last_thaw":["Оберег «До первой капели»","EPIC"],
+ "160_third_rooster":["Щит «Третьи петухи»","EPIC"],"160_reed_coat":["Кафтан «Брод без имени»","EPIC"],
+ "250_axe":["Тесак «Вдовья доля»","RELIC"],"250_shield":["Щит «Седьмой стук»","RELIC"],
+ "250_boots":["Сапоги «Без рассвета»","RELIC"],"250_ward":["Оберег «Тёплое место»","RELIC"],
+} as const);
+export function baseSilhouetteName252(id:string){
+ return Object.hasOwn(baseSilhouetteNames252,id)?baseSilhouetteNames252[id as keyof typeof baseSilhouetteNames252]:undefined;
+}
 const own=(map:Readonly<Record<string,string>>,key:string)=>Object.hasOwn(map,key)?map[key]:undefined;
 
 /** Fixed private icon contract. New art is opt-in and exact only; never turn an
@@ -43,11 +65,12 @@ export function nightIcon234t(code:string,artCode?:string,variant?:string,enable
  return undefined;
 }
 
-export function artKeys234s(code:string,artCode:string|undefined,aliases:Readonly<Record<string,string>>):string[]{
+export function artKeys234s(code:string,artCode:string|undefined,aliases:Readonly<Record<string,string>>,variant?:string):string[]{
  // Server art_code is often the template itself; normalize *after* choosing it.
  // In an upgraded or old save it can be absent/unknown. Fall back to the actual
  // template, not a file guessed from a Russian label or from the rarity frame.
- const keys=[artCode,code].filter((x):x is string=>!!x).flatMap(k=>{
+ // A known actual variant takes priority over an optional art hint.
+ const keys=[variant&&own(equipmentBase234s,variant)?variant:undefined,artCode,code].filter((x):x is string=>!!x).flatMap(k=>{
   const alias=own(aliases,k)??k;
   const normalized=alias.startsWith("watch_prepare_")?"watch_"+alias.slice(14):alias;
   const base=own(equipmentBase234s,normalized)??own(materialProxy234s,normalized);
@@ -72,7 +95,7 @@ const contours={
 } as const;
 export type GoodsCategory234s=keyof typeof contours;
 const inferred:Readonly<Record<string,GoodsCategory234s>>={
- starosta_key:"QUEST",rune_key:"QUEST",mire_gatekeeper_sign:"QUEST",ridge_cracked_clapper:"QUEST","213_scribe_quill":"QUEST",
+ starosta_key:"QUEST",rune_key:"QUEST",wire:"RESOURCE",mire_gatekeeper_sign:"QUEST",ridge_cracked_clapper:"QUEST","213_scribe_quill":"QUEST",
  knotted_cudgel:"WEAPON",spiked_club:"WEAPON",marsh_crusher:"WEAPON",polearm_pike:"WEAPON",iron_cleaver:"WEAPON",ember_brand:"WEAPON",hunter_spear:"WEAPON",
  bast_lapti:"ARMOR",rawhide_satchel:"BAG",hide_coat:"ARMOR",marsh_boots:"ARMOR",bark_buckler:"ARMOR",ridge_wind_cloak:"ARMOR",whetstone_strap:"ARMOR",bark_sign:"ARMOR",amber_ward_talisman:"ARMOR",
  bone_fishing_rod:"TOOL",hearth_torch:"TOOL",forest_snare:"TOOL",iron_pick_axe:"TOOL",smith_hammer:"TOOL",ridge_signal_mallet:"TOOL",ridge_trail_marker:"TOOL",

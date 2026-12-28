@@ -1,0 +1,14 @@
+.orders252{margin:0 0 12px;border:1px solid #a68a56;border-radius:10px 3px;padding:5px;background:#302219c9;min-width:0;color:#f8e4bf}
+.community097 .orders252-summary{width:100%;display:flex;align-items:center;text-align:left;gap:8px;min-height:50px;padding:5px 8px;justify-content:space-between}
+.orders252-summary img{width:37px;height:40px;object-fit:contain;flex:0 0 auto}
+.orders252-summary span:nth-child(2){min-width:0;flex:1;display:grid;gap:3px}
+.orders252 strong{font:700 16px/1.2 Georgia,serif;color:#fff0d4}
+.orders252 small{font-size:12px;line-height:1.35;color:#e8c89b}
+.orders252-bodies,.orders252-offer{display:grid;gap:8px;min-width:0;padding:7px 3px 4px;overflow-wrap:anywhere}
+.orders252-offer{border-bottom:1px solid #98774c77}
+.orders252-offer p{margin:0;font:14px/1.45 system-ui,sans-serif}
+.orders252 .orders252-cost{display:flex;align-items:center;gap:8px;min-width:0}
+.orders252-cost>span:last-child{display:grid;min-width:0;gap:2px}
+.orders252-cost .goods-label{display:none}
+.orders252-cost .socket{width:44px;height:44px}
+.orders252-confirm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}

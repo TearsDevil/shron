@@ -60,16 +60,19 @@ try{
  assert.equal(result.title,before.edge.event.title);
  assert.equal(writes.length,1);
  assert.equal(await receipt.getAttribute("data-decision-result163"),result.id);
- assert.equal(await receipt.locator(".decision163-text").count(),1,"closed reader must not duplicate the result DOM");
+ assert.equal(await receipt.locator(".story220-prose > p").count(),1,"closed reader must not duplicate the result DOM");
  const folder=process.env.SHR163_OUTCOME_PROOF||"/tmp/shr163-travel-proof";mkdirSync(folder,{recursive:true});
  await page.screenshot({path:folder+"/"+width+"-receipt.png"});
- await receipt.getByRole("button",{name:"Прочитать итог полностью"}).click();
- const reader=page.getByRole("dialog",{name:"Полный итог решения"});
- await reader.waitFor();
- assert.equal(await reader.locator(".decision163-text").textContent(),await receipt.locator(".decision163-scroll .decision163-text").textContent());
- await page.screenshot({path:folder+"/"+width+"-reader.png"});
- await reader.getByRole("button",{name:"Закрыть итог решения"}).click();
- assert.equal(await receipt.locator(".decision163-text").count(),1);
+ assert.equal(await receipt.getByRole("button",{name:"Прочитать итог полностью"}).count(),0);
+ const reader=page.getByRole("dialog",{name:"Изменения после решения"});
+ const delta=receipt.locator(".decision163-effects button").first();
+ if(await delta.count()){
+   await delta.click(); await reader.waitFor();
+   assert.equal(await reader.locator(".decision163-text").count(),0);
+   await page.screenshot({path:folder+"/"+width+"-reader.png"});
+   await reader.getByRole("button",{name:"Закрыть итог решения"}).click();
+ }
+ assert.equal(await receipt.locator(".story220-prose > p").count(),1);
  await page.reload({waitUntil:"domcontentloaded"});await receipt.waitFor();
  assert.equal(await receipt.getAttribute("data-decision-result163"),result.id);
  assert.equal(writes.length,1);
@@ -88,12 +91,13 @@ try{
    assert.ok(expected.length>160);
    await page.locator('[data-travel094-action="c1"]').click();await receipt.waitFor();
    const long=(await snapshot030()).edge.decisionResult163;assert.equal(long.text,expected);
-   const scroll=receipt.locator('.decision163-scroll');assert.ok(await scroll.evaluate(e=>e.scrollHeight>e.clientHeight));
-   await receipt.getByRole("button",{name:"Прочитать итог полностью"}).click();await reader.waitFor();
-   assert.equal(await reader.locator('.decision163-text').textContent(),await scroll.locator('.decision163-text').textContent());
-   const r=await reader.boundingBox();assert.ok(r&&r.x>=0&&r.x+r.width<=width+1);
+   const scroll=receipt.locator('.story220-scroll');
+   assert.ok(await scroll.evaluate(e=>e.scrollHeight>e.clientHeight));
+   assert.ok(await receipt.locator('.story220-scroll-track').isVisible());
+   await scroll.evaluate(e=>e.scrollTop=e.scrollHeight);
+   assert.equal(await scroll.locator('.story220-prose > p').textContent(),expected);
+   const r=await scroll.boundingBox();assert.ok(r&&r.x>=0&&r.x+r.width<=width+1);
    await page.screenshot({path:folder+"/320-long-reader.png"});
-   await reader.getByRole("button",{name:"Закрыть итог решения"}).click();
    assert.equal((await snapshot030()).edge.decisionResult163.text,expected);
    console.log("Long authored graveyard result accessible",expected.length,"characters");
  }

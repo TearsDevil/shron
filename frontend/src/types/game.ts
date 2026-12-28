@@ -19,6 +19,7 @@ export type DisplayRarity = "TRASH" | "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | 
 export type Trait169 = {id:string;name:string;description?:string;effect:string;condition:string;limit?:string;drawback?:string|null};
 export interface Equipment160 {
   trait169?: Trait169;
+  relic252?: {phase:string;uses:number;history:string;source:string;active:boolean;price?:string;return?:string};
   id: string;
   history?: string;
   source?: string;
@@ -81,6 +82,7 @@ export interface ResidentPublic {
   away?:boolean;
   on_road?:boolean;
   motion_rev?:number;
+  sleeping251?:boolean;
   walk?:ResidentWalk;
   activity?:string;
   id: string;

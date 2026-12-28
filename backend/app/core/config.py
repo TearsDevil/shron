@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     enable_first_evening224: bool = False  # explicit fresh private admission; saved introductions drain
     enable_origin222: bool = False  # QA013: native new creation only
     enable_elite226: bool = False  # newly started road Lovchiy, no global difficulty changes
+    enable_raid_damage249: bool = False  # isolated balance: explicit damage only; small-party acceptance required
     enable_siege226: bool = False  # closed 226 watch; no legacy attendance-derived costs
     enable_night230: bool = False  # new rewards/events admission; existing fairness/receipts always persist
     enable_stove222: bool = False  # 226A warm/cold sleep; existing sleep deadlines drain
@@ -90,6 +91,7 @@ class Settings(BaseSettings):
     enable_fate212: bool = False  # closed Felix content; existing runs drain
     enable_fate215_discovery: bool = False  # natural invitations; independent closed candidate gate
     enable_fate213: bool = False  # Scribe battle admission only; active battles drain
+    enable_relic252: bool = False  # closed authored four relics; separate from experimental 213
     enable_fate213_relic: bool = False  # experimental ability, never automatically enabled
     enable_fate210_last_ferry: bool = False  # private experiment; no new rescues until approved
     fate203_progression: Literal["slow", "moderate", "intensive"] = "moderate"

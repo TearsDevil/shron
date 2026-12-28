@@ -98,6 +98,8 @@ async def eligible(db, a, b, region, *, must_online):
         ore174.legacy_right(p.narrative, True, p.onboarding_step) for p in (a,b)) else False
     smeltery_open=await floor176.room_open(db,hut.id) if hut.season_chapter<3 and any(
         floor176.legacy_right(p.narrative,True,p.onboarding_step) for p in (a,b)) else False
+    from app.domains.world import fate201
+    for p in (a,b):fate201.require_awake251(p)
     for p in (a, b):
         require(not grave173.any_away(p.narrative),"Сначала заверши личное расследование Погоста")
         location, activity, _ = map_presence154.position(p)
@@ -280,6 +282,8 @@ async def command(db, char, session_id, stage_no, action, choice, catalogue):
     else:
         if action == "accept" and role == 1:
             return await present(db, char, row, catalogue, partner=partner)
+        from app.domains.world import fate201
+        fate201.require_awake251(a);fate201.require_awake251(b)
         require(action in {"choose", "hint"} and stage_no <= row["stage"], "Сверь этап совместной истории")
         if stage_no < row["stage"]:
             return await present(db, char, row, catalogue, partner=partner)

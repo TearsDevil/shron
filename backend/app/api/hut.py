@@ -25,14 +25,17 @@ UserId = Depends(get_current_user_id)
 Database = Depends(get_db)
 
 
-async def load_character(db: AsyncSession, user_id: uuid.UUID, *, lock: bool = False, allow_fate201: bool = False) -> Character:
+async def load_character(db: AsyncSession, user_id: uuid.UUID, *, lock: bool = False, allow_fate201: bool = False, allow_sleep251: bool = False) -> Character:
     query = select(Character).where(Character.user_id == user_id)
     char = await db.scalar(query.with_for_update().execution_options(populate_existing=True) if lock else query)
     if char is None:
         raise HTTPException(404, "Персонаж не найден")
-    if lock and not allow_fate201:
+    from app.domains.world import relic252
+    await relic252.load(db,char)
+    if lock:
         from app.domains.world import fate201
-        fate201.ensure_not_away(char)
+        if not allow_fate201:fate201.ensure_not_away(char)
+        if not allow_sleep251:fate201.require_awake251(char)
     return char
 
 

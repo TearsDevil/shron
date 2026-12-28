@@ -33,14 +33,19 @@ def custody_holder(run):
 def category(i):return getattr(i.category,"value",i.category)
 def owned(char,i):return str(i.owner_char_id)==str(char.id) and i.quantity>0
 def protected(i):
+    from app.domains.world import relic252
     g=i.genetics or {}
-    return category(i) in ("QUEST","RIDDLE") or i.template_code in {"rune_key","starosta_key","ancient_heartwood"} or g.get("unique") or g.get("storyReward") or g.get("protected") or (g.get("equipment160Meta") or {}).get("protected")
+    return bool(relic252.code_of(i)) or category(i) in ("QUEST","RIDDLE") or i.template_code in {"rune_key","starosta_key","ancient_heartwood"} or g.get("unique") or g.get("storyReward") or g.get("protected") or (g.get("equipment160Meta") or {}).get("protected")
 def variant(i):
     g=i.genetics or {}
     return next((g[k] for k in ("equipment160_id","equipment160","variant") if isinstance(g.get(k),str)),i.template_code)
 def stats(i):
+    from app.domains.world import relic252
+    exact=relic252.exact_stats(i)
+    if exact is not None:return exact
     r,v=equipment(); code=variant(i); base=v.get(code,{}).get("base",i.template_code)
-    values=dict(r.get(base,{}).get("base_stats") or {})
+    from app.domains.combat.gear_062 import FIXED_STATS_250A
+    values={} if FIXED_STATS_250A.get(code)==i.template_code else dict(r.get(base,{}).get("base_stats") or {})
     values.update(v.get(code,{}).get("stats") or {})
     values.update((i.genetics or {}).get("stats") or {})
     # Actual authored existing stats only; malformed genetics never inflate.
@@ -52,10 +57,17 @@ def available_items(char,run,items):
 def active_curses(run):
     return {k:v for k,v in run.get("curses",{}).items()
             if k in CURSES and (v.get("ferry_oath209") or v["until_step"]>run.get("step",0) and v["until_at"]>run.get("now",0))}
+def calculation_codes(char,run,items):
+    """Union for calculations only: no copy of local curses into global timers."""
+    from app.domains.world import relic252
+    global_=active_curses(run)
+    return set(global_) | relic252.local_codes(char,available_items(char,run,items),global_codes=global_)
+
 def worn_items(char,run,items):
+    from app.domains.world import relic252
     rows={}
     for i in sorted(available_items(char,run,items),key=lambda r:str(r.id)):
-        if not i.equipped_slot or i.durability<=0 or i.template_code=="story_buffy_swallow":continue
+        if not i.equipped_slot or i.durability<=0 or i.template_code=="story_buffy_swallow" or relic252.code_of(i) and not relic252.enabled():continue
         if category(i)=="WEAPON" and "dead_grip" in active_curses(run):continue
         rows.setdefault(i.equipped_slot,i)
     return list(rows.values())
@@ -156,7 +168,7 @@ def ready_magic(char,run,items):
     # Match the actual paid wear including instance reduction and rust. A
     # ready spell must not overpromise a nearly broken, unaffordable weapon.
     reduction=max(0,min(60,int(stats(w).get("wear_reduction_pct",0))))
-    charge=max(1,math.ceil(row["wear"]*(100-reduction)/100))+int("rust_breath" in active_curses(run))
+    charge=max(1,math.ceil(row["wear"]*(100-reduction)/100))+int("rust_breath" in calculation_codes(char,run,items))
     if char.hp<=row["hp"] or char.stamina<row["stamina"] or w.durability<=charge or getattr(w,"max_durability",0)<=0:return None
     if run.get("cooldowns",{}).get(str(w.id),0)>run.get("step",0):return None
     if any(inv[k]<n for k,n in row["price"].items()):return None
@@ -164,8 +176,8 @@ def ready_magic(char,run,items):
 
 def context(char,run,items,secret,*,profile_reader=old.profile):
     # Reuse 199 canonical stats, mastery, past choices, stable sealed luck.
-    base=old.context(char,{**run,"curse":bool(active_curses(run))},available_items(char,run,items),secret,profile_reader=profile_reader)
-    v=base.values; c=active_curses(run); worn=byslot(char,run,items)
+    base=old.context(char,{**run,"curse":bool(calculation_codes(char,run,items))},available_items(char,run,items),secret,profile_reader=profile_reader)
+    v=base.values; c=calculation_codes(char,run,items); worn=byslot(char,run,items)
     weapon=actual_weapon(char,run,items); armor=worn.get("BODY"); boots=worn.get("BOOTS"); shield=worn.get("OFF_HAND"); ward=worn.get("NECK")
     def rating(i,k):
         if not i:return 0
@@ -298,9 +310,10 @@ def capture_items(char,run,items):
     """Exact personal item rows; tombstones never transfer ownership.
     Concealed 199 wire is synthetic; small cached things explicitly marked
     concealed are left available. Community and protected quest/relic excluded."""
+    from app.domains.world import relic252
     held=run.setdefault("custody",{}); count=0
     for i in sorted(available_items(char,run,items),key=lambda x:str(x.id)):
-        if protected(i) or (i.genetics or {}).get("concealed") or i.template_code=="wire":continue
+        if (protected(i) and relic252.state(i) is None) or (i.genetics or {}).get("concealed") or i.template_code=="wire":continue
         row=held.get(str(i.id))
         if row and row["state"]!="returned":continue
         held[str(i.id)]={"state":"held","slot":i.equipped_slot,"code":i.template_code,"quantity":i.quantity,
@@ -355,31 +368,38 @@ def consume(char,run,items,code,n):
         if not left:break
     add_counter(run,"resources_spent",code,n)
 
-def wear(run,item,amount):
+def wear(run,item,amount,*,char=None,items=None):
     if not item or amount<=0:return 0
     # Existing instance affix/genetics and whetstone effects are respected.
     reduction=max(0,min(60,int(stats(item).get("wear_reduction_pct",0))))
     n=max(1,math.ceil(amount*(100-reduction)/100))
-    if "rust_breath" in active_curses(run):n+=1
+    codes=calculation_codes(char,run,items) if char is not None and items is not None else active_curses(run)
+    if "rust_breath" in codes:n+=1
     n=min(item.durability,n);item.durability-=n;bump(run,"worn",n);return n
 
 def damage(char,run,items,amount,observed):
+    from app.domains.world import relic252
     if amount<=0:return max(0,amount)
     worn=byslot(char,run,items); body=worn.get("BODY");shield=worn.get("OFF_HAND")
     reduction=0
+    shield_trigger=relic252.trigger_snapshot(char,available_items(char,run,items),"250_shield")
+    used_shield=False
     if body:
         armor=max(0,min(14,int(stats(body).get("armor",0))))
         if body.durability*3<body.max_durability:armor//=2
         n=min(amount//2,armor)
         if n>0:
-            reduction+=n;wear(run,body,1);observed.append({"label":"Броня","text":f"Смягчила удар: {n}."})
-    if shield and stats(shield).get("block_chance_pct",0)>0 and run.get("defensive",False):
+            reduction+=n;wear(run,body,1,char=char,items=items);observed.append({"label":"Броня","text":f"Смягчила удар: {n}."})
+    if shield and (stats(shield).get("block_chance_pct",0)>0 or relic252.code_of(shield)=="250_shield") and run.get("defensive",False):
         n=min(max(0,amount-reduction-1),max(0,int(stats(shield).get("armor",0))))
         if n:
-            reduction+=n;wear(run,shield,2);bump(run,"shield_blocks");observed.append({"label":"Щит","text":f"Часть удара пришлась на щит: {n}."})
+            used_shield=True;reduction+=n;wear(run,shield,2,char=char,items=items);bump(run,"shield_blocks");observed.append({"label":"Щит","text":f"Часть удара пришлась на щит: {n}."})
     if "cold_blood" in active_curses(run):amount+=2
     bump(run,"damage_prevented",reduction)
-    return max(1,amount-reduction)
+    loss=max(1,amount-reduction)
+    if "cold_blood" not in active_curses(run) and "cold_blood" in calculation_codes(char,run,items):loss+=max(1,loss//5)
+    if used_shield and shield_trigger is not None:run["_relic252ShieldUsed"]=str(shield_trigger.id)
+    return loss
 
 def stamina_cost(char,run,items,n):
     if n<=0:return max(0,n)
@@ -390,6 +410,7 @@ def stamina_cost(char,run,items,n):
     # Weight is a real tactical cost only on movement/escape explicitly tagged.
     if run.get("movement",False) and armor and int(stats(armor).get("armor",0))>=7:n+=2
     if "ash_thirst" in active_curses(run):n+=2
+    elif "ash_thirst" in calculation_codes(char,run,items):n+=1
     if "hunter_shadow" in active_curses(run) and run.get("movement",False):n+=1
     return n
 
@@ -397,7 +418,7 @@ def apply_magic(char,run,items,code,observed,secret=None):
     if ready_magic(char,run,items)!=code:raise RuleError("magic unavailable")
     w=actual_weapon(char,run,items);row=INCANTATIONS[code]
     for k,n in row["price"].items():consume(char,run,items,k,n)
-    char.hp-=row["hp"];char.stamina-=row["stamina"]; wear(run,w,row["wear"])
+    char.hp-=row["hp"];char.stamina-=row["stamina"]; wear(run,w,row["wear"],char=char,items=items)
     run.setdefault("cooldowns",{})[str(w.id)]=run.get("step",0)+3
     bump(run,"magic_used")
     # Benefits are tangible, finite; story routes may further use this exact
@@ -483,6 +504,13 @@ def native_defeat(char,run,items,outcome_id,encounter,secret,observed,*,deep_wou
 def apply(char,run,items,outcome,*,secret=b"private-prototype-fate200-sim-key",choice=None,factory=make_item,now=None,defer_defeat=False):
     """Only accepted outcome, mutated ORM object state commits with receipt.
     For pure model callers, errors invalidate whole trial; HTTP rolls back."""
+    from app.domains.world import relic252
+    run.pop("_relic252ShieldUsed",None)
+    worn_available=available_items(char,run,items)
+    neck=relic252.trigger_snapshot(char,worn_available,"250_ward")
+    boots=relic252.trigger_snapshot(char,worn_available,"250_boots")
+    before_stamina=char.stamina
+    paid_discount=False
     observed=list(outcome.get("observed",[])); ending=None; encounter=None; explicit_death=False
     if now is not None:run["now"]=int(now)
     run["step"]=run.get("step",0)
@@ -509,16 +537,20 @@ def apply(char,run,items,outcome,*,secret=b"private-prototype-fate200-sim-key",c
             elif encounter is None:char.hp=min(char.max_hp,char.hp+d)
         elif t=="stamina":
             d=e["delta"]
-            if d<0:char.stamina=max(0,char.stamina-stamina_cost(char,run,items,-d))
-            elif "sleepless" not in active_curses(run):char.stamina=min(char.max_stamina,char.stamina+d)
-            else:observed.append({"label":"Проклятие","text":"Сон не вернул силы."})
+            if d<0:
+                price=stamina_cost(char,run,items,-d)
+                if boots is not None and price<stamina_cost(char,run,[i for i in items if i is not boots],-d):paid_discount=True
+                char.stamina=max(0,char.stamina-price)
+            elif "sleepless" in active_curses(run):observed.append({"label":"Проклятие","text":"Сон не вернул силы."})
+            elif "sleepless" in calculation_codes(char,run,items) and d>0:char.stamina=min(char.max_stamina,char.stamina+max(1,d//2))
+            else:char.stamina=min(char.max_stamina,char.stamina+d)
         elif t=="wound":
             d=e["delta"]
             # Armor selectively mitigates a minor incoming wound, actual armor
             # wear recorded; not immunity to heavy/healed wounds.
             armor=byslot(char,run,items).get("BODY")
             if d==1 and armor and armor.durability*3>=armor.max_durability and stats(armor).get("armor",0)>=7:
-                wear(run,armor,2);observed.append({"label":"Броня","text":"Мех и кожа удержали краешек лезвия."})
+                wear(run,armor,2,char=char,items=items);observed.append({"label":"Броня","text":"Мех и кожа удержали краешек лезвия."})
             else:run["wounds"]=max(0,min(8,run.get("wounds",0)+d))
         elif t=="trust":run["trust"]=max(-3,min(3,run.get("trust",0)+e["delta"]))
         elif t=="flag":run["flags"]=sorted(set(run.get("flags",()))|{e["name"]})
@@ -538,7 +570,7 @@ def apply(char,run,items,outcome,*,secret=b"private-prototype-fate200-sim-key",c
             if n:observed.append({"label":"Вещи","text":f"Утрачено без возврата: {n}."})
         elif t=="wear":
             slot={"weapon":"MAIN_HAND","armor":"BODY","boots":"BOOTS","shield":"OFF_HAND","tool":"BELT","ward":"NECK"}.get(e["slot"],e["slot"])
-            target=byslot(char,run,items).get(slot);n=wear(run,target,e["amount"])
+            target=byslot(char,run,items).get(slot);n=wear(run,target,e["amount"],char=char,items=items)
             if n:observed.append({"label":"Снаряжение","text":f"Износ: {target.template_code} −{n}."})
         elif t=="consume":
             n=e.get("quantity",1);consume(char,run,items,e["code"],n)
@@ -554,7 +586,7 @@ def apply(char,run,items,outcome,*,secret=b"private-prototype-fate200-sim-key",c
             if run.pop("magic_guard",False) and e["code"] in {"crooked_sight","hunter_shadow","mirror_flesh"}:
                 observed.append({"label":"Наговор","text":"Отвёл морок."})
             elif ward and stats(ward).get("morok_resist_pct",0)>=18 and ward.durability*3>=ward.max_durability and e["code"] in {"crooked_sight","hunter_shadow","mirror_flesh"}:
-                wear(run,ward,4);observed.append({"label":"Оберег","text":"Отвёл морок."})
+                wear(run,ward,4,char=char,items=items);observed.append({"label":"Оберег","text":"Отвёл морок."})
             elif inflict(run,e["code"]):observed.append({"label":"Проклятие","text":CURSES[e["code"]]["name"]})
         elif t=="cure":
             if cure(char,run,items,e["code"],e["method"],choice=choice):observed.append({"label":"Проклятие","text":CURSES[e["code"]]["name"]+" снято."})
@@ -611,6 +643,13 @@ def apply(char,run,items,outcome,*,secret=b"private-prototype-fate200-sim-key",c
     else:run["stage"]=outcome["next_scene"]
     run["step"]+=1
     for code in expire_curses(run):observed.append({"label":"Проклятие","text":CURSES[code]["name"]+" рассеялось."})
+    shield_used=run.pop("_relic252ShieldUsed",None)
+    if shield_used:
+        shield=next((i for i in items if str(i.id)==shield_used),None)
+        if note:=relic252.trigger(char,shield):observed.append({"label":"Реликвия","text":note})
+    if char.stamina<before_stamina:
+        for i in (boots if paid_discount else None,neck):
+            if note:=relic252.trigger(char,i):observed.append({"label":"Реликвия","text":note})
     return observed,ending
 
 def receipt_state(run):

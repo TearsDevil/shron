@@ -176,3 +176,12 @@
  }
  .tma-shell .ui096-inventory[data-inventory101=equipment] .kit{padding:7px}
 }
+
+/* Targeted filter control repaint: accepted game art, not generic line icons. */
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-categories .navigation217-art,
+.tma-shell .ui096-inventory[data-bag100=true] .inv080-categories .art220-icon{
+ width:23px;height:23px;object-fit:contain;flex:none;
+}
+.tma-shell .ui096-inventory[data-bag100=true] .ui096-pack-tools>.ui096-medallion .art220-icon{
+ width:28px;height:28px;object-fit:contain;
+}

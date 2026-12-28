@@ -91,7 +91,9 @@ asyncio.run(main())
  assert.equal(await ingredient.count(),1);
  const [part,cost]=Object.entries(oldBoot.repair_cost)[0];
  const before=(await states());
- assert.match(await ingredient.innerText(),new RegExp("/ "+cost+"$"));
+ assert.match(await ingredient.innerText(),new RegExp("/ нужно "+cost+"$"));
+ assert.ok(await repair.getByRole("region",{name:"Сравнить с изготовлением новой вещи"}).isVisible());
+ assert.match(await repair.locator(".repair249-new-materials").innerText(),/Есть.*нужно/s);
  assert.ok((await ingredient.innerText()).includes(part==="bast"?"Лыко":"Сухой сук")||(await ingredient.innerText()).toLowerCase().includes("лыка"));
  await layout();await capture("repair");
  const repairAnswer=page.waitForResponse(r=>r.request().method()==="POST"&&r.url().endsWith("/crafting/maintain"));

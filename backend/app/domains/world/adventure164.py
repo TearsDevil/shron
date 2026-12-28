@@ -430,8 +430,10 @@ def _consume_loot(edge, quantity):
             break
         if life153.eligible_material(code,row):
             take=min(remaining,row["qty"])
-            row["qty"]-=take
             remaining-=take
+            from app.domains.hut import orders252
+            take=orders252.protect_loss(edge,code,row,take)
+            row["qty"]-=take
             if row["qty"]==0:
                 del edge["bag"][code]
     return remaining
@@ -512,7 +514,10 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
             notes.extend(await buffy246_stories.ending_effect(db,char,raw,edge,saved,story,effect))
         elif kind=="marineris234w":
             from app.domains.world import marineris234w
+            before_gifts=set(marineris234w.read(raw)["gifts"])
             notes.extend(marineris234w.effect(char,raw,edge,saved,effect,items))
+            if set(marineris234w.read(raw)["gifts"])-before_gifts:
+                saved["materialPrize252"]=True
         elif kind=="injury232":
             _,armor,_,_=mastery.benefits(_worn(curse202.suppress_weapon(char,items)))
             loss=max(1,round(effect["amount"]*(1-armor)))
@@ -584,7 +589,9 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
             slot=effect["slot"]
             target=next((i for i in _worn(items) if slot=="ANY" or i.equipped_slot==slot),None)
             if target:
-                target.durability=max(0,target.durability-curse202.wear(char,effect["amount"]))
+                from app.domains.hut import orders252
+                amount=orders252.weapon_wear(edge,target,curse202.wear(char,effect["amount"]))
+                target.durability=max(0,target.durability-amount)
             else:
                 notes.append("Надетой вещи, которую можно было повредить, не оказалось.")
         elif kind=="delayed":
@@ -728,8 +735,19 @@ async def choose(db,char,raw,edge,region,action,items):
             if quality:=xp203.road_quality(ending):
                 await xp203.award(db,char,"adventure",story["id"],quality=quality)
             reward_note=await _reward(db,char,raw,edge,items,saved,story,ending.get("reward"))
+            from app.domains.world import story_rewards252
+            if gift:=story_rewards252.road(story,ending,saved):
+                code,found_prose=gift
+                found=core.add_material(edge,code,1)
+                saved["materialPrize252"]=True
+                reward_note=(reward_note+" "+found_prose+" В походной сумке · "+found).strip()
         else:
             reward_note=""
+        # The workshop reads the recorded ending.
+        recipe251={"ADV_232_EGG":"Перевязь «Красный шов»","ADV_232_STOVE":"Дичь на ореховом вертеле"}.get(story["id"])
+        if (char.hp>0 and recipe251 and ending["outcome_type"] in {"good","bittersweet"}
+                and not (set(saved.get("endings",()))-content232.ADVERSE[story["id"][len(content232.PREFIX):]])):
+            reward_note=(reward_note+" В мастерской открыт рецепт · "+recipe251+".").strip()
         saved.setdefault("endings",[])
         if ending["id"] not in saved["endings"]:
             saved["endings"].append(ending["id"])
@@ -746,7 +764,7 @@ async def choose(db,char,raw,edge,region,action,items):
         # Store the prose that was actually shown, not a later projection of
         # reset flags or the generic ending for a different route. Old saves
         # keep their historical text; no invented flags or replay needed.
-        if prose239:
+        if prose239 or reward_note:
             final_parts=[choice["result_text"],*effect_notes,ending["description"],*end_notes,reward_note]
             final_text=" ".join(part for part in final_parts if part)
             saved["decisions"][-1]["result"]=final_text
@@ -761,7 +779,7 @@ async def choose(db,char,raw,edge,region,action,items):
         saved.pop("flags",None)
         edge.pop(SCENE,None)
         prose += [ending["description"],*end_notes,reward_note]
-        expedition.record(char,story["title"],{"narrative":saved["endingProse239"][ending["id"]] if prose239 else (
+        expedition.record(char,story["title"],{"narrative":saved["endingProse239"][ending["id"]] if (prose239 or reward_note) else (
             " ".join([ending["chronicle_text"],*end_notes]) if authored else ending["chronicle_text"])})
     elif char.hp<=0:
         edge["defeatContext153"]={"kind":"story","cause":scene["title"],"event":story["id"]+":"+scene["id"]}

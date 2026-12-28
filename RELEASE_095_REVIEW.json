@@ -1,0 +1,1076 @@
+{
+  "approved_for_public": true,
+  "base_sha": "b10dc1c128bcfffab1107320ba72954973273301",
+  "base_tree": "1ba07754bf457f3cbdc10e7a232671023fa84794",
+  "derivative_count": 32,
+  "derivative_paths": [
+    "frontend/public/assets/items250-private/160_gate_knocker.webp",
+    "frontend/public/assets/items250-private/160_last_thaw.webp",
+    "frontend/public/assets/items250-private/160_quiet_step.webp",
+    "frontend/public/assets/items250-private/160_reed_coat.webp",
+    "frontend/public/assets/items250-private/160_second_voice.webp",
+    "frontend/public/assets/items250-private/160_third_rooster.webp",
+    "frontend/public/assets/items250-private/250_axe.webp",
+    "frontend/public/assets/items250-private/250_boots.webp",
+    "frontend/public/assets/items250-private/250_shield.webp",
+    "frontend/public/assets/items250-private/250_ward.webp",
+    "frontend/public/assets/relic-story257-private/253_amber_home.webp",
+    "frontend/public/assets/relic-story257-private/253_boots_causeway.webp",
+    "frontend/public/assets/relic-story257-private/253_cemetery_gate.webp",
+    "frontend/public/assets/relic-story257-private/253_dead_queue.webp",
+    "frontend/public/assets/relic-story257-private/253_domovoi_family.webp",
+    "frontend/public/assets/relic-story257-private/253_last_supper.webp",
+    "frontend/public/assets/relic-story257-private/253_letter_road.webp",
+    "frontend/public/assets/relic-story257-private/253_sleeping_postman.webp",
+    "frontend/public/assets/relic-story257-private/253_widow_yard.webp",
+    "frontend/public/assets/relic-story257-private/255_empty_hearth.webp",
+    "frontend/public/assets/relic-story257-private/255_last_guest.webp",
+    "frontend/public/assets/relic-story257-private/255_postman_return.webp",
+    "frontend/public/assets/ui257-private/repair_panel.webp",
+    "frontend/public/assets/ui257-private/reward_frame.webp",
+    "frontend/public/assets/ui257-private/scroll_thumb.webp",
+    "frontend/public/assets/ui257-private/scroll_track.webp",
+    "frontend/public/assets/ui257-private/slot_common.webp",
+    "frontend/public/assets/ui257-private/slot_cursed.webp",
+    "frontend/public/assets/ui257-private/slot_legendary.webp",
+    "frontend/public/assets/ui257-private/slot_rare.webp",
+    "frontend/public/assets/ui257-private/slot_selected.webp",
+    "frontend/public/assets/ui257-private/slot_uncommon.webp"
+  ],
+  "files": [
+    {
+      "bytes": 3122,
+      "mode": "100644",
+      "path": ".github/workflows/shron095-release.yml",
+      "sha256": "e85ad0a5ebd0bed51f436d8a88c5dbd7dc59e26e45e3713cdd72c9f815144386"
+    },
+    {
+      "bytes": 34569,
+      "mode": "100644",
+      "path": "CHANGELOG.md",
+      "sha256": "448f405ba42b4846f416b407f6e0d4502c7fafb83dd2b69f997beab41f59f043"
+    },
+    {
+      "bytes": 6098,
+      "mode": "100644",
+      "path": "Dockerfile",
+      "sha256": "f38605fc6d487f5112c7fff5d047960fbbb066c03ebd63db0e9a9c6dd851f07b"
+    },
+    {
+      "bytes": 43764,
+      "mode": "100644",
+      "path": "Dockerfile.dockerignore",
+      "sha256": "f66025583841b42e71d1e1a38d68565093002368fdc57bc6b0a343ac66155df7"
+    },
+    {
+      "bytes": 13998,
+      "mode": "100644",
+      "path": "backend/app/api/crafting.py",
+      "sha256": "053cec00beebc16a1a9653736122c4788e9c5dcd307ca41b3cfde910b25b6bf1"
+    },
+    {
+      "bytes": 38553,
+      "mode": "100644",
+      "path": "backend/app/api/fate_201.py",
+      "sha256": "0ae1bde0513cb87f81cb78bb65c133f85ceeb3c7e6dd202d2fc3b3d42585434f"
+    },
+    {
+      "bytes": 24011,
+      "mode": "100644",
+      "path": "backend/app/api/hunt_087.py",
+      "sha256": "065f8363690d5b6bf08f950d96df3ddc8dbb7b657130f0d1017d4bb735f1aa28"
+    },
+    {
+      "bytes": 23239,
+      "mode": "100644",
+      "path": "backend/app/api/hut.py",
+      "sha256": "4466663da6ae7bc1bf01a8d73182dd4cb59ac764fe5322c970d7260f0f0f3f40"
+    },
+    {
+      "bytes": 33807,
+      "mode": "100644",
+      "path": "backend/app/api/mire_063.py",
+      "sha256": "98d57b827664c47bc53f129679bdb3af63358248890322dc9ebed59582d85778"
+    },
+    {
+      "bytes": 4060,
+      "mode": "100644",
+      "path": "backend/app/api/orders_252.py",
+      "sha256": "8c437f17961bbc95f7eaf9b38091e662d5c9acbd092a957ab40984be070bc76b"
+    },
+    {
+      "bytes": 64366,
+      "mode": "100644",
+      "path": "backend/app/api/routers/shron_030_router.py",
+      "sha256": "869ffa810377d2500f3d4739911bf8d73a4a386dca8c8534e10482dbec799930"
+    },
+    {
+      "bytes": 4552,
+      "mode": "100644",
+      "path": "backend/app/api/sparks_153.py",
+      "sha256": "df149102792fc1d7d2353c1294ea22b64ee8dd1e3b407e495a7619edbdb04585"
+    },
+    {
+      "bytes": 9641,
+      "mode": "100644",
+      "path": "backend/app/core/config.py",
+      "sha256": "fe4baeb6f34dd5c92c9ed8e9bee375c373e2330ae05a849da1c03433265a43b8"
+    },
+    {
+      "bytes": 11238,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/appearance_120.py",
+      "sha256": "9f97f260fe5dcd76f928bd6def6bc35a09a0a88b214e64a3ec1479632ac730ac"
+    },
+    {
+      "bytes": 20512,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/coop_battle157.py",
+      "sha256": "156ce87b9f08909864e4e3ea5c0848690b99b7f6493f494daf5978bfde5eb169"
+    },
+    {
+      "bytes": 30292,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/duo157.py",
+      "sha256": "b78629845e20adcd5ff1897825492460576b385b3f10836c781c18c0bfa22aee"
+    },
+    {
+      "bytes": 16032,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/fate201_magic.py",
+      "sha256": "0d2dfc4d96e160aa283db214df9bb459415193b1e89f489a6d945b59d6049a11"
+    },
+    {
+      "bytes": 7339,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/fate202_duo_magic.py",
+      "sha256": "bf4bbdd790d743795cf7c2d76e3bf48d3b5cd43dc888ecb109ae9095659a0045"
+    },
+    {
+      "bytes": 6166,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/fate202_mire_magic.py",
+      "sha256": "0a691f2054b267119888b94028bcdcbf669b74edc390a43981e8a56acab688a0"
+    },
+    {
+      "bytes": 1817,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/fate202_raid_magic.py",
+      "sha256": "43096ca535d6d1709d272780a093df18abea255c76c8b723848adc213c24b848"
+    },
+    {
+      "bytes": 19552,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/gear_062.py",
+      "sha256": "bd28c324c25795068795e40f550579f293b948665c41b415cf4e0b883beddcca"
+    },
+    {
+      "bytes": 34312,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/ridge_067.py",
+      "sha256": "3e83ffadb0e43a52450bf885359375459f64c6e73e3ffee540b8c48cdb3533e2"
+    },
+    {
+      "bytes": 40329,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/service.py",
+      "sha256": "e4c1c0dffde48fc932dca89ebf68f88e7332219bfb5027fa005395303e0f1d34"
+    },
+    {
+      "bytes": 22739,
+      "mode": "100644",
+      "path": "backend/app/domains/crafting/equipment160.py",
+      "sha256": "84d6463067b92f55b090555d3234935b6610a01844cdd9fa12a1479732d07b78"
+    },
+    {
+      "bytes": 8633,
+      "mode": "100644",
+      "path": "backend/app/domains/crafting/mastery.py",
+      "sha256": "c864d2ae66bc5ddca48baa844c7a6e1a1ef7087149da089310039fdedc092ae0"
+    },
+    {
+      "bytes": 41237,
+      "mode": "100644",
+      "path": "backend/app/domains/crafting/service.py",
+      "sha256": "441ab8cba37531f6ed88aec9560f51626b95196f4762fbc0403637fb4ef5b23a"
+    },
+    {
+      "bytes": 19155,
+      "mode": "100644",
+      "path": "backend/app/domains/crafting/workshop125.py",
+      "sha256": "ff87cce78153bbef92e1f9165cef5713c4442c455710709aa4c145386c7d330a"
+    },
+    {
+      "bytes": 9821,
+      "mode": "100644",
+      "path": "backend/app/domains/expedition/tunnel.py",
+      "sha256": "c1abe770ce1f9ceb51fe403b547d20d6a928f99f4ef372ee4a5bb1b402cfe34c"
+    },
+    {
+      "bytes": 11146,
+      "mode": "100644",
+      "path": "backend/app/domains/hut/orders252.py",
+      "sha256": "38f13a76463e05de5e828f85b4465d3906113f4e2dec7a9210ed0b35919214ca"
+    },
+    {
+      "bytes": 48143,
+      "mode": "100644",
+      "path": "backend/app/domains/hut/service.py",
+      "sha256": "454e916c938f8659529354f56e81287e5f90b1fce08384205ca47241dd5cab62"
+    },
+    {
+      "bytes": 17074,
+      "mode": "100644",
+      "path": "backend/app/domains/hut/siege226.py",
+      "sha256": "3141cfee3d718af437d4b5c33faf5225d097159d307e0da3ba958cdf7d1b47a7"
+    },
+    {
+      "bytes": 49268,
+      "mode": "100644",
+      "path": "backend/app/domains/world/adventure164.py",
+      "sha256": "c66427fb4d0d6d238a328e7f4615998e0e1657174d02c63bd323a92546c07b8c"
+    },
+    {
+      "bytes": 13684,
+      "mode": "100644",
+      "path": "backend/app/domains/world/adventure_art165.py",
+      "sha256": "c395eb274bcdeddab70560c07ed1efe344b2a13cfd190e37e30d745b51a0f5ff"
+    },
+    {
+      "bytes": 21270,
+      "mode": "100644",
+      "path": "backend/app/domains/world/content232.py",
+      "sha256": "9cd62cb5a0604447473ce7524131ee5808687eadd511d32cb8dd6720fbc29c10"
+    },
+    {
+      "bytes": 19785,
+      "mode": "100644",
+      "path": "backend/app/domains/world/coop156.py",
+      "sha256": "d918bb2d4a71a72478e20ade9fc36a9a06a4a489285ddca69e2d00ff7347e27e"
+    },
+    {
+      "bytes": 7974,
+      "mode": "100644",
+      "path": "backend/app/domains/world/curse202.py",
+      "sha256": "65439b71f5d9ffcd6ad88ed5bd21a06885d9fd79f7c82c75e90293ef8c7b24c4"
+    },
+    {
+      "bytes": 52547,
+      "mode": "100644",
+      "path": "backend/app/domains/world/expedition.py",
+      "sha256": "4602216821827c21985c45d794d3b734f640ef04a01bf48a89686369b9ae6917"
+    },
+    {
+      "bytes": 44737,
+      "mode": "100644",
+      "path": "backend/app/domains/world/fate200.py",
+      "sha256": "4e69aab93cda00b844ce94f37fb9cec441f233c6bf1545f06010ddcbb632414b"
+    },
+    {
+      "bytes": 39913,
+      "mode": "100644",
+      "path": "backend/app/domains/world/fate201.py",
+      "sha256": "2cb74b721b658196d4817d50fef98a813789151a1e83f9bd444ff1b7df566c3c"
+    },
+    {
+      "bytes": 9015,
+      "mode": "100644",
+      "path": "backend/app/domains/world/life153.py",
+      "sha256": "b881d46ae4c5c429ec69dd5f963e367cd484aafae92895c96994253a9e116866"
+    },
+    {
+      "bytes": 9649,
+      "mode": "100644",
+      "path": "backend/app/domains/world/map_presence154.py",
+      "sha256": "5ff641d35df816eba100637a1408382d0ff2ffb3cd21bf7a551eaddda3b0f83d"
+    },
+    {
+      "bytes": 13982,
+      "mode": "100644",
+      "path": "backend/app/domains/world/mire060.py",
+      "sha256": "faec34b1bdaccc02198c79f8cac8c89f5abda6262e58ef62666f3bde98cd5247"
+    },
+    {
+      "bytes": 18029,
+      "mode": "100644",
+      "path": "backend/app/domains/world/relic252.py",
+      "sha256": "bbb820ce7ecca1596cb7af4b6b86ba31c519662c47c8d744c483a84859a127c8"
+    },
+    {
+      "bytes": 2593,
+      "mode": "100644",
+      "path": "backend/app/domains/world/relic_art257.py",
+      "sha256": "daa1815a79de390b812f48d38d2234e5b02ae32eb12f5c1bb1be7ee7b634983c"
+    },
+    {
+      "bytes": 7860,
+      "mode": "100644",
+      "path": "backend/app/domains/world/state223.py",
+      "sha256": "adaf6004d2c1ef679f97ff165258b88a880e874967197838646885bdaeec0779"
+    },
+    {
+      "bytes": 13097,
+      "mode": "100644",
+      "path": "backend/app/domains/world/story_rewards252.py",
+      "sha256": "d8b1bb0a525da8821c8d9ef6b176907c12ec716aa4f2f0e75ddb85fbe8c1a7ec"
+    },
+    {
+      "bytes": 58491,
+      "mode": "100644",
+      "path": "backend/app/domains/world/survival.py",
+      "sha256": "1d8d5cd6bb665cfccb9baf2b0c33688708f47a60cc8bea138821d8214bd79bc9"
+    },
+    {
+      "bytes": 17495,
+      "mode": "100644",
+      "path": "backend/app/domains/world/tale_discovery215.py",
+      "sha256": "40d5467555b826ed3cc19fcf161502f4f1437eb408804587cfb3359173006d9f"
+    },
+    {
+      "bytes": 23946,
+      "mode": "100644",
+      "path": "backend/app/main.py",
+      "sha256": "5f932e70798bb1d098c0af6b2861e03f61849129fad54922f559187138ae8c2a"
+    },
+    {
+      "bytes": 743,
+      "mode": "100644",
+      "path": "backend/pyproject.toml",
+      "sha256": "1184f5e4a6c95d628479702eb2cea8c807e0b6f20d9e5826ef609108a7a84f76"
+    },
+    {
+      "bytes": 4563,
+      "mode": "100644",
+      "path": "backend/tests/test_art252_silhouette.py",
+      "sha256": "aa0402cabdae0f2ddd1f2be18cb7d7504a27823337b2e40fad40493e99b2543d"
+    },
+    {
+      "bytes": 9264,
+      "mode": "100644",
+      "path": "backend/tests/test_art254_browser.py",
+      "sha256": "488e2c8e1b91c4d193ad106fe13d1f6f1ac920d908269ba619483482fc2df7a8"
+    },
+    {
+      "bytes": 4176,
+      "mode": "100644",
+      "path": "backend/tests/test_bed_rest_065.py",
+      "sha256": "ad93f896661de85f537646b7e54163a01f389219b259218023c39be2d96f149c"
+    },
+    {
+      "bytes": 1796,
+      "mode": "100644",
+      "path": "backend/tests/test_economy249.py",
+      "sha256": "7f776dd0b015d390a461fe6bc177b63361add39bbee56851b3015b3e71048689"
+    },
+    {
+      "bytes": 8080,
+      "mode": "100644",
+      "path": "backend/tests/test_economy254.py",
+      "sha256": "d1a69716335e85c7e1b3b8049e9ad57662a2e9f9fbdaf7742531ecc4b7925d3d"
+    },
+    {
+      "bytes": 1799,
+      "mode": "100644",
+      "path": "backend/tests/test_economy254_tales.py",
+      "sha256": "7e32051fe4ff0a3c90a0f928e1c4fb15ffe610c64b56b6f62f4f1b43ce0cabdd"
+    },
+    {
+      "bytes": 17440,
+      "mode": "100644",
+      "path": "backend/tests/test_equipment160.py",
+      "sha256": "94c8b1ebd065082341c0bf22bc1e8a43ee98c94c6731597abc6b787e3415eac9"
+    },
+    {
+      "bytes": 20228,
+      "mode": "100644",
+      "path": "backend/tests/test_heat_wood226.py",
+      "sha256": "6869ac73ab2a9b4a5006b1d11c7a4c3d596f36912145494ee0038ac5c83f6378"
+    },
+    {
+      "bytes": 4093,
+      "mode": "100644",
+      "path": "backend/tests/test_interactions252.py",
+      "sha256": "221b790dd1add9e887852c7cdf8c694b46c46e68052f4b6accfa4c8bbaadc6e6"
+    },
+    {
+      "bytes": 4141,
+      "mode": "100644",
+      "path": "backend/tests/test_map_presence154.py",
+      "sha256": "8b42780a03f89fd41159b8257ae6f448039773b42e2f939fdede8f731d594921"
+    },
+    {
+      "bytes": 10060,
+      "mode": "100644",
+      "path": "backend/tests/test_orders252.py",
+      "sha256": "35d9b2827bedbfc546c252c1fa7cf10c19f710d312078e7c4906271826b92ad6"
+    },
+    {
+      "bytes": 3414,
+      "mode": "100644",
+      "path": "backend/tests/test_orders252_browser.py",
+      "sha256": "dcf5d582a1e4e30779a28c07c83fb444f6c9b98826908975b81341f1b4d9344a"
+    },
+    {
+      "bytes": 20961,
+      "mode": "100644",
+      "path": "backend/tests/test_play254.py",
+      "sha256": "0588bb74c05e3edebe49ef2e440791747c92befd87bea13b9d38c439cd9f6f73"
+    },
+    {
+      "bytes": 15922,
+      "mode": "100644",
+      "path": "backend/tests/test_rare250a.py",
+      "sha256": "38dda88ae3d2c22add0466fab3fb61b3c3ea14cfa8ec8d7c3eee8c0899a799e8"
+    },
+    {
+      "bytes": 17904,
+      "mode": "100644",
+      "path": "backend/tests/test_relic252.py",
+      "sha256": "1f74ba6dcb1f3f30715e42786cfdffc8af073345201748d524dc1dc47ff00a09"
+    },
+    {
+      "bytes": 4045,
+      "mode": "100644",
+      "path": "backend/tests/test_relic252_browser.py",
+      "sha256": "ac4e058ac02dcd8103e6eba2d9752c04d6def15656c63e8ddaf72c913e54509c"
+    },
+    {
+      "bytes": 10533,
+      "mode": "100644",
+      "path": "backend/tests/test_relic254_combat.py",
+      "sha256": "80c3bf4d0c924f164a3c5eb682b00e0277f54c6e5a06d1c3af2b91b15ca70eaa"
+    },
+    {
+      "bytes": 3151,
+      "mode": "100644",
+      "path": "backend/tests/test_relic_art257.py",
+      "sha256": "eb9ca89e28ad20f31112b30d23ee7f3d0262d6ee1d9e218db2a8458111b55a43"
+    },
+    {
+      "bytes": 12859,
+      "mode": "100644",
+      "path": "backend/tests/test_relic_art257_browser.py",
+      "sha256": "5b5d0f6770237edc0d8a80b9c2d4fda3d630e3436c4a3443ddcf3a6657e1505c"
+    },
+    {
+      "bytes": 13106,
+      "mode": "100644",
+      "path": "backend/tests/test_short254.py",
+      "sha256": "676a5090d69889cb75ce29869c55cdf014825e6516d5446ee8bb848d4a2dd7b5"
+    },
+    {
+      "bytes": 3299,
+      "mode": "100644",
+      "path": "backend/tests/test_short254_browser.py",
+      "sha256": "f8a408669ad1dc8c1a7de62816996381cef5e2bfc93b86acd5e7e2a8cba12863"
+    },
+    {
+      "bytes": 9378,
+      "mode": "100644",
+      "path": "backend/tests/test_sleep252.py",
+      "sha256": "941913a20945cdc7c72938c93af4277c0a51b4d4faa88c42ce557d89a1ec82ca"
+    },
+    {
+      "bytes": 11592,
+      "mode": "100644",
+      "path": "backend/tests/test_sleep252_browser.py",
+      "sha256": "1f555e18534eb9797b4ca6c356d25e2bda87cc1a8d15b0dd1d92c12075b7d58a"
+    },
+    {
+      "bytes": 11143,
+      "mode": "100644",
+      "path": "backend/tests/test_state223.py",
+      "sha256": "05fda28bf468ea76d2a7d1cd3076eeaae82f76f18164cd773cf513b5dafa28a0"
+    },
+    {
+      "bytes": 10255,
+      "mode": "100644",
+      "path": "backend/tests/test_story_rewards252.py",
+      "sha256": "72b506d9c746ce1a45fbed1ade5254526c474ab114dd9762e2a030bb546830fa"
+    },
+    {
+      "bytes": 7318,
+      "mode": "100644",
+      "path": "backend/tests/test_strike249.py",
+      "sha256": "9e44fdc2c634a49408b7343e25dffb6c12b2d35d2f60ec262eeabacab9fca640"
+    },
+    {
+      "bytes": 3717,
+      "mode": "100644",
+      "path": "backend/tests/test_strike249_browser.py",
+      "sha256": "4b70c7e0eef70d9c8c203eb322aca68bb2b319f69e12e92b0e028de0c98d33f6"
+    },
+    {
+      "bytes": 6888,
+      "mode": "100644",
+      "path": "backend/tests/test_workshop249_browser.py",
+      "sha256": "5fdecc3eaeeb67acce464a88b9c00a59878e00f14c7e069abf40841870eb2042"
+    },
+    {
+      "bytes": 956,
+      "mode": "100644",
+      "path": "backend/tests/test_workshop249_quote.py",
+      "sha256": "46245114bbccc12665d55caf71f3123ef062b21b73de6cc88f563df6fb15e568"
+    },
+    {
+      "bytes": 2582,
+      "mode": "100644",
+      "path": "frontend/build/release254Guard.mjs",
+      "sha256": "facb792f36b9e3819a528a9eae14235ef4b4b55aac90d7ba031f01b0381a5000"
+    },
+    {
+      "bytes": 2289,
+      "mode": "100644",
+      "path": "frontend/build/release257Guard.mjs",
+      "sha256": "4a2c1994c0a0c98fede342a40871d6cfb76b3050a35792ccca5ab91e6533230a"
+    },
+    {
+      "bytes": 70964,
+      "mode": "100644",
+      "path": "frontend/package-lock.json",
+      "sha256": "aa3f862b1b6f728c4580803e4c3eaf4e5d8ee057bccf942cbece2b41356a6a53"
+    },
+    {
+      "bytes": 599,
+      "mode": "100644",
+      "path": "frontend/package.json",
+      "sha256": "8d78af43a42aee7865e9639dc3b4294732be9314be61e2950e349e7ffa04673f"
+    },
+    {
+      "bytes": 10840,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/160_gate_knocker.webp",
+      "sha256": "802343046602066c0637c8e8c4cc4f495fced2804d13a1f7e76afb6f9465e851"
+    },
+    {
+      "bytes": 12090,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/160_last_thaw.webp",
+      "sha256": "8138110317f5b36df81e14e15ae7aa1b19bff805d56313fe9d513cc0bcced8d8"
+    },
+    {
+      "bytes": 19142,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/160_quiet_step.webp",
+      "sha256": "5c61219ee65d8ce62148aa5f1d7c3c6187984f7f257479061e90060c31d7cc50"
+    },
+    {
+      "bytes": 20882,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/160_reed_coat.webp",
+      "sha256": "c39ad8561d3e8e69a8bcc0099e6bd6f511b66604b083c6ca81ccc49d47029b20"
+    },
+    {
+      "bytes": 40604,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/160_second_voice.webp",
+      "sha256": "a2d53ed52aa9e67169a0ff83e7475bd7d6f1ce197f666a25d75ced9b21758d99"
+    },
+    {
+      "bytes": 17400,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/160_third_rooster.webp",
+      "sha256": "03abe5685542a5bc8b83b20dd0876fdb6730a3da28c123626475852d7f4f74ae"
+    },
+    {
+      "bytes": 11028,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/250_axe.webp",
+      "sha256": "0b11fc8e1ad331d0f1101173d83d858f7e2076b1a6ce44e3549fd3260920c1d8"
+    },
+    {
+      "bytes": 15676,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/250_boots.webp",
+      "sha256": "e220624e6c1ba4b5f1a9ef18c6e9d093e84d6b6070ee17374eb227fd38ca51b0"
+    },
+    {
+      "bytes": 18424,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/250_shield.webp",
+      "sha256": "03d37a6889db01c7988e75c878b9101b3052a389f762126a762338efbc876c7b"
+    },
+    {
+      "bytes": 13500,
+      "mode": "100644",
+      "path": "frontend/public/assets/items250-private/250_ward.webp",
+      "sha256": "06e80dce9ac61edc8cd5867002092aab46400f9bcb00987db9e80447e67aa7cf"
+    },
+    {
+      "bytes": 119206,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_amber_home.webp",
+      "sha256": "98ee471894e2516d27302a0c68565088882624f5e6cb082ae5ce6a66ca7c2a76"
+    },
+    {
+      "bytes": 94776,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_boots_causeway.webp",
+      "sha256": "31984d9238f3ccc9153e9035e45f4315d7959967a93d607412d571afe6691b22"
+    },
+    {
+      "bytes": 109002,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_cemetery_gate.webp",
+      "sha256": "26a08f9906db72607169246bcd400344d368df81c4e8c1fdeb0bc78dc0ceeffd"
+    },
+    {
+      "bytes": 102838,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_dead_queue.webp",
+      "sha256": "cb3b27299154db573c6eb007bf89751ab4371e160a4e41bf6cda07ff2a00db2f"
+    },
+    {
+      "bytes": 100732,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_domovoi_family.webp",
+      "sha256": "5b1a7d9924ce68fea87bb2ddf8cd21a390495901ad36e4fa4b976f8e4280c2dc"
+    },
+    {
+      "bytes": 106260,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_last_supper.webp",
+      "sha256": "de7e52ea54d02aa1eda1c2d2c024121940901588bd6e4541200805e5103f46a5"
+    },
+    {
+      "bytes": 113178,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_letter_road.webp",
+      "sha256": "9e7a69257e7e48166da99f6aee7e5a628b0db571bd1a69755a329fb6c09cb64d"
+    },
+    {
+      "bytes": 77208,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_sleeping_postman.webp",
+      "sha256": "0eb8bf7d40b06566b0be482892525b55dfe9fb1ad25c6eb29b68e92580d54c01"
+    },
+    {
+      "bytes": 117014,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/253_widow_yard.webp",
+      "sha256": "5f9e6ee8aa1bb8ece32d479edfcd909b6acf8ab670c31483603080e0ec977b27"
+    },
+    {
+      "bytes": 88442,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/255_empty_hearth.webp",
+      "sha256": "fcfaa8f219b77521f143066926c83be8b0984b1bed50b709782567e871b10332"
+    },
+    {
+      "bytes": 63998,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/255_last_guest.webp",
+      "sha256": "719bcdd59552e40ff8cded911ba6de6f95cd2cc9c1165616e567f715579f7a29"
+    },
+    {
+      "bytes": 133364,
+      "mode": "100644",
+      "path": "frontend/public/assets/relic-story257-private/255_postman_return.webp",
+      "sha256": "7c403b232d7a62065a78b32f3749561d347b30cc48989885e0d408b57e24e5f0"
+    },
+    {
+      "bytes": 29532,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/repair_panel.webp",
+      "sha256": "beba500b7681c020172aeb71d4b0fe859b8d3ef7db8353dc2869d634b04eba62"
+    },
+    {
+      "bytes": 64006,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/reward_frame.webp",
+      "sha256": "4117b2bf2cb107aca7e824f8d98bd0061489d4718cfa505e0ecd2b7b18881f9b"
+    },
+    {
+      "bytes": 9414,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/scroll_thumb.webp",
+      "sha256": "814aab9c03ba877c0f8dfc3e8d878dd932406a467ca920532e3538e1dc971327"
+    },
+    {
+      "bytes": 16036,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/scroll_track.webp",
+      "sha256": "c17dae3e4c411219348092c488614143535b990392861f1bc8b7b27a973e7731"
+    },
+    {
+      "bytes": 22800,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/slot_common.webp",
+      "sha256": "b1e9338af266b017c22dc45c0a1199f597bcadfead3c5842eaa61be2934f8562"
+    },
+    {
+      "bytes": 35418,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/slot_cursed.webp",
+      "sha256": "9d01f59e9e8151cffa0078e4398a1f571c03d6b2cd5c3cc48391bee11fcd3bb0"
+    },
+    {
+      "bytes": 27516,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/slot_legendary.webp",
+      "sha256": "0cdac8d0eee782c1a9ea46494b99b525103cee57b8163469cf751018f7c52fb6"
+    },
+    {
+      "bytes": 29194,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/slot_rare.webp",
+      "sha256": "f8a57d4f4c79b4412b6c12ba925fa6a1292e950b8a7bf1a310e1d12807e5f396"
+    },
+    {
+      "bytes": 44428,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/slot_selected.webp",
+      "sha256": "3c503943513037b284e610158a347a94dd2ed2b85765240cb0b0661b422d12a1"
+    },
+    {
+      "bytes": 29622,
+      "mode": "100644",
+      "path": "frontend/public/assets/ui257-private/slot_uncommon.webp",
+      "sha256": "f026ec16041579e515cd0b07da9529da6dc22c0c8261a5ba5e3b6af42c80760f"
+    },
+    {
+      "bytes": 6545,
+      "mode": "100644",
+      "path": "frontend/src/App.tsx",
+      "sha256": "99eea88cd27d9bc497aa18b81cf41b0a313bfd192db93f93f56997518d020bfa"
+    },
+    {
+      "bytes": 22279,
+      "mode": "100644",
+      "path": "frontend/src/fate201/Character201.tsx",
+      "sha256": "1b3ed764cf6b100fa5c2ec1416c0f83910c25e63d22b5e99ca5ec54353d0a3ae"
+    },
+    {
+      "bytes": 19507,
+      "mode": "100644",
+      "path": "frontend/src/fate201/Tale201.tsx",
+      "sha256": "9041d3d872098cbe83b081679a8ddd34162fe0f87c2e6a9cc58022c710096ea7"
+    },
+    {
+      "bytes": 40184,
+      "mode": "100644",
+      "path": "frontend/src/game/LivingWorldStage.tsx",
+      "sha256": "beea8b84378b662bedd15638a170e19340b3848f1a8cae00d4555ac328fc8559"
+    },
+    {
+      "bytes": 20324,
+      "mode": "100644",
+      "path": "frontend/src/hunt087/Hunt.tsx",
+      "sha256": "e8eb8f2ca77ec0bcd6228e8eb75a9b909b7f44aa29162c3a2826cc49508e8aa2"
+    },
+    {
+      "bytes": 2145,
+      "mode": "100644",
+      "path": "frontend/src/main.tsx",
+      "sha256": "a13be4f9073551d14e6a7018b8c0684338ba74aaccb3ef2d042c3284a9bc49c8"
+    },
+    {
+      "bytes": 32471,
+      "mode": "100644",
+      "path": "frontend/src/store/useGameStore.ts",
+      "sha256": "d18c285c862ed87efd7ad0ea85b8d88b5a33a6bd4eb71b9bbdbd75bba63c54db"
+    },
+    {
+      "bytes": 21187,
+      "mode": "100644",
+      "path": "frontend/src/styles/hearth.css",
+      "sha256": "a100cc5e53ac470d5e82090bc4fbb516ed14b335f2aac564875bae61756cdfbe"
+    },
+    {
+      "bytes": 2597,
+      "mode": "100644",
+      "path": "frontend/src/styles/repair254-ui.css",
+      "sha256": "3f6b30fd2983ce502aa54fa1fa2c80f16bb64c40a504948020bf10ed0129fec9"
+    },
+    {
+      "bytes": 8619,
+      "mode": "100644",
+      "path": "frontend/src/styles/ui257.css",
+      "sha256": "491bb043652e4788c645bf1c3f68798a83c9343da5f3581e32d3784b4b65e614"
+    },
+    {
+      "bytes": 15302,
+      "mode": "100644",
+      "path": "frontend/src/styles/workshop220.css",
+      "sha256": "313916883dc129c62cddc1f9799e00bbe32f7a7117baea5b737e3b1af1007f4c"
+    },
+    {
+      "bytes": 11550,
+      "mode": "100644",
+      "path": "frontend/src/types/game.ts",
+      "sha256": "787807d76b67cc2afe5d442b6cabb8e401588b8c570261ece1bf6254c810abb4"
+    },
+    {
+      "bytes": 9955,
+      "mode": "100644",
+      "path": "frontend/src/ui/AdventureArt165.tsx",
+      "sha256": "4fb2dc410fd71728608a17b3282faaba5fae3dc6d636ab434a0fe01514fbf2d3"
+    },
+    {
+      "bytes": 14473,
+      "mode": "100644",
+      "path": "frontend/src/ui/Artwork.tsx",
+      "sha256": "e1c2883ba27235d7c83c74b44c709d6f69f6b1027006da4c300ecf09f995467e"
+    },
+    {
+      "bytes": 23744,
+      "mode": "100644",
+      "path": "frontend/src/ui/BagModal148.tsx",
+      "sha256": "288557fcba70a90a119e9f5b91261f151e281e4bf6aca5600c97d7c903b51243"
+    },
+    {
+      "bytes": 5756,
+      "mode": "100644",
+      "path": "frontend/src/ui/BedRestModal.tsx",
+      "sha256": "57ed8a17fe42b15a3c23feb7bdf423f5174b0c190980822c5a08bdf0cd391ded"
+    },
+    {
+      "bytes": 27143,
+      "mode": "100644",
+      "path": "frontend/src/ui/Community.tsx",
+      "sha256": "0cb1f947cef98ad353588d11a0692a71f51d561b7d467707ddcf4906953982c6"
+    },
+    {
+      "bytes": 5781,
+      "mode": "100644",
+      "path": "frontend/src/ui/CommunityOrders252.tsx",
+      "sha256": "2dfe68aabd61e5f2c10566612e9516a4a5fe394bcfec499b20493acad6c559bd"
+    },
+    {
+      "bytes": 9558,
+      "mode": "100644",
+      "path": "frontend/src/ui/DecisionResult163.tsx",
+      "sha256": "07620bbf445d124c3968eea4941921cb5ca2e44e8fb9441a638a089687775ffd"
+    },
+    {
+      "bytes": 6823,
+      "mode": "100644",
+      "path": "frontend/src/ui/FloorStation174.tsx",
+      "sha256": "5ddc74b839705ad3a9438851196d634112abdfbc3a5d7aff790be223736bedef"
+    },
+    {
+      "bytes": 27268,
+      "mode": "100644",
+      "path": "frontend/src/ui/Journey094.tsx",
+      "sha256": "b2246fe549b59e79255595ee940b2a030b691984b601643a4735ed9cb928b183"
+    },
+    {
+      "bytes": 3085,
+      "mode": "100644",
+      "path": "frontend/src/ui/JourneyReading153.tsx",
+      "sha256": "69a97a0aec332b7c27aea10d739242cc9cca556486f943f14d643ad5f088bb7c"
+    },
+    {
+      "bytes": 132095,
+      "mode": "100644",
+      "path": "frontend/src/ui/MobileShell030.tsx",
+      "sha256": "22a9524741b3eb3ba76a00d678226edf411b240c70cf99fd1722b39727358952"
+    },
+    {
+      "bytes": 1330,
+      "mode": "100644",
+      "path": "frontend/src/ui/RarityArt160.tsx",
+      "sha256": "cce8b7690bf7f8be29932d98fdd0be8f8ca5a54c80768d5642a5dc64df7e0c0e"
+    },
+    {
+      "bytes": 27375,
+      "mode": "100644",
+      "path": "frontend/src/ui/WorkbenchModal.tsx",
+      "sha256": "3bd4758b8bf592ed8931018cce28c8416d4b860107d0914e123d148159927926"
+    },
+    {
+      "bytes": 32078,
+      "mode": "100644",
+      "path": "frontend/src/ui/Workshop160.tsx",
+      "sha256": "b2295a9ae9dfd5c41df0930faef5c6d198596947c04f7db51b40d2534ce0ed74"
+    },
+    {
+      "bytes": 17655,
+      "mode": "100644",
+      "path": "frontend/src/ui/adventure165.css",
+      "sha256": "701e3b2d6b43ae9b27b64dfe00cf68c61e18bbda0d49f3c104df43a5b0d00a1e"
+    },
+    {
+      "bytes": 8486,
+      "mode": "100644",
+      "path": "frontend/src/ui/bag100.css",
+      "sha256": "813277df37ccc3b8e3a08e5b7f092156bfa0c9e398a66195cc2d51627b01d9d2"
+    },
+    {
+      "bytes": 1138,
+      "mode": "100644",
+      "path": "frontend/src/ui/communityOrders252.css",
+      "sha256": "18e542f0198df3eaec32ebeb36a9cbe29c67aa998d55e9fcef8739895de69593"
+    },
+    {
+      "bytes": 7968,
+      "mode": "100644",
+      "path": "frontend/src/ui/itemArt234s.ts",
+      "sha256": "75dc3e773b8805cc19fb9c291bd87d4738c62eb5e491dd8e337062be5a168bad"
+    },
+    {
+      "bytes": 1095,
+      "mode": "100644",
+      "path": "frontend/src/ui/itemArt250.ts",
+      "sha256": "c48805b96ad695bed0b5db2fc43fde8e42b1a7675ed46f17746ea78af0aa0f22"
+    },
+    {
+      "bytes": 3085,
+      "mode": "100644",
+      "path": "frontend/src/ui/storyReading220.css",
+      "sha256": "c1210dd27eaf41bdb5f5a2ea442b3beb91e679473dbb2c9c269fc4c91a73abae"
+    },
+    {
+      "bytes": 7148,
+      "mode": "100644",
+      "path": "frontend/src/ui/wardrobe179e.ts",
+      "sha256": "8a2713388905de95fd53ff12c6eb8c63beba43e28aef287879a64e57128fd687"
+    },
+    {
+      "bytes": 1700,
+      "mode": "100644",
+      "path": "frontend/src/workshop160/repair249.ts",
+      "sha256": "d1cbc2414919be3f5cd30df69bcb8917d7f0e8ae5468ec4332204e05aec25d88"
+    },
+    {
+      "bytes": 16665,
+      "mode": "100644",
+      "path": "game_data/equipment160.json",
+      "sha256": "23fa0d9c28f0459afe0657b97fdcc52e9e9b55c240074ecf040a8b9e56157e95"
+    },
+    {
+      "bytes": 11537,
+      "mode": "100644",
+      "path": "game_data/relics_250b.json",
+      "sha256": "055da5a85db754e3844fd82bee451e06a14787a5930d9dd0250ba64a24e7c675"
+    },
+    {
+      "bytes": 10365,
+      "mode": "100644",
+      "path": "game_data/workshop_125.json",
+      "sha256": "e88580a4210c73d85e8152c126a340eadaea01b887ea9c53d12ca42687fe44d6"
+    },
+    {
+      "bytes": 3348,
+      "mode": "100644",
+      "path": "qa/art252/wardrobe.test.mjs",
+      "sha256": "a7c7c461127a475b300c14752ffc13069800f23f319ea3af6456102f94c9fb99"
+    },
+    {
+      "bytes": 2646,
+      "mode": "100644",
+      "path": "qa/art254/contract.test.mjs",
+      "sha256": "e7af284a5cd6e8b95e26d0e5925933c0e86b0b77df4214e953438ae7a32de5b9"
+    },
+    {
+      "bytes": 3204,
+      "mode": "100644",
+      "path": "qa/art254/manifest.json",
+      "sha256": "0b6e76c7b2625359af657754d9643fcd08a134fb4cacc1c61f9bcb9939acddf6"
+    },
+    {
+      "bytes": 74829,
+      "mode": "100644",
+      "path": "qa/craft.mjs",
+      "sha256": "e7d166f28105d6770b07132e3943e72f26ae5bf919e0bead233e2786716801d3"
+    },
+    {
+      "bytes": 12619,
+      "mode": "100644",
+      "path": "qa/economy167.browser.mjs",
+      "sha256": "72ba223902011d1feff08f0fe766de81b501965082683c145ea9512f39fc7f26"
+    },
+    {
+      "bytes": 2025,
+      "mode": "100644",
+      "path": "qa/hero189_projection.mjs",
+      "sha256": "1c4366ccd45efca33d602f4b165d6e889faeee5f56d251c3c312678e1ab4d106"
+    },
+    {
+      "bytes": 4312,
+      "mode": "100644",
+      "path": "qa/icons234s/art.test.mjs",
+      "sha256": "2301a33e29b848cdac84ac263fd9c5eb4a0b308846a396df6a9a52622a50e27f"
+    },
+    {
+      "bytes": 5027,
+      "mode": "100644",
+      "path": "qa/journey153.browser.mjs",
+      "sha256": "e9248c8072265e217092831a71597d9e45ae9ed3fa04c9f145fc8a122ed58e6e"
+    },
+    {
+      "bytes": 7062,
+      "mode": "100644",
+      "path": "qa/outcome163.browser.mjs",
+      "sha256": "ad68bdb343b1d863e460be639a681d848741d4ca353831b12f7dea84519989e7"
+    },
+    {
+      "bytes": 305,
+      "mode": "100755",
+      "path": "qa/release254/build_frontend.sh",
+      "sha256": "82e22aef3c5dbbc0c5f15d89e3bd6950353a6b24c58ec5e11738c497985bb391"
+    },
+    {
+      "bytes": 1908,
+      "mode": "100644",
+      "path": "qa/release254/http_assets.py",
+      "sha256": "4931009dc38996316ba46d06be4d991102eeae3d9e8826b9d80348786634b6e6"
+    },
+    {
+      "bytes": 1364,
+      "mode": "100644",
+      "path": "qa/release254/verify_review.py",
+      "sha256": "d7cbae208edde5c19d9aa25c243ee76ac6bb2a336007e67a2306f724df0479f7"
+    },
+    {
+      "bytes": 358,
+      "mode": "100755",
+      "path": "qa/release257/build_frontend.sh",
+      "sha256": "74790717f53dfdaefb8332b54d82f55ee98642f610e7ce575d8a234efe4ef066"
+    },
+    {
+      "bytes": 5423,
+      "mode": "100644",
+      "path": "qa/release257/container_smoke.py",
+      "sha256": "84e788008eeee95e85060485e155b2cac839014ff9bb28abf496df3b4919d6aa"
+    },
+    {
+      "bytes": 2142,
+      "mode": "100644",
+      "path": "qa/release257/http_assets.py",
+      "sha256": "e90d8f8a9bd9464c2992f00b497d3c691f89097ed756fb47e1a5c9d0509ca6e8"
+    },
+    {
+      "bytes": 961,
+      "mode": "100644",
+      "path": "qa/release257/release-flags.json",
+      "sha256": "e7c44781befe69ccf222ea4249cff94370931d9f31ebf7c229408f6259fd9cc2"
+    },
+    {
+      "bytes": 1493,
+      "mode": "100644",
+      "path": "qa/release257/verify_review.py",
+      "sha256": "0b300cefb1497f10079a1845e16b97368d4cd4b040f7743aba27d652fe586328"
+    },
+    {
+      "bytes": 3532,
+      "mode": "100644",
+      "path": "qa/story257/manifest.json",
+      "sha256": "6d5003d56f3e9fefd3a9c76d2cbd2321e55d3584da63e33a3e95e3109b63204c"
+    },
+    {
+      "bytes": 2141,
+      "mode": "100644",
+      "path": "qa/ui257/manifest.json",
+      "sha256": "3d8033ad0220a94936a8a37c6c14cbe944913de070eb91a6043135e226029bc9"
+    },
+    {
+      "bytes": 2350,
+      "mode": "100644",
+      "path": "qa/workshop249.test.mjs",
+      "sha256": "5be58da4df040ffb6d736ae628a3f3f4a7918a5416e80a0cebc034a1e90410d4"
+    }
+  ],
+  "scope": "SHR-258 owner-approved clean release source and exact derivative inventory",
+  "version": "0.9.5"
+}

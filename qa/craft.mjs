@@ -637,11 +637,15 @@ try {
   assert.equal(await firstRoad.count(),0);
   await page.getByRole("button",{name:"Отступить",exact:true}).click();
   const retreatReceipt=page.locator("[data-decision-result163]");
-  await retreatReceipt.locator(".decision163-text").filter({hasText:/Ты оставил опасное место позади/}).waitFor();
-  await retreatReceipt.getByRole("button",{name:"Прочитать итог полностью"}).click();
-  const retreatChoice=page.getByRole("dialog",{name:"Полный итог решения"}).locator(".decision163-choice");
-  await retreatChoice.waitFor();assert.equal((await retreatChoice.textContent()).trim(),"Отступить");
-  await page.getByRole("button",{name:"Закрыть итог решения"}).click();
+  await retreatReceipt.locator(".story220-prose > p").filter({hasText:/Ты оставил опасное место позади/}).waitFor();
+  assert.equal(await retreatReceipt.getByRole("button",{name:"Прочитать итог полностью"}).count(),0);
+  const retreatDelta=retreatReceipt.locator(".decision163-effects button").first();
+  if(await retreatDelta.count()){
+    await retreatDelta.click();
+    const retreatChoice=page.getByRole("dialog",{name:"Изменения после решения"}).locator(".decision163-choice");
+    await retreatChoice.waitFor();assert.equal((await retreatChoice.textContent()).trim(),"Отступить");
+    await page.getByRole("button",{name:"Закрыть итог решения"}).click();
+  }
   await page.getByRole("button",{name:"Вернуться домой",exact:true}).click();
   await returnDialog.waitFor();
   await returnDialog.getByRole("button",{name:"Открыть рюкзак",exact:true}).click();

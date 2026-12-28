@@ -5,8 +5,8 @@ import "./storyReading220.css";
  * Scroll progress is a passive visual indicator, even on mobile engines
  * that hide native scrollbars. Only intentional opening of the existing
  * optional local lore note consumes its old cosmetic one-roll budget. */
-export function JourneyReading153({title,text,sign,result=false,onReadFlavor}:{
- title:string;text:string;sign?:string;result?:boolean;
+export function JourneyReading153({title,text,sign,result=false,expanded=false,onReadFlavor}:{
+ title:string;text:string;sign?:string;result?:boolean;expanded?:boolean;
  onReadFlavor?:()=>{label:string;text:string}|undefined;
 }){
  const frame=useRef<HTMLDivElement>(null), viewport=useRef<HTMLDivElement>(null);
@@ -34,8 +34,8 @@ export function JourneyReading153({title,text,sign,result=false,onReadFlavor}:{
    window.addEventListener("resize",measure);
    return()=>{observer?.disconnect();window.removeEventListener("resize",measure);};
  },[title,text,sign]);
- return <div ref={frame} className="story220-reader" data-story-scroll220={result?"result":"scene"} data-scrollable="false">
-   <div ref={viewport} className="story220-scroll" role="region" aria-label={result?"Текст итога":"Текст события: "+title} tabIndex={0} onScroll={measure}>
+ return <div ref={frame} className="story220-reader" data-story-scroll220={result?"result":"scene"} data-story-expanded251={expanded||undefined} data-scrollable="false">
+   <div ref={viewport} className="story220-scroll" role="region" aria-label={result?"Текст итога":"Текст события: "+title} tabIndex={expanded?undefined:0} onScroll={measure}>
     <div className="story220-prose" ref={prose}>
      <p>{text}</p>
      {sign&&<p className="story220-observation">{sign}</p>}

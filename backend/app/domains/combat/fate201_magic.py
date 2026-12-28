@@ -42,10 +42,11 @@ def pin_battle(battle, enabled):
     return battle
 
 
-def effective_wear(weapon, conditions, spec):
+def effective_wear(weapon, conditions, spec, *, char=None, items=None):
     # Same rounding and rust surcharge as the existing 200 wear function.
     reduction=max(0,min(60,int(f.stats(weapon).get("wear_reduction_pct",0))))
-    return max(1,math.ceil(spec["wear"]*(100-reduction)/100)) + int("rust_breath" in f.active_curses(conditions))
+    codes=f.calculation_codes(char,conditions,items) if char is not None and items is not None else f.active_curses(conditions)
+    return max(1,math.ceil(spec["wear"]*(100-reduction)/100)) + int("rust_breath" in codes)
 
 def native_price_after_wear(battle, weapon, wear, action):
     # The actual cast may cross a native condition bracket. Quote and check
@@ -70,7 +71,7 @@ def ready(char, conditions, items, battle):
     spec=f.INCANTATIONS[code];action=ACTIONS[spec["benefit"]]
     # authoritative current native stamina, hp and weapon condition (no phantom loadout)
     if not ridge._enabled(battle,action) or battle["hp"]<=spec["hp"]:return None
-    wear=effective_wear(weapon,conditions,spec)
+    wear=effective_wear(weapon,conditions,spec,char=char,items=items)
     if battle["weaponCondition"]<=wear or weapon.durability<=wear:return None
     if battle["stamina"] < spec["stamina"] + native_price_after_wear(battle,weapon,wear,action):return None
     # Protected/held items cannot serve as price, even with the same code.
@@ -92,7 +93,7 @@ def _restore(char,conditions,snapshot):
     for item,qty,dur,slot in rows:item.quantity,item.durability,item.equipped_slot=qty,dur,slot
 
 
-def cast_turn(char,conditions,items,battle,secret,*,expected_revision,normal_action=None,passive=False,bell_visual=None):
+def cast_turn(char,conditions,items,battle,secret,*,expected_revision,normal_action=None,passive=False,bell_visual=None,relic_evidence=None):
     """Execute one validated native action with the paid 200 effect, then return
     the authoritative native battle state. Caller commits native state, item rows,
     observed receipt and condition_state in ONE transaction; no commit here.
@@ -119,7 +120,7 @@ def cast_turn(char,conditions,items,battle,secret,*,expected_revision,normal_act
         pre["hp"]=char.hp;pre["stamina"]=char.stamina
         pre["weaponCondition"]=min(pre["weaponCondition"]-extra_wear,weapon.durability)
         pre["gearCondition"]["weapon"]=min(pre["gearCondition"]["weapon"],100*pre["weaponCondition"]//max(1,weapon.max_durability))
-        result=ridge.advance(pre,action,incantation_effect=spec["benefit"],bell_visual=bell_visual,curse_codes=f.active_curses(conditions))
+        result=ridge.advance(pre,action,incantation_effect=spec["benefit"],bell_visual=bell_visual,curse_codes=f.calculation_codes(char,conditions,items),relic_evidence=relic_evidence)
         # The native attack may wear the exact same weapon additionally.
         weapon.durability=min(weapon.durability,result["weaponCondition"])
         char.hp=max(0,result["hp"]);char.stamina=result["stamina"]
@@ -156,21 +157,26 @@ def cost_label(spec,wear):
        f"силы −{spec['stamina']}", f"износ −{wear}"])+")"
 
 
-def choice_rows(char,items,battle):
-    if not enabled_for(battle):return ridge.view(battle)["actions"]
-    from app.domains.world import fate201
+def choice_rows(char,items,battle,rows=None):
+    from app.domains.world import fate201, relic252
     conditions=fate201.condition_state(char)
+    local_ash="ash_thirst" in relic252.local_codes(char,relic252.combat_effect_items(char,items,battle,rows),global_codes=conditions["curses"])
+    if not enabled_for(battle) and not local_ash:return ridge.view(battle)["actions"]
     effective=deepcopy(battle)
     if "dead_grip" in f.active_curses(conditions):
         effective["weaponCondition"]=0
         if effective.get("gearCondition"):effective["gearCondition"]["weapon"]=0
     rows=ridge.view(effective)["actions"]
+    if local_ash:
+        for row in rows:
+            if row.get("cost",0)>0:row["cost"]+=1;row["enabled"]=row.get("enabled",True) and battle["stamina"]>=row["cost"]
+    if not enabled_for(battle):return rows
     code=ready(char,conditions,items,battle)
     if not code:return rows
     spec=f.INCANTATIONS[code];native=ACTIONS[spec["benefit"]]
     weapon=f.actual_weapon(char,conditions,items)
-    label=cost_label(spec,effective_wear(weapon,conditions,spec))
-    price=spec["stamina"] + native_price_after_wear(battle,weapon,effective_wear(weapon,conditions,spec),native)
+    label=cost_label(spec,effective_wear(weapon,conditions,spec,char=char,items=items))
+    price=spec["stamina"] + native_price_after_wear(battle,weapon,effective_wear(weapon,conditions,spec,char=char,items=items),native)
     # A battle action can state its current cost (not future story outcome).
     # Mark automatic paid passive response at its actual normal action.
     for row in rows:
@@ -182,21 +188,23 @@ def choice_rows(char,items,battle):
     return rows
 
 
-def native_turn(char, conditions, items, battle, secret, action, *, bell_visual=None, allow_passive=True,intent_override=None):
+def native_turn(char, conditions, items, battle, secret, action, *, bell_visual=None, allow_passive=True,intent_override=None,relic_evidence=None,rows=None):
     """Adapter mounted by the existing story-battle command while its feature
     is on and a native NEW battle was pinned. Returns native receipt/status, no
     second action queue. Physical weapon is still owned if cursed; do not break it.
     """
+    from app.domains.world import curse202, relic252
+    codes=set(f.active_curses(conditions)) | relic252.local_codes(char,relic252.combat_effect_items(char,items,battle,rows),global_codes=f.active_curses(conditions))
     if action=="incantation":
-        b=cast_turn(char,conditions,items,battle,secret,expected_revision=battle["revision"],bell_visual=bell_visual)
+        b=cast_turn(char,conditions,items,battle,secret,expected_revision=battle["revision"],bell_visual=bell_visual,relic_evidence=relic_evidence)
     elif allow_passive and passive_trigger(char,conditions,items,battle,action):
-        b=cast_turn(char,conditions,items,battle,secret,expected_revision=battle["revision"],normal_action=action,passive=True,bell_visual=bell_visual)
+        b=cast_turn(char,conditions,items,battle,secret,expected_revision=battle["revision"],normal_action=action,passive=True,bell_visual=bell_visual,relic_evidence=relic_evidence)
     else:
         effective=deepcopy(battle); suppressed="dead_grip" in f.active_curses(conditions)
         if suppressed:
             effective["weaponCondition"]=0
             if effective.get("gearCondition"):effective["gearCondition"]["weapon"]=0
-        b=ridge.advance(effective,action,bell_visual=bell_visual,curse_codes=f.active_curses(conditions),intent_override=intent_override)
+        b=ridge.advance(effective,action,bell_visual=bell_visual,curse_codes=codes,intent_override=intent_override,relic_ash="ash_thirst" in relic252.local_codes(char,relic252.combat_effect_items(char,items,battle,rows),global_codes=conditions["curses"]),relic_evidence=relic_evidence)
         if suppressed:
             # Only virtual weapon power was suppressed; native armor/wounds etc
             # are preserved. The actual physical weapon has not lost durability.
@@ -218,34 +226,43 @@ def native_turn(char, conditions, items, battle, secret, action, *, bell_visual=
     return b
 
 
-async def advance_locked(db,char,raw,items,battle,action,*,bell_visual=None,allow_passive=True,intent_override=None):
+async def advance_locked(db,char,raw,items,battle,action,*,bell_visual=None,allow_passive=True,intent_override=None,rows=None):
     """Common native transport adapter. Call only after existing character/item
     locks and outer revision validation. No separate commit or action queue.
     An enclosing route commits its own battle snapshot, receipts and items.
     """
     if intent_override is not None and (action!="guard" or allow_passive):
         raise ValueError("Недопустимое изменение хода")
-    from app.domains.world import fate201
+    from app.domains.world import fate201, relic252
     conditions=fate201.condition_state(char)
+    codes=set(conditions["curses"]) | relic252.local_codes(char,relic252.combat_effect_items(char,items,battle,rows),global_codes=conditions["curses"])
+    snapshot=relic252.combat_snapshot(char,items,battle,rows)
+    relic_evidence={}
     if not enabled_for(battle):
-        if not conditions["curses"]:return ridge.advance(battle,action,bell_visual=bell_visual,intent_override=intent_override)
+        if not codes:
+            result=ridge.advance(battle,action,bell_visual=bell_visual,intent_override=intent_override,relic_evidence=relic_evidence)
+            relic252.combat_finish(char,snapshot,battle,result,evidence=relic_evidence)
+            return result
         effective=deepcopy(battle)
         if "dead_grip" in conditions["curses"]:
             effective["weaponCondition"]=0
             if effective.get("gearCondition"):effective["gearCondition"]["weapon"]=0
-        result=ridge.advance(effective,action,bell_visual=bell_visual,curse_codes=conditions["curses"],intent_override=intent_override)
+        result=ridge.advance(effective,action,bell_visual=bell_visual,curse_codes=codes,intent_override=intent_override,relic_ash="ash_thirst" in relic252.local_codes(char,relic252.combat_effect_items(char,items,battle,rows),global_codes=conditions["curses"]),relic_evidence=relic_evidence)
         if "dead_grip" in conditions["curses"]:
             result["weaponCondition"]=battle.get("weaponCondition")
             if result.get("gearCondition"):result["gearCondition"]["weapon"]=battle["gearCondition"]["weapon"]
-        conditions["step"]+=1
-        fate201.save_condition_state(char,conditions)
-        raw[fate201.CONDITIONS]=deepcopy(char.narrative[fate201.CONDITIONS])
+        if conditions["curses"] or fate201.CONDITIONS in (char.narrative or {}):
+            conditions["step"]+=1
+            fate201.save_condition_state(char,conditions)
+            raw[fate201.CONDITIONS]=deepcopy(char.narrative[fate201.CONDITIONS])
+        relic252.combat_finish(char,snapshot,battle,result,evidence=relic_evidence)
         return result
     before_qty={str(row.id):row.quantity for row in items}
-    result=native_turn(char,conditions,items,battle,fate201.secret(),action,bell_visual=bell_visual,allow_passive=allow_passive,intent_override=intent_override)
+    result=native_turn(char,conditions,items,battle,fate201.secret(),action,bell_visual=bell_visual,allow_passive=allow_passive,intent_override=intent_override,relic_evidence=relic_evidence,rows=rows)
     fate201.save_condition_state(char,conditions)
     raw[fate201.CONDITIONS]=deepcopy(char.narrative[fate201.CONDITIONS])
     for row in items:
         if row.quantity==0 and before_qty.get(str(row.id),0)>0:
             await db.delete(row)
+    relic252.combat_finish(char,snapshot,battle,result,evidence=relic_evidence)
     return result

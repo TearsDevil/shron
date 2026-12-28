@@ -1,0 +1,57 @@
+name: Shron 0.9.5 review release
+on:
+  push:
+    branches: ['release/shr-dev-257']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact source and campaign invariants
+        run: |
+          python qa/release257/verify_review.py
+          git diff --exit-code b10dc1c128bcfffab1107320ba72954973273301 HEAD -- backend/alembic ops backend/app/core/campaign228.py backend/app/api/owner_reset211a.py backend/app/domains/auth/telegram.py
+      - name: Dependencies and exact private art build
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          bash qa/release257/build_frontend.sh
+          python qa/release257/http_assets.py
+      - name: PostgreSQL 17
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)'
+      - name: Native gameplay regressions
+        run: |
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55460 --memory --coop --chronicle --out "$RUNNER_TEMP/095-native.log" tests/test_sleep252.py tests/test_interactions252.py tests/test_orders252.py tests/test_economy254.py tests/test_relic252.py tests/test_relic254_combat.py tests/test_relic_art257.py || { tail -100 "$RUNNER_TEMP/095-native.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55461 --database shron_candidate203_recovery --memory --chronicle --out "$RUNNER_TEMP/095-stories.log" tests/test_story_rewards252.py tests/test_economy254_tales.py || { tail -100 "$RUNNER_TEMP/095-stories.log"; exit 1; }
+      - name: Docker build, real container smoke (synthetic only)
+        run: |
+          mkdir "$RUNNER_TEMP/shron257-context"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/shron257-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release257/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron095:ci "${opts[@]}" "$RUNNER_TEMP/shron257-context"
+          python qa/release257/container_smoke.py --image shron095:ci --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/shron095-smoke.json"

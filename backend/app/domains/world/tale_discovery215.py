@@ -68,7 +68,32 @@ MEMORIAL = _row("grave_memory", FUNERAL, "REG_045_ABANDONED_GRAVEYARD",
                  "Посыльный указывает на старую повозку и часовню. Дорогу к месту последней "
                  "встречи остаются в твоей памяти. У очага она будет записана под названием «Покойник по найму».",
                  "Старая часовня и пустая повозка: место памяти о погибшем Феликсе.")
-BY_ID = {s["id"]: s for s in (*ROWS, MEMORIAL)}
+# Repeat invitations are actual encounters, with a choice to walk on. No
+# future ending names, and no living Felix shown after his confirmed death.
+REPEAT_ROWS = (
+    _row("repeat_wolf",WOLF,"REG_045_BLACKWOODS","Прислушаться к путнику со старой дороги",
+         "Другой след","У просеки путник поправляет узел на посохе. Дым теперь тянется немного иначе. «С того тракта ещё можно услышать людские голоса. Не все туда ходят одной дорогой».",
+         "Расспросить о новой тропе","Ты отмечаешь новую тропу к знакомой просеке. После возвращения к очагу можно снова приготовиться к этому пути.",""),
+    _row("repeat_ferry",FERRY,"REG_045_ROTTEN_MIRE","Прислушаться у старых свай",
+         "Вода сменила ход","У старого причала шатается вбитая в землю вешка. Лодочник говорит: «Вода нынче другая. На том берегу кое-что осталось недосказанным».",
+         "Запомнить новый подход","Ты запоминаешь, где теперь подходит лодка. У очага можно будет приготовиться к следующей переправе.",""),
+    _row("repeat_funeral",FUNERAL,"REG_045_ABANDONED_GRAVEYARD","Окликнуть Феликса у знакомой ограды",
+         "Снова у часовни","Феликс крутит в руках старую дощечку: «У них опять всё не сходится. А мне-то, знаешь ли, уже хватило одного погребения».",
+         "Послушать про новое дело","Ты договариваешься о встрече у часовни после возвращения в избу.",""),
+    _row("repeat_map",MAP,"REG_045_BLACKWOODS","Подойти к Феликсу у развилки",
+         "Зарубка не на прежнем дереве","Феликс разглядывает старый след и усмехается: «Сколько дорог, столько и долгов. Но туда теперь ведёт иная тропа».",
+         "Запомнить новый путь","Ты слушаешь Феликса и запоминаешь тропу. Можно снова собраться в путь после возвращения домой.",""),
+)
+for _repeat in REPEAT_ROWS:
+    _repeat["repeat252"]=True
+BY_ID = {s["id"]: s for s in (*ROWS, MEMORIAL,*REPEAT_ROWS)}
+
+def repeat_roll252(char,raw,region):
+    # Stable one roll per actual journey, never per GET, event or refresh.
+    import hashlib
+    seed=f"tale-repeat252:{getattr(char,'id','')}:{raw.get('journeys',0)}:{region}"
+    return int.from_bytes(hashlib.sha256(seed.encode()).digest()[:8],"big")%100
+
 
 
 def enabled():
@@ -118,9 +143,18 @@ def _dead(raw):
 def _available(raw, scene):
     from app.domains.world import fate201
     story = scene["story"]
-    if not enabled() or not fate201.new_tales_enabled(story) or story in known_ids(raw):
+    if not enabled() or not fate201.new_tales_enabled(story):
         return False
     dead = _dead(raw)
+    if scene.get("repeat252"):
+        row=(raw.get("tale251") or {}).get(story,{})
+        return (story in known_ids(raw) and isinstance(row,dict) and bool(row.get("run"))
+                and not row.get("heard") and type(row.get("after")) is int
+                and raw.get("road_count",0)+1>=row["after"]
+                and not ((raw.get(fate201.PRESENCE) or {}).get("active"))
+                and not (story==FERRY and raw.get(fate201.OATH))
+                and fate201.remaining251(story,row,None,raw=raw))
+    if story in known_ids(raw):return False
     if story == MAP and dead: return False
     if story == FUNERAL:
         return dead == (scene["id"] == MEMORIAL["id"])
@@ -144,9 +178,14 @@ def offer(raw, edge, region, char):
     scenes = [s for s in (*ROWS, MEMORIAL) if s["region"]==region and _available(raw,s)]
     # Rotate through still-unknown same-region encounters by actual journeys,
     # not RNG or GET requests. A refusal cannot starve the other Blackwoods tale.
-    if not scenes:return None
     turn = raw.get("journeys",0)
-    return scenes[(turn if type(turn) is int and turn>=0 else 0)%len(scenes)]
+    if scenes:return scenes[(turn if type(turn) is int and turn>=0 else 0)%len(scenes)]
+    # Only the last safe step on a completed full regional journey qualifies.
+    if not edge.get("limit") or edge["solved"]<edge["limit"]:return None
+    repeat=[s for s in REPEAT_ROWS if s["region"]==region and _available(raw,s)]
+    if not repeat:return None
+    roll=repeat_roll252(char,raw,region)
+    return repeat[roll%len(repeat)] if roll<15 else None
 
 
 def current(raw, edge, region):
@@ -171,7 +210,10 @@ def choose(raw, edge, scene, action):
     from app.domains.world import survival,decision_receipt163
     choice=next((c for c in scene["choices"] if action_id(scene,c)==action),None)
     survival.check(choice is not None and _available(raw,scene),"Этот разговор завершён")
-    if choice["id"]=="hear":remember(raw,scene["story"])
+    if choice["id"]=="hear":
+        if scene.get("repeat252"):
+            raw["tale251"][scene["story"]]["heard"]=True
+        else:remember(raw,scene["story"])
     edge.pop("roadAsideScene129",None)
     edge["notice"]=choice["result"]
     edge[decision_receipt163.PROSE]=choice["result"]

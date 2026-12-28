@@ -27,14 +27,18 @@ def state(char,now=None):
     return condition_state(char,now)
 
 def active_codes(char,now=None):
-    return frozenset(state(char,now)["curses"])
+    from app.domains.world import relic252
+    ordinary=frozenset(state(char,now)["curses"])
+    return ordinary | relic252.local_codes(char,global_codes=ordinary)
 
 def no_weapon(char):
     return "dead_grip" in active_codes(char)
 
 def suppress_weapon(char,items):
     """For equipped use only. Never remove the row, slot or inventory ownership."""
-    return [i for i in items if getattr(i.category,"value",i.category)!="WEAPON"] if no_weapon(char) else list(items)
+    from app.domains.world import relic252
+    usable=[i for i in items if relic252.code_of(i) is None or relic252.enabled()]
+    return [i for i in usable if getattr(i.category,"value",i.category)!="WEAPON"] if no_weapon(char) else usable
 
 def appearance(char):
     from app.domains.world.fate200 import effective_appearance
@@ -42,7 +46,9 @@ def appearance(char):
 
 def public_curses(char,items=None):
     cs=state(char)
-    if not cs["curses"]:return []
+    from app.domains.world import relic252
+    locals_=relic252.curse_rows(char,items,global_codes=cs["curses"])
+    if not cs["curses"]:return locals_
     from app.domains.hut.service import resident_location
     room,home,_=resident_location(char)
     at_healer=(home and getattr(char,"status",None) is not None and
@@ -57,12 +63,17 @@ def public_curses(char,items=None):
     can_pay=all(stock.get(k,0)>=n for k,n in CURE_PRICE.items())
     methods={"npc":"Попросить помощь знахаря","rite":"Провести обряд","deed":"Искупить поступком"}
     oath=bool((char.narrative or {}).get("ferry209Oath"))
-    return [dict(code=k,name=CURSES[k]["name"],description=("Данное Мирону слово не даёт удержать оружие. Ерофей ждёт на острове забытых; вернись к пристани в предании «Обратный перевоз» и расспроси Мирона о дороге. Обычный обряд эту клятву не отменяет." if oath and k=="dead_grip" else TEXT[k]),
+    rows=[dict(code=k,name=CURSES[k]["name"],description=("Данное Мирону слово не даёт удержать оружие. Ерофей ждёт на острове забытых; вернись к пристани в предании «Обратный перевоз» и расспроси Мирона о дороге. Обычный обряд эту клятву не отменяет." if oath and k=="dead_grip" else TEXT[k]),
          **({"recoveryPath":"ferry_oath211"} if oath and k=="dead_grip" else {}),
          remainingHours=None if oath and k=="dead_grip" else max(1,math.ceil((row["until_at"]-cs["now"])/3600)),
          cureMethods=[dict(id=m,label=methods[m],available=bool(at_healer and (m=="npc" or m=="rite" and can_pay)),
                            **({"cost":"Зола ×1, болотный янтарь ×1"} if m=="rite" else {}))
                        for m in CURSES[k]["methods"]] if not (oath and k=="dead_grip") else []) for k,row in cs["curses"].items()]
+    for local in locals_:
+        existing=next((x for x in rows if x["code"]==local["code"]),None)
+        if existing:existing["description"]+=" "+local["description"]
+        else:rows.append(local)
+    return rows
 
 def combat_recovery(codes,amount):
     return max(1,amount//2) if amount>0 and "sleepless" in codes else amount
@@ -117,7 +128,7 @@ def public_magic(char,items,cs):
     if row["hp"]:names.append(f"здоровье −{row['hp']}")
     if row["stamina"]:names.append(f"силы −{row['stamina']}")
     from app.domains.combat.fate201_magic import effective_wear
-    names.append(f"прочность −{effective_wear(w,cs,row)}")
+    names.append(f"прочность −{effective_wear(w,cs,row,char=char,items=items)}")
     recipe=cfg.recipes_riddles.recipes.get(w.template_code)
     from app.domains.world import fate201
     return dict(name=row["name"],weaponName=(w.genetics or {}).get("custom_name") or (recipe.name if recipe else w.template_code),

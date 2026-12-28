@@ -131,9 +131,9 @@ def public(char, raw, saved, items, url, *, applied=False):
             if why:
                 row.update(enabled=False, reason=why)
             view["supplies"].append(row)
-        if region == "mire" and status=="active":view["actions"]=magic_mire.choices(char,items,battle)
+        if region == "mire" and status=="active":view["actions"]=magic_mire.choices(char,items,battle,saved.get('gearRows'))
         if region == "ridge":
-            view["actions"] = [x for x in (magic.choice_rows(char,items,battle) if status=="active" else []) if x["id"] not in RIDGE_SUPPLIES]
+            view["actions"] = [x for x in (magic.choice_rows(char,items,battle,saved.get('gearRows')) if status=="active" else []) if x["id"] not in RIDGE_SUPPLIES]
         data["combat"] = view
         if receipt:=battle.get("incantationReceipt201"):
             data["magicReceipt201"]={**receipt,"text":battle["lastEvent"]}
@@ -258,12 +258,15 @@ async def combat_turn(db, char, raw, saved, items, body):
             condition["armorPieces"] = worn_armor
             protective = [worn_armor[piece["slot"]] for piece in armor if piece["protection"]]
             condition["armor"] = min((n for n in protective if n > 0), default=0 if protective else None)
+        from app.domains.world import relic252
+        snapshot=relic252.combat_snapshot(char,items,battle,recorded)
         try:
-            next_ = await magic_mire.advance(db,char,raw,items,battle,body.action, consumable=row.template_code if row else None,
+            next_ = await magic_mire.advance(db,char,raw,items,battle,body.action,rows=recorded, consumable=row.template_code if row else None,
                                        debit={"before":row.quantity,"after":row.quantity-1} if row else None)
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
         apply_wear(saved, next_, items)
+        relic252.combat_finish(char,snapshot,battle,next_,action=body.action)
     else:
         weapon = tracked_weapon(items, saved["gearRows"].get("weapon"))
         battle = {**battle, "weaponCondition":min(battle["weaponCondition"], max(0, weapon.durability) if weapon else 0)}
@@ -271,7 +274,7 @@ async def combat_turn(db, char, raw, saved, items, body):
             battle = deepcopy(battle)
             gear_062.reconcile(kit,battle["gearCondition"],saved["gearRows"],active,items)
         try:
-            next_ = await magic.advance_locked(db,char,raw,items,battle,row.template_code if row else body.action)
+            next_ = await magic.advance_locked(db,char,raw,items,battle,row.template_code if row else body.action,rows=saved["gearRows"])
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
         if weapon is not None:
@@ -390,8 +393,8 @@ async def command(body: Command, response: Response, user_id: UUID = UserId, db:
         else:
             begin_combat(char, saved, items, action, result)
     elif status == "active":
-        options = tuple(a["id"] for a in magic_mire.choices(char,items,saved["battle"])) if saved["region"] == "mire" else tuple(
-            a["id"] for a in magic.choice_rows(char,items,saved["battle"]) if a["id"] not in RIDGE_SUPPLIES
+        options = tuple(a["id"] for a in magic_mire.choices(char,items,saved["battle"],saved.get("gearRows"))) if saved["region"] == "mire" else tuple(
+            a["id"] for a in magic.choice_rows(char,items,saved["battle"],saved.get("gearRows")) if a["id"] not in RIDGE_SUPPLIES
         )
         require(action in {*options, "use"}, "Такой ход сейчас недоступен")
         await combat_turn(db, char, raw, saved, items, body)

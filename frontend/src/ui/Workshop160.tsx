@@ -25,7 +25,7 @@ export type EquipmentRecipe160={
  workbench_level:number|null;profession?:{id:string;name:string;rank:number;required:number;tool_bonus:number};
  quality?:{min:number;max:number};cost:{code:string;name:string;quantity:number;have:number;source?:string}[];
  repair_cost?:{code:string;name:string;quantity:number;have:number;source?:string}[];
- upgrade_item_id?:string;upgrade_item_name?:string;
+ upgrade_item_id?:string;upgrade_item_name?:string;reforge250a?:boolean;upgrade_base_stats250a?:Record<string,number>;upgrade_base_durability250a?:number;
  lock?:string|null;ready:boolean;estimated_hunt_wins?:number|null;
 };
 export function equipmentBook160(book?:CraftingBook|null){
@@ -228,12 +228,12 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
   if(pending.current||!chosen?.ready||busy||!state.token)return;
   pending.current=true;lock(true);setConfirm(false);
   try{
-   const data=await request<{result:{items:InventoryItem[]};snapshot:HutSnapshot}>("/crafting/gear160",state.token,{recipe_id:chosen.id,version:book.inventory_version,...(chosen.upgrade_item_id?{upgrade_item_id:chosen.upgrade_item_id}:{})});
+   const data=await request<{result:{items:InventoryItem[]};snapshot:HutSnapshot}>("/crafting/gear160",state.token,{recipe_id:chosen.id,version:book.inventory_version,...(chosen.upgrade_item_id?{upgrade_item_id:chosen.upgrade_item_id,...(chosen.reforge250a?{confirm_reforge250a:true}:{})}:{})});
    useGameStore.getState().publishSnapshot223(data.snapshot);
    const item=data.result.items[0];
    if(item){
     finishTracked160(data.snapshot.me.id,chosen.upgrade_item_id?"upgrade:"+keyFor(chosen):"gear:"+chosen.id);
-    receipt({item,text:chosen.upgrade_item_id?"Улучшено · в рюкзаке":"Готово · в рюкзаке",repeat:!chosen.unique&&!chosen.upgrade_item_id,kind:chosen.category==="ARMOR"?"leather":"forge"});
+    receipt({item,text:chosen.reforge250a?"Перековано · в рюкзаке":chosen.upgrade_item_id?"Улучшено · в рюкзаке":"Готово · в рюкзаке",repeat:!chosen.unique&&!chosen.upgrade_item_id,kind:chosen.category==="ARMOR"?"leather":"forge"});
    }
   }catch(e){state.showToast((e as Error).message);receipt({text:(e as Error).message||"Изделие не изготовлено"});}
   finally{await state.loadCraftingBook(true);pending.current=false;lock(false);}
@@ -241,7 +241,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
  if(!recipes)return <p>Пока нет доступных трофейных чертежей.</p>;
  const button=chosen&&chosen.workbench_level!==null&&<GameButton type="button" tone="primary" className="iron-btn bench-submit art220-craft-button" disabled={locked}
    icon={<Art220 name="craft" fallback={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}/>}
-   aria-label={chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.upgrade_item_id?"Улучшить":"Смастерить"} · {chosen.name}</span>}</GameButton>;
+   aria-label={chosen.reforge250a?"Перековать изделие":chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.reforge250a?"Перековать":chosen.upgrade_item_id?"Улучшить":"Смастерить"} · {chosen.name}</span>}</GameButton>;
  return <div className="practice workshop160-gear">
   {!chosen&&<RecipeCards220 label={upgradeOnly?"Улучшения":"Трофейные чертежи"} cards={rows.map(r=>({id:keyFor(r),name:r.name,art:r.art_code,variant:r.id,rarity:r.rarity,ready:r.ready,reason:r.lock,materials:r.cost,variantLabel:r.upgrade_item_name?"Из: "+r.upgrade_item_name:undefined}))}
     busy={busy} onChoose={key=>{select(key);setConfirm(false);revealRecipe220();}} empty={favoriteOnly?"Здесь будут избранные трофейные чертежи.":upgradeOnly?"Нет подходящих ненадетых обычных изделий для улучшения.":"Нет рецептов этой категории."}/>}
@@ -250,7 +250,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
    <header className="bench-product">
     <Goods code={chosen.art_code} variant={chosen.id} name={chosen.name} rarity={chosen.rarity}/>
     <GameRarity code={chosen.rarity}/><small>{workshopCategory160(chosen.art_code,chosen.slot,chosen.category)==="armor"?"Защитное снаряжение":"Снаряжение для походов"}</small>
-    {chosen.upgrade_item_name&&<p>Улучшаем: {chosen.upgrade_item_name}</p>}
+    {chosen.upgrade_item_name&&<p>{chosen.reforge250a?"Перековываем":"Улучшаем"}: {chosen.upgrade_item_name}</p>}
     {chosen.history&&<p className="workshop160-lore">{chosen.history}</p>}
    </header>
    <div className="workshop160-requirements">
@@ -261,6 +261,9 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
     {chosen.estimated_hunt_wins!=null&&<small>Ориентир · {fmt(chosen.estimated_hunt_wins)} побед на охоте</small>}
    </div>
    <RecipeComparison160 slot={chosen.slot} stats={chosen.stats} items={items} product={{name:chosen.name,art:chosen.art_code,variant:chosen.id,rarity:chosen.rarity,durability:chosen.durability,trait169:chosen.trait169}} upgradeId={chosen.upgrade_item_id} wornStats={book.worn_stats161}/>
+   {chosen.reforge250a&&<div className="workshop161-compare-note"><strong>Свойства именно заготовки</strong><p>Сейчас: {measures160(chosen.upgrade_base_stats250a)||"Нет известных дополнительных свойств"} · макс. прочность {chosen.upgrade_base_durability250a}</p><p>После перековки: {measures160(chosen.stats)} · макс. прочность {chosen.durability}</p><small>Некоторые свойства могут уменьшиться или исчезнуть; качество и наследуемые свойства сохраняются.</small></div>}
+   {chosen.stats.stamina_save_pct>0&&<small>Обычные свойства снаряжения в дорожных событиях дают вместе не более 25% экономии сил. Фиксированная цена обычного удара не меняется.</small>}
+   {chosen.stats.morok_resist_pct>0&&<small>Общая защита от морока свойствами снаряжения ограничена 35%.</small>}
    <RecipeMaterialRows220 rows={chosen.cost} renderSource={row=><MaterialSource160 code={row.code} initiallyOpen={focusMaterial===row.code}/>}/>
    {chosen.lock&&<p className="bench-missing">{chosen.lock}{chosen.workbench_level===null&&chosen.source?" · "+chosen.source:""}</p>}
    <div className="workshop160-recipe-tools"><FavoriteButton160 id={"gear:"+chosen.id} favorites={favorites} toggle={toggle} busy={busy}/>
@@ -268,7 +271,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
    </div>
    {actionDock?createPortal(button,actionDock):button}
   </section>}
-  {confirm&&chosen&&<GameConfirm title={chosen.upgrade_item_id?"Улучшить вещь?":"Израсходовать редкий трофей?"} description={(chosen.upgrade_item_name?"Изделие "+chosen.upgrade_item_name+" изменится. ":"")+chosen.cost.filter(m=>m.code.startsWith("hunt_trophy_")).map(m=>m.name+" ×"+m.quantity).join(", ")} ok={chosen.upgrade_item_id?"Улучшить":"Изготовить"} busy={busy} onConfirm={()=>void make()} onCancel={()=>setConfirm(false)}/>}
+  {confirm&&chosen&&<GameConfirm title={chosen.reforge250a?"Перековать вещь?":chosen.upgrade_item_id?"Улучшить вещь?":"Израсходовать редкий трофей?"} description={(chosen.reforge250a?"Сейчас: "+measures160(chosen.upgrade_base_stats250a)+" · прочность до "+chosen.upgrade_base_durability250a+". После: "+measures160(chosen.stats)+" · прочность до "+chosen.durability+". ":chosen.upgrade_item_name?"Изделие "+chosen.upgrade_item_name+" изменится. ":"")+chosen.cost.filter(m=>m.code.startsWith("hunt_trophy_")).map(m=>m.name+" ×"+m.quantity).join(", ")} ok={chosen.reforge250a?"Перековать":chosen.upgrade_item_id?"Улучшить":"Изготовить"} busy={busy} onConfirm={()=>void make()} onCancel={()=>setConfirm(false)}/>}
  </div>;
 }
 

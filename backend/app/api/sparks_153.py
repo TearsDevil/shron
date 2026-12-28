@@ -43,8 +43,13 @@ async def action(body: Action, response: Response, user_id: UUID = UserId, db: A
     response.headers["Cache-Control"] = "private, no-store"
     if not life153.enabled():
         raise HTTPException(409, "Пять искр временно недоступны")
-    char = await load_character(db, user_id, lock=True)
+    char = await load_character(db, user_id, lock=True,allow_sleep251=True)
     raw = char.narrative or {}
+    # Legacy or external defeat cannot trap a spirit behind an obsolete bed
+    # marker. A living sleeper still cannot transact a rite or spirit action.
+    if not life153.spirit(raw):
+        from app.domains.world import fate201
+        fate201.require_awake251(char)
     room, at_home, _ = resident_location(char)
     if not at_home or room != "izba" or char.onboarding_step < 5:
         raise HTTPException(409, "Обряд доступен в общем срубе у очага")

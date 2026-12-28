@@ -1,5 +1,5 @@
 """Long routes inside the existing edge transaction. No independent wallet or commit."""
-from app.domains.world import curse202, wood226
+from app.domains.world import curse202, wood226, relic252
 from collections import Counter
 import json
 import random
@@ -181,6 +181,7 @@ async def evade_ambush122(db, char, edge, items, action):
 
 
 def refresh(items, edge, char=None):
+    relic252.bind(char,items)
     usable=curse202.suppress_weapon(char,items)
     edge["stock"] = dict(resources(items))
     edge["gear"] = [dict(name=(i.genetics or {}).get("custom_name") or "Снаряжение",
@@ -269,6 +270,7 @@ def start(raw, edge, code, items, char=None):
     edge.update(region=n, mode=f, limit=formats[f]["steps"], solved=0, camps=0, wounds=0, progress122=True, choices123=True, asides129=True, weather130=True, secrets131=True, mastery132=True, mire146=True,
                 bleed=False, curse=0, notice="Выбери тропу. Снаряжение изнашивается в пути.")
     wood226.pin(edge)
+    if relic252.enabled():edge["relic252Origin"]=r["id"]
     if adventure164.enabled():
         edge[adventure164.MARK]=True
         edge["adventureAir164"]=weather130.conditions().public()
@@ -303,8 +305,9 @@ def restore_scene(edge):
             edge["encounter"]=key
 
 
-def step_cost(edge):
-    return 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
+def step_cost(edge, char=None):
+    base = 2 + int(edge["sick"]) + int(bool(edge.get("fever"))) + int(edge["curse"] > 0)
+    return -curse202.stamina(char, -base)
 
 
 def wood_offer226(char,edge):
@@ -313,7 +316,7 @@ def wood_offer226(char,edge):
     # before the player returns home (the bag remains exposed to loss).
     if (not edge.get(wood226.MARK) or edge.get("woodGathered226") or edge.get("stop")
             or edge.get("solved",0)<2 or edge.get("foe") or edge.get("encounter")
-            or edge.get("scene047") or edge.get("scene122")
+            or edge.get("scene047") or edge.get("scene122") or edge.get(relic252.SCENE)
             or any(edge.get(key) for key in (adventure164.SCENE,mire146.SCENE,choices123.SCENE,asides129.SCENE,weather130.SCENE,secrets131.SCENE))):
         return None
     cost=max(0,-curse202.stamina(char,-wood226.GATHER_COST))
@@ -329,17 +332,19 @@ def present(char, edge, *, air=None):
     visible = {k:edge[k] for k in ("area","visited","bag","notice","sick","stock","gear","supplies",
                                     "wounds","bleed","curse","limit","solved","phase")}
     visible.update(road=True,regionId=r["id"],title=r["name"],scene=r["scene"],hp=char.hp,energy=char.stamina,
-                   step=step_cost(edge),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
+                   step=step_cost(edge, char),camp=formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3,
                    paths=[],complete=edge["solved"] >= edge["limit"])
-    visible["mapVisited163"] = map163.visited_notes(edge["visited"], events, alternate=saga.scenes)
+    visible["mapVisited163"] = map163.visited_notes(edge["visited"], events, alternate={**saga.scenes,**{k:{"title":d["name"],"region_id":relic252.REGIONS[k]} for k,d in relic252.DATA.items()}})
     if remains := legacy155.public(edge):
         visible["remains155"] = remains
     if life153.enabled() and edge.get("battleOutcome153"):
         visible["battleOutcome153"] = edge["battleOutcome153"]
     if edge.get("foe"):
-        visible.update(enemy=edge["foe"], enemyName=r["enemy"])
+        visible.update(enemy=edge["foe"], enemyName=r["enemy"], strikeCost=-curse202.stamina(char,-2))
         if choices122 := ambush_choices122(char, edge):
             visible["ambushChoices"] = [{k:v for k,v in row.items() if k != "requirements"} for row in choices122]
+    elif relic_event := relic252.present(char,edge):
+        visible["event"]=relic_event
     elif edge.get("encounter"):
         event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
         if event["id"] in saga.scenes:
@@ -407,15 +412,16 @@ async def spend(db, items, costs, *, edge=None):
 # Routine travel and physical work must not silently damage every slot.
 # Explicit authored hazards remain dangerous to the affected clothing and
 # the item actually used, rather than to spare/irrelevant equipment.
-def wear(items, extra=0, char=None, *, weapon=False, armor=False, movement=False, tools=(), slots=()):
+def wear(items, extra=0, char=None, *, weapon=False, armor=False, movement=False, tools=(), slots=(), edge=None):
+    from app.domains.hut import orders252
     for i in equipped(curse202.suppress_weapon(char,items)):
         slot = i.equipped_slot.upper()
         if (weapon and slot == "MAIN_HAND" and i.category == ItemCategory.WEAPON
-                or armor and slot == "BODY" and i.category == ItemCategory.ARMOR
+                or armor and (slot == "BODY" or (slot=="OFF_HAND" and relic252.code_of(i)=="250_shield")) and i.category == ItemCategory.ARMOR
                 or movement and slot == "BOOTS"
                 or slot in slots
                 or i.category == ItemCategory.TOOL and i.template_code in tools):
-            i.durability = max(0, i.durability - curse202.wear(char,1+max(0, extra)))
+            i.durability = max(0, i.durability - orders252.weapon_wear(edge,i,curse202.wear(char,1+max(0, extra))))
 
 
 # Catalog ids, not text heuristics: these choices explicitly use a weapon.
@@ -447,14 +453,14 @@ _EXPOSURE_CHOICES = {
 }
 
 
-def wear_outcome(items, event, choice, outcome, char=None):
+def wear_outcome(items, event, choice, outcome, char=None, *, edge=None):
     key = (event["id"], choice["id"])
     extra = max(0, outcome.get("gear_wear", 0))
     # Injury without a gear_wear field costs one to protective clothing.
     # An explicit hazard replaces that base cost, never an additional debit.
     slots = _EXPOSURE_CHOICES.get(key, ()) if extra else ()
     wear(items, extra=extra, char=char, weapon=key in _WEAPON_CHOICES,
-         armor=bool(outcome.get("injury")), slots=slots)
+         armor=bool(outcome.get("injury")), slots=slots, edge=edge)
 
 
 async def use(db, char, raw, edge, items, action):
@@ -521,7 +527,11 @@ async def resolve(db,char,raw,edge,items,action):
     await spend(db,items,price(choice),edge=edge)
     outcomes = choice["outcomes"]
     outcome = random.choices(outcomes,weights=[o["probability"] for o in outcomes])[0]
+    boots = relic252.trigger_snapshot(char,items,"250_boots")
+    neck = relic252.trigger_snapshot(char,items,"250_ward")
+    before_stamina = char.stamina
     _,armor,ward,thrift = mastery.benefits(equipped(curse202.suppress_weapon(char,items)))
+    thrift_no_boots=mastery.benefits([i for i in equipped(curse202.suppress_weapon(char,items)) if i is not boots])[3] if boots is not None else thrift
     notes = [outcome["narrative"]]
     prose = [outcome["narrative"]]
     region=event["region_id"]
@@ -538,7 +548,7 @@ async def resolve(db,char,raw,edge,items,action):
     if outcome.get("loot_gain") and random.random()<saga.bonus(raw,region,"find"):
         notes.append(core.add_material(edge,"bog_amber",1))
     if outcome.get("loot_loss_fraction"):
-        notes.append(f"Утеряно · {core.lose(edge['bag'],outcome['loot_loss_fraction'])}")
+        notes.append(f"Утеряно · {core.lose(edge['bag'],outcome['loot_loss_fraction'],edge=edge)}")
     for code in outcome.get("loot_gain",[]):
         notes.append(core.add_material(edge,cfg["loot"][code],1))
     if salvage := wood226.reward(edge, event, choice, outcome):
@@ -552,7 +562,7 @@ async def resolve(db,char,raw,edge,items,action):
                        if i.template_code in mastery.rules["recipes"] and i.template_code!="smith_hammer"}
         for job in professions:
             mastery.train(char,job,mastery.rules["trip_xp"])
-    wear_outcome(items,event,choice,outcome,char=char)
+    wear_outcome(items,event,choice,outcome,char=char,edge=edge)
     exhausted = outcome.get("exhaustion") or any(m.get("status")=="exhaustion" for m in outcome.get("story_modifiers",[]))
     effort = round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift))
     effort = precise_effort if precise_effort is not None else round(effort*(1+saga.bonus(raw,region,"effort")))
@@ -615,6 +625,10 @@ async def resolve(db,char,raw,edge,items,action):
         prose.append("Тропа закрылась. Пора домой.")
     from app.domains.world.decision_receipt163 import PROSE
     edge[PROSE] = " ".join(prose)
+    if char.stamina<before_stamina:
+        if boots is not None and precise_effort is None and round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift)) < round(max(outcome.get("stamina_cost",0),8 if exhausted else 0)*(1-thrift_no_boots)):
+            relic252.trigger(char,boots,edge)
+        relic252.trigger(char,neck,edge)
 
 
 def settle(char,raw,edge,defeated):
@@ -624,6 +638,7 @@ def settle(char,raw,edge,defeated):
         raw["road_count"] = raw.get("road_count",0)+1
         flags.add("FLAG_045_EXPEDITION_INITIATED")
         progression222.record_full_route(raw, edge)
+        relic252.settle(raw,edge,regions[edge["region"]]["id"])
         notes.append("Маршрут пройден")
     if edge["solved"] and not defeated:
         turn = raw["road_turn"] = raw.get("road_turn",0)+1
@@ -652,19 +667,34 @@ async def advance(db,char,raw,edge,action,*,items=None):
     refresh(items,edge,char)
     if action == "home":
         # No active event is resolved by returning.
-        loss = core.lose(edge["bag"],.25) if edge.get("foe") else 0
+        loss = core.lose(edge["bag"],.25,edge=edge) if edge.get("foe") else 0
         if edge.get("foe") and life153.enabled():
             edge["battleOutcome153"] = {"kind": "retreat", "enemyName": regions[edge["region"]]["enemy"], "loot": []}
         await core.finish(db,char,raw,edge,lost_on_return=loss)
         return
     region = regions[edge["region"]]["id"]
+    if edge.get(relic252.SCENE):
+        if not relic252.enabled():
+            edge.pop(relic252.SCENE,None)
+        elif action=="retreat":
+            edge.pop(relic252.SCENE,None)
+            edge["notice"]="След остаётся до следующего похода."
+            return
+        else:
+            await relic252.choose(db,char,raw,edge,items,action,region)
+            refresh(items,edge,char)
+            return
+    if action.startswith(relic252.PREFIX):core.check(False,"Этот след уже исчез")
     if edge.get(adventure164.SCENE) and not adventure164.current(raw,edge,region):
         edge.pop(adventure164.SCENE,None)
     if edge.get(adventure164.SCENE):
         if action=="retreat":
             adventure164.retreat(raw,edge)
         else:
+            neck=relic252.trigger_snapshot(char,items,"250_ward")
+            before_stamina=char.stamina
             await adventure164.choose(db,char,raw,edge,region,action,items)
+            if char.stamina<before_stamina:relic252.trigger(char,neck,edge)
         return
     if action.startswith(adventure164.OPEN):
         adventure164.open_scene(char,raw,edge,region,action)
@@ -759,20 +789,25 @@ async def advance(db,char,raw,edge,action,*,items=None):
         core.check(action != "camp" or not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала реши, что делать с находкой")
         await use(db,char,raw,edge,items,action)
     elif action=="retreat" and (edge.get("encounter") or edge.get("foe")):
-        lost = core.lose(edge["bag"],.25) if edge.get("foe") else 0
+        lost = core.lose(edge["bag"],.25,edge=edge) if edge.get("foe") else 0
         edge.update(foe=0,encounter=None,notice=f"Отступление · потеряно сырья {lost}")
     elif action in {"ambush_bait", "ambush_armor"}:
         await evade_ambush122(db,char,edge,items,action)
     elif edge.get("foe"):
-        core.check(action=="strike" and char.stamina>=2,"Для удара нужны силы")
-        attack,armor,_,_ = mastery.benefits(equipped(curse202.suppress_weapon(char,items)))
-        char.stamina=max(0,char.stamina+curse202.stamina(char,-2))
+        cost = -curse202.stamina(char, -2)
+        core.check(action=="strike" and char.stamina>=cost, f"Для удара нужно сил: {cost}")
+        usable=curse202.suppress_weapon(char,items)
+        axe=relic252.trigger_snapshot(char,usable,"250_axe")
+        shield=relic252.trigger_snapshot(char,usable,"250_shield")
+        attack,armor,_,_ = mastery.benefits(equipped(usable))
+        char.stamina -= cost
         damage = random.randint(4,7)+round(attack*45)
         edge["foe"]=max(0,edge["foe"]-damage)
-        wear(items, char=char, weapon=True, armor=bool(edge["foe"]))
+        wear(items, char=char, weapon=True, armor=bool(edge["foe"]), edge=edge)
         if edge["foe"]:
             hit = round((regions[edge["region"]]["tier"]*3+2)*(1-armor))
-            char.hp-=curse202.damage(char,hit)
+            hit = curse202.damage(char, hit)
+            char.hp -= hit
             edge["notice"]=f"Удар {damage} · ранение −{hit}"
             from app.domains.world.decision_receipt163 import PROSE
             edge[PROSE]="Твой удар достиг цели, но противник успел ответить. Пройти дальше пока нельзя."
@@ -789,13 +824,18 @@ async def advance(db,char,raw,edge,action,*,items=None):
             edge[PROSE]="Противник больше не преграждает дорогу. Можно оглядеться и решить, куда идти дальше."
             if life153.enabled():
                 edge["battleOutcome153"] = {"kind": "victory", "enemyName": regions[edge["region"]]["enemy"], "loot": []}
+        if damage>0:
+            relic252.trigger(char,axe,edge)
+        if edge["foe"] and hit>0 and shield is not None:
+            relic252.trigger(char,shield,edge)
     elif edge.get("encounter"):
         await resolve(db,char,raw,edge,items,action)
     else:
         core.check(not (edge.get(choices123.SCENE) or edge.get(asides129.SCENE) or edge.get(weather130.SCENE) or edge.get(secrets131.SCENE)), "Сначала реши, что делать с находкой")
         n = next((n for n in destinations(raw,edge) if action==f"path:{n}"),None)
-        core.check(n is not None and char.stamina>=step_cost(edge),"Проверь силы и маршрут")
-        char.stamina=max(0,char.stamina+curse202.stamina(char,-step_cost(edge)))
+        amount = step_cost(edge, char)
+        core.check(n is not None and char.stamina>=amount,"Проверь силы и маршрут")
+        char.stamina -= amount
         wear(items, char=char, movement=True)
         delayed164=adventure164.consume_deferred_poison(raw,edge)
         if delayed164:
@@ -812,6 +852,11 @@ async def advance(db,char,raw,edge,action,*,items=None):
         # eligible Mire path; the player need not repeat blind expeditions.
         follow = next((ev for ev in candidates if ev["id"] == "EVT_122_MIRE_CACHE"), None)
         trace = progression222.trace_event(raw, regions[n]["id"], candidates)
+        if char.hp>0 and not (trace or story or follow) and relic252.connected(char,raw,edge,regions[n]["id"],items):
+            edge["visited"].append(edge[relic252.SCENE]["code"])
+            edge.update(region=n,encounter=None,notice="")
+            refresh(items,edge,char)
+            return
         event = trace or story or follow or random.choice(candidates)
         edge["visited"].append(event["id"])
         edge.update(region=n,encounter=event["id"],notice="")

@@ -50,13 +50,13 @@ def allocation_allowed(char):
 async def char_read(db,user,*,existing_tale=False):
     char=await load_character(db,user)
     check_access(char,existing_tale=existing_tale);return char
-async def char_write(db,user,*,hut_lock=False,existing_tale=False,existing_curse=False):
+async def char_write(db,user,*,hut_lock=False,existing_tale=False,existing_curse=False,allow_sleep251=False):
     if hut_lock:
         h_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user))
         if h_id is None:f.fail("Персонаж не найден",404)
         house=await db.get(Hut,h_id,with_for_update=True,populate_existing=True)
         if house is None:f.fail("Изба недоступна")
-    char=await load_character(db,user,lock=True,allow_fate201=True)
+    char=await load_character(db,user,lock=True,allow_fate201=True,allow_sleep251=allow_sleep251)
     if hut_lock and char.hut_id!=house.id:f.fail("Состав избы изменился")
     check_access(char,existing_tale=existing_tale,existing_curse=existing_curse);return char
 def generic(exc):
@@ -137,6 +137,8 @@ def public_tale(char,state,run,items,story=None):
             hint.update(region215=f.region_name(story),summary215=tale_discovery215.summary(char.narrative,story),
                         startHint215=None if can_start else tale_discovery215.start_hint(char,run,story))
         elif not story:hint["startHint215"]="По дороге прислушивайся к путникам. Встреченные предания останутся здесь."
+    if story and f.replay_locked251(char,run,story):
+        hint["startHint215"]=None
     return dict(revision=state["revision"],story=story,title=f.tale_title(story) if story else "Большие предания",tales=tales,battle=battle_view,started=bool(run),active=active,canStart=can_start,**hint,
         stage=stage,result=(run or {}).get("receipt"),observed=(run or {}).get("observed",[]),
         ending=ending_view(run,char),hp=char.hp,stamina=char.stamina,sparks=life153.public(char.narrative).get("sparks"),
@@ -167,7 +169,7 @@ async def acknowledge_guide230(body:Body,response:Response,user_id:uuid.UUID=Use
     """
     no_cache(response)
     try:
-        char=await char_write(db,user_id)
+        char=await char_write(db,user_id,allow_sleep251=True)
         progress=f.progress230(char)
         if not progress["guideSeen"]:
             if not f.enabled() or char.onboarding_step<5 or progress["earned"]<=0:
@@ -191,7 +193,7 @@ async def preview(body:Preview,response:Response,user_id:uuid.UUID=UserId,db=Dat
 async def allocate(body:Allocate,response:Response,user_id:uuid.UUID=UserId,db=Database):
     no_cache(response)
     try:
-        char=await char_write(db,user_id);state=await f.read_state(db,char,lock=True)
+        char=await char_write(db,user_id,allow_sleep251=True);state=await f.read_state(db,char,lock=True)
         d=f.payload_digest("allocate",body)
         if (prior:=await f.replay(db,char,state,body,d)) is not None:return prior
         allocation_allowed(char)
@@ -302,9 +304,16 @@ async def tale_start(body:TaleCommand,response:Response,user_id:uuid.UUID=UserId
             if actor and actor["expires_at"]>int(time.time()):f.fail("Сначала заверши совместный бой")
         life153.ensure_alive(char.narrative or {})
         raw = dict(char.narrative or {})
-        survival.interrupt_bed_sleep(raw)
+        recovery_only252=bool(prior and prior.get("ending")
+            and not prior.get("stage") and not (raw.get("tale251",{}).get(target,{}).get("heard")))
+        if prior and prior.get("ending"):
+            f.repair_tale_history252(raw,{**state,"run":prior})
+            row=raw.setdefault("tale251",{}).setdefault(target,{})
+            row["seen"]=sorted(set(row.get("seen",[]))|{prior["ending"]})
+            row["heard"]=False
         char.narrative = raw
         run=f.init_run(char,prior,held,target,other=state.get("archives",{}).get(f.STORY))
+        if recovery_only252:run["recoveryOnly252"]=True
         f.set_profile(char,f.profile(char))  # freeze only verified current milestones
         char.status=CharacterStatus.EXPEDITION
         out=await f.finish_operation(db,char,state,run,body,d,lambda:public_tale(char,state,run,items,f.story_id(run)))
@@ -414,6 +423,15 @@ async def tale_choice(body:Choose,response:Response,user_id:uuid.UUID=UserId,db=
                 xp+=await xp203.award(db,char,"rescue",story+":"+ident)
             for ident in set((run.get("metrics") or {}).get("cures",()))-old_cures:
                 xp+=await xp203.award(db,char,"cleanse",ident)
+        # Supplemental individualized prize is placed in actual inventory by
+        # the same server factory and captured by the same native receipt.
+        from app.domains.world import story_rewards252
+        gift252=None
+        if not had_defeat and not relic_repeat:
+            gift252=story_rewards252.major(char,run,end,items,factory)
+        if gift252:
+            await db.flush()
+            observed.append({"label":"Находка","text":gift252[0]+" ×1"})
         after=receipts.capture(char,rules.receipt_state(run),rules.available_items(char,run,items))
         prose=o["result_text"]
         if ending==rules.ENDING_DEATH:
@@ -434,6 +452,7 @@ async def tale_choice(body:Choose,response:Response,user_id:uuid.UUID=UserId,db=
                 who="Фома" if "betrayed_foma_209" in run["flags"] else "купец" if "betrayed_merchant_209" in run["flags"] else None
                 if who:prose+=" Твой спутник — "+who+" — остался с долгом."
             else:prose=compose_ending_prose(prose,end["description"])
+        if gift252:prose+=" "+gift252[1]
         result=receipts.create(state["revision"]+1,event,before,after,text=prose,scope="side201")
         if xp and not any(row["kind"]=="xp" and row["name"]=="Опыт героя" for row in (result or {}).get("changes",[])):
             observed.append(dict(label="Опыт",text=f"+{xp}"))

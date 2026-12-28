@@ -62,7 +62,8 @@ async def execute_night_tunnel_sortie(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала отоприте люк в Сырую клеть",
             )
-        from app.domains.world import life153, mire063, state223
+        from app.domains.world import life153, mire063, state223, fate201
+        fate201.require_awake251(char)
         await state223.settle_home(db, char, house=hut, force=True)
         life153.ensure_alive(char.narrative or {})
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):

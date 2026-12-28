@@ -1,5 +1,7 @@
 {
   "recipes": {
+    "seam251": {"name":"Перевязь «Красный шов»","out":"field_wrap","cost":{"bast":2,"dry_branch":1},"story251":"ADV_232_EGG"},
+    "stove251": {"name":"Дичь на ореховом вертеле","out":"trail_ration","cost":{"wild_game":1,"hazel_rod":1,"dry_branch":1},"story251":"ADV_232_STOVE"},
     "washed_rag_wrap": {"name": "Промытая перевязь", "out": "field_wrap", "cost": {"rags": 2, "bast": 1}},
     "sinew_wrap": {"name": "Шитая перевязь", "out": "field_wrap", "cost": {"wolf_sinew": 1, "rags": 1}},
     "charcoal_filter": {"name": "Отвар через угольный фильтр", "out": "antivenom", "cost": {"wood_chips": 2, "ash_dust": 1, "bog_amber": 1}},

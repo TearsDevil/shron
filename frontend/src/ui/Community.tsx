@@ -14,6 +14,7 @@ import {residentPreset} from "../community152/presence";
 import {contentAsset147} from "../art/contentAssets147";
 import {HutFold} from "./HutPanels";
 import {CommunityNeeds170} from "./CommunityNeeds170";
+import {CommunityOrders252} from "./CommunityOrders252";
 import {HutChronicle} from "./Chronicle";
 import "../styles/community.css";
 import "../styles/community097.css";
@@ -63,6 +64,7 @@ export function CommunityModal(){
     {tab===0 && <>
       {hut.night226&&<GameButton icon={<img src="/assets/058/watch.png" alt=""/>} onClick={()=>pick(2)}>{hut.phase==="DAY"&&hut.night226.morning?"Утренняя сводка":"Подготовка дозора"}</GameButton>}
       <CommunityNeeds170/>
+      <CommunityOrders252/>
       <section className="hut-residents">
       <div className="hut-section-heading"><h3>Жители</h3><span className="hut-chip">На связи · {here}</span>
         {aid>0&&<span className="hut-chip hut-danger">Нужна помощь · {aid}</span>}</div>
@@ -348,7 +350,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    <HutFold title="Внести в ларь">
     {!materials.length && <p>В сумке нет материалов.</p>}
     {materials.map(i=><GameButton key={i.id} className="council097-gift" disabled={busy} onClick={()=>act(i.template_code)}>
-      <Goods code={i.template_code} name={i.name}/> · 1 из {i.quantity}</GameButton>)}
+      <Goods code={i.template_code} name={i.name} variant={i.equipment160?.id??i.genetics.equipment160} rarity={i.display_rarity??i.rarity}/> · 1 из {i.quantity}</GameButton>)}
    </HutFold>
    {floor?.id==="sanctum_5"&&hut.floor194_enabled?<HutFold title="Запечатанное капище" badge="Последний очаг"><p>Путь откроется после главы «Ключ без замка». Условия прохода проверяются у нижней печати Знахарского чулана.</p></HutFold>:floor?.id==="herbalist_4"&&hut.floor176_enabled?<HutFold title="Знахарский чулан" badge="Последний очаг"><p>Путь откроется после завершения личного расследования «Чужая память». Смета, прежние вклады и восстановительная работа доступны у лечебной печати Старой плавильни.</p></HutFold>:floor?.id==="smeltery_3"&&hut.floor174_enabled?<HutFold title="Старая плавильня" badge="Последний очаг"><p>Путь открывается после расследования Погоста. Смета и вклад доступны у запечатанного спуска в Мясницком погребе.</p></HutFold>:floor?.id==="butchery_2"&&hut.floor172_enabled?<HutFold title="Нижний проход" badge="Последний очаг">
     <p>Путь откроется по личной истории. Поговори с Бориславом и осмотри каменную дверь в Сырой клети. Смету и вклад показывает сама дверь.</p>

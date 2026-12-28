@@ -1,0 +1,101 @@
+/* SHR-ART-256 closed candidate. No layout or game-state changes.
+   Existing text, color tiers, focus outlines and quantity/wear badges stay.
+   Decorative frames use transparent nine-slice edges, not stretched panels. */
+html[data-ui257-art=true]{
+ --ui257-common:url('/assets/ui257-private/slot_common.webp');
+ --ui257-uncommon:url('/assets/ui257-private/slot_uncommon.webp');
+ --ui257-rare:url('/assets/ui257-private/slot_rare.webp');
+ --ui257-legendary:url('/assets/ui257-private/slot_legendary.webp');
+ --ui257-cursed:url('/assets/ui257-private/slot_cursed.webp');
+ --ui257-selected:url('/assets/ui257-private/slot_selected.webp');
+ --ui257-repair:url('/assets/ui257-private/repair_panel.webp');
+ --ui257-reward:url('/assets/ui257-private/reward_frame.webp');
+ --ui257-track:url('/assets/ui257-private/scroll_track.webp');
+ --ui257-thumb:url('/assets/ui257-private/scroll_thumb.webp');
+}
+/* Frames attach to the existing interactive tile, not its art socket.
+   The large illustration, label and actual amount are never shrunk. */
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]){
+ --ui257-tile-frame:var(--ui257-common);
+}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([data-rarity=UNCOMMON],:has(.socket[data-rarity=UNCOMMON])){--ui257-tile-frame:var(--ui257-uncommon)}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([data-rarity=RARE],:has(.socket[data-rarity=RARE]),:has(.rarity160-trophy[data-rarity=RARE])){--ui257-tile-frame:var(--ui257-rare)}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([data-rarity=LEGENDARY],:has(.socket[data-rarity=LEGENDARY])){--ui257-tile-frame:var(--ui257-legendary)}
+/* No supplied frame exists for these tiers. Keep real rarity signals rather
+   than falsely painting them as legendary/common. */
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([data-rarity=TRASH],[data-rarity=EPIC],[data-rarity=MYTHIC],[data-rarity=RELIC],:has(.socket:is([data-rarity=TRASH],[data-rarity=EPIC],[data-rarity=MYTHIC],[data-rarity=RELIC]))){--ui257-tile-frame:none}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):has([data-ui257-cursed=true]){--ui257-tile-frame:var(--ui257-cursed)!important}
+/* Replace the existing active frame rather than stack a second border.
+   A selected tier remains explicit in aria-pressed and the inspect label. */
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot])[aria-pressed=true]{--ui257-tile-frame:var(--ui257-selected)!important}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):not([data-rarity=TRASH],[data-rarity=EPIC],[data-rarity=MYTHIC],[data-rarity=RELIC]):not(:has(.socket:is([data-rarity=TRASH],[data-rarity=EPIC],[data-rarity=MYTHIC],[data-rarity=RELIC]))),
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([aria-pressed=true],:has([data-ui257-cursed=true])){
+ background:radial-gradient(ellipse at 50% 40%,#41301f,#201910 96%) !important;
+ border-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot])[aria-pressed=true]:not(:focus-visible){outline:none!important}
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot])::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ border:0 solid transparent;border-image:var(--ui257-tile-frame) 20% / 6px stretch;
+}
+/* Real reward and repair cards: the edge only, with the original readable
+   content in the middle. Do not put an ornament directly behind prose. */
+html[data-ui257-art=true] :is(.repair254-summary,.inv080-repair-success,.workshop160-receipt,.return094 .return-loot,.trait169-story-loot){
+ position:relative;isolation:isolate;
+}
+html[data-ui257-art=true] :is(.repair254-summary,.inv080-repair-success,.workshop160-receipt,.return094 .return-loot,.trait169-story-loot)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ border:0 solid transparent;border-image:var(--ui257-reward) 23% / 7px stretch;
+}
+html[data-ui257-art=true] .repair254-summary::before{border-image-source:var(--ui257-repair)!important;border-image-slice:15% 11%!important}
+/* Keep the R2 repair summary content clear of the border. Existing tile
+   geometry, name line wrapping, and actual durability meter are unchanged. */
+html[data-ui257-art=true] .repair254-summary>.goods,
+html[data-ui257-art=true] .repair254-summary>.ui096-meter,
+html[data-ui257-art=true] .repair254-summary>strong,
+html[data-ui257-art=true] .repair254-summary>small{z-index:1}
+html[data-ui257-art=true] .return094 .return-loot::before{inset:-3px;border-image-width:5px}
+/* Existing standalone item art can carry its grade without adding a DOM
+   image or reducing its silhouette. Tiles already have the outer frame. */
+html[data-ui257-art=true] :is(.socket,.rarity160-trophy)[data-rarity=COMMON]{--ui257-socket-frame:var(--ui257-common)}
+html[data-ui257-art=true] :is(.socket,.rarity160-trophy)[data-rarity=UNCOMMON]{--ui257-socket-frame:var(--ui257-uncommon)}
+html[data-ui257-art=true] :is(.socket,.rarity160-trophy)[data-rarity=RARE]{--ui257-socket-frame:var(--ui257-rare)}
+html[data-ui257-art=true] :is(.socket,.rarity160-trophy)[data-rarity=LEGENDARY]{--ui257-socket-frame:var(--ui257-legendary)}
+html[data-ui257-art=true] .socket[data-ui257-cursed=true]{--ui257-socket-frame:var(--ui257-cursed)}
+html[data-ui257-art=true] :is(.socket,.rarity160-trophy):is([data-rarity=COMMON],[data-rarity=UNCOMMON],[data-rarity=RARE],[data-rarity=LEGENDARY],[data-ui257-cursed=true]):not(:is(.ui096-item,.repair254-tile,.kit button[data-slot]) *){
+ background-image:var(--ui257-socket-frame,none);background-size:100% 100%;background-repeat:no-repeat;
+}
+/* A painted track and movable physical thumb on the existing passive control,
+   independent of WebKit overlay scrollbars. No listeners or timers added. */
+html[data-ui257-art=true] .story220-reader[data-scrollable=true] .story220-scroll-track{
+ width:8px;right:1px;background:#23170e var(--ui257-track) center/100% 100% no-repeat;
+ border-radius:2px;box-shadow:none;
+}
+html[data-ui257-art=true] .story220-reader[data-scrollable=true] .story220-scroll-track>span{
+ inset-inline:0;background:#cda778 var(--ui257-thumb) center/100% 100% no-repeat;
+ border-radius:2px;box-shadow:none;
+}
+/* Native paper scrollbars remain scrollable, including Chromium and iOS
+   fallback. Standard scrollbar-color retained when custom pseudo unavailable. */
+html[data-ui257-art=true] :is(.chron158-paper,.chronicle-pages,.chron158-filter-options){
+ scrollbar-width:auto;scrollbar-color:#987344 #3b291a;
+}
+@supports selector(::-webkit-scrollbar){
+ html[data-ui257-art=true] :is(.chron158-paper,.chronicle-pages,.chron158-filter-options){scrollbar-color:auto}
+ html[data-ui257-art=true] :is(.chron158-paper,.chronicle-pages,.chron158-filter-options)::-webkit-scrollbar{width:9px;height:9px}
+ html[data-ui257-art=true] :is(.chron158-paper,.chronicle-pages,.chron158-filter-options)::-webkit-scrollbar-track{background:#3b291a var(--ui257-track) center/100% 100% no-repeat}
+ html[data-ui257-art=true] :is(.chron158-paper,.chronicle-pages,.chron158-filter-options)::-webkit-scrollbar-thumb{background:#987344 var(--ui257-thumb) center/100% 100% no-repeat;border-radius:2px}
+}
+/* A framed outer tile must not repeat the old leather socket inside it.
+   Keep the icon's exact size and layout; unsupported grades preserve their
+   established color socket until intentionally selected. */
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):not([data-rarity=TRASH],[data-rarity=EPIC],[data-rarity=MYTHIC],[data-rarity=RELIC]):not(:has(.socket:is([data-rarity=TRASH],[data-rarity=EPIC],[data-rarity=MYTHIC],[data-rarity=RELIC]))) .socket,
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([aria-pressed=true],:has([data-ui257-cursed=true])) .socket{
+ background:none!important;box-shadow:none!important;border-color:transparent!important;outline:none;
+}
+/* Selected/cursed frames supersede the legacy decorative inner ring even
+   for a RELIC or EPIC. Keep the semantic grade on the existing data/title,
+   not a second pictured frame under the chosen outer frame. */
+html[data-ui257-art=true] :is(.ui096-item,.repair254-tile,.kit button[data-slot]):is([aria-pressed=true],:has([data-ui257-cursed=true])) .rarity160-frame{display:none!important}

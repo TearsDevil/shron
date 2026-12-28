@@ -45,6 +45,7 @@ def eligible(char: Character) -> bool:
     room, home, _ = resident_location(char)
     return bool(char.onboarding_step >= 5 and home and room == "izba"
                 and char.status == CharacterStatus.IDLE and char.hp > 15
+                and not (char.narrative or {}).get("bed_sleep_until")
                 and not fate201.away(char.narrative) and not life153.spirit(char.narrative))
 
 

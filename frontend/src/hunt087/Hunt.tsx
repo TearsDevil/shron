@@ -197,7 +197,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     <ul>{gearSlots.map(([slot,label])=>{
       const item=inventory.find(i=>i.equipped_slot===slot&&i.quantity>0);
       return <li key={slot} data-hunt-equipped={slot}><small>{label}</small>
-       {item?<><Goods code={item.template_code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code}/>{item.max_durability>0&&<small>Прочность {item.durability}/{item.max_durability}</small>}</>:<span>Нет</span>}</li>
+       {item?<><Goods code={item.template_code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code} variant={item.equipment160?.id??item.genetics.equipment160} category={item.category}/>{item.max_durability>0&&<small>Прочность {item.durability}/{item.max_durability}</small>}</>:<span>Нет</span>}</li>
     })}</ul>
     <button type="button" className="hunt087-gear-link" disabled={locked||!!state.blocked} onClick={()=>useGameStore.getState().setActiveModal("BAG")}>Открыть сумку и снаряжение</button>
    </div>}

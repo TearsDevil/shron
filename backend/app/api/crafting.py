@@ -115,6 +115,7 @@ class Equipment160Request(BaseModel):
     recipe_id: str = Field(max_length=64, pattern=r"^160_[a-z_]+$")
     version: str = Field(max_length=64)
     upgrade_item_id: uuid.UUID | None = None
+    confirm_reforge250a: bool = False
 
 
 @router.post("/gear160")
@@ -125,7 +126,8 @@ async def forge_gear160(body: Equipment160Request,
     level = workshop125.require_home(char, rooms, body.version)
     if (char.narrative or {}).get("room",char.room_location)=="herbalist_4" or char.room_location=="herbalist_4":
         raise HTTPException(409,"Поднимись к обычному верстаку")
-    item = await equipment160.make(db, char, game_data_manager.current, level, body.recipe_id, body.upgrade_item_id)
+    item = await equipment160.make(db, char, game_data_manager.current, level, body.recipe_id, body.upgrade_item_id,
+                                   confirm_reforge250a=body.confirm_reforge250a)
     await db.flush()
     result = {"items": [serialize_item(item)]}
     await db.commit()

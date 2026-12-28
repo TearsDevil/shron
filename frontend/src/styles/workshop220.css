@@ -111,3 +111,27 @@
 .tma-shell .workbench-modal .recipe230-repair-ingredients>li>.goods{display:flex;align-items:center;min-width:0;max-width:100%;gap:4px}
 .tma-shell .workbench-modal .recipe230-repair-ingredients .goods-label{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .tma-shell .workbench-modal .workshop230-comparison-context{margin:3px 0 7px;color:#e8d2ae;font:12px/1.33 system-ui,sans-serif}
+
+/* 249: the repair sheet is an actual item on the workbench, not a second catalog. */
+.tma-shell .workbench-modal .repair249-known{padding:9px 10px 4px;color:#e8d2ae}
+.tma-shell .workbench-modal .repair249-known h3{margin:0 0 5px;color:#ffebbe;font-size:15px}
+.tma-shell .workbench-modal .repair249-known p{margin:4px 0;font:13px/1.45 system-ui,sans-serif}
+.tma-shell .workbench-modal .repair249-known small{display:block;color:#ffdb97;font:12px/1.4 system-ui,sans-serif}
+.tma-shell .workbench-modal .repair249-durability{font:600 13px/1.3 system-ui,sans-serif;color:#f9d99d}
+.tma-shell .workbench-modal .repair249-replacement{margin-top:12px}
+.tma-shell .workbench-modal .repair249-replacement>summary{white-space:normal;line-height:1.4}
+.tma-shell .workbench-modal .repair249-offer{padding:6px 0}
+.tma-shell .workbench-modal .repair249-offer+.repair249-offer{border-top:1px solid #806342}
+.tma-shell .workbench-modal .repair249-replacement>small{display:block;color:#e8d2ae;line-height:1.4;padding-bottom:8px}
+.tma-shell .workbench-modal .repair249-replacement{border-top:1px solid #806342;padding:10px 6px 6px}
+.tma-shell .workbench-modal .repair249-new-materials{display:flex;flex-wrap:wrap;gap:8px}
+.tma-shell .workbench-modal .repair249-new-materials>span{display:flex;align-items:center;gap:5px;flex:1 1 124px;min-width:0}
+.tma-shell .workbench-modal .repair249-new-materials>span>.goods{min-width:0;white-space:normal}
+.tma-shell .workbench-modal .repair249-new-materials>span small{font:12px/1.35 system-ui,sans-serif;color:#e3c18c;min-width:50px}
+.tma-shell .workbench-modal .repair249-new-materials>span[data-missing=true] small{color:#f9ad93}
+/* Each comparison ingredient gets one full row, keeping Russian labels intact on 320px. */
+.tma-shell .workbench-modal .repair249-new-materials{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:5px}
+.tma-shell .workbench-modal .repair249-new-materials>span{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:center;padding:3px 4px;min-width:0}
+.tma-shell .workbench-modal .repair249-new-materials>span>.goods{display:flex;align-items:center;gap:6px;min-width:0}
+.tma-shell .workbench-modal .repair249-new-materials>span>.goods .goods-label{white-space:normal;overflow-wrap:normal;word-break:normal;min-width:0}
+.tma-shell .workbench-modal .repair249-new-materials>span small{font-size:12px;white-space:nowrap;min-width:0;text-align:right}

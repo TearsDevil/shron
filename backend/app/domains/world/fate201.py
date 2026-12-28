@@ -60,6 +60,10 @@ def region_name(value):
     return {STORY:"Чернолесье",FERRY:"Гнилая Топь",FUNERAL:"Заброшенный погост",FELIX_MAP:"Чернолесье"}[known_story(value)]
 def away(raw):return bool(((raw or {}).get(PRESENCE) or {}).get("active"))
 def accessible(char):return enabled() or away(char.narrative) or bool(condition_state(char)["curses"])
+def require_awake251(char):
+    if (char.narrative or {}).get("bed_sleep_until"):
+        raise HTTPException(409,"Герой спит. Открой лежанку, чтобы узнать время пробуждения.")
+
 def ensure_not_away(char):
     if away(char.narrative):raise HTTPException(409,"Сначала заверши предание")
 def fail(message="Действие недоступно",status=409):raise HTTPException(status,message)
@@ -156,7 +160,7 @@ def progress230(char,p=None):
                 guideSeen=(char.narrative or {}).get(GUIDE230) is True)
 
 def public_profile(char,revision,p=None,*,run=None,items=None):
-    from app.domains.world import curse202, last_ferry210
+    from app.domains.world import curse202, last_ferry210, relic252
     ferry=last_ferry210.public(char,items)
     p=p or profile(char); progress=progress230(char,p);level=progress["level"];earned=progress["earned"];cs=condition_state(char)
     conditions=[]
@@ -166,7 +170,7 @@ def public_profile(char,revision,p=None,*,run=None,items=None):
        levelBaseXp=base.THRESHOLDS[level-1],maxLevel=base.MAX_LEVEL,maxStat=base.MAX_STAT,
        earned=earned,unspent=progress["unspent"],
        legacyCredit={"points":len(p["milestones"]),"labels":[MILESTONE_LABELS[k] for k in p["milestones"]]},
-       stats=[dict(id=s,name=NAMES[s],value=base.BASE+p["allocated"][s],allocated=p["allocated"][s],effective=curse202.effective_stat(s,base.BASE+p["allocated"][s],cs["curses"])) for s in STATS],
+       stats=[dict(id=s,name=NAMES[s],value=base.BASE+p["allocated"][s],allocated=p["allocated"][s],effective=curse202.effective_stat(s,base.BASE+p["allocated"][s],set(cs["curses"]) | relic252.local_codes(char,items,global_codes=cs["curses"]))) for s in STATS],
        curses=curse202.public_curses(char,items),conditions=conditions,
        appearance=rules.effective_appearance(char,cs),weaponDisabled="dead_grip" in cs["curses"],
        magic=curse202.public_magic(char,items,cs), **({"lastFerry210":ferry} if ferry is not None else {}))
@@ -230,10 +234,23 @@ def select_story(state,value=None):
     selected=archive.pop(target,None)
     return {**state,"run":selected,"archives":archive},target
 
+def _historical_claims254(raw,story,run):
+    """The native completion ledger is monotonic. A stale/older run DTO may
+    lack a previously accepted claim, including a spent physical find.
+    Merge proven claims from this exact story, never across story archives.
+    GET may use the merged view but only an accepted command persists it."""
+    record=(raw or {}).get("tale251",{}).get(story,{})
+    old=record.get("claims",[])
+    current=list(run.get("claims",[]))
+    return current+sorted({k for k in old if isinstance(k,str)}-set(current))
+
 def hydrate(char,state,custody,now=None):
     if not state.get("run"):return None
-    return {**deepcopy(state["run"]),**condition_state(char,now),"custody":deepcopy(custody),
+    run={**deepcopy(state["run"]),**condition_state(char,now),"custody":deepcopy(custody),
             "poison":bool((char.narrative or {}).get("poison",state["run"].get("poison",False)))}
+    run["claims"]=_historical_claims254(char.narrative,story_id(run),run)
+    return run
+
 def stored_run(run):
     if run is None:return None
     # Canonical curse/cooldown and custody records persist in independent native
@@ -255,6 +272,7 @@ async def save_state(db,char,state,run):
         # accepted transaction for synchronous personal NPC dialogue.
         from app.domains.narrative import npc_reactions215
         npc_reactions215.record_tales(raw,state,run)
+        repair_tale_history252(raw,{**state,"run":run})
         char.narrative=raw
     data=stored_run(run)
     archived=state.get("archives",{})
@@ -389,11 +407,97 @@ def can_memorial_felix(char,prior,story):
     if (prior or {}).get("felixMemorial212") or "felix_memorial_visited" in (prior or {}).get("flags",()):return False
     from app.domains.world import felix212
     return felix212.read(char.narrative)["dead"]
+# Ordinary rediscovery is separate from required debt/custody recovery.
+# A catalogue GET is never a new attempt.
+def repair_tale_history252(raw,state):
+    """Import only actual ending IDs from native current/archive snapshots and
+    the older committed NPC reaction ledger. Never synthesize missing endings.
+    Start the cooldown from the first observed accepted return for legacy
+    saves whose original completion route count was not stored.
+    """
+    from app.domains.narrative import npc_reactions215 as reactions
+    for run in (state.get("run"), *state.get("archives",{}).values()):
+        if run and run.get("ending") and not active(run):
+            mark_end251(raw,run)
+    recorded=raw.get("tale251",{})
+    facts=reactions.saved(raw)
+    for story, mapping in reactions.ENDINGS.items():
+        seen={ending for ending,fact in mapping.items() if fact in facts}
+        if seen and story in recorded:
+            row=recorded[story]
+            row["seen"]=sorted(set(row.get("seen",[]))|seen)
+
+def replay_locked251(char,run,story):
+    if not run or not run.get("ending") or active(run):return False
+    raw=char.narrative or {}
+    if story==FERRY and raw.get(OATH):return False
+    if can_recover_felix(char,run,story) or can_memorial_felix(char,run,story):return False
+    holder=rules.custody_holder({"story":story})
+    if any(x.get("state")=="left" and x.get("holder","stockade")==holder for x in run.get("custody",{}).values()):return False
+    record=raw.get("tale251",{}).get(story,{})
+    return not record.get("heard") or record.get("run")!=run.get("id") or not remaining251(story,record,run["ending"],raw=raw)
+
+_ORDINARY_EXCLUDED252={
+    "END_COLLAPSE","END_DEATH","END_209_30","END_209_40",
+    # Custody/memorial-only routes have their own recovery gate. Do not
+    # perpetually invite an otherwise completed player to run a lost-item path.
+    "END_R2_PROPERTY_HOME","END_R2_PROPERTY_EMPTY","END_R2_PROPERTY_TAKEN",
+    "END_RETURNED_LATE","END_PERMANENT_LOSS",
+    "END_212_F_RECOVERY","END_212_F_MEMORIAL","END_MAP_RECOVER",
+}
+@lru_cache(maxsize=4)
+def reachable_ordinary252(story):
+    cat=catalogue(story); by_id={s["id"]:s for s in cat["scenes"]}
+    visited=set(); pending=[cat["start_scene"]]; ends=set()
+    while pending:
+        stage=pending.pop()
+        if stage in visited or stage not in by_id:continue
+        visited.add(stage)
+        for choice in by_id[stage]["choices"]:
+            for outcome in choice["outcomes"]:
+                if outcome.get("next_scene"):pending.append(outcome["next_scene"])
+                end=outcome.get("ending") or outcome.get("ending_id")
+                if end:ends.add(end)
+    return frozenset(ends-_ORDINARY_EXCLUDED252)
+
+def remaining251(story,record,last,*,raw=None):
+    raw=raw or {}
+    if story in FELIX_STORIES:
+        from app.domains.world import felix212
+        if felix212.read(raw)["dead"]:return False
+    seen=set(record.get("seen",[]))|{last}
+    # Once-only author jackpot paths can become genuinely unreachable when
+    # their claim is already earned. Only exact documented identities qualify.
+    claims=set(record.get("claims",[]))
+    if "spark:one_survivor_echo" in claims:seen.add("END_SPARK_VOW")
+    if "spark:212_funeral_true_name" in claims:seen.add("END_212_F_JACKPOT")
+    # Refusals and fatal endings are not reasons to retry everything else.
+    # Other meaningful adverse alternatives remain exploreable by living heroes.
+    valid={e["id"] for e in catalogue(story)["endings"]
+           if e.get("category") not in {"death","voluntary_refusal"}}
+    if story==FELIX_MAP and not scribe_enabled():
+        valid-={"END_SCRIBE_BATTLE_WIN","END_SCRIBE_RETREAT"}
+    return bool((reachable_ordinary252(story)&valid)-seen)
+
+def mark_end251(raw,run):
+    if not run or not run.get("ending") or active(run):return
+    key=story_id(run)
+    row=raw.setdefault("tale251",{}).setdefault(key,{})
+    if row.get("run")==run["id"]:
+        # Existing 251 saves may lack claims; never reset an earned invitation.
+        row["seen"]=sorted(set(row.get("seen",[]))|{run["ending"]})
+        row["claims"]=sorted(set(row.get("claims",[])) | set(run.get("claims",[])))
+        return
+    row.update(run=run["id"],seen=sorted(set(row.get("seen",[]))|{run["ending"]}),
+               claims=sorted(set(row.get("claims",[]))|set(run.get("claims",[]))),
+               after=raw.get("road_count",0)+5,heard=False)
+
 def admission(char,run,story=None):
     from app.models.game import CharacterStatus
     from app.domains.hut.service import resident_location
     from app.domains.world import expedition,survival,grave173,memory175,starosta177,shrine178,leshy179,rune193,mire063,ridge067,hunt087
     story=story or story_id(run)
+    if (char.narrative or {}).get("bed_sleep_until") or replay_locked251(char,run,story):return False
     if run and run.get("captivity")=="held" and story==STORY:return not life153.spirit(char.narrative)
     raw=char.narrative or {}
     if story in FELIX_STORIES:
@@ -427,8 +531,10 @@ def wolf_history(run):
 def init_run(char,prior,custody,story=None,*,other=None):
     from app.domains.world import weather130
     from app.domains.world import fate203_recovery
-    previous=prior or {}; air=weather130.conditions(); now=int(time.time())
+    previous=dict(prior or {}); air=weather130.conditions(); now=int(time.time())
     story=story or story_id(prior)
+    claims=_historical_claims254(char.narrative,story,previous)
+    if claims:previous["claims"]=claims
     if story==FERRY:
         raw=char.narrative or {}
         cs=condition_state(char,now)

@@ -137,6 +137,7 @@ export default function Character201(){
   finally{pending.current=false;if(live.current)setStatus("idle");}
  }
  if(player?.fate201_enabled!==true||!token)return null;
+ const sleeping251=!!player.sleeping251;
  const statusText=profile&&profile.nextXp===null?"Достигнут предел развития":null;
  const xpValue=profile?Math.max(0,profile.xp-profile.levelBaseXp):0;
  const xpMax=profile&&profile.nextXp!==null?profile.nextXp-profile.levelBaseXp:0;
@@ -166,7 +167,7 @@ export default function Character201(){
     </div>
     {profile?.curses.some(c=>c.recoveryPath==="ferry_oath211")&&<div className="character201-oath211" data-ferry-oath211>
       <strong>Обет у переправы</strong><p>{profile.curses.find(c=>c.recoveryPath==="ferry_oath211")?.description}</p>
-      {player.fate201_tale_active?<small>Сначала закончи текущее предание.</small>:<GameButton tone="quiet" disabled={busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={openFerryOath211}>Открыть «Обратный перевоз»</GameButton>}
+      {player.fate201_tale_active?<small>Сначала закончи текущее предание.</small>:<GameButton tone="quiet" disabled={sleeping251||busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={openFerryOath211}>Открыть «Обратный перевоз»</GameButton>}
     </div>}
     {profile&&<div className="character201-state" aria-label="Состояния и наговоры">
      {(player.has_chill||player.sparks153?.spirit||profile.weaponDisabled||profile.conditions?.length||profile.curses.length||Boolean(player.sparks153?.heavyWoundUntil&&player.sparks153.heavyWoundUntil>player.sparks153.now))?
@@ -182,7 +183,7 @@ export default function Character201(){
          {c.remainingHours!==undefined&&<small>Осталось {Math.ceil(c.remainingHours)} {hourForm201(Math.ceil(c.remainingHours))}</small>}
          {c.description&&<p>{c.description}</p>}
          {c.cureMethods?.map(m=><div className="character201-method" key={m.id}>
-          {m.available&&c.code?<GameButton disabled={busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={()=>setCure({curse:c.code!,name:c.name,method:m.id,label:m.label,cost:m.cost,revision:profile.revision,operation:operation201()})}>{m.label}</GameButton>:<span>{m.label}</span>}
+          {m.available&&c.code?<GameButton disabled={sleeping251||busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={()=>setCure({curse:c.code!,name:c.name,method:m.id,label:m.label,cost:m.cost,revision:profile.revision,operation:operation201()})}>{m.label}</GameButton>:<span>{m.label}</span>}
           {m.cost&&<small>{m.cost}</small>}
          </div>)}
         </div>)}
@@ -198,12 +199,12 @@ export default function Character201(){
        <small>Цена при спасении: {profile.lastFerry210.useCost}, силы до нуля, прочность −{profile.lastFerry210.wearPercent}% от максимума сверх обычной потери.</small>
        <small>Расчёт долга: {profile.lastFerry210.debtCost}. Долг остаётся даже без весла.</small>
        {profile.lastFerry210.reason&&<small>{profile.lastFerry210.reason}</small>}
-       {([['arm','Подготовить перевоз',profile.lastFerry210.canArm],['cancel','Отменить подготовку',profile.lastFerry210.canCancel],['pay','Уплатить долг',profile.lastFerry210.canPay]] as const).filter(x=>x[2]).map(([action,label])=><GameButton key={action} data-last-ferry-action={action} disabled={busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={()=>setFerryConfirm({action,label,revision:profile.revision,operation:operation201()})}>{label}</GameButton>)}
+       {([['arm','Подготовить перевоз',profile.lastFerry210.canArm],['cancel','Отменить подготовку',profile.lastFerry210.canCancel],['pay','Уплатить долг',profile.lastFerry210.canPay]] as const).filter(x=>x[2]).map(([action,label])=><GameButton key={action} data-last-ferry-action={action} disabled={sleeping251||busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={()=>setFerryConfirm({action,label,revision:profile.revision,operation:operation201()})}>{label}</GameButton>)}
       </div></details>}
      {!!profile.legacyCredit?.points&&<details className="character201-legacy"><summary>Прежний путь <span>+{profile.legacyCredit.points} {pointForm201(profile.legacyCredit.points)}</span></summary><ul>{profile.legacyCredit.labels.map((x,i)=><li key={i}>{x}</li>)}</ul></details>}
     </div>}
-    {ferryConfirm&&<div className="character201-cure" role="region" aria-label="Подтверждение сделки перевозчика"><strong>{ferryConfirm.label}</strong><p>{ferryConfirm.action==="pay"?profile?.lastFerry210?.debtCost:ferryConfirm.action==="arm"?"Оплата только при фактическом спасении на обычной охоте.":"Без оплаты."}</p><div className="character201-actions"><GameButton disabled={busy||ferryAttempt} onClick={()=>setFerryConfirm(undefined)}>Отмена</GameButton><GameButton tone="primary" disabled={busy} onClick={()=>void performFerry()}>{ferryAttempt?"Повторить":"Подтвердить"}</GameButton></div></div>}
-    {cure&&<div className="character201-cure" role="region" aria-label="Подтверждение очищения"><strong>{cure.name}: {cure.label}</strong>{cure.cost&&<p>{cure.cost}</p>}<div className="character201-actions"><GameButton disabled={busy||cureAttempt} onClick={()=>setCure(undefined)}>Отмена</GameButton><GameButton tone="primary" disabled={busy} onClick={()=>void performCure()}>{cureAttempt?"Повторить":"Подтвердить"}</GameButton></div></div>}
+    {ferryConfirm&&<div className="character201-cure" role="region" aria-label="Подтверждение сделки перевозчика"><strong>{ferryConfirm.label}</strong><p>{ferryConfirm.action==="pay"?profile?.lastFerry210?.debtCost:ferryConfirm.action==="arm"?"Оплата только при фактическом спасении на обычной охоте.":"Без оплаты."}</p><div className="character201-actions"><GameButton disabled={busy||ferryAttempt} onClick={()=>setFerryConfirm(undefined)}>Отмена</GameButton><GameButton tone="primary" disabled={sleeping251||busy} onClick={()=>void performFerry()}>{ferryAttempt?"Повторить":"Подтвердить"}</GameButton></div></div>}
+    {cure&&<div className="character201-cure" role="region" aria-label="Подтверждение очищения"><strong>{cure.name}: {cure.label}</strong>{cure.cost&&<p>{cure.cost}</p>}<div className="character201-actions"><GameButton disabled={busy||cureAttempt} onClick={()=>setCure(undefined)}>Отмена</GameButton><GameButton tone="primary" disabled={sleeping251||busy} onClick={()=>void performCure()}>{cureAttempt?"Повторить":"Подтвердить"}</GameButton></div></div>}
     {profile&&<>
      {profile.earned>0&&!guideSeen&&!player.fate230_progress?.guideSeen&&player.onboarding_step>=5&&<aside className="character201-guide230" data-guide230-character>
         <strong>Твой путь и развитие</strong>
@@ -231,7 +232,7 @@ export default function Character201(){
       {notice&&<GameNotice>{notice}</GameNotice>}
      </div>
     </>}
-    <GameButton data-fate201-open-tale icon={<TravelIcon name="note"/>} onClick={()=>setModal("TALE201")} disabled={busy||!!quoted||!!cure||!!ferryConfirm}>{player.fate201_tale_active?"Продолжить предание":player.fate215_discovery?"Предания":(player.fate209_enabled||player.fate212_enabled)?"Большие предания":player.fate201_tale_saved?"Запись предания":"Люди в волчьих шкурах"}</GameButton>
+    <GameButton data-fate201-open-tale icon={<TravelIcon name="note"/>} onClick={()=>setModal("TALE201")} disabled={sleeping251||busy||!!quoted||!!cure||!!ferryConfirm}>{player.fate201_tale_active?"Продолжить предание":player.fate215_discovery?"Предания":(player.fate209_enabled||player.fate212_enabled)?"Большие предания":player.fate201_tale_saved?"Запись предания":"Люди в волчьих шкурах"}</GameButton>
     {failure&&<div className="character201-feedback"><GameNotice tone="danger">{failure}</GameNotice><GameButton disabled={busy} onClick={()=>void refresh()}>Обновить сведения</GameButton></div>}
   </section>}
  </GameWindow>;

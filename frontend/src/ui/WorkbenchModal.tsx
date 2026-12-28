@@ -1,24 +1,26 @@
 import {FirstWorkbenchLesson220} from "./FirstWorkbenchLesson220";
 import {readWorkbenchLesson220,rememberWorkbenchLesson220,materialRows220,requirements220} from "../workshop160/presentation220";
+import {repairQuote249,replacements249} from "../workshop160/repair249";
+import {RecipeMaterialRows220} from "./RecipeCards220";
 import {Art220} from "./Art220";
 import {NavigationArt217} from "./NavigationArt217";
 import {localMoment,remark} from "../narrative129/engine";
-import {ArtMark, inventoryTheme} from "./InventoryArt080";
+import {inventoryTheme} from "./InventoryArt080";
 import {GameButton, GameHeading, GameMedallion, GameMeter, GameNotice, GameWindow} from "./GameUi096";
-import materialLabels from "./labels042.json";
 import {VoicePoint} from "../voices072/VoicePoint";
-import {Practice,forecast} from "./Practice";
+import {Practice,forecast,measures} from "./Practice";
 import {Goods} from "./Artwork";
 import {Provision125} from "./Provision125";
 import {Maintain} from "./Maintain";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {EquipmentRecipes160,equipmentBook160,gearMetadata160,artCode160,rarity160,WorkshopCategories160,WorkshopReceipt160View,WorkshopSalvage160,WorkshopScene160,useWorkshopFavorites160,type WorkshopMode160,type WorkshopArea160,type WorkshopCategory160,type WorkshopFocus160,type WorkshopReceipt160} from "./Workshop160";
+import {EquipmentRecipes160,equipmentBook160,artCode160,rarity160,WorkshopCategories160,WorkshopReceipt160View,WorkshopSalvage160,WorkshopScene160,useWorkshopFavorites160,type WorkshopMode160,type WorkshopArea160,type WorkshopCategory160,type WorkshopFocus160,type WorkshopReceipt160} from "./Workshop160";
 import {MaterialSource160, useTrackedRecipe160} from "./RecipeTracking160";
 import {pendingWorkbenchFocus160,openGearPrep160} from "./gearPrepIntent160";
 import {advice161} from "./workshopAdvice161";
 import { useGameStore } from "../store/useGameStore";
 import "../styles/workbench.css";
 import "../styles/workshop160.css";
+import "../styles/repair254-ui.css";
 import type { InventoryItem } from "../types/game";
 export const WorkbenchModal: React.FC = () => {
   const viewer = useGameStore(s=>s.snapshot?.me.id);
@@ -61,7 +63,7 @@ export const WorkbenchModal: React.FC = () => {
     if(scroll)requestAnimationFrame(()=>focusPanel.current?.scrollIntoView({block:"start"}));
   };
   const [repairId, chooseRepair]=useState(()=>initialIntent?.action==="repair"?((initialIntent as {itemId?:string})?.itemId??""):"");
-  const [repaired, setRepaired]=useState<{name:string;code:string;quip?:string}|null>(null);
+  const [repaired, setRepaired]=useState<{name:string;code:string;variant?:string;rarity?:string;quip?:string}|null>(null);
   const [busy,setBusy]=useState(false);
   const pending=useRef(false);
   const [receipt,setReceipt]=useState<WorkshopReceipt160|null>(null);
@@ -75,13 +77,12 @@ export const WorkbenchModal: React.FC = () => {
     null
   );
   const resources = useMemo(
-    () => (inventory??[]).filter((i) => i.category === "RESOURCE" && i.quantity > 0),
+    () => (inventory??[]).filter((i) => i.category === "RESOURCE" && !i.equipped_slot && i.quantity > 0),
     [inventory]
   );
   const damaged=useMemo(()=>{
-    const repairable=new Set(craftingBook?.catalog.filter(r=>r.cost?.length).map(r=>r.code));
-    return (inventory??[]).filter(i=>i.durability<i.max_durability&&(repairable.has(i.template_code)||Boolean(i.equipment160?.repair_cost)||Boolean(i.repair_cost)));
-  },[craftingBook?.catalog,inventory]);
+    return (inventory??[]).filter(i=>i.durability<i.max_durability&&(Object.keys(i.repair_cost??{}).length>0||i.buffyNeedle245));
+  },[inventory]);
   if(!inventory)return null;
   const catalystUnlocked=wbLevel>=2;
   const isStep3Tutorial=onboardingStep===3;
@@ -130,18 +131,8 @@ export const WorkbenchModal: React.FC = () => {
   const job=craftingBook?.jobs.find(j=>j.id===current?.job);
   const blocked=current && (current.level>wbLevel || !job || job.rank<current.need);
   const repairItem=damaged.find(i=>i.id===repairId)??(initialIntent?.action==="repair"?damaged.find(i=>i.template_code===initialIntent.recipeCode):undefined)??damaged[0];
-  const repairCost=craftingBook?.catalog.find(r=>r.code===repairItem?.template_code)?.cost??[];
-  const itemGear=repairItem&&gearMetadata160(repairItem);
-  const newRecipe=[...(equipmentBook160(craftingBook)?.recipes??[]),...(equipmentBook160(craftingBook)?.loot??[])].find(r=>r.id===itemGear?.id);
-  const metaRepair=repairItem?.repair_cost??itemGear?.repair_cost;
-  const persistedRepair=metaRepair?Object.entries(metaRepair).map(([code,quantity])=>({code,name:materialLabels[code as keyof typeof materialLabels]??code,quantity,have:resources.filter(i=>i.template_code===code).reduce((sum,i)=>sum+i.quantity,0)})):undefined;
-  const repairRows=persistedRepair??newRecipe?.repair_cost??repairCost.map(cost=>{
-    const [name,quantity]=cost.split(/\s*×\s*/);
-    const code=Object.entries(materialLabels).find(([,label])=>label===name)?.[0]??resources.find(i=>i.name===name)?.template_code;
-    const have=resources.filter(i=>code?i.template_code===code:i.name===name).reduce((sum,i)=>sum+i.quantity,0);
-    return {code,name,have,quantity:Number(quantity)};
-  });
-  const repairMissing=repairRows.some(row=>!!row.code&&Number.isFinite(row.quantity)&&row.have<row.quantity);
+  const quote=repairItem?repairQuote249(repairItem,inventory):undefined;
+  const replacements=repairItem&&quote&&craftingBook?replacements249(repairItem,craftingBook,equipmentBook160(craftingBook)?.recipes??[],quote.stock,wbLevel):[];
   const patch = repairItem && craftingBook?.workshop125?.patches[repairItem.id];
   const patchStock = patch ? resources.filter(i=>i.template_code===patch.code).reduce((sum,i)=>sum+i.quantity,0):0;
   const riddles = craftingBook?.riddles??[];
@@ -196,30 +187,41 @@ export const WorkbenchModal: React.FC = () => {
           equip={()=>void pendingEquip()}/></div>}
         <div ref={focusPanel} className="workshop160-selected-pane" data-expanded={expanded||undefined}>
         {expanded&&repair&&<section className="inv080-repair" aria-label="Ремонт снаряжения">
-          {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name}/> · Прочность восстановлена{repaired.quip&&<p className="shron129-aside">«{repaired.quip}»</p>}</div>}
-          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="pack-tile" disabled={busy} key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={artCode160(i)} variant={i.equipment160?.id??i.genetics.equipment160} name={i.name} rarity={rarity160(i)}/></button>)}</div>}
+          {repaired&&<div role="status" className="inv080-repair-success"><Goods code={repaired.code} name={repaired.name} variant={repaired.variant} rarity={repaired.rarity}/> · Прочность восстановлена{repaired.quip&&<p className="shron129-aside">«{repaired.quip}»</p>}</div>}
+          {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="repair254-tile" disabled={busy} key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={artCode160(i)} variant={i.equipment160?.id??i.genetics.equipment160} name={i.name} rarity={rarity160(i)} relicPhase={i.equipment160?.relic252?.phase}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
-            <div className="inv080-repair-art"><Goods code={artCode160(repairItem)} variant={repairItem.equipment160?.id??repairItem.genetics.equipment160} name={repairItem.name} rarity={rarity160(repairItem)}/>
+            <div className="inv080-repair-art repair254-summary"><Goods code={artCode160(repairItem)} variant={repairItem.equipment160?.id??repairItem.genetics.equipment160} name={repairItem.name} rarity={rarity160(repairItem)} relicPhase={repairItem.equipment160?.relic252?.phase}/>
              <GameMeter label="Прочность" value={repairItem.durability} max={repairItem.max_durability}/>
-             <small>После починки: {repairItem.max_durability}</small>
+             <strong className="repair249-durability">После починки: {repairItem.max_durability} / {repairItem.max_durability}</strong>
+             {repairItem.equipped_slot&&<small>Надето на героя</small>}
             </div>
-            <h3>Материалы для починки</h3>
-            <ul className="ingredients recipe230-repair-ingredients">{repairRows.map(row=>{
-              const known=Number.isFinite(row.quantity)&&Boolean(row.code);
-              return <li key={row.code??row.name} data-missing={known?row.have<row.quantity:undefined}>
-               {row.code?<Goods code={row.code} name={row.name}/>:<strong>{row.name}</strong>}
-               {known&&row.have<row.quantity&&<ArtMark asset="craft_material_missing"/>}
-               <small>{known?"Есть "+row.have+" / нужно "+row.quantity:Number.isFinite(row.quantity)?"Нужно: "+row.quantity:"Нужно уточнить сырьё"}</small>
-               {known&&row.have<row.quantity&&row.code&&<MaterialSource160 code={row.code}/>}
-              </li>;
-            })}</ul>
-            <Maintain item_id={repairItem.id} disabled={busy||repairMissing||bookStatus!=="ready"} onBusy={setBusy} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code,quip:onboardingStep===5?remark(viewer,localMoment("repair"),{pool:"gear_repaired"}):undefined})}/>
+            <div className="repair249-known">
+             <h3>Свойства этой вещи</h3>
+             {measures(repairItem.genetics.stats)&&<p>{measures(repairItem.genetics.stats)}</p>}
+             {repairItem.genetics.perks?.map(p=><small key={p.code}>{p.name}</small>)}
+             {repairItem.genetics.active_skill&&<small>{repairItem.genetics.active_skill.name??"Особый приём"}</small>}
+             <p>Починка сохраняет качество, свойства и саму вещь.</p>
+            </div>
+            <RecipeMaterialRows220 rows={quote?.rows??[]} label="Цена полной починки" renderSource={row=><MaterialSource160 code={row.code}/>}/>
+            {!quote?.rows.length&&<p role="status">Полная починка недоступна.</p>}
+            <Maintain item_id={repairItem.id} disabled={busy||!quote?.ready||bookStatus!=="ready"} onBusy={setBusy} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code,variant:repairItem.equipment160?.id??repairItem.genetics.equipment160,rarity:rarity160(repairItem),quip:onboardingStep===5?remark(viewer,localMoment("repair"),{pool:"gear_repaired"}):undefined})}/>
             {repairItem.buffyNeedle245&&<Maintain item_id={repairItem.id} buffyNeedle disabled={busy||bookStatus!=="ready"} onBusy={setBusy}/>}
             {patch&&<details className="bench-extra">
               <summary>Частичная починка</summary>
               <p>{repairItem.durability} → {patch.target} · {patch.name} ×{patch.quantity} · одна заплата до полной починки</p>
               <Maintain item_id={repairItem.id} patch={patch} onBusy={setBusy} disabled={busy||patchStock<patch.quantity||bookStatus!=="ready"}/>
             </details>}
+            {bookStatus==="ready"&&<section aria-label="Сравнить с изготовлением новой вещи" className="repair249-replacement">
+              <h3>Если изготовить новую</h3>
+              {replacements.length?replacements.map((replacement,index)=><div key={index} className="repair249-offer">
+                {replacements.length>1&&<strong>Вариант {index+1} · {replacement.name}</strong>}
+                {replacement.lock&&<p>{replacement.lock}</p>}
+                <div className="repair249-new-materials" aria-label="Материалы для новой вещи">{replacement.rows.map(row=><span key={row.code} data-missing={row.have<row.quantity}>
+                  <Goods code={row.code} name={row.name}/><small>Есть {row.have} / нужно {row.quantity}</small>
+                </span>)}</div>
+              </div>):<p>Нет доступного чертежа этой вещи.</p>}
+              {replacements.length>0&&<small>Новая вещь может отличаться по качеству и свойствам. Материалы показаны без дополнительных катализаторов.</small>}
+            </section>}
           </div>:<p>Нет вещей для починки.</p>}
         </section>}
         {expanded&&!repair&&!isStep3Tutorial&&(craftingBook?<>
@@ -283,7 +285,7 @@ export const WorkbenchModal: React.FC = () => {
                 return <GameButton type="button" tone="quiet" key={slot} className={`wb-slot ${locked?"wb-slot--locked":item?"wb-slot--filled":""}`}
                   disabled={busy||locked} onClick={()=>setPickingSlot(slot)}>
                   <span>{label}{locked?" · Ур. 2":""}</span>
-                  <strong>{locked?"Нужно улучшение":item?<Goods code={item.template_code} name={item.genetics.custom_name}/>:"+ Выбрать"}</strong>
+                  <strong>{locked?"Нужно улучшение":item?<Goods code={item.template_code} name={item.genetics.custom_name} variant={item.equipment160?.id??item.genetics.equipment160} rarity={rarity160(item)}/>:"+ Выбрать"}</strong>
                 </GameButton>;
               })}
             </div>
@@ -309,7 +311,7 @@ export const WorkbenchModal: React.FC = () => {
                       className="birch-choice"
                       onClick={() => handlePickResource(item)}
                     >
-                      <Goods code={item.template_code} name={item.genetics.custom_name}/> (×{item.quantity})
+                      <Goods code={item.template_code} name={item.genetics.custom_name} variant={item.equipment160?.id??item.genetics.equipment160} rarity={rarity160(item)}/> (×{item.quantity})
                     </button>
                   ))
                 )}

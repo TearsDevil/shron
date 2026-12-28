@@ -117,8 +117,14 @@ async def test_native_cold_warm_sleep_and_fuel_revision(test_client,enabled):
     cold=r.json();assert cold["bedRest"]["duration"]==480
     hut=(await client.get("/hut/snapshot",headers=h)).json()["hut"]
     rev=hut["world_flags"].get("community_rev",0)
+    # A different resident may heat the house; the sleeping resident cannot.
+    assert (await client.post("/hut/community",headers=h,json={"code":"fuel","revision":rev})).status_code==409
+    peer,peer_headers=await make_hero(client,sessions,hp=100)
+    async with sessions() as db:
+        c=await db.get(Character,peer)
+        assert c.hut_id==hid
     async def stock(code,revision):
-        return await client.post("/hut/community",headers=h,json={"code":code,"revision":revision})
+        return await client.post("/hut/community",headers=peer_headers,json={"code":code,"revision":revision})
     racers=await asyncio.gather(stock("fuel_wood",rev),stock("fuel",rev))
     assert sorted(x.status_code for x in racers)==[200,409]
     hut=next(x.json()["snapshot"]["hut"] for x in racers if x.status_code==200)
@@ -144,15 +150,16 @@ async def test_native_cold_warm_sleep_and_fuel_revision(test_client,enabled):
     assert r1.json()["bedRest"]["sleepUntil"]==0
     denied=await command(client,h,r1.json()["revision"],"bed_collect")
     assert denied.status_code==409
-    # New warm sleep and actual outing interruption.
+    # New warm sleep, blocked outing, and unchanged scheduled deadline.
     async with sessions() as db:
         c=await db.get(Character,uid);c.hp=20;c.stamina=80
         c.narrative={**c.narrative,"rest":int(time.time()),"bed_cooldown_until":0}
         await db.commit()
     s=await game_view(client,h);s=(await command(client,h,s["revision"],"bed_sleep")).json()
     assert s["bedRest"]["duration"]==300
-    r=await command(client,h,s["revision"],"depart");assert r.status_code==200,r.text
-    assert (await command(client,h,r.json()["revision"],"home")).json()["bedRest"]["interrupted"]
+    r=await command(client,h,s["revision"],"depart");assert r.status_code==409,r.text
+    still=await game_view(client,h)
+    assert still["bedRest"]["sleepUntil"]==s["bedRest"]["sleepUntil"] and not still["bedRest"]["interrupted"]
 
 @pytest.mark.asyncio
 async def test_native_swamp_wood_once_and_real_deposit(test_client,enabled,monkeypatch):

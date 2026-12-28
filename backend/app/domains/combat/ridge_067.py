@@ -220,13 +220,15 @@ def view(state):
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
 
-def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_codes=(), intent_override=None):
+def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_codes=(), intent_override=None, relic_ash=False, relic_evidence=None):
     from app.domains.world import curse202
     # 201 sealed server adapter only; absent on all existing combat calls.
     if incantation_effect not in (None,"force","guard","quiet","escape","ward","rally","break"):
         raise ValueError("Недопустимый наговор")
     if (action not in _LABELS and action not in _HEALS) or not _enabled(state, action):
         raise ValueError("Этот ход недоступен")
+    if relic_ash and _cost(state,action)>0 and state["stamina"]<_cost(state,action)+1:
+        raise ValueError("Для этого действия не хватает сил из-за зольной жажды")
     actual_intent=_intent(state)
     if intent_override is not None and (state["foe"]!=SCRIBE or action!="guard" or intent_override!="rest" or _INTENTS[actual_intent][2]<=0):
         raise ValueError("Недопустимое изменение хода")
@@ -316,6 +318,9 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
 
     if ((foe == KEEPER and intent_id.startswith("keeper_")) or (foe==SCRIBE and intent_id.startswith("scribe_"))) and attack and not state["opening"]:
         hit=0  # a disclosed heavy wind-up interrupts blind strikes
+    # A shield only witnesses the reply when its actual defensive calculation
+    # participates. Guarding a real intent may block ALL hp damage.
+    shield_guard = bool(kit and action == "guard" and incoming > 0 and gear.shield_condition(kit,kit_condition))
     if reaction:
         if is_leshy and action == "guard":
             incoming = gear.guard_damage(kit, kit_condition, incoming)
@@ -374,6 +379,11 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
             next_["trait169PreviousGuard"]=next_["revision"] if action=="guard" and intent_id!="rest" else None
             if action=="guard" and _INTENTS[intent_id][2]>0:
                 traits169.arm_guard(next_,kit,kit_condition)
+        if relic_evidence is not None and assist != "sacrifice":
+            passive_shield = (incoming > 0 and armor > 0
+                              and not (foe in (BOSS, LESHY, KEEPER, SCRIBE) and kit.get("preparation166"))
+                              and any(p["slot"] == "OFF_HAND" and p["contribution"] > 0 for p in gear.armor_pieces(kit,kit_condition)))
+            relic_evidence["shield"] = shield_guard or passive_shield
         incoming = max(0,incoming - armor)
         if foe=="slope_wolf" and intent_id=="pounce":
             incoming=traits169.reduction(next_,kit,kit_condition,"160_wolf_coat",incoming,floor=1)
@@ -438,7 +448,10 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
         elif assist=="betrayal" and _INTENTS[intent_id][2]>0:
             incoming+=3  # broken defense window from actual companion action
     incoming=curse202.combat_damage(curse_codes,incoming)
+    paid_with_recovery=relic_ash and _cost(state,action)>0 and stamina_delta>=0
     stamina_delta=curse202.combat_stamina(curse_codes,stamina_delta)
+    if paid_with_recovery:stamina_delta-=1
+    if relic_evidence is not None:relic_evidence["axe"] = bool(attack and hit>0 and state["enemyHp"]>0)
     next_.update(enemyHp=max(0, state["enemyHp"] - hit), hp=max(0, state["hp"] + healed - incoming),
                  stamina=max(0, min(state["maxStamina"], state["stamina"] + stamina_delta)),
                  opening=bool(reaction), noise=noise, phaseTurn=state["phaseTurn"] + 1)

@@ -166,7 +166,7 @@ def tactical_hint(state, position):
     return "Береги силы. При ранении можно безопасно отойти."
 
 
-def turn(state, actions, *, incantation_effects=None):
+def turn(state, actions, *, incantation_effects=None,relic_contacts=None):
     effects=incantation_effects or (None,None)
     if len(effects)!=2 or any(e not in (None,"force","guard","quiet","escape","ward","rally","break") for e in effects):raise ValueError("invalid incantation")
     if state["status"] != "active" or len(actions) != 2:
@@ -260,7 +260,7 @@ def turn(state, actions, *, incantation_effects=None):
 
     # Incoming intent is already public; players may draw or redirect it.
     if is_leshy:
-        _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects)
+        _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects,relic_contacts)
     elif intent != "brace" and any(standing(h) for h in hs):
         target = max((i for i in range(2) if standing(hs[i])),
                      key=lambda i: (hs[i]["threat"] +
@@ -284,6 +284,8 @@ def turn(state, actions, *, incantation_effects=None):
             kit = h.get("gearKit")
             snap = equipment_condition(h)
             armor = gear.effective(kit,snap)[1] if snap is not None else max(0, h.get("armor", 0) - h["armorWear"] // 4)
+            if relic_contacts is not None and snap is not None and raw>0:
+                relic_contacts[index]=any(p["slot"]=="OFF_HAND" and p["contribution"]>0 for p in gear.armor_pieces(kit,snap)) or bool(gear.shield_condition(kit,snap) and (actions[index]=="defend" or cover and not splash))
             damage = max(1, raw - armor)
             if actions[index] == "defend":
                 damage = max(1, gear.guard_damage(kit,snap,damage) if snap is not None else damage * 2 // 5)
@@ -405,7 +407,7 @@ def turn(state, actions, *, incantation_effects=None):
 
 
 
-def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects=(None,None)):
+def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects=(None,None),relic_contacts=None):
     """Team resolution of the same public Leshy intents as solo.
 
     Enemy chooses a real standing hero; root crush specifically pursues a
@@ -463,6 +465,8 @@ def _leshy_reply(state, actions, prior_open, cut_roots, staggered, event,effects
         h = hs[index]
         kit, snap = h.get("gearKit"), equipment_condition(h)
         armor = gear.boss_body_armor166(kit,snap) if snap is not None else max(0,h.get("armor",0)-h["armorWear"]//4)
+        if relic_contacts is not None and snap is not None and damage>0 and gear.shield_condition(kit,snap):
+            relic_contacts[index]=actions[index]=="defend" or cover and not splash
         after = max(1,damage-armor)
         correct = False
         if actions[index] == "defend":

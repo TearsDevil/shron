@@ -42,10 +42,11 @@ async def set_character_night_duty(
         if not siege226.enabled() and duty != "SLEEP":
             raise HTTPException(409, "Новый дозор на паузе. Можно отменить старое назначение.")
         synchronize_hut_phase(hut)
-    char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update())).scalar_one_or_none()
+    char = (await db.execute(select(Character).where(Character.id == char_id).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
     if not char:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-    from app.domains.world import mire063
+    from app.domains.world import mire063, fate201
+    fate201.require_awake251(char)
     if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
         raise HTTPException(409,"Сначала вернись из расследования на старой гати")
     if char.status == CharacterStatus.INFIRMARY and duty != "SLEEP":
@@ -92,17 +93,24 @@ async def grant_item_to_character(
     # instances: never run a scalar stack lookup over several gear rows.
     existing = None
     if cat_enum in {ItemCategory.RESOURCE, ItemCategory.CONSUMABLE, ItemCategory.RIDDLE, ItemCategory.QUEST}:
-        existing = (
-            await db.execute(
-                select(Item)
-                .where(
-                    Item.owner_char_id == char_id,
-                    Item.template_code == template_code,
-                    Item.category == cat_enum,
-                )
-                .order_by(Item.id).limit(1).with_for_update()
-            )
-        ).scalar_one_or_none()
+        query=select(Item).where(Item.owner_char_id==char_id,Item.hut_id==hut_id,
+            Item.template_code==template_code,Item.category==cat_enum)
+        from app.domains.hut.stores import depositable
+        from app.domains.world.custody201 import protected_item
+        # The new ordinary resource grant must not enlarge an earlier unique,
+        # found, rare or personalized item of the same template. Its UUID could
+        # be in an independent story ledger. Keep that physical row unchanged.
+        probe=Item(template_code=template_code,category=cat_enum,quantity=quantity,
+            rarity=ItemRarity.COMMON,genetics={"custom_name":display_name or template_code})
+        ordinary=(cat_enum==ItemCategory.RESOURCE and depositable(probe) and not protected_item(probe)
+                  and (not template_code.startswith(("story_","hunt_trophy_","quest_","riddle_"))
+                       or template_code=="story_buffy_coal"))
+        if ordinary:
+            rows=(await db.scalars(query.where(Item.rarity==ItemRarity.COMMON,Item.equipped_slot.is_(None))
+                                .order_by(Item.id).with_for_update())).all()
+            existing=next((row for row in rows if depositable(row) and not protected_item(row)),None)
+        else:
+            existing=(await db.execute(query.order_by(Item.id).limit(1).with_for_update())).scalar_one_or_none()
     if existing:
         existing.quantity += quantity
     else:
@@ -118,7 +126,10 @@ async def grant_item_to_character(
             from app.domains.combat.fate201_magic import maybe_bind_new_weapon
             maybe_bind_new_weapon(found)
         db.add(found)
-def _calc_character_combat_power(char: Character, equipped_items: list[Item]) -> tuple[int, str | None]:
+def _calc_character_combat_power(char: Character, equipped_items: list[Item], *, strict_damage: bool | None = None) -> tuple[int, str | None]:
+    from app.core.config import settings
+    from app.domains.world import relic252
+    strict_damage = settings.enable_raid_damage249 if strict_damage is None else strict_damage
     skills = char.skills or {}
     blunt_lvl = int(skills.get("blunt_weapons", {}).get("level", 1))
     traits = char.traits or {}
@@ -129,10 +140,16 @@ def _calc_character_combat_power(char: Character, equipped_items: list[Item]) ->
         if item.template_code in {"ridge_wind_cloak","story_buffy_swallow"} or (item.durability or 0) <= 0:
             continue
         genetics = item.genetics or {}
-        stats = genetics.get("stats") or {}
-        dmg_min = int(stats.get("dmg_min", 4))
-        dmg_max = int(stats.get("dmg_max", 8))
-        power += random.randint(dmg_min, max(dmg_min, dmg_max))
+        exact=relic252.exact_stats(item)
+        if exact is not None and not exact:continue
+        stats = exact if exact is not None else genetics.get("stats") or {}
+        # A non-damaging accessory is not another weapon. Legacy weapon rows
+        # without genetics retain their historical 4–8 fallback; explicit
+        # damage on a tool/accessory (e.g. a torch) remains meaningful.
+        if (not strict_damage and exact is None) or item.category == ItemCategory.WEAPON or any(int(stats.get(k) or 0) > 0 for k in ("dmg_min", "dmg_max")):
+            dmg_min = int(stats.get("dmg_min", 4))
+            dmg_max = int(stats.get("dmg_max", 8))
+            power += random.randint(dmg_min, max(dmg_min, dmg_max))
         skill=genetics.get("active_skill")
         # A paid 201 seal must never receive the old automatic raid rune bonus.
         # Preserve old native mapping exactly; reject malformed legacy strings safely.
@@ -182,6 +199,8 @@ async def resolve_siege_wave_for_hut(
         for it in items:
             if it.owner_char_id:
                 items_by_char.setdefault(it.owner_char_id, []).append(it)
+        from app.domains.world import relic252
+        for c in chars:relic252.bind(c,items_by_char.get(c.id,[]))
         mult = siege_cfg.wave_multipliers.get(str(wave_hour_msk), 1.0)
         raw_threat = int((siege_cfg.base_wave_power + unlocked_count * siege_cfg.power_per_unlocked_room) * mult)
         world_flags = dict(hut.world_flags or {})
@@ -309,7 +328,7 @@ async def resolve_siege_wave_for_hut(
                 total_defense+=raw["defense"]
                 chronicle_lines.append(f"{c.name} подготовил укрепления (+{raw['defense']}).")
                 c.narrative={**raw,"defense":0}
-            duty: NightDutyType = (c.night_duty.value if isinstance(c.night_duty, NightDuty) else str(c.night_duty or "SLEEP"))  # type: ignore[assignment]
+            duty: NightDutyType = ("SLEEP" if raw.get("bed_sleep_until") else c.night_duty.value if isinstance(c.night_duty, NightDuty) else str(c.night_duty or "SLEEP"))  # type: ignore[assignment]
             d_cfg = duties_cfg[duty]
             skills = c.skills or {}
             hk_lvl = int(skills.get("housekeeping", {}).get("level", 1))
@@ -323,7 +342,7 @@ async def resolve_siege_wave_for_hut(
                     f"• {c.name} у дубовой двери подпёр засовы (+{repair} прочности) и обварил крыльцо кипятком (−{trap_dmg} натиска)."
                 )
             elif duty == "WATCH_GUARD":
-                c_power, skill_used = _calc_character_combat_power(c, curse202.suppress_weapon(c,items_by_char.get(c.id, [])))
+                c_power, skill_used = _calc_character_combat_power(c, curse202.suppress_weapon(c,items_by_char.get(c.id, [])), strict_damage=False)
                 guard_score = d_cfg.base_defense_power + c_power
                 total_defense += guard_score
                 guards.append(c)
@@ -487,9 +506,13 @@ async def run_cooperative_raid(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Часть участников не найдена в избе")
         from app.domains.world import life153, mire063, fate201, state223
         import time
+        costs = {}
+        from app.domains.world import relic252
         for c in chars:
+            await relic252.load(db,c)
             await state223.settle_home(db,c,house=hut,force=True)
             fate201.ensure_not_away(c)
+            fate201.require_awake251(c)
             life153.ensure_alive(c.narrative or {})
             if mire063.away(c.narrative or {}) or grave173.any_away(c.narrative or {}):
                 raise HTTPException(409,"Участник расследует события на старой гати")
@@ -498,10 +521,11 @@ async def run_cooperative_raid(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"{c.name} тяжело ранен и лежит в лазарете",
                 )
-            if c.stamina < boss.stamina_cost:
+            cost = costs[c.id] = -curse202.stamina(c, -boss.stamina_cost)
+            if c.stamina < cost:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"У {c.name} не хватает выносливости (нужно {boss.stamina_cost})",
+                    detail=f"У {c.name} не хватает выносливости (нужно {cost})",
                 )
         conditions=[Item.owner_char_id.in_(unique_ids)]
         if not valid_consent:conditions.append(Item.equipped_slot.is_not(None))
@@ -518,13 +542,15 @@ async def run_cooperative_raid(
                 items_by_char.setdefault(it.owner_char_id, []).append(it)
         all_by_char=items_by_char
         items_by_char={cid:[row for row in rows if row.equipped_slot] for cid,rows in all_by_char.items()}
+        for c in chars:relic252.bind(c,all_by_char.get(c.id,[]))
+        axes={c.id:relic252.trigger_snapshot(c,curse202.suppress_weapon(c,items_by_char.get(c.id,[])),"250_axe") for c in chars}
         chronicle: list[str] = [boss.chronicle_intro]
         boss_hp = boss.hp
         damage_by_char = {c.id: 0 for c in chars}
         taken_by_char = {c.id: 0 for c in chars}
         skills_triggered: dict[uuid.UUID, str | None] = {c.id: None for c in chars}
         for c in chars:
-            c.stamina = max(0, c.stamina + curse202.stamina(c,-boss.stamina_cost))
+            c.stamina -= costs[c.id]
         for round_num in range(1, 7):
             if boss_hp <= 0:
                 break
@@ -579,6 +605,7 @@ async def run_cooperative_raid(
                 if ((damage_by_char[c.id] and not curse202.no_weapon(c) and eq.category == ItemCategory.WEAPON and eq.equipped_slot == "MAIN_HAND")
                         or (taken_by_char[c.id] and eq.category == ItemCategory.ARMOR and eq.equipped_slot == "BODY")):
                     eq.durability = max(0, (eq.durability or 0) - curse202.wear(c,8 if victory else 14))
+            if damage_by_char[c.id] and (relic_note:=relic252.trigger(c,axes[c.id])):chronicle.append(relic_note)
             if c.hp <= 15:
                 c.status = CharacterStatus.INFIRMARY
             bio = list(c.biography_log or [])

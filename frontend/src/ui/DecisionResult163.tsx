@@ -1,3 +1,4 @@
+import {JourneyReading153} from "./JourneyReading153";
 import type {Trait169} from "../types/game";
 import {Goods,readable,itemName} from "./Artwork";
 import {TraitCard169,RareReveal169} from "./Trait169";
@@ -68,20 +69,20 @@ function Loot({result}:{result:DecisionResult163Data}){
 }
 /** A read-only view of the committed receipt; no new game command. */
 export function DecisionResult163({result,hideArt=false,fullText=false,artFallback="/assets/041/forest.webp"}:{result:DecisionResult163Data;hideArt?:boolean;fullText?:boolean;artFallback?:string}){
- const reader=useRef<HTMLDialogElement>(null), button=useRef<HTMLButtonElement>(null), scroll=useRef<HTMLDivElement>(null);
+ const reader=useRef<HTMLDialogElement>(null);
  const origin=useRef<HTMLElement|null>(null);
  const restoreParent=useRef<(()=>void)|undefined>();
  const [readerOpen,setReaderOpen]=useState(false),[selected,setSelected]=useState<number>();
  const rows=visibleChanges(result.changes);
- function close(){reader.current?.close();restoreParent.current?.();restoreParent.current=undefined;setReaderOpen(false);(origin.current??button.current)?.focus()}
+ function close(){reader.current?.close();restoreParent.current?.();restoreParent.current=undefined;setReaderOpen(false);origin.current?.focus()}
  function open(index?:number,from?:HTMLElement){
-  origin.current=from??button.current;setSelected(index);setReaderOpen(true);
+  origin.current=from??null;setSelected(index);setReaderOpen(true);
   if(reader.current&&!reader.current.open){
    if(origin.current?.closest("dialog[open]"))restoreParent.current=suspendDialogueParent179(origin.current);
    reader.current.showModal();
   }
  }
- useEffect(()=>{if(scroll.current)scroll.current.scrollTop=0;reader.current?.close();restoreParent.current?.();restoreParent.current=undefined;setReaderOpen(false);setSelected(undefined);return ()=>{reader.current?.close();restoreParent.current?.();restoreParent.current=undefined}},[result.id]);
+ useEffect(()=>{reader.current?.close();restoreParent.current?.();restoreParent.current=undefined;setReaderOpen(false);setSelected(undefined);return ()=>{reader.current?.close();restoreParent.current?.();restoreParent.current=undefined}},[result.id]);
  useEffect(()=>{
   if(!readerOpen)return;
   const area=reader.current?.querySelector(".decision163-reader-scroll");
@@ -91,9 +92,8 @@ export function DecisionResult163({result,hideArt=false,fullText=false,artFallba
  return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения" data-full-text={fullText||undefined}>
    <h3 className="decision163-event-title">{readable(result.title)}</h3>
    <div className="decision163-main">
-    <div ref={scroll} className="decision163-scroll" tabIndex={fullText?undefined:0} role={fullText?undefined:"region"} aria-label={fullText?undefined:"Последствия решения"}><p className="decision163-text">{readable(result.text)}</p></div>
-    <div className="decision163-controls">{!hideArt&&validAdventureArt165(result.art165)&&<AdventureArt165 key={result.id} art={result.art165} fallback={artFallback} title={readable(result.title)} compact/>}
-    <button ref={button} type="button" className="decision163-read" aria-label="Прочитать итог полностью" aria-haspopup="dialog" onClick={()=>open()}><ArtTrailIcon name="note"/><span>Детали</span></button></div>
+    <JourneyReading153 key={result.id} title={result.title} text={readable(result.text)} result expanded={fullText}/>
+    {!hideArt&&validAdventureArt165(result.art165)&&<div className="decision163-controls"><AdventureArt165 key={result.id} art={result.art165} fallback={artFallback} title={readable(result.title)} compact/></div>}
    </div>
    {!!rows.length&&<ul className="decision163-effects" aria-label="Что изменилось">{rows.map((row,i)=><li key={row.kind+":"+row.code+":"+i} data-change={row.kind} data-delta={row.delta}>
     <button type="button" aria-label={label(row)+": "+changeText(row)} aria-haspopup="dialog" title={label(row)+": "+changeText(row)} onClick={event=>open(i,event.currentTarget)}>
@@ -101,11 +101,11 @@ export function DecisionResult163({result,hideArt=false,fullText=false,artFallba
     </button>
    </li>)}</ul>}
    {!!result.trait169_loot?.length&&<button type="button" className="decision163-rare" onClick={event=>open(undefined,event.currentTarget)}><ArtTrailIcon name="bag"/>Редкая находка · {result.trait169_loot.length}</button>}
-   {createPortal(<dialog ref={reader} className="decision163-reader" aria-label="Полный итог решения" onCancel={event=>{event.preventDefault();close()}}>
+   {createPortal(<dialog ref={reader} className="decision163-reader" aria-label="Изменения после решения" onCancel={event=>{event.preventDefault();close()}}>
     <div className="decision163-head"><h3>{readable(result.title)}</h3><button type="button" autoFocus aria-label="Закрыть итог решения" onClick={close}><TravelIcon name="close"/></button></div>
-    <div className="decision163-reader-scroll" role="region" aria-label="Полный текст итога" tabIndex={0}>{readerOpen&&<>
+    <div className="decision163-reader-scroll" role="region" aria-label="Награды и изменения" tabIndex={0}>{readerOpen&&<>
      <p className="decision163-choice">{readable(result.choice)}</p>
-     <p className="decision163-text">{readable(result.text)}</p>
+
      {!!rows.length&&<ul className="decision163-deltas" aria-label="Что изменилось">{rows.map((row,i)=><li key={row.kind+":"+row.code+":"+i} data-effect-index={i} data-selected={selected===i||undefined}>
        <DecisionEffectIcon {...row}/><span>{label(row)}{row.kind!=="status"&&<small>{row.before} → {row.after}</small>}{row.detail&&<small>{readable(row.detail)}</small>}</span><b data-negative={negative(row)||undefined}>{changeText(row)}</b>
      </li>)}</ul>}

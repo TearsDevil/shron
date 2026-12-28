@@ -23,6 +23,7 @@ import "./bag100.css";
 import "../fate201/nav201.css";
 import {FreePoints230} from "../fate201/Progress230";
 import {NavigationArt217} from "./NavigationArt217";
+import {Art220} from "./Art220";
 import type {InventoryItem} from "../types/game";
 import { useGameStore } from "../store/useGameStore";
 const itemSlots:Record<string,string>={MAIN_HAND:"Рука",OFF_HAND:"Щит / свет",BODY:"Тело",BACK:"Спина",NECK:"Шея",BELT:"Пояс",TRAP:"Силок",BOOTS:"Обувь",CLOAK:"Накидка"};
@@ -34,7 +35,7 @@ const itemCaption=(item:InventoryItem)=>itemName(item.template_code,item.genetic
 const emptyItems:InventoryItem[]=[];
 function ItemArt096({item,defer=false}:{item:InventoryItem;defer?:boolean}) {
  return isHuntTrophy(item)?<HuntTrophyMark code={item.template_code} name={itemCaption(item)}/>:
-   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} artCode={item.art_code} category={item.category} variant={item.equipment160?.id??item.genetics.equipment160} defer={defer}/>;
+   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} relicPhase={item.equipment160?.relic252?.phase} artCode={item.art_code} category={item.category} variant={item.equipment160?.id??item.genetics.equipment160} defer={defer}/>;
 }
 const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryItem;current:boolean;onPick:(id:string)=>void}){
  const wearing=equipmentTypes.has(item.category)&&item.max_durability>0;
@@ -80,6 +81,7 @@ export const BagModal: React.FC = () => {
   const fate201Enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true);
   const progress230=useGameStore(s=>s.snapshot?.me.fate230_progress);
   const fate201Saved=useGameStore(s=>s.snapshot?.me.fate201_tale_saved===true);
+  const sleeping251=useGameStore(s=>s.snapshot?.me.sleeping251===true);
   const weaponDisabled=useGameStore(s=>s.snapshot?.me.weapon_disabled===true);
   const hasSnapshot = useGameStore(s=>Boolean(s.snapshot));
   const inventory=useGameStore(s=>s.snapshot?.me.inventory??emptyItems);
@@ -148,7 +150,7 @@ export const BagModal: React.FC = () => {
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
-  const salvageable=!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item&&item.salvage_policy!=="protected";
+  const salvageable=!sleeping251&&!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item&&item.salvage_policy!=="protected";
   const valuable=item?.salvage_policy==="valuable";
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
@@ -176,7 +178,7 @@ export const BagModal: React.FC = () => {
         ["Сумка","/assets/057/pack-097.webp"], ["Надето","/assets/041/bark_buckler.webp"],
       ].map(([label,icon],index)=><GameButton key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
         <NavigationArt217 name={index===1?"equipment":"backpack"} fallback={<img src={icon} width="26" height="26" alt="" decoding="async"/>}/><span>{label}</span>
-      </GameButton>)}{fate201Enabled&&<GameButton icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой<FreePoints230 progress={progress230}/></GameButton>}{!fate201Enabled&&fate201Saved&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</GameButton>}</nav>
+      </GameButton>)}{fate201Enabled&&<GameButton icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой<FreePoints230 progress={progress230}/></GameButton>}{!sleeping251&&!fate201Enabled&&fate201Saved&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</GameButton>}</nav>
       {gear?<><div ref={kitPanel} className="kit">
         <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview}/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
@@ -188,7 +190,7 @@ export const BagModal: React.FC = () => {
           </GameButton>;
         })}
       </div>
-      {legacyAppearance&&gender&&!wardrobeModel&&<LegacyAppearance211a gender={gender} onBusy={lock}/>}
+      {!sleeping251&&legacyAppearance&&gender&&!wardrobeModel&&<LegacyAppearance211a gender={gender} onBusy={lock}/>}
       {preview&&item&&<div className="wardrobe-preview179e" data-wardrobe-preview={item.template_code} role="region" aria-label="Примерка">
         <strong>Примерка · {itemCaption(item)}</strong>
         <GameButton tone="primary" data-wardrobe-equip disabled={busy} onClick={()=>void perform(async()=>{
@@ -201,11 +203,16 @@ export const BagModal: React.FC = () => {
       <div className="ui096-pack-tools">
         <nav className="inv080-categories" aria-label="Категория предметов">
           {categories.map(c=><GameButton key={c} aria-pressed={category===c} aria-label={packCategories[c]??(c||"Все вещи")} onClick={()=>{setCategory(c);reset()}}>
-            {categoryArt[c]?<Goods code={categoryArt[c]}/>:<TravelIcon name={c?"note":"bag"}/>}
+            {!c?<NavigationArt217 name="backpack" fallback={<TravelIcon name="bag"/>}/>:
+             c==="WEAPON"?<Art220 name="weapon" size={23} fallback={<Goods code={categoryArt[c]}/>}/>:
+             c==="ARMOR"?<NavigationArt217 name="equipment" fallback={<Goods code={categoryArt[c]}/>}/>:
+             c==="RIDDLE"?<Art220 name="recipe" size={23} fallback={<TravelIcon name="note"/>}/>:
+             c==="QUEST"?<NavigationArt217 name="quest" fallback={<TravelIcon name="note"/>}/>:
+             categoryArt[c]?<Goods code={categoryArt[c]}/>:<TravelIcon name="note"/>}
             <small>{packCategories[c]??(c||"Все вещи")}</small>
           </GameButton>)}
         </nav>
-        <GameMedallion aria-label="Порядок предметов" aria-expanded={options} icon={<TravelIcon name="road"/>} onClick={()=>setOptions(!options)}/>
+        <GameMedallion aria-label="Порядок предметов" aria-expanded={options} icon={<Art220 name="compare" size={30} fallback={<TravelIcon name="road"/>}/>} onClick={()=>setOptions(!options)}/>
         {options&&<label className="inv080-sort">Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
           <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option><option value="rarity">По редкости</option>
         </select></label>}
@@ -226,6 +233,12 @@ export const BagModal: React.FC = () => {
         {item.expedition_item&&item.equipped_slot&&item.equipped_slot!==item.equip_slot&&<GameHint label="Прежнее размещение">Освободи место в рюкзаке и перемести вещь в правильный слот.</GameHint>}
         {item.expedition_item&&<p className="item-note-summary">{item.equip_slot?"Защищает от ветра на Кряже, пока не сломана; не занимает руку, место брони или сумы.":"Используется из рюкзака в сюжетном событии."}</p>}
         {item.equipment160?.history&&<details className="bench-extra"><summary>История и происхождение</summary><p>{item.equipment160.history}</p>{item.equipment160.source&&<p>{item.equipment160.source}</p>}</details>}
+        {item.equipment160?.relic252&&<div className="item-note-summary" data-relic252-detail>
+          <strong>{item.equipment160.relic252.phase}</strong>
+          {item.equipment160.relic252.price&&<p>{item.equipment160.relic252.price}</p>}
+          {item.equipment160.relic252.return&&<p>{item.equipment160.relic252.return}</p>}
+          {!item.equipment160.relic252.active&&<small>Сейчас действие реликвии не проявляется.</small>}
+        </div>}
         {item.equipment160?.unique&&<small>Именное изделие · не разбирается</small>}
         {itemFlavor144(item.template_code)&&<details className="bench-extra" data-item-lore144>
           <summary>О предмете</summary><p>{itemFlavor144(item.template_code)}</p>
@@ -245,8 +258,8 @@ export const BagModal: React.FC = () => {
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
         </div>}
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
-          {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
-          {item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
+          {!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
+          {!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
           {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
            disabled={busy||(!item.equipped_slot&&(item.durability<=0||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}

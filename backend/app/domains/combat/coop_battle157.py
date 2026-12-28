@@ -247,6 +247,8 @@ async def eligible_pair(db, members, a_id, b_id):
     from app.domains.combat import coop_mire157
     a, b = members.get(a_id), members.get(b_id)
     require(a and b and a.hut_id == b.hut_id, "Напарник недоступен")
+    from app.domains.world import fate201
+    fate201.require_awake251(a);fate201.require_awake251(b)
     require(await coop156.online(a.hut_id, a.id) and await coop156.online(b.hut_id, b.id),
             "Напарник недоступен")
     foe = await coop_mire157.eligible(db, a.id)
@@ -329,6 +331,8 @@ async def command(db, char, sid, round_no, action):
             magic.pin(data["battle"], [((members[p].narrative or {}).get(key) or {}).get("weapon") for p in ids])
             row = await update(db, row, "active", data, 1, clock() + ROUND_SECONDS)
     else:
+        from app.domains.world import fate201
+        for member in members.values():fate201.require_awake251(member)
         pending, battle = data["pending"], data["battle"]
         if pending[idx] is not None:
             require(pending[idx] == action, "Действие уже выбрано")

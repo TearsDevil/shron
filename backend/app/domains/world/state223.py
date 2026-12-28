@@ -89,10 +89,45 @@ async def settle_home(db, char, *, now=None, house=None, force=False):
     from app.domains.world import survival, coop156
     from app.domains.combat import coop_battle157
 
-    if not at_home(char):
-        return False
     now = int(time.time()) if now is None else now
     original = char.narrative or {}
+    relocated = False
+    if original.get("bed_sleep_until"):
+        from app.domains.world import fate201,life153
+        from app.domains.hut.service import resident_location
+        # Older clients could start a shared adventure or a legacy road
+        # despite sleep. Those persisted reservations win over the obsolete
+        # bed marker; discard it without paying recovery or changing progress.
+        co = await coop156.actor_live(db,char.id) if settings.enable_coop156 else None
+        reserved = ((co and co["status"]=="active" and co["expires_at"]>now)
+                    or await coop_battle157.active(db,char.id))
+        _, home, travelling = resident_location(char)
+        if (reserved or travelling or fate201.away(original) or life153.spirit(original)
+                or not home or (original.get("_combat061") or {}).get("status")=="active"
+                or (original.get("edge") or {}).get("buffyHut245")):
+            disputed=deepcopy(original)
+            survival.interrupt_bed_sleep(disputed)
+            char.narrative=disputed
+            return True
+    if not at_home(char):
+        return False
+    from app.domains.world import relic252
+    await relic252.load(db,char)
+    # Pre-251 clients could walk to other rooms during a pending sleep.
+    # Preserve the exact deadline, restore only the occupied bed position
+    # for a living resident at home, and never teleport an active traveller.
+    if original.get("bed_sleep_until"):
+        from app.domains.world.navigation_030 import LIVING_IZBA_NAVMESH
+        bed = LIVING_IZBA_NAVMESH.waypoints["wp_bed"]
+        logical_changed = (original.get("room") != "izba" or tuple(original.get("position") or ()) != tuple(bed))
+        if (logical_changed or char.room_location != "izba" or not math.isclose(char.pos_x, bed[0]/540, abs_tol=1e-6)
+                or not math.isclose(char.pos_y, bed[1]/960, abs_tol=1e-6)):
+            original = {**original, "room":"izba", "position":list(bed), "resident":True,
+                        "revision":original.get("revision",0)+int(logical_changed)}
+            original.pop("arrive_at",None)
+            char.room_location, char.pos_x, char.pos_y = "izba", bed[0]/540, bed[1]/960
+            char.narrative = original
+            relocated = True
     original_anchor = original.get("rest")
     anchor_known = type(original_anchor) in (int, float) and math.isfinite(original_anchor)
     # At cap there is no unpaid elapsed recovery, but direct damage/departure
@@ -129,4 +164,4 @@ async def settle_home(db, char, *, now=None, house=None, force=False):
     after = (char.hp, char.stamina, char.status, char.has_chill)
     if raw != original:
         char.narrative = raw
-    return raw != original or before != after
+    return relocated or raw != original or before != after

@@ -115,6 +115,10 @@ def buffy245_needle_available(char,item):
 def serialize_item(item: Item) -> dict[str, Any]:
     from app.domains.crafting import equipment160, ridge_gear163, economy167
     genetics = dict(item.genetics or {})
+    from app.domains.world import relic252
+    if relic252.code_of(item):
+        genetics.pop(relic252.META,None)  # internal binding/seq are not wire fields
+        genetics["stats"]=relic252.exact_stats(item)
     repair = economy167.repair_quote(item, game_data_manager.current)
     if not repair and item.template_code == ridge_gear163.CLOAK:
         repair = dict(ridge_gear163.REPAIR)  # retain legacy healthy-cloak metadata
@@ -326,6 +330,7 @@ def serialize_character_public(
         "away": ws_manager.away(char.hut_id,char.id),
         "on_road": on_road,
         "motion_rev": (char.narrative or {}).get("revision",0),
+        "sleeping251": bool((char.narrative or {}).get("bed_sleep_until")),
         "in_home": in_home,
         "room_location": room,
         "pos_x": x,
@@ -694,7 +699,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        from app.domains.world import first_evening224
+        from app.domains.world import first_evening224, fate201
+        fate201.require_awake251(char)
         first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
@@ -747,7 +753,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        from app.domains.world import first_evening224
+        from app.domains.world import first_evening224, fate201
+        fate201.require_awake251(char)
         first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
@@ -773,7 +780,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        from app.domains.world import first_evening224
+        from app.domains.world import first_evening224, fate201
+        fate201.require_awake251(char)
         first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
@@ -832,7 +840,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        from app.domains.world import first_evening224
+        from app.domains.world import first_evening224, fate201
+        fate201.require_awake251(char)
         first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):
@@ -879,7 +888,8 @@ class HutService:
         ).scalar_one_or_none()
         if char is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Персонаж не найден")
-        from app.domains.world import first_evening224
+        from app.domains.world import first_evening224, fate201
+        fate201.require_awake251(char)
         first_evening224.preserve_private(char)
         from app.domains.world import mire063
         if mire063.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):

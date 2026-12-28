@@ -5,6 +5,7 @@ import {accessorySpecs179d,type AccessoryCode179d} from "../combat061/hero179dAc
 import {coatNames179d} from "../combat061/hero179dCoat.ts";
 import {propVariants189,isProp189} from "../combat061/prop189.ts";
 import {shoeNames179d} from "../combat061/hero179dShoes.ts";
+import {baseSilhouetteName252,equipmentBase234s} from "./itemArt234s.ts";
 
 const weapons = new Set(["knotted_cudgel","spiked_club","iron_cleaver","marsh_crusher","hunter_spear","polearm_pike","ember_brand"]);
 const tools180={bone_fishing_rod:"MAIN_HAND",iron_pick_axe:"MAIN_HAND",hearth_torch:"OFF_HAND"} as const;
@@ -28,7 +29,14 @@ export function wardrobeCode187(item:InventoryItem){
 }
 const craftTierLabels179d={TRASH:"Хлам",COMMON:"Обычное",FINE:"Добротное",ENCHANTED:"Заговорённое",MYTHIC:"Мифическое"} as const;
 function canonical(item:InventoryItem){
- if(item.equipment160?.id||item.genetics.equipment160)return false;
+ if(item.equipment160?.id||item.genetics.equipment160){
+  const id=item.equipment160?.id;
+  const spec=id&&baseSilhouetteName252(id);
+  // A known canonical item with an accepted base rig only: no fitted/Felix
+  // art by name, and no new variant source path until separate approval.
+  return Boolean(id&&spec&&item.genetics.equipment160===id&&equipmentBase234s[id]===item.template_code&&
+   item.equipment160?.rarity===spec[1]&&item.name===spec[0]&&item.genetics.custom_name===spec[0]);
+ }
  const name=garmentNames[item.template_code],custom=item.genetics.custom_name;
  if(!name)return false;
  if(!custom||custom===name)return item.name===item.template_code||item.name===name;

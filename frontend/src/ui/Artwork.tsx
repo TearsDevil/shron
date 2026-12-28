@@ -10,7 +10,8 @@ import names from "./items041.json";
 import "./artwork217.css";
 import {giftIcon243,giftNames243} from "./itemArt243";
 import {buffyIcon246,buffyItemNames246} from "./itemArt246";
-import {artKeys234s,fallbackIcon234s,nightIcon234t} from "./itemArt234s";
+import {artKeys234s,baseSilhouetteNames252,equipmentBase234s,fallbackIcon234s,nightIcon234t} from "./itemArt234s";
+import {itemBases250,itemCode250,itemIcon250} from "./itemArt250";
 
 const icons: Record<string,string> = names;
 const translations:Record<string,string> = {...labels,mire_gatekeeper_sign:"Знак смотрителя гати",ridge_cracked_clapper:"Расколотое било",ridge_watch_felt:"Войлок дозорного",ridge_bell_bronze:"Колокольная бронза",ridge_slate:"Сланец",ridge_wind_cloak:"Ветровая накидка",ridge_signal_mallet:"Сигнальный молоточек",ridge_trail_marker:"Путевая метка",rags:"Ветошь",wolf_sinew:"Волчья жила",...{"knotted_cudgel":"Суковатая дубина","bast_lapti":"Крепкие онучи и лапти","bone_fishing_rod":"Костяная удочка","hearth_torch":"Смоляной факел","forest_snare":"Лесной силок","whetstone_strap":"Точильный ремень с костью","rawhide_satchel":"Укреплённая перемётная сума","spiked_club":"Окованная палица","marsh_crusher":"Костолом Топи","bark_buckler":"Окованный щиток","iron_pick_axe":"Кирка-мотыга","amber_ward_talisman":"Янтарный оберег межи","polearm_pike":"Окованный рогатинник","iron_cleaver":"Кузнечный тесак","ember_brand":"Клеймёный головёшковый посох","field_wrap":"Лыковая повязка","antivenom":"Отвар от яда","tonic":"Знахарский настой","trail_ration":"Паёк дозорного","dried_catch":"Вяленый улов","bark_sign":"Берестяной знак","smith_hammer":"Молот мастера","hunter_spear":"Копьё межи","hide_coat":"Куртка ходока","marsh_boots":"Болотные сапоги","iron_strip":"Железная полоса","wild_game":"Мелкая дичь","fresh_fish":"Свежая рыба"}};
@@ -28,6 +29,13 @@ Object.assign(translations,nightMaterialNames,giftNames243,buffyItemNames246,{
  "160_night_hort_club":"Дубина с чёрным зубом","160_night_moon_coat":"Кафтан из серебристых лоскутов",
  "160_night_resin_ward":"Лекарский знак на смоле","160_night_moss_boots":"Лапти с мягким лекарским мхом",
  "hunt_trophy_marsh_light":"Болотный огонёк","213_scribe_quill":"Перо вычеркнутых имён",
+ hunt_trophy_wolf_pelt:"Шкура крутового волка",hunt_trophy_leech_gland:"Железа Пиявочника",
+ hunt_trophy_bell_raven_feather:"Перо колокольного ворона",hunt_trophy_hunter_bone_hook:"Костяной крюк ловчего",
+ hunt_trophy_mavka_wreath:"Увядший венок Мавки",hunt_trophy_guard_shard:"Осколок межевого сторожа",
+ hunt_trophy_frost_heart:"Ледяное сердце",hunt_trophy_watch_badge:"Сломанный знак дозора",
+ "160_leech_spear":"Копьё болотного промысловика","160_marsh_crusher":"Костолом тлеющей гати",
+ "160_boundary_pike":"Рогатина каменной межи","160_watch_cleaver":"Последний караул",
+ ...Object.fromEntries(Object.entries(baseSilhouetteNames252).map(([id,[label]])=>[id,label])),wire:"Проволока",
 });
 const provisions=new Set(["fresh_fish","trail_ration"]);
 const supplies = new Set(["raw_firewood","marsh_ore","rawhide_strap"]);
@@ -49,7 +57,7 @@ export function readable(text:string){
        ({DARING:"Смелость",FOLKSY:"Общительность",CAUTIOUS:"Осторожность",SEER:"Чутьё"} as Record<string,string>)[key]);
 }
 const aliases: Record<string,string> = {
-  riddle_cudgel:"riddle_knotted_cudgel",rusty_nail:"rusty_nails",Ключ:"starosta_key", Дрова:"raw_firewood", Хворост:"hazel_rod", Лучина:"wood_chips",
+  riddle_cudgel:"riddle_knotted_cudgel",wire:"iron_strip",rusty_nail:"rusty_nails",Ключ:"starosta_key", Дрова:"raw_firewood", Хворост:"hazel_rod", Лучина:"wood_chips",
   ...Object.fromEntries(Object.entries(names).map(([key,name])=>[name,key]))
 };
 
@@ -62,7 +70,7 @@ export function AtlasCell({cell,defer=false,onFail}:{cell:number;defer?:boolean;
     onError={e=>{if(onFail)onFail();else e.currentTarget.hidden=true;}}/></span>;
 }
 export function itemName(code:string,name?:string){
-  return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||({"209_last_bank_oar":"Весло последнего берега","160_grip_club":"Дубина с плотным хватом","160_hunter_buckler":"Щиток костяного зацепа","160_road_coat":"Дорожный кожаный поддоспешник","160_firm_lapti":"Двойные ходовые лапти","160_wolf_coat":"Куртка волчьей тропы","160_raven_boots":"Сапоги обходчика колоколов","160_bark_ward":"Берестяной знак очага","160_frost_ward":"Оберег последней оттепели"} as Record<string,string>)[code]||(/[а-яё]/i.test(code)?code:"Находка");
+  return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):code==="wire"?translations.wire:icons[aliases[code]||code]||translations[code]||({"209_last_bank_oar":"Весло последнего берега","160_grip_club":"Дубина с плотным хватом","160_hunter_buckler":"Щиток костяного зацепа","160_road_coat":"Дорожный кожаный поддоспешник","160_firm_lapti":"Двойные ходовые лапти","160_wolf_coat":"Куртка волчьей тропы","160_raven_boots":"Сапоги обходчика колоколов","160_bark_ward":"Берестяной знак очага","160_frost_ward":"Оберег последней оттепели"} as Record<string,string>)[code]||(/[а-яё]/i.test(code)?code:"Находка");
 }
 // Only individually accepted variant artwork, never overwrite a canonical template.
 const variantArt161:Readonly<Record<string,string>> = {
@@ -93,18 +101,21 @@ function itemSources234s(key:string):string[]{
  const privateSrc=cloak??(art218Enabled&&resources218.has(key)?"/assets/shron217-private/resources/"+key+".webp":privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":huntArtEnabled&&huntArt088.has(key)?"/assets/hunt088-private/"+key+".webp":null);
  return [privateSrc,cloak?"/assets/hero179r1-accessories/male-ridge_wind_cloak.webp":fallback].filter((x):x is string=>!!x);
 }
-export function Goods({code,name,rarity,artCode,variant,category,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;category?:string;defer?:boolean}) {
+export function Goods({code,name,rarity,artCode,variant,category,relicPhase,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;category?:string;relicPhase?:string;defer?:boolean}) {
   const [failed,setFailed]=useState<ReadonlySet<string>>(()=>new Set());
   const markFailed=(source:string)=>setFailed(prev=>prev.has(source)?prev:new Set([...prev,source]));
-  const actualVariant=variant??(Object.hasOwn(variantArt161,code)?code:undefined);
+  const accepted250=itemCode250(code,variant);
+  const actualVariant=accepted250??(variant&&!Object.hasOwn(itemBases250,variant)&&Object.hasOwn(equipmentBase234s,variant)?variant:(Object.hasOwn(equipmentBase234s,code)?code:undefined));
   const localVariant=actualVariant&&Object.hasOwn(variantArt161,actualVariant)?variantArt161[actualVariant]:null;
-  const keys=artKeys234s(code,artCode,aliases);
+  const keys=artKeys234s(code,accepted250?undefined:artCode,aliases,actualVariant);
+  const exact250=itemIcon250(code,variant,import.meta.env.VITE_SHRON250_PRIVATE_ART==="1");
   // An exact variant illustration wins; otherwise resolve the known base
   // for an item or recipe. A failed preferred image never removes the socket.
-  const nightExact=nightIcon234t(code,artCode,variant,import.meta.env.VITE_SHRON234T_PRIVATE_ART==="1");
+  const canonicalNight=Object.keys(nightMaterialNames).find(k=>nightMaterialNames[k]===code.trim());
+  const nightExact=accepted250?undefined:nightIcon234t(canonicalNight??code,artCode,variant,true);
   const giftExact=giftIcon243(code);
   const buffyExact=buffyIcon246(code,import.meta.env.VITE_SHRON246_PRIVATE_ART==="1");
-  const candidates=[...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
+  const candidates=[...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];
@@ -112,9 +123,9 @@ export function Goods({code,name,rarity,artCode,variant,category,defer=false}:{c
   const contour=fallbackIcon234s(actualVariant??code,category);
   const src=effective?contentAsset147(effective):contour;
   const level=rarity160(rarity);
-  const label=itemName(code,name);
+  const label=itemName(actualVariant??code,name);
   return <span className="goods" data-goods-code={code} data-goods-art={effective?"image":"category"} title={[label,rarityLabel160(level)].filter(Boolean).join(" · ")}>
-    <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
+    <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level} data-ui257-cursed={accepted250?.startsWith("250_")&&["Пробудилась","История открыта","Ожидает решения","Проклятие принято"].includes(relicPhase??"")||undefined}>
       {effective?.startsWith("atlas:")?<AtlasCell cell={Number(effective.slice(6))} defer={defer} onFail={()=>markFailed(effective)}/>:
        effective==="/assets/hero179r1-accessories/male-ridge_wind_cloak.webp"?<span className="cloak217-atlas" data-cloak-fallback aria-hidden="true"><img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={()=>markFailed(effective)}/></span>:
        <img key={src} src={src} alt="" className={effective?undefined:"goods-category234s"} decoding="async" loading={defer&&effective?"lazy":undefined} onError={effective?()=>markFailed(effective):undefined}/>}

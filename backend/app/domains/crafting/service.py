@@ -79,7 +79,7 @@ class CraftingService:
     async def _load_char_with_rooms(
         db: AsyncSession,
         user_id: uuid.UUID,
-        *, lock: bool = False, allow_first_evening: bool = False,
+        *, lock: bool = False, allow_first_evening: bool = False, dressing251: bool = False,
     ) -> tuple[Character, dict[str, HutRoom]]:
         query = select(Character).where(Character.user_id == user_id).options(
             selectinload(Character.items)
@@ -93,6 +93,10 @@ class CraftingService:
                 first_evening224.preserve_private(char)
             from app.domains.world import fate201
             fate201.ensure_not_away(char)
+            if not dressing251:fate201.require_awake251(char)
+            from app.domains.world import relic252,state223
+            if relic252.enabled() and relic252.ledger(char.narrative or {}).get("claims"):
+                await state223.settle_home(db,char,force=True)
             from app.domains.world import hunt087, mire063, ridge067
             raw = char.narrative or {}
             if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175, starosta177, shrine178, leshy179, rune193)):
@@ -722,7 +726,7 @@ class CraftingService:
         *,
         _first_evening: bool = False,
     ) -> dict[str, Any]:
-        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True,allow_first_evening=_first_evening)
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True,allow_first_evening=_first_evening,dressing251=True)
         target = next((it for it in (char.items or []) if it.id == item_id), None)
         if target is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")

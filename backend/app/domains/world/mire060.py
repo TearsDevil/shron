@@ -213,7 +213,7 @@ async def advance(db, char, raw, edge, action, house, *, items=None):
             await core.finish(db, char, raw, edge, True)
             return
         outcome = "B_PARTIAL"
-        wear = core.lose(edge["bag"], .5)
+        wear = core.lose(edge["bag"], .5, edge=edge)
         core.add_material(edge, "bog_oak", 1)
         edge["wounds"] = 1
         notice = f"Верёвка порвалась. У тебя рана (−{harm} здоровья), но ремень и кусок дуба у тебя."
