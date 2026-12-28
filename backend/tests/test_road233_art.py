@@ -3,7 +3,7 @@ import json
 from copy import deepcopy
 from pathlib import Path
 import pytest
-from app.domains.world import adventure164 as adv, content232 as c
+from app.domains.world import adventure164 as adv, content232 as c, adventure_art239
 from app.core.config import settings
 from .test_content232 import (test_client,fresh_hut_per_test,direct_fixture,PROFILES,
                                enable,catalog,game_view,ok,command)
@@ -20,7 +20,7 @@ def test_scene_projection_and_safe_motifs():
             char,edge=projection_profile(PROFILES[-1],story['id'].removeprefix(c.PREFIX))
             row,meta=adv.present(char,edge,(story,saved,scene))
             assert saved==before
-            assert meta['art165']['src']==scene['art232']
+            assert meta['art165']['src']==(adventure_art239.scene(story['id'],scene['id']) or scene['art232'])
             assert meta['art165']['roadScene'] is True
             assert set(meta['art165'])=={'src','effects','roadScene'}
             assert meta['art']==row['art']==(scene.get('artFallback233') or scene['art232'])
@@ -101,7 +101,7 @@ def test_234r_only_same_scene_reuses_and_rising_stream_once():
             saved={'stage':scene['id'],'flags':[],'decisions':[]}
             _,meta=adv.present(char,edge,(story,saved,scene))
             if scene['id'] in stages:
-                assert meta['art165']['src']==f'/assets/road233/{short.lower()}_01.webp'
+                assert meta['art165']['src']==(adventure_art239.scene(story['id'],scene['id']) or f'/assets/road233/{short.lower()}_01.webp')
                 assert scene['artFallback233']==story['art']
             else:
                 assert meta['art165']['src']==story['art']

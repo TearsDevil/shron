@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "file": "art243-scenes-private/devils_02_buran_door_r2.webp",
+      "bytes": 124912,
+      "sha256": "8c736c76fe537b17be88a00fe0666bd07c84b133b3e7137ca9d7ae6d254d4dc1"
+    },
+    {
+      "file": "art243-scenes-private/devils_05_yerofey_contract_r2.webp",
+      "bytes": 100738,
+      "sha256": "45b0bb58f88c9721174b8773a247038705de0dbd74200a3d74003cdf3ea04bd4"
+    },
+    {
+      "file": "art243-scenes-private/devils_07_kuzma_inspection_r2.webp",
+      "bytes": 90166,
+      "sha256": "0f138e471997fbab252bd95caa01ec042123c11279a129c9f84483a79c968504"
+    },
+    {
+      "file": "art243-scenes-private/devils_09_broken_seal_r2.webp",
+      "bytes": 75262,
+      "sha256": "40eb27be484c593103ffa080fd726f3ebc71da1eba20f766978ff43a04448b5e"
+    },
+    {
+      "file": "art243-scenes-private/devils_11_speaking_shard_r2.webp",
+      "bytes": 64746,
+      "sha256": "9b9f3f596733bc2003b3b4e0a466dd64e14b7f33fa947ccafa76045657687040"
+    },
+    {
+      "file": "art243-scenes-private/devils_13_felix_treasure_r2.webp",
+      "bytes": 87902,
+      "sha256": "206049f299a4fc812ae8d15a2c6c9beafce5d8bb1924ea2bdcc98b63b85e3f1f"
+    },
+    {
+      "file": "art243-scenes-private/devils_16_puppy_boot_r2.webp",
+      "bytes": 80762,
+      "sha256": "04e4af4a14701945f85776c56b5349ea3e9fb9bb46fb07195ad6ac5fb3f4c4a5"
+    }
+  ]
+}

@@ -352,6 +352,12 @@
       "is_catalyst": false,
       "is_scrap": false,
       "gene_perk": null
-    }
+    },
+    "story_marineris_spool": {"name": "Веретено с седой прядью", "group": "FIBER", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
+    "story_marineris_thread": {"name": "Вощёная нить", "group": "FIBER", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
+    "story_marineris_fur": {"name": "Заячий пух", "group": "FIBER", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
+    "story_marineris_flower": {"name": "Белый цветок", "group": "CATALYST", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
+    "story_marineris_brooch": {"name": "Бронзовая лошадка", "group": "METAL", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
+    "story_marineris_saltgift": {"name": "Морская соль", "group": "FOOD", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null}
   }
 }

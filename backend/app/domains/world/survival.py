@@ -651,8 +651,25 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     edge = raw.get("edge")
     before = (char.hp, char.stamina) if edge else None
     context = receipts.locate(public_before if public_before is not None else present(char, edge), action) if edge else None
+    selected_items = None
+    if edge and not context and edge.get(adventure164.SCENE) and action.startswith(adventure164.PREFIX):
+        # A journey's cached equipment or stock can lag behind its actual
+        # locked inventory. The 164 resolver refreshes those fields before
+        # validating the choice; use exactly that projection for its receipt
+        # too. No command that fails the original resolver is recorded.
+        selected_items=await inventory(db,char)
+        adventure164.refresh(curse202.suppress_weapon(char,selected_items),edge)
+        if "region" in edge:
+            from app.domains.world import expedition
+            region164=expedition.regions[edge["region"]]["id"]
+        else:
+            region164=edge["area"]
+        if opened164:=adventure164.current(raw,edge,region164):
+            event164,_=adventure164.present(char,edge,opened164)
+            context=receipts.locate({"event":event164},action)
     memory_identity = memory196.road_identity(edge,context,action) if context and memory196.enabled() else None
-    selected_items = await inventory(db, char) if context else None
+    if context and selected_items is None:
+        selected_items=await inventory(db,char)
     before_result = receipts.capture(char, edge, selected_items) if context else None
     spark_before = sparks153.public(raw, now=life153.now())["sparks"] if context and life153.enabled() else None
     if edge:

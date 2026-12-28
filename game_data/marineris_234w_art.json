@@ -1,0 +1,227 @@
+{
+  "fair": {
+    "file": "art/fair.webp",
+    "nodes": [
+      "fair",
+      "version",
+      "paper",
+      "bill",
+      "tracks"
+    ],
+    "sha256": "af4419fcee91b2d4721a495b9dc84663eeaa106a9c7c6c4da22b4d5ccd1af599"
+  },
+  "mare": {
+    "file": "art/mare.webp",
+    "nodes": [
+      "barn",
+      "pulse",
+      "shade",
+      "lane2",
+      "boy",
+      "dawn2"
+    ],
+    "sha256": "f3e4bd5a594af5e83b28887fb415e0e4d931a41b5e3630a16dcca686fed9b7bd"
+  },
+  "mill": {
+    "file": "art/mill.webp",
+    "nodes": [
+      "mill",
+      "ink",
+      "wheel",
+      "ditch",
+      "thread2",
+      "dig",
+      "price",
+      "cut",
+      "turn"
+    ],
+    "sha256": "21d5199eea78a4f8ef5376328cea9359bc3405a583fa63a7fa935b285299168f"
+  },
+  "hat": {
+    "file": "art/hat.webp",
+    "nodes": [],
+    "sha256": "7ae445bd7369b57ddd63f89588dd486cc6e265f24a914c0211264cafe4d31953",
+    "requires": "fair completed with hatend"
+  },
+  "portrait": {
+    "file": "art/portrait.webp",
+    "nodes": [
+      "paw",
+      "after",
+      "visit",
+      "sleep"
+    ],
+    "sha256": "2f4da61ff0dca470af30deaab8b0430bab2e4907f3184c8ca5ba6e225b92b67a"
+  },
+  "puppy": {
+    "file": "art/puppy.webp",
+    "nodes": [
+      "meet",
+      "nose"
+    ],
+    "sha256": "54ae8990ccaa570480113c16fa97d2d664fa72e57a4f8e872c70fd839d6f5763"
+  },
+  "heir": {
+    "file": "art/heir.webp",
+    "nodes": [
+      "cat",
+      "sole"
+    ],
+    "sha256": "fa14ba639032a118d53762ab4d9096d86966efc8d704c880d7a856996d7235fa"
+  },
+  "goat": {
+    "file": "art/goat.webp",
+    "nodes": [
+      "bell",
+      "sins"
+    ],
+    "sha256": "3d927af6b16769cf5e4a9ed1f650ce8dce957810f10ba0ee0c5195e14751a97c"
+  },
+  "hares": {
+    "file": "art/hares.webp",
+    "nodes": [
+      "hare"
+    ],
+    "sha256": "0f951a7cc6fd1760448a1aec8395bf28f4ee5bf54431c5e963803fdec02e456a"
+  },
+  "stable": {
+    "file": "art/stable.webp",
+    "nodes": [
+      "yard",
+      "well",
+      "mark",
+      "lane",
+      "last"
+    ],
+    "sha256": "f437073b210c9260d919113f9e7de05d2e6411754f32701f0d7bb8d7724b1ced"
+  },
+  "keeper": {
+    "file": "art/keeper.webp",
+    "nodes": [
+      "host",
+      "deal",
+      "roll"
+    ],
+    "sha256": "e58cdbba2a2f50e77e9a782f799f213398be153284115c6618f9a00e35044682"
+  },
+  "shadows": {
+    "file": "art/shadows.webp",
+    "nodes": [
+      "stall",
+      "drink",
+      "names"
+    ],
+    "sha256": "533b1a4b27b473863ac854d618dbda4945ccaf0c8de48446bb5ce79bfa438678"
+  },
+  "child": {
+    "file": "art/child.webp",
+    "nodes": [
+      "voice",
+      "gate",
+      "home"
+    ],
+    "sha256": "22f18e579d585fdff16c6e8b7513f6d89bfaa62ace2cf7f537ee1a71e792f23a"
+  },
+  "trip": {
+    "file": "art/trip.webp",
+    "nodes": [
+      "sea",
+      "bank",
+      "ferry",
+      "song"
+    ],
+    "sha256": "fd68177a938d24d1a4f52b751fe14cb9d556046ed74fe9c2402ce8a6452a2df5"
+  },
+  "crab": {
+    "file": "art/crab.webp",
+    "nodes": [
+      "salt",
+      "boat"
+    ],
+    "sha256": "bb06980c39efa9e9d30c16b746114c5423aae76213836937f855c767ed1514e6"
+  },
+  "beach": {
+    "file": "art/beach.webp",
+    "nodes": [
+      "beach",
+      "truth"
+    ],
+    "sha256": "a6cb686952639a37c993cdc62488db1311257a578842aeebdfc288235ccee465"
+  },
+  "seal": {
+    "file": "art/seal.webp",
+    "nodes": [
+      "pup",
+      "net",
+      "boatman"
+    ],
+    "sha256": "837c64ece9b847a0cf8028dca30b979415fb46f9c3bfa0e488e5e34a53550a53"
+  },
+  "rain": {
+    "file": "art/rain.webp",
+    "nodes": [
+      "rain",
+      "nest"
+    ],
+    "sha256": "f1291120b18c162a8a9953808cdbac6a33d1577807fdf07a5f161f5bf4b62bbb"
+  },
+  "rooster": {
+    "file": "art/rooster.webp",
+    "nodes": [
+      "cart",
+      "pot"
+    ],
+    "sha256": "ed9368cd49752a9c3c1694beb9ed64105bbf6c13a5a18158287c9f5f899b34b2"
+  },
+  "protect": {
+    "file": "art/protect.webp",
+    "nodes": [
+      "fight",
+      "peace",
+      "water"
+    ],
+    "sha256": "85e382fdb439a789d64863d117fc0a410d30d6992476bca0bd2af18d1f2105ca"
+  },
+  "couple": {
+    "file": "art/couple.webp",
+    "nodes": [
+      "widow",
+      "knots",
+      "ring",
+      "tide",
+      "restday"
+    ],
+    "sha256": "9409ac7c59f927e37796ac43f5c7cbf7ab87e019af584a569d78791a5f04f37a"
+  },
+  "holiday": {
+    "file": "art/holiday.webp",
+    "nodes": [],
+    "sha256": "4ecba90c511f66d37660aa9bc0522abe92aa4f59cf2b9927ce568e7a62fedb78",
+    "requires": "sea completed with holiday"
+  },
+  "stitch": {
+    "file": "art/stitch.webp",
+    "nodes": [
+      "noon",
+      "whisper",
+      "button",
+      "quietly"
+    ],
+    "sha256": "3af93866e219551a84b798682c76f92bf50a97defc6e1e31884bd8f084312f5f"
+  },
+  "token": {
+    "file": "art/token.webp",
+    "nodes": [
+      "pear"
+    ],
+    "sha256": "b564a90201536d77863d042861375047d8faa1b209a6128e49825761bc142389"
+  },
+  "guard": {
+    "file": "art/guard.webp",
+    "nodes": [
+      "watch",
+      "again"
+    ],
+    "sha256": "b85366c847faa2534a4f73705a12b5632b0c9b359a381848e7483cf1c84775fe"
+  }
+}

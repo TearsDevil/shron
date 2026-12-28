@@ -1,0 +1,154 @@
+{
+  "files": [
+    {
+      "file": "items243-private/motif_aksinya_bone_comb.webp",
+      "bytes": 21078,
+      "sha256": "988887ee12a639c7cab42d2c433d85f703ddb9b6cc399bfdbf5b718ed4c11e84"
+    },
+    {
+      "file": "items243-private/motif_avdotya_voice_shard.webp",
+      "bytes": 12968,
+      "sha256": "b17c35555fac1a673100c5845f994e864bac96e33dab39fa3171535c300645d6"
+    },
+    {
+      "file": "items243-private/motif_bed_measuring_cord.webp",
+      "bytes": 21046,
+      "sha256": "475eaa6ac812a266bc9b8cab93467917bed07c9c7138f86b6ecf6e5b00ffc1bf"
+    },
+    {
+      "file": "items243-private/motif_bread_key.webp",
+      "bytes": 10424,
+      "sha256": "e53a9174cde9da2aeb4fc0c9bc377adbc14f7126e6401d842da91bb131df36b2"
+    },
+    {
+      "file": "items243-private/motif_buran_small_mitten.webp",
+      "bytes": 16684,
+      "sha256": "8801d12fd2e11a85cd507451b3df7809b5903b6407a50980f00210c9717605a9"
+    },
+    {
+      "file": "items243-private/motif_caraway_crust.webp",
+      "bytes": 14104,
+      "sha256": "9fcce1c1d26c5cda3867d523f051e243b69a5df5123a5baec3ea45f71c266dff"
+    },
+    {
+      "file": "items243-private/motif_devil_birch_contract.webp",
+      "bytes": 16396,
+      "sha256": "3d330467bbd90e6df50762da064757bf7896f2557da7364b7f152210207f45a7"
+    },
+    {
+      "file": "items243-private/motif_devil_broken_seal_r2.webp",
+      "bytes": 15244,
+      "sha256": "c859a519134ad2ee263757c6de339255b8cb3751d4e2c15d76aa4f1a73841024"
+    },
+    {
+      "file": "items243-private/motif_devil_copper_seal.webp",
+      "bytes": 9414,
+      "sha256": "e959b464f6c321046b51395f4a336b3c20a3848de0bdd3fc5c22f6561b781786"
+    },
+    {
+      "file": "items243-private/motif_devil_mute_bell.webp",
+      "bytes": 13914,
+      "sha256": "21e9a85a8d9fbc7e46a6b086920e15a9670bfbd7803429aa4c4c9b71f661ebcf"
+    },
+    {
+      "file": "items243-private/motif_erofey_mittens.webp",
+      "bytes": 16276,
+      "sha256": "67785247ee4c104493251afe73fc64574a7bf05f8df14839edc4cc8701ae1f15"
+    },
+    {
+      "file": "items243-private/motif_grave_comb.webp",
+      "bytes": 18168,
+      "sha256": "794726eeabce622e6f8d830cf3d99b1f7502f4699f82230b7200f973a1df298c"
+    },
+    {
+      "file": "items243-private/motif_iron_bell_tongue.webp",
+      "bytes": 8268,
+      "sha256": "c5c01f710e2f834bfca9cea36c93020618310f379f4c48aa09600ef883ed9870"
+    },
+    {
+      "file": "items243-private/motif_kuzma_copper_glasses.webp",
+      "bytes": 10160,
+      "sha256": "76e83b6195e442fe0a35c35c3722ebf466faeaac83da9d892c8853f9343f6af6"
+    },
+    {
+      "file": "items243-private/motif_oles_double_spoon.webp",
+      "bytes": 12200,
+      "sha256": "68a247275080e71e495b567682b5352e33ab91b416f61c5176b024e65fd14257"
+    },
+    {
+      "file": "items243-private/motif_sacred_light_splinter.webp",
+      "bytes": 12896,
+      "sha256": "766aab72e65ece13e28f9f1f6d2145f369ac70f9730ce04b25ba965fc9f0be86"
+    },
+    {
+      "file": "items243-private/motif_semyon_spoon.webp",
+      "bytes": 7490,
+      "sha256": "c456e5c39539022c4e5afddd25fab4fb78b1d027685733ff67fe20cf441e07d4"
+    },
+    {
+      "file": "items243-private/motif_silver_coat_clasp.webp",
+      "bytes": 20560,
+      "sha256": "745bb8376b16605cbd3578838bcb03fe623deb9e532cc09d0941d570971cd153"
+    },
+    {
+      "file": "items243-private/motif_silver_hidden_pot.webp",
+      "bytes": 19304,
+      "sha256": "7d66aafbde71fa06e6dd7b33a544d59a03f55534ec28307023c42d82d0336fe7"
+    },
+    {
+      "file": "items243-private/motif_ustinya_bread.webp",
+      "bytes": 16608,
+      "sha256": "4c3ba65a88768b9271b28c0b1b9c0a237ca5e5e90897afb85ef2c65e8f824b3b"
+    },
+    {
+      "file": "items243-private/motif_ustinya_letter.webp",
+      "bytes": 11370,
+      "sha256": "5f90fb6a5dbf39d36f62b8f84268b151ce1bf842089e63ca7812406a0c61b14c"
+    },
+    {
+      "file": "items243-private/motif_ustinya_ribbon.webp",
+      "bytes": 17444,
+      "sha256": "658b5c788244e09a2701f204de2c38ce5b501aec34064937a678e085a3d9a965"
+    },
+    {
+      "file": "items243-private/motif_watchman_buckle.webp",
+      "bytes": 15078,
+      "sha256": "1af8892eb5b120f0def2532a01590db94d46ea1484be18fc85e654c98e241d6a"
+    },
+    {
+      "file": "items243-private/motif_wooden_bell_tongue.webp",
+      "bytes": 8230,
+      "sha256": "472f2841e1648e8357ce10e61a98beca95dbfe4a2aa770cdeddf723019435074"
+    },
+    {
+      "file": "items243-private/story_marineris_brooch.webp",
+      "bytes": 14748,
+      "sha256": "71ffb13df7566f177e5d4d4a662ee051b17cb292a9aa64d6c35430a97a315ae7"
+    },
+    {
+      "file": "items243-private/story_marineris_flower.webp",
+      "bytes": 18712,
+      "sha256": "e2ed776d8d1d8e3609ef1b39ae2191284e4de15815c6ad333de481fcf7ff5cdd"
+    },
+    {
+      "file": "items243-private/story_marineris_fur.webp",
+      "bytes": 21780,
+      "sha256": "c09a91f87c8f54f964f95d507e8769cc1ae425e577dd7ca2517288740a06bddc"
+    },
+    {
+      "file": "items243-private/story_marineris_saltgift.webp",
+      "bytes": 15716,
+      "sha256": "8504c4bc902f7f7129f48ccade1e11580c391e9f0a6f67d0830edab3df1f3918"
+    },
+    {
+      "file": "items243-private/story_marineris_spool.webp",
+      "bytes": 20794,
+      "sha256": "0ad5ce8881eff5c1641808884ef4a10a15f007e4337546330c41a17f9620f029"
+    },
+    {
+      "file": "items243-private/story_marineris_thread.webp",
+      "bytes": 13616,
+      "sha256": "b7c49ca8965109a9c66603989642e7f31df80db089925d5c0a61c046498fc88c"
+    }
+  ]
+}

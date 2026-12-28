@@ -1,6 +1,6 @@
 {
-  "version": "0.9.2",
-  "name": "Чужие годы · Стабильность и выпуск",
+  "version": "0.9.3",
+  "name": "Новые предания и Маринерис · 243",
   "status": "prepared_not_deployed",
   "revision": "0005_fate201",
   "requires": "0.9.0",
@@ -835,5 +835,16 @@
     "ownerRuntimeUseAtRelease": true,
     "publicationPerformed": false,
     "sourceManifest": "RELEASE_092_MANIFEST.json"
+  },
+  "release093": {
+    "installed": false,
+    "productionMutations": false,
+    "campaignReset": false,
+    "schema": "0005_fate201",
+    "newArtDerivatives": 101,
+    "newArtBytes": 9160676,
+    "publicationPerformed": false,
+    "ownerRuntimeUseAtRelease": false,
+    "sourceManifest": "RELEASE_093_MANIFEST.json"
   }
 }

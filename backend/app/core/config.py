@@ -78,6 +78,8 @@ class Settings(BaseSettings):
     enable_world_progression222: bool = False  # isolated birth-cohort experiment, not release
     enable_adventure164: bool = False
     enable_world_stories227: bool = False  # five additional local routes; saved stages always readable
+    enable_content235236: bool = False  # closed admission; admitted legends remain readable
+    enable_marineris234w: bool = False  # closed NPC admission; persisted stages drain
     enable_road_content232: bool = False  # closed admission of 231/232; accepted tales drain
     enable_fate201: bool = False  # opt-in mechanics; preserve true for compatible admission-only drain
     enable_fate201_new_tales: bool = True  # only effective with master true; closes fresh starts without disabling mechanics

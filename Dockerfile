@@ -40,7 +40,9 @@ COPY qa/road233/packaging.json /tmp/shron-233-private-art.json
 ARG SHRON_234T_ART_PRIVATE=1
 ARG VITE_SHRON234T_PRIVATE_ART=1
 COPY qa/night234t/manifest.json /tmp/shron-234t-private-art.json
-RUN node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && node build/release233Guard.mjs public/assets /tmp/shron-233-private-art.json && node build/release234tGuard.mjs public/assets /tmp/shron-234t-private-art.json && npm run build
+ARG SHRON_234W_ART_PRIVATE=0
+COPY qa/release234w/private_assets.json /tmp/shron-234w-private-art.json
+RUN node build/release234wGuard.mjs public/assets /tmp/shron-234w-private-art.json && node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && node build/release233Guard.mjs public/assets /tmp/shron-233-private-art.json && node build/release234tGuard.mjs public/assets /tmp/shron-234t-private-art.json && npm run build
 
 FROM python:3.12-slim
 

@@ -1,0 +1,34 @@
+{
+  "private": true,
+  "approvedForPublic": false,
+  "files": [
+    {
+      "file": "L227_02_01.webp",
+      "sha256": "5e4d3f59f38a390d7a0cf6dc7c774c4b10035e8ed691eb802f200ebb573561ca",
+      "bytes": 99902,
+      "width": 756,
+      "height": 504
+    },
+    {
+      "file": "L227_09_01.webp",
+      "sha256": "979d00b215f70779a8dbc70012d01623034a576758f7918d541c3799b6b42675",
+      "bytes": 117054,
+      "width": 756,
+      "height": 504
+    },
+    {
+      "file": "L227_12_02.webp",
+      "sha256": "e6687bec89591e0e8af75988e5fce857f1421521e57dbf0d97f2ff612344a6eb",
+      "bytes": 104712,
+      "width": 756,
+      "height": 504
+    },
+    {
+      "file": "L227_13_03.webp",
+      "sha256": "4d0be334c072f616a35908d5d651347f5df272027050c7cca2debf4009ca3230",
+      "bytes": 125356,
+      "width": 756,
+      "height": 504
+    }
+  ]
+}

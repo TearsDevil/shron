@@ -1,0 +1,512 @@
+{
+  "scope": "private-0.9.3-candidate-only",
+  "approvedForPublic": false,
+  "count": 101,
+  "files": [
+    {
+      "file": "road235236/01.webp",
+      "bytes": 251698,
+      "sha256": "cbec99aa9cf8ab02b18b823d8cf4330e148d4167f106ab9d534ea4cb4456c743"
+    },
+    {
+      "file": "road235236/02.webp",
+      "bytes": 173444,
+      "sha256": "c838ecd1407fea870a445ff6ec8f10c37c85c842066c8c61b512051bf7c93b88"
+    },
+    {
+      "file": "road235236/03.webp",
+      "bytes": 199052,
+      "sha256": "f5c6e7aeb7d88667232ecf40d9947231c2bbd3085d6f398326b124a9053e8db2"
+    },
+    {
+      "file": "road235236/04.webp",
+      "bytes": 162754,
+      "sha256": "47eb1619f06e7a186fabfe64ff234e27993320c4c3b93a6d839c58dd4e17a398"
+    },
+    {
+      "file": "road235236/05.webp",
+      "bytes": 145590,
+      "sha256": "7ff3c1452733a5d4c8c00b48d7b0934106a0cdd1b954337281eb246e523a53b0"
+    },
+    {
+      "file": "road235236/06.webp",
+      "bytes": 276918,
+      "sha256": "952f2d1f7cfbf50b19bc0c53ab5dd2ec5533921a854860c16bdd3f477333e811"
+    },
+    {
+      "file": "road235236/07.webp",
+      "bytes": 149648,
+      "sha256": "a573ee235cb676c8ef95403ba06218ce5d38d8138ea9e479f443b02f3b4dffcc"
+    },
+    {
+      "file": "road235236/08.webp",
+      "bytes": 249164,
+      "sha256": "fa53ebb0880fa6636cfc451b8f49b4f809826d3f80dd99dd7b779c7a969e95d5"
+    },
+    {
+      "file": "road235236/09.webp",
+      "bytes": 258902,
+      "sha256": "66269232646ed1496e45bd88ee6192e758d72df63fb86c5fd6ecc2fa1fa7c989"
+    },
+    {
+      "file": "road235236/10.webp",
+      "bytes": 179984,
+      "sha256": "16b9189f673cf78d8b190a5c8daee8b483ae8b9eb9fb56929eee51381202426d"
+    },
+    {
+      "file": "road235236/11.webp",
+      "bytes": 217270,
+      "sha256": "375239fe7e66ba43baa284983896ae0c63dce25820eb5443adbd6ae403d8bb1b"
+    },
+    {
+      "file": "road235236/12.webp",
+      "bytes": 167272,
+      "sha256": "64ecc64351f08da73769ee45c3bae30c4dd6b5578aa6208d84534fca230aabfd"
+    },
+    {
+      "file": "road235236/13.webp",
+      "bytes": 146786,
+      "sha256": "95601f11d46b4507fba681c017c70f28e0216dd28a3de46cc6099e1093863ecc"
+    },
+    {
+      "file": "road235236/14.webp",
+      "bytes": 184540,
+      "sha256": "c0de121c22aaf796d8c04c1af5917c62294a03bd1a2d77f5d123fefe6606cbb9"
+    },
+    {
+      "file": "road235236/15.webp",
+      "bytes": 251968,
+      "sha256": "ecbc85eeeedc75d306b57b94aa20191654c5b7e3790a01aae043faf40adc2687"
+    },
+    {
+      "file": "road235236/devil.webp",
+      "bytes": 95348,
+      "sha256": "e3dcab87fa9afaae89a3e8684f838685a9a116ba8b76079dac67e676f041ae3b"
+    },
+    {
+      "file": "road235236/hag.webp",
+      "bytes": 76942,
+      "sha256": "82a8f38e918f73c7681047d10439a405eb8d3af8f8a435d6392a83c9559e9ac4"
+    },
+    {
+      "file": "road235236/house.webp",
+      "bytes": 91198,
+      "sha256": "71a3c1af8b2f2bdcb1419e4069f7e7e4e9e5fe83d0b2218ef5fbf9156fdd820c"
+    },
+    {
+      "file": "road235236/stump.webp",
+      "bytes": 104386,
+      "sha256": "6da8dcdd151df9f31fcb3b664c671db61f20ca85514edad52f381254a64811a8"
+    },
+    {
+      "file": "marineris234w/beach.webp",
+      "bytes": 108436,
+      "sha256": "a6cb686952639a37c993cdc62488db1311257a578842aeebdfc288235ccee465"
+    },
+    {
+      "file": "marineris234w/child.webp",
+      "bytes": 77552,
+      "sha256": "22f18e579d585fdff16c6e8b7513f6d89bfaa62ace2cf7f537ee1a71e792f23a"
+    },
+    {
+      "file": "marineris234w/couple.webp",
+      "bytes": 83136,
+      "sha256": "9409ac7c59f927e37796ac43f5c7cbf7ab87e019af584a569d78791a5f04f37a"
+    },
+    {
+      "file": "marineris234w/crab.webp",
+      "bytes": 82354,
+      "sha256": "bb06980c39efa9e9d30c16b746114c5423aae76213836937f855c767ed1514e6"
+    },
+    {
+      "file": "marineris234w/fair.webp",
+      "bytes": 85868,
+      "sha256": "af4419fcee91b2d4721a495b9dc84663eeaa106a9c7c6c4da22b4d5ccd1af599"
+    },
+    {
+      "file": "marineris234w/goat.webp",
+      "bytes": 112304,
+      "sha256": "3d927af6b16769cf5e4a9ed1f650ce8dce957810f10ba0ee0c5195e14751a97c"
+    },
+    {
+      "file": "marineris234w/guard.webp",
+      "bytes": 113942,
+      "sha256": "b85366c847faa2534a4f73705a12b5632b0c9b359a381848e7483cf1c84775fe"
+    },
+    {
+      "file": "marineris234w/hares.webp",
+      "bytes": 109366,
+      "sha256": "0f951a7cc6fd1760448a1aec8395bf28f4ee5bf54431c5e963803fdec02e456a"
+    },
+    {
+      "file": "marineris234w/hat.webp",
+      "bytes": 93896,
+      "sha256": "7ae445bd7369b57ddd63f89588dd486cc6e265f24a914c0211264cafe4d31953"
+    },
+    {
+      "file": "marineris234w/heir.webp",
+      "bytes": 87184,
+      "sha256": "fa14ba639032a118d53762ab4d9096d86966efc8d704c880d7a856996d7235fa"
+    },
+    {
+      "file": "marineris234w/holiday.webp",
+      "bytes": 77372,
+      "sha256": "4ecba90c511f66d37660aa9bc0522abe92aa4f59cf2b9927ce568e7a62fedb78"
+    },
+    {
+      "file": "marineris234w/keeper.webp",
+      "bytes": 87410,
+      "sha256": "e58cdbba2a2f50e77e9a782f799f213398be153284115c6618f9a00e35044682"
+    },
+    {
+      "file": "marineris234w/mare.webp",
+      "bytes": 86748,
+      "sha256": "f3e4bd5a594af5e83b28887fb415e0e4d931a41b5e3630a16dcca686fed9b7bd"
+    },
+    {
+      "file": "marineris234w/mill.webp",
+      "bytes": 77530,
+      "sha256": "21d5199eea78a4f8ef5376328cea9359bc3405a583fa63a7fa935b285299168f"
+    },
+    {
+      "file": "marineris234w/portrait.webp",
+      "bytes": 216106,
+      "sha256": "2f4da61ff0dca470af30deaab8b0430bab2e4907f3184c8ca5ba6e225b92b67a"
+    },
+    {
+      "file": "marineris234w/protect.webp",
+      "bytes": 81130,
+      "sha256": "85e382fdb439a789d64863d117fc0a410d30d6992476bca0bd2af18d1f2105ca"
+    },
+    {
+      "file": "marineris234w/puppy.webp",
+      "bytes": 114972,
+      "sha256": "54ae8990ccaa570480113c16fa97d2d664fa72e57a4f8e872c70fd839d6f5763"
+    },
+    {
+      "file": "marineris234w/rain.webp",
+      "bytes": 106530,
+      "sha256": "f1291120b18c162a8a9953808cdbac6a33d1577807fdf07a5f161f5bf4b62bbb"
+    },
+    {
+      "file": "marineris234w/rooster.webp",
+      "bytes": 84882,
+      "sha256": "ed9368cd49752a9c3c1694beb9ed64105bbf6c13a5a18158287c9f5f899b34b2"
+    },
+    {
+      "file": "marineris234w/seal.webp",
+      "bytes": 106608,
+      "sha256": "837c64ece9b847a0cf8028dca30b979415fb46f9c3bfa0e488e5e34a53550a53"
+    },
+    {
+      "file": "marineris234w/shadows.webp",
+      "bytes": 88650,
+      "sha256": "533b1a4b27b473863ac854d618dbda4945ccaf0c8de48446bb5ce79bfa438678"
+    },
+    {
+      "file": "marineris234w/stable.webp",
+      "bytes": 115996,
+      "sha256": "f437073b210c9260d919113f9e7de05d2e6411754f32701f0d7bb8d7724b1ced"
+    },
+    {
+      "file": "marineris234w/stitch.webp",
+      "bytes": 87888,
+      "sha256": "3af93866e219551a84b798682c76f92bf50a97defc6e1e31884bd8f084312f5f"
+    },
+    {
+      "file": "marineris234w/token.webp",
+      "bytes": 82768,
+      "sha256": "b564a90201536d77863d042861375047d8faa1b209a6128e49825761bc142389"
+    },
+    {
+      "file": "marineris234w/trip.webp",
+      "bytes": 100916,
+      "sha256": "fd68177a938d24d1a4f52b751fe14cb9d556046ed74fe9c2402ce8a6452a2df5"
+    },
+    {
+      "file": "storyaudit234w-private/L227_02_01.webp",
+      "bytes": 99902,
+      "sha256": "5e4d3f59f38a390d7a0cf6dc7c774c4b10035e8ed691eb802f200ebb573561ca"
+    },
+    {
+      "file": "storyaudit234w-private/L227_09_01.webp",
+      "bytes": 117054,
+      "sha256": "979d00b215f70779a8dbc70012d01623034a576758f7918d541c3799b6b42675"
+    },
+    {
+      "file": "storyaudit234w-private/L227_12_02.webp",
+      "bytes": 104712,
+      "sha256": "e6687bec89591e0e8af75988e5fce857f1421521e57dbf0d97f2ff612344a6eb"
+    },
+    {
+      "file": "storyaudit234w-private/L227_13_03.webp",
+      "bytes": 125356,
+      "sha256": "4d0be334c072f616a35908d5d651347f5df272027050c7cca2debf4009ca3230"
+    },
+    {
+      "file": "art239-private/devils_01_osip_two_fires.webp",
+      "bytes": 84464,
+      "sha256": "7128ae0155ac36955367149b241d20f302a33e54a82b7651bfa2ff9f96f9680a"
+    },
+    {
+      "file": "art239-private/devils_03_third_mitten.webp",
+      "bytes": 93698,
+      "sha256": "64870a0f2e06021a6ab49a4c34470dfe128a444549b24c6de664d8ade0f7add9"
+    },
+    {
+      "file": "art239-private/devils_04_dunyasha_mitka.webp",
+      "bytes": 72676,
+      "sha256": "b1b72022365aae43d52729b671982f33c6d094a430d2c5bae566e6b235ef805d"
+    },
+    {
+      "file": "art239-private/devils_06_kuzma_dog_tag.webp",
+      "bytes": 90748,
+      "sha256": "bd0fe947469c7e97be0fec22c74552e1ae93657c8ee82e8ba86e5a38278da613"
+    },
+    {
+      "file": "art239-private/devils_08_avdotya_ambush.webp",
+      "bytes": 83198,
+      "sha256": "dc935b95f3ec17572338c104ee3443fa1d1a77d86a92d22cc5b5fac454c1f048"
+    },
+    {
+      "file": "art239-private/devils_10_avdotya_oles_spoons.webp",
+      "bytes": 81322,
+      "sha256": "61af22179d23e4b57ee525829cea4cb9ffa7841b7feb3be9f5d595b47a718cb9"
+    },
+    {
+      "file": "art239-private/devils_12_oles_testimony.webp",
+      "bytes": 90436,
+      "sha256": "dab0559e82fbf74e026b6797180a38f3f471dac18f13a6e966e354f5d2840bae"
+    },
+    {
+      "file": "art239-private/devils_14_devil_guest.webp",
+      "bytes": 93144,
+      "sha256": "a7cd0380b172282263f0dd890b5880ccf5a55dc702fbd804ac4343440d2c1ade"
+    },
+    {
+      "file": "art239-private/devils_15_wooden_horse.webp",
+      "bytes": 121166,
+      "sha256": "7923638ee7195d85f5493c4d5627c2460a3531bfbf547b046cb2bea100b7b238"
+    },
+    {
+      "file": "art239-private/cuckoo_02.webp",
+      "bytes": 174572,
+      "sha256": "9426c8169c7e750df3eea59ae01c862cfd7402c2eb32c07c1a03c5b0c2aaae14"
+    },
+    {
+      "file": "art239-private/cuckoo_04.webp",
+      "bytes": 147350,
+      "sha256": "2967638b354eabc738c306406eacb8a29f9cf480890c67de7740155d85945b7a"
+    },
+    {
+      "file": "art239-private/roof_02.webp",
+      "bytes": 125772,
+      "sha256": "9483b022abd934c0bbfdf1a4a986f8bdb4d4c6bdc4071eef0115626985bb290e"
+    },
+    {
+      "file": "art239-private/roof_03.webp",
+      "bytes": 160412,
+      "sha256": "7336b708487077982f468b49ea39315d10bcf0899517ad1a92a4084b9b17f979"
+    },
+    {
+      "file": "art239-private/milk_02.webp",
+      "bytes": 133088,
+      "sha256": "bcda08dbd50d05da528a078f16d145cb3ab1f7bdbebb8a67f5a0fba3cd1697b8"
+    },
+    {
+      "file": "art239-private/milk_03.webp",
+      "bytes": 130020,
+      "sha256": "55669db451c5791cc1cbbbccda2d3073d598bffab4eb083285182c9d3e414f92"
+    },
+    {
+      "file": "art239-private/l227_04_01.webp",
+      "bytes": 104000,
+      "sha256": "2e146a84b515734fe02304552281309af1832051a5f26e259785ebaec3c8e9d7"
+    },
+    {
+      "file": "art243-scenes-private/devils_02_buran_door_r2.webp",
+      "bytes": 124912,
+      "sha256": "8c736c76fe537b17be88a00fe0666bd07c84b133b3e7137ca9d7ae6d254d4dc1"
+    },
+    {
+      "file": "art243-scenes-private/devils_05_yerofey_contract_r2.webp",
+      "bytes": 100738,
+      "sha256": "45b0bb58f88c9721174b8773a247038705de0dbd74200a3d74003cdf3ea04bd4"
+    },
+    {
+      "file": "art243-scenes-private/devils_07_kuzma_inspection_r2.webp",
+      "bytes": 90166,
+      "sha256": "0f138e471997fbab252bd95caa01ec042123c11279a129c9f84483a79c968504"
+    },
+    {
+      "file": "art243-scenes-private/devils_09_broken_seal_r2.webp",
+      "bytes": 75262,
+      "sha256": "40eb27be484c593103ffa080fd726f3ebc71da1eba20f766978ff43a04448b5e"
+    },
+    {
+      "file": "art243-scenes-private/devils_11_speaking_shard_r2.webp",
+      "bytes": 64746,
+      "sha256": "9b9f3f596733bc2003b3b4e0a466dd64e14b7f33fa947ccafa76045657687040"
+    },
+    {
+      "file": "art243-scenes-private/devils_13_felix_treasure_r2.webp",
+      "bytes": 87902,
+      "sha256": "206049f299a4fc812ae8d15a2c6c9beafce5d8bb1924ea2bdcc98b63b85e3f1f"
+    },
+    {
+      "file": "art243-scenes-private/devils_16_puppy_boot_r2.webp",
+      "bytes": 80762,
+      "sha256": "04e4af4a14701945f85776c56b5349ea3e9fb9bb46fb07195ad6ac5fb3f4c4a5"
+    },
+    {
+      "file": "items243-private/motif_aksinya_bone_comb.webp",
+      "bytes": 21078,
+      "sha256": "988887ee12a639c7cab42d2c433d85f703ddb9b6cc399bfdbf5b718ed4c11e84"
+    },
+    {
+      "file": "items243-private/motif_avdotya_voice_shard.webp",
+      "bytes": 12968,
+      "sha256": "b17c35555fac1a673100c5845f994e864bac96e33dab39fa3171535c300645d6"
+    },
+    {
+      "file": "items243-private/motif_bed_measuring_cord.webp",
+      "bytes": 21046,
+      "sha256": "475eaa6ac812a266bc9b8cab93467917bed07c9c7138f86b6ecf6e5b00ffc1bf"
+    },
+    {
+      "file": "items243-private/motif_bread_key.webp",
+      "bytes": 10424,
+      "sha256": "e53a9174cde9da2aeb4fc0c9bc377adbc14f7126e6401d842da91bb131df36b2"
+    },
+    {
+      "file": "items243-private/motif_buran_small_mitten.webp",
+      "bytes": 16684,
+      "sha256": "8801d12fd2e11a85cd507451b3df7809b5903b6407a50980f00210c9717605a9"
+    },
+    {
+      "file": "items243-private/motif_caraway_crust.webp",
+      "bytes": 14104,
+      "sha256": "9fcce1c1d26c5cda3867d523f051e243b69a5df5123a5baec3ea45f71c266dff"
+    },
+    {
+      "file": "items243-private/motif_devil_birch_contract.webp",
+      "bytes": 16396,
+      "sha256": "3d330467bbd90e6df50762da064757bf7896f2557da7364b7f152210207f45a7"
+    },
+    {
+      "file": "items243-private/motif_devil_broken_seal_r2.webp",
+      "bytes": 15244,
+      "sha256": "c859a519134ad2ee263757c6de339255b8cb3751d4e2c15d76aa4f1a73841024"
+    },
+    {
+      "file": "items243-private/motif_devil_copper_seal.webp",
+      "bytes": 9414,
+      "sha256": "e959b464f6c321046b51395f4a336b3c20a3848de0bdd3fc5c22f6561b781786"
+    },
+    {
+      "file": "items243-private/motif_devil_mute_bell.webp",
+      "bytes": 13914,
+      "sha256": "21e9a85a8d9fbc7e46a6b086920e15a9670bfbd7803429aa4c4c9b71f661ebcf"
+    },
+    {
+      "file": "items243-private/motif_erofey_mittens.webp",
+      "bytes": 16276,
+      "sha256": "67785247ee4c104493251afe73fc64574a7bf05f8df14839edc4cc8701ae1f15"
+    },
+    {
+      "file": "items243-private/motif_grave_comb.webp",
+      "bytes": 18168,
+      "sha256": "794726eeabce622e6f8d830cf3d99b1f7502f4699f82230b7200f973a1df298c"
+    },
+    {
+      "file": "items243-private/motif_iron_bell_tongue.webp",
+      "bytes": 8268,
+      "sha256": "c5c01f710e2f834bfca9cea36c93020618310f379f4c48aa09600ef883ed9870"
+    },
+    {
+      "file": "items243-private/motif_kuzma_copper_glasses.webp",
+      "bytes": 10160,
+      "sha256": "76e83b6195e442fe0a35c35c3722ebf466faeaac83da9d892c8853f9343f6af6"
+    },
+    {
+      "file": "items243-private/motif_oles_double_spoon.webp",
+      "bytes": 12200,
+      "sha256": "68a247275080e71e495b567682b5352e33ab91b416f61c5176b024e65fd14257"
+    },
+    {
+      "file": "items243-private/motif_sacred_light_splinter.webp",
+      "bytes": 12896,
+      "sha256": "766aab72e65ece13e28f9f1f6d2145f369ac70f9730ce04b25ba965fc9f0be86"
+    },
+    {
+      "file": "items243-private/motif_semyon_spoon.webp",
+      "bytes": 7490,
+      "sha256": "c456e5c39539022c4e5afddd25fab4fb78b1d027685733ff67fe20cf441e07d4"
+    },
+    {
+      "file": "items243-private/motif_silver_coat_clasp.webp",
+      "bytes": 20560,
+      "sha256": "745bb8376b16605cbd3578838bcb03fe623deb9e532cc09d0941d570971cd153"
+    },
+    {
+      "file": "items243-private/motif_silver_hidden_pot.webp",
+      "bytes": 19304,
+      "sha256": "7d66aafbde71fa06e6dd7b33a544d59a03f55534ec28307023c42d82d0336fe7"
+    },
+    {
+      "file": "items243-private/motif_ustinya_bread.webp",
+      "bytes": 16608,
+      "sha256": "4c3ba65a88768b9271b28c0b1b9c0a237ca5e5e90897afb85ef2c65e8f824b3b"
+    },
+    {
+      "file": "items243-private/motif_ustinya_letter.webp",
+      "bytes": 11370,
+      "sha256": "5f90fb6a5dbf39d36f62b8f84268b151ce1bf842089e63ca7812406a0c61b14c"
+    },
+    {
+      "file": "items243-private/motif_ustinya_ribbon.webp",
+      "bytes": 17444,
+      "sha256": "658b5c788244e09a2701f204de2c38ce5b501aec34064937a678e085a3d9a965"
+    },
+    {
+      "file": "items243-private/motif_watchman_buckle.webp",
+      "bytes": 15078,
+      "sha256": "1af8892eb5b120f0def2532a01590db94d46ea1484be18fc85e654c98e241d6a"
+    },
+    {
+      "file": "items243-private/motif_wooden_bell_tongue.webp",
+      "bytes": 8230,
+      "sha256": "472f2841e1648e8357ce10e61a98beca95dbfe4a2aa770cdeddf723019435074"
+    },
+    {
+      "file": "items243-private/story_marineris_brooch.webp",
+      "bytes": 14748,
+      "sha256": "71ffb13df7566f177e5d4d4a662ee051b17cb292a9aa64d6c35430a97a315ae7"
+    },
+    {
+      "file": "items243-private/story_marineris_flower.webp",
+      "bytes": 18712,
+      "sha256": "e2ed776d8d1d8e3609ef1b39ae2191284e4de15815c6ad333de481fcf7ff5cdd"
+    },
+    {
+      "file": "items243-private/story_marineris_fur.webp",
+      "bytes": 21780,
+      "sha256": "c09a91f87c8f54f964f95d507e8769cc1ae425e577dd7ca2517288740a06bddc"
+    },
+    {
+      "file": "items243-private/story_marineris_saltgift.webp",
+      "bytes": 15716,
+      "sha256": "8504c4bc902f7f7129f48ccade1e11580c391e9f0a6f67d0830edab3df1f3918"
+    },
+    {
+      "file": "items243-private/story_marineris_spool.webp",
+      "bytes": 20794,
+      "sha256": "0ad5ce8881eff5c1641808884ef4a10a15f007e4337546330c41a17f9620f029"
+    },
+    {
+      "file": "items243-private/story_marineris_thread.webp",
+      "bytes": 13616,
+      "sha256": "b7c49ca8965109a9c66603989642e7f31df80db089925d5c0a61c046498fc88c"
+    }
+  ]
+}

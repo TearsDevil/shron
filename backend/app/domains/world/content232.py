@@ -148,10 +148,12 @@ def known_motifs233(story_id, saved):
             continue
         if gate in {"1","motif"} or gate in stages or gate in endings or (gate=="after_cup" and "KNOCK_1_1" in choices):
             known.append({"src":motif["src"],"label":motif["label"]})
+    from app.domains.world import item_art243
+    known.extend(item_art243.known(story_id,saved))
     return known
 
 
-def extend(stories):
+def extend(stories,author235236=False,marineris=False):
     """Create fresh normalized entries and insertions without touching original IDs."""
     imported = {}
     art=json.loads((settings.game_data_dir / "road_stories_232_art.json").read_text(encoding="utf-8"))
@@ -189,6 +191,9 @@ def extend(stories):
                                          requirements=["CONTENT232_NEW","CONTENT232:"+i["when"]],
                                          effects=native_effects(i.get("effects",[])),set_flags=i["set_flags"],
                                          next_scene=None if ending else target,ending_id=target if ending else None))
+    from app.domains.world import content235236,marineris234w
+    if author235236: stories=content235236.normalize(stories)
+    if marineris: stories=marineris234w.extend(stories)
     return stories
 
 
@@ -216,6 +221,9 @@ def source_ready(raw, story):
 def requirement(char, edge, saved, gate):
     if not gate:
         return True
+    if gate.startswith("MAR_"):
+        from app.domains.world import marineris234w
+        return marineris234w.requirement(char,gate)
     from app.domains.world import fate201, fate199, curse202
     from app.domains.crafting import mastery
     flags=set(saved.get("flags",()))
@@ -282,8 +290,16 @@ def available(char, raw, edge, region):
         saved=adv.progress(raw,story["id"])
         if saved.get("stage"):
             rows.append(story); continue
-        if not enabled() or saved.get("endings") or saved.get("firstSeenAt") or not source_ready(raw,story):
+        if story["id"] in {"ADV_232_VILLAGE235","ADV_232_DEVILS236"} and not settings.enable_content235236:
             continue
+        from app.domains.world import marineris234w
+        repeat_mar=story.get("marineris234w") and marineris234w.repeatable(story,saved)
+        if not enabled() or (not repeat_mar and (saved.get("endings") or saved.get("firstSeenAt"))) or not source_ready(raw,story):
+            continue
+        if story.get("marineris234w"):
+            from app.domains.world import marineris234w
+            if not marineris234w.eligible(raw,story,edge):
+                continue
         if story["id"]==key("PAY"):
             prior=adv.progress(raw,key("LAPOT"))
             # Friday after wage; once reached it remains available (including
@@ -333,6 +349,10 @@ def pin(char,raw,edge,region):
     candidates=available(char,raw,edge,region)
     if not candidates:
         return
+    if not any(adv.progress(raw,s["id"]).get("stage") for s in candidates):
+        from app.domains.world import marineris234w
+        candidates=marineris234w.admission(char,raw,candidates)
+        if not candidates:return
     history=raw.setdefault(SCHED,{}).setdefault(region,{"counts":{}})
     pending=[s for s in candidates if adv.progress(raw,s["id"]).get("stage")]
     follow=[s for s in candidates if s.get("requires232")]

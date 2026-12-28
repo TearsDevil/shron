@@ -4,7 +4,7 @@ No new API, scheduler, wallet or commit. The current edge owns the visible
 scene and the character narrative owns durable progress/one-time claims.
 """
 from __future__ import annotations
-from app.domains.world import curse202, content232
+from app.domains.world import curse202, content232, content235236
 
 import hashlib
 import json
@@ -89,8 +89,8 @@ CUES = {
 }
 LIGHT = {"hearth_torch", "pitch_torch", "lichen_torch"}
 
-@lru_cache(maxsize=4)
-def _catalogue(expanded, author232=False):
+@lru_cache(maxsize=16)
+def _catalogue(expanded, author232=False, author235236=False, marineris=False):
     data = json.loads((settings.game_data_dir / "road_stories_164.json").read_text(encoding="utf-8"))
     if data["schema"] != 1:
         raise ValueError("Unsupported adventure schema")
@@ -105,7 +105,7 @@ def _catalogue(expanded, author232=False):
             entry["choices"].append(ext["entry"]["choice"])
             story["scenes"].extend(ext["scenes"])
             story["endings"].extend(ext["endings"])
-    return content232.extend(stories) if author232 else stories
+    return content232.extend(stories,author235236=author235236,marineris=marineris) if author232 else stories
 
 
 def catalogue(raw=None):
@@ -121,7 +121,9 @@ def catalogue(raw=None):
         for row in ledger.values())
     author = any(isinstance(row,dict) and (story_id.startswith(content232.PREFIX) or row.get("content232"))
                  for story_id,row in ledger.items())
-    return _catalogue(bool(settings.enable_world_stories227 or saved), bool(settings.enable_road_content232 or author))
+    from app.domains.world import marineris234w
+    mar_saved=any(isinstance(row,dict) and marineris234w.is_story(story_id) for story_id,row in ledger.items())
+    return _catalogue(bool(settings.enable_world_stories227 or saved), bool(settings.enable_road_content232 or author), bool(settings.enable_content235236 or any(k in content235236.IDS for k in ledger)), bool(settings.enable_marineris234w or mar_saved))
 
 
 def enabled():
@@ -150,6 +152,10 @@ def current(raw, edge, region):
     saved = progress(raw, story["id"])
     if saved.get("stage") != marker.get("stage"):
         return None
+    if story.get("marineris234w"):
+        from app.domains.world import marineris234w
+        if interrupted:=marineris234w.interruption(raw,story,saved):
+            return interrupted
     scene = next((s for s in story["scenes"] if s["id"] == saved.get("stage")), None)
     if not scene and story["id"].startswith(content232.PREFIX) and isinstance(saved.get("pendingEnding232"),str):
         ending_id=saved["pendingEnding232"]
@@ -161,6 +167,7 @@ def current(raw, edge, region):
                 choices=[dict(id="resume_end232",label="Вернуться к прерванной встрече",
                               result_text="Встреча продолжается.",requirements=[],set_flags=[],effects=[],
                               next_scene=None,ending_id=ending_id)])
+    if scene and story["id"] in content235236.IDS:scene=content235236.dead_felix_scene(story,scene,raw)
     return (story, saved, scene) if scene else None
 
 
@@ -235,13 +242,16 @@ def refresh(items, edge):
         if any(i.equipped_slot=="MAIN_HAND" and i.template_code=="iron_cleaver" for i in worn):
             tags.add("CONTENT232_KNIFE")
     edge["adventureGear164"] = sorted(tags)
+    edge["stock235236"] = sum(i.quantity for i in items if i.template_code=="scrap_metal" and i.category==ItemCategory.RESOURCE)
 
 
 def requirement(char, edge, saved, choice):
     flags = set(saved.get("flags", ()))
     gear = set(edge.get("adventureGear164", ()))
     for req in choice["requirements"]:
-        if req=="CONTENT232_NEW":
+        if req=="CONTENT235236":
+            if not content235236.allowed(char,edge,saved,choice):return "Условие пока не выполнено"
+        elif req=="CONTENT232_NEW":
             if saved.get("content232") is not True:
                 return "Условие пока не выполнено"
         elif req.startswith("CONTENT232:"):
@@ -301,6 +311,9 @@ def present(char, edge, opened):
             continue
         choices.append(dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0))
     from app.domains.world import adventure_art165, content232
+    if story["id"] in content235236.IDS:
+        description,art=content235236.scene_view(scene,saved,char)
+        scene={**scene,"text":description,"art232":art}
     scene_art=scene.get("artFallback233") or scene.get("art232",story["art"])
     meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=scene_art)
     if scene.get("art232") and story["id"].startswith(content232.PREFIX):
@@ -316,6 +329,20 @@ def present(char, edge, opened):
     elif illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",()),saved.get("decisions",())):
         meta["art165"]=illustration
     description=scene["text"]
+    if story.get("marineris234w") and not scene.get("marineris_interrupted"):
+        from app.domains.world import marineris234w
+        description=marineris234w.describe(char,scene["id"],description)
+        scene_art=marineris234w.art(char,scene["id"],scene_art)
+        meta["art"]=scene_art
+        if "art165" in meta:meta["art165"]["src"]=scene_art
+    # Approved 239 picture for this exact current stage. Keep the established
+    # scene art as a fallback and preserve all prose, choices and state.
+    from app.domains.world import adventure_art239
+    if accepted_still := adventure_art239.scene(story["id"], scene["id"], saved.get("flags", ())):
+        meta["art165"] = {"src": accepted_still, "effects": [], "roadScene": True}
+    from app.domains.world import adventure_art243
+    if accepted_still := adventure_art243.scene(story["id"], scene["id"], saved.get("decisions", ())):
+        meta["art165"] = {"src": accepted_still, "effects": [], "roadScene": True}
     if saved.get("retries227") and scene["id"]==story["start_scene"]:
         recall=RETURN_TEXT227.get(saved.get("lastEnding"),"Дело осталось незавершённым. Предыдущие решения и их последствия не забылись.")
         description="Знакомое место. "+recall+"\n\n"+description
@@ -333,7 +360,9 @@ def open_scene(char, raw, edge, region, action):
     repeat=bool(saved.get("lastDecisions") or saved.get("decisions"))
     if not saved.get("stage"):
         if saved.get("lastEnding"):
-            core.check(retryable227(saved),"История уже имеет окончательную развязку")
+            from app.domains.world import marineris234w
+            repeat_mar=story.get("marineris234w") and marineris234w.repeatable(story,saved)
+            core.check(retryable227(saved) or repeat_mar,"История уже имеет окончательную развязку")
             saved["retries227"]=int(saved.get("retries227",0))+1
             # Retain exact past choices and observed flags. Do not mix branch
             # checks across mutually exclusive encounters; prior effects and
@@ -341,6 +370,9 @@ def open_scene(char, raw, edge, region, action):
             saved.setdefault("attempts227",[]).append({
                 "ending":saved["lastEnding"],"decisions":list(saved.get("lastDecisions",())),
                 "flags":list(saved.get("lastFlags227",()))})
+            if repeat_mar:
+                saved["attempts227"]=saved["attempts227"][-8:]
+                saved["effectClaims232"]=[]
         saved.update(stage=story["start_scene"],flags=[],decisions=[])
         if (content232.enabled() and edge.get(content232.MARK)) or story["id"].startswith(content232.PREFIX):
             saved["content232"]=True
@@ -438,12 +470,28 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
         if authored and identity in passed:
             continue
         kind=effect["type"]
-        if kind=="injury232":
+        if kind=="marineris234w":
+            from app.domains.world import marineris234w
+            notes.extend(marineris234w.effect(char,raw,edge,saved,effect,items))
+        elif kind=="injury232":
             _,armor,_,_=mastery.benefits(_worn(curse202.suppress_weapon(char,items)))
             loss=max(1,round(effect["amount"]*(1-armor)))
             loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
             char.hp-=curse202.damage(char,loss)
             edge["wounds"]=edge.get("wounds",0)+1
+        elif kind=="metal235236":
+            need=effect["quantity"]
+            core.check(sum(i.quantity for i in items if i.template_code=="scrap_metal" and i.category==ItemCategory.RESOURCE)>=need,"Металла больше нет в рюкзаке")
+            for item in items:
+                if item.template_code=="scrap_metal" and item.category==ItemCategory.RESOURCE and need and item.quantity:
+                    take=min(item.quantity,need);item.quantity-=take;need-=take
+                    core.journey_spend(edge,item.template_code,take)
+                    if not item.quantity:await db.delete(item)
+            edge["stock235236"]=sum(i.quantity for i in items if i.template_code=="scrap_metal" and i.category==ItemCategory.RESOURCE)
+            # The authoritative decision receipt measures the inventory debit.
+        elif kind=="felix235236":
+            from app.domains.world import felix212
+            felix212.apply_raw(raw,effect["flags"])
         elif kind=="draft_curse232":
             saved["facts232"]=sorted(set(saved.get("facts232",()))|{effect["code"]})
             notes.append("След этой встречи остался в летописи: "+effect["name"]+".")
@@ -576,6 +624,8 @@ async def _reward(db,char,raw,edge,items,saved,story,reward):
             notes.append("Другого экземпляра этой вещи не будет; тебе достались припасы.")
     for code,qty in materials.items():
         core.add_material(edge,code,qty)
+    if story["id"] in content235236.IDS and materials.get("scrap_metal"):
+        notes.append("Пригодный металл остаётся в походной сумке.")
     return " ".join(notes)
 
 
@@ -590,27 +640,33 @@ async def choose(db,char,raw,edge,region,action,items):
     items=await core.inventory(db,char) if items is None else items
     refresh(curse202.suppress_weapon(char,items),edge)
     core.check(not requirement(char,edge,saved,choice),"Условие действия не выполнено")
-    if saved.get("content232"):
+    if story["id"] in content235236.IDS and "source235236" in choice:
+        choice=content235236.resolve(char,edge,saved,choice)
+    elif saved.get("content232"):
         choice=content232.resolve_variant(char,edge,saved,choice)
     candidate_ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
     if candidate_ending and candidate_ending["outcome_type"] in FATAL:
         core.check(life153.enabled() and edge.get(life153.MARK),"Опасный исход сейчас недоступен. Можно вернуться домой.")
     delayed=consume_deferred_poison(raw,edge)
     effect_notes=await _effects(db,char,raw,edge,items,saved,story,choice["id"],choice["effects"])
-    saved["flags"]=sorted(set(saved.get("flags",())) | set(choice["set_flags"]))
+    saved["flags"]=choice["replaceFlags235236"] if "replaceFlags235236" in choice else sorted(set(saved.get("flags",())) | set(choice["set_flags"]))
     now=int(time.time())
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
     saved.setdefault("decisions",[]).append({"stage":scene["title"],"stageId":scene["id"],"choiceId":choice["id"],"choice":choice["label"],
           "result":" ".join([choice["result_text"],*effect_notes]) if story["id"].startswith(content232.PREFIX) else choice["result_text"]})
     prose=[part for part in (delayed,choice["result_text"],*effect_notes) if part]
     ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
+    if ending and story["id"] in content235236.IDS:ending=content235236.ending_view(ending,saved)
     authored=story["id"].startswith(content232.PREFIX)
+    prose239=story["id"] in content235236.IDS or bool(story.get("marineris234w"))
     end_notes=await _effects(db,char,raw,edge,items,saved,story,ending["id"],ending.get("effects",[])) if ending and (not authored or char.hp>0) else []
     if ending and authored and char.hp<=0:
         # A lethal end effect interrupts the authorial scene before the final
         # resolution too (no phantom wake-up or payment). Persist applied
         # effect identities; the remaining effects resume only once.
         prose += [*end_notes,"Встреча оборвалась прежде, чем удалось узнать, чем всё закончилось."]
+        if prose239:
+            saved["decisions"][-1]["result"]=" ".join(part for part in prose if part)
         saved["pendingEnding232"]=ending["id"]
         saved["stage"]="resume232_"+ending["id"]
         edge.pop(SCENE,None)
@@ -643,6 +699,14 @@ async def choose(db,char,raw,edge,region,action,items):
             saved.pop("pendingEnding232",None)
         # Transient server-only marker; consumed by the measured result receipt.
         edge[ENDING_RECEIPT]=ending["id"]
+        # Store the prose that was actually shown, not a later projection of
+        # reset flags or the generic ending for a different route. Old saves
+        # keep their historical text; no invented flags or replay needed.
+        if prose239:
+            final_parts=[choice["result_text"],*effect_notes,ending["description"],*end_notes,reward_note]
+            final_text=" ".join(part for part in final_parts if part)
+            saved["decisions"][-1]["result"]=final_text
+            saved.setdefault("endingProse239",{})[ending["id"]]=final_text
         saved["lastDecisions"]=list(saved["decisions"])
         saved["lastFlags227"]=list(saved.get("flags", ()))
         saved.setdefault("endingDecisions",{}).setdefault(ending["id"],[
@@ -653,8 +717,8 @@ async def choose(db,char,raw,edge,region,action,items):
         saved.pop("flags",None)
         edge.pop(SCENE,None)
         prose += [ending["description"],*end_notes,reward_note]
-        expedition.record(char,story["title"],{"narrative":" ".join([ending["chronicle_text"],*end_notes])
-                          if story["id"].startswith(content232.PREFIX) else ending["chronicle_text"]})
+        expedition.record(char,story["title"],{"narrative":saved["endingProse239"][ending["id"]] if prose239 else (
+            " ".join([ending["chronicle_text"],*end_notes]) if authored else ending["chronicle_text"])})
     elif char.hp<=0:
         edge["defeatContext153"]={"kind":"story","cause":scene["title"],"event":story["id"]+":"+scene["id"]}
         # No ending claimed if an incidental injury stopped the trip before
@@ -700,13 +764,21 @@ def chronicle(raw):
         story=catalogue(raw).get(story_id)
         if not story or not progress_data.get("firstSeenAt"):
             continue
-        ending=next((e for e in story["endings"] if e["id"]==progress_data.get("lastEnding")),None)
+        # The joint-story interruption is synthesized only after confirmed
+        # Felix death. It was not in the catalogue's authored graph.
+        endings=story["endings"]
+        if story.get("marineris234w") and "MAR_FELIX_ABSENT" in progress_data.get("endings",()):
+            endings=[*endings,{"id":"MAR_FELIX_ABSENT","title":"Несостоявшаяся встреча",
+                "chronicle_text":"Маринерис молча убирает приготовленное для Феликса место."}]
+        ending=next((e for e in endings if e["id"]==progress_data.get("lastEnding")),None)
         def ending_text(e):
+            if actual:=progress_data.get("endingProse239",{}).get(e["id"]):
+                return actual
             facts=progress_data.get("endingFacts232",{}).get(e["id"],())
             names=[content232.MEMENTOS[f] for f in facts if f in content232.MEMENTOS]
             return e["chronicle_text"]+(" В летописи: "+", ".join(names)+"." if names else "")
         known=[{"id":e["id"],"title":e["title"],"text":ending_text(e)}
-               for e in story["endings"] if e["id"] in progress_data.get("endings",())]
+               for e in endings if e["id"] in progress_data.get("endings",())]
         stage=next((sc for sc in story["scenes"] if sc["id"]==progress_data.get("stage")),None)
         if not stage and progress_data.get("pendingEnding232"):
             stage={"title":"Прерванная встреча"}

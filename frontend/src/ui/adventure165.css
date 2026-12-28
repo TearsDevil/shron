@@ -147,3 +147,13 @@
 .art165[data-road233] .art165-picture{background-size:cover;background-position:center 55%;background-repeat:no-repeat}
 .hearth .travel094 .event095[data-road233] figure .art165[data-road-portrait] .art165-frame img{object-fit:cover!important;object-position:center 55%}
 .art165[data-road233] .road233-loading{background:linear-gradient(0deg,#161810bb,transparent 45%);align-items:end;padding-bottom:8px}
+
+/* 239 road finale art is a reading panel, not an empty full-height backdrop.
+   Keep the entire illustration visible and give the remaining space to the
+   committed text/actual receipt. Only the authored-road outcome opts in. */
+.hearth .journey-scene.travel094[data-road233][data-art165="outcome"]{
+ grid-template-rows:auto minmax(120px,min(66.67vw,30dvh)) minmax(0,1fr);
+}
+.hearth .travel094[data-road233][data-art165="outcome"] .art165-outcome{margin-top:0}
+.hearth .travel094[data-road233][data-art165="outcome"] .art165-picture{width:100%;height:100%;aspect-ratio:auto}
+.hearth .travel094[data-road233][data-art165="outcome"] .art165-frame img{object-fit:contain!important}

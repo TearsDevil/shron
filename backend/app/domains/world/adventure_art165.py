@@ -208,7 +208,20 @@ def scene_key(story_id, stage, flags=(), decisions=()):
     return SCENES070.get(story_id, {}).get(stage)
 
 
+# 234W: four reviewed establishing stills. Only exact current scene, no reward
+# art and no branch inference. Separate private directory leaves the accepted
+# road233 release packaging untouched.
+STILLS234W = {
+    (TWO, "L227_02_01"): "L227_02_01",
+    (FLOUR195, "L227_09_01"): "L227_09_01",
+    (ECHO195, "L227_12_02"): "L227_12_02",
+    (THAW195, "L227_13_03"): "L227_13_03",
+}
+
+
 def scene(story_id, stage, flags=(), decisions=()):
+    if image := STILLS234W.get((story_id, stage)):
+        return {"src": "/assets/storyaudit234w-private/" + image + ".webp", "effects": []}
     return descriptor(scene_key(story_id, stage, flags, decisions))
 
 
@@ -265,6 +278,16 @@ def project_receipt(receipt):
     if not isinstance(event_id,str):
         return receipt
     story_id, sep, stage = event_id.partition(":")
+    from app.domains.world import adventure_art239, adventure_art243
+    if sep and story_id == adventure_art239.DEVILS and receipt.get("endingId"):
+        from app.domains.world import content235236
+        source = content235236.manuscript().get(stage, {})
+        selected = next((c for c in source.get("choices", ()) if c["label"] == receipt.get("choice")), None)
+        if selected:
+            if accepted_still := (adventure_art243.result(story_id, stage, selected["id"], receipt["endingId"])
+                                  or adventure_art239.result(story_id, stage, selected["id"], receipt["endingId"])):
+                return {**receipt, "art165": {"src": accepted_still, "effects": [], "roadScene": True}}
+        return receipt
     if not sep or story_id not in {ONE, TWO, *SCENES070, *SCENES195}:
         return receipt
     from app.domains.world import adventure164

@@ -8,6 +8,7 @@ import ridgeTrophy074 from "../ridge067/art/ridge_trophy_clapper.webp";
 import labels from "./labels042.json";
 import names from "./items041.json";
 import "./artwork217.css";
+import {giftIcon243,giftNames243} from "./itemArt243";
 import {artKeys234s,fallbackIcon234s,nightIcon234t} from "./itemArt234s";
 
 const icons: Record<string,string> = names;
@@ -21,7 +22,7 @@ const nightMaterialNames:Record<string,string>={
  watch_bitter_root:"Горький корень",watch_field_resin:"Живица с медовым запахом",
  watch_silver_moss:"Серебристый лекарский мох",
 };
-Object.assign(translations,nightMaterialNames,{
+Object.assign(translations,nightMaterialNames,giftNames243,{
  "160_night_pin_shield":"Щит с ночной шпилькой","160_night_cord_belt":"Пояс с обугленной тетивой",
  "160_night_hort_club":"Дубина с чёрным зубом","160_night_moon_coat":"Кафтан из серебристых лоскутов",
  "160_night_resin_ward":"Лекарский знак на смоле","160_night_moss_boots":"Лапти с мягким лекарским мхом",
@@ -100,7 +101,8 @@ export function Goods({code,name,rarity,artCode,variant,category,defer=false}:{c
   // An exact variant illustration wins; otherwise resolve the known base
   // for an item or recipe. A failed preferred image never removes the socket.
   const nightExact=nightIcon234t(code,artCode,variant,import.meta.env.VITE_SHRON234T_PRIVATE_ART==="1");
-  const candidates=[...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
+  const giftExact=giftIcon243(code);
+  const candidates=[...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];

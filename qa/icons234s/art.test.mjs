@@ -29,7 +29,8 @@ test('all exact variants have known base; six night gear use canonical artwork n
  assert.equal(gear.filter(r=>r.id.startsWith('160_night_')).length,6);
 });
 test('all configured material and recipe choices have normalized keys and semantic fallbacks, unknown names never become filenames',()=>{
- assert.equal(Object.keys(materials).length,31); assert.equal(Object.keys(recipes).length,25);
+ assert.equal(Object.keys(materials).filter(k=>!k.startsWith('story_marineris_')).length,31); assert.equal(Object.keys(recipes).length,25);
+ assert.deepEqual(Object.keys(materials).filter(k=>k.startsWith('story_marineris_')).sort(),['brooch','flower','fur','saltgift','spool','thread'].map(k=>'story_marineris_'+k));
  for(const [code,row] of Object.entries({...materials,...recipes})){
   assert.ok(artKeys234s(code,'unmapped_old_code',aliases).includes(code));
   assert.match(fallbackIcon234s(code,row.category),/^data:image\/svg\+xml,/);

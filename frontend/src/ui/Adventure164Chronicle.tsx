@@ -1,6 +1,8 @@
 import {useState} from "react";
 import {GameMedallion} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
+import {storyMotif243} from "./itemArt243";
+import {contentAsset147} from "../art/contentAssets147";
 import {readable} from "./Artwork";
 import "./adventure164.css";
 
@@ -13,7 +15,7 @@ export type Adventure164Record={
  openedEndings:number;resume?:{place:string;stage:string}|null;
 };
 function Motifs233({motifs}:{motifs:NonNullable<Adventure164Record["motifs233"]>}){
- return <div className="chron233-motifs" aria-label="Иллюстрации летописи">{motifs.filter(m=>/^\/assets\/road233\/motif_[a-z]+\.webp$/.test(m.src)).map(m=><figure key={m.src}><img src={m.src} alt="" decoding="async" loading="lazy"/><figcaption>{m.label}</figcaption></figure>)}</div>;
+ return <div className="chron233-motifs" aria-label="Иллюстрации летописи">{motifs.filter(m=>/^\/assets\/road233\/motif_[a-z]+\.webp$/.test(m.src)||storyMotif243(m.src)).map(m=><figure key={m.src}><img src={contentAsset147(m.src)} alt="" decoding="async" loading="lazy"/><figcaption>{m.label}</figcaption></figure>)}</div>;
 }
 function seenDate(value?:string|number){
  if(value===undefined||value===null||value==="")return undefined;
