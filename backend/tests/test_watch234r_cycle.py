@@ -67,13 +67,9 @@ async def browser_morning(signed, day, expected_xp, expected_rewards, reward_cod
             page.on('response',lambda r:assets.append(r.url) if '/assets/' in r.url and r.status>=400 else None)
             async def open_morning():
                 await page.goto(url,wait_until='domcontentloaded')
-                await page.locator('button.hut.nav217-entry').click()
-                await page.locator('.council').get_by_role('button',name='Дозор',exact=True).click()
-                try:
-                    await page.locator('.night226-morning').wait_for()
-                except Exception:
-                    print('WATCH BROWSER DIAGNOSTIC', (await page.locator('body').inner_text())[:4000], 'errors', errors)
-                    raise
+                await page.get_by_role('button',name='Община: утренняя сводка').click()
+                await page.get_by_role('button',name='Утренняя сводка',exact=True).click()
+                await page.locator('.night226-morning').wait_for()
             try:
                 await open_morning()
                 morning=page.locator('.night226-morning')

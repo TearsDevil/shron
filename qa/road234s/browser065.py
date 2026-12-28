@@ -42,7 +42,7 @@ async def fixture(wide=False):
             await db.commit()
     await engine.dispose()
     return sign(tg)
-args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-gpu-sandbox','--in-process-gpu','--disable-site-isolation-trials']
+args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-sandbox','--in-process-gpu','--single-process','--no-zygote','--disable-site-isolation-trials']
 results=[]
 with sync_playwright() as pw:
  cases=[(size,None) for size in sizes.split(',')]

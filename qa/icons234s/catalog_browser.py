@@ -49,7 +49,7 @@ with (OUT/'catalog-vite.log').open('w') as log:
    except OSError:time.sleep(.2)
   else:raise RuntimeError('Vite not ready')
   with sync_playwright() as pw:
-   b=pw.chromium.launch(executable_path=sys.argv[1],args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-sandbox']);ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
+   b=pw.chromium.launch(executable_path=sys.argv[1],args=['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']);ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
    page=ctx.new_page();errors=[];bad=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:bad.append([r.status,r.url]) if r.status>=400 else None);page.goto(url+'/qa-icons234s-fixture.html');tiles=page.locator('.pack-grid [data-goods-code]');tiles.first.wait_for();assert tiles.count()==len(rows)
    for im in page.locator('.goods .socket img').all():im.evaluate('i=>i.decode()')
    report=tiles.evaluate_all('els=>els.map(e=>({code:e.dataset.goodsCode,title:e.title,kind:e.dataset.goodsArt,src:e.querySelector(".socket img").currentSrc.replace(location.origin,""),loaded:e.querySelector(".socket img").naturalWidth>0}))')
