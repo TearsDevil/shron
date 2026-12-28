@@ -53,7 +53,7 @@ async def test_buffy245_signed_hut_browser(test_client,fresh_hut_per_test,monkey
             page=await ctx.new_page();page.set_default_timeout(22000)
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.on('response', lambda r:bad.append([r.status,urlsplit(r.url).path]) if '/assets/' in r.url and r.status>=400 else None)
-            page.on('request',lambda r:assets.append(urlsplit(r.url).path) if '/buffy245/' in r.url and '/assets/' in r.url else None)
+            page.on('request',lambda r:assets.append(urlsplit(r.url).path) if ('/buffy245/' in r.url or '/buffy246/' in r.url) and '/assets/' in r.url else None)
             async def action(button,path='/v030/command'):
                 async with page.expect_response(lambda r:r.request.method=='POST' and urlsplit(r.url).path==path) as pending:
                     await button.scroll_into_view_if_needed();await button.click()
@@ -63,7 +63,7 @@ async def test_buffy245_signed_hut_browser(test_client,fresh_hut_per_test,monkey
                 await page.screenshot(path=str(output/f'{w}-{name}.png'))
             await page.goto(url,wait_until='domcontentloaded')
             offer=page.locator('[data-buffy245-offer]:visible')
-            await offer.wait_for();assert not assets and not await page.locator('.buffy245-actor').count()
+            await offer.wait_for();assert not assets and not await page.locator('[data-buffy246-actor], .buffy245-actor').count()
             await page.locator('.hearth-scene>img.layer').first.evaluate('e=>e.decode()');await page.wait_for_timeout(300)
             await picture('offer');state=await action(offer)
             assert state['edge']['buffyHut245'];assert state['edge']['adventure164']['stage']=='N0'
@@ -97,7 +97,12 @@ async def test_buffy245_signed_hut_browser(test_client,fresh_hut_per_test,monkey
                 choice=state['edge']['event']['choices'][0]['id'];state=await action(page.locator('button[data-travel094-action='+json.dumps(choice)+']:visible'))
             assert state['edge']['decisionResult163']['endingId']=='E4'
             await picture('ending');await action(page.get_by_role('button',name='К очагу',exact=True))
-            cue=page.locator('.buffy245-cue:visible, [data-buffy246-actor][data-buffy246-ready]:visible').first;await cue.wait_for();await cue.click()
+            # 246 splits the visual static actor and the actual accessible tap
+            # target (.buffy246-hit); the decorative actor is aria-hidden and
+            # can be covered by the transparent interaction button.
+            actor=page.locator('[data-buffy246-actor][data-buffy246-ready]:visible')
+            cue=page.locator('.buffy246-hit:visible')
+            await actor.wait_for();await cue.wait_for();await cue.click()
             cat=page.locator('[data-buffy245-window]');await cat.wait_for();assert not await page.locator('.progress230-notice').count();await cat.locator('img.buffy245-portrait').evaluate('e=>e.decode()');await picture('cat')
             before_feed=(await items_by_code(sessions,hero))['fresh_fish'];assert before_feed>0
             answer=await action(cat.locator('[data-buffy245-action=feed]'),'/hut/buffy/action')
@@ -114,11 +119,11 @@ async def test_buffy245_signed_hut_browser(test_client,fresh_hut_per_test,monkey
             for i in range(5):
                 start=await page.evaluate('performance.now()');await cue.click();await cat.wait_for();open_ms=await page.evaluate('performance.now()')-start;await cat.get_by_role('button',name='Закрыть',exact=True).click();await cue.wait_for()
                 await page.evaluate('()=>{window.Telegram.WebApp.isActive=false;for(const f of window.__events.deactivated??[])f()}');await page.wait_for_timeout(100)
-                assert not await page.locator('.buffy245-actor').count() and not await cat.count()
-                await page.evaluate('()=>{window.Telegram.WebApp.isActive=true;for(const f of window.__events.activated??[])f()}');await cue.wait_for();await page.wait_for_timeout(150)
-                sample=await page.evaluate('()=>({nodes:document.querySelectorAll("*").length,canvas:document.querySelectorAll("canvas").length,buffyCanvases:document.querySelectorAll(".buffy245-actor canvas").length,heap:performance.memory?.usedJSHeapSize??null,images:document.images.length})')
+                assert not await page.locator('[data-buffy246-actor], .buffy245-actor, .buffy246-hit').count() and not await cat.count()
+                await page.evaluate('()=>{window.Telegram.WebApp.isActive=true;for(const f of window.__events.activated??[])f()}');await cue.wait_for();await actor.wait_for();await page.wait_for_timeout(150)
+                sample=await page.evaluate('()=>({nodes:document.querySelectorAll("*").length,canvas:document.querySelectorAll("canvas").length,buffyCanvases:document.querySelectorAll("[data-buffy246-actor] canvas").length,buffyActors:document.querySelectorAll("[data-buffy246-actor]").length,heap:performance.memory?.usedJSHeapSize??null,images:document.images.length})')
                 metrics.append(dict(cycle=i+1,openMs=round(open_ms,1),**sample))
-            assert all(x['buffyCanvases']==0 for x in metrics)
+            assert all(x['buffyActors']==1 and x['buffyCanvases']<=1 for x in metrics)
             assert not any('/sprite.webp' in a for a in assets)
             assert not errors and not bad,(errors,bad)
             proof={'width':w,'height':h,'nativePosts':posted,'assets':assets,'error':errors,'badAssets':bad,'actualFeedDebit':1,'restartReceipt':True,'fiveForegroundCycles':True,'performance':metrics,'newBuffyRequestsFiveCycles':len(assets)-before_assets,'physicalIphone':False}
